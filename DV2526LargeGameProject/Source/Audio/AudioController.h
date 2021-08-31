@@ -1,9 +1,8 @@
 #pragma once
-#include "GlobalNamespaces.h"
 #include <Audio.h>
 #include <vector>
 #include <string>
-#include "Timer.h"
+#include "_Math.h"
 
 using namespace std;
 
@@ -24,8 +23,6 @@ private:
 	const string m_fileEnding = ".wav";
 
 	unique_ptr<AudioEngine> m_audioEngine;
-
-	Timer m_timer;
 
 	float m_masterVolume = 1.0f;
 	float m_musicVolume = 0.5f;
@@ -114,7 +111,7 @@ public:
 	void setMusicVolume(float value);
 	void setEffectsVolume(float value);
 
-	void update();
+	void update(double dt);
 
 	/* Clears playlist */
 	void flush();

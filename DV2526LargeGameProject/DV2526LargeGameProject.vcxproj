@@ -72,19 +72,19 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
-    <IncludePath>$(SolutionDir)DV2526LargeGameProject\Source\UI;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Profiler;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Timer;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Culling;$(SolutionDir)DV2526LargeGameProject\Source\Utility;$(SolutionDir)DV2526LargeGameProject\Source\GameObject;$(SolutionDir)DV2526LargeGameProject\Source\Audio;$(SolutionDir)DV2526LargeGameProject\Source\ImGui;$(SolutionDir)DV2526LargeGameProject\Source\Graphics\Shaders;$(SolutionDir)DV2526LargeGameProject\Source\Graphics;$(SolutionDir)DV2526LargeGameProject\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)DV2526LargeGameProject\Source\Utility\IO;$(SolutionDir)DV2526LargeGameProject\Source\UI;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Profiler;$(SolutionDir)DV2526LargeGameProject\Source\Utility\ErrorLogger;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Timer;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Culling;$(SolutionDir)DV2526LargeGameProject\Source\Utility;$(SolutionDir)DV2526LargeGameProject\Source\GameObject;$(SolutionDir)DV2526LargeGameProject\Source\Audio;$(SolutionDir)DV2526LargeGameProject\Source\ImGui;$(SolutionDir)DV2526LargeGameProject\Source\Graphics\Shaders;$(SolutionDir)DV2526LargeGameProject\Source\Graphics;$(SolutionDir)DV2526LargeGameProject\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(SolutionDir)DV2526LargeGameProject\Source\UI;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Profiler;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Timer;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Culling;$(SolutionDir)DV2526LargeGameProject\Source\Utility;$(SolutionDir)DV2526LargeGameProject\Source\GameObject;$(SolutionDir)DV2526LargeGameProject\Source\Audio;$(SolutionDir)DV2526LargeGameProject\Source\ImGui;$(SolutionDir)DV2526LargeGameProject\Source\Graphics\Shaders;$(SolutionDir)DV2526LargeGameProject\Source\Graphics;$(SolutionDir)DV2526LargeGameProject\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)DV2526LargeGameProject\Source\Utility\IO;$(SolutionDir)DV2526LargeGameProject\Source\UI;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Profiler;$(SolutionDir)DV2526LargeGameProject\Source\Utility\ErrorLogger;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Timer;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Culling;$(SolutionDir)DV2526LargeGameProject\Source\Utility;$(SolutionDir)DV2526LargeGameProject\Source\GameObject;$(SolutionDir)DV2526LargeGameProject\Source\Audio;$(SolutionDir)DV2526LargeGameProject\Source\ImGui;$(SolutionDir)DV2526LargeGameProject\Source\Graphics\Shaders;$(SolutionDir)DV2526LargeGameProject\Source\Graphics;$(SolutionDir)DV2526LargeGameProject\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
-    <IncludePath>$(SolutionDir)DV2526LargeGameProject\Source\UI;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Profiler;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Timer;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Culling;$(SolutionDir)DV2526LargeGameProject\Source\Utility;$(SolutionDir)DV2526LargeGameProject\Source\GameObject;$(SolutionDir)DV2526LargeGameProject\Source\Audio;$(SolutionDir)DV2526LargeGameProject\Source\ImGui;$(SolutionDir)DV2526LargeGameProject\Source\Graphics\Shaders;$(SolutionDir)DV2526LargeGameProject\Source\Graphics;$(SolutionDir)DV2526LargeGameProject\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)DV2526LargeGameProject\Source\Utility\IO;$(SolutionDir)DV2526LargeGameProject\Source\UI;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Profiler;$(SolutionDir)DV2526LargeGameProject\Source\Utility\ErrorLogger;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Timer;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Culling;$(SolutionDir)DV2526LargeGameProject\Source\Utility;$(SolutionDir)DV2526LargeGameProject\Source\GameObject;$(SolutionDir)DV2526LargeGameProject\Source\Audio;$(SolutionDir)DV2526LargeGameProject\Source\ImGui;$(SolutionDir)DV2526LargeGameProject\Source\Graphics\Shaders;$(SolutionDir)DV2526LargeGameProject\Source\Graphics;$(SolutionDir)DV2526LargeGameProject\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(SolutionDir)DV2526LargeGameProject\Source\UI;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Profiler;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Timer;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Culling;$(SolutionDir)DV2526LargeGameProject\Source\Utility;$(SolutionDir)DV2526LargeGameProject\Source\GameObject;$(SolutionDir)DV2526LargeGameProject\Source\Audio;$(SolutionDir)DV2526LargeGameProject\Source\ImGui;$(SolutionDir)DV2526LargeGameProject\Source\Graphics\Shaders;$(SolutionDir)DV2526LargeGameProject\Source\Graphics;$(SolutionDir)DV2526LargeGameProject\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)DV2526LargeGameProject\Source\Utility\IO;$(SolutionDir)DV2526LargeGameProject\Source\UI;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Profiler;$(SolutionDir)DV2526LargeGameProject\Source\Utility\ErrorLogger;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Timer;$(SolutionDir)DV2526LargeGameProject\Source\Utility\Culling;$(SolutionDir)DV2526LargeGameProject\Source\Utility;$(SolutionDir)DV2526LargeGameProject\Source\GameObject;$(SolutionDir)DV2526LargeGameProject\Source\Audio;$(SolutionDir)DV2526LargeGameProject\Source\ImGui;$(SolutionDir)DV2526LargeGameProject\Source\Graphics\Shaders;$(SolutionDir)DV2526LargeGameProject\Source\Graphics;$(SolutionDir)DV2526LargeGameProject\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -150,9 +150,10 @@
     <ClCompile Include="Source\Audio\AudioController.cpp" />
     <ClCompile Include="Source\GameObject\Drawable.cpp" />
     <ClCompile Include="Source\GameObject\Transformation.cpp" />
+    <ClCompile Include="Source\Graphics\Graphics.cpp" />
     <ClCompile Include="Source\Graphics\PipelineState.cpp" />
     <ClCompile Include="Source\Graphics\Renderer.cpp" />
-    <ClCompile Include="Source\Graphics\Window.cpp" />
+    <ClCompile Include="Source\Graphics\D3DGame.cpp" />
     <ClCompile Include="Source\ImGui\imgui.cpp" />
     <ClCompile Include="Source\ImGui\imgui_draw.cpp" />
     <ClCompile Include="Source\ImGui\imgui_impl_dx11.cpp" />
@@ -161,6 +162,8 @@
     <ClCompile Include="Source\ImGui\imgui_widgets.cpp" />
     <ClCompile Include="Source\ImGui\implot.cpp" />
     <ClCompile Include="Source\ImGui\implot_items.cpp" />
+    <ClCompile Include="Source\Utility\ErrorLogger\ErrorLogger.cpp" />
+    <ClCompile Include="Source\Utility\IO\IO.cpp" />
     <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
     <ClCompile Include="Source\Utility\SimpleDirectX.cpp" />
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
@@ -169,9 +172,10 @@
     <ClInclude Include="Source\Audio\AudioController.h" />
     <ClInclude Include="Source\GameObject\Drawable.h" />
     <ClInclude Include="Source\GameObject\Transformation.h" />
+    <ClInclude Include="Source\Graphics\Graphics.h" />
     <ClInclude Include="Source\Graphics\PipelineState.h" />
     <ClInclude Include="Source\Graphics\Renderer.h" />
-    <ClInclude Include="Source\Graphics\Window.h" />
+    <ClInclude Include="Source\Graphics\D3DGame.h" />
     <ClInclude Include="Source\ImGui\imconfig.h" />
     <ClInclude Include="Source\ImGui\imgui.h" />
     <ClInclude Include="Source\ImGui\imgui_impl_dx11.h" />
@@ -184,13 +188,16 @@
     <ClInclude Include="Source\ImGui\imstb_textedit.h" />
     <ClInclude Include="Source\ImGui\imstb_truetype.h" />
     <ClInclude Include="Source\Utility\Culling\CullingTrees.h" />
+    <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h" />
     <ClInclude Include="Source\Utility\filesystemHelper.h" />
     <ClInclude Include="Source\Utility\fstreamLib.h" />
+    <ClInclude Include="Source\Utility\IO\IO.h" />
     <ClInclude Include="Source\Utility\Profiler\Profiler.h" />
     <ClInclude Include="Source\Utility\SimpleDirectX.h" />
     <ClInclude Include="Source\Utility\Timer\Timer.h" />
     <ClInclude Include="Source\_DX11.h" />
     <ClInclude Include="Source\_ImGui.h" />
+    <ClInclude Include="Source\_Math.h" />
     <ClInclude Include="Source\_SimpleMath.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

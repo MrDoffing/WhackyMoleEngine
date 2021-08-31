@@ -92,10 +92,7 @@ void AudioController::setEffectsVolume(float value) {
 	updatePlaylistVolumes();
 }
 
-void AudioController::update() {
-	m_timer.update();
-	float dt = m_timer.getDt();
-
+void AudioController::update(double dt) {
 	m_audioEngine->Update();
 
 	// Remove paused and stopped instances

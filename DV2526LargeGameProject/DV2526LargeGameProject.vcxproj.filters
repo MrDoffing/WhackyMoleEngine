@@ -39,6 +39,12 @@
     <Filter Include="Source\Utility\Culling">
       <UniqueIdentifier>{d82bd447-f03f-4642-8b6d-30c59267c7c2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Utility\IO">
+      <UniqueIdentifier>{fb8dd890-a2c0-442b-89e1-4c643dd25111}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Utility\ErrorLogger">
+      <UniqueIdentifier>{aa723d5a-715c-4085-b2c5-c901511cc583}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -95,8 +101,17 @@
     <ClCompile Include="Source\Utility\SimpleDirectX.cpp">
       <Filter>Source\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Graphics\Window.cpp">
+    <ClCompile Include="Source\Graphics\D3DGame.cpp">
       <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\Graphics.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\IO\IO.cpp">
+      <Filter>Source\Utility\IO</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\ErrorLogger\ErrorLogger.cpp">
+      <Filter>Source\Utility\ErrorLogger</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -166,7 +181,7 @@
     <ClInclude Include="Source\Utility\SimpleDirectX.h">
       <Filter>Source\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Graphics\Window.h">
+    <ClInclude Include="Source\Graphics\D3DGame.h">
       <Filter>Source\Graphics</Filter>
     </ClInclude>
     <ClInclude Include="Source\_DX11.h">
@@ -177,6 +192,18 @@
     </ClInclude>
     <ClInclude Include="Source\_SimpleMath.h">
       <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Graphics.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\IO\IO.h">
+      <Filter>Source\Utility\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\_Math.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h">
+      <Filter>Source\Utility\ErrorLogger</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
