@@ -35,11 +35,18 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	if (FAILED(hr))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
 
-	if (SUCCEEDED(hr))
-	{
-		createBackBuffer(m_swapChain.Get());
-		createDepthBuffer(m_swapChain.Get());
-	}
+	// create resources
+	createBackBuffer(m_swapChain.Get());
+	createDepthBuffer(m_swapChain.Get());
+
+	// set viewport
+	m_viewport.Width = scd.BufferDesc.Width;
+	m_viewport.Height = scd.BufferDesc.Height;
+	m_viewport.MinDepth = 0.0f;
+	m_viewport.MaxDepth = 1.0f;
+	m_viewport.TopLeftX = 0;
+	m_viewport.TopLeftY = 0;
+
 	return hr;
 }
 
@@ -103,8 +110,8 @@ void Graphics::initImGui(HWND handle)
 {
 	IMGUI_CHECKVERSION();
 	ctx = ImGui::CreateContext();
-	ImPlot::CreateContext();
-	ImGui::SetCurrentContext(ctx);
+	//ImPlot::CreateContext();
+	//ImGui::SetCurrentContext(ctx);
 	ImGuiIO& io = ImGui::GetIO();
 	ImGui_ImplWin32_Init(handle);
 	ImGui_ImplDX11_Init(m_device.Get(), m_deviceContext.Get());
@@ -116,13 +123,19 @@ void Graphics::freeImGui()
 {
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
-	ImPlot::DestroyContext();
 	ImGui::DestroyContext(ctx);
+	//ImPlot::DestroyContext();
 }
 
 Graphics* Graphics::getInstance()
 {
 	return &m_this;
+}
+
+void Graphics::setFullscreen(bool state)
+{
+	if (m_swapChain.Get() != nullptr)
+		m_swapChain->SetFullscreenState(state, nullptr);
 }
 
 ID3D11Device* Graphics::getDevice()
@@ -135,7 +148,73 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 	return getInstance()->m_deviceContext.Get();
 }
 
-bool Graphics::isImGuiInitilized()
+bool Graphics::SetWindowStyle_Borderless(HWND handle)
+{
+	LONG_PTR ret = SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+	// SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED
+	SetWindowPos(handle, handle, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+	ShowWindow(handle, SW_SHOW);
+	return ret != 0;
+}
+
+ScreenMode Graphics::getScreenMode() const
+{
+	return m_screenMode;
+}
+
+XMINT2 Graphics::getScreenSize() const {
+	if (m_swapChain.Get() == nullptr) {
+		ErrorLogger::logError("(Graphics::getScreenSize) Tried fetching screen size with uninitialized swapchain!");
+		return XMINT2();
+	}
+
+	DXGI_SWAP_CHAIN_DESC scd;
+	HRESULT hr = m_swapChain->GetDesc(&scd);
+	if (FAILED(hr)) {
+		ErrorLogger::logError("(Graphics::getScreenSize) Failed fetching screen size in swapchain!");
+		return XMINT2();
+	}
+	return XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height);
+}
+
+XMINT2 Graphics::getWindowSize() const {
+	RECT rect;
+	if (!GetWindowRect(m_handlePtr, &rect)) {
+		ErrorLogger::logError("(Graphics::getWindowSize) Failed fetching window size!");
+		return XMINT2();
+	}
+	return XMINT2(rect.right - rect.left, rect.bottom - rect.top);
+}
+
+XMINT2 Graphics::getClientSize() const {
+	RECT rect;
+	if (!GetClientRect(m_handlePtr, &rect)) {
+		ErrorLogger::logError("(Graphics::getClientSize) Failed fetching window size!");
+		return XMINT2();
+	}
+	return XMINT2(rect.right - rect.left, rect.bottom - rect.top);
+}
+
+bool Graphics::SetWindowStyle_Windowed(HWND handle)
+{
+	LONG_PTR ret =
+		SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE);
+	SetWindowPos(
+		handle, handle, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+	ShowWindow(handle, SW_SHOW);
+	return ret != 0;
+}
+
+bool Graphics::isFullscreen() const
+{
+	if (m_swapChain.Get() == nullptr)
+		return false;
+	BOOL state;
+	m_swapChain->GetFullscreenState(&state, nullptr);
+	return state;
+}
+
+bool Graphics::IsImGuiInitilized()
 {
 	return getInstance()->m_imguiInitilized;
 }
@@ -179,8 +258,41 @@ void Graphics::resize(UINT width, UINT height)
 	// 5. Make sure other parts in program update with new screen sizes.
 }
 
+void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height)
+{
+	if (m_screenMode == mode)
+		return; // no changes
+
+	setFullscreen(false);
+
+	RECT desktop;
+	HWND hDesktop;
+	switch (mode) {
+	case ScreenMode::Screen_Windowed:
+		SetWindowStyle_Windowed(handle);
+		resize(width, height);
+		break;
+	case ScreenMode::Screen_Fullscreen:
+		resize(width, height);
+		SetWindowStyle_Windowed(handle);
+		setFullscreen(true); // must resize before fullscreen(true)
+		break;
+	case ScreenMode::Screen_Borderless:
+		SetWindowStyle_Borderless(handle);
+		hDesktop = GetDesktopWindow();
+		GetWindowRect(hDesktop, &desktop);
+		resize(desktop.right, desktop.bottom); // use native resolution
+		width = desktop.right;
+		height = desktop.bottom;
+		break;
+	}
+	m_screenMode = mode;
+}
+
 void Graphics::initilize(HWND handle)
 {
+	m_handlePtr = handle;
+
 	createDirect3DContext(handle);
 
 	initImGui(handle);
@@ -197,9 +309,21 @@ void Graphics::clearRenderTargetAndDepthBuffer(float4 color)
 	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
 }
 
+void Graphics::frame()
+{
+	float4 blue(130.f / 255, 182.f / 255, 201.f / 255, 1);
+	float4 brown(134.f / 255, 84.f / 255, 57.f / 255, 1);
+	float4 darkBrown(45.f / 255, 36.f / 255, 36.f / 255, 1);
+	clearRenderTargetAndDepthBuffer(darkBrown);
+
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+}
+
 void Graphics::present()
 {
-	m_swapChain->Present(1, 0);
+	static const bool vsync = false;
+	m_swapChain->Present(vsync ? 1 : 0, 0);
 }
 
 Graphics::~Graphics()

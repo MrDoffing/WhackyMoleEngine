@@ -1,11 +1,9 @@
 #pragma once
 #include <iostream>
-#include <Windows.h>
 #include "_DX11.h"
 #include "_SimpleMath.h"
 #include <Keyboard.h>
 #include <Mouse.h>
-#include "_ImGui.h"
 
 using namespace std;
 
@@ -27,9 +25,6 @@ private:
 	Mouse::ButtonStateTracker m_mouse_tracker;
 
 	XMINT2 m_mouseMovement;
-
-	static bool imguiBlockMouse();
-	static bool imguiBlockKeyboard();
 
 	IO();
 public:

@@ -66,15 +66,6 @@
     <ClCompile Include="Source\GameObject\Transformation.cpp">
       <Filter>Source\GameObject</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Graphics\D3DGame.cpp">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Graphics\Graphics.cpp">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Graphics\PipelineState.cpp">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </ClCompile>
     <ClCompile Include="Source\ImGui\imgui.cpp">
       <Filter>Source\ImGui</Filter>
     </ClCompile>
@@ -126,6 +117,18 @@
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp">
       <Filter>Source\Utility\IO</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Graphics\ShaderSet.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\D3DGame.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\Graphics.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\PipelineState.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\_DX11.h">
@@ -154,15 +157,6 @@
     </ClInclude>
     <ClInclude Include="Source\GameObject\Transformation.h">
       <Filter>Source\GameObject</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Graphics\D3DGame.h">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Graphics\Graphics.h">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Graphics\PipelineState.h">
-      <Filter>Source\Graphics\Shaders</Filter>
     </ClInclude>
     <ClInclude Include="Source\ImGui\imconfig.h">
       <Filter>Source\ImGui</Filter>
@@ -238,6 +232,18 @@
     </ClInclude>
     <ClInclude Include="Source\Utility\IO\IOHandler.h">
       <Filter>Source\Utility\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\ShaderSet.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\D3DGame.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Graphics.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\PipelineState.h">
+      <Filter>Source\Graphics</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -224,7 +224,7 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer() {
 	else {
 		if (vector<STRUCT>::size() != m_bufferSize)
 			createBuffer();
-		if (m_bufferSize != 0) {
+		else if (m_bufferSize != 0) {
 			GetDeviceContext()->UpdateSubresource(
 				Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, vector<STRUCT>::data(), 0, 0);
 		}

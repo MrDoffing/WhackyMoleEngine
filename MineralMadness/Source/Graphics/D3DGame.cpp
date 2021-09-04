@@ -6,18 +6,23 @@
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-	ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam);
-	if (Graphics::isImGuiInitilized()) {
+	if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
+		return true;
+
+	if (Graphics::IsImGuiInitilized()) {
 		ImGuiIO* io = &ImGui::GetIO();
 		if (io != nullptr && !io->WantCaptureKeyboard && !io->WantCaptureMouse)
-			if (IO::get()->handleWindowEvent(message, wParam, lParam))
-				return 0;
+			IO::get()->handleWindowEvent(message, wParam, lParam);
 	}
 
 	switch (message)
 	{
 	case WM_DESTROY:
 		PostQuitMessage(0);
+		break;
+	case WM_ACTIVATEAPP:
+		WinActivateApp event;
+		event.dispatch();
 		break;
 	}
 
@@ -26,8 +31,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
 {
-	LPCWSTR className = L"D3DApplication";
+	m_clientWidth = clientWidth;
+	m_clientHeight = clientHeight;
 
+	LPCWSTR className = L"D3DApplication";
 	// Define window style
 	WNDCLASS wc = { 0 };
 	wc.style = CS_OWNDC;
@@ -40,38 +47,10 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
 
 	// Create the window
-	// dwStyle = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE
 	bool showTopBorder = true;
 	HWND handle = CreateWindow(className, m_MainWndCaption.c_str(),
 		WS_OVERLAPPEDWINDOW, 0, 0, rc.right - rc.left,
 		rc.bottom - rc.top, nullptr, nullptr, nullptr, nullptr);
-
-
-
-	//WNDCLASSEX wcex = { 0 };
-	//wcex.cbSize = sizeof(WNDCLASSEX);
-	//wcex.style = CS_HREDRAW | CS_VREDRAW;
-	//wcex.lpfnWndProc = WndProc;
-	//wcex.hInstance = hInstance;
-	//wcex.lpszClassName = L"D3DApplication";
-	//if (!RegisterClassEx(&wcex))
-	//	ErrorLogger::logError("(D3DGame::initWindow) Failed registering window class");
-
-	//RECT rc = { 0, 0, clientWidth, clientHeight };
-	//AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
-
-	//HWND handle = CreateWindow(
-	//	L"D3DApplication",
-	//	m_MainWndCaption.c_str(),
-	//	WS_OVERLAPPEDWINDOW,
-	//	CW_USEDEFAULT,
-	//	CW_USEDEFAULT,
-	//	rc.right - rc.left,
-	//	rc.bottom - rc.top,
-	//	nullptr,
-	//	nullptr,
-	//	hInstance,
-	//	nullptr);
 
 	return handle;
 }
@@ -80,19 +59,7 @@ HWND D3DGame::getHandle() const {
 	return m_hMainWnd;
 }
 
-UINT D3DGame::getClientWidth() const
-{
-	return m_clientWidth;
-}
-
-UINT D3DGame::getClientHeight() const
-{
-	return m_clientHeight;
-}
-
 void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight) {
-	m_clientWidth = clientWidth;
-	m_clientHeight = clientHeight;
 	m_hMainWnd = initWindow(hInstance, clientWidth, clientHeight);
 
 	// Singelton Init
@@ -122,24 +89,15 @@ int D3DGame::run()
 			IO::get()->update();
 
 			/* -- Update -- */
-
-			/* -- Draw -- */
 			// start imgui frame
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
 
-			// draw
-			float4 blue(130.f / 255, 182.f / 255, 201.f / 255, 1);
-			float4 brown(134.f / 255, 84.f / 255, 57.f / 255, 1);
-			float4 darkBrown(45.f / 255, 36.f / 255, 36.f / 255, 1);
-			Graphics::getInstance()->clearRenderTargetAndDepthBuffer(darkBrown);
+			imgui_changeSettings(); // remove if in the way
 
-			// IS NOT WORKING (NOT VISIBLE)
-			if (ImGui::Begin("TestWindow")) {
-				ImGui::Text("Hello World!");
-			}
-			ImGui::End();
+			/* -- Draw -- */
+			Graphics::getInstance()->frame(); // clear and bind render&depth target
 
 			// imgui assemble draw data
 			ImGui::Render();
@@ -156,21 +114,72 @@ void D3DGame::resizeWindow(UINT width, UINT height)
 {
 	m_clientWidth = width;
 	m_clientHeight = height;
-
 	Graphics::getInstance()->resize(width, height);
 }
 
 void D3DGame::onEvent(const Event* e)
 {
+	Graphics* g = Graphics::getInstance();
 	EventID id = e->getID();
 	if (WinResizeEvent::getEventID() == id) {
 		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
 		resizeWindow(v->width, v->height);
 	}
+	else if (WinModeBorderless::getEventID() == id) {
+		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Borderless, m_clientWidth, m_clientHeight);
+	}
+	else if (WinModeWindowed::getEventID() == id) {
+		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, m_clientWidth, m_clientHeight);
+	}
+	else if (WinModeFullscreen::getEventID() == id) {
+		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, m_clientWidth, m_clientHeight);
+	}
+	else if (WinActivateApp::getEventID() == id) {
+		// Alt+Tab, disables fullscreen in swapchain.
+		// When the application regains focus it should enable fullscreen again
+		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen && !g->isFullscreen())
+			g->setFullscreen(true);
+	}
+}
+
+void D3DGame::imgui_changeSettings()
+{
+	static int winWidth = Graphics::getInstance()->getScreenSize().x, winHeight = Graphics::getInstance()->getScreenSize().y;
+	if (ImGui::Begin("Window Settings")) {
+		XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
+		XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
+		ImGui::Text("Screen Size: %i %i", screenSize.x, screenSize.y);
+		ImGui::Text("Window Size: %i %i", windowSize.x, windowSize.y);
+		ImGui::InputInt("Width", &winWidth);
+		ImGui::InputInt("Height", &winHeight);
+		if (ImGui::Button("Resize")) {
+			WinResizeEvent event;
+			event.width = winWidth;
+			event.height = winHeight;
+			event.dispatch();
+		}
+		if (ImGui::Button("Fullscreen")) {
+			WinModeFullscreen event;
+			event.dispatch();
+		}
+		if (ImGui::Button("Borderless")) {
+			WinModeBorderless event;
+			event.dispatch();
+		}
+		if (ImGui::Button("Windowed")) {
+			WinModeWindowed event;
+			event.dispatch();
+		}
+	}
+	ImGui::End();
 }
 
 D3DGame::D3DGame() {
 	EventListener::attach<WinResizeEvent>();
+	EventListener::attach<WinModeBorderless>();
+	EventListener::attach<WinModeWindowed>();
+	EventListener::attach<WinModeFullscreen>();
+	EventListener::attach<WinActivateApp>();
 }
 
 D3DGame::~D3DGame() {

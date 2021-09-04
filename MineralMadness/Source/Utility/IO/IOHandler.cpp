@@ -92,36 +92,26 @@ void IO::update()
 
 bool IO::keyPressed(Keyboard::Keys key)
 {
-    if (imguiBlockKeyboard())
-        return false;
     return IO::get()->m_keyboard_tracker.IsKeyPressed(key);
 }
 
 bool IO::keyReleased(Keyboard::Keys key)
 {
-    if (imguiBlockKeyboard())
-        return false;
     return IO::get()->m_keyboard_tracker.IsKeyReleased(key);
 }
 
 bool IO::keyDown(Keyboard::Keys key)
 {
-    if (imguiBlockKeyboard())
-        return false;
     return IO::get()->m_keyboard_state.IsKeyDown(key);
 }
 
 bool IO::keyUp(Keyboard::Keys key)
 {
-    if (imguiBlockKeyboard())
-        return false;
     return IO::get()->m_keyboard_state.IsKeyUp(key);
 }
 
 bool IO::mousePressed(MouseButton btn)
 {
-    if (imguiBlockMouse())
-        return false;
     IO* io = IO::get();
     Mouse::ButtonStateTracker::ButtonState state;
     switch (btn) {
@@ -142,8 +132,6 @@ bool IO::mousePressed(MouseButton btn)
 
 bool IO::mouseReleased(MouseButton btn)
 {
-    if (imguiBlockMouse())
-        return false;
     IO* io = IO::get();
     Mouse::ButtonStateTracker::ButtonState state;
     switch (btn) {
@@ -164,8 +152,6 @@ bool IO::mouseReleased(MouseButton btn)
 
 bool IO::mouseDown(MouseButton btn)
 {
-    if (imguiBlockMouse())
-        return false;
     IO* io = IO::get();
     Mouse::ButtonStateTracker::ButtonState state;
     switch (btn) {
@@ -186,8 +172,6 @@ bool IO::mouseDown(MouseButton btn)
 
 bool IO::mouseUp(MouseButton btn)
 {
-    if (imguiBlockMouse())
-        return false;
     IO* io = IO::get();
     Mouse::ButtonStateTracker::ButtonState state;
     switch (btn) {
@@ -233,18 +217,6 @@ void IO::setMouseModeAbsolute()
     m_mouse_mode = Mouse::MODE_ABSOLUTE;
     m_mouse.get()->SetVisible(true);
     m_mouse.get()->SetMode(Mouse::MODE_ABSOLUTE);
-}
-
-bool IO::imguiBlockMouse()
-{
-    return false;
-    return ImGui::GetIO().WantCaptureMouse;
-}
-
-bool IO::imguiBlockKeyboard()
-{
-    return false;
-    return ImGui::GetIO().WantCaptureKeyboard;
 }
 
 IO::IO() {

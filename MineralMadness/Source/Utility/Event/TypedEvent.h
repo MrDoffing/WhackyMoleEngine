@@ -25,6 +25,6 @@ inline EventID TypedEvent<T>::getEventID()
 template<typename T>
 inline void TypedEvent<T>::dispatch()
 {
-	EventManager::getInstance()->dispatch<T>(this);
+	EventManager::getInstance()->dispatch(this);
 }
 
