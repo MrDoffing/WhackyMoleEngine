@@ -169,6 +169,7 @@
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
     <ClCompile Include="Source\Utility\SimpleDirectX.cpp" />
+    <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -205,6 +206,7 @@
     <ClInclude Include="Source\Utility\IO\IOHandler.h" />
     <ClInclude Include="Source\Utility\Profiler\Profiler.h" />
     <ClInclude Include="Source\Utility\SimpleDirectX.h" />
+    <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h" />
     <ClInclude Include="Source\Utility\Timer\Timer.h" />
     <ClInclude Include="Source\_DX11.h" />
     <ClInclude Include="Source\_ImGui.h" />

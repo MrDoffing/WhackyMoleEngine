@@ -46,6 +46,9 @@
     <Filter Include="Source\Utility\Event">
       <UniqueIdentifier>{5bf6ed1b-ec9f-46a2-a7b5-10ce6d278955}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Utility\ThreadPool">
+      <UniqueIdentifier>{f7760586-7433-4d96-ac40-a8fbedd228cf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp">
@@ -128,6 +131,9 @@
     </ClCompile>
     <ClCompile Include="Source\Graphics\PipelineState.cpp">
       <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp">
+      <Filter>Source\Utility\ThreadPool</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -244,6 +250,9 @@
     </ClInclude>
     <ClInclude Include="Source\Graphics\PipelineState.h">
       <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h">
+      <Filter>Source\Utility\ThreadPool</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
