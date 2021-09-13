@@ -49,6 +49,9 @@
     <Filter Include="Source\Utility\ThreadPool">
       <UniqueIdentifier>{f7760586-7433-4d96-ac40-a8fbedd228cf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Terrain">
+      <UniqueIdentifier>{961305d7-6f7d-4dbc-9228-da7d69ce5118}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp">
@@ -134,6 +137,9 @@
     </ClCompile>
     <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp">
       <Filter>Source\Utility\ThreadPool</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Terrain\MarchingCube.cpp">
+      <Filter>Source\Terrain</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -253,6 +259,9 @@
     </ClInclude>
     <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h">
       <Filter>Source\Utility\ThreadPool</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Terrain\MarchingCube.h">
+      <Filter>Source\Terrain</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
