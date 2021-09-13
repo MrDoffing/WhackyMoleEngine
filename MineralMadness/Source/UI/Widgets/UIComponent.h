@@ -20,7 +20,6 @@
 
 
 // TODO: 
-// 1. How is window and mouse coord stored?
 // - How do we deal with creating all the factories?
 // - Create events for everything UI related
 // - Intigrate all UI events into the engine
@@ -37,12 +36,12 @@ private:
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 
 	// Window size
-	float m_windowWidth;
-	float m_windowHeight;
+	UINT m_windowWidth;
+	UINT m_windowHeight;
 
 	// Mouse coordinates
-	unsigned int m_mouseX;
-	unsigned int m_mouseY;
+	UINT m_mouseX;
+	UINT m_mouseY;
 public:
 	UIComponent();
 	~UIComponent();

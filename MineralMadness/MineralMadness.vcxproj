@@ -147,6 +147,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Source\UI\Widgets\Slider.cpp" />
+    <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Checkbox.cpp" />
     <ClCompile Include="Source\Audio\AudioController.cpp" />
     <ClCompile Include="Source\GameObject\Drawable.cpp" />
     <ClCompile Include="Source\GameObject\GameObject.cpp" />
@@ -166,7 +169,7 @@
     <ClCompile Include="Source\ImGui\implot_items.cpp" />
     <ClCompile Include="Source\main.cpp" />
     <ClCompile Include="Source\UI\Widgets\UIComponent.cpp" />
-    <ClCompile Include="Source\UI\Widgets\UIText.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Text.cpp" />
     <ClCompile Include="Source\Utility\ErrorLogger\ErrorLogger.cpp" />
     <ClCompile Include="Source\Utility\Event\Event.cpp" />
     <ClCompile Include="Source\Utility\Event\EventImplementation.cpp" />
@@ -177,8 +180,13 @@
     <ClCompile Include="Source\Utility\SimpleDirectX.cpp" />
     <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Button.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\UI\Widgets\Slider.h" />
+    <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
+    <ClInclude Include="Source\UI\Widgets\Checkbox.h" />
     <ClInclude Include="Source\Audio\AudioController.h" />
     <ClInclude Include="Source\GameObject\Drawable.h" />
     <ClInclude Include="Source\GameObject\GameObject.h" />
@@ -200,7 +208,7 @@
     <ClInclude Include="Source\ImGui\imstb_textedit.h" />
     <ClInclude Include="Source\ImGui\imstb_truetype.h" />
     <ClInclude Include="Source\UI\Widgets\UIComponent.h" />
-    <ClInclude Include="Source\UI\Widgets\UIText.h" />
+    <ClInclude Include="Source\UI\Widgets\Text.h" />
     <ClInclude Include="Source\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h" />
     <ClInclude Include="Source\Utility\Event\Event.h" />
@@ -220,6 +228,8 @@
     <ClInclude Include="Source\_ImGui.h" />
     <ClInclude Include="Source\_Math.h" />
     <ClInclude Include="Source\_SimpleMath.h" />
+    <ClInclude Include="Source\UI\Widgets\Button.h" />
+    <ClInclude Include="Source\UI\Widgets\Image.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

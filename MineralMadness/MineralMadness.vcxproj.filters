@@ -147,7 +147,22 @@
     <ClCompile Include="Source\UI\Widgets\UIComponent.cpp">
       <Filter>Source\UI\Widgets</Filter>
     </ClCompile>
-    <ClCompile Include="Source\UI\Widgets\UIText.cpp">
+    <ClCompile Include="Source\UI\Widgets\Text.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Button.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Image.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Checkbox.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Slider.cpp">
       <Filter>Source\UI\Widgets</Filter>
     </ClCompile>
   </ItemGroup>
@@ -272,7 +287,22 @@
     <ClInclude Include="Source\UI\Widgets\UIComponent.h">
       <Filter>Source\UI\Widgets</Filter>
     </ClInclude>
-    <ClInclude Include="Source\UI\Widgets\UIText.h">
+    <ClInclude Include="Source\UI\Widgets\Text.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Button.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Image.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Checkbox.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Slider.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\DropDownSelection.h">
       <Filter>Source\UI\Widgets</Filter>
     </ClInclude>
   </ItemGroup>

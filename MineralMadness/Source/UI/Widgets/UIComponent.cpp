@@ -3,8 +3,8 @@
 
 UIComponent::UIComponent()
 {
-	m_windowWidth = 0.0f;
-	m_windowHeight = 0.0f;
+	m_windowWidth = 0u;
+	m_windowHeight = 0u;
 	m_mouseX = 0u;
 	m_mouseY = 0u;
 }
