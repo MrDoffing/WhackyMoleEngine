@@ -9,24 +9,20 @@ private:
 	Controls();
 	~Controls();
 
-	DirectX::Keyboard::Keys m_forward;
-	DirectX::Keyboard::Keys m_backward;
-	DirectX::Keyboard::Keys m_left;
-	DirectX::Keyboard::Keys m_right;
-	DirectX::Keyboard::Keys m_jump;
-	DirectX::Keyboard::Keys m_pause;
-
+	// Allows for multiple bindings per function and prepares for controller support
 	struct Function {
-		DirectX::Keyboard::Keys keyboardKey;
-		IO::MouseButton mouseButton;
+		DirectX::Keyboard::Keys m_keyboardKey;
+		IO::MouseButton m_mouseButton;
 	};
 
-	Function m_bindings[6];
+	static const int NR_OF_BINDINGS = 6;
+	Function m_bindings[NR_OF_BINDINGS];
 
 public:
 	// Singleton
 	static Controls* getInstance();
 	
+	// List of supported functions. Anything added here should also be added to the bindings list.
 	enum ControlFunction {
 		FORWARD, 
 		BACKWARD, 
@@ -40,6 +36,4 @@ public:
 	static bool controlReleased(ControlFunction function);
 	static bool controlDown(ControlFunction function);
 	static bool controlUp(ControlFunction function);
-
-	//const DirectX::Keyboard::Keys getKey(ControlFunction function);
 };
