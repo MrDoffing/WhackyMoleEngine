@@ -1,1 +1,1 @@
-#include "UIImage.h"
+#include "Image.h"
