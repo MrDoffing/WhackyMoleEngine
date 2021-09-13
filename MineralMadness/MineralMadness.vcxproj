@@ -120,6 +120,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -134,6 +136,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -161,6 +165,8 @@
     <ClCompile Include="Source\ImGui\implot.cpp" />
     <ClCompile Include="Source\ImGui\implot_items.cpp" />
     <ClCompile Include="Source\main.cpp" />
+    <ClCompile Include="Source\UI\Widgets\UIComponent.cpp" />
+    <ClCompile Include="Source\UI\Widgets\UIText.cpp" />
     <ClCompile Include="Source\Utility\ErrorLogger\ErrorLogger.cpp" />
     <ClCompile Include="Source\Utility\Event\Event.cpp" />
     <ClCompile Include="Source\Utility\Event\EventImplementation.cpp" />
@@ -193,6 +199,8 @@
     <ClInclude Include="Source\ImGui\imstb_rectpack.h" />
     <ClInclude Include="Source\ImGui\imstb_textedit.h" />
     <ClInclude Include="Source\ImGui\imstb_truetype.h" />
+    <ClInclude Include="Source\UI\Widgets\UIComponent.h" />
+    <ClInclude Include="Source\UI\Widgets\UIText.h" />
     <ClInclude Include="Source\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h" />
     <ClInclude Include="Source\Utility\Event\Event.h" />

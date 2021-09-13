@@ -7,8 +7,7 @@
 
 using namespace std;
 
-class IO
-{
+class IO {
 public:
 	enum MouseButton { LEFT, MIDDLE, RIGHT };
 private:
