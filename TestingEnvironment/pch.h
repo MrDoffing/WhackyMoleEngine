@@ -8,5 +8,8 @@
 #define PCH_H
 
 // add headers that you want to pre-compile here
+#include <d2d1.h>
+#include <d2d1helper.h>
+#include <dwrite.h>
 
 #endif //PCH_H
