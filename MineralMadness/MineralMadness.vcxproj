@@ -166,6 +166,7 @@
     <ClCompile Include="Source\Utility\Event\EventImplementation.cpp" />
     <ClCompile Include="Source\Utility\Event\EventListener.cpp" />
     <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
+    <ClCompile Include="Source\Utility\IO\Controls.cpp" />
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
     <ClCompile Include="Source\Utility\SimpleDirectX.cpp" />
@@ -203,6 +204,7 @@
     <ClInclude Include="Source\Utility\Event\TypedEvent.h" />
     <ClInclude Include="Source\Utility\filesystemHelper.h" />
     <ClInclude Include="Source\Utility\fstreamLib.h" />
+    <ClInclude Include="Source\Utility\IO\Controls.h" />
     <ClInclude Include="Source\Utility\IO\IOHandler.h" />
     <ClInclude Include="Source\Utility\Profiler\Profiler.h" />
     <ClInclude Include="Source\Utility\SimpleDirectX.h" />
