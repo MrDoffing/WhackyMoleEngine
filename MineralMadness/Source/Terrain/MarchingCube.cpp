@@ -1,11 +1,13 @@
 #include "MarchingCube.h"
+#include "MarchingCubeData.h"
 
 void MarchingCube::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
 	m_sizeZ = sizeZ;
-	m_terrainData = std::make_unique<float[]>(m_sizeX * m_sizeY * m_sizeZ);
+	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
+	m_terrainData = std::make_unique<float[]>(m_totalSize);
 }
 
 void MarchingCube::setTerrainPixel(int x, int y, int z, float value)
@@ -15,11 +17,80 @@ void MarchingCube::setTerrainPixel(int x, int y, int z, float value)
 
 float MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
-	return m_terrainData[x + y * m_sizeX + z * m_sizeX * m_sizeY];
+	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
+	if (index < m_totalSize)
+		return m_terrainData[index];
+	else
+		return 100;		// outside of texture will be air.
+}
+
+void MarchingCube::singleMarchCube(int x, int y, int z)
+{
+	float4 cubeCorners[8];	// corner with position in xyz and density value in w.
+	float tx, ty, tz;			// temp position coordinates
+
+	for (size_t i = 0; i < 8; i++)
+	{
+		tx = (int)roundf((x + MarchingCubeData::vertexOffset[i][0]) * m_cubeLength);
+		ty = (int)roundf((y + MarchingCubeData::vertexOffset[i][1]) * m_cubeLength);
+		tz = (int)roundf((z + MarchingCubeData::vertexOffset[i][2]) * m_cubeLength);
+		float value = getTerrainPixel(tx, ty, tz);
+		cubeCorners[i] = Vector4(tx, ty, tz, value);
+	}
+
+	// create index flag that identifies which corners are "inside" the surface
+	int cubeIndex = 0;
+	if (cubeCorners[0].w <= m_surfaceValue) { cubeIndex |= 1 << 0; }
+	if (cubeCorners[1].w <= m_surfaceValue) { cubeIndex |= 1 << 1; }
+	if (cubeCorners[2].w <= m_surfaceValue) { cubeIndex |= 1 << 2; }
+	if (cubeCorners[3].w <= m_surfaceValue) { cubeIndex |= 1 << 3; }
+	if (cubeCorners[4].w <= m_surfaceValue) { cubeIndex |= 1 << 4; }
+	if (cubeCorners[5].w <= m_surfaceValue) { cubeIndex |= 1 << 5; }
+	if (cubeCorners[6].w <= m_surfaceValue) { cubeIndex |= 1 << 6; }
+	if (cubeCorners[7].w <= m_surfaceValue) { cubeIndex |= 1 << 7; }
+
+	// Create the triangels. 
+	// triangleConnectionTable holds which edge points should be connected 
+	// to create triangles, index is -1 if there is no more triangles in cube. 
+	for (size_t i = 0; MarchingCubeData::triangleConnectionTable[cubeIndex][i] != -1; i += 3)
+	{
+		// Find 
+		int edgeIndex = MarchingCubeData::triangleConnectionTable[cubeIndex][i];
+		int a0 = MarchingCubeData::edgeConnection[edgeIndex][0];
+		int b0 = MarchingCubeData::edgeConnection[edgeIndex][1];
+
+		edgeIndex = MarchingCubeData::triangleConnectionTable[cubeIndex][i + 1];
+		int a1 = MarchingCubeData::edgeConnection[edgeIndex][0];
+		int b1 = MarchingCubeData::edgeConnection[edgeIndex][1];
+
+		edgeIndex = MarchingCubeData::triangleConnectionTable[cubeIndex][i + 2];
+		int a2 = MarchingCubeData::edgeConnection[edgeIndex][0];
+		int b2 = MarchingCubeData::edgeConnection[edgeIndex][1];
+
+		float3 tri[3];
+		tri[0] = MarchingCubeData::pointLerp(cubeCorners[a1], cubeCorners[b1], m_surfaceValue);
+		tri[1] = MarchingCubeData::pointLerp(cubeCorners[a0], cubeCorners[b0], m_surfaceValue);
+		tri[2] = MarchingCubeData::pointLerp(cubeCorners[a2], cubeCorners[b2], m_surfaceValue);
+
+		Vector3 norm;
+		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
+
+		for (int ip = 0; ip < 3; ip++)
+		{
+			m_verticeData.push_back(tri[ip]);
+			m_normalData.push_back(norm);
+		}
+	}
 }
 
 MarchingCube::MarchingCube()
 {
+	m_sizeX = 0;
+	m_sizeY = 0;
+	m_sizeZ = 0;
+	m_totalSize = 0;
+	m_surfaceValue = 0;
+	m_cubeLength = 1;
 }
 
 MarchingCube::~MarchingCube()
@@ -54,4 +125,28 @@ void MarchingCube::generateData_placeholderVersion(int sizeX, int sizeY, int siz
 			}
 		}
 	}
+}
+
+void MarchingCube::runMarchingCubes()
+{
+	int xCubeCount = m_sizeX / m_cubeLength;
+	int yCubeCount = m_sizeY / m_cubeLength;
+	int zCubeCount = m_sizeZ / m_cubeLength;
+
+	for (int iz = 0; iz < zCubeCount; iz++)
+	{
+		for (int iy = 0; iy < yCubeCount; iy++)
+		{
+			for (int ix = 0; ix < xCubeCount; ix++)
+			{
+				singleMarchCube(ix, iy, iz);
+			}
+		}
+	}
+
+	// todo: update mesh's data to new generated data.
+
+
+	m_verticeData.clear();
+	m_normalData.clear();
 }

@@ -141,6 +141,9 @@
     <ClCompile Include="Source\Terrain\MarchingCube.cpp">
       <Filter>Source\Terrain</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Terrain\MarchingCubeData.cpp">
+      <Filter>Source\Terrain</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\_DX11.h">
@@ -261,6 +264,9 @@
       <Filter>Source\Utility\ThreadPool</Filter>
     </ClInclude>
     <ClInclude Include="Source\Terrain\MarchingCube.h">
+      <Filter>Source\Terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Terrain\MarchingCubeData.h">
       <Filter>Source\Terrain</Filter>
     </ClInclude>
   </ItemGroup>
