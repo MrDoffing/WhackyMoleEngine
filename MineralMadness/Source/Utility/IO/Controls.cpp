@@ -9,13 +9,23 @@ Controls::Controls()
 	m_bindings[ControlFunction::LEFT].m_keyboardKey = Keyboard::Keys::A;
 	m_bindings[ControlFunction::RIGHT].m_keyboardKey = Keyboard::Keys::D;
 	m_bindings[ControlFunction::JUMP].m_keyboardKey = Keyboard::Keys::Space;
+	m_bindings[ControlFunction::GRAPPLE].m_keyboardKey = Keyboard::Keys::E;
+	m_bindings[ControlFunction::THROW].m_keyboardKey = Keyboard::Keys(-1);
+	m_bindings[ControlFunction::DIG].m_keyboardKey = Keyboard::Keys(-1);
+	m_bindings[ControlFunction::SCAN].m_keyboardKey = Keyboard::Keys::Q;
+	m_bindings[ControlFunction::INTERACT].m_keyboardKey = Keyboard::Keys::F;
 	m_bindings[ControlFunction::PAUSE].m_keyboardKey = Keyboard::Keys::Escape;
 
-	m_bindings[ControlFunction::FORWARD].m_mouseButton = IO::MouseButton::LEFT;
-	m_bindings[ControlFunction::BACKWARD].m_mouseButton = IO::MouseButton::RIGHT;
+	m_bindings[ControlFunction::FORWARD].m_mouseButton = IO::MouseButton(-1);
+	m_bindings[ControlFunction::BACKWARD].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::LEFT].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::RIGHT].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::JUMP].m_mouseButton = IO::MouseButton(-1);
+	m_bindings[ControlFunction::GRAPPLE].m_mouseButton = IO::MouseButton(-1);
+	m_bindings[ControlFunction::THROW].m_mouseButton = IO::MouseButton::RIGHT;
+	m_bindings[ControlFunction::DIG].m_mouseButton = IO::MouseButton::LEFT;
+	m_bindings[ControlFunction::SCAN].m_mouseButton = IO::MouseButton(-1);
+	m_bindings[ControlFunction::INTERACT].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
 }
 

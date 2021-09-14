@@ -15,7 +15,7 @@ private:
 		IO::MouseButton m_mouseButton;
 	};
 
-	static const int NR_OF_BINDINGS = 6;
+	static const int NR_OF_BINDINGS = 11;
 	Function m_bindings[NR_OF_BINDINGS];
 
 public:
@@ -24,11 +24,16 @@ public:
 	
 	// List of supported functions. Anything added here should also be added to the bindings list.
 	enum ControlFunction {
-		FORWARD, 
-		BACKWARD, 
-		LEFT, 
-		RIGHT, 
-		JUMP, 
+		FORWARD,
+		BACKWARD,
+		LEFT,
+		RIGHT,
+		JUMP,
+		GRAPPLE,
+		THROW,
+		DIG,
+		SCAN,
+		INTERACT,
 		PAUSE
 	};
 
