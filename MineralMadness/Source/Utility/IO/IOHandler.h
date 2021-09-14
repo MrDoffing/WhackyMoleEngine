@@ -26,7 +26,7 @@ private:
 
 	IO();
 public:
-	enum MouseButton { LEFT, MIDDLE, RIGHT };
+	enum MouseButton { LEFT, MIDDLE, RIGHT, BUTTON1, BUTTON2 };
 
 	static IO* get();
 
@@ -61,6 +61,11 @@ public:
 	static int scrollWheel();
 
 	static XMINT2 mouseMovement();
+
+	// Checks if any keyboard key is pressed and returns the first one it finds.
+	static Keyboard::Keys checkKeyPress();
+	// Checks if any mouse button is pressed and returns the first one it finds.
+	static IO::MouseButton checkMousePress();
 
 	const Mouse::Mode getMouseMode();
 	void setMouseModeRelative();

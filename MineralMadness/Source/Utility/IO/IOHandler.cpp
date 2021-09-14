@@ -126,6 +126,12 @@ bool IO::mousePressed(MouseButton btn)
 	case MIDDLE:
 		state = io->m_mouseTracker.middleButton;
 		break;
+	case BUTTON1:
+		state = io->m_mouseTracker.xButton1;
+		break;
+	case BUTTON2:
+		state = io->m_mouseTracker.xButton2;
+		break;
 	default:
 		return false;
 	}
@@ -146,6 +152,12 @@ bool IO::mouseReleased(MouseButton btn)
 		break;
 	case MIDDLE:
 		state = io->m_mouseTracker.middleButton;
+		break;
+	case BUTTON1:
+		state = io->m_mouseTracker.xButton1;
+		break;
+	case BUTTON2:
+		state = io->m_mouseTracker.xButton2;
 		break;
 	default:
 		return false;
@@ -168,6 +180,12 @@ bool IO::mouseDown(MouseButton btn)
 	case MIDDLE:
 		state = io->m_mouseTracker.middleButton;
 		break;
+	case BUTTON1:
+		state = io->m_mouseTracker.xButton1;
+		break;
+	case BUTTON2:
+		state = io->m_mouseTracker.xButton2;
+		break;
 	default:
 		return false;
 	}
@@ -189,6 +207,12 @@ bool IO::mouseUp(MouseButton btn)
 	case MIDDLE:
 		state = io->m_mouseTracker.middleButton;
 		break;
+	case BUTTON1:
+		state = io->m_mouseTracker.xButton1;
+		break;
+	case BUTTON2:
+		state = io->m_mouseTracker.xButton2;
+		break;
 	default:
 		return false;
 	}
@@ -203,6 +227,33 @@ int IO::scrollWheel()
 XMINT2 IO::mouseMovement()
 {
 	return IO::get()->m_mouseMovement;
+}
+
+Keyboard::Keys IO::checkKeyPress()
+{
+	// Go through each of the keys and see if any are pressed
+	for (unsigned char i = 10; i < 0xff; i++)
+	{
+		// Return whenever a pressed key is found. 0x9 (tab) caused issues for some reason and is therefore excluded.
+		if (m_this.keyPressed(Keyboard::Keys(i)) && i != 0x9) 
+		{
+			return Keyboard::Keys(i);
+		}
+	}
+	return Keyboard::Keys(-1);
+}
+
+IO::MouseButton IO::checkMousePress()
+{
+	// Go through each of the mouse buttons and see if any are pressed
+	for (int i = 0; i <= 4; i++)
+	{
+		if (m_this.mousePressed(IO::MouseButton(i)))
+		{
+			return IO::MouseButton(i);
+		}
+	}
+	return IO::MouseButton(-1);
 }
 
 const Mouse::Mode IO::getMouseMode()
