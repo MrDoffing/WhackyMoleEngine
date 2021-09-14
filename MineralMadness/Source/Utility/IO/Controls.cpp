@@ -62,3 +62,13 @@ bool Controls::controlUp(ControlFunction function)
 	return in->keyUp(m_this.m_bindings[function].m_keyboardKey) || in->mouseUp(m_this.m_bindings[function].m_mouseButton);
 }
 
+void Controls::reMapControl(ControlFunction function, Keyboard::Keys keyboardKey)
+{
+	m_this.m_bindings[function].m_keyboardKey = keyboardKey;
+}
+
+void Controls::reMapControl(ControlFunction function, IO::MouseButton mouseButton)
+{
+	m_this.m_bindings[function].m_mouseButton = mouseButton;
+}
+

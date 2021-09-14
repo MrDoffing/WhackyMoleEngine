@@ -37,7 +37,7 @@ public:
 		PAUSE
 	};
 
-	// Returns true once when buton is pressed
+	// Returns true once when button is pressed
 	static bool controlPressed(ControlFunction function);
 	// Returns true once when button is released
 	static bool controlReleased(ControlFunction function);
@@ -45,4 +45,7 @@ public:
 	static bool controlDown(ControlFunction function);
 	// Returns true continously while button is not pressed
 	static bool controlUp(ControlFunction function);
+
+	static void reMapControl(ControlFunction function, Keyboard::Keys keyboardKey);
+	static void reMapControl(ControlFunction function, IO::MouseButton mouseButton);
 };
