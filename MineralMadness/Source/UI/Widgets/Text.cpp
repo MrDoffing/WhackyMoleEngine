@@ -1,43 +1,57 @@
 #include "Text.h"
 
-Text::Text() noexcept
+Text::Text(D2D1_RECT_F textPosition, std::wstring text, std::wstring font, float size, UINT32 hexColor, float opacity, DWRITE_TEXT_ALIGNMENT alignment) noexcept
 {
-	m_textFactory->GetSystemFontCollection(&m_textFont, false);
+	this->m_textBox = textPosition;
+	this->m_text = text;
+	this->m_textColor = hexColor;
+	this->m_textOpacity = opacity;
 
-	m_textFactory->CreateTextFormat(
-		L"Tenika",
+	m_textFactory->GetSystemFontCollection(&m_textFont, false);									// For fetching the font from the system
+	this->m_textFactory->CreateTextFormat(														// For creating the format the text object will use
+		font.c_str(),
 		m_textFont.Get(),
 		DWRITE_FONT_WEIGHT_REGULAR,
 		DWRITE_FONT_STYLE_NORMAL,
 		DWRITE_FONT_STRETCH_NORMAL,
-		30.0f,
+		size,
 		L"en-us",
 		&m_textFormat
 	);
 
-	m_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	m_textFormat->SetTextAlignment(alignment);
 }
 
+// For changing the text,
+// useful in case you wanted to change the text after interacting with something.
 void Text::setText(std::wstring text)
 {
 	this->m_text = text;
 }
 
+// Sometimes it is good to be able to get the textBox,
+// in case you want to create objects relative to it.
 D2D1_RECT_F Text::getTextBox() const
 {
 	return m_textBox;
 }
 
+// For now we currently do not have scalable UI,
+// This will be fixed at a later stage and will happen in this function.
 void Text::update()
 {
 	m_textBox = D2D1::RectF(
-		left,
-		top,
-		right,
-		bottom
+		this->m_textBox.left,
+		this->m_textBox.top,
+		this->m_textBox.right,
+		this->m_textBox.bottom
 	);
 }
 
+// To render works by first setting the color and opacity,
+// Then the text object needs to know the position, format and length before it can render.
+// Important to note is that everything is bound to the renderTarget using pointers.
+// This will later allow reusing of pointers!
 void Text::render()
 {
 	this->beginFrame();

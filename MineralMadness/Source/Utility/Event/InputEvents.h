@@ -41,6 +41,6 @@ struct MouseMovementAbsoluteEvent : TypedEvent<MouseMovementAbsoluteEvent> {
 };
 
 // Mouse event for fetching relative mouse coordinates
-struct MouseMovementRekativeEvent : TypedEvent<MouseMovementRekativeEvent> {
+struct MouseMovementRecativeEvent : TypedEvent<MouseMovementRecativeEvent> {
 	//where mouse currently is in pixels
 };

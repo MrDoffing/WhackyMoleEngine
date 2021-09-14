@@ -31,30 +31,31 @@ void UIComponent::onEvent(const Event* e)
 	}
 }
 
+// For now everything is being added to the UI component,
+// Which means all widgets will have everything.
+// This is only temporaly.
+// A lot of things will be moved away from here later,
+// once the manager and all widgets are in place.
 UIComponent::UIComponent() noexcept
 {
 	// From the event system we want to have:
 	// - all factories and render target
 	// - the current screen resolution
-	// - the mouse movement
-	// - possible mouse clicks
-	EventListener::attach<WinResizeEvent>();
-	//EventBuss::Get().AddListener(this, EventType::DelegateDXEvent);
-	//EventBuss::Get().AddListener(this, EventType::DelegateResolutionEvent);
-	//EventBuss::Get().AddListener(this, EventType::DelegateMouseCoordsEvent);
+	//EventListener::attach<MouseMovementAbsoluteEvent>();
+	//EventListener::attach<MouseScrollWheelEvent>();
+	//EventListener::attach<MousePressEvent>();
 
 
 	// So these are things we would like to only create once,
 	// They are also dependent on the swap chain, otherwise I will not get the corrent frame
-
 	// The 2D factory
-	D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
+	//D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
 
 	// The text factory
-	DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
+	//DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
 
 	// To create the 2D rendertarget
-	m_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
+	//m_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
 
 	D2D1_RENDER_TARGET_PROPERTIES props =
 		D2D1::RenderTargetProperties(
@@ -62,7 +63,7 @@ UIComponent::UIComponent() noexcept
 			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
 		);
 
-	m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_renderTarget);
+	//m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_renderTarget);
 
 	//----------------------------
 	m_windowWidth = 0u;
@@ -73,5 +74,7 @@ UIComponent::UIComponent() noexcept
 
 UIComponent::~UIComponent()
 {
-
+	//EventListener::detach<MouseMovementAbsoluteEvent>();
+	//EventListener::detach<MouseScrollWheelEvent>();
+	//EventListener::detach<MousePressEvent>();
 }
