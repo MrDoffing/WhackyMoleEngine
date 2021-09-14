@@ -5,14 +5,14 @@ struct WinResizeEvent : TypedEvent<WinResizeEvent> {
 	UINT width, height;
 };
 
-struct WinModeWindowed : TypedEvent<WinModeWindowed> {
+struct WinModeWindowedEvent : TypedEvent<WinModeWindowedEvent> {
 };
 
-struct WinModeBorderless : TypedEvent<WinModeBorderless> {
+struct WinModeBorderlessEvent : TypedEvent<WinModeBorderlessEvent> {
 };
 
-struct WinModeFullscreen : TypedEvent<WinModeFullscreen> {
+struct WinModeFullscreenEvent : TypedEvent<WinModeFullscreenEvent> {
 };
 
-struct WinActivateApp : TypedEvent<WinActivateApp> {
+struct WinActivateAppEvent : TypedEvent<WinActivateAppEvent> {
 };

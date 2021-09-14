@@ -46,10 +46,9 @@ Microsoft::WRL::ComPtr<ID3D11Buffer> DrawableObject::getMatrixBuffer() { return 
 bool DrawableObject::isVisible() const { return m_visible; }
 void DrawableObject::setVisibility(bool state) { m_visible = state; }
 void DrawableObject::updateMatrixBuffer(const float4x4& matrix) {
-	ModelMatrix data;
-	data.matWorld = matrix.Transpose();
-	data.matInvTraWorld = matrix.Invert(); // double transposes negates each other
-	m_cbuffer_matrix.update(data);
+	m_cbuffer_matrix.matWorld = matrix.Transpose();
+	m_cbuffer_matrix.matInvTraWorld = matrix.Invert(); // double transposes negates each other
+	m_cbuffer_matrix.updateBuffer();
 }
 
 // void Drawable::push() {

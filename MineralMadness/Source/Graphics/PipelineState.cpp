@@ -4,8 +4,9 @@
 PipelineState::PipelineState() {
 }
 
-void PipelineState::setRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> RTV) {
-	m_renderTargetView = RTV;
+void PipelineState::addRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> RTV)
+{
+	m_renderTargetViews.push_back(RTV);
 }
 
 void PipelineState::setDepthStencilView(Microsoft::WRL::ComPtr<ID3D11DepthStencilView> DSV) {
@@ -115,14 +116,14 @@ void PipelineState::setPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY topology) {
 	m_primitiveTopology = topology;
 }
 
-//void PipelineState::setShader(ShaderSet& shaderSet) {
-//	m_inputLayout = shaderSet.getInputLayout();
-//	m_shader_vertex = shaderSet.getVertexShader();
-//	m_shader_hull.Reset();	 // ShaderSet dont manage this
-//	m_shader_domain.Reset(); // ShaderSet dont manage this
-//	m_shader_geometry = shaderSet.getGeometryShader();
-//	m_shader_pixel = shaderSet.getPixelShader();
-//}
+void PipelineState::setShader(ShaderSet& shaderSet) {
+	m_inputLayout = shaderSet.getInputLayout();
+	m_shader_vertex = shaderSet.getVertexShader();
+	m_shader_hull.Reset();	 // ShaderSet dont manage this
+	m_shader_domain.Reset(); // ShaderSet dont manage this
+	m_shader_geometry = shaderSet.getGeometryShader();
+	m_shader_pixel = shaderSet.getPixelShader();
+}
 
 void PipelineState::setBlendState(
 	Microsoft::WRL::ComPtr<ID3D11BlendState> blendState, float blendFactor[4], UINT sampleMask) {
@@ -144,8 +145,12 @@ void PipelineState::bind() {
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
+	UINT renderTargetCount = min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
+	ID3D11RenderTargetView* rtvs[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT] = { nullptr };
+	for (size_t i = 0; i < renderTargetCount; i++)
+		rtvs[i] = m_renderTargetViews[i].Get();
 	deviceContext->OMSetRenderTargets(
-		1, m_renderTargetView.GetAddressOf(), m_depthStencilView.Get());
+		renderTargetCount, rtvs, m_depthStencilView.Get());
 
 	// viewports
 	deviceContext->RSSetViewports(1, &m_viewport);
@@ -191,10 +196,14 @@ void PipelineState::bind(PipelineState& previousState) {
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
-	if (m_renderTargetView.Get() != previousState.m_renderTargetView.Get() ||
-		m_depthStencilView.Get() != previousState.m_depthStencilView.Get())
+	if (m_renderTargetViews != previousState.m_renderTargetViews) {
+		UINT renderTargetCount = min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
+		ID3D11RenderTargetView* rtvs[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT] = { nullptr };
+		for (size_t i = 0; i < renderTargetCount; i++)
+			rtvs[i] = m_renderTargetViews[i].Get();
 		deviceContext->OMSetRenderTargets(
-			1, m_renderTargetView.GetAddressOf(), m_depthStencilView.Get());
+			renderTargetCount, rtvs, m_depthStencilView.Get());
+	}
 
 	// viewports
 	if (m_viewport != previousState.m_viewport)
@@ -251,3 +260,11 @@ void PipelineState::bind(PipelineState& previousState) {
 }
 
 void SortablePipelineInstance::setAlphaSortFactor(float sortFactor) { m_sortFactor = sortFactor; }
+
+string toString(PipelineStage stage)
+{
+	string strs[PipelineStage::NrOfStages] = {
+		"Vertex", "Hull","Domain","Geometry", "Fragment"
+	};
+	return strs[(int)stage];
+}

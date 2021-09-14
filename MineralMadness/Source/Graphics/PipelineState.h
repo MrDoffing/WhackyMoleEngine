@@ -1,5 +1,5 @@
 #pragma once
-//#include "ShaderSet.h"
+#include "ShaderSet.h"
 #include "SimpleDirectX.h"
 #include <CommonStates.h>
 
@@ -24,10 +24,12 @@ enum PipelineStage {
 	Stage_Fragment,
 	NrOfStages
 };
+string toString(PipelineStage stage);
+
 enum PipelineStateIdentifier {
-	State_Vertex_Shadow,
-	State_Model_Material,
-	State_Terrain_Color,
+	State_Test,
+	State_Shadow,
+	State_Model,
 	NrOfStates
 };
 
@@ -99,7 +101,7 @@ class PipelineState {
 public:
 	// Render Target (Standard? May use custom render targets)
 	// (D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT)
-	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_renderTargetView;
+	vector<Microsoft::WRL::ComPtr<ID3D11RenderTargetView>> m_renderTargetViews;
 
 	// Depth On/Off (Standard?)
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthStencilView;
@@ -163,41 +165,30 @@ public:
 
 	// -- Helper Functions --
 
-	/*  */
-	void setRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> RTV);
+	void addRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> RTV);
 
-	/*  */
 	void setDepthStencilView(Microsoft::WRL::ComPtr<ID3D11DepthStencilView> DSV);
 
-	/*  */
 	void setViewport(D3D11_VIEWPORT viewport);
 
-	/*  */
 	void setSamplerState(
 		UINT slot, Microsoft::WRL::ComPtr<ID3D11SamplerState> sampler, PipelineStage stage);
 
-	/*  */
 	void setConstantBuffer(
 		UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> cbuffer, PipelineStage stage);
 
-	/*  */
 	void setShaderResourceView(
 		UINT slot, Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> SRV, PipelineStage stage);
 
-	/* Defines primitive topology used for bound vertex buffer */
 	void setPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY topology);
 
-	/* Sets inputlayout and VS, HS, DS, GS and PS shaders contained in the ShaderSet class */
-	//void setShader(ShaderSet& shaderSet);
+	void setShader(ShaderSet& shaderSet);
 
-	/*  */
 	void setBlendState(Microsoft::WRL::ComPtr<ID3D11BlendState> blendState, float blendFactor[4],
 		UINT sampleMask = 0xffffffff);
 
-	/*  */
 	void setDepthState(Microsoft::WRL::ComPtr<ID3D11DepthStencilState> depthState);
 
-	/*  */
 	void setRasterizerState(Microsoft::WRL::ComPtr<ID3D11RasterizerState> rasterizerState);
 
 public:
