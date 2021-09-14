@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "IOHandler.h"
 
 IO IO::m_this;

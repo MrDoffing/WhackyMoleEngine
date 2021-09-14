@@ -1,7 +1,4 @@
 #pragma once
-#include <Windows.h>
-#include "_DX11.h"
-#include <string>
 
 using namespace std;
 

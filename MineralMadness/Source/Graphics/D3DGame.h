@@ -1,9 +1,4 @@
 #pragma once
-#include <windows.h>
-#include <WRL/client.h>
-#include "_DX11.h"
-#include "_SimpleMath.h"
-#include "_ImGui.h"
 #include "Timer.h"
 #include "Events.h"
 #include "IOHandler.h"

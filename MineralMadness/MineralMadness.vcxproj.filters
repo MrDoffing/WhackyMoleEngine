@@ -129,6 +129,9 @@
     <ClCompile Include="Source\Graphics\PipelineState.cpp">
       <Filter>Source\Graphics</Filter>
     </ClCompile>
+    <ClCompile Include="Source\pch.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\_DX11.h">
@@ -244,6 +247,9 @@
     </ClInclude>
     <ClInclude Include="Source\Graphics\PipelineState.h">
       <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\pch.h">
+      <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
