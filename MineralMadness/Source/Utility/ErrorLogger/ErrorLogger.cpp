@@ -1,6 +1,5 @@
+#include "pch.h"
 #include "ErrorLogger.h"
-#include <comdef.h>
-#include <codecvt>
 
 ErrorLogger ErrorLogger::m_this;
 

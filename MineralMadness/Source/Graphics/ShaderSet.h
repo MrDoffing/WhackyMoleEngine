@@ -1,5 +1,4 @@
 #pragma once
-#include <iostream>
 #include "SimpleDirectX.h"
 
 #define SHADERPATH "Source/Graphics/Shaders/"

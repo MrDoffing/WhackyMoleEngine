@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "SimpleDirectX.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"

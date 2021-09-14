@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Identifier.h"
 
 int Identifier::s_idCounter;
