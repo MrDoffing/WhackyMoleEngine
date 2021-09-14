@@ -21,7 +21,6 @@
 
 
 // TODO: 
-// - How do we deal with creating all the factories?
 // - Create events for everything UI related
 // - Intigrate all UI events into the engine
 class UIComponent : EventListener {
@@ -49,6 +48,8 @@ protected:
 	// Mandatory render functions as requried by direct2D
 	void beginFrame();
 	void endFrame();
+
+	void onEvent(const Event* e);
 public:
 	UIComponent() noexcept;
 	virtual ~UIComponent();

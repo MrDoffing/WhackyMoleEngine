@@ -172,7 +172,6 @@
     <ClCompile Include="Source\UI\Widgets\Text.cpp" />
     <ClCompile Include="Source\Utility\ErrorLogger\ErrorLogger.cpp" />
     <ClCompile Include="Source\Utility\Event\Event.cpp" />
-    <ClCompile Include="Source\Utility\Event\EventImplementation.cpp" />
     <ClCompile Include="Source\Utility\Event\EventListener.cpp" />
     <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
@@ -184,6 +183,7 @@
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Utility\Event\InputEvents.h" />
     <ClInclude Include="Source\UI\Widgets\Slider.h" />
     <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
     <ClInclude Include="Source\UI\Widgets\Checkbox.h" />
@@ -212,7 +212,6 @@
     <ClInclude Include="Source\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h" />
     <ClInclude Include="Source\Utility\Event\Event.h" />
-    <ClInclude Include="Source\Utility\Event\EventImplementation.h" />
     <ClInclude Include="Source\Utility\Event\EventListener.h" />
     <ClInclude Include="Source\Utility\Event\EventManager.h" />
     <ClInclude Include="Source\Utility\Event\Events.h" />
@@ -230,6 +229,8 @@
     <ClInclude Include="Source\_SimpleMath.h" />
     <ClInclude Include="Source\UI\Widgets\Button.h" />
     <ClInclude Include="Source\UI\Widgets\Image.h" />
+    <ClInclude Include="Source\Utility\Event\UIEvents.h" />
+    <ClInclude Include="Source\Utility\Event\WindowEvents.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

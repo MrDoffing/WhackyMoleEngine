@@ -11,8 +11,7 @@
 #include "SimpleDirectX.h"
 #include "ShaderSet.h"
 
-class D3DGame : EventListener
-{
+class D3DGame : EventListener {
 private:
 	// --- PRIVATE VARIABLES ---
 	// Window

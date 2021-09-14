@@ -114,9 +114,6 @@
     <ClCompile Include="Source\Utility\Event\Event.cpp">
       <Filter>Source\Utility\Event</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Utility\Event\EventImplementation.cpp">
-      <Filter>Source\Utility\Event</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Utility\Event\EventListener.cpp">
       <Filter>Source\Utility\Event</Filter>
     </ClCompile>
@@ -245,9 +242,6 @@
     <ClInclude Include="Source\Utility\Event\Event.h">
       <Filter>Source\Utility\Event</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Utility\Event\EventImplementation.h">
-      <Filter>Source\Utility\Event</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Utility\Event\EventListener.h">
       <Filter>Source\Utility\Event</Filter>
     </ClInclude>
@@ -304,6 +298,15 @@
     </ClInclude>
     <ClInclude Include="Source\UI\Widgets\DropDownSelection.h">
       <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\WindowEvents.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\InputEvents.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\UIEvents.h">
+      <Filter>Source\Utility\Event</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

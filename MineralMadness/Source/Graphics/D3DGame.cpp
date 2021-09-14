@@ -21,7 +21,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		PostQuitMessage(0);
 		break;
 	case WM_ACTIVATEAPP:
-		WinActivateApp event;
+		WinActivateAppEvent event;
 		event.dispatch();
 		break;
 	}
@@ -125,16 +125,16 @@ void D3DGame::onEvent(const Event* e)
 		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
 		resizeWindow(v->width, v->height);
 	}
-	else if (WinModeBorderless::getEventID() == id) {
+	else if (WinModeBorderlessEvent::getEventID() == id) {
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Borderless, m_clientWidth, m_clientHeight);
 	}
-	else if (WinModeWindowed::getEventID() == id) {
+	else if (WinModeWindowedEvent::getEventID() == id) {
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, m_clientWidth, m_clientHeight);
 	}
-	else if (WinModeFullscreen::getEventID() == id) {
+	else if (WinModeFullscreenEvent::getEventID() == id) {
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, m_clientWidth, m_clientHeight);
 	}
-	else if (WinActivateApp::getEventID() == id) {
+	else if (WinActivateAppEvent::getEventID() == id) {
 		// Alt+Tab, disables fullscreen in swapchain.
 		// When the application regains focus it should enable fullscreen again
 		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen && !g->isFullscreen())
@@ -159,15 +159,15 @@ void D3DGame::imgui_changeSettings()
 			event.dispatch();
 		}
 		if (ImGui::Button("Fullscreen")) {
-			WinModeFullscreen event;
+			WinModeFullscreenEvent event;
 			event.dispatch();
 		}
 		if (ImGui::Button("Borderless")) {
-			WinModeBorderless event;
+			WinModeBorderlessEvent event;
 			event.dispatch();
 		}
 		if (ImGui::Button("Windowed")) {
-			WinModeWindowed event;
+			WinModeWindowedEvent event;
 			event.dispatch();
 		}
 	}
@@ -176,10 +176,10 @@ void D3DGame::imgui_changeSettings()
 
 D3DGame::D3DGame() {
 	EventListener::attach<WinResizeEvent>();
-	EventListener::attach<WinModeBorderless>();
-	EventListener::attach<WinModeWindowed>();
-	EventListener::attach<WinModeFullscreen>();
-	EventListener::attach<WinActivateApp>();
+	EventListener::attach<WinModeBorderlessEvent>();
+	EventListener::attach<WinModeWindowedEvent>();
+	EventListener::attach<WinModeFullscreenEvent>();
+	EventListener::attach<WinActivateAppEvent>();
 }
 
 D3DGame::~D3DGame() {
