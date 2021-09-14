@@ -151,6 +151,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Source\UI\Widgets\Slider.cpp" />
+    <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Checkbox.cpp" />
     <ClCompile Include="Source\Audio\AudioController.cpp" />
     <ClCompile Include="Source\GameObject\Drawable.cpp" />
     <ClCompile Include="Source\GameObject\GameObject.cpp" />
@@ -287,17 +290,25 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
       </PrecompiledHeaderFile>
     </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\UIComponent.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Text.cpp" />
     <ClCompile Include="Source\Utility\ErrorLogger\ErrorLogger.cpp" />
     <ClCompile Include="Source\Utility\Event\Event.cpp" />
-    <ClCompile Include="Source\Utility\Event\EventImplementation.cpp" />
     <ClCompile Include="Source\Utility\Event\EventListener.cpp" />
     <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
     <ClCompile Include="Source\Utility\SimpleDirectX.cpp" />
+    <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Button.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Utility\Event\InputEvents.h" />
+    <ClInclude Include="Source\UI\Widgets\Slider.h" />
+    <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
+    <ClInclude Include="Source\UI\Widgets\Checkbox.h" />
     <ClInclude Include="Source\Audio\AudioController.h" />
     <ClInclude Include="Source\GameObject\Drawable.h" />
     <ClInclude Include="Source\GameObject\GameObject.h" />
@@ -318,11 +329,12 @@
     <ClInclude Include="Source\ImGui\imstb_rectpack.h" />
     <ClInclude Include="Source\ImGui\imstb_textedit.h" />
     <ClInclude Include="Source\ImGui\imstb_truetype.h" />
+    <ClInclude Include="Source\UI\Widgets\UIComponent.h" />
+    <ClInclude Include="Source\UI\Widgets\Text.h" />
     <ClInclude Include="Source\pch.h" />
     <ClInclude Include="Source\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h" />
     <ClInclude Include="Source\Utility\Event\Event.h" />
-    <ClInclude Include="Source\Utility\Event\EventImplementation.h" />
     <ClInclude Include="Source\Utility\Event\EventListener.h" />
     <ClInclude Include="Source\Utility\Event\EventManager.h" />
     <ClInclude Include="Source\Utility\Event\Events.h" />
@@ -332,14 +344,61 @@
     <ClInclude Include="Source\Utility\IO\IOHandler.h" />
     <ClInclude Include="Source\Utility\Profiler\Profiler.h" />
     <ClInclude Include="Source\Utility\SimpleDirectX.h" />
+    <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h" />
     <ClInclude Include="Source\Utility\Timer\Timer.h" />
     <ClInclude Include="Source\_DX11.h" />
     <ClInclude Include="Source\_ImGui.h" />
     <ClInclude Include="Source\_Math.h" />
     <ClInclude Include="Source\_SimpleMath.h" />
+    <ClInclude Include="Source\UI\Widgets\Button.h" />
+    <ClInclude Include="Source\UI\Widgets\Image.h" />
+    <ClInclude Include="Source\Utility\Event\UIEvents.h" />
+    <ClInclude Include="Source\Utility\Event\WindowEvents.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

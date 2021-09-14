@@ -22,9 +22,9 @@ protected:
 	DrawableObject();
 
 	/* Help functions when drawing */
-	void VSBindMatrix(const float4x4& matrix, size_t register_slot = 0);
-	void GSBindMatrix(const float4x4& matrix, size_t register_slot = 0);
-	void PSBindMatrix(const float4x4& matrix, size_t register_slot = 0);
+	void VSBindMatrix(const float4x4& matrix, UINT register_slot = 0);
+	void GSBindMatrix(const float4x4& matrix, UINT register_slot = 0);
+	void PSBindMatrix(const float4x4& matrix, UINT register_slot = 0);
 	void updateMatrixBuffer(const float4x4& matrix);
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getMatrixBuffer();
 

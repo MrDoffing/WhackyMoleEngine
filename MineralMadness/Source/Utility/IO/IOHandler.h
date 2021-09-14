@@ -1,9 +1,9 @@
 #pragma once
+#include "Events.h"
 
 using namespace std;
 
-class IO
-{
+class IO {
 public:
 	enum MouseButton { LEFT, MIDDLE, RIGHT };
 private:

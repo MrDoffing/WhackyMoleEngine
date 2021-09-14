@@ -1,5 +1,8 @@
 #pragma once
 #include "Windows.h"
+#include "PipelineState.h"
+#include "ShaderSet.h"
+#include "SimpleDirectX.h"
 
 using namespace std;
 
@@ -7,10 +10,11 @@ enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
 class Graphics
 {
-private:
-	// --- PRIVATE VARIABLES
+private: // --- PRIVATE VARIABLES ---
+
 	static Graphics m_this;
-	HWND m_handlePtr;
+	HWND m_handlePtr; // Window Handle
+	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
 
 	// DirectX Resources
 	Microsoft::WRL::ComPtr<ID3D11Device> m_device;
@@ -19,12 +23,46 @@ private:
 	Microsoft::WRL::ComPtr<IDXGISwapChain> m_swapChain;
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
+
+	enum DeferredResource {
+		Deferred_Albedo = 0,
+		Deferred_Normal = 1,
+		Deferred_Specular = 2,
+		Deferred_ViewPosition = 3,
+		Deferred_Refraction = 4,
+		NrOfDeferredViews = 5
+	};
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
+	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
+
 	D3D11_VIEWPORT m_viewport;
 
+	// Basic resources and Post-Processing
 	unique_ptr<CommonStates> m_commonStates;
 	unique_ptr<BasicPostProcess> m_bpostProcess;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthDefaultAndStencilWrite;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead;
 
-	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
+	// Pipeline Rendering Data
+	bool m_updatePipelineStates = true;
+	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
+	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
+	vector<shared_ptr<PipelineInstance>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+
+	// Deferred Rendering
+	ShaderSet m_shader_deferred;
+
+	// Other Resources
+	ConstantBuffer<float4> m_cbuffer_screenSize;
+	VertexBuffer<float2> m_vbuffer_quad;
+	ShaderSet m_shader_pasteSRV;
+
+	// Testing
+	// ...
+
+	// Settings
+	bool m_vsync = false;
+	DeferredResource m_renderingOverview = (DeferredResource)-1;
 
 	// ImGui
 	ImGuiContext* ctx = nullptr;
@@ -35,20 +73,41 @@ private:
 	HRESULT createDirect3DContext(HWND wndHandle);
 	HRESULT createBackBuffer(IDXGISwapChain* swapChain);
 	void createDepthBuffer(IDXGISwapChain* swapChain);
+	void createDeferredViews(IDXGISwapChain* swapChain);
+	void createDepthStencilStates();
+	void createResources();
 
 	void initImGui(HWND handle);
 	void freeImGui();
 
-private:
+	/* Helper functions for drawing */
+	void drawDeferredStepTwo();
+	void drawPipelineInstances(vector<shared_ptr<PipelineInstance>>& instances);
+	void filterPipelineInstances(vector<shared_ptr<PipelineInstance>>& instances);
+	void clearRenderingResources(float4 color);
+
+	// --- Rendering Setup ---
+	/* Create shaders for pipeline states */
+	void createShaders();
+	/* Recreates pipeline states (Should be called when pipeline resources are recreated) */
+	void updatePipelineStates();
+
+	/* Transform deferred stage enum to string */
+	string toString(DeferredResource dr);
+
+private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
 	friend class D3DGame; // D3DGame class may use private functions
 
 	void initilize(HWND handle);
 
-	// Window settings
+	// --- Window settings ---
 	/* Resizes swapchain and recreates back buffer and depth buffer */
 	void resize(UINT width, UINT height);
-	/*  */
+	/* 
+	* General method for switching screen mode. 
+	* 'width' and 'height' parameters sets screen size but may be overrided by method. 
+	*/
 	void setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height);
 	/* Returns current screen mode */
 	ScreenMode getScreenMode() const;
@@ -61,13 +120,21 @@ private:
 	/* Changes window to windowed style */
 	bool SetWindowStyle_Windowed(HWND handle);
 
-	// Rendering
-	void clearRenderTargetAndDepthBuffer(float4 color);
-	void frame();
+	// --- Rendering ---
+	/* Clears back buffer, depthstencil buffer and all deferred views */
+	void newFrame();
+	/* Swap the backbuffer */
 	void present();
+	/* Binds and draws all pipeline states and instances. First step in deferred rendering. */
+	void drawPipelineStates();
+	/* Binds back buffer, depth buffer and default viewport */
+	void bindBackAndDepthBuffer();
 
-public:
-	// --- PUBLIC FUNCTIONS
+	// --- Debugging ---
+	/* Displays imgui window for changing rendering settings */
+	void imgui_properties();
+
+public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
 	static ID3D11DeviceContext* getDeviceContext();
@@ -79,6 +146,17 @@ public:
 	XMINT2 getWindowSize() const;
 	/* Return windows client width and height (windows drawing area) */
 	XMINT2 getClientSize() const;
+
+	// Rendering
+	/* Push draw instance to rendering system as shadow */
+	void pushPipelineInstance_Shadow(shared_ptr<PipelineInstance>& instance);
+	/* Push draw instance to rendering system as opaque */
+	void pushPipelineInstance_Opaque(shared_ptr<PipelineInstance>& instance);
+	/* Push draw instance to rendering system as alpha */
+	void pushPipelineInstance_Alpha(shared_ptr<SortablePipelineInstance>& instance);
+
+	/* Draws input SRV directly to the backbuffer */
+	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);
 
 	~Graphics();
 };

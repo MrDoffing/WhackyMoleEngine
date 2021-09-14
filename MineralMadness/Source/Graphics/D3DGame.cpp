@@ -10,7 +10,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
 		return true;
 
-	if (Graphics::IsImGuiInitilized()) {
+	if (Graphics::IsImGuiInitilized()) 
+	{
 		ImGuiIO* io = &ImGui::GetIO();
 		if (io != nullptr && !io->WantCaptureKeyboard && !io->WantCaptureMouse)
 			IO::get()->handleWindowEvent(message, wParam, lParam);
@@ -22,7 +23,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		PostQuitMessage(0);
 		break;
 	case WM_ACTIVATEAPP:
-		WinActivateApp event;
+		WinActivateAppEvent event;
 		event.dispatch();
 		break;
 	}
@@ -44,7 +45,7 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	wc.lpszClassName = className;
 	RegisterClass(&wc);
 
-	RECT rc = { 0, 0, clientWidth, clientHeight };
+	RECT rc = { 0, 0, (LONG)clientWidth, (LONG)clientHeight };
 	AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
 
 	// Create the window
@@ -56,17 +57,20 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	return handle;
 }
 
-HWND D3DGame::getHandle() const {
+HWND D3DGame::getHandle() const 
+{
 	return m_hMainWnd;
 }
 
-void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight) {
+void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight) 
+{
+	ErrorLogger::initilize();
+
 	m_hMainWnd = initWindow(hInstance, clientWidth, clientHeight);
 
 	// Singelton Init
-	Graphics::getInstance()->initilize(m_hMainWnd);
 	IO::get()->initilize(m_hMainWnd);
-	ErrorLogger::initilize();
+	Graphics::getInstance()->initilize(m_hMainWnd);
 }
 
 int D3DGame::run()
@@ -75,14 +79,17 @@ int D3DGame::run()
 
 	m_timer.reset();
 
-	while (msg.message != WM_QUIT) {
+	while (msg.message != WM_QUIT) 
+	{
 		// Handle Messages
-		if (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) {
+		if (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) 
+		{
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
 		// Game Loop
-		else {
+		else 
+		{
 			m_timer.update();
 			double dt = m_timer.getDt();
 
@@ -95,11 +102,14 @@ int D3DGame::run()
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
 
-			imgui_changeSettings(); // remove if in the way
+			imgui_properties(); // remove if in the way
+			Graphics::getInstance()->imgui_properties(); // remove if in the way
 
 			/* -- Draw -- */
-			Graphics::getInstance()->frame(); // clear and bind render&depth target
+			Graphics::getInstance()->newFrame();
+			Graphics::getInstance()->drawPipelineStates();
 
+			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
 			// imgui assemble draw data
 			ImGui::Render();
 			// imgui Render Draw data
@@ -122,20 +132,25 @@ void D3DGame::onEvent(const Event* e)
 {
 	Graphics* g = Graphics::getInstance();
 	EventID id = e->getID();
-	if (WinResizeEvent::getEventID() == id) {
+	if (WinResizeEvent::getEventID() == id) 
+	{
 		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
 		resizeWindow(v->width, v->height);
 	}
-	else if (WinModeBorderless::getEventID() == id) {
+	else if (WinModeBorderlessEvent::getEventID() == id) 
+	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Borderless, m_clientWidth, m_clientHeight);
 	}
-	else if (WinModeWindowed::getEventID() == id) {
+	else if (WinModeWindowedEvent::getEventID() == id) 
+	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, m_clientWidth, m_clientHeight);
 	}
-	else if (WinModeFullscreen::getEventID() == id) {
+	else if (WinModeFullscreenEvent::getEventID() == id) 
+	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, m_clientWidth, m_clientHeight);
 	}
-	else if (WinActivateApp::getEventID() == id) {
+	else if (WinActivateAppEvent::getEventID() == id) 
+	{
 		// Alt+Tab, disables fullscreen in swapchain.
 		// When the application regains focus it should enable fullscreen again
 		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen && !g->isFullscreen())
@@ -143,45 +158,50 @@ void D3DGame::onEvent(const Event* e)
 	}
 }
 
-void D3DGame::imgui_changeSettings()
+void D3DGame::imgui_properties()
 {
 	static int winWidth = Graphics::getInstance()->getScreenSize().x, winHeight = Graphics::getInstance()->getScreenSize().y;
-	if (ImGui::Begin("Window Settings")) {
+	if (ImGui::Begin("Window Settings")) 
+	{
 		XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
 		XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
 		ImGui::Text("Screen Size: %i %i", screenSize.x, screenSize.y);
 		ImGui::Text("Window Size: %i %i", windowSize.x, windowSize.y);
 		ImGui::InputInt("Width", &winWidth);
 		ImGui::InputInt("Height", &winHeight);
-		if (ImGui::Button("Resize")) {
+		if (ImGui::Button("Resize")) 
+		{
 			WinResizeEvent event;
 			event.width = winWidth;
 			event.height = winHeight;
 			event.dispatch();
 		}
-		if (ImGui::Button("Fullscreen")) {
-			WinModeFullscreen event;
+		if (ImGui::Button("Fullscreen")) 
+		{
+			WinModeFullscreenEvent event;
 			event.dispatch();
 		}
-		if (ImGui::Button("Borderless")) {
-			WinModeBorderless event;
+		if (ImGui::Button("Borderless")) 
+		{
+			WinModeBorderlessEvent event;
 			event.dispatch();
 		}
-		if (ImGui::Button("Windowed")) {
-			WinModeWindowed event;
+		if (ImGui::Button("Windowed")) 
+		{
+			WinModeWindowedEvent event;
 			event.dispatch();
 		}
 	}
 	ImGui::End();
 }
 
-D3DGame::D3DGame() {
+D3DGame::D3DGame() 
+{
 	EventListener::attach<WinResizeEvent>();
-	EventListener::attach<WinModeBorderless>();
-	EventListener::attach<WinModeWindowed>();
-	EventListener::attach<WinModeFullscreen>();
-	EventListener::attach<WinActivateApp>();
+	EventListener::attach<WinModeBorderlessEvent>();
+	EventListener::attach<WinModeWindowedEvent>();
+	EventListener::attach<WinModeFullscreenEvent>();
+	EventListener::attach<WinActivateAppEvent>();
 }
 
-D3DGame::~D3DGame() {
-}
+D3DGame::~D3DGame() { }
