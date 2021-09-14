@@ -18,11 +18,6 @@
 // It keeps track of the window size, mouse position and more. 
 // It's purpose is the be the commmon ground between all widgets, preventing code repetition.
 // If a new widget class had to be created it would have to be based on this class.
-
-
-// TODO: 
-// - Create events for everything UI related
-// - Intigrate all UI events into the engine
 class UIComponent : EventListener {
 protected:
 	// What we will render to

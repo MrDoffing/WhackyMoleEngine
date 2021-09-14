@@ -38,14 +38,6 @@ void UIComponent::onEvent(const Event* e)
 // once the manager and all widgets are in place.
 UIComponent::UIComponent() noexcept
 {
-	// From the event system we want to have:
-	// - all factories and render target
-	// - the current screen resolution
-	//EventListener::attach<MouseMovementAbsoluteEvent>();
-	//EventListener::attach<MouseScrollWheelEvent>();
-	//EventListener::attach<MousePressEvent>();
-
-
 	// So these are things we would like to only create once,
 	// They are also dependent on the swap chain, otherwise I will not get the corrent frame
 	// The 2D factory
@@ -64,7 +56,6 @@ UIComponent::UIComponent() noexcept
 		);
 
 	//m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_renderTarget);
-
 	//----------------------------
 	m_windowWidth = 0u;
 	m_windowHeight = 0u;
@@ -74,7 +65,5 @@ UIComponent::UIComponent() noexcept
 
 UIComponent::~UIComponent()
 {
-	//EventListener::detach<MouseMovementAbsoluteEvent>();
-	//EventListener::detach<MouseScrollWheelEvent>();
-	//EventListener::detach<MousePressEvent>();
+
 }

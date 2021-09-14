@@ -16,7 +16,5 @@ struct WinModeBorderlessEvent : TypedEvent<WinModeBorderlessEvent> {
 struct WinModeFullscreenEvent : TypedEvent<WinModeFullscreenEvent> {
 };
 
-
-// Event for?
 struct WinActivateAppEvent : TypedEvent<WinActivateAppEvent> {
 };
