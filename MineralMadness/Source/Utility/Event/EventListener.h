@@ -20,7 +20,6 @@ public:
 	~EventListener();
 };
 
-
 template<typename T>
 inline void EventListener::attach()
 {
@@ -38,7 +37,7 @@ template<typename T>
 inline void EventListener::detach()
 {
 	// update local listening mask
-	EventID id = T::getID();
+	EventID id = T::getEventID();
 	if (id >= m_bitMask.size())
 		return;
 	m_bitMask[id] = false;
