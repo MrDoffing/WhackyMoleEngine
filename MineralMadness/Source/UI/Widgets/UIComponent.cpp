@@ -1,4 +1,4 @@
-//#include "pch.h"
+#include "pch.h"
 #include "UIComponent.h"
 
 void UIComponent::createBrush(UINT32 hexColor, float opacity)

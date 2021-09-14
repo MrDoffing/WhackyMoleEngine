@@ -1,6 +1,5 @@
 #pragma once
 #include "UIComponent.h"
-#include <string>
 
 // This is the text UI component.
 // This class is used for creating all type of text objects.

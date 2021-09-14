@@ -1,17 +1,5 @@
 #pragma once
-#include "..\..\Utility\Event\Events.h"
-
-// We do not want this here, we want it in the pch.h file, but we currently do not have a working one
-// For 2D rendering
-#include <d2d1.h>
-#include <d2d1helper.h>
-#include <dwrite.h>
-// For smart pointers
-#include <wrl.h>
-// For keeping track of input
-#include <Keyboard.h>
-#include <Mouse.h>
-
+#include "Events.h"
 
 
 // This is the starting class for all widgets used for the UI!

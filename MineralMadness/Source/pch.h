@@ -12,12 +12,22 @@
 #include <CommonStates.h>
 #include <PostProcess.h>
 #include <WRL/client.h>
+#include <wrl.h>
 #include <comdef.h>
 #include <codecvt>
 #include <hidusage.h>
 #include <Audio.h>
 #include <Keyboard.h>
 #include <Mouse.h>
+#include <condition_variable>
+#include <functional>
+#include <future>
+#include <mutex>
+#include <queue>
+#include <thread>
+#include <d2d1.h>
+#include <d2d1helper.h>
+#include <dwrite.h>
 
 #include "_DX11.h"
 #include "_ImGui.h"
