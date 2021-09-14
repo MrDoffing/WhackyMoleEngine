@@ -37,8 +37,12 @@ public:
 		PAUSE
 	};
 
+	// Returns true once when buton is pressed
 	static bool controlPressed(ControlFunction function);
+	// Returns true once when button is released
 	static bool controlReleased(ControlFunction function);
+	// Returns true continously while button is pressed
 	static bool controlDown(ControlFunction function);
+	// Returns true continously while button is not pressed
 	static bool controlUp(ControlFunction function);
 };

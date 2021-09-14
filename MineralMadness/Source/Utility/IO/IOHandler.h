@@ -32,23 +32,30 @@ public:
 
 	bool handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam);
 
-	/* Handle mouse related events (currently only mouse movement) */
+	// Handle mouse related events (currently only mouse movement)
 	void event_mouseInput(RAWMOUSE mouse_event);
-	/* Reset accumulated events */
+	// Reset accumulated events
 	void event_frameReset();
 
 	void initilize(HWND hwnd);
-
 	void update();
 
+	// Returns true once when key is pressed
 	static bool keyPressed(Keyboard::Keys key);
+	// Returns true once when key is released
 	static bool keyReleased(Keyboard::Keys key);
+	// Returns true continously while key is pressed
 	static bool keyDown(Keyboard::Keys key);
+	// Returns true continously while key is not pressed
 	static bool keyUp(Keyboard::Keys key);
 
+	// Returns true once when button is pressed
 	static bool mousePressed(MouseButton btn);
+	// Returns true once when button is released
 	static bool mouseReleased(MouseButton btn);
+	// Returns true continously while button is pressed
 	static bool mouseDown(MouseButton btn);
+	// Returns true continously while button is not pressed
 	static bool mouseUp(MouseButton btn);
 
 	static int scrollWheel();
