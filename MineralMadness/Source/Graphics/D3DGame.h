@@ -16,7 +16,7 @@ class D3DGame : EventListener
 private: // --- PRIVATE VARIABLES ---
 
 	// Window
-	HWND m_hMainWnd; // main window handle
+	HWND m_hMainWnd = nullptr; // main window handle
 	UINT m_clientWidth = 0, m_clientHeight = 0;
 	std::wstring m_MainWndCaption = L"Mineral Madness";
 

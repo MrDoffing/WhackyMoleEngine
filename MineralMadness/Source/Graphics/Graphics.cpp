@@ -47,8 +47,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 
 	// set viewport
 	m_swapChain->GetDesc(&scd);
-	m_viewport.Width = scd.BufferDesc.Width;
-	m_viewport.Height = scd.BufferDesc.Height;
+	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
+	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
@@ -77,6 +77,8 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 
 	if (backBuffer != nullptr)
 		backBuffer->Release();
+	
+	return rtFlag;
 }
 
 void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
@@ -355,8 +357,8 @@ void Graphics::resize(UINT width, UINT height)
 	createDeferredViews(m_swapChain.Get());
 	m_updatePipelineStates = true;
 
-	m_cbuffer_screenSize.x = width;
-	m_cbuffer_screenSize.y = height;
+	m_cbuffer_screenSize.x = (float)width;
+	m_cbuffer_screenSize.y = (float)height;
 	m_cbuffer_screenSize.updateBuffer();
 }
 

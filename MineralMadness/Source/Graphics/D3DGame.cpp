@@ -44,7 +44,7 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	wc.lpszClassName = className;
 	RegisterClass(&wc);
 
-	RECT rc = { 0, 0, clientWidth, clientHeight };
+	RECT rc = { 0, 0, (LONG)clientWidth, (LONG)clientHeight };
 	AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
 
 	// Create the window

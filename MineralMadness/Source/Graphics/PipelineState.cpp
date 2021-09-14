@@ -145,7 +145,7 @@ void PipelineState::bind() {
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
-	UINT renderTargetCount = min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
+	UINT renderTargetCount = (UINT)min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
 	ID3D11RenderTargetView* rtvs[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT] = { nullptr };
 	for (size_t i = 0; i < renderTargetCount; i++)
 		rtvs[i] = m_renderTargetViews[i].Get();
@@ -197,7 +197,7 @@ void PipelineState::bind(PipelineState& previousState) {
 
 	// RenderTarget & DepthStencilView
 	if (m_renderTargetViews != previousState.m_renderTargetViews) {
-		UINT renderTargetCount = min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
+		UINT renderTargetCount = (UINT)min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
 		ID3D11RenderTargetView* rtvs[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT] = { nullptr };
 		for (size_t i = 0; i < renderTargetCount; i++)
 			rtvs[i] = m_renderTargetViews[i].Get();

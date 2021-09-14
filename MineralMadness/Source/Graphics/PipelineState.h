@@ -17,20 +17,20 @@ template <typename STRUCT> struct ResourceRegister {
 
 enum RenderingSection { ShadowRendering, OpaqueRendering, AlphaRendering, NrOfRenderingSections };
 enum PipelineStage {
-	Stage_Vertex,
-	Stage_Hull,
-	Stage_Domain,
-	Stage_Geometry,
-	Stage_Fragment,
-	NrOfStages
+	Stage_Vertex = 0,
+	Stage_Hull = 1,
+	Stage_Domain = 2,
+	Stage_Geometry = 3,
+	Stage_Fragment = 4,
+	NrOfStages = 5
 };
 string toString(PipelineStage stage);
 
 enum PipelineStateIdentifier {
-	State_Test,
-	State_Shadow,
-	State_Model,
-	NrOfStates
+	State_Test = 0,
+	State_Shadow = 1,
+	State_Model = 2,
+	NrOfStates = 3
 };
 
 static void PipeBindSamplerResource(

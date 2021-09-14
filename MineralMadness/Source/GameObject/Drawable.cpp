@@ -28,17 +28,17 @@ void DrawableObject::draw(const float4x4& matrix) {
 
 DrawableObject::DrawableObject() { m_cbuffer_matrix.init(); }
 
-void DrawableObject::VSBindMatrix(const float4x4& matrix, size_t register_slot) {
+void DrawableObject::VSBindMatrix(const float4x4& matrix, UINT register_slot) {
 	updateMatrixBuffer(matrix);
 	m_cbuffer_matrix.bindVS(register_slot);
 }
 
-void DrawableObject::GSBindMatrix(const float4x4& matrix, size_t register_slot) {
+void DrawableObject::GSBindMatrix(const float4x4& matrix, UINT register_slot) {
 	updateMatrixBuffer(matrix);
 	m_cbuffer_matrix.bindGS(register_slot);
 }
 
-void DrawableObject::PSBindMatrix(const float4x4& matrix, size_t register_slot) {
+void DrawableObject::PSBindMatrix(const float4x4& matrix, UINT register_slot) {
 	updateMatrixBuffer(matrix);
 	m_cbuffer_matrix.bindPS(register_slot);
 }
