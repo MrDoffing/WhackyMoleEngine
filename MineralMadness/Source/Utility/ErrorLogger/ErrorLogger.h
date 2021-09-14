@@ -1,9 +1,4 @@
 #pragma once
-#include <Windows.h>
-#include <iostream>
-#include <memory>
-#include <string>
-#include "_SimpleMath.h"
 
 using namespace std;
 

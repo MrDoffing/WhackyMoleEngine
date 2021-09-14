@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Text.h"
 
 Text::Text(D2D1_RECT_F textPosition, std::wstring text, std::wstring font, float size, UINT32 hexColor, float opacity, DWRITE_TEXT_ALIGNMENT alignment) noexcept
