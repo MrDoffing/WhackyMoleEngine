@@ -13,8 +13,8 @@
 
 class D3DGame : EventListener
 {
-private: // --- PRIVATE VARIABLES ---
-
+private:
+	// --- PRIVATE VARIABLES ---
 	// Window
 	HWND m_hMainWnd = nullptr; // main window handle
 	UINT m_clientWidth = 0, m_clientHeight = 0;
