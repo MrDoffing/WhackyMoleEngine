@@ -1,9 +1,5 @@
 #pragma once
-#include <iostream>
-#include "_DX11.h"
-#include "_SimpleMath.h"
-#include <Keyboard.h>
-#include <Mouse.h>
+#include "Events.h"
 
 using namespace std;
 

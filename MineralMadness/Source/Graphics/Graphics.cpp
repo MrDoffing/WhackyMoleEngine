@@ -1,5 +1,7 @@
+#include "pch.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
+#include "Profiler.h"
 
 Graphics Graphics::m_this;
 
@@ -35,13 +37,19 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	if (FAILED(hr))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
 
+	// create shaders
+	createShaders();
+
 	// create resources
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
+	createDeferredViews(m_swapChain.Get());
+	createDepthStencilStates();
 
 	// set viewport
-	m_viewport.Width = scd.BufferDesc.Width;
-	m_viewport.Height = scd.BufferDesc.Height;
+	m_swapChain->GetDesc(&scd);
+	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
+	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
@@ -54,20 +62,24 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 {
 	ID3D11Texture2D* backBuffer = nullptr;
 	HRESULT bFlag = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&backBuffer);
-	if (FAILED(bFlag)) {
+	if (FAILED(bFlag))
+	{
 		ErrorLogger::logError("(D3DGame::createBackBuffer) Failed to get back buffer.", bFlag);
 		return bFlag;
-	};
+	}
 
 	HRESULT rtFlag =
 		m_device->CreateRenderTargetView(backBuffer, NULL, m_backbufferRTV.GetAddressOf());
-	if (FAILED(rtFlag)) {
+	if (FAILED(rtFlag))
+	{
 		ErrorLogger::logError("(D3DGame::createBackBuffer) Failed to create back buffer.", bFlag);
 		return rtFlag;
-	};
+	}
 
 	if (backBuffer != nullptr)
 		backBuffer->Release();
+	
+	return rtFlag;
 }
 
 void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
@@ -81,29 +93,29 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 	DeStDesc.Height = scd.BufferDesc.Height;
 	DeStDesc.ArraySize = 1;
 	DeStDesc.MipLevels = 1;
-	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_D32_FLOAT;
+	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_D24_UNORM_S8_UINT;
 	DeStDesc.Usage = D3D11_USAGE::D3D11_USAGE_DEFAULT;
 	DeStDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
 	DeStDesc.CPUAccessFlags = 0;
 	DeStDesc.MiscFlags = 0;
 	DeStDesc.SampleDesc = scd.SampleDesc; // same as swapChain
-	ID3D11Texture2D* tex = 0;
-	HRESULT res = m_device->CreateTexture2D(&DeStDesc, 0, &tex);
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex;
+	HRESULT res = m_device->CreateTexture2D(&DeStDesc, 0, tex.ReleaseAndGetAddressOf());
 	if (FAILED(res))
-		ErrorLogger::logError("(D3DGame::createDepthBuffer) Failed creating depth texture2D!", res);
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth texture2D!", res);
 
 	// depth stencil
 	D3D11_DEPTH_STENCIL_VIEW_DESC viewDesc;
 	ZeroMemory(&viewDesc, sizeof(D3D11_DEPTH_STENCIL_VIEW_DESC));
-	viewDesc.Format = DXGI_FORMAT_D32_FLOAT;
+	viewDesc.Format = DeStDesc.Format;
 	viewDesc.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
 	viewDesc.Flags = 0;
 	viewDesc.Texture2D.MipSlice = 0;
-	HRESULT hr2 = m_device->CreateDepthStencilView(tex, &viewDesc, m_depthBufferDSV.GetAddressOf());
+	HRESULT hr2 = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.GetAddressOf());
 	if (FAILED(hr2))
-		ErrorLogger::logError("(D3DGame::createDepthBuffer) Failed creating depth stencil view!", hr2);
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view!", hr2);
 
-	tex->Release();
+	tex.Reset();
 }
 
 void Graphics::initImGui(HWND handle)
@@ -111,7 +123,6 @@ void Graphics::initImGui(HWND handle)
 	IMGUI_CHECKVERSION();
 	ctx = ImGui::CreateContext();
 	//ImPlot::CreateContext();
-	//ImGui::SetCurrentContext(ctx);
 	ImGuiIO& io = ImGui::GetIO();
 	ImGui_ImplWin32_Init(handle);
 	ImGui_ImplDX11_Init(m_device.Get(), m_deviceContext.Get());
@@ -125,6 +136,12 @@ void Graphics::freeImGui()
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext(ctx);
 	//ImPlot::DestroyContext();
+}
+
+void Graphics::bindBackAndDepthBuffer()
+{
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
 }
 
 Graphics* Graphics::getInstance()
@@ -162,15 +179,34 @@ ScreenMode Graphics::getScreenMode() const
 	return m_screenMode;
 }
 
-XMINT2 Graphics::getScreenSize() const {
-	if (m_swapChain.Get() == nullptr) {
+void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
+{
+	DXGI_SWAP_CHAIN_DESC scd;
+	swapChain->GetDesc(&scd);
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[i], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[i], tex2D);
+	}
+}
+
+XMINT2 Graphics::getScreenSize() const
+{
+	if (m_swapChain.Get() == nullptr)
+	{
 		ErrorLogger::logError("(Graphics::getScreenSize) Tried fetching screen size with uninitialized swapchain!");
 		return XMINT2();
 	}
 
 	DXGI_SWAP_CHAIN_DESC scd;
 	HRESULT hr = m_swapChain->GetDesc(&scd);
-	if (FAILED(hr)) {
+	if (FAILED(hr))
+	{
 		ErrorLogger::logError("(Graphics::getScreenSize) Failed fetching screen size in swapchain!");
 		return XMINT2();
 	}
@@ -179,16 +215,58 @@ XMINT2 Graphics::getScreenSize() const {
 
 XMINT2 Graphics::getWindowSize() const {
 	RECT rect;
-	if (!GetWindowRect(m_handlePtr, &rect)) {
+	if (!GetWindowRect(m_handlePtr, &rect))
+	{
 		ErrorLogger::logError("(Graphics::getWindowSize) Failed fetching window size!");
 		return XMINT2();
 	}
 	return XMINT2(rect.right - rect.left, rect.bottom - rect.top);
 }
 
-XMINT2 Graphics::getClientSize() const {
+void Graphics::drawPipelineInstances(vector<shared_ptr<PipelineInstance>>& instances)
+{
+	PipelineInstance* previousInstance = nullptr;
+	PipelineState* previousState = nullptr;
+
+	PipelineStateIdentifier stateID = (PipelineStateIdentifier)-1;
+	for (size_t i = 0; i < instances.size(); i++)
+	{
+		if (stateID != instances[i]->m_stateIdentifier)
+		{
+			stateID = instances[i]->m_stateIdentifier;
+			if (previousState == nullptr)
+				m_pipelineStates[(int)stateID].bind();
+			else
+				m_pipelineStates[(int)stateID].bind(*previousState);
+			previousState = &m_pipelineStates[(int)stateID];
+		}
+		if (previousInstance == nullptr)
+			instances[i]->bind();
+		else
+			instances[i]->bind(*previousInstance);
+		instances[i]->call();
+		instances[i]->m_draw = false;
+		previousInstance = instances[i].get();
+	}
+}
+
+void Graphics::filterPipelineInstances(vector<shared_ptr<PipelineInstance>>& instances)
+{
+	for (size_t i = 0; i < instances.size(); i++)
+	{
+		if (!instances[i]->m_draw)
+		{
+			instances[i]->m_bound = false;
+			instances.erase(instances.begin() + i);
+		}
+	}
+}
+
+XMINT2 Graphics::getClientSize() const
+{
 	RECT rect;
-	if (!GetClientRect(m_handlePtr, &rect)) {
+	if (!GetClientRect(m_handlePtr, &rect))
+	{
 		ErrorLogger::logError("(Graphics::getClientSize) Failed fetching window size!");
 		return XMINT2();
 	}
@@ -217,6 +295,31 @@ bool Graphics::isFullscreen() const
 bool Graphics::IsImGuiInitilized()
 {
 	return getInstance()->m_imguiInitilized;
+}
+
+void Graphics::imgui_properties()
+{
+	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::Checkbox("VSync", &m_vsync);
+		string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
+		ImGui::SetNextItemWidth(120);
+		if (ImGui::BeginCombo("Deferred View", preview.c_str()))
+		{
+			for (size_t i = 0; i < DeferredResource::NrOfDeferredViews + 1; i++)
+			{
+				string title = (i == DeferredResource::NrOfDeferredViews ? "Deferred" : toString((DeferredResource)i));
+				bool selected = (i == DeferredResource::NrOfDeferredViews ? m_renderingOverview == -1 : m_renderingOverview == i);
+				if (ImGui::MenuItem(title.c_str(), NULL, &selected, true))
+				{
+					m_renderingOverview = (i == DeferredResource::NrOfDeferredViews ? (DeferredResource)-1 : (DeferredResource)i);
+				}
+			}
+			ImGui::EndCombo();
+		}
+
+	}
+	ImGui::End();
 }
 
 void Graphics::resize(UINT width, UINT height)
@@ -249,13 +352,15 @@ void Graphics::resize(UINT width, UINT height)
 	if (FAILED(hr_rt))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapChain target", hr_rt);
 
-	// 3. Get the new backbuffer texture to use as a render target
-	createBackBuffer(m_swapChain.Get());
-
-	// 4. Create a depth/stencil buffer and create the depth stencil view
-	createDepthBuffer(m_swapChain.Get());
-
 	// 5. Make sure other parts in program update with new screen sizes.
+	createBackBuffer(m_swapChain.Get());
+	createDepthBuffer(m_swapChain.Get());
+	createDeferredViews(m_swapChain.Get());
+	m_updatePipelineStates = true;
+
+	m_cbuffer_screenSize.x = (float)width;
+	m_cbuffer_screenSize.y = (float)height;
+	m_cbuffer_screenSize.updateBuffer();
 }
 
 void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height)
@@ -299,34 +404,397 @@ void Graphics::initilize(HWND handle)
 
 	m_commonStates = make_unique<CommonStates>(getDevice());
 	m_bpostProcess = make_unique<BasicPostProcess>(getDevice());
+
+	createResources();
 }
 
-void Graphics::clearRenderTargetAndDepthBuffer(float4 color)
+void Graphics::clearRenderingResources(float4 color)
 {
-	//float clearColor[] = { 0.25f, .5f, 1, 1 };
+	// clear render target
 	float clearColor[] = { color.x,color.y,color.z,color.w };
 	m_deviceContext->ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
+	// clear depth
 	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+	// clear deferred views
+	float clearDeferred[] = { 0, 0, 0, 0 };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+		m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
 }
 
-void Graphics::frame()
+void Graphics::newFrame()
 {
 	float4 blue(130.f / 255, 182.f / 255, 201.f / 255, 1);
 	float4 brown(134.f / 255, 84.f / 255, 57.f / 255, 1);
 	float4 darkBrown(45.f / 255, 36.f / 255, 36.f / 255, 1);
-	clearRenderTargetAndDepthBuffer(darkBrown);
-
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	clearRenderingResources(darkBrown);
 }
 
 void Graphics::present()
 {
-	static const bool vsync = false;
-	m_swapChain->Present(vsync ? 1 : 0, 0);
+	m_swapChain->Present(m_vsync ? 1 : 0, 0);
 }
 
 Graphics::~Graphics()
 {
 	freeImGui();
+}
+
+void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv)
+{
+	// Bind Back buffer (exclude depth buffer)
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), NULL);
+	// Bind default viewport
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind Shader
+	m_shader_pasteSRV.bindShadersAndLayout();
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind vertex buffer and set primitive type
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind constant buffer (screen size)
+	m_cbuffer_screenSize.bindPS(0);
+
+	// Bind SRV
+	m_deviceContext->PSSetShaderResources(0, 1, srv.GetAddressOf());
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
+
+}
+
+void Graphics::createShaders()
+{
+	D3D11_INPUT_ELEMENT_DESC inputLayout_float2 = {
+		"POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 };
+	m_shaderCollection[PipelineStateIdentifier::State_Test].createShaders(
+		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_Test.hlsl", &inputLayout_float2,
+		1);
+
+
+	/* EXAMPLE ON ADDING SHADERS */
+	//D3D11_INPUT_ELEMENT_DESC inputLayout_vertex[] = {
+	//	{
+	//		"Position",					 // "semantic" name in shader
+	//		0,							 // "semantic" index (not used)
+	//		DXGI_FORMAT_R32G32B32_FLOAT, // size of ONE element (3 floats)
+	//		0,							 // input slot
+	//		0,							 // offset of first element
+	//		D3D11_INPUT_PER_VERTEX_DATA, // specify data PER vertex
+	//		0							 // used for INSTANCING (ignore)
+	//	},
+	//	{ "TexCoordinate", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	//	{ "Normal", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	//};
+
+	//// Model Material
+	//m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
+	//	L"VertexShader_model_onlyMesh.hlsl", nullptr, L"PixelShader_model.hlsl", inputLayout_vertex,
+	//	3);
+	//// General Vertex Shadow
+	//m_shaderCollection[PipelineStateIdentifier::State_Shadow].createShaders(
+	//	L"VertexShader_shadow.hlsl", nullptr, nullptr, inputLayout_vertex, 3);
+}
+
+void Graphics::updatePipelineStates()
+{
+	PipelineStateIdentifier id;
+	PipelineState* state = nullptr;
+
+	// Test State
+	id = PipelineStateIdentifier::State_Test;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		//state->m_depthState = m_commonStates->DepthDefault();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	}
+
+	//// Model Material
+	//id = PipelineStateIdentifier::State_Model;
+	//state = &m_pipelineStates[id];
+	//{
+	//	// Render View
+	//	state->setRenderTargetView(Graphics::getInstance()->getRenderTargetView());
+	//	// Depth View
+	//	state->setDepthStencilView(Graphics::getInstance()->getDepthStencilView());
+	//	// Viewport
+	//	state->setViewport(Graphics::getInstance()->getDefaultViewport());
+	//	// States
+	//	state->m_blendStateResource.blendState = m_commonStates->Opaque();
+	//	state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+	//	state->m_depthState = m_commonStates->DepthDefault();
+	//	// Setup shadows
+	//	Graphics::getInstance()->getShadowMapper()->bind_shadowRendering(*state);
+	//	// Camera
+	//	SceneManager::getScene()->m_camera.bind(*state);
+	//	// Light
+	//	SceneManager::getScene()->m_skyBox.bind(*state);
+	//	// Shader
+	//	state->setShader(m_shaderCollection[id]);
+	//	// Topology
+	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	//}
+	//// Model Shadow
+	//id = PipelineStateIdentifier::State_Shadow;
+	//state = &m_pipelineStates[id];
+	//{
+	//	// Shadow setup (Viewport & DepthView & Constant Buffer)
+	//	Renderer::getInstance()->getShadowMapper()->bind_depthRendering(*state);
+	//	// Shader
+	//	state->setShader(m_shaderCollection[id]);
+	//	// Topology
+	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	//}
+}
+
+void Graphics::pushPipelineInstance_Shadow(shared_ptr<PipelineInstance>& instance)
+{
+	instance->m_draw = true;
+	if (!instance->m_bound)
+	{
+		instance->m_bound = true;
+		m_pipelineInstances[RenderingSection::ShadowRendering].push_back(instance);
+	}
+}
+void Graphics::pushPipelineInstance_Opaque(shared_ptr<PipelineInstance>& instance)
+{
+	instance->m_draw = true;
+	if (!instance->m_bound)
+	{
+		instance->m_bound = true;
+		m_pipelineInstances[RenderingSection::OpaqueRendering].push_back(instance);
+	}
+}
+void Graphics::pushPipelineInstance_Alpha(shared_ptr<SortablePipelineInstance>& instance)
+{
+	instance->m_draw = true;
+	if (!instance->m_bound)
+	{
+		instance->m_bound = true;
+		m_pipelineInstances[RenderingSection::AlphaRendering].push_back(instance);
+	}
+}
+
+int comparePipelineInstance(const void* a, const void* b)
+{
+	PipelineInstance* v1 = ((shared_ptr<PipelineInstance>*)a)->get();
+	PipelineInstance* v2 = ((shared_ptr<PipelineInstance>*)b)->get();
+	if (v1->m_stateIdentifier < v2->m_stateIdentifier)
+		return 1;
+	else if (v1->m_stateIdentifier > v2->m_stateIdentifier)
+		return -1;
+	else
+		return 0; // Equivalent
+}
+int compareSortablePipelineInstance(const void* a, const void* b)
+{
+	SortablePipelineInstance* v1 = ((shared_ptr<SortablePipelineInstance>*)a)->get();
+	SortablePipelineInstance* v2 = ((shared_ptr<SortablePipelineInstance>*)b)->get();
+	if (v1->m_sortFactor < v2->m_sortFactor)
+		return 1;
+	else if (v1->m_sortFactor > v2->m_sortFactor)
+		return -1;
+	else
+		return 0; // Equivalent
+}
+
+void Graphics::drawPipelineStates()
+{
+	if (m_updatePipelineStates)
+	{
+		m_updatePipelineStates = false;
+		updatePipelineStates();
+	}
+
+	// Remove Calls
+	Profiler::start("Remove Instances");
+	filterPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]);
+	filterPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]);
+	filterPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
+	Profiler::stop();
+
+	Profiler::start("Draw Sort");
+	// Sort Shadow Calls
+	qsort(m_pipelineInstances[RenderingSection::ShadowRendering].data(),
+		m_pipelineInstances[RenderingSection::ShadowRendering].size(),
+		sizeof(shared_ptr<PipelineInstance>), comparePipelineInstance);
+	// Sort Opaque Calls
+	qsort(m_pipelineInstances[RenderingSection::OpaqueRendering].data(),
+		m_pipelineInstances[RenderingSection::OpaqueRendering].size(),
+		sizeof(shared_ptr<PipelineInstance>), comparePipelineInstance);
+	// Sort Alpha Calls
+	qsort(m_pipelineInstances[RenderingSection::AlphaRendering].data(),
+		m_pipelineInstances[RenderingSection::AlphaRendering].size(),
+		sizeof(shared_ptr<SortablePipelineInstance>), compareSortablePipelineInstance);
+	Profiler::stop();
+
+	/* --- FIRST DEFERRED STEP --- */
+
+	// Bind & Call
+	Profiler::start("Draw Shadow");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]);
+	Profiler::stop();
+	Profiler::start("Draw Opaque");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]);
+	Profiler::stop();
+
+	// Middle step Prost-Processing
+
+	Profiler::start("Draw Alpha");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
+	Profiler::stop();
+
+	/* --- SECONDS DEFERRED STEP --- */
+	if (m_renderingOverview == -1)
+		drawDeferredStepTwo();
+	else
+		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]);
+
+	/* --- POST PROCESSING --- */
+}
+
+void Graphics::createResources()
+{
+	// Shaders
+	D3D11_INPUT_ELEMENT_DESC inputLayout_float2 = {
+			"POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 };
+	m_shader_pasteSRV.createShaders(
+		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_pasteSRV.hlsl", &inputLayout_float2,
+		1);
+	m_shader_deferred.createShaders(
+		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred.hlsl", &inputLayout_float2,
+		1);
+
+	// Quad Vertex Buffer
+	m_vbuffer_quad.resize(6);
+	m_vbuffer_quad[0] = float2(1, 1);
+	m_vbuffer_quad[1] = float2(1, -1);
+	m_vbuffer_quad[2] = float2(-1, 1);
+	m_vbuffer_quad[3] = float2(-1, -1);
+	m_vbuffer_quad[4] = float2(-1, 1);
+	m_vbuffer_quad[5] = float2(1, -1);
+	m_vbuffer_quad.updateBuffer();
+
+	// Constant Buffer (Screen Size)
+	m_cbuffer_screenSize.init();
+}
+
+void Graphics::drawDeferredStepTwo()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_deferred.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+		srvs[i] = m_deferredSRVs[i].Get();
+	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffer (Screen Size)
+	m_cbuffer_screenSize.bindPS(0);
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
+
+}
+
+void Graphics::createDepthStencilStates()
+{
+	// Depth Default and Stencil Write
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = true;
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+		desc.DepthFunc = D3D11_COMPARISON_LESS;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_DepthDefaultAndStencilWrite.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+
+	// Depth None and Stencil Read
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = false;
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		desc.DepthFunc = D3D11_COMPARISON_LESS;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_EQUAL;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_EQUAL;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_DepthNoneAndStencilRead.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+}
+
+string Graphics::toString(DeferredResource dr)
+{
+	static string strs[DeferredResource::NrOfDeferredViews] = {
+		"Albedo","Normal","Specular","ViewPosition","Refraction"
+	};
+	return strs[(int)dr];
 }

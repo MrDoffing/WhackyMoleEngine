@@ -1,8 +1,4 @@
 #pragma once
-#include <Audio.h>
-#include <vector>
-#include <string>
-#include "_Math.h"
 
 using namespace std;
 using namespace DirectX;

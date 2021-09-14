@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "SimpleDirectX.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
@@ -5,13 +6,87 @@
 ID3D11Device* GetDevice() { return Graphics::getDevice(); }
 ID3D11DeviceContext* GetDeviceContext() { return Graphics::getDeviceContext(); }
 
-Layer::Layer() {}
+string toString(LPCWSTR LPCWstring)
+{
+	if (LPCWstring == nullptr)
+		return "";
+	std::wstring wstr(LPCWstring);
 
-Layer::Layer(XMUINT2 size, DXGI_FORMAT format, UINT d3d11_bind_flags, D3D11_USAGE usage) { set(size, format, d3d11_bind_flags, usage); }
+	// convert from wide char to narrow char array
+	char ch[260];
+	char DefChar = ' ';
+	WideCharToMultiByte(CP_ACP, 0, LPCWstring, -1, ch, 260, &DefChar, NULL);
 
-bool Layer::set(XMUINT2 size, DXGI_FORMAT format, UINT d3d11_bind_flags, D3D11_USAGE usage) {
-	reset();
+	return std::string(ch);
+}
 
+bool CreateShaderResourceView(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& SRV, const Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D)
+{
+	if (tex2D.Get() == nullptr) 
+	{
+		ErrorLogger::logError("(SimpleDirectX::CreateShaderResourceView) Tried creating SRV from NULL Texture2D!");
+		return false; // Texture2D is NULL
+	}
+	D3D11_TEXTURE2D_DESC descTex;
+	tex2D.Get()->GetDesc(&descTex);
+	if (!(descTex.BindFlags & D3D11_BIND_SHADER_RESOURCE)) 
+	{
+		ErrorLogger::logError("(SimpleDirectX::CreateShaderResourceView) Tried creating SRV from Texture2D not set with 'D3D11_BIND_SHADER_RESOURCE'!");
+		return false; // doesn't have bind flag 'D3D11_BIND_SHADER_RESOURCE
+	}
+
+	// Shader Resource View
+	D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc;
+	ZeroMemory(&srvDesc, sizeof(D3D11_SHADER_RESOURCE_VIEW_DESC));
+	srvDesc.Format = descTex.Format;
+	srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+	srvDesc.Texture2D.MipLevels = 1;
+	srvDesc.Texture2D.MostDetailedMip = 0;
+	HRESULT srvHR = GetDevice()->CreateShaderResourceView(
+		tex2D.Get(), &srvDesc, SRV.ReleaseAndGetAddressOf());
+	if (FAILED(srvHR)) 
+	{
+		ErrorLogger::logError("(SimpleDirectX::CreateShaderResourceView) Failed creating SRV!", srvHR);
+		return false;
+	}
+
+	return true;
+}
+
+bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV, const Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D)
+{
+	if (tex2D.Get() == nullptr) 
+	{
+		ErrorLogger::logError("(SimpleDirectX::CreateRenderTargetView) Tried creating SRV from NULL Texture2D!");
+		return false; // Texture2D is NULL
+	}
+	D3D11_TEXTURE2D_DESC descTex;
+	tex2D.Get()->GetDesc(&descTex);
+	if (!(descTex.BindFlags & D3D11_BIND_RENDER_TARGET)) 
+	{
+		ErrorLogger::logError("(SimpleDirectX::CreateRenderTargetView) Tried creating SRV from Texture2D not set with 'D3D11_BIND_RENDER_TARGET'!");
+		return false; // doesn't have bind flag 'D3D11_BIND_SHADER_RESOURCE
+	}
+
+	// Shader Resource View
+	D3D11_RENDER_TARGET_VIEW_DESC rtvDesc;
+	ZeroMemory(&rtvDesc, sizeof(D3D11_RENDER_TARGET_VIEW_DESC));
+	rtvDesc.Format = descTex.Format;
+	rtvDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+	HRESULT srvHR = GetDevice()->CreateRenderTargetView(
+		tex2D.Get(), &rtvDesc, RTV.ReleaseAndGetAddressOf());
+	if (FAILED(srvHR)) 
+	{
+		ErrorLogger::logError("(SimpleDirectX::CreateRenderTargetView) Failed creating RTV!", srvHR);
+		return false;
+	}
+
+	return true;
+}
+
+bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags)
+{
+	// Texture2D
 	D3D11_TEXTURE2D_DESC descTex;
 	descTex.Width = size.x;
 	descTex.Height = size.y;
@@ -19,73 +94,135 @@ bool Layer::set(XMUINT2 size, DXGI_FORMAT format, UINT d3d11_bind_flags, D3D11_U
 	descTex.MipLevels = 1;
 	descTex.Format = format;
 	descTex.Usage = usage;
-	descTex.BindFlags = d3d11_bind_flags;
+	descTex.BindFlags = bindFlags;
 	descTex.CPUAccessFlags = 0;
 	descTex.MiscFlags = 0;
 	descTex.SampleDesc.Count = 1;
 	descTex.SampleDesc.Quality = 0;
-	HRESULT res = Graphics::getDevice()->CreateTexture2D(&descTex, 0, m_tex2D.GetAddressOf());
-	if (FAILED(res)) {
-		ErrorLogger::logError("(Layer) Failed creating Texture2D!", res);
+	HRESULT res = GetDevice()->CreateTexture2D(&descTex, 0, tex2D.ReleaseAndGetAddressOf());
+	if (FAILED(res)) 
+	{
+		ErrorLogger::logError("(SimpleDirectX::CreateTexture2D) Failed creating Texture2D!", res);
 		return false;
 	}
-
-	if (d3d11_bind_flags & D3D11_BIND_SHADER_RESOURCE) {
-		// shader resource view
-		D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc;
-		ZeroMemory(&srvDesc, sizeof(D3D11_SHADER_RESOURCE_VIEW_DESC));
-		srvDesc.Format = descTex.Format;
-		srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
-		srvDesc.Texture2D.MipLevels = 1;
-		srvDesc.Texture2D.MostDetailedMip = 0;
-		HRESULT srvHR = Graphics::getDevice()->CreateShaderResourceView(
-			m_tex2D.Get(), &srvDesc, m_srv.GetAddressOf());
-		if (FAILED(srvHR)) {
-			ErrorLogger::logError("(Layer) Failed creating ShaderResourceView!", srvHR);
-			return false;
-		}
-	}
-	if (d3d11_bind_flags & D3D11_BIND_UNORDERED_ACCESS) {
-		// unordered access view
-		HRESULT hr = Graphics::getDevice()->CreateUnorderedAccessView(
-			m_tex2D.Get(), NULL, m_uav.GetAddressOf());
-		if (FAILED(hr)) {
-			ErrorLogger::logError("(Layer) Failed creating UnorderedAccessView!", hr);
-			return false;
-		}
-	}
-	if (d3d11_bind_flags & D3D11_BIND_RENDER_TARGET) {
-		// render target
-		HRESULT hr = Graphics::getDevice()->CreateRenderTargetView(
-			m_tex2D.Get(), NULL, m_rtv.GetAddressOf());
-		if (FAILED(hr)) {
-			ErrorLogger::logError("(Layer) Failed creating RenderTargetView!", hr);
-			return false;
-		}
-	}
-	m_initilized = true;
 	return true;
 }
 
-void Layer::reset() {
-	m_initilized = false;
-	m_tex2D.Reset();
-	m_srv.Reset();
-	m_rtv.Reset();
-	m_uav.Reset();
+HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, LPCWSTR filename, string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob)
+{
+	ID3D11Device* device = GetDevice();
+
+	ID3DBlob* pVS = nullptr;
+	ID3DBlob* errorBlob = nullptr;
+
+	// https://msdn.microsoft.com/en-us/library/windows/desktop/hh968107(v=vs.85).aspx
+	HRESULT result = D3DCompileFromFile(filename, // filename
+		nullptr,								  // optional macros
+		nullptr,								  // optional include files
+		entryPoint.c_str(),						  // entry point
+		"vs_5_0",								  // shader model (target)
+		D3DCOMPILE_DEBUG,						  // shader compile options (DEBUGGING)
+		0,										  // IGNORE...DEPRECATED.
+		blob.GetAddressOf(),						// double pointer to ID3DBlob
+		&errorBlob								  // pointer for Error Blob messages.
+	);
+	if (FAILED(result)) {
+		// compilation failed
+		ErrorLogger::messageBox(
+			result, "Failed compiling vertex shader with name: " + toString(filename) +
+			"\nPotential solution is to set shader function name to 'main'");
+		if (errorBlob) {
+			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+			// release "reference" to errorBlob interface object
+			errorBlob->Release();
+		}
+		return result;
+	}
+
+	result = device->CreateVertexShader(
+		blob.Get()->GetBufferPointer(), blob.Get()->GetBufferSize(), nullptr, shader.ReleaseAndGetAddressOf());
+	if (FAILED(result))
+		ErrorLogger::messageBox(
+			result, "Failed creating vertex shader with name: " + toString(filename));
+
+	return result;
 }
 
-bool Layer::isInitilized() const { return m_initilized; }
+HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, LPCWSTR filename, string entryPoint)
+{
+	ID3D11Device* device = Graphics::getDevice();
 
-Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> Layer::getSRV() { return m_srv; }
+	ID3DBlob* pGS = nullptr;
+	ID3DBlob* errorBlob = nullptr;
 
-Microsoft::WRL::ComPtr<ID3D11RenderTargetView> Layer::getRTV() { return m_rtv; }
+	HRESULT result = D3DCompileFromFile(
+		filename, nullptr, nullptr, entryPoint.c_str(), "gs_5_0", D3DCOMPILE_DEBUG, 0, &pGS, &errorBlob);
 
-Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> Layer::getUAV() { return m_uav; }
+	if (FAILED(result)) {
+		// compilation failed
+		ErrorLogger::messageBox(
+			result, "Failed compiling geometry shader with name: " + toString(filename) +
+			"\nPotential solution is to set shader function name to 'main'");
+		if (errorBlob) {
+			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+			// release "reference" to errorBlob interface object
+			errorBlob->Release();
+		}
+		if (pGS)
+			pGS->Release();
+		return result;
+	}
 
-D3D11_TEXTURE2D_DESC Layer::getDescription() const {
-	D3D11_TEXTURE2D_DESC desc;
-	if (m_tex2D.Get())
-		m_tex2D->GetDesc(&desc);
-	return desc;
+	result = device->CreateGeometryShader(pGS->GetBufferPointer(), pGS->GetBufferSize(), nullptr,
+		shader.ReleaseAndGetAddressOf());
+	if (FAILED(result))
+		ErrorLogger::messageBox(
+			result, "Failed creating geometry shader with name: " + toString(filename));
+
+	pGS->Release();
+	return result;
+}
+
+HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, LPCWSTR filename, string entryPoint)
+{
+	ID3D11Device* device = Graphics::getDevice();
+
+	ID3DBlob* pPS = nullptr;
+	ID3DBlob* errorBlob = nullptr;
+
+	HRESULT result = D3DCompileFromFile(filename, // filename
+		nullptr,								  // optional macros
+		nullptr,								  // optional include files
+		entryPoint.c_str(),						  // entry point
+		"ps_5_0",								  // shader model (target)
+		D3DCOMPILE_DEBUG,						  // shader compile options
+		0,										  // effect compile options
+		&pPS,									  // double pointer to ID3DBlob
+		&errorBlob								  // pointer for Error Blob messages.
+	);
+
+	if (FAILED(result)) {
+		// compilation failed
+		ErrorLogger::messageBox(
+			result, "Failed compiling fragment shader with name: " + toString(filename) +
+			"\nPotential solution is to set shader function name to 'main'");
+		if (errorBlob) {
+			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+			// release "reference" to errorBlob interface object
+			errorBlob->Release();
+		}
+		if (pPS)
+			pPS->Release();
+		return result;
+	}
+
+	result = device->CreatePixelShader(pPS->GetBufferPointer(), pPS->GetBufferSize(), nullptr,
+		shader.ReleaseAndGetAddressOf());
+	if (FAILED(result))
+		ErrorLogger::messageBox(
+			result, "Failed creating fragment shader with name: " + toString(filename));
+
+	// we do not need anymore this COM object, so we release it.
+	pPS->Release();
+	return result;
 }

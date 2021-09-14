@@ -1,8 +1,7 @@
-#include <iostream>
+#include "pch.h"
 #include "D3DGame.h"
 #include "Graphics.h"
 
-#include <hidusage.h>
 #ifndef HID_USAGE_PAGE_GENERIC
 #define HID_USAGE_PAGE_GENERIC ((USHORT)0x01)
 #endif

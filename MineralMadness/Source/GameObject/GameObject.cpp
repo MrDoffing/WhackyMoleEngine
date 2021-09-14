@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "GameObject.h"
 
 void GameObject::_draw(const float4x4& matrix)
