@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Controls.h"
 
 Controls Controls::m_this;

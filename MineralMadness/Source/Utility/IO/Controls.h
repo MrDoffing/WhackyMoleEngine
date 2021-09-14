@@ -11,7 +11,7 @@ private:
 
 	// Allows for multiple bindings per function and prepares for controller support
 	struct Function {
-		DirectX::Keyboard::Keys m_keyboardKey;
+		Keyboard::Keys m_keyboardKey;
 		IO::MouseButton m_mouseButton;
 	};
 
@@ -21,7 +21,7 @@ private:
 public:
 	// Singleton
 	static Controls* getInstance();
-	
+
 	// List of supported functions. Anything added here should also be added to the bindings list.
 	enum ControlFunction {
 		FORWARD,
