@@ -4,11 +4,11 @@
 #include "_SimpleMath.h"
 #include <Keyboard.h>
 #include <Mouse.h>
+#include "..\Event\Events.h"
 
 using namespace std;
 
-class IO
-{
+class IO {
 public:
 	enum MouseButton { LEFT, MIDDLE, RIGHT };
 private:
