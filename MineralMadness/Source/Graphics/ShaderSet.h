@@ -1,27 +1,23 @@
 #pragma once
-#include <Windows.h>
-#include "_DX11.h"
-#include <string>
+#include <iostream>
+#include "SimpleDirectX.h"
 
-using namespace std;
+#define SHADERPATH "Source/Graphics/Shaders/"
 
 class ShaderSet {
 protected:
 	bool m_loaded = false;
-	ID3D11InputLayout* m_vertexLayout = nullptr;
+	Microsoft::WRL::ComPtr<ID3D11InputLayout> m_vertexLayout;
 
-	ID3D11VertexShader* m_vertexShader = nullptr;
-	ID3D11GeometryShader* m_geometryShader = nullptr;
-	ID3D11PixelShader* m_pixelShader = nullptr;
-
-	ID3DBlob* createVertexShader(LPCWSTR filename);
-	HRESULT createGeometryShader(LPCWSTR filename);
-	HRESULT createFragmentShader(LPCWSTR filename);
-
-	void release();
-	std::string convertLPCWSTR(LPCWSTR LPCWstring);
+	Microsoft::WRL::ComPtr<ID3D11VertexShader> m_vertexShader;
+	Microsoft::WRL::ComPtr<ID3D11GeometryShader> m_geometryShader;
+	Microsoft::WRL::ComPtr<ID3D11PixelShader> m_pixelShader;
 
 public:
+	Microsoft::WRL::ComPtr<ID3D11InputLayout> getInputLayout();
+	Microsoft::WRL::ComPtr<ID3D11VertexShader> getVertexShader();
+	Microsoft::WRL::ComPtr<ID3D11GeometryShader> getGeometryShader();
+	Microsoft::WRL::ComPtr<ID3D11PixelShader> getPixelShader();
 	bool isLoaded() const;
 	bool createShaders(LPCWSTR vertexName, LPCWSTR geometryName, LPCWSTR fragmentName,
 		D3D11_INPUT_ELEMENT_DESC* inputDesc = nullptr, int inputDescCount = 0);
