@@ -1,12 +1,12 @@
 #include "pch.h"
 #include "Text.h"
 
-Text::Text(D2D1_RECT_F textPosition, std::wstring text, std::wstring font, float size, UINT32 hexColor, float opacity, DWRITE_TEXT_ALIGNMENT alignment) noexcept
+Text::Text(D2D1_RECT_F textPosition, std::wstring text, std::wstring font, float size, DWRITE_TEXT_ALIGNMENT alignment) noexcept
 {
 	this->m_textBox = textPosition;
 	this->m_text = text;
-	this->m_textColor = hexColor;
-	this->m_textOpacity = opacity;
+	this->m_textColor = 0xffffff;
+	this->m_textOpacity = 1.0f;
 
 	m_textFactory->GetSystemFontCollection(&m_textFont, false);									// For fetching the font from the system
 	this->m_textFactory->CreateTextFormat(														// For creating the format the text object will use
@@ -25,9 +25,20 @@ Text::Text(D2D1_RECT_F textPosition, std::wstring text, std::wstring font, float
 
 // For changing the text,
 // useful in case you wanted to change the text after interacting with something.
-void Text::setText(std::wstring text)
+void Text::changeText(std::wstring text)
 {
 	this->m_text = text;
+}
+
+void Text::changeTextBox(D2D1_RECT_F position)
+{
+	this->m_textBox = position;
+}
+
+void Text::changeTextColor(UINT32 hexColor, float opacity)
+{
+	this->m_textColor = hexColor;
+	this->m_textOpacity = opacity;
 }
 
 // Sometimes it is good to be able to get the textBox,
