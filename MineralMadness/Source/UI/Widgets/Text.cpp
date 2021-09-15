@@ -1,6 +1,28 @@
 #include "pch.h"
 #include "Text.h"
 
+Text::Text() noexcept
+{
+	this->m_textBox = D2D1::RectF(50.0f, 100.0f, 10.0f, 150.0f);
+	this->m_text = L"Text holder";
+	this->m_textColor = 0xffffff;
+	this->m_textOpacity = 1.0f;
+
+	m_textFactory->GetSystemFontCollection(&m_textFont, false);									// For fetching the font from the system
+	this->m_textFactory->CreateTextFormat(														// For creating the format the text object will use
+		L"Comic Sans",
+		m_textFont.Get(),
+		DWRITE_FONT_WEIGHT_REGULAR,
+		DWRITE_FONT_STYLE_NORMAL,
+		DWRITE_FONT_STRETCH_NORMAL,
+		18.0f,
+		L"en-us",
+		&m_textFormat
+	);
+
+	m_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+}
+
 Text::Text(D2D1_RECT_F textPosition, std::wstring text, std::wstring font, float size, DWRITE_TEXT_ALIGNMENT alignment) noexcept
 {
 	this->m_textBox = textPosition;

@@ -14,6 +14,7 @@ private:
 	D2D1_RECT_F m_textBox;
 	std::wstring m_text;
 public:
+	Text() noexcept;
 	Text(D2D1_RECT_F textPosition,
 		std::wstring text = L"Text holder",
 		std::wstring font = L"Comic Sans",
