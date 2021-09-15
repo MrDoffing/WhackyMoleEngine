@@ -1,26 +1,13 @@
 #include "pch.h"
 #include "Text.h"
 
-Text::Text(D2D1_RECT_F textPosition, std::wstring text, std::wstring font, float size, DWRITE_TEXT_ALIGNMENT alignment) noexcept
+Text::Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text) noexcept
 {
+	this->m_textFormat = textFormat;
 	this->m_textBox = textPosition;
 	this->m_text = text;
 	this->m_textColor = 0xffffff;
 	this->m_textOpacity = 1.0f;
-
-	m_textFactory->GetSystemFontCollection(&m_textFont, false);									// For fetching the font from the system
-	this->m_textFactory->CreateTextFormat(														// For creating the format the text object will use
-		font.c_str(),
-		m_textFont.Get(),
-		DWRITE_FONT_WEIGHT_REGULAR,
-		DWRITE_FONT_STYLE_NORMAL,
-		DWRITE_FONT_STRETCH_NORMAL,
-		size,
-		L"en-us",
-		&m_textFormat
-	);
-
-	m_textFormat->SetTextAlignment(alignment);
 }
 
 // For changing the text,
@@ -76,4 +63,33 @@ void Text::render()
 		m_brush.Get()
 	);
 	this->endFrame();
+}
+
+//The constructor both fetches the fonts and saves the format
+TextFormat::TextFormat(std::wstring font, float size) noexcept
+{
+	m_textFactory->GetSystemFontCollection(&m_textFont, false);
+	this->m_textFactory->CreateTextFormat(
+		font.c_str(),
+		m_textFont.Get(),
+		DWRITE_FONT_WEIGHT_REGULAR,
+		DWRITE_FONT_STYLE_NORMAL,
+		DWRITE_FONT_STRETCH_NORMAL,
+		size,
+		L"en-us",
+		&m_textFormat
+	);
+
+	m_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+}
+
+// To be able to reuse the format
+IDWriteTextFormat* TextFormat::GetTextFormat()
+{
+	return this->m_textFormat.Get();
+}
+
+void TextFormat::ChangeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
+{
+	m_textFormat->SetTextAlignment(alignment);
 }
