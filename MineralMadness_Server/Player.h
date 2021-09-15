@@ -13,12 +13,8 @@ Collision checks.
 class Player
 {
 private:
-	Player();
-	~Player();
-
 	std::shared_ptr<Transform> m_transform;
 public:
-
-
-
+	Player();
+	~Player();
 };

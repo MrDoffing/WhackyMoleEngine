@@ -19,12 +19,10 @@ These snapshots are made up of everything that has changes since last snapshot.
 class Game
 {
 private:
-	Game();
-	~Game();
-	
 	std::shared_ptr<Terrain> m_terrain;
 	std::vector<std::shared_ptr<Player>> m_players;
 	std::vector<std::shared_ptr<Bomb>> m_bombs;
 public:
-
+	Game();
+	~Game();
 };

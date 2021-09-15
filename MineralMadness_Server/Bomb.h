@@ -13,11 +13,8 @@ Collision checks.
 class Bomb
 {
 private:
+	std::shared_ptr<Transform> m_transform;
+public:
 	Bomb();
 	~Bomb();
-
-	std::shared_ptr<Transform> m_transform;
-
-public:
-
 };

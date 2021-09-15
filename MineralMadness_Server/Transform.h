@@ -3,8 +3,8 @@
 class Transform
 {
 private:
+	
+public:
 	Transform();
 	~Transform();
-public:
-
 };

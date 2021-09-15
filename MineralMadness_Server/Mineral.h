@@ -13,10 +13,8 @@ Different types, colors, value...
 class Mineral
 {
 private:
-	Mineral();
-	~Mineral();
-
 	std::shared_ptr<Transform> m_transform;
 public:
-
+	Mineral();
+	~Mineral();
 };
