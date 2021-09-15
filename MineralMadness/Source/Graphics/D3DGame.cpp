@@ -4,13 +4,14 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
+
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
 		return true;
 
-	if (Graphics::IsImGuiInitilized()) 
+	if (Graphics::IsImGuiInitilized())
 	{
 		ImGuiIO* io = &ImGui::GetIO();
 		if (io != nullptr && !io->WantCaptureKeyboard && !io->WantCaptureMouse)
@@ -57,12 +58,12 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	return handle;
 }
 
-HWND D3DGame::getHandle() const 
+HWND D3DGame::getHandle() const
 {
 	return m_hMainWnd;
 }
 
-void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight) 
+void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
 {
 	ErrorLogger::initilize();
 
@@ -71,6 +72,10 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
 	Graphics::getInstance()->initilize(m_hMainWnd);
+
+	m_mc.generateData_placeholderVersion(8, 8, 8);
+	m_mc.runMarchingCubes();
+	m_mc.setScale(0.1);
 }
 
 int D3DGame::run()
@@ -79,16 +84,16 @@ int D3DGame::run()
 
 	m_timer.reset();
 
-	while (msg.message != WM_QUIT) 
+	while (msg.message != WM_QUIT)
 	{
 		// Handle Messages
-		if (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) 
+		if (PeekMessage(&msg, 0, 0, 0, PM_REMOVE))
 		{
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
 		// Game Loop
-		else 
+		else
 		{
 			m_timer.update();
 			double dt = m_timer.getDt();
@@ -108,6 +113,7 @@ int D3DGame::run()
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame();
+			m_mc.draw();
 			Graphics::getInstance()->drawPipelineStates();
 
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
@@ -133,24 +139,24 @@ void D3DGame::onEvent(const Event* e)
 {
 	Graphics* g = Graphics::getInstance();
 	EventID id = e->getID();
-	if (WinResizeEvent::getEventID() == id) 
+	if (WinResizeEvent::getEventID() == id)
 	{
 		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
 		resizeWindow(v->width, v->height);
 	}
-	else if (WinModeBorderlessEvent::getEventID() == id) 
+	else if (WinModeBorderlessEvent::getEventID() == id)
 	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Borderless, m_clientWidth, m_clientHeight);
 	}
-	else if (WinModeWindowedEvent::getEventID() == id) 
+	else if (WinModeWindowedEvent::getEventID() == id)
 	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, m_clientWidth, m_clientHeight);
 	}
-	else if (WinModeFullscreenEvent::getEventID() == id) 
+	else if (WinModeFullscreenEvent::getEventID() == id)
 	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, m_clientWidth, m_clientHeight);
 	}
-	else if (WinActivateAppEvent::getEventID() == id) 
+	else if (WinActivateAppEvent::getEventID() == id)
 	{
 		// Alt+Tab, disables fullscreen in swapchain.
 		// When the application regains focus it should enable fullscreen again
@@ -172,24 +178,24 @@ void D3DGame::imgui_properties()
 		ImGui::InputInt("Width", &winWidth);
 		ImGui::SetNextItemWidth(150);
 		ImGui::InputInt("Height", &winHeight);
-		if (ImGui::Button("Resize")) 
+		if (ImGui::Button("Resize"))
 		{
 			WinResizeEvent event;
 			event.width = winWidth;
 			event.height = winHeight;
 			event.dispatch();
 		}
-		if (ImGui::Button("Fullscreen")) 
+		if (ImGui::Button("Fullscreen"))
 		{
 			WinModeFullscreenEvent event;
 			event.dispatch();
 		}
-		if (ImGui::Button("Borderless")) 
+		if (ImGui::Button("Borderless"))
 		{
 			WinModeBorderlessEvent event;
 			event.dispatch();
 		}
-		if (ImGui::Button("Windowed")) 
+		if (ImGui::Button("Windowed"))
 		{
 			WinModeWindowedEvent event;
 			event.dispatch();
@@ -198,7 +204,7 @@ void D3DGame::imgui_properties()
 	ImGui::End();
 }
 
-D3DGame::D3DGame() 
+D3DGame::D3DGame()
 {
 	EventListener::attach<WinResizeEvent>();
 	EventListener::attach<WinModeBorderlessEvent>();

@@ -30,5 +30,6 @@ public:
 
 	void setPerspective(float fov, float aspectRatio, float nearplane, float farplane);
 
+	void updateBuffer();
 };
 

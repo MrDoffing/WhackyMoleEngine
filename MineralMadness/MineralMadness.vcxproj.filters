@@ -65,6 +65,8 @@
     <Filter Include="Source\UI\Images">
       <UniqueIdentifier>{3b117cec-3278-4068-a603-ae447d48d9b5}</UniqueIdentifier>
     </Filter>
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Camera\Camera.cpp" />

@@ -21,6 +21,7 @@ string toString(LPCWSTR LPCWstring);
 * Set data pointer and count parameters to fill buffer on creation. Set NULL if not desired.
 * Returns false if failed.
 */
+
 template <typename STRUCT>
 static bool CreateVertexBuffer(
 	Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D11_USAGE usage = D3D11_USAGE_DEFAULT, STRUCT* data = NULL, size_t count = 0) {

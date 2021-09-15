@@ -1,8 +1,15 @@
 #pragma once
 #include "Drawable.h"
+#include <PipelineState.h>
 
-class MarchingCube : DrawableObject
+class MarchingCube : public DrawableObject
 {
+	struct VertexData {
+		float3 position;
+		float3 normal;
+	};
+
+
 private:
 	// Terrain data
 	std::unique_ptr<float[]> m_terrainData;	// Basicly a 3D texture
@@ -10,22 +17,27 @@ private:
 	int m_sizeY;	// texture sizes
 	int m_sizeZ;	// texture sizes
 	int m_totalSize;
-	
+
 
 	// Marching stuff
 	float m_surfaceValue;	// At what density value a surface will be rendered
 	float m_destroyValue;   // Set value to this after when destroyed
 	float m_cubeLength;		// The side length of a marching cube (compared to terrain data)
 
-	std::vector<float3> m_verticeData;
-	std::vector<float3> m_normalData;
+	//std::vector<VertexData> m_verticeData;
+	VertexBuffer<VertexData> m_vertexBuffer;
 
+	// Graphics
+	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
+
+private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, float value);
 	float getTerrainPixel(int x, int y, int z) const;
 
 	void singleMarchCube(int x, int y, int z);
 
+	void fillPipelineInstances();
 	// override parents
 	void _draw(const float4x4& matrix) override;	// emtpy
 	void _drawShadow(const float4x4& matrix) override; // empty
@@ -41,9 +53,9 @@ public:
 
 	void destroySphere(float3 worldPos, float radius);
 	/* idea:
-	 void damageSphere(float3 worldPos, float radius, float strength); 
+	 void damageSphere(float3 worldPos, float radius, float strength);
 	 where the bomb will not just destroy an even sphere but based on how damaged the terrain is.
-	 Should make more natural looking explosion tunnels. 
+	 Should make more natural looking explosion tunnels.
 	 Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.
 	*/
 

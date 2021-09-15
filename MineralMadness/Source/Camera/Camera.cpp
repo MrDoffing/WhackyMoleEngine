@@ -52,3 +52,9 @@ void Camera::setPerspective(float fov, float aspectRatio, float nearplane, float
 	m_cbuffer_camera.matProjection = Matrix::CreatePerspectiveFieldOfView(m_fieldOfView, m_aspectRatio, m_nearPlane, m_farPlane);
 	m_cbuffer_camera.matProjection.Transpose();
 }
+
+void Camera::updateBuffer()
+{
+	m_cbuffer_camera.matView = getViewMatrix().Transpose();
+	m_cbuffer_camera.updateBuffer();
+}

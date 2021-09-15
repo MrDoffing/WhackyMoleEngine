@@ -5,6 +5,7 @@
 
 #include "SimpleDirectX.h"
 #include "ShaderSet.h"
+#include <MarchingCube.h>
 
 class D3DGame : EventListener
 {
@@ -17,6 +18,7 @@ private:
 
 	Timer m_timer;
 
+	MarchingCube m_mc;
 private: // --- PRIVATE FUNCTIONS ---
 
 	void onEvent(const Event* e) override;

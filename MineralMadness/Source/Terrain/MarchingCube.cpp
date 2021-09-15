@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MarchingCube.h"
 #include "MarchingCubeData.h"
+#include <Graphics.h>
 
 void MarchingCube::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -25,7 +26,7 @@ float MarchingCube::getTerrainPixel(int x, int y, int z) const
 	if (0 <= index && index < m_totalSize)
 		return m_terrainData[index];
 	else
-		return -100;		
+		return 100;
 }
 
 void MarchingCube::singleMarchCube(int x, int y, int z)
@@ -44,14 +45,14 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 	// create index flag that identifies which corners are "inside" the surface
 	int cubeIndex = 0;
-	if (cubeCorners[0].w <= m_surfaceValue) { cubeIndex |= 1 << 0; }
-	if (cubeCorners[1].w <= m_surfaceValue) { cubeIndex |= 1 << 1; }
-	if (cubeCorners[2].w <= m_surfaceValue) { cubeIndex |= 1 << 2; }
-	if (cubeCorners[3].w <= m_surfaceValue) { cubeIndex |= 1 << 3; }
-	if (cubeCorners[4].w <= m_surfaceValue) { cubeIndex |= 1 << 4; }
-	if (cubeCorners[5].w <= m_surfaceValue) { cubeIndex |= 1 << 5; }
-	if (cubeCorners[6].w <= m_surfaceValue) { cubeIndex |= 1 << 6; }
-	if (cubeCorners[7].w <= m_surfaceValue) { cubeIndex |= 1 << 7; }
+	if (cubeCorners[0].w < m_surfaceValue) { cubeIndex |= 1 << 0; }
+	if (cubeCorners[1].w < m_surfaceValue) { cubeIndex |= 1 << 1; }
+	if (cubeCorners[2].w < m_surfaceValue) { cubeIndex |= 1 << 2; }
+	if (cubeCorners[3].w < m_surfaceValue) { cubeIndex |= 1 << 3; }
+	if (cubeCorners[4].w < m_surfaceValue) { cubeIndex |= 1 << 4; }
+	if (cubeCorners[5].w < m_surfaceValue) { cubeIndex |= 1 << 5; }
+	if (cubeCorners[6].w < m_surfaceValue) { cubeIndex |= 1 << 6; }
+	if (cubeCorners[7].w < m_surfaceValue) { cubeIndex |= 1 << 7; }
 
 	// Create the triangels. 
 	// triangleConnectionTable holds which edge points should be connected 
@@ -78,17 +79,39 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 		Vector3 norm;
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
+		VertexData vertexData;
 
 		for (int ip = 0; ip < 3; ip++)
 		{
-			m_verticeData.push_back(tri[ip]);
-			m_normalData.push_back(norm);
+			vertexData.position = tri[ip];
+			vertexData.normal = norm;
+
+			m_vertexBuffer.push_back(vertexData);
 		}
 	}
 }
 
+void MarchingCube::fillPipelineInstances()
+{
+	m_pipelineInstances.resize(1);
+	std::shared_ptr<PipelineInstance> instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
+	instance->setVertexBuffer(0, m_vertexBuffer);
+
+	instance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+
+	instance->setVertexDrawCall(m_vertexBuffer.size());
+
+
+	m_pipelineInstances[0] = instance;
+}
+
 void MarchingCube::_draw(const float4x4& matrix)
 {
+	updateMatrixBuffer(matrix);
+	for (size_t i = 0; i < m_pipelineInstances.size(); i++)
+	{
+		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstances[i]);
+	}
 }
 
 void MarchingCube::_drawShadow(const float4x4& matrix)
@@ -116,8 +139,8 @@ void MarchingCube::generateData_placeholderVersion(int sizeX, int sizeY, int siz
 {
 	initDataTexture(sizeX, sizeY, sizeZ);
 
-	float boundSize = 100;
-	float planetRadius = 40;
+	float boundSize = 10;
+	float planetRadius = 4;
 	float3 id;
 	float3 dataSizeMinusOne((float)sizeX - 1, (float)sizeY - 1, (float)sizeZ - 1);
 
@@ -130,7 +153,7 @@ void MarchingCube::generateData_placeholderVersion(int sizeX, int sizeY, int siz
 			for (int ix = 0; ix < sizeX; ix++)
 			{
 				id.x = (float)ix;
-				float3 worldPos = (id / (dataSizeMinusOne)) * boundSize;
+				float3 worldPos = ((id / dataSizeMinusOne) - float3(0.5,0.5,0.5)) * boundSize;
 				float distFromCentre = worldPos.Length();
 				float mapValue = distFromCentre - planetRadius;
 
@@ -138,14 +161,30 @@ void MarchingCube::generateData_placeholderVersion(int sizeX, int sizeY, int siz
 			}
 		}
 	}
+
+	//ErrorLogger::log("Printing data:");
+	//for (size_t z = 0; z < sizeZ; z++)
+	//{
+	//	for (size_t y = 0; y < sizeY; y++)
+	//	{
+	//		std::string str = "";
+	//		for (size_t x = 0; x < sizeX; x++)
+	//		{
+	//			str.append("  "+to_string(getTerrainPixel(x, y, z)));
+	//		}
+	//		ErrorLogger::log(str);
+	//	}
+	//	ErrorLogger::log("");
+	//}
 }
 
 void MarchingCube::runMarchingCubes()
 {
+	m_cbuffer_matrix.init();	// temp lösning
+
 	int xCubeCount = m_sizeX / m_cubeLength;
 	int yCubeCount = m_sizeY / m_cubeLength;
 	int zCubeCount = m_sizeZ / m_cubeLength;
-
 	for (int iz = 0; iz < zCubeCount; iz++)
 	{
 		for (int iy = 0; iy < yCubeCount; iy++)
@@ -153,15 +192,13 @@ void MarchingCube::runMarchingCubes()
 			for (int ix = 0; ix < xCubeCount; ix++)
 			{
 				singleMarchCube(ix, iy, iz);
+				int count = m_vertexBuffer.size();
 			}
 		}
 	}
 
-	// todo: update mesh's data to new generated data.
-
-
-	m_verticeData.clear();
-	m_normalData.clear();
+	m_vertexBuffer.updateBuffer();
+	fillPipelineInstances();
 }
 
 void MarchingCube::destroySphere(float3 worldPos, float radius)
