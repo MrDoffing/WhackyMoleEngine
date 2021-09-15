@@ -3,6 +3,7 @@
 #include "AudioController.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
+#include "Profiler.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -104,6 +105,13 @@ int D3DGame::run()
 
 			imgui_properties(); // remove if in the way
 			Graphics::getInstance()->imgui_properties(); // remove if in the way
+
+			//Temporary debugging tool
+			if (IO::get()->mousePressed(IO::LEFT))
+			{
+				Profiler::getInstance()->getRamUsage();
+				Profiler::getInstance()->getVramUsage();
+			}
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame();

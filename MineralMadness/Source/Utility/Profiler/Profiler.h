@@ -136,5 +136,8 @@ public:
 
 	void update(double dt);
 
+	void getRamUsage();
+	void getVramUsage();
+
 	void imgui_profile();
 };
