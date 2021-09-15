@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "MarchingCubeData.h"
 
 float MarchingCubeData::getOffset(float value1, float value2, float surfaceValue)

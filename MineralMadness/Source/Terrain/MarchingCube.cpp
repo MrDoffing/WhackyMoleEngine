@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "MarchingCube.h"
 #include "MarchingCubeData.h"
 
