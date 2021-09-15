@@ -3,7 +3,7 @@
 
 // Event for when window get resized
 struct WinResizeEvent : TypedEvent<WinResizeEvent> {
-	UINT width, height;
+	UINT width = 0, height = 0;
 };
 
 // Events for the various window formats

@@ -126,19 +126,19 @@ void Transformation::lookAt(float3 target) {
 
 void Transformation::lookTo(float3 direction) { lookAt(direction + m_position); }
 
-void Transformation::VSBindMatrix(size_t indexRegister) {
+void Transformation::VSBindMatrix(UINT indexRegister) {
 	updateBuffer();
 	Graphics::getDeviceContext()->VSSetConstantBuffers(
 		indexRegister, 1, m_modelMatrixBuffer.GetAddressOf());
 }
 
-void Transformation::GSBindMatrix(size_t indexRegister) {
+void Transformation::GSBindMatrix(UINT indexRegister) {
 	updateBuffer();
 	Graphics::getDeviceContext()->GSSetConstantBuffers(
 		indexRegister, 1, m_modelMatrixBuffer.GetAddressOf());
 }
 
-void Transformation::PSBindMatrix(size_t indexRegister) {
+void Transformation::PSBindMatrix(UINT indexRegister) {
 	updateBuffer();
 	Graphics::getDeviceContext()->PSSetConstantBuffers(
 		indexRegister, 1, m_modelMatrixBuffer.GetAddressOf());

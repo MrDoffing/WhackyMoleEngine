@@ -49,11 +49,11 @@ public:
 	void lookTo(float3 direction);
 
 	/* Bind world&invWorld matrix to Vertex Shader. */
-	void VSBindMatrix(size_t indexRegister);
+	void VSBindMatrix(UINT indexRegister);
 	/* Bind world&invWorld matrix to Geometry Shader. */
-	void GSBindMatrix(size_t indexRegister);
+	void GSBindMatrix(UINT indexRegister);
 	/* Bind world&invWorld matrix to Pixel Shader. */
-	void PSBindMatrix(size_t indexRegister);
+	void PSBindMatrix(UINT indexRegister);
 
 	void stream_write(std::ofstream& file);
 	void stream_read(std::ifstream& file);

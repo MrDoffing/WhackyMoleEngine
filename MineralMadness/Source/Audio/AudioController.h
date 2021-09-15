@@ -2,9 +2,11 @@
 
 typedef size_t SoundID;
 
-class AudioController {
+class AudioController 
+{
 public:
-	enum SoundType {
+	enum SoundType 
+	{
 		Music,
 		Effect
 	};
@@ -22,12 +24,14 @@ private:
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
-	struct SoundTemplate {
+	struct SoundTemplate 
+	{
 		std::unique_ptr<DirectX::SoundEffect> effect;
 		std::string name;
 	};
 	std::vector<SoundTemplate> m_library;
-	struct SoundInstance {
+	struct SoundInstance 
+	{
 		std::unique_ptr<DirectX::SoundEffectInstance> instance;
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
@@ -35,9 +39,11 @@ private:
 	};
 	std::vector<SoundInstance> m_playlist;
 
-	struct SoundEvent {
+	struct SoundEvent 
+	{
 		SoundID id = 0;
-		bool update(float dt) { 
+		bool update(double dt) 
+		{ 
 			AudioController* ac = AudioController::getInstance();
 			int index = ac->findID(id);
 			if (index != -1)
@@ -45,39 +51,46 @@ private:
 			else
 				return true;
 		}
-		virtual bool update_event(float dt, SoundInstance* instance) = 0;
+		virtual bool update_event(double dt, SoundInstance* instance) = 0;
 	};
-	struct EventFadeIn : SoundEvent {
-		float timer = 0;
-		float timerMax = 0;
-		bool update_event(float dt, SoundInstance* instance) { 
+	struct EventFadeIn : SoundEvent 
+	{
+		double timer = 0;
+		double timerMax = 0;
+		bool update_event(double dt, SoundInstance* instance) 
+		{ 
 			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<float>(timer - dt, 0, timerMax);
-			instance->volume = 1-(timer / timerMax);
+			timer = Clamp<double>(timer - dt, 0, timerMax);
+			instance->volume = 1 - (float)(timer / timerMax);
 			ac->updateInstanceVolume(instance);
 			return (timer == 0);
 		}
-		EventFadeIn(SoundID _id, float time) { 
+		EventFadeIn(SoundID _id, double time) 
+		{ 
 			id = _id;
 			timerMax = time;
 			timer = timerMax;
 		}
 	};
-	struct EventFadeOut : SoundEvent {
-		float timer = 0;
-		float timerMax = 0;
-		bool update_event(float dt, SoundInstance* instance) {
+	struct EventFadeOut : SoundEvent 
+	{
+		double timer = 0;
+		double timerMax = 0;
+		bool update_event(double dt, SoundInstance* instance) 
+		{
 			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<float>(timer - dt, 0, timerMax);
-			instance->volume = (timer / timerMax);
+			timer = Clamp<double>(timer - dt, 0, timerMax);
+			instance->volume = (float)(timer / timerMax);
 			ac->updateInstanceVolume(instance);
-			if (timer == 0) {
+			if (timer == 0) 
+			{
 				ac->stop(id);
 				return true;
 			}
 			return false;
 		}
-		EventFadeOut(SoundID _id, float time) {
+		EventFadeOut(SoundID _id, double time) 
+		{
 			id = _id;
 			timerMax = time;
 			timer = timerMax;
@@ -116,8 +129,8 @@ public:
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
 	void setPan(SoundID id, float value);
-	void fadeOut(SoundID id, float time);
-	void fadeIn(SoundID id, float time);
+	void fadeOut(SoundID id, double time);
+	void fadeIn(SoundID id, double time);
 	void stop(SoundID id);
 	bool isListed(SoundID id);
 

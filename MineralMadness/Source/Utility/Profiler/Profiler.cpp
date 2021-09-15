@@ -34,7 +34,7 @@ std::vector<std::string> Profiler::getPathFromQueue() {
 	std::vector<std::string> path;
 	path.resize(m_queue.size());
 	std::list<TimeStamp>::iterator it = m_queue.begin();
-	for (int i = m_queue.size()-1; i >= 0; i--) {
+	for (int i = (int)m_queue.size()-1; i >= 0; i--) {
 		path[i] = it->m_identifier;
 		it++;
 	}
@@ -45,7 +45,7 @@ Profiler* Profiler::getInstance() { return &m_this; }
 
 void Profiler::update(double dt) {
 	m_time += dt;
-	size_t iter = m_time / TIME_REFRESH;
+	size_t iter = (size_t)(m_time / TIME_REFRESH);
 	m_time -= TIME_REFRESH * iter;
 	if (iter)
 		m_collection.refresh();
