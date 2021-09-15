@@ -20,9 +20,12 @@ void Button::onEvent(const Event* e)
 
 Button::Button(D2D1_RECT_F buttonPosition, std::wstring text, UINT32 hexColor, float opacity, float textPadding) noexcept
 {
+	this->m_boxHoverColor = 0xffffff;;
+	this->m_boxHoverOpacity = 0.25f;
 	this->m_interactBox = buttonPosition;
 	this->m_boxColor = hexColor;
 	this->m_boxOpacity = opacity;
+	this->m_textPadding = textPadding;
 
 	this->m_text.changeText(text);
 	this->m_text.changeTextBox(D2D1::RectF(
