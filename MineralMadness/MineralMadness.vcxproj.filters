@@ -165,6 +165,9 @@
     <ClCompile Include="Source\pch.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Utility\IO\Controls.cpp">
+      <Filter>Source\Utility\IO</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\_DX11.h">
@@ -277,6 +280,9 @@
     </ClInclude>
     <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h">
       <Filter>Source\Utility\ThreadPool</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\IO\Controls.h">
+      <Filter>Source\Utility\IO</Filter>
     </ClInclude>
     <ClInclude Include="Source\UI\Widgets\UIComponent.h">
       <Filter>Source\UI\Widgets</Filter>
