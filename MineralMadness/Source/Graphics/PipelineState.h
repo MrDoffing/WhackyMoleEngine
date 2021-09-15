@@ -23,7 +23,7 @@ enum PipelineStage {
 	Stage_Fragment = 4,
 	NrOfStages = 5
 };
-string toString(PipelineStage stage);
+std::string toString(PipelineStage stage);
 
 enum PipelineStateIdentifier {
 	State_Test = 0,
@@ -100,7 +100,7 @@ class PipelineState {
 public:
 	// Render Target (Standard? May use custom render targets)
 	// (D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT)
-	vector<Microsoft::WRL::ComPtr<ID3D11RenderTargetView>> m_renderTargetViews;
+	std::vector<Microsoft::WRL::ComPtr<ID3D11RenderTargetView>> m_renderTargetViews;
 
 	// Depth On/Off (Standard?)
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthStencilView;
@@ -110,13 +110,13 @@ public:
 	D3D11_VIEWPORT m_viewport;
 
 	// Samplers (D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11SamplerState>> m_samplers[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11SamplerState>> m_samplers[PipelineStage::NrOfStages];
 
 	// Constant buffers (D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
 
 	// Shader Resource Views (D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
 
 	// Primitive Type
 	D3D_PRIMITIVE_TOPOLOGY m_primitiveTopology =
@@ -199,7 +199,7 @@ public:
 };
 
 template <typename STRUCT>
-bool existsIn(ResourceRegister<STRUCT>& r, vector<ResourceRegister<STRUCT>>& arr) {
+bool existsIn(ResourceRegister<STRUCT>& r, std::vector<ResourceRegister<STRUCT>>& arr) {
 	for (size_t i = 0; i < arr.size(); i++) {
 		if (arr[i] == r)
 			return true;
@@ -214,10 +214,10 @@ public:
 	PipelineStateIdentifier m_stateIdentifier = (PipelineStateIdentifier)-1;
 
 	// Constant buffers (D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
 
 	// Shader Resource Views (D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
 
 	// Vertex Buffers VS (D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT)
 	struct VertexBufferResource {
@@ -229,7 +229,7 @@ public:
 					offset == other.offset && slot == other.slot);
 		}
 	};
-	vector<VertexBufferResource> m_vbufferResources;
+	std::vector<VertexBufferResource> m_vbufferResources;
 	UINT m_vertexCount = 0, m_vertexOffset = 0;
 
 public:

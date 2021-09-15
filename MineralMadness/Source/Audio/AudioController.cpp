@@ -12,7 +12,7 @@ int AudioController::findID(SoundID id) {
 	return -1;
 }
 
-int AudioController::findEffect(string sound) {
+int AudioController::findEffect(std::string sound) {
 	for (size_t i = 0; i < m_library.size(); i++) {
 		if (m_library[i].name == sound)
 			return i;
@@ -20,10 +20,10 @@ int AudioController::findEffect(string sound) {
 	return -1;
 }
 
-bool AudioController::load(string sound) {
+bool AudioController::load(std::string sound) {
 	m_library.resize(m_library.size() + 1);
-	string path = m_pre_path + sound + m_fileEnding;
-	wstring wstr = wstring(path.begin(), path.end());
+	std::string path = m_pre_path + sound + m_fileEnding;
+	std::wstring wstr = std::wstring(path.begin(), path.end());
 	m_library[m_library.size() - 1].effect =
 		std::make_unique<DirectX::SoundEffect>(m_audioEngine.get(), wstr.c_str());
 	m_library[m_library.size() - 1].name = sound;
@@ -72,8 +72,8 @@ AudioController::AudioController() {
 	m_audioEngine = std::make_unique<AudioEngine>(eflags);
 	m_audioEngine->SetReverb(Reverb_ConcertHall);*/
 
-	AUDIO_ENGINE_FLAGS eflags = AudioEngine_Default;
-	m_audioEngine = std::make_unique<AudioEngine>(eflags);
+	DirectX::AUDIO_ENGINE_FLAGS eflags = DirectX::AudioEngine_Default;
+	m_audioEngine = std::make_unique<DirectX::AudioEngine>(eflags);
 }
 
 AudioController* AudioController::getInstance() { return &m_this; }
@@ -98,8 +98,8 @@ void AudioController::update(double dt) {
 
 	// Remove paused and stopped instances
 	for (size_t i = 0; i < m_playlist.size(); i++) {
-		if (m_playlist[i].instance->GetState() == SoundState::PAUSED ||
-			m_playlist[i].instance->GetState() == SoundState::STOPPED) {
+		if (m_playlist[i].instance->GetState() == DirectX::SoundState::PAUSED ||
+			m_playlist[i].instance->GetState() == DirectX::SoundState::STOPPED) {
 			m_playlist.erase(m_playlist.begin() + i);
 			i--;
 		}
@@ -118,7 +118,7 @@ void AudioController::flush() {
 	m_playlist.clear();
 }
 
-SoundID AudioController::play(string sound, AudioController::SoundType type, bool repeat) {
+SoundID AudioController::play(std::string sound, AudioController::SoundType type, bool repeat) {
 	int effectIndex = findEffect(sound);
 	if (effectIndex == -1) {
 		// not found in library
@@ -199,11 +199,11 @@ void AudioController::setPan(SoundID id, float value) {
 }
 
 void AudioController::fadeOut(SoundID id, float time) { 
-	m_events.push_back(make_shared<EventFadeOut>(id, time));
+	m_events.push_back(std::make_shared<EventFadeOut>(id, time));
 }
 
 void AudioController::fadeIn(SoundID id, float time) {
-	m_events.push_back(make_shared<EventFadeIn>(id, time));
+	m_events.push_back(std::make_shared<EventFadeIn>(id, time));
 }
 
 void AudioController::stop(SoundID id) {

@@ -21,12 +21,12 @@ protected:
 	size_t m_layer;
 	size_t m_splitThreshold;
 	BoundingBox m_boundingBox = BoundingBox(float3(0.f), float3(0.f));
-	vector<shared_ptr<BaseNode<Element>>> m_branches;
+	std::vector<std::shared_ptr<BaseNode<Element>>> m_branches;
 
-	vector<shared_ptr<ElementBB<Element>>> m_elements;
+	std::vector<std::shared_ptr<ElementBB<Element>>> m_elements;
 
 	// --- Private Functions ---
-	bool manageCullIntersection(ContainmentType intersectionState, vector<Element*>& elements);
+	bool manageCullIntersection(ContainmentType intersectionState, std::vector<Element*>& elements);
 
 	virtual void _split() = 0;
 
@@ -39,15 +39,15 @@ public:
 	BoundingBox getBoundingBox() const;
 
 	void split();
-	bool add(const shared_ptr<ElementBB<Element>>& elementBB);
-	bool remove(const shared_ptr<ElementBB<Element>>& elementBB);
+	bool add(const std::shared_ptr<ElementBB<Element>>& elementBB);
+	bool remove(const std::shared_ptr<ElementBB<Element>>& elementBB);
 
-	void cullElements(const BoundingFrustum& frustum, vector<Element*>& elements);
-	void cullElements(const BoundingBox& bb, vector<Element*>& elements);
-	void cullElements(const BoundingOrientedBox& obb, vector<Element*>& elements);
-	void cullElements(float3 ray_point, float3 ray_direction, vector<Element*>& elements);
+	void cullElements(const BoundingFrustum& frustum, std::vector<Element*>& elements);
+	void cullElements(const BoundingBox& bb, std::vector<Element*>& elements);
+	void cullElements(const BoundingOrientedBox& obb, std::vector<Element*>& elements);
+	void cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& elements);
 	void cullElements(
-		float3 ray_point, float3 ray_direction, float ray_distance, vector<Element*>& elements);
+		float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& elements);
 
 	void reset();
 	void clear();
@@ -78,7 +78,7 @@ private:
 		BaseNode<Element>::m_branches.resize(4);
 		for (size_t i = 0; i < BaseNode<Element>::m_branches.size(); i++) {
 			BoundingBox bb(center + halfExtents * (edges[i] * 2 - float3(1.f)), halfExtents);
-			BaseNode<Element>::m_branches[i] = make_shared<QuadNode>();
+			BaseNode<Element>::m_branches[i] = std::make_shared<QuadNode>();
 			BaseNode<Element>::m_branches[i]->initilize(
 				bb, BaseNode<Element>::m_layerMax, layer, BaseNode<Element>::m_splitThreshold, cap);
 		}
@@ -107,7 +107,7 @@ private:
 		BaseNode<Element>::m_branches.resize(8);
 		for (size_t i = 0; i < BaseNode<Element>::m_branches.size(); i++) {
 			BoundingBox bb(center + halfExtents * (edges[i] * 2 - float3(1.f)), halfExtents);
-			BaseNode<Element>::m_branches[i] = make_shared<OctNode>();
+			BaseNode<Element>::m_branches[i] = std::make_shared<OctNode>();
 			BaseNode<Element>::m_branches[i]->initilize(bb, BaseNode<Element>::m_layerMax,
 				BaseNode<Element>::m_layer + 1, BaseNode<Element>::m_splitThreshold, cap);
 		}
@@ -121,7 +121,7 @@ template <typename Element, typename Node> class CullingTree {
 protected:
 	Node m_node;
 
-	vector<shared_ptr<ElementBB<Element>>> m_treeElements;
+	std::vector<std::shared_ptr<ElementBB<Element>>> m_treeElements;
 
 	void resetFetchState();
 
@@ -135,12 +135,12 @@ public:
 
 	void changeBoundingBox(const BoundingBox& bb);
 
-	void cullElements(const BoundingFrustum& frustum, vector<Element*>& list);
-	void cullElements(const BoundingBox& bb, vector<Element*>& list);
-	void cullElements(const BoundingOrientedBox& obb, vector<Element*>& list);
-	void cullElements(float3 ray_point, float3 ray_direction, vector<Element*>& list);
+	void cullElements(const BoundingFrustum& frustum, std::vector<Element*>& list);
+	void cullElements(const BoundingBox& bb, std::vector<Element*>& list);
+	void cullElements(const BoundingOrientedBox& obb, std::vector<Element*>& list);
+	void cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& list);
 	void cullElements(
-		float3 ray_point, float3 ray_direction, float ray_distance, vector<Element*>& list);
+		float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list);
 
 	void initilize(BoundingBox bb, size_t layerMax, size_t splitThreshold, size_t capacity = 0);
 	void reset();
@@ -166,7 +166,7 @@ public:
 
 template <typename Element>
 inline bool BaseNode<Element>::manageCullIntersection(
-	ContainmentType intersectionState, vector<Element*>& elements) {
+	ContainmentType intersectionState, std::vector<Element*>& elements) {
 	bool append = false;
 	bool cullDeeper = false;
 	switch (intersectionState) {
@@ -232,7 +232,7 @@ template <typename Element> inline void BaseNode<Element>::split() {
 }
 
 template <typename Element>
-inline bool BaseNode<Element>::add(const shared_ptr<ElementBB<Element>>& elementBB) {
+inline bool BaseNode<Element>::add(const std::shared_ptr<ElementBB<Element>>& elementBB) {
 	if (m_boundingBox.Contains(elementBB->m_boundingBox) != ContainmentType::DISJOINT) {
 		// split if to big
 		if (!isExpanded() && m_layer < m_layerMax && m_elements.size() >= m_splitThreshold)
@@ -248,7 +248,7 @@ inline bool BaseNode<Element>::add(const shared_ptr<ElementBB<Element>>& element
 }
 
 template <typename Element>
-inline bool BaseNode<Element>::remove(const shared_ptr<ElementBB<Element>>& elementBB) {
+inline bool BaseNode<Element>::remove(const std::shared_ptr<ElementBB<Element>>& elementBB) {
 	for (size_t i = 0; i < m_elements.size(); i++) {
 		if (m_elements[i] == elementBB) {
 			// remove
@@ -264,7 +264,7 @@ inline bool BaseNode<Element>::remove(const shared_ptr<ElementBB<Element>>& elem
 
 template <typename Element>
 inline void BaseNode<Element>::cullElements(
-	const BoundingFrustum& frustum, vector<Element*>& elements) {
+	const BoundingFrustum& frustum, std::vector<Element*>& elements) {
 	ContainmentType cType = frustum.Contains(m_boundingBox);
 	if (manageCullIntersection(cType, elements)) {
 		// cull deeper
@@ -274,7 +274,7 @@ inline void BaseNode<Element>::cullElements(
 }
 
 template <typename Element>
-inline void BaseNode<Element>::cullElements(const BoundingBox& bb, vector<Element*>& elements) {
+inline void BaseNode<Element>::cullElements(const BoundingBox& bb, std::vector<Element*>& elements) {
 	ContainmentType cType = bb.Contains(m_boundingBox);
 	if (manageCullIntersection(cType, elements)) {
 		// cull deeper
@@ -285,7 +285,7 @@ inline void BaseNode<Element>::cullElements(const BoundingBox& bb, vector<Elemen
 
 template <typename Element>
 inline void BaseNode<Element>::cullElements(
-	const BoundingOrientedBox& obb, vector<Element*>& elements) {
+	const BoundingOrientedBox& obb, std::vector<Element*>& elements) {
 	ContainmentType cType = obb.Contains(m_boundingBox);
 	if (manageCullIntersection(cType, elements)) {
 		// cull deeper
@@ -296,7 +296,7 @@ inline void BaseNode<Element>::cullElements(
 
 template <typename Element>
 inline void BaseNode<Element>::cullElements(
-	float3 ray_point, float3 ray_direction, vector<Element*>& elements) {
+	float3 ray_point, float3 ray_direction, std::vector<Element*>& elements) {
 	float distance = 9999999.f;
 	ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, distance)
 		? ContainmentType::INTERSECTS
@@ -310,7 +310,7 @@ inline void BaseNode<Element>::cullElements(
 
 template <typename Element>
 inline void BaseNode<Element>::cullElements(
-	float3 ray_point, float3 ray_direction, float ray_distance, vector<Element*>& elements) {
+	float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& elements) {
 	ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, ray_distance)
 		? ContainmentType::INTERSECTS
 		: ContainmentType::DISJOINT;
@@ -368,7 +368,7 @@ inline bool CullingTree<Element, Node>::add(
 		}
 	}
 	// create part
-	shared_ptr<ElementBB<Element>> part = make_shared<ElementBB<Element>>(bb, element);
+	std::shared_ptr<ElementBB<Element>> part = std::make_shared<ElementBB<Element>>(bb, element);
 	// insert into tree
 	bool anyHit = m_node.add(part);
 	if (anyHit)
@@ -441,7 +441,7 @@ inline void CullingTree<Element, Node>::changeBoundingBox(const BoundingBox& bb)
 
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::cullElements(
-	const BoundingFrustum& frustum, vector<Element*>& list) {
+	const BoundingFrustum& frustum, std::vector<Element*>& list) {
 	list.clear();
 	list.reserve(m_treeElements.size());
 	m_node.cullElements(frustum, list);
@@ -450,7 +450,7 @@ inline void CullingTree<Element, Node>::cullElements(
 
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::cullElements(
-	const BoundingBox& bb, vector<Element*>& list) {
+	const BoundingBox& bb, std::vector<Element*>& list) {
 	list.clear();
 	list.reserve(m_treeElements.size());
 	m_node.cullElements(bb, list);
@@ -459,7 +459,7 @@ inline void CullingTree<Element, Node>::cullElements(
 
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::cullElements(
-	const BoundingOrientedBox& obb, vector<Element*>& list) {
+	const BoundingOrientedBox& obb, std::vector<Element*>& list) {
 	list.clear();
 	list.reserve(m_treeElements.size());
 	m_node.cullElements(obb, list);
@@ -468,7 +468,7 @@ inline void CullingTree<Element, Node>::cullElements(
 
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::cullElements(
-	float3 ray_point, float3 ray_direction, vector<Element*>& list) {
+	float3 ray_point, float3 ray_direction, std::vector<Element*>& list) {
 	if (ray_direction.LengthSquared() == 0)
 		return;
 	list.clear();
@@ -479,7 +479,7 @@ inline void CullingTree<Element, Node>::cullElements(
 
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::cullElements(
-	float3 ray_point, float3 ray_direction, float ray_distance, vector<Element*>& list) {
+	float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list) {
 	if (ray_direction.LengthSquared() == 0 || ray_distance == 0)
 		return; // Invalid ray
 	list.clear();

@@ -1,8 +1,5 @@
 #pragma once
 
-using namespace std;
-using namespace DirectX;
-
 typedef size_t SoundID;
 
 class AudioController {
@@ -16,27 +13,27 @@ private:
 	static AudioController m_this;
 	SoundID m_idBank = 0;
 
-	const string m_pre_path = "assets/sounds/";
-	const string m_fileEnding = ".wav";
+	const std::string m_pre_path = "assets/sounds/";
+	const std::string m_fileEnding = ".wav";
 
-	unique_ptr<AudioEngine> m_audioEngine;
+	std::unique_ptr<DirectX::AudioEngine> m_audioEngine;
 
 	float m_masterVolume = 1.0f;
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
 	struct SoundTemplate {
-		unique_ptr<SoundEffect> effect;
-		string name;
+		std::unique_ptr<DirectX::SoundEffect> effect;
+		std::string name;
 	};
-	vector<SoundTemplate> m_library;
+	std::vector<SoundTemplate> m_library;
 	struct SoundInstance {
-		unique_ptr<SoundEffectInstance> instance;
+		std::unique_ptr<DirectX::SoundEffectInstance> instance;
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
 		float volume = 1;
 	};
-	vector<SoundInstance> m_playlist;
+	std::vector<SoundInstance> m_playlist;
 
 	struct SoundEvent {
 		SoundID id = 0;
@@ -86,12 +83,12 @@ private:
 			timer = timerMax;
 		}
 	};
-	vector<shared_ptr<SoundEvent>> m_events;
+	std::vector<std::shared_ptr<SoundEvent>> m_events;
 
 	// -- Private Functions --
 	int findID(SoundID id);
-	int findEffect(string sound);
-	bool load(string sound);
+	int findEffect(std::string sound);
+	bool load(std::string sound);
 
 	float getVolume(SoundType type) const;
 	void updatePlaylistVolumes();
@@ -113,7 +110,7 @@ public:
 	/* Clears playlist */
 	void flush();
 
-	SoundID play(string sound, AudioController::SoundType type = SoundType::Effect, bool repeat = false);
+	SoundID play(std::string sound, AudioController::SoundType type = SoundType::Effect, bool repeat = false);
 	//SoundID play3D(string sound, AudioController::SoundType type = SoundType::Effect, bool repeat = false);
 	void scaleVolumeByDistance(SoundID id, float distance, float min = 1, float max = 50);
 	void setVolume(SoundID id, float value);

@@ -6,7 +6,7 @@
 ID3D11Device* GetDevice() { return Graphics::getDevice(); }
 ID3D11DeviceContext* GetDeviceContext() { return Graphics::getDeviceContext(); }
 
-string toString(LPCWSTR LPCWstring)
+std::string toString(LPCWSTR LPCWstring)
 {
 	if (LPCWstring == nullptr)
 		return "";
@@ -84,7 +84,7 @@ bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV,
 	return true;
 }
 
-bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags)
+bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags)
 {
 	// Texture2D
 	D3D11_TEXTURE2D_DESC descTex;
@@ -108,7 +108,7 @@ bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, XMINT2 size
 	return true;
 }
 
-HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, LPCWSTR filename, string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob)
+HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, LPCWSTR filename, std::string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob)
 {
 	ID3D11Device* device = GetDevice();
 
@@ -148,7 +148,7 @@ HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, L
 	return result;
 }
 
-HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, LPCWSTR filename, string entryPoint)
+HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, LPCWSTR filename, std::string entryPoint)
 {
 	ID3D11Device* device = Graphics::getDevice();
 
@@ -183,7 +183,7 @@ HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shade
 	return result;
 }
 
-HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, LPCWSTR filename, string entryPoint)
+HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, LPCWSTR filename, std::string entryPoint)
 {
 	ID3D11Device* device = Graphics::getDevice();
 

@@ -144,13 +144,13 @@ void Transformation::PSBindMatrix(size_t indexRegister) {
 		indexRegister, 1, m_modelMatrixBuffer.GetAddressOf());
 }
 
-void Transformation::stream_write(ofstream& file) {
+void Transformation::stream_write(std::ofstream& file) {
 	file.write((char*)&m_position, sizeof(float3));
 	file.write((char*)&m_rotation, sizeof(float3));
 	file.write((char*)&m_scale, sizeof(float3));
 }
 
-void Transformation::stream_read(ifstream& file) {
+void Transformation::stream_read(std::ifstream& file) {
 	file.read((char*)&m_position, sizeof(float3));
 	file.read((char*)&m_rotation, sizeof(float3));
 	file.read((char*)&m_scale, sizeof(float3));
@@ -160,10 +160,10 @@ void Transformation::stream_read(ifstream& file) {
 void Transformation::imgui_properties() {
 	if (ImGui::InputFloat3("Position", (float*)&m_position))
 		m_propertiesChanged = true;
-	float3 rotationDegrees = m_rotation * (180.f / XM_PI);
+	float3 rotationDegrees = m_rotation * (180.f / DirectX::XM_PI);
 	if (ImGui::InputFloat3("Rotation", (float*)&rotationDegrees)) {
 		m_propertiesChanged = true;
-		m_rotation = rotationDegrees * (XM_PI / 180.f);
+		m_rotation = rotationDegrees * (DirectX::XM_PI / 180.f);
 	}
 	if (ImGui::InputFloat3("Scale", (float*)&m_scale))
 		m_propertiesChanged = true;

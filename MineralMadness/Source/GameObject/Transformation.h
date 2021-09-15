@@ -55,8 +55,8 @@ public:
 	/* Bind world&invWorld matrix to Pixel Shader. */
 	void PSBindMatrix(size_t indexRegister);
 
-	void stream_write(ofstream& file);
-	void stream_read(ifstream& file);
+	void stream_write(std::ofstream& file);
+	void stream_read(std::ifstream& file);
 
 	void imgui_properties();
 

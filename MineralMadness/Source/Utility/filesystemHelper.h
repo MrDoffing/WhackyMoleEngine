@@ -5,8 +5,6 @@
 #include <vector>
 #include <string>
 
-using namespace std;
-
 namespace SimpleFilesystem {
 
 	static std::wstring str2wstr(const std::string& s) {
@@ -20,8 +18,8 @@ namespace SimpleFilesystem {
 		return r;
 	}
 
-	static vector<string> splitPath(string path) {
-		vector<string> sections;
+	static std::vector<std::string> splitPath(std::string path) {
+		std::vector<std::string> sections;
 		sections.push_back("");
 		for (size_t i = 0; i < path.length(); i++) {
 			if (path[i] == '/') {
@@ -34,7 +32,8 @@ namespace SimpleFilesystem {
 		return sections;
 	}
 
-	static bool fileExists(string path) { fstream file;
+	static bool fileExists(std::string path) { 
+		std::fstream file;
 		file.open(path);
 		if (file.is_open()) {
 			file.close();
@@ -43,7 +42,7 @@ namespace SimpleFilesystem {
 		return false;
 	}
 
-	static void readDirectory(const std::string& name, vector<string>& v) {
+	static void readDirectory(const std::string& name, std::vector<std::string>& v) {
 		v.clear();
 		std::string pattern(name);
 		pattern.append("\\*");
@@ -51,8 +50,8 @@ namespace SimpleFilesystem {
 		HANDLE hFind;
 		if ((hFind = FindFirstFile(str2wstr(pattern).c_str(), &data)) != INVALID_HANDLE_VALUE) {
 			do {
-				wstring ws(data.cFileName);
-				string str(ws.begin(), ws.end());
+				std::wstring ws(data.cFileName);
+				std::string str(ws.begin(), ws.end());
 				v.push_back(str);
 			} while (FindNextFile(hFind, &data) != 0);
 			FindClose(hFind);
@@ -61,15 +60,15 @@ namespace SimpleFilesystem {
 		v.erase(v.begin()); // remove '..'
 	}
 
-	static void createDirectory(string path) { CreateDirectory(str2wstr(path).c_str(), NULL); }
+	static void createDirectory(std::string path) { CreateDirectory(str2wstr(path).c_str(), NULL); }
 
-	static void filterByEnding(vector<string>& paths, string fileEnding) {
+	static void filterByEnding(std::vector<std::string>& paths, std::string fileEnding) {
 		for (size_t i = 0; i < paths.size(); i++) {
 			bool del = true;
 			size_t offset = paths[i].find('.', 0);
-			if (offset != string::npos) {
+			if (offset != std::string::npos) {
 				offset++; // skip '.'
-				string strEnd = paths[i].substr(offset, paths[i].length() - offset);
+				std::string strEnd = paths[i].substr(offset, paths[i].length() - offset);
 				if (strEnd == fileEnding)
 					del = false;
 			}
@@ -80,10 +79,10 @@ namespace SimpleFilesystem {
 		}
 	}
 
-	static void cutEndings(vector<string>& paths) {
+	static void cutEndings(std::vector<std::string>& paths) {
 		for (size_t i = 0; i < paths.size(); i++) {
 			size_t offset = paths[i].find('.', 0);
-			if (offset != string::npos) {
+			if (offset != std::string::npos) {
 				paths[i] = paths[i].substr(0, offset);
 			}
 		}

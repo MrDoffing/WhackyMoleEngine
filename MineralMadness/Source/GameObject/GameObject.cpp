@@ -9,10 +9,10 @@ void GameObject::_drawShadow(const float4x4& matrix)
 {
 }
 
-BoundingBox GameObject::getLocalBoundingBox() const
+DirectX::BoundingBox GameObject::getLocalBoundingBox() const
 {
-	BoundingBox bb;
-	BoundingBox::CreateFromPoints(bb, getPosition(), getPosition()); // Point with no extensions
+	DirectX::BoundingBox bb;
+	DirectX::BoundingBox::CreateFromPoints(bb, getPosition(), getPosition()); // Point with no extensions
 	return bb;
 }
 

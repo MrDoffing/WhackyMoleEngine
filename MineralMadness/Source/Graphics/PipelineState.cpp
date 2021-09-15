@@ -262,9 +262,9 @@ void PipelineState::bind(PipelineState& previousState) {
 
 void SortablePipelineInstance::setAlphaSortFactor(float sortFactor) { m_sortFactor = sortFactor; }
 
-string toString(PipelineStage stage)
+std::string toString(PipelineStage stage)
 {
-	string strs[PipelineStage::NrOfStages] = {
+	std::string strs[PipelineStage::NrOfStages] = {
 		"Vertex", "Hull","Domain","Geometry", "Fragment"
 	};
 	return strs[(int)stage];

@@ -4,7 +4,7 @@
 
 Profiler Profiler::m_this;
 
-void Profiler::start(string identifier) {
+void Profiler::start(std::string identifier) {
 	m_this.m_queue.push_back(TimeStamp(identifier));
 	m_this.m_queue.back().queryTime();
 }
@@ -17,7 +17,7 @@ void Profiler::stop() {
 	Recording rec = m_this.m_queue.back().record(m_this.m_frequency);
 	m_this.m_queue.pop_back();
 
-	vector<string> path = m_this.getPathFromQueue();
+	std::vector<std::string> path = m_this.getPathFromQueue();
 	m_this.m_collection.add(path, rec);
 }
 
@@ -30,10 +30,10 @@ void Profiler::imgui_profile() {
 	ImGui::End();
 }
 
-vector<string> Profiler::getPathFromQueue() {
-	vector<string> path;
+std::vector<std::string> Profiler::getPathFromQueue() {
+	std::vector<std::string> path;
 	path.resize(m_queue.size());
-	list<TimeStamp>::iterator it = m_queue.begin();
+	std::list<TimeStamp>::iterator it = m_queue.begin();
 	for (int i = m_queue.size()-1; i >= 0; i--) {
 		path[i] = it->m_identifier;
 		it++;

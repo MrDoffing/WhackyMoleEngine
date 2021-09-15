@@ -31,8 +31,8 @@ protected:
 public:
 	bool isVisible() const;
 	void setVisibility(bool state);
-	virtual BoundingBox getLocalBoundingBox() const = 0;
-	BoundingBox getBoundingBox();
+	virtual DirectX::BoundingBox getLocalBoundingBox() const = 0;
+	DirectX::BoundingBox getBoundingBox();
 
 	void drawShadow();
 	void drawShadow(const float4x4& matrix);

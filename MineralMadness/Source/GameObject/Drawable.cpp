@@ -1,8 +1,8 @@
 #include "pch.h"
 #include "Drawable.h"
 
-BoundingBox DrawableObject::getBoundingBox() {
-	BoundingBox bb_out;
+DirectX::BoundingBox DrawableObject::getBoundingBox() {
+	DirectX::BoundingBox bb_out;
 	getLocalBoundingBox().Transform(bb_out, getMatrix());
 	return bb_out;
 }

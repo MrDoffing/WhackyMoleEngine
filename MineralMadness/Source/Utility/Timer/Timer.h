@@ -1,7 +1,5 @@
 #pragma once
 
-using namespace std;
-
 #define MICROSECONDS_IN_SECONDS LONGLONG(1000000)
 #define MILLISECONDS_IN_SECONDS LONGLONG(1000)
 
@@ -11,7 +9,7 @@ public:
 	void update();
 	double getTimePassed() const;
 	double getTimePassedAsMilliseconds() const;
-	string getTimeToString();
+	std::string getTimeToString();
 	double getDt();
 	void reset();
 

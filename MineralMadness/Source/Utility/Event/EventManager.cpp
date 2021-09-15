@@ -46,7 +46,7 @@ void EventManager::dispatch(Event* event)
 		return; // No listeners registered
 
 	// Broadcast to listeners
-	vector<EventListener*>* list = &m_eventLists[eventId];
+	std::vector<EventListener*>* list = &m_eventLists[eventId];
 	for (size_t i = 0; i < list->size(); i++)
 		list->at(i)->onEvent(event);
 }

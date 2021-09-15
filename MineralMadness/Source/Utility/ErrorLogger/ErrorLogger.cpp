@@ -117,7 +117,7 @@ void ErrorLogger::logFloat4(std::string description, float4 f4) {
 	}
 }
 
-void ErrorLogger::logInt2(std::string description, XMINT2 i2) {
+void ErrorLogger::logInt2(std::string description, DirectX::XMINT2 i2) {
 	if (ERRORLOGGING_ENABLED) {
 		std::cout << description + " : " + std::to_string(i2.x) + ", " + std::to_string(i2.y) +
 						 "\n";

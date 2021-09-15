@@ -1,25 +1,23 @@
 #pragma once
 #include "Events.h"
 
-using namespace std;
-
 class IO {
 public:
 	enum MouseButton { LEFT, MIDDLE, RIGHT };
 private:
 	static IO m_this;
 
-	unique_ptr<Keyboard> m_keyboard;
-	unique_ptr<Mouse> m_mouse;
+	std::unique_ptr<DirectX::Keyboard> m_keyboard;
+	std::unique_ptr<DirectX::Mouse> m_mouse;
 
-	Keyboard::State m_keyboard_state;
-	Mouse::State m_mouse_state;
-	Mouse::Mode m_mouse_mode;
+	DirectX::Keyboard::State m_keyboard_state;
+	DirectX::Mouse::State m_mouse_state;
+	DirectX::Mouse::Mode m_mouse_mode;
 
-	Keyboard::KeyboardStateTracker m_keyboard_tracker;
-	Mouse::ButtonStateTracker m_mouse_tracker;
+	DirectX::Keyboard::KeyboardStateTracker m_keyboard_tracker;
+	DirectX::Mouse::ButtonStateTracker m_mouse_tracker;
 
-	XMINT2 m_mouseMovement;
+	DirectX::XMINT2 m_mouseMovement;
 
 	IO();
 public:
@@ -36,10 +34,10 @@ public:
 
 	void update();
 
-	static bool keyPressed(Keyboard::Keys key);
-	static bool keyReleased(Keyboard::Keys key);
-	static bool keyDown(Keyboard::Keys key);
-	static bool keyUp(Keyboard::Keys key);
+	static bool keyPressed(DirectX::Keyboard::Keys key);
+	static bool keyReleased(DirectX::Keyboard::Keys key);
+	static bool keyDown(DirectX::Keyboard::Keys key);
+	static bool keyUp(DirectX::Keyboard::Keys key);
 
 	static bool mousePressed(MouseButton btn);
 	static bool mouseReleased(MouseButton btn);
@@ -48,9 +46,9 @@ public:
 
 	static int scrollWheel();
 
-	static XMINT2 mouseMovement();
+	static DirectX::XMINT2 mouseMovement();
 
-	const Mouse::Mode getMouseMode();
+	const DirectX::Mouse::Mode getMouseMode();
 	void setMouseModeRelative();
 	void setMouseModeAbsolute();
 };

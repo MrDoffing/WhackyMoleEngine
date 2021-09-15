@@ -186,7 +186,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
 			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -195,12 +195,12 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	}
 }
 
-XMINT2 Graphics::getScreenSize() const
+DirectX::XMINT2 Graphics::getScreenSize() const
 {
 	if (m_swapChain.Get() == nullptr)
 	{
 		ErrorLogger::logError("(Graphics::getScreenSize) Tried fetching screen size with uninitialized swapchain!");
-		return XMINT2();
+		return DirectX::XMINT2();
 	}
 
 	DXGI_SWAP_CHAIN_DESC scd;
@@ -208,22 +208,22 @@ XMINT2 Graphics::getScreenSize() const
 	if (FAILED(hr))
 	{
 		ErrorLogger::logError("(Graphics::getScreenSize) Failed fetching screen size in swapchain!");
-		return XMINT2();
+		return DirectX::XMINT2();
 	}
-	return XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height);
+	return DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height);
 }
 
-XMINT2 Graphics::getWindowSize() const {
+DirectX::XMINT2 Graphics::getWindowSize() const {
 	RECT rect;
 	if (!GetWindowRect(m_handlePtr, &rect))
 	{
 		ErrorLogger::logError("(Graphics::getWindowSize) Failed fetching window size!");
-		return XMINT2();
+		return DirectX::XMINT2();
 	}
-	return XMINT2(rect.right - rect.left, rect.bottom - rect.top);
+	return DirectX::XMINT2(rect.right - rect.left, rect.bottom - rect.top);
 }
 
-void Graphics::drawPipelineInstances(vector<shared_ptr<PipelineInstance>>& instances)
+void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances)
 {
 	PipelineInstance* previousInstance = nullptr;
 	PipelineState* previousState = nullptr;
@@ -250,7 +250,7 @@ void Graphics::drawPipelineInstances(vector<shared_ptr<PipelineInstance>>& insta
 	}
 }
 
-void Graphics::filterPipelineInstances(vector<shared_ptr<PipelineInstance>>& instances)
+void Graphics::filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances)
 {
 	for (size_t i = 0; i < instances.size(); i++)
 	{
@@ -262,15 +262,15 @@ void Graphics::filterPipelineInstances(vector<shared_ptr<PipelineInstance>>& ins
 	}
 }
 
-XMINT2 Graphics::getClientSize() const
+DirectX::XMINT2 Graphics::getClientSize() const
 {
 	RECT rect;
 	if (!GetClientRect(m_handlePtr, &rect))
 	{
 		ErrorLogger::logError("(Graphics::getClientSize) Failed fetching window size!");
-		return XMINT2();
+		return DirectX::XMINT2();
 	}
-	return XMINT2(rect.right - rect.left, rect.bottom - rect.top);
+	return DirectX::XMINT2(rect.right - rect.left, rect.bottom - rect.top);
 }
 
 bool Graphics::SetWindowStyle_Windowed(HWND handle)
@@ -302,13 +302,13 @@ void Graphics::imgui_properties()
 	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::Checkbox("VSync", &m_vsync);
-		string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
+		std::string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
 		ImGui::SetNextItemWidth(120);
 		if (ImGui::BeginCombo("Deferred View", preview.c_str()))
 		{
 			for (size_t i = 0; i < DeferredResource::NrOfDeferredViews + 1; i++)
 			{
-				string title = (i == DeferredResource::NrOfDeferredViews ? "Deferred" : toString((DeferredResource)i));
+				std::string title = (i == DeferredResource::NrOfDeferredViews ? "Deferred" : toString((DeferredResource)i));
 				bool selected = (i == DeferredResource::NrOfDeferredViews ? m_renderingOverview == -1 : m_renderingOverview == i);
 				if (ImGui::MenuItem(title.c_str(), NULL, &selected, true))
 				{
@@ -402,8 +402,8 @@ void Graphics::initilize(HWND handle)
 
 	initImGui(handle);
 
-	m_commonStates = make_unique<CommonStates>(getDevice());
-	m_bpostProcess = make_unique<BasicPostProcess>(getDevice());
+	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
+	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 
 	createResources();
 }
@@ -571,7 +571,7 @@ void Graphics::updatePipelineStates()
 	//}
 }
 
-void Graphics::pushPipelineInstance_Shadow(shared_ptr<PipelineInstance>& instance)
+void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstance>& instance)
 {
 	instance->m_draw = true;
 	if (!instance->m_bound)
@@ -580,7 +580,7 @@ void Graphics::pushPipelineInstance_Shadow(shared_ptr<PipelineInstance>& instanc
 		m_pipelineInstances[RenderingSection::ShadowRendering].push_back(instance);
 	}
 }
-void Graphics::pushPipelineInstance_Opaque(shared_ptr<PipelineInstance>& instance)
+void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstance>& instance)
 {
 	instance->m_draw = true;
 	if (!instance->m_bound)
@@ -589,7 +589,7 @@ void Graphics::pushPipelineInstance_Opaque(shared_ptr<PipelineInstance>& instanc
 		m_pipelineInstances[RenderingSection::OpaqueRendering].push_back(instance);
 	}
 }
-void Graphics::pushPipelineInstance_Alpha(shared_ptr<SortablePipelineInstance>& instance)
+void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<SortablePipelineInstance>& instance)
 {
 	instance->m_draw = true;
 	if (!instance->m_bound)
@@ -601,8 +601,8 @@ void Graphics::pushPipelineInstance_Alpha(shared_ptr<SortablePipelineInstance>& 
 
 int comparePipelineInstance(const void* a, const void* b)
 {
-	PipelineInstance* v1 = ((shared_ptr<PipelineInstance>*)a)->get();
-	PipelineInstance* v2 = ((shared_ptr<PipelineInstance>*)b)->get();
+	PipelineInstance* v1 = ((std::shared_ptr<PipelineInstance>*)a)->get();
+	PipelineInstance* v2 = ((std::shared_ptr<PipelineInstance>*)b)->get();
 	if (v1->m_stateIdentifier < v2->m_stateIdentifier)
 		return 1;
 	else if (v1->m_stateIdentifier > v2->m_stateIdentifier)
@@ -612,8 +612,8 @@ int comparePipelineInstance(const void* a, const void* b)
 }
 int compareSortablePipelineInstance(const void* a, const void* b)
 {
-	SortablePipelineInstance* v1 = ((shared_ptr<SortablePipelineInstance>*)a)->get();
-	SortablePipelineInstance* v2 = ((shared_ptr<SortablePipelineInstance>*)b)->get();
+	SortablePipelineInstance* v1 = ((std::shared_ptr<SortablePipelineInstance>*)a)->get();
+	SortablePipelineInstance* v2 = ((std::shared_ptr<SortablePipelineInstance>*)b)->get();
 	if (v1->m_sortFactor < v2->m_sortFactor)
 		return 1;
 	else if (v1->m_sortFactor > v2->m_sortFactor)
@@ -641,15 +641,15 @@ void Graphics::drawPipelineStates()
 	// Sort Shadow Calls
 	qsort(m_pipelineInstances[RenderingSection::ShadowRendering].data(),
 		m_pipelineInstances[RenderingSection::ShadowRendering].size(),
-		sizeof(shared_ptr<PipelineInstance>), comparePipelineInstance);
+		sizeof(std::shared_ptr<PipelineInstance>), comparePipelineInstance);
 	// Sort Opaque Calls
 	qsort(m_pipelineInstances[RenderingSection::OpaqueRendering].data(),
 		m_pipelineInstances[RenderingSection::OpaqueRendering].size(),
-		sizeof(shared_ptr<PipelineInstance>), comparePipelineInstance);
+		sizeof(std::shared_ptr<PipelineInstance>), comparePipelineInstance);
 	// Sort Alpha Calls
 	qsort(m_pipelineInstances[RenderingSection::AlphaRendering].data(),
 		m_pipelineInstances[RenderingSection::AlphaRendering].size(),
-		sizeof(shared_ptr<SortablePipelineInstance>), compareSortablePipelineInstance);
+		sizeof(std::shared_ptr<SortablePipelineInstance>), compareSortablePipelineInstance);
 	Profiler::stop();
 
 	/* --- FIRST DEFERRED STEP --- */
@@ -791,9 +791,9 @@ void Graphics::createDepthStencilStates()
 	}
 }
 
-string Graphics::toString(DeferredResource dr)
+std::string Graphics::toString(DeferredResource dr)
 {
-	static string strs[DeferredResource::NrOfDeferredViews] = {
+	static std::string strs[DeferredResource::NrOfDeferredViews] = {
 		"Albedo","Normal","Specular","ViewPosition","Refraction"
 	};
 	return strs[(int)dr];
