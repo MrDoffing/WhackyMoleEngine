@@ -1,7 +1,7 @@
 #pragma once
 #include "Drawable.h"
 
-class MarchingCube //: DrawableObject
+class MarchingCube : DrawableObject
 {
 private:
 	// Terrain data
@@ -10,10 +10,13 @@ private:
 	int m_sizeY;	// texture sizes
 	int m_sizeZ;	// texture sizes
 	int m_totalSize;
+	
 
-	// Mesh stuff
+	// Marching stuff
 	float m_surfaceValue;	// At what density value a surface will be rendered
-	float m_cubeLength;		// The side length of a marching cube
+	float m_destroyValue;   // Set value to this after when destroyed
+	float m_cubeLength;		// The side length of a marching cube (compared to terrain data)
+
 	std::vector<float3> m_verticeData;
 	std::vector<float3> m_normalData;
 
@@ -22,6 +25,10 @@ private:
 	float getTerrainPixel(int x, int y, int z) const;
 
 	void singleMarchCube(int x, int y, int z);
+
+	// override parents
+	void _draw(const float4x4& matrix) override;	// emtpy
+	void _drawShadow(const float4x4& matrix) override; // empty
 public:
 	MarchingCube();
 	~MarchingCube();
@@ -31,6 +38,17 @@ public:
 
 	// mesh generation
 	void runMarchingCubes();
+
+	void destroySphere(float3 worldPos, float radius);
+	/* idea:
+	 void damageSphere(float3 worldPos, float radius, float strength); 
+	 where the bomb will not just destroy an even sphere but based on how damaged the terrain is.
+	 Should make more natural looking explosion tunnels. 
+	 Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.
+	*/
+
+	// override parents
+	BoundingBox getLocalBoundingBox() const override; // empty
 };
 
 // TODO: Rewrite singleMarchingCube to use float coordinates + scale as input. 

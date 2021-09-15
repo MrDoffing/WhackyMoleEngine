@@ -12,16 +12,19 @@ void MarchingCube::initDataTexture(int sizeX, int sizeY, int sizeZ)
 
 void MarchingCube::setTerrainPixel(int x, int y, int z, float value)
 {
-	m_terrainData[x + y * m_sizeX + z * m_sizeX * m_sizeY] = value;
+	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
+	if (0 <= index && index < m_totalSize)
+		m_terrainData[index] = value;
+
 }
 
 float MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
-	if (index < m_totalSize)
+	if (0 <= index && index < m_totalSize)
 		return m_terrainData[index];
 	else
-		return 100;		// outside of texture will be air.
+		return -100;		
 }
 
 void MarchingCube::singleMarchCube(int x, int y, int z)
@@ -83,14 +86,23 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 	}
 }
 
+void MarchingCube::_draw(const float4x4& matrix)
+{
+}
+
+void MarchingCube::_drawShadow(const float4x4& matrix)
+{
+}
+
 MarchingCube::MarchingCube()
 {
 	m_sizeX = 0;
 	m_sizeY = 0;
 	m_sizeZ = 0;
 	m_totalSize = 0;
-	m_surfaceValue = 0;
-	m_cubeLength = 1;
+	m_surfaceValue = 0.f;
+	m_destroyValue = -10.f;
+	m_cubeLength = 1.f;
 }
 
 MarchingCube::~MarchingCube()
@@ -149,4 +161,33 @@ void MarchingCube::runMarchingCubes()
 
 	m_verticeData.clear();
 	m_normalData.clear();
+}
+
+void MarchingCube::destroySphere(float3 worldPos, float radius)
+{
+	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
+	float3 localPos = (worldPos - getPosition()) / getScale();
+
+	// raise destruction
+	for (int iz = roundf(localPos.z - radius); roundf(iz < localPos.z + radius); iz++)
+	{
+		for (int iy = roundf(localPos.y - radius); roundf(iy < localPos.y + radius); iy++)
+		{
+			for (int ix = roundf(localPos.x - radius); roundf(ix < localPos.x + radius); ix++)
+			{
+				if ((localPos - float3(ix, iy, iz)).Length() < radius)
+				{
+					setTerrainPixel(ix, iy, iz, m_destroyValue);
+				}
+			}
+		}
+	}
+
+	// update terrain
+	runMarchingCubes();
+}
+
+BoundingBox MarchingCube::getLocalBoundingBox() const
+{
+	return BoundingBox();
 }
