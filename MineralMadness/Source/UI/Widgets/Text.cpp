@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Text.h"
 
-Text::Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text) noexcept
+Text::Text(D2D1_RECT_F textPosition, shared_ptr<IDWriteTextFormat> textFormat, std::wstring text) noexcept
 {
 	this->m_textFormat = textFormat;
 	this->m_textBox = textPosition;
@@ -51,11 +51,11 @@ void Text::render()
 	this->beginFrame();
 	this->updateBrush(m_textColor, m_textOpacity);
 	m_renderTarget.Get()->DrawTextW(
-		m_text.c_str(),
+		this->m_text.c_str(),
 		(UINT32)m_text.length(),
-		m_textFormat.Get(),
-		m_textBox,
-		m_brush.Get()
+		this->m_textFormat.get(),
+		this->m_textBox,
+		this->m_brush.Get()
 	);
 	this->endFrame();
 }
@@ -95,7 +95,7 @@ std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
 TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size) noexcept
 {
 	// Creating the text factory
-	DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
+	//DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), m_textFactory);
 
 	// Fetching fonts and creating format
 	if(fetchFont(fontFile)) {

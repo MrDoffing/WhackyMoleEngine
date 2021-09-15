@@ -7,8 +7,8 @@
 // The button is fully customizable to be any color and size.
 class Button : public UIComponent {
 private:
-	Microsoft::WRL::ComPtr<Event> m_clickEvent;
-	Microsoft::WRL::ComPtr<Text> m_text;
+	//unique_ptr<Event> m_clickEvent;
+	unique_ptr<Text> m_text;
 	UINT32 m_boxHoverColor;
 	float m_boxHoverOpacity;
 
