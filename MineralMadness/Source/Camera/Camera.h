@@ -10,6 +10,7 @@ private:
 	float m_aspectRatio = 0;
 	float m_nearPlane = 0;
 	float m_farPlane = 0;
+	float4x4 m_projMatrix;
 
 	struct CameraBuffer {
 		float4x4 matView, matProjection;
@@ -30,5 +31,8 @@ public:
 
 	void setPerspective(float fov, float aspectRatio, float nearplane, float farplane);
 
+	void updateBuffer();
+
+	Camera();
 };
 

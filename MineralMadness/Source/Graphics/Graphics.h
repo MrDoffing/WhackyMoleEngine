@@ -148,7 +148,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	static ID3D11DeviceContext* getDeviceContext();
 	static bool IsImGuiInitilized();
 
-	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' contains maximum number of cameras. */
+	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' specifies maximum number of cameras. */
 	Camera& getCamera(size_t idx);
 	/* Sets active camera. Rendering system renders from the active camera */
 	void setActiveCamera(size_t idx);

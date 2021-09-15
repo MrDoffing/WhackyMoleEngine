@@ -5,6 +5,7 @@
 
 #include "SimpleDirectX.h"
 #include "ShaderSet.h"
+#include "StateStack.h"
 
 class D3DGame : EventListener
 {
@@ -16,6 +17,8 @@ private:
 	std::wstring m_MainWndCaption = L"Mineral Madness";
 
 	Timer m_timer;
+
+	StateStack m_stateStack;
 
 private: // --- PRIVATE FUNCTIONS ---
 

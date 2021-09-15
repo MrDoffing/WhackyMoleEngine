@@ -646,6 +646,11 @@ int compareSortablePipelineInstance(const void* a, const void* b)
 
 void Graphics::drawPipelineStates()
 {
+	// update camera buffers
+	for (size_t i = 0; i < CAMERA_COUNT; i++)
+		m_cameras[i].updateBuffer();
+
+	// Recreate pipeline states if necessary
 	if (m_updatePipelineStates)
 	{
 		m_updatePipelineStates = false;
@@ -722,7 +727,12 @@ void Graphics::createResources()
 	m_vbuffer_quad.updateBuffer();
 
 	// Constant Buffer (Screen Size)
-	m_cbuffer_screenSize.init();
+	m_cbuffer_screenSize.x = (float)getClientSize().x;
+	m_cbuffer_screenSize.y = (float)getClientSize().y;
+	m_cbuffer_screenSize.updateBuffer();
+
+	for (size_t i = 0; i < CAMERA_COUNT; i++)
+		m_cameras[i].updateBuffer(); // create buffers
 }
 
 void Graphics::drawDeferredStepTwo()
@@ -819,4 +829,8 @@ string Graphics::toString(DeferredResource dr)
 		"Albedo","Normal","Specular","ViewPosition","Refraction"
 	};
 	return strs[(int)dr];
+}
+
+Camera& Graphics::getCamera(size_t idx) {
+	return m_cameras[idx];
 }

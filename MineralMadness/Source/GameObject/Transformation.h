@@ -19,6 +19,8 @@ private:
 	void updateMatrix();
 	void updateBuffer();
 
+	virtual void onTransformChange();
+
 public:
 	float3 getPosition() const;
 	float3 getScale() const;

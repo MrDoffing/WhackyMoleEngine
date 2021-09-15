@@ -48,6 +48,10 @@
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
     <ClCompile Include="Source\StateStack\StateItem.cpp" />
     <ClCompile Include="Source\StateStack\StateStack.cpp" />
+    <ClCompile Include="Source\StateStack\States\EndRoundState.cpp" />
+    <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
+    <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
+    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Camera\Camera.h" />
@@ -106,6 +110,10 @@
     <ClInclude Include="Source\StateStack\StateStack.h" />
     <ClInclude Include="Source\StateStack\StateItem.h" />
     <ClInclude Include="Source\StateStack\States.h" />
+    <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
+    <ClInclude Include="Source\StateStack\States\LoadingState.h" />
+    <ClInclude Include="Source\StateStack\States\PlayState.h" />
+    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

@@ -12,5 +12,7 @@ public:
 
 	void draw();
 
+	void load(std::string sceneName);
+
 };
 
