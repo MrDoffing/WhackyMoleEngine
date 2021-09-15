@@ -544,7 +544,6 @@ void Graphics::updatePipelineStates()
 		state->m_blendStateResource.blendState = m_commonStates->Opaque();
 		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
 		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
-		//state->m_depthState = m_commonStates->DepthDefault();
 		// Shader
 		state->setShader(m_shaderCollection[id]);
 		// Topology

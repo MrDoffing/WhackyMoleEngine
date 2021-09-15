@@ -154,6 +154,8 @@
     <ClCompile Include="Source\Camera\Camera.cpp" />
     <ClCompile Include="Source\Scene\Scene.cpp" />
     <ClCompile Include="Source\Scene\SceneManager.cpp" />
+    <ClCompile Include="Source\StateStack\StateItem.cpp" />
+    <ClCompile Include="Source\StateStack\StateStack.cpp" />
     <ClCompile Include="Source\UI\Widgets\Slider.cpp" />
     <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="Source\UI\Widgets\Checkbox.cpp" />
@@ -312,6 +314,9 @@
     <ClInclude Include="Source\Camera\Camera.h" />
     <ClInclude Include="Source\Scene\Scene.h" />
     <ClInclude Include="Source\Scene\SceneManager.h" />
+    <ClInclude Include="Source\StateStack\StateItem.h" />
+    <ClInclude Include="Source\StateStack\States.h" />
+    <ClInclude Include="Source\StateStack\StateStack.h" />
     <ClInclude Include="Source\Utility\Event\InputEvents.h" />
     <ClInclude Include="Source\UI\Widgets\Slider.h" />
     <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
