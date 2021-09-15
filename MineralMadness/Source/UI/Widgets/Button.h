@@ -25,7 +25,7 @@ public:
 
 	void ChangeText(std::wstring text);
 	D2D1_RECT_F getInteractBox() const;
-	void update();
-	void render();
+	void update() override;
+	void render() override;
 };
 

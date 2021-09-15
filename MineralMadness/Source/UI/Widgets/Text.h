@@ -22,18 +22,23 @@ public:
 
 	D2D1_RECT_F getTextBox() const;
 
-	void update();
-	void render();
+	void update() override;
+	void render() override;
 };
 
 //This is the text UI format. For the purpose of being able to reuse formats we seperated it into its own module.
 //It will handle font loading, binding, and general text styling.
 class TextFormat : public UIComponent {
 private:
-	Microsoft::WRL::ComPtr<IDWriteFontCollection> m_textFont;
+	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
+	Microsoft::WRL::ComPtr<IDWriteFontCollection> m_fontCollection;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_textFormat;
+
+	bool fetchFont(std::wstring fontFile);
+	void removeFont(std::wstring fontFile);
+	std::wstring GetFontFilePath(std::wstring fontFile);
 public:
-	TextFormat(std::wstring font = L"Comic Sans", float size = 18.0f) noexcept;
+	TextFormat(std::wstring fontName = L"Comic Sans", std::wstring fontFile = L"", float size = 18.0f) noexcept;
 	virtual ~TextFormat() = default;
 
 	IDWriteTextFormat* GetTextFormat();

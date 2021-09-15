@@ -39,12 +39,7 @@ D2D1_RECT_F Text::getTextBox() const
 // This will be fixed at a later stage and will happen in this function.
 void Text::update()
 {
-	m_textBox = D2D1::RectF(
-		this->m_textBox.left,
-		this->m_textBox.top,
-		this->m_textBox.right,
-		this->m_textBox.bottom
-	);
+
 }
 
 // To render works by first setting the color and opacity,
@@ -65,13 +60,49 @@ void Text::render()
 	this->endFrame();
 }
 
-//The constructor both fetches the fonts and saves the format
-TextFormat::TextFormat(std::wstring font, float size) noexcept
+// Function used to fetch the font we want to use, will be improved further once we can render
+bool TextFormat::fetchFont(std::wstring fontFile)
 {
-	m_textFactory->GetSystemFontCollection(&m_textFont, false);
+	return !(AddFontResource(this->GetFontFilePath(fontFile).c_str()) == 0);
+}
+
+// Function used to remove fonts we have used, will be improved further once we can render
+void TextFormat::removeFont(std::wstring fontFile)
+{
+	RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
+}
+
+// Helper function for getting the filepath to the stored fonts
+std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
+{
+	std::wstring FilePath;
+
+	//Get current directory
+	TCHAR NPath[MAX_PATH];
+	GetCurrentDirectory(MAX_PATH, NPath);
+	FilePath.append(NPath);
+
+	//Get font file
+	FilePath.append(L"\\UI\\Fonts\\");
+	FilePath.append(fontFile);
+
+	return FilePath;
+}
+
+// The constructor both fetches the fonts and saves the format,
+// For now it also holds the text factory as it will be the only one using it.
+// But this will be moved away later.
+TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size) noexcept
+{
+	// Creating the text factory
+	DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
+
+	// Fetching fonts and creating format
+	if(fetchFont(fontFile)) {
+	m_textFactory->GetSystemFontCollection(&m_fontCollection, false);
 	this->m_textFactory->CreateTextFormat(
-		font.c_str(),
-		m_textFont.Get(),
+		fontName.c_str(),
+		m_fontCollection.Get(),
 		DWRITE_FONT_WEIGHT_REGULAR,
 		DWRITE_FONT_STYLE_NORMAL,
 		DWRITE_FONT_STRETCH_NORMAL,
@@ -81,6 +112,7 @@ TextFormat::TextFormat(std::wstring font, float size) noexcept
 	);
 
 	m_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	}
 }
 
 // To be able to reuse the format
