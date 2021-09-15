@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "SceneManager.h"
 #include "IO.h"
 

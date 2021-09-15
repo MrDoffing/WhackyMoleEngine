@@ -329,6 +329,8 @@ void Graphics::imgui_properties_cameras()
 		for (size_t i = 0; i < CAMERA_COUNT; i++)
 		{
 			std::string id = "Camera " + to_string(i);
+			if (m_activeCamera == i)
+				id += " [Active]";
 			if (ImGui::TreeNode(id.c_str())) {
 				m_cameras[i].imgui_properties(false, false, true);
 				ImGui::TreePop();
@@ -585,6 +587,11 @@ void Graphics::updatePipelineStates()
 	//	// Topology
 	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	//}
+}
+
+void Graphics::setActiveCamera(size_t idx)
+{
+	m_activeCamera = idx;
 }
 
 void Graphics::pushPipelineInstance_Shadow(shared_ptr<PipelineInstance>& instance)

@@ -62,6 +62,7 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
+	int m_activeCamera = 0;
 
 	// Settings
 	bool m_vsync = false;
@@ -149,6 +150,8 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' contains maximum number of cameras. */
 	Camera& getCamera(size_t idx);
+	/* Sets active camera. Rendering system renders from the active camera */
+	void setActiveCamera(size_t idx);
 
 	/* Returns swapchain buffer width and height */
 	XMINT2 getScreenSize() const;
