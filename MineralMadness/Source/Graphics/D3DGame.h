@@ -6,7 +6,6 @@
 #include "SimpleDirectX.h"
 #include "ShaderSet.h"
 #include "StateStack.h"
-#include <MarchingCube.h>
 
 class D3DGame : EventListener
 {
@@ -21,7 +20,6 @@ private:
 
 	StateStack m_stateStack;
 
-	MarchingCube m_mc;
 private: // --- PRIVATE FUNCTIONS ---
 
 	void onEvent(const Event* e) override;

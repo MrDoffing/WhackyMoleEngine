@@ -78,10 +78,6 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
 	Graphics::getInstance()->initilize(m_hMainWnd);
-
-	m_mc.generateData_placeholderVersion(8, 8, 8);
-	m_mc.runMarchingCubes();
-	m_mc.setScale(0.1);
 }
 
 int D3DGame::run()

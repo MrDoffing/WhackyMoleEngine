@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Camera.h"
+#include "ErrorLogger.h"
 
 float4x4 Camera::getViewMatrix() const
 {
@@ -45,7 +46,7 @@ void Camera::setPerspective(float fov, float aspectRatio, float nearplane, float
 	m_aspectRatio = aspectRatio;
 	m_nearPlane = nearplane;
 	m_farPlane = farplane;
-	m_projMatrix = Matrix::CreatePerspectiveFieldOfView(m_fieldOfView, m_aspectRatio, m_nearPlane, m_farPlane);
+	m_projMatrix = XMMatrixPerspectiveFovLH(m_fieldOfView, m_aspectRatio, m_nearPlane, m_farPlane);
 }
 
 void Camera::updateBuffer()
