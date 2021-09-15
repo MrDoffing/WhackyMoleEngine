@@ -103,7 +103,8 @@ int D3DGame::run()
 			ImGui::NewFrame();
 
 			imgui_properties(); // remove if in the way
-			Graphics::getInstance()->imgui_properties(); // remove if in the way
+			Graphics::getInstance()->imgui_properties_settings(); // remove if in the way
+			Graphics::getInstance()->imgui_properties_cameras(); // remove if in the way
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame();
@@ -161,13 +162,15 @@ void D3DGame::onEvent(const Event* e)
 void D3DGame::imgui_properties()
 {
 	static int winWidth = Graphics::getInstance()->getScreenSize().x, winHeight = Graphics::getInstance()->getScreenSize().y;
-	if (ImGui::Begin("Window Settings")) 
+	if (ImGui::Begin("Window Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
 		XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
 		ImGui::Text("Screen Size: %i %i", screenSize.x, screenSize.y);
 		ImGui::Text("Window Size: %i %i", windowSize.x, windowSize.y);
+		ImGui::SetNextItemWidth(150);
 		ImGui::InputInt("Width", &winWidth);
+		ImGui::SetNextItemWidth(150);
 		ImGui::InputInt("Height", &winHeight);
 		if (ImGui::Button("Resize")) 
 		{

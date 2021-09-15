@@ -3,8 +3,11 @@
 #include "PipelineState.h"
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
+#include "Camera.h"
 
 using namespace std;
+
+#define CAMERA_COUNT 8
 
 enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
@@ -57,8 +60,9 @@ private: // --- PRIVATE VARIABLES ---
 	VertexBuffer<float2> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
 
-	// Testing
-	// ...
+	// Cameras
+	Camera m_cameras[CAMERA_COUNT];
+	int m_activeCamera = 0;
 
 	// Settings
 	bool m_vsync = false;
@@ -67,6 +71,9 @@ private: // --- PRIVATE VARIABLES ---
 	// ImGui
 	ImGuiContext* ctx = nullptr;
 	bool m_imguiInitilized = false;
+
+	// Testing
+	// ...
 
 private:
 	/* Private Internal Functions */
@@ -132,13 +139,19 @@ private: /* --- PRIVATE FUNCTIONS --- */
 
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */
-	void imgui_properties();
+	void imgui_properties_settings();
+	void imgui_properties_cameras();
 
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
 	static ID3D11DeviceContext* getDeviceContext();
 	static bool IsImGuiInitilized();
+
+	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' contains maximum number of cameras. */
+	Camera& getCamera(size_t idx);
+	/* Sets active camera. Rendering system renders from the active camera */
+	void setActiveCamera(size_t idx);
 
 	/* Returns swapchain buffer width and height */
 	XMINT2 getScreenSize() const;
