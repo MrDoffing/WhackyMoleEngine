@@ -14,18 +14,21 @@ private:
 	D2D1_RECT_F m_textBox;
 	std::wstring m_text;
 public:
+	Text() noexcept;
 	Text(D2D1_RECT_F textPosition,
 		std::wstring text = L"Text holder",
 		std::wstring font = L"Comic Sans",
 		float size = 18.0f,
-		UINT32 hexColor = 0xffffff, 
-		float opacity = 1.0f,
 		DWRITE_TEXT_ALIGNMENT alignment = DWRITE_TEXT_ALIGNMENT_CENTER
 	) noexcept;
 	virtual ~Text() = default;
 
-	void setText(std::wstring text);
+	void changeText(std::wstring text);
+	void changeTextBox(D2D1_RECT_F position);
+	void changeTextColor(UINT32 hexColor, float opacity);
+
 	D2D1_RECT_F getTextBox() const;
+
 	void update();
 	void render();
 };
