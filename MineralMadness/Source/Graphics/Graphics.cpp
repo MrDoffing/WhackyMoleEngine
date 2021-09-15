@@ -77,7 +77,7 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 
 	if (backBuffer != nullptr)
 		backBuffer->Release();
-	
+
 	return rtFlag;
 }
 
@@ -296,7 +296,7 @@ bool Graphics::IsImGuiInitilized()
 	return getInstance()->m_imguiInitilized;
 }
 
-void Graphics::imgui_properties()
+void Graphics::imgui_properties_settings()
 {
 	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
@@ -317,6 +317,22 @@ void Graphics::imgui_properties()
 			ImGui::EndCombo();
 		}
 
+	}
+	ImGui::End();
+}
+
+void Graphics::imgui_properties_cameras()
+{
+	if (ImGui::Begin("Cameras", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		for (size_t i = 0; i < CAMERA_COUNT; i++)
+		{
+			std::string id = "Camera " + to_string(i);
+			if (ImGui::TreeNode(id.c_str())) {
+				m_cameras[i].imgui_properties(false, false, true);
+				ImGui::TreePop();
+			}
+		}
 	}
 	ImGui::End();
 }

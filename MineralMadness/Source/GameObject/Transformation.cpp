@@ -2,15 +2,12 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
-Microsoft::WRL::ComPtr<ID3D11Buffer> Transformation::m_modelMatrixBuffer;
+ConstantBuffer<Transformation::ModelMatrix> Transformation::m_cbuffer_matrices;
 
 Transformation::Transformation(float3 position, float3 scale, float3 rotation) {
-	createBuffer();
-
 	m_position = position;
 	m_scale = scale;
 	m_rotation = rotation;
-	updateMatrix();
 }
 
 Transformation::~Transformation() {}
@@ -19,34 +16,15 @@ void Transformation::updateBuffer() {
 	if (m_propertiesChanged)
 		updateMatrix();
 	// update buffer
-	ModelMatrix mat = m_matrixBufferData;
-	mat.matWorld = mat.matWorld.Transpose();
-	mat.matInvTraWorld = mat.matInvTraWorld.Transpose();
-	Graphics::getDeviceContext()->UpdateSubresource(m_modelMatrixBuffer.Get(), 0, 0, &mat, 0, 0);
+	m_cbuffer_matrices.updateBuffer();
 }
 
 void Transformation::updateMatrix() {
 	m_propertiesChanged = false;
 	// update matrix
 	float4x4 matWorld = getScalingMatrix() * getRotationMatrix() * getTranslateMatrix();
-	m_matrixBufferData.matWorld = matWorld;
-	m_matrixBufferData.matInvTraWorld = matWorld.Invert().Transpose();
-}
-
-void Transformation::createBuffer() {
-	// matrix buffer
-	if (m_modelMatrixBuffer.Get() == nullptr) {
-		D3D11_BUFFER_DESC desc;
-		memset(&desc, 0, sizeof(desc));
-		desc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-		desc.Usage = D3D11_USAGE_DEFAULT;
-		desc.ByteWidth = sizeof(ModelMatrix);
-
-		HRESULT res =
-			Graphics::getDevice()->CreateBuffer(&desc, nullptr, m_modelMatrixBuffer.GetAddressOf());
-		if (FAILED(res))
-			ErrorLogger::logError("(Transformation::createBuffer) Failed creating matrix buffer!\n", res);
-	}
+	m_cbuffer_matrices.matWorld = matWorld.Transpose();
+	m_cbuffer_matrices.matInvTraWorld = matWorld.Invert(); // double transpose
 }
 
 float3 Transformation::getPosition() const { return m_position; }
@@ -58,13 +36,13 @@ float3 Transformation::getRotation() const { return m_rotation; }
 float4x4 Transformation::getMatrix() {
 	if (m_propertiesChanged)
 		updateMatrix();
-	return m_matrixBufferData.matWorld;
+	return m_cbuffer_matrices.matWorld.Transpose();
 }
 
 float4x4 Transformation::getInversedTransposedMatrix() {
 	if (m_propertiesChanged)
 		updateMatrix();
-	return m_matrixBufferData.matInvTraWorld;
+	return m_cbuffer_matrices.matInvTraWorld.Transpose();
 }
 
 float4x4 Transformation::getTranslateMatrix() const {
@@ -128,19 +106,19 @@ void Transformation::lookTo(float3 direction) { lookAt(direction + m_position); 
 void Transformation::VSBindMatrix(size_t indexRegister) {
 	updateBuffer();
 	Graphics::getDeviceContext()->VSSetConstantBuffers(
-		indexRegister, 1, m_modelMatrixBuffer.GetAddressOf());
+		indexRegister, 1, m_cbuffer_matrices.GetAddressOf());
 }
 
 void Transformation::GSBindMatrix(size_t indexRegister) {
 	updateBuffer();
 	Graphics::getDeviceContext()->GSSetConstantBuffers(
-		indexRegister, 1, m_modelMatrixBuffer.GetAddressOf());
+		indexRegister, 1, m_cbuffer_matrices.GetAddressOf());
 }
 
 void Transformation::PSBindMatrix(size_t indexRegister) {
 	updateBuffer();
 	Graphics::getDeviceContext()->PSSetConstantBuffers(
-		indexRegister, 1, m_modelMatrixBuffer.GetAddressOf());
+		indexRegister, 1, m_cbuffer_matrices.GetAddressOf());
 }
 
 void Transformation::stream_write(ofstream& file) {
@@ -156,14 +134,14 @@ void Transformation::stream_read(ifstream& file) {
 	m_propertiesChanged = true;
 }
 
-void Transformation::imgui_properties() {
-	if (ImGui::InputFloat3("Position", (float*)&m_position))
+void Transformation::imgui_properties(bool hidePosition, bool hideRotation, bool hideScale) {
+	if (!hidePosition && ImGui::InputFloat3("Position", (float*)&m_position))
 		m_propertiesChanged = true;
 	float3 rotationDegrees = m_rotation * (180.f / XM_PI);
-	if (ImGui::InputFloat3("Rotation", (float*)&rotationDegrees)) {
+	if (!hideRotation && ImGui::InputFloat3("Rotation", (float*)&rotationDegrees)) {
 		m_propertiesChanged = true;
 		m_rotation = rotationDegrees * (XM_PI / 180.f);
 	}
-	if (ImGui::InputFloat3("Scale", (float*)&m_scale))
+	if (!hideScale && ImGui::InputFloat3("Scale", (float*)&m_scale))
 		m_propertiesChanged = true;
 }

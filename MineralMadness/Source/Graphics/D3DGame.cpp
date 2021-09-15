@@ -102,7 +102,8 @@ int D3DGame::run()
 			ImGui::NewFrame();
 
 			imgui_properties(); // remove if in the way
-			Graphics::getInstance()->imgui_properties(); // remove if in the way
+			Graphics::getInstance()->imgui_properties_settings(); // remove if in the way
+			Graphics::getInstance()->imgui_properties_cameras(); // remove if in the way
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame();

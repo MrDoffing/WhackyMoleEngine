@@ -58,6 +58,9 @@
     <Filter Include="Source\UI\Images">
       <UniqueIdentifier>{3b117cec-3278-4068-a603-ae447d48d9b5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Camera">
+      <UniqueIdentifier>{53dfc1f3-3be2-4a9e-8d66-6032b3fbfeec}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp">
@@ -162,6 +165,11 @@
     <ClCompile Include="Source\UI\Widgets\Slider.cpp">
       <Filter>Source\UI\Widgets</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Camera\Camera.cpp">
+      <Filter>Source\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Scene\Scene.cpp" />
+    <ClCompile Include="Source\Scene\SceneManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\_DX11.h">
@@ -308,6 +316,11 @@
     <ClInclude Include="Source\Graphics\ShaderSet.h">
       <Filter>Source\Graphics</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Camera\Camera.h">
+      <Filter>Source\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\Scene.h" />
+    <ClInclude Include="Source\Scene\SceneManager.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
