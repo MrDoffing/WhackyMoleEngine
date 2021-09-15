@@ -11,12 +11,11 @@ bool Button::checkMousePosition()
 }
 
 // The onEvent function will manage all possible interactions with the button.
-// If the button gets interacted with it then sends out the event it is binded too.
+// If the button gets interacted with it then sends out the event it has stored.
 // This will be implimented later.
 void Button::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-
 }
 
 Button::Button(D2D1_RECT_F buttonPosition, std::wstring text, UINT32 hexColor, float opacity, float textPadding) noexcept
@@ -26,16 +25,16 @@ Button::Button(D2D1_RECT_F buttonPosition, std::wstring text, UINT32 hexColor, f
 	this->m_boxOpacity = opacity;
 
 	this->m_text->changeText(text);
-	this->m_text->changeTextBox(
-		D2D1::RectF(buttonPosition.left + textPadding
-			, buttonPosition.top - textPadding
-			, buttonPosition.right - textPadding
-			, buttonPosition.bottom + textPadding
+	this->m_text->changeTextBox(D2D1::RectF(
+			buttonPosition.left + textPadding, 
+			buttonPosition.top - textPadding, 
+			buttonPosition.right - textPadding, 
+			buttonPosition.bottom + textPadding
 		)
 	);
 }
 
-void Button::setText(std::wstring text)
+void Button::ChangeText(std::wstring text)
 {
 	this->m_text->changeText(text);
 }
@@ -54,9 +53,8 @@ void Button::update()
 
 // Here is where we render the button. 
 // It is done by first setting the color and rendering the button block,
-// Then we do the same for the text and render it on top of the block.
-// voila! we have a button. If the player is hovering the button, 
-// we also draw and dispatch hovering feedback.
+// Then we do the same for the text and render it on top of the block and voila! we have a button.
+// If the player is hovering the button we also draw and dispatch hovering feedback.
 void Button::render()
 {
 	if (checkMousePosition) {
