@@ -1,12 +1,5 @@
 #pragma once
-#include <iostream>
 #include "Windows.h"
-#include <WRL/client.h>
-#include "_DX11.h"
-#include "_SimpleMath.h"
-#include <CommonStates.h>
-#include <PostProcess.h>
-#include "_ImGui.h"
 #include "PipelineState.h"
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"

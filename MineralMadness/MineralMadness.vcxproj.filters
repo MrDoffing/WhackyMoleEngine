@@ -165,6 +165,12 @@
     <ClCompile Include="Source\UI\Widgets\Slider.cpp">
       <Filter>Source\UI\Widgets</Filter>
     </ClCompile>
+    <ClCompile Include="Source\pch.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\IO\Controls.cpp">
+      <Filter>Source\Utility\IO</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Camera\Camera.cpp">
       <Filter>Source\Camera</Filter>
     </ClCompile>
@@ -283,6 +289,9 @@
     <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h">
       <Filter>Source\Utility\ThreadPool</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Utility\IO\Controls.h">
+      <Filter>Source\Utility\IO</Filter>
+    </ClInclude>
     <ClInclude Include="Source\UI\Widgets\UIComponent.h">
       <Filter>Source\UI\Widgets</Filter>
     </ClInclude>
@@ -321,6 +330,9 @@
     </ClInclude>
     <ClInclude Include="Source\Scene\Scene.h" />
     <ClInclude Include="Source\Scene\SceneManager.h" />
+    <ClInclude Include="Source\pch.h">
+      <Filter>Source</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

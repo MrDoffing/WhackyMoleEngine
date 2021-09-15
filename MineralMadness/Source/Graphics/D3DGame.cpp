@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "D3DGame.h"
 #include "AudioController.h"
 #include "Graphics.h"

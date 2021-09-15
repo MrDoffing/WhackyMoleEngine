@@ -1,7 +1,6 @@
 #pragma once
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
-#include <CommonStates.h>
 
 template <typename STRUCT> struct ResourceRegister {
 	Microsoft::WRL::ComPtr<STRUCT> resource;

@@ -1,5 +1,4 @@
 #pragma once
-#include "_SimpleMath.h"
 #include "SimpleDirectX.h"
 #include "fstreamLib.h"
 

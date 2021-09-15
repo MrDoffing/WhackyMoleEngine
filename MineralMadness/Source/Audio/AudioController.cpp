@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "AudioController.h"
 #include "ErrorLogger.h"
 
