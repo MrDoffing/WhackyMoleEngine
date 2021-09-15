@@ -5,6 +5,7 @@
 
 #include "SimpleDirectX.h"
 #include "ShaderSet.h"
+#include "StateStack.h"
 #include <MarchingCube.h>
 
 class D3DGame : EventListener
@@ -17,6 +18,8 @@ private:
 	std::wstring m_MainWndCaption = L"Mineral Madness";
 
 	Timer m_timer;
+
+	StateStack m_stateStack;
 
 	MarchingCube m_mc;
 private: // --- PRIVATE FUNCTIONS ---

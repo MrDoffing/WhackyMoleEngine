@@ -8,7 +8,7 @@ float4x4 Camera::getViewMatrix() const
 
 float4x4 Camera::getProjectionMatrix() const
 {
-	return m_cbuffer_camera.matProjection.Transpose();
+	return m_projMatrix;
 }
 
 float4x4 Camera::getPerspectiveMatrix() const
@@ -18,10 +18,6 @@ float4x4 Camera::getPerspectiveMatrix() const
 
 Microsoft::WRL::ComPtr<ID3D11Buffer> Camera::getCameraConstantBuffer()
 {
-	// update view matrix
-	m_cbuffer_camera.matView = getViewMatrix().Transpose();
-	m_cbuffer_camera.updateBuffer();
-	// projection matrix doesn't need to be recalculated
 	return m_cbuffer_camera;
 }
 
@@ -49,12 +45,14 @@ void Camera::setPerspective(float fov, float aspectRatio, float nearplane, float
 	m_aspectRatio = aspectRatio;
 	m_nearPlane = nearplane;
 	m_farPlane = farplane;
-	m_cbuffer_camera.matProjection = Matrix::CreatePerspectiveFieldOfView(m_fieldOfView, m_aspectRatio, m_nearPlane, m_farPlane);
-	m_cbuffer_camera.matProjection.Transpose();
+	m_projMatrix = Matrix::CreatePerspectiveFieldOfView(m_fieldOfView, m_aspectRatio, m_nearPlane, m_farPlane);
 }
 
 void Camera::updateBuffer()
 {
 	m_cbuffer_camera.matView = getViewMatrix().Transpose();
+	m_cbuffer_camera.matProjection = getProjectionMatrix().Transpose();
 	m_cbuffer_camera.updateBuffer();
 }
+
+Camera::Camera() { }
