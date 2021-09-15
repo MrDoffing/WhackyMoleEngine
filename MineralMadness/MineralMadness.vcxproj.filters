@@ -22,9 +22,6 @@
     <Filter Include="Source\ImGui">
       <UniqueIdentifier>{6490aa68-b5a0-4b38-a458-46aafaf18e2c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source\UI">
-      <UniqueIdentifier>{d91fd7d0-dcb0-4617-8ac1-658683b70d7d}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source\Utility">
       <UniqueIdentifier>{4316d9eb-fb0f-4e2f-ba1c-0dd4e6fe44d6}</UniqueIdentifier>
     </Filter>
@@ -51,6 +48,18 @@
     </Filter>
     <Filter Include="Source\Terrain">
       <UniqueIdentifier>{961305d7-6f7d-4dbc-9228-da7d69ce5118}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\UI">
+      <UniqueIdentifier>{827d3b88-002b-4fd4-818f-c04950f4afe8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\UI\Widgets">
+      <UniqueIdentifier>{7fa06dc1-4d93-4b1d-aba2-e7bab6d36208}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\UI\Fonts">
+      <UniqueIdentifier>{0a80e6e0-8750-453e-ac0a-820a3ab4d712}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\UI\Images">
+      <UniqueIdentifier>{3b117cec-3278-4068-a603-ae447d48d9b5}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -108,9 +117,6 @@
     <ClCompile Include="Source\Utility\Event\Event.cpp">
       <Filter>Source\Utility\Event</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Utility\Event\EventImplementation.cpp">
-      <Filter>Source\Utility\Event</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Utility\Event\EventListener.cpp">
       <Filter>Source\Utility\Event</Filter>
     </ClCompile>
@@ -122,9 +128,6 @@
     </ClCompile>
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp">
       <Filter>Source\Utility\IO</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Graphics\ShaderSet.cpp">
-      <Filter>Source\Graphics</Filter>
     </ClCompile>
     <ClCompile Include="Source\Graphics\D3DGame.cpp">
       <Filter>Source\Graphics</Filter>
@@ -143,6 +146,33 @@
     </ClCompile>
     <ClCompile Include="Source\Terrain\MarchingCubeData.cpp">
       <Filter>Source\Terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\ShaderSet.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\UIComponent.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Text.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Button.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Image.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Checkbox.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\UI\Widgets\Slider.cpp">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\pch.cpp">
+      <Filter>Source</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -224,9 +254,6 @@
     <ClInclude Include="Source\Utility\Event\Event.h">
       <Filter>Source\Utility\Event</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Utility\Event\EventImplementation.h">
-      <Filter>Source\Utility\Event</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Utility\Event\EventListener.h">
       <Filter>Source\Utility\Event</Filter>
     </ClInclude>
@@ -248,9 +275,6 @@
     <ClInclude Include="Source\Utility\IO\IOHandler.h">
       <Filter>Source\Utility\IO</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Graphics\ShaderSet.h">
-      <Filter>Source\Graphics</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Graphics\D3DGame.h">
       <Filter>Source\Graphics</Filter>
     </ClInclude>
@@ -269,8 +293,58 @@
     <ClInclude Include="Source\Terrain\MarchingCubeData.h">
       <Filter>Source\Terrain</Filter>
     </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\UIComponent.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Text.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Button.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Image.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Checkbox.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Slider.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\DropDownSelection.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\WindowEvents.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\InputEvents.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\UIEvents.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\ShaderSet.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\pch.h">
+      <Filter>Source</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>
