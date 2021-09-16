@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "IOHandler.h"
+#include "ErrorLogger.h"
 
 IO IO::m_this;
 
@@ -14,8 +15,10 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 	switch (message)
 	{
 	case WM_ACTIVATEAPP:
-		DirectX::Keyboard::ProcessMessage(message, wParam, lParam);
-		DirectX::Mouse::ProcessMessage(message, wParam, lParam);
+		if (!imguiBlockKeyboard())
+			DirectX::Keyboard::ProcessMessage(message, wParam, lParam);
+		if (!imguiBlockMouse())
+			DirectX::Mouse::ProcessMessage(message, wParam, lParam);
 		break;
 
 	case WM_MOUSEMOVE:
@@ -29,14 +32,16 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 	case WM_XBUTTONDOWN:
 	case WM_XBUTTONUP:
 	case WM_MOUSEHOVER:
-		DirectX::Mouse::ProcessMessage(message, wParam, lParam);
+		if (!imguiBlockMouse())
+			DirectX::Mouse::ProcessMessage(message, wParam, lParam);
 		break;
 
 	case WM_KEYDOWN:
 	case WM_SYSKEYDOWN:
 	case WM_KEYUP:
 	case WM_SYSKEYUP:
-		DirectX::Keyboard::ProcessMessage(message, wParam, lParam);
+		if (!imguiBlockKeyboard())
+			DirectX::Keyboard::ProcessMessage(message, wParam, lParam);
 		break;
 
 	case WM_INPUT:
@@ -65,12 +70,13 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 
 void IO::event_mouseInput(RAWMOUSE mouse_event)
 {
-	m_mouseMovement = XMINT2(m_mouseMovement.x + mouse_event.lLastX, m_mouseMovement.y + mouse_event.lLastY);
+	m_mouseMovementEventAccumulation = XMINT2(m_mouseMovementEventAccumulation.x + mouse_event.lLastX, m_mouseMovementEventAccumulation.y + mouse_event.lLastY);
 }
 
 void IO::event_frameReset()
 {
-	m_mouseMovement = XMINT2();
+	m_mouseMovement = m_mouseMovementEventAccumulation;
+	m_mouseMovementEventAccumulation = XMINT2();
 }
 
 void IO::initilize(HWND hwnd)
@@ -85,11 +91,19 @@ void IO::initilize(HWND hwnd)
 
 void IO::update()
 {
+	event_frameReset(); // reset accumulation of input events
+
 	m_keyboardState = m_keyboard->GetState();
 	m_mouseState = m_mouse->GetState();
 
 	m_keyboardTracker.Update(m_keyboardState);
 	m_mouseTracker.Update(m_mouseState);
+
+	// ensure mouse visibility (it breaks sometimes)
+	if(m_mouseMode == Mouse::Mode::MODE_ABSOLUTE && !m_mouse.get()->IsVisible())
+		m_mouse.get()->SetVisible(true);
+	else if(m_mouseMode == Mouse::Mode::MODE_RELATIVE && m_mouse.get()->IsVisible())
+		m_mouse.get()->SetVisible(false);
 }
 
 bool IO::keyPressed(Keyboard::Keys key)
@@ -236,7 +250,7 @@ Keyboard::Keys IO::checkKeyPress()
 	for (unsigned char i = 10; i < 0xff; i++)
 	{
 		// Return whenever a pressed key is found. 0x9 (tab) caused issues for some reason and is therefore excluded.
-		if (m_this.keyPressed(Keyboard::Keys(i)) && i != 0x9) 
+		if (m_this.keyPressed(Keyboard::Keys(i)) && i != 0x9)
 		{
 			return Keyboard::Keys(i);
 		}
@@ -264,19 +278,37 @@ const Mouse::Mode IO::getMouseMode()
 
 void IO::setMouseModeRelative()
 {
+	disableImguiInput();
 	m_mouseMode = Mouse::MODE_RELATIVE;
 	m_mouse.get()->SetMode(Mouse::MODE_RELATIVE);
-	m_mouse.get()->SetVisible(false);
 }
 
 void IO::setMouseModeAbsolute()
 {
+	enableImguiInput();
 	m_mouseMode = Mouse::MODE_ABSOLUTE;
-	m_mouse.get()->SetVisible(true);
 	m_mouse.get()->SetMode(Mouse::MODE_ABSOLUTE);
+}
+
+void IO::enableImguiInput()
+{
+	ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse; // disable mouse input to imgui
+}
+
+void IO::disableImguiInput()
+{
+	ImGui::SetWindowFocus(nullptr); // remove focus from any window (tab may break mouse if this is not done)
+	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouse; // enable mouse input to imgui
 }
 
 IO::IO()
 {
 
+}
+
+bool IO::imguiBlockMouse() {
+	return ImGui::GetIO().WantCaptureMouse;
+}
+bool IO::imguiBlockKeyboard() {
+	return ImGui::GetIO().WantCaptureKeyboard;
 }

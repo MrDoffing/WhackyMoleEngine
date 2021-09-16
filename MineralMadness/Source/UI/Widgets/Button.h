@@ -7,7 +7,8 @@
 // The button is fully customizable to be any color and size.
 class Button : public UIComponent {
 private:
-	Text m_text;
+	//unique_ptr<Event> m_clickEvent;
+	unique_ptr<Text> m_text;
 	UINT32 m_boxHoverColor;
 	float m_boxHoverOpacity;
 
@@ -24,7 +25,7 @@ public:
 
 	void ChangeText(std::wstring text);
 	D2D1_RECT_F getInteractBox() const;
-	void update();
-	void render();
+	void update() override;
+	void render() override;
 };
 

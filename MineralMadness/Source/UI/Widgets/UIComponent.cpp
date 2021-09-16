@@ -43,9 +43,6 @@ UIComponent::UIComponent() noexcept
 	// The 2D factory
 	//D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
 
-	// The text factory
-	//DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
-
 	// To create the 2D rendertarget
 	//m_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
 

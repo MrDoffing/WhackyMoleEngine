@@ -1,6 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl" />
     <Filter Include="Source">
       <UniqueIdentifier>{5ad7019b-3c66-480f-9ee6-562964b6b643}</UniqueIdentifier>
     </Filter>
@@ -46,6 +50,9 @@
     <Filter Include="Source\Utility\ThreadPool">
       <UniqueIdentifier>{f7760586-7433-4d96-ac40-a8fbedd228cf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Terrain">
+      <UniqueIdentifier>{961305d7-6f7d-4dbc-9228-da7d69ce5118}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source\UI">
       <UniqueIdentifier>{827d3b88-002b-4fd4-818f-c04950f4afe8}</UniqueIdentifier>
     </Filter>
@@ -58,8 +65,51 @@
     <Filter Include="Source\UI\Images">
       <UniqueIdentifier>{3b117cec-3278-4068-a603-ae447d48d9b5}</UniqueIdentifier>
     </Filter>
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Camera\Camera.cpp" />
+    <ClCompile Include="Source\Scene\Scene.cpp" />
+    <ClCompile Include="Source\Scene\SceneManager.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Slider.cpp" />
+    <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Checkbox.cpp" />
+    <ClCompile Include="Source\Audio\AudioController.cpp" />
+    <ClCompile Include="Source\GameObject\Drawable.cpp" />
+    <ClCompile Include="Source\GameObject\GameObject.cpp" />
+    <ClCompile Include="Source\GameObject\Identifier.cpp" />
+    <ClCompile Include="Source\GameObject\Transformation.cpp" />
+    <ClCompile Include="Source\Graphics\D3DGame.cpp" />
+    <ClCompile Include="Source\Graphics\Graphics.cpp" />
+    <ClCompile Include="Source\Graphics\PipelineState.cpp" />
+    <ClCompile Include="Source\Graphics\ShaderSet.cpp" />
+    <ClCompile Include="Source\ImGui\imgui.cpp" />
+    <ClCompile Include="Source\ImGui\imgui_draw.cpp" />
+    <ClCompile Include="Source\ImGui\imgui_impl_dx11.cpp" />
+    <ClCompile Include="Source\ImGui\imgui_impl_win32.cpp" />
+    <ClCompile Include="Source\ImGui\imgui_stdlib.cpp" />
+    <ClCompile Include="Source\ImGui\imgui_widgets.cpp" />
+    <ClCompile Include="Source\ImGui\implot.cpp" />
+    <ClCompile Include="Source\ImGui\implot_items.cpp" />
+    <ClCompile Include="Source\main.cpp" />
+    <ClCompile Include="Source\pch.cpp" />
+    <ClCompile Include="Source\UI\Widgets\UIComponent.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Text.cpp" />
+    <ClCompile Include="Source\Utility\ErrorLogger\ErrorLogger.cpp" />
+    <ClCompile Include="Source\Utility\Event\Event.cpp" />
+    <ClCompile Include="Source\Utility\Event\EventListener.cpp" />
+    <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
+    <ClCompile Include="Source\Utility\IO\Controls.cpp" />
+    <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
+    <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
+    <ClCompile Include="Source\Utility\SimpleDirectX.cpp" />
+    <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp" />
+    <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Button.cpp" />
+    <ClCompile Include="Source\UI\Widgets\Image.cpp" />
+    <ClCompile Include="Source\StateStack\StateItem.cpp" />
+    <ClCompile Include="Source\StateStack\StateStack.cpp" />
     <ClCompile Include="Source\main.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -138,6 +188,12 @@
     <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp">
       <Filter>Source\Utility\ThreadPool</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Terrain\MarchingCube.cpp">
+      <Filter>Source\Terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Terrain\MarchingCubeData.cpp">
+      <Filter>Source\Terrain</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Graphics\ShaderSet.cpp">
       <Filter>Source\Graphics</Filter>
     </ClCompile>
@@ -165,11 +221,68 @@
     <ClCompile Include="Source\pch.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Utility\IO\Controls.cpp">
-      <Filter>Source\Utility\IO</Filter>
-    </ClCompile>
+    <ClCompile Include="Source\StateStack\States\EndRoundState.cpp" />
+    <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
+    <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
+    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Camera\Camera.h" />
+    <ClInclude Include="Source\Scene\Scene.h" />
+    <ClInclude Include="Source\Scene\SceneManager.h" />
+    <ClInclude Include="Source\Utility\Event\InputEvents.h" />
+    <ClInclude Include="Source\UI\Widgets\Slider.h" />
+    <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
+    <ClInclude Include="Source\UI\Widgets\Checkbox.h" />
+    <ClInclude Include="Source\Audio\AudioController.h" />
+    <ClInclude Include="Source\GameObject\Drawable.h" />
+    <ClInclude Include="Source\GameObject\GameObject.h" />
+    <ClInclude Include="Source\GameObject\Identifier.h" />
+    <ClInclude Include="Source\GameObject\Transformation.h" />
+    <ClInclude Include="Source\Graphics\D3DGame.h" />
+    <ClInclude Include="Source\Graphics\Graphics.h" />
+    <ClInclude Include="Source\Graphics\PipelineState.h" />
+    <ClInclude Include="Source\Graphics\ShaderSet.h" />
+    <ClInclude Include="Source\ImGui\imconfig.h" />
+    <ClInclude Include="Source\ImGui\imgui.h" />
+    <ClInclude Include="Source\ImGui\imgui_impl_dx11.h" />
+    <ClInclude Include="Source\ImGui\imgui_impl_win32.h" />
+    <ClInclude Include="Source\ImGui\imgui_internal.h" />
+    <ClInclude Include="Source\ImGui\imgui_stdlib.h" />
+    <ClInclude Include="Source\ImGui\implot.h" />
+    <ClInclude Include="Source\ImGui\implot_internal.h" />
+    <ClInclude Include="Source\ImGui\imstb_rectpack.h" />
+    <ClInclude Include="Source\ImGui\imstb_textedit.h" />
+    <ClInclude Include="Source\ImGui\imstb_truetype.h" />
+    <ClInclude Include="Source\UI\Widgets\UIComponent.h" />
+    <ClInclude Include="Source\UI\Widgets\Text.h" />
+    <ClInclude Include="Source\pch.h" />
+    <ClInclude Include="Source\Utility\Culling\CullingTrees.h" />
+    <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h" />
+    <ClInclude Include="Source\Utility\Event\Event.h" />
+    <ClInclude Include="Source\Utility\Event\EventListener.h" />
+    <ClInclude Include="Source\Utility\Event\EventManager.h" />
+    <ClInclude Include="Source\Utility\Event\Events.h" />
+    <ClInclude Include="Source\Utility\Event\TypedEvent.h" />
+    <ClInclude Include="Source\Utility\filesystemHelper.h" />
+    <ClInclude Include="Source\Utility\fstreamLib.h" />
+    <ClInclude Include="Source\Utility\IO\Controls.h" />
+    <ClInclude Include="Source\Utility\IO\IOHandler.h" />
+    <ClInclude Include="Source\Utility\Profiler\Profiler.h" />
+    <ClInclude Include="Source\Utility\SimpleDirectX.h" />
+    <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h" />
+    <ClInclude Include="Source\Utility\Timer\Timer.h" />
+    <ClInclude Include="Source\_DX11.h" />
+    <ClInclude Include="Source\_ImGui.h" />
+    <ClInclude Include="Source\_Math.h" />
+    <ClInclude Include="Source\_SimpleMath.h" />
+    <ClInclude Include="Source\UI\Widgets\Button.h" />
+    <ClInclude Include="Source\UI\Widgets\Image.h" />
+    <ClInclude Include="Source\Utility\Event\UIEvents.h" />
+    <ClInclude Include="Source\Utility\Event\WindowEvents.h" />
+    <ClInclude Include="Source\StateStack\StateStack.h" />
+    <ClInclude Include="Source\StateStack\StateItem.h" />
+    <ClInclude Include="Source\StateStack\States.h" />
     <ClInclude Include="Source\_DX11.h">
       <Filter>Source</Filter>
     </ClInclude>
@@ -281,8 +394,11 @@
     <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h">
       <Filter>Source\Utility\ThreadPool</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Utility\IO\Controls.h">
-      <Filter>Source\Utility\IO</Filter>
+    <ClInclude Include="Source\Terrain\MarchingCube.h">
+      <Filter>Source\Terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Terrain\MarchingCubeData.h">
+      <Filter>Source\Terrain</Filter>
     </ClInclude>
     <ClInclude Include="Source\UI\Widgets\UIComponent.h">
       <Filter>Source\UI\Widgets</Filter>
@@ -320,22 +436,12 @@
     <ClInclude Include="Source\pch.h">
       <Filter>Source</Filter>
     </ClInclude>
+    <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
+    <ClInclude Include="Source\StateStack\States\LoadingState.h" />
+    <ClInclude Include="Source\StateStack\States\PlayState.h" />
+    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </FxCompile>
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </FxCompile>
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </FxCompile>
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred.hlsl">
-      <Filter>Source\Graphics\Shaders</Filter>
-    </FxCompile>
   </ItemGroup>
 </Project>

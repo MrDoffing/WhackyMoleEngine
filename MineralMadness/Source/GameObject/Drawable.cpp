@@ -27,7 +27,7 @@ void DrawableObject::draw(const float4x4& matrix) {
 		_draw(XMMatrixMultiply(getMatrix(), matrix));
 }
 
-DrawableObject::DrawableObject() { m_cbuffer_matrix.init(); }
+DrawableObject::DrawableObject() {/* m_cbuffer_matrix.init();*/ }
 
 void DrawableObject::VSBindMatrix(const float4x4& matrix, UINT register_slot) {
 	updateMatrixBuffer(matrix);
