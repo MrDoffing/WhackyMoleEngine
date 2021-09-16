@@ -375,8 +375,6 @@
     <ClInclude Include="Source\UI\Widgets\Slider.h" />
     <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
     <ClInclude Include="Source\UI\Widgets\Checkbox.h" />
-    <ClInclude Include="Source\Graphics\Geometry\MADMesh.h" />
-    <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h" />
     <ClInclude Include="Source\Audio\AudioController.h" />
     <ClInclude Include="Source\GameObject\Drawable.h" />
     <ClInclude Include="Source\GameObject\GameObject.h" />

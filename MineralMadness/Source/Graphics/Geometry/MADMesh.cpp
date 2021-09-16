@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "MADMesh.h"
 
 MADMesh::MADMesh()

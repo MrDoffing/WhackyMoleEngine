@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "FbxLoader.h"
 #include "../ErrorLogger/ErrorLogger.h"
 
