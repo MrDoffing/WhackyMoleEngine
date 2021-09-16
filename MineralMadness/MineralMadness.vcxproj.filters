@@ -58,6 +58,9 @@
     <Filter Include="Source\UI\Images">
       <UniqueIdentifier>{3b117cec-3278-4068-a603-ae447d48d9b5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Utility\Network">
+      <UniqueIdentifier>{da3fd007-ee53-4c25-aa86-cb3ee8a3659f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp">
@@ -167,6 +170,9 @@
     </ClCompile>
     <ClCompile Include="Source\Utility\IO\Controls.cpp">
       <Filter>Source\Utility\IO</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\Network\Client.cpp">
+      <Filter>Source\Utility\Network</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -319,6 +325,9 @@
     </ClInclude>
     <ClInclude Include="Source\pch.h">
       <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Network\Client.h">
+      <Filter>Source\Utility\Network</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

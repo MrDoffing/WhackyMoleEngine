@@ -20,14 +20,14 @@ struct client
 	std::string ipAdress;
 	std::string port;
 	int clientId;
-
-	//Sockets
-	sf::TcpListener socketListener;
 };
 
 class Server
 {
 private:
+	//Sockets
+	sf::TcpListener socketListener;
+
 	bool m_alive;
 
 	std::shared_ptr<Game> m_game;
@@ -35,6 +35,8 @@ private:
 public:
 	Server();
 	~Server();
+
+	void run();
 
 	bool IsAlive() const;
 };

@@ -3,6 +3,8 @@
 #include "AudioController.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
+#include "Client.h"
+#include "ThreadPool.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -10,7 +12,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
 		return true;
 
-	if (Graphics::IsImGuiInitilized()) 
+	if (Graphics::IsImGuiInitilized())
 	{
 		ImGuiIO* io = &ImGui::GetIO();
 		if (io != nullptr && !io->WantCaptureKeyboard && !io->WantCaptureMouse)
@@ -57,12 +59,12 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	return handle;
 }
 
-HWND D3DGame::getHandle() const 
+HWND D3DGame::getHandle() const
 {
 	return m_hMainWnd;
 }
 
-void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight) 
+void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
 {
 	ErrorLogger::initilize();
 
@@ -79,16 +81,22 @@ int D3DGame::run()
 
 	m_timer.reset();
 
-	while (msg.message != WM_QUIT) 
+
+	ThreadPool::getInstance()->queue([] {
+		Client client;
+		client.run();
+		});
+
+	while (msg.message != WM_QUIT)
 	{
 		// Handle Messages
-		if (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) 
+		if (PeekMessage(&msg, 0, 0, 0, PM_REMOVE))
 		{
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
 		// Game Loop
-		else 
+		else
 		{
 			m_timer.update();
 			double dt = m_timer.getDt();
@@ -132,24 +140,24 @@ void D3DGame::onEvent(const Event* e)
 {
 	Graphics* g = Graphics::getInstance();
 	EventID id = e->getID();
-	if (WinResizeEvent::getEventID() == id) 
+	if (WinResizeEvent::getEventID() == id)
 	{
 		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
 		resizeWindow(v->width, v->height);
 	}
-	else if (WinModeBorderlessEvent::getEventID() == id) 
+	else if (WinModeBorderlessEvent::getEventID() == id)
 	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Borderless, m_clientWidth, m_clientHeight);
 	}
-	else if (WinModeWindowedEvent::getEventID() == id) 
+	else if (WinModeWindowedEvent::getEventID() == id)
 	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, m_clientWidth, m_clientHeight);
 	}
-	else if (WinModeFullscreenEvent::getEventID() == id) 
+	else if (WinModeFullscreenEvent::getEventID() == id)
 	{
 		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, m_clientWidth, m_clientHeight);
 	}
-	else if (WinActivateAppEvent::getEventID() == id) 
+	else if (WinActivateAppEvent::getEventID() == id)
 	{
 		// Alt+Tab, disables fullscreen in swapchain.
 		// When the application regains focus it should enable fullscreen again
@@ -161,7 +169,7 @@ void D3DGame::onEvent(const Event* e)
 void D3DGame::imgui_properties()
 {
 	static int winWidth = Graphics::getInstance()->getScreenSize().x, winHeight = Graphics::getInstance()->getScreenSize().y;
-	if (ImGui::Begin("Window Settings")) 
+	if (ImGui::Begin("Window Settings"))
 	{
 		XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
 		XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
@@ -169,24 +177,24 @@ void D3DGame::imgui_properties()
 		ImGui::Text("Window Size: %i %i", windowSize.x, windowSize.y);
 		ImGui::InputInt("Width", &winWidth);
 		ImGui::InputInt("Height", &winHeight);
-		if (ImGui::Button("Resize")) 
+		if (ImGui::Button("Resize"))
 		{
 			WinResizeEvent event;
 			event.width = winWidth;
 			event.height = winHeight;
 			event.dispatch();
 		}
-		if (ImGui::Button("Fullscreen")) 
+		if (ImGui::Button("Fullscreen"))
 		{
 			WinModeFullscreenEvent event;
 			event.dispatch();
 		}
-		if (ImGui::Button("Borderless")) 
+		if (ImGui::Button("Borderless"))
 		{
 			WinModeBorderlessEvent event;
 			event.dispatch();
 		}
-		if (ImGui::Button("Windowed")) 
+		if (ImGui::Button("Windowed"))
 		{
 			WinModeWindowedEvent event;
 			event.dispatch();
@@ -195,7 +203,7 @@ void D3DGame::imgui_properties()
 	ImGui::End();
 }
 
-D3DGame::D3DGame() 
+D3DGame::D3DGame()
 {
 	EventListener::attach<WinResizeEvent>();
 	EventListener::attach<WinModeBorderlessEvent>();

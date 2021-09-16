@@ -12,7 +12,7 @@ int main()
     std::cout << "Listening..." << std::endl;
     while (m_server->IsAlive())
     {
-
+        m_server->run();
         // m_server->Listen() or something like that.
 
     }

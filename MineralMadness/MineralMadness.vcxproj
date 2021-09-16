@@ -72,32 +72,35 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\ThreadPool;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\ThreadPool;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions);SFML_STATIC</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib</AdditionalLibraryDirectories>
+      <AdditionalDependencies>winmm.lib;sfml-system-s-d.lib;ws2_32.lib;sfml-network-s-d.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -110,26 +113,31 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions);SFML_STATIC</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib</AdditionalLibraryDirectories>
+      <AdditionalDependencies>winmm.lib;sfml-system-s-d.lib;ws2_32.lib;sfml-network-s-d.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -142,12 +150,14 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -298,6 +308,7 @@
     <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
     <ClCompile Include="Source\Utility\IO\Controls.cpp" />
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
+    <ClCompile Include="Source\Utility\Network\Client.cpp" />
     <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
     <ClCompile Include="Source\Utility\SimpleDirectX.cpp" />
     <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp" />
@@ -344,6 +355,7 @@
     <ClInclude Include="Source\Utility\fstreamLib.h" />
     <ClInclude Include="Source\Utility\IO\Controls.h" />
     <ClInclude Include="Source\Utility\IO\IOHandler.h" />
+    <ClInclude Include="Source\Utility\Network\Client.h" />
     <ClInclude Include="Source\Utility\Profiler\Profiler.h" />
     <ClInclude Include="Source\Utility\SimpleDirectX.h" />
     <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h" />
