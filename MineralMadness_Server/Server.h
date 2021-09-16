@@ -1,6 +1,7 @@
 #pragma once
 
 #include <iostream>
+#include <SFML/Network.hpp>
 
 #include "Game.h"
 #include "Lobby.h"
@@ -19,6 +20,9 @@ struct client
 	std::string ipAdress;
 	std::string port;
 	int clientId;
+
+	//Sockets
+	sf::TcpListener socketListener;
 };
 
 class Server
