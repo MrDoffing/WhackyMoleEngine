@@ -17,7 +17,7 @@ struct v2p
 DeferredViews main(v2p ip)
 {
     DeferredViews views;
-    views.albedo = float4(1, 0, 0, 1);
+    views.albedo = float4(252 / 255.f, 166 / 255.f, 2 / 255.f, 1);
     views.normal = ip.normal;
     views.specular = float4(1, 1, 1, 5);
     views.wposition = ip.wPos;

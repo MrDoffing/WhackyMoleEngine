@@ -1,4 +1,4 @@
-#define LIGHT_DIR normalize(float3(-1, -1, -1));
+#define LIGHT_DIR normalize(float3(-1, -2, -2));
 
 cbuffer ClientSize : register(b0)
 {
