@@ -54,7 +54,6 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
 	m_viewport.TopLeftY = 0;
-
 	return hr;
 }
 
@@ -78,7 +77,7 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 
 	if (backBuffer != nullptr)
 		backBuffer->Release();
-	
+
 	return rtFlag;
 }
 
@@ -297,7 +296,7 @@ bool Graphics::IsImGuiInitilized()
 	return getInstance()->m_imguiInitilized;
 }
 
-void Graphics::imgui_properties()
+void Graphics::imgui_properties_settings()
 {
 	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
@@ -318,6 +317,24 @@ void Graphics::imgui_properties()
 			ImGui::EndCombo();
 		}
 
+	}
+	ImGui::End();
+}
+
+void Graphics::imgui_properties_cameras()
+{
+	if (ImGui::Begin("Cameras", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		for (size_t i = 0; i < CAMERA_COUNT; i++)
+		{
+			std::string id = "Camera " + to_string(i);
+			if (m_activeCamera == i)
+				id += " [Active]";
+			if (ImGui::TreeNode(id.c_str())) {
+				m_cameras[i].imgui_properties(false, false, true);
+				ImGui::TreePop();
+			}
+		}
 	}
 	ImGui::End();
 }
@@ -358,8 +375,8 @@ void Graphics::resize(UINT width, UINT height)
 	createDeferredViews(m_swapChain.Get());
 	m_updatePipelineStates = true;
 
-	m_cbuffer_screenSize.x = (float)width;
-	m_cbuffer_screenSize.y = (float)height;
+	m_cbuffer_screenSize.x = (float)getClientSize().x;
+	m_cbuffer_screenSize.y = (float)getClientSize().y;
 	m_cbuffer_screenSize.updateBuffer();
 }
 
@@ -414,7 +431,7 @@ void Graphics::clearRenderingResources(float4 color)
 	float clearColor[] = { color.x,color.y,color.z,color.w };
 	m_deviceContext->ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
 	// clear depth
-	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
 	// clear deferred views
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
@@ -460,6 +477,7 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind constant buffer (screen size)
+
 	m_cbuffer_screenSize.bindPS(0);
 
 	// Bind SRV
@@ -478,6 +496,16 @@ void Graphics::createShaders()
 		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_Test.hlsl", &inputLayout_float2,
 		1);
 
+
+	D3D11_INPUT_ELEMENT_DESC inputLayout_MarchingCubes[] = {
+		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+
+	// MarchingCubes Material
+	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
+		L"VertexShader_MarchingCube.hlsl", nullptr, L"PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
+		2);
 
 	/* EXAMPLE ON ADDING SHADERS */
 	//D3D11_INPUT_ELEMENT_DESC inputLayout_vertex[] = {
@@ -516,7 +544,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -526,11 +554,36 @@ void Graphics::updatePipelineStates()
 		state->m_blendStateResource.blendState = m_commonStates->Opaque();
 		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
 		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
-		//state->m_depthState = m_commonStates->DepthDefault();
 		// Shader
 		state->setShader(m_shaderCollection[id]);
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	}
+
+	// MarchingCube State
+	id = PipelineStateIdentifier::State_MarchingCubes;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
 	//// Model Material
@@ -569,6 +622,11 @@ void Graphics::updatePipelineStates()
 	//	// Topology
 	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	//}
+}
+
+void Graphics::setActiveCamera(size_t idx)
+{
+	m_activeCamera = idx;
 }
 
 void Graphics::pushPipelineInstance_Shadow(shared_ptr<PipelineInstance>& instance)
@@ -624,6 +682,10 @@ int compareSortablePipelineInstance(const void* a, const void* b)
 
 void Graphics::drawPipelineStates()
 {
+	// update active camera buffer
+	m_cameras[m_activeCamera].updateBuffers();
+
+	// Recreate pipeline states if necessary
 	if (m_updatePipelineStates)
 	{
 		m_updatePipelineStates = false;
@@ -700,7 +762,14 @@ void Graphics::createResources()
 	m_vbuffer_quad.updateBuffer();
 
 	// Constant Buffer (Screen Size)
-	m_cbuffer_screenSize.init();
+	m_cbuffer_screenSize.x = (float)getClientSize().x;
+	m_cbuffer_screenSize.y = (float)getClientSize().y;
+	m_cbuffer_screenSize.updateBuffer();
+
+	// setup camera
+	m_cameras[0].setPerspective(XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
+	for (size_t i = 0; i < CAMERA_COUNT; i++)
+		m_cameras[i].updateBuffers(); // create buffers
 }
 
 void Graphics::drawDeferredStepTwo()
@@ -728,8 +797,9 @@ void Graphics::drawDeferredStepTwo()
 	m_vbuffer_quad.bind(0);
 	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	// Bind Constant Buffer (Screen Size)
-	m_cbuffer_screenSize.bindPS(0);
+	// Bind Constant Buffers
+	m_cbuffer_screenSize.bindPS(0); // screen size
+	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
@@ -794,7 +864,11 @@ void Graphics::createDepthStencilStates()
 string Graphics::toString(DeferredResource dr)
 {
 	static string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","ViewPosition","Refraction"
+		"Albedo","Normal","Specular","WorldPosition","Refraction"
 	};
 	return strs[(int)dr];
+}
+
+Camera& Graphics::getCamera(size_t idx) {
+	return m_cameras[idx];
 }
