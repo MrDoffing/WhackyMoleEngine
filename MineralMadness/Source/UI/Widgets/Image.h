@@ -2,11 +2,11 @@
 #include "UIComponent.h"
 class Image : public UIComponent {
 private:
-	//Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
-	//Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_bitMapDecoder;
-	//Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
-	//Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
-	//Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmap;
+	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
+	Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_bitMapDecoder;
+	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
+	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
+	Microsoft::WRL::ComPtr<ID2D1Bitmap*> m_bitmap;
 
 	D2D1_RECT_F m_position;
 

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Image.h"
 
+// Helper function so that we can fetch the correct filepath.
 std::wstring Image::getImageFilePath(std::wstring imageFile)
 {
 	std::wstring FilePath;
@@ -17,50 +18,9 @@ std::wstring Image::getImageFilePath(std::wstring imageFile)
 	return FilePath;
 }
 
-bool Image::loadImageFromFile(PCWSTR filePath)
-{	
-	//shared_ptr<IWICImagingFactory> m_pBitMapFactory;
-	//shared_ptr<IWICBitmapDecoder> m_pBitMapDecoder;
-	//shared_ptr<IWICBitmapFrameDecode> m_pBitMapSource;
-	//shared_ptr<IWICFormatConverter> m_pBitMapConvert;
-	//shared_ptr<ID2D1Bitmap> m_bitmap;
-
-	//unique_ptr<IWICImagingFactory> m_pBitMapFactory;
-	//unique_ptr<IWICBitmapDecoder> m_bitMapDecoder;
-	//unique_ptr<IWICBitmapFrameDecode> m_pBitMapSource;
-	//unique_ptr<IWICFormatConverter> m_pBitMapConvert;
-	//unique_ptr<ID2D1Bitmap> m_bitmap;
-
-	Microsoft::WRL::ComPtr<IWICImagingFactory> m_pBitMapFactory;
-	Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_pBitMapDecoder;
-	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_pBitMapSource;
-	Microsoft::WRL::ComPtr<IWICFormatConverter> m_pBitMapConvert;
-	Microsoft::WRL::ComPtr<ID2D1Bitmap*> m_bitmap;
-
-	//Variables needed for creating bitmaps
-	//IWICImagingFactory* m_pBitMapFactory = NULL;
-	//IWICBitmapDecoder* m_pBitMapDecoder = NULL;
-	//IWICBitmapFrameDecode* m_pBitMapSource = NULL;
-	//IWICFormatConverter* m_pBitMapConvert = NULL;
-	//ID2D1Bitmap** m_bitmap = NULL;
-
-	//Encode picture from filepath into WICmipmap
-	HRESULT check = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&m_pBitMapFactory));
-	check = m_pBitMapFactory->CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &m_pBitMapDecoder);
-
-	//Get first frame of picture (has to be done in case it is a gif).
-	check = m_pBitMapDecoder->GetFrame(0, &m_pBitMapSource);
-
-	//Convert the image format to 32bppPBGRA as that what direct2D bitmaps has to be in
-	check = m_pBitMapFactory->CreateFormatConverter(&m_pBitMapConvert);
-	check = m_pBitMapConvert->Initialize(m_pBitMapSource.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL, 0.f, WICBitmapPaletteTypeMedianCut);
-
-	//Create a Direct2D bitmap from the WIC bitmap.
-	check = m_renderTarget->CreateBitmapFromWicBitmap(m_pBitMapConvert.Get(), NULL, m_bitmap.Get());
-
-	return true;
-}
-
+// To construct anything related to bitmaps we need a bitmap factory.
+// The function it uses "CoCreateInstance" is a generic function capable of creating several different types of windows objects.
+// In this case it is confiqured to create a single local instance of a bitMapFactory.
 bool Image::createBitMapFactory()
 {
 	HRESULT check = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&m_bitMapFactory));
@@ -72,68 +32,62 @@ bool Image::createBitMapFactory()
 	return true;
 }
 
+// To get a direct2D mipmap you first have to get a WICmipmap,
+// this function encodes the file into a WICmipmap which we will store and convert later.
 bool Image::encodeBitMapFile(PCWSTR filePath)
 {
-	//shared_ptr<IWICBitmapDecoder> m_bitMapDecoder;
-	//unique_ptr<IWICBitmapDecoder> m_bitMapDecoder;
-	Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_bitMapDecoder;
-
-	//Encode picture from filepath into WICmipmap
 	HRESULT check = m_bitMapFactory->CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &m_bitMapDecoder);
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(Image::LoadImageFromFile) Failed creating the bitMapFactory!\n", check);
+		ErrorLogger::logError("(Image::encodeBitMapfile) Failed to encode the file using the bitmapFactory!\n", check);
 		return false;
 	}
 	return true;
 }
 
+// Depending on the image format there is sometimes multiple frames,
+// Therefore no matter the format, we always have to fetch a frame to use as an image.
+// Currently it is hardcoded to only fetch the first frame.
 bool Image::fetchImageFrame()
 {
-	//shared_ptr<IWICBitmapFrameDecode> m_bitMapSource;
-	//unique_ptr<IWICBitmapFrameDecode> m_bitMapSource;
-	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
-
-	//Get first frame of picture (has to be done in case it is a gif).
 	HRESULT check = m_bitMapDecoder->GetFrame(0, &m_bitMapSource);
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(Image::LoadImageFromFile) Failed creating the bitMapFactory!\n", check);
+		ErrorLogger::logError("(Image::FetchImageFrame) Failed getting the frame from the bitmap source!\n", check);
 		return false;
 	}
 	return true;
 }
 
+// this function creates the format converter object.
+// it can convert from one bitformat into another.
+// We will use it to convert the image format into 32bppPBGRA as that was direct2D bitmaps use.
 bool Image::createFormatConverter()
 {
-	//shared_ptr<IWICFormatConverter> m_bitMapConvert;
-	//unique_ptr<IWICFormatConverter> m_bitMapConvert;
-	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
-
-	//Convert the image format to 32bppPBGRA as that what direct2D bitmaps has to be in
 	HRESULT check = m_bitMapFactory->CreateFormatConverter(&m_bitMapConvert);
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(Image::LoadImageFromFile) Failed creating the bitMapFactory!\n", check);
+		ErrorLogger::logError("(Image::createFormatConverter) Failed using the bitmapFactory to create the format converter!\n", check);
 		return false;
 	}
 	return true;
 }
 
+// This function converts the WICbitmap into 32bppPBGRA pixel format. 
+// it then uses that bitmap together with to converter to convert it to a Direct2D bitmap.
+// so that we can use and render it using direct2D.
 bool Image::createDirect2DBitMap()
 {
 	HRESULT check = m_bitMapConvert->Initialize(m_bitMapSource.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL, 0.f, WICBitmapPaletteTypeMedianCut);
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(Image::LoadImageFromFile) Failed creating the bitMapFactory!\n", check);
+		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the WICbitmap!\n", check);
 		return false;
 	}
-
-	//Create a Direct2D bitmap from the WIC bitmap.
-	//HRESULT check = m_renderTarget->CreateBitmapFromWicBitmap(&m_bitMapConvert, NULL, m_bitmap);
+	check = m_renderTarget->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, m_bitmap.Get());
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(Image::LoadImageFromFile) Failed creating the bitMapFactory!\n", check);
+		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the direct2D bitmap!\n", check);
 		return false;
 	}
 	return true;
@@ -141,6 +95,16 @@ bool Image::createDirect2DBitMap()
 
 Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
 {
+	wstring filePath = getImageFilePath(imageFile);
 	this->m_position = position;
-
+	
+	if (this->createBitMapFactory()) 
+	{
+		if (this->encodeBitMapFile(filePath.c_str())) 
+		{
+			if (this->fetchImageFrame() && this->createFormatConverter()) {
+				this->createDirect2DBitMap();
+			}
+		}
+	}
 }
