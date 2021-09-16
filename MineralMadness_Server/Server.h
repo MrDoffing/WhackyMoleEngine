@@ -3,7 +3,6 @@
 #include <iostream>
 #include <SFML/Network.hpp>
 
-#include "Game.h"
 #include "Lobby.h"
 
 
@@ -14,14 +13,6 @@ TCP connection with clients.
 Has a lobby and initiates the games.
 */
 
-struct client
-{
-	std::string name;
-	std::string ipAdress;
-	std::string port;
-	int clientId;
-};
-
 class Server
 {
 private:
@@ -30,7 +21,6 @@ private:
 
 	bool m_alive;
 
-	std::shared_ptr<Game> m_game;
 	std::shared_ptr<Lobby> m_lobby;
 public:
 	Server();
