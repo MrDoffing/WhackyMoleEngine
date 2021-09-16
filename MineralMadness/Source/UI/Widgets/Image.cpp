@@ -46,17 +46,19 @@ bool Image::loadImageFromFile(PCWSTR filePath)
 
 	//Encode picture from filepath into WICmipmap
 	HRESULT check = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&m_pBitMapFactory));
-	HRESULT check = m_pBitMapFactory->CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &m_pBitMapDecoder);
+	check = m_pBitMapFactory->CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &m_pBitMapDecoder);
 
 	//Get first frame of picture (has to be done in case it is a gif).
-	HRESULT check = m_pBitMapDecoder->GetFrame(0, &m_pBitMapSource);
+	check = m_pBitMapDecoder->GetFrame(0, &m_pBitMapSource);
 
 	//Convert the image format to 32bppPBGRA as that what direct2D bitmaps has to be in
-	HRESULT check = m_pBitMapFactory->CreateFormatConverter(&m_pBitMapConvert);
-	HRESULT check = m_pBitMapConvert->Initialize(m_pBitMapSource, GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL, 0.f, WICBitmapPaletteTypeMedianCut);
+	check = m_pBitMapFactory->CreateFormatConverter(&m_pBitMapConvert);
+	check = m_pBitMapConvert->Initialize(m_pBitMapSource, GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL, 0.f, WICBitmapPaletteTypeMedianCut);
 
 	//Create a Direct2D bitmap from the WIC bitmap.
-	HRESULT check = m_renderTarget->CreateBitmapFromWicBitmap(m_pBitMapConvert, NULL, m_bitmap);
+	check = m_renderTarget->CreateBitmapFromWicBitmap(m_pBitMapConvert, NULL, m_bitmap);
+
+	return true;
 }
 
 bool Image::createBitMapFactory()
