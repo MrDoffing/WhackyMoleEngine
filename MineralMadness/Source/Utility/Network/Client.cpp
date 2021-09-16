@@ -12,12 +12,12 @@ Client::~Client()
 
 void Client::run()
 {
-	sf::Socket::Status status = m_socket.connect("192.168.0.14", 27020);
 
 	bool connected = false;
 
 	while (!connected)
 	{
+		sf::Socket::Status status = m_socket.connect("192.168.0.14", 27020);
 		if (status != sf::Socket::Done) {
 			std::cout << "Error connecting to server" << std::endl;
 		}
