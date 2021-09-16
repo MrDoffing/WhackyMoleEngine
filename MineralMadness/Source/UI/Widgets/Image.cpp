@@ -11,7 +11,7 @@ std::wstring Image::getImageFilePath(std::wstring imageFile)
 	GetCurrentDirectory(MAX_PATH, NPath);
 	FilePath.append(NPath);
 
-	//Get icon file
+	//Get image file
 	FilePath.append(L"\\UI\\Image\\");
 	FilePath.append(imageFile);
 
@@ -76,7 +76,7 @@ bool Image::createFormatConverter()
 // This function converts the WICbitmap into 32bppPBGRA pixel format. 
 // it then uses that bitmap together with to converter to convert it to a Direct2D bitmap.
 // so that we can use and render it using direct2D.
-bool Image::createDirect2DBitMap()
+bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 {
 	HRESULT check = m_bitMapConvert->Initialize(m_bitMapSource.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL, 0.f, WICBitmapPaletteTypeMedianCut);
 	if (FAILED(check))
@@ -84,7 +84,7 @@ bool Image::createDirect2DBitMap()
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the WICbitmap!\n", check);
 		return false;
 	}
-	check = m_renderTarget->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, m_bitmap.Get());
+	check = m_renderTarget->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the direct2D bitmap!\n", check);
@@ -103,8 +103,21 @@ Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
 		if (this->encodeBitMapFile(filePath.c_str())) 
 		{
 			if (this->fetchImageFrame() && this->createFormatConverter()) {
-				this->createDirect2DBitMap();
+				auto temp = this->m_bitmap.Get();
+				this->createDirect2DBitMap(&temp);
 			}
 		}
 	}
+}
+
+// For now we currently do not have scalable UI,
+// This will be fixed at a later stage and will happen in this function.
+void Image::update()
+{
+
+}
+
+void Image::render()
+{
+	m_renderTarget->DrawBitmap(m_bitmap.Get(), m_position);
 }

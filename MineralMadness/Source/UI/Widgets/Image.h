@@ -6,17 +6,16 @@ private:
 	Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_bitMapDecoder;
 	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
 	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
-	Microsoft::WRL::ComPtr<ID2D1Bitmap*> m_bitmap;
+	Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmap;
 
 	D2D1_RECT_F m_position;
 
 	std::wstring getImageFilePath(std::wstring imageFile);
-	bool loadImageFromFile(PCWSTR filePath);
 	bool createBitMapFactory();
 	bool encodeBitMapFile(PCWSTR filePath);
 	bool fetchImageFrame();
 	bool createFormatConverter();
-	bool createDirect2DBitMap();
+	bool createDirect2DBitMap(ID2D1Bitmap** bitmap);
 public:
 	Image(D2D1_RECT_F position, std::wstring imageFile) noexcept;
 	virtual ~Image() = default;
