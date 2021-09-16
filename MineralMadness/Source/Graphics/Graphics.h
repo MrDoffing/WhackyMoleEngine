@@ -11,6 +11,7 @@ using namespace std;
 
 enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
+/* Manages DirectX resources and 3D rendering */
 class Graphics
 {
 private: // --- PRIVATE VARIABLES ---
@@ -31,7 +32,7 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
 		Deferred_Specular = 2,
-		Deferred_ViewPosition = 3,
+		Deferred_WorldPosition = 3,
 		Deferred_Refraction = 4,
 		NrOfDeferredViews = 5
 	};

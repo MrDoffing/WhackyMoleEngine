@@ -544,7 +544,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -568,7 +568,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -583,7 +583,7 @@ void Graphics::updatePipelineStates()
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
-		state->setConstantBuffer(1, m_cameras[m_activeCamera].getCameraConstantBuffer(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
 	//// Model Material
@@ -683,7 +683,7 @@ int compareSortablePipelineInstance(const void* a, const void* b)
 void Graphics::drawPipelineStates()
 {
 	// update active camera buffer
-	m_cameras[m_activeCamera].updateBuffer();
+	m_cameras[m_activeCamera].updateBuffers();
 
 	// Recreate pipeline states if necessary
 	if (m_updatePipelineStates)
@@ -767,9 +767,9 @@ void Graphics::createResources()
 	m_cbuffer_screenSize.updateBuffer();
 
 	// setup camera
-	m_cameras[0].setPerspective(XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.01f, 100);
+	m_cameras[0].setPerspective(XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
-		m_cameras[i].updateBuffer(); // create buffers
+		m_cameras[i].updateBuffers(); // create buffers
 }
 
 void Graphics::drawDeferredStepTwo()
@@ -797,8 +797,9 @@ void Graphics::drawDeferredStepTwo()
 	m_vbuffer_quad.bind(0);
 	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	// Bind Constant Buffer (Screen Size)
-	m_cbuffer_screenSize.bindPS(0);
+	// Bind Constant Buffers
+	m_cbuffer_screenSize.bindPS(0); // screen size
+	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
@@ -863,7 +864,7 @@ void Graphics::createDepthStencilStates()
 string Graphics::toString(DeferredResource dr)
 {
 	static string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","ViewPosition","Refraction"
+		"Albedo","Normal","Specular","WorldPosition","Refraction"
 	};
 	return strs[(int)dr];
 }

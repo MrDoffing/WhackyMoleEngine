@@ -14,16 +14,14 @@ void SceneManager::update(double dt)
 			io->keyDown(Keyboard::D) - io->keyDown(Keyboard::A),
 			io->keyDown(Keyboard::Space) - io->keyDown(Keyboard::LeftShift),
 			io->keyDown(Keyboard::W) - io->keyDown(Keyboard::S));
-		float movementSpeed = 0.1f;
-		camera.move(camera.getRight() * movement.x * movementSpeed * dt);
-		camera.move(camera.getUp() * movement.y * movementSpeed * dt);
-		camera.move(camera.getForward() * movement.z * movementSpeed * dt);
+		camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * dt);
+		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * dt);
+		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * dt);
 		// Rotation (delta time should not be applied here)
 		XMINT2 mouseMovement = io->mouseMovement();
-		float rotationSpeed = 0.0025f;
 		float3 rotation = camera.getRotation();
-		rotation.y += (mouseMovement.x * rotationSpeed);
-		rotation.x += (mouseMovement.y * rotationSpeed);
+		rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
+		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
 		rotation.x = Clamp(rotation.x, 0.999f * -XM_PI / 2, 0.999f * XM_PI / 2);
 		camera.setRotation(rotation);
 	}
