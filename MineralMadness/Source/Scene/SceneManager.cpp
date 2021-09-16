@@ -14,7 +14,7 @@ void SceneManager::update(double dt)
 			io->keyDown(Keyboard::D) - io->keyDown(Keyboard::A),
 			io->keyDown(Keyboard::Space) - io->keyDown(Keyboard::LeftShift),
 			io->keyDown(Keyboard::W) - io->keyDown(Keyboard::S));
-		float movementSpeed = 0.1f;
+		float movementSpeed = 1.0f;
 		camera.move(camera.getRight() * movement.x * movementSpeed * dt);
 		camera.move(camera.getUp() * movement.y * movementSpeed * dt);
 		camera.move(camera.getForward() * movement.z * movementSpeed * dt);

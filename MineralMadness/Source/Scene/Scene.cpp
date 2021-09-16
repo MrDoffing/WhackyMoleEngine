@@ -7,12 +7,13 @@ void Scene::reset()
 
 void Scene::init()
 {
-	
+
 }
 
 Scene::Scene()
 {
-	m_mc.generateData_placeholderVersion(8, 8, 8);
+	int size = 100;
+	m_mc.generateData_cheese(size, size, size);
 	m_mc.runMarchingCubes();
-	m_mc.setScale(0.1);
+	m_mc.move(float3(0, 0, 1));
 }

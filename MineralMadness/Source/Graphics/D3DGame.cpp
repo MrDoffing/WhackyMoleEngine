@@ -106,23 +106,6 @@ int D3DGame::run()
 			IO::get()->update();
 
 			/* -- Update -- */
-			// Temp Marching cube stuff
-			if (IO::keyDown(Keyboard::Keys::B))
-			{
-				float x = RandomFloat(0.0f, 1.0f);
-				float y = RandomFloat(0.0f, 1.0f);
-				float z = RandomFloat(0.0f, 1.0f);
-				float strength = 4;
-				m_mc.destroySphere(float3(x, y, z), strength);
-			}
-			m_mc.rotateY(dt * 0.7f);
-			static bool firstTime = true;
-			if (firstTime)
-			{
-				firstTime = false;
-				/*m_mc.rotateX(0.6f);
-				m_mc.move(float3(0, 0, 1));*/
-			}
 
 			// start imgui frame
 			ImGui_ImplDX11_NewFrame();

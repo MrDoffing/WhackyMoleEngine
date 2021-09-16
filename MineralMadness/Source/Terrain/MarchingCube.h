@@ -22,7 +22,7 @@ private:
 	// Marching stuff
 	float m_surfaceValue;	// At what density value a surface will be rendered
 	float m_destroyValue;   // Set value to this after when destroyed
-	float m_cubeLength;		// The side length of a marching cube (compared to terrain data)
+	bool m_dataHasChanged;
 
 	//std::vector<VertexData> m_verticeData;
 	VertexBuffer<VertexData> m_vertexBuffer;
@@ -34,6 +34,8 @@ private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, float value);
 	float getTerrainPixel(int x, int y, int z) const;
+	// interpolates values. More explensive but should get smoother diagonals
+	float sampleTerrain(float x, float y, float z) const;
 
 	void singleMarchCube(int x, int y, int z);
 
@@ -46,12 +48,15 @@ public:
 	~MarchingCube();
 
 	// data generation
-	void generateData_placeholderVersion(int sizeX, int sizeY, int sizeZ);
+	void generateData_sphere(int sizeX, int sizeY, int sizeZ);
+	void generateData_cheese(int sizeX, int sizeY, int sizeZ);
 
 	// mesh generation
 	void runMarchingCubes();
 
-	void destroySphere(float3 worldPos, float radius);
+	// Destroy terrain in a sphere. Radius unit is in data cells
+	void destroySphere(float3 worldPos, float radius, bool updateMesh = true);
+	
 	/* idea:
 	 void damageSphere(float3 worldPos, float radius, float strength);
 	 where the bomb will not just destroy an even sphere but based on how damaged the terrain is.
