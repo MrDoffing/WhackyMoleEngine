@@ -227,6 +227,8 @@
     <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
     <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
     <ClCompile Include="Source\Graphics\Geometry\MADMesh.cpp" />
+    <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
+    <ClCompile Include="Source\Graphics\Geometry\MADMesh.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Camera\Camera.h" />
@@ -446,6 +448,10 @@
     <ClInclude Include="Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
     <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h">
+      <Filter>Source\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Geometry\MADMesh.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

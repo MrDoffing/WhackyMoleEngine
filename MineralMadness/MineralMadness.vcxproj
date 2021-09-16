@@ -126,6 +126,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(SolutionDir)packages\FBX_SDK\2020.2\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <AdditionalIncludeDirectories>$(SolutionDir)packages\FBX_SDK\2020.2\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -145,6 +146,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>E:\Git\DV2526LargeGameProject-Grupp2\packages\FBX_SDK\2020.2\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <AdditionalIncludeDirectories>E:\Git\DV2526LargeGameProject-Grupp2\packages\FBX_SDK\2020.2\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -317,6 +319,7 @@
     <ClCompile Include="Source\Utility\Event\EventListener.cpp" />
     <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
     <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
+    <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
     <ClCompile Include="Source\Utility\IO\Controls.cpp" />
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
@@ -327,6 +330,8 @@
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Graphics\Geometry\MADMesh.h" />
+    <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h" />
     <ClInclude Include="Source\Camera\Camera.h" />
     <ClInclude Include="Source\Scene\Scene.h" />
     <ClInclude Include="Source\Scene\SceneManager.h" />
