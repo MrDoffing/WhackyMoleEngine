@@ -68,7 +68,10 @@ void AudioController::updateInstanceVolume(SoundInstance* instance)
 	}
 }
 
-SoundID AudioController::genID() { return ++m_idBank; }
+SoundID AudioController::genID() 
+{ 
+	return ++m_idBank; 
+}
 
 AudioController::AudioController() 
 {
@@ -89,7 +92,10 @@ AudioController::AudioController()
 	m_audioEngine = std::make_unique<DirectX::AudioEngine>(eflags);
 }
 
-AudioController* AudioController::getInstance() { return &m_this; }
+AudioController* AudioController::getInstance() 
+{ 
+	return &m_this; 
+}
 
 void AudioController::setMasterVolume(float value) 
 { 

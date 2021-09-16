@@ -2,7 +2,8 @@
 
 #define ERRORLOGGING_ENABLED true
 
-class ErrorLogger {
+class ErrorLogger 
+{
 public:
 	static void initilize();
 	static void messageBox(std::string message);

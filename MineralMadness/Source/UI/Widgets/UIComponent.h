@@ -6,7 +6,8 @@
 // It keeps track of the window size, mouse position and more. 
 // It's purpose is the be the commmon ground between all widgets, preventing code repetition.
 // If a new widget class had to be created it would have to be based on this class.
-class UIComponent : EventListener {
+class UIComponent : EventListener 
+{
 protected:
 	// What we will render to
 	// May or may not have to be moved based on binding everything to the engine

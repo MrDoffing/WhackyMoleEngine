@@ -3,23 +3,32 @@
 #include <string>
 #include <vector>
 
-template <typename VAR> static void fileWrite(std::ofstream& file, const VAR& variable) {
+template <typename VAR> static void fileWrite(std::ofstream& file, const VAR& variable) 
+{
 	file.write((char*)&variable, sizeof(VAR));
 }
-template <typename VAR> static void fileRead(std::ifstream& file, VAR& variable) {
+
+template <typename VAR> static void fileRead(std::ifstream& file, VAR& variable) 
+{
 	file.read((char*)&variable, sizeof(VAR));
 }
-template <typename VAR> static VAR fileRead(std::ifstream& file) {
+
+template <typename VAR> static VAR fileRead(std::ifstream& file) 
+{
 	VAR ret;
 	file.read((char*)&ret, sizeof(VAR));
 	return ret;
 }
-static void fileWrite(std::ofstream& file, const std::string& str) {
+
+static void fileWrite(std::ofstream& file, const std::string& str) 
+{
 	size_t length = str.length();
 	fileWrite<size_t>(file, length);
 	file.write(str.c_str(), length);
 }
-static void fileRead(std::ifstream& file, std::string& str) {
+
+static void fileRead(std::ifstream& file, std::string& str) 
+{
 	size_t length = fileRead<size_t>(file);
 	char* text = new char[length];
 	file.read(text, length);
@@ -28,12 +37,15 @@ static void fileRead(std::ifstream& file, std::string& str) {
 	delete[] text;
 }
 
-template <typename VAR> static void fileWrite(std::ofstream& file, const std::vector<VAR>& vector) {
+template <typename VAR> static void fileWrite(std::ofstream& file, const std::vector<VAR>& vector) 
+{
 	fileWrite<size_t>(file, vector.size());
 	for (size_t i = 0; i < vector.size(); i++)
 		fileWrite<VAR>(file, vector[i]);
 }
-template <typename VAR> static void fileRead(std::ifstream& file, std::vector<VAR>& vector) {
+
+template <typename VAR> static void fileRead(std::ifstream& file, std::vector<VAR>& vector) 
+{
 	size_t size = fileRead<size_t>(file);
 	vector.resize(size);
 	for (size_t i = 0; i < size; i++)

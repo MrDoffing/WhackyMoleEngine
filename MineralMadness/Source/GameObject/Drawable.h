@@ -3,12 +3,14 @@
 #include "SimpleDirectX.h"
 #include "PipelineState.h"
 
-class DrawableObject : public Transformation {
+class DrawableObject : public Transformation 
+{
 private:
 	bool m_visible = true;
 
 	// matrix for translation, rotation and scale
-	struct ModelMatrix {
+	struct ModelMatrix 
+	{
 		float4x4 matWorld, matInvTraWorld;
 	}; 
 	ConstantBuffer<ModelMatrix> m_cbuffer_matrix;

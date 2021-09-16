@@ -2,7 +2,8 @@
 #include "PipelineState.h"
 #include "ErrorLogger.h"
 
-PipelineState::PipelineState() {
+PipelineState::PipelineState() 
+{
 }
 
 void PipelineState::addRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> RTV)
@@ -10,39 +11,46 @@ void PipelineState::addRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTarge
 	m_renderTargetViews.push_back(RTV);
 }
 
-void PipelineState::setDepthStencilView(Microsoft::WRL::ComPtr<ID3D11DepthStencilView> DSV) {
+void PipelineState::setDepthStencilView(Microsoft::WRL::ComPtr<ID3D11DepthStencilView> DSV) 
+{
 	m_depthStencilView = DSV;
 }
 
 void PipelineState::setViewport(D3D11_VIEWPORT viewport) { m_viewport = viewport; }
 
 void PipelineState::setSamplerState(
-	UINT slot, Microsoft::WRL::ComPtr<ID3D11SamplerState> sampler, PipelineStage stage) {
+	UINT slot, Microsoft::WRL::ComPtr<ID3D11SamplerState> sampler, PipelineStage stage) 
+{
 	m_samplers[stage].push_back(ResourceRegister<ID3D11SamplerState>(sampler, slot));
 }
 
 void PipelineInstance::setConstantBuffer(
-	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> cbuffer, PipelineStage stage) {
+	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> cbuffer, PipelineStage stage) 
+{
 	m_cbuffers[stage].push_back(ResourceRegister<ID3D11Buffer>(cbuffer, slot));
 }
 
 void PipelineInstance::setShaderResourceView(
-	UINT slot, Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> SRV, PipelineStage stage) {
+	UINT slot, Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> SRV, PipelineStage stage) 
+{
 	m_SRVs[stage].push_back(ResourceRegister<ID3D11ShaderResourceView>(SRV, slot));
 }
 
 void PipelineState::setConstantBuffer(
-	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> cbuffer, PipelineStage stage) {
+	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> cbuffer, PipelineStage stage) 
+{
 	m_cbuffers[stage].push_back(ResourceRegister<ID3D11Buffer>(cbuffer, slot));
 }
 
 void PipelineState::setShaderResourceView(
-	UINT slot, Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> SRV, PipelineStage stage) {
+	UINT slot, Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> SRV, PipelineStage stage) 
+{
 	m_SRVs[stage].push_back(ResourceRegister<ID3D11ShaderResourceView>(SRV, slot));
 }
 
 void PipelineInstance::setVertexBuffer(
-	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> vbuffer, UINT stride, UINT offset) {
+	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> vbuffer, UINT stride, UINT offset) 
+{
 	VertexBufferResource res;
 	res.vbuffer = vbuffer;
 	res.stride = stride;
@@ -51,12 +59,14 @@ void PipelineInstance::setVertexBuffer(
 	m_vbufferResources.push_back(res);
 }
 
-void PipelineInstance::setVertexDrawCall(UINT vertexCount, UINT vertexOffset) {
+void PipelineInstance::setVertexDrawCall(UINT vertexCount, UINT vertexOffset) 
+{
 	m_vertexCount = vertexCount;
 	m_vertexOffset = vertexOffset;
 }
 
-void PipelineInstance::bind() {
+void PipelineInstance::bind() 
+{
 	auto deviceContext = GetDeviceContext();
 
 	// Constant Buffers
@@ -70,14 +80,16 @@ void PipelineInstance::bind() {
 			PipeBindShaderViewResource(m_SRVs[stage][i], (PipelineStage)stage);
 
 	// Vertex Buffers
-	for (size_t i = 0; i < m_vbufferResources.size(); i++) {
+	for (size_t i = 0; i < m_vbufferResources.size(); i++) 
+	{
 		deviceContext->IASetVertexBuffers(m_vbufferResources[i].slot, 1,
 			m_vbufferResources[i].vbuffer.GetAddressOf(), &m_vbufferResources[i].stride,
 			&m_vbufferResources[i].offset);
 	}
 }
 
-void PipelineInstance::bind(PipelineInstance& previousState) {
+void PipelineInstance::bind(PipelineInstance& previousState) 
+{
 	auto deviceContext = GetDeviceContext();
 
 	// Constant Buffers
@@ -93,7 +105,8 @@ void PipelineInstance::bind(PipelineInstance& previousState) {
 				PipeBindShaderViewResource(m_SRVs[stage][i], (PipelineStage)stage);
 
 	// Vertex Buffers
-	for (size_t i = 0; i < m_vbufferResources.size(); i++) {
+	for (size_t i = 0; i < m_vbufferResources.size(); i++) 
+	{
 		for (size_t j = 0; j < previousState.m_vbufferResources.size(); j++)
 			if (m_vbufferResources[i] == previousState.m_vbufferResources[j])
 				continue;
@@ -104,20 +117,24 @@ void PipelineInstance::bind(PipelineInstance& previousState) {
 	}
 }
 
-void PipelineInstance::call() {
+void PipelineInstance::call() 
+{
 	auto deviceContext = GetDeviceContext();
 	deviceContext->Draw(m_vertexCount, m_vertexOffset);
 }
 
-PipelineInstance::PipelineInstance(PipelineStateIdentifier stateIdentifier) {
+PipelineInstance::PipelineInstance(PipelineStateIdentifier stateIdentifier) 
+{
 	m_stateIdentifier = stateIdentifier;
 }
 
-void PipelineState::setPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY topology) {
+void PipelineState::setPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY topology) 
+{
 	m_primitiveTopology = topology;
 }
 
-void PipelineState::setShader(ShaderSet& shaderSet) {
+void PipelineState::setShader(ShaderSet& shaderSet) 
+{
 	m_inputLayout = shaderSet.getInputLayout();
 	m_shader_vertex = shaderSet.getVertexShader();
 	m_shader_hull.Reset();	 // ShaderSet dont manage this
@@ -127,22 +144,26 @@ void PipelineState::setShader(ShaderSet& shaderSet) {
 }
 
 void PipelineState::setBlendState(
-	Microsoft::WRL::ComPtr<ID3D11BlendState> blendState, float blendFactor[4], UINT sampleMask) {
+	Microsoft::WRL::ComPtr<ID3D11BlendState> blendState, float blendFactor[4], UINT sampleMask) 
+{
 	m_blendStateResource.blendState = blendState;
 	memcpy(m_blendStateResource.blendFactor, blendFactor, sizeof(float) * 4);
 	m_blendStateResource.sampleMask = sampleMask;
 }
 
-void PipelineState::setDepthState(Microsoft::WRL::ComPtr<ID3D11DepthStencilState> depthState) {
+void PipelineState::setDepthState(Microsoft::WRL::ComPtr<ID3D11DepthStencilState> depthState) 
+{
 	m_depthState = depthState;
 }
 
 void PipelineState::setRasterizerState(
-	Microsoft::WRL::ComPtr<ID3D11RasterizerState> rasterizerState) {
+	Microsoft::WRL::ComPtr<ID3D11RasterizerState> rasterizerState) 
+{
 	m_rasterizerState = rasterizerState;
 }
 
-void PipelineState::bind() {
+void PipelineState::bind() 
+{
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
@@ -193,11 +214,13 @@ void PipelineState::bind() {
 	deviceContext->PSSetShader(m_shader_pixel.Get(), nullptr, 0);
 }
 
-void PipelineState::bind(PipelineState& previousState) {
+void PipelineState::bind(PipelineState& previousState) 
+{
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
-	if (m_renderTargetViews != previousState.m_renderTargetViews) {
+	if (m_renderTargetViews != previousState.m_renderTargetViews) 
+	{
 		UINT renderTargetCount = (UINT)min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
 		ID3D11RenderTargetView* rtvs[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT] = { nullptr };
 		for (size_t i = 0; i < renderTargetCount; i++)
@@ -248,14 +271,19 @@ void PipelineState::bind(PipelineState& previousState) {
 	// Shader InputLayout VS HS DS GS PS
 	if (m_inputLayout.Get() != previousState.m_inputLayout.Get())
 		deviceContext->IASetInputLayout(m_inputLayout.Get());
+
 	if (m_shader_vertex.Get() != previousState.m_shader_vertex.Get())
 		deviceContext->VSSetShader(m_shader_vertex.Get(), nullptr, 0);
+
 	if (m_shader_hull.Get() != previousState.m_shader_hull.Get())
 		deviceContext->HSSetShader(m_shader_hull.Get(), nullptr, 0);
+
 	if (m_shader_domain.Get() != previousState.m_shader_domain.Get())
 		deviceContext->DSSetShader(m_shader_domain.Get(), nullptr, 0);
+
 	if (m_shader_geometry.Get() != previousState.m_shader_geometry.Get())
 		deviceContext->GSSetShader(m_shader_geometry.Get(), nullptr, 0);
+
 	if (m_shader_pixel.Get() != previousState.m_shader_pixel.Get())
 		deviceContext->PSSetShader(m_shader_pixel.Get(), nullptr, 0);
 }

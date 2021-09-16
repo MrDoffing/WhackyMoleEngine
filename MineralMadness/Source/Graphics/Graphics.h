@@ -22,7 +22,8 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
 
-	enum DeferredResource {
+	enum DeferredResource 
+	{
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
 		Deferred_Specular = 2,

@@ -1,7 +1,8 @@
 #pragma once
 #include "Event.h"
 
-class EventListener {
+class EventListener 
+{
 protected:
 	std::vector<bool> m_bitMask;
 protected:

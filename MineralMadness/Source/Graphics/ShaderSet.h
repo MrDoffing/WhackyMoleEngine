@@ -3,7 +3,8 @@
 
 #define SHADERPATH "Source/Graphics/Shaders/"
 
-class ShaderSet {
+class ShaderSet 
+{
 protected:
 	bool m_loaded = false;
 	Microsoft::WRL::ComPtr<ID3D11InputLayout> m_vertexLayout;

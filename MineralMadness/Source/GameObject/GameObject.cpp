@@ -20,7 +20,9 @@ void GameObject::update(double dt)
 {
 }
 
-void GameObject::updatePhysics(double dt) {}
+void GameObject::updatePhysics(double dt) 
+{
+}
 
 void GameObject::onDestruction()
 {

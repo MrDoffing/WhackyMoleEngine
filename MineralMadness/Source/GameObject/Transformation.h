@@ -2,14 +2,16 @@
 #include "SimpleDirectX.h"
 #include "fstreamLib.h"
 
-class Transformation {
+class Transformation 
+{
 private:
 	float3 m_position;
 	float3 m_scale;
 	float3 m_rotation;
 	bool m_propertiesChanged = true;
 
-	struct ModelMatrix {
+	struct ModelMatrix 
+	{
 		float4x4 matWorld, matInvTraWorld;
 	} m_matrixBufferData; // matrix for translation, rotation and scale
 	static Microsoft::WRL::ComPtr<ID3D11Buffer> m_modelMatrixBuffer;

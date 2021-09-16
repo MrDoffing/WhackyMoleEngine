@@ -5,7 +5,8 @@
 // This class is used for creating all type of text objects.
 // It is part of other widgets, but can also be used on it's own.
 // For now fonts are stored in the text object, but this will be moved later
-class Text : public UIComponent {
+class Text : public UIComponent 
+{
 private:
 	Microsoft::WRL::ComPtr<IDWriteFontCollection> m_textFont;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_textFormat;

@@ -26,7 +26,8 @@ void EventManager::detachListener(EventListener* listener, EventID id)
 		return;
 	for (size_t i = 0; i < m_eventLists[id].size(); i++)
 	{
-		if (listener == m_eventLists[id][i]) {
+		if (listener == m_eventLists[id][i]) 
+		{
 			m_eventLists[id].erase(m_eventLists[id].begin() + i);
 			break;
 		}

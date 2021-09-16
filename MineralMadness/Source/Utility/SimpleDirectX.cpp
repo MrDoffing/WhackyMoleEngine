@@ -3,13 +3,21 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
-ID3D11Device* GetDevice() { return Graphics::getDevice(); }
-ID3D11DeviceContext* GetDeviceContext() { return Graphics::getDeviceContext(); }
+ID3D11Device* GetDevice() 
+{ 
+	return Graphics::getDevice(); 
+}
+
+ID3D11DeviceContext* GetDeviceContext() 
+{ 
+	return Graphics::getDeviceContext(); 
+}
 
 std::string toString(LPCWSTR LPCWstring)
 {
 	if (LPCWstring == nullptr)
 		return "";
+
 	std::wstring wstr(LPCWstring);
 
 	// convert from wide char to narrow char array
@@ -126,12 +134,14 @@ HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, L
 		blob.GetAddressOf(),						// double pointer to ID3DBlob
 		&errorBlob								  // pointer for Error Blob messages.
 	);
-	if (FAILED(result)) {
+	if (FAILED(result)) 
+	{
 		// compilation failed
 		ErrorLogger::messageBox(
 			result, "Failed compiling vertex shader with name: " + toString(filename) +
 			"\nPotential solution is to set shader function name to 'main'");
-		if (errorBlob) {
+		if (errorBlob) 
+		{
 			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
 			// release "reference" to errorBlob interface object
 			errorBlob->Release();
@@ -158,12 +168,14 @@ HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shade
 	HRESULT result = D3DCompileFromFile(
 		filename, nullptr, nullptr, entryPoint.c_str(), "gs_5_0", D3DCOMPILE_DEBUG, 0, &pGS, &errorBlob);
 
-	if (FAILED(result)) {
+	if (FAILED(result)) 
+	{
 		// compilation failed
 		ErrorLogger::messageBox(
 			result, "Failed compiling geometry shader with name: " + toString(filename) +
 			"\nPotential solution is to set shader function name to 'main'");
-		if (errorBlob) {
+		if (errorBlob) 
+		{
 			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
 			// release "reference" to errorBlob interface object
 			errorBlob->Release();
@@ -176,8 +188,7 @@ HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shade
 	result = device->CreateGeometryShader(pGS->GetBufferPointer(), pGS->GetBufferSize(), nullptr,
 		shader.ReleaseAndGetAddressOf());
 	if (FAILED(result))
-		ErrorLogger::messageBox(
-			result, "Failed creating geometry shader with name: " + toString(filename));
+		ErrorLogger::messageBox(result, "Failed creating geometry shader with name: " + toString(filename));
 
 	pGS->Release();
 	return result;
@@ -201,12 +212,14 @@ HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, 
 		&errorBlob								  // pointer for Error Blob messages.
 	);
 
-	if (FAILED(result)) {
+	if (FAILED(result)) 
+	{
 		// compilation failed
 		ErrorLogger::messageBox(
 			result, "Failed compiling fragment shader with name: " + toString(filename) +
 			"\nPotential solution is to set shader function name to 'main'");
-		if (errorBlob) {
+		if (errorBlob) 
+		{
 			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
 			// release "reference" to errorBlob interface object
 			errorBlob->Release();

@@ -39,7 +39,8 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
         DirectX::Keyboard::ProcessMessage(message, wParam, lParam);
         break;
 
-    case WM_INPUT: {
+    case WM_INPUT: 
+    {
         UINT dwSize = sizeof(RAWINPUT);
         static BYTE lpb[sizeof(RAWINPUT)];
 
@@ -47,7 +48,8 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 
         RAWINPUT* raw = (RAWINPUT*)lpb;
 
-        if (raw->header.dwType == RIM_TYPEMOUSE) {
+        if (raw->header.dwType == RIM_TYPEMOUSE) 
+        {
             int xPosRelative = raw->data.mouse.lLastX;
             int yPosRelative = raw->data.mouse.lLastY;
             IO::get()->event_mouseInput(raw->data.mouse);
@@ -115,7 +117,8 @@ bool IO::mousePressed(MouseButton btn)
 {
     IO* io = IO::get();
     DirectX::Mouse::ButtonStateTracker::ButtonState state;
-    switch (btn) {
+    switch (btn) 
+    {
     case LEFT:
         state = io->m_mouse_tracker.leftButton;
         break;
@@ -135,7 +138,8 @@ bool IO::mouseReleased(MouseButton btn)
 {
     IO* io = IO::get();
     DirectX::Mouse::ButtonStateTracker::ButtonState state;
-    switch (btn) {
+    switch (btn) 
+    {
     case LEFT:
         state = io->m_mouse_tracker.leftButton;
         break;
@@ -155,7 +159,8 @@ bool IO::mouseDown(MouseButton btn)
 {
     IO* io = IO::get();
     DirectX::Mouse::ButtonStateTracker::ButtonState state;
-    switch (btn) {
+    switch (btn) 
+    {
     case LEFT:
         state = io->m_mouse_tracker.leftButton;
         break;
@@ -175,7 +180,8 @@ bool IO::mouseUp(MouseButton btn)
 {
     IO* io = IO::get();
     DirectX::Mouse::ButtonStateTracker::ButtonState state;
-    switch (btn) {
+    switch (btn) 
+    {
     case LEFT:
         state = io->m_mouse_tracker.leftButton;
         break;
@@ -220,6 +226,4 @@ void IO::setMouseModeAbsolute()
     m_mouse.get()->SetMode(DirectX::Mouse::MODE_ABSOLUTE);
 }
 
-IO::IO() {
-
-}
+IO::IO() {}

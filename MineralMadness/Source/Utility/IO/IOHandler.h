@@ -1,9 +1,16 @@
 #pragma once
 #include "Events.h"
 
-class IO {
+class IO 
+{
 public:
-	enum MouseButton { LEFT, MIDDLE, RIGHT };
+	enum MouseButton 
+	{ 
+		LEFT, 
+		MIDDLE, 
+		RIGHT 
+	};
+
 private:
 	static IO m_this;
 

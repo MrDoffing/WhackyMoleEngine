@@ -3,7 +3,8 @@
 #define MICROSECONDS_IN_SECONDS LONGLONG(1000000)
 #define MILLISECONDS_IN_SECONDS LONGLONG(1000)
 
-class Timer {
+class Timer 
+{
 public:
 	Timer();
 	void update();
