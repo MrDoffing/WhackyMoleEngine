@@ -31,18 +31,18 @@ bool Image::loadImageFromFile(PCWSTR filePath)
 	//unique_ptr<IWICFormatConverter> m_pBitMapConvert;
 	//unique_ptr<ID2D1Bitmap> m_bitmap;
 
-	//Microsoft::WRL::ComPtr<IWICImagingFactory> m_pBitMapFactory;
-	//Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_pBitMapDecoder;
-	//Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_pBitMapSource;
-	//Microsoft::WRL::ComPtr<IWICFormatConverter> m_pBitMapConvert;
-	//Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmap;
+	Microsoft::WRL::ComPtr<IWICImagingFactory> m_pBitMapFactory;
+	Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_pBitMapDecoder;
+	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_pBitMapSource;
+	Microsoft::WRL::ComPtr<IWICFormatConverter> m_pBitMapConvert;
+	Microsoft::WRL::ComPtr<ID2D1Bitmap*> m_bitmap;
 
 	//Variables needed for creating bitmaps
-	IWICImagingFactory* m_pBitMapFactory = NULL;
-	IWICBitmapDecoder* m_pBitMapDecoder = NULL;
-	IWICBitmapFrameDecode* m_pBitMapSource = NULL;
-	IWICFormatConverter* m_pBitMapConvert = NULL;
-	ID2D1Bitmap** m_bitmap = NULL;
+	//IWICImagingFactory* m_pBitMapFactory = NULL;
+	//IWICBitmapDecoder* m_pBitMapDecoder = NULL;
+	//IWICBitmapFrameDecode* m_pBitMapSource = NULL;
+	//IWICFormatConverter* m_pBitMapConvert = NULL;
+	//ID2D1Bitmap** m_bitmap = NULL;
 
 	//Encode picture from filepath into WICmipmap
 	HRESULT check = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&m_pBitMapFactory));
@@ -53,10 +53,10 @@ bool Image::loadImageFromFile(PCWSTR filePath)
 
 	//Convert the image format to 32bppPBGRA as that what direct2D bitmaps has to be in
 	check = m_pBitMapFactory->CreateFormatConverter(&m_pBitMapConvert);
-	check = m_pBitMapConvert->Initialize(m_pBitMapSource, GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL, 0.f, WICBitmapPaletteTypeMedianCut);
+	check = m_pBitMapConvert->Initialize(m_pBitMapSource.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, NULL, 0.f, WICBitmapPaletteTypeMedianCut);
 
 	//Create a Direct2D bitmap from the WIC bitmap.
-	check = m_renderTarget->CreateBitmapFromWicBitmap(m_pBitMapConvert, NULL, m_bitmap);
+	check = m_renderTarget->CreateBitmapFromWicBitmap(m_pBitMapConvert.Get(), NULL, m_bitmap.Get());
 
 	return true;
 }

@@ -20,5 +20,8 @@ private:
 public:
 	Image(D2D1_RECT_F position, std::wstring imageFile) noexcept;
 	virtual ~Image() = default;
+
+	void update() override;
+	void render() override;
 };
 
