@@ -26,7 +26,7 @@ class Server
 {
 private:
 	//Sockets
-	sf::TcpListener socketListener;
+	sf::TcpListener m_listenSocket;
 
 	bool m_alive;
 

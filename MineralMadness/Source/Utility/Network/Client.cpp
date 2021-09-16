@@ -17,12 +17,17 @@ void Client::run()
 
 	while (!connected)
 	{
-		sf::Socket::Status status = m_socket.connect("192.168.0.14", 27020);
+		sf::Socket::Status status = m_socket.connect("79.138.39.73", 80);
 		if (status != sf::Socket::Done) {
-			std::cout << "Error connecting to server" << std::endl;
+			std::cout << "Error connecting to server: " << status << std::endl;
 		}
 		else {
 			connected = true;
+			std::string msg = "Hello Albin";
+			sf::Packet pack;
+			pack << msg;
+
+			m_socket.send(pack);
 		}
 	}
 	std::cout << "Connected to server" << std::endl;
