@@ -541,6 +541,7 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
+		state->clearRenderTargetViews();
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
@@ -565,6 +566,7 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
+		state->clearRenderTargetViews();
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
