@@ -65,7 +65,7 @@ public:
 	*/
 
 	// override parents
-	BoundingBox getLocalBoundingBox() const override; // empty
+	DirectX::BoundingBox getLocalBoundingBox() const override; // empty
 };
 
 // TODO: Rewrite singleMarchingCube to use float coordinates + scale as input. 

@@ -169,11 +169,11 @@ void Transformation::imgui_properties(bool hidePosition, bool hideRotation, bool
 		m_propertiesChanged = true;
 		onTransformChange();
 	}
-	float3 rotationDegrees = m_rotation * (180.f / XM_PI);
+	float3 rotationDegrees = m_rotation * (180.f / DirectX::XM_PI);
 	if (!hideRotation && ImGui::InputFloat3("Rotation", (float*)&rotationDegrees)) 
 	{
 		m_propertiesChanged = true;
-		m_rotation = rotationDegrees * (XM_PI / 180.f);
+		m_rotation = rotationDegrees * (DirectX::XM_PI / 180.f);
 		onTransformChange();
 	}
 	if (!hideScale && ImGui::InputFloat3("Scale", (float*)&m_scale)) 

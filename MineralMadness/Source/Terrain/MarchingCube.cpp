@@ -50,7 +50,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		float value = getTerrainPixel((int)tx, (int)ty, (int)tz);
 
 		// Positions are scaled to make the whole marching cube unit length.
-		cubeCorners[i] = Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, value);
+		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, value);
 	}
 
 	// create index flag that identifies which corners are "inside" the surface
@@ -87,7 +87,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		tri[1] = MarchingCubeData::pointLerp(cubeCorners[a0], cubeCorners[b0], m_surfaceValue);
 		tri[2] = MarchingCubeData::pointLerp(cubeCorners[a2], cubeCorners[b2], m_surfaceValue);
 
-		Vector3 norm;
+		DirectX::SimpleMath::Vector3 norm;
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		VertexData vertexData;
 
@@ -290,7 +290,7 @@ void MarchingCube::destroySphere(float3 pos, float radius, bool updateMesh)
 		runMarchingCubes();
 }
 
-BoundingBox MarchingCube::getLocalBoundingBox() const
+DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const
 {
-	return BoundingBox();
+	return DirectX::BoundingBox();
 }

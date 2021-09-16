@@ -327,7 +327,7 @@ void Graphics::imgui_properties_cameras()
 	{
 		for (size_t i = 0; i < CAMERA_COUNT; i++)
 		{
-			std::string id = "Camera " + to_string(i);
+			std::string id = "Camera " + std::to_string(i);
 			if (m_activeCamera == i)
 				id += " [Active]";
 			if (ImGui::TreeNode(id.c_str())) {
@@ -767,7 +767,7 @@ void Graphics::createResources()
 	m_cbuffer_screenSize.updateBuffer();
 
 	// setup camera
-	m_cameras[0].setPerspective(XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
+	m_cameras[0].setPerspective(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 		m_cameras[i].updateBuffers(); // create buffers
 }

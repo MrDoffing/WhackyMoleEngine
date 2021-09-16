@@ -100,9 +100,9 @@ void IO::update()
 	m_mouseTracker.Update(m_mouseState);
 
 	// ensure mouse visibility (it breaks sometimes)
-	if(m_mouseMode == Mouse::Mode::MODE_ABSOLUTE && !m_mouse.get()->IsVisible())
+	if(m_mouseMode == DirectX::Mouse::Mode::MODE_ABSOLUTE && !m_mouse.get()->IsVisible())
 		m_mouse.get()->SetVisible(true);
-	else if(m_mouseMode == Mouse::Mode::MODE_RELATIVE && m_mouse.get()->IsVisible())
+	else if(m_mouseMode == DirectX::Mouse::Mode::MODE_RELATIVE && m_mouse.get()->IsVisible())
 		m_mouse.get()->SetVisible(false);
 }
 
@@ -244,18 +244,18 @@ DirectX::XMINT2 IO::mouseMovement()
 	return IO::get()->m_mouseMovement;
 }
 
-Keyboard::Keys IO::checkKeyPress()
+DirectX::Keyboard::Keys IO::checkKeyPress()
 {
 	// Go through each of the keys and see if any are pressed
 	for (unsigned char i = 10; i < 0xff; i++)
 	{
 		// Return whenever a pressed key is found. 0x9 (tab) caused issues for some reason and is therefore excluded.
-		if (m_this.keyPressed(Keyboard::Keys(i)) && i != 0x9)
+		if (m_this.keyPressed(DirectX::Keyboard::Keys(i)) && i != 0x9)
 		{
-			return Keyboard::Keys(i);
+			return DirectX::Keyboard::Keys(i);
 		}
 	}
-	return Keyboard::Keys(-1);
+	return DirectX::Keyboard::Keys(-1);
 }
 
 IO::MouseButton IO::checkMousePress()
@@ -271,7 +271,7 @@ IO::MouseButton IO::checkMousePress()
 	return IO::MouseButton(-1);
 }
 
-const Mouse::Mode IO::getMouseMode()
+const DirectX::Mouse::Mode IO::getMouseMode()
 {
 	return m_mouseMode;
 }
@@ -279,15 +279,15 @@ const Mouse::Mode IO::getMouseMode()
 void IO::setMouseModeRelative()
 {
 	disableImguiInput();
-	m_mouseMode = Mouse::MODE_RELATIVE;
-	m_mouse.get()->SetMode(Mouse::MODE_RELATIVE);
+	m_mouseMode = DirectX::Mouse::MODE_RELATIVE;
+	m_mouse.get()->SetMode(DirectX::Mouse::MODE_RELATIVE);
 }
 
 void IO::setMouseModeAbsolute()
 {
 	enableImguiInput();
-	m_mouseMode = Mouse::MODE_ABSOLUTE;
-	m_mouse.get()->SetMode(Mouse::MODE_ABSOLUTE);
+	m_mouseMode = DirectX::Mouse::MODE_ABSOLUTE;
+	m_mouse.get()->SetMode(DirectX::Mouse::MODE_ABSOLUTE);
 }
 
 void IO::enableImguiInput()
