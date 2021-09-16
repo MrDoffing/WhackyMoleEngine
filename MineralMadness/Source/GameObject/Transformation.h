@@ -13,14 +13,15 @@ private:
 	struct ModelMatrix 
 	{
 		float4x4 matWorld, matInvTraWorld;
-	} m_matrixBufferData; // matrix for translation, rotation and scale
-	static Microsoft::WRL::ComPtr<ID3D11Buffer> m_modelMatrixBuffer;
+	}; // matrix for translation, rotation and scale
+	static ConstantBuffer<ModelMatrix> m_cbuffer_matrices;
 
 	//-- Private Functions --
 
 	void updateMatrix();
 	void updateBuffer();
-	void createBuffer();
+
+	virtual void onTransformChange();
 
 public:
 	float3 getPosition() const;
@@ -60,7 +61,7 @@ public:
 	void stream_write(std::ofstream& file);
 	void stream_read(std::ifstream& file);
 
-	void imgui_properties();
+	void imgui_properties(bool hidePosition = false, bool hideRotation = false, bool hideScale = false);
 
 	Transformation(float3 position = float3(0.), float3 scale = float3(1.), float3 rotation = float3(0.));
 	virtual ~Transformation();

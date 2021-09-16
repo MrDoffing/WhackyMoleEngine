@@ -41,7 +41,8 @@ enum PipelineStateIdentifier
 	State_Test = 0,
 	State_Shadow = 1,
 	State_Model = 2,
-	NrOfStates = 3
+	State_MarchingCubes = 3,
+	NrOfStates = 4
 };
 
 static void PipeBindSamplerResource(

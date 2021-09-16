@@ -15,7 +15,6 @@ protected:
 
 	// For creating or drawing widgets
 	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
-	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_sink;
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 
@@ -25,6 +24,9 @@ protected:
 	UINT m_mouseX;
 	UINT m_mouseY;
 
+	// For each UI element to know if it is on screen or not
+	bool m_onScreen;
+
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);
 	void updateBrush(UINT32 hexColor, float opacity);
@@ -32,7 +34,6 @@ protected:
 	// Mandatory render functions as requried by direct2D
 	void beginFrame();
 	void endFrame();
-
 	void onEvent(const Event* e);
 public:
 	UIComponent() noexcept;
