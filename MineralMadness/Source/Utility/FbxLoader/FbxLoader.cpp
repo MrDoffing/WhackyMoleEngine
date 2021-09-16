@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "FbxLoader.h"
-#include "../ErrorLogger/ErrorLogger.h"
+
 
 
 FbxLoader::FbxLoader()
@@ -13,7 +13,7 @@ FbxLoader::~FbxLoader()
 
 }
 
-void FbxLoader::loadFbx(MADMesh* madMesh, const std::string name, const std::string filepath)
+void FbxLoader::loadFbx(XMMesh* madMesh, const std::string name, const std::string filepath)
 {
 	//Create manager, empty scene and importer - Change to smart pointers?
 	FbxManager* fbxManager = FbxManager::Create();
@@ -47,7 +47,7 @@ void FbxLoader::loadFbx(MADMesh* madMesh, const std::string name, const std::str
 }
 
 
-void FbxLoader::getVertexData(FbxNode* node, MADMesh* madMesh)
+void FbxLoader::getVertexData(FbxNode* node, XMMesh* madMesh)
 {
 	if (!node ) //If no more children return
 	{
@@ -59,7 +59,7 @@ void FbxLoader::getVertexData(FbxNode* node, MADMesh* madMesh)
 	{
 		//----------------- Variables ------------------------------------------------------------------------
 		//vector<MADMesh::Vertex> nodeVertexData;
-		MADMesh::Vertex currentVertex;
+		XMMesh::Vertex currentVertex;
 
 		fbxsdk::FbxVector4* positionsVector;
 
