@@ -20,6 +20,10 @@ void Transformation::updateBuffer() {
 	m_cbuffer_matrices.updateBuffer();
 }
 
+void Transformation::onTransformChange()
+{
+}
+
 void Transformation::updateMatrix() {
 	m_propertiesChanged = false;
 	// update matrix
@@ -61,11 +65,13 @@ float4x4 Transformation::getRotationMatrix() const {
 void Transformation::setPosition(float3 position) {
 	m_position = position;
 	m_propertiesChanged = true;
+	onTransformChange();
 }
 
 void Transformation::setScale(float3 scale) {
 	m_scale = scale;
 	m_propertiesChanged = true;
+	onTransformChange();
 }
 
 void Transformation::setScale(float scale) { setScale(float3(1.) * scale); }
@@ -73,6 +79,7 @@ void Transformation::setScale(float scale) { setScale(float3(1.) * scale); }
 void Transformation::setRotation(float3 rotation) {
 	m_rotation = rotation;
 	m_propertiesChanged = true;
+	onTransformChange();
 }
 
 void Transformation::rescale(float scale) { setScale(getScale() * scale); }
@@ -133,16 +140,22 @@ void Transformation::stream_read(ifstream& file) {
 	file.read((char*)&m_rotation, sizeof(float3));
 	file.read((char*)&m_scale, sizeof(float3));
 	m_propertiesChanged = true;
+	onTransformChange();
 }
 
 void Transformation::imgui_properties(bool hidePosition, bool hideRotation, bool hideScale) {
-	if (!hidePosition && ImGui::InputFloat3("Position", (float*)&m_position))
+	if (!hidePosition && ImGui::InputFloat3("Position", (float*)&m_position)) {
 		m_propertiesChanged = true;
+		onTransformChange();
+	}
 	float3 rotationDegrees = m_rotation * (180.f / XM_PI);
 	if (!hideRotation && ImGui::InputFloat3("Rotation", (float*)&rotationDegrees)) {
 		m_propertiesChanged = true;
 		m_rotation = rotationDegrees * (XM_PI / 180.f);
+		onTransformChange();
 	}
-	if (!hideScale && ImGui::InputFloat3("Scale", (float*)&m_scale))
+	if (!hideScale && ImGui::InputFloat3("Scale", (float*)&m_scale)) {
 		m_propertiesChanged = true;
+		onTransformChange();
+	}
 }

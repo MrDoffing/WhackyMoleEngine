@@ -51,35 +51,26 @@ void StateStack::draw() {
 		CurrentState()->draw();
 }
 
-void StateStack::draw_hud() {
+void StateStack::drawUI() {
 	if (!isEmpty())
-		CurrentState()->draw_hud();
+		CurrentState()->drawUI();
 }
 
 void StateStack::push(StateItem::State state) {
 	shared_ptr<StateItem> item;
 	switch (state) {
-		//case StateItem::PlayState:
-		//	item = make_shared<PlayState>();
-		//	break;
-		//case StateItem::PauseState:
-		//	item = make_shared<PauseState>();
-		//	break;
-		//case StateItem::SettingState:
-		//	item = make_shared<SettingsState>();
-		//	break;
-		//case StateItem::ControlState:
-		//	item = make_shared<ControlState>();
-		//	break;
-		//case StateItem::MainState:
-		//	item = make_shared<MainState>();
-		//	break;
-		//case StateItem::EndRoundState:
-		//	item = make_shared<EndRoundState>();
-		//	break;
-		//case StateItem::EditorState:
-		//	item = make_shared<EditorState>();
-		//	break;
+		case StateItem::PlayState:
+			item = make_shared<PlayState>();
+			break;
+		case StateItem::StartMenuState:
+			item = make_shared<StartMenuState>();
+			break;
+		case StateItem::LoadingState:
+			item = make_shared<LoadingState>();
+			break;
+		case StateItem::EndRoundState:
+			item = make_shared<EndRoundState>();
+			break;
 	}
 	if (item.get() != nullptr) {
 		//pause

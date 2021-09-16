@@ -18,8 +18,19 @@ private:
 	Mouse::ButtonStateTracker m_mouseTracker;
 
 	XMINT2 m_mouseMovement;
+	XMINT2 m_mouseMovementEventAccumulation;
+
+	bool m_imguiInput = false;
+
+	void enableImguiInput();
+	void disableImguiInput();
+	bool isImguiReceivingInput();
+
+	static bool imguiBlockMouse();
+	static bool imguiBlockKeyboard();
 
 	IO();
+
 public:
 	enum MouseButton { LEFT, MIDDLE, RIGHT, BUTTON1, BUTTON2 };
 
@@ -27,7 +38,7 @@ public:
 
 	bool handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam);
 
-	// Handle mouse related events (currently only mouse movement)
+	// Handle mouse related events
 	void event_mouseInput(RAWMOUSE mouse_event);
 	// Reset accumulated events
 	void event_frameReset();

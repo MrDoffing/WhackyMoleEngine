@@ -10,7 +10,6 @@ struct v2p
     float4 vPos : VIEW_POSITION;
     float4 normal : NORMAL;
 };
-//todo outstruct
 
 cbuffer matrixBuffer : register(b0)
 {
@@ -30,11 +29,11 @@ v2p main(input ip)
     v2p output;
     output.vPos = mul(float4(ip.pos, 1), cb_worldMatrix);
     output.vPos = mul(output.vPos, cb_viewMatrix);
-    
-    output.hPos = output.vPos;
-    //output.hPos = mul(output.vPos, cb_projMatrix);
+
+    output.hPos = mul(output.vPos, cb_projMatrix);
     
     output.normal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix);
+    output.normal = mul(output.normal, cb_viewMatrix);
     output.normal = normalize(output.normal);
     
     return output;

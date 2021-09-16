@@ -7,16 +7,12 @@ class StateItem {
 public:
 	enum State {
 		PlayState,
-		PauseState,
-		SettingState,
-		ControlState,
-		MainState,
+		StartMenuState,
+		LoadingState,
 		EndRoundState,
-		EditorState,
 		Size
 	};
-	const string m_stateStrings[State::Size] = { "PlayState", "PauseState", "SettingState",
-		"ControlState", "MainState", "EndRoundState", "EditorState" };
+	const string m_stateStrings[State::Size] = { "PlayState", "StartMenuState", "LoadingState", "EndRoundState" };
 	struct Request {
 		enum Type { PUSH, POP, NONE } type = NONE;
 		State state = State::Size;
@@ -34,10 +30,11 @@ public:
 	StateItem::State getState() const;
 	string getStateAsString() const;
 
+	/* Initilize class. Is called upon class creation */
 	virtual void init() = 0;
 	virtual void update(double dt) = 0;
 	virtual void draw() = 0;
-	virtual void draw_hud() = 0;
+	virtual void drawUI() = 0;
 	virtual void play() = 0;
 	virtual void pause() = 0;
 	virtual void restart() = 0;

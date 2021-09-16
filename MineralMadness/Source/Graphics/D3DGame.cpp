@@ -8,25 +8,20 @@
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-	if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
-		return true;
+	ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam);
 
-	if (Graphics::IsImGuiInitilized())
-	{
-		ImGuiIO* io = &ImGui::GetIO();
-		if (io != nullptr && !io->WantCaptureKeyboard && !io->WantCaptureMouse)
-			IO::get()->handleWindowEvent(message, wParam, lParam);
-	}
-
-	switch (message)
-	{
-	case WM_DESTROY:
-		PostQuitMessage(0);
-		break;
-	case WM_ACTIVATEAPP:
-		WinActivateAppEvent event;
-		event.dispatch();
-		break;
+	if (IO::get()->handleWindowEvent(message, wParam, lParam));
+	else {
+		switch (message)
+		{
+		case WM_DESTROY:
+			PostQuitMessage(0);
+			break;
+		case WM_ACTIVATEAPP:
+			WinActivateAppEvent event;
+			event.dispatch();
+			break;
+		}
 	}
 
 	return DefWindowProc(hWnd, message, wParam, lParam);
@@ -39,21 +34,32 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 
 	LPCWSTR className = L"D3DApplication";
 	// Define window style
-	WNDCLASS wc = { 0 };
-	wc.style = CS_OWNDC;
-	wc.lpfnWndProc = WndProc;
-	wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-	wc.lpszClassName = className;
-	RegisterClass(&wc);
+	WNDCLASSEX wcex = { 0 };
+	wcex.cbSize = sizeof(WNDCLASSEX);
+	wcex.style = CS_HREDRAW | CS_VREDRAW;
+	wcex.lpfnWndProc = WndProc;
+	wcex.hInstance = hInstance;
+	wcex.lpszClassName = className;
+	if (!RegisterClassEx(&wcex))
+		return nullptr;
 
 	RECT rc = { 0, 0, (LONG)clientWidth, (LONG)clientHeight };
 	AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
 
 	// Create the window
 	bool showTopBorder = true;
-	HWND handle = CreateWindow(className, m_MainWndCaption.c_str(),
-		WS_OVERLAPPEDWINDOW, 0, 0, rc.right - rc.left,
-		rc.bottom - rc.top, nullptr, nullptr, nullptr, nullptr);
+	HWND handle = CreateWindow(
+		className,
+		m_MainWndCaption.c_str(),
+		WS_OVERLAPPEDWINDOW,
+		CW_USEDEFAULT,
+		CW_USEDEFAULT,
+		rc.right - rc.left,
+		rc.bottom - rc.top,
+		nullptr,
+		nullptr,
+		hInstance,
+		nullptr);
 
 	return handle;
 }
@@ -72,11 +78,6 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
 	Graphics::getInstance()->initilize(m_hMainWnd);
-
-	int dimSize = 32;
-	m_mc.generateData_placeholderVersion(dimSize, dimSize/2.f, dimSize);
-	m_mc.runMarchingCubes();
-	m_mc.setScale(1/ (float)dimSize);
 }
 
 int D3DGame::run()
@@ -84,6 +85,8 @@ int D3DGame::run()
 	MSG msg = { 0 };
 
 	m_timer.reset();
+
+	m_stateStack.push(StateItem::State::PlayState);
 
 	while (msg.message != WM_QUIT)
 	{
@@ -126,22 +129,34 @@ int D3DGame::run()
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
 
-			imgui_properties(); // remove if in the way
-			Graphics::getInstance()->imgui_properties_settings(); // remove if in the way
-			Graphics::getInstance()->imgui_properties_cameras(); // remove if in the way
+			// update active state
+			m_stateStack.update(dt);
+
+			// update imgui
+			imgui_properties();
+			Graphics::getInstance()->imgui_properties_settings();
+			Graphics::getInstance()->imgui_properties_cameras();
 
 			/* -- Draw -- */
-			Graphics::getInstance()->newFrame();
-			m_mc.draw();
-			Graphics::getInstance()->drawPipelineStates();
+			Graphics::getInstance()->newFrame(); // clear resources
+			m_stateStack.draw(); // push 3d draw calls to rendering system
+			Graphics::getInstance()->drawPipelineStates(); // draw 3d
 
+			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup 2d rendering
+			m_stateStack.drawUI(); // draw 2d
+
+			/* -- Draw ImGui -- */
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
 			// imgui assemble draw data
 			ImGui::Render();
 			// imgui Render Draw data
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-			// Present
+
+			/* -- PRESENT -- */
 			Graphics::getInstance()->present();
+
+			if (m_stateStack.isEmpty())
+				PostQuitMessage(0); // Push exit event to windows
 		}
 	}
 	return (int)msg.wParam;

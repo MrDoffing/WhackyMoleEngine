@@ -1,14 +1,14 @@
 #pragma once
 #include "SimpleDirectX.h"
 #include "PipelineState.h"
+#include <MarchingCube.h>
 
 class Scene
 {
-private:
 public:
-	VertexBuffer<float3> m_vbuffer_vertices;
-	shared_ptr<PipelineInstance> m_testInstance;
+	MarchingCube m_mc;
 
+public:
 	/* Restarts game scene back to original state */
 	void reset();
 

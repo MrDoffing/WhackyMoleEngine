@@ -54,13 +54,6 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
 	m_viewport.TopLeftY = 0;
-
-	// setup camera
-	m_cameras[0].setPerspective(90, getClientSize().x / (float)getClientSize().y, 0.01f, 100);
-
-	m_cbuffer_screenSize.x = (float)getClientSize().x;
-	m_cbuffer_screenSize.y = (float)getClientSize().y;
-	m_cbuffer_screenSize.updateBuffer();
 	return hr;
 }
 
@@ -438,7 +431,7 @@ void Graphics::clearRenderingResources(float4 color)
 	float clearColor[] = { color.x,color.y,color.z,color.w };
 	m_deviceContext->ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
 	// clear depth
-	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
 	// clear deferred views
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
@@ -689,12 +682,10 @@ int compareSortablePipelineInstance(const void* a, const void* b)
 
 void Graphics::drawPipelineStates()
 {
-	// update camera matrices
-	for (size_t i = 0; i < CAMERA_COUNT; i++)
-	{
-		m_cameras[i].updateBuffer();
-	}
+	// update active camera buffer
+	m_cameras[m_activeCamera].updateBuffer();
 
+	// Recreate pipeline states if necessary
 	if (m_updatePipelineStates)
 	{
 		m_updatePipelineStates = false;
@@ -771,7 +762,14 @@ void Graphics::createResources()
 	m_vbuffer_quad.updateBuffer();
 
 	// Constant Buffer (Screen Size)
-	m_cbuffer_screenSize.init();
+	m_cbuffer_screenSize.x = (float)getClientSize().x;
+	m_cbuffer_screenSize.y = (float)getClientSize().y;
+	m_cbuffer_screenSize.updateBuffer();
+
+	// setup camera
+	m_cameras[0].setPerspective(XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.01f, 100);
+	for (size_t i = 0; i < CAMERA_COUNT; i++)
+		m_cameras[i].updateBuffer(); // create buffers
 }
 
 void Graphics::drawDeferredStepTwo()
@@ -868,4 +866,8 @@ string Graphics::toString(DeferredResource dr)
 		"Albedo","Normal","Specular","ViewPosition","Refraction"
 	};
 	return strs[(int)dr];
+}
+
+Camera& Graphics::getCamera(size_t idx) {
+	return m_cameras[idx];
 }

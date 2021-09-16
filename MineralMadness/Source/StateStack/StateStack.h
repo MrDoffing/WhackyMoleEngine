@@ -19,7 +19,7 @@ public:
 	void handleRequest();
 	void update(double dt);
 	void draw();
-	void draw_hud();
+	void drawUI();
 
 	/* Add state to stack*/
 	void push(StateItem::State state);

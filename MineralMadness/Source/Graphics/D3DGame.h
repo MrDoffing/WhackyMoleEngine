@@ -5,7 +5,7 @@
 
 #include "SimpleDirectX.h"
 #include "ShaderSet.h"
-#include <MarchingCube.h>
+#include "StateStack.h"
 
 class D3DGame : EventListener
 {
@@ -18,7 +18,8 @@ private:
 
 	Timer m_timer;
 
-	MarchingCube m_mc;	// temporary placement
+	StateStack m_stateStack;
+
 private: // --- PRIVATE FUNCTIONS ---
 
 	void onEvent(const Event* e) override;
