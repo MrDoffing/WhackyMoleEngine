@@ -12,9 +12,7 @@ Server::~Server()
 
 void Server::run()
 {
-	const sf::IpAddress ip = sf::IpAddress::getPublicAddress();
-	std::cout << "Attempting listening on: " << ip.toString() << std::endl;
-	sf::Socket::Status listeningStatus = m_listenSocket.listen(25565, ip);
+	sf::Socket::Status listeningStatus = m_listenSocket.listen(25565);
 	if (listeningStatus != sf::Socket::Done)
 	{
 		std::cout << "error listening: " << listeningStatus << std::endl;
@@ -25,7 +23,8 @@ void Server::run()
 
 		while (true)
 		{
-			if (m_listenSocket.accept(client) != sf::Socket::Done) {
+			sf::Socket::Status acceptingStatus = m_listenSocket.accept(client);
+			if (acceptingStatus != sf::Socket::Done) {
 				std::cout << "error connecting to client" << std::endl;
 				m_alive = false;
 			}
@@ -35,7 +34,7 @@ void Server::run()
 					sf::Packet pack;
 					client.receive(pack);
 
-						std::string msg;
+					std::string msg;
 					if (pack >> msg) {
 						std::cout << msg.c_str() << std::endl;
 					}
