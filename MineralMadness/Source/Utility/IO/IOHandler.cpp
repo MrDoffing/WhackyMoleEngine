@@ -292,20 +292,13 @@ void IO::setMouseModeAbsolute()
 
 void IO::enableImguiInput()
 {
-	m_imguiInput = true;
 	ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse; // disable mouse input to imgui
 }
 
 void IO::disableImguiInput()
 {
-	m_imguiInput = false;
 	ImGui::SetWindowFocus(nullptr); // remove focus from any window (tab may break mouse if this is not done)
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouse; // enable mouse input to imgui
-}
-
-bool IO::isImguiReceivingInput()
-{
-	return m_imguiInput;
 }
 
 IO::IO()

@@ -17,14 +17,11 @@ private:
 	Keyboard::KeyboardStateTracker m_keyboardTracker;
 	Mouse::ButtonStateTracker m_mouseTracker;
 
-	XMINT2 m_mouseMovement;
-	XMINT2 m_mouseMovementEventAccumulation;
-
-	bool m_imguiInput = false;
+	XMINT2 m_mouseMovement; // current frame movement
+	XMINT2 m_mouseMovementEventAccumulation; // temporary variable for accumulating mouse movement events
 
 	void enableImguiInput();
 	void disableImguiInput();
-	bool isImguiReceivingInput();
 
 	static bool imguiBlockMouse();
 	static bool imguiBlockKeyboard();
