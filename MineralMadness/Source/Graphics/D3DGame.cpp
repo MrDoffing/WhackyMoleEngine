@@ -2,6 +2,9 @@
 #include "AudioController.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
+#include "../Utility/FbxLoader/FbxLoader.h"
+#include "Geometry/MADMesh.h"
+#include "PipelineState.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -66,6 +69,9 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	Graphics::getInstance()->initilize(m_hMainWnd);
 	IO::get()->initilize(m_hMainWnd);
 	ErrorLogger::initilize();
+
+
+
 }
 
 int D3DGame::run()
@@ -97,7 +103,38 @@ int D3DGame::run()
 			imgui_changeSettings(); // remove if in the way
 
 			/* -- Draw -- */
+			
 			Graphics::getInstance()->frame(); // clear and bind render&depth target
+
+			//Temporary fbx testing ------------------------------------------------------
+
+			MADMesh* tempMesh = new MADMesh();
+			FbxLoader loader;
+			loader.loadFbx(tempMesh, "Box", "Resources/Models/TestBox1.fbx");
+
+			//Trying to vertexBuffer-----------------------------------------------------
+			D3D11_BUFFER_DESC bufferDesc;
+			memset(&bufferDesc, 0, sizeof(bufferDesc));
+			bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+			bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+			bufferDesc.ByteWidth = sizeof(MADMesh::Vertex) * tempMesh->getMesh().size();
+
+			D3D11_SUBRESOURCE_DATA data;
+			data.pSysMem = tempMesh->getMesh().data();
+
+			ID3D11Buffer* vertexBuffer;
+
+			Graphics::getDevice()->CreateBuffer(&bufferDesc, &data, &vertexBuffer);
+			UINT vertexSize = sizeof(MADMesh::Vertex);
+			UINT vertexCount = tempMesh->getMesh().size();
+
+			UINT size = sizeof(*vertexBuffer); //debugg info
+			Graphics::getDeviceContext()->IASetVertexBuffers(0,1, &vertexBuffer, &vertexSize , 0);
+			Graphics::getDeviceContext()->Draw(vertexCount, 0);
+
+			//delete tempMesh;
+			//----------------------------------------------------------------------------
+			
 
 			// imgui assemble draw data
 			ImGui::Render();

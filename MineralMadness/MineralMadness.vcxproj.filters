@@ -135,6 +135,8 @@
     <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp">
       <Filter>Source\Utility\ThreadPool</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
+    <ClCompile Include="Source\Graphics\Geometry\MADMesh.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\_DX11.h">
@@ -254,6 +256,10 @@
     <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h">
       <Filter>Source\Utility\ThreadPool</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h">
+      <Filter>Source\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Geometry\MADMesh.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
