@@ -1,12 +1,8 @@
-#ifndef MADMesh_H
-#define MADMesh_H
+#ifndef XMMesh_H
+#define XMMesh_H
 
-#include <DirectXMath.h>
-#include <Vector>
-
-class MADMesh
+class XMMesh
 {
-
 public: 
 	struct Vertex
 	{
@@ -19,14 +15,13 @@ private:
 
 	std::vector<Vertex> vertices; 
 
-
 public: 
-	MADMesh();
-	~MADMesh();
+	XMMesh();
+	~XMMesh();
 
 	void setVertex(Vertex vert);
 	void setVertices(std::vector<Vertex> newVertices);
-	std::vector<Vertex> getMesh();
+	std::vector<Vertex> getVertices();
 
 
 };
