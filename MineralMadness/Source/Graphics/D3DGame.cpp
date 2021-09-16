@@ -73,9 +73,10 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	IO::get()->initilize(m_hMainWnd);
 	Graphics::getInstance()->initilize(m_hMainWnd);
 
-	m_mc.generateData_placeholderVersion(8, 8, 8);
+	int dimSize = 32;
+	m_mc.generateData_placeholderVersion(dimSize, dimSize/2.f, dimSize);
 	m_mc.runMarchingCubes();
-	m_mc.setScale(0.1);
+	m_mc.setScale(1/ (float)dimSize);
 }
 
 int D3DGame::run()
@@ -102,6 +103,24 @@ int D3DGame::run()
 			IO::get()->update();
 
 			/* -- Update -- */
+			// Temp Marching cube stuff
+			if (IO::keyDown(Keyboard::Keys::B))
+			{
+				float x = RandomFloat(0.0f, 1.0f);
+				float y = RandomFloat(0.0f, 1.0f);
+				float z = RandomFloat(0.0f, 1.0f);
+				float strength = 4;
+				m_mc.destroySphere(float3(x, y, z), strength);
+			}
+			m_mc.rotateY(dt * 0.7f);
+			static bool firstTime = true;
+			if (firstTime)
+			{
+				firstTime = false;
+				/*m_mc.rotateX(0.6f);
+				m_mc.move(float3(0, 0, 1));*/
+			}
+
 			// start imgui frame
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();

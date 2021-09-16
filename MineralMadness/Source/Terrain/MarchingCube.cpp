@@ -125,7 +125,7 @@ MarchingCube::MarchingCube()
 	m_sizeZ = 0;
 	m_totalSize = 0;
 	m_surfaceValue = 0.f;
-	m_destroyValue = -10.f;
+	m_destroyValue = 10.f;
 	m_cubeLength = 1.f;
 }
 
@@ -153,13 +153,40 @@ void MarchingCube::generateData_placeholderVersion(int sizeX, int sizeY, int siz
 			for (int ix = 0; ix < sizeX; ix++)
 			{
 				id.x = (float)ix;
-				float3 worldPos = ((id / dataSizeMinusOne) - float3(0.5,0.5,0.5)) * boundSize;
-				float distFromCentre = worldPos.Length();
-				float mapValue = distFromCentre - planetRadius;
 
-				setTerrainPixel(ix, iy, iz, mapValue);
+				// Sphere
+				//float3 worldPos = ((id / dataSizeMinusOne) - float3(0.5, 0.5, 0.5)) * boundSize;
+				//float distFromCentre = worldPos.Length();
+				//float mapValue = distFromCentre - planetRadius;
+
+				// Cheese
+				float radius = (sizeX + sizeZ) / 2.f;
+				float angle = 3 / 3.5f;
+				float2 pos(ix, iz);
+				float2 posNorm(pos);
+				posNorm.Normalize();
+				float2 one(1, 1);
+				one.Normalize();
+
+				if (pos.Length() < radius && posNorm.Dot(one) > angle)
+					setTerrainPixel(ix, iy, iz, -10);
+				else
+					setTerrainPixel(ix, iy, iz, 10);
+
+				if(iy < 1 || (sizeY-1) < iy)
+					setTerrainPixel(ix, iy, iz, 10);
 			}
 		}
+	}
+
+	//Create cheese holes
+	for (size_t i = 0; i < 30; i++)
+	{
+		float x = RandomFloat(0.0f, 1.0f);
+		float y = RandomFloat(0.0f, 1.0f);
+		float z = RandomFloat(0.0f, 1.0f);
+		float strength = 4;
+		destroySphere(float3(x, y, z), strength);
 	}
 
 	//ErrorLogger::log("Printing data:");
@@ -181,7 +208,7 @@ void MarchingCube::generateData_placeholderVersion(int sizeX, int sizeY, int siz
 void MarchingCube::runMarchingCubes()
 {
 	m_cbuffer_matrix.init();	// temp lösning
-
+	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
 	int xCubeCount = m_sizeX / m_cubeLength;
 	int yCubeCount = m_sizeY / m_cubeLength;
 	int zCubeCount = m_sizeZ / m_cubeLength;
@@ -197,6 +224,16 @@ void MarchingCube::runMarchingCubes()
 		}
 	}
 
+	bool setOriginAtCenter = true;
+	if (setOriginAtCenter)
+	{
+		for (size_t i = 0; i < m_vertexBuffer.size(); i++)
+		{
+			m_vertexBuffer[i].position.x -= m_sizeX/2;
+			m_vertexBuffer[i].position.y -= m_sizeY/2;
+			m_vertexBuffer[i].position.z -= m_sizeZ/2;
+		}
+	}
 	m_vertexBuffer.updateBuffer();
 	fillPipelineInstances();
 }
@@ -205,13 +242,12 @@ void MarchingCube::destroySphere(float3 worldPos, float radius)
 {
 	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
 	float3 localPos = (worldPos - getPosition()) / getScale();
-
 	// raise destruction
-	for (int iz = roundf(localPos.z - radius); roundf(iz < localPos.z + radius); iz++)
+	for (int iz = max(0, roundf(localPos.z - radius)); roundf(iz < localPos.z + radius); iz++)
 	{
-		for (int iy = roundf(localPos.y - radius); roundf(iy < localPos.y + radius); iy++)
+		for (int iy = max(0, roundf(localPos.y - radius)); roundf(iy < localPos.y + radius); iy++)
 		{
-			for (int ix = roundf(localPos.x - radius); roundf(ix < localPos.x + radius); ix++)
+			for (int ix = max(0, roundf(localPos.x - radius)); roundf(ix < localPos.x + radius); ix++)
 			{
 				if ((localPos - float3(ix, iy, iz)).Length() < radius)
 				{

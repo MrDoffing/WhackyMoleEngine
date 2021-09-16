@@ -18,7 +18,7 @@ private:
 
 	Timer m_timer;
 
-	MarchingCube m_mc;
+	MarchingCube m_mc;	// temporary placement
 private: // --- PRIVATE FUNCTIONS ---
 
 	void onEvent(const Event* e) override;
