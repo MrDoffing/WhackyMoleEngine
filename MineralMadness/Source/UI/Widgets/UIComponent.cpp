@@ -57,6 +57,7 @@ UIComponent::UIComponent() noexcept
 
 	//m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_renderTarget);
 	//----------------------------
+	m_onScreen = false;
 	m_windowWidth = 0u;
 	m_windowHeight = 0u;
 	m_mouseX = 0u;
