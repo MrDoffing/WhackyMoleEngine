@@ -35,11 +35,10 @@ void Server::run()
 					sf::Packet pack;
 					client.receive(pack);
 
-					std::string msg;
-
-					pack >> msg;
-
-					std::cout << msg.c_str() << std::endl;
+						std::string msg;
+					if (pack >> msg) {
+						std::cout << msg.c_str() << std::endl;
+					}
 				}
 			}
 		}

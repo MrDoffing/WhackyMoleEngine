@@ -17,7 +17,7 @@ void Client::run()
 
 	while (!connected)
 	{
-		sf::Socket::Status status = m_socket.connect("79.138.39.73", 80);
+		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565);
 		if (status != sf::Socket::Done) {
 			std::cout << "Error connecting to server: " << status << std::endl;
 		}
