@@ -30,6 +30,7 @@ void SceneManager::update(double dt)
 void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
+	m_scene.m_obj.draw();
 }
 
 void SceneManager::load(std::string sceneName)

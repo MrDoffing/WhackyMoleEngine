@@ -1,8 +1,13 @@
 #include "pch.h"
 #include "GameObject.h"
+#include <Graphics.h>
 
 void GameObject::_draw(const float4x4& matrix)
 {
+	// temp work
+	// m_mesh->getPipelineInstance(0).
+	std::shared_ptr<PipelineInstance> sp = m_mesh->getPipelineInstance(0);
+	Graphics::getInstance()->pushPipelineInstance_Opaque(sp);
 }
 
 void GameObject::_drawShadow(const float4x4& matrix)
@@ -30,4 +35,8 @@ void GameObject::onDestruction()
 
 GameObject::GameObject()
 {
+	// temp
+	FbxLoader fb;
+	fb.loadFbx(m_mesh.get(), "FirstObject", "Resources/Models/Dumbell.fbx");
+	m_mesh->fillPipelineInstances();
 }
