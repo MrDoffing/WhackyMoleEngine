@@ -1,8 +1,5 @@
 #pragma once
 
-#include <iostream>
-#include <vector>
-
 #include "Terrain.h"
 #include "Player.h"
 #include "Bomb.h"

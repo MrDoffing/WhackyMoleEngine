@@ -1,7 +1,7 @@
 #pragma once
 #include "SimpleDirectX.h"
 #include "PipelineState.h"
-#include <MarchingCube.h>
+#include "MarchingCube.h"
 
 class Scene
 {

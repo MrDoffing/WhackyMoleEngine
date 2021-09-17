@@ -6,7 +6,6 @@
 #include "Camera.h"
 #include "ResourceRepository.h"
 
-using namespace std;
 
 #define CAMERA_COUNT 8
 
@@ -29,7 +28,8 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
 
-	enum DeferredResource {
+	enum DeferredResource 
+	{
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
 		Deferred_Specular = 2,
@@ -43,8 +43,8 @@ private: // --- PRIVATE VARIABLES ---
 	D3D11_VIEWPORT m_viewport;
 
 	// Basic resources and Post-Processing
-	unique_ptr<CommonStates> m_commonStates;
-	unique_ptr<BasicPostProcess> m_bpostProcess;
+	std::unique_ptr<DirectX::CommonStates> m_commonStates;
+	std::unique_ptr<DirectX::BasicPostProcess> m_bpostProcess;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthDefaultAndStencilWrite;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead;
 
@@ -52,7 +52,7 @@ private: // --- PRIVATE VARIABLES ---
 	bool m_updatePipelineStates = true;
 	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
 	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
-	vector<shared_ptr<PipelineInstance>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+	std::vector<std::shared_ptr<PipelineInstance>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
 
 	// Deferred Rendering
 	ShaderSet m_shader_deferred;
@@ -91,8 +91,8 @@ private:
 
 	/* Helper functions for drawing */
 	void drawDeferredStepTwo();
-	void drawPipelineInstances(vector<shared_ptr<PipelineInstance>>& instances);
-	void filterPipelineInstances(vector<shared_ptr<PipelineInstance>>& instances);
+	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances);
+	void filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances);
 	void clearRenderingResources(float4 color);
 
 	// --- Rendering Setup ---
@@ -102,7 +102,7 @@ private:
 	void updatePipelineStates();
 
 	/* Transform deferred stage enum to string */
-	string toString(DeferredResource dr);
+	std::string toString(DeferredResource dr);
 
 private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
@@ -156,19 +156,19 @@ public: // --- PUBLIC FUNCTIONS ---
 	void setActiveCamera(size_t idx);
 
 	/* Returns swapchain buffer width and height */
-	XMINT2 getScreenSize() const;
+	DirectX::XMINT2 getScreenSize() const;
 	/* Returns window size (including menu bar) */
-	XMINT2 getWindowSize() const;
+	DirectX::XMINT2 getWindowSize() const;
 	/* Return windows client width and height (windows drawing area) */
-	XMINT2 getClientSize() const;
+	DirectX::XMINT2 getClientSize() const;
 
 	// Rendering
 	/* Push draw instance to rendering system as shadow */
-	void pushPipelineInstance_Shadow(shared_ptr<PipelineInstance>& instance);
+	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstance>& instance);
 	/* Push draw instance to rendering system as opaque */
-	void pushPipelineInstance_Opaque(shared_ptr<PipelineInstance>& instance);
+	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstance>& instance);
 	/* Push draw instance to rendering system as alpha */
-	void pushPipelineInstance_Alpha(shared_ptr<SortablePipelineInstance>& instance);
+	void pushPipelineInstance_Alpha(std::shared_ptr<SortablePipelineInstance>& instance);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);

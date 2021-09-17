@@ -9,7 +9,7 @@ private:
 	virtual void _drawShadow(const float4x4& matrix);
 
 public:
-	virtual BoundingBox getLocalBoundingBox() const;
+	virtual DirectX::BoundingBox getLocalBoundingBox() const;
 
 	virtual void update(double dt);
 	virtual void updatePhysics(double dt); // Future MultiThread Implementation

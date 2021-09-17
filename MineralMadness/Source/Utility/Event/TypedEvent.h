@@ -2,7 +2,8 @@
 #include "Event.h"
 #include "EventManager.h"
 
-template<typename T> class TypedEvent : public Event {
+template<typename T> class TypedEvent : public Event 
+{
 public:
 	EventID getID() const override;
 	static EventID getEventID();

@@ -51,7 +51,7 @@ void Camera::setPerspective(float fov, float aspectRatio, float nearplane, float
 	m_aspectRatio = aspectRatio;
 	m_nearPlane = nearplane;
 	m_farPlane = farplane;
-	m_projMatrix = XMMatrixPerspectiveFovLH(m_fieldOfView, m_aspectRatio, m_nearPlane, m_farPlane);
+	m_projMatrix = DirectX::XMMatrixPerspectiveFovLH(m_fieldOfView, m_aspectRatio, m_nearPlane, m_farPlane);
 }
 
 void Camera::updateBuffers()
