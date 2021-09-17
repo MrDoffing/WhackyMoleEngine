@@ -24,6 +24,9 @@ private:
 	std::string m_path = "";
 	std::vector<std::shared_ptr<STRUCT>> m_resources;
 
+	const double m_timeReset = 1.f; // in seconds
+	double m_timer = 0;
+
 	bool loadAndAppend(std::string filename);
 	int find(std::string filename);
 
@@ -68,9 +71,14 @@ inline void ResourceRepository<STRUCT>::setPath(std::string path)
 template<typename STRUCT>
 inline void ResourceRepository<STRUCT>::update(double dt)
 {
-	for (size_t i = 0; i < m_resources.size(); i++) {
-		if (m_resources[i]->readIfOld()) {
-			ErrorLogger::log("Updated Resource: "+ m_resources[i]->getPath());
+	m_timer += dt;
+	if (m_timer > m_timeReset) {
+		m_timer -= m_timeReset;
+		// check age and read if old
+		for (size_t i = 0; i < m_resources.size(); i++) {
+			if (m_resources[i]->readIfOld()) {
+				ErrorLogger::log("Updated Resource: " + m_resources[i]->getPath());
+			}
 		}
 	}
 }
