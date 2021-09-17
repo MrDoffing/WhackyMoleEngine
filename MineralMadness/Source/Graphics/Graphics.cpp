@@ -378,6 +378,13 @@ void Graphics::resize(UINT width, UINT height)
 	m_cbuffer_screenSize.x = (float)getClientSize().x;
 	m_cbuffer_screenSize.y = (float)getClientSize().y;
 	m_cbuffer_screenSize.updateBuffer();
+
+	m_viewport.Width = (FLOAT)width;
+	m_viewport.Height = (FLOAT)height;
+	m_viewport.MinDepth = 0.0f;
+	m_viewport.MaxDepth = 1.0f;
+	m_viewport.TopLeftX = 0;
+	m_viewport.TopLeftY = 0;
 }
 
 void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height)
@@ -533,6 +540,10 @@ void Graphics::createShaders()
 
 void Graphics::updatePipelineStates()
 {
+	// reset states
+	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
+		m_pipelineStates[i] = PipelineState();
+
 	PipelineStateIdentifier id;
 	PipelineState* state = nullptr;
 
@@ -541,7 +552,6 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->clearRenderTargetViews();
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
@@ -566,7 +576,6 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->clearRenderTargetViews();
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
