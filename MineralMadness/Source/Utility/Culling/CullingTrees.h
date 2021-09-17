@@ -9,7 +9,7 @@ template <typename ElementPart> struct ElementBB
 	bool m_fetched = false;
 	DirectX::BoundingBox m_boundingBox = DirectX::BoundingBox(float3(0.f), float3(0.f));
 	ElementPart m_element;
-	ElementBB(BoundingBox bb, const ElementPart& element) 
+	ElementBB(DirectX::BoundingBox bb, const ElementPart& element)
 	{
 		m_boundingBox = bb;
 		m_element = element;
