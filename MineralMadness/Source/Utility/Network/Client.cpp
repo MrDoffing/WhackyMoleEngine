@@ -47,25 +47,31 @@ void Client::run()
 		sf::Packet packet;
 		packet << tempString.c_str();
 
-		m_socket.send(packet);
+		sf::Socket::Status sendingStatus;
 
-		sf::Socket::Status answered = sf::Socket::Status::NotReady;
-		while (answered != sf::Socket::Status::Done)
+		sendingStatus = m_socket.send(packet);
+		if (sendingStatus != sf::Socket::Status::Done)
 		{
-			answered = m_socket.receive(packet);
-		}
-
-		if (packet >> tempString)
-		{
-			std::cout << tempString.c_str() << std::endl;
+			std::cout << "Error sending package" << std::endl;
 		}
 		else {
-			std::cout << "Error receiving package" << std::endl;
-		}
-		m_connected = true;
-		std::this_thread::sleep_for(std::chrono::seconds(2));
-	}
+			sf::Socket::Status answered = sf::Socket::Status::NotReady;
+			while (answered != sf::Socket::Status::Done)
+			{
+				answered = m_socket.receive(packet);
+			}
 
+			if (packet >> tempString)
+			{
+				std::cout << tempString.c_str() << std::endl;
+			}
+			else {
+				std::cout << "Error receiving package" << std::endl;
+			}
+			m_connected = true;
+			std::this_thread::sleep_for(std::chrono::seconds(2));
+		}
+	}
 }
 
 //Laptop 14

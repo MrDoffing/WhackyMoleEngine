@@ -13,6 +13,11 @@ TCP connection with clients.
 Has a lobby and initiates the games.
 */
 
+struct Message {
+	unsigned int clientIndex;
+	sf::Packet packet;
+};
+
 class Server
 {
 private:
@@ -29,12 +34,14 @@ private:
 	std::vector<std::shared_ptr<sf::TcpSocket>> m_clients;
 
 	//Vector of received packages
-	std::deque<sf::Packet> receivedMessages;
-
+	std::deque<Message> receivedMessages;
 
 	//Todo
 	//std::vector<std::shared_ptr<player>> m_players;
-	
+
+	//Handle the incoming package
+	void handlePackage(Message);
+
 public:
 	//Constructor
 	Server();

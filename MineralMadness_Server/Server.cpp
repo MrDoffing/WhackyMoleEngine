@@ -1,5 +1,31 @@
 #include "Server.h"
 
+void Server::handlePackage(Message msg)
+{
+	//Thinking something like this, but you know with real structure
+	std::string incomingString;
+	msg.packet >> incomingString;
+
+	if (incomingString.c_str() == "Hello Server!")
+	{
+		std::string outgoingString = "Hello Client!";
+
+		sf::Packet packet;
+
+		packet << outgoingString;
+
+		sf::Socket::Status status = m_clients.at(msg.clientIndex)->send(packet);
+		if (status != sf::Socket::Status::Done)
+		{
+			std::cout << "Failed sending packet." << std::endl;
+		}
+	}
+	else
+	{
+		std::cout << "Unhandled package" << std::endl;
+	}
+}
+
 Server::Server()
 {
 	m_alive = true;
@@ -31,12 +57,8 @@ void Server::run()
 			//For testing purposes
 			while (receivedMessages.size())
 			{
-				std::string tempString;
-				sf::Packet packet = receivedMessages.front();
+				handlePackage(receivedMessages.front());
 				receivedMessages.pop_front();
-				if (packet >> tempString) {
-					std::cout << tempString.c_str() << std::endl;
-				}
 			}
 		}
 	}
@@ -63,14 +85,11 @@ void Server::receiveMessage()
 		sf::Packet packet;
 		m_clients.at(i)->receive(packet);
 
-		receivedMessages.push_back(packet);
+		Message msg;
+		msg.clientIndex = i;
+		msg.packet = packet;
 
-		std::string tempString = "Hello Client";
-
-		packet.clear();
-
-		packet << tempString;
-		m_clients.at(i)->send(packet);
+		receivedMessages.push_back(msg);
 	}
 }
 
