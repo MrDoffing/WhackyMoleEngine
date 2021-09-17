@@ -1,5 +1,6 @@
 #pragma once
 #include "Scene.h"
+#include "ResourceRepository.h"
 
 /*
  Acts as an interface for a scene.
@@ -14,6 +15,16 @@ private:
 	// Camera Properties
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
+
+	struct ResourceTest : public LoadableResource {
+	public:
+		int data = 0;
+		void _read(ifstream& file) {
+			file >> data;
+		}
+	};
+	ResourceRepository<ResourceTest> m_repository = ResourceRepository<ResourceTest>("./");
+	std::string filename = "ResourceRepositoryTestFile.txt";
 
 public:
 

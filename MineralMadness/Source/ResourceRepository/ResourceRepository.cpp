@@ -17,6 +17,10 @@ bool LoadableResource::read(std::string path, bool binary)
 	if (file.is_open()) {
 		m_path = path;
 		m_binary = binary;
+		struct stat desc;
+		if (SimpleFilesystem::getFileDesc(m_path, desc))
+			m_latestReadTime = desc.st_mtime;
+
 		_read(file);
 		file.close();
 		return true;

@@ -4,6 +4,7 @@
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
 #include "Camera.h"
+#include "ResourceRepository.h"
 
 using namespace std;
 

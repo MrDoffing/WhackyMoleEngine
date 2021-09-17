@@ -8,6 +8,7 @@ PlayState::PlayState() : StateItem(State::PlayState)
 
 void PlayState::init()
 {
+	m_sceneManager.load("scene0");
 }
 
 void PlayState::update(double dt)
