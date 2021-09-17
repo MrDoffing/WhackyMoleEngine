@@ -10,7 +10,7 @@ void Server::handlePackage(Message msg)
 	{
 		std::cout << incomingString.c_str() << std::endl;
 
-		std::string outgoingString = "Hello Client!";
+		std::string outgoingString = "Hello client!";
 
 		sf::Packet packet;
 
@@ -22,10 +22,29 @@ void Server::handlePackage(Message msg)
 			std::cout << "Failed sending packet." << std::endl;
 		}
 	}
+	else if (std::strcmp(incomingString.c_str(), "pong") == 0)
+	{
+		std::chrono::time_point<std::chrono::high_resolution_clock> pong = std::chrono::high_resolution_clock::now();
+
+		std::chrono::duration<double> elapsed_seconds = pong - m_pings.at(msg.clientIndex);
+
+		std::cout << "Latency: " << elapsed_seconds.count() << std::endl;
+	}
 	else
 	{
 		std::cout << "Unhandled package" << std::endl;
 	}
+}
+
+void Server::ping(unsigned int clientIndex)
+{
+	std::string ping = "ping";
+	sf::Packet packet;
+
+	packet << ping;
+
+	m_clients.at(clientIndex)->send(packet);
+	m_pings.at(clientIndex) = std::chrono::high_resolution_clock::now();
 }
 
 Server::Server()
@@ -78,6 +97,8 @@ bool Server::acceptClient()
 		return false;
 	}
 	m_clients.push_back(client);
+	m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
+	m_pongs.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
 	return true;
 }
 

@@ -36,11 +36,17 @@ private:
 	//Vector of received packages
 	std::deque<Message> receivedMessages;
 
-	//Todo
-	//std::vector<std::shared_ptr<player>> m_players;
-
 	//Handle the incoming package
 	void handlePackage(Message);
+
+	//Create lobby
+
+	//Remove lobby
+
+	//Ping, return latency?
+	void ping(unsigned int clientIndex);
+
+	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
 
 public:
 	//Constructor
@@ -56,7 +62,7 @@ public:
 	bool acceptClient();
 
 	//Send lobbylist
-
+	bool sendLobbyList(const unsigned int clientIndex);
 
 	//Receive message and put on a stack
 	void receiveMessage();

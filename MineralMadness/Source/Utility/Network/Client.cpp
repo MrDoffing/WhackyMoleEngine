@@ -1,17 +1,59 @@
-#include "pch.h"
 #include "Client.h"
 
-#include <iostream>
-#include <sstream>
-#include <string>
-
-std::string Client::userInput(std::istream& ins)
+void Client::handlePackages()
 {
-	std::string s;
-	ins.clear();
-	std::getline(ins, s);
-	s.erase(s.find_last_not_of(" \t\r\n\f\v") + 1);
-	return s;
+	while (receivedPackets.size())
+	{
+		sf::Packet incomingPacket = receivedPackets.front();
+
+		std::string incomingString;
+
+		incomingPacket >> incomingString;
+
+		if (std::strcmp(incomingString.c_str(), "Hello client!") == 0)
+		{
+			std::cout << incomingString.c_str() << std::endl;
+
+			std::string outgoingString = "Hello server!";
+
+			sf::Packet outgoingPacket;
+
+			outgoingPacket << outgoingString;
+
+			sf::Socket::Status status = m_socket.send(outgoingPacket);
+			if (status != sf::Socket::Status::Done)
+			{
+				std::cout << "Failed sending packet." << std::endl;
+			}
+		}
+		else if (std::strcmp(incomingString.c_str(), "ping") == 0)
+		{
+			std::string outgoingString = "pong";
+
+			sf::Packet outgoingPacket;
+
+			outgoingPacket << outgoingString;
+
+			sf::Socket::Status status = m_socket.send(outgoingPacket);
+
+			if (status != sf::Socket::Status::Done)
+			{
+				std::cout << "Failed sending packet." << std::endl;
+			}
+		}
+		else
+		{
+			std::cout << "Unhandled package" << std::endl;
+		}
+	}
+}
+
+void Client::receivePackage()
+{
+	sf::Packet packet;
+	m_socket.receive(packet);
+
+	receivedPackets.push_back(packet);
 }
 
 Client::Client()
@@ -26,6 +68,7 @@ Client::~Client()
 
 void Client::run()
 {
+	ThreadPool* tp = ThreadPool::getInstance();
 
 	while (!m_connected)
 	{
@@ -38,40 +81,32 @@ void Client::run()
 		{
 			m_connected = true;
 			std::cout << "Connected to server" << std::endl;
+			std::string tempString = "Hello server!";
+
+			sf::Packet packet;
+			packet << tempString.c_str();
+
+			sf::Socket::Status sendingStatus;
+
+			sendingStatus = m_socket.send(packet);
+			if (sendingStatus != sf::Socket::Status::Done)
+			{
+				std::cout << "Error sending package" << std::endl;
+			}
 		}
 	}
 	while (m_connected)
 	{
-		std::string tempString = "Hello server!";
+		tp->queue([this] {
+			receivePackage();
+			});
 
-		sf::Packet packet;
-		packet << tempString.c_str();
+		tp->queue([this] {
+			handlePackages();
+			});
 
-		sf::Socket::Status sendingStatus;
+		std::this_thread::sleep_for(std::chrono::seconds(2));
 
-		sendingStatus = m_socket.send(packet);
-		if (sendingStatus != sf::Socket::Status::Done)
-		{
-			std::cout << "Error sending package" << std::endl;
-		}
-		else
-		{
-			sf::Socket::Status answered = sf::Socket::Status::NotReady;
-			while (answered != sf::Socket::Status::Done)
-			{
-				answered = m_socket.receive(packet);
-			}
-
-			if (packet >> tempString)
-			{
-				std::cout << tempString.c_str() << std::endl;
-			}
-			else {
-				std::cout << "Error receiving package" << std::endl;
-			}
-			m_connected = true;
-			std::this_thread::sleep_for(std::chrono::seconds(2));
-		}
 	}
 }
 
