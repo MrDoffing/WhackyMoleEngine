@@ -44,7 +44,7 @@ void Server::run()
 
 bool Server::acceptClient()
 {
-	std::shared_ptr<sf::TcpSocket> client;
+	std::shared_ptr<sf::TcpSocket> client = std::make_shared<sf::TcpSocket>();
 	sf::Socket::Status acceptingStatus = m_listenSocket.accept(*client);
 	if (acceptingStatus != sf::Socket::Done) {
 		std::cout << "error connecting to client" << std::endl;

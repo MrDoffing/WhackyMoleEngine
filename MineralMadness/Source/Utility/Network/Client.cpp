@@ -16,7 +16,7 @@ void Client::run()
 
 	while (!m_connected)
 	{
-		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565);
+		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565);
 		if (status != sf::Socket::Done) 
 		{
 			std::cout << "Error connecting to server: " << status << std::endl;
@@ -32,7 +32,9 @@ void Client::run()
 		std::string tempString;
 
 		std::cout << "Enter a message for the server:" << std::endl;
-		std::cin >> tempString;
+
+		std::getline(std::cin, tempString);
+		system("pause");
 
 		sf::Packet packet;
 		packet << tempString.c_str();
