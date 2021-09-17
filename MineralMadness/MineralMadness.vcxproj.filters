@@ -1,10 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl" />
     <Filter Include="Source">
       <UniqueIdentifier>{5ad7019b-3c66-480f-9ee6-562964b6b643}</UniqueIdentifier>
     </Filter>
@@ -65,13 +61,20 @@
     <Filter Include="Source\UI\Images">
       <UniqueIdentifier>{3b117cec-3278-4068-a603-ae447d48d9b5}</UniqueIdentifier>
     </Filter>
-    <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Source\Camera\Camera.cpp" />
-    <ClCompile Include="Source\Scene\Scene.cpp" />
-    <ClCompile Include="Source\Scene\SceneManager.cpp" />
     <ClCompile Include="Source\UI\Widgets\Slider.cpp" />
     <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="Source\UI\Widgets\Checkbox.cpp" />
@@ -108,8 +111,6 @@
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
     <ClCompile Include="Source\UI\Widgets\Button.cpp" />
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
-    <ClCompile Include="Source\StateStack\StateItem.cpp" />
-    <ClCompile Include="Source\StateStack\StateStack.cpp" />
     <ClCompile Include="Source\main.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -221,15 +222,38 @@
     <ClCompile Include="Source\pch.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-    <ClCompile Include="Source\StateStack\States\EndRoundState.cpp" />
-    <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
-    <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
-    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
+    <ClCompile Include="Source\Camera\Camera.cpp">
+      <Filter>Source\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Scene\Scene.cpp">
+      <Filter>Source\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Utility\Network\Client.cpp">
+      <Filter>Source\Utility\Network</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StateStack\StateStack.cpp">
+      <Filter>Source\Statestack</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StateStack\StateItem.cpp">
+      <Filter>Source\Statestack</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Scene\SceneManager.cpp">
+      <Filter>Source\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StateStack\States\EndRoundState.cpp">
+      <Filter>Source\Statestack\States</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StateStack\States\LoadingState.cpp">
+      <Filter>Source\Statestack\States</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StateStack\States\PlayState.cpp">
+      <Filter>Source\Statestack\States</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp">
+      <Filter>Source\Statestack\States</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\Camera\Camera.h" />
-    <ClInclude Include="Source\Scene\Scene.h" />
-    <ClInclude Include="Source\Scene\SceneManager.h" />
     <ClInclude Include="Source\Utility\Event\InputEvents.h" />
     <ClInclude Include="Source\UI\Widgets\Slider.h" />
     <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
@@ -280,9 +304,6 @@
     <ClInclude Include="Source\UI\Widgets\Image.h" />
     <ClInclude Include="Source\Utility\Event\UIEvents.h" />
     <ClInclude Include="Source\Utility\Event\WindowEvents.h" />
-    <ClInclude Include="Source\StateStack\StateStack.h" />
-    <ClInclude Include="Source\StateStack\StateItem.h" />
-    <ClInclude Include="Source\StateStack\States.h" />
     <ClInclude Include="Source\_DX11.h">
       <Filter>Source</Filter>
     </ClInclude>
@@ -436,12 +457,66 @@
     <ClInclude Include="Source\pch.h">
       <Filter>Source</Filter>
     </ClInclude>
-    <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
-    <ClInclude Include="Source\StateStack\States\LoadingState.h" />
-    <ClInclude Include="Source\StateStack\States\PlayState.h" />
-    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\Camera\Camera.h">
+      <Filter>Source\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\Scene.h">
+      <Filter>Source\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Network\Client.h">
+      <Filter>Source\Utility\Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StateStack\StateStack.h">
+      <Filter>Source\Statestack</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StateStack\States.h">
+      <Filter>Source\Statestack</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StateStack\StateItem.h">
+      <Filter>Source\Statestack</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\SceneManager.h">
+      <Filter>Source\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StateStack\States\EndRoundState.h">
+      <Filter>Source\Statestack\States</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StateStack\States\LoadingState.h">
+      <Filter>Source\Statestack\States</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StateStack\States\PlayState.h">
+      <Filter>Source\Statestack\States</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StateStack\States\StartMenuState.h">
+      <Filter>Source\Statestack\States</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source\Camera">
+      <UniqueIdentifier>{181333f5-4b85-46b3-98fe-3d34a0f13f58}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Scene">
+      <UniqueIdentifier>{0010d2fa-4b1d-4cb7-9b8d-3adf41f1134c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Utility\Network">
+      <UniqueIdentifier>{f432b890-0dd4-4936-9da9-505a87d684e5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Statestack">
+      <UniqueIdentifier>{4e4abe48-a6cd-47f5-89ae-c3ede5540735}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Statestack\States">
+      <UniqueIdentifier>{5e33557d-2138-40ed-a116-290c0c752875}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl">
+      <Filter>Source\Graphics\Shaders</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>
