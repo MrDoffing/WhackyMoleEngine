@@ -126,15 +126,18 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
+      <AdditionalIncludeDirectories>$(SolutionDir)MineralMadness\Source\FBX_SDK\2020.2\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(SolutionDir)MineralMadness\FBXLib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libfbxsdk.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -154,6 +157,8 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>E:\Git\DV2526LargeGameProject-Grupp2\packages\FBX_SDK\2020.2\lib\vs2019\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libfbxsdk-md.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -175,6 +180,7 @@
     <ClCompile Include="Source\GameObject\Identifier.cpp" />
     <ClCompile Include="Source\GameObject\Transformation.cpp" />
     <ClCompile Include="Source\Graphics\D3DGame.cpp" />
+    <ClCompile Include="Source\Graphics\Geometry\XMMesh.cpp" />
     <ClCompile Include="Source\Graphics\Graphics.cpp" />
     <ClCompile Include="Source\Graphics\PipelineState.cpp" />
     <ClCompile Include="Source\Graphics\ShaderSet.cpp" />
@@ -345,6 +351,7 @@
     <ClCompile Include="Source\Utility\Event\Event.cpp" />
     <ClCompile Include="Source\Utility\Event\EventListener.cpp" />
     <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
+    <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
     <ClCompile Include="Source\Utility\IO\Controls.cpp" />
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
@@ -355,6 +362,8 @@
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Graphics\Geometry\XMMesh.h" />
+    <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h" />
     <ClInclude Include="Source\Camera\Camera.h" />
     <ClInclude Include="Source\Scene\Scene.h" />
     <ClInclude Include="Source\Scene\SceneManager.h" />
