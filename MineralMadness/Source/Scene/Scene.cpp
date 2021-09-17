@@ -7,7 +7,6 @@ void Scene::reset()
 
 void Scene::init()
 {
-
 }
 
 Scene::Scene()
