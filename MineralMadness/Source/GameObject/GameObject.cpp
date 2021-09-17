@@ -34,7 +34,8 @@ void GameObject::onDestruction()
 GameObject::GameObject()
 {
 	// temp
-	FbxLoader fb;
-	fb.loadFbx(m_mesh.get(), "FirstObject", "Resources/Models/Dumbell.fbx");
+	FbxLoader fb;	
+	m_mesh = std::make_shared<XMMesh>();
+	fb.loadFbx(m_mesh, "FirstObject", "Resources/Models/Dumbell.fbx");
 	m_mesh->fillPipelineInstances();
 }

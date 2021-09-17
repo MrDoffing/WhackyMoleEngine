@@ -1,8 +1,6 @@
 #ifndef FBXLOADER_H
 #define FBXLOADER_H
 
-
-
 #include <fbxsdk.h>
 #include "../../Graphics/Geometry/XMMesh.h"
 
