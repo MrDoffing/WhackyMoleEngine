@@ -303,7 +303,11 @@ void IO::disableImguiInput()
 
 IO::IO()
 {
-
+	m_keyboardState = DirectX::Keyboard::State();
+	m_mouseState = DirectX::Mouse::State();
+	m_mouseMode = DirectX::Mouse::Mode();
+	m_mouseMovement = DirectX::XMINT2();
+	m_mouseMovementEventAccumulation = DirectX::XMINT2();
 }
 
 bool IO::imguiBlockMouse() {
