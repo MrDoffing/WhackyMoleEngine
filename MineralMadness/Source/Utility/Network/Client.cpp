@@ -41,6 +41,7 @@ void Client::handlePackages()
 			{
 				std::cout << "Failed sending packet." << std::endl;
 			}
+			std::cout << "pong" << std::endl;
 		}
 		else
 		{
