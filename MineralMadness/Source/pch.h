@@ -33,6 +33,7 @@
 #include <wrl.h>
 #include <WRL/client.h>
 
+
 #include "_SimpleMath.h"
 /*
 	_SimpleMath.h contains following files and libraries:

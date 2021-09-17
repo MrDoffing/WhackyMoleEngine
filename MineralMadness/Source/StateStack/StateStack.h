@@ -1,12 +1,11 @@
 #pragma once
 #include "States.h"
-#include <vector>
 
 class StateStack {
 private:
 	static StateStack m_this;
 	
-	vector<shared_ptr<StateItem>> m_stack;
+	std::vector<std::shared_ptr<StateItem>> m_stack;
 
 	bool m_pushedBeforeUpdate = false;
 

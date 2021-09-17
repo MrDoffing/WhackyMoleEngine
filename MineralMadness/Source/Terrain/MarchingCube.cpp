@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "MarchingCube.h"
 #include "MarchingCubeData.h"
-#include <Graphics.h>
+#include "Graphics.h"
 
 void MarchingCube::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {

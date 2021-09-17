@@ -1,11 +1,6 @@
 #pragma once
 #include "ErrorLogger.h"
 
-using float2 = DirectX::SimpleMath::Vector2;
-using float3 = DirectX::SimpleMath::Vector3;
-using float4 = DirectX::SimpleMath::Vector4;
-using float4x4 = DirectX::SimpleMath::Matrix;
-
 ID3D11Device* GetDevice();
 ID3D11DeviceContext* GetDeviceContext();
 
