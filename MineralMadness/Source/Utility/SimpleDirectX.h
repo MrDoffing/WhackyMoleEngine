@@ -56,7 +56,7 @@ static bool CreateConstantBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D
 	if (FAILED(check)) 
 	{
 		ErrorLogger::logError(
-			"(SimpleDirectX::CreateConstantBuffer) Failed creating constant buffer!\n", false);
+			"(SimpleDirectX::CreateConstantBuffer) Failed creating constant buffer!\n", check);
 	}
 	return true;
 }

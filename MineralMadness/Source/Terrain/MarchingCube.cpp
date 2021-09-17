@@ -321,7 +321,7 @@ void MarchingCube::destroySphere(float3 pos, float radius, bool updateMesh)
 float MarchingCube::getTerrainValue(float3 worldPos)
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
-	return getTerrainPixel(pos.x, pos.y, pos.z);
+	return getTerrainPixel((int)pos.x, (int)pos.y, (int)pos.z);
 }
 
 bool MarchingCube::isInGround(float3 worldPos)

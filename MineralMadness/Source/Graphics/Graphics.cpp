@@ -637,7 +637,7 @@ void Graphics::updatePipelineStates()
 
 void Graphics::setActiveCamera(size_t idx)
 {
-	m_activeCamera = idx;
+	m_activeCamera = (int)idx;
 }
 
 void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstance>& instance)

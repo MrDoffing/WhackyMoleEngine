@@ -11,12 +11,12 @@ void SceneManager::update(double dt)
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		// Movement
 		float3 movement = float3(
-			io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A),
-			io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift),
-			io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S));
-		camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * dt);
-		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * dt);
-		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * dt);
+			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+		camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
+		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
+		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 		// Rotation (delta time should not be applied here)
 		DirectX::XMINT2 mouseMovement = io->mouseMovement();
 		float3 rotation = camera.getRotation();
