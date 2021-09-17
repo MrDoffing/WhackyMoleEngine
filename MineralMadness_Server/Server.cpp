@@ -46,11 +46,14 @@ Server::~Server()
 
 void Server::run()
 {
+	ThreadPool* tp = ThreadPool::getInstance();
 	//While the server is supposed to run
 	while (m_alive)
 	{
 		//Accept an incoming client
-		acceptClient();
+		tp->queue([this] {
+			acceptClient();
+			});
 
 		//If we have clients, receive messages
 		if (m_clients.size()) {
