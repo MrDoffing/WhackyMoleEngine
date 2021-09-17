@@ -28,8 +28,8 @@ namespace SimpleFilesystem
 		return true;
 	}
 
-	static vector<string> splitPath(string path) {
-		vector<string> sections;
+	static std::vector<std::string> splitPath(std::string path) {
+		std::vector<std::string> sections;
 		sections.push_back("");
 		for (size_t i = 0; i < path.length(); i++) 
 		{

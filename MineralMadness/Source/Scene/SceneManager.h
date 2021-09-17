@@ -19,7 +19,7 @@ private:
 	struct ResourceTest : public LoadableResource {
 	public:
 		int data = 0;
-		void _read(ifstream& file) {
+		void _read(std::ifstream& file) {
 			file >> data;
 		}
 	};

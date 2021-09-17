@@ -37,7 +37,7 @@ void SceneManager::draw()
 void SceneManager::load(std::string sceneName)
 {
 	// create file
-	ofstream file;
+	std::ofstream file;
 	file.open(filename);
 	if (file.is_open()) {
 		file << (int)5;
@@ -45,5 +45,5 @@ void SceneManager::load(std::string sceneName)
 	}
 
 	// get resource
-	shared_ptr<ResourceTest> resource = m_repository.get(filename);
+	std::shared_ptr<ResourceTest> resource = m_repository.get(filename);
 }

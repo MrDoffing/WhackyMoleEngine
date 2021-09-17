@@ -22,7 +22,6 @@ class ResourceRepository
 private:
 	bool m_binary = false;
 	std::string m_path = "";
-	std::vector<std::string> m_resourceFilenames;
 	std::vector<std::shared_ptr<STRUCT>> m_resources;
 
 	bool loadAndAppend(std::string filename);
@@ -41,7 +40,7 @@ public:
 template<typename STRUCT>
 inline bool ResourceRepository<STRUCT>::loadAndAppend(std::string filename)
 {
-	std::shared_ptr<STRUCT> resource = make_shared<STRUCT>();
+	std::shared_ptr<STRUCT> resource = std::make_shared<STRUCT>();
 	if (resource->read(m_path + filename, m_binary)) {
 		m_resources.push_back(resource);
 		return true;
@@ -52,7 +51,7 @@ inline bool ResourceRepository<STRUCT>::loadAndAppend(std::string filename)
 template<typename STRUCT>
 inline int ResourceRepository<STRUCT>::find(std::string filename)
 {
-	for (size_t i = 0; i < m_resources.size(); i++)
+	for (int i = 0; i < m_resources.size(); i++)
 	{
 		if (m_resources[i]->getPath() == m_path+filename)
 			return i;
