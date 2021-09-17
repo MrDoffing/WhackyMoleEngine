@@ -1,5 +1,4 @@
 #include <fbxsdk.h>
-#include <string>
 #include "../../Graphics/Geometry/XMMesh.h"
 
 class FbxLoader
