@@ -67,6 +67,8 @@
     </Filter>
     <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_Model.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Model.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Camera\Camera.cpp" />
@@ -453,5 +455,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="FBXLib\libfbxsdk.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="FBXLib\libfbxsdk.lib" />
   </ItemGroup>
 </Project>
