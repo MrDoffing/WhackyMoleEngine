@@ -50,15 +50,16 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
     float3 specularFactor = 0;
     if (diffuseFactor > 0)
     {
-        float3 reflectedLight = normalize(reflect(-toLight, normal));
-        specularFactor = max(dot(reflectedLight, toCam), 0); // Falloff
+        float3 reflectedLight = reflect(-toLight, normal);
+        specularFactor = saturate(dot(reflectedLight, toCam)); // Falloff
         specularFactor = pow(specularFactor, specularReflectionAndIntensity.w); // Clamp
     }
     
     // lighting (diffuse and specular)
     float3 col = float3(0, 0, 0);
-    col += albedo * diffuseColor * diffuseFactor * distanceFactor; // diffuse
-    col += specularColor * specularReflectionAndIntensity.rgb * specularFactor * distanceFactor; //specular
+    col += albedo * diffuseColor * diffuseFactor; // diffuse
+    col += specularColor * specularReflectionAndIntensity.rgb * specularFactor; //specular
+    col *= distanceFactor;
     return col;
 }
 
@@ -79,6 +80,8 @@ float4 main(float4 hpos : SV_POSITION) : SV_TARGET
     
     float3 col = float3(0, 0, 0);
     for (int i = 0; i < cb_light_count; i++)
+    {
         col += lighting(cb_lights[i], wpos, albedo, normal, specular, toCam);
+    }
     return float4(col, 1.0f);
 }
