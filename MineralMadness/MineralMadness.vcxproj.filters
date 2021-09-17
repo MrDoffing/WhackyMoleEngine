@@ -228,7 +228,6 @@
     <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
     <ClCompile Include="Source\Graphics\Geometry\XMMesh.cpp" />
     <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
-    <ClCompile Include="Source\Graphics\Geometry\MADMesh.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Camera\Camera.h" />
@@ -451,7 +450,6 @@
     <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h">
       <Filter>Source\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Graphics\Geometry\MADMesh.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
