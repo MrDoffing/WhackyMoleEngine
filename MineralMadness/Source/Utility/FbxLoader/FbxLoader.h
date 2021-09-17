@@ -9,8 +9,7 @@
 class FbxLoader
 {
 private:
-	
-	void getVertexData(FbxNode * node, XMMesh* MadMesh); //Recursively extract the data from the fbx file
+	void getVertexData(FbxNode* node, XMMesh* XMMesh); //Recursively extract the data from the fbx file
 
 	//Utility functions
 	DirectX::XMFLOAT2 getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2);
@@ -22,7 +21,7 @@ public:
 	FbxLoader();
 	~FbxLoader();
 
-	void loadFbx(XMMesh* DXMesh, std::string name, std::string filepath);
+	void loadFbx(std::shared_ptr<XMMesh> XMMesh, std::string name, std::string filepath);
+	
 };
-
 #endif // !FBXLOADER
