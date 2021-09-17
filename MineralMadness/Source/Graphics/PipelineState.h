@@ -2,20 +2,31 @@
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
 
-template <typename STRUCT> struct ResourceRegister {
+template <typename STRUCT> struct ResourceRegister 
+{
 	Microsoft::WRL::ComPtr<STRUCT> resource;
 	UINT slot;
-	bool operator==(const ResourceRegister<STRUCT>& other) {
+	bool operator==(const ResourceRegister<STRUCT>& other) 
+	{
 		return (resource.Get() == other.resource.Get() && slot == other.slot);
 	}
-	ResourceRegister(Microsoft::WRL::ComPtr<STRUCT>& _ptr, UINT _slot) {
+	ResourceRegister(Microsoft::WRL::ComPtr<STRUCT>& _ptr, UINT _slot) 
+	{
 		resource = _ptr;
 		slot = _slot;
 	}
 };
 
-enum RenderingSection { ShadowRendering, OpaqueRendering, AlphaRendering, NrOfRenderingSections };
-enum PipelineStage {
+enum RenderingSection 
+{ 
+	ShadowRendering, 
+	OpaqueRendering, 
+	AlphaRendering, 
+	NrOfRenderingSections 
+};
+
+enum PipelineStage 
+{
 	Stage_Vertex = 0,
 	Stage_Hull = 1,
 	Stage_Domain = 2,
@@ -23,9 +34,10 @@ enum PipelineStage {
 	Stage_Fragment = 4,
 	NrOfStages = 5
 };
-string toString(PipelineStage stage);
+std::string toString(PipelineStage stage);
 
-enum PipelineStateIdentifier {
+enum PipelineStateIdentifier 
+{
 	State_Test = 0,
 	State_Shadow = 1,
 	State_Model = 2,
@@ -34,9 +46,11 @@ enum PipelineStateIdentifier {
 };
 
 static void PipeBindSamplerResource(
-	ResourceRegister<ID3D11SamplerState>& resource, PipelineStage stage) {
+	ResourceRegister<ID3D11SamplerState>& resource, PipelineStage stage) 
+{
 	auto deviceContext = GetDeviceContext();
-	switch (stage) {
+	switch (stage) 
+	{
 	case Stage_Vertex:
 		deviceContext->VSSetSamplers(resource.slot, 1, resource.resource.GetAddressOf());
 		break;
@@ -55,9 +69,11 @@ static void PipeBindSamplerResource(
 	}
 }
 static void PipeBindConstantBufferResource(
-	ResourceRegister<ID3D11Buffer>& resource, PipelineStage stage) {
+	ResourceRegister<ID3D11Buffer>& resource, PipelineStage stage) 
+{
 	auto deviceContext = GetDeviceContext();
-	switch (stage) {
+	switch (stage) 
+	{
 	case Stage_Vertex:
 		deviceContext->VSSetConstantBuffers(resource.slot, 1, resource.resource.GetAddressOf());
 		break;
@@ -76,9 +92,11 @@ static void PipeBindConstantBufferResource(
 	}
 }
 static void PipeBindShaderViewResource(
-	ResourceRegister<ID3D11ShaderResourceView>& resource, PipelineStage stage) {
+	ResourceRegister<ID3D11ShaderResourceView>& resource, PipelineStage stage) 
+{
 	auto deviceContext = GetDeviceContext();
-	switch (stage) {
+	switch (stage) 
+	{
 	case Stage_Vertex:
 		deviceContext->VSSetShaderResources(resource.slot, 1, resource.resource.GetAddressOf());
 		break;
@@ -97,11 +115,12 @@ static void PipeBindShaderViewResource(
 	}
 }
 
-class PipelineState {
+class PipelineState 
+{
 public:
 	// Render Target (Standard? May use custom render targets)
 	// (D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT)
-	vector<Microsoft::WRL::ComPtr<ID3D11RenderTargetView>> m_renderTargetViews;
+	std::vector<Microsoft::WRL::ComPtr<ID3D11RenderTargetView>> m_renderTargetViews;
 
 	// Depth On/Off (Standard?)
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthStencilView;
@@ -111,13 +130,13 @@ public:
 	D3D11_VIEWPORT m_viewport;
 
 	// Samplers (D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11SamplerState>> m_samplers[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11SamplerState>> m_samplers[PipelineStage::NrOfStages];
 
 	// Constant buffers (D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
 
 	// Shader Resource Views (D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
 
 	// Primitive Type
 	D3D_PRIMITIVE_TOPOLOGY m_primitiveTopology =
@@ -132,11 +151,13 @@ public:
 	//	Blend_Mutliply,
 	//	Blend_NonPremultiplied
 	//};
-	struct BlendStateResource {
+	struct BlendStateResource 
+	{
 		Microsoft::WRL::ComPtr<ID3D11BlendState> blendState;
 		float blendFactor[4] = { 0 };
 		UINT sampleMask = 0xffffffff;
-		bool operator==(const BlendStateResource& other) {
+		bool operator==(const BlendStateResource& other) 
+		{
 			return (blendState.Get() == other.blendState.Get() &&
 					(memcmp(blendFactor, other.blendFactor, sizeof(float) * 4) == 0) &&
 					sampleMask == other.sampleMask);
@@ -166,6 +187,8 @@ public:
 	// -- Helper Functions --
 
 	void addRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> RTV);
+
+	void clearRenderTargetViews();
 
 	void setDepthStencilView(Microsoft::WRL::ComPtr<ID3D11DepthStencilView> DSV);
 
@@ -200,37 +223,42 @@ public:
 };
 
 template <typename STRUCT>
-bool existsIn(ResourceRegister<STRUCT>& r, vector<ResourceRegister<STRUCT>>& arr) {
-	for (size_t i = 0; i < arr.size(); i++) {
+bool existsIn(ResourceRegister<STRUCT>& r, std::vector<ResourceRegister<STRUCT>>& arr) 
+{
+	for (size_t i = 0; i < arr.size(); i++) 
+	{
 		if (arr[i] == r)
 			return true;
 	}
 	return false;
 }
 
-class PipelineInstance {
+class PipelineInstance 
+{
 public:
 	bool m_draw = false;
 	bool m_bound = false;
 	PipelineStateIdentifier m_stateIdentifier = (PipelineStateIdentifier)-1;
 
 	// Constant buffers (D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
 
 	// Shader Resource Views (D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT)
-	vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
+	std::vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
 
 	// Vertex Buffers VS (D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT)
-	struct VertexBufferResource {
+	struct VertexBufferResource 
+	{
 		Microsoft::WRL::ComPtr<ID3D11Buffer> vbuffer;
 		UINT stride = 0, offset = 0;
 		UINT slot = 0;
-		bool operator==(const VertexBufferResource& other) {
+		bool operator==(const VertexBufferResource& other) 
+		{
 			return (vbuffer.Get() == other.vbuffer.Get() && stride == other.stride &&
 					offset == other.offset && slot == other.slot);
 		}
 	};
-	vector<VertexBufferResource> m_vbufferResources;
+	std::vector<VertexBufferResource> m_vbufferResources;
 	UINT m_vertexCount = 0, m_vertexOffset = 0;
 
 public:
@@ -259,7 +287,8 @@ public:
 	PipelineInstance(PipelineStateIdentifier stateIdentifier);
 };
 
-class SortablePipelineInstance : public PipelineInstance {
+class SortablePipelineInstance : public PipelineInstance 
+{
 public:
 	float m_sortFactor = 0;
 	void setAlphaSortFactor(float sortFactor);
@@ -267,7 +296,8 @@ public:
 
 template <typename STRUCT>
 inline void PipelineInstance::setVertexBuffer(
-	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> vbuffer, UINT offset) {
+	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> vbuffer, UINT offset) 
+{
 	VertexBufferResource res;
 	res.vbuffer = vbuffer;
 	res.stride = sizeof(STRUCT);
@@ -278,7 +308,8 @@ inline void PipelineInstance::setVertexBuffer(
 
 template <typename STRUCT>
 inline void PipelineInstance::setVertexBuffer(
-	UINT slot, VertexBuffer<STRUCT> vbufferClass, UINT offset) {
+	UINT slot, VertexBuffer<STRUCT> vbufferClass, UINT offset) 
+{
 	VertexBufferResource res;
 	res.vbuffer = vbufferClass;
 	res.stride = sizeof(STRUCT);

@@ -1,24 +1,23 @@
 #pragma once
 
-using namespace std;
 
 class IO
 {
 private:
 	static IO m_this;
 
-	unique_ptr<Keyboard> m_keyboard;
-	unique_ptr<Mouse> m_mouse;
+	std::unique_ptr<DirectX::Keyboard> m_keyboard;
+	std::unique_ptr<DirectX::Mouse> m_mouse;
 
-	Keyboard::State m_keyboardState;
-	Mouse::State m_mouseState;
-	Mouse::Mode m_mouseMode;
+	DirectX::Keyboard::State m_keyboardState;
+	DirectX::Mouse::State m_mouseState;
+	DirectX::Mouse::Mode m_mouseMode;
 
-	Keyboard::KeyboardStateTracker m_keyboardTracker;
-	Mouse::ButtonStateTracker m_mouseTracker;
+	DirectX::Keyboard::KeyboardStateTracker m_keyboardTracker;
+	DirectX::Mouse::ButtonStateTracker m_mouseTracker;
 
-	XMINT2 m_mouseMovement; // current frame movement
-	XMINT2 m_mouseMovementEventAccumulation; // temporary variable for accumulating mouse movement events
+	DirectX::XMINT2 m_mouseMovement; // current frame movement
+	DirectX::XMINT2 m_mouseMovementEventAccumulation; // temporary variable for accumulating mouse movement events
 
 	void enableImguiInput();
 	void disableImguiInput();
@@ -44,13 +43,13 @@ public:
 	void update();
 
 	// Returns true once when key is pressed
-	static bool keyPressed(Keyboard::Keys key);
+	static bool keyPressed(DirectX::Keyboard::Keys key);
 	// Returns true once when key is released
-	static bool keyReleased(Keyboard::Keys key);
+	static bool keyReleased(DirectX::Keyboard::Keys key);
 	// Returns true continously while key is pressed
-	static bool keyDown(Keyboard::Keys key);
+	static bool keyDown(DirectX::Keyboard::Keys key);
 	// Returns true continously while key is not pressed
-	static bool keyUp(Keyboard::Keys key);
+	static bool keyUp(DirectX::Keyboard::Keys key);
 
 	// Returns true once when button is pressed
 	static bool mousePressed(MouseButton btn);
@@ -63,14 +62,14 @@ public:
 
 	static int scrollWheel();
 
-	static XMINT2 mouseMovement();
+	static DirectX::XMINT2 mouseMovement();
 
 	// Checks if any keyboard key is pressed and returns the first one it finds.
-	static Keyboard::Keys checkKeyPress();
+	static DirectX::Keyboard::Keys checkKeyPress();
 	// Checks if any mouse button is pressed and returns the first one it finds.
 	static IO::MouseButton checkMousePress();
 
-	const Mouse::Mode getMouseMode();
+	const DirectX::Mouse::Mode getMouseMode();
 	void setMouseModeRelative();
 	void setMouseModeAbsolute();
 };

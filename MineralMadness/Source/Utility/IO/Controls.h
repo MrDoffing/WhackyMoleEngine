@@ -11,7 +11,7 @@ private:
 
 	// Allows for multiple bindings per function and prepares for controller support
 	struct Function {
-		Keyboard::Keys m_keyboardKey;
+		DirectX::Keyboard::Keys m_keyboardKey;
 		IO::MouseButton m_mouseButton;
 	};
 
@@ -46,6 +46,6 @@ public:
 	// Returns true continously while button is not pressed
 	static bool controlUp(ControlFunction function);
 
-	static void reMapControl(ControlFunction function, Keyboard::Keys keyboardKey);
+	static void reMapControl(ControlFunction function, DirectX::Keyboard::Keys keyboardKey);
 	static void reMapControl(ControlFunction function, IO::MouseButton mouseButton);
 };

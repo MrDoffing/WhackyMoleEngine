@@ -1,5 +1,4 @@
 #pragma once
-#include <_SimpleMath.h>
 /**
  * baserad från http://paulbourke.net/geometry/polygonise/
  * Original författare: manitoo  Qt/C++ Coding

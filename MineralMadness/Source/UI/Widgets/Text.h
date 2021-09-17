@@ -5,15 +5,16 @@
 // This class is used for creating all type of text objects.
 // It is part of other widgets, but can also be used on it's own.
 // For now fonts are stored in the text object, but this will be moved later
-class Text : public UIComponent {
+class Text : public UIComponent 
+{
 private:
-	shared_ptr<IDWriteTextFormat> m_textFormat;
+	std::shared_ptr<IDWriteTextFormat> m_textFormat;
 	UINT32 m_textColor;
 	float m_textOpacity;
 	D2D1_RECT_F m_textBox;
 	std::wstring m_text;
 public:
-	Text(D2D1_RECT_F textPosition, shared_ptr<IDWriteTextFormat> textFormat, std::wstring text = L"Text holder") noexcept;
+	Text(D2D1_RECT_F textPosition, std::shared_ptr<IDWriteTextFormat> textFormat, std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);
@@ -30,7 +31,7 @@ public:
 //It will handle font loading, binding, and general text styling.
 class TextFormat : public UIComponent {
 private:
-	shared_ptr<IDWriteFactory> m_textFactory;
+	std::shared_ptr<IDWriteFactory> m_textFactory;
 	Microsoft::WRL::ComPtr<IDWriteFontCollection> m_fontCollection;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_textFormat;
 

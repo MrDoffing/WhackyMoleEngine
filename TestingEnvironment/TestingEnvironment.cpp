@@ -32,22 +32,22 @@ namespace TestingEnvironment
 		TEST_METHOD(TestMethod1)
 		{
 			Logger::WriteMessage("Culling");
-			m_octree->initilize(BoundingBox(float3(), float3()), 1, 1, 0);
+			m_octree->initilize(DirectX::BoundingBox(float3(), float3()), 1, 1, 0);
 
-			float4x4 perspective = XMMatrixPerspectiveFovLH(XM_PI / 2, 1, 1, 10);
-			float4x4 translation = XMMatrixTranslation(10, 0, 0);
+			float4x4 perspective = DirectX::XMMatrixPerspectiveFovLH(DirectX::XM_PI / 2, 1, 1, 10);
+			float4x4 translation = DirectX::XMMatrixTranslation(10, 0, 0);
 			float4x4 rotation = XMMatrixLookToLH(float3(0, 0, 0), float3(0, 0, -1), float3(0, 1, 0));
-			BoundingFrustum bf(perspective);
+			DirectX::BoundingFrustum bf(perspective);
 			bf.Transform(bf, rotation);
 			bf.Transform(bf, translation);
 
 			Octree<int> tree = Octree<int>();
-			tree.initilize(BoundingBox(float3(), float3()), 1, 1);
+			tree.initilize(DirectX::BoundingBox(float3(), float3()), 1, 1);
 			int element1 = 69, element2 = 420;
-			tree.add(BoundingBox(float3(1.f), float3(0.9f)), element1, true);
-			tree.add(BoundingBox(float3(-1.f), float3(0.9f)), element2, true);
-			tree.updateElement(0, BoundingBox(float3(1, -1, 1), float3(0.9f)), false);
-			vector<int*> arr;
+			tree.add(DirectX::BoundingBox(float3(1.f), float3(0.9f)), element1, true);
+			tree.add(DirectX::BoundingBox(float3(-1.f), float3(0.9f)), element2, true);
+			tree.updateElement(0, DirectX::BoundingBox(float3(1, -1, 1), float3(0.9f)), false);
+			std::vector<int*> arr;
 			tree.cullElements(bf, arr);
 
 			Assert::IsTrue(arr.size() > 0);
