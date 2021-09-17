@@ -44,6 +44,19 @@ void Server::run()
 	}
 }
 
+void Server::receiveMessage()
+{
+
+	//Client or players?
+	/*for (size_t i = 0; i < m_client.size(); i++)
+	{
+		sf::Packet packet;
+		m_client[i].receive(packet);
+
+		receivedMessages.push_back(packet);
+	}*/
+}
+
 bool Server::IsAlive() const
 {
 	return m_alive;

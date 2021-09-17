@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 #include <list>
+#include <deque>
 #include <iterator>
 #include <fstream>
 #include <memory>
