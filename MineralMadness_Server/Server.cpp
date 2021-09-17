@@ -6,7 +6,7 @@ void Server::handlePackage(Message msg)
 	std::string incomingString;
 	msg.packet >> incomingString;
 
-	if (incomingString.c_str() == "Hello Server!")
+	if (std::strcmp(incomingString.c_str(), "Hello server!"))
 	{
 		std::string outgoingString = "Hello Client!";
 
