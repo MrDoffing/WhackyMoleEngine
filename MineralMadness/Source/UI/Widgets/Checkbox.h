@@ -1,11 +1,12 @@
 #pragma once
+
 #include "UIComponent.h"
 #include "Text.h"
 
 class Checkbox : public UIComponent
 {
 private:
-	unique_ptr<Text> m_text;
+	std::unique_ptr<Text> m_text;
 	bool m_checked;
 	UINT32 m_checkBoxColor;
 	float m_checkBoxOpacity;
