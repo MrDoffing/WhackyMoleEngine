@@ -4,8 +4,8 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 #include "../Utility/FbxLoader/FbxLoader.h"
-#include "Geometry/MADMesh.h"
-#include "PipelineState.h"
+#include "Geometry/XMMesh.h"
+
 
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
