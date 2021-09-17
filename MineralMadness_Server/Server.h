@@ -25,9 +25,16 @@ private:
 	//Pointer to game lobby, handle multiple lobbies in future?
 	std::shared_ptr<Lobby> m_lobby;
 
+	//Vector of clients connected to server but no lobby, might be moved
+	std::vector<std::shared_ptr<sf::TcpSocket>> m_clients;
+
+	//Vector of received packages
+	std::deque<sf::Packet> receivedMessages;
+
+
 	//Todo
 	//std::vector<std::shared_ptr<player>> m_players;
-	//std::deque<sf::Packet> receivedMessages;
+	
 public:
 	//Constructor
 	Server();
@@ -38,7 +45,13 @@ public:
 	//Run
 	void run();
 
-	//Receive message and put on a heap, to be handled by lobby class
+	//Accept connection
+	bool acceptClient();
+
+	//Send lobbylist
+
+
+	//Receive message and put on a stack
 	void receiveMessage();
 
 	//Is the server live?
