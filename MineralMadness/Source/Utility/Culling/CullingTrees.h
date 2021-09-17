@@ -98,8 +98,8 @@ private:
 	void _split() override 
 	{
 		float3 center = BaseNode<Element>::m_boundingBox.Center;
-		float3 halfExtents = BaseNode<Element>::m_boundingBox.Extents / 2;
-		size_t cap = ceil((float)BaseNode<Element>::m_elements.capacity() / 8);
+		float3 halfExtents = float3(BaseNode<Element>::m_boundingBox.Extents) / 2.0f;
+		size_t cap = (size_t)ceil((float)BaseNode<Element>::m_elements.capacity() / 8);
 		static const float3 edges[8] = {
 			float3(0, 0, 0),
 			float3(0, 1, 0),
@@ -450,7 +450,7 @@ inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX:
 		{
 			DirectX::BoundingBox fullBB = m_node.getBoundingBox();
 			DirectX::ContainmentType cType = fullBB.Contains(bb);
-			if (cType != ContainmentType::CONTAINS) 
+			if (cType != DirectX::ContainmentType::CONTAINS) 
 			{
 				// expand tree area
 				DirectX::BoundingBox expandedBB;
