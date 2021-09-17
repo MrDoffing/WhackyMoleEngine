@@ -120,13 +120,7 @@ int D3DGame::run()
 			imgui_properties();
 			Graphics::getInstance()->imgui_properties_settings();
 			Graphics::getInstance()->imgui_properties_cameras();
-
-			//Temporary debugging tool
-			if (IO::get()->mousePressed(IO::LEFT))
-			{
-				Profiler::getInstance()->getRamUsage();
-				Profiler::getInstance()->getVramUsage();
-			}
+			Profiler::getInstance()->imgui_profile();
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame(); // clear resources

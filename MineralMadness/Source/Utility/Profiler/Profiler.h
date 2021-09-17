@@ -21,7 +21,7 @@ private:
 			LONGLONG t = m_elapsed;
 			if (t < 1000) 
 			{
-				return std::to_string(t) + " mus";
+				return std::to_string(t) + " us";
 			}
 			else if (t < 1000000) 
 			{
@@ -52,13 +52,6 @@ private:
 		{
 			m_identifier = identifier, m_elapsed = elapsed;
 		}
-	};
-	class TimeSample 
-	{
-	private:
-		LARGE_INTEGER m_begin, m_end;
-		LONGLONG m_elapsed;
-		LONGLONG m_accumulation = 0;
 	};
 	class RecordingCollection : public Recording 
 	{
@@ -145,6 +138,10 @@ private:
 	const double TIME_REFRESH = 1.; // refresh every second
 	double m_time = 0.;
 
+	float m_vramUsage = 0.0f;
+	float m_pageUsage = 0.0f;
+	float m_workingRamUsage = 0.0f;
+
 	LARGE_INTEGER m_frequency;
 	std::list<TimeStamp> m_queue;
 
@@ -162,8 +159,8 @@ public:
 
 	void update(double dt);
 
-	void getRamUsage();
-	void getVramUsage();
+	void updateRamUsage();
+	void updateVramUsage();
 
 	void imgui_profile();
 };

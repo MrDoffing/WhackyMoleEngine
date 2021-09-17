@@ -118,7 +118,7 @@ void Graphics::initImGui(HWND handle)
 {
 	IMGUI_CHECKVERSION();
 	ctx = ImGui::CreateContext();
-	//ImPlot::CreateContext();
+	ImPlot::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 	ImGui_ImplWin32_Init(handle);
 	ImGui_ImplDX11_Init(m_device.Get(), m_deviceContext.Get());
@@ -131,7 +131,7 @@ void Graphics::freeImGui()
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext(ctx);
-	//ImPlot::DestroyContext();
+	ImPlot::DestroyContext();
 }
 
 void Graphics::bindBackAndDepthBuffer()
