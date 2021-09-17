@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl" />
@@ -67,6 +66,8 @@
     </Filter>
     <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred_ambient.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred_light.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Camera\Camera.cpp" />
