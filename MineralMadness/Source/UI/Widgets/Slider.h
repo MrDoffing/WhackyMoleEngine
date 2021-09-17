@@ -2,6 +2,7 @@
 #include "UIComponent.h"
 #include "Text.h"
 
+// This is the slider class, it will create and manage any type of slider.
 class Slider : public UIComponent
 {
 private:
@@ -26,7 +27,7 @@ private:
 	bool checkMousePosition();
 	void onEvent(const Event* e) override;
 public:
-	Slider(D2D1_RECT_F sliderPosition, std::wstring text = L"Text holder", UINT32 hexColor = 0xffffff, float opacity = 0.5f, float textPadding = 10.0f) noexcept;
+	Slider(D2D1_RECT_F sliderPosition, std::wstring textDescription = L"Text holder") noexcept;
 	virtual ~Slider() = default;
 
 	void update() override;
