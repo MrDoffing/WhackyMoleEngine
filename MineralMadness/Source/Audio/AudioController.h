@@ -1,13 +1,12 @@
 #pragma once
 
-using namespace std;
-using namespace DirectX;
-
 typedef size_t SoundID;
 
-class AudioController {
+class AudioController 
+{
 public:
-	enum SoundType {
+	enum SoundType 
+	{
 		Music,
 		Effect
 	};
@@ -16,31 +15,35 @@ private:
 	static AudioController m_this;
 	SoundID m_idBank = 0;
 
-	const string m_pre_path = "assets/sounds/";
-	const string m_fileEnding = ".wav";
+	const std::string m_pre_path = "assets/sounds/";
+	const std::string m_fileEnding = ".wav";
 
-	unique_ptr<AudioEngine> m_audioEngine;
+	std::unique_ptr<DirectX::AudioEngine> m_audioEngine;
 
 	float m_masterVolume = 1.0f;
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
-	struct SoundTemplate {
-		unique_ptr<SoundEffect> effect;
-		string name;
+	struct SoundTemplate 
+	{
+		std::unique_ptr<DirectX::SoundEffect> effect;
+		std::string name;
 	};
-	vector<SoundTemplate> m_library;
-	struct SoundInstance {
-		unique_ptr<SoundEffectInstance> instance;
+	std::vector<SoundTemplate> m_library;
+	struct SoundInstance 
+	{
+		std::unique_ptr<DirectX::SoundEffectInstance> instance;
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
 		float volume = 1;
 	};
-	vector<SoundInstance> m_playlist;
+	std::vector<SoundInstance> m_playlist;
 
-	struct SoundEvent {
+	struct SoundEvent 
+	{
 		SoundID id = 0;
-		bool update(float dt) { 
+		bool update(double dt) 
+		{ 
 			AudioController* ac = AudioController::getInstance();
 			int index = ac->findID(id);
 			if (index != -1)
@@ -48,50 +51,57 @@ private:
 			else
 				return true;
 		}
-		virtual bool update_event(float dt, SoundInstance* instance) = 0;
+		virtual bool update_event(double dt, SoundInstance* instance) = 0;
 	};
-	struct EventFadeIn : SoundEvent {
-		float timer = 0;
-		float timerMax = 0;
-		bool update_event(float dt, SoundInstance* instance) { 
+	struct EventFadeIn : SoundEvent 
+	{
+		double timer = 0;
+		double timerMax = 0;
+		bool update_event(double dt, SoundInstance* instance) 
+		{ 
 			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<float>(timer - dt, 0, timerMax);
-			instance->volume = 1-(timer / timerMax);
+			timer = Clamp<double>(timer - dt, 0, timerMax);
+			instance->volume = 1 - (float)(timer / timerMax);
 			ac->updateInstanceVolume(instance);
 			return (timer == 0);
 		}
-		EventFadeIn(SoundID _id, float time) { 
+		EventFadeIn(SoundID _id, double time) 
+		{ 
 			id = _id;
 			timerMax = time;
 			timer = timerMax;
 		}
 	};
-	struct EventFadeOut : SoundEvent {
-		float timer = 0;
-		float timerMax = 0;
-		bool update_event(float dt, SoundInstance* instance) {
+	struct EventFadeOut : SoundEvent 
+	{
+		double timer = 0;
+		double timerMax = 0;
+		bool update_event(double dt, SoundInstance* instance) 
+		{
 			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<float>(timer - dt, 0, timerMax);
-			instance->volume = (timer / timerMax);
+			timer = Clamp<double>(timer - dt, 0, timerMax);
+			instance->volume = (float)(timer / timerMax);
 			ac->updateInstanceVolume(instance);
-			if (timer == 0) {
+			if (timer == 0) 
+			{
 				ac->stop(id);
 				return true;
 			}
 			return false;
 		}
-		EventFadeOut(SoundID _id, float time) {
+		EventFadeOut(SoundID _id, double time) 
+		{
 			id = _id;
 			timerMax = time;
 			timer = timerMax;
 		}
 	};
-	vector<shared_ptr<SoundEvent>> m_events;
+	std::vector<std::shared_ptr<SoundEvent>> m_events;
 
 	// -- Private Functions --
 	int findID(SoundID id);
-	int findEffect(string sound);
-	bool load(string sound);
+	int findEffect(std::string sound);
+	bool load(std::string sound);
 
 	float getVolume(SoundType type) const;
 	void updatePlaylistVolumes();
@@ -113,14 +123,14 @@ public:
 	/* Clears playlist */
 	void flush();
 
-	SoundID play(string sound, AudioController::SoundType type = SoundType::Effect, bool repeat = false);
+	SoundID play(std::string sound, AudioController::SoundType type = SoundType::Effect, bool repeat = false);
 	//SoundID play3D(string sound, AudioController::SoundType type = SoundType::Effect, bool repeat = false);
 	void scaleVolumeByDistance(SoundID id, float distance, float min = 1, float max = 50);
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
 	void setPan(SoundID id, float value);
-	void fadeOut(SoundID id, float time);
-	void fadeIn(SoundID id, float time);
+	void fadeOut(SoundID id, double time);
+	void fadeIn(SoundID id, double time);
 	void stop(SoundID id);
 	bool isListed(SoundID id);
 

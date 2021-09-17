@@ -2,14 +2,16 @@
 #include "SimpleDirectX.h"
 #include "fstreamLib.h"
 
-class Transformation {
+class Transformation 
+{
 private:
 	float3 m_position;
 	float3 m_scale;
 	float3 m_rotation;
 	bool m_propertiesChanged = true;
 
-	struct ModelMatrix {
+	struct ModelMatrix 
+	{
 		float4x4 matWorld, matInvTraWorld;
 	}; // matrix for translation, rotation and scale
 	static ConstantBuffer<ModelMatrix> m_cbuffer_matrices;
@@ -50,14 +52,14 @@ public:
 	void lookTo(float3 direction);
 
 	/* Bind world&invWorld matrix to Vertex Shader. */
-	void VSBindMatrix(size_t indexRegister);
+	void VSBindMatrix(UINT indexRegister);
 	/* Bind world&invWorld matrix to Geometry Shader. */
-	void GSBindMatrix(size_t indexRegister);
+	void GSBindMatrix(UINT indexRegister);
 	/* Bind world&invWorld matrix to Pixel Shader. */
-	void PSBindMatrix(size_t indexRegister);
+	void PSBindMatrix(UINT indexRegister);
 
-	void stream_write(ofstream& file);
-	void stream_read(ifstream& file);
+	void stream_write(std::ofstream& file);
+	void stream_read(std::ifstream& file);
 
 	void imgui_properties(bool hidePosition = false, bool hideRotation = false, bool hideScale = false);
 
