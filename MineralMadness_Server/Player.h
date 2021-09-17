@@ -19,6 +19,8 @@ private:
 
 	std::shared_ptr<Transform> m_transform;
 public:
+	sf::Packet recieveMessage();
+
 	Player();
 	~Player();
 };

@@ -1,6 +1,6 @@
 #pragma once
 #include <SFML/Network.hpp>
-
+#include "ThreadPool.h"
 #include "Game.h"
 
 class Lobby
@@ -16,6 +16,8 @@ private:
 	std::vector<std::shared_ptr<Player>> m_lobbyPlayers;
 	std::shared_ptr<Game> m_game;
 	
+	std::deque<sf::Packet> m_packets;
+
 public:
 	Lobby();
 	~Lobby();
@@ -25,6 +27,8 @@ public:
 
 	bool AddPlayer(sf::TcpSocket);
 	bool RemovePlayer();
+
+	void receiveMessages();
 
 	std::shared_ptr<Player> GetPlayer(sf::TcpSocket);
 	std::shared_ptr<Player> GetPlayer(int id);

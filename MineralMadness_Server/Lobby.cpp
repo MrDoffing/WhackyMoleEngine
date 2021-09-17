@@ -31,6 +31,20 @@ bool Lobby::RemovePlayer()
 	return false;
 }
 
+void Lobby::receiveMessages()
+{
+	ThreadPool* tp = ThreadPool::getInstance();
+	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
+	{
+		tp->queue([this, i] {
+			sf::Packet packet;
+			packet = GetPlayer(i)->recieveMessage();
+
+			m_packets.push_back(packet);
+			});
+	}
+}
+
 std::shared_ptr<Player> Lobby::GetPlayer(sf::TcpSocket)
 {
 	return std::shared_ptr<Player>();
