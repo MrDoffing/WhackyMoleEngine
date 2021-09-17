@@ -27,8 +27,8 @@ Button::Button(D2D1_RECT_F buttonPosition, std::wstring text, UINT32 hexColor, f
 	this->m_boxOpacity = opacity;
 	this->m_textPadding = textPadding;
 
-	this->m_text.changeText(text);
-	this->m_text.changeTextBox(D2D1::RectF(
+	this->m_text->changeText(text);
+	this->m_text->changeTextBox(D2D1::RectF(
 			buttonPosition.left + textPadding, 
 			buttonPosition.top - textPadding, 
 			buttonPosition.right - textPadding, 
@@ -39,7 +39,7 @@ Button::Button(D2D1_RECT_F buttonPosition, std::wstring text, UINT32 hexColor, f
 
 void Button::ChangeText(std::wstring text)
 {
-	this->m_text.changeText(text);
+	this->m_text->changeText(text);
 }
 
 D2D1_RECT_F Button::getInteractBox() const
@@ -67,5 +67,5 @@ void Button::render()
 		this->updateBrush(m_boxColor, m_boxOpacity);
 	}
 	m_renderTarget->FillRectangle(m_interactBox, m_brush.Get());
-	this->m_text.render();
+	this->m_text->render();
 }

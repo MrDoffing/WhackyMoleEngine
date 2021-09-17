@@ -1,5 +1,6 @@
 #pragma once
 #include "Events.h"
+#include "ErrorLogger.h"
 
 
 // This is the starting class for all widgets used for the UI!
@@ -14,7 +15,6 @@ protected:
 
 	// For creating or drawing widgets
 	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
-	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_sink;
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 
