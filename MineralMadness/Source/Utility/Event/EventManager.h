@@ -2,14 +2,12 @@
 #include "Event.h"
 #include "EventListener.h"
 
-using namespace std;
-
 class EventManager
 {
 private:
 	static EventManager m_this;
 
-	vector<vector<EventListener*>> m_eventLists;
+	std::vector<std::vector<EventListener*>> m_eventLists;
 
 	bool containsEventID(EventID id);
 public:

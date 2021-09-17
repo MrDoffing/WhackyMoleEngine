@@ -25,13 +25,13 @@ void StateStack::handleRequest() {
 }
 
 void StateStack::NotifyStack(bool pushed) const {
-	string msg = "State Stack: ";
+	std::string msg = "State Stack: ";
 	for (size_t i = 0; i < m_stack.size(); i++) {
 		msg += m_stack[i]->getStateAsString();
 		if (i < m_stack.size() - 1)
 			msg += " -> ";
 	}
-	cout << msg << (pushed ? " (Pushed)" : " (Popped)") << endl;
+	std::cout << msg << (pushed ? " (Pushed)" : " (Popped)") << std::endl;
 }
 
 StateStack* StateStack::getInstance() { return &m_this; }
@@ -57,19 +57,19 @@ void StateStack::drawUI() {
 }
 
 void StateStack::push(StateItem::State state) {
-	shared_ptr<StateItem> item;
+	std::shared_ptr<StateItem> item;
 	switch (state) {
 		case StateItem::PlayState:
-			item = make_shared<PlayState>();
+			item = std::make_shared<PlayState>();
 			break;
 		case StateItem::StartMenuState:
-			item = make_shared<StartMenuState>();
+			item = std::make_shared<StartMenuState>();
 			break;
 		case StateItem::LoadingState:
-			item = make_shared<LoadingState>();
+			item = std::make_shared<LoadingState>();
 			break;
 		case StateItem::EndRoundState:
-			item = make_shared<EndRoundState>();
+			item = std::make_shared<EndRoundState>();
 			break;
 	}
 	if (item.get() != nullptr) {

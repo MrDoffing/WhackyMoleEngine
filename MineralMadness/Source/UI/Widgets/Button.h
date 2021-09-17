@@ -8,7 +8,7 @@
 class Button : public UIComponent {
 private:
 	//unique_ptr<Event> m_clickEvent;
-	unique_ptr<Text> m_text;
+	std::unique_ptr<Text> m_text;
 	UINT32 m_boxHoverColor;
 	float m_boxHoverOpacity;
 

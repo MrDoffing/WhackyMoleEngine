@@ -7,22 +7,22 @@ void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
 
-	if (io->getMouseMode() == Mouse::Mode::MODE_RELATIVE) {
+	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) {
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		// Movement
 		float3 movement = float3(
-			io->keyDown(Keyboard::D) - io->keyDown(Keyboard::A),
-			io->keyDown(Keyboard::Space) - io->keyDown(Keyboard::LeftShift),
-			io->keyDown(Keyboard::W) - io->keyDown(Keyboard::S));
-		camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * dt);
-		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * dt);
-		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * dt);
+			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+		camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
+		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
+		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 		// Rotation (delta time should not be applied here)
-		XMINT2 mouseMovement = io->mouseMovement();
+		DirectX::XMINT2 mouseMovement = io->mouseMovement();
 		float3 rotation = camera.getRotation();
 		rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
 		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
-		rotation.x = Clamp(rotation.x, 0.999f * -XM_PI / 2, 0.999f * XM_PI / 2);
+		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setRotation(rotation);
 	}
 }

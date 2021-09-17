@@ -1,6 +1,6 @@
 #pragma once
 #include "Drawable.h"
-#include <PipelineState.h>
+#include "PipelineState.h"
 
 class MarchingCube : public DrawableObject
 {
@@ -74,7 +74,7 @@ public:
 	bool isInGround(float3 worldPos);
 
 	// override parents
-	BoundingBox getLocalBoundingBox() const override; // empty
+	DirectX::BoundingBox getLocalBoundingBox() const override; // empty
 };
 
 // TODO: Rewrite singleMarchingCube to use float coordinates + scale as input. 

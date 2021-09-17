@@ -6,7 +6,8 @@
 bool ShaderSet::isLoaded() const { return m_loaded; }
 
 bool ShaderSet::createShaders(LPCWSTR vertexName, LPCWSTR geometryName, LPCWSTR fragmentName,
-	D3D11_INPUT_ELEMENT_DESC* inputDesc, int inputDescCount) {
+	D3D11_INPUT_ELEMENT_DESC* inputDesc, int inputDescCount) 
+{
 
 	// Add filePath
 
@@ -38,7 +39,8 @@ bool ShaderSet::createShaders(LPCWSTR vertexName, LPCWSTR geometryName, LPCWSTR 
 	HRESULT res;
 	res = device->CreateInputLayout(inputDesc, inputDescCount, pVS->GetBufferPointer(),
 		pVS->GetBufferSize(), m_vertexLayout.ReleaseAndGetAddressOf());
-	if (FAILED(res)) {
+	if (FAILED(res)) 
+	{
 		ErrorLogger::messageBox(res,
 			"(ShaderSet::createShaders) Failed creating InputLayout\n" + toString(vertexShaderName) + "\n" +
 			toString(geometryShaderName) + "\n" + toString(fragmentShaderName));
@@ -53,7 +55,8 @@ bool ShaderSet::createShaders(LPCWSTR vertexName, LPCWSTR geometryName, LPCWSTR 
 	return true;
 }
 
-void ShaderSet::bindShadersAndLayout() {
+void ShaderSet::bindShadersAndLayout() 
+{
 	ID3D11DeviceContext* deviceContext = Graphics::getDeviceContext();
 
 	deviceContext->VSSetShader(m_vertexShader.Get(), nullptr, 0);
@@ -65,7 +68,8 @@ void ShaderSet::bindShadersAndLayout() {
 	deviceContext->IASetInputLayout(m_vertexLayout.Get());
 }
 
-void ShaderSet::clearShaderBindings() {
+void ShaderSet::clearShaderBindings() 
+{
 	ID3D11DeviceContext* deviceContext = Graphics::getDeviceContext();
 
 	deviceContext->VSSetShader(nullptr, nullptr, 0);
@@ -79,14 +83,13 @@ Microsoft::WRL::ComPtr<ID3D11InputLayout> ShaderSet::getInputLayout() { return m
 
 Microsoft::WRL::ComPtr<ID3D11VertexShader> ShaderSet::getVertexShader() { return m_vertexShader; }
 
-Microsoft::WRL::ComPtr<ID3D11GeometryShader> ShaderSet::getGeometryShader() {
-	return m_geometryShader;
-}
+Microsoft::WRL::ComPtr<ID3D11GeometryShader> ShaderSet::getGeometryShader() { return m_geometryShader; }
 
 Microsoft::WRL::ComPtr<ID3D11PixelShader> ShaderSet::getPixelShader() { return m_pixelShader; }
 
 ShaderSet::ShaderSet(LPCWSTR vertexName, LPCWSTR geometryName, LPCWSTR fragmentName,
-	D3D11_INPUT_ELEMENT_DESC* inputDesc, int inputDescCount) {
+	D3D11_INPUT_ELEMENT_DESC* inputDesc, int inputDescCount) 
+{
 	createShaders(vertexName, geometryName, fragmentName, inputDesc, inputDescCount);
 }
 
