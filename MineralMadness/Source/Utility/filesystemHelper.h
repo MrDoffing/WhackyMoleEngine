@@ -20,6 +20,14 @@ namespace SimpleFilesystem {
 		return r;
 	}
 
+	static bool getFileDesc(std::string path, struct stat& desc) {
+		if (stat(path.c_str(), &desc) != 0) {
+			// error
+			return false;
+		}
+		return true;
+	}
+
 	static vector<string> splitPath(string path) {
 		vector<string> sections;
 		sections.push_back("");

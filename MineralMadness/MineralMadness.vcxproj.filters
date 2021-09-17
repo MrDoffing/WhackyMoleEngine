@@ -225,6 +225,7 @@
     <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
     <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
+    <ClCompile Include="Source\ResourceRepository\ResourceRepository.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Camera\Camera.h" />
@@ -440,6 +441,7 @@
     <ClInclude Include="Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
     <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\ResourceRepository\ResourceRepository.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
