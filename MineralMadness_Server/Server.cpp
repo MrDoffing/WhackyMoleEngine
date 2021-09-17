@@ -67,6 +67,8 @@ void Server::receiveMessage()
 
 		std::string tempString = "Hello Client";
 
+		packet.clear();
+
 		packet << tempString;
 		m_clients.at(i)->send(packet);
 	}
