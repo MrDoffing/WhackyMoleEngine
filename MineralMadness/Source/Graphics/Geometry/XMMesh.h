@@ -1,5 +1,6 @@
 #ifndef XMMesh_H
 #define XMMesh_H
+#include <PipelineState.h>
 
 class XMMesh
 {
@@ -14,6 +15,9 @@ public:
 private: 
 
 	std::vector<Vertex> vertices; 
+	// Graphics
+	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
+	VertexBuffer<Vertex> m_vertexBuffer;
 
 public: 
 	XMMesh();
@@ -23,7 +27,8 @@ public:
 	void setVertices(std::vector<Vertex> newVertices);
 	std::vector<Vertex> getVertices();
 
-
+	void fillPipelineInstances();
+	std::shared_ptr<PipelineInstance>  getPipelineInstance(int i);
 };
 
 #endif

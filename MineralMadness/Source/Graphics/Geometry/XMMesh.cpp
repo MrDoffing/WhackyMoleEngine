@@ -11,15 +11,30 @@ XMMesh::~XMMesh()
 
 void XMMesh::setVertex(XMMesh::Vertex vert)
 {
-	vertices.push_back(vert);
+	m_vertexBuffer.push_back(vert);
 }
 
 void XMMesh::setVertices(std::vector<XMMesh::Vertex> newVertices)
 {
-	vertices.insert(vertices.end(), newVertices.begin(), newVertices.end());
+	m_vertexBuffer.insert(m_vertexBuffer.end(), newVertices.begin(), newVertices.end());
 }
 
-std::vector<XMMesh::Vertex> XMMesh::getVertices()
+std::vector<XMMesh::Vertex> XMMesh::getVertices()	// Maybe broke it /Linus
 {
-	return vertices;
+	return m_vertexBuffer;
+}
+
+void XMMesh::fillPipelineInstances()
+{
+	m_pipelineInstances.resize(1);
+	std::shared_ptr<PipelineInstance> instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Model);
+	instance->setVertexBuffer(0, m_vertexBuffer);
+	//instance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);	// Constanct buffer is set in the gameobject
+	instance->setVertexDrawCall((UINT)m_vertexBuffer.size());
+	m_pipelineInstances[0] = instance;
+}
+
+std::shared_ptr<PipelineInstance> XMMesh::getPipelineInstance(int i)
+{
+	return m_pipelineInstances[i];
 }

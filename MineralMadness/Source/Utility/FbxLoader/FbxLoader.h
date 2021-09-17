@@ -1,3 +1,8 @@
+#ifndef FBXLOADER_H
+#define FBXLOADER_H
+
+
+
 #include <fbxsdk.h>
 #include "../../Graphics/Geometry/XMMesh.h"
 
@@ -19,3 +24,5 @@ public:
 
 	void loadFbx(XMMesh* DXMesh, std::string name, std::string filepath);
 };
+
+#endif // !FBXLOADER
