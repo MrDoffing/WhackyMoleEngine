@@ -1,7 +1,7 @@
 #pragma once
 #include <SFML/Network.hpp>
-#include "pch.h"
 #include "ThreadPool.h"
+#include "pch.h"
 
 class Client {
 private:
