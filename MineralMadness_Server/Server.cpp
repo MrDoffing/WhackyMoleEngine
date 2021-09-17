@@ -98,7 +98,6 @@ bool Server::acceptClient()
 	}
 	m_clients.push_back(client);
 	m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
-	m_pongs.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
 	return true;
 }
 
