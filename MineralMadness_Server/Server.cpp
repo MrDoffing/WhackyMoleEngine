@@ -8,6 +8,8 @@ void Server::handlePackage(Message msg)
 
 	if (std::strcmp(incomingString.c_str(), "Hello server!") == 0)
 	{
+		std::cout << incomingString.c_str() << std::endl;
+
 		std::string outgoingString = "Hello Client!";
 
 		sf::Packet packet;

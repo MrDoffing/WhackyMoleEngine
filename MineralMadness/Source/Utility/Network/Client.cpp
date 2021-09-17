@@ -54,7 +54,8 @@ void Client::run()
 		{
 			std::cout << "Error sending package" << std::endl;
 		}
-		else {
+		else
+		{
 			sf::Socket::Status answered = sf::Socket::Status::NotReady;
 			while (answered != sf::Socket::Status::Done)
 			{
