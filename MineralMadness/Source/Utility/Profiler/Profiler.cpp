@@ -84,9 +84,9 @@ void Profiler::getRamUsage()
 		//float cb = float(pmc.cb / 1024.0 / 1024.0); //MiB
 
 
-		cout << "------- Memory ---------\n";
-		cout << "RAM pagefile: " << pageUsage << "\n";
-		cout << "RAM working set: " << workingMemory << "\n\n";
+		std::cout << "------- Memory ---------\n";
+		std::cout << "RAM pagefile: " << pageUsage << "\n";
+		std::cout << "RAM working set: " << workingMemory << "\n\n";
 
 		/*cout << "RAM page pool: " << quotaPage << "\n";
 		cout << "RAM nonpage pool: " << quotaNonPage << "\n\n";
@@ -118,7 +118,7 @@ void Profiler::getVramUsage()
 				{
 					float memoryUsage = float(info.CurrentUsage / 1024.0 / 1024.0); //MiB
 
-					cout << "VRAM: " << memoryUsage << "\n\n";
+					std::cout << "VRAM: " << memoryUsage << "\n\n";
 				};
 
 				dxgiAdapter4->Release();
