@@ -430,15 +430,6 @@ void Graphics::initilize(HWND handle)
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 
 	createResources();
-
-	for (size_t i = 0; i < 100; i++)
-	{
-		Light light;
-		light.m_position = float3(RandomFloat() * 2, RandomFloat() * 0.6f, RandomFloat() * 2);
-		light.m_radius = RandomFloat(0.5, 1);
-		light.m_color = float4(RandomFloat(), RandomFloat(), RandomFloat(), 1);
-		m_lights.push_back(light);
-	}
 }
 
 void Graphics::clearRenderingResources(float4 color)
@@ -767,11 +758,8 @@ void Graphics::createResources()
 	m_shader_pasteSRV.createShaders(
 		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_pasteSRV.hlsl", &inputLayout_float2,
 		1);
-	m_shader_deferredAmbient.createShaders(
-		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred_ambient.hlsl", &inputLayout_float2,
-		1);
-	m_shader_deferredLight.createShaders(
-		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred_light.hlsl", &inputLayout_float2,
+	m_shader_deferred.createShaders(
+		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred.hlsl", &inputLayout_float2,
 		1);
 
 	// Quad Vertex Buffer
@@ -788,8 +776,6 @@ void Graphics::createResources()
 	m_cbuffer_screenSize.x = (float)getClientSize().x;
 	m_cbuffer_screenSize.y = (float)getClientSize().y;
 	m_cbuffer_screenSize.updateBuffer();
-	// light
-	m_cbuffer_light.updateBuffer();
 
 	// setup camera
 	m_cameras[0].setPerspective(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
@@ -799,8 +785,6 @@ void Graphics::createResources()
 
 void Graphics::drawDeferredStepTwo()
 {
-	/* --- AMBIENT --- */
-
 	// Bind BackBuffer, DepthBuffer and viewport
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
 	m_deviceContext->RSSetViewports(1, &m_viewport);
@@ -812,7 +796,7 @@ void Graphics::drawDeferredStepTwo()
 	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
-	m_shader_deferredAmbient.bindShadersAndLayout();
+	m_shader_deferred.bindShadersAndLayout();
 
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
@@ -831,31 +815,6 @@ void Graphics::drawDeferredStepTwo()
 	// Draw
 	m_deviceContext->Draw(6, 0);
 
-	/* --- LIGHTS --- */
-
-	// Bind BlendState
-	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	// Bind Shader
-	m_shader_deferredLight.bindShadersAndLayout();
-	// Bind Light
-	m_cbuffer_light.bindPS(2);
-	m_cbuffer_light.m_lightCount = 0; // reset lightBatch
-	for (size_t i = 0; i < m_lights.size(); i++)
-	{
-		m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i];
-		m_cbuffer_light.m_lightCount++;
-
-		// if batch is full or if last light
-		if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1) {
-			// update lightbatch buffer
-			m_cbuffer_light.updateBuffer();
-			// Draw
-			m_deviceContext->Draw(6, 0);
-
-			// reset light batch
-			m_cbuffer_light.m_lightCount = 0;
-		}
-	}
 }
 
 void Graphics::createDepthStencilStates()

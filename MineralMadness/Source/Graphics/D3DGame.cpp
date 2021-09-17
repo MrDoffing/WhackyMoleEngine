@@ -3,7 +3,6 @@
 #include "AudioController.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
-#include "Profiler.h"
 
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -100,13 +99,11 @@ int D3DGame::run()
 		// Game Loop
 		else
 		{
-			Profiler::start("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
 
 			AudioController::getInstance()->update(dt);
 			IO::get()->update();
-			Profiler::getInstance()->update(dt);
 
 			/* -- Update -- */
 
@@ -122,7 +119,6 @@ int D3DGame::run()
 			imgui_properties();
 			Graphics::getInstance()->imgui_properties_settings();
 			Graphics::getInstance()->imgui_properties_cameras();
-			Profiler::getInstance()->imgui_profile();
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame(); // clear resources
@@ -144,8 +140,6 @@ int D3DGame::run()
 
 			if (m_stateStack.isEmpty())
 				PostQuitMessage(0); // Push exit event to windows
-
-			Profiler::stop();
 		}
 	}
 	return (int)msg.wParam;
