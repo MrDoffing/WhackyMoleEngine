@@ -9,7 +9,10 @@ void MarchingCube::initDataTexture(int sizeX, int sizeY, int sizeZ)
 	m_sizeY = sizeY;
 	m_sizeZ = sizeZ;
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
-	m_terrainData = std::make_unique<float[]>(m_totalSize);
+
+	std::shared_ptr<float[]> sp(new float[m_totalSize]);
+	m_terrainData.swap(sp);
+	//m_terrainData = std::make_shared<float[]>(m_totalSize);
 }
 
 void MarchingCube::setTerrainPixel(int x, int y, int z, float value)
@@ -34,6 +37,21 @@ float MarchingCube::sampleTerrain(float x, float y, float z) const
 {
 	float returnValue = 0;
 	return returnValue;
+}
+
+float3 MarchingCube::translateWorldToDataSpace(float3 pos)
+{
+	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
+	float4x4 invWorldMat = getMatrix().Invert();
+
+	// worldSpace [-inf, inf] to localSpace [0, 1]
+	float3::Transform(pos, invWorldMat);
+	float3 scale = getScale();
+
+	// localSpace to dataSpace [0, m_sizeX/Y/Z]
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+	pos *= dataSizes;
+	return pos;
 }
 
 void MarchingCube::singleMarchCube(int x, int y, int z)
@@ -217,6 +235,26 @@ void MarchingCube::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 	m_dataHasChanged = true;
 }
 
+void MarchingCube::setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[])
+{
+	m_sizeX = sizeX;
+	m_sizeY = sizeY;
+	m_sizeZ = sizeZ;
+	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
+
+	std::shared_ptr<float[]> sp(arr);
+	m_terrainData.swap(sp);
+}
+
+void MarchingCube::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<float[]> sp)
+{
+	m_sizeX = sizeX;
+	m_sizeY = sizeY;
+	m_sizeZ = sizeZ;
+	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
+	m_terrainData = sp;
+}
+
 void MarchingCube::runMarchingCubes()
 {
 	if (!m_dataHasChanged)
@@ -255,17 +293,7 @@ void MarchingCube::runMarchingCubes()
 
 void MarchingCube::destroySphere(float3 pos, float radius, bool updateMesh)
 {
-	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
-	float4x4 invWorldMat = getMatrix().Invert();
-
-	// worldSpace [-inf, inf] to localSpace [0, 1]
-	float3::Transform(pos, invWorldMat);
-	float3 scale = getScale();
-
-
-	// localSpace to dataSpace [0, m_sizeX/Y/Z]
-	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
-	pos *= dataSizes;
+	pos = translateWorldToDataSpace(pos);
 
 	//raise destruction
 	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -288,6 +316,17 @@ void MarchingCube::destroySphere(float3 pos, float radius, bool updateMesh)
 	// update terrain
 	if (updateMesh)
 		runMarchingCubes();
+}
+
+float MarchingCube::getTerrainValue(float3 worldPos)
+{
+	float3 pos = translateWorldToDataSpace(worldPos);
+	return getTerrainPixel(pos.x, pos.y, pos.z);
+}
+
+bool MarchingCube::isInGround(float3 worldPos)
+{
+	return getTerrainValue(worldPos) < m_surfaceValue;
 }
 
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const

@@ -12,7 +12,7 @@ class MarchingCube : public DrawableObject
 
 private:
 	// Terrain data
-	std::unique_ptr<float[]> m_terrainData;	// Basicly a 3D texture
+	std::shared_ptr<float[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;	// texture sizes
 	int m_sizeY;	// texture sizes
 	int m_sizeZ;	// texture sizes
@@ -33,9 +33,10 @@ private:
 private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, float value);
-	float getTerrainPixel(int x, int y, int z) const;
-	// interpolates values. More explensive but should get smoother diagonals
-	float sampleTerrain(float x, float y, float z) const;
+	float getTerrainPixel(int x, int y, int z) const;	
+	float sampleTerrain(float x, float y, float z) const;// interpolates values. More explensive but should get smoother diagonals
+
+	float3 translateWorldToDataSpace(float3 worldPos);
 
 	void singleMarchCube(int x, int y, int z);
 
@@ -51,6 +52,10 @@ public:
 	void generateData_sphere(int sizeX, int sizeY, int sizeZ);
 	void generateData_cheese(int sizeX, int sizeY, int sizeZ);
 
+	// data reading
+	void setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[]);
+	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<float[]> sp);
+
 	// mesh generation
 	void runMarchingCubes();
 
@@ -63,6 +68,10 @@ public:
 	 Should make more natural looking explosion tunnels.
 	 Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.
 	*/
+
+	// check terrain (maybe used for terrain interactions)
+	float getTerrainValue(float3 worldPos);
+	bool isInGround(float3 worldPos);
 
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty

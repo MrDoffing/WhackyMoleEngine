@@ -97,7 +97,7 @@ private:
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */
 	void createShaders();
-	/* Recreates pipeline states (Should be called when pipeline resources are recreated) */
+	/* Recreates pipeline states */
 	void updatePipelineStates();
 
 	/* Transform deferred stage enum to string */

@@ -11,6 +11,11 @@ void PipelineState::addRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTarge
 	m_renderTargetViews.push_back(RTV);
 }
 
+void PipelineState::clearRenderTargetViews()
+{
+	m_renderTargetViews.clear();
+}
+
 void PipelineState::setDepthStencilView(Microsoft::WRL::ComPtr<ID3D11DepthStencilView> DSV) 
 {
 	m_depthStencilView = DSV;

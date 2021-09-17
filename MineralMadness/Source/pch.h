@@ -1,18 +1,16 @@
 #pragma once
-/*
-	The Libraries are sorted in alphabetical order where letters proceed before numbers.
-	Numbers are sorted in ascending order aka smallest first.
-*/
 
+// This is the pch file, everything that does not get edited often goes here.
+// Therefore most libraries will be put here, currently it is sorted in alphabetical order.
 
 #include <Audio.h>
 #include <codecvt>
+#include <condition_variable>
 #include <comdef.h>
 #include <CommonStates.h>
-#include <condition_variable>
-#include <dwrite.h>
 #include <d2d1.h>
 #include <d2d1helper.h>
+#include <dwrite.h>
 #include <fstream>
 #include <functional>
 #include <future>
@@ -30,10 +28,10 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <wincodec.h>
 #include <Windows.h>
 #include <wrl.h>
 #include <WRL/client.h>
-
 
 #include "_SimpleMath.h"
 /*

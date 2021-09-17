@@ -188,6 +188,8 @@ public:
 
 	void addRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> RTV);
 
+	void clearRenderTargetViews();
+
 	void setDepthStencilView(Microsoft::WRL::ComPtr<ID3D11DepthStencilView> DSV);
 
 	void setViewport(D3D11_VIEWPORT viewport);
