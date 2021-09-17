@@ -89,10 +89,10 @@ int D3DGame::run()
 	m_timer.reset();
 
 	m_stateStack.push(StateItem::State::PlayState);
-
-	Client client;
-	client.run();
-
+	ThreadPool::getInstance()->queue([] {
+		Client client;
+		client.run();
+		});
 
 	while (msg.message != WM_QUIT)
 	{
