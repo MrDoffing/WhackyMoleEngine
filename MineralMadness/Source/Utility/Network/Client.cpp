@@ -1,6 +1,19 @@
 #include "pch.h"
 #include "Client.h"
 
+#include <iostream>
+#include <sstream>
+#include <string>
+
+std::string Client::userInput(std::istream& ins)
+{
+	std::string s;
+	ins.clear();
+	std::getline(ins, s);
+	s.erase(s.find_last_not_of(" \t\r\n\f\v") + 1);
+	return s;
+}
+
 Client::Client()
 {
 	m_connected = false;
@@ -17,29 +30,40 @@ void Client::run()
 	while (!m_connected)
 	{
 		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565);
-		if (status != sf::Socket::Done) 
+		if (status != sf::Socket::Done)
 		{
 			std::cout << "Error connecting to server: " << status << std::endl;
 		}
-		else 
+		else
 		{
 			m_connected = true;
 			std::cout << "Connected to server" << std::endl;
 		}
 	}
-	while (m_connected) 
+	while (m_connected)
 	{
-		std::string tempString;
-
-		std::cout << "Enter a message for the server:" << std::endl;
-
-		std::getline(std::cin, tempString);
-		system("pause");
+		std::string tempString = "Hello server!";
 
 		sf::Packet packet;
 		packet << tempString.c_str();
 
 		m_socket.send(packet);
+
+		sf::Socket::Status answered = sf::Socket::Status::NotReady;
+		while (answered != sf::Socket::Status::Done)
+		{
+			answered = m_socket.receive(packet);
+		}
+
+		if (packet >> tempString)
+		{
+			std::cout << tempString.c_str() << std::endl;
+		}
+		else {
+			std::cout << "Error receiving package" << std::endl;
+		}
+		m_connected = true;
+		std::this_thread::sleep_for(std::chrono::seconds(2));
 	}
 
 }
