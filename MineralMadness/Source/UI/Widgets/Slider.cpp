@@ -7,7 +7,7 @@ void Slider::updateFilled()
 	this->m_filledBox = D2D1::RectF(
 		m_sliderBox.left,
 		m_sliderBox.top,
-		m_mouseX,
+		(float)m_mouseX,
 		m_sliderBox.bottom
 	);
 }
@@ -15,10 +15,10 @@ void Slider::updateFilled()
 // For checking if the mouse is within the slider button or not.
 bool Slider::checkMousePosition()
 {
-	return m_mouseX > m_sliderButton.point.x - m_sliderButton.radiusX
-		&& m_mouseX < m_sliderButton.point.x + m_sliderButton.radiusX
-		&& m_mouseY > m_sliderButton.point.y + m_sliderButton.radiusY
-		&& m_mouseY < m_sliderButton.point.y - m_sliderButton.radiusY;
+	return (float)m_mouseX > m_sliderButton.point.x - m_sliderButton.radiusX
+		&& (float)m_mouseX < m_sliderButton.point.x + m_sliderButton.radiusX
+		&& (float)m_mouseY > m_sliderButton.point.y + m_sliderButton.radiusY
+		&& (float)m_mouseY < m_sliderButton.point.y - m_sliderButton.radiusY;
 
 }
 

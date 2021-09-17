@@ -6,10 +6,10 @@
 class Slider : public UIComponent
 {
 private:
-	unique_ptr<Text> m_descriptiveText;
-	unique_ptr<Text> m_minText;
-	unique_ptr<Text> m_maxText;
-	unique_ptr<Text> m_currentText;
+	std::unique_ptr<Text> m_descriptiveText;
+	std::unique_ptr<Text> m_minText;
+	std::unique_ptr<Text> m_maxText;
+	std::unique_ptr<Text> m_currentText;
 
 	D2D1_RECT_F m_filledBox;
 	UINT32 m_filledColor;

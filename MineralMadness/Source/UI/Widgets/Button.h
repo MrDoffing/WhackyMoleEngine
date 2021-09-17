@@ -5,7 +5,8 @@
 // This is the button UI class, It purpose is the handle interaction 
 // whenever the player wants to interact with something on screen.
 // The button is fully customizable to be any color and size.
-class Button : public UIComponent {
+class Button : public UIComponent 
+{
 private:
 	//unique_ptr<Event> m_clickEvent;
 	std::unique_ptr<Text> m_text;
