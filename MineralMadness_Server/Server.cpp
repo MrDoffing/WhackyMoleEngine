@@ -61,6 +61,10 @@ Server::Server()
 Server::~Server()
 {
 	m_alive = false;
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		m_clients.at(i)->disconnect();
+	}
 }
 
 void Server::run()
@@ -76,6 +80,15 @@ void Server::run()
 
 		//If we have clients, receive messages
 		if (m_clients.size()) {
+
+			for (size_t i = 0; i < m_clients.size(); i++)
+			{
+				tp->queue([this, i] 
+					{
+						ping(i);
+					});
+			}
+
 			receiveMessage();
 
 			//For testing purposes

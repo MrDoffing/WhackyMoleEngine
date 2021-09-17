@@ -46,6 +46,7 @@ void Client::handlePackages()
 		{
 			std::cout << "Unhandled package" << std::endl;
 		}
+	receivedPackets.pop_front();
 	}
 }
 
@@ -65,6 +66,7 @@ Client::Client()
 
 Client::~Client()
 {
+	m_socket.disconnect();
 }
 
 void Client::run()
@@ -106,7 +108,7 @@ void Client::run()
 			handlePackages();
 			});
 
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(std::chrono::seconds(5));
 
 	}
 }
