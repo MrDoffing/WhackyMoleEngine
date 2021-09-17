@@ -70,23 +70,23 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 
 void IO::event_mouseInput(RAWMOUSE mouse_event)
 {
-	m_mouseMovementEventAccumulation = XMINT2(m_mouseMovementEventAccumulation.x + mouse_event.lLastX, m_mouseMovementEventAccumulation.y + mouse_event.lLastY);
+	m_mouseMovementEventAccumulation = DirectX::XMINT2(m_mouseMovementEventAccumulation.x + mouse_event.lLastX, m_mouseMovementEventAccumulation.y + mouse_event.lLastY);
 }
 
 void IO::event_frameReset()
 {
 	m_mouseMovement = m_mouseMovementEventAccumulation;
-	m_mouseMovementEventAccumulation = XMINT2();
+	m_mouseMovementEventAccumulation = DirectX::XMINT2();
 }
 
 void IO::initilize(HWND hwnd)
 {
-	//key board
-	m_keyboard = make_unique<Keyboard>(Keyboard());
+    //key board
+    m_keyboard = std::make_unique<DirectX::Keyboard>(DirectX::Keyboard());
 
-	// mouse
-	m_mouse = make_unique<Mouse>(Mouse());
-	m_mouse->SetWindow(hwnd);
+    // mouse
+    m_mouse = std::make_unique<DirectX::Mouse>(DirectX::Mouse());
+    m_mouse->SetWindow(hwnd);
 }
 
 void IO::update()
@@ -100,28 +100,28 @@ void IO::update()
 	m_mouseTracker.Update(m_mouseState);
 
 	// ensure mouse visibility (it breaks sometimes)
-	if(m_mouseMode == Mouse::Mode::MODE_ABSOLUTE && !m_mouse.get()->IsVisible())
+	if(m_mouseMode == DirectX::Mouse::Mode::MODE_ABSOLUTE && !m_mouse.get()->IsVisible())
 		m_mouse.get()->SetVisible(true);
-	else if(m_mouseMode == Mouse::Mode::MODE_RELATIVE && m_mouse.get()->IsVisible())
+	else if(m_mouseMode == DirectX::Mouse::Mode::MODE_RELATIVE && m_mouse.get()->IsVisible())
 		m_mouse.get()->SetVisible(false);
 }
 
-bool IO::keyPressed(Keyboard::Keys key)
+bool IO::keyPressed(DirectX::Keyboard::Keys key)
 {
 	return IO::get()->m_keyboardTracker.IsKeyPressed(key);
 }
 
-bool IO::keyReleased(Keyboard::Keys key)
+bool IO::keyReleased(DirectX::Keyboard::Keys key)
 {
 	return IO::get()->m_keyboardTracker.IsKeyReleased(key);
 }
 
-bool IO::keyDown(Keyboard::Keys key)
+bool IO::keyDown(DirectX::Keyboard::Keys key)
 {
 	return IO::get()->m_keyboardState.IsKeyDown(key);
 }
 
-bool IO::keyUp(Keyboard::Keys key)
+bool IO::keyUp(DirectX::Keyboard::Keys key)
 {
 	return IO::get()->m_keyboardState.IsKeyUp(key);
 }
@@ -129,7 +129,7 @@ bool IO::keyUp(Keyboard::Keys key)
 bool IO::mousePressed(MouseButton btn)
 {
 	IO* io = IO::get();
-	Mouse::ButtonStateTracker::ButtonState state;
+	DirectX::Mouse::ButtonStateTracker::ButtonState state;
 	switch (btn)
 	{
 	case LEFT:
@@ -150,13 +150,13 @@ bool IO::mousePressed(MouseButton btn)
 	default:
 		return false;
 	}
-	return state == Mouse::ButtonStateTracker::PRESSED;
+	return state == DirectX::Mouse::ButtonStateTracker::PRESSED;
 }
 
 bool IO::mouseReleased(MouseButton btn)
 {
 	IO* io = IO::get();
-	Mouse::ButtonStateTracker::ButtonState state;
+	DirectX::Mouse::ButtonStateTracker::ButtonState state;
 	switch (btn)
 	{
 	case LEFT:
@@ -177,13 +177,13 @@ bool IO::mouseReleased(MouseButton btn)
 	default:
 		return false;
 	}
-	return state == Mouse::ButtonStateTracker::RELEASED;
+	return state == DirectX::Mouse::ButtonStateTracker::RELEASED;
 }
 
 bool IO::mouseDown(MouseButton btn)
 {
 	IO* io = IO::get();
-	Mouse::ButtonStateTracker::ButtonState state;
+	DirectX::Mouse::ButtonStateTracker::ButtonState state;
 	switch (btn)
 	{
 	case LEFT:
@@ -204,13 +204,13 @@ bool IO::mouseDown(MouseButton btn)
 	default:
 		return false;
 	}
-	return state == Mouse::ButtonStateTracker::HELD;
+	return state == DirectX::Mouse::ButtonStateTracker::HELD;
 }
 
 bool IO::mouseUp(MouseButton btn)
 {
 	IO* io = IO::get();
-	Mouse::ButtonStateTracker::ButtonState state;
+	DirectX::Mouse::ButtonStateTracker::ButtonState state;
 	switch (btn)
 	{
 	case LEFT:
@@ -231,7 +231,7 @@ bool IO::mouseUp(MouseButton btn)
 	default:
 		return false;
 	}
-	return state == Mouse::ButtonStateTracker::UP;
+	return state == DirectX::Mouse::ButtonStateTracker::UP;
 }
 
 int IO::scrollWheel()
@@ -239,23 +239,23 @@ int IO::scrollWheel()
 	return IO::get()->m_mouseState.scrollWheelValue;
 }
 
-XMINT2 IO::mouseMovement()
+DirectX::XMINT2 IO::mouseMovement()
 {
 	return IO::get()->m_mouseMovement;
 }
 
-Keyboard::Keys IO::checkKeyPress()
+DirectX::Keyboard::Keys IO::checkKeyPress()
 {
 	// Go through each of the keys and see if any are pressed
 	for (unsigned char i = 10; i < 0xff; i++)
 	{
 		// Return whenever a pressed key is found. 0x9 (tab) caused issues for some reason and is therefore excluded.
-		if (m_this.keyPressed(Keyboard::Keys(i)) && i != 0x9)
+		if (m_this.keyPressed(DirectX::Keyboard::Keys(i)) && i != 0x9)
 		{
-			return Keyboard::Keys(i);
+			return DirectX::Keyboard::Keys(i);
 		}
 	}
-	return Keyboard::Keys(-1);
+	return DirectX::Keyboard::Keys(-1);
 }
 
 IO::MouseButton IO::checkMousePress()
@@ -271,7 +271,7 @@ IO::MouseButton IO::checkMousePress()
 	return IO::MouseButton(-1);
 }
 
-const Mouse::Mode IO::getMouseMode()
+const DirectX::Mouse::Mode IO::getMouseMode()
 {
 	return m_mouseMode;
 }
@@ -279,15 +279,15 @@ const Mouse::Mode IO::getMouseMode()
 void IO::setMouseModeRelative()
 {
 	disableImguiInput();
-	m_mouseMode = Mouse::MODE_RELATIVE;
-	m_mouse.get()->SetMode(Mouse::MODE_RELATIVE);
+	m_mouseMode = DirectX::Mouse::MODE_RELATIVE;
+	m_mouse.get()->SetMode(DirectX::Mouse::MODE_RELATIVE);
 }
 
 void IO::setMouseModeAbsolute()
 {
 	enableImguiInput();
-	m_mouseMode = Mouse::MODE_ABSOLUTE;
-	m_mouse.get()->SetMode(Mouse::MODE_ABSOLUTE);
+	m_mouseMode = DirectX::Mouse::MODE_ABSOLUTE;
+	m_mouse.get()->SetMode(DirectX::Mouse::MODE_ABSOLUTE);
 }
 
 void IO::enableImguiInput()
@@ -303,7 +303,11 @@ void IO::disableImguiInput()
 
 IO::IO()
 {
-
+	m_keyboardState = DirectX::Keyboard::State();
+	m_mouseState = DirectX::Mouse::State();
+	m_mouseMode = DirectX::Mouse::Mode();
+	m_mouseMovement = DirectX::XMINT2();
+	m_mouseMovementEventAccumulation = DirectX::XMINT2();
 }
 
 bool IO::imguiBlockMouse() {

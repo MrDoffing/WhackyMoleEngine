@@ -1,10 +1,9 @@
 #pragma once
 
-using namespace std;
-
 #define ERRORLOGGING_ENABLED true
 
-class ErrorLogger {
+class ErrorLogger 
+{
 public:
 	static void initilize();
 	static void messageBox(std::string message);
@@ -18,7 +17,7 @@ public:
 	static void logFloat2(std::string description, float2 f2);
 	static void logFloat3(std::string description, float3 f3);
 	static void logFloat4(std::string description, float4 f4);
-	static void logInt2(std::string description, XMINT2 i2);
+	static void logInt2(std::string description, DirectX::XMINT2 i2);
 
 private:
 	static ErrorLogger m_this;

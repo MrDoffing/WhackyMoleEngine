@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Text.h"
 
-Text::Text(D2D1_RECT_F textPosition, shared_ptr<IDWriteTextFormat> textFormat, std::wstring text) noexcept
+Text::Text(D2D1_RECT_F textPosition, std::shared_ptr<IDWriteTextFormat> textFormat, std::wstring text) noexcept
 {
 	this->m_textFormat = textFormat;
 	this->m_textBox = textPosition;

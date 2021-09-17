@@ -1,11 +1,10 @@
 #pragma once
 #include "Event.h"
 
-using namespace std;
-
-class EventListener {
+class EventListener 
+{
 protected:
-	vector<bool> m_bitMask;
+	std::vector<bool> m_bitMask;
 protected:
 	void attachToEventSystem(EventID id);
 	void detachFromEventSystem(EventID id);
