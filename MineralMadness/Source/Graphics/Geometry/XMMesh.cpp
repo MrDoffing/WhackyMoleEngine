@@ -11,22 +11,22 @@ XMMesh::~XMMesh()
 
 void XMMesh::setVertex(XMMesh::Vertex vert)
 {
-	vertices.push_back(vert);
+	m_vertexBuffer.push_back(vert);
 }
 
 void XMMesh::setVertices(std::vector<XMMesh::Vertex> newVertices)
 {
-	vertices.insert(vertices.end(), newVertices.begin(), newVertices.end());
+	m_vertexBuffer.insert(vertices.end(), newVertices.begin(), newVertices.end());
 }
 
-std::vector<XMMesh::Vertex> XMMesh::getVertices()	
+std::vector<XMMesh::Vertex> XMMesh::getVertices()	// maybe broken
 {
-	return vertices;
+	return m_vertexBuffer;
 }
 
 void XMMesh::fillPipelineInstances()
 {
-	m_vertexBuffer.insert(m_vertexBuffer.end(), vertices.begin(), vertices.end());
+	m_vertexBuffer.updateBuffer();
 
 	m_pipelineInstances.resize(1);
 	std::shared_ptr<PipelineInstance> instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Model);
