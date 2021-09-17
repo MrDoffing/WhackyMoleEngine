@@ -62,7 +62,7 @@ public:
 	bool acceptClient();
 
 	//Send lobbylist
-	bool sendLobbyList(const unsigned int clientIndex);
+	//bool sendLobbyList(const unsigned int clientIndex);
 
 	//Receive message and put on a stack
 	void receiveMessage();
