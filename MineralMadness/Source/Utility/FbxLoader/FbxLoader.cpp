@@ -1,5 +1,4 @@
 #include "pch.h"
-#include "pch.h"
 #include "FbxLoader.h"
 #include "../ErrorLogger/ErrorLogger.h"
 
@@ -13,7 +12,7 @@ FbxLoader::~FbxLoader()
 
 }
 
-void FbxLoader::loadFbx(XMMesh* madMesh, const std::string name, const std::string filepath)
+void FbxLoader::loadFbx(std::shared_ptr<XMMesh> XMMesh, const std::string name, const std::string filepath)
 {
 	//Create manager, empty scene and importer - Change to smart pointers?
 	FbxManager* fbxManager = FbxManager::Create();
@@ -36,25 +35,23 @@ void FbxLoader::loadFbx(XMMesh* madMesh, const std::string name, const std::stri
 	FbxNode* rootNode = scene->GetRootNode();
 	if (rootNode)
 	{
-		getVertexData(rootNode, madMesh);
-
+		getVertexData(rootNode, XMMesh.get());
 	}
 	else
 	{
 		ErrorLogger::log("Error: " + name + ": Root node not found ");
 	}
-	
 }
 
-
-void FbxLoader::getVertexData(FbxNode* node, XMMesh* madMesh)
+void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 {
 	if (!node ) //If no more children return
 	{
 		return;
 	}
+	
+	FbxMesh *mesh = node->GetMesh();
 
-	FbxMesh* mesh = node->GetMesh();
 	if(mesh) //If node has a mesh
 	{
 		//----------------- Variables ------------------------------------------------------------------------
@@ -66,17 +63,12 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* madMesh)
 		//Normals - There is probably a better way to do this but this is to extract normals 
 		fbxsdk::FbxGeometryElementNormal* elementNormal;
 		fbxsdk::FbxLayerElementArrayTemplate<fbxsdk::FbxVector4>* layerElementNormals;
-		fbxsdk::FbxVector4* normalsVector;
-
-		//Tangents - There is probably a better way to do this but this is to extract tangents
-		fbxsdk::FbxGeometryElementTangent* elementTangent;
-		fbxsdk::FbxLayerElementArrayTemplate<fbxsdk::FbxVector4>* layerElementTangents;
-		fbxsdk::FbxVector4* tangentsVector;
+		std::shared_ptr<fbxsdk::FbxVector4> normalsVector;
 
 		//UV - There is probably a better way to do this but this is to extract UV
 		FbxStringList UVSetNameList;
 		fbxsdk::FbxGeometryElementUV* elementUV;
-		fbxsdk::FbxVector2* UVVector;
+		std::shared_ptr<fbxsdk::FbxVector2> UVVector;
 		//----------------------------------------------------------------------------------------------------
 
 		//Parse the data from the fbx and add to the vertex vector
@@ -85,42 +77,32 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* madMesh)
 		//Extract vertex normal
 		elementNormal = mesh->GetElementNormal();
 		layerElementNormals = &elementNormal->GetDirectArray();
-		normalsVector = new fbxsdk::FbxVector4(layerElementNormals->GetFirst().mData[0], layerElementNormals->GetFirst().mData[1], layerElementNormals->GetFirst().mData[2], layerElementNormals->GetFirst().mData[3]);
+		normalsVector = std::make_shared<fbxsdk::FbxVector4>(fbxsdk::FbxVector4(layerElementNormals->GetFirst().mData[0], layerElementNormals->GetFirst().mData[1], layerElementNormals->GetFirst().mData[2], layerElementNormals->GetFirst().mData[3]));
 
 		//Extract vertex UV
 		mesh->GetUVSetNames(UVSetNameList);
 		elementUV = mesh->GetElementUV(UVSetNameList[0]);
-		UVVector = new fbxsdk::FbxVector2(elementUV->GetDirectArray().GetAt(0).mData[0], elementUV->GetDirectArray().GetAt(0).mData[1]);
-
-		//No tangent for now
-		////Exctract vertex tangent - Did not find a tangent dont know yet if this works 
-		//if (elementTangent = mesh->GetElementTangent())
-		//{
-		//	layerElementTangents = &elementTangent->GetDirectArray();
-		//	tangentsVector = new fbxsdk::FbxVector4(layerElementTangents->GetFirst().mData[0], layerElementTangents->GetFirst().mData[1], layerElementTangents->GetFirst().mData[2], layerElementTangents->GetFirst().mData[3]);
-		//	currentVertex.tangent = getXMFLOAT3(tangentsVector);
-		//	delete tangentsVector;
-		//}
+		UVVector = std::make_shared<fbxsdk::FbxVector2>(fbxsdk::FbxVector2(elementUV->GetDirectArray().GetAt(0).mData[0], elementUV->GetDirectArray().GetAt(0).mData[1]));
 
 		//Fill vertexData with the extracted data and push it to the mesh
 		int vertexSize = mesh->GetControlPointsCount();
 		for (int i = 0; i < vertexSize; i++)
 		{
 			currentVertex.position = getXMFLOAT3(&positionsVector[i]);
-			currentVertex.normal = getXMFLOAT3(&normalsVector[i]);
-			currentVertex.texCoord = getXMFLOAT2(&UVVector[i]);
+			currentVertex.normal = getXMFLOAT3(&normalsVector.get()[i]);
+			currentVertex.texCoord = getXMFLOAT2(&UVVector.get()[i]);
 
-			madMesh->setVertex(currentVertex);
+			XMMesh->setVertex(currentVertex);
 		}
-			//Clean up
-			delete normalsVector;
-			delete UVVector;
+			////Clean up
+			//delete normalsVector;
+			//delete UVVector;
 	}
 
 	//Recursion keep searching the children
 	for (int i = 0; i < node->GetChildCount(); i++)
 	{
-		getVertexData(node->GetChild(i), madMesh);
+		getVertexData(node->GetChild(i), XMMesh);
 	}
 }
 
