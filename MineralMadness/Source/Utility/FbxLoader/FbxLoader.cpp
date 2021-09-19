@@ -141,7 +141,7 @@ DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4(fbxsdk::FbxVector4 * fbxVec4)
 
 std::string FbxLoader::nodeTypeEnumDecoder(int number)
 {
-	string enumName;
+	std::string enumName;
 
 	if (number == 0)
 	{
