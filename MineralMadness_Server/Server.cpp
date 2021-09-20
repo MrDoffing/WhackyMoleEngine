@@ -28,13 +28,9 @@ void Server::handlePackage(Message msg)
 
 void Server::ping(unsigned int clientIndex)
 {
-	std::string ping = "ping";
-	sf::Packet packet;
-
-	packet << ping;
-
-	m_clients.at(clientIndex)->send(packet);
+	sendString("ping", clientIndex);
 	m_pings.at(clientIndex) = std::chrono::high_resolution_clock::now();
+	std::cout << "ping" << std::endl;
 }
 
 sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
