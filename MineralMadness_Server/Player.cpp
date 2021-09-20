@@ -4,7 +4,7 @@ sf::Packet Player::recieveMessage()
 {
 	sf::Packet packet;
 	sf::Socket::Status status;
-	status = m_socket.receive(packet);
+	status = m_socket->receive(packet);
 	if (status != sf::Socket::Done)
 	{
 		std::cout << "Error recieving package" << std::endl;
@@ -15,10 +15,54 @@ sf::Packet Player::recieveMessage()
 
 Player::Player()
 {
+	m_clientId = 0;
+	m_name = "NO NAME";
+	m_ready = false;
+}
 
+Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name)
+{
+	m_socket = socket;
+	m_name = name;
+	m_ready = false;
 }
 
 Player::~Player()
 {
 
+}
+
+void Player::SetSocket(std::shared_ptr<sf::TcpSocket> s)
+{
+	m_socket = s;
+}
+
+void Player::SetName(std::string n)
+{
+	m_name = n;
+}
+
+void Player::SetId(int id)
+{
+	m_clientId = id;
+}
+
+void Player::SetReadyStatus(bool status)
+{
+	m_ready = status;
+}
+
+std::shared_ptr<sf::TcpSocket> Player::GetSocket() const
+{
+	return m_socket;
+}
+
+std::string Player::GetName() const
+{
+	return m_name;
+}
+
+int Player::GetId() const
+{
+	return m_clientId;
 }

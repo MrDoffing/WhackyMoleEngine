@@ -56,6 +56,7 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 Server::Server()
 {
 	m_alive = true;
+	
 	sf::Socket::Status listeningStatus = m_listenSocket.listen(25565);
 	if (listeningStatus != sf::Socket::Done)
 	{
