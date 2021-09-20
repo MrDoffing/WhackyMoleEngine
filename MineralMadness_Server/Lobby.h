@@ -13,7 +13,8 @@ class Lobby
 
 private:
 
-	std::vector<std::shared_ptr<Player>> m_lobbyPlayers;
+	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
+
 	std::shared_ptr<Game> m_game;
 	
 	std::deque<sf::Packet> m_packets;
@@ -25,7 +26,7 @@ public:
 	bool InitializeGame();
 	bool RestartGame();
 
-	bool AddPlayer(sf::TcpSocket);
+	bool AddPlayer(std::shared_ptr<sf::TcpSocket>, std::string name);
 	bool RemovePlayer();
 
 	void receiveMessages();

@@ -14,7 +14,7 @@ class Player
 {
 private:
 	std::string m_name;
-	sf::TcpSocket m_socket;
+	std::shared_ptr<sf::TcpSocket> m_socket;
 	int m_clientId;
 
 	std::shared_ptr<Transform> m_transform;
@@ -23,4 +23,7 @@ public:
 
 	Player();
 	~Player();
+
+	void SetSocket(std::shared_ptr<sf::TcpSocket> s);
+	void SetName(std::string n);
 };

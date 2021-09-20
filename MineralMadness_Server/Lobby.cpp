@@ -20,9 +20,12 @@ bool Lobby::RestartGame()
 	return false;
 }
 
-bool Lobby::AddPlayer(sf::TcpSocket socket)
+bool Lobby::AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name)
 {
-	//m_lobbyPlayers.push_back(new )
+	std::shared_ptr<Player> player(new Player());
+	player->SetSocket(socket);
+
+	m_lobbyPlayers->push_back(player);
 	return false;
 }
 
@@ -34,7 +37,7 @@ bool Lobby::RemovePlayer()
 void Lobby::receiveMessages()
 {
 	ThreadPool* tp = ThreadPool::getInstance();
-	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 	{
 		tp->queue([this, i] {
 			sf::Packet packet;
