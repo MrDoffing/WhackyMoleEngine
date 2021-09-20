@@ -3,6 +3,10 @@
 
 Text::Text() noexcept
 {
+	m_text = L"Text holder";
+	m_color = 0xffffff;
+	m_opacity = 1.0f;
+	this->createBrush(m_color, m_opacity);
 }
 
 //Text::Text(D2D1_RECT_F textPosition, TextFormat* textFormat, std::wstring text) noexcept
@@ -21,20 +25,25 @@ void Text::changeText(std::wstring text)
 	this->m_text = text;
 }
 
-void Text::changeTextBox(D2D1_RECT_F position)
+void Text::changePosition(D2D1_RECT_F position)
 {
 	m_position = position;
 }
 
-void Text::changeTextColor(UINT32 hexColor, float opacity)
+void Text::changeColor(UINT32 hexColor, float opacity)
 {
 	m_color = hexColor;
 	m_opacity = opacity;
 }
 
+void Text::changeFormat(IDWriteTextFormat* format)
+{
+	m_format = format;
+}
+
 // Sometimes it is good to be able to get the textBox,
 // in case you want to create objects relative to it.
-D2D1_RECT_F Text::getTextBox() const
+D2D1_RECT_F Text::getPosition() const
 {
 	return m_position;
 }

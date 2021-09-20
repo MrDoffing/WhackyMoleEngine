@@ -8,21 +8,22 @@
 class Text : public UIComponent 
 {
 private:
-	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
+	std::wstring m_text;
+	D2D1_RECT_F m_position;
 	UINT32 m_color;
 	float m_opacity;
-	D2D1_RECT_F m_position;
-	std::wstring m_text;
+	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 public:
 	Text() noexcept;
 	//Text(D2D1_RECT_F textPosition, TextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);
-	void changeTextBox(D2D1_RECT_F position);
-	void changeTextColor(UINT32 hexColor, float opacity);
+	void changePosition(D2D1_RECT_F position);
+	void changeColor(UINT32 hexColor, float opacity);
+	void changeFormat(IDWriteTextFormat* format);
 
-	D2D1_RECT_F getTextBox() const;
+	D2D1_RECT_F getPosition() const;
 
 	void update() override;
 	void render() override;

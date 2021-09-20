@@ -44,6 +44,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
+
 	createDepthStencilStates();
 
 	// set viewport
@@ -213,11 +215,13 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 	{
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
 	}
-
-	//Send out as an event for the 2D renderer
-	Delegate2DRenderTargetEvent event;
-	event.m_2DrenderTarget = m_2DrenderTarget;
-	event.dispatch();
+	else 
+{
+		//Send out as an event for the 2D renderer
+		Delegate2DRenderTargetEvent event;
+		event.m_2DrenderTarget = m_2DrenderTarget;
+		event.dispatch();
+	}
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
@@ -450,6 +454,7 @@ void Graphics::initilize(HWND handle)
 {
 	m_handlePtr = handle;
 
+	create2DFactory();
 	createDirect3DContext(handle);
 
 	initImGui(handle);
@@ -457,7 +462,6 @@ void Graphics::initilize(HWND handle)
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 
-	create2DFactory();
 	createTextFactory();
 	createResources();
 }

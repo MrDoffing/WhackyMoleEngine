@@ -31,7 +31,7 @@ Checkbox::Checkbox(D2D1_RECT_F boxPosition, std::wstring text, UINT32 checkHexCo
 	this->m_interactBox = boxPosition;
 
 	this->m_text->changeText(text);
-	this->m_text->changeTextBox(D2D1::RectF(
+	this->m_text->changePosition(D2D1::RectF(
 		boxPosition.left - 100.0f,
 		boxPosition.top,
 		boxPosition.left - textPadding,

@@ -28,7 +28,7 @@ Button::Button(D2D1_RECT_F buttonPosition, std::wstring text, UINT32 hexColor, f
 	this->m_textPadding = textPadding;
 
 	this->m_text->changeText(text);
-	this->m_text->changeTextBox(D2D1::RectF(
+	this->m_text->changePosition(D2D1::RectF(
 			buttonPosition.left + textPadding, 
 			buttonPosition.top - textPadding, 
 			buttonPosition.right - textPadding, 

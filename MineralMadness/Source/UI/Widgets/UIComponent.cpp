@@ -3,7 +3,11 @@
 
 void UIComponent::createBrush(UINT32 hexColor, float opacity)
 {
-	m_renderTarget->CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity),&m_brush);
+	HRESULT check = m_renderTarget->CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity), &m_brush);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(UIComponent::createBrush) Failed using the renderTarget to create a brush!\n", check);
+	}
 }
 
 void UIComponent::updateBrush(UINT32 hexColor, float opacity)
@@ -52,6 +56,4 @@ UIComponent::UIComponent() noexcept
 	m_windowHeight = 0u;
 	m_mouseX = 0u;
 	m_mouseY = 0u;
-
-	this->createBrush(0xff9900, 1.0f);
 }
