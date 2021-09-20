@@ -167,6 +167,8 @@ private:
 	std::shared_ptr<ScrollingBuffer> m_vramBuffer;
 	std::shared_ptr<ScrollingBuffer> m_ramPageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_ramUsageBuffer;
+	std::shared_ptr<ScrollingBuffer> m_cpuUsageBuffer;
+	std::shared_ptr<ScrollingBuffer> m_gpuUsageBuffer;
 
 	float m_vramUsage = 0.0f;
 	float m_ramPageUsage = 0.0f;
@@ -184,6 +186,9 @@ private:
 	RecordingCollection m_collection = RecordingCollection("PROGRAM");
 
 	std::vector<std::string> getPathFromQueue();
+
+	void plotMemory(float timeShown);
+	void plotCpuAndGpu(float timeShown);
 
 	Profiler();
 

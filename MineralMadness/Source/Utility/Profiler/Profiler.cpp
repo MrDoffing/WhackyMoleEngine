@@ -36,9 +36,13 @@ Profiler::Profiler()
 	m_vramBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
 	m_ramPageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
 	m_ramUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
+	m_cpuUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
+	m_gpuUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
 	m_vramBuffer->addPoint(0, 0);
 	m_ramPageBuffer->addPoint(0, 0);
 	m_ramUsageBuffer->addPoint(0, 0);
+	m_cpuUsageBuffer->addPoint(0, 0);
+	m_gpuUsageBuffer->addPoint(0, 0);
 
 	SYSTEM_INFO sysInfo;
 	FILETIME ftime, fsys, fuser;
@@ -54,15 +58,27 @@ Profiler::Profiler()
 
 void Profiler::imgui_profile()
 {
-	if (ImGui::Begin("Profiler"))
+	if (ImGui::Begin("Profiler timings"))
 		m_collection.imgui_profile();
 
-	static float history = 10.0f;
-	ImGui::SliderFloat("History", &history, 1, 30, "%.1f s");
+	ImGui::End();
 
+
+	if (ImGui::Begin("Profiler graphs"))
+	{
+		static float shownTime = 10.0f;
+		ImGui::SliderFloat("Shown Time", &shownTime, 1, 30, "%.1f s");
+
+		plotMemory(shownTime);
+		plotCpuAndGpu(shownTime);
+	}
+	ImGui::End();
+
+}
+
+void Profiler::plotMemory(float timeShown)
+{
 	static float yLimResult = 0.0f;
-
-	min(m_vramBuffer->m_data.size(), history / TIME_REFRESH);
 
 	if (m_refreshTimer == 0.0f)
 	{
@@ -70,33 +86,43 @@ void Profiler::imgui_profile()
 
 		for (int i = 0; i < m_vramBuffer->m_data.size(); i++)
 		{
-			if (m_vramBuffer->m_data[i].x > m_time - history)
+			if (m_vramBuffer->m_data[i].x > m_time - timeShown)
 				yLim = max(yLim, m_vramBuffer->m_data[i].y);
 		}
 		for (int i = 0; i < m_ramPageBuffer->m_data.size(); i++)
 		{
-			if (m_ramPageBuffer->m_data[i].x > m_time - history)
+			if (m_ramPageBuffer->m_data[i].x > m_time - timeShown)
 				yLim = max(yLim, m_ramPageBuffer->m_data[i].y);
 		}
 		for (int i = 0; i < m_ramUsageBuffer->m_data.size(); i++)
 		{
-			if (m_ramUsageBuffer->m_data[i].x > m_time - history)
+			if (m_ramUsageBuffer->m_data[i].x > m_time - timeShown)
 				yLim = max(yLim, m_ramUsageBuffer->m_data[i].y);
 		}
 		yLimResult = yLim + 50.0f;
 	}
 
-	ImPlot::SetNextPlotLimitsX(m_time - history, m_time, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
 	ImPlot::SetNextPlotLimitsY(0, yLimResult, ImGuiCond_Always);
 
-	if (ImPlot::BeginPlot("Memory Usage", "Time", "Usage (MB)", ImVec2(-1, -1))) {
+	if (ImPlot::BeginPlot("Memory Usage", "Time", "Usage (MB)", ImVec2(-1, 200))) {
 		ImPlot::PlotLine("VRAM", &m_vramBuffer->m_data[0].x, &m_vramBuffer->m_data[0].y, m_vramBuffer->m_data.size(), m_vramBuffer->m_offset, 2 * sizeof(float));
-		ImPlot::PlotLine("RAM Page", &m_ramPageBuffer->m_data[0].x, &m_ramPageBuffer->m_data[0].y, m_ramPageBuffer->m_data.size(), m_ramPageBuffer->m_offset, 2 * sizeof(float));
-		ImPlot::PlotLine("RAM usage", &m_ramUsageBuffer->m_data[0].x, &m_ramUsageBuffer->m_data[0].y, m_ramUsageBuffer->m_data.size(), m_ramUsageBuffer->m_offset, 2 * sizeof(float));
+		ImPlot::PlotLine("RAM page", &m_ramPageBuffer->m_data[0].x, &m_ramPageBuffer->m_data[0].y, m_ramPageBuffer->m_data.size(), m_ramPageBuffer->m_offset, 2 * sizeof(float));
+		ImPlot::PlotLine("RAM physical", &m_ramUsageBuffer->m_data[0].x, &m_ramUsageBuffer->m_data[0].y, m_ramUsageBuffer->m_data.size(), m_ramUsageBuffer->m_offset, 2 * sizeof(float));
 		ImPlot::EndPlot();
 	}
+}
 
-	ImGui::End();
+void Profiler::plotCpuAndGpu(float timeShown)
+{
+	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsY(0, 100, ImGuiCond_Always);
+
+	if (ImPlot::BeginPlot("CPU and GPU Usage", "Time", "Usage (%)", ImVec2(-1, 200))) {
+		ImPlot::PlotLine("CPU", &m_cpuUsageBuffer->m_data[0].x, &m_cpuUsageBuffer->m_data[0].y, m_cpuUsageBuffer->m_data.size(), m_cpuUsageBuffer->m_offset, 2 * sizeof(float));
+		ImPlot::PlotLine("GPU", &m_gpuUsageBuffer->m_data[0].x, &m_gpuUsageBuffer->m_data[0].y, m_gpuUsageBuffer->m_data.size(), m_gpuUsageBuffer->m_offset, 2 * sizeof(float));
+		ImPlot::EndPlot();
+	}
 }
 
 std::vector<std::string> Profiler::getPathFromQueue()
@@ -134,7 +160,9 @@ void Profiler::update(double dt)
 		m_ramUsageBuffer->addPoint((float)m_time, m_ramUsage);
 
 		updateCpuUsage();
+		m_cpuUsageBuffer->addPoint((float)m_time, m_cpuUsage);
 		updateGpuUsage();
+		m_gpuUsageBuffer->addPoint((float)m_time, m_gpuUsage);
 	}
 }
 
@@ -200,7 +228,8 @@ void Profiler::updateCpuUsage()
 	m_lastUserCPU = user;
 	m_lastSysCPU = sys;
 
-	std::cout << "CPU usage: " << percent * 100 << "\n";
+	//std::cout << "CPU usage: " << percent * 100 << "\n";
+	m_cpuUsage = (float)percent * 100.0f;
 }
 
 // magic numbers, do not change them
@@ -258,7 +287,8 @@ void Profiler::updateGpuUsage()
 	// print GPU usage every second
 	(*NvAPI_GPU_GetUsages)(gpuHandles[0], gpuUsages);
 	int usage = gpuUsages[3];
-	std::cout << "GPU Usage: " << usage << std::endl;
+	//std::cout << "GPU Usage: " << usage << std::endl;
+	m_gpuUsage = (float)usage;
 }
 
 
