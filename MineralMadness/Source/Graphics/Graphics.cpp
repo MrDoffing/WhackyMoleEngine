@@ -2,6 +2,7 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 #include "Profiler.h"
+#include "Events.h"
 
 Graphics Graphics::m_this;
 
