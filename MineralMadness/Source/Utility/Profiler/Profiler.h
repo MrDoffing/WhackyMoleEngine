@@ -1,9 +1,9 @@
 #pragma once
 
-class Profiler 
+class Profiler
 {
 private:
-	class Recording 
+	class Recording
 	{
 	private:
 		size_t m_count = 0;
@@ -16,57 +16,57 @@ private:
 		std::string getID() const { return m_identifier; }
 		LONGLONG getElapsedMicroseconds() const { return m_elapsed; }
 		LONGLONG getElapsedMilliseconds() const { return m_elapsed / 1000; }
-		std::string toString() 
+		std::string toString()
 		{
 			LONGLONG t = m_elapsed;
-			if (t < 1000) 
+			if (t < 1000)
 			{
 				return std::to_string(t) + " us";
 			}
-			else if (t < 1000000) 
+			else if (t < 1000000)
 			{
 				LONGLONG ms = t / 1000, msRest = t / 10 - ms * 100;
 				return std::to_string(ms) + "." + std::to_string(msRest) + " ms";
 			}
-			else 
+			else
 			{
 				LONGLONG s = t / 1000000, sRest = t / 10000 - s * 100;
 				return std::to_string(s) + "." + std::to_string(sRest) + " s";
 			}
 		}
-		void append(LONGLONG elapsed) 
+		void append(LONGLONG elapsed)
 		{
 			m_accumulation += elapsed;
 			m_count++;
 		}
-		void refresh() 
+		void refresh()
 		{
-			if (m_count > 0) 
+			if (m_count > 0)
 			{
 				m_elapsed = m_accumulation / m_count;
 				m_accumulation = 0;
 				m_count = 0;
 			}
 		}
-		Recording(std::string identifier, LONGLONG elapsed) 
+		Recording(std::string identifier, LONGLONG elapsed)
 		{
 			m_identifier = identifier, m_elapsed = elapsed;
 		}
 	};
-	class RecordingCollection : public Recording 
+	class RecordingCollection : public Recording
 	{
 	private:
 		std::vector<RecordingCollection> m_recordings;
 
 	public:
 		void clear() { m_recordings.clear(); }
-		void add(std::vector<std::string>& path, const Recording& recording) 
+		void add(std::vector<std::string>& path, const Recording& recording)
 		{
-			if (path.size() == 0) 
+			if (path.size() == 0)
 			{
-				for (size_t i = 0; i < m_recordings.size(); i++) 
+				for (size_t i = 0; i < m_recordings.size(); i++)
 				{
-					if (m_recordings[i].getID() == recording.getID()) 
+					if (m_recordings[i].getID() == recording.getID())
 					{
 						m_recordings[i].append(recording.getElapsedMicroseconds());
 						return;
@@ -74,11 +74,11 @@ private:
 				}
 				m_recordings.push_back(RecordingCollection(recording));
 			}
-			else 
+			else
 			{
-				for (size_t i = 0; i < m_recordings.size(); i++) 
+				for (size_t i = 0; i < m_recordings.size(); i++)
 				{
-					if (m_recordings[i].getID() == path.back()) 
+					if (m_recordings[i].getID() == path.back())
 					{
 						path.pop_back();
 						m_recordings[i].add(path, recording);
@@ -87,20 +87,20 @@ private:
 				}
 			}
 		}
-		void refresh() 
+		void refresh()
 		{
 			Recording::refresh();
 			for (size_t i = 0; i < m_recordings.size(); i++)
 				m_recordings[i].refresh();
 		}
-		void imgui_profile() 
+		void imgui_profile()
 		{
 			ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_None;
 			if (m_recordings.size() == 0)
 				flags |= ImGuiTreeNodeFlags_Leaf;
 			std::string str = "";
 			str += getID() + "(" + toString() + ")";
-			if (ImGui::TreeNodeEx(this, flags, str.c_str())) 
+			if (ImGui::TreeNodeEx(this, flags, str.c_str()))
 			{
 				for (size_t i = 0; i < m_recordings.size(); i++)
 					m_recordings[i].imgui_profile();
@@ -111,22 +111,22 @@ private:
 		RecordingCollection(const Recording& recording) : Recording(recording) {}
 	};
 
-	struct TimeStamp 
+	struct TimeStamp
 	{
 		std::string m_identifier;
 		LARGE_INTEGER m_stamp;
-		void queryTime() 
-		{ 
-			QueryPerformanceCounter(&m_stamp); 
+		void queryTime()
+		{
+			QueryPerformanceCounter(&m_stamp);
 		}
-		LONGLONG getElapsedMicroseconds(LARGE_INTEGER frequency) 
+		LONGLONG getElapsedMicroseconds(LARGE_INTEGER frequency)
 		{
 			LARGE_INTEGER end;
 			QueryPerformanceCounter(&end);
 			LONGLONG elapsedMicro = (end.QuadPart - m_stamp.QuadPart) * 1000000;
 			return elapsedMicro / frequency.QuadPart;
 		}
-		Recording record(LARGE_INTEGER frequency) 
+		Recording record(LARGE_INTEGER frequency)
 		{
 			return Recording(m_identifier, getElapsedMicroseconds(frequency));
 		}
@@ -134,28 +134,27 @@ private:
 	};
 
 	struct ScrollingBuffer {
-		int MaxSize;
-		int Offset;
-		ImVector<ImVec2> Data;
-		ScrollingBuffer(int max_size = 10000) {
-			MaxSize = max_size;
-			Offset = 0;
-			Data.reserve(MaxSize);
+		int m_maxSize;
+		int m_offset;
+		ImVector<ImVec2> m_data;
+		ScrollingBuffer(int max_size = 1000) {
+			m_maxSize = max_size;
+			m_offset = 0;
+			m_data.reserve(m_maxSize);
 		}
-		void AddPoint(float x, float y) {
-			if (Data.size() < MaxSize)
-				Data.push_back(ImVec2(x, y));
-			else {
-				Data[Offset] = ImVec2(x, y);
-				Offset = (Offset + 1) % MaxSize;
+		void addPoint(float x, float y)
+		{
+			if (m_data.size() < m_maxSize)
+			{
+				m_data.push_back(ImVec2(x, y));
+			}
+			else
+			{
+				m_data[m_offset] = ImVec2(x, y);
+				m_offset = (m_offset + 1) % m_maxSize;
 			}
 		}
-		void Erase() {
-			if (Data.size() > 0) {
-				Data.shrink(0);
-				Offset = 0;
-			}
-		}
+
 	};
 
 	static Profiler m_this;
@@ -172,6 +171,12 @@ private:
 	float m_vramUsage = 0.0f;
 	float m_ramPageUsage = 0.0f;
 	float m_ramUsage = 0.0f;
+	float m_gpuUsage = 0.0f;
+	float m_cpuUsage = 0.0f;
+
+	ULARGE_INTEGER m_lastCPU, m_lastSysCPU, m_lastUserCPU;
+	int m_numProcessors;
+	HANDLE m_currentProcess;
 
 	LARGE_INTEGER m_frequency;
 	std::list<TimeStamp> m_queue;
@@ -192,6 +197,8 @@ public:
 
 	void updateRamUsage();
 	void updateVramUsage();
+	void updateCpuUsage(); //Very questionable function
+	void updateGpuUsage(); //Very questionable function
 
 	void imgui_profile();
 };
