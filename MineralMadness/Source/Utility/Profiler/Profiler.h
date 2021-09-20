@@ -133,14 +133,45 @@ private:
 		TimeStamp(std::string identifier = "") { m_identifier = identifier; }
 	};
 
+	struct ScrollingBuffer {
+		int MaxSize;
+		int Offset;
+		ImVector<ImVec2> Data;
+		ScrollingBuffer(int max_size = 10000) {
+			MaxSize = max_size;
+			Offset = 0;
+			Data.reserve(MaxSize);
+		}
+		void AddPoint(float x, float y) {
+			if (Data.size() < MaxSize)
+				Data.push_back(ImVec2(x, y));
+			else {
+				Data[Offset] = ImVec2(x, y);
+				Offset = (Offset + 1) % MaxSize;
+			}
+		}
+		void Erase() {
+			if (Data.size() > 0) {
+				Data.shrink(0);
+				Offset = 0;
+			}
+		}
+	};
+
 	static Profiler m_this;
 
-	const double TIME_REFRESH = 1.; // refresh every second
-	double m_time = 0.;
+	const double TIME_REFRESH = 0.5; // Interval between refreshes in seconds
+	double m_time = 0.0;
+	double m_refreshTimer = 0.0;
+	double m_dt = 0.0;
+
+	std::shared_ptr<ScrollingBuffer> m_vramBuffer;
+	std::shared_ptr<ScrollingBuffer> m_ramPageBuffer;
+	std::shared_ptr<ScrollingBuffer> m_ramUsageBuffer;
 
 	float m_vramUsage = 0.0f;
-	float m_pageUsage = 0.0f;
-	float m_workingRamUsage = 0.0f;
+	float m_ramPageUsage = 0.0f;
+	float m_ramUsage = 0.0f;
 
 	LARGE_INTEGER m_frequency;
 	std::list<TimeStamp> m_queue;

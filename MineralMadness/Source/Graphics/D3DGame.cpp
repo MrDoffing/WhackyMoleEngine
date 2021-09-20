@@ -105,6 +105,7 @@ int D3DGame::run()
 
 			AudioController::getInstance()->update(dt);
 			IO::get()->update();
+			Profiler::getInstance()->update(dt);
 
 			/* -- Update -- */
 

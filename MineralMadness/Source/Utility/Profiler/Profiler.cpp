@@ -9,15 +9,15 @@
 
 Profiler Profiler::m_this;
 
-void Profiler::start(std::string identifier) 
+void Profiler::start(std::string identifier)
 {
 	m_this.m_queue.push_back(TimeStamp(identifier));
 	m_this.m_queue.back().queryTime();
 }
 
-void Profiler::stop() 
+void Profiler::stop()
 {
-	if (m_this.m_queue.size() == 0) 
+	if (m_this.m_queue.size() == 0)
 	{
 		ErrorLogger::logWarning("(Profiler::stop) Failed recording time: Queue empty!");
 		return;
@@ -29,49 +29,71 @@ void Profiler::stop()
 	m_this.m_collection.add(path, rec);
 }
 
-Profiler::Profiler() 
-{ 
+Profiler::Profiler()
+{
 	QueryPerformanceFrequency(&m_frequency);
+	m_vramBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
+	m_ramPageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
+	m_ramUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
+	m_vramBuffer->AddPoint(0, 0);
+	m_ramPageBuffer->AddPoint(0, 0);
+	m_ramUsageBuffer->AddPoint(0, 0);
 }
 
-void Profiler::imgui_profile() 
+void Profiler::imgui_profile()
 {
 	if (ImGui::Begin("Profiler"))
 		m_collection.imgui_profile();
 
-	static float xs[1001], ys[1001], ys1[1001], ys2[1001], ys3[1001], ys4[1001];
-	srand(0);
-	for (int i = 0; i < 1001; ++i) {
-		xs[i] = i * 0.001f;
-		ys[i] = 0.25f + 0.25f * sinf(25 * xs[i]) * sinf(5 * xs[i]);
-		ys1[i] = ys[i];
-		ys2[i] = ys[i];
-		ys3[i] = 0.75f + 0.2f * sinf(25 * xs[i]);
-		ys4[i] = 0.75f + 0.1f * cosf(25 * xs[i]);
-	}
-	static float alpha = 0.25f;
-	ImGui::DragFloat("Alpha", &alpha, 0.01f, 0, 1);
+	static float history = 10.0f;
+	ImGui::SliderFloat("History", &history, 1, 30, "%.1f s");
+	
+	static float yLimResult = 0.0f;
 
-	if (ImPlot::BeginPlot("Shaded Plots", "X-Axis", "Y-Axis")) {
-		ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, alpha);
-		ImPlot::PlotShaded("Uncertain Data", xs, ys1, ys2, 1001);
-		ImPlot::PlotLine("Uncertain Data", xs, ys, 1001);
-		ImPlot::PlotShaded("Overlapping", xs, ys3, ys4, 1001);
-		ImPlot::PlotLine("Overlapping", xs, ys3, 1001);
-		ImPlot::PlotLine("Overlapping", xs, ys4, 1001);
-		ImPlot::PopStyleVar();
+	min(m_vramBuffer->Data.size(), history / TIME_REFRESH);
+
+	if (m_refreshTimer == 0.0f)
+	{
+		float yLim = 0.0f;
+
+		for (int i = 0; i < m_vramBuffer->Data.size(); i++)
+		{
+			if (m_vramBuffer->Data[i].x > m_time - history)
+				yLim = max(yLim, m_vramBuffer->Data[i].y);
+		}
+		for (int i = 0; i < m_ramPageBuffer->Data.size(); i++)
+		{
+			if (m_ramPageBuffer->Data[i].x > m_time - history)
+				yLim = max(yLim, m_ramPageBuffer->Data[i].y);
+		}
+		for (int i = 0; i < m_ramUsageBuffer->Data.size(); i++)
+		{
+			if (m_ramUsageBuffer->Data[i].x > m_time - history)
+				yLim = max(yLim, m_ramUsageBuffer->Data[i].y);
+		}
+		yLimResult = yLim + 50.0f;
+	}
+
+	ImPlot::SetNextPlotLimitsX(m_time - history, m_time, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsY(0, yLimResult, ImGuiCond_Always);
+
+
+	if (ImPlot::BeginPlot("Memory Usage", "Time", "Usage (MB)", ImVec2(-1, -1))) {
+		ImPlot::PlotLine("VRAM", &m_vramBuffer->Data[0].x, &m_vramBuffer->Data[0].y, m_vramBuffer->Data.size(), m_vramBuffer->Offset, 2 * sizeof(float));
+		ImPlot::PlotLine("RAM Page", &m_ramPageBuffer->Data[0].x, &m_ramPageBuffer->Data[0].y, m_ramPageBuffer->Data.size(), m_ramPageBuffer->Offset, 2 * sizeof(float));
+		ImPlot::PlotLine("RAM usage", &m_ramUsageBuffer->Data[0].x, &m_ramUsageBuffer->Data[0].y, m_ramUsageBuffer->Data.size(), m_ramUsageBuffer->Offset, 2 * sizeof(float));
 		ImPlot::EndPlot();
 	}
-	
+
 	ImGui::End();
 }
 
-std::vector<std::string> Profiler::getPathFromQueue() 
+std::vector<std::string> Profiler::getPathFromQueue()
 {
 	std::vector<std::string> path;
 	path.resize(m_queue.size());
 	std::list<TimeStamp>::iterator it = m_queue.begin();
-	for (int i = (int)m_queue.size()-1; i >= 0; i--) 
+	for (int i = (int)m_queue.size() - 1; i >= 0; i--)
 	{
 		path[i] = it->m_identifier;
 		it++;
@@ -79,21 +101,27 @@ std::vector<std::string> Profiler::getPathFromQueue()
 	return path;
 }
 
-Profiler* Profiler::getInstance() 
-{ 
-	return &m_this; 
+Profiler* Profiler::getInstance()
+{
+	return &m_this;
 }
 
-void Profiler::update(double dt) 
+void Profiler::update(double dt)
 {
 	m_time += dt;
-	size_t iter = (size_t)(m_time / TIME_REFRESH);
-	m_time -= TIME_REFRESH * iter;
-	if (iter)
+	m_refreshTimer += dt;
+	m_dt = dt;
+
+	if (m_refreshTimer > TIME_REFRESH)
 	{
+		m_refreshTimer = 0.0;
 		m_collection.refresh();
 		updateVramUsage();
+		m_vramBuffer->AddPoint((float)m_time, m_vramUsage);
 		updateRamUsage();
+		m_ramPageBuffer->AddPoint((float)m_time, m_ramPageUsage);
+		m_ramUsageBuffer->AddPoint((float)m_time, m_ramUsage);
+
 	}
 }
 
@@ -102,8 +130,8 @@ void Profiler::updateRamUsage()
 	PROCESS_MEMORY_COUNTERS pmc;
 	if (K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
 	{
-		m_pageUsage = float(pmc.PagefileUsage / 1024.0 / 1024.0); //MiB
-		m_workingRamUsage = float(pmc.WorkingSetSize / 1024.0 / 1024.0); //MiB
+		m_ramPageUsage = float(pmc.PagefileUsage / 1024.0 / 1024.0);
+		m_ramUsage = float(pmc.WorkingSetSize / 1024.0 / 1024.0);
 	}
 }
 
