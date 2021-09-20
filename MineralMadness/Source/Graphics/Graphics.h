@@ -51,7 +51,7 @@ private: // --- PRIVATE VARIABLES ---
 	bool m_updatePipelineStates = true;
 	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
 	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
-	std::vector<std::shared_ptr<PipelineInstance>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
 
 	// Deferred Rendering
 	ShaderSet m_shader_deferred;
@@ -90,8 +90,9 @@ private:
 
 	/* Helper functions for drawing */
 	void drawDeferredStepTwo();
-	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances);
-	void filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances);
+	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
 	// --- Rendering Setup ---
@@ -163,11 +164,11 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	// Rendering
 	/* Push draw instance to rendering system as shadow */
-	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstance>& instance);
+	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as opaque */
-	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstance>& instance);
+	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as alpha */
-	void pushPipelineInstance_Alpha(std::shared_ptr<SortablePipelineInstance>& instance);
+	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);

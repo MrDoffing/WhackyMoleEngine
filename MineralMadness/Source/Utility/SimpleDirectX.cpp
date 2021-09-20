@@ -3,14 +3,14 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
-ID3D11Device* GetDevice() 
-{ 
-	return Graphics::getDevice(); 
+ID3D11Device* GetDevice()
+{
+	return Graphics::getDevice();
 }
 
-ID3D11DeviceContext* GetDeviceContext() 
-{ 
-	return Graphics::getDeviceContext(); 
+ID3D11DeviceContext* GetDeviceContext()
+{
+	return Graphics::getDeviceContext();
 }
 
 std::string toString(LPCWSTR LPCWstring)
@@ -30,14 +30,14 @@ std::string toString(LPCWSTR LPCWstring)
 
 bool CreateShaderResourceView(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& SRV, const Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D)
 {
-	if (tex2D.Get() == nullptr) 
+	if (tex2D.Get() == nullptr)
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateShaderResourceView) Tried creating SRV from NULL Texture2D!");
 		return false; // Texture2D is NULL
 	}
 	D3D11_TEXTURE2D_DESC descTex;
 	tex2D.Get()->GetDesc(&descTex);
-	if (!(descTex.BindFlags & D3D11_BIND_SHADER_RESOURCE)) 
+	if (!(descTex.BindFlags & D3D11_BIND_SHADER_RESOURCE))
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateShaderResourceView) Tried creating SRV from Texture2D not set with 'D3D11_BIND_SHADER_RESOURCE'!");
 		return false; // doesn't have bind flag 'D3D11_BIND_SHADER_RESOURCE
@@ -52,7 +52,7 @@ bool CreateShaderResourceView(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& 
 	srvDesc.Texture2D.MostDetailedMip = 0;
 	HRESULT srvHR = GetDevice()->CreateShaderResourceView(
 		tex2D.Get(), &srvDesc, SRV.ReleaseAndGetAddressOf());
-	if (FAILED(srvHR)) 
+	if (FAILED(srvHR))
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateShaderResourceView) Failed creating SRV!", srvHR);
 		return false;
@@ -63,14 +63,14 @@ bool CreateShaderResourceView(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& 
 
 bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV, const Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D)
 {
-	if (tex2D.Get() == nullptr) 
+	if (tex2D.Get() == nullptr)
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateRenderTargetView) Tried creating SRV from NULL Texture2D!");
 		return false; // Texture2D is NULL
 	}
 	D3D11_TEXTURE2D_DESC descTex;
 	tex2D.Get()->GetDesc(&descTex);
-	if (!(descTex.BindFlags & D3D11_BIND_RENDER_TARGET)) 
+	if (!(descTex.BindFlags & D3D11_BIND_RENDER_TARGET))
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateRenderTargetView) Tried creating SRV from Texture2D not set with 'D3D11_BIND_RENDER_TARGET'!");
 		return false; // doesn't have bind flag 'D3D11_BIND_SHADER_RESOURCE
@@ -83,7 +83,7 @@ bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV,
 	rtvDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
 	HRESULT srvHR = GetDevice()->CreateRenderTargetView(
 		tex2D.Get(), &rtvDesc, RTV.ReleaseAndGetAddressOf());
-	if (FAILED(srvHR)) 
+	if (FAILED(srvHR))
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateRenderTargetView) Failed creating RTV!", srvHR);
 		return false;
@@ -108,7 +108,7 @@ bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XM
 	descTex.SampleDesc.Count = 1;
 	descTex.SampleDesc.Quality = 0;
 	HRESULT res = GetDevice()->CreateTexture2D(&descTex, 0, tex2D.ReleaseAndGetAddressOf());
-	if (FAILED(res)) 
+	if (FAILED(res))
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateTexture2D) Failed creating Texture2D!", res);
 		return false;
@@ -134,13 +134,13 @@ HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, L
 		blob.GetAddressOf(),						// double pointer to ID3DBlob
 		&errorBlob								  // pointer for Error Blob messages.
 	);
-	if (FAILED(result)) 
+	if (FAILED(result))
 	{
 		// compilation failed
 		ErrorLogger::messageBox(
 			result, "Failed compiling vertex shader with name: " + toString(filename) +
 			"\nPotential solution is to set shader function name to 'main'");
-		if (errorBlob) 
+		if (errorBlob)
 		{
 			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
 			// release "reference" to errorBlob interface object
@@ -168,13 +168,13 @@ HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shade
 	HRESULT result = D3DCompileFromFile(
 		filename, nullptr, nullptr, entryPoint.c_str(), "gs_5_0", D3DCOMPILE_DEBUG, 0, &pGS, &errorBlob);
 
-	if (FAILED(result)) 
+	if (FAILED(result))
 	{
 		// compilation failed
 		ErrorLogger::messageBox(
 			result, "Failed compiling geometry shader with name: " + toString(filename) +
 			"\nPotential solution is to set shader function name to 'main'");
-		if (errorBlob) 
+		if (errorBlob)
 		{
 			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
 			// release "reference" to errorBlob interface object
@@ -212,13 +212,13 @@ HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, 
 		&errorBlob								  // pointer for Error Blob messages.
 	);
 
-	if (FAILED(result)) 
+	if (FAILED(result))
 	{
 		// compilation failed
 		ErrorLogger::messageBox(
 			result, "Failed compiling fragment shader with name: " + toString(filename) +
 			"\nPotential solution is to set shader function name to 'main'");
-		if (errorBlob) 
+		if (errorBlob)
 		{
 			OutputDebugStringA((char*)errorBlob->GetBufferPointer());
 			// release "reference" to errorBlob interface object
@@ -238,4 +238,58 @@ HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, 
 	// we do not need anymore this COM object, so we release it.
 	pPS->Release();
 	return result;
+}
+
+bool IndexBuffer::createBuffer()
+{
+	size_t size = std::vector<UINT>::size();
+	m_bufferElementCount = size;
+
+	Microsoft::WRL::ComPtr<ID3D11Buffer>::Reset();
+	if (size > 0)
+	{
+		return CreateIndexBuffer(*this, m_buffUsage, std::vector<UINT>::data(), size);
+	}
+	return true;
+}
+
+bool IndexBuffer::init(D3D11_USAGE usage)
+{
+	m_buffUsage = usage;
+	return createBuffer();
+}
+
+size_t IndexBuffer::getBufferElementCount() const
+{
+	return m_bufferElementCount;
+}
+
+DXGI_FORMAT IndexBuffer::getFormat() const
+{
+	return m_format;
+}
+
+void IndexBuffer::updateBuffer()
+{
+	if (m_buffUsage == D3D11_USAGE_IMMUTABLE)
+		createBuffer();
+	else
+	{
+		if (std::vector<UINT>::size() != m_bufferElementCount)
+			createBuffer();
+		else if (m_bufferElementCount != 0)
+		{
+			GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<UINT>::data(), 0, 0);
+		}
+	}
+}
+
+void IndexBuffer::bind()
+{
+	GetDeviceContext()->IASetIndexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), m_format, 0);
+}
+
+void IndexBuffer::drawCall()
+{
+	GetDeviceContext()->DrawIndexed(std::vector<UINT>::size(), 0, 0);
 }

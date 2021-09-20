@@ -34,4 +34,5 @@ void SceneManager::draw()
 
 void SceneManager::load(std::string sceneName)
 {
+
 }
