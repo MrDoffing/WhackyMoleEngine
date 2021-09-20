@@ -4,7 +4,6 @@
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
 #include "Camera.h"
-#include "..\Utility\Event\Events.h"
 
 
 #define CAMERA_COUNT 8
