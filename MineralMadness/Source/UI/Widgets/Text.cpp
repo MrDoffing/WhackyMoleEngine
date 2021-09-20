@@ -1,14 +1,18 @@
 #include "pch.h"
 #include "Text.h"
 
-Text::Text(D2D1_RECT_F textPosition, std::shared_ptr<IDWriteTextFormat> textFormat, std::wstring text) noexcept
+Text::Text() noexcept
 {
-	this->m_textFormat = textFormat;
-	this->m_textBox = textPosition;
-	this->m_text = text;
-	this->m_textColor = 0xffffff;
-	this->m_textOpacity = 1.0f;
 }
+
+//Text::Text(D2D1_RECT_F textPosition, TextFormat* textFormat, std::wstring text) noexcept
+//{
+//	m_format = textFormat->GetFormat();
+//	m_position = textPosition;
+//	m_text = text;
+//	m_color = 0xffffff;
+//	m_opacity = 1.0f;
+//}
 
 // For changing the text,
 // useful in case you wanted to change the text after interacting with something.
@@ -19,20 +23,20 @@ void Text::changeText(std::wstring text)
 
 void Text::changeTextBox(D2D1_RECT_F position)
 {
-	this->m_textBox = position;
+	m_position = position;
 }
 
 void Text::changeTextColor(UINT32 hexColor, float opacity)
 {
-	this->m_textColor = hexColor;
-	this->m_textOpacity = opacity;
+	m_color = hexColor;
+	m_opacity = opacity;
 }
 
 // Sometimes it is good to be able to get the textBox,
 // in case you want to create objects relative to it.
 D2D1_RECT_F Text::getTextBox() const
 {
-	return m_textBox;
+	return m_position;
 }
 
 // For now we currently do not have scalable UI,
@@ -49,12 +53,12 @@ void Text::update()
 void Text::render()
 {
 	this->beginFrame();
-	this->updateBrush(m_textColor, m_textOpacity);
+	this->updateBrush(m_color, m_opacity);
 	m_renderTarget.Get()->DrawTextW(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
-		this->m_textFormat.get(),
-		this->m_textBox,
+		this->m_format.Get(),
+		this->m_position,
 		this->m_brush.Get()
 	);
 	this->endFrame();
@@ -89,14 +93,21 @@ std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
 	return FilePath;
 }
 
+void TextFormat::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (DelegateTextFactoryEvent::getEventID() == id)
+	{
+		const DelegateTextFactoryEvent* v = static_cast<const DelegateTextFactoryEvent*>(e);
+		this->m_textFactory = v->m_textFactory;
+	}
+}
+
 // The constructor both fetches the fonts and saves the format,
 // For now it also holds the text factory as it will be the only one using it.
 // But this will be moved away later.
 TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size) noexcept
 {
-	// Creating the text factory
-	//DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), m_textFactory);
-
 	// Fetching fonts and creating format
 	if(fetchFont(fontFile)) {
 	m_textFactory->GetSystemFontCollection(&m_fontCollection, false);
@@ -116,7 +127,7 @@ TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size)
 }
 
 // To be able to reuse the format
-IDWriteTextFormat* TextFormat::GetTextFormat()
+IDWriteTextFormat* TextFormat::GetFormat()
 {
 	return this->m_textFormat.Get();
 }

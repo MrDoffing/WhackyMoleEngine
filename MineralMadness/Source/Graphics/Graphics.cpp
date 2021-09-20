@@ -458,6 +458,7 @@ void Graphics::initilize(HWND handle)
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 
 	create2DFactory();
+	createTextFactory();
 	createResources();
 }
 
@@ -912,6 +913,20 @@ void Graphics::create2DFactory()
 	//Send out as an event for the 2D renderer
 	Delegate2DFactoryEvent event;
 	event.m_2Dfactory = m_2Dfactory;
+	event.dispatch();
+}
+
+void Graphics::createTextFactory()
+{
+	HRESULT check = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::createTextFactory) Failed creating the text factory!\n", check);
+	}
+
+	//Send out as an event for the 2D renderer
+	DelegateTextFactoryEvent event;
+	event.m_textFactory = m_textFactory;
 	event.dispatch();
 }
 

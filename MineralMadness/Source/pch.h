@@ -34,6 +34,7 @@
 #include <WRL/client.h>
 
 #pragma comment(lib, "d2d1")
+#pragma comment(lib, "Dwrite")
 
 #include "_SimpleMath.h"
 /*

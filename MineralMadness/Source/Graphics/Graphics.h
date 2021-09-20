@@ -61,6 +61,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
 	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
+	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
@@ -91,6 +92,7 @@ private:
 	void create2DRenderTarget(IDXGISwapChain* swapChain);
 	void createDepthStencilStates();
 	void create2DFactory();
+	void createTextFactory();
 	void createResources();
 
 	void initImGui(HWND handle);

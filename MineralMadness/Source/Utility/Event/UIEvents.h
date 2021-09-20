@@ -19,3 +19,8 @@ struct Delegate2DRenderTargetEvent : TypedEvent<Delegate2DRenderTargetEvent>
 {
 	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
 };
+
+struct DelegateTextFactoryEvent : TypedEvent<DelegateTextFactoryEvent>
+{
+	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
+};
