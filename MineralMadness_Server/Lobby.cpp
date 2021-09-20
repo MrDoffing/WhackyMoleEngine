@@ -2,7 +2,7 @@
 
 Lobby::Lobby()
 {
-
+	m_game = std::shared_ptr<Game>();
 }
 
 Lobby::~Lobby()
@@ -22,16 +22,29 @@ bool Lobby::RestartGame()
 
 bool Lobby::AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name)
 {
-	std::shared_ptr<Player> player(new Player());
-	player->SetSocket(socket);
+	std::shared_ptr<Player> player(new Player(socket, name));
 
 	m_lobbyPlayers->push_back(player);
+
 	return false;
 }
 
-bool Lobby::RemovePlayer()
+bool Lobby::RemovePlayer(std::shared_ptr<sf::TcpSocket> socket)
 {
-	return false;
+	bool result = false;
+	int nrOfPlayers = m_lobbyPlayers->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_lobbyPlayers->at(i)->GetSocket() == socket)
+		{
+			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+			result = true;
+			break;
+		}
+	}
+
+	return result;
 }
 
 void Lobby::receiveMessages()
@@ -48,12 +61,49 @@ void Lobby::receiveMessages()
 	}
 }
 
-std::shared_ptr<Player> Lobby::GetPlayer(sf::TcpSocket)
+std::shared_ptr<Player> Lobby::GetPlayer(std::shared_ptr<sf::TcpSocket> socket) const
 {
-	return std::shared_ptr<Player>();
+	std::shared_ptr<Player> player(new Player());
+	int nrOfPlayers = m_lobbyPlayers->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_lobbyPlayers->at(i)->GetSocket() == socket)
+		{
+			player = m_lobbyPlayers->at(i);
+			break;
+		}
+	}
+
+	return player;
 }
 
-std::shared_ptr<Player> Lobby::GetPlayer(int id)
+std::shared_ptr<Player> Lobby::GetPlayer(int id) const
 {
-	return std::shared_ptr<Player>();
+	std::shared_ptr<Player> player(new Player());
+	int nrOfPlayers = m_lobbyPlayers->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_lobbyPlayers->at(i)->GetId() == id)
+		{
+			player = m_lobbyPlayers->at(i);
+			break;
+		}
+	}
+
+	return player;
+}
+
+bool Lobby::ClearPlayerList()
+{
+	bool result = false;
+
+	if (!m_game->IsActive())
+	{
+		m_lobbyPlayers->clear();
+		result = true;
+	}
+
+	return result;
 }

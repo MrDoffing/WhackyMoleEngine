@@ -17,13 +17,22 @@ private:
 	std::shared_ptr<sf::TcpSocket> m_socket;
 	int m_clientId;
 
+	bool m_ready; //Used for ready check in lobby before game start.
+
 	std::shared_ptr<Transform> m_transform;
 public:
 	sf::Packet recieveMessage();
 
 	Player();
+	Player(std::shared_ptr<sf::TcpSocket> socket, std::string name);
 	~Player();
 
-	void SetSocket(std::shared_ptr<sf::TcpSocket> s);
-	void SetName(std::string n);
+	void SetSocket(std::shared_ptr<sf::TcpSocket> socket);
+	void SetName(std::string name);
+	void SetId(int id);
+	void SetReadyStatus(bool status);
+
+	std::shared_ptr<sf::TcpSocket> GetSocket() const;
+	std::string GetName() const;
+	int GetId() const;
 };

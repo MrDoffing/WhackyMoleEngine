@@ -25,12 +25,15 @@ public:
 
 	bool InitializeGame();
 	bool RestartGame();
+	bool ClearPlayerList();
 
-	bool AddPlayer(std::shared_ptr<sf::TcpSocket>, std::string name);
-	bool RemovePlayer();
+	bool AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name);
+	bool RemovePlayer(std::shared_ptr<sf::TcpSocket> socket);
 
 	void receiveMessages();
 
-	std::shared_ptr<Player> GetPlayer(sf::TcpSocket);
-	std::shared_ptr<Player> GetPlayer(int id);
+	std::shared_ptr<Player> GetPlayer(std::shared_ptr<sf::TcpSocket>) const;
+	std::shared_ptr<Player> GetPlayer(int id) const;
+
+	
 };
