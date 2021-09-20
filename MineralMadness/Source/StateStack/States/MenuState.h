@@ -1,12 +1,14 @@
 #pragma once
 #include "StateItem.h"
+#include "StateStack.h"
 
-class SettingState : public StateItem
+class MenuState : public StateItem
 {
 private:
+	StateStack m_stateStack;
 
 public:
-	SettingState();
+	MenuState();
 
 	void init() override;
 	void update(double dt) override;

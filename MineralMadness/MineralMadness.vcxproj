@@ -159,7 +159,7 @@
   <ItemGroup>
     <ClCompile Include="Source\StateStack\States\CreditsState.cpp" />
     <ClCompile Include="Source\StateStack\States\LobbyState.cpp" />
-    <ClCompile Include="Source\StateStack\States\SettingState.cpp" />
+    <ClCompile Include="Source\StateStack\States\SettingsState.cpp" />
     <ClCompile Include="Source\Camera\Camera.cpp" />
     <ClCompile Include="Source\Scene\Scene.cpp" />
     <ClCompile Include="Source\Scene\SceneManager.cpp" />
@@ -168,7 +168,7 @@
     <ClCompile Include="Source\StateStack\States\EndRoundState.cpp" />
     <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
-    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
+    <ClCompile Include="Source\StateStack\States\MenuState.cpp" />
     <ClCompile Include="Source\UI\Widgets\Slider.cpp" />
     <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="Source\UI\Widgets\Checkbox.cpp" />
@@ -361,7 +361,7 @@
   <ItemGroup>
     <ClInclude Include="Source\StateStack\States\CreditsState.h" />
     <ClInclude Include="Source\StateStack\States\LobbyState.h" />
-    <ClInclude Include="Source\StateStack\States\SettingState.h" />
+    <ClInclude Include="Source\StateStack\States\SettingsState.h" />
     <ClInclude Include="Source\Camera\Camera.h" />
     <ClInclude Include="Source\Scene\Scene.h" />
     <ClInclude Include="Source\Scene\SceneManager.h" />
@@ -371,7 +371,7 @@
     <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
     <ClInclude Include="Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
-    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\StateStack\States\MenuState.h" />
     <ClInclude Include="Source\Utility\Event\InputEvents.h" />
     <ClInclude Include="Source\UI\Widgets\Slider.h" />
     <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />

@@ -4,10 +4,10 @@ class StateItem {
 public:
 	enum State {
 		PlayState,
-		StartMenuState,
+		MenuState,
 		LoadingState,
 		EndRoundState,
-		SettingState,
+		SettingsState,
 		StartState,
 		LobbyState,
 		CreditsState,
@@ -15,10 +15,10 @@ public:
 	};
 	const std::string m_stateStrings[State::Size] = { 
 		"PlayState", 
-		"StartMenuState", 
+		"MenuState", 
 		"LoadingState", 
 		"EndRoundState",
-		"SettingState",
+		"SettingsState",
 		"StartState",
 		"LobbyState",
 		"CreditsState"

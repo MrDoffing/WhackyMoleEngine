@@ -3,8 +3,6 @@
 
 class StateStack {
 private:
-	static StateStack m_this;
-	
 	std::vector<std::shared_ptr<StateItem>> m_stack;
 
 	bool m_pushedBeforeUpdate = false;
@@ -13,8 +11,6 @@ private:
 	void NotifyStack(bool pushed) const;
 
 public:
-	static StateStack* getInstance();
-
 	void handleRequest();
 	void update(double dt);
 	void draw();

@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "StateStack.h"
 
-StateStack StateStack::m_this;
-
 StateItem* StateStack::CurrentState() const { return m_stack.back().get(); }
 
 void StateStack::handleRequest() {
@@ -34,8 +32,6 @@ void StateStack::NotifyStack(bool pushed) const {
 	std::cout << msg << (pushed ? " (Pushed)" : " (Popped)") << std::endl;
 }
 
-StateStack* StateStack::getInstance() { return &m_this; }
-
 void StateStack::update(double dt) {
 	if (!isEmpty()) {
 		if (m_pushedBeforeUpdate) {
@@ -62,14 +58,26 @@ void StateStack::push(StateItem::State state) {
 		case StateItem::PlayState:
 			item = std::make_shared<PlayState>();
 			break;
-		case StateItem::StartMenuState:
-			item = std::make_shared<StartMenuState>();
+		case StateItem::MenuState:
+			item = std::make_shared<MenuState>();
 			break;
 		case StateItem::LoadingState:
 			item = std::make_shared<LoadingState>();
 			break;
 		case StateItem::EndRoundState:
 			item = std::make_shared<EndRoundState>();
+			break;
+		case StateItem::SettingsState:
+			item = std::make_shared<SettingsState>();
+			break;
+		case StateItem::StartState:
+			item = std::make_shared<StartState>();
+			break;
+		case StateItem::LobbyState:
+			item = std::make_shared<LobbyState>();
+			break;
+		case StateItem::CreditsState:
+			item = std::make_shared<CreditsState>();
 			break;
 	}
 	if (item.get() != nullptr) {

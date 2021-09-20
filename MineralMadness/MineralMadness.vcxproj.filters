@@ -224,8 +224,8 @@
     <ClCompile Include="Source\StateStack\States\EndRoundState.cpp" />
     <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
-    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
-    <ClCompile Include="Source\StateStack\States\SettingState.cpp" />
+    <ClCompile Include="Source\StateStack\States\MenuState.cpp" />
+    <ClCompile Include="Source\StateStack\States\SettingsState.cpp" />
     <ClCompile Include="Source\StateStack\States\StartState.cpp" />
     <ClCompile Include="Source\StateStack\States\LobbyState.cpp" />
     <ClCompile Include="Source\StateStack\States\CreditsState.cpp" />
@@ -443,8 +443,8 @@
     <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
     <ClInclude Include="Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
-    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
-    <ClInclude Include="Source\StateStack\States\SettingState.h" />
+    <ClInclude Include="Source\StateStack\States\MenuState.h" />
+    <ClInclude Include="Source\StateStack\States\SettingsState.h" />
     <ClInclude Include="Source\StateStack\States\StartState.h" />
     <ClInclude Include="Source\StateStack\States\LobbyState.h" />
     <ClInclude Include="Source\StateStack\States\CreditsState.h" />
