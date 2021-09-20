@@ -12,28 +12,34 @@ class Lobby
 
 
 private:
-
+	//List of connected clients. List shared with game class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
 
+	//The game instace that this lobby handles.
 	std::shared_ptr<Game> m_game;
 	
+	//Packets that are used for client-server communication.
 	std::deque<sf::Packet> m_packets;
 
 public:
+	//Constructor
 	Lobby();
+	//Destructor
 	~Lobby();
 
+	//Handlers
 	bool InitializeGame();
 	bool RestartGame();
 	bool ClearPlayerList();
 
+	//List modifications
 	bool AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name);
 	bool RemovePlayer(std::shared_ptr<sf::TcpSocket> socket);
 
-	void receiveMessages();
-
+	//Get-Set Functions
 	std::shared_ptr<Player> GetPlayer(std::shared_ptr<sf::TcpSocket>) const;
 	std::shared_ptr<Player> GetPlayer(int id) const;
 
-	
+	//Networking
+	void receiveMessages();
 };
