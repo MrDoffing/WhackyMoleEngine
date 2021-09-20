@@ -1,12 +1,16 @@
 #pragma once
 #include "StateItem.h"
 #include "SceneManager.h"
+#include "_UIWidgets.h"
 
 class PlayState : public StateItem
 {
 private:
 	SceneManager m_sceneManager;
 
+	// UI examples to showcase how they work
+	// Text m_textExample;
+	// TextFormat m_formatExample;
 public:
 	PlayState();
 
