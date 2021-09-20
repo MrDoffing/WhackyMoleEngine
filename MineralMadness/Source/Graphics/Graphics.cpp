@@ -216,7 +216,7 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 
 	//Send out as an event for the 2D renderer
 	Delegate2DRenderTargetEvent event;
-	event.m_2DrenderTarget = m_2DrenderTarget.Get();
+	event.m_2DrenderTarget = m_2DrenderTarget;
 	event.dispatch();
 }
 
@@ -911,7 +911,7 @@ void Graphics::create2DFactory()
 
 	//Send out as an event for the 2D renderer
 	Delegate2DFactoryEvent event;
-	event.m_2Dfactory = m_2Dfactory.Get();
+	event.m_2Dfactory = m_2Dfactory;
 	event.dispatch();
 }
 
