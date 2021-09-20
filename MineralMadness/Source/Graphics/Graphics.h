@@ -56,6 +56,11 @@ private: // --- PRIVATE VARIABLES ---
 	// Deferred Rendering
 	ShaderSet m_shader_deferred;
 
+	// Direct2D Resources
+	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
+	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
+	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
+
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
 	VertexBuffer<float2> m_vbuffer_quad;
@@ -82,7 +87,9 @@ private:
 	HRESULT createBackBuffer(IDXGISwapChain* swapChain);
 	void createDepthBuffer(IDXGISwapChain* swapChain);
 	void createDeferredViews(IDXGISwapChain* swapChain);
+	void create2DRenderTarget(IDXGISwapChain* swapChain);
 	void createDepthStencilStates();
+	void create2DFactory();
 	void createResources();
 
 	void initImGui(HWND handle);

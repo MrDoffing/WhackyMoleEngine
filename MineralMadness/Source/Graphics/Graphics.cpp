@@ -194,6 +194,29 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	}
 }
 
+void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
+{
+	HRESULT check = swapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the buffer from the swapchain!\n", check);
+	}
+
+	D2D1_RENDER_TARGET_PROPERTIES props =
+		D2D1::RenderTargetProperties(
+			D2D1_RENDER_TARGET_TYPE_DEFAULT,
+			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
+		);
+
+	check = m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_2DrenderTarget);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
+	}
+
+	//Create event here to send out renderTarget
+}
+
 DirectX::XMINT2 Graphics::getScreenSize() const
 {
 	if (m_swapChain.Get() == nullptr)
@@ -373,6 +396,8 @@ void Graphics::resize(UINT width, UINT height)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
+
 	m_updatePipelineStates = true;
 
 	m_cbuffer_screenSize.x = (float)getClientSize().x;
@@ -429,6 +454,7 @@ void Graphics::initilize(HWND handle)
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 
+	create2DFactory();
 	createResources();
 }
 
@@ -870,6 +896,17 @@ void Graphics::createDepthStencilStates()
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
+}
+
+void Graphics::create2DFactory()
+{
+	HRESULT check = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::create2DFactory) Failed creating the 2D factory!\n", check);
+	}
+
+	//Create event here to send out the 2D factory
 }
 
 std::string Graphics::toString(DeferredResource dr)

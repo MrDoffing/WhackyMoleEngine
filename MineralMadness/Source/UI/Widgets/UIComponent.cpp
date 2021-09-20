@@ -38,23 +38,7 @@ void UIComponent::onEvent(const Event* e)
 // once the manager and all widgets are in place.
 UIComponent::UIComponent() noexcept
 {
-	// So these are things we would like to only create once,
-	// They are also dependent on the swap chain, otherwise I will not get the corrent frame
-	// The 2D factory
-	//D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
-
-	// To create the 2D rendertarget
-	//m_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
-
-	D2D1_RENDER_TARGET_PROPERTIES props =
-		D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
-			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
-		);
-
-	//m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_renderTarget);
 	//----------------------------
-	m_onScreen = false;
 	m_windowWidth = 0u;
 	m_windowHeight = 0u;
 	m_mouseX = 0u;

@@ -10,23 +10,15 @@
 class UIComponent : EventListener 
 {
 protected:
-	// What we will render to
-	// May or may not have to be moved based on binding everything to the engine
 	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_renderTarget;
-
-	// For creating or drawing widgets
 	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
-	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_sink;
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 
-	// Window size and mouse coordinates
+	// General information all UI components will need
 	UINT m_windowWidth;
 	UINT m_windowHeight;
 	UINT m_mouseX;
 	UINT m_mouseY;
-
-	// For each UI element to know if it is on screen or not
-	bool m_onScreen;
 
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);
