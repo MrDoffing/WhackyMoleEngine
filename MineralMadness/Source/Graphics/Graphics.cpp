@@ -214,7 +214,10 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
 	}
 
-	//Create event here to send out renderTarget
+	//Send out as an event for the 2D renderer
+	Delegate2DRenderTargetEvent event;
+	event.m_2DrenderTarget = m_2DrenderTarget.Get();
+	event.dispatch();
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
@@ -906,7 +909,10 @@ void Graphics::create2DFactory()
 		ErrorLogger::logError("(Graphics::create2DFactory) Failed creating the 2D factory!\n", check);
 	}
 
-	//Create event here to send out the 2D factory
+	//Send out as an event for the 2D renderer
+	Delegate2DFactoryEvent event;
+	event.m_2Dfactory = m_2Dfactory.Get();
+	event.dispatch();
 }
 
 std::string Graphics::toString(DeferredResource dr)
