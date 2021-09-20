@@ -1,4 +1,4 @@
-#include <iostream>
+#include "pch.h"
 #include "Server.h"
 
 int main()
@@ -8,7 +8,7 @@ int main()
     std::shared_ptr<Server> m_server(new Server);
 
     std::cout << "Initializing complete!" << std::endl;
-    
+
     std::cout << "Listening..." << std::endl;
     while (m_server->IsAlive())
     {

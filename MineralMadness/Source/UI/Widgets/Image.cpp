@@ -95,7 +95,7 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 
 Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
 {
-	wstring filePath = getImageFilePath(imageFile);
+	std::wstring filePath = getImageFilePath(imageFile);
 	this->m_position = position;
 	
 	if (this->createBitMapFactory()) 

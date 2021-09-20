@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Server.h"
 
 void Server::handlePackage(Message msg)

@@ -36,7 +36,30 @@
 #include <wrl.h>
 #include <WRL/client.h>
 
-#include "_DX11.h"
-#include "_ImGui.h"
-#include "_Math.h"
+
 #include "_SimpleMath.h"
+/*
+	_SimpleMath.h contains following files and libraries:
+	#include "_DX11.h"
+
+	#include <d3dcompiler.h>
+	#include <d3d11.h>
+	#include <SimpleMath.h>
+*/
+
+#include "_ImGui.h"
+/*
+	_ImGui.h contains following files:
+	#include "imgui.h"
+	#include "imgui_stdlib.h"
+	#include "imgui_impl_dx11.h"
+	#include "imgui_impl_win32.h"
+	#include "implot.h"
+	#include "implot_internal.h"
+*/
+
+#include "_Math.h"
+/*
+	_Math.h contains following libraries:
+	#include <random>
+*/
