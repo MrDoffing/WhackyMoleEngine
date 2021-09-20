@@ -24,44 +24,34 @@ void UIComponent::endFrame()
 void UIComponent::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (WinResizeEvent::getEventID() == id) {
+	if (WinResizeEvent::getEventID() == id) 
+	{
 		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
-		m_windowWidth = v->width;
-		m_windowHeight = v->height;
+		this->m_windowWidth = v->width;
+		this->m_windowHeight = v->height;
+	}
+	else if (Delegate2DFactoryEvent::getEventID() == id)
+	{
+		const Delegate2DFactoryEvent* v = static_cast<const Delegate2DFactoryEvent*>(e);
+		this->m_2Dfactory = v->m_2Dfactory;
+	}
+	else if (Delegate2DRenderTargetEvent::getEventID() == id)
+	{
+		const Delegate2DRenderTargetEvent* v = static_cast<const Delegate2DRenderTargetEvent*>(e);
+		this->m_renderTarget = v->m_2DrenderTarget;
 	}
 }
 
-// For now everything is being added to the UI component,
-// Which means all widgets will have everything.
-// This is only temporaly.
-// A lot of things will be moved away from here later,
-// once the manager and all widgets are in place.
 UIComponent::UIComponent() noexcept
 {
-	// So these are things we would like to only create once,
-	// They are also dependent on the swap chain, otherwise I will not get the corrent frame
-	// The 2D factory
-	//D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
+	EventListener::attach<WinResizeEvent>();
+	EventListener::attach<Delegate2DFactoryEvent>();
+	EventListener::attach<Delegate2DRenderTargetEvent>();
 
-	// To create the 2D rendertarget
-	//m_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
-
-	D2D1_RENDER_TARGET_PROPERTIES props =
-		D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
-			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
-		);
-
-	//m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_renderTarget);
-	//----------------------------
-	m_onScreen = false;
 	m_windowWidth = 0u;
 	m_windowHeight = 0u;
 	m_mouseX = 0u;
 	m_mouseY = 0u;
-}
 
-UIComponent::~UIComponent()
-{
-
+	this->createBrush(0xff9900, 1.0f);
 }
