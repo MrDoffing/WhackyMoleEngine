@@ -291,5 +291,5 @@ void IndexBuffer::bind()
 
 void IndexBuffer::drawCall()
 {
-	GetDeviceContext()->DrawIndexed(std::vector<UINT>::size(), 0, 0);
+	GetDeviceContext()->DrawIndexed((UINT)std::vector<UINT>::size(), (UINT)0, (INT)0);
 }
