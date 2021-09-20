@@ -5,7 +5,7 @@
 #include "Lobby.h"
 #include "pch.h"
 
-#define SERVER_TICK_RATE 60
+#define SERVER_TICK_RATE 60.0
 
 /*
 Handles the Networking.
@@ -13,11 +13,6 @@ TCP connection with clients.
 
 Has a lobby and initiates the games.
 */
-
-struct Message {
-	unsigned int clientIndex;
-	sf::Packet packet;
-};
 
 class Server
 {
@@ -29,19 +24,20 @@ private:
 	bool m_alive;
 
 	//Pointer to game lobby, handle multiple lobbies in future?
-	std::shared_ptr<Lobby> m_lobby;
+	std::vector<std::shared_ptr<Lobby>> m_lobbys;
 
 	//Vector of clients connected to server but no lobby, might be moved
 	std::vector<std::shared_ptr<sf::TcpSocket>> m_clients;
 
 	//Vector of received packages
-	std::deque<Message> receivedMessages;
+	std::deque<PacketWithIndex> m_receivedMessages;
 
 	//Vector of sent pings, multiple becuase one per client
 	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
 
 	//Handle the incoming package
-	void handlePackage(Message);
+	void handlePackage(PacketWithIndex); //Deprecated
+	void handlePackages();
 
 	//Create lobby
 
@@ -51,11 +47,11 @@ private:
 	void ping(unsigned int clientIndex);
 
 	//Accept connection
-	bool acceptClient();
+	void acceptClient();
 
 	//Send lobbylist
 	//bool sendLobbyList(const unsigned int clientIndex);
-	
+
 	//Receive message and put on a stack
 	void receiveMessage();
 

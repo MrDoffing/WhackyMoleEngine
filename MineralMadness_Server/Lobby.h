@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Network.hpp>
+#include "NetworkUtility.h"
 #include "ThreadPool.h"
 #include "Game.h"
 
@@ -42,4 +43,5 @@ public:
 
 	//Networking
 	void receiveMessages();
+	void pushBackPacket(PacketWithIndex packet);
 };

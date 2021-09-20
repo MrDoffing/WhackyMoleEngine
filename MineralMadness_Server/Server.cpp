@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Server.h"
 
-void Server::handlePackage(Message msg)
+void Server::handlePackage(PacketWithIndex msg)
 {
 	//Thinking something like this, but you know with real structure
 	std::string incomingString;
@@ -24,6 +24,25 @@ void Server::handlePackage(Message msg)
 	else
 	{
 		std::cout << "Unhandled package" << std::endl;
+	}
+}
+
+void Server::handlePackages()
+{
+	size_t nrOfPackages = m_receivedMessages.size();
+	for (size_t i = 0; i < nrOfPackages; i++)
+	{
+		//We know that all messages here are for the server
+		PacketWithIndex* iPacket = &m_receivedMessages.front();
+
+		sf::Packet* packet = &iPacket->packet;
+
+		Snapshot* snap = (Snapshot*)packet->getData();
+
+		//TODO do something the snap
+		std::cout << "We received a package, but we have no function to handle it yet." << std::endl;
+
+		m_receivedMessages.pop_front();
 	}
 }
 
@@ -80,79 +99,107 @@ Server::~Server()
 void Server::run()
 {
 	ThreadPool* tp = ThreadPool::getInstance();
+
+	//Always receive messages
+	receiveMessage();
+
+	std::chrono::time_point<std::chrono::high_resolution_clock> lap = std::chrono::high_resolution_clock::now();
+
+	std::chrono::microseconds ticktime(int((1.0 / SERVER_TICK_RATE) * 1000000));
+
+	std::cout << "Sleeptime: " << ticktime.count() << std::endl;
+
+	//temporary things to make sure the thing works REMOVE ME
+	std::chrono::time_point<std::chrono::high_resolution_clock> testLap;
+
 	//While the server is supposed to run
 	while (m_alive)
 	{
-		//Accept an incoming client
-		//tp->queue([this] {
+		//Accept an incoming client if any
 		acceptClient();
-		//});
 
-	//If we have clients, receive messages
-		if (m_clients.size()) {
+		//Handle all packages received so far
+		handlePackages();
 
-			receiveMessage();
+		//Run updates for the lobbies, should be one thread per lobby
+		for (size_t i = 0; i < m_lobbys.size(); i++)
+		{
+			//m_lobbys.at(i)->run();
 
-			//For testing purposes
-			while (receivedMessages.size())
-			{
-				handlePackage(receivedMessages.front());
-				receivedMessages.pop_front();
-			}
+			//Send snapshots, probably handled on the lobby side
 		}
+
+		//Wait for the next tick, messages will still be received and added to the stack
+		std::this_thread::sleep_for(ticktime - std::chrono::high_resolution_clock::duration(std::chrono::high_resolution_clock::now() - lap));
+
+		std::chrono::high_resolution_clock::duration temp((std::chrono::high_resolution_clock::now() - lap));
+		std::cout << "laptime: " << std::chrono::duration_cast<std::chrono::microseconds>(temp).count() << " mcs" << std::endl;
+		lap = std::chrono::high_resolution_clock::now();
 	}
 }
 
-bool Server::acceptClient()
+void Server::acceptClient()
 {
-	std::shared_ptr<sf::TcpSocket> client = std::make_shared<sf::TcpSocket>();
-	sf::Socket::Status acceptingStatus = m_listenSocket.accept(*client);
-	switch (acceptingStatus)
-	{
-	case sf::Socket::Done:
-		m_clients.push_back(client);
-		m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
-		return true;
-		break;
-	case sf::Socket::NotReady:
-		return false;
-		break;
-	case sf::Socket::Partial:
-		std::cout << "error partial connecting to client" << std::endl;
-		return false;
-		break;
-	case sf::Socket::Disconnected:
-		std::cout << "error disconnected while connecting to client" << std::endl;
-		return false;
-		break;
-	case sf::Socket::Error:
-		std::cout << "error connecting to client" << std::endl;
-		return false;
-		break;
-	default:
-		std::cout << "Unhandled connection error at acceptClient()" << std::endl;
-		return false;
-		break;
-	}
+	ThreadPool::getInstance()->queue([this] 
+		{
+		std::shared_ptr<sf::TcpSocket> client = std::make_shared<sf::TcpSocket>();
+		sf::Socket::Status acceptingStatus = m_listenSocket.accept(*client);
+		bool succeeded = false;
+		switch (acceptingStatus)
+		{
+		case sf::Socket::Done:
+			m_clients.push_back(client);
+			m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
+			break;
+		case sf::Socket::NotReady:
+			break;
+		case sf::Socket::Partial:
+			std::cout << "error partial connecting to client" << std::endl;
+			break;
+		case sf::Socket::Disconnected:
+			std::cout << "error disconnected while connecting to client" << std::endl;
+			break;
+		case sf::Socket::Error:
+			std::cout << "error connecting to client" << std::endl;
+			break;
+		default:
+			std::cout << "Unhandled connection error at acceptClient()" << std::endl;
+			break;
+		}
+		});
 }
 
 void Server::receiveMessage()
 {
 	ThreadPool::getInstance()->queue([this]
 		{
-			for (size_t i = 0; i < m_clients.size(); i++)
+			while (m_alive)
 			{
-				//Receive the package
-				sf::Packet packet;
-				m_clients.at(i)->receive(packet);
+				for (size_t i = 0; i < m_clients.size(); i++)
+				{
+					//Receive the packet
+					sf::Packet packet;
+					m_clients.at(i)->receive(packet);
 
-				Message msg;
-				msg.clientIndex = (unsigned int)i;
-				msg.packet = packet;
+					//Save where the packet came from
+					PacketWithIndex msg;
+					msg.clientIndex = (unsigned int)i;
+					msg.packet = packet;
 
-				receivedMessages.push_back(msg); //Should be atomic and support MT
 
-				//Peek and 
+					//Peek and push to correct lobby
+					Snapshot* peek = (Snapshot*)packet.getData();
+					uint8_t iLobby = peek->iLobby;
+
+					if (iLobby == UINT8_MAX)
+					{
+						m_receivedMessages.push_back(msg); //Should be atomic and be support during MT
+					}
+					else
+					{
+						//m_lobbys.at(iLobby)->pushBackPacket(msg);
+					}
+				}
 			}
 		});
 }

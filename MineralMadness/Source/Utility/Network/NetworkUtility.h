@@ -11,8 +11,13 @@ struct ChatMessage
 struct Snapshot 
 {
 	//Header
-	uint8_t iLobby = 128; //Lobby 128 = Server
+	uint8_t iLobby = UINT8_MAX; //Lobby 128 = UINT8_MAX = Server
 	uint8_t nrChatMessages = 0;
 
 	ChatMessage* chatMessages = nullptr;
+};
+
+struct PacketWithIndex {
+	unsigned int clientIndex;
+	sf::Packet packet;
 };
