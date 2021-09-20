@@ -57,7 +57,7 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 Server::Server()
 {
 	m_alive = true;
-	
+
 	sf::Socket::Status listeningStatus = m_listenSocket.listen(25565);
 	if (listeningStatus != sf::Socket::Done)
 	{
@@ -84,11 +84,11 @@ void Server::run()
 	while (m_alive)
 	{
 		//Accept an incoming client
-		tp->queue([this] {
-			acceptClient();
-			});
+		//tp->queue([this] {
+		acceptClient();
+		//});
 
-		//If we have clients, receive messages
+	//If we have clients, receive messages
 		if (m_clients.size()) {
 
 			receiveMessage();
@@ -107,13 +107,33 @@ bool Server::acceptClient()
 {
 	std::shared_ptr<sf::TcpSocket> client = std::make_shared<sf::TcpSocket>();
 	sf::Socket::Status acceptingStatus = m_listenSocket.accept(*client);
-	if (acceptingStatus != sf::Socket::Done) {
+	switch (acceptingStatus)
+	{
+	case sf::Socket::Done:
+		m_clients.push_back(client);
+		m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
+		return true;
+		break;
+	case sf::Socket::NotReady:
+		return false;
+		break;
+	case sf::Socket::Partial:
+		std::cout << "error partial connecting to client" << std::endl;
+		return false;
+		break;
+	case sf::Socket::Disconnected:
+		std::cout << "error disconnected while connecting to client" << std::endl;
+		return false;
+		break;
+	case sf::Socket::Error:
 		std::cout << "error connecting to client" << std::endl;
 		return false;
+		break;
+	default:
+		std::cout << "Unhandled connection error at acceptClient()" << std::endl;
+		return false;
+		break;
 	}
-	m_clients.push_back(client);
-	m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
-	return true;
 }
 
 void Server::receiveMessage()

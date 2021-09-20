@@ -5,3 +5,11 @@
 
 #include <iostream>
 #include <vector>
+#include <deque>
+#include <chrono>
+#include <string>
+#include <condition_variable>
+#include <functional>
+#include <future>
+#include <mutex>
+#include <thread>

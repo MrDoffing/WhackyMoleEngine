@@ -1,9 +1,9 @@
 #pragma once
-
 #include <iostream>
 #include <SFML/Network.hpp>
 #include "NetworkUtility.h"
 #include "Lobby.h"
+#include "pch.h"
 
 #define SERVER_TICK_RATE 60
 
