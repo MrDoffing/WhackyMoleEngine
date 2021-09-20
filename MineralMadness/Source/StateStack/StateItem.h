@@ -7,9 +7,22 @@ public:
 		StartMenuState,
 		LoadingState,
 		EndRoundState,
+		SettingState,
+		StartState,
+		LobbyState,
+		CreditsState,
 		Size
 	};
-	const std::string m_stateStrings[State::Size] = { "PlayState", "StartMenuState", "LoadingState", "EndRoundState" };
+	const std::string m_stateStrings[State::Size] = { 
+		"PlayState", 
+		"StartMenuState", 
+		"LoadingState", 
+		"EndRoundState",
+		"SettingState",
+		"StartState",
+		"LobbyState",
+		"CreditsState"
+	};
 	struct Request {
 		enum Type { PUSH, POP, NONE } type = NONE;
 		State state = State::Size;
