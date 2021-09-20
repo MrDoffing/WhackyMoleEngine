@@ -2,7 +2,8 @@
 
 Lobby::Lobby()
 {
-	m_game = std::shared_ptr<Game>();
+	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
+	m_game = std::make_shared<Game>(m_lobbyPlayers);
 }
 
 Lobby::~Lobby()

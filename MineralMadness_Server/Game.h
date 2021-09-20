@@ -33,6 +33,7 @@ private:
 public:
 	//Constructor
 	Game();
+	Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList);
 	//Destructor
 	~Game();
 
