@@ -490,6 +490,9 @@
     <ClInclude Include="Source\StateStack\States\StartMenuState.h">
       <Filter>Source\Statestack\States</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Utility\Network\NetworkUtility.h">
+      <Filter>Source\Utility\Network</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

@@ -1,0 +1,18 @@
+#pragma once
+#include <SFML/Network.hpp>
+#include "pch.h"
+
+struct ChatMessage 
+{
+	std::chrono::time_point<std::chrono::high_resolution_clock> timeStamp;
+	std::string message;
+};
+
+struct Snapshot 
+{
+	//Header
+	uint8_t iLobby = 128; //Lobby 128 = Server
+	uint8_t nrChatMessages = 0;
+
+	ChatMessage* chatMessages = nullptr;
+};

@@ -381,6 +381,7 @@
     <ClInclude Include="Source\Utility\IO\Controls.h" />
     <ClInclude Include="Source\Utility\IO\IOHandler.h" />
     <ClInclude Include="Source\Utility\Network\Client.h" />
+    <ClInclude Include="Source\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="Source\Utility\Profiler\Profiler.h" />
     <ClInclude Include="Source\Utility\SimpleDirectX.h" />
     <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h" />

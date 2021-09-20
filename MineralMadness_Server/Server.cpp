@@ -62,6 +62,7 @@ Server::Server()
 		std::cout << "error listening: " << listeningStatus << std::endl;
 		m_alive = false;
 	}
+	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
 }
 
 Server::~Server()
@@ -87,14 +88,6 @@ void Server::run()
 
 		//If we have clients, receive messages
 		if (m_clients.size()) {
-
-			for (size_t i = 0; i < m_clients.size(); i++)
-			{
-				tp->queue([this, i] 
-					{
-						ping(i);
-					});
-			}
 
 			receiveMessage();
 
@@ -123,19 +116,23 @@ bool Server::acceptClient()
 
 void Server::receiveMessage()
 {
+	ThreadPool::getInstance()->queue([this]
+		{
+			for (size_t i = 0; i < m_clients.size(); i++)
+			{
+				//Receive the package
+				sf::Packet packet;
+				m_clients.at(i)->receive(packet);
 
-	//Client or players?
-	for (size_t i = 0; i < m_clients.size(); i++)
-	{
-		sf::Packet packet;
-		m_clients.at(i)->receive(packet);
+				Message msg;
+				msg.clientIndex = (unsigned int)i;
+				msg.packet = packet;
 
-		Message msg;
-		msg.clientIndex = i;
-		msg.packet = packet;
+				receivedMessages.push_back(msg); //Should be atomic and support MT
 
-		receivedMessages.push_back(msg);
-	}
+				//Peek and 
+			}
+		});
 }
 
 bool Server::IsAlive() const

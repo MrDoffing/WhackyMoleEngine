@@ -2,9 +2,10 @@
 
 #include <iostream>
 #include <SFML/Network.hpp>
-
+#include "NetworkUtility.h"
 #include "Lobby.h"
 
+#define SERVER_TICK_RATE 60
 
 /*
 Handles the Networking.
@@ -36,6 +37,9 @@ private:
 	//Vector of received packages
 	std::deque<Message> receivedMessages;
 
+	//Vector of sent pings, multiple becuase one per client
+	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
+
 	//Handle the incoming package
 	void handlePackage(Message);
 
@@ -46,7 +50,14 @@ private:
 	//Ping, return latency?
 	void ping(unsigned int clientIndex);
 
-	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
+	//Accept connection
+	bool acceptClient();
+
+	//Send lobbylist
+	//bool sendLobbyList(const unsigned int clientIndex);
+	
+	//Receive message and put on a stack
+	void receiveMessage();
 
 	//Helper function for sending a String to the server
 	sf::Socket::Status sendString(std::string str, const unsigned int iClient);
@@ -60,15 +71,6 @@ public:
 
 	//Run
 	void run();
-
-	//Accept connection
-	bool acceptClient();
-
-	//Send lobbylist
-	//bool sendLobbyList(const unsigned int clientIndex);
-
-	//Receive message and put on a stack
-	void receiveMessage();
 
 	//Is the server live?
 	bool IsAlive() const;
