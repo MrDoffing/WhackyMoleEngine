@@ -10,17 +10,7 @@ void Server::handlePackage(Message msg)
 	{
 		std::cout << incomingString.c_str() << std::endl;
 
-		std::string outgoingString = "Hello client!";
-
-		sf::Packet packet;
-
-		packet << outgoingString;
-
-		sf::Socket::Status status = m_clients.at(msg.clientIndex)->send(packet);
-		if (status != sf::Socket::Status::Done)
-		{
-			std::cout << "Failed sending packet." << std::endl;
-		}
+		sendString("Hello client!", msg.clientIndex);
 	}
 	else if (std::strcmp(incomingString.c_str(), "pong") == 0)
 	{
@@ -47,6 +37,26 @@ void Server::ping(unsigned int clientIndex)
 	m_pings.at(clientIndex) = std::chrono::high_resolution_clock::now();
 }
 
+sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
+{
+	if (iClient >= m_clients.size())
+	{
+		std::cout << "Client index exceeds number of clients in sendString function" << std::endl;
+		return sf::Socket::Status::Error;
+	}
+	sf::Packet packet;
+	packet << str.c_str();
+	sf::Socket::Status status;
+
+	status = m_clients.at(iClient)->send(packet);
+
+	if (status != sf::Socket::Status::Done)
+	{
+		std::cout << "Failed sending packet." << std::endl;
+	}
+	return status;
+}
+
 Server::Server()
 {
 	m_alive = true;
@@ -65,6 +75,7 @@ Server::~Server()
 	{
 		m_clients.at(i)->disconnect();
 	}
+	m_listenSocket.close();
 }
 
 void Server::run()

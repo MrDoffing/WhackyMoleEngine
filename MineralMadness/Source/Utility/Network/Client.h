@@ -23,6 +23,9 @@ private:
 	//Receive something from the server
 	void receivePackage();
 
+	//Helper function for sending a String to the server
+	sf::Socket::Status sendString(std::string str);
+
 public:
 	//Public stuff
 	Client();

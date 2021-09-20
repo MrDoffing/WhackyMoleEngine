@@ -15,32 +15,12 @@ void Client::handlePackages()
 		{
 			std::cout << incomingString.c_str() << std::endl;
 
-			std::string outgoingString = "Hello server!";
-
-			sf::Packet outgoingPacket;
-
-			outgoingPacket << outgoingString;
-
-			sf::Socket::Status status = m_socket.send(outgoingPacket);
-			if (status != sf::Socket::Status::Done)
-			{
-				std::cout << "Failed sending packet." << std::endl;
-			}
+			sendString("Hello server!");
 		}
 		else if (std::strcmp(incomingString.c_str(), "ping") == 0)
 		{
-			std::string outgoingString = "pong";
+			sendString("pong");
 
-			sf::Packet outgoingPacket;
-
-			outgoingPacket << outgoingString;
-
-			sf::Socket::Status status = m_socket.send(outgoingPacket);
-
-			if (status != sf::Socket::Status::Done)
-			{
-				std::cout << "Failed sending packet." << std::endl;
-			}
 			std::cout << "pong" << std::endl;
 		}
 		else
@@ -57,6 +37,21 @@ void Client::receivePackage()
 	m_socket.receive(packet);
 
 	receivedPackets.push_back(packet);
+}
+
+sf::Socket::Status Client::sendString(std::string str)
+{
+	sf::Packet packet;
+	packet << str.c_str();
+	sf::Socket::Status status;
+
+	status = m_socket.send(packet);
+
+	if (status != sf::Socket::Status::Done)
+	{
+		std::cout << "Failed sending packet." << std::endl;
+	}
+	return status;
 }
 
 Client::Client()

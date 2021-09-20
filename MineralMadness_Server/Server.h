@@ -48,6 +48,9 @@ private:
 
 	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
 
+	//Helper function for sending a String to the server
+	sf::Socket::Status sendString(std::string str, const unsigned int iClient);
+
 public:
 	//Constructor
 	Server();
