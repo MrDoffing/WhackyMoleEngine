@@ -63,8 +63,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 
 HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 {
-	ID3D11Texture2D* backBuffer = nullptr;
-	HRESULT bFlag = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&backBuffer);
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> backBuffer;
+	HRESULT bFlag = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)backBuffer.ReleaseAndGetAddressOf());
 	if (FAILED(bFlag))
 	{
 		ErrorLogger::logError("(D3DGame::createBackBuffer) Failed to get back buffer.", bFlag);
@@ -72,16 +72,13 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 	}
 
 	HRESULT rtFlag =
-		m_device->CreateRenderTargetView(backBuffer, NULL, m_backbufferRTV.GetAddressOf());
+		m_device->CreateRenderTargetView(backBuffer.Get(), NULL, m_backbufferRTV.ReleaseAndGetAddressOf());
 	if (FAILED(rtFlag))
 	{
 		ErrorLogger::logError("(D3DGame::createBackBuffer) Failed to create back buffer.", bFlag);
 		return rtFlag;
 	}
-
-	if (backBuffer != nullptr)
-		backBuffer->Release();
-
+	
 	return rtFlag;
 }
 
@@ -114,7 +111,7 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 	viewDesc.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
 	viewDesc.Flags = 0;
 	viewDesc.Texture2D.MipSlice = 0;
-	HRESULT hr2 = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.GetAddressOf());
+	HRESULT hr2 = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.ReleaseAndGetAddressOf());
 	if (FAILED(hr2))
 		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view!", hr2);
 
@@ -125,7 +122,7 @@ void Graphics::initImGui(HWND handle)
 {
 	IMGUI_CHECKVERSION();
 	ctx = ImGui::CreateContext();
-	//ImPlot::CreateContext();
+	ImPlot::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 	ImGui_ImplWin32_Init(handle);
 	ImGui_ImplDX11_Init(m_device.Get(), m_deviceContext.Get());
@@ -138,7 +135,7 @@ void Graphics::freeImGui()
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext(ctx);
-	//ImPlot::DestroyContext();
+	ImPlot::DestroyContext();
 }
 
 void Graphics::bindBackAndDepthBuffer()
@@ -279,7 +276,18 @@ void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanc
 	}
 }
 
-void Graphics::filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
+void Graphics::filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
+{
+	for (size_t i = 0; i < instances.size(); i++)
+	{
+		if (!instances[i]->m_draw)
+		{
+			instances[i]->m_bound = false;
+			instances.erase(instances.begin() + i);
+		}
+	}
+}
+void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances)
 {
 	for (size_t i = 0; i < instances.size(); i++)
 	{
@@ -331,6 +339,15 @@ void Graphics::imgui_properties_settings()
 	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::Checkbox("VSync", &m_vsync);
+		ImGui::Separator();
+		ImGui::Text(("Lights: " + std::to_string(m_lights.size())).c_str());
+		for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
+		{
+			std::string instStr = "";
+			instStr += "Instances(" + RenderingSectionToString((RenderingSection)i) + "): ";
+			instStr += std::to_string(m_pipelineInstances[i].size());
+			ImGui::Text(instStr.c_str());
+		}
 		std::string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
 		ImGui::SetNextItemWidth(120);
 		if (ImGui::BeginCombo("Deferred View", preview.c_str()))
@@ -345,6 +362,12 @@ void Graphics::imgui_properties_settings()
 				}
 			}
 			ImGui::EndCombo();
+		}
+		float4 ambient = m_cbuffer_ambient;
+		if (ImGui::InputFloat4("Ambient (Color, Weight)", (float*)&ambient))
+		{
+			m_cbuffer_ambient.set(ambient);
+			m_cbuffer_ambient.updateBuffer();
 		}
 
 	}
@@ -361,7 +384,7 @@ void Graphics::imgui_properties_cameras()
 			if (m_activeCamera == i)
 				id += " [Active]";
 			if (ImGui::TreeNode(id.c_str())) {
-				m_cameras[i].imgui_properties(false, false, true);
+				m_cameras[i].imgui_properties();
 				ImGui::TreePop();
 			}
 		}
@@ -405,18 +428,25 @@ void Graphics::resize(UINT width, UINT height)
 	createDeferredViews(m_swapChain.Get());
 	//create2DRenderTarget(m_swapChain.Get());
 
+	// mark pipeline states to be updated
 	m_updatePipelineStates = true;
 
-	m_cbuffer_screenSize.x = (float)getClientSize().x;
-	m_cbuffer_screenSize.y = (float)getClientSize().y;
+	// Screen Size Constant Buffer
+	m_cbuffer_screenSize.x = (float)width;
+	m_cbuffer_screenSize.y = (float)height;
 	m_cbuffer_screenSize.updateBuffer();
 
+	// Viewport
 	m_viewport.Width = (FLOAT)width;
 	m_viewport.Height = (FLOAT)height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
 	m_viewport.TopLeftY = 0;
+
+	// Cameras
+	for (size_t i = 0; i < CAMERA_COUNT; i++)
+		m_cameras[i].projectionProperties().m_aspectRatio = (float)width / height; // set new aspect ratio
 }
 
 void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height)
@@ -662,6 +692,16 @@ void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> 
 	}
 }
 
+void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
+{
+	light->m_draw = true;
+	if (!light->m_bound)
+	{
+		light->m_bound = true;
+		m_lights.push_back(light);
+	}
+}
+
 void Graphics::drawPipelineStates()
 {
 	// update active camera buffer
@@ -677,7 +717,8 @@ void Graphics::drawPipelineStates()
 	// Remove instances not set to be drawn
 	Profiler::start("Remove Instances");
 	for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
-		filterPipelineInstances(m_pipelineInstances[i]);
+		filterRenderable(m_pipelineInstances[i]);
+	filterRenderable(m_lights);
 	Profiler::stop();
 
 	// Sort instances
@@ -722,8 +763,11 @@ void Graphics::createResources()
 	m_shader_pasteSRV.createShaders(
 		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_pasteSRV.hlsl", &inputLayout_float2,
 		1);
-	m_shader_deferred.createShaders(
-		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred.hlsl", &inputLayout_float2,
+	m_shader_deferredAmbient.createShaders(
+		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred_ambient.hlsl", &inputLayout_float2,
+		1);
+	m_shader_deferredLight.createShaders(
+		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred_light.hlsl", &inputLayout_float2,
 		1);
 
 	// Quad Vertex Buffer
@@ -740,15 +784,23 @@ void Graphics::createResources()
 	m_cbuffer_screenSize.x = (float)getClientSize().x;
 	m_cbuffer_screenSize.y = (float)getClientSize().y;
 	m_cbuffer_screenSize.updateBuffer();
+	// light
+	m_cbuffer_light.updateBuffer();
+	// ambient
+	float4 ambient = float4(1, 1, 1, 0.2f); // white, 20%
+	m_cbuffer_ambient.set(ambient);
+	m_cbuffer_ambient.init();
 
 	// setup camera
-	m_cameras[0].setPerspective(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
+	m_cameras[0].setProjection(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
-		m_cameras[i].updateBuffers(); // create buffers
+		m_cameras[i].init(); // create buffers
 }
 
 void Graphics::drawDeferredStepTwo()
 {
+	/* --- AMBIENT --- */
+
 	// Bind BackBuffer, DepthBuffer and viewport
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
 	m_deviceContext->RSSetViewports(1, &m_viewport);
@@ -760,7 +812,7 @@ void Graphics::drawDeferredStepTwo()
 	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
-	m_shader_deferred.bindShadersAndLayout();
+	m_shader_deferredAmbient.bindShadersAndLayout();
 
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
@@ -775,10 +827,36 @@ void Graphics::drawDeferredStepTwo()
 	// Bind Constant Buffers
 	m_cbuffer_screenSize.bindPS(0); // screen size
 	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
+	m_cbuffer_ambient.bindPS(2); // ambient
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
 
+	/* --- LIGHTS --- */
+
+	// Bind BlendState
+	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	// Bind Shader
+	m_shader_deferredLight.bindShadersAndLayout();
+	// Bind Light
+	m_cbuffer_light.bindPS(2);
+	m_cbuffer_light.m_lightCount = 0; // reset lightBatch
+	for (size_t i = 0; i < m_lights.size(); i++)
+	{
+		m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
+		m_cbuffer_light.m_lightCount++;
+
+		// if batch is full or if last light
+		if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1) {
+			// update lightbatch buffer
+			m_cbuffer_light.updateBuffer();
+			// Draw
+			m_deviceContext->Draw(6, 0);
+
+			// reset light batch
+			m_cbuffer_light.m_lightCount = 0;
+		}
+	}
 }
 
 void Graphics::createDepthStencilStates()

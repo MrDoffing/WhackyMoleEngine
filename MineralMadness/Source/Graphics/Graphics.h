@@ -4,7 +4,7 @@
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
 #include "Camera.h"
-
+#include "Light.h"
 
 #define CAMERA_COUNT 8
 
@@ -52,9 +52,12 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
 	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
 	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+	std::vector<std::shared_ptr<DrawableLight>> m_lights;
+	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
 
 	// Deferred Rendering
-	ShaderSet m_shader_deferred;
+	ShaderSet m_shader_deferredAmbient;
+	ShaderSet m_shader_deferredLight;
 
 	// Direct2D Resources
 	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
@@ -63,6 +66,7 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
+	ConstantBuffer<float4> m_cbuffer_ambient;
 	VertexBuffer<float2> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
 
@@ -98,7 +102,8 @@ private:
 	/* Helper functions for drawing */
 	void drawDeferredStepTwo();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
-	void filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances);
 	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
@@ -176,6 +181,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as alpha */
 	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
+	/* Push light instance to rendering system */
+	void pushLight(std::shared_ptr<DrawableLight> light);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);
