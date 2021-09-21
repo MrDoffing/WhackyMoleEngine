@@ -29,7 +29,7 @@ public:
 
 //This is the text UI format. For the purpose of being able to reuse formats we seperated it into its own module.
 //It will handle font loading, binding, and general text styling.
-class TextFormat : public UIComponent {
+class TextFormat {
 private:
 	std::shared_ptr<IDWriteFactory> m_textFactory;
 	Microsoft::WRL::ComPtr<IDWriteFontCollection> m_fontCollection;
