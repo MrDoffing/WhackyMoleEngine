@@ -111,6 +111,7 @@ int D3DGame::run()
 
 			AudioController::getInstance()->update(dt);
 			IO::get()->update();
+			Profiler::getInstance()->update(dt);
 
 			/* -- Update -- */
 
@@ -126,6 +127,7 @@ int D3DGame::run()
 			imgui_properties();
 			Graphics::getInstance()->imgui_properties_settings();
 			Graphics::getInstance()->imgui_properties_cameras();
+			Profiler::getInstance()->imgui_profile();
 
 			client.imguiProperties();
 

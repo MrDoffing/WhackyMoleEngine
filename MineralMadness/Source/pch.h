@@ -38,6 +38,7 @@
 #include <wrl.h>
 #include <WRL/client.h>
 
+#pragma comment(lib, "d2d1")
 
 #include "_SimpleMath.h"
 /*

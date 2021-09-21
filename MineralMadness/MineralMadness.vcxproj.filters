@@ -457,42 +457,11 @@
     <ClInclude Include="Source\pch.h">
       <Filter>Source</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Camera\Camera.h">
-      <Filter>Source\Camera</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Scene\Scene.h">
-      <Filter>Source\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Utility\Network\Client.h">
-      <Filter>Source\Utility\Network</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\StateStack\StateStack.h">
-      <Filter>Source\Statestack</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\StateStack\States.h">
-      <Filter>Source\Statestack</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\StateStack\StateItem.h">
-      <Filter>Source\Statestack</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Scene\SceneManager.h">
-      <Filter>Source\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\StateStack\States\EndRoundState.h">
-      <Filter>Source\Statestack\States</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\StateStack\States\LoadingState.h">
-      <Filter>Source\Statestack\States</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\StateStack\States\PlayState.h">
-      <Filter>Source\Statestack\States</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\StateStack\States\StartMenuState.h">
-      <Filter>Source\Statestack\States</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Utility\Network\NetworkUtility.h">
-      <Filter>Source\Utility\Network</Filter>
-    </ClInclude>
+    <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
+    <ClInclude Include="Source\StateStack\States\LoadingState.h" />
+    <ClInclude Include="Source\StateStack\States\PlayState.h" />
+    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\_UIWidgets.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
