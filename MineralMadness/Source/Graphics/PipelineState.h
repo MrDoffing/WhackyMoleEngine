@@ -25,6 +25,12 @@ enum RenderingSection
 	AlphaRendering,
 	NrOfRenderingSections
 };
+static std::string RenderingSectionToString(RenderingSection section) {
+	std::string strs[RenderingSection::NrOfRenderingSections] = {
+		"Shadow", "Opaque", "Alpha"
+	};
+	return strs[(int)section];
+}
 
 enum PipelineStage
 {
@@ -227,14 +233,22 @@ bool existsIn(ResourceRegister<STRUCT>& r, std::vector<ResourceRegister<STRUCT>>
 	return false;
 }
 
-/* Part of the rendering system. Defines rendering data for an instance of an object */
-class PipelineInstanceBase {
+/* 
+ Simple container for drawable instances used in the rendering system.
+ Contains data for instance rendering state.
+*/
+class RenderBase {
 public:
 	// Rendering system variables
 	bool m_draw = false; // specifies if to be drawn this frame
 	bool m_bound = false; // specifies if bounded to rendering system
+};
+
+/* Part of the rendering system. Defines rendering data for an instance of an object */
+class PipelineInstanceBase : public RenderBase {
+public:
 	PipelineStateIdentifier m_stateIdentifier = (PipelineStateIdentifier)-1; // PipelineState to use when rendering
-	float m_sortFactor = -1;
+	float m_sortFactor = -1; // value the rendering system use to sort with (Default set as PipelineStateIdentifier)
 
 	// Constant buffers (D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT)
 	std::vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];

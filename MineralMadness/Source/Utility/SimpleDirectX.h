@@ -190,6 +190,9 @@ public:
 	/* Updates buffer resource from template data. Creates buffer resource if not already initilized */
 	void updateBuffer();
 
+	/* Set template data */
+	void set(STRUCT& data);
+
 	/* Bind to vertex shader */
 	void bindVS(UINT slot);
 	/* Bind to geometry shader */
@@ -224,6 +227,12 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 		STRUCT* data = this;
 		GetDeviceContext()->UpdateSubresource(Get(), 0, 0, data, 0, 0);
 	}
+}
+
+template<typename STRUCT>
+inline void ConstantBuffer<STRUCT>::set(STRUCT& data)
+{
+	*static_cast<STRUCT*>(this) = data;
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindVS(UINT slot) 
