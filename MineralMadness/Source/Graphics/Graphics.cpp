@@ -387,7 +387,7 @@ void Graphics::imgui_properties_cameras()
 			if (m_activeCamera == i)
 				id += " [Active]";
 			if (ImGui::TreeNode(id.c_str())) {
-				m_cameras[i].imgui_properties(false, false, true);
+				m_cameras[i].imgui_properties();
 				ImGui::TreePop();
 			}
 		}
@@ -431,18 +431,25 @@ void Graphics::resize(UINT width, UINT height)
 	createDeferredViews(m_swapChain.Get());
 	//create2DRenderTarget(m_swapChain.Get());
 
+	// mark pipeline states to be updated
 	m_updatePipelineStates = true;
 
-	m_cbuffer_screenSize.x = (float)getClientSize().x;
-	m_cbuffer_screenSize.y = (float)getClientSize().y;
+	// Screen Size Constant Buffer
+	m_cbuffer_screenSize.x = (float)width;
+	m_cbuffer_screenSize.y = (float)height;
 	m_cbuffer_screenSize.updateBuffer();
 
+	// Viewport
 	m_viewport.Width = (FLOAT)width;
 	m_viewport.Height = (FLOAT)height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
 	m_viewport.TopLeftY = 0;
+
+	// Cameras
+	for (size_t i = 0; i < CAMERA_COUNT; i++)
+		m_cameras[i].projectionProperties().m_aspectRatio = width / height; // set new aspect ratio
 }
 
 void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height)
@@ -788,9 +795,9 @@ void Graphics::createResources()
 	m_cbuffer_ambient.init();
 
 	// setup camera
-	m_cameras[0].setPerspective(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
+	m_cameras[0].setProjection(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
-		m_cameras[i].updateBuffers(); // create buffers
+		m_cameras[i].init(); // create buffers
 }
 
 void Graphics::drawDeferredStepTwo()

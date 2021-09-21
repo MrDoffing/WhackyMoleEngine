@@ -43,11 +43,11 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
     distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
     
     // diffuse
-    float3 diffuseColor = light.diffuseColor;
+    float3 diffuseColor = light.diffuseColor.rgb;
     float diffuseFactor = saturate(dot(toLight, normal));
 
     // specular
-    float3 specularColor = light.specularColor;
+    float3 specularColor = light.specularColor.rgb;
     float3 specularFactor = 0;
     if (diffuseFactor > 0)
     {
