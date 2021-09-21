@@ -77,8 +77,6 @@ void Profiler::imgui_profile()
 		m_collection.imgui_profile();
 	}
 
-	
-
 	ImGui::End();
 
 	//Another window for graphs
@@ -125,7 +123,7 @@ void Profiler::plotMemory(float timeShown)
 	ImPlot::SetNextPlotLimitsY(0, yLimResult, ImGuiCond_Always);
 
 	//Draw plot
-	if (ImPlot::BeginPlot("Memory Usage", "Time", "Usage (MB)", ImVec2(-1, 200)))
+	if (ImPlot::BeginPlot("Memory Usage", "Time (s)", "Usage (MB)", ImVec2(-1, 200)))
 	{
 		ImPlot::PlotLine("VRAM", &m_vramBuffer->m_data[0].x, &m_vramBuffer->m_data[0].y, m_vramBuffer->m_data.size(), m_vramBuffer->m_offset, 2 * sizeof(float));
 		ImPlot::PlotLine("RAM page", &m_ramPageBuffer->m_data[0].x, &m_ramPageBuffer->m_data[0].y, m_ramPageBuffer->m_data.size(), m_ramPageBuffer->m_offset, 2 * sizeof(float));
@@ -139,7 +137,7 @@ void Profiler::plotCpuAndGpu(float timeShown)
 	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
 	ImPlot::SetNextPlotLimitsY(0, 100, ImGuiCond_Always);
 
-	if (ImPlot::BeginPlot("CPU and GPU Usage", "Time", "Usage (%)", ImVec2(-1, 200)))
+	if (ImPlot::BeginPlot("CPU and GPU Usage", "Time (s)", "Usage (%)", ImVec2(-1, 200)))
 	{
 		ImPlot::PlotLine("CPU", &m_cpuUsageBuffer->m_data[0].x, &m_cpuUsageBuffer->m_data[0].y, m_cpuUsageBuffer->m_data.size(), m_cpuUsageBuffer->m_offset, 2 * sizeof(float));
 		ImPlot::PlotLine("GPU", &m_gpuUsageBuffer->m_data[0].x, &m_gpuUsageBuffer->m_data[0].y, m_gpuUsageBuffer->m_data.size(), m_gpuUsageBuffer->m_offset, 2 * sizeof(float));
@@ -176,12 +174,12 @@ void Profiler::plotFps(float timeShown)
 	ImPlot::SetNextPlotLimitsY(yLimMin, yLimMax, ImGuiCond_Always);
 
 	//Draw plot
-	if (ImPlot::BeginPlot("Framerate", "Time", "FPS", ImVec2(-1, 200)))
+	if (ImPlot::BeginPlot("Framerate", "Time (s)", "FPS", ImVec2(-1, 200)))
 	{
-		ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
-		ImPlot::PlotShaded("Average FPS", &m_fpsMinBuffer->m_data[0].x, &m_fpsMinBuffer->m_data[0].y, &m_fpsMaxBuffer->m_data[0].y, m_fpsMaxBuffer->m_data.size(), m_fpsMaxBuffer->m_offset, 2 * sizeof(float));
+		ImPlot::SetNextLineStyle(ImVec4(0.2f, 0.7f, 1.0f, 1.0f), 1.5f);
 		ImPlot::PlotLine("Average FPS", &m_fpsBuffer->m_data[0].x, &m_fpsBuffer->m_data[0].y, m_fpsBuffer->m_data.size(), m_fpsBuffer->m_offset, 2 * sizeof(float));
-		ImPlot::PopStyleVar();
+		ImPlot::SetNextFillStyle(ImVec4(0.1f, 0.4f, 1.0f, 1.0f), 0.25f);
+		ImPlot::PlotShaded("Min/Max FPS", &m_fpsMinBuffer->m_data[0].x, &m_fpsMinBuffer->m_data[0].y, &m_fpsMaxBuffer->m_data[0].y, m_fpsMaxBuffer->m_data.size(), m_fpsMaxBuffer->m_offset, 2 * sizeof(float));
 		ImPlot::EndPlot();
 	}
 }
