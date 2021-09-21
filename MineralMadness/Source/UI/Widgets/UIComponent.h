@@ -29,6 +29,7 @@ protected:
 	// Mandatory render functions as requried by direct2D
 	void beginFrame();
 	void endFrame();
+	void getGraphicsResources();
 	void onEvent(const Event* e) override;
 public:
 	UIComponent() noexcept;

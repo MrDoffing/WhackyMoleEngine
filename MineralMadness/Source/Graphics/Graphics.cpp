@@ -148,15 +148,6 @@ void Graphics::bindBackAndDepthBuffer()
 	m_deviceContext->RSSetViewports(1, &m_viewport);
 }
 
-void Graphics::onEvent(const Event* e)
-{
-	EventID id = e->getID();
-	if (DelegateResourcesEvent::getEventID() == id)
-	{
-		delegateEventResources();
-	}
-}
-
 Graphics* Graphics::getInstance()
 {
 	return &m_this;
@@ -472,8 +463,6 @@ void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& he
 
 void Graphics::initilize(HWND handle)
 {
-	EventListener::attach<DelegateResourcesEvent>();
-
 	m_handlePtr = handle;
 
 	create2DFactory();
@@ -486,21 +475,6 @@ void Graphics::initilize(HWND handle)
 
 	createTextFactory();
 	createResources();
-}
-
-void Graphics::delegateEventResources()
-{
-	Delegate2DRenderTargetEvent renderTargetEvent;
-	renderTargetEvent.m_2DrenderTarget = m_2DrenderTarget;
-	renderTargetEvent.dispatch();
-
-	Delegate2DFactoryEvent Factory2DEvent;
-	Factory2DEvent.m_2Dfactory = m_2Dfactory;
-	Factory2DEvent.dispatch();
-
-	DelegateTextFactoryEvent textFactoryEvent;
-	textFactoryEvent.m_textFactory = m_textFactory;
-	textFactoryEvent.dispatch();
 }
 
 void Graphics::clearRenderingResources(float4 color)

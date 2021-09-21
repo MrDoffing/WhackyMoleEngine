@@ -6,7 +6,6 @@ Text::Text() noexcept
 	m_text = L"Look at this fine cheese";
 	m_color = 0xffffff;
 	m_opacity = 1.0f;
-	this->createBrush(m_color, m_opacity);
 }
 
 //Text::Text(D2D1_RECT_F textPosition, TextFormat* textFormat, std::wstring text) noexcept
@@ -100,16 +99,6 @@ std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
 	FilePath.append(fontFile);
 
 	return FilePath;
-}
-
-void TextFormat::onEvent(const Event* e)
-{
-	EventID id = e->getID();
-	if (DelegateTextFactoryEvent::getEventID() == id)
-	{
-		const DelegateTextFactoryEvent* v = static_cast<const DelegateTextFactoryEvent*>(e);
-		this->m_textFactory = v->m_textFactory;
-	}
 }
 
 // The constructor both fetches the fonts and saves the format,

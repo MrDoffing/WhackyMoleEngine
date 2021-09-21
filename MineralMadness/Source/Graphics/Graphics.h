@@ -4,15 +4,13 @@
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
 #include "Camera.h"
-#include "Events.h"
-
 
 #define CAMERA_COUNT 8
 
 enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
 /* Manages DirectX resources and 3D rendering */
-class Graphics : EventListener
+class Graphics
 {
 private: // --- PRIVATE VARIABLES ---
 
@@ -117,7 +115,6 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	friend class D3DGame; // D3DGame class may use private functions
 
 	void initilize(HWND handle);
-	void delegateEventResources();
 
 	// --- Window settings ---
 	/* Resizes swapchain and recreates back buffer and depth buffer */
@@ -152,9 +149,6 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	/* Displays imgui window for changing rendering settings */
 	void imgui_properties_settings();
 	void imgui_properties_cameras();
-
-	// --- Resource management ---
-	void onEvent(const Event* e) override;
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();

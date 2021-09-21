@@ -33,7 +33,7 @@ public:
 
 //This is the text UI format. For the purpose of being able to reuse formats we seperated it into its own module.
 //It will handle font loading, binding, and general text styling.
-class TextFormat : EventListener 
+class TextFormat 
 {
 private:
 	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
@@ -43,8 +43,6 @@ private:
 	bool fetchFont(std::wstring fontFile);
 	void removeFont(std::wstring fontFile);
 	std::wstring GetFontFilePath(std::wstring fontFile);
-
-	void onEvent(const Event* e) override;
 public:
 	TextFormat(std::wstring fontName = L"Comic Sans", std::wstring fontFile = L"", float size = 18.0f) noexcept;
 	virtual ~TextFormat() = default;

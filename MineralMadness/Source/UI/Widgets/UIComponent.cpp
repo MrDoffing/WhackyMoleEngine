@@ -25,6 +25,12 @@ void UIComponent::endFrame()
 	m_renderTarget->EndDraw();
 }
 
+void UIComponent::getGraphicsResources()
+{
+	m_renderTarget = Graphics::getInstance()->get2DRenderTarget();
+	m_2Dfactory = Graphics::getInstance()->get2Dfactory();
+}
+
 void UIComponent::onEvent(const Event* e)
 {
 	EventID id = e->getID();
@@ -34,29 +40,12 @@ void UIComponent::onEvent(const Event* e)
 		this->m_windowWidth = v->width;
 		this->m_windowHeight = v->height;
 	}
-	else if (Delegate2DFactoryEvent::getEventID() == id)
-	{
-		const Delegate2DFactoryEvent* v = static_cast<const Delegate2DFactoryEvent*>(e);
-		this->m_2Dfactory = v->m_2Dfactory;
-	}
-	else if (Delegate2DRenderTargetEvent::getEventID() == id)
-	{
-		const Delegate2DRenderTargetEvent* v = static_cast<const Delegate2DRenderTargetEvent*>(e);
-		this->m_renderTarget = v->m_2DrenderTarget;
-	}
 }
 
 UIComponent::UIComponent() noexcept
 {
-	//EventListener::attach<WinResizeEvent>();
-	//EventListener::attach<Delegate2DFactoryEvent>();
-	//EventListener::attach<Delegate2DRenderTargetEvent>();
-
-	//DelegateResourcesEvent EventTest;
-	//EventTest.dispatch();
-
-	m_renderTarget = Graphics::getInstance()->get2DRenderTarget();
-	m_2Dfactory = Graphics::getInstance()->get2Dfactory();
+	this->getGraphicsResources();
+	this->createBrush(0xffffff, 0.5f);
 
 	m_windowWidth = 0u;
 	m_windowHeight = 0u;
