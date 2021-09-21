@@ -162,13 +162,18 @@ private:
 	static Profiler m_this;
 
 	//Time and frame measurements
-	const double TIME_REFRESH = 0.5; // Interval between refreshes in seconds
+	const double TIME_REFRESH = 1.0;		// Interval between refreshes in seconds
+	const double FAST_TIME_REFRESH = 0.1;	// Interval between fast refreshes in seconds
 	double m_time = 0.0;
 	double m_refreshTimer = 0.0;
+	double m_fastRefreshTimer = 0.0;
 	double m_dt = 0.0;
 	double m_fps = 0.0;
+	double m_fpsSlow = 0.0;
+	double m_dtMin = 100000.0;
+	double m_dtMax = 0.0;
 	int m_numberOfFrames = 0;
-	
+	int m_fastNumberOfFrames = 0;
 
 	//Buffers to store metrics over multiple refresh windows
 	std::shared_ptr<ScrollingBuffer> m_vramBuffer;
@@ -176,6 +181,10 @@ private:
 	std::shared_ptr<ScrollingBuffer> m_ramUsageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_cpuUsageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_gpuUsageBuffer;
+
+	std::shared_ptr<ScrollingBuffer> m_fpsBuffer;
+	std::shared_ptr<ScrollingBuffer> m_fpsMinBuffer;
+	std::shared_ptr<ScrollingBuffer> m_fpsMaxBuffer;
 
 	//Variables for metrics in current refresh window
 	float m_vramUsage = 0.0f;
@@ -198,6 +207,7 @@ private:
 
 	void plotMemory(float timeShown);
 	void plotCpuAndGpu(float timeShown);
+	void plotFps(float timeShown);
 
 	Profiler();
 
