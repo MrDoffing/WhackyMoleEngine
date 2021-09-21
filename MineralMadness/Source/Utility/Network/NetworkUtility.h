@@ -30,7 +30,7 @@ struct ClientToServerMessage
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 	uint8_t nrChatMessages = 0;
 
-	ChatMessage* chatMessages = nullptr;
+	std::vector<ChatMessage> chatMessages;
 };
 
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& fcsm)
@@ -38,7 +38,7 @@ inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& 
 	packet << fcsm.iLobby << fcsm.nrChatMessages;
 	for (size_t i = 0; i < fcsm.nrChatMessages; i++)
 	{
-		packet << fcsm.chatMessages[i];
+		packet << fcsm.chatMessages.at(i);
 	}
 	return packet;
 }
@@ -48,7 +48,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 	packet >> csm.iLobby >> csm.nrChatMessages;
 	for (size_t i = 0; i < csm.nrChatMessages; i++)
 	{
-		packet >> csm.chatMessages[i];
+		packet << csm.chatMessages.at(i);
 	}
 	return packet;
 }

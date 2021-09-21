@@ -78,7 +78,7 @@ sf::Socket::Status Client::sendString(std::string str)
 	csm.nrChatMessages++;
 	csm.chatMessages = &chatMsg;
 
-	//packet << csm;
+	packet << csm;
 
 	status = m_socket.send(packet);
 
@@ -99,7 +99,7 @@ void Client::imguiProperties()
 		ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(50);
-		if (ImGui::Button("Send")/* && m_connected*/)
+		if (ImGui::Button("Send") && m_connected)
 		{
 			sendString(inputStr);
 			inputStr.clear();
