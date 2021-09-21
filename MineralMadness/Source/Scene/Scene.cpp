@@ -12,8 +12,9 @@ void Scene::init()
 
 Scene::Scene()
 {
-	int size = 100;
+	int size = 8;
 	m_mc.generateData_cheese(size, size, size);
-	m_mc.runMarchingCubes();
-	m_mc.move(float3(0, 0, 1));
+	m_mc.initCubes(float3(1, 1, 1));
+	m_mc.runAllMarchingCubes();
+	
 }

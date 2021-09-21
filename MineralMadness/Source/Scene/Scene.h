@@ -1,12 +1,12 @@
 #pragma once
 #include "SimpleDirectX.h"
 #include "PipelineState.h"
-#include "MarchingCube.h"
+#include "MarchingCubeHandler.h"
 
 class Scene
 {
 public:
-	MarchingCube m_mc;
+	MarchingCubeHandler m_mc;
 
 public:
 	/* Restarts game scene back to original state */
