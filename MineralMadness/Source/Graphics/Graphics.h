@@ -15,7 +15,7 @@ class Graphics
 private: // --- PRIVATE VARIABLES ---
 
 	static Graphics m_this;
-	HWND m_handlePtr; // Window Handle
+	HWND m_handlePtr = nullptr; // Window Handle
 	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
 
 	// DirectX Resources
@@ -26,7 +26,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
 
-	enum DeferredResource 
+	enum DeferredResource
 	{
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
@@ -38,7 +38,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
 
-	D3D11_VIEWPORT m_viewport;
+	D3D11_VIEWPORT m_viewport = { 0 };
 
 	// Basic resources and Post-Processing
 	std::unique_ptr<DirectX::CommonStates> m_commonStates;
@@ -50,7 +50,7 @@ private: // --- PRIVATE VARIABLES ---
 	bool m_updatePipelineStates = true;
 	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
 	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
-	std::vector<std::shared_ptr<PipelineInstance>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
 
 	// Deferred Rendering
 	ShaderSet m_shader_deferred;
@@ -98,8 +98,9 @@ private:
 
 	/* Helper functions for drawing */
 	void drawDeferredStepTwo();
-	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances);
-	void filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances);
+	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
 	// --- Rendering Setup ---
@@ -119,9 +120,9 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	// --- Window settings ---
 	/* Resizes swapchain and recreates back buffer and depth buffer */
 	void resize(UINT width, UINT height);
-	/* 
-	* General method for switching screen mode. 
-	* 'width' and 'height' parameters sets screen size but may be overrided by method. 
+	/*
+	* General method for switching screen mode.
+	* 'width' and 'height' parameters sets screen size but may be overrided by method.
 	*/
 	void setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height);
 	/* Returns current screen mode */
@@ -172,11 +173,11 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	// Rendering
 	/* Push draw instance to rendering system as shadow */
-	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstance>& instance);
+	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as opaque */
-	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstance>& instance);
+	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as alpha */
-	void pushPipelineInstance_Alpha(std::shared_ptr<SortablePipelineInstance>& instance);
+	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);

@@ -40,6 +40,8 @@ void PlayState::drawUI()
 void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+
+	m_sceneManager.load("");
 }
 
 void PlayState::pause()
