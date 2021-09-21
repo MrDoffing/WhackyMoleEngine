@@ -2,6 +2,7 @@
 #include "Profiler.h"
 #include "ErrorLogger.h"
 
+//These includes are used to measure GPU usage. Might be improved later.
 #include <d3d11_4.h>
 #include <dxgi1_6.h>
 #include <psapi.h>
@@ -33,6 +34,8 @@ void Profiler::stop()
 Profiler::Profiler()
 {
 	QueryPerformanceFrequency(&m_frequency);
+
+	//Create buffers for the graphs and initalize them
 	m_vramBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
 	m_ramPageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
 	m_ramUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
@@ -44,6 +47,7 @@ Profiler::Profiler()
 	m_cpuUsageBuffer->addPoint(0, 0);
 	m_gpuUsageBuffer->addPoint(0, 0);
 
+	//Borrowed code to measure CPU usage. Will be refined later.
 	SYSTEM_INFO sysInfo;
 	FILETIME ftime, fsys, fuser;
 	GetSystemInfo(&sysInfo);
@@ -58,12 +62,13 @@ Profiler::Profiler()
 
 void Profiler::imgui_profile()
 {
+	//One window for timings
 	if (ImGui::Begin("Profiler timings"))
 		m_collection.imgui_profile();
 
 	ImGui::End();
 
-
+	//Another window for graphs
 	if (ImGui::Begin("Profiler graphs"))
 	{
 		static float shownTime = 10.0f;
@@ -78,8 +83,8 @@ void Profiler::imgui_profile()
 
 void Profiler::plotMemory(float timeShown)
 {
+	//Figure out plot limits
 	static float yLimResult = 0.0f;
-
 	if (m_refreshTimer == 0.0f)
 	{
 		float yLim = 0.0f;
@@ -105,6 +110,7 @@ void Profiler::plotMemory(float timeShown)
 	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
 	ImPlot::SetNextPlotLimitsY(0, yLimResult, ImGuiCond_Always);
 
+	//Draw plot
 	if (ImPlot::BeginPlot("Memory Usage", "Time", "Usage (MB)", ImVec2(-1, 200))) {
 		ImPlot::PlotLine("VRAM", &m_vramBuffer->m_data[0].x, &m_vramBuffer->m_data[0].y, m_vramBuffer->m_data.size(), m_vramBuffer->m_offset, 2 * sizeof(float));
 		ImPlot::PlotLine("RAM page", &m_ramPageBuffer->m_data[0].x, &m_ramPageBuffer->m_data[0].y, m_ramPageBuffer->m_data.size(), m_ramPageBuffer->m_offset, 2 * sizeof(float));
@@ -176,6 +182,7 @@ void Profiler::updateRamUsage()
 	}
 }
 
+//From Canvas example. Might be possible to simplify and optimize.
 void Profiler::updateVramUsage()
 {
 	IDXGIFactory* dxgifactory = nullptr;
@@ -196,7 +203,7 @@ void Profiler::updateVramUsage()
 
 				if (SUCCEEDED(dxgiAdapter4->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info)))
 				{
-					m_vramUsage = float(info.CurrentUsage / 1024.0 / 1024.0); //MiB
+					m_vramUsage = float(info.CurrentUsage / 1024.0 / 1024.0);
 				};
 
 				dxgiAdapter4->Release();
@@ -207,8 +214,7 @@ void Profiler::updateVramUsage()
 	}
 }
 
-/*The code below is "borrowed" and somewhat questionable, but it might work*/
-
+//The code below is "borrowed" and somewhat questionable, but it might work
 void Profiler::updateCpuUsage()
 {
 	FILETIME ftime, fsys, fuser;
@@ -242,6 +248,7 @@ typedef int (*NvAPI_Initialize_t)();
 typedef int (*NvAPI_EnumPhysicalGPUs_t)(int** handles, int* count);
 typedef int (*NvAPI_GPU_GetUsages_t)(int* handle, unsigned int* usages);
 
+//The code below is "borrowed" and somewhat questionable, but it might work
 void Profiler::updateGpuUsage()
 {
 	HMODULE hmod = LoadLibraryA("nvapi64.dll");

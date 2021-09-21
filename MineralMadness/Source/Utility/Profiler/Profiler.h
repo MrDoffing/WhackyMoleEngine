@@ -111,6 +111,7 @@ private:
 		RecordingCollection(const Recording& recording) : Recording(recording) {}
 	};
 
+	//Used to collect timings
 	struct TimeStamp
 	{
 		std::string m_identifier;
@@ -133,6 +134,7 @@ private:
 		TimeStamp(std::string identifier = "") { m_identifier = identifier; }
 	};
 
+	//Used for plotting
 	struct ScrollingBuffer {
 		int m_maxSize;
 		int m_offset;
@@ -159,23 +161,27 @@ private:
 
 	static Profiler m_this;
 
+	//Time measurements
 	const double TIME_REFRESH = 0.5; // Interval between refreshes in seconds
 	double m_time = 0.0;
 	double m_refreshTimer = 0.0;
 	double m_dt = 0.0;
 
+	//Buffers to store metrics over multiple refresh windows
 	std::shared_ptr<ScrollingBuffer> m_vramBuffer;
 	std::shared_ptr<ScrollingBuffer> m_ramPageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_ramUsageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_cpuUsageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_gpuUsageBuffer;
 
+	//Variables for metrics in current refresh window
 	float m_vramUsage = 0.0f;
 	float m_ramPageUsage = 0.0f;
 	float m_ramUsage = 0.0f;
 	float m_gpuUsage = 0.0f;
 	float m_cpuUsage = 0.0f;
 
+	//Stuff used for CPU usage measurements
 	ULARGE_INTEGER m_lastCPU, m_lastSysCPU, m_lastUserCPU;
 	int m_numProcessors;
 	HANDLE m_currentProcess;
