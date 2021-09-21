@@ -353,6 +353,8 @@
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
     <ClCompile Include="Source\UI\Widgets\Button.cpp" />
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
+    <ClCompile Include="Source\UI\UITabItem.cpp" />
+    <ClCompile Include="Source\UI\UITabManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Camera\Camera.h" />
@@ -418,6 +420,8 @@
     <ClInclude Include="Source\UI\Widgets\Image.h" />
     <ClInclude Include="Source\Utility\Event\UIEvents.h" />
     <ClInclude Include="Source\Utility\Event\WindowEvents.h" />
+    <ClInclude Include="Source\UI\UITabItem.h" />
+    <ClInclude Include="Source\UI\UITabManager.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
