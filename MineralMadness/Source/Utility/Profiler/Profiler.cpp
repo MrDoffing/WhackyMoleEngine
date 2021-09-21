@@ -71,10 +71,13 @@ void Profiler::imgui_profile()
 {
 	//One window for timings
 	if (ImGui::Begin("Profiler timings"))
+	{
+		std::string fps = "FPS: " + std::to_string(m_fpsSlow);
+		ImGui::BulletText(fps.c_str());
 		m_collection.imgui_profile();
+	}
 
-	std::string fps = "FPS: " + std::to_string(m_fpsSlow);
-	ImGui::BulletText(fps.c_str());
+	
 
 	ImGui::End();
 
