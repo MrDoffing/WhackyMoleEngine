@@ -15,6 +15,9 @@ private:
 	//Recieved packets
 	std::deque<sf::Packet> receivedPackets;
 
+	//chat window text
+	std::string m_chatText;
+
 	//Handle the incoming package
 	void handlePackages();
 
@@ -33,4 +36,7 @@ public:
 	~Client();
 
 	void run();
+
+	//Imgui stuff
+	void imguiProperties();
 };

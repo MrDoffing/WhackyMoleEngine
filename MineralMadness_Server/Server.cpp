@@ -37,10 +37,12 @@ void Server::handlePackages()
 
 		sf::Packet* packet = &iPacket->packet;
 
-		Snapshot* snap = (Snapshot*)packet->getData();
+		clientToServerMessage* csm = (clientToServerMessage*)packet->getData();
 
 		//TODO do something the snap
 		std::cout << "We received a package, but we have no function to handle it yet." << std::endl;
+
+		std::cout << csm->chatMessages->stringMsg.c_str() << std::endl;
 
 		m_receivedMessages.pop_front();
 	}
@@ -140,32 +142,32 @@ void Server::run()
 
 void Server::acceptClient()
 {
-	ThreadPool::getInstance()->queue([this] 
+	ThreadPool::getInstance()->queue([this]
 		{
-		std::shared_ptr<sf::TcpSocket> client = std::make_shared<sf::TcpSocket>();
-		sf::Socket::Status acceptingStatus = m_listenSocket.accept(*client);
-		bool succeeded = false;
-		switch (acceptingStatus)
-		{
-		case sf::Socket::Done:
-			m_clients.push_back(client);
-			m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
-			break;
-		case sf::Socket::NotReady:
-			break;
-		case sf::Socket::Partial:
-			std::cout << "error partial connecting to client" << std::endl;
-			break;
-		case sf::Socket::Disconnected:
-			std::cout << "error disconnected while connecting to client" << std::endl;
-			break;
-		case sf::Socket::Error:
-			std::cout << "error connecting to client" << std::endl;
-			break;
-		default:
-			std::cout << "Unhandled connection error at acceptClient()" << std::endl;
-			break;
-		}
+			std::shared_ptr<sf::TcpSocket> client = std::make_shared<sf::TcpSocket>();
+			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*client);
+			bool succeeded = false;
+			switch (acceptingStatus)
+			{
+			case sf::Socket::Done:
+				m_clients.push_back(client);
+				m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
+				break;
+			case sf::Socket::NotReady:
+				break;
+			case sf::Socket::Partial:
+				std::cout << "error partial connecting to client" << std::endl;
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "error disconnected while connecting to client" << std::endl;
+				break;
+			case sf::Socket::Error:
+				std::cout << "error connecting to client" << std::endl;
+				break;
+			default:
+				std::cout << "Unhandled connection error at acceptClient()" << std::endl;
+				break;
+			}
 		});
 }
 
@@ -179,25 +181,42 @@ void Server::receiveMessage()
 				{
 					//Receive the packet
 					sf::Packet packet;
-					m_clients.at(i)->receive(packet);
-
-					//Save where the packet came from
 					PacketWithIndex msg;
-					msg.clientIndex = (unsigned int)i;
-					msg.packet = packet;
+					sf::Socket::Status status = m_clients.at(i)->receive(packet);
 
-
-					//Peek and push to correct lobby
-					Snapshot* peek = (Snapshot*)packet.getData();
-					uint8_t iLobby = peek->iLobby;
-
-					if (iLobby == UINT8_MAX)
+					switch (status)
 					{
-						m_receivedMessages.push_back(msg); //Should be atomic and be support during MT
-					}
-					else
-					{
-						//m_lobbys.at(iLobby)->pushBackPacket(msg);
+					case sf::Socket::Done:
+						//Save where the packet came from
+						msg.clientIndex = (unsigned int)i;
+						msg.packet = packet;
+
+
+						//Peek and push to correct lobby
+						clientToServerMessage* peek = (clientToServerMessage*)packet.getData();
+						uint8_t iLobby = peek->iLobby;
+
+						if (iLobby == UINT8_MAX)
+						{
+							m_receivedMessages.push_back(msg); //Should be atomic and be support during MT
+						}
+						else
+						{
+							//m_lobbys.at(iLobby)->pushBackPacket(msg);
+						}
+						break;
+					case sf::Socket::NotReady:
+						break;
+					case sf::Socket::Partial:
+						break;
+					case sf::Socket::Disconnected:
+						m_clients.at(i)->disconnect();
+						m_clients.erase(m_clients.begin() + i);
+						break;
+					case sf::Socket::Error:
+						break;
+					default:
+						break;
 					}
 				}
 			}

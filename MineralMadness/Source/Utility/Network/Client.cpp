@@ -27,23 +27,54 @@ void Client::handlePackages()
 		{
 			std::cout << "Unhandled package" << std::endl;
 		}
-	receivedPackets.pop_front();
+		receivedPackets.pop_front();
 	}
 }
 
 void Client::receivePackage()
 {
 	sf::Packet packet;
-	m_socket.receive(packet);
+	sf::Socket::Status status = m_socket.receive(packet);
 
-	receivedPackets.push_back(packet);
+	switch (status)
+	{
+	case sf::Socket::Done:
+		std::cout << "Packet received" << std::endl;
+		receivedPackets.push_back(packet);
+		break;
+	case sf::Socket::NotReady:
+		//std::cout << "Packet receiving error: Not ready" << std::endl;
+		break;
+	case sf::Socket::Partial:
+		std::cout << "Packet receiving error: Partial" << std::endl;
+		break;
+	case sf::Socket::Disconnected:
+		std::cout << "Packet receiving error: Disconnected" << std::endl;
+		m_socket.disconnect();
+		break;
+	case sf::Socket::Error:
+		std::cout << "Packet receiving error: Error" << std::endl;
+		break;
+	default:
+		std::cout << "Unhandled packet" << std::endl;
+		break;
+	}
 }
 
 sf::Socket::Status Client::sendString(std::string str)
 {
 	sf::Packet packet;
-	packet << str.c_str();
 	sf::Socket::Status status;
+	ChatMessage chatMsg;
+	chatMsg.timeStamp = std::chrono::high_resolution_clock::now();
+	chatMsg.stringMsg = str;
+	
+	clientToServerMessage csm;
+	csm.iLobby = UINT8_MAX;
+	csm.nrChatMessages++;
+	csm.chatMessages = &chatMsg;
+	
+	packet << (char*)&csm;
 
 	status = m_socket.send(packet);
 
@@ -54,10 +85,30 @@ sf::Socket::Status Client::sendString(std::string str)
 	return status;
 }
 
+void Client::imguiProperties()
+{
+	static std::string inputStr = "";
+	if (ImGui::Begin("Server Chat Window", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::InputTextMultiline("#420", &m_chatText, ImVec2(300, 250), ImGuiInputTextFlags_ReadOnly);
+		ImGui::SetNextItemWidth(200);
+		ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(50);
+		if (ImGui::Button("Send") && m_connected)
+		{
+			sendString(inputStr);
+			inputStr.clear();
+		}
+	}
+	ImGui::End();
+}
+
 Client::Client()
 {
 	m_connected = false;
-	std::cout << "Client initialised" << std::endl;
+	m_chatText.clear();
+	m_chatText.append("Client initialised\n");
 }
 
 Client::~Client()
@@ -71,6 +122,7 @@ void Client::run()
 
 	while (!m_connected)
 	{
+		m_socket.setBlocking(true);
 		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565);
 		if (status != sf::Socket::Done)
 		{
@@ -79,33 +131,20 @@ void Client::run()
 		else
 		{
 			m_connected = true;
+			m_socket.setBlocking(false);
 			std::cout << "Connected to server" << std::endl;
-			std::string tempString = "Hello server!";
-
-			sf::Packet packet;
-			packet << tempString.c_str();
-
-			sf::Socket::Status sendingStatus;
-
-			sendingStatus = m_socket.send(packet);
-			if (sendingStatus != sf::Socket::Status::Done)
-			{
-				std::cout << "Error sending package" << std::endl;
-			}
+			m_chatText.append("Connected to server\n");
 		}
 	}
 	while (m_connected)
 	{
-		tp->queue([this] {
-			receivePackage();
-			});
+		//tp->queue([this] {
+		receivePackage();
+		//	});
 
-		tp->queue([this] {
-			handlePackages();
-			});
-
-		std::this_thread::sleep_for(std::chrono::seconds(5));
-
+		//tp->queue([this] {
+		handlePackages();
+		//	});
 	}
 }
 
