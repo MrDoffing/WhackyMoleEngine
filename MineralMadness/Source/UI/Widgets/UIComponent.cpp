@@ -17,6 +17,7 @@ void UIComponent::updateBrush(UINT32 hexColor, float opacity)
 
 void UIComponent::beginFrame()
 {
+	this->getGraphicsResources();
 	m_renderTarget->BeginDraw();
 }
 

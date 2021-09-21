@@ -3,19 +3,19 @@
 
 Text::Text() noexcept
 {
-	m_text = L"Look at this fine cheese";
+	m_text = L"Text Holder";
 	m_color = 0xffffff;
 	m_opacity = 1.0f;
 }
 
-//Text::Text(D2D1_RECT_F textPosition, TextFormat* textFormat, std::wstring text) noexcept
-//{
-//	m_format = textFormat->GetFormat();
-//	m_position = textPosition;
-//	m_text = text;
-//	m_color = 0xffffff;
-//	m_opacity = 1.0f;
-//}
+Text::Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text) noexcept
+{
+	m_format = textFormat;
+	m_position = textPosition;
+	m_text = text;
+	m_color = 0xffffff;
+	m_opacity = 1.0f;
+}
 
 // For changing the text,
 // useful in case you wanted to change the text after interacting with something.
@@ -72,19 +72,53 @@ void Text::render()
 	this->endFrame();
 }
 
-// Function used to fetch the font we want to use, will be improved further once we can render
+//-------------------------------------------------------------
+
+void TextFormat::fetchSystemfonts()
+{
+	HRESULT check = m_textFactory->GetSystemFontCollection(&m_fontCollection, false);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(TextFormat::TextFormat) Failed using the textFactory to fetch the system font collection!\n", check);
+	}
+
+}
+
+void TextFormat::createFormat()
+{
+	HRESULT check = this->m_textFactory->CreateTextFormat(
+		m_fontName.c_str(),
+		m_fontCollection.Get(),
+		m_fontWeight,
+		m_fontStyle,
+		m_fontStrech,
+		m_size,
+		L"en-us",
+		&m_textFormat
+	);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(TextFormat::TextFormat) Failed creating the text format!\n", check);
+	}
+	else 
+	{
+		m_textFormat->SetTextAlignment(m_textAlignment);
+	}
+}
+
+// Function used to fetch the font from the system which we want to use
 bool TextFormat::fetchFont(std::wstring fontFile)
 {
 	return !(AddFontResource(this->GetFontFilePath(fontFile).c_str()) == 0);
 }
 
-// Function used to remove fonts we have used, will be improved further once we can render
+// Function used to remove fonts we have used
 void TextFormat::removeFont(std::wstring fontFile)
 {
 	RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
 }
 
-// Helper function for getting the filepath to the stored fonts
+// Helper function for getting the filepath to the stored font
 std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
 {
 	std::wstring FilePath;
@@ -95,47 +129,80 @@ std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
 	FilePath.append(NPath);
 
 	//Get font file
-	FilePath.append(L"\\UI\\Fonts\\");
+	FilePath.append(L"\\Source\\UI\\Fonts\\");
 	FilePath.append(fontFile);
 
 	return FilePath;
 }
 
-// The constructor both fetches the fonts and saves the format,
-// For now it also holds the text factory as it will be the only one using it.
-// But this will be moved away later.
 TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size) noexcept
 {
 	m_textFactory = Graphics::getInstance()->getTextFactory();
-	m_textFactory->GetSystemFontCollection(&m_fontCollection, false);
 
-	// Fetching fonts and creating format
-	if(fetchFont(fontFile)) 
+	m_size = size;
+	m_fontName = fontName;
+	m_fontFile = fontFile;
+	m_fontStyle = DWRITE_FONT_STYLE_NORMAL;
+	m_fontWeight = DWRITE_FONT_WEIGHT_REGULAR;
+	m_fontStrech = DWRITE_FONT_STRETCH_NORMAL;
+	m_textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
+
+	// If a file is provided, download and fetch the file first before creating the format
+	if (!m_fontFile.empty())
 	{
-
+		if (fetchFont(m_fontFile))
+		{
+			fetchSystemfonts();
+			createFormat();
+		}
 	}
-
-	this->m_textFactory->CreateTextFormat(
-		fontName.c_str(),
-		m_fontCollection.Get(),
-		DWRITE_FONT_WEIGHT_REGULAR,
-		DWRITE_FONT_STYLE_NORMAL,
-		DWRITE_FONT_STRETCH_NORMAL,
-		size,
-		L"en-us",
-		&m_textFormat
-	);
-
-	m_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	else 
+	{
+		fetchSystemfonts();
+		createFormat();
+	}
 }
 
-// To be able to reuse the format
+TextFormat::~TextFormat()
+{
+	if (!m_fontFile.empty())
+	{
+		removeFont(m_fontFile);
+	}
+}
+
+void TextFormat::changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
+{
+	m_textAlignment = alignment;
+}
+
+void TextFormat::changeFontStyle(DWRITE_FONT_STYLE style)
+{
+	m_fontStyle = style;
+	createFormat();
+}
+
+void TextFormat::changeFontWeight(DWRITE_FONT_WEIGHT weight)
+{
+	m_fontWeight = weight;
+	createFormat();
+}
+
+void TextFormat::changeFontStrech(DWRITE_FONT_STRETCH strech)
+{
+	m_fontStrech = strech;
+	createFormat();
+}
+
+void TextFormat::changeFontSize(float size)
+{
+	m_size = size;
+	createFormat();
+}
+
+// Every time one of the change functions are used the object has to be recreated.
+// Therefore it is important to refetch the format.
 IDWriteTextFormat* TextFormat::GetFormat()
 {
 	return this->m_textFormat.Get();
-}
-
-void TextFormat::ChangeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
-{
-	m_textFormat->SetTextAlignment(alignment);
 }

@@ -12,7 +12,8 @@ std::wstring Image::getImageFilePath(std::wstring imageFile)
 	FilePath.append(NPath);
 
 	//Get image file
-	FilePath.append(L"\\UI\\Image\\");
+	//C:\Users\steph\source\repos\DV2526LargeGameProject-Grupp2\MineralMadness\Source\UI\Images
+	FilePath.append(L"\\Source\\UI\\Images\\");
 	FilePath.append(imageFile);
 
 	return FilePath;
@@ -93,6 +94,23 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 	return true;
 }
 
+Image::Image() noexcept
+{
+	std::wstring filePath = getImageFilePath(L"Doge.png");
+	this->m_position = D2D1::RectF(700.0f, 300.0f, 1000.0f, 600.0f);
+
+	if (this->createBitMapFactory())
+	{
+		if (this->encodeBitMapFile(filePath.c_str()))
+		{
+			if (this->fetchImageFrame() && this->createFormatConverter()) {
+				auto temp = this->m_bitmap.Get();
+				this->createDirect2DBitMap(&temp);
+			}
+		}
+	}
+}
+
 Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
 {
 	std::wstring filePath = getImageFilePath(imageFile);
@@ -119,5 +137,9 @@ void Image::update()
 
 void Image::render()
 {
+	this->beginFrame();
+	//ID2D1Bitmap* m_pHealthBitmap;
+	//m_pRenderTarget2D->DrawBitmap(m_pHealthBitmap, m_pHealthIcon);
 	m_renderTarget->DrawBitmap(m_bitmap.Get(), m_position);
+	this->endFrame();
 }

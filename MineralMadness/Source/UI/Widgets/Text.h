@@ -15,7 +15,7 @@ private:
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 public:
 	Text() noexcept;
-	//Text(D2D1_RECT_F textPosition, TextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
+	Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);
@@ -40,14 +40,30 @@ private:
 	Microsoft::WRL::ComPtr<IDWriteFontCollection> m_fontCollection;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_textFormat;
 
+	float m_size;
+	std::wstring m_fontName;
+	std::wstring m_fontFile;
+	DWRITE_FONT_STYLE m_fontStyle;
+	DWRITE_FONT_WEIGHT m_fontWeight;
+	DWRITE_FONT_STRETCH m_fontStrech;
+	DWRITE_TEXT_ALIGNMENT m_textAlignment;
+
+	void fetchSystemfonts();
+	void createFormat();
+
 	bool fetchFont(std::wstring fontFile);
 	void removeFont(std::wstring fontFile);
 	std::wstring GetFontFilePath(std::wstring fontFile);
 public:
-	TextFormat(std::wstring fontName = L"Comic Sans", std::wstring fontFile = L"", float size = 18.0f) noexcept;
-	virtual ~TextFormat() = default;
+	TextFormat(std::wstring fontName = L"Comic Sans MS", std::wstring fontFile = L"", float size = 18.0f) noexcept;
+	virtual ~TextFormat();
+
+	void changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment);
+	void changeFontStyle(DWRITE_FONT_STYLE style);
+	void changeFontWeight(DWRITE_FONT_WEIGHT weight);
+	void changeFontStrech(DWRITE_FONT_STRETCH strech);
+	void changeFontSize(float size);
 
 	IDWriteTextFormat* GetFormat();
-	void ChangeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment);
 };
 

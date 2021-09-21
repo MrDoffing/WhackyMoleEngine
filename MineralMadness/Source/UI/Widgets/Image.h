@@ -17,6 +17,7 @@ private:
 	bool createFormatConverter();
 	bool createDirect2DBitMap(ID2D1Bitmap** bitmap);
 public:
+	Image() noexcept;
 	Image(D2D1_RECT_F position, std::wstring imageFile) noexcept;
 	virtual ~Image() = default;
 

@@ -9,8 +9,9 @@ private:
 	SceneManager m_sceneManager;
 
 	// UI examples to showcase how they work
-	// Text m_textExample;
-	// TextFormat m_formatExample;
+	TextFormat m_formatExample;
+	Text m_textExample;
+	Image m_imageExample;
 public:
 	PlayState();
 
