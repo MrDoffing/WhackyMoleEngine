@@ -5,6 +5,7 @@
 #include "ErrorLogger.h"
 #include "Client.h"
 #include "ThreadPool.h"
+#include "Profiler.h"
 
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);

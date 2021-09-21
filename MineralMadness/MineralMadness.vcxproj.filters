@@ -462,6 +462,14 @@
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
     <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
     <ClInclude Include="Source\_UIWidgets.h" />
+    <ClInclude Include="Source\Camera\Camera.h" />
+    <ClInclude Include="Source\Scene\Scene.h" />
+    <ClInclude Include="Source\Scene\SceneManager.h" />
+    <ClInclude Include="Source\StateStack\StateItem.h" />
+    <ClInclude Include="Source\StateStack\States.h" />
+    <ClInclude Include="Source\StateStack\StateStack.h" />
+    <ClInclude Include="Source\Utility\Network\Client.h" />
+    <ClInclude Include="Source\Utility\Network\NetworkUtility.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
