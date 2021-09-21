@@ -33,12 +33,12 @@ struct ClientToServerMessage
 	std::vector<ChatMessage> chatMessages;
 };
 
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& fcsm)
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm)
 {
-	packet << fcsm.iLobby << fcsm.nrChatMessages;
-	for (size_t i = 0; i < fcsm.nrChatMessages; i++)
+	packet << csm.iLobby << csm.nrChatMessages;
+	for (size_t i = 0; i < csm.nrChatMessages; i++)
 	{
-		packet << fcsm.chatMessages.at(i);
+		packet << csm.chatMessages.at(i);
 	}
 	return packet;
 }
@@ -48,7 +48,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 	packet >> csm.iLobby >> csm.nrChatMessages;
 	for (size_t i = 0; i < csm.nrChatMessages; i++)
 	{
-		packet << csm.chatMessages.at(i);
+		packet >> csm.chatMessages.at(i);
 	}
 	return packet;
 }
