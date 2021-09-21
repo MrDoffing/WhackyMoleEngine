@@ -107,6 +107,7 @@ int D3DGame::run()
 		// Game Loop
 		else
 		{
+			Profiler::start("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
 
@@ -152,6 +153,8 @@ int D3DGame::run()
 
 			if (m_stateStack.isEmpty())
 				PostQuitMessage(0); // Push exit event to windows
+
+			Profiler::stop();
 		}
 	}
 	return (int)msg.wParam;
