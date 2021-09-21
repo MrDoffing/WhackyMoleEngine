@@ -35,14 +35,16 @@ void Server::handlePackages()
 		//We know that all messages here are for the server
 		PacketWithIndex* iPacket = &m_receivedMessages.front();
 
-		sf::Packet* packet = &iPacket->packet;
+		sf::Packet packet = iPacket->packet;
 
-		clientToServerMessage* csm = (clientToServerMessage*)packet->getData();
+		ClientToServerMessage csm;
+
+		packet >> csm;
 
 		//TODO do something the snap
 		std::cout << "We received a package, but we have no function to handle it yet." << std::endl;
 
-		std::cout << csm->chatMessages->stringMsg.c_str() << std::endl;
+		std::cout << csm.chatMessages.front().stringMsg.c_str() << std::endl;
 
 		m_receivedMessages.pop_front();
 	}
@@ -235,11 +237,11 @@ void Server::receiveMessage()
 				for (size_t i = 0; i < m_clients.size(); i++)
 				{
 					//Receive the packet
-					sf::Packet packet;
+					sf::Packet incomingPacket;
 					PacketWithIndex msg;
-					clientToServerMessage* peek = nullptr;
+					ClientToServerMessage peek;
 					uint8_t iLobby = NULL;
-					sf::Socket::Status status = m_clients.at(i)->receive(packet);
+					sf::Socket::Status status = m_clients.at(i)->receive(incomingPacket);
 
 					switch (status)
 					{
@@ -247,12 +249,13 @@ void Server::receiveMessage()
 						std::cout << "Received packet!" << std::endl;
 						//Save where the packet came from
 						msg.clientIndex = (unsigned int)i;
-						msg.packet = packet;
+						msg.packet = incomingPacket;
 
 
 						//Peek and push to correct lobby
-						peek = (clientToServerMessage*)packet.getData();
-						iLobby = peek->iLobby;
+						incomingPacket >> peek;
+
+						iLobby = peek.iLobby;
 
 						if (iLobby == UINT8_MAX)
 						{
