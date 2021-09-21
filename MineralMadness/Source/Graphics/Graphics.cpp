@@ -22,11 +22,14 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	scd.SampleDesc.Count = 1;                               // how many multisamples
 	scd.Windowed = TRUE;                                    // windowed/full-screen mode
 
+	// Set flags for the device context
+	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+
 	// create a device, device context and swap chain using the information in the scd struct
 	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
 		D3D_DRIVER_TYPE_HARDWARE,
 		NULL,
-		NULL,
+		flags,
 		NULL,
 		NULL,
 		D3D11_SDK_VERSION,
@@ -215,13 +218,6 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
-	}
-	else 
-{
-		//Send out as an event for the 2D renderer
-		Delegate2DRenderTargetEvent event;
-		event.m_2DrenderTarget = m_2DrenderTarget;
-		event.dispatch();
 	}
 }
 
@@ -465,6 +461,21 @@ void Graphics::initilize(HWND handle)
 
 	createTextFactory();
 	createResources();
+}
+
+void Graphics::delegateEventResources()
+{
+	Delegate2DRenderTargetEvent renderTargetEvent;
+	renderTargetEvent.m_2DrenderTarget = m_2DrenderTarget;
+	renderTargetEvent.dispatch();
+
+	Delegate2DFactoryEvent Factory2DEvent;
+	Factory2DEvent.m_2Dfactory = m_2Dfactory;
+	Factory2DEvent.dispatch();
+
+	DelegateTextFactoryEvent textFactoryEvent;
+	textFactoryEvent.m_textFactory = m_textFactory;
+	textFactoryEvent.dispatch();
 }
 
 void Graphics::clearRenderingResources(float4 color)
@@ -914,11 +925,6 @@ void Graphics::create2DFactory()
 	{
 		ErrorLogger::logError("(Graphics::create2DFactory) Failed creating the 2D factory!\n", check);
 	}
-
-	//Send out as an event for the 2D renderer
-	Delegate2DFactoryEvent event;
-	event.m_2Dfactory = m_2Dfactory;
-	event.dispatch();
 }
 
 void Graphics::createTextFactory()
@@ -928,11 +934,6 @@ void Graphics::createTextFactory()
 	{
 		ErrorLogger::logError("(Graphics::createTextFactory) Failed creating the text factory!\n", check);
 	}
-
-	//Send out as an event for the 2D renderer
-	DelegateTextFactoryEvent event;
-	event.m_textFactory = m_textFactory;
-	event.dispatch();
 }
 
 std::string Graphics::toString(DeferredResource dr)

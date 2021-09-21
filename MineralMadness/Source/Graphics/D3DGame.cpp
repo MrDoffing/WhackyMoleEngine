@@ -88,6 +88,9 @@ int D3DGame::run()
 
 	m_stateStack.push(StateItem::State::PlayState);
 
+	//Needed so 2D elements can be created and drawn
+	Graphics::getInstance()->delegateEventResources();
+
 	while (msg.message != WM_QUIT)
 	{
 		// Handle Messages

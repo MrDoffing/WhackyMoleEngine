@@ -117,6 +117,7 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	friend class D3DGame; // D3DGame class may use private functions
 
 	void initilize(HWND handle);
+	void delegateEventResources();
 
 	// --- Window settings ---
 	/* Resizes swapchain and recreates back buffer and depth buffer */
