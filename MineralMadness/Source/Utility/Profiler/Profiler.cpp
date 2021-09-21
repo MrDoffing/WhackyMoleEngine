@@ -66,7 +66,7 @@ void Profiler::imgui_profile()
 	if (ImGui::Begin("Profiler timings"))
 		m_collection.imgui_profile();
 
-	std::string fps = std::to_string(m_fps);
+	std::string fps = "FPS: " + std::to_string(m_fps);
 	ImGui::BulletText(fps.c_str());
 
 	ImGui::End();
@@ -262,7 +262,8 @@ void Profiler::updateGpuUsage()
 	HMODULE hmod = LoadLibraryA("nvapi64.dll");
 	if (hmod == NULL)
 	{
-		std::cout << "Couldn't find nvapi.dll" << std::endl;
+		//std::cout << "Couldn't find nvapi.dll" << std::endl;
+		//If you're not using an Nvidia GPU I don't know what to do for now
 		return;
 	}
 
