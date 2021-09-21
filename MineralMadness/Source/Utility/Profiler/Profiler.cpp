@@ -66,6 +66,9 @@ void Profiler::imgui_profile()
 	if (ImGui::Begin("Profiler timings"))
 		m_collection.imgui_profile();
 
+	std::string fps = std::to_string(m_fps);
+	ImGui::BulletText(fps.c_str());
+
 	ImGui::End();
 
 	//Another window for graphs
@@ -154,17 +157,22 @@ void Profiler::update(double dt)
 	m_time += dt;
 	m_refreshTimer += dt;
 	m_dt = dt;
+	m_numberOfFrames++;
 
 	if (m_refreshTimer > TIME_REFRESH)
 	{
+		m_fps = m_numberOfFrames/m_refreshTimer;
+		m_numberOfFrames = 0;
 		m_refreshTimer = 0.0;
+
 		m_collection.refresh();
+
+		//Update and save usage metrics
 		updateVramUsage();
 		m_vramBuffer->addPoint((float)m_time, m_vramUsage);
 		updateRamUsage();
 		m_ramPageBuffer->addPoint((float)m_time, m_ramPageUsage);
 		m_ramUsageBuffer->addPoint((float)m_time, m_ramUsage);
-
 		updateCpuUsage();
 		m_cpuUsageBuffer->addPoint((float)m_time, m_cpuUsage);
 		updateGpuUsage();

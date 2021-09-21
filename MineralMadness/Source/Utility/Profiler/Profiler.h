@@ -161,11 +161,14 @@ private:
 
 	static Profiler m_this;
 
-	//Time measurements
+	//Time and frame measurements
 	const double TIME_REFRESH = 0.5; // Interval between refreshes in seconds
 	double m_time = 0.0;
 	double m_refreshTimer = 0.0;
 	double m_dt = 0.0;
+	double m_fps = 0.0;
+	int m_numberOfFrames = 0;
+	
 
 	//Buffers to store metrics over multiple refresh windows
 	std::shared_ptr<ScrollingBuffer> m_vramBuffer;
