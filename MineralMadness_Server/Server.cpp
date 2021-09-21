@@ -35,14 +35,16 @@ void Server::handlePackages()
 		//We know that all messages here are for the server
 		PacketWithIndex* iPacket = &m_receivedMessages.front();
 
-		sf::Packet* packet = &iPacket->packet;
+		sf::Packet packet = iPacket->packet;
 
-		ClientToServerMessage* csm = (ClientToServerMessage*)packet->getData();
+		ClientToServerMessage csm;
+
+		packet >> csm;
 
 		//TODO do something the snap
 		std::cout << "We received a package, but we have no function to handle it yet." << std::endl;
 
-		std::cout << csm->chatMessages->stringMsg.c_str() << std::endl;
+		std::cout << csm.chatMessages.front().stringMsg.c_str() << std::endl;
 
 		m_receivedMessages.pop_front();
 	}

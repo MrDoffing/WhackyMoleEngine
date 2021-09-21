@@ -76,7 +76,7 @@ sf::Socket::Status Client::sendString(std::string str)
 	ClientToServerMessage csm;
 	csm.iLobby = UINT8_MAX;
 	csm.nrChatMessages++;
-	csm.chatMessages = &chatMsg;
+	csm.chatMessages.push_back(chatMsg);
 
 	packet << csm;
 
