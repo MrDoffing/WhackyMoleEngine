@@ -9,9 +9,9 @@ PlayState::PlayState() : StateItem(State::PlayState)
 
 void PlayState::init()
 {
-	m_formatExample.ChangeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_textExample.changePosition((D2D1::RectF(100.0f, 150.0f, 300.0f, 100.0f)));
-	m_textExample.changeFormat(m_formatExample.GetFormat());
+	//m_formatExample.ChangeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	//m_textExample.changePosition((D2D1::RectF(100.0f, 150.0f, 300.0f, 100.0f)));
+	//m_textExample.changeFormat(m_formatExample.GetFormat());
 }
 
 void PlayState::update(double dt)
@@ -34,7 +34,7 @@ void PlayState::draw()
 
 void PlayState::drawUI()
 {
-	m_textExample.render();
+	//m_textExample.render();
 }
 
 void PlayState::play()

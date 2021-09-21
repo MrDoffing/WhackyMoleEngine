@@ -414,7 +414,7 @@ void Graphics::resize(UINT width, UINT height)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	create2DRenderTarget(m_swapChain.Get());
+	//create2DRenderTarget(m_swapChain.Get());
 
 	m_updatePipelineStates = true;
 
