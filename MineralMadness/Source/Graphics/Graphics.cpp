@@ -2,7 +2,6 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 #include "Profiler.h"
-#include "Events.h"
 
 Graphics Graphics::m_this;
 
@@ -149,6 +148,15 @@ void Graphics::bindBackAndDepthBuffer()
 	m_deviceContext->RSSetViewports(1, &m_viewport);
 }
 
+void Graphics::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (DelegateResourcesEvent::getEventID() == id)
+	{
+		delegateEventResources();
+	}
+}
+
 Graphics* Graphics::getInstance()
 {
 	return &m_this;
@@ -168,6 +176,21 @@ ID3D11Device* Graphics::getDevice()
 ID3D11DeviceContext* Graphics::getDeviceContext()
 {
 	return getInstance()->m_deviceContext.Get();
+}
+
+ID2D1RenderTarget* Graphics::get2DRenderTarget()
+{
+	return getInstance()->m_2DrenderTarget.Get();
+}
+
+ID2D1Factory* Graphics::get2Dfactory()
+{
+	return getInstance()->m_2Dfactory.Get();
+}
+
+IDWriteFactory* Graphics::getTextFactory()
+{
+	return getInstance()->m_textFactory.Get();
 }
 
 bool Graphics::SetWindowStyle_Borderless(HWND handle)
@@ -449,6 +472,8 @@ void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& he
 
 void Graphics::initilize(HWND handle)
 {
+	EventListener::attach<DelegateResourcesEvent>();
+
 	m_handlePtr = handle;
 
 	create2DFactory();

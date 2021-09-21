@@ -48,9 +48,15 @@ void UIComponent::onEvent(const Event* e)
 
 UIComponent::UIComponent() noexcept
 {
-	EventListener::attach<WinResizeEvent>();
-	EventListener::attach<Delegate2DFactoryEvent>();
-	EventListener::attach<Delegate2DRenderTargetEvent>();
+	//EventListener::attach<WinResizeEvent>();
+	//EventListener::attach<Delegate2DFactoryEvent>();
+	//EventListener::attach<Delegate2DRenderTargetEvent>();
+
+	//DelegateResourcesEvent EventTest;
+	//EventTest.dispatch();
+
+	m_renderTarget = Graphics::getInstance()->get2DRenderTarget();
+	m_2Dfactory = Graphics::getInstance()->get2Dfactory();
 
 	m_windowWidth = 0u;
 	m_windowHeight = 0u;

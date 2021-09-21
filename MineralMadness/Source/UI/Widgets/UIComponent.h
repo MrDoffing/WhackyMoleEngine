@@ -1,6 +1,7 @@
 #pragma once
 #include "Events.h"
 #include "ErrorLogger.h"
+#include "graphics.h"
 
 
 // This is the starting class for all widgets used for the UI.

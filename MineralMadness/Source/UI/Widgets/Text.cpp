@@ -3,7 +3,7 @@
 
 Text::Text() noexcept
 {
-	m_text = L"Text holder";
+	m_text = L"Look at this fine cheese";
 	m_color = 0xffffff;
 	m_opacity = 1.0f;
 	this->createBrush(m_color, m_opacity);
@@ -117,9 +117,15 @@ void TextFormat::onEvent(const Event* e)
 // But this will be moved away later.
 TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size) noexcept
 {
-	// Fetching fonts and creating format
-	if(fetchFont(fontFile)) {
+	m_textFactory = Graphics::getInstance()->getTextFactory();
 	m_textFactory->GetSystemFontCollection(&m_fontCollection, false);
+
+	// Fetching fonts and creating format
+	if(fetchFont(fontFile)) 
+	{
+
+	}
+
 	this->m_textFactory->CreateTextFormat(
 		fontName.c_str(),
 		m_fontCollection.Get(),
@@ -132,7 +138,6 @@ TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size)
 	);
 
 	m_textFormat->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	}
 }
 
 // To be able to reuse the format

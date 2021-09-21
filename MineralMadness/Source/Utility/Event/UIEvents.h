@@ -7,8 +7,10 @@
 // input events are NOT part of UI events, they are instead grouped up in "InputEvents.h",
 // As they can apply to quite few things outside of UI, even if the UI will use them.
 
-// At the moment this class will not be used, since the UI is not finished.
-// But it will be used at a later stage.
+struct DelegateResourcesEvent : TypedEvent<DelegateResourcesEvent>
+{
+
+};
 
 struct Delegate2DFactoryEvent : TypedEvent<Delegate2DFactoryEvent>
 {
@@ -24,3 +26,4 @@ struct DelegateTextFactoryEvent : TypedEvent<DelegateTextFactoryEvent>
 {
 	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 };
+

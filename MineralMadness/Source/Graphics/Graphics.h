@@ -4,6 +4,7 @@
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
 #include "Camera.h"
+#include "Events.h"
 
 
 #define CAMERA_COUNT 8
@@ -11,7 +12,7 @@
 enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
 /* Manages DirectX resources and 3D rendering */
-class Graphics
+class Graphics : EventListener
 {
 private: // --- PRIVATE VARIABLES ---
 
@@ -111,7 +112,6 @@ private:
 
 	/* Transform deferred stage enum to string */
 	std::string toString(DeferredResource dr);
-
 private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
 	friend class D3DGame; // D3DGame class may use private functions
@@ -153,10 +153,15 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	void imgui_properties_settings();
 	void imgui_properties_cameras();
 
+	// --- Resource management ---
+	void onEvent(const Event* e) override;
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
 	static ID3D11DeviceContext* getDeviceContext();
+	static ID2D1RenderTarget* get2DRenderTarget();
+	static ID2D1Factory* get2Dfactory();
+	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
 
 	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' specifies maximum number of cameras. */
