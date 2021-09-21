@@ -187,6 +187,7 @@ void Server::receiveMessage()
 					switch (status)
 					{
 					case sf::Socket::Done:
+						std::cout << "Received packet!" << std::endl;
 						//Save where the packet came from
 						msg.clientIndex = (unsigned int)i;
 						msg.packet = packet;
@@ -210,6 +211,7 @@ void Server::receiveMessage()
 					case sf::Socket::Partial:
 						break;
 					case sf::Socket::Disconnected:
+						std::cout << "Client " << i << "disconnected" << std::endl;
 						m_clients.at(i)->disconnect();
 						m_clients.erase(m_clients.begin() + i);
 						break;
