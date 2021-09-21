@@ -109,7 +109,7 @@ void Server::run()
 
 	std::chrono::microseconds ticktime(int((1.0 / SERVER_TICK_RATE) * 1000000));
 
-	std::cout << "Sleeptime: " << ticktime.count() << std::endl;
+	std::cout << "Sleeptime: " << ticktime.count() << " us" << std::endl;
 
 	//temporary things to make sure the thing works REMOVE ME
 	std::chrono::time_point<std::chrono::high_resolution_clock> testLap;
@@ -135,7 +135,7 @@ void Server::run()
 		std::this_thread::sleep_for(ticktime - std::chrono::high_resolution_clock::duration(std::chrono::high_resolution_clock::now() - lap));
 
 		std::chrono::high_resolution_clock::duration temp((std::chrono::high_resolution_clock::now() - lap));
-		std::cout << "laptime: " << std::chrono::duration_cast<std::chrono::microseconds>(temp).count() << " mcs" << std::endl;
+		//std::cout << "laptime: " << std::chrono::duration_cast<std::chrono::microseconds>(temp).count() << " us" << std::endl;
 		lap = std::chrono::high_resolution_clock::now();
 	}
 }
