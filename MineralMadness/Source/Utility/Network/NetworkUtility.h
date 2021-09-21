@@ -1,6 +1,4 @@
 #pragma once
-#include <SFML/Network.hpp>
-#include "pch.h"
 
 //enum MessageType
 //{
@@ -10,21 +8,53 @@
 
 struct ChatMessage 
 {
-	std::chrono::time_point<std::chrono::high_resolution_clock> timeStamp;
+	std::string timeStamp;
 	std::string stringMsg;
 };
 
-struct clientToServerMessage 
+inline sf::Packet& operator <<(sf::Packet& packet, const ChatMessage& cm)
+{
+	packet << cm.timeStamp << cm.stringMsg;
+	return packet;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm)
+{
+	packet >> fcm.timeStamp >> fcm.stringMsg;
+	return packet;
+}
+
+struct ClientToServerMessage 
 {
 	//Header
-	uint8_t iLobby = UINT8_MAX; //Lobby 128 = UINT8_MAX = Server
+	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 	uint8_t nrChatMessages = 0;
 
 	ChatMessage* chatMessages = nullptr;
 };
 
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& fcsm)
+{
+	packet << fcsm.iLobby << fcsm.nrChatMessages;
+	for (size_t i = 0; i < fcsm.nrChatMessages; i++)
+	{
+		packet << fcsm.chatMessages[i];
+	}
+	return packet;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
+{
+	packet >> csm.iLobby >> csm.nrChatMessages;
+	for (size_t i = 0; i < csm.nrChatMessages; i++)
+	{
+		packet >> csm.chatMessages[i];
+	}
+	return packet;
+}
+
 struct PacketWithIndex {
-	unsigned int clientIndex;
+	unsigned int clientIndex; //Define number of bits
 	sf::Packet packet;
 };
 
@@ -33,3 +63,19 @@ struct PacketWithIndex {
 //	MessageType msgType = MessageType::MessageTypeMAX; //Error handling
 //	char* message;
 //};
+
+inline std::string convertNowToString() {
+
+	std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+	std::tm nowTm;
+	std::time_t nowTime = time(0);
+	localtime_s(&nowTm, &nowTime);
+
+	std::string timeStamp = std::to_string(nowTm.tm_hour);
+	timeStamp.append(":");
+	timeStamp.append(std::to_string(nowTm.tm_min));
+	timeStamp.append(":");
+	timeStamp.append(std::to_string(nowTm.tm_sec));
+
+	return timeStamp;
+}

@@ -34,30 +34,34 @@ void Client::handlePackages()
 void Client::receivePackage()
 {
 	sf::Packet packet;
-	sf::Socket::Status status = m_socket.receive(packet);
-
-	switch (status)
+	if (m_connected)
 	{
-	case sf::Socket::Done:
-		std::cout << "Packet received" << std::endl;
-		receivedPackets.push_back(packet);
-		break;
-	case sf::Socket::NotReady:
-		//std::cout << "Packet receiving error: Not ready" << std::endl;
-		break;
-	case sf::Socket::Partial:
-		std::cout << "Packet receiving error: Partial" << std::endl;
-		break;
-	case sf::Socket::Disconnected:
-		std::cout << "Packet receiving error: Disconnected" << std::endl;
-		m_socket.disconnect();
-		break;
-	case sf::Socket::Error:
-		std::cout << "Packet receiving error: Error" << std::endl;
-		break;
-	default:
-		std::cout << "Unhandled packet" << std::endl;
-		break;
+		sf::Socket::Status status = m_socket.receive(packet);
+
+		switch (status)
+		{
+		case sf::Socket::Done:
+			std::cout << "Packet received" << std::endl;
+			receivedPackets.push_back(packet);
+			break;
+		case sf::Socket::NotReady:
+			//std::cout << "Packet receiving error: Not ready" << std::endl;
+			break;
+		case sf::Socket::Partial:
+			std::cout << "Packet receiving error: Partial" << std::endl;
+			break;
+		case sf::Socket::Disconnected:
+			std::cout << "Packet receiving error: Disconnected" << std::endl;
+			m_socket.disconnect();
+			m_connected = false;
+			break;
+		case sf::Socket::Error:
+			std::cout << "Packet receiving error: Error" << std::endl;
+			break;
+		default:
+			std::cout << "Unhandled packet" << std::endl;
+			break;
+		}
 	}
 }
 
@@ -66,15 +70,15 @@ sf::Socket::Status Client::sendString(std::string str)
 	sf::Packet packet;
 	sf::Socket::Status status;
 	ChatMessage chatMsg;
-	chatMsg.timeStamp = std::chrono::high_resolution_clock::now();
+	chatMsg.timeStamp = convertNowToString();
 	chatMsg.stringMsg = str;
-	
-	clientToServerMessage csm;
+
+	ClientToServerMessage csm;
 	csm.iLobby = UINT8_MAX;
 	csm.nrChatMessages++;
 	csm.chatMessages = &chatMsg;
-	
-	packet << (char*)&csm;
+
+	//packet << csm;
 
 	status = m_socket.send(packet);
 
@@ -95,7 +99,7 @@ void Client::imguiProperties()
 		ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(50);
-		if (ImGui::Button("Send") && m_connected)
+		if (ImGui::Button("Send")/* && m_connected*/)
 		{
 			sendString(inputStr);
 			inputStr.clear();
