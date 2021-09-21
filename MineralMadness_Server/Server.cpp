@@ -160,6 +160,7 @@ void Server::acceptClient()
 				break;
 			case sf::Socket::Disconnected:
 				std::cout << "error disconnected while connecting to client" << std::endl;
+				client->disconnect();
 				break;
 			case sf::Socket::Error:
 				std::cout << "error connecting to client" << std::endl;
@@ -182,6 +183,8 @@ void Server::receiveMessage()
 					//Receive the packet
 					sf::Packet packet;
 					PacketWithIndex msg;
+					clientToServerMessage* peek = nullptr;
+					uint8_t iLobby = NULL;
 					sf::Socket::Status status = m_clients.at(i)->receive(packet);
 
 					switch (status)
@@ -193,8 +196,8 @@ void Server::receiveMessage()
 
 
 						//Peek and push to correct lobby
-						clientToServerMessage* peek = (clientToServerMessage*)packet.getData();
-						uint8_t iLobby = peek->iLobby;
+						peek = (clientToServerMessage*)packet.getData();
+						iLobby = peek->iLobby;
 
 						if (iLobby == UINT8_MAX)
 						{
