@@ -69,13 +69,13 @@ void Slider::update()
 void Slider::render()
 {
 	this->updateBrush(m_filledColor, m_filledOpacity);
-	m_renderTarget->FillRectangle(m_filledBox, m_brush.Get());
+	Graphics::getInstance()->get2DRenderTarget()->FillRectangle(m_filledBox, m_brush.Get());
 
 	this->updateBrush(m_sliderColor, m_sliderOpacity);
-	m_renderTarget->DrawRectangle(m_sliderBox, m_brush.Get());
+	Graphics::getInstance()->get2DRenderTarget()->DrawRectangle(m_sliderBox, m_brush.Get());
 
 	this->updateBrush(m_buttonColor, m_buttonOpacity);
-	m_renderTarget->FillEllipse(m_sliderButton, m_brush.Get());
+	Graphics::getInstance()->get2DRenderTarget()->FillEllipse(m_sliderButton, m_brush.Get());
 
 	this->m_descriptiveText->render();
 	this->m_minText->render();

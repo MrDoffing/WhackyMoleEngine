@@ -62,7 +62,7 @@ void Text::render()
 {
 	this->beginFrame();
 	this->updateBrush(m_color, m_opacity);
-	m_renderTarget.Get()->DrawTextW(
+	Graphics::getInstance()->get2DRenderTarget()->DrawTextW(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_format.Get(),

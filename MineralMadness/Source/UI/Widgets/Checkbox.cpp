@@ -52,12 +52,12 @@ void Checkbox::render()
 	if (m_checked) {
 		// Fill block and then draw outline
 		this->updateBrush(m_filledBoxColor, m_filledBoxOpacity);
-		m_renderTarget->FillRectangle(m_interactBox, m_brush.Get());
+		Graphics::getInstance()->get2DRenderTarget()->FillRectangle(m_interactBox, m_brush.Get());
 	}
 	else {
 	}
 	// If not checked then only draw outline
 	this->updateBrush(m_checkBoxColor, m_checkBoxOpacity);
-	m_renderTarget->DrawRectangle(m_interactBox, m_brush.Get());
+	Graphics::getInstance()->get2DRenderTarget()->DrawRectangle(m_interactBox, m_brush.Get());
 	this->m_text->render();
 }

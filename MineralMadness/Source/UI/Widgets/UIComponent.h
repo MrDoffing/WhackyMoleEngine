@@ -11,9 +11,7 @@
 class UIComponent : EventListener 
 {
 protected:
-	// Widget drawing tools and canvas/rendertarget it will draw on
-	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_renderTarget;
-	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
+	// To do any type of drawing we need a brush object
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 
 	// General information all UI components will need
@@ -29,7 +27,6 @@ protected:
 	// Mandatory render functions as requried by direct2D
 	void beginFrame();
 	void endFrame();
-	void getGraphicsResources();
 	void onEvent(const Event* e) override;
 public:
 	UIComponent() noexcept;

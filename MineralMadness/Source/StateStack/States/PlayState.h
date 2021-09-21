@@ -11,7 +11,7 @@ private:
 	// UI examples to showcase how they work
 	TextFormat m_formatExample;
 	Text m_textExample;
-	Image m_imageExample;
+	//Image m_imageExample;
 public:
 	PlayState();
 

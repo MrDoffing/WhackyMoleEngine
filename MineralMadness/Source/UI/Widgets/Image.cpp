@@ -85,7 +85,7 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the WICbitmap!\n", check);
 		return false;
 	}
-	check = m_renderTarget->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
+	check = Graphics::getInstance()->get2DRenderTarget()->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the direct2D bitmap!\n", check);
@@ -140,6 +140,6 @@ void Image::render()
 	this->beginFrame();
 	//ID2D1Bitmap* m_pHealthBitmap;
 	//m_pRenderTarget2D->DrawBitmap(m_pHealthBitmap, m_pHealthIcon);
-	m_renderTarget->DrawBitmap(m_bitmap.Get(), m_position);
+	Graphics::getInstance()->get2DRenderTarget()->DrawBitmap(m_bitmap.Get(), m_position);
 	this->endFrame();
 }

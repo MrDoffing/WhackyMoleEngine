@@ -3,7 +3,7 @@
 
 void UIComponent::createBrush(UINT32 hexColor, float opacity)
 {
-	HRESULT check = m_renderTarget->CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity), &m_brush);
+	HRESULT check = Graphics::getInstance()->get2DRenderTarget()->CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity), &m_brush);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(UIComponent::createBrush) Failed using the renderTarget to create a brush!\n", check);
@@ -17,19 +17,12 @@ void UIComponent::updateBrush(UINT32 hexColor, float opacity)
 
 void UIComponent::beginFrame()
 {
-	this->getGraphicsResources();
-	m_renderTarget->BeginDraw();
+	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 }
 
 void UIComponent::endFrame()
 {
-	m_renderTarget->EndDraw();
-}
-
-void UIComponent::getGraphicsResources()
-{
-	m_renderTarget = Graphics::getInstance()->get2DRenderTarget();
-	m_2Dfactory = Graphics::getInstance()->get2Dfactory();
+	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void UIComponent::onEvent(const Event* e)
@@ -45,7 +38,6 @@ void UIComponent::onEvent(const Event* e)
 
 UIComponent::UIComponent() noexcept
 {
-	this->getGraphicsResources();
 	this->createBrush(0xffffff, 0.5f);
 
 	m_windowWidth = 0u;

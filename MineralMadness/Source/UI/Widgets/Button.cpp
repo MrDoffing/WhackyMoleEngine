@@ -68,6 +68,6 @@ void Button::render()
 	{
 		this->updateBrush(m_boxColor, m_boxOpacity);
 	}
-	m_renderTarget->FillRectangle(m_interactBox, m_brush.Get());
+	Graphics::getInstance()->get2DRenderTarget()->FillRectangle(m_interactBox, m_brush.Get());
 	this->m_text->render();
 }
