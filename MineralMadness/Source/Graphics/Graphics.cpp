@@ -24,7 +24,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 	#if defined(DEBUG) || defined(_DEBUG)
-		flags |= D3D11_CREATE_DEVICE_DEBUG;
+		//flags |= D3D11_CREATE_DEVICE_DEBUG;
 	#endif
 
 	// create a device, device context and swap chain using the information in the scd struct
@@ -50,7 +50,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	//create2DRenderTarget(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
 
 	createDepthStencilStates();
 
@@ -236,6 +236,8 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 	{
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
 	}
+
+	//TODO: DO NOT FORGET TO RELEASE THE SURFACE WE NO LONGER NEED
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
@@ -392,6 +394,8 @@ void Graphics::resize(UINT width, UINT height)
 	m_deviceContext->OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
 	m_backbufferRTV.Reset();
 	m_depthBufferDSV.Reset();
+	m_2DrenderTarget.Reset();
+	m_pSurface.Reset();
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
 
 	// 2. Resize the existing swapchain
@@ -416,7 +420,7 @@ void Graphics::resize(UINT width, UINT height)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	//create2DRenderTarget(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
 
 	m_updatePipelineStates = true;
 
