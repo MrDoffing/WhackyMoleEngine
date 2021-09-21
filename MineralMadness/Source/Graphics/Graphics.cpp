@@ -22,11 +22,14 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	scd.SampleDesc.Count = 1;                               // how many multisamples
 	scd.Windowed = TRUE;                                    // windowed/full-screen mode
 
+	// Set flags for the device context
+	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+
 	// create a device, device context and swap chain using the information in the scd struct
 	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
 		D3D_DRIVER_TYPE_HARDWARE,
 		NULL,
-		NULL,
+		flags,
 		NULL,
 		NULL,
 		D3D11_SDK_VERSION,
@@ -426,7 +429,7 @@ void Graphics::resize(UINT width, UINT height)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	create2DRenderTarget(m_swapChain.Get());
+	//create2DRenderTarget(m_swapChain.Get());
 
 	m_updatePipelineStates = true;
 
