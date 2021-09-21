@@ -23,6 +23,9 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+	#if defined(DEBUG) || defined(_DEBUG)
+		flags |= D3D11_CREATE_DEVICE_DEBUG;
+	#endif
 
 	// create a device, device context and swap chain using the information in the scd struct
 	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
@@ -47,7 +50,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	create2DRenderTarget(m_swapChain.Get());
+	//create2DRenderTarget(m_swapChain.Get());
 
 	createDepthStencilStates();
 
@@ -397,8 +400,7 @@ void Graphics::resize(UINT width, UINT height)
 	if (FAILED(hr_gd))
 		ErrorLogger::logError("(Graphics::resize) Failed getting swapChain description", hr_gd);
 
-	HRESULT hr = m_swapChain->ResizeBuffers(
-		2, width, height, sc_desc.BufferDesc.Format, NULL);
+	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.BufferDesc.Format, NULL);
 	if (FAILED(hr))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapchain buffers", hr);
 
