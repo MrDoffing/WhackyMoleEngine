@@ -4,6 +4,7 @@
 
 PlayState::PlayState() : StateItem(State::PlayState)
 {
+
 }
 
 void PlayState::init()
@@ -30,11 +31,14 @@ void PlayState::draw()
 
 void PlayState::drawUI()
 {
+	//m_textExample.render();
 }
 
 void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+
+	m_sceneManager.load("");
 }
 
 void PlayState::pause()

@@ -441,6 +441,7 @@
     <ClInclude Include="Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
     <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\_UIWidgets.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
