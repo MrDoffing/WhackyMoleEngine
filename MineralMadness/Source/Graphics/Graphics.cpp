@@ -276,7 +276,18 @@ void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanc
 	}
 }
 
-void Graphics::filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
+void Graphics::filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
+{
+	for (size_t i = 0; i < instances.size(); i++)
+	{
+		if (!instances[i]->m_draw)
+		{
+			instances[i]->m_bound = false;
+			instances.erase(instances.begin() + i);
+		}
+	}
+}
+void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances)
 {
 	for (size_t i = 0; i < instances.size(); i++)
 	{
@@ -328,6 +339,15 @@ void Graphics::imgui_properties_settings()
 	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::Checkbox("VSync", &m_vsync);
+		ImGui::Separator();
+		ImGui::Text(("Lights: " + std::to_string(m_lights.size())).c_str());
+		for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
+		{
+			std::string instStr = "";
+			instStr += "Instances(" + RenderingSectionToString((RenderingSection)i) + "): ";
+			instStr += std::to_string(m_pipelineInstances[i].size());
+			ImGui::Text(instStr.c_str());
+		}
 		std::string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
 		ImGui::SetNextItemWidth(120);
 		if (ImGui::BeginCombo("Deferred View", preview.c_str()))
@@ -342,6 +362,12 @@ void Graphics::imgui_properties_settings()
 				}
 			}
 			ImGui::EndCombo();
+		}
+		float4 ambient = m_cbuffer_ambient;
+		if (ImGui::InputFloat4("Ambient (Color, Weight)", (float*)&ambient))
+		{
+			m_cbuffer_ambient.set(ambient);
+			m_cbuffer_ambient.updateBuffer();
 		}
 
 	}
@@ -460,15 +486,6 @@ void Graphics::initilize(HWND handle)
 
 	create2DFactory();
 	createResources();
-
-	for (size_t i = 0; i < 100; i++)
-	{
-		Light light;
-		light.m_position = float3(RandomFloat() * 2, RandomFloat() * 0.6f, RandomFloat() * 2);
-		light.m_radius = RandomFloat(0.5, 1);
-		light.m_color = float4(RandomFloat(), RandomFloat(), RandomFloat(), 1);
-		m_lights.push_back(light);
-	}
 }
 
 void Graphics::clearRenderingResources(float4 color)
@@ -668,6 +685,16 @@ void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> 
 	}
 }
 
+void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
+{
+	light->m_draw = true;
+	if (!light->m_bound)
+	{
+		light->m_bound = true;
+		m_lights.push_back(light);
+	}
+}
+
 void Graphics::drawPipelineStates()
 {
 	// update active camera buffer
@@ -683,7 +710,8 @@ void Graphics::drawPipelineStates()
 	// Remove instances not set to be drawn
 	Profiler::start("Remove Instances");
 	for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
-		filterPipelineInstances(m_pipelineInstances[i]);
+		filterRenderable(m_pipelineInstances[i]);
+	filterRenderable(m_lights);
 	Profiler::stop();
 
 	// Sort instances
@@ -751,6 +779,10 @@ void Graphics::createResources()
 	m_cbuffer_screenSize.updateBuffer();
 	// light
 	m_cbuffer_light.updateBuffer();
+	// ambient
+	float4 ambient = float4(1, 1, 1, 0.2f); // white, 20%
+	m_cbuffer_ambient.set(ambient);
+	m_cbuffer_ambient.init();
 
 	// setup camera
 	m_cameras[0].setPerspective(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.1f, 100);
@@ -788,6 +820,7 @@ void Graphics::drawDeferredStepTwo()
 	// Bind Constant Buffers
 	m_cbuffer_screenSize.bindPS(0); // screen size
 	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
+	m_cbuffer_ambient.bindPS(2); // ambient
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
@@ -803,7 +836,7 @@ void Graphics::drawDeferredStepTwo()
 	m_cbuffer_light.m_lightCount = 0; // reset lightBatch
 	for (size_t i = 0; i < m_lights.size(); i++)
 	{
-		m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i];
+		m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
 		m_cbuffer_light.m_lightCount++;
 
 		// if batch is full or if last light

@@ -4,21 +4,9 @@
 #include "ShaderSet.h"
 #include "SimpleDirectX.h"
 #include "Camera.h"
-
+#include "Light.h"
 
 #define CAMERA_COUNT 8
-#define LIGHTBATCH_COUNT 32 // 32 is optimal performance for 100 lights
-
-struct Light {
-	float3 m_position;
-	float m_radius = 0;
-	float4 m_color;
-};
-struct LightBatch {
-	int m_lightCount = 0;
-	float3 m_padding;
-	Light m_lights[LIGHTBATCH_COUNT];
-};
 
 enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
@@ -64,8 +52,8 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
 	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
 	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
-	std::vector<Light> m_lights;
-	ConstantBuffer<LightBatch> m_cbuffer_light;
+	std::vector<std::shared_ptr<DrawableLight>> m_lights;
+	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
 
 	// Deferred Rendering
 	ShaderSet m_shader_deferredAmbient;
@@ -78,6 +66,7 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
+	ConstantBuffer<float4> m_cbuffer_ambient;
 	VertexBuffer<float2> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
 
@@ -113,7 +102,8 @@ private:
 	/* Helper functions for drawing */
 	void drawDeferredStepTwo();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
-	void filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances);
 	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
@@ -191,6 +181,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as alpha */
 	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
+	/* Push light instance to rendering system */
+	void pushLight(std::shared_ptr<DrawableLight> light);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);

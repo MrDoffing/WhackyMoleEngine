@@ -16,7 +16,8 @@ struct Light
 {
     float3 position;
     float radius;
-    float4 color;
+    float4 diffuseColor;
+    float4 specularColor;
 };
 cbuffer LightData : register(b2)
 {
@@ -42,11 +43,11 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
     distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
     
     // diffuse
-    float3 diffuseColor = light.color;
+    float3 diffuseColor = light.diffuseColor;
     float diffuseFactor = saturate(dot(toLight, normal));
 
     // specular
-    float3 specularColor = float3(0.2, 0.2, 0.2) * 5;
+    float3 specularColor = light.specularColor;
     float3 specularFactor = 0;
     if (diffuseFactor > 0)
     {

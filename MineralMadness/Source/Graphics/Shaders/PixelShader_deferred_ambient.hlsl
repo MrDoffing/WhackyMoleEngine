@@ -9,6 +9,10 @@ cbuffer CameraProperties : register(b1)
     float4 cb_cam_up;
     float4 cb_cam_right;
 }
+cbuffer AmbientBuffer : register(b2)
+{
+    float4 cb_ambient; // xyz color, w factor
+}
 
 Texture2D tex_maps[5] : register(t0);
 SamplerState smp;
@@ -27,8 +31,8 @@ float4 main(float4 hpos : SV_POSITION) : SV_TARGET
     float4 refraction = tex_maps[4].Sample(smp, uv);
 
 	// ambient
-    float3 ambientColor = float3(1.f, 1.f, 1.f);
-    float ambientFactor = 0.2f;
+    float3 ambientColor = cb_ambient.xyz;
+    float ambientFactor = cb_ambient.w;
 
 	// lighting (ambient)
     float3 col = albedo * ambientColor * ambientFactor; // ambient
