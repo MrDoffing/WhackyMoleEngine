@@ -1,10 +1,13 @@
 #include "pch.h"
 #include "Lobby.h"
 
-Lobby::Lobby()
+Lobby::Lobby(std::string name, int id)
 {
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
 	m_game = std::make_shared<Game>(m_lobbyPlayers);
+
+	m_lobbyName = name;
+	m_id = id;
 }
 
 Lobby::~Lobby()
@@ -95,6 +98,11 @@ std::shared_ptr<Player> Lobby::GetPlayer(int id) const
 	}
 
 	return player;
+}
+
+int Lobby::GetID() const
+{
+	return m_id;
 }
 
 bool Lobby::ClearPlayerList()

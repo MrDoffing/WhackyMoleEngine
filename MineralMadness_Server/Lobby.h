@@ -22,9 +22,14 @@ private:
 	//Packets that are used for client-server communication.
 	std::deque<sf::Packet> m_packets;
 
+	//unique id
+	int m_id;
+
+	std::string m_lobbyName;
+
 public:
 	//Constructor
-	Lobby();
+	Lobby(std::string name, int id);
 	//Destructor
 	~Lobby();
 
@@ -40,6 +45,7 @@ public:
 	//Get-Set Functions
 	std::shared_ptr<Player> GetPlayer(std::shared_ptr<sf::TcpSocket>) const;
 	std::shared_ptr<Player> GetPlayer(int id) const;
+	int GetID() const;
 
 	//Networking
 	void receiveMessages();

@@ -48,6 +48,60 @@ void Server::handlePackages()
 	}
 }
 
+bool Server::CreateLobby()
+{
+	bool result = false;
+
+	int id = -1;
+	//Find the lowest lobbyID we can use
+	for (int iterId = 0; iterId < 128; iterId++)
+	{
+		bool exists = false;
+		for (int iterLobby = 0; iterLobby < m_lobbys.size(); iterLobby++)
+		{
+			if (m_lobbys.at(iterLobby)->GetID() == iterId)
+			{
+				exists = true;
+			}
+		}
+		if (!exists)
+		{
+			id = iterId;
+			break;
+		}
+	}
+
+	if (id != -1)
+	{
+		std::string lobbyName = "Lobby: " + std::to_string(id); //Give client option to name their own lobby?
+
+		std::shared_ptr<Lobby> lobby(new Lobby(lobbyName, id));
+		m_lobbys.push_back(lobby);
+
+		result = true;
+	}
+
+	return result;
+}
+
+bool Server::RemoveLobby(int id)
+{
+	bool result = false;
+	int nrOfLobbies = m_lobbys.size();
+
+	for (int i = 0; i < nrOfLobbies; i++)
+	{
+		if (m_lobbys.at(i)->GetID() == id)
+		{
+			m_lobbys.erase(m_lobbys.begin() + i);
+			result = true;
+			break;
+		}
+	}
+
+	return result;
+}
+
 void Server::ping(unsigned int clientIndex)
 {
 	sendString("ping", clientIndex);

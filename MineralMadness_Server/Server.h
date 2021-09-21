@@ -40,8 +40,10 @@ private:
 	void handlePackages();
 
 	//Create lobby
+	bool CreateLobby();
 
 	//Remove lobby
+	bool RemoveLobby(int id);
 
 	//Ping, return latency?
 	void ping(unsigned int clientIndex);
