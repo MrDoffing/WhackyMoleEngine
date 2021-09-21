@@ -11,11 +11,13 @@ XMMesh::~XMMesh()
 
 void XMMesh::setVertex(XMMesh::Vertex vert)
 {
+	vertices.push_back(vert); //For debugging
 	m_vertexBuffer.push_back(vert);
 }
 
 void XMMesh::setVertices(std::vector<XMMesh::Vertex> newVertices)
 {
+	vertices.insert(vertices.end(), newVertices.begin(), newVertices.end());//For debugging 
 	m_vertexBuffer.insert(vertices.end(), newVertices.begin(), newVertices.end());
 }
 

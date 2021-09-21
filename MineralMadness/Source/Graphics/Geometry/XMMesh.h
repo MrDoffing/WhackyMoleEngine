@@ -14,7 +14,7 @@ public:
 
 private: 
 
-	std::vector<Vertex> vertices; 
+	std::vector<Vertex> vertices; //For debugging
 	// Graphics
 	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
 	VertexBuffer<Vertex> m_vertexBuffer;

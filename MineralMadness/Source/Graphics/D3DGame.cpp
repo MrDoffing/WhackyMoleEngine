@@ -3,8 +3,7 @@
 #include "AudioController.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
-#include "../Utility/FbxLoader/FbxLoader.h"
-#include "Geometry/XMMesh.h"
+
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -79,10 +78,6 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
 	Graphics::getInstance()->initilize(m_hMainWnd);
-	//FBXTest 
-	FbxLoader loader;
-	std::shared_ptr<XMMesh>  testMesh = std::make_shared<XMMesh>();
-	loader.loadFbx(testMesh, "TextBox", "Resources/Models/TestBox1.fbx");
 }
 
 int D3DGame::run()
