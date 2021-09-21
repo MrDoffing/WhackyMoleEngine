@@ -63,8 +63,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 
 HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 {
-	ID3D11Texture2D* backBuffer = nullptr;
-	HRESULT bFlag = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&backBuffer);
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> backBuffer;
+	HRESULT bFlag = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)backBuffer.ReleaseAndGetAddressOf());
 	if (FAILED(bFlag))
 	{
 		ErrorLogger::logError("(D3DGame::createBackBuffer) Failed to get back buffer.", bFlag);
@@ -72,16 +72,13 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 	}
 
 	HRESULT rtFlag =
-		m_device->CreateRenderTargetView(backBuffer, NULL, m_backbufferRTV.GetAddressOf());
+		m_device->CreateRenderTargetView(backBuffer.Get(), NULL, m_backbufferRTV.ReleaseAndGetAddressOf());
 	if (FAILED(rtFlag))
 	{
 		ErrorLogger::logError("(D3DGame::createBackBuffer) Failed to create back buffer.", bFlag);
 		return rtFlag;
 	}
-
-	if (backBuffer != nullptr)
-		backBuffer->Release();
-
+	
 	return rtFlag;
 }
 
@@ -114,7 +111,7 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 	viewDesc.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
 	viewDesc.Flags = 0;
 	viewDesc.Texture2D.MipSlice = 0;
-	HRESULT hr2 = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.GetAddressOf());
+	HRESULT hr2 = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.ReleaseAndGetAddressOf());
 	if (FAILED(hr2))
 		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view!", hr2);
 
@@ -125,7 +122,7 @@ void Graphics::initImGui(HWND handle)
 {
 	IMGUI_CHECKVERSION();
 	ctx = ImGui::CreateContext();
-	//ImPlot::CreateContext();
+	ImPlot::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 	ImGui_ImplWin32_Init(handle);
 	ImGui_ImplDX11_Init(m_device.Get(), m_deviceContext.Get());
@@ -138,7 +135,7 @@ void Graphics::freeImGui()
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext(ctx);
-	//ImPlot::DestroyContext();
+	ImPlot::DestroyContext();
 }
 
 void Graphics::bindBackAndDepthBuffer()
