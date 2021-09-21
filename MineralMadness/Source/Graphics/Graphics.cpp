@@ -449,7 +449,7 @@ void Graphics::resize(UINT width, UINT height)
 
 	// Cameras
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
-		m_cameras[i].projectionProperties().m_aspectRatio = width / height; // set new aspect ratio
+		m_cameras[i].projectionProperties().m_aspectRatio = (float)width / height; // set new aspect ratio
 }
 
 void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height)
