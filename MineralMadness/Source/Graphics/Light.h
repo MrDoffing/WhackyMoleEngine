@@ -22,6 +22,7 @@ struct LightBufferBatch {
 	LightBufferData m_lights[LIGHTBATCH_COUNT];
 };
 
+/* Lights draw request which the rendering system use to dynamicly add or remove lights frame from frame */
 class DrawableLight : public RenderBase {
 public:
 	LightBufferData m_data;
@@ -29,7 +30,7 @@ public:
 
 /* 
 Handles light data and draw request to rendering system. 
-This class is the main class to use to create 
+This is the preferred class to use when creating lights.
 */
 class Light
 {
