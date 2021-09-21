@@ -3,12 +3,13 @@
 
 // Creates and handles the marching cubes and the terrain data
 // The terrain can have custom scale, but is assumed to have default position and rotation.
-class MarchingCubeHandler
+class MarchingCubeHandler: public DrawableObject
 {
 private:
 	static const int s_nrCubes = 8;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
-	float3 m_scale;	
+	std::vector<int3> m_marchingCubeQueue;
+
 
 	std::shared_ptr<float[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;
@@ -16,8 +17,8 @@ private:
 	int m_sizeZ;
 	int m_totalSize;
 
-	float m_surfaceValue;
-	float m_destroyValue;
+	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
+	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, float value);
@@ -25,16 +26,20 @@ private:
 	//float sampleTerrain(float x, float y, float z) const;// interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);
+
+	// override Drawable
+	virtual void _draw(const float4x4& matrix);
+	virtual void _drawShadow(const float4x4& matrix) {};
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
 
 	// MC handling
-	void initCubes(float3 scale);
-	void draw();
+	void initCubes();
 
 	// Mech creating
 	void runAllMarchingCubes();
+	void runQueuedMarchingCubes();
 
 	// data reading
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[]);
@@ -45,7 +50,7 @@ public:
 	void generateData_cheese(int sizeX, int sizeY, int sizeZ);
 
 	// Destroy terrain in a sphere. Radius unit is in data cells
-	void destroySphere(float3 worldPos, float radius, bool updateMesh = true);
+	void destroySphere(float3 worldPos, float radius);
 
 	/* idea:
 	 void damageSphere(float3 worldPos, float radius, float strength);
@@ -57,5 +62,8 @@ public:
 	// check terrain (maybe used for terrain interactions)
 	float getTerrainValue(float3 worldPos);
 	bool isInGround(float3 worldPos);
+
+	// Override Drawable
+	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
 };
 

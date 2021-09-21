@@ -3,9 +3,10 @@
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
-	m_sizeX = sizeX;
-	m_sizeY = sizeY;
-	m_sizeZ = sizeZ;
+	// Round down to multiple of the amount of MarchingCubes. Don't want to handle exception cases at ends right now
+	m_sizeX = sizeX - (sizeX % s_nrCubes);
+	m_sizeY = sizeY - (sizeY % s_nrCubes);
+	m_sizeZ = sizeZ - (sizeZ % s_nrCubes);
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
 	std::shared_ptr<float[]> sp(new float[m_totalSize]);
@@ -31,7 +32,7 @@ float MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 float3 MarchingCubeHandler::translateWorldToDataSpace(float3 pos)
 {
 	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
-	float4x4 invWorldMat = float4x4::CreateScale(m_scale).Invert();
+	float4x4 invWorldMat = getMatrix().Invert();
 
 	// worldSpace [-inf, inf] to localSpace [0, 1]
 	float3::Transform(pos, invWorldMat);
@@ -40,6 +41,22 @@ float3 MarchingCubeHandler::translateWorldToDataSpace(float3 pos)
 	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 	pos *= dataSizes;
 	return pos;
+}
+
+void MarchingCubeHandler::_draw(const float4x4& matrix)
+{
+	// todo: needs culling
+
+	for (int z = 0; z < s_nrCubes; z++)
+	{
+		for (int y = 0; y < s_nrCubes; y++)
+		{
+			for (int x = 0; x < s_nrCubes; x++)
+			{
+				m_mcs[x][y][z].draw(matrix);
+			}
+		}
+	}
 }
 
 MarchingCubeHandler::MarchingCubeHandler()
@@ -57,22 +74,19 @@ MarchingCubeHandler::~MarchingCubeHandler()
 {
 }
 
-void MarchingCubeHandler::initCubes(float3 scale)
+void MarchingCubeHandler::initCubes()
 {
-	m_scale = scale;
-	float3 cubeScale = m_scale / s_nrCubes;
-
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	int3 startDataPos;
 
-	float3 worldStride(m_scale / s_nrCubes);
+	float3 worldStride(float3(1, 1, 1) / s_nrCubes);
 
 	// set static members
 	MarchingCube::setNrCubes(s_nrCubes);
 	MarchingCube::setTerrainData(m_terrainData);
 
 	// init cubes
-	for (int z = 0; z < s_nrCubes/2; z++)
+	for (int z = 0; z < s_nrCubes; z++)
 	{
 		startDataPos.z = z * dataStride.z;
 		for (int y = 0; y < s_nrCubes; y++)
@@ -81,36 +95,20 @@ void MarchingCubeHandler::initCubes(float3 scale)
 			for (int x = 0; x < s_nrCubes; x++)
 			{
 				startDataPos.x = x * dataStride.x;
-				
+
 				m_mcs[x][y][z].setStartDataPos(startDataPos);
 				m_mcs[x][y][z].move(float3(x, y, z) * worldStride);
-				m_mcs[x][y][z].setScale(cubeScale);		
+				m_mcs[x][y][z].setScale(worldStride);
 				m_mcs[x][y][z].setDataSizes(dataStride);
 			}
 		}
 	}
 }
 
-void MarchingCubeHandler::draw()
-{
-	// todo: needs culling
-
-	for (int z = 0; z < s_nrCubes; z++)
-	{
-		for (int y = 0; y < s_nrCubes; y++)
-		{
-			for (int x = 0; x < s_nrCubes; x++)
-			{
-				m_mcs[x][y][z].draw();
-			}
-		}
-	}
-}
-
+// todo: figure out multithreading.
+// todo: GPU alternative
 void MarchingCubeHandler::runAllMarchingCubes()
 {
-	// todo: needs alternatives later that only run those that need update.
-	// idea: when destroying data, figure out which cubes updated, then save an index into a vector
 	for (int z = 0; z < s_nrCubes; z++)
 	{
 		for (int y = 0; y < s_nrCubes; y++)
@@ -120,6 +118,18 @@ void MarchingCubeHandler::runAllMarchingCubes()
 				m_mcs[x][y][z].runMarchingCubes();
 			}
 		}
+	}
+	m_marchingCubeQueue.clear();
+}
+
+void MarchingCubeHandler::runQueuedMarchingCubes()
+{
+	while (!m_marchingCubeQueue.empty())
+	{
+		int3 id = m_marchingCubeQueue.back();
+		m_marchingCubeQueue.pop_back();
+
+		m_mcs[id.x][id.y][id.z].runMarchingCubes();
 	}
 }
 
@@ -145,7 +155,7 @@ void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::s
 
 void MarchingCubeHandler::generateData_sphere(int sizeX, int sizeY, int sizeZ)
 {
-	initDataTexture(sizeX * s_nrCubes, sizeY * s_nrCubes, sizeZ * s_nrCubes);
+	initDataTexture(sizeX, sizeY, sizeZ);
 
 	float boundSize = 10;
 	float planetRadius = 4;
@@ -176,7 +186,7 @@ void MarchingCubeHandler::generateData_sphere(int sizeX, int sizeY, int sizeZ)
 
 void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 {
-	initDataTexture(sizeX*s_nrCubes, sizeY*s_nrCubes, sizeZ*s_nrCubes);
+	initDataTexture(sizeX, sizeY, sizeZ);
 
 	for (float iz = 0; iz < m_sizeZ; iz++)
 	{
@@ -210,15 +220,16 @@ void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 		float y = RandomFloat(0.0f, 1.0f);
 		float z = RandomFloat(0.0f, 1.0f);
 		float strength = RandomFloat(m_sizeX * 0.01f, m_sizeX * 0.07f);;
-		destroySphere(float3(x, y, z), strength, false);
+		destroySphere(float3(x, y, z), strength);
 	}
 
 	//m_dataHasChanged = true;
 }
 
-void MarchingCubeHandler::destroySphere(float3 pos, float radius, bool updateMesh)
+void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 {
 	pos = translateWorldToDataSpace(pos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 
 	//raise destruction
 	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -227,20 +238,19 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius, bool updateMes
 		{
 			for (int ix = (int)max(0, roundf(pos.x - radius)); ix < (int)min(roundf(pos.x + radius), m_sizeX - 1); ix++)
 			{
-				//if (pos.x - ix < radius3.x && pos.y - iy < radius3.y && pos.z - iz < radius3.z)
 				if ((pos - float3((float)ix, (float)iy, (float)iz)).Length() < radius)
 				{
 					setTerrainPixel(ix, iy, iz, m_destroyValue);
+
+					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
+					// This find will run unnecessarely often. Should look into alternative methods
+					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
+					if (std::find(m_marchingCubeQueue.begin(), m_marchingCubeQueue.end(), id) == m_marchingCubeQueue.end())
+						m_marchingCubeQueue.push_back(id);
 				}
 			}
 		}
 	}
-
-	//m_dataHasChanged = true;
-
-	// update terrain
-	//if (updateMesh)
-	//	runMarchingCubes();
 }
 
 float MarchingCubeHandler::getTerrainValue(float3 worldPos)

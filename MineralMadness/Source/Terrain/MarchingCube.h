@@ -2,7 +2,29 @@
 #include "Drawable.h"
 #include "PipelineState.h"
 
-using int3 = DirectX::XMINT3;
+// 3D Vector; 32 bit signed integer components
+// taken from DirextXMath.h (XMINT3) to add equals operator
+// Needed for a std::find operation
+struct int3
+{
+	int32_t x;
+	int32_t y;
+	int32_t z;
+
+	int3() = default;
+
+	int3(const int3&) = default;
+	int3& operator=(const int3&) = default;
+
+	bool operator==(const int3& o) { return x == o.x && y == o.y && z == o.z; };
+
+	int3(int3&&) = default;
+	int3& operator=(int3&&) = default;
+
+	XM_CONSTEXPR int3(int32_t _x, int32_t _y, int32_t _z) : x(_x), y(_y), z(_z) {}
+	explicit int3(_In_reads_(3) const int32_t* pArray) : x(pArray[0]), y(pArray[1]), z(pArray[2]) {}
+};
+
 
 class MarchingCube : public DrawableObject
 {
