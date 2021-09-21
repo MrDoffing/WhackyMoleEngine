@@ -36,16 +36,23 @@ Profiler::Profiler()
 	QueryPerformanceFrequency(&m_frequency);
 
 	//Create buffers for the graphs and initalize them
-	m_vramBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
-	m_ramPageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
-	m_ramUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
-	m_cpuUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
-	m_gpuUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / TIME_REFRESH)));
+	m_vramBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
+	m_ramPageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
+	m_ramUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
+	m_cpuUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
+	m_gpuUsageBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
+	m_fpsBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
+	m_fpsMinBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
+	m_fpsMaxBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
+	
 	m_vramBuffer->addPoint(0, 0);
 	m_ramPageBuffer->addPoint(0, 0);
 	m_ramUsageBuffer->addPoint(0, 0);
 	m_cpuUsageBuffer->addPoint(0, 0);
 	m_gpuUsageBuffer->addPoint(0, 0);
+	m_fpsBuffer->addPoint(0, 0);
+	m_fpsMinBuffer->addPoint(0, 0);
+	m_fpsMaxBuffer->addPoint(0, 0);
 
 	//Borrowed code to measure CPU usage. Will be refined later.
 	SYSTEM_INFO sysInfo;
@@ -66,7 +73,7 @@ void Profiler::imgui_profile()
 	if (ImGui::Begin("Profiler timings"))
 		m_collection.imgui_profile();
 
-	std::string fps = "FPS: " + std::to_string(m_fps);
+	std::string fps = "FPS: " + std::to_string(m_fpsSlow);
 	ImGui::BulletText(fps.c_str());
 
 	ImGui::End();
@@ -77,18 +84,19 @@ void Profiler::imgui_profile()
 		static float shownTime = 10.0f;
 		ImGui::SliderFloat("Shown Time", &shownTime, 1, 30, "%.1f s");
 
-		plotMemory(shownTime);
+		plotFps(shownTime);
 		plotCpuAndGpu(shownTime);
+		plotMemory(shownTime);
 	}
 	ImGui::End();
-
 }
 
 void Profiler::plotMemory(float timeShown)
 {
 	//Figure out plot limits
 	static float yLimResult = 0.0f;
-	if (m_refreshTimer == 0.0f)
+
+	if (m_fastRefreshTimer == 0.0)
 	{
 		float yLim = 0.0f;
 
@@ -114,7 +122,8 @@ void Profiler::plotMemory(float timeShown)
 	ImPlot::SetNextPlotLimitsY(0, yLimResult, ImGuiCond_Always);
 
 	//Draw plot
-	if (ImPlot::BeginPlot("Memory Usage", "Time", "Usage (MB)", ImVec2(-1, 200))) {
+	if (ImPlot::BeginPlot("Memory Usage", "Time", "Usage (MB)", ImVec2(-1, 200)))
+	{
 		ImPlot::PlotLine("VRAM", &m_vramBuffer->m_data[0].x, &m_vramBuffer->m_data[0].y, m_vramBuffer->m_data.size(), m_vramBuffer->m_offset, 2 * sizeof(float));
 		ImPlot::PlotLine("RAM page", &m_ramPageBuffer->m_data[0].x, &m_ramPageBuffer->m_data[0].y, m_ramPageBuffer->m_data.size(), m_ramPageBuffer->m_offset, 2 * sizeof(float));
 		ImPlot::PlotLine("RAM physical", &m_ramUsageBuffer->m_data[0].x, &m_ramUsageBuffer->m_data[0].y, m_ramUsageBuffer->m_data.size(), m_ramUsageBuffer->m_offset, 2 * sizeof(float));
@@ -127,9 +136,49 @@ void Profiler::plotCpuAndGpu(float timeShown)
 	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
 	ImPlot::SetNextPlotLimitsY(0, 100, ImGuiCond_Always);
 
-	if (ImPlot::BeginPlot("CPU and GPU Usage", "Time", "Usage (%)", ImVec2(-1, 200))) {
+	if (ImPlot::BeginPlot("CPU and GPU Usage", "Time", "Usage (%)", ImVec2(-1, 200)))
+	{
 		ImPlot::PlotLine("CPU", &m_cpuUsageBuffer->m_data[0].x, &m_cpuUsageBuffer->m_data[0].y, m_cpuUsageBuffer->m_data.size(), m_cpuUsageBuffer->m_offset, 2 * sizeof(float));
 		ImPlot::PlotLine("GPU", &m_gpuUsageBuffer->m_data[0].x, &m_gpuUsageBuffer->m_data[0].y, m_gpuUsageBuffer->m_data.size(), m_gpuUsageBuffer->m_offset, 2 * sizeof(float));
+		ImPlot::EndPlot();
+	}
+}
+
+void Profiler::plotFps(float timeShown)
+{
+	//Figure out plot limits
+	static float yLimMax = 0.0f;
+	static float yLimMin = 0.0f;
+
+	if (m_fastRefreshTimer == 0.0)
+	{
+		float yMax = 0.0f;
+		float yMin = 100000.0f;
+
+		for (int i = 0; i < m_fpsMinBuffer->m_data.size(); i++)
+		{
+			if (m_fpsMinBuffer->m_data[i].x > m_time - timeShown)
+				yMin = min(yMin, m_fpsMinBuffer->m_data[i].y);
+		}
+		for (int i = 0; i < m_fpsMaxBuffer->m_data.size(); i++)
+		{
+			if (m_fpsMaxBuffer->m_data[i].x > m_time - timeShown)
+				yMax = max(yMax, m_fpsMaxBuffer->m_data[i].y);
+		}
+		yLimMax = yMax * 1.1f;
+		yLimMin = yMin * 0.9f;
+	}
+
+	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsY(yLimMin, yLimMax, ImGuiCond_Always);
+
+	//Draw plot
+	if (ImPlot::BeginPlot("Framerate", "Time", "FPS", ImVec2(-1, 200)))
+	{
+		ImPlot::PushStyleVar(ImPlotStyleVar_FillAlpha, 0.25f);
+		ImPlot::PlotShaded("Average FPS", &m_fpsMinBuffer->m_data[0].x, &m_fpsMinBuffer->m_data[0].y, &m_fpsMaxBuffer->m_data[0].y, m_fpsMaxBuffer->m_data.size(), m_fpsMaxBuffer->m_offset, 2 * sizeof(float));
+		ImPlot::PlotLine("Average FPS", &m_fpsBuffer->m_data[0].x, &m_fpsBuffer->m_data[0].y, m_fpsBuffer->m_data.size(), m_fpsBuffer->m_offset, 2 * sizeof(float));
+		ImPlot::PopStyleVar();
 		ImPlot::EndPlot();
 	}
 }
@@ -156,16 +205,29 @@ void Profiler::update(double dt)
 {
 	m_time += dt;
 	m_refreshTimer += dt;
+	m_fastRefreshTimer += dt;
 	m_dt = dt;
 	m_numberOfFrames++;
+	m_fastNumberOfFrames++;
+
+	m_dtMin = min(m_dtMin, dt);
+	m_dtMax = max(m_dtMax, dt);
 
 	if (m_refreshTimer > TIME_REFRESH)
 	{
-		m_fps = m_numberOfFrames/m_refreshTimer;
-		m_numberOfFrames = 0;
-		m_refreshTimer = 0.0;
-
 		m_collection.refresh();
+		m_fpsSlow = m_numberOfFrames / m_refreshTimer;
+
+		m_refreshTimer = 0.0;
+		m_numberOfFrames = 0;
+	}
+	if (m_fastRefreshTimer > FAST_TIME_REFRESH)
+	{
+		//Save framerate measurements
+		m_fps = m_fastNumberOfFrames / m_fastRefreshTimer;
+		m_fpsBuffer->addPoint((float)m_time, (float)m_fps);
+		m_fpsMinBuffer->addPoint((float)m_time, float(1.0 / m_dtMax));
+		m_fpsMaxBuffer->addPoint((float)m_time, float(1.0 / m_dtMin));
 
 		//Update and save usage metrics
 		updateVramUsage();
@@ -177,6 +239,11 @@ void Profiler::update(double dt)
 		m_cpuUsageBuffer->addPoint((float)m_time, m_cpuUsage);
 		updateGpuUsage();
 		m_gpuUsageBuffer->addPoint((float)m_time, m_gpuUsage);
+
+		m_dtMin = 100000.0;
+		m_dtMax = 0.0;
+		m_fastNumberOfFrames = 0;
+		m_fastRefreshTimer = 0.0;
 	}
 }
 
