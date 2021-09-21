@@ -2,6 +2,7 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 #include "Profiler.h"
+#include "Events.h"
 
 Graphics Graphics::m_this;
 
@@ -191,6 +192,32 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	}
 }
 
+void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
+{
+	HRESULT check = swapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the buffer from the swapchain!\n", check);
+	}
+
+	D2D1_RENDER_TARGET_PROPERTIES props =
+		D2D1::RenderTargetProperties(
+			D2D1_RENDER_TARGET_TYPE_DEFAULT,
+			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
+		);
+
+	check = m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_2DrenderTarget);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
+	}
+
+	//Send out as an event for the 2D renderer
+	Delegate2DRenderTargetEvent event;
+	event.m_2DrenderTarget = m_2DrenderTarget;
+	event.dispatch();
+}
+
 DirectX::XMINT2 Graphics::getScreenSize() const
 {
 	if (m_swapChain.Get() == nullptr)
@@ -219,9 +246,9 @@ DirectX::XMINT2 Graphics::getWindowSize() const {
 	return DirectX::XMINT2(rect.right - rect.left, rect.bottom - rect.top);
 }
 
-void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances)
+void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
 {
-	PipelineInstance* previousInstance = nullptr;
+	PipelineInstanceBase* previousInstance = nullptr;
 	PipelineState* previousState = nullptr;
 
 	PipelineStateIdentifier stateID = (PipelineStateIdentifier)-1;
@@ -246,7 +273,7 @@ void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanc
 	}
 }
 
-void Graphics::filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances)
+void Graphics::filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
 {
 	for (size_t i = 0; i < instances.size(); i++)
 	{
@@ -370,6 +397,8 @@ void Graphics::resize(UINT width, UINT height)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
+
 	m_updatePipelineStates = true;
 
 	m_cbuffer_screenSize.x = (float)getClientSize().x;
@@ -426,6 +455,7 @@ void Graphics::initilize(HWND handle)
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 
+	create2DFactory();
 	createResources();
 }
 
@@ -440,6 +470,23 @@ void Graphics::clearRenderingResources(float4 color)
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
 		m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
+}
+
+int comparePipelineInstance(const void* a, const void* b)
+{
+	float v1 = ((std::shared_ptr<PipelineInstance>*)a)->get()->m_sortFactor;
+	float v2 = ((std::shared_ptr<PipelineInstance>*)b)->get()->m_sortFactor;
+	if (v1 < v2)
+		return -1; // less
+	else if (v1 > v2)
+		return 1; // greater
+	return 0; // Equivalent
+}
+void Graphics::sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
+{
+	qsort(instances.data(),
+		instances.size(),
+		sizeof(std::shared_ptr<PipelineInstanceBase>), comparePipelineInstance);
 }
 
 void Graphics::newFrame()
@@ -510,29 +557,6 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
 		L"VertexShader_MarchingCube.hlsl", nullptr, L"PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
 		2);
-
-	/* EXAMPLE ON ADDING SHADERS */
-	//D3D11_INPUT_ELEMENT_DESC inputLayout_vertex[] = {
-	//	{
-	//		"Position",					 // "semantic" name in shader
-	//		0,							 // "semantic" index (not used)
-	//		DXGI_FORMAT_R32G32B32_FLOAT, // size of ONE element (3 floats)
-	//		0,							 // input slot
-	//		0,							 // offset of first element
-	//		D3D11_INPUT_PER_VERTEX_DATA, // specify data PER vertex
-	//		0							 // used for INSTANCING (ignore)
-	//	},
-	//	{ "TexCoordinate", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-	//	{ "Normal", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 }
-	//};
-
-	//// Model Material
-	//m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
-	//	L"VertexShader_model_onlyMesh.hlsl", nullptr, L"PixelShader_model.hlsl", inputLayout_vertex,
-	//	3);
-	//// General Vertex Shadow
-	//m_shaderCollection[PipelineStateIdentifier::State_Shadow].createShaders(
-	//	L"VertexShader_shadow.hlsl", nullptr, nullptr, inputLayout_vertex, 3);
 }
 
 void Graphics::updatePipelineStates()
@@ -593,43 +617,6 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
-
-	//// Model Material
-	//id = PipelineStateIdentifier::State_Model;
-	//state = &m_pipelineStates[id];
-	//{
-	//	// Render View
-	//	state->setRenderTargetView(Graphics::getInstance()->getRenderTargetView());
-	//	// Depth View
-	//	state->setDepthStencilView(Graphics::getInstance()->getDepthStencilView());
-	//	// Viewport
-	//	state->setViewport(Graphics::getInstance()->getDefaultViewport());
-	//	// States
-	//	state->m_blendStateResource.blendState = m_commonStates->Opaque();
-	//	state->m_rasterizerState = m_commonStates->CullCounterClockwise();
-	//	state->m_depthState = m_commonStates->DepthDefault();
-	//	// Setup shadows
-	//	Graphics::getInstance()->getShadowMapper()->bind_shadowRendering(*state);
-	//	// Camera
-	//	SceneManager::getScene()->m_camera.bind(*state);
-	//	// Light
-	//	SceneManager::getScene()->m_skyBox.bind(*state);
-	//	// Shader
-	//	state->setShader(m_shaderCollection[id]);
-	//	// Topology
-	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	//}
-	//// Model Shadow
-	//id = PipelineStateIdentifier::State_Shadow;
-	//state = &m_pipelineStates[id];
-	//{
-	//	// Shadow setup (Viewport & DepthView & Constant Buffer)
-	//	Renderer::getInstance()->getShadowMapper()->bind_depthRendering(*state);
-	//	// Shader
-	//	state->setShader(m_shaderCollection[id]);
-	//	// Topology
-	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	//}
 }
 
 void Graphics::setActiveCamera(size_t idx)
@@ -637,7 +624,7 @@ void Graphics::setActiveCamera(size_t idx)
 	m_activeCamera = (int)idx;
 }
 
-void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstance>& instance)
+void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance)
 {
 	instance->m_draw = true;
 	if (!instance->m_bound)
@@ -646,7 +633,7 @@ void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstance>& in
 		m_pipelineInstances[RenderingSection::ShadowRendering].push_back(instance);
 	}
 }
-void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstance>& instance)
+void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance)
 {
 	instance->m_draw = true;
 	if (!instance->m_bound)
@@ -655,37 +642,18 @@ void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstance>& in
 		m_pipelineInstances[RenderingSection::OpaqueRendering].push_back(instance);
 	}
 }
-void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<SortablePipelineInstance>& instance)
+void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera)
 {
+	// Overwrite sort factor
+	instance->m_sortFactor = distanceToCamera;
+
+	// push instance
 	instance->m_draw = true;
 	if (!instance->m_bound)
 	{
 		instance->m_bound = true;
 		m_pipelineInstances[RenderingSection::AlphaRendering].push_back(instance);
 	}
-}
-
-int comparePipelineInstance(const void* a, const void* b)
-{
-	PipelineInstance* v1 = ((std::shared_ptr<PipelineInstance>*)a)->get();
-	PipelineInstance* v2 = ((std::shared_ptr<PipelineInstance>*)b)->get();
-	if (v1->m_stateIdentifier < v2->m_stateIdentifier)
-		return 1;
-	else if (v1->m_stateIdentifier > v2->m_stateIdentifier)
-		return -1;
-	else
-		return 0; // Equivalent
-}
-int compareSortablePipelineInstance(const void* a, const void* b)
-{
-	SortablePipelineInstance* v1 = ((std::shared_ptr<SortablePipelineInstance>*)a)->get();
-	SortablePipelineInstance* v2 = ((std::shared_ptr<SortablePipelineInstance>*)b)->get();
-	if (v1->m_sortFactor < v2->m_sortFactor)
-		return 1;
-	else if (v1->m_sortFactor > v2->m_sortFactor)
-		return -1;
-	else
-		return 0; // Equivalent
 }
 
 void Graphics::drawPipelineStates()
@@ -700,31 +668,21 @@ void Graphics::drawPipelineStates()
 		updatePipelineStates();
 	}
 
-	// Remove Calls
+	// Remove instances not set to be drawn
 	Profiler::start("Remove Instances");
-	filterPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]);
-	filterPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]);
-	filterPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
+	for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
+		filterPipelineInstances(m_pipelineInstances[i]);
 	Profiler::stop();
 
+	// Sort instances
 	Profiler::start("Draw Sort");
-	// Sort Shadow Calls
-	qsort(m_pipelineInstances[RenderingSection::ShadowRendering].data(),
-		m_pipelineInstances[RenderingSection::ShadowRendering].size(),
-		sizeof(std::shared_ptr<PipelineInstance>), comparePipelineInstance);
-	// Sort Opaque Calls
-	qsort(m_pipelineInstances[RenderingSection::OpaqueRendering].data(),
-		m_pipelineInstances[RenderingSection::OpaqueRendering].size(),
-		sizeof(std::shared_ptr<PipelineInstance>), comparePipelineInstance);
-	// Sort Alpha Calls
-	qsort(m_pipelineInstances[RenderingSection::AlphaRendering].data(),
-		m_pipelineInstances[RenderingSection::AlphaRendering].size(),
-		sizeof(std::shared_ptr<SortablePipelineInstance>), compareSortablePipelineInstance);
+	for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
+		sortPipelineInstances(m_pipelineInstances[i]);
 	Profiler::stop();
 
 	/* --- FIRST DEFERRED STEP --- */
 
-	// Bind & Call
+	// Bind and Call (Shadow & Opaque)
 	Profiler::start("Draw Shadow");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]);
 	Profiler::stop();
@@ -733,7 +691,9 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 
 	// Middle step Prost-Processing
+	// ...
 
+	// Bind and Call (Alpha)
 	Profiler::start("Draw Alpha");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
 	Profiler::stop();
@@ -745,6 +705,7 @@ void Graphics::drawPipelineStates()
 		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]);
 
 	/* --- POST PROCESSING --- */
+	// ...
 }
 
 void Graphics::createResources()
@@ -867,6 +828,20 @@ void Graphics::createDepthStencilStates()
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
+}
+
+void Graphics::create2DFactory()
+{
+	HRESULT check = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::create2DFactory) Failed creating the 2D factory!\n", check);
+	}
+
+	//Send out as an event for the 2D renderer
+	Delegate2DFactoryEvent event;
+	event.m_2Dfactory = m_2Dfactory;
+	event.dispatch();
 }
 
 std::string Graphics::toString(DeferredResource dr)
