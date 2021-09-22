@@ -6,7 +6,9 @@ ThreadPool ThreadPool::m_this;
 ThreadPool::ThreadPool()
 {
 	const unsigned int nrOfThreads = std::thread::hardware_concurrency();
-	if (nrOfThreads == 0) exit(-1);
+	if (nrOfThreads == 0) 
+		exit(-1);
+
 	m_workerThreads.reserve((size_t)nrOfThreads);
 	for (size_t i = 0; i < nrOfThreads; i++)
 	{
@@ -45,7 +47,8 @@ void ThreadPool::WaitForAll()
 {
 	{
 		std::unique_lock<std::mutex> lock(m_queueMutex);
-		if (!m_workQueue.empty()) {
+		if (!m_workQueue.empty()) 
+		{
 			m_workFinishedFence.wait(lock, [this] { return m_workQueue.empty(); });
 		}
 	}
@@ -59,7 +62,8 @@ int ThreadPool::nrOfWorkerThreads() const
 void ThreadPool::ThreadLoop()
 {
 	std::packaged_task<void()> work;
-	while (true) {
+	while (true) 
+	{
 		{
 			//Lock
 			std::unique_lock<std::mutex> lock(m_queueMutex);
@@ -68,7 +72,8 @@ void ThreadPool::ThreadLoop()
 			m_newWorkFence.wait(lock, [this] {return m_close || (!m_workQueue.empty()); });
 
 			//Exit?
-			if (m_close) {
+			if (m_close) 
+			{
 				break;
 			}
 
@@ -78,11 +83,13 @@ void ThreadPool::ThreadLoop()
 		}
 
 		//Do the work
-		if (work.valid()) {
+		if (work.valid()) 
+		{
 			work();
 			m_workFinishedFence.notify_all();
 		}
-		else {
+		else 
+		{
 			return;
 		}
 	}

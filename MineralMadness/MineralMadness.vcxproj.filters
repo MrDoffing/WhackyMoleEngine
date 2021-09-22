@@ -190,6 +190,7 @@
     <ClCompile Include="Source\Utility\ThreadPool\ThreadPool.cpp">
       <Filter>Source\Utility\ThreadPool</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
     <ClCompile Include="Source\Terrain\MarchingCube.cpp">
       <Filter>Source\Terrain</Filter>
     </ClCompile>
@@ -451,7 +452,6 @@
     <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
     <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h">
       <Filter>Source\Utility</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

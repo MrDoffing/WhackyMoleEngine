@@ -2,7 +2,8 @@
 
 typedef int InstanceID;
 
-class Identifier {
+class Identifier 
+{
 private:
 	static int s_idCounter;
 

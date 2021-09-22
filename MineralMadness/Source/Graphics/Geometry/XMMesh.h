@@ -14,10 +14,13 @@ public:
 
 private: 
 
-	std::vector<Vertex> vertices; 
+	std::vector<Vertex> vertices; //For debugging
 	// Graphics
 	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
 	VertexBuffer<Vertex> m_vertexBuffer;
+
+	std::vector<DirectX::XMFLOAT4> materials;
+
 
 public: 
 	XMMesh();
@@ -26,6 +29,9 @@ public:
 	void setVertex(Vertex vert);
 	void setVertices(std::vector<Vertex> newVertices);
 	std::vector<Vertex> getVertices();
+
+	void setMatertial(DirectX::XMFLOAT4 material);
+	std::vector<DirectX::XMFLOAT4> getMaterials();
 
 	void fillPipelineInstances();
 	std::shared_ptr<PipelineInstance>  getPipelineInstance(int i);

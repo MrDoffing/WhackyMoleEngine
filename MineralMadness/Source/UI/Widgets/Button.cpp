@@ -20,7 +20,7 @@ void Button::onEvent(const Event* e)
 
 Button::Button(D2D1_RECT_F buttonPosition, std::wstring text, UINT32 hexColor, float opacity, float textPadding) noexcept
 {
-	this->m_boxHoverColor = 0xffffff;;
+	this->m_boxHoverColor = 0xffffff;
 	this->m_boxHoverOpacity = 0.25f;
 	this->m_interactBox = buttonPosition;
 	this->m_boxColor = hexColor;
@@ -60,10 +60,12 @@ void Button::update()
 // If the player is hovering the button we also draw and dispatch hovering feedback.
 void Button::render()
 {
-	if (checkMousePosition()) {
+	if (checkMousePosition()) 
+	{
 		this->updateBrush(m_boxHoverColor, m_boxHoverOpacity);
 	}
-	else {
+	else 
+	{
 		this->updateBrush(m_boxColor, m_boxOpacity);
 	}
 	m_renderTarget->FillRectangle(m_interactBox, m_brush.Get());

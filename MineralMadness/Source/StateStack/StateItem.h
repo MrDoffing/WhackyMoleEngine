@@ -1,7 +1,4 @@
 #pragma once
-#include <iostream>
-#include <string>
-using namespace std;
 
 class StateItem {
 public:
@@ -12,7 +9,7 @@ public:
 		EndRoundState,
 		Size
 	};
-	const string m_stateStrings[State::Size] = { "PlayState", "StartMenuState", "LoadingState", "EndRoundState" };
+	const std::string m_stateStrings[State::Size] = { "PlayState", "StartMenuState", "LoadingState", "EndRoundState" };
 	struct Request {
 		enum Type { PUSH, POP, NONE } type = NONE;
 		State state = State::Size;
@@ -28,7 +25,7 @@ public:
 	virtual ~StateItem();
 
 	StateItem::State getState() const;
-	string getStateAsString() const;
+	std::string getStateAsString() const;
 
 	/* Initilize class. Is called upon class creation */
 	virtual void init() = 0;

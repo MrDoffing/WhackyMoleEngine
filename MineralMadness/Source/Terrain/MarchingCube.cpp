@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "MarchingCube.h"
 #include "MarchingCubeData.h"
-#include <Graphics.h>
+#include "Graphics.h"
 
 void MarchingCube::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -9,7 +9,10 @@ void MarchingCube::initDataTexture(int sizeX, int sizeY, int sizeZ)
 	m_sizeY = sizeY;
 	m_sizeZ = sizeZ;
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
-	m_terrainData = std::make_unique<float[]>(m_totalSize);
+
+	std::shared_ptr<float[]> sp(new float[m_totalSize]);
+	m_terrainData.swap(sp);
+	//m_terrainData = std::make_shared<float[]>(m_totalSize);
 }
 
 void MarchingCube::setTerrainPixel(int x, int y, int z, float value)
@@ -36,6 +39,21 @@ float MarchingCube::sampleTerrain(float x, float y, float z) const
 	return returnValue;
 }
 
+float3 MarchingCube::translateWorldToDataSpace(float3 pos)
+{
+	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
+	float4x4 invWorldMat = getMatrix().Invert();
+
+	// worldSpace [-inf, inf] to localSpace [0, 1]
+	float3::Transform(pos, invWorldMat);
+	float3 scale = getScale();
+
+	// localSpace to dataSpace [0, m_sizeX/Y/Z]
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+	pos *= dataSizes;
+	return pos;
+}
+
 void MarchingCube::singleMarchCube(int x, int y, int z)
 {
 	float4 cubeCorners[8];	// corner with position in xyz and density value in w.
@@ -50,7 +68,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		float value = getTerrainPixel((int)tx, (int)ty, (int)tz);
 
 		// Positions are scaled to make the whole marching cube unit length.
-		cubeCorners[i] = Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, value);
+		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, value);
 	}
 
 	// create index flag that identifies which corners are "inside" the surface
@@ -87,7 +105,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		tri[1] = MarchingCubeData::pointLerp(cubeCorners[a0], cubeCorners[b0], m_surfaceValue);
 		tri[2] = MarchingCubeData::pointLerp(cubeCorners[a2], cubeCorners[b2], m_surfaceValue);
 
-		Vector3 norm;
+		DirectX::SimpleMath::Vector3 norm;
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		VertexData vertexData;
 
@@ -217,6 +235,26 @@ void MarchingCube::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 	m_dataHasChanged = true;
 }
 
+void MarchingCube::setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[])
+{
+	m_sizeX = sizeX;
+	m_sizeY = sizeY;
+	m_sizeZ = sizeZ;
+	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
+
+	std::shared_ptr<float[]> sp(arr);
+	m_terrainData.swap(sp);
+}
+
+void MarchingCube::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<float[]> sp)
+{
+	m_sizeX = sizeX;
+	m_sizeY = sizeY;
+	m_sizeZ = sizeZ;
+	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
+	m_terrainData = sp;
+}
+
 void MarchingCube::runMarchingCubes()
 {
 	if (!m_dataHasChanged)
@@ -255,17 +293,7 @@ void MarchingCube::runMarchingCubes()
 
 void MarchingCube::destroySphere(float3 pos, float radius, bool updateMesh)
 {
-	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
-	float4x4 invWorldMat = getMatrix().Invert();
-
-	// worldSpace [-inf, inf] to localSpace [0, 1]
-	float3::Transform(pos, invWorldMat);
-	float3 scale = getScale();
-
-
-	// localSpace to dataSpace [0, m_sizeX/Y/Z]
-	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
-	pos *= dataSizes;
+	pos = translateWorldToDataSpace(pos);
 
 	//raise destruction
 	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -290,7 +318,18 @@ void MarchingCube::destroySphere(float3 pos, float radius, bool updateMesh)
 		runMarchingCubes();
 }
 
-BoundingBox MarchingCube::getLocalBoundingBox() const
+float MarchingCube::getTerrainValue(float3 worldPos)
 {
-	return BoundingBox();
+	float3 pos = translateWorldToDataSpace(worldPos);
+	return getTerrainPixel((int)pos.x, (int)pos.y, (int)pos.z);
+}
+
+bool MarchingCube::isInGround(float3 worldPos)
+{
+	return getTerrainValue(worldPos) < m_surfaceValue;
+}
+
+DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
 }

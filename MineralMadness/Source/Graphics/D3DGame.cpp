@@ -79,10 +79,7 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
 	Graphics::getInstance()->initilize(m_hMainWnd);
-	//FBXTest 
-	FbxLoader loader;
-	std::shared_ptr<XMMesh>  testMesh = std::make_shared<XMMesh>();
-	loader.loadFbx(testMesh, "TextBox", "Resources/Models/TestBox1.fbx");
+
 }
 
 int D3DGame::run()
@@ -194,8 +191,8 @@ void D3DGame::imgui_properties()
 	static int winWidth = Graphics::getInstance()->getScreenSize().x, winHeight = Graphics::getInstance()->getScreenSize().y;
 	if (ImGui::Begin("Window Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
-		XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
+		DirectX::XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
+		DirectX::XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
 		ImGui::Text("Screen Size: %i %i", screenSize.x, screenSize.y);
 		ImGui::Text("Window Size: %i %i", windowSize.x, windowSize.y);
 		ImGui::SetNextItemWidth(150);

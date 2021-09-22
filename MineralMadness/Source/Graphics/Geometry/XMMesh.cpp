@@ -11,17 +11,29 @@ XMMesh::~XMMesh()
 
 void XMMesh::setVertex(XMMesh::Vertex vert)
 {
+	vertices.push_back(vert); //For debugging
 	m_vertexBuffer.push_back(vert);
 }
 
 void XMMesh::setVertices(std::vector<XMMesh::Vertex> newVertices)
 {
+	vertices.insert(vertices.end(), newVertices.begin(), newVertices.end());//For debugging 
 	m_vertexBuffer.insert(vertices.end(), newVertices.begin(), newVertices.end());
 }
 
 std::vector<XMMesh::Vertex> XMMesh::getVertices()	// maybe broken
 {
 	return m_vertexBuffer;
+}
+
+void XMMesh::setMatertial(DirectX::XMFLOAT4 newMaterial)
+{
+	materials.push_back(newMaterial);
+}
+
+std::vector<DirectX::XMFLOAT4> XMMesh::getMaterials()
+{
+	return materials;
 }
 
 void XMMesh::fillPipelineInstances()

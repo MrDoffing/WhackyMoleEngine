@@ -5,17 +5,17 @@ Controls Controls::m_this;
 
 Controls::Controls()
 {
-	m_bindings[ControlFunction::FORWARD].m_keyboardKey = Keyboard::Keys::W;
-	m_bindings[ControlFunction::BACKWARD].m_keyboardKey = Keyboard::S;
-	m_bindings[ControlFunction::LEFT].m_keyboardKey = Keyboard::Keys::A;
-	m_bindings[ControlFunction::RIGHT].m_keyboardKey = Keyboard::Keys::D;
-	m_bindings[ControlFunction::JUMP].m_keyboardKey = Keyboard::Keys::Space;
-	m_bindings[ControlFunction::GRAPPLE].m_keyboardKey = Keyboard::Keys::E;
-	m_bindings[ControlFunction::THROW].m_keyboardKey = Keyboard::Keys(-1);
-	m_bindings[ControlFunction::DIG].m_keyboardKey = Keyboard::Keys(-1);
-	m_bindings[ControlFunction::SCAN].m_keyboardKey = Keyboard::Keys::Q;
-	m_bindings[ControlFunction::INTERACT].m_keyboardKey = Keyboard::Keys::F;
-	m_bindings[ControlFunction::PAUSE].m_keyboardKey = Keyboard::Keys::Escape;
+	m_bindings[ControlFunction::FORWARD].m_keyboardKey = DirectX::Keyboard::Keys::W;
+	m_bindings[ControlFunction::BACKWARD].m_keyboardKey = DirectX::Keyboard::S;
+	m_bindings[ControlFunction::LEFT].m_keyboardKey = DirectX::Keyboard::Keys::A;
+	m_bindings[ControlFunction::RIGHT].m_keyboardKey = DirectX::Keyboard::Keys::D;
+	m_bindings[ControlFunction::JUMP].m_keyboardKey = DirectX::Keyboard::Keys::Space;
+	m_bindings[ControlFunction::GRAPPLE].m_keyboardKey = DirectX::Keyboard::Keys::E;
+	m_bindings[ControlFunction::THROW].m_keyboardKey = DirectX::Keyboard::Keys(-1);
+	m_bindings[ControlFunction::DIG].m_keyboardKey = DirectX::Keyboard::Keys(-1);
+	m_bindings[ControlFunction::SCAN].m_keyboardKey = DirectX::Keyboard::Keys::Q;
+	m_bindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::F;
+	m_bindings[ControlFunction::PAUSE].m_keyboardKey = DirectX::Keyboard::Keys::Escape;
 
 	m_bindings[ControlFunction::FORWARD].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::BACKWARD].m_mouseButton = IO::MouseButton(-1);
@@ -63,7 +63,7 @@ bool Controls::controlUp(ControlFunction function)
 	return in->keyUp(m_this.m_bindings[function].m_keyboardKey) || in->mouseUp(m_this.m_bindings[function].m_mouseButton);
 }
 
-void Controls::reMapControl(ControlFunction function, Keyboard::Keys keyboardKey)
+void Controls::reMapControl(ControlFunction function, DirectX::Keyboard::Keys keyboardKey)
 {
 	m_this.m_bindings[function].m_keyboardKey = keyboardKey;
 }

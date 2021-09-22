@@ -31,6 +31,10 @@ void FbxLoader::loadFbx(std::shared_ptr<XMMesh> XMMesh, const std::string name, 
 	//Clean up
 	fbxImporter->Destroy();
 
+	//Make sure there is no quads
+	FbxGeometryConverter geometryConverter(fbxManager);
+	geometryConverter.Triangulate(scene, true);
+
 	//Pick out the data 
 	FbxNode* rootNode = scene->GetRootNode();
 	if (rootNode)
@@ -45,58 +49,79 @@ void FbxLoader::loadFbx(std::shared_ptr<XMMesh> XMMesh, const std::string name, 
 
 void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 {
-	if (!node ) //If no more children return
+	if (!node) //If no more children return
 	{
 		return;
 	}
-	
-	FbxMesh *mesh = node->GetMesh();
 
-	if(mesh) //If node has a mesh
+	FbxMesh* mesh = node->GetMesh();
+	if (mesh) //If node has a mesh
 	{
 		//----------------- Variables ------------------------------------------------------------------------
-		//vector<MADMesh::Vertex> nodeVertexData;
 		XMMesh::Vertex currentVertex;
-
 		fbxsdk::FbxVector4* positionsVector;
-
-		//Normals - There is probably a better way to do this but this is to extract normals 
 		fbxsdk::FbxGeometryElementNormal* elementNormal;
-		fbxsdk::FbxLayerElementArrayTemplate<fbxsdk::FbxVector4>* layerElementNormals;
-		std::shared_ptr<fbxsdk::FbxVector4> normalsVector;
-
-		//UV - There is probably a better way to do this but this is to extract UV
-		FbxStringList UVSetNameList;
 		fbxsdk::FbxGeometryElementUV* elementUV;
-		std::shared_ptr<fbxsdk::FbxVector2> UVVector;
+		fbxsdk::FbxGeometryElementMaterial* elementMaterial;
 		//----------------------------------------------------------------------------------------------------
 
-		//Parse the data from the fbx and add to the vertex vector
-		positionsVector = mesh->GetControlPoints(); ////Extract vertex position, this is vertex xyz coordinates
-
-		//Extract vertex normal
+		//Parse the data from the fbx 
+		positionsVector = mesh->GetControlPoints(); ////This is vertex xyz coordinates
 		elementNormal = mesh->GetElementNormal();
-		layerElementNormals = &elementNormal->GetDirectArray();
-		normalsVector = std::make_shared<fbxsdk::FbxVector4>(fbxsdk::FbxVector4(layerElementNormals->GetFirst().mData[0], layerElementNormals->GetFirst().mData[1], layerElementNormals->GetFirst().mData[2], layerElementNormals->GetFirst().mData[3]));
-
-		//Extract vertex UV
-		mesh->GetUVSetNames(UVSetNameList);
-		elementUV = mesh->GetElementUV(UVSetNameList[0]);
-		UVVector = std::make_shared<fbxsdk::FbxVector2>(fbxsdk::FbxVector2(elementUV->GetDirectArray().GetAt(0).mData[0], elementUV->GetDirectArray().GetAt(0).mData[1]));
-
-		//Fill vertexData with the extracted data and push it to the mesh
-		int vertexSize = mesh->GetControlPointsCount();
-		for (int i = 0; i < vertexSize; i++)
+		elementUV = mesh->GetElementUV();
+		elementMaterial = mesh->GetElementMaterial();
+	
+	
+		//Should finish this to be able to read all kind of files but not necesary exactly right now
+		/*
+		fbxsdk::FbxLayerElement::EMappingMode mappingType = elementNormal->GetMappingMode();
+		if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByPolygonVertex) //There will be one mapping coordinate for each vertex, for every polygon of which it is a part.This means that a vertex will have as many mapping coordinates as polygons of which it is a part.
 		{
-			currentVertex.position = getXMFLOAT3(&positionsVector[i]);
-			currentVertex.normal = getXMFLOAT3(&normalsVector.get()[i]);
-			currentVertex.texCoord = getXMFLOAT2(&UVVector.get()[i]);
+			//mesh->GetPolygonVertexNormal();
+		}
+		else if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByControlPoint) //There will be one mapping coordinate for each surface control point / vertex.
+		{
+			
+		}
+		else if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByPolygon) //There can be only one mapping coordinate for the whole polygon.
+		{
+
+		}
+		else
+		{
+			ErrorLogger::log("Error: Cant parse this mesh' normals, unkown mapping mode");
+		}*/
+
+		//Get indices for vertex positions
+		int * indices = mesh->GetPolygonVertices();
+		int nrOfPolygons = mesh->GetPolygonCount();
+		int nrOfIndices = nrOfPolygons * 3;
+	
+		//Pick out the data for each vertex and push to mesh
+		for (int i = 0; i < nrOfIndices; i++)
+		{
+			//set vertex buffer (position, normal, UV)
+			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
+			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(indices[i]));
+			int UVIndex  = elementUV->GetIndexArray().GetAt(i);
+			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
 
 			XMMesh->setVertex(currentVertex);
-		}
-			////Clean up
-			//delete normalsVector;
-			//delete UVVector;
+			
+			//Set material color per vertex
+			int materialIndex = elementMaterial->GetIndexArray().GetAt(i);
+			FbxSurfaceMaterial* material = mesh->GetNode()->GetMaterial(materialIndex);
+			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
+			{
+				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
+				XMMesh->setMatertial(DirectX::XMFLOAT4(color[0], color[1], color[2], 1));
+			}
+			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
+			{
+				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
+				XMMesh->setMatertial(DirectX::XMFLOAT4(color[0], color[1], color[2], 1));
+			}
+		}	
 	}
 
 	//Recursion keep searching the children
@@ -116,6 +141,15 @@ DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2)
 	return XMFloat2;
 }
 
+DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2ref(const fbxsdk::FbxVector2& fbxVec2)
+{
+	DirectX::XMFLOAT2 XMFloat2;
+	XMFloat2.x = fbxVec2[0];
+	XMFloat2.y = fbxVec2[1];
+
+	return XMFloat2;
+}
+
 //Translates a FbxVector4 to a DirectX XMFloat3 
 DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3(fbxsdk::FbxVector4* fbxVec4)
 {
@@ -124,6 +158,17 @@ DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3(fbxsdk::FbxVector4* fbxVec4)
 	XMFloat3.y = fbxVec4->mData[1];
 	XMFloat3.z = fbxVec4->mData[2];
 	
+	return XMFloat3;
+}
+
+//Translates a FbxVector4 to a DirectX XMFloat3 
+DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3ref(const fbxsdk::FbxVector4& fbxVec4)
+{
+	DirectX::XMFLOAT3 XMFloat3;
+	XMFloat3.x = fbxVec4[0];
+	XMFloat3.y = fbxVec4[1];
+	XMFloat3.z = fbxVec4[2];
+
 	return XMFloat3;
 }
 
@@ -139,9 +184,20 @@ DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4(fbxsdk::FbxVector4 * fbxVec4)
 	return XMFloat4;
 }
 
+DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4ref(const fbxsdk::FbxVector4& fbxVec4)
+{
+	DirectX::XMFLOAT4 XMFloat4;
+	XMFloat4.x = fbxVec4[0];
+	XMFloat4.y = fbxVec4[1];
+	XMFloat4.z = fbxVec4[2];
+	XMFloat4.w = fbxVec4[3];
+
+	return XMFloat4;
+}
+
 std::string FbxLoader::nodeTypeEnumDecoder(int number)
 {
-	string enumName;
+	std::string enumName;
 
 	if (number == 0)
 	{
