@@ -3,8 +3,6 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
-ConstantBuffer<Transformation::ModelMatrix> Transformation::m_cbuffer_matrices;
-
 Transformation::Transformation(float3 position, float3 scale, float3 rotation) 
 {
 	m_position = position;
@@ -14,14 +12,6 @@ Transformation::Transformation(float3 position, float3 scale, float3 rotation)
 
 Transformation::~Transformation() {}
 
-void Transformation::updateBuffer() 
-{
-	if (m_propertiesChanged)
-		updateMatrix();
-	// update buffer
-	m_cbuffer_matrices.updateBuffer();
-}
-
 void Transformation::onTransformChange()
 {
 }
@@ -30,9 +20,7 @@ void Transformation::updateMatrix()
 {
 	m_propertiesChanged = false;
 	// update matrix
-	float4x4 matWorld = getScalingMatrix() * getRotationMatrix() * getTranslateMatrix();
-	m_cbuffer_matrices.matWorld = matWorld.Transpose();
-	m_cbuffer_matrices.matInvTraWorld = matWorld.Invert(); // double transpose
+	m_worldMatrix = getScalingMatrix() * getRotationMatrix() * getTranslateMatrix();
 }
 
 float3 Transformation::getPosition() const { return m_position; }
@@ -45,14 +33,7 @@ float4x4 Transformation::getMatrix()
 {
 	if (m_propertiesChanged)
 		updateMatrix();
-	return m_cbuffer_matrices.matWorld.Transpose();
-}
-
-float4x4 Transformation::getInversedTransposedMatrix() 
-{
-	if (m_propertiesChanged)
-		updateMatrix();
-	return m_cbuffer_matrices.matInvTraWorld.Transpose();
+	return m_worldMatrix;
 }
 
 float4x4 Transformation::getTranslateMatrix() const 
@@ -123,27 +104,6 @@ void Transformation::lookAt(float3 target)
 void Transformation::lookTo(float3 direction) 
 { 
 	lookAt(direction + m_position); 
-}
-
-void Transformation::VSBindMatrix(UINT indexRegister) 
-{
-	updateBuffer();
-	Graphics::getDeviceContext()->VSSetConstantBuffers(
-		indexRegister, 1, m_cbuffer_matrices.GetAddressOf());
-}
-
-void Transformation::GSBindMatrix(UINT indexRegister) 
-{
-	updateBuffer();
-	Graphics::getDeviceContext()->GSSetConstantBuffers(
-		indexRegister, 1, m_cbuffer_matrices.GetAddressOf());
-}
-
-void Transformation::PSBindMatrix(UINT indexRegister) 
-{
-	updateBuffer();
-	Graphics::getDeviceContext()->PSSetConstantBuffers(
-		indexRegister, 1, m_cbuffer_matrices.GetAddressOf());
 }
 
 void Transformation::stream_write(std::ofstream& file) 
