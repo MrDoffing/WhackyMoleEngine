@@ -2,6 +2,7 @@
 
 class StateItem;
 
+/* Base class for requests. Acts as a factory for the inherited template class and a container for the request type. */
 class RequestBase {
 public:
 	bool m_restart = false;
@@ -15,19 +16,24 @@ public:
 		m_restart = restart;
 	}
 };
+
+/* Handles requests between StateStack and StateItem classes. This class becomes a factory and a container for the request type. */
 template<typename STRUCT>
 class Request : public RequestBase {
 public:
+	/* Create template class (Assumes template inherits from StateItem) */
 	std::shared_ptr<StateItem> createState() const override {
 		// If this compile error occurs, then the state stack probably tries to push/pop an invalid template class that doesnt inherit from Stateitem!
 		return std::make_shared<STRUCT>();
 	}
+	/* Checks if StateItem parameter can be cast to the requests template class */
 	bool checkState(std::shared_ptr<StateItem> state) const override {
 		return dynamic_cast<STRUCT*>(state.get()) != nullptr;
 	}
 	Request(RequestBase::Type type = RequestBase::Type::NONE, bool restart = false) : RequestBase(type, restart) {}
 };
 
+/* Base class for all states. Provides with interface for pushing and popping states. */
 class StateItem {
 private:
 	std::string m_name = "NotSet";
@@ -64,6 +70,7 @@ public:
 
 };
 
+/* Class is not used by anything. Exists to remove compiler error. */
 class EmptyStateItem : public StateItem {
 public:
 	void init() override {}

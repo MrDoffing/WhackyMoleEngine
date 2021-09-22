@@ -20,11 +20,12 @@ private:
 	/* Jump back to state */
 	void pop_multi(const RequestBase* request);
 
+	/* Handle specific request */
+	void handleRequest(const RequestBase* request);
+
 public:
 	/* Fetch request from active state and handle it */
 	void handleRequest();
-	/* Handle custom request */
-	void handleRequest(const RequestBase* request);
 	/* Call update for active state */
 	void update(double dt);
 	/* Call draw for active state */
