@@ -162,6 +162,7 @@
     <ClCompile Include="Source\UI\TabSystem\TabStates\GameSettingsTab.cpp" />
     <ClCompile Include="Source\UI\TabSystem\TabStates\GraphicsTab.cpp" />
     <ClCompile Include="Source\UI\TabSystem\TabStates\LobbyTab.cpp" />
+    <ClCompile Include="Source\Terrain\MarchingCubeHandler.cpp" />
     <ClCompile Include="Source\Camera\Camera.cpp" />
     <ClCompile Include="Source\Graphics\Light.cpp" />
     <ClCompile Include="Source\Scene\Scene.cpp" />
@@ -368,6 +369,7 @@
     <ClInclude Include="Source\UI\TabSystem\TabStates\GameSettingsTab.h" />
     <ClInclude Include="Source\UI\TabSystem\TabStates\GraphicsTab.h" />
     <ClInclude Include="Source\UI\TabSystem\TabStates\LobbyTab.h" />
+    <ClInclude Include="Source\Terrain\MarchingCubeHandler.h" />
     <ClInclude Include="Source\Camera\Camera.h" />
     <ClInclude Include="Source\Graphics\Light.h" />
     <ClInclude Include="Source\Scene\Scene.h" />
