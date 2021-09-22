@@ -96,6 +96,7 @@ void Profiler::plotMemory(float timeShown)
 {
 	//Figure out plot limits
 	static float yLimResult = 0.0f;
+	double timeLimit = max(m_time - timeShown, 0.2);
 
 	if (m_fastRefreshTimer == 0.0)
 	{
@@ -103,17 +104,17 @@ void Profiler::plotMemory(float timeShown)
 
 		for (int i = 0; i < m_vramBuffer->m_data.size(); i++)
 		{
-			if (m_vramBuffer->m_data[i].x > m_time - timeShown)
+			if (m_vramBuffer->m_data[i].x > timeLimit)
 				yLim = max(yLim, m_vramBuffer->m_data[i].y);
 		}
 		for (int i = 0; i < m_ramPageBuffer->m_data.size(); i++)
 		{
-			if (m_ramPageBuffer->m_data[i].x > m_time - timeShown)
+			if (m_ramPageBuffer->m_data[i].x > timeLimit)
 				yLim = max(yLim, m_ramPageBuffer->m_data[i].y);
 		}
 		for (int i = 0; i < m_ramUsageBuffer->m_data.size(); i++)
 		{
-			if (m_ramUsageBuffer->m_data[i].x > m_time - timeShown)
+			if (m_ramUsageBuffer->m_data[i].x > timeLimit)
 				yLim = max(yLim, m_ramUsageBuffer->m_data[i].y);
 		}
 		yLimResult = yLim + 50.0f;
@@ -135,7 +136,7 @@ void Profiler::plotMemory(float timeShown)
 void Profiler::plotCpuAndGpu(float timeShown)
 {
 	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
-	ImPlot::SetNextPlotLimitsY(0, 100, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsY(0, 101, ImGuiCond_Always);
 
 	if (ImPlot::BeginPlot("CPU and GPU Usage", "Time (s)", "Usage (%)", ImVec2(-1, 200)))
 	{
@@ -150,6 +151,7 @@ void Profiler::plotFps(float timeShown)
 	//Figure out plot limits
 	static float yLimMax = 0.0f;
 	static float yLimMin = 0.0f;
+	double timeLimit = max(m_time - timeShown, 0.2);
 
 	if (m_fastRefreshTimer == 0.0)
 	{
@@ -158,12 +160,12 @@ void Profiler::plotFps(float timeShown)
 
 		for (int i = 0; i < m_fpsMinBuffer->m_data.size(); i++)
 		{
-			if (m_fpsMinBuffer->m_data[i].x > m_time - timeShown)
+			if (m_fpsMinBuffer->m_data[i].x > timeLimit)
 				yMin = min(yMin, m_fpsMinBuffer->m_data[i].y);
 		}
 		for (int i = 0; i < m_fpsMaxBuffer->m_data.size(); i++)
 		{
-			if (m_fpsMaxBuffer->m_data[i].x > m_time - timeShown)
+			if (m_fpsMaxBuffer->m_data[i].x > timeLimit)
 				yMax = max(yMax, m_fpsMaxBuffer->m_data[i].y);
 		}
 		yLimMax = yMax * 1.1f;
