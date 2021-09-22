@@ -35,7 +35,7 @@ void PlayState::draw()
 void PlayState::drawUI()
 {
 	m_textExample.render();
-	//m_imageExample.render();
+	m_imageExample.render();
 }
 
 void PlayState::play()

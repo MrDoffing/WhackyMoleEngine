@@ -7,7 +7,6 @@ private:
 	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
 	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmap;
-	Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmapTest;
 
 	D2D1_RECT_F m_position;
 
