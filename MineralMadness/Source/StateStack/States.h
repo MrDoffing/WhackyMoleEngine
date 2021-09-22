@@ -1,6 +1,10 @@
 #pragma once
 #include "StateItem.h"
 #include "PlayState.h"
-#include "StartMenuState.h"
+#include "MenuState.h"
 #include "LoadingState.h"
 #include "EndRoundState.h"
+#include "SettingsUIState.h"
+#include "StartUIState.h"
+#include "LobbyUIState.h"
+#include "CreditsUIState.h"

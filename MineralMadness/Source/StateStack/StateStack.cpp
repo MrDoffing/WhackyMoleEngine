@@ -1,40 +1,61 @@
 #include "pch.h"
 #include "StateStack.h"
 
-StateStack StateStack::m_this;
-
 StateItem* StateStack::CurrentState() const { return m_stack.back().get(); }
 
-void StateStack::handleRequest() {
-	if (!isEmpty()) {
-		StateItem* item = CurrentState();
-		StateItem::Request request = item->popRequest();
-		if (request.type == StateItem::Request::Type::PUSH) {
-			push(request.state);
-		}
-		else if (request.type == StateItem::Request::Type::POP) {
-			if (request.state == StateItem::State::Size)
-				pop(request.restart);
-			else
-				pop(request.state, request.restart);
-		}
-		else {
-			// Empty request
-		}
+void StateStack::notifyStackPush() const
+{
+	std::string msg = "State Stack("+m_title+"): ";
+	for (size_t i = 0; i < m_stack.size(); i++) {
+		msg += m_stack[i]->getStateAsString();
+		if (i < m_stack.size() - 1)
+			msg += " -> ";
 	}
+	std::cout << msg << " (Pushed)" << std::endl;
 }
 
-void StateStack::NotifyStack(bool pushed) const {
+void StateStack::notifyStackPop() const
+{
 	std::string msg = "State Stack: ";
 	for (size_t i = 0; i < m_stack.size(); i++) {
 		msg += m_stack[i]->getStateAsString();
 		if (i < m_stack.size() - 1)
 			msg += " -> ";
 	}
-	std::cout << msg << (pushed ? " (Pushed)" : " (Popped)") << std::endl;
+	std::cout << msg << " (Popped)" << std::endl;
 }
 
-StateStack* StateStack::getInstance() { return &m_this; }
+void StateStack::handleRequest() {
+	if (!isEmpty()) {
+		StateItem* item = CurrentState();
+		std::shared_ptr<RequestBase> request = item->popRequest();
+		handleRequest(request.get());
+	}
+}
+
+void StateStack::handleRequest(const RequestBase* request)
+{
+	if (request == nullptr)
+		return;
+	switch (request->m_type)
+	{
+	case RequestBase::Type::PUSH:
+		push(request);
+		break;
+	case RequestBase::Type::POP_ONE:
+		pop_one(request);
+		break;
+	case RequestBase::Type::POP_MULTI:
+		pop_multi(request);
+		break;
+	case RequestBase::Type::POP_ALL:
+		pop_all();
+		break;
+	case RequestBase::Type::NONE:
+		// Do nothing
+		break;
+	}
+}
 
 void StateStack::update(double dt) {
 	if (!isEmpty()) {
@@ -44,6 +65,7 @@ void StateStack::update(double dt) {
 		}
 		CurrentState()->update(dt);
 	}
+	handleRequest();
 }
 
 void StateStack::draw() {
@@ -56,22 +78,17 @@ void StateStack::drawUI() {
 		CurrentState()->drawUI();
 }
 
-void StateStack::push(StateItem::State state) {
-	std::shared_ptr<StateItem> item;
-	switch (state) {
-		case StateItem::PlayState:
-			item = std::make_shared<PlayState>();
-			break;
-		case StateItem::StartMenuState:
-			item = std::make_shared<StartMenuState>();
-			break;
-		case StateItem::LoadingState:
-			item = std::make_shared<LoadingState>();
-			break;
-		case StateItem::EndRoundState:
-			item = std::make_shared<EndRoundState>();
-			break;
-	}
+void StateStack::pop_one(bool restart)
+{
+	Request<EmptyStateItem> request(RequestBase::Type::POP_ONE, restart);
+	pop_one(&request);
+}
+
+void StateStack::push(const RequestBase* request)
+{
+	// Create Item
+	std::shared_ptr<StateItem> item = request->createState();
+	// Handle Stack
 	if (item.get() != nullptr) {
 		//pause
 		if (m_stack.size() > 0)
@@ -83,33 +100,43 @@ void StateStack::push(StateItem::State state) {
 		//play
 		m_stack.back()->play();
 		//notify
-		NotifyStack(true);
+		notifyStackPush();
 
 		m_pushedBeforeUpdate = true;
 	}
 }
 
-void StateStack::pop(bool restart) {
+void StateStack::pop_multi(const RequestBase* request) {
+	while (m_stack.size() > 0 && !request->checkState(m_stack.back()))
+		m_stack.pop_back();
+	if (m_stack.size() > 0) {
+		m_stack.back()->play();
+		if (request->m_restart)
+			m_stack.back()->restart();
+	}
+	notifyStackPop();
+}
+
+void StateStack::pop_one(const RequestBase* request) {
 	if (m_stack.size() > 0)
 		m_stack.pop_back();
 	if (m_stack.size() > 0) {
 		m_stack.back()->play();
-		if (restart) {
+		if (request->m_restart) {
 			m_stack.back()->restart();
 		}
 	}
-	NotifyStack(false);
+	notifyStackPop();
 }
 
-void StateStack::pop(StateItem::State state, bool restart) {
-	while (m_stack.size() > 0 && m_stack.back()->getState() != state)
-		m_stack.pop_back();
-	if (m_stack.size() > 0) {
-		m_stack.back()->play();
-		if (restart)
-			m_stack.back()->restart();
-	}
-	NotifyStack(false);
+void StateStack::pop_all()
+{
+	m_stack.clear();
 }
 
 bool StateStack::isEmpty() const { return m_stack.size() == 0; }
+
+StateStack::StateStack(std::string title)
+{
+	m_title = title;
+}
