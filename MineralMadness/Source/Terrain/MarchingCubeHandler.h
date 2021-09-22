@@ -40,6 +40,9 @@ public:
 	void runAllMarchingCubes();
 	void runQueuedMarchingCubes();
 
+	void runAllMarchingCubesSingleThread();
+	void runQueuedMarchingCubesSingleThread();
+
 	// data reading
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[]);
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<float[]> sp);

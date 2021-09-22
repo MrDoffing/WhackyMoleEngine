@@ -93,6 +93,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		VertexData vertexData;
 
+		//m_mutex.lock();
 		for (int ip = 0; ip < 3; ip++)
 		{
 			vertexData.position = tri[ip];
@@ -100,6 +101,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 			m_vertexBuffer.push_back(vertexData);
 		}
+		//m_mutex.unlock();
 	}
 }
 
@@ -170,10 +172,11 @@ void MarchingCube::runMarchingCubes()
 	//	}
 	//}
 
-
-
+	static std::mutex m;
+	m.lock();
 	m_vertexBuffer.updateBuffer();
 	fillPipelineInstances();
+	m.unlock();
 }
 
 void MarchingCube::setStartDataPos(int3 pos)

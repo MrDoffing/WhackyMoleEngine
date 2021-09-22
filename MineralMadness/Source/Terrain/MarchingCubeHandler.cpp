@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "MarchingCubeHandler.h"
+#include <Profiler.h>
+#include <ThreadPool\ThreadPool.h>
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -109,21 +111,105 @@ void MarchingCubeHandler::initCubes()
 // todo: GPU alternative
 void MarchingCubeHandler::runAllMarchingCubes()
 {
+	Profiler::start("RunAllMarchingCubes_thread_1_loop");
+	ThreadPool* tp = ThreadPool::getInstance();
 	for (int z = 0; z < s_nrCubes; z++)
 	{
-		for (int y = 0; y < s_nrCubes; y++)
-		{
-			for (int x = 0; x < s_nrCubes; x++)
+		tp->queue([this, z] {
+			for (int y = 0; y < s_nrCubes; y++)
 			{
-				m_mcs[x][y][z].runMarchingCubes();
+				for (int x = 0; x < s_nrCubes; x++)
+				{
+					m_mcs[x][y][z].runMarchingCubes();
+				}
 			}
-		}
+			});
 	}
+	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
+	Profiler::stop();
+
+	//Profiler::start("RunAllMarchingCubes_thread_2_loop");
+	//
+	//for (int z = 0; z < s_nrCubes; z++)
+	//{
+	//	for (int y = 0; y < s_nrCubes; y++)
+	//	{
+	//		tp->queue([this, y, z] {
+	//			for (int x = 0; x < s_nrCubes; x++)
+	//			{
+	//				m_mcs[x][y][z].runMarchingCubes();
+	//			}
+	//			});
+	//	}
+	//}
+	//m_marchingCubeQueue.clear();
+	//tp->WaitForAll();
+	//Profiler::stop();
+	//
+	//Profiler::start("RunAllMarchingCubes_thread_3_loop");
+	//for (int z = 0; z < s_nrCubes; z++)
+	//{
+	//	for (int y = 0; y < s_nrCubes; y++)
+	//	{
+	//		for (int x = 0; x < s_nrCubes; x++)
+	//		{
+	//			tp->queue([this, x, y, z] {
+	//				m_mcs[x][y][z].runMarchingCubes();
+	//				});
+	//		}
+	//	}
+	//}
+	//m_marchingCubeQueue.clear();
+	//tp->WaitForAll();
+	//Profiler::stop();
 }
 
 void MarchingCubeHandler::runQueuedMarchingCubes()
 {
+	Profiler::start("RunQueuedMarchingCubes");
+
+	ThreadPool* tp = ThreadPool::getInstance();
+	std::cout << "queue length: " << m_marchingCubeQueue.size() << std::endl;
+	while (!m_marchingCubeQueue.empty())
+	{
+		int3 id = m_marchingCubeQueue.back();
+		m_marchingCubeQueue.pop_back();
+		tp->queue([this, id] {
+			m_mcs[id.x][id.y][id.z].runMarchingCubes();
+			std::cout << "done" << std::endl;
+			});
+	}
+
+	tp->WaitForAll();
+	Profiler::stop();
+}
+
+// Old singlethread variants
+void MarchingCubeHandler::runAllMarchingCubesSingleThread()
+{
+	Profiler::start("RunAllMarchingCubes_Single");
+	ThreadPool* tp = ThreadPool::getInstance();
+	for (int z = 0; z < s_nrCubes; z++)
+	{
+		tp->queue([this, z] {
+			for (int y = 0; y < s_nrCubes; y++)
+			{
+				for (int x = 0; x < s_nrCubes; x++)
+				{
+					m_mcs[x][y][z].runMarchingCubes();
+				}
+			}
+			});
+	}
+	m_marchingCubeQueue.clear();
+	tp->WaitForAll();
+	Profiler::stop();
+
+}
+void MarchingCubeHandler::runQueuedMarchingCubesSingleThread()
+{
+	Profiler::start("RunAllMarchingCubes_Single");
 	while (!m_marchingCubeQueue.empty())
 	{
 		int3 id = m_marchingCubeQueue.back();
@@ -131,6 +217,7 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 
 		m_mcs[id.x][id.y][id.z].runMarchingCubes();
 	}
+	Profiler::stop();
 }
 
 void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[])
