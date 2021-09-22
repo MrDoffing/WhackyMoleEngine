@@ -46,7 +46,7 @@ private:
 
 	//Handle the incoming package
 	void handlePackage(PacketWithIndex); //Deprecated
-	void handlePackage(ClientToServerMessage, unsigned int clientId); //Deprecated
+	void handlePackage(ClientToServerMessage); //Deprecated
 	void handlePackages();
 
 	//Create lobby
@@ -74,7 +74,7 @@ private:
 	sf::Socket::Status sendString(std::string str, const unsigned int iClient);
 
 	//Helper function to remove a client with a specific clientId
-	void removeClient(int idToRemove);
+	bool removeClient(int idToRemove);
 
 	Client getClient(int clientId);
 

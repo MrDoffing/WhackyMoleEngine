@@ -53,7 +53,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
 			int iLobby = std::stoi(lobbyNrStr);
 
-			joinLobby(getClient(clientId), iLobby);
+			joinLobby(getClient(csm.clientId), iLobby);
 		}
 		else if (tempStr.substr(0, 12) == "/getLobbyList")
 		{
@@ -82,7 +82,7 @@ void Server::handlePackages()
 
 		packet >> csm;
 
-		handlePackage(csm, iClient);
+		handlePackage(csm);
 
 		m_receivedMessages.pop_front();
 	}
@@ -160,7 +160,10 @@ void Server::joinLobby(Client client, int lobbyId)
 
 
 			//Remove client from server's lists
-			removeClient(client.clientId);
+			if (!removeClient(client.clientId))
+			{
+				std::cout << "Error removing client: " << client.clientId << std::endl;
+			}
 
 			break;
 		}
@@ -194,16 +197,19 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 	return status;
 }
 
-void Server::removeClient(int idToRemove)
+bool Server::removeClient(int idToRemove)
 {
+	bool removed = false;
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
 		if (m_clients.at(i).clientId == idToRemove)
 		{
 			m_clients.erase(m_clients.begin() + i);
+			removed = true;
 			break;
 		}
 	}
+	return removed;
 }
 
 Client Server::getClient(int clientId)
@@ -302,7 +308,7 @@ void Server::acceptClient()
 				//Add the client to our list of clients
 				m_clients.push_back(client);
 				m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
-				
+
 				//Send the client Id to the client, is there a better way to know who is sending it?
 				clientInfo.append(std::to_string(client.clientId));
 				packet << clientInfo;
