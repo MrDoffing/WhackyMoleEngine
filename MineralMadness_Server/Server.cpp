@@ -35,7 +35,8 @@ void Server::handlePackage(ClientToServerMessage csm, unsigned int clientId)
 	size_t location = 0;
 	size_t prevLoc = 0;
 
-	while (location = tempStr.find("\n", location + 1) && location != std::string::npos)
+	location = tempStr.find("\n", location + 1);
+	while (location != std::string::npos)
 	{
 		//Get the string
 		tempStr = csm.chatMessage.stringMsg.substr(prevLoc, location);
@@ -57,6 +58,7 @@ void Server::handlePackage(ClientToServerMessage csm, unsigned int clientId)
 		{
 			std::cout << "Unhandled package with string: " << tempStr << std::endl;
 		}
+		location = tempStr.find("\n", location + 1);
 	}
 }
 
