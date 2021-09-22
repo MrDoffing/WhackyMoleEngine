@@ -27,7 +27,7 @@ void Server::handlePackage(PacketWithIndex msg)
 	}
 }
 
-void Server::handlePackage(ClientToServerMessage csm)
+void Server::handlePackage(ClientToServerMessage csm, unsigned int clientId)
 {
 	std::string tempStr;
 	csm.chatMessage.stringMsg;
@@ -45,7 +45,17 @@ void Server::handlePackage(ClientToServerMessage csm)
 		if (tempStr.substr(0, 5) == "/join")
 		{
 			std::string lobbyNrStr = tempStr.substr(7, tempStr.size());
-			
+			int iLobby = std::stoi(lobbyNrStr);
+
+			joinLobby(getClient(clientId), iLobby);
+		}
+		else if (tempStr.substr(0, 12) == "/getLobbyList")
+		{
+			//sendLobbyList(getClient(clientId));
+		}
+		else
+		{
+			std::cout << "Unhandled package with string: " << tempStr << std::endl;
 		}
 	}
 }
@@ -58,13 +68,14 @@ void Server::handlePackages()
 		//We know that all messages here are for the server
 		PacketWithIndex* iPacket = &m_receivedMessages.front();
 
+		int iClient = iPacket->clientIndex;
 		sf::Packet packet = iPacket->packet;
 
 		ClientToServerMessage csm;
 
 		packet >> csm;
 
-		handlePackage(csm);
+		handlePackage(csm, iClient);
 
 		m_receivedMessages.pop_front();
 	}
@@ -109,7 +120,7 @@ bool Server::CreateLobby()
 bool Server::RemoveLobby(int id)
 {
 	bool result = false;
-	int nrOfLobbies = m_lobbys.size();
+	size_t nrOfLobbies = m_lobbys.size();
 
 	for (int i = 0; i < nrOfLobbies; i++)
 	{
@@ -134,6 +145,12 @@ void Server::joinLobby(Client client, int lobbyId)
 		{
 			//Transfer ownership of pointer
 			m_lobbys.at(i)->AddPlayer(client.cSocket, client.cName);
+
+			//Output info
+			std::cout << client.cName << " (" << client.clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
+
+			//Inform client of the transfer
+
 
 			//Remove client from server's lists
 			removeClient(client.clientId);
@@ -182,6 +199,18 @@ void Server::removeClient(int idToRemove)
 	}
 }
 
+Client Server::getClient(int clientId)
+{
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		if (m_clients.at(i).clientId == clientId)
+		{
+			return m_clients.at(i);
+		}
+	}
+	return Client();
+}
+
 Server::Server()
 {
 	m_alive = true;
@@ -193,6 +222,8 @@ Server::Server()
 		m_alive = false;
 	}
 	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
+
+	receiverThread = std::thread(&Server::receiveMessage, this);
 }
 
 Server::~Server()
@@ -208,11 +239,6 @@ Server::~Server()
 
 void Server::run()
 {
-	ThreadPool* tp = ThreadPool::getInstance();
-
-	//Always receive messages
-	receiveMessage();
-
 	std::chrono::time_point<std::chrono::high_resolution_clock> lap = std::chrono::high_resolution_clock::now();
 
 	std::chrono::microseconds ticktime(int((1.0 / SERVER_TICK_RATE) * 1000000));
@@ -285,59 +311,56 @@ void Server::acceptClient()
 
 void Server::receiveMessage()
 {
-	ThreadPool::getInstance()->queue([this]
+	while (m_alive)
+	{
+		for (size_t i = 0; i < m_clients.size(); i++)
 		{
-			while (m_alive)
+			//Receive the packet
+			sf::Packet incomingPacket;
+			PacketWithIndex msg;
+			ClientToServerMessage peek;
+			uint8_t iLobby = NULL;
+			sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
+
+			switch (status)
 			{
-				for (size_t i = 0; i < m_clients.size(); i++)
+			case sf::Socket::Done:
+				std::cout << "Received packet!" << std::endl;
+				//Save where the packet came from
+				msg.clientIndex = (unsigned int)i;
+				msg.packet = incomingPacket;
+
+
+				//Peek and push to correct lobby
+				incomingPacket >> peek;
+
+				iLobby = peek.iLobby;
+
+				if (iLobby == UINT8_MAX)
 				{
-					//Receive the packet
-					sf::Packet incomingPacket;
-					PacketWithIndex msg;
-					ClientToServerMessage peek;
-					uint8_t iLobby = NULL;
-					sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
-
-					switch (status)
-					{
-					case sf::Socket::Done:
-						std::cout << "Received packet!" << std::endl;
-						//Save where the packet came from
-						msg.clientIndex = (unsigned int)i;
-						msg.packet = incomingPacket;
-
-
-						//Peek and push to correct lobby
-						incomingPacket >> peek;
-
-						iLobby = peek.iLobby;
-
-						if (iLobby == UINT8_MAX)
-						{
-							m_receivedMessages.push_back(msg); //Should be atomic and be support during MT
-						}
-						else
-						{
-							//m_lobbys.at(iLobby)->pushBackPacket(msg);
-						}
-						break;
-					case sf::Socket::NotReady:
-						break;
-					case sf::Socket::Partial:
-						break;
-					case sf::Socket::Disconnected:
-						std::cout << "Client " << i << "disconnected" << std::endl;
-						m_clients.at(i).cSocket->disconnect();
-						m_clients.erase(m_clients.begin() + i);
-						break;
-					case sf::Socket::Error:
-						break;
-					default:
-						break;
-					}
+					m_receivedMessages.push_back(msg); //Should be atomic and be support during MT
 				}
+				else
+				{
+					//m_lobbys.at(iLobby)->pushBackPacket(msg);
+				}
+				break;
+			case sf::Socket::NotReady:
+				break;
+			case sf::Socket::Partial:
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "Client " << i << "disconnected" << std::endl;
+				m_clients.at(i).cSocket->disconnect();
+				m_clients.erase(m_clients.begin() + i);
+				break;
+			case sf::Socket::Error:
+				break;
+			default:
+				break;
 			}
-		});
+		}
+	}
 }
 
 bool Server::IsAlive() const

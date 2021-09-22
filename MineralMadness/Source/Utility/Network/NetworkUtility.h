@@ -44,7 +44,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 }
 
 struct PacketWithIndex {
-	unsigned int clientIndex; //Define number of bits
+	int clientIndex; //Define number of bits
 	sf::Packet packet;
 };
 

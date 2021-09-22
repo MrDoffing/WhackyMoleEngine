@@ -41,9 +41,12 @@ private:
 	//Vector of sent pings, multiple becuase one per client TODO move to Lobby
 	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
 
+	//Thread that only works with receiving packages
+	std::thread receiverThread;
+
 	//Handle the incoming package
 	void handlePackage(PacketWithIndex); //Deprecated
-	void handlePackage(ClientToServerMessage); //Deprecated
+	void handlePackage(ClientToServerMessage, unsigned int clientId); //Deprecated
 	void handlePackages();
 
 	//Create lobby
@@ -73,6 +76,8 @@ private:
 	//Helper function to remove a client with a specific clientId
 	void removeClient(int idToRemove);
 
+	Client getClient(int clientId);
+
 public:
 	//Constructor
 	Server();
@@ -86,3 +91,6 @@ public:
 	//Is the server live?
 	bool IsAlive() const;
 };
+
+//TODO
+// Add seperate infite loop thread for receiving messages
