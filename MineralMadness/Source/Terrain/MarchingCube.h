@@ -28,7 +28,7 @@ private:
 	VertexBuffer<VertexData> m_vertexBuffer;
 
 	// Graphics
-	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
+	std::vector<std::shared_ptr<PipelineInstance>> m_pipelineInstances;
 
 private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);

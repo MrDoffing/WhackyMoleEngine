@@ -9,7 +9,7 @@ float4x4 Camera::getViewMatrix() const
 
 float4x4 Camera::getProjectionMatrix() const
 {
-	return m_projMatrix;
+	return DirectX::XMMatrixPerspectiveFovLH(m_properties.m_fieldOfView, m_properties.m_aspectRatio, m_properties.m_nearPlane, m_properties.m_farPlane);
 }
 
 float4x4 Camera::getPerspectiveMatrix() const
@@ -45,13 +45,17 @@ float3 Camera::getRight() const
 	return float3::Transform(float3(1, 0, 0), rotMat);
 }
 
-void Camera::setPerspective(float fov, float aspectRatio, float nearplane, float farplane)
+void Camera::setProjection(float fov, float aspectRatio, float nearplane, float farplane)
 {
-	m_fieldOfView = fov;
-	m_aspectRatio = aspectRatio;
-	m_nearPlane = nearplane;
-	m_farPlane = farplane;
-	m_projMatrix = DirectX::XMMatrixPerspectiveFovLH(m_fieldOfView, m_aspectRatio, m_nearPlane, m_farPlane);
+	m_properties.m_fieldOfView = fov;
+	m_properties.m_aspectRatio = aspectRatio;
+	m_properties.m_nearPlane = nearplane;
+	m_properties.m_farPlane = farplane;
+}
+
+Camera::ProjectionProperties& Camera::projectionProperties()
+{
+	return m_properties;
 }
 
 void Camera::updateBuffers()
@@ -71,6 +75,28 @@ void Camera::updateBuffers()
 	m_cbuffer_properties.up = float4(up.x, up.y, up.z, 0);
 	m_cbuffer_properties.right = float4(right.x, right.y, right.z, 0);
 	m_cbuffer_properties.updateBuffer();
+}
+
+void Camera::init()
+{
+	m_cbuffer_matrices.init();
+	m_cbuffer_properties.init();
+}
+
+void Camera::imgui_properties()
+{
+	Transformation::imgui_properties(false, false, true);
+	if (ImGui::TreeNode("Projection Properties")) {
+		ImGui::PushItemWidth(100);
+		ImGui::SliderAngle("Field Of View", &m_properties.m_fieldOfView, 1.f, 179.f);
+		ImGui::InputFloat("Aspect Ratio", &m_properties.m_aspectRatio);
+		if (ImGui::InputFloat("Near Plane", &m_properties.m_nearPlane, 0, 0, 10))
+			m_properties.m_nearPlane = max(m_properties.m_nearPlane, 0.00000001f);
+		if (ImGui::InputFloat("Far Plane", &m_properties.m_farPlane))
+			m_properties.m_farPlane = max(m_properties.m_farPlane, 0.00000001f);
+		ImGui::TreePop();
+		ImGui::PopItemWidth();
+	}
 }
 
 Camera::Camera() { }
