@@ -157,7 +157,8 @@ void Server::joinLobby(Client client, int lobbyId)
 			std::cout << client.cName << " (" << client.clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
 			//Inform client of the transfer
-
+			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
+			sendString(iLobbyStr, client.clientId);
 
 			//Remove client from server's lists
 			if (!removeClient(client.clientId))
@@ -179,16 +180,11 @@ void Server::ping(unsigned int clientIndex)
 
 sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
 {
-	if (iClient >= m_clients.size())
-	{
-		std::cout << "Client index exceeds number of clients in sendString function" << std::endl;
-		return sf::Socket::Status::Error;
-	}
 	sf::Packet packet;
 	packet << str.c_str();
 	sf::Socket::Status status;
 
-	status = m_clients.at(iClient).cSocket->send(packet);
+	status = getClient(iClient).cSocket->send(packet);
 
 	if (status != sf::Socket::Status::Done)
 	{

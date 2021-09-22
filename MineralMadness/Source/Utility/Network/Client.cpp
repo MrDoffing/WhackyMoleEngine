@@ -10,9 +10,13 @@ void Client::handlePackages()
 		incomingPacket >> incString;
 
 		//Handle the incoming package
-		if (incString.substr(0, 11) == "Client ID: ")
+		if (incString.substr(0, 10) == "Client ID: ")
 		{
-			m_clientId = std::stoi(incString.substr(12, incString.size()));
+			m_clientId = std::stoi(incString.substr(11, incString.size()));
+		}
+		else if (incString.substr(0, 9) == "Lobby ID: ")
+		{
+			m_lobbyId = std::stoi(incString.substr(10, incString.size()));
 		}
 
 		receivedPackets.pop_front();
@@ -62,7 +66,7 @@ sf::Socket::Status Client::sendString(std::string str)
 	chatMsg.stringMsg = str;
 
 	ClientToServerMessage csm;
-	csm.iLobby = UINT8_MAX;
+	csm.iLobby = m_lobbyId;
 	csm.nrChatMessages++;
 	csm.chatMessage = chatMsg;
 	csm.clientId = m_clientId;

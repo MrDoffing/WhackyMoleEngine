@@ -11,6 +11,9 @@ private:
 	//Client ID
 	int m_clientId;
 
+	//What lobby are we in?
+	uint8_t m_lobbyId = UINT8_MAX;
+
 	//Recieved packets
 	std::deque<sf::Packet> receivedPackets;
 
