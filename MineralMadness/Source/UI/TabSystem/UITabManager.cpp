@@ -17,7 +17,7 @@ UITabManager::~UITabManager()
 {
 }
 
-void UITabManager::update()
+void UITabManager::update(double dt)
 {
 	// Buttons might need to be updated
 	/*for (unsigned int i = 0; i < m_tabButtons.size(); i++)
@@ -29,13 +29,16 @@ void UITabManager::update()
 		/*if (m_tabButtons[i].isPressed())
 		{
 			if (m_selectedTab != -1)
-				m_tabItems[selectedTab]->deselect();
+				m_tabItems[m_selectedTab]->deselect();
 			m_selectedTab = i;
 			m_tabItems[i]->select();
 			break;
 		}*/
 	}
 
+	// Might need to update the selected tab
+	if (m_selectedTab != -1)
+		m_tabItems[m_selectedTab]->update(dt);
 }
 
 void UITabManager::draw()

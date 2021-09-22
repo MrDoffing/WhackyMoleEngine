@@ -227,6 +227,11 @@
     <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
     <ClCompile Include="Source\UI\TabSystem\UITabItem.cpp" />
     <ClCompile Include="Source\UI\TabSystem\UITabManager.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GraphicsTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\LobbyTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GameSettingsTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\ControllsTab.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Camera\Camera.h" />
@@ -445,6 +450,11 @@
     <ClInclude Include="Source\_UIWidgets.h" />
     <ClInclude Include="Source\UI\TabSystem\UITabItem.h" />
     <ClInclude Include="Source\UI\TabSystem\UITabManager.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GraphicsTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\LobbyTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GameSettingsTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\ControllsTab.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
