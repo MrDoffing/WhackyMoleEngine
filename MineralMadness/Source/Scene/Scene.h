@@ -3,11 +3,13 @@
 #include "PipelineState.h"
 #include <MarchingCube.h>
 #include <GameObject.h>
+#include "Light.h"
 
 class Scene
 {
 public:
 	MarchingCube m_mc;
+	std::vector<Light> m_lights;
 	GameObject m_obj;
 
 public:

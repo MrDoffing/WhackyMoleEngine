@@ -18,4 +18,15 @@ Scene::Scene()
 
 	m_obj.move(float3(0, 0, 50));
 	m_obj.setScale(0.25);
+
+	m_lights.resize(100);
+	for (size_t i = 0; i < m_lights.size(); i++)
+	{
+		m_lights[i].setPosition(float3(RandomFloat(-1, 2), RandomFloat(-0.5f, 1.f), RandomFloat(-1, 2)));
+		m_lights[i].setRadius(RandomFloat(1, 2));
+		float3 color = float3(RandomFloat(), RandomFloat(), RandomFloat());
+		color.Normalize();
+		m_lights[i].setDiffuseColor(color);
+		m_lights[i].setSpecularColor(color*0.5f);
+	}
 }
