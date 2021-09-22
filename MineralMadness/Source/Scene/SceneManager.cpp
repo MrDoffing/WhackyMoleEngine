@@ -30,8 +30,14 @@ void SceneManager::update(double dt)
 void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
+
+	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
+	{
+		m_scene.m_lights[i].draw();
+	}
 }
 
 void SceneManager::load(std::string sceneName)
 {
+
 }
