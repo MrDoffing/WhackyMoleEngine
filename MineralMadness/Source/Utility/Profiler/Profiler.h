@@ -162,8 +162,8 @@ private:
 	static Profiler m_this;
 
 	//Time and frame measurements
-	const double TIME_REFRESH = 1.0;		// Interval between refreshes in seconds
-	const double FAST_TIME_REFRESH = 0.1;	// Interval between fast refreshes in seconds
+	const double TIME_REFRESH = 1.0;		// Interval between text refreshes in seconds
+	const double FAST_TIME_REFRESH = 0.1;	// Interval between graph refreshes in seconds
 	double m_time = 0.0;
 	double m_refreshTimer = 0.0;
 	double m_fastRefreshTimer = 0.0;
@@ -198,6 +198,9 @@ private:
 	int m_numProcessors;
 	HANDLE m_currentProcess;
 
+	//Stuff used for GPU measurements
+	std::shared_ptr<IDXGIAdapter4> m_idxgiAdapter;
+
 	LARGE_INTEGER m_frequency;
 	std::list<TimeStamp> m_queue;
 
@@ -209,20 +212,22 @@ private:
 	void plotCpuAndGpu(float timeShown);
 	void plotFps(float timeShown);
 
+	void updateRamUsage();
+	void updateVramUsage();
+	void updateCpuUsage(); //Very questionable function
+	void updateGpuUsage(); //Very questionable function
+
 	Profiler();
 
 public:
 	static Profiler* getInstance();
 
+	//Start a time stamp with a unique name and add it to a queue
 	static void start(std::string identifier);
+	//Pop the back time stamp in the queue and save its time and path
 	static void stop();
 
 	void update(double dt);
-
-	void updateRamUsage();
-	void updateVramUsage();
-	void updateCpuUsage(); //Very questionable function
-	void updateGpuUsage(); //Very questionable function
 
 	void imgui_profile();
 };

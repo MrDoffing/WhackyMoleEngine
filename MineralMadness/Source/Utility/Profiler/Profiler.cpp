@@ -2,11 +2,7 @@
 #include "Profiler.h"
 #include "ErrorLogger.h"
 
-//These includes are used to measure GPU usage. Might be improved later.
-#include <d3d11_4.h>
-#include <dxgi1_6.h>
-#include <psapi.h>
-#pragma comment(lib, "dxgi.lib")
+//Include the NVAPI for GPU usage measurements. Might be better ways to do this.
 #pragma comment(lib, "Source/Utility/Profiler/nvapi64.lib")
 
 Profiler Profiler::m_this;
@@ -26,7 +22,6 @@ void Profiler::stop()
 	}
 	Recording rec = m_this.m_queue.back().record(m_this.m_frequency);
 	m_this.m_queue.pop_back();
-
 	std::vector<std::string> path = m_this.getPathFromQueue();
 	m_this.m_collection.add(path, rec);
 }
@@ -44,7 +39,7 @@ Profiler::Profiler()
 	m_fpsBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
 	m_fpsMinBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
 	m_fpsMaxBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
-	
+
 	m_vramBuffer->addPoint(0, 0);
 	m_ramPageBuffer->addPoint(0, 0);
 	m_ramUsageBuffer->addPoint(0, 0);
@@ -54,7 +49,7 @@ Profiler::Profiler()
 	m_fpsMinBuffer->addPoint(0, 0);
 	m_fpsMaxBuffer->addPoint(0, 0);
 
-	//Borrowed code to measure CPU usage. Will be refined later.
+	//Get initial values for CPU usage measurements
 	SYSTEM_INFO sysInfo;
 	FILETIME ftime, fsys, fuser;
 	GetSystemInfo(&sysInfo);
@@ -65,6 +60,21 @@ Profiler::Profiler()
 	GetProcessTimes(m_currentProcess, &ftime, &ftime, &fsys, &fuser);
 	memcpy(&m_lastSysCPU, &fsys, sizeof(FILETIME));
 	memcpy(&m_lastUserCPU, &fuser, sizeof(FILETIME));
+
+	//Create IDXGI adapter for VRAM measurements
+	std::shared_ptr<IDXGIFactory> dxgifactory;
+	std::shared_ptr<IDXGIAdapter> dxgiAdapter;
+	if (SUCCEEDED(CreateDXGIFactory(__uuidof(IDXGIFactory),
+		reinterpret_cast<void**>(&dxgifactory))))
+	{
+		if (SUCCEEDED(dxgifactory->EnumAdapters(0, reinterpret_cast<IDXGIAdapter**>(&dxgiAdapter))))
+		{
+			if (FAILED(dxgiAdapter->QueryInterface(__uuidof(IDXGIAdapter4), (void**)&m_idxgiAdapter)))
+			{
+				ErrorLogger::logError("Failed to create adapter for VRAM logging");
+			}
+		}
+	}
 }
 
 void Profiler::imgui_profile()
@@ -117,7 +127,7 @@ void Profiler::plotMemory(float timeShown)
 			if (m_ramUsageBuffer->m_data[i].x > timeLimit)
 				yLim = max(yLim, m_ramUsageBuffer->m_data[i].y);
 		}
-		yLimResult = yLim + 50.0f;
+		yLimResult = yLim * 1.1f;
 	}
 
 	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
@@ -243,6 +253,7 @@ void Profiler::update(double dt)
 		updateGpuUsage();
 		m_gpuUsageBuffer->addPoint((float)m_time, m_gpuUsage);
 
+		//Reset variables
 		m_dtMin = 100000.0;
 		m_dtMax = 0.0;
 		m_fastNumberOfFrames = 0;
@@ -250,6 +261,7 @@ void Profiler::update(double dt)
 	}
 }
 
+//Simplified version of Canvas example
 void Profiler::updateRamUsage()
 {
 	PROCESS_MEMORY_COUNTERS pmc;
@@ -260,39 +272,17 @@ void Profiler::updateRamUsage()
 	}
 }
 
-//From Canvas example. Might be possible to simplify and optimize.
+//Simplified version of Canvas example
 void Profiler::updateVramUsage()
 {
-	IDXGIFactory* dxgifactory = nullptr;
-	HRESULT ret_code = ::CreateDXGIFactory(
-		__uuidof(IDXGIFactory),
-		reinterpret_cast<void**>(&dxgifactory));
-
-	if (SUCCEEDED(ret_code))
+	DXGI_QUERY_VIDEO_MEMORY_INFO info;
+	if (SUCCEEDED(m_idxgiAdapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info)))
 	{
-		IDXGIAdapter* dxgiAdapter = nullptr;
-
-		if (SUCCEEDED(dxgifactory->EnumAdapters(0, &dxgiAdapter)))
-		{
-			IDXGIAdapter4* dxgiAdapter4 = NULL;
-			if (SUCCEEDED(dxgiAdapter->QueryInterface(__uuidof(IDXGIAdapter4), (void**)&dxgiAdapter4)))
-			{
-				DXGI_QUERY_VIDEO_MEMORY_INFO info;
-
-				if (SUCCEEDED(dxgiAdapter4->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info)))
-				{
-					m_vramUsage = float(info.CurrentUsage / 1024.0 / 1024.0);
-				};
-
-				dxgiAdapter4->Release();
-			}
-			dxgiAdapter->Release();
-		}
-		dxgifactory->Release();
+		m_vramUsage = float(info.CurrentUsage / 1024.0 / 1024.0);
 	}
 }
 
-//The code below is "borrowed" and somewhat questionable, but it might work
+//Calculate CPU usage for this process based on time spent in system and user mode.
 void Profiler::updateCpuUsage()
 {
 	FILETIME ftime, fsys, fuser;
@@ -301,7 +291,6 @@ void Profiler::updateCpuUsage()
 
 	GetSystemTimeAsFileTime(&ftime);
 	memcpy(&now, &ftime, sizeof(FILETIME));
-
 	GetProcessTimes(m_currentProcess, &ftime, &ftime, &fsys, &fuser);
 	memcpy(&sys, &fsys, sizeof(FILETIME));
 	memcpy(&user, &fuser, sizeof(FILETIME));
@@ -312,8 +301,7 @@ void Profiler::updateCpuUsage()
 	m_lastUserCPU = user;
 	m_lastSysCPU = sys;
 
-	//std::cout << "CPU usage: " << percent * 100 << "\n";
-	m_cpuUsage = (float)percent * 100.0f;
+	m_cpuUsage = float(percent * 100.0);
 }
 
 // magic numbers, do not change them
@@ -351,8 +339,7 @@ void Profiler::updateGpuUsage()
 	NvAPI_EnumPhysicalGPUs = (NvAPI_EnumPhysicalGPUs_t)(*NvAPI_QueryInterface)(0xE5AC921F);
 	NvAPI_GPU_GetUsages = (NvAPI_GPU_GetUsages_t)(*NvAPI_QueryInterface)(0x189A1FDF);
 
-	if (NvAPI_Initialize == NULL || NvAPI_EnumPhysicalGPUs == NULL ||
-		NvAPI_EnumPhysicalGPUs == NULL || NvAPI_GPU_GetUsages == NULL)
+	if (NvAPI_Initialize == NULL ||	NvAPI_EnumPhysicalGPUs == NULL || NvAPI_GPU_GetUsages == NULL)
 	{
 		std::cout << "Couldn't get functions in nvapi.dll" << std::endl;
 		return;
