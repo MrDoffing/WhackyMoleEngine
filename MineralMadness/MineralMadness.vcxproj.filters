@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl" />
@@ -67,6 +66,8 @@
     </Filter>
     <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred_ambient.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred_light.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Camera\Camera.cpp" />
@@ -224,11 +225,16 @@
     <ClCompile Include="Source\StateStack\States\EndRoundState.cpp" />
     <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
-    <ClCompile Include="Source\StateStack\States\MenuState.cpp" />
-    <ClCompile Include="Source\StateStack\States\SettingsUIState.cpp" />
-    <ClCompile Include="Source\StateStack\States\StartUIState.cpp" />
-    <ClCompile Include="Source\StateStack\States\LobbyUIState.cpp" />
-    <ClCompile Include="Source\StateStack\States\CreditsUIState.cpp" />
+    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\UITabItem.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\UITabManager.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GraphicsTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\LobbyTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GameSettingsTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\ControllsTab.cpp" />
+    <ClCompile Include="Source\Terrain\MarchingCubeHandler.cpp" />
+    <ClCompile Include="Source\Graphics\Light.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Camera\Camera.h" />
@@ -443,11 +449,17 @@
     <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
     <ClInclude Include="Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
-    <ClInclude Include="Source\StateStack\States\MenuState.h" />
-    <ClInclude Include="Source\StateStack\States\SettingsUIState.h" />
-    <ClInclude Include="Source\StateStack\States\StartUIState.h" />
-    <ClInclude Include="Source\StateStack\States\LobbyUIState.h" />
-    <ClInclude Include="Source\StateStack\States\CreditsUIState.h" />
+    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\Terrain\MarchingCubeHandler.h" />
+    <ClInclude Include="Source\_UIWidgets.h" />
+    <ClInclude Include="Source\UI\TabSystem\UITabItem.h" />
+    <ClInclude Include="Source\UI\TabSystem\UITabManager.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GraphicsTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\LobbyTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GameSettingsTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\ControllsTab.h" />
+    <ClInclude Include="Source\Graphics\Light.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

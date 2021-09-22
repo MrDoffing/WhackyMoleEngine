@@ -5,13 +5,16 @@
 /* Common camera class. Manages camera data (position, rotation, projection) used for 3D rendering */
 class Camera : public Transformation
 {
+public:
+	struct ProjectionProperties {
+		float m_fieldOfView = 0;
+		float m_aspectRatio = 0;
+		float m_nearPlane = 0;
+		float m_farPlane = 0;
+	};
 private:
 	// Projection Properties
-	float m_fieldOfView = 0;
-	float m_aspectRatio = 0;
-	float m_nearPlane = 0;
-	float m_farPlane = 0;
-	float4x4 m_projMatrix;
+	ProjectionProperties m_properties;
 
 	// Constant Buffers
 	struct CameraMatricesBuffer {
@@ -43,10 +46,16 @@ public:
 	float3 getRight() const;
 
 	/* Setup projection properties */
-	void setPerspective(float fov, float aspectRatio, float nearplane, float farplane);
+	void setProjection(float fov, float aspectRatio, float nearplane, float farplane);
+	ProjectionProperties& projectionProperties();
 
 	/* Update all cameras buffers */
 	void updateBuffers();
+	/* Initilizes buffer resources */
+	void init();
+
+	/* Displays editable properties for camera through imgui widgets */
+	void imgui_properties();
 
 	Camera();
 };
