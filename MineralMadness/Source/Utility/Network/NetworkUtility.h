@@ -28,6 +28,7 @@ struct ClientToServerMessage
 {
 	//Header
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
+	int clientId;
 	uint8_t nrChatMessages = 0;
 
 	ChatMessage chatMessage;
@@ -35,12 +36,12 @@ struct ClientToServerMessage
 
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm)
 {
-	return packet << csm.iLobby << csm.nrChatMessages << csm.chatMessage;
+	return packet << csm.iLobby << csm.clientId << csm.nrChatMessages << csm.chatMessage;
 }
 
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 {
-	return packet >> csm.iLobby >> csm.nrChatMessages >> csm.chatMessage;
+	return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage;
 }
 
 struct PacketWithIndex {

@@ -6,27 +6,15 @@ void Client::handlePackages()
 	while (receivedPackets.size())
 	{
 		sf::Packet incomingPacket = receivedPackets.front();
+		std::string incString;
+		incomingPacket >> incString;
 
-		std::string incomingString;
-
-		incomingPacket >> incomingString;
-
-		if (std::strcmp(incomingString.c_str(), "Hello client!") == 0)
+		//Handle the incoming package
+		if (incString.substr(0, 11) == "Client ID: ")
 		{
-			std::cout << incomingString.c_str() << std::endl;
+			m_clientId = std::stoi(incString.substr(12, incString.size()));
+		}
 
-			sendString("Hello server!");
-		}
-		else if (std::strcmp(incomingString.c_str(), "ping") == 0)
-		{
-			sendString("pong");
-
-			std::cout << "pong" << std::endl;
-		}
-		else
-		{
-			std::cout << "Unhandled package" << std::endl;
-		}
 		receivedPackets.pop_front();
 	}
 }
@@ -77,6 +65,7 @@ sf::Socket::Status Client::sendString(std::string str)
 	csm.iLobby = UINT8_MAX;
 	csm.nrChatMessages++;
 	csm.chatMessage = chatMsg;
+	csm.clientId = m_clientId;
 
 	packet << csm;
 

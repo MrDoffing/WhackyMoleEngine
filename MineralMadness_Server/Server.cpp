@@ -27,7 +27,7 @@ void Server::handlePackage(PacketWithIndex msg)
 	}
 }
 
-void Server::handlePackage(ClientToServerMessage csm, unsigned int clientId)
+void Server::handlePackage(ClientToServerMessage csm)
 {
 	std::string tempStr;
 	csm.chatMessage.stringMsg;
@@ -286,13 +286,23 @@ void Server::acceptClient()
 			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
 			Client client;
+			std::string clientInfo = "Client ID: ";
+			sf::Packet packet;
 			switch (acceptingStatus)
 			{
 			case sf::Socket::Done:
 				client.cSocket = cSocket;
 				client.clientId = nextClientId++;
+
+				//Add the client to our list of clients
 				m_clients.push_back(client);
 				m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
+				
+				//Send the client Id to the client, is there a better way to know who is sending it?
+				clientInfo.append(std::to_string(client.clientId));
+				packet << clientInfo;
+				client.cSocket->send(packet);
+
 				break;
 			case sf::Socket::NotReady:
 				break;

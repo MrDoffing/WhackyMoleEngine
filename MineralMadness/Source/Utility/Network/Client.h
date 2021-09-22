@@ -8,6 +8,9 @@ private:
 	//Are we connected to a server?
 	bool m_connected;
 
+	//Client ID
+	int m_clientId;
+
 	//Recieved packets
 	std::deque<sf::Packet> receivedPackets;
 
