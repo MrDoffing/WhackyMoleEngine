@@ -27,6 +27,29 @@ void Server::handlePackage(PacketWithIndex msg)
 	}
 }
 
+void Server::handlePackage(ClientToServerMessage csm)
+{
+	std::string tempStr;
+	csm.chatMessage.stringMsg;
+
+	size_t location = 0;
+	size_t prevLoc = 0;
+
+	while (location = tempStr.find("\n", location + 1) && location != std::string::npos)
+	{
+		//Get the string
+		tempStr = csm.chatMessage.stringMsg.substr(prevLoc, location);
+		prevLoc = location;
+
+		//"Parse" the string
+		if (tempStr.substr(0, 5) == "/join")
+		{
+			std::string lobbyNrStr = tempStr.substr(7, tempStr.size());
+			
+		}
+	}
+}
+
 void Server::handlePackages()
 {
 	size_t nrOfPackages = m_receivedMessages.size();
@@ -41,10 +64,7 @@ void Server::handlePackages()
 
 		packet >> csm;
 
-		//TODO do something the snap
-		std::cout << "We received a package, but we have no function to handle it yet." << std::endl;
-
-		std::cout << csm.chatMessage.stringMsg.c_str() << std::endl;
+		handlePackage(csm);
 
 		m_receivedMessages.pop_front();
 	}
@@ -104,6 +124,25 @@ bool Server::RemoveLobby(int id)
 	return result;
 }
 
+void Server::joinLobby(Client client, int lobbyId)
+{
+	//Find the lobby
+	size_t iLobby = -1;
+	for (size_t i = 0; i < m_lobbys.size(); i++)
+	{
+		if (m_lobbys.at(i)->GetID() == lobbyId)
+		{
+			//Transfer ownership of pointer
+			m_lobbys.at(i)->AddPlayer(client.cSocket, client.cName);
+
+			//Remove client from server's lists
+			removeClient(client.clientId);
+
+			break;
+		}
+	}
+}
+
 void Server::ping(unsigned int clientIndex)
 {
 	sendString("ping", clientIndex);
@@ -122,13 +161,25 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 	packet << str.c_str();
 	sf::Socket::Status status;
 
-	status = m_clients.at(iClient)->send(packet);
+	status = m_clients.at(iClient).cSocket->send(packet);
 
 	if (status != sf::Socket::Status::Done)
 	{
 		std::cout << "Failed sending packet." << std::endl;
 	}
 	return status;
+}
+
+void Server::removeClient(int idToRemove)
+{
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		if (m_clients.at(i).clientId == idToRemove)
+		{
+			m_clients.erase(m_clients.begin() + i);
+			break;
+		}
+	}
 }
 
 Server::Server()
@@ -147,9 +198,10 @@ Server::Server()
 Server::~Server()
 {
 	m_alive = false;
+	ThreadPool::getInstance()->WaitForAll();
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		m_clients.at(i)->disconnect();
+		m_clients.at(i).cSocket->disconnect();
 	}
 	m_listenSocket.close();
 }
@@ -200,12 +252,15 @@ void Server::acceptClient()
 {
 	ThreadPool::getInstance()->queue([this]
 		{
-			std::shared_ptr<sf::TcpSocket> client = std::make_shared<sf::TcpSocket>();
-			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*client);
+			std::shared_ptr<sf::TcpSocket> cSocket = std::make_shared<sf::TcpSocket>();
+			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
+			Client client;
 			switch (acceptingStatus)
 			{
 			case sf::Socket::Done:
+				client.cSocket = cSocket;
+				client.clientId = nextClientId++;
 				m_clients.push_back(client);
 				m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
 				break;
@@ -216,7 +271,7 @@ void Server::acceptClient()
 				break;
 			case sf::Socket::Disconnected:
 				std::cout << "error disconnected while connecting to client" << std::endl;
-				client->disconnect();
+				cSocket->disconnect();
 				break;
 			case sf::Socket::Error:
 				std::cout << "error connecting to client" << std::endl;
@@ -241,7 +296,7 @@ void Server::receiveMessage()
 					PacketWithIndex msg;
 					ClientToServerMessage peek;
 					uint8_t iLobby = NULL;
-					sf::Socket::Status status = m_clients.at(i)->receive(incomingPacket);
+					sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
 
 					switch (status)
 					{
@@ -272,7 +327,7 @@ void Server::receiveMessage()
 						break;
 					case sf::Socket::Disconnected:
 						std::cout << "Client " << i << "disconnected" << std::endl;
-						m_clients.at(i)->disconnect();
+						m_clients.at(i).cSocket->disconnect();
 						m_clients.erase(m_clients.begin() + i);
 						break;
 					case sf::Socket::Error:

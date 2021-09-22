@@ -92,9 +92,6 @@ int D3DGame::run()
 	m_stateStack.push(StateItem::State::PlayState);
 
 	Client client;
-	ThreadPool::getInstance()->queue([&client] {
-		client.run();
-		});
 
 	while (msg.message != WM_QUIT)
 	{
@@ -131,7 +128,9 @@ int D3DGame::run()
 			Graphics::getInstance()->imgui_properties_cameras();
 			Profiler::getInstance()->imgui_profile();
 
+			//Update network client
 			client.imguiProperties();
+			client.run();
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame(); // clear resources

@@ -122,29 +122,41 @@ Client::~Client()
 
 void Client::run()
 {
-	ThreadPool* tp = ThreadPool::getInstance();
+	//ThreadPool* tp = ThreadPool::getInstance();
 
-	while (!m_connected)
+	if (!m_connected)
 	{
-		m_socket.setBlocking(true);
+		m_socket.setBlocking(false);
 		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565);
-		if (status != sf::Socket::Done)
+		switch (status)
 		{
-			std::cout << "Error connecting to server: " << status << std::endl;
-		}
-		else
-		{
+		case sf::Socket::Done:
 			m_connected = true;
 			m_socket.setBlocking(false);
 			std::cout << "Connected to server" << std::endl;
 			m_chatText.append("Connected to server\n");
+			break;
+		case sf::Socket::NotReady:
+			break;
+		case sf::Socket::Partial:
+			std::cout << "Only partial connection to server: " << std::endl;
+			break;
+		case sf::Socket::Disconnected:
+			std::cout << "Disconnected while connecting to server: " << std::endl;
+
+			break;
+		case sf::Socket::Error:
+			std::cout << "Error connecting to server: " << std::endl;
+			break;
+		default:
+			break;
 		}
 	}
-	while (m_connected)
+	if (m_connected) //Dont else this as the two if statements can happen simultaneously
 	{
 		//tp->queue([this] {
 		receivePackage();
-		//	});
+		//});
 
 		//tp->queue([this] {
 		handlePackages();
