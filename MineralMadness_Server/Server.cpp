@@ -226,6 +226,8 @@ Server::Server()
 	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
 
 	receiverThread = std::thread(&Server::receiveMessage, this);
+
+	CreateLobby();
 }
 
 Server::~Server()
