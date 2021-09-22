@@ -26,6 +26,16 @@ std::vector<XMMesh::Vertex> XMMesh::getVertices()	// maybe broken
 	return m_vertexBuffer;
 }
 
+void XMMesh::setMatertial(DirectX::XMFLOAT4 newMaterial)
+{
+	materials.push_back(newMaterial);
+}
+
+std::vector<DirectX::XMFLOAT4> XMMesh::getMaterials()
+{
+	return materials;
+}
+
 void XMMesh::fillPipelineInstances()
 {
 	m_vertexBuffer.updateBuffer();

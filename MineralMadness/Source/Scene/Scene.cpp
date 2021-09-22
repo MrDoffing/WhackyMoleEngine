@@ -16,5 +16,6 @@ Scene::Scene()
 	m_mc.runMarchingCubes();
 	m_mc.move(float3(0, 0, 1));
 
-	m_obj.move(float3(0, 0, -1));
+	m_obj.move(float3(0, 0, 50));
+	m_obj.setScale(0.25);
 }

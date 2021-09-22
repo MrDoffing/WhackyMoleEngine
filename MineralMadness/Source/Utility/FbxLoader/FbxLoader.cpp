@@ -58,18 +58,20 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 	if (mesh) //If node has a mesh
 	{
 		//----------------- Variables ------------------------------------------------------------------------
-
 		XMMesh::Vertex currentVertex;
 		fbxsdk::FbxVector4* positionsVector;
 		fbxsdk::FbxGeometryElementNormal* elementNormal;
 		fbxsdk::FbxGeometryElementUV* elementUV;
+		fbxsdk::FbxGeometryElementMaterial* elementMaterial;
 		//----------------------------------------------------------------------------------------------------
 
 		//Parse the data from the fbx 
 		positionsVector = mesh->GetControlPoints(); ////This is vertex xyz coordinates
 		elementNormal = mesh->GetElementNormal();
 		elementUV = mesh->GetElementUV();
-		
+		elementMaterial = mesh->GetElementMaterial();
+	
+	
 		//Should finish this to be able to read all kind of files but not necesary exactly right now
 		/*
 		fbxsdk::FbxLayerElement::EMappingMode mappingType = elementNormal->GetMappingMode();
@@ -94,16 +96,31 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 		int * indices = mesh->GetPolygonVertices();
 		int nrOfPolygons = mesh->GetPolygonCount();
 		int nrOfIndices = nrOfPolygons * 3;
-
+	
+		//Pick out the data for each vertex and push to mesh
 		for (int i = 0; i < nrOfIndices; i++)
 		{
+			//set vertex buffer (position, normal, UV)
 			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
 			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(indices[i]));
-			
 			int UVIndex  = elementUV->GetIndexArray().GetAt(i);
-			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex)); 
+			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
 
 			XMMesh->setVertex(currentVertex);
+			
+			//Set material color per vertex
+			int materialIndex = elementMaterial->GetIndexArray().GetAt(i);
+			FbxSurfaceMaterial* material = mesh->GetNode()->GetMaterial(materialIndex);
+			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
+			{
+				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
+				XMMesh->setMatertial(DirectX::XMFLOAT4(color[0], color[1], color[2], 1));
+			}
+			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
+			{
+				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
+				XMMesh->setMatertial(DirectX::XMFLOAT4(color[0], color[1], color[2], 1));
+			}
 		}	
 	}
 
@@ -163,6 +180,17 @@ DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4(fbxsdk::FbxVector4 * fbxVec4)
 	XMFloat4.y = fbxVec4->mData[1];
 	XMFloat4.z = fbxVec4->mData[2];
 	XMFloat4.w = fbxVec4->mData[3];
+
+	return XMFloat4;
+}
+
+DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4ref(const fbxsdk::FbxVector4& fbxVec4)
+{
+	DirectX::XMFLOAT4 XMFloat4;
+	XMFloat4.x = fbxVec4[0];
+	XMFloat4.y = fbxVec4[1];
+	XMFloat4.z = fbxVec4[2];
+	XMFloat4.w = fbxVec4[3];
 
 	return XMFloat4;
 }
