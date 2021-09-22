@@ -30,6 +30,7 @@
 #include <vector>
 #include <wincodec.h>
 #include <Windows.h>
+#include <windowsx.h>
 #include <wrl.h>
 #include <WRL/client.h>
 

@@ -24,9 +24,9 @@ Button::Button() noexcept
 
 	this->m_text.changePosition(D2D1::RectF(
 		m_position.left + m_textPadding,
-		m_position.top - m_textPadding,
+		m_position.top + m_textPadding,
 		m_position.right - m_textPadding,
-		m_position.bottom + m_textPadding
+		m_position.bottom - m_textPadding
 	)
 	);
 }
@@ -55,19 +55,19 @@ Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstri
 
 	this->m_text.changePosition(D2D1::RectF(
 		m_position.left + m_textPadding,
-		m_position.top - m_textPadding,
+		m_position.top + m_textPadding,
 		m_position.right - m_textPadding,
-		m_position.bottom + m_textPadding
+		m_position.bottom - m_textPadding
 	)
 	);
 }
 
 bool Button::checkMouseHover()
 {
-	return IO::get()->mouseMovement().x > m_position.left
-		&& IO::get()->mouseMovement().x < m_position.right
-		&& IO::get()->mouseMovement().y > m_position.top
-		&& IO::get()->mouseMovement().y < m_position.bottom;
+	return IO::get()->getMouseCoordinates().x > m_position.left
+		&& IO::get()->getMouseCoordinates().x < m_position.right
+		&& IO::get()->getMouseCoordinates().y > m_position.top
+		&& IO::get()->getMouseCoordinates().y < m_position.bottom;
 }
 
 bool Button::checkMouseClick()

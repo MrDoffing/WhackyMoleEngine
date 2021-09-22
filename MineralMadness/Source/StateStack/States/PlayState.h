@@ -16,6 +16,9 @@ private:
 	//Checkbox m_checkboxExample;
 	//Slider m_sliderExample;
 	//DropDownSelection m_dropDownExample;
+
+	Text m_textX;
+	Text m_textY;
 public:
 	PlayState();
 
