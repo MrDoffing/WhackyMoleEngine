@@ -97,6 +97,7 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 		int nrOfPolygons = mesh->GetPolygonCount();
 		int nrOfIndices = nrOfPolygons * 3;
 	
+		
 		//Pick out the data for each vertex and push to mesh
 		for (int i = 0; i < nrOfIndices; i++)
 		{
@@ -107,14 +108,17 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
 
 			XMMesh->setVertex(currentVertex);
-			
-			//Set material color per vertex
-			int materialIndex = elementMaterial->GetIndexArray().GetAt(i);
+			int poly = floor((float)i / 3.f);
+			int materialIndex = elementMaterial->GetIndexArray().GetAt(poly); // if getAt(0) it will give me materialID for polygon 0?
+
+
 			FbxSurfaceMaterial* material = mesh->GetNode()->GetMaterial(materialIndex);
 			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
 			{
 				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
 				XMMesh->setMatertial(DirectX::XMFLOAT4(color[0], color[1], color[2], 1));
+
+				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
 			}
 			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
 			{
@@ -122,6 +126,15 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 				XMMesh->setMatertial(DirectX::XMFLOAT4(color[0], color[1], color[2], 1));
 			}
 		}	
+
+
+		//Set material color per vertex
+		for (int i = 0; i < nrOfPolygons; i++)
+		{
+
+			
+		}
+
 	}
 
 	//Recursion keep searching the children

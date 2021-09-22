@@ -12,18 +12,22 @@ struct v2p
     float4 wPos : VIEW_POSITION;
     float2 uv : TEXCOORD;
     float4 normal : NORMAL;
+    float4 color : COLOR;
 };
 
+//cbuffer materialsBuffer : register(b0)
+//{
+//    float4 cb_color;
+//}
 
 DeferredViews main(v2p ip)
 {
     DeferredViews views;
-    views.albedo = float4(1, 0, 1, 1);  // todo: sample from texture
+    views.albedo = ip.color;//float4(1, 0, 1, 1);//ip.color;  // todo: sample from texture
     views.normal = ip.normal;
     views.specular = float4(1, 1, 1, 5);
     views.wposition = ip.wPos;
     views.refraction = float4(0, 0, 0, 1);
-    
 
     return views;
 }

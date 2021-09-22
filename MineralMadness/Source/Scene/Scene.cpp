@@ -16,9 +16,9 @@ Scene::Scene()
 	m_mc.runMarchingCubes();
 	m_mc.move(float3(0, 0, 1));
 
-	m_obj.move(float3(0, 0, 50));
+	m_obj.move(float3(0, 0, 75));
 	m_obj.setScale(0.25);
-
+	
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
 	{
