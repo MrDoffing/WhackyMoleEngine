@@ -109,38 +109,55 @@ int D3DGame::run()
 			Profiler::getInstance()->update(dt);
 
 			/* -- Update -- */
-
+			Profiler::start("Update");
 			// start imgui frame
+			Profiler::start("Start ImGui frame");
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
+			Profiler::stop();
 
 			// update active state
+			Profiler::start("Update state");
 			m_stateStack.update(dt);
+			Profiler::stop();
 
 			// update imgui
+			Profiler::start("Update imGui");
 			imgui_properties();
 			Graphics::getInstance()->imgui_properties_settings();
 			Graphics::getInstance()->imgui_properties_cameras();
 			Profiler::getInstance()->imgui_profile();
+			Profiler::stop();
+			Profiler::stop();
 
 			/* -- Draw -- */
+			Profiler::start("Draw");
+			Profiler::start("Draw 3D");
 			Graphics::getInstance()->newFrame(); // clear resources
 			m_stateStack.draw(); // push 3d draw calls to rendering system
 			Graphics::getInstance()->drawPipelineStates(); // draw 3d
+			Profiler::stop();
 
+			Profiler::start("Draw 2D");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup 2d rendering
 			m_stateStack.drawUI(); // draw 2d
+			Profiler::stop();
 
 			/* -- Draw ImGui -- */
+			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
 			// imgui assemble draw data
 			ImGui::Render();
 			// imgui Render Draw data
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+			Profiler::stop();
+			Profiler::stop();
 
 			/* -- PRESENT -- */
+			Profiler::start("Present");
 			Graphics::getInstance()->present();
+			Profiler::stop();
 
 			if (m_stateStack.isEmpty())
 				PostQuitMessage(0); // Push exit event to windows
