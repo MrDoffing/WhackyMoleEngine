@@ -12,6 +12,10 @@ private:
 	TextFormat m_formatExample;
 	Text m_textExample;
 	Image m_imageExample;
+	Button m_buttonExample;
+	//Checkbox m_checkboxExample;
+	//Slider m_sliderExample;
+	//DropDownSelection m_dropDownExample;
 public:
 	PlayState();
 

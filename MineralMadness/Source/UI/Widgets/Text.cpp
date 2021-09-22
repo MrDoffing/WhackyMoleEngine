@@ -60,7 +60,6 @@ void Text::update()
 // This will later allow reusing of pointers!
 void Text::render()
 {
-	this->beginFrame();
 	this->updateBrush(m_color, m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->DrawTextW(
 		this->m_text.c_str(),
@@ -69,7 +68,6 @@ void Text::render()
 		this->m_position,
 		this->m_brush.Get()
 	);
-	this->endFrame();
 }
 
 //-------------------------------------------------------------

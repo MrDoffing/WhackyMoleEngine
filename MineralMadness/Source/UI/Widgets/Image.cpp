@@ -122,8 +122,9 @@ Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
 		if (this->encodeBitMapFile(filePath.c_str())) 
 		{
 			if (this->fetchImageFrame() && this->createFormatConverter()) {
-				auto temp = this->m_bitmap.Get();
-				this->createDirect2DBitMap(&temp);
+				ID2D1Bitmap* tempBitmap;
+				this->createDirect2DBitMap(&tempBitmap);
+				m_bitmap = tempBitmap;
 			}
 		}
 	}
@@ -138,9 +139,5 @@ void Image::update()
 
 void Image::render()
 {
-	this->beginFrame();
-	//ID2D1Bitmap* m_pHealthBitmap;
-	//m_pRenderTarget2D->DrawBitmap(m_pHealthBitmap, m_pHealthIcon);
 	Graphics::getInstance()->get2DRenderTarget()->DrawBitmap(m_bitmap.Get(), m_position);
-	this->endFrame();
 }
