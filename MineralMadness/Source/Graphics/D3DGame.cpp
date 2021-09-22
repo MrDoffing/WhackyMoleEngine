@@ -3,7 +3,7 @@
 #include "AudioController.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
-
+#include "States.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -86,7 +86,7 @@ int D3DGame::run()
 
 	m_timer.reset();
 
-	m_stateStack.push(StateItem::State::PlayState);
+	m_stateStack.push<PlayState>();
 
 	while (msg.message != WM_QUIT)
 	{

@@ -1,9 +1,12 @@
 #include "pch.h"
 #include "MenuState.h"
+#include "States.h"
+#include "IOHandler.h"
 
-MenuState::MenuState() : StateItem(State::MenuState)
+MenuState::MenuState() : StateItem("MenuState")
 {
-	// Push state to m_stateStack
+	// Push UI state to local state stack
+	m_stateStack.push<StartUIState>();
 }
 
 void MenuState::init()
@@ -12,18 +15,23 @@ void MenuState::init()
 
 void MenuState::update(double dt)
 {
-	// Update m_stateStack
-	// Check if the state stack is empty
+	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
+		pop_one(false);
+	// Update UI state stack
+	m_stateStack.update(dt);
+	if (m_stateStack.isEmpty()) {
+		StateItem::pop_one(false);
+	}
 }
 
 void MenuState::draw()
 {
-	// m_stateStack.draw();
+	m_stateStack.draw();
 }
 
 void MenuState::drawUI()
 {
-	// m_stateStack.drawUI();
+	m_stateStack.drawUI();
 }
 
 void MenuState::play()

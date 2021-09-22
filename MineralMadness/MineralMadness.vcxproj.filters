@@ -225,10 +225,10 @@
     <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
     <ClCompile Include="Source\StateStack\States\MenuState.cpp" />
-    <ClCompile Include="Source\StateStack\States\SettingsState.cpp" />
-    <ClCompile Include="Source\StateStack\States\StartState.cpp" />
-    <ClCompile Include="Source\StateStack\States\LobbyState.cpp" />
-    <ClCompile Include="Source\StateStack\States\CreditsState.cpp" />
+    <ClCompile Include="Source\StateStack\States\SettingsUIState.cpp" />
+    <ClCompile Include="Source\StateStack\States\StartUIState.cpp" />
+    <ClCompile Include="Source\StateStack\States\LobbyUIState.cpp" />
+    <ClCompile Include="Source\StateStack\States\CreditsUIState.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Camera\Camera.h" />
@@ -444,10 +444,10 @@
     <ClInclude Include="Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
     <ClInclude Include="Source\StateStack\States\MenuState.h" />
-    <ClInclude Include="Source\StateStack\States\SettingsState.h" />
-    <ClInclude Include="Source\StateStack\States\StartState.h" />
-    <ClInclude Include="Source\StateStack\States\LobbyState.h" />
-    <ClInclude Include="Source\StateStack\States\CreditsState.h" />
+    <ClInclude Include="Source\StateStack\States\SettingsUIState.h" />
+    <ClInclude Include="Source\StateStack\States\StartUIState.h" />
+    <ClInclude Include="Source\StateStack\States\LobbyUIState.h" />
+    <ClInclude Include="Source\StateStack\States\CreditsUIState.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

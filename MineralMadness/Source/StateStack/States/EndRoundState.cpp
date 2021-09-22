@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "EndRoundState.h"
 
-EndRoundState::EndRoundState() : StateItem(State::EndRoundState)
+EndRoundState::EndRoundState() : StateItem("EndRoundState")
 {
 }
 
