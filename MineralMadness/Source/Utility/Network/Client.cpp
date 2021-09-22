@@ -143,7 +143,6 @@ void Client::run()
 			break;
 		case sf::Socket::Disconnected:
 			std::cout << "Disconnected while connecting to server: " << std::endl;
-
 			break;
 		case sf::Socket::Error:
 			std::cout << "Error connecting to server: " << std::endl;
