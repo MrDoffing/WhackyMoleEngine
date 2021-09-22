@@ -170,14 +170,12 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 	Profiler::start("RunQueuedMarchingCubes");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	std::cout << "queue length: " << m_marchingCubeQueue.size() << std::endl;
 	while (!m_marchingCubeQueue.empty())
 	{
 		int3 id = m_marchingCubeQueue.back();
 		m_marchingCubeQueue.pop_back();
 		tp->queue([this, id] {
 			m_mcs[id.x][id.y][id.z].runMarchingCubes();
-			std::cout << "done" << std::endl;
 			});
 	}
 
@@ -189,23 +187,18 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 void MarchingCubeHandler::runAllMarchingCubesSingleThread()
 {
 	Profiler::start("RunAllMarchingCubes_Single");
-	ThreadPool* tp = ThreadPool::getInstance();
 	for (int z = 0; z < s_nrCubes; z++)
 	{
-		tp->queue([this, z] {
-			for (int y = 0; y < s_nrCubes; y++)
+		for (int y = 0; y < s_nrCubes; y++)
+		{
+			for (int x = 0; x < s_nrCubes; x++)
 			{
-				for (int x = 0; x < s_nrCubes; x++)
-				{
-					m_mcs[x][y][z].runMarchingCubes();
-				}
+				m_mcs[x][y][z].runMarchingCubes();
 			}
-			});
+		}
 	}
 	m_marchingCubeQueue.clear();
-	tp->WaitForAll();
 	Profiler::stop();
-
 }
 void MarchingCubeHandler::runQueuedMarchingCubesSingleThread()
 {

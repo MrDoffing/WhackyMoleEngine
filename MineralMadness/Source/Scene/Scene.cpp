@@ -12,6 +12,28 @@ void Scene::init()
 
 Scene::Scene()
 {
+
+	//ThreadPool* tp = ThreadPool::getInstance();
+	//for (size_t i = 0; i < 100; i++)
+	//{
+	//	tp->queue([] {std::vector<float> v; 
+	//	for (size_t j = 0; j < 100; j++)
+	//	{
+	//		v.push_back(j);
+	//	}
+	//		});
+	//}
+	//tp->WaitForAll();
+
+	//for (size_t i = 0; i < 100; i++)
+	//{
+	//	 {std::cout << 0; };
+	//}
+
+
+
+
+
 	int size = 100;
 	m_mc.generateData_cheese(size, size, size);
 	m_mc.initCubes();

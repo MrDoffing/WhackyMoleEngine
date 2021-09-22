@@ -25,6 +25,9 @@ void SceneManager::update(double dt)
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setRotation(rotation);
 	}
+
+	m_scene.m_mc.destroySphere(float3(0, 0, 0), 30);
+	m_scene.m_mc.runQueuedMarchingCubes();
 }
 
 void SceneManager::draw()
