@@ -20,6 +20,9 @@ private:
 	// available.
 	std::condition_variable m_newWorkFence;
 
+	//Integer that keeps track of number of working threads
+	std::atomic_uint8_t m_nrOfWorkingThreads;
+
 	// Worker threads.
 	std::vector<std::thread> m_workerThreads;
 
