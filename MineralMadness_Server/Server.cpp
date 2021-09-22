@@ -30,13 +30,18 @@ void Server::handlePackage(PacketWithIndex msg)
 void Server::handlePackage(ClientToServerMessage csm, unsigned int clientId)
 {
 	std::string tempStr;
-	csm.chatMessage.stringMsg;
+	tempStr = csm.chatMessage.stringMsg;
 
 	size_t location = 0;
 	size_t prevLoc = 0;
+	size_t msgSize = tempStr.size();
 
 	location = tempStr.find("\n", location + 1);
-	while (location != std::string::npos)
+	if (location > tempStr.size())
+	{
+		location = tempStr.size();
+	}
+	while (location <= msgSize)
 	{
 		//Get the string
 		tempStr = csm.chatMessage.stringMsg.substr(prevLoc, location);
@@ -45,7 +50,7 @@ void Server::handlePackage(ClientToServerMessage csm, unsigned int clientId)
 		//"Parse" the string
 		if (tempStr.substr(0, 5) == "/join")
 		{
-			std::string lobbyNrStr = tempStr.substr(7, tempStr.size());
+			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
 			int iLobby = std::stoi(lobbyNrStr);
 
 			joinLobby(getClient(clientId), iLobby);
