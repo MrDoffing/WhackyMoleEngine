@@ -44,7 +44,7 @@ void Server::handlePackages()
 		//TODO do something the snap
 		std::cout << "We received a package, but we have no function to handle it yet." << std::endl;
 
-		std::cout << csm.chatMessages.front().stringMsg.c_str() << std::endl;
+		std::cout << csm.chatMessage.stringMsg.c_str() << std::endl;
 
 		m_receivedMessages.pop_front();
 	}
