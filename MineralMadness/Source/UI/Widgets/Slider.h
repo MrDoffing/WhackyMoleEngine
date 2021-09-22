@@ -6,10 +6,10 @@
 class Slider : public UIComponent
 {
 private:
-	std::unique_ptr<Text> m_descriptiveText;
-	std::unique_ptr<Text> m_minText;
-	std::unique_ptr<Text> m_maxText;
-	std::unique_ptr<Text> m_currentText;
+	Text m_descriptiveText;
+	Text m_minText;
+	Text m_maxText;
+	Text m_currentText;
 
 	D2D1_RECT_F m_filledBox;
 	UINT32 m_filledColor;
@@ -23,12 +23,25 @@ private:
 	UINT32 m_buttonColor;
 	float m_buttonOpacity;
 
+	float calculateCurrentValue();
+	bool checkMouseOnButton();
 	void updateFilled();
-	bool checkMousePosition();
-	void onEvent(const Event* e) override;
 public:
-	Slider(D2D1_RECT_F sliderPosition, std::wstring textDescription = L"Text holder") noexcept;
+	Slider() noexcept;
+	Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text = L"Text holder", float textDistanceToSlider = 200.0f) noexcept;
 	virtual ~Slider() = default;
+
+	bool checkMouseHover();
+	bool checkMouseHold();
+
+	void changeBaseColor(UINT32 sliderHexColor, float sliderOpacity, UINT32 textHexColor, float textOpacity);
+	void changeFilledColor(UINT32 ButtonHexColor, float ButtonOpacity);
+
+	void changeDescriptiveTextFormat(IDWriteTextFormat* format);
+	void changeSliderTextFormat(IDWriteTextFormat* format);
+	void ChangeText(std::wstring text);
+
+	D2D1_RECT_F getPosition() const;
 
 	void update() override;
 	void render() override;

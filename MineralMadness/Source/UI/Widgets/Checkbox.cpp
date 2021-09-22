@@ -1,43 +1,84 @@
 #include "pch.h"
 #include "Checkbox.h"
 
-// For checking if the mouse is on the checkbox or not.
-bool Checkbox::checkMousePosition()
+Checkbox::Checkbox()
 {
-	return m_mouseX > m_interactBox.left
-		&& m_mouseX < m_interactBox.right
-		&& m_mouseY > m_interactBox.top
-		&& m_mouseY < m_interactBox.bottom;
-}
+	this->m_checkBoxPosition = D2D1::RectF(600.0f, 600.0f, 625.0f, 625.0f);
+	this->m_text.changeText(L"Text Holder");
+	this->m_textDistanceToCheckBox = 200.0f;
 
-// The onEvent function will manage all possible interactions with the button.
-// If the button gets interacted with it then sends out the event it has stored.
-// This will be implimented later.
-void Checkbox::onEvent(const Event* e)
-{
-	EventID id = e->getID();
-}
-
-Checkbox::Checkbox(D2D1_RECT_F boxPosition, std::wstring text, UINT32 checkHexColor, float checkOpacity, float textPadding) noexcept
-{
-	this->m_checked = false;
-	this->m_checkBoxColor = checkHexColor;
-	this-> m_checkBoxOpacity = checkOpacity;
-
-	this->m_filledBoxColor = 0xffffff;
-	this->m_filledBoxOpacity = 0.25f;
-
-	this->m_textPadding = textPadding;
-	this->m_interactBox = boxPosition;
-
-	this->m_text->changeText(text);
-	this->m_text->changePosition(D2D1::RectF(
-		boxPosition.left - 100.0f,
-		boxPosition.top,
-		boxPosition.left - textPadding,
-		boxPosition.bottom
+	this->m_text.changePosition(D2D1::RectF(
+		m_checkBoxPosition.left - m_textDistanceToCheckBox,
+		m_checkBoxPosition.top,
+		m_checkBoxPosition.left - 10.0f,
+		m_checkBoxPosition.bottom
 	)
 	);
+
+	this->m_checked = false;
+	this->m_checkBoxColor = 0xffffff;
+	this->m_checkBoxOpacity = 1.0f;
+
+	this->m_filledBoxColor = 0xcc0000;
+	this->m_filledBoxOpacity = 1.0f;
+}
+
+Checkbox::Checkbox(D2D1_RECT_F checkBoxPosition, IDWriteTextFormat* format, std::wstring text, float textDistanceTocheckBox) noexcept
+{
+	this->m_checkBoxPosition = checkBoxPosition;
+	this->m_text.changeText(text);
+	this->m_text.changeFormat(format);
+	this->m_textDistanceToCheckBox = textDistanceTocheckBox;
+
+	this->m_text.changePosition(D2D1::RectF(
+		m_checkBoxPosition.left - m_textDistanceToCheckBox,
+		m_checkBoxPosition.top,
+		m_checkBoxPosition.left - 10.0f,
+		m_checkBoxPosition.bottom
+	)
+	);
+
+	this->m_checked = false;
+	this->m_checkBoxColor = 0xffffff;
+	this->m_checkBoxOpacity = 1.0f;
+
+	this->m_filledBoxColor = 0xcc0000;
+	this->m_filledBoxOpacity = 1.0f;
+}
+
+bool Checkbox::checkMouseHover()
+{
+	return IO::get()->getMouseCoordinates().x > m_checkBoxPosition.left
+		&& IO::get()->getMouseCoordinates().x < m_checkBoxPosition.right
+		&& IO::get()->getMouseCoordinates().y > m_checkBoxPosition.top
+		&& IO::get()->getMouseCoordinates().y < m_checkBoxPosition.bottom;
+}
+
+bool Checkbox::checkMouseClick()
+{
+	if (IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover()) {
+		m_checked = !m_checked;
+		return true;
+	}
+	return false;
+}
+
+void Checkbox::changeBaseColor(UINT32 checkBoxHexColor, float checkBoxOpacity, UINT32 textHexColor, float textOpacity)
+{
+	this->m_checkBoxColor = checkBoxHexColor;
+	this->m_checkBoxOpacity = checkBoxOpacity;
+	this->m_text.changeColor(textHexColor, textOpacity);
+}
+
+void Checkbox::changeFilledColor(UINT32 checkBoxHexColor, float checkBoxOpacity)
+{
+	this->m_checkBoxColor = checkBoxHexColor;
+	this->m_checkBoxOpacity = checkBoxOpacity;
+}
+
+D2D1_RECT_F Checkbox::getPosition() const
+{
+	return m_checkBoxPosition;
 }
 
 // For now we currently do not have scalable UI,
@@ -49,15 +90,16 @@ void Checkbox::update()
 
 void Checkbox::render()
 {
-	if (m_checked) {
-		// Fill block and then draw outline
+	checkMouseClick();
+
+	if (m_checked)
+	{
+		// If checked then fill block and draw outline
 		this->updateBrush(m_filledBoxColor, m_filledBoxOpacity);
-		Graphics::getInstance()->get2DRenderTarget()->FillRectangle(m_interactBox, m_brush.Get());
-	}
-	else {
+		Graphics::getInstance()->get2DRenderTarget()->FillRectangle(m_checkBoxPosition, m_brush.Get());
 	}
 	// If not checked then only draw outline
 	this->updateBrush(m_checkBoxColor, m_checkBoxOpacity);
-	Graphics::getInstance()->get2DRenderTarget()->DrawRectangle(m_interactBox, m_brush.Get());
-	this->m_text->render();
+	Graphics::getInstance()->get2DRenderTarget()->DrawRectangle(m_checkBoxPosition, m_brush.Get());
+	this->m_text.render();
 }
