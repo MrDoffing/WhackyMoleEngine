@@ -97,7 +97,7 @@ void MarchingCubeHandler::initCubes()
 				startDataPos.x = x * dataStride.x;
 
 				m_mcs[x][y][z].setStartDataPos(startDataPos);
-				m_mcs[x][y][z].move(float3(x, y, z) * worldStride);
+				m_mcs[x][y][z].move(float3((float)x, (float)y, (float)z) * worldStride);
 				m_mcs[x][y][z].setScale(worldStride);
 				m_mcs[x][y][z].setDataSizes(dataStride);
 			}

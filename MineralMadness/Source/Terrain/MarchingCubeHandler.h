@@ -2,7 +2,6 @@
 #include "MarchingCube.h"
 
 // Creates and handles the marching cubes and the terrain data
-// The terrain can have custom scale, but is assumed to have default position and rotation.
 class MarchingCubeHandler: public DrawableObject
 {
 private:
@@ -23,7 +22,7 @@ private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, float value);
 	float getTerrainPixel(int x, int y, int z) const;
-	//float sampleTerrain(float x, float y, float z) const;// interpolates values. More explensive but should get smoother diagonals
+	//float sampleTerrain(float x, float y, float z) const;// idea: interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);
 
