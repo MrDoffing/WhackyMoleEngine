@@ -2,7 +2,7 @@
 #include "PlayState.h"
 #include "IOHandler.h"
 
-PlayState::PlayState() : StateItem(State::PlayState)
+PlayState::PlayState() : StateItem("PlayState")
 {
 
 }
@@ -28,6 +28,9 @@ void PlayState::update(double dt)
 		else 
 			IO::get()->setMouseModeRelative();
 	}
+	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
+		pop_one(false);
+
 	if (m_buttonExample.checkMouseClick()) 
 	{
 		//If button is pressed, do something here
@@ -67,4 +70,5 @@ void PlayState::pause()
 
 void PlayState::restart()
 {
+
 }
