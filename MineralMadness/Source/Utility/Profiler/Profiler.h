@@ -170,8 +170,8 @@ private:
 	double m_dt = 0.0;
 	double m_fps = 0.0;
 	double m_fpsSlow = 0.0;
-	double m_dtMin = 100000.0;
-	double m_dtMax = 0.0;
+	double m_dtMin = 1000.0;
+	double m_dtMax = 0.0001;
 	int m_numberOfFrames = 0;
 	int m_fastNumberOfFrames = 0;
 
@@ -181,7 +181,6 @@ private:
 	std::shared_ptr<ScrollingBuffer> m_ramUsageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_cpuUsageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_gpuUsageBuffer;
-
 	std::shared_ptr<ScrollingBuffer> m_fpsBuffer;
 	std::shared_ptr<ScrollingBuffer> m_fpsMinBuffer;
 	std::shared_ptr<ScrollingBuffer> m_fpsMaxBuffer;
@@ -193,19 +192,18 @@ private:
 	float m_gpuUsage = 0.0f;
 	float m_cpuUsage = 0.0f;
 
-	//Stuff used for CPU usage measurements
+	//For CPU usage measurements
 	ULARGE_INTEGER m_lastCPU, m_lastSysCPU, m_lastUserCPU;
 	int m_numProcessors;
 	HANDLE m_currentProcess;
 
-	//Stuff used for GPU measurements
+	//For GPU measurements
 	std::shared_ptr<IDXGIAdapter4> m_idxgiAdapter;
 
+	//Recording utilities
 	LARGE_INTEGER m_frequency;
 	std::list<TimeStamp> m_queue;
-
 	RecordingCollection m_collection = RecordingCollection("PROGRAM");
-
 	std::vector<std::string> getPathFromQueue();
 
 	void plotMemory(float timeShown);
@@ -214,8 +212,8 @@ private:
 
 	void updateRamUsage();
 	void updateVramUsage();
-	void updateCpuUsage(); //Very questionable function
-	void updateGpuUsage(); //Very questionable function
+	void updateCpuUsage();
+	void updateGpuUsage();
 
 	Profiler();
 
@@ -228,6 +226,5 @@ public:
 	static void stop();
 
 	void update(double dt);
-
 	void imgui_profile();
 };

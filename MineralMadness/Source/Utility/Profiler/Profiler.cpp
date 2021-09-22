@@ -2,7 +2,7 @@
 #include "Profiler.h"
 #include "ErrorLogger.h"
 
-//Include the NVAPI for GPU usage measurements. Might be better ways to do this.
+//Include the NvAPI for GPU usage measurements. Might be better ways to do this.
 #pragma comment(lib, "Source/Utility/Profiler/nvapi64.lib")
 
 Profiler Profiler::m_this;
@@ -106,7 +106,7 @@ void Profiler::plotMemory(float timeShown)
 {
 	//Figure out plot limits
 	static float yLimResult = 0.0f;
-	double timeLimit = max(m_time - timeShown, 0.2);
+	double timeLimit = m_time - timeShown;
 
 	if (m_fastRefreshTimer == 0.0)
 	{
@@ -130,7 +130,7 @@ void Profiler::plotMemory(float timeShown)
 		yLimResult = yLim * 1.1f;
 	}
 
-	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsX(timeLimit, m_time, ImGuiCond_Always);
 	ImPlot::SetNextPlotLimitsY(0, yLimResult, ImGuiCond_Always);
 
 	//Draw plot
@@ -161,7 +161,7 @@ void Profiler::plotFps(float timeShown)
 	//Figure out plot limits
 	static float yLimMax = 0.0f;
 	static float yLimMin = 0.0f;
-	double timeLimit = max(m_time - timeShown, 0.2);
+	double timeLimit = m_time - timeShown;
 
 	if (m_fastRefreshTimer == 0.0)
 	{
@@ -182,7 +182,7 @@ void Profiler::plotFps(float timeShown)
 		yLimMin = yMin * 0.9f;
 	}
 
-	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsX(timeLimit, m_time, ImGuiCond_Always);
 	ImPlot::SetNextPlotLimitsY(yLimMin, yLimMax, ImGuiCond_Always);
 
 	//Draw plot
@@ -254,8 +254,8 @@ void Profiler::update(double dt)
 		m_gpuUsageBuffer->addPoint((float)m_time, m_gpuUsage);
 
 		//Reset variables
-		m_dtMin = 100000.0;
-		m_dtMax = 0.0;
+		m_dtMin = 1000.0;
+		m_dtMax = 0.0001;
 		m_fastNumberOfFrames = 0;
 		m_fastRefreshTimer = 0.0;
 	}
@@ -304,64 +304,54 @@ void Profiler::updateCpuUsage()
 	m_cpuUsage = float(percent * 100.0);
 }
 
-// magic numbers, do not change them
-#define NVAPI_MAX_PHYSICAL_GPUS   64
-#define NVAPI_MAX_USAGES_PER_GPU  34
-
-// function pointer types
-typedef int* (*NvAPI_QueryInterface_t)(unsigned int offset);
-typedef int (*NvAPI_Initialize_t)();
-typedef int (*NvAPI_EnumPhysicalGPUs_t)(int** handles, int* count);
-typedef int (*NvAPI_GPU_GetUsages_t)(int* handle, unsigned int* usages);
-
-//The code below is "borrowed" and somewhat questionable, but it might work
+//The code below is heavily inspired by: http://eliang.blogspot.com/2011/05/getting-nvidia-gpu-usage-in-c.html.
 void Profiler::updateGpuUsage()
 {
+	//Function pointer types
+	typedef int* (*NvAPI_QueryInterface_t)(unsigned int offset);
+	typedef int (*NvAPI_Initialize_t)();
+	typedef int (*NvAPI_EnumPhysicalGPUs_t)(int** handles, int* count);
+	typedef int (*NvAPI_GPU_GetUsages_t)(int* handle, unsigned int* usages);
+
 	HMODULE hmod = LoadLibraryA("nvapi64.dll");
 	if (hmod == NULL)
 	{
-		//std::cout << "Couldn't find nvapi.dll" << std::endl;
-		//If you're not using an Nvidia GPU I don't know what to do for now
+		//If you're not using an Nvidia GPU I don't know what to do
 		return;
 	}
 
-	// nvapi.dll internal function pointers
-	NvAPI_QueryInterface_t      NvAPI_QueryInterface = NULL;
-	NvAPI_Initialize_t          NvAPI_Initialize = NULL;
-	NvAPI_EnumPhysicalGPUs_t    NvAPI_EnumPhysicalGPUs = NULL;
-	NvAPI_GPU_GetUsages_t       NvAPI_GPU_GetUsages = NULL;
+	//NvAPI internal function pointers
+	NvAPI_QueryInterface_t NvAPI_QueryInterface = NULL;
+	NvAPI_Initialize_t NvAPI_Initialize = NULL;
+	NvAPI_EnumPhysicalGPUs_t NvAPI_EnumPhysicalGPUs = NULL;
+	NvAPI_GPU_GetUsages_t NvAPI_GPU_GetUsages = NULL;
 
-	// nvapi_QueryInterface is a function used to retrieve other internal functions in nvapi.dll
+	//Get address to access internal functions
 	NvAPI_QueryInterface = (NvAPI_QueryInterface_t)GetProcAddress(hmod, "nvapi_QueryInterface");
 
-	// some useful internal functions that aren't exported by nvapi.dll
+	//Magical internal NvAPI functions
 	NvAPI_Initialize = (NvAPI_Initialize_t)(*NvAPI_QueryInterface)(0x0150E828);
 	NvAPI_EnumPhysicalGPUs = (NvAPI_EnumPhysicalGPUs_t)(*NvAPI_QueryInterface)(0xE5AC921F);
 	NvAPI_GPU_GetUsages = (NvAPI_GPU_GetUsages_t)(*NvAPI_QueryInterface)(0x189A1FDF);
 
-	if (NvAPI_Initialize == NULL ||	NvAPI_EnumPhysicalGPUs == NULL || NvAPI_GPU_GetUsages == NULL)
+	//Return if any of the functions above failed
+	if (NvAPI_Initialize == NULL || NvAPI_EnumPhysicalGPUs == NULL || NvAPI_GPU_GetUsages == NULL)
 	{
-		std::cout << "Couldn't get functions in nvapi.dll" << std::endl;
+		ErrorLogger::logWarning("Couldn't get functions in nvapi.dll");
 		return;
 	}
 
-	// initialize NvAPI library, call it once before calling any other NvAPI functions
-	(*NvAPI_Initialize)();
+	(*NvAPI_Initialize)();	//Initialize NvAPI library
 
-	int          gpuCount = 0;
-	int* gpuHandles[NVAPI_MAX_PHYSICAL_GPUS] = { NULL };
-	unsigned int gpuUsages[NVAPI_MAX_USAGES_PER_GPU] = { 0 };
+	int gpuCount = 0;
+	int* gpuHandles[1] = { NULL };		//1 GPU
+	unsigned int gpuUsages[34] = { 0 };	//34 different usages
+	gpuUsages[0] = (34 * 4) | 0x10000;	//Set some magic value
 
-	// gpuUsages[0] must be this value, otherwise NvAPI_GPU_GetUsages won't work
-	gpuUsages[0] = (NVAPI_MAX_USAGES_PER_GPU * 4) | 0x10000;
-
+	//Get GPU usage
 	(*NvAPI_EnumPhysicalGPUs)(gpuHandles, &gpuCount);
-
-	// print GPU usage every second
 	(*NvAPI_GPU_GetUsages)(gpuHandles[0], gpuUsages);
-	int usage = gpuUsages[3];
-	//std::cout << "GPU Usage: " << usage << std::endl;
-	m_gpuUsage = (float)usage;
+	m_gpuUsage = (float)gpuUsages[3];
 }
 
 
