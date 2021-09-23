@@ -38,6 +38,11 @@ void Text::changeFormat(IDWriteTextFormat* format)
 	m_format = format;
 }
 
+std::wstring Text::getText() const
+{
+	return m_text;
+}
+
 D2D1_RECT_F Text::getPosition() const
 {
 	return m_position;
