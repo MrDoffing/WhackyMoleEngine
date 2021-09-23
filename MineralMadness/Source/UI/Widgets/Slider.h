@@ -3,13 +3,16 @@
 #include "Text.h"
 
 // This is the slider class, it will create and manage any type of slider.
+// For now it works from 0-100%, but this can in theory be readjusted fairly easily.
+// It is fully customisable.
 class Slider : public UIComponent
 {
 private:
-	Text m_descriptiveText;
-	Text m_minText;
-	Text m_maxText;
-	Text m_currentText;
+	std::unique_ptr<Text> m_descriptiveText;
+	std::unique_ptr<Text> m_minText;
+	std::unique_ptr<Text> m_maxText;
+	std::unique_ptr<Text> m_currentText;
+	float m_textdistanceToslider;
 
 	D2D1_RECT_F m_filledBox;
 	UINT32 m_filledColor;
@@ -23,11 +26,11 @@ private:
 	UINT32 m_buttonColor;
 	float m_buttonOpacity;
 
-	float calculateCurrentValue();
+	UINT calculateCurrentValue();
 	bool checkMouseOnButton();
 	void updateFilled();
+	void updateButton();
 public:
-	Slider() noexcept;
 	Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text = L"Text holder", float textDistanceToSlider = 200.0f) noexcept;
 	virtual ~Slider() = default;
 

@@ -1,5 +1,8 @@
 #pragma once
 #include "UIComponent.h"
+
+// This is the image UI class, it both loads and render images stored within the UI/Images folder.
+// The image object is flexiable in that the position and size doesn't have to be the same as the image file.
 class Image : public UIComponent {
 private:
 	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
@@ -17,7 +20,6 @@ private:
 	bool createFormatConverter();
 	bool createDirect2DBitMap(ID2D1Bitmap** bitmap);
 public:
-	Image() noexcept;
 	Image(D2D1_RECT_F position, std::wstring imageFile) noexcept;
 	virtual ~Image() = default;
 

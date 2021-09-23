@@ -15,16 +15,6 @@ void UIComponent::updateBrush(UINT32 hexColor, float opacity)
 	this->m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
 }
 
-void UIComponent::beginFrame()
-{
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-}
-
-void UIComponent::endFrame()
-{
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
-}
-
 void UIComponent::onEvent(const Event* e)
 {
 	EventID id = e->getID();
@@ -36,12 +26,11 @@ void UIComponent::onEvent(const Event* e)
 	}
 }
 
+// Creates a basic brush, color doesn't matter as it will be written over
 UIComponent::UIComponent() noexcept
 {
 	this->createBrush(0xffffff, 0.5f);
 
 	m_windowWidth = 0u;
 	m_windowHeight = 0u;
-	m_mouseX = 0u;
-	m_mouseY = 0u;
 }

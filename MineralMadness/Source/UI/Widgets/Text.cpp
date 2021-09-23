@@ -1,12 +1,12 @@
 #include "pch.h"
 #include "Text.h"
 
-Text::Text() noexcept
-{
-	m_text = L"Text Holder";
-	m_color = 0xffffff;
-	m_opacity = 1.0f;
-}
+//Text::Text() noexcept
+//{
+//	m_text = L"Text Holder";
+//	m_color = 0xffffff;
+//	m_opacity = 1.0f;
+//}
 
 Text::Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text) noexcept
 {
@@ -17,8 +17,6 @@ Text::Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring
 	m_opacity = 1.0f;
 }
 
-// For changing the text,
-// useful in case you wanted to change the text after interacting with something.
 void Text::changeText(std::wstring text)
 {
 	this->m_text = text;
@@ -40,8 +38,6 @@ void Text::changeFormat(IDWriteTextFormat* format)
 	m_format = format;
 }
 
-// Sometimes it is good to be able to get the textBox,
-// in case you want to create objects relative to it.
 D2D1_RECT_F Text::getPosition() const
 {
 	return m_position;
@@ -54,10 +50,8 @@ void Text::update()
 
 }
 
-// To render works by first setting the color and opacity,
+// The render works by first setting the color and opacity.
 // Then the text object needs to know the position, format and length before it can render.
-// Important to note is that everything is bound to the renderTarget using pointers.
-// This will later allow reusing of pointers!
 void Text::render()
 {
 	this->updateBrush(m_color, m_opacity);
@@ -70,8 +64,9 @@ void Text::render()
 	);
 }
 
-//-------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------
 
+// This function fetches a collection of all fonts that are installed on the system.
 void TextFormat::fetchSystemfonts()
 {
 	HRESULT check = m_textFactory->GetSystemFontCollection(&m_fontCollection, false);
@@ -126,7 +121,7 @@ std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
 	GetCurrentDirectory(MAX_PATH, NPath);
 	FilePath.append(NPath);
 
-	//Get font file
+	//Get provided font file
 	FilePath.append(L"\\Source\\UI\\Fonts\\");
 	FilePath.append(fontFile);
 

@@ -233,8 +233,6 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 	{
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
 	}
-
-	//TODO: DO NOT FORGET TO RELEASE THE SURFACE WE NO LONGER NEED
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const

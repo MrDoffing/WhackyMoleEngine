@@ -92,7 +92,8 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		DirectX::SimpleMath::Vector3 norm;
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		VertexData vertexData;
-
+		
+		m_mutex.lock();
 		for (int ip = 0; ip < 3; ip++)
 		{
 			vertexData.position = tri[ip];
@@ -100,6 +101,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 			m_vertexBuffer.push_back(vertexData);
 		}
+		m_mutex.unlock();
 	}
 }
 
@@ -116,8 +118,6 @@ void MarchingCube::fillPipelineInstances()
 
 void MarchingCube::_draw(const float4x4& matrix)
 {
-	//runMarchingCubes(); // only runs if data has changed
-
 	updateMatrixBuffer(matrix);
 	for (size_t i = 0; i < m_pipelineInstances.size(); i++)
 	{
@@ -169,8 +169,6 @@ void MarchingCube::runMarchingCubes()
 	//		m_vertexBuffer[i].position.z -= 0.5f;
 	//	}
 	//}
-
-
 
 	m_vertexBuffer.updateBuffer();
 	fillPipelineInstances();
