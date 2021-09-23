@@ -5,16 +5,20 @@
 class StartUIState : public StateItem
 {
 private:
-	TextFormat m_textFormat;
+	// UI examples to showcase how they work
+	std::unique_ptr<TextFormat> m_textFormat;
+	std::unique_ptr<TextFormat> m_formatSliderExample;
 
-	Image m_doge;
-	Button m_backButton;
-	Checkbox m_checkbox1;
-	Checkbox m_checkbox2;
-	Text m_textX;
-	Text m_textY;
+	std::unique_ptr<Image> m_doge;
+	std::unique_ptr<Button> m_backButton;
+	std::unique_ptr<Checkbox> m_checkbox1;
+	std::unique_ptr<Checkbox> m_checkbox2;
+	std::unique_ptr<Slider> m_sliderExample;
+	std::unique_ptr<Text> m_textX;
+	std::unique_ptr<Text> m_textY;
+	//std::unique_ptr<DropDownSelection> m_dropDownExample;
 
-	Text m_dogeText[5];
+	std::unique_ptr<Text> m_dogeText[5];
 
 public:
 	StartUIState();

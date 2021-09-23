@@ -9,22 +9,10 @@ PlayState::PlayState() : StateItem("PlayState")
 
 void PlayState::init()
 {
-	m_textFormat = TextFormat(L"Comic Sans MS", L"", 20.0f);
-	m_menuButton = Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat.GetFormat(), L"MENU", 10.0f);
 	// All UI has to be constructed, this is an example for how they all get created.
 	// They can all still be fully customized afterwards using their own functions.
-	m_formatExample = std::unique_ptr<TextFormat>(new TextFormat(L"Comic Sans MS", L"", 20.0f));
-
-	m_textExample = std::unique_ptr<Text>(new Text(D2D1::RectF(500.0f, 100.0f, 800.0f, 150.0f), m_formatExample->GetFormat(), L"Hello I am a text object"));
-	m_imageExample = std::unique_ptr<Image>(new Image(D2D1::RectF(700.0f, 300.0f, 1000.0f, 600.0f), L"Doge.png"));
-	m_buttonExample = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_formatExample->GetFormat(), L"BUTTON", 10.0f));
-	m_checkboxExample = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(600.0f, 600.0f, 625.0f, 625.0f), m_formatExample->GetFormat(), L"CHECKBOX", 200.0f));
-
-	m_formatSliderExample = std::unique_ptr<TextFormat>(new TextFormat(L"Comic Sans MS", L"", 11.0f));
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(800.0f, 200.0f, 1000.0f, 215.0f), m_formatExample->GetFormat(), m_formatSliderExample->GetFormat(), L"SLIDER", 200.0f));
-
-	m_textX = std::unique_ptr<Text>(new Text(D2D1::RectF(10.0f, 150.0f, 100.0f, 100.0f), m_formatExample->GetFormat(), L""));
-	m_textY = std::unique_ptr<Text>(new Text(D2D1::RectF(10.0f, 300.0f, 100.0f, 250.0f), m_formatExample->GetFormat(), L""));
+	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Comic Sans MS", L"", 20.0f));;
+	m_menuButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"BUTTON", 10.0f));
 }
 
 void PlayState::update(double dt)
@@ -39,7 +27,7 @@ void PlayState::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 
-	if (m_menuButton.checkMouseClick())
+	if (m_menuButton->checkMouseClick())
 	{
 		push<MenuState>();
 	}
@@ -57,7 +45,7 @@ void PlayState::drawUI()
 	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	m_menuButton.render();
+	m_menuButton->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
