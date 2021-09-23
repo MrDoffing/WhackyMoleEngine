@@ -42,6 +42,14 @@
 #include <wrl.h>
 #include <WRL/client.h>
 
+// FBX Lib
+#pragma warning( push )
+#pragma warning( disable : 26495 )
+#pragma warning( disable : 26451 )
+#include <fbxsdk.h>
+#pragma warning( pop )
+#pragma comment(lib, "FBXLib/libfbxsdk.lib") // Link Lib
+
 #pragma comment(lib, "d2d1")
 #pragma comment(lib, "dxgi.lib")
 #pragma comment(lib, "Dwrite")

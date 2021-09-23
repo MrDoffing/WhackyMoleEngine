@@ -72,38 +72,40 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\UI\TabSystem;$(SolutionDir)MineralMadness\Source\UI\TabSystem\TabStates;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\ThreadPool;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\UI\TabSystem;$(SolutionDir)MineralMadness\Source\UI\TabSystem\TabStates;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility\FbxLoader;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics\Geometry;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\UI\TabSystem;$(SolutionDir)MineralMadness\Source\UI\TabSystem\TabStates;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\ThreadPool;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\UI\TabSystem;$(SolutionDir)MineralMadness\Source\UI\TabSystem\TabStates;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility\FbxLoader;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics\Geometry;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\UI\TabSystem;$(SolutionDir)MineralMadness\Source\UI\TabSystem\TabStates;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\ThreadPool;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source\FBX_SDK;$(SolutionDir)MineralMadness\Source</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\UI\TabSystem;$(SolutionDir)MineralMadness\Source\UI\TabSystem\TabStates;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility\FbxLoader;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics\Geometry;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
     <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\UI\TabSystem;$(SolutionDir)MineralMadness\Source\UI\TabSystem\TabStates;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\ThreadPool;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source\FBX_SDK;$(SolutionDir)MineralMadness\Source</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)MineralMadness\Source\Utility\IO;$(SolutionDir)MineralMadness\Source\UI;$(SolutionDir)MineralMadness\Source\UI\TabSystem;$(SolutionDir)MineralMadness\Source\UI\TabSystem\TabStates;$(SolutionDir)MineralMadness\Source\Utility\Profiler;$(SolutionDir)MineralMadness\Source\Utility\ErrorLogger;$(SolutionDir)MineralMadness\Source\Utility\Event;$(SolutionDir)MineralMadness\Source\Utility\Timer;$(SolutionDir)MineralMadness\Source\Utility\Culling;$(SolutionDir)MineralMadness\Source\Utility\FbxLoader;$(SolutionDir)MineralMadness\Source\Utility;$(SolutionDir)MineralMadness\Source\GameObject;$(SolutionDir)MineralMadness\Source\Audio;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\Graphics\Shaders;$(SolutionDir)MineralMadness\Source\Graphics\Geometry;$(SolutionDir)MineralMadness\Source\Graphics;$(SolutionDir)MineralMadness\Source\Terrain;$(SolutionDir)MineralMadness\Source\StateStack\States;$(SolutionDir)MineralMadness\Source\StateStack;$(SolutionDir)MineralMadness\Source\Scene;$(SolutionDir)MineralMadness\Source\Camera;$(SolutionDir)MineralMadness\Source;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>SFML_STATIC;WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions);SFML_STATIC</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
-      <AdditionalIncludeDirectories>$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)MineralMadness\Source\FBX_SDK\2020.2\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib</AdditionalLibraryDirectories>
-      <AdditionalDependencies>winmm.lib;sfml-system-s-d.lib;ws2_32.lib;sfml-network-s-d.lib</AdditionalDependencies>
+      <AdditionalDependencies>FBXLib\libfbxsdk.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)MineralMadness\FBXLib\</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -112,39 +114,43 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>SFML_STATIC;WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
-      <AdditionalIncludeDirectories>$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)MineralMadness\Source\FBX_SDK\2020.2\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib</AdditionalLibraryDirectories>
-      <AdditionalDependencies>winmm.lib;sfml-system-s.lib;ws2_32.lib;sfml-network-s.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>FBXLib\libfbxsdk.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)MineralMadness\FBXLib\</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>SFML_STATIC;_DEBUG;_WINDOWS;%(PreprocessorDefinitions);SFML_STATIC</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(SolutionDir)packages\FBX_SDK\2020.2\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
-      <AdditionalIncludeDirectories>$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)MineralMadness\Source\FBX_SDK\2020.2\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib</AdditionalLibraryDirectories>
-      <AdditionalDependencies>winmm.lib;sfml-system-s-d.lib;ws2_32.lib;sfml-network-s-d.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)MineralMadness\FBXLib\</AdditionalLibraryDirectories>
+      <AdditionalDependencies>FBXLib\libfbxsdk.lib</AdditionalDependencies>
     </Link>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -152,8 +158,9 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>SFML_STATIC;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(SolutionDir)MineralMadness\Source\FBX_SDK\2020.2\include</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
@@ -164,8 +171,8 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib</AdditionalLibraryDirectories>
-      <AdditionalDependencies>winmm.lib;sfml-system-s.lib;ws2_32.lib;sfml-network-s.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)MineralMadness\FBXLib\</AdditionalLibraryDirectories>
+      <AdditionalDependencies>FBXLib\libfbxsdk.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -200,6 +207,7 @@
     <ClCompile Include="Source\GameObject\Identifier.cpp" />
     <ClCompile Include="Source\GameObject\Transformation.cpp" />
     <ClCompile Include="Source\Graphics\D3DGame.cpp" />
+    <ClCompile Include="Source\Graphics\Geometry\Mesh.cpp" />
     <ClCompile Include="Source\Graphics\Graphics.cpp" />
     <ClCompile Include="Source\Graphics\PipelineState.cpp" />
     <ClCompile Include="Source\Graphics\ShaderSet.cpp" />
@@ -370,6 +378,7 @@
     <ClCompile Include="Source\Utility\Event\Event.cpp" />
     <ClCompile Include="Source\Utility\Event\EventListener.cpp" />
     <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
+    <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
     <ClCompile Include="Source\Utility\IO\Controls.cpp" />
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="Source\Utility\Network\Client.cpp" />
@@ -381,6 +390,8 @@
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />
+    <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h" />
     <ClInclude Include="Source\Camera\Camera.h" />
     <ClInclude Include="Source\Graphics\Light.h" />
     <ClInclude Include="Source\Scene\Scene.h" />
@@ -462,6 +473,7 @@
     <ClInclude Include="Source\_UIWidgets.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="FBXLib\libfbxsdk.dll" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
@@ -486,6 +498,16 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Model.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
@@ -525,6 +547,16 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_Model.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
@@ -535,6 +567,9 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="FBXLib\libfbxsdk.lib" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Source\UI\Images\Doge.png" />
