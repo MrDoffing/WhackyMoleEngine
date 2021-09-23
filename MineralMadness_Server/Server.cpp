@@ -331,7 +331,6 @@ void Server::receiveMessage()
 			//Receive the packet
 			sf::Packet incomingPacket;
 			ClientToServerMessage csm;
-			uint8_t iLobby = NULL;
 			sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
 
 			switch (status)
@@ -341,13 +340,7 @@ void Server::receiveMessage()
 				//Peek and push to correct lobby
 				incomingPacket >> csm;
 
-
-				//Save where the packet came from
-				//csm.clientId = (unsigned int)i;
-
-				iLobby = csm.iLobby;
-
-				if (iLobby == UINT8_MAX)
+				if (csm.iLobby == UINT8_MAX)
 				{
 					m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
 				}
@@ -355,7 +348,7 @@ void Server::receiveMessage()
 				{
 					for (size_t i = 0; i < m_lobbys.size(); i++)
 					{
-						if (m_lobbys.at(i)->GetID() == iLobby)
+						if (m_lobbys.at(i)->GetID() == csm.iLobby)
 						{
 							m_lobbys.at(i)->pushBackPacket(csm);
 							break;
@@ -370,7 +363,7 @@ void Server::receiveMessage()
 				std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
 				break;
 			case sf::Socket::Disconnected:
-				std::cout << "Client " << i << "disconnected" << std::endl;
+				std::cout << "Client " << i << " disconnected" << std::endl;
 				m_clients.at(i).cSocket->disconnect();
 				m_clients.erase(m_clients.begin() + i);
 				break;
