@@ -15,7 +15,7 @@ public:
 	struct Material
 	{
 		DirectX::XMFLOAT4 color;
-		DirectX::XMFLOAT3 specular;
+		DirectX::XMFLOAT4 specular;
 	};
 
 private: 
@@ -25,11 +25,11 @@ private:
 	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
 	VertexBuffer<Vertex> m_vertexBuffer;
 
-	std::vector<DirectX::XMFLOAT4> m_materials;
-	VertexBuffer<DirectX::XMFLOAT4> m_materialsVertexBuffer;
+	//std::vector<DirectX::XMFLOAT4> m_materials;
+	//VertexBuffer<DirectX::XMFLOAT4> m_materialsVertexBuffer;
 
-	/*std::vector<Material> m_materials;
-	VertexBuffer<Material> m_materialsVertexBuffer;*/
+	std::vector<Material> m_materials;
+	VertexBuffer<Material> m_materialsVertexBuffer;
 
 
 public: 
@@ -40,10 +40,10 @@ public:
 	void setVertices(std::vector<Vertex> newVertices);
 	std::vector<Vertex> getVertices();
 
-	void setMatertial(DirectX::XMFLOAT4 material);
-	std::vector<DirectX::XMFLOAT4> getMaterials();
+	void setMatertial(XMMesh::Material material);
+	std::vector<Material> getMaterials();
 
-	void setSpecular(DirectX::XMFLOAT3 specular);
+
 
 	void fillPipelineInstances();
 	std::shared_ptr<PipelineInstance>  getPipelineInstance(int i);

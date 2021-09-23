@@ -59,6 +59,7 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 	{
 		//----------------- Variables ------------------------------------------------------------------------
 		XMMesh::Vertex currentVertex;
+		XMMesh::Material currentMaterial;
 		fbxsdk::FbxVector4* positionsVector;
 		fbxsdk::FbxGeometryElementNormal* elementNormal;
 		fbxsdk::FbxGeometryElementUV* elementUV;
@@ -116,25 +117,21 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
 			{
 				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
-				XMMesh->setMatertial(DirectX::XMFLOAT4(color[0], color[1], color[2], 1));
-
+				currentMaterial.color = DirectX::XMFLOAT4(color[0], color[1], color[2], 1);
+				
 				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
+ 				currentMaterial.specular = DirectX::XMFLOAT4(specular[0], specular[1], specular[2], 1);
+
+				XMMesh->setMatertial(currentMaterial);
 			}
 			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
 			{
 				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
-				XMMesh->setMatertial(DirectX::XMFLOAT4(color[0], color[1], color[2], 1));
+				currentMaterial.color = DirectX::XMFLOAT4(color[0], color[1], color[2], 1);
+				currentMaterial.specular = DirectX::XMFLOAT4(0,0,0,1);//What value to put?
+				XMMesh->setMatertial(currentMaterial);
 			}
 		}	
-
-
-		//Set material color per vertex
-		for (int i = 0; i < nrOfPolygons; i++)
-		{
-
-			
-		}
-
 	}
 
 	//Recursion keep searching the children

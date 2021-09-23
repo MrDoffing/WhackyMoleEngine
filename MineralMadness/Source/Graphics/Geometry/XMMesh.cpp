@@ -26,21 +26,15 @@ std::vector<XMMesh::Vertex> XMMesh::getVertices()	// maybe broken
 	return m_vertexBuffer;
 }
 
-void XMMesh::setMatertial(DirectX::XMFLOAT4 newMaterial)
+void XMMesh::setMatertial(XMMesh::Material newMaterial)
 {
 	m_materials.push_back(newMaterial);
 	m_materialsVertexBuffer.push_back(newMaterial);
 }
-
-std::vector<DirectX::XMFLOAT4> XMMesh::getMaterials()
+std::vector<XMMesh::Material> XMMesh::getMaterials()
 {
 	return m_materials;
 }
-
-//void XMMesh::setSpecular(DirectX::XMFLOAT3 newSpecular)
-//{
-//	m_materials.back().specular = 
-//}
 
 void XMMesh::fillPipelineInstances()
 {

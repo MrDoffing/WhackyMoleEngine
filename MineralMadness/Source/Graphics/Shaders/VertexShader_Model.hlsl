@@ -8,8 +8,8 @@ struct input
 struct materialColor
 {
     float4 color : COLOR; 
+    float4 specular: SPECULAR;
 };
-
 
 struct v2p
 {
@@ -18,6 +18,7 @@ struct v2p
     float2 uv: TEXCOORD;
     float4 normal : NORMAL;
     float4 color : COLOR;
+    float4 specular : SPECULAR;
 };
 
 cbuffer matrixBuffer : register(b0)
@@ -42,5 +43,7 @@ v2p main(input ip, materialColor mc)
     output.normal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix);
     output.normal = normalize(output.normal);
     output.color = mc.color;
+    output.specular = mc.specular;
+
     return output;
 }
