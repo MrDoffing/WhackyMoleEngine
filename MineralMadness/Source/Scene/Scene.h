@@ -2,6 +2,7 @@
 #include "SimpleDirectX.h"
 #include "PipelineState.h"
 #include "MarchingCubeHandler.h"
+#include <GameObject.h>
 #include "Light.h"
 
 class Scene
@@ -9,6 +10,7 @@ class Scene
 public:
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
+	GameObject m_obj;
 
 	// super important
 	struct Slicer

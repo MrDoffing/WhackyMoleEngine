@@ -2,7 +2,6 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 #include "Profiler.h"
-#include "Events.h"
 
 Graphics Graphics::m_this;
 
@@ -24,6 +23,9 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+	#if defined(DEBUG) || defined(_DEBUG)
+		//flags |= D3D11_CREATE_DEVICE_DEBUG;
+	#endif
 
 	// create a device, device context and swap chain using the information in the scd struct
 	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
@@ -48,6 +50,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
+
 	createDepthStencilStates();
 
 	// set viewport
@@ -165,6 +169,21 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 	return getInstance()->m_deviceContext.Get();
 }
 
+ID2D1RenderTarget* Graphics::get2DRenderTarget()
+{
+	return getInstance()->m_2DrenderTarget.Get();
+}
+
+ID2D1Factory* Graphics::get2Dfactory()
+{
+	return getInstance()->m_2Dfactory.Get();
+}
+
+IDWriteFactory* Graphics::getTextFactory()
+{
+	return getInstance()->m_textFactory.Get();
+}
+
 bool Graphics::SetWindowStyle_Borderless(HWND handle)
 {
 	LONG_PTR ret = SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_VISIBLE);
@@ -214,11 +233,6 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 	{
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
 	}
-
-	//Send out as an event for the 2D renderer
-	Delegate2DRenderTargetEvent event;
-	event.m_2DrenderTarget = m_2DrenderTarget;
-	event.dispatch();
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
@@ -401,6 +415,8 @@ void Graphics::resize(UINT width, UINT height)
 	m_deviceContext->OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
 	m_backbufferRTV.Reset();
 	m_depthBufferDSV.Reset();
+	m_2DrenderTarget.Reset();
+	m_pSurface.Reset();
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
 
 	// 2. Resize the existing swapchain
@@ -409,8 +425,7 @@ void Graphics::resize(UINT width, UINT height)
 	if (FAILED(hr_gd))
 		ErrorLogger::logError("(Graphics::resize) Failed getting swapChain description", hr_gd);
 
-	HRESULT hr = m_swapChain->ResizeBuffers(
-		2, width, height, sc_desc.BufferDesc.Format, NULL);
+	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.BufferDesc.Format, NULL);
 	if (FAILED(hr))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapchain buffers", hr);
 
@@ -426,7 +441,7 @@ void Graphics::resize(UINT width, UINT height)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	//create2DRenderTarget(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
 
 	// mark pipeline states to be updated
 	m_updatePipelineStates = true;
@@ -484,6 +499,7 @@ void Graphics::initilize(HWND handle)
 {
 	m_handlePtr = handle;
 
+	create2DFactory();
 	createDirect3DContext(handle);
 
 	initImGui(handle);
@@ -491,7 +507,7 @@ void Graphics::initilize(HWND handle)
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 
-	create2DFactory();
+	createTextFactory();
 	createResources();
 }
 
@@ -584,15 +600,51 @@ void Graphics::createShaders()
 		1);
 
 
+	// MarchingCubes Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_MarchingCubes[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-	{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
 	};
 
-	// MarchingCubes Material
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
 		L"VertexShader_MarchingCube.hlsl", nullptr, L"PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
 		2);
+
+	// Model Material
+	D3D11_INPUT_ELEMENT_DESC inputLayout_Model[] = {
+		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+
+	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
+		L"VertexShader_Model.hlsl", nullptr, L"PixelShader_Model.hlsl", inputLayout_Model,
+		5);
+
+	/* EXAMPLE ON ADDING SHADERS */
+	//D3D11_INPUT_ELEMENT_DESC inputLayout_vertex[] = {
+	//	{
+	//		"Position",					 // "semantic" name in shader
+	//		0,							 // "semantic" index (not used)
+	//		DXGI_FORMAT_R32G32B32_FLOAT, // size of ONE element (3 floats)
+	//		0,							 // input slot
+	//		0,							 // offset of first element
+	//		D3D11_INPUT_PER_VERTEX_DATA, // specify data PER vertex
+	//		0							 // used for INSTANCING (ignore)
+	//	},
+	//	{ "TexCoordinate", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	//	{ "Normal", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	//};
+
+	//// Model Material
+	//m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
+	//	L"VertexShader_model_onlyMesh.hlsl", nullptr, L"PixelShader_model.hlsl", inputLayout_vertex,
+	//	3);
+	//// General Vertex Shadow
+	//m_shaderCollection[PipelineStateIdentifier::State_Shadow].createShaders(
+	//	L"VertexShader_shadow.hlsl", nullptr, nullptr, inputLayout_vertex, 3);
 }
 
 void Graphics::updatePipelineStates()
@@ -653,6 +705,71 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
+
+	// Model State
+	id = PipelineStateIdentifier::State_Model;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->clearRenderTargetViews();
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+
+	//// Model Material
+	//id = PipelineStateIdentifier::State_Model;
+	//state = &m_pipelineStates[id];
+	//{
+	//	// Render View
+	//	state->setRenderTargetView(Graphics::getInstance()->getRenderTargetView());
+	//	// Depth View
+	//	state->setDepthStencilView(Graphics::getInstance()->getDepthStencilView());
+	//	// Viewport
+	//	state->setViewport(Graphics::getInstance()->getDefaultViewport());
+	//	// States
+	//	state->m_blendStateResource.blendState = m_commonStates->Opaque();
+	//	state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+	//	state->m_depthState = m_commonStates->DepthDefault();
+	//	// Setup shadows
+	//	Graphics::getInstance()->getShadowMapper()->bind_shadowRendering(*state);
+	//	// Camera
+	//	SceneManager::getScene()->m_camera.bind(*state);
+	//	// Light
+	//	SceneManager::getScene()->m_skyBox.bind(*state);
+	//	// Shader
+	//	state->setShader(m_shaderCollection[id]);
+	//	// Topology
+	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	//}
+	//// Model Shadow
+	//id = PipelineStateIdentifier::State_Shadow;
+	//state = &m_pipelineStates[id];
+	//{
+	//	// Shadow setup (Viewport & DepthView & Constant Buffer)
+	//	Renderer::getInstance()->getShadowMapper()->bind_depthRendering(*state);
+	//	// Shader
+	//	state->setShader(m_shaderCollection[id]);
+	//	// Topology
+	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	//}
 }
 
 void Graphics::setActiveCamera(size_t idx)
@@ -923,11 +1040,15 @@ void Graphics::create2DFactory()
 	{
 		ErrorLogger::logError("(Graphics::create2DFactory) Failed creating the 2D factory!\n", check);
 	}
+}
 
-	//Send out as an event for the 2D renderer
-	Delegate2DFactoryEvent event;
-	event.m_2Dfactory = m_2Dfactory;
-	event.dispatch();
+void Graphics::createTextFactory()
+{
+	HRESULT check = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::createTextFactory) Failed creating the text factory!\n", check);
+	}
 }
 
 std::string Graphics::toString(DeferredResource dr)

@@ -79,6 +79,7 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
 	Graphics::getInstance()->initilize(m_hMainWnd);
+
 }
 
 int D3DGame::run()
@@ -88,6 +89,8 @@ int D3DGame::run()
 	m_timer.reset();
 
 	m_stateStack.push<PlayState>();
+
+	
 
 	while (msg.message != WM_QUIT)
 	{

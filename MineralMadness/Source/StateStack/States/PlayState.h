@@ -1,5 +1,6 @@
 #pragma once
 #include "StateItem.h"
+#include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
 
@@ -9,8 +10,8 @@ private:
 	SceneManager m_sceneManager;
 
 	// UI examples to showcase how they work
-	// Text m_textExample;
-	// TextFormat m_formatExample;
+	std::unique_ptr<TextFormat> m_textFormat;
+	std::unique_ptr<Button> m_menuButton;
 public:
 	PlayState();
 
