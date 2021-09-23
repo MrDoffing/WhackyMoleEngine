@@ -40,7 +40,7 @@ Scene::Scene()
 	m_mc.runAllMarchingCubes();
 
 	m_mc.destroySphere(float3(0,0,0), 10);
-	m_mc.runQueuedMarchingCubes();
+	//m_mc.runQueuedMarchingCubes();
 
 	m_mc.move(float3(-0.3f, 0, 1));
 

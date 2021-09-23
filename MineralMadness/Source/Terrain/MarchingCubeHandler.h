@@ -47,7 +47,7 @@ public:
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[]);
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<float[]> sp);
 
-	// Generates data. Sizes will be per cube, so i total multiplied by 10 (nrCubes)
+	// Generates data. 
 	void generateData_sphere(int sizeX, int sizeY, int sizeZ);
 	void generateData_cheese(int sizeX, int sizeY, int sizeZ);
 
