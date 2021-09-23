@@ -1,5 +1,6 @@
 #pragma once
 #include "StateItem.h"
+#include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
 
@@ -9,16 +10,9 @@ private:
 	SceneManager m_sceneManager;
 
 	// UI examples to showcase how they work
-	TextFormat m_formatExample;
-	Text m_textExample;
-	Image m_imageExample;
-	Button m_buttonExample;
-	Checkbox m_checkboxExample;
-	//Slider m_sliderExample;
-	//DropDownSelection m_dropDownExample;
+	TextFormat m_textFormat;
+	Button m_menuButton;
 
-	Text m_textX;
-	Text m_textY;
 public:
 	PlayState();
 

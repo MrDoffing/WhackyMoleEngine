@@ -71,6 +71,8 @@ bool Slider::checkMouseHold()
 	{
 		updateFilled();
 	}
+
+	return false;
 }
 
 void Slider::changeBaseColor(UINT32 sliderHexColor, float sliderOpacity, UINT32 textHexColor, float textOpacity)
