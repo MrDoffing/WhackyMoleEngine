@@ -37,14 +37,29 @@ void Lobby::sendSnapShot()
 
 	//Send the snapshot to every player
 	sf::Packet packet;
-	packet << chatString;
-	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	if (packet << chatString)
 	{
-		sf::Socket::Status status;
-		status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
-		if (status != sf::Socket::Status::Done)
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			std::cout << "Error sending snapshot to player " << m_lobbyPlayers->at(i)->GetName() << " (" << m_lobbyPlayers->at(i)->GetId() << ")" << std::endl;
+			sf::Socket::Status status;
+			status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
+			switch (status)
+			{
+			case sf::Socket::Done:
+				break;
+			case sf::Socket::NotReady:
+				break;
+			case sf::Socket::Partial:
+				break;
+			case sf::Socket::Disconnected:
+				m_lobbyPlayers->at(i)->GetSocket()->disconnect();
+				m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+				break;
+			case sf::Socket::Error:
+				break;
+			default:
+				break;
+			}
 		}
 	}
 }
