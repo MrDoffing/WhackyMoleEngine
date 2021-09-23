@@ -1,0 +1,21 @@
+#pragma once
+#include "StateItem.h"
+#include "StateStack.h"
+
+class MenuState : public StateItem
+{
+private:
+	StateStack m_stateStack = StateStack("UI");
+
+public:
+	MenuState();
+
+	void init() override;
+	void update(double dt) override;
+	void draw() override;
+	void drawUI() override;
+	void play() override;
+	void pause() override;
+	void restart() override;
+};
+

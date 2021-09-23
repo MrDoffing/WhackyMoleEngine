@@ -3,6 +3,7 @@
 // This is the pch file, everything that does not get edited often goes here.
 // Therefore most libraries will be put here, currently it is sorted in alphabetical order.
 
+#include <atomic>
 #include <Audio.h>
 #include <codecvt>
 #include <condition_variable>
@@ -32,11 +33,13 @@
 #include <vector>
 #include <wincodec.h>
 #include <Windows.h>
+#include <windowsx.h>
 #include <wrl.h>
 #include <WRL/client.h>
 
 #pragma comment(lib, "d2d1")
 #pragma comment(lib, "dxgi.lib")
+#pragma comment(lib, "Dwrite")
 
 #include "_SimpleMath.h"
 /*
