@@ -439,7 +439,7 @@ void Server::receiveMessage(Client client)
 		case sf::Socket::Disconnected:
 			std::cout << "Client " << client.clientId << " disconnected" << std::endl;
 			client.cSocket->disconnect();
-			//m_clients.erase(client); //TODO!
+			removeClient(client.clientId);
 			break;
 		case sf::Socket::Error:
 			std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
