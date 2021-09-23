@@ -118,8 +118,6 @@ void MarchingCube::fillPipelineInstances()
 
 void MarchingCube::_draw(const float4x4& matrix)
 {
-	//runMarchingCubes(); // only runs if data has changed
-
 	updateMatrixBuffer(matrix);
 	for (size_t i = 0; i < m_pipelineInstances.size(); i++)
 	{

@@ -261,7 +261,6 @@ void MarchingCubeHandler::generateData_sphere(int sizeX, int sizeY, int sizeZ)
 			}
 		}
 	}
-	//m_dataHasChanged = true;
 }
 
 void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
@@ -302,8 +301,6 @@ void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 		float strength = RandomFloat(m_sizeX * 0.01f, m_sizeX * 0.07f);;
 		destroySphere(float3(x, y, z), strength);
 	}
-
-	//m_dataHasChanged = true;
 }
 
 void MarchingCubeHandler::destroySphere(float3 pos, float radius)

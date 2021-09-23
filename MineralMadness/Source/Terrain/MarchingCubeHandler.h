@@ -5,10 +5,9 @@
 class MarchingCubeHandler: public DrawableObject
 {
 private:
-	static const int s_nrCubes = 2;
+	static const int s_nrCubes = 8;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 	std::vector<int3> m_marchingCubeQueue;
-
 
 	std::shared_ptr<float[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;
