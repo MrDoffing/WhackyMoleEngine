@@ -1,12 +1,9 @@
 #include "pch.h"
 #include "Profiler.h"
 #include "ErrorLogger.h"
+#include "IOHandler.h"
 
-//These includes are used to measure GPU usage. Might be improved later.
-#include <d3d11_4.h>
-#include <dxgi1_6.h>
-#include <psapi.h>
-#pragma comment(lib, "dxgi.lib")
+//Include the NvAPI for GPU usage measurements. Might be better ways to do this.
 #pragma comment(lib, "Source/Utility/Profiler/nvapi64.lib")
 
 Profiler Profiler::m_this;
@@ -26,7 +23,6 @@ void Profiler::stop()
 	}
 	Recording rec = m_this.m_queue.back().record(m_this.m_frequency);
 	m_this.m_queue.pop_back();
-
 	std::vector<std::string> path = m_this.getPathFromQueue();
 	m_this.m_collection.add(path, rec);
 }
@@ -44,7 +40,7 @@ Profiler::Profiler()
 	m_fpsBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
 	m_fpsMinBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
 	m_fpsMaxBuffer = std::shared_ptr<ScrollingBuffer>(new ScrollingBuffer(int(30.0 / FAST_TIME_REFRESH)));
-	
+
 	m_vramBuffer->addPoint(0, 0);
 	m_ramPageBuffer->addPoint(0, 0);
 	m_ramUsageBuffer->addPoint(0, 0);
@@ -54,7 +50,7 @@ Profiler::Profiler()
 	m_fpsMinBuffer->addPoint(0, 0);
 	m_fpsMaxBuffer->addPoint(0, 0);
 
-	//Borrowed code to measure CPU usage. Will be refined later.
+	//Get initial values for CPU usage measurements
 	SYSTEM_INFO sysInfo;
 	FILETIME ftime, fsys, fuser;
 	GetSystemInfo(&sysInfo);
@@ -65,6 +61,21 @@ Profiler::Profiler()
 	GetProcessTimes(m_currentProcess, &ftime, &ftime, &fsys, &fuser);
 	memcpy(&m_lastSysCPU, &fsys, sizeof(FILETIME));
 	memcpy(&m_lastUserCPU, &fuser, sizeof(FILETIME));
+
+	//Create IDXGI adapter for VRAM measurements
+	std::shared_ptr<IDXGIFactory> dxgifactory;
+	std::shared_ptr<IDXGIAdapter> dxgiAdapter;
+	if (SUCCEEDED(CreateDXGIFactory(__uuidof(IDXGIFactory),
+		reinterpret_cast<void**>(&dxgifactory))))
+	{
+		if (SUCCEEDED(dxgifactory->EnumAdapters(0, reinterpret_cast<IDXGIAdapter**>(&dxgiAdapter))))
+		{
+			if (FAILED(dxgiAdapter->QueryInterface(__uuidof(IDXGIAdapter4), (void**)&m_idxgiAdapter)))
+			{
+				ErrorLogger::logError("Failed to create adapter for VRAM logging");
+			}
+		}
+	}
 }
 
 void Profiler::imgui_profile()
@@ -96,6 +107,7 @@ void Profiler::plotMemory(float timeShown)
 {
 	//Figure out plot limits
 	static float yLimResult = 0.0f;
+	double timeLimit = m_time - timeShown;
 
 	if (m_fastRefreshTimer == 0.0)
 	{
@@ -103,23 +115,23 @@ void Profiler::plotMemory(float timeShown)
 
 		for (int i = 0; i < m_vramBuffer->m_data.size(); i++)
 		{
-			if (m_vramBuffer->m_data[i].x > m_time - timeShown)
+			if (m_vramBuffer->m_data[i].x > timeLimit)
 				yLim = max(yLim, m_vramBuffer->m_data[i].y);
 		}
 		for (int i = 0; i < m_ramPageBuffer->m_data.size(); i++)
 		{
-			if (m_ramPageBuffer->m_data[i].x > m_time - timeShown)
+			if (m_ramPageBuffer->m_data[i].x > timeLimit)
 				yLim = max(yLim, m_ramPageBuffer->m_data[i].y);
 		}
 		for (int i = 0; i < m_ramUsageBuffer->m_data.size(); i++)
 		{
-			if (m_ramUsageBuffer->m_data[i].x > m_time - timeShown)
+			if (m_ramUsageBuffer->m_data[i].x > timeLimit)
 				yLim = max(yLim, m_ramUsageBuffer->m_data[i].y);
 		}
-		yLimResult = yLim + 50.0f;
+		yLimResult = yLim * 1.1f;
 	}
 
-	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsX(timeLimit, m_time, ImGuiCond_Always);
 	ImPlot::SetNextPlotLimitsY(0, yLimResult, ImGuiCond_Always);
 
 	//Draw plot
@@ -135,7 +147,7 @@ void Profiler::plotMemory(float timeShown)
 void Profiler::plotCpuAndGpu(float timeShown)
 {
 	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
-	ImPlot::SetNextPlotLimitsY(0, 100, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsY(0, 101, ImGuiCond_Always);
 
 	if (ImPlot::BeginPlot("CPU and GPU Usage", "Time (s)", "Usage (%)", ImVec2(-1, 200)))
 	{
@@ -150,6 +162,7 @@ void Profiler::plotFps(float timeShown)
 	//Figure out plot limits
 	static float yLimMax = 0.0f;
 	static float yLimMin = 0.0f;
+	double timeLimit = m_time - timeShown;
 
 	if (m_fastRefreshTimer == 0.0)
 	{
@@ -158,19 +171,19 @@ void Profiler::plotFps(float timeShown)
 
 		for (int i = 0; i < m_fpsMinBuffer->m_data.size(); i++)
 		{
-			if (m_fpsMinBuffer->m_data[i].x > m_time - timeShown)
+			if (m_fpsMinBuffer->m_data[i].x > timeLimit)
 				yMin = min(yMin, m_fpsMinBuffer->m_data[i].y);
 		}
 		for (int i = 0; i < m_fpsMaxBuffer->m_data.size(); i++)
 		{
-			if (m_fpsMaxBuffer->m_data[i].x > m_time - timeShown)
+			if (m_fpsMaxBuffer->m_data[i].x > timeLimit)
 				yMax = max(yMax, m_fpsMaxBuffer->m_data[i].y);
 		}
 		yLimMax = yMax * 1.1f;
 		yLimMin = yMin * 0.9f;
 	}
 
-	ImPlot::SetNextPlotLimitsX(m_time - timeShown, m_time, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsX(timeLimit, m_time, ImGuiCond_Always);
 	ImPlot::SetNextPlotLimitsY(yLimMin, yLimMax, ImGuiCond_Always);
 
 	//Draw plot
@@ -241,11 +254,16 @@ void Profiler::update(double dt)
 		updateGpuUsage();
 		m_gpuUsageBuffer->addPoint((float)m_time, m_gpuUsage);
 
-		m_dtMin = 100000.0;
-		m_dtMax = 0.0;
+		//Reset variables
+		m_dtMin = 1000.0;
+		m_dtMax = 0.0001;
 		m_fastNumberOfFrames = 0;
 		m_fastRefreshTimer = 0.0;
 	}
+
+	//Press R to save benchmark run to a csv file
+	if (IO::get()->keyPressed(DirectX::Keyboard::R))
+		saveBenchmark();
 }
 
 void Profiler::updateRamUsage()
@@ -258,39 +276,15 @@ void Profiler::updateRamUsage()
 	}
 }
 
-//From Canvas example. Might be possible to simplify and optimize.
 void Profiler::updateVramUsage()
 {
-	IDXGIFactory* dxgifactory = nullptr;
-	HRESULT ret_code = ::CreateDXGIFactory(
-		__uuidof(IDXGIFactory),
-		reinterpret_cast<void**>(&dxgifactory));
-
-	if (SUCCEEDED(ret_code))
+	DXGI_QUERY_VIDEO_MEMORY_INFO info;
+	if (SUCCEEDED(m_idxgiAdapter->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info)))
 	{
-		IDXGIAdapter* dxgiAdapter = nullptr;
-
-		if (SUCCEEDED(dxgifactory->EnumAdapters(0, &dxgiAdapter)))
-		{
-			IDXGIAdapter4* dxgiAdapter4 = NULL;
-			if (SUCCEEDED(dxgiAdapter->QueryInterface(__uuidof(IDXGIAdapter4), (void**)&dxgiAdapter4)))
-			{
-				DXGI_QUERY_VIDEO_MEMORY_INFO info;
-
-				if (SUCCEEDED(dxgiAdapter4->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info)))
-				{
-					m_vramUsage = float(info.CurrentUsage / 1024.0 / 1024.0);
-				};
-
-				dxgiAdapter4->Release();
-			}
-			dxgiAdapter->Release();
-		}
-		dxgifactory->Release();
+		m_vramUsage = float(info.CurrentUsage / 1024.0 / 1024.0);
 	}
 }
 
-//The code below is "borrowed" and somewhat questionable, but it might work
 void Profiler::updateCpuUsage()
 {
 	FILETIME ftime, fsys, fuser;
@@ -299,7 +293,6 @@ void Profiler::updateCpuUsage()
 
 	GetSystemTimeAsFileTime(&ftime);
 	memcpy(&now, &ftime, sizeof(FILETIME));
-
 	GetProcessTimes(m_currentProcess, &ftime, &ftime, &fsys, &fuser);
 	memcpy(&sys, &fsys, sizeof(FILETIME));
 	memcpy(&user, &fuser, sizeof(FILETIME));
@@ -310,69 +303,121 @@ void Profiler::updateCpuUsage()
 	m_lastUserCPU = user;
 	m_lastSysCPU = sys;
 
-	//std::cout << "CPU usage: " << percent * 100 << "\n";
-	m_cpuUsage = (float)percent * 100.0f;
+	m_cpuUsage = float(percent * 100.0);
 }
 
-// magic numbers, do not change them
-#define NVAPI_MAX_PHYSICAL_GPUS   64
-#define NVAPI_MAX_USAGES_PER_GPU  34
-
-// function pointer types
-typedef int* (*NvAPI_QueryInterface_t)(unsigned int offset);
-typedef int (*NvAPI_Initialize_t)();
-typedef int (*NvAPI_EnumPhysicalGPUs_t)(int** handles, int* count);
-typedef int (*NvAPI_GPU_GetUsages_t)(int* handle, unsigned int* usages);
-
-//The code below is "borrowed" and somewhat questionable, but it might work
+//The code below is heavily inspired by: http://eliang.blogspot.com/2011/05/getting-nvidia-gpu-usage-in-c.html.
 void Profiler::updateGpuUsage()
 {
+	//Function pointer types
+	typedef int* (*NvAPI_QueryInterface_t)(unsigned int offset);
+	typedef int (*NvAPI_Initialize_t)();
+	typedef int (*NvAPI_EnumPhysicalGPUs_t)(int** handles, int* count);
+	typedef int (*NvAPI_GPU_GetUsages_t)(int* handle, unsigned int* usages);
+
 	HMODULE hmod = LoadLibraryA("nvapi64.dll");
 	if (hmod == NULL)
 	{
-		//std::cout << "Couldn't find nvapi.dll" << std::endl;
-		//If you're not using an Nvidia GPU I don't know what to do for now
+		//If you're not using an Nvidia GPU I don't know what to do
 		return;
 	}
 
-	// nvapi.dll internal function pointers
-	NvAPI_QueryInterface_t      NvAPI_QueryInterface = NULL;
-	NvAPI_Initialize_t          NvAPI_Initialize = NULL;
-	NvAPI_EnumPhysicalGPUs_t    NvAPI_EnumPhysicalGPUs = NULL;
-	NvAPI_GPU_GetUsages_t       NvAPI_GPU_GetUsages = NULL;
+	//NvAPI internal function pointers
+	NvAPI_QueryInterface_t NvAPI_QueryInterface = NULL;
+	NvAPI_Initialize_t NvAPI_Initialize = NULL;
+	NvAPI_EnumPhysicalGPUs_t NvAPI_EnumPhysicalGPUs = NULL;
+	NvAPI_GPU_GetUsages_t NvAPI_GPU_GetUsages = NULL;
 
-	// nvapi_QueryInterface is a function used to retrieve other internal functions in nvapi.dll
+	//Get address to access internal functions
 	NvAPI_QueryInterface = (NvAPI_QueryInterface_t)GetProcAddress(hmod, "nvapi_QueryInterface");
 
-	// some useful internal functions that aren't exported by nvapi.dll
+	//Magical internal NvAPI functions
 	NvAPI_Initialize = (NvAPI_Initialize_t)(*NvAPI_QueryInterface)(0x0150E828);
 	NvAPI_EnumPhysicalGPUs = (NvAPI_EnumPhysicalGPUs_t)(*NvAPI_QueryInterface)(0xE5AC921F);
 	NvAPI_GPU_GetUsages = (NvAPI_GPU_GetUsages_t)(*NvAPI_QueryInterface)(0x189A1FDF);
 
-	if (NvAPI_Initialize == NULL || NvAPI_EnumPhysicalGPUs == NULL ||
-		NvAPI_EnumPhysicalGPUs == NULL || NvAPI_GPU_GetUsages == NULL)
+	//Return if any of the functions above failed
+	if (NvAPI_Initialize == NULL || NvAPI_EnumPhysicalGPUs == NULL || NvAPI_GPU_GetUsages == NULL)
 	{
-		std::cout << "Couldn't get functions in nvapi.dll" << std::endl;
+		ErrorLogger::logWarning("Couldn't get functions in nvapi.dll");
 		return;
 	}
 
-	// initialize NvAPI library, call it once before calling any other NvAPI functions
-	(*NvAPI_Initialize)();
+	(*NvAPI_Initialize)();	//Initialize NvAPI library
 
-	int          gpuCount = 0;
-	int* gpuHandles[NVAPI_MAX_PHYSICAL_GPUS] = { NULL };
-	unsigned int gpuUsages[NVAPI_MAX_USAGES_PER_GPU] = { 0 };
+	int gpuCount = 0;
+	int* gpuHandles[1] = { NULL };		//1 GPU
+	unsigned int gpuUsages[34] = { 0 };	//34 different usages
+	gpuUsages[0] = (34 * 4) | 0x10000;	//Set some magic value
 
-	// gpuUsages[0] must be this value, otherwise NvAPI_GPU_GetUsages won't work
-	gpuUsages[0] = (NVAPI_MAX_USAGES_PER_GPU * 4) | 0x10000;
-
+	//Get GPU usage
 	(*NvAPI_EnumPhysicalGPUs)(gpuHandles, &gpuCount);
-
-	// print GPU usage every second
 	(*NvAPI_GPU_GetUsages)(gpuHandles[0], gpuUsages);
-	int usage = gpuUsages[3];
-	//std::cout << "GPU Usage: " << usage << std::endl;
-	m_gpuUsage = (float)usage;
+	m_gpuUsage = (float)gpuUsages[3];
 }
 
+void Profiler::saveBenchmark()
+{
+	//Get a time string to name file
+	time_t currentTime;
+	std::unique_ptr<tm> timeStruct(new tm);
+	char timeString[100];
+	time(&currentTime);
+	localtime_s(timeStruct.get(), &currentTime);
+	strftime(timeString, 50, "%H%M%S", timeStruct.get());
 
+	//Open file
+	std::ofstream file;
+	std::string fileName = "../Benchmarks/BM_";
+	fileName.append(timeString);
+	fileName.append(".csv");
+	file.open(fileName);
+
+	//Separator for csv file
+	const char separator = ',';
+
+	if (file.is_open())
+	{
+		//Names and units on the first line
+		file << "Index" <<
+			separator << "Time (s)" <<
+			separator << "FPS (average)" <<
+			separator << "FPS (min)" <<
+			separator << "FPS (max)" <<
+			separator << "CPU usage (%)" <<
+			separator << "GPU usage (%)" <<
+			separator << "VRAM usage (MB)" <<
+			separator << "RAM page (MB)" <<
+			separator << "RAM physical (MB)" <<
+			"\n";
+
+		int index = 0;
+
+		//For now we'll assume all buffers are the same size. Should not become an issue.
+		for (int i = 0; i < m_fpsBuffer->m_data.size(); i++)
+		{
+			//Adjust index to the scrolling buffer
+			index = (i + m_fpsBuffer->m_offset) % m_fpsBuffer->m_maxSize;
+
+			//Data on the other lines
+			file << i <<
+				separator << m_fpsBuffer->m_data[index].x <<
+				separator << m_fpsBuffer->m_data[index].y <<
+				separator << m_fpsMinBuffer->m_data[index].y <<
+				separator << m_fpsMaxBuffer->m_data[index].y <<
+				separator << m_cpuUsageBuffer->m_data[index].y <<
+				separator << m_gpuUsageBuffer->m_data[index].y <<
+				separator << m_vramBuffer->m_data[index].y <<
+				separator << m_ramPageBuffer->m_data[index].y <<
+				separator << m_ramUsageBuffer->m_data[index].y <<
+				"\n";
+		}
+
+		std::cout << "Recording saved to: " << fileName << "\n";
+		file.close();
+	}
+	else
+	{
+		ErrorLogger::logError("Could not open benchmarking file. Perhaps the folder is missing");
+	}
+}
