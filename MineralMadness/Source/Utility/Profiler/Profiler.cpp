@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Profiler.h"
 #include "ErrorLogger.h"
+#include "IOHandler.h"
 
 //Include the NvAPI for GPU usage measurements. Might be better ways to do this.
 #pragma comment(lib, "Source/Utility/Profiler/nvapi64.lib")
@@ -259,9 +260,12 @@ void Profiler::update(double dt)
 		m_fastNumberOfFrames = 0;
 		m_fastRefreshTimer = 0.0;
 	}
+
+	//Press R to save benchmark run to a csv file
+	if (IO::get()->keyPressed(DirectX::Keyboard::R))
+		saveBenchmark();
 }
 
-//Simplified version of Canvas example
 void Profiler::updateRamUsage()
 {
 	PROCESS_MEMORY_COUNTERS pmc;
@@ -272,7 +276,6 @@ void Profiler::updateRamUsage()
 	}
 }
 
-//Simplified version of Canvas example
 void Profiler::updateVramUsage()
 {
 	DXGI_QUERY_VIDEO_MEMORY_INFO info;
@@ -282,7 +285,6 @@ void Profiler::updateVramUsage()
 	}
 }
 
-//Calculate CPU usage for this process based on time spent in system and user mode.
 void Profiler::updateCpuUsage()
 {
 	FILETIME ftime, fsys, fuser;
@@ -354,4 +356,68 @@ void Profiler::updateGpuUsage()
 	m_gpuUsage = (float)gpuUsages[3];
 }
 
+void Profiler::saveBenchmark()
+{
+	//Get a time string to name file
+	time_t currentTime;
+	std::unique_ptr<tm> timeStruct(new tm);
+	char timeString[100];
+	time(&currentTime);
+	localtime_s(timeStruct.get(), &currentTime);
+	strftime(timeString, 50, "%H%M%S", timeStruct.get());
 
+	//Open file
+	std::ofstream file;
+	std::string fileName = "../Benchmarks/BM_";
+	fileName.append(timeString);
+	fileName.append(".csv");
+	file.open(fileName);
+
+	//Separator for csv file
+	const char separator = ',';
+
+	if (file.is_open())
+	{
+		//Names and units on the first line
+		file << "Index" <<
+			separator << "Time (s)" <<
+			separator << "FPS (average)" <<
+			separator << "FPS (min)" <<
+			separator << "FPS (max)" <<
+			separator << "CPU usage (%)" <<
+			separator << "GPU usage (%)" <<
+			separator << "VRAM usage (MB)" <<
+			separator << "RAM page (MB)" <<
+			separator << "RAM physical (MB)" <<
+			"\n";
+
+		int index = 0;
+
+		//For now we'll assume all buffers are the same size. Should not become an issue.
+		for (int i = 0; i < m_fpsBuffer->m_data.size(); i++)
+		{
+			//Adjust index to the scrolling buffer
+			index = (i + m_fpsBuffer->m_offset) % m_fpsBuffer->m_maxSize;
+
+			//Data on the other lines
+			file << i <<
+				separator << m_fpsBuffer->m_data[index].x <<
+				separator << m_fpsBuffer->m_data[index].y <<
+				separator << m_fpsMinBuffer->m_data[index].y <<
+				separator << m_fpsMaxBuffer->m_data[index].y <<
+				separator << m_cpuUsageBuffer->m_data[index].y <<
+				separator << m_gpuUsageBuffer->m_data[index].y <<
+				separator << m_vramBuffer->m_data[index].y <<
+				separator << m_ramPageBuffer->m_data[index].y <<
+				separator << m_ramUsageBuffer->m_data[index].y <<
+				"\n";
+		}
+
+		std::cout << "Recording saved to: " << fileName << "\n";
+		file.close();
+	}
+	else
+	{
+		ErrorLogger::logError("Could not open benchmarking file. Perhaps the folder is missing");
+	}
+}

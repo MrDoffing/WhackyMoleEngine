@@ -210,10 +210,17 @@ private:
 	void plotCpuAndGpu(float timeShown);
 	void plotFps(float timeShown);
 
+	//Simplified version of Canvas example
 	void updateRamUsage();
+	//Simplified version of Canvas example
 	void updateVramUsage();
+	//Calculate CPU usage for this process based on time spent in system and user mode
 	void updateCpuUsage();
+	//Get GPU usage from NvAPI. Only works with Nvidia GPUs.
 	void updateGpuUsage();
+
+	//Save the last 30 seconds of performance data
+	void saveBenchmark();
 
 	Profiler();
 
