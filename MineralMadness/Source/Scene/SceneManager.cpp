@@ -24,7 +24,33 @@ void SceneManager::update(double dt)
 		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setRotation(rotation);
+
+
+		// Death laser
+		if (IO::keyDown(DirectX::Keyboard::L))
+		{
+
+			float3 laserDir = camera.getForward();
+			laserDir.Normalize();
+			float3 laserPos = camera.getPosition();
+			float radius = 5;
+			for (size_t i = 0; i < 15; i++)
+			{
+				m_scene.m_mc.destroySphere(laserPos, radius);
+				laserPos += laserDir * 0.05f;
+			}
+		}
 	}
+
+	if (IO::keyPressed(DirectX::Keyboard::K))
+		m_scene.m_slicer.m_interValue = 0;
+
+	m_scene.m_slicer.update(dt);
+	m_scene.m_slicer.slice(m_scene.m_mc);
+
+
+	//m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
+	m_scene.m_mc.runQueuedMarchingCubesSingleThread();
 }
 
 void SceneManager::draw()
@@ -36,6 +62,8 @@ void SceneManager::draw()
 	{
 		m_scene.m_lights[i].draw();
 	}
+
+	m_scene.m_slicer.m_object.draw();
 }
 
 void SceneManager::load(std::string sceneName)
