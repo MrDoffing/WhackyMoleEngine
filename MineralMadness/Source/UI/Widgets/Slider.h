@@ -24,7 +24,7 @@ private:
 	UINT32 m_buttonColor;
 	float m_buttonOpacity;
 
-	float calculateCurrentValue();
+	UINT calculateCurrentValue();
 	bool checkMouseOnButton();
 	void updateFilled();
 	void updateButton();

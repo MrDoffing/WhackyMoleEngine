@@ -1,11 +1,11 @@
 #include "pch.h"
 #include "Slider.h"
 
-float Slider::calculateCurrentValue()
+UINT Slider::calculateCurrentValue()
 {
 	float sliderWidth = this->m_sliderBox.right - this->m_sliderBox.left;
 	float filledWidth = this->m_filledBox.right - this->m_filledBox.left;
-	return(filledWidth / sliderWidth) * 100.0f;
+	return(UINT)((filledWidth / sliderWidth) * 100.0f);
 }
 
 bool Slider::checkMouseOnButton()
@@ -190,7 +190,7 @@ bool Slider::checkMouseHover()
 
 bool Slider::checkMouseHold()
 {
-	if (IO::get()->mouseDown(IO::MouseButton::LEFT) && checkMouseOnButton())
+	if (IO::get()->mouseDown(IO::MouseButton::LEFT) && checkMouseHover())
 	{
 		updateFilled();
 		updateButton();
