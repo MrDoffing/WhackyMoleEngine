@@ -1,31 +1,31 @@
 #include "pch.h"
 #include "Server.h"
 
-void Server::handlePackage(PacketWithIndex msg)
-{
-	//Thinking something like this, but you know with real structure
-	std::string incomingString;
-	msg.packet >> incomingString;
-
-	if (std::strcmp(incomingString.c_str(), "Hello server!") == 0)
-	{
-		std::cout << incomingString.c_str() << std::endl;
-
-		sendString("Hello client!", msg.clientIndex);
-	}
-	else if (std::strcmp(incomingString.c_str(), "pong") == 0)
-	{
-		std::chrono::time_point<std::chrono::high_resolution_clock> pong = std::chrono::high_resolution_clock::now();
-
-		std::chrono::duration<double> elapsed_seconds = pong - m_pings.at(msg.clientIndex);
-
-		std::cout << "Latency: " << elapsed_seconds.count() << std::endl;
-	}
-	else
-	{
-		std::cout << "Unhandled package" << std::endl;
-	}
-}
+//void Server::handlePackage(PacketWithIndex msg)
+//{
+//	//Thinking something like this, but you know with real structure
+//	std::string incomingString;
+//	msg.packet >> incomingString;
+//
+//	if (std::strcmp(incomingString.c_str(), "Hello server!") == 0)
+//	{
+//		std::cout << incomingString.c_str() << std::endl;
+//
+//		sendString("Hello client!", msg.clientIndex);
+//	}
+//	else if (std::strcmp(incomingString.c_str(), "pong") == 0)
+//	{
+//		std::chrono::time_point<std::chrono::high_resolution_clock> pong = std::chrono::high_resolution_clock::now();
+//
+//		std::chrono::duration<double> elapsed_seconds = pong - m_pings.at(msg.clientIndex);
+//
+//		std::cout << "Latency: " << elapsed_seconds.count() << std::endl;
+//	}
+//	else
+//	{
+//		std::cout << "Unhandled package" << std::endl;
+//	}
+//}
 
 void Server::handlePackage(ClientToServerMessage csm)
 {
@@ -73,16 +73,7 @@ void Server::handlePackages()
 	for (size_t i = 0; i < nrOfPackages; i++)
 	{
 		//We know that all messages here are for the server
-		PacketWithIndex* iPacket = &m_receivedMessages.front();
-
-		int iClient = iPacket->clientIndex;
-		sf::Packet packet = iPacket->packet;
-
-		ClientToServerMessage csm;
-
-		packet >> csm;
-
-		handlePackage(csm);
+		handlePackage(m_receivedMessages.front());
 
 		m_receivedMessages.pop_front();
 	}
@@ -166,7 +157,7 @@ void Server::joinLobby(Client client, int lobbyId)
 				std::cout << "Error removing client: " << client.clientId << std::endl;
 			}
 
-			break;
+				break;
 		}
 	}
 }
@@ -341,8 +332,7 @@ void Server::receiveMessage()
 		{
 			//Receive the packet
 			sf::Packet incomingPacket;
-			PacketWithIndex msg;
-			ClientToServerMessage peek;
+			ClientToServerMessage csm;
 			uint8_t iLobby = NULL;
 			sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
 
@@ -350,19 +340,18 @@ void Server::receiveMessage()
 			{
 			case sf::Socket::Done:
 				std::cout << "Received packet!" << std::endl;
-				//Save where the packet came from
-				msg.clientIndex = (unsigned int)i;
-				msg.packet = incomingPacket;
-
-
 				//Peek and push to correct lobby
-				incomingPacket >> peek;
+				incomingPacket >> csm;
 
-				iLobby = peek.iLobby;
+
+				//Save where the packet came from
+				//csm.clientId = (unsigned int)i;
+
+				iLobby = csm.iLobby;
 
 				if (iLobby == UINT8_MAX)
 				{
-					m_receivedMessages.push_back(msg); //Should be atomic and be support during MT
+					m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
 				}
 				else
 				{

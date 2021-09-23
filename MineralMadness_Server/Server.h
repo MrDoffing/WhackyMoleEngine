@@ -36,7 +36,7 @@ private:
 	int nextClientId = 1;
 
 	//Vector of received packages
-	std::deque<PacketWithIndex> m_receivedMessages;
+	std::deque<ClientToServerMessage> m_receivedMessages;
 
 	//Vector of sent pings, multiple becuase one per client TODO move to Lobby
 	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
@@ -45,7 +45,7 @@ private:
 	std::thread receiverThread;
 
 	//Handle the incoming package
-	void handlePackage(PacketWithIndex); //Deprecated
+	//void handlePackage(PacketWithIndex); //Deprecated
 	void handlePackage(ClientToServerMessage); //Deprecated
 	void handlePackages();
 
