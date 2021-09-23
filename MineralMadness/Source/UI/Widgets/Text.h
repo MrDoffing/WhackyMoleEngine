@@ -22,6 +22,7 @@ public:
 	void changeColor(UINT32 hexColor, float opacity);
 	void changeFormat(IDWriteTextFormat* format);
 
+	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
 
 	void update() override;

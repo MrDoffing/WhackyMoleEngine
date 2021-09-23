@@ -16,7 +16,7 @@ private:
 	std::unique_ptr<Slider> m_sliderExample;
 	std::unique_ptr<Text> m_textX;
 	std::unique_ptr<Text> m_textY;
-	//std::unique_ptr<DropDownSelection> m_dropDownExample;
+	std::unique_ptr<DropDownSelection> m_dropDownExample;
 
 	std::unique_ptr<Text> m_dogeText[5];
 

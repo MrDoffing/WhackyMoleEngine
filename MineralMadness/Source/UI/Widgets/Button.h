@@ -48,6 +48,7 @@ public:
 	void changeTextFormat(IDWriteTextFormat* format);
 	void ChangeText(std::wstring text);
 
+	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
 
 	void update() override;
