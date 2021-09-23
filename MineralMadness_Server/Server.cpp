@@ -151,11 +151,11 @@ void Server::joinLobby(Client client, int lobbyId)
 			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
 			sendString(iLobbyStr, client.clientId);
 
-			//Remove client from server's lists
-			if (!removeClient(client.clientId))
+			//Remove client from server's lists, No we are keeping the client for the server as well! Thats why its a shared pointer silly!
+			/*if (!removeClient(client.clientId))
 			{
 				std::cout << "Error removing client: " << client.clientId << std::endl;
-			}
+			}*/
 
 				break;
 		}
