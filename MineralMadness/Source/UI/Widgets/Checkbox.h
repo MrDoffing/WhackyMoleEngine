@@ -3,11 +3,13 @@
 #include "UIComponent.h"
 #include "Text.h"
 
+// This is the checkbox class, it renders and manages the interaction with the checkbox.
+// It is fully customisable.
 class Checkbox : public UIComponent
 {
 private:
 	// Base objects
-	Text m_text;
+	std::unique_ptr<Text> m_text;
 	D2D1_RECT_F m_checkBoxPosition;
 	float m_textDistanceToCheckBox;
 	UINT32 m_checkBoxColor;
@@ -18,7 +20,6 @@ private:
 	UINT32 m_filledBoxColor;
 	float m_filledBoxOpacity;
 public:
-	Checkbox();
 	Checkbox(D2D1_RECT_F checkBoxPosition, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
 	virtual ~Checkbox() = default;
 

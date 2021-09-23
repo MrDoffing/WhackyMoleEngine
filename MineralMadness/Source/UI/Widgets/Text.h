@@ -4,7 +4,7 @@
 // This is the text UI component.
 // This class is used for creating all type of text objects.
 // It is part of other widgets, but can also be used on it's own.
-// For now fonts are stored in the text object, but this will be moved later
+// For a text object to render it needs to be provided with a format.
 class Text : public UIComponent 
 {
 private:
@@ -14,7 +14,6 @@ private:
 	float m_opacity;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 public:
-	Text() noexcept;
 	Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
@@ -31,8 +30,9 @@ public:
 
 
 
-//This is the text UI format. For the purpose of being able to reuse formats we seperated it into its own module.
-//It will handle font loading, binding, and general text styling.
+// This is the text UI format. For the purpose of being able to reuse formats we seperated it into its own module.
+// It will handle font loading, binding, and general text styling.
+// To use it togehter with the text objects call the function GetFormat();
 class TextFormat 
 {
 private:

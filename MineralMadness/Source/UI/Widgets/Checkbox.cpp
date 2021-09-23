@@ -1,42 +1,19 @@
 #include "pch.h"
 #include "Checkbox.h"
 
-Checkbox::Checkbox()
-{
-	this->m_checkBoxPosition = D2D1::RectF(600.0f, 600.0f, 625.0f, 625.0f);
-	this->m_text.changeText(L"Text Holder");
-	this->m_textDistanceToCheckBox = 200.0f;
-
-	this->m_text.changePosition(D2D1::RectF(
-		m_checkBoxPosition.left - m_textDistanceToCheckBox,
-		m_checkBoxPosition.top,
-		m_checkBoxPosition.left - 10.0f,
-		m_checkBoxPosition.bottom
-	)
-	);
-
-	this->m_checked = false;
-	this->m_checkBoxColor = 0xffffff;
-	this->m_checkBoxOpacity = 1.0f;
-
-	this->m_filledBoxColor = 0xcc0000;
-	this->m_filledBoxOpacity = 1.0f;
-}
-
 Checkbox::Checkbox(D2D1_RECT_F checkBoxPosition, IDWriteTextFormat* format, std::wstring text, float textDistanceTocheckBox) noexcept
 {
 	this->m_checkBoxPosition = checkBoxPosition;
-	this->m_text.changeText(text);
-	this->m_text.changeFormat(format);
 	this->m_textDistanceToCheckBox = textDistanceTocheckBox;
 
-	this->m_text.changePosition(D2D1::RectF(
+	this->m_text = std::unique_ptr<Text>(new Text(D2D1::RectF(
 		m_checkBoxPosition.left - m_textDistanceToCheckBox,
 		m_checkBoxPosition.top,
 		m_checkBoxPosition.left - 10.0f,
-		m_checkBoxPosition.bottom
-	)
-	);
+		m_checkBoxPosition.bottom),
+		format,
+		text)
+		);
 
 	this->m_checked = false;
 	this->m_checkBoxColor = 0xffffff;
@@ -83,7 +60,7 @@ void Checkbox::changeBaseColor(UINT32 checkBoxHexColor, float checkBoxOpacity, U
 {
 	this->m_checkBoxColor = checkBoxHexColor;
 	this->m_checkBoxOpacity = checkBoxOpacity;
-	this->m_text.changeColor(textHexColor, textOpacity);
+	this->m_text->changeColor(textHexColor, textOpacity);
 }
 
 void Checkbox::changeFilledColor(UINT32 checkBoxHexColor, float checkBoxOpacity)
@@ -117,5 +94,5 @@ void Checkbox::render()
 	// If not checked then only draw outline
 	this->updateBrush(m_checkBoxColor, m_checkBoxOpacity);
 	Graphics::getInstance()->get2DRenderTarget()->DrawRectangle(m_checkBoxPosition, m_brush.Get());
-	this->m_text.render();
+	this->m_text->render();
 }

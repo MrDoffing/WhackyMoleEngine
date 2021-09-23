@@ -2,16 +2,21 @@
 #include "UIComponent.h"
 #include "Text.h"
 
-// This is the button UI class, It purpose is the handle interaction 
-// whenever the player wants to interact with something on screen.
-// The button is fully customizable to be any color and size.
+// A button can have 3 stages.
+// - base version
+// - hover version
+// - click version
+// 
+// A button can look different and have different interactions depending on what stage it is in.
+// The minimum you have to give a button is what position it has and what text format it should use.
+// Everything else get's set for you, but can then get customized using the various button functions.
 class Button : public UIComponent 
 {
 private:
 	// Base objects
 	D2D1_RECT_F m_position;
 	float m_textPadding;
-	Text m_text;
+	std::unique_ptr<Text> m_text;
 
 	UINT32 m_buttonBaseColor;
 	float m_buttonBaseOpacity;
@@ -30,7 +35,6 @@ private:
 	UINT32 m_textClickColor;
 	float m_textClickOpacity;
 public:
-	Button() noexcept;
 	Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textPadding = 10.0f) noexcept;
 	virtual ~Button() = default;
 
@@ -49,14 +53,4 @@ public:
 	void update() override;
 	void render() override;
 };
-
-// A button can have 3 stages.
-// - base version
-// - hover version
-// - click version
-// 
-// A button can look different and have different interactions depending on what stage it is in.
-// The minimum you have to give a button is what position it has and what text format it should use.
-// Everything else get's set for you, but can then get customized using the various button functions.
-//
 

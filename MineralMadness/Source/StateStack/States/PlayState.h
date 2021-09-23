@@ -9,18 +9,18 @@ private:
 	SceneManager m_sceneManager;
 
 	// UI examples to showcase how they work
-	TextFormat m_formatExample;
-	Text m_textExample;
-	Image m_imageExample;
-	Button m_buttonExample;
-	Checkbox m_checkboxExample;
+	std::unique_ptr<TextFormat> m_formatExample;
+	std::unique_ptr<Text> m_textExample;
+	std::unique_ptr<Image> m_imageExample;
+	std::unique_ptr<Button> m_buttonExample;
+	std::unique_ptr<Checkbox> m_checkboxExample;
 
-	TextFormat m_formatSliderExample;
-	Slider m_sliderExample;
-	//DropDownSelection m_dropDownExample;
+	std::unique_ptr<TextFormat> m_formatSliderExample;
+	std::unique_ptr<Slider> m_sliderExample;
+	//std::unique_ptr<DropDownSelection> m_dropDownExample;
 
-	Text m_textX;
-	Text m_textY;
+	std::unique_ptr<Text> m_textX;
+	std::unique_ptr<Text> m_textY;
 public:
 	PlayState();
 
