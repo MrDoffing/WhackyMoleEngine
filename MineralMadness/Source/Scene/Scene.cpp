@@ -11,7 +11,7 @@ void Scene::init()
 
 Scene::Scene()
 {
-	m_obj.move(float3(3, 0, 1));
+	m_obj.move(float3(0, 0, 1));
 	m_obj.setScale(0.001);
 	int size = 100;
 	m_mc.generateData_cheese(size, size, size);
