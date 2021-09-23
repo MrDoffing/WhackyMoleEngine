@@ -129,8 +129,8 @@ int D3DGame::run()
 			Profiler::getInstance()->imgui_profile();
 
 			//Update network client
-			client.imguiProperties();
 			client.run();
+			client.imguiProperties();
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame(); // clear resources
