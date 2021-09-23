@@ -104,7 +104,7 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 		{
 			//set vertex buffer (position, normal, UV)
 			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
-			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(indices[i]));
+			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(i));
 			int UVIndex  = elementUV->GetIndexArray().GetAt(i);
 			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
 

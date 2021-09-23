@@ -45,7 +45,6 @@ void XMMesh::fillPipelineInstances()
 	std::shared_ptr<PipelineInstance> instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Model);
 	instance->setVertexBuffer(0, m_vertexBuffer);
 	instance->setVertexBuffer(1, m_materialsVertexBuffer);
-	//instance->setConstantBuffer(0, m_materialsCBuffer, PipelineStage::Stage_Fragment);
 	//instance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);	// Constanct buffer is set in the gameobject
 	instance->setVertexDrawCall((UINT)m_vertexBuffer.size());
 	m_pipelineInstances[0] = instance;
