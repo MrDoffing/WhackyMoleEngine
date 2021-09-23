@@ -157,7 +157,7 @@ void Server::joinLobby(Client client, int lobbyId)
 				std::cout << "Error removing client: " << client.clientId << std::endl;
 			}
 
-				break;
+			break;
 		}
 	}
 }
@@ -353,12 +353,21 @@ void Server::receiveMessage()
 				}
 				else
 				{
-					m_lobbys.at(iLobby)->pushBackPacket(csm);
+					for (size_t i = 0; i < m_lobbys.size(); i++)
+					{
+						if (m_lobbys.at(i)->GetID() == iLobby)
+						{
+							m_lobbys.at(i)->pushBackPacket(csm);
+							break;
+						}
+					}
 				}
 				break;
 			case sf::Socket::NotReady:
+				std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
 				break;
 			case sf::Socket::Partial:
+				std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
 				break;
 			case sf::Socket::Disconnected:
 				std::cout << "Client " << i << "disconnected" << std::endl;
@@ -366,8 +375,10 @@ void Server::receiveMessage()
 				m_clients.erase(m_clients.begin() + i);
 				break;
 			case sf::Socket::Error:
+				std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
 				break;
 			default:
+				std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
 				break;
 			}
 		}

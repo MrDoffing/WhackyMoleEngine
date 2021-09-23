@@ -17,7 +17,8 @@ void Client::handlePackages()
 		else if (incString.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(incString.substr(10, incString.size()));
-			m_chatText.append("Joined lobby %u\n", m_lobbyId);
+			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
+			m_chatText.append(temp);
 		}
 		else 
 		{
@@ -81,9 +82,27 @@ sf::Socket::Status Client::sendString(std::string str)
 
 	status = m_socket.send(packet);
 
-	if (status != sf::Socket::Status::Done)
+	switch (status)
 	{
-		std::cout << "Failed sending packet." << std::endl;
+	case sf::Socket::Done:
+		std::cout << "Packet sent!" << std::endl;
+		break;
+	case sf::Socket::NotReady:
+		std::cout << "Error while sending packet, Not ready" << std::endl;
+		break;
+	case sf::Socket::Partial:
+		std::cout << "Error packet sent partially" << std::endl;
+		break;
+	case sf::Socket::Disconnected:
+		std::cout << "Error disconnected from server" << std::endl;
+		m_socket.disconnect();
+		break;
+	case sf::Socket::Error:
+		std::cout << "Error sending packet to server" << std::endl;
+		break;
+	default:
+		std::cout << "Unhandled error while sending string" << std::endl;
+		break;
 	}
 	return status;
 }
