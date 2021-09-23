@@ -31,18 +31,19 @@ float MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 		return 100;
 }
 
-float3 MarchingCubeHandler::translateWorldToDataSpace(float3 pos)
+float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
 {
 	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
 	float4x4 invWorldMat = getMatrix().Invert();
 
-	// worldSpace [-inf, inf] to localSpace [0, 1]
-	float3::Transform(pos, invWorldMat);
 
+	// worldSpace [-inf, inf] to localSpace [0, 1]
+	float4 pos = float4(worldPos.x, worldPos.y, worldPos.z, 1);
+	pos = float4::Transform(pos, invWorldMat);
 	// localSpace to dataSpace [0, m_sizeX/Y/Z]
-	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+	float4 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ, 1);
 	pos *= dataSizes;
-	return pos;
+	return float3(pos.x, pos.y, pos.z);
 }
 
 void MarchingCubeHandler::_draw(const float4x4& matrix)
