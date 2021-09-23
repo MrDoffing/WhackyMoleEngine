@@ -66,6 +66,10 @@ void Client::receivePackage()
 
 sf::Socket::Status Client::sendString(std::string str)
 {
+	if (!str.size()) 
+	{
+		return sf::Socket::Status::Error;
+	}
 	sf::Packet packet;
 	sf::Socket::Status status;
 	ChatMessage chatMsg;
@@ -146,7 +150,7 @@ void Client::run()
 	if (!m_connected)
 	{
 		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565);
+		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565); //79.138.39.73
 		switch (status)
 		{
 		case sf::Socket::Done:

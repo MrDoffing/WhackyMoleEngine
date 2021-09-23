@@ -91,6 +91,7 @@ int D3DGame::run()
 
 	m_stateStack.push(StateItem::State::PlayState);
 
+	//Temporary location!
 	Client client;
 
 	while (msg.message != WM_QUIT)
@@ -129,8 +130,17 @@ int D3DGame::run()
 			Profiler::getInstance()->imgui_profile();
 
 			//Update network client
-			client.run();
-			client.imguiProperties();
+			if (IO::get()->keyPressed(DirectX::Keyboard::O))
+			{
+				m_netWorking = !m_netWorking;
+			}
+			if (m_netWorking)
+			{
+				ThreadPool::getInstance()->queue([&client] {
+					client.run();
+					});
+				client.imguiProperties();
+			}
 
 			/* -- Draw -- */
 			Graphics::getInstance()->newFrame(); // clear resources
