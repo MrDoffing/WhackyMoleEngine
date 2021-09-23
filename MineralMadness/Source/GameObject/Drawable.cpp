@@ -11,25 +11,38 @@ DirectX::BoundingBox DrawableObject::getBoundingBox()
 void DrawableObject::drawShadow()
 {
 	if (isVisible())
-		_drawShadow(getMatrix());
+		drawShadowAndUpdateBuffer(getMatrix());
 }
 
 void DrawableObject::drawShadow(const float4x4& matrix) 
 {
-	if (isVisible())
-		_drawShadow(XMMatrixMultiply(getMatrix(), matrix));
+	if (isVisible()) {
+		drawShadowAndUpdateBuffer(XMMatrixMultiply(getMatrix(), matrix));
+	}
 }
 
 void DrawableObject::draw() 
 {
 	if (isVisible())
-		_draw(getMatrix());
+		drawAndUpdateBuffer(getMatrix());
 }
 
 void DrawableObject::draw(const float4x4& matrix) 
 {
 	if (isVisible())
-		_draw(XMMatrixMultiply(getMatrix(), matrix));
+		drawAndUpdateBuffer(XMMatrixMultiply(getMatrix(), matrix));
+}
+
+void DrawableObject::drawAndUpdateBuffer(const float4x4& matrix)
+{
+	updateMatrixBuffer(matrix);
+	_draw(matrix);
+}
+
+void DrawableObject::drawShadowAndUpdateBuffer(const float4x4& matrix)
+{
+	updateMatrixBuffer(matrix);
+	_drawShadow(matrix);
 }
 
 DrawableObject::DrawableObject() { m_cbuffer_matrix.init(); }

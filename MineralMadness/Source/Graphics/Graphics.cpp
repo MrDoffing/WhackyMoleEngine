@@ -600,15 +600,51 @@ void Graphics::createShaders()
 		1);
 
 
+	// MarchingCubes Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_MarchingCubes[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-	{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
 	};
 
-	// MarchingCubes Material
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
 		L"VertexShader_MarchingCube.hlsl", nullptr, L"PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
 		2);
+
+	// Model Material
+	D3D11_INPUT_ELEMENT_DESC inputLayout_Model[] = {
+		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+
+	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
+		L"VertexShader_Model.hlsl", nullptr, L"PixelShader_Model.hlsl", inputLayout_Model,
+		5);
+
+	/* EXAMPLE ON ADDING SHADERS */
+	//D3D11_INPUT_ELEMENT_DESC inputLayout_vertex[] = {
+	//	{
+	//		"Position",					 // "semantic" name in shader
+	//		0,							 // "semantic" index (not used)
+	//		DXGI_FORMAT_R32G32B32_FLOAT, // size of ONE element (3 floats)
+	//		0,							 // input slot
+	//		0,							 // offset of first element
+	//		D3D11_INPUT_PER_VERTEX_DATA, // specify data PER vertex
+	//		0							 // used for INSTANCING (ignore)
+	//	},
+	//	{ "TexCoordinate", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+	//	{ "Normal", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	//};
+
+	//// Model Material
+	//m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
+	//	L"VertexShader_model_onlyMesh.hlsl", nullptr, L"PixelShader_model.hlsl", inputLayout_vertex,
+	//	3);
+	//// General Vertex Shadow
+	//m_shaderCollection[PipelineStateIdentifier::State_Shadow].createShaders(
+	//	L"VertexShader_shadow.hlsl", nullptr, nullptr, inputLayout_vertex, 3);
 }
 
 void Graphics::updatePipelineStates()
@@ -669,6 +705,71 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
+
+	// Model State
+	id = PipelineStateIdentifier::State_Model;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->clearRenderTargetViews();
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+
+	//// Model Material
+	//id = PipelineStateIdentifier::State_Model;
+	//state = &m_pipelineStates[id];
+	//{
+	//	// Render View
+	//	state->setRenderTargetView(Graphics::getInstance()->getRenderTargetView());
+	//	// Depth View
+	//	state->setDepthStencilView(Graphics::getInstance()->getDepthStencilView());
+	//	// Viewport
+	//	state->setViewport(Graphics::getInstance()->getDefaultViewport());
+	//	// States
+	//	state->m_blendStateResource.blendState = m_commonStates->Opaque();
+	//	state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+	//	state->m_depthState = m_commonStates->DepthDefault();
+	//	// Setup shadows
+	//	Graphics::getInstance()->getShadowMapper()->bind_shadowRendering(*state);
+	//	// Camera
+	//	SceneManager::getScene()->m_camera.bind(*state);
+	//	// Light
+	//	SceneManager::getScene()->m_skyBox.bind(*state);
+	//	// Shader
+	//	state->setShader(m_shaderCollection[id]);
+	//	// Topology
+	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	//}
+	//// Model Shadow
+	//id = PipelineStateIdentifier::State_Shadow;
+	//state = &m_pipelineStates[id];
+	//{
+	//	// Shadow setup (Viewport & DepthView & Constant Buffer)
+	//	Renderer::getInstance()->getShadowMapper()->bind_depthRendering(*state);
+	//	// Shader
+	//	state->setShader(m_shaderCollection[id]);
+	//	// Topology
+	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	//}
 }
 
 void Graphics::setActiveCamera(size_t idx)
