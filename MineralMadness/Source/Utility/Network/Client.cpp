@@ -10,11 +10,11 @@ void Client::handlePackages()
 		incomingPacket >> incString;
 
 		//Handle the incoming package
-		if (incString.substr(0, 10) == "Client ID: ")
+		if (incString.substr(0, 11) == "Client ID: ")
 		{
 			m_clientId = std::stoi(incString.substr(11, incString.size()));
 		}
-		else if (incString.substr(0, 9) == "Lobby ID: ")
+		else if (incString.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(incString.substr(10, incString.size()));
 		}
