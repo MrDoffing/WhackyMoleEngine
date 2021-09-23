@@ -288,6 +288,7 @@ void Server::acceptClient()
 			{
 			case sf::Socket::Done:
 				client.cSocket = cSocket;
+				client.cSocket->setBlocking(false);
 				client.clientId = nextClientId++;
 
 				//Add the client to our list of clients
