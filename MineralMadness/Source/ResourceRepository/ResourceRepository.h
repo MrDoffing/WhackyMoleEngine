@@ -6,13 +6,12 @@ class LoadableResource {
 private:
 	std::string m_path = "";
 	time_t m_latestReadTime = 0;
-	bool m_binary = false;
 
-	virtual void _read(std::ifstream& file) = 0;
+	virtual bool _read(std::string path) = 0;
 	bool isResourceOld() const;
 public:
 	std::string getPath() const;
-	bool read(std::string path, bool binary = false);
+	bool read(std::string path);
 	bool readIfOld();
 };
 
@@ -20,7 +19,6 @@ template<typename STRUCT>
 class ResourceRepository
 {
 private:
-	bool m_binary = false; // open file as binary
 	std::string m_path = ""; // path (excluding filename)
 	std::vector<std::shared_ptr<STRUCT>> m_resources;
 
@@ -49,8 +47,9 @@ template<typename STRUCT>
 inline bool ResourceRepository<STRUCT>::loadAndAppend(std::string filename)
 {
 	std::shared_ptr<STRUCT> resource = std::make_shared<STRUCT>();
-	if (resource->read(m_path + filename, m_binary)) {
+	if (resource->read(m_path + filename)) {
 		m_resources.push_back(resource);
+		ErrorLogger::log("Loaded Resource: " + resource->getPath());
 		return true;
 	}
 	return false;

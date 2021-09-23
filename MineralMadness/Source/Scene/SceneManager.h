@@ -16,16 +16,6 @@ private:
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
-	struct ResourceTest : public LoadableResource {
-	public:
-		int data = 0;
-		void _read(std::ifstream& file) {
-			file >> data;
-		}
-	};
-	ResourceRepository<ResourceTest> m_repository = ResourceRepository<ResourceTest>("./");
-	std::string filename = "ResourceRepositoryTestFile.txt";
-
 public:
 
 	void update(double dt);

@@ -5,6 +5,7 @@
 #include "ErrorLogger.h"
 #include "States.h"
 #include "Profiler.h"
+#include "MeshRepository.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -110,6 +111,7 @@ int D3DGame::run()
 			AudioController::getInstance()->update(dt);
 			IO::get()->update();
 			Profiler::getInstance()->update(dt);
+			MeshRepository::getInstance()->update(dt);
 
 			/* -- Update -- */
 			Profiler::start("Update");

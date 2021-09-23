@@ -25,8 +25,6 @@ void SceneManager::update(double dt)
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setRotation(rotation);
 	}
-
-	m_repository.update(dt);
 }
 
 void SceneManager::draw()
@@ -42,14 +40,4 @@ void SceneManager::draw()
 
 void SceneManager::load(std::string sceneName)
 {
-	// create file
-	std::ofstream file;
-	file.open(filename);
-	if (file.is_open()) {
-		file << (int)5;
-		file.close();
-	}
-
-	// get resource
-	std::shared_ptr<ResourceTest> resource = m_repository.get(filename);
 }

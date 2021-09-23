@@ -6,23 +6,13 @@ std::string LoadableResource::getPath() const
 	return m_path;
 }
 
-bool LoadableResource::read(std::string path, bool binary)
+bool LoadableResource::read(std::string path)
 {
-	std::ifstream file;
-	if (binary)
-		file.open(path, std::ios::binary); // binary
-	else
-		file.open(path); // text
-
-	if (file.is_open()) {
+	if (_read(path)) {
 		m_path = path;
-		m_binary = binary;
 		struct stat desc;
 		if (SimpleFilesystem::getFileDesc(m_path, desc))
 			m_latestReadTime = desc.st_mtime;
-
-		_read(file);
-		file.close();
 		return true;
 	}
 	return false;
@@ -31,7 +21,7 @@ bool LoadableResource::read(std::string path, bool binary)
 bool LoadableResource::readIfOld()
 {
 	if (isResourceOld())
-		return read(m_path, m_binary);
+		return read(m_path);
 	else
 		return false;
 }

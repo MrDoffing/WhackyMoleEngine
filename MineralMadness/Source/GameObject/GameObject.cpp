@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "GameObject.h"
 #include <Graphics.h>
+#include "MeshRepository.h"
 
 void GameObject::createPipelineInstance()
 {
@@ -13,6 +14,9 @@ void GameObject::createPipelineInstance()
 
 void GameObject::_draw(const float4x4& matrix)
 {
+	// refill pipeline instance incase if mesh has been reloaded
+	m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
+	// push pipeline instance
 	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
 }
 
@@ -29,7 +33,7 @@ DirectX::BoundingBox GameObject::getLocalBoundingBox() const
 
 void GameObject::load(std::string fbxName)
 {
-	m_mesh = FbxLoader::load("Resources/Models/" + fbxName);
+	m_mesh = MeshRepository::getInstance()->get(fbxName)->mesh;
 	createPipelineInstance();
 }
 

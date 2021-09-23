@@ -36,6 +36,9 @@ public:
 	/* Fills pipeline instance with mesh buffers */
 	void fillPipelineInstance(PipelineInstance& instance);
 
+	/* Update all buffers */
+	void updateBuffers();
+
 	Mesh();
 	~Mesh();
 };

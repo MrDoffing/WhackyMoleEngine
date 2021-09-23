@@ -19,12 +19,12 @@ private:
 	static DirectX::XMFLOAT4 getXMFLOAT4ref(const fbxsdk::FbxVector4& fbxVec4);
 	static std::string nodeTypeEnumDecoder(int number); //If we want to print what node type was found
 
-	static void loadFbx(std::shared_ptr<Mesh> mesh, std::string name, std::string filepath);
+	static bool loadFbx(Mesh& mesh, std::string name, std::string filepath);
 
 	FbxLoader();
 
 public:
 
-	static std::shared_ptr<Mesh> load(std::string filepath);
+	static bool load(Mesh& mesh, std::string filepath);
 
 };
