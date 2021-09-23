@@ -1,18 +1,15 @@
 #include "pch.h"
 #include "FbxLoader.h"
-#include "../ErrorLogger/ErrorLogger.h"
+#include "ErrorLogger.h"
 
-FbxLoader::FbxLoader()
+std::shared_ptr<Mesh> FbxLoader::load(std::string filepath)
 {
-
+	std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
+	loadFbx(mesh, "ImporterDefault", filepath);
+	return mesh;
 }
 
-FbxLoader::~FbxLoader()
-{
-
-}
-
-void FbxLoader::loadFbx(std::shared_ptr<XMMesh> XMMesh, const std::string name, const std::string filepath)
+void FbxLoader::loadFbx(std::shared_ptr<Mesh> mesh, const std::string name, const std::string filepath)
 {
 	//Create manager, empty scene and importer - Change to smart pointers?
 	FbxManager* fbxManager = FbxManager::Create();
@@ -39,7 +36,7 @@ void FbxLoader::loadFbx(std::shared_ptr<XMMesh> XMMesh, const std::string name, 
 	FbxNode* rootNode = scene->GetRootNode();
 	if (rootNode)
 	{
-		getVertexData(rootNode, XMMesh.get());
+		getVertexData(rootNode, mesh.get());
 	}
 	else
 	{
@@ -47,7 +44,11 @@ void FbxLoader::loadFbx(std::shared_ptr<XMMesh> XMMesh, const std::string name, 
 	}
 }
 
-void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
+FbxLoader::FbxLoader()
+{
+}
+
+void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 {
 	if (!node) //If no more children return
 	{
@@ -58,8 +59,8 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 	if (mesh) //If node has a mesh
 	{
 		//----------------- Variables ------------------------------------------------------------------------
-		XMMesh::Vertex currentVertex;
-		XMMesh::Material currentMaterial;
+		Mesh::Vertex currentVertex;
+		Mesh::Material currentMaterial;
 		fbxsdk::FbxVector4* positionsVector;
 		fbxsdk::FbxGeometryElementNormal* elementNormal;
 		fbxsdk::FbxGeometryElementUV* elementUV;
@@ -108,7 +109,7 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 			int UVIndex  = elementUV->GetIndexArray().GetAt(i);
 			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
 
-			XMMesh->setVertex(currentVertex);
+			XMMesh->addVertex(currentVertex);
 			int poly = (int)floor((float)i / 3.f);
 			int materialIndex = elementMaterial->GetIndexArray().GetAt(poly); // if getAt(0) it will give me materialID for polygon 0?
 
@@ -122,14 +123,14 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
  				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
 
-				XMMesh->setMatertial(currentMaterial);
+				XMMesh->addMatertial(currentMaterial);
 			}
 			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
 			{
 				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
 				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1);
 				currentMaterial.specular = DirectX::XMFLOAT4(0.f,0.f,0.f,1.f);//What value to put?
-				XMMesh->setMatertial(currentMaterial);
+				XMMesh->addMatertial(currentMaterial);
 			}
 		}	
 	}

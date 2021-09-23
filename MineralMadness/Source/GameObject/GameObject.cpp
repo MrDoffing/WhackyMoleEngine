@@ -2,12 +2,18 @@
 #include "GameObject.h"
 #include <Graphics.h>
 
+void GameObject::createPipelineInstance()
+{
+	if (m_mesh.get() != nullptr) {
+		m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Model);
+		m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+		m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
+	}
+}
+
 void GameObject::_draw(const float4x4& matrix)
 {
-	// temp work
-	// m_mesh->getPipelineInstance(0).
-	std::shared_ptr<PipelineInstance> sp = m_mesh->getPipelineInstance(0);
-	Graphics::getInstance()->pushPipelineInstance_Opaque(sp);
+	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
 }
 
 void GameObject::_drawShadow(const float4x4& matrix)
@@ -21,11 +27,17 @@ DirectX::BoundingBox GameObject::getLocalBoundingBox() const
 	return bb;
 }
 
+void GameObject::load(std::string fbxName)
+{
+	m_mesh = FbxLoader::load("Resources/Models/" + fbxName);
+	createPipelineInstance();
+}
+
 void GameObject::update(double dt)
 {
 }
 
-void GameObject::updatePhysics(double dt) 
+void GameObject::updatePhysics(double dt)
 {
 }
 
@@ -35,9 +47,4 @@ void GameObject::onDestruction()
 
 GameObject::GameObject()
 {
-	// temp
-	FbxLoader fb;	
-	m_mesh = std::make_shared<XMMesh>();
-	fb.loadFbx(m_mesh, "FirstObject", "Resources/Models/Dumbell.fbx");
-	m_mesh->fillPipelineInstances();
 }
