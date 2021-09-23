@@ -12,6 +12,7 @@
 #include <d2d1.h>
 #include <d2d1helper.h>
 #include <dwrite.h>
+#include <dxgi1_6.h>
 #include <fstream>
 #include <functional>
 #include <future>
@@ -25,6 +26,7 @@
 #include <Mouse.h>
 #include <mutex>
 #include <PostProcess.h>
+#include <psapi.h>
 #include <queue>
 #include <string>
 #include <thread>
@@ -36,6 +38,7 @@
 #include <WRL/client.h>
 
 #pragma comment(lib, "d2d1")
+#pragma comment(lib, "dxgi.lib")
 #pragma comment(lib, "Dwrite")
 
 #include "_SimpleMath.h"

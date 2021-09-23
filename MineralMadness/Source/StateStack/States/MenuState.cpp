@@ -11,6 +11,8 @@ MenuState::MenuState() : StateItem("MenuState")
 
 void MenuState::init()
 {
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+		IO::get()->setMouseModeAbsolute();
 }
 
 void MenuState::update(double dt)

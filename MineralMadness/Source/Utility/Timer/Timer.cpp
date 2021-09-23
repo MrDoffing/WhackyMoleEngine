@@ -18,9 +18,6 @@ void Timer::update()
 	m_total_microseconds *= MICROSECONDS_IN_SECONDS;
 	m_total_microseconds = m_total_microseconds / m_frequency.QuadPart;
 	m_time = time;
-
-	if (m_delta_microseconds > MICROSECONDS_IN_SECONDS)
-		m_delta_microseconds = LONGLONG(0); // remove frame spikes
 }
 
 double Timer::getTimePassed() const 
