@@ -157,22 +157,28 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Source\UI\TabSystem\TabStates\ControllsTab.cpp" />
-    <ClCompile Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
-    <ClCompile Include="Source\UI\TabSystem\TabStates\GameSettingsTab.cpp" />
-    <ClCompile Include="Source\UI\TabSystem\TabStates\GraphicsTab.cpp" />
-    <ClCompile Include="Source\UI\TabSystem\TabStates\LobbyTab.cpp" />
-    <ClCompile Include="Source\Terrain\MarchingCubeHandler.cpp" />
     <ClCompile Include="Source\Camera\Camera.cpp" />
     <ClCompile Include="Source\Graphics\Light.cpp" />
     <ClCompile Include="Source\Scene\Scene.cpp" />
     <ClCompile Include="Source\Scene\SceneManager.cpp" />
     <ClCompile Include="Source\StateStack\StateItem.cpp" />
     <ClCompile Include="Source\StateStack\StateStack.cpp" />
+    <ClCompile Include="Source\StateStack\States\CreditsUIState.cpp" />
     <ClCompile Include="Source\StateStack\States\EndRoundState.cpp" />
     <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
+    <ClCompile Include="Source\StateStack\States\LobbyUIState.cpp" />
     <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
-    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
+    <ClCompile Include="Source\StateStack\States\MenuState.cpp" />
+    <ClCompile Include="Source\StateStack\States\SettingsUIState.cpp" />
+    <ClCompile Include="Source\StateStack\States\StartUIState.cpp" />
+    <ClCompile Include="Source\Terrain\MarchingCubeHandler.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\ControllsTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GameSettingsTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\GraphicsTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\TabStates\LobbyTab.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\UITabItem.cpp" />
+    <ClCompile Include="Source\UI\TabSystem\UITabManager.cpp" />
     <ClCompile Include="Source\UI\Widgets\Slider.cpp" />
     <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="Source\UI\Widgets\Checkbox.cpp" />
@@ -360,16 +366,8 @@
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
     <ClCompile Include="Source\UI\Widgets\Button.cpp" />
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
-    <ClCompile Include="Source\UI\TabSystem\UITabItem.cpp" />
-    <ClCompile Include="Source\UI\TabSystem\UITabManager.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\UI\TabSystem\TabStates\ControllsTab.h" />
-    <ClInclude Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.h" />
-    <ClInclude Include="Source\UI\TabSystem\TabStates\GameSettingsTab.h" />
-    <ClInclude Include="Source\UI\TabSystem\TabStates\GraphicsTab.h" />
-    <ClInclude Include="Source\UI\TabSystem\TabStates\LobbyTab.h" />
-    <ClInclude Include="Source\Terrain\MarchingCubeHandler.h" />
     <ClInclude Include="Source\Camera\Camera.h" />
     <ClInclude Include="Source\Graphics\Light.h" />
     <ClInclude Include="Source\Scene\Scene.h" />
@@ -377,11 +375,23 @@
     <ClInclude Include="Source\StateStack\StateItem.h" />
     <ClInclude Include="Source\StateStack\States.h" />
     <ClInclude Include="Source\StateStack\StateStack.h" />
+    <ClInclude Include="Source\StateStack\States\CreditsUIState.h" />
     <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
     <ClInclude Include="Source\StateStack\States\LoadingState.h" />
+    <ClInclude Include="Source\StateStack\States\LobbyUIState.h" />
+    <ClInclude Include="Source\StateStack\States\MenuState.h" />
     <ClInclude Include="Source\StateStack\States\PlayState.h" />
+    <ClInclude Include="Source\StateStack\States\SettingsUIState.h" />
     <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
-    <ClInclude Include="Source\_UIWidgets.h" />
+    <ClInclude Include="Source\StateStack\States\StartUIState.h" />
+    <ClInclude Include="Source\Terrain\MarchingCubeHandler.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\ControllsTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GameSettingsTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\GraphicsTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\TabStates\LobbyTab.h" />
+    <ClInclude Include="Source\UI\TabSystem\UITabItem.h" />
+    <ClInclude Include="Source\UI\TabSystem\UITabManager.h" />
     <ClInclude Include="Source\Utility\Event\InputEvents.h" />
     <ClInclude Include="Source\UI\Widgets\Slider.h" />
     <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
@@ -434,8 +444,7 @@
     <ClInclude Include="Source\UI\Widgets\Image.h" />
     <ClInclude Include="Source\Utility\Event\UIEvents.h" />
     <ClInclude Include="Source\Utility\Event\WindowEvents.h" />
-    <ClInclude Include="Source\UI\TabSystem\UITabItem.h" />
-    <ClInclude Include="Source\UI\TabSystem\UITabManager.h" />
+    <ClInclude Include="Source\_UIWidgets.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
