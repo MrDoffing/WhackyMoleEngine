@@ -17,6 +17,7 @@ void Client::handlePackages()
 		else if (incString.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(incString.substr(10, incString.size()));
+			m_chatText.append("Joined lobby %u", m_lobbyId);
 		}
 
 		receivedPackets.pop_front();
@@ -103,6 +104,7 @@ void Client::imguiProperties()
 
 Client::Client()
 {
+	m_clientId = NULL;
 	m_connected = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");

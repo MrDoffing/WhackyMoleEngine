@@ -9,7 +9,7 @@ private:
 	bool m_connected;
 
 	//Client ID
-	int m_clientId;
+	int m_clientId = NULL;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;

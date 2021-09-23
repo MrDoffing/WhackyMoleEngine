@@ -262,9 +262,7 @@ void Server::run()
 		//Run updates for the lobbies, should be one thread per lobby
 		for (size_t i = 0; i < m_lobbys.size(); i++)
 		{
-			//m_lobbys.at(i)->run();
-
-			//Send snapshots, probably handled on the lobby side
+			m_lobbys.at(i)->run();
 		}
 
 		//Wait for the next tick, messages will still be received and added to the stack
@@ -355,7 +353,7 @@ void Server::receiveMessage()
 				}
 				else
 				{
-					//m_lobbys.at(iLobby)->pushBackPacket(msg);
+					m_lobbys.at(iLobby)->pushBackPacket(csm);
 				}
 				break;
 			case sf::Socket::NotReady:

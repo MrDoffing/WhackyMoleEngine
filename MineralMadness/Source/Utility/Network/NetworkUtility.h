@@ -6,7 +6,7 @@
 //	MessageTypeMAX
 //};
 
-struct ChatMessage 
+struct ChatMessage
 {
 	std::string timeStamp;
 	std::string stringMsg;
@@ -24,7 +24,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm)
 	return packet;
 }
 
-struct ClientToServerMessage 
+struct ClientToServerMessage
 {
 	//Header
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
@@ -33,6 +33,51 @@ struct ClientToServerMessage
 
 	ChatMessage chatMessage;
 };
+
+//Comparison function for ChatMessages, I shall call it: Nathanael's favorite function forever! (NaFaFuFo)
+inline bool compareChatMessage(const ChatMessage cm_1, const ChatMessage cm_2)
+{
+	std::cout << std::stoi(cm_1.timeStamp.substr(0, 2)) << ":" << std::stoi(cm_1.timeStamp.substr(2, 4)) << ":" << std::stoi(cm_1.timeStamp.substr(4, 6)) << std::endl;
+
+	//Messages sent during the same hour (Very high chance)
+	if (std::stoi(cm_1.timeStamp.substr(0, 2)) == std::stoi(cm_2.timeStamp.substr(0, 2)))
+	{
+		//Messages sent during the same minute (High chance)
+		if (std::stoi(cm_1.timeStamp.substr(2, 4)) == std::stoi(cm_2.timeStamp.substr(2, 4)))
+		{
+			//Message 1 sent the same second or earlier than message 2
+			if (std::stoi(cm_1.timeStamp.substr(4, 6)) < std::stoi(cm_2.timeStamp.substr(4, 6)))
+			{
+				return true;
+			}
+			//Message 2 sent the same second as message 1
+			else
+			{
+				return false;
+			}
+		}
+		//Message 1 sent a minute earlier than message 2 (Low chance)
+		else if (std::stoi(cm_1.timeStamp.substr(2, 4)) < std::stoi(cm_2.timeStamp.substr(2, 4)))
+		{
+			return true;
+		}
+		//Message 2 sent a minute earlier than message 1 (Low chance)
+		else
+		{
+			return false;
+		}
+	}
+	//Message 1 sent an hour earlier than message 2 (Very low chance)
+	else if (std::stoi(cm_1.timeStamp.substr(0, 2)) < std::stoi(cm_2.timeStamp.substr(0, 2)))
+	{
+		return true;
+	}
+	//Message 2 sent an hour earlier than message 1 (Very low chance)
+	else
+	{
+		return false;
+	}
+}
 
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm)
 {

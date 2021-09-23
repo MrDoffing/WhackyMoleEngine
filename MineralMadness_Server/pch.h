@@ -9,6 +9,7 @@
 #include <functional>
 #include <future>
 #include <iostream>
+#include <list>
 #include <mutex>
 #include <string>
 #include <SFML/Network.hpp>

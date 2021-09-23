@@ -14,7 +14,7 @@ struct Client
 {
 	std::shared_ptr<sf::TcpSocket> cSocket;
 	std::string cName = "Player";
-	int clientId;
+	int clientId = NULL;
 };
 
 class Server

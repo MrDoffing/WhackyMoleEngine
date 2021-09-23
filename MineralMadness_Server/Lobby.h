@@ -17,12 +17,24 @@ private:
 	std::shared_ptr<Game> m_game;
 	
 	//Packets that are used for client-server communication.
-	std::deque<sf::Packet> m_packets;
+	std::deque<ClientToServerMessage> m_csms;
 
 	//unique id
 	int m_id;
 
 	std::string m_lobbyName;
+
+	//List of chat messages sent, move to game?
+	std::list<ChatMessage> m_chatMessages;
+
+	//Handle packages
+	void handlePackages();
+
+	//Update game logic
+	void updateGameLogic();
+
+	//Send the snapshot
+	void sendSnapShot();
 
 public:
 	//Constructor
@@ -45,6 +57,11 @@ public:
 	int GetID() const;
 
 	//Networking
-	void receiveMessages();
-	//void pushBackPacket(PacketWithIndex packet);
+	void receiveMessages(); //Handled on server side
+
+	//Push packet to lobby queue
+	void pushBackPacket(ClientToServerMessage csm);
+
+	//One lobby tick
+	void run();
 };
