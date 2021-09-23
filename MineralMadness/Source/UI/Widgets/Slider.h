@@ -10,6 +10,7 @@ private:
 	Text m_minText;
 	Text m_maxText;
 	Text m_currentText;
+	float m_textdistanceToslider;
 
 	D2D1_RECT_F m_filledBox;
 	UINT32 m_filledColor;
@@ -26,6 +27,7 @@ private:
 	float calculateCurrentValue();
 	bool checkMouseOnButton();
 	void updateFilled();
+	void updateButton();
 public:
 	Slider() noexcept;
 	Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text = L"Text holder", float textDistanceToSlider = 200.0f) noexcept;

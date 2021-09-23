@@ -56,10 +56,26 @@ bool Checkbox::checkMouseHover()
 
 bool Checkbox::checkMouseClick()
 {
+	// The checkBox was clicked
 	if (IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover()) {
+		// The check box was filled in, time to uncheck
+		if (m_checked) 
+		{
+			// What happenes when we want to uncheck something?
+			//
+			//
+		}
+		// The checkbox was not filled in, time to check it
+		else {
+			// What happens when we have checked it?
+			//
+			//
+		}
+		// Either way no matter it current state, we need to toggle it to the opposite one
 		m_checked = !m_checked;
 		return true;
 	}
+	// We failed clicking on the checkbox
 	return false;
 }
 
