@@ -74,6 +74,7 @@
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
     <ClCompile Include="Source\UI\Widgets\Button.cpp" />
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
+    <ClCompile Include="Source\Utility\Network\Client.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />
@@ -155,6 +156,8 @@
     <ClInclude Include="Source\Utility\Event\UIEvents.h" />
     <ClInclude Include="Source\Utility\Event\WindowEvents.h" />
     <ClInclude Include="Source\_UIWidgets.h" />
+    <ClInclude Include="Source\Utility\Network\Client.h" />
+    <ClInclude Include="Source\Utility\Network\NetworkUtility.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="FBXLib\libfbxsdk.lib" />

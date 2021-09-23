@@ -4,6 +4,8 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 #include "States.h"
+#include "Client.h"
+#include "ThreadPool.h"
 #include "Profiler.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -90,7 +92,8 @@ int D3DGame::run()
 
 	m_stateStack.push<PlayState>();
 
-	
+	//Temporary location!
+	Client client;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -133,6 +136,19 @@ int D3DGame::run()
 			Profiler::getInstance()->imgui_profile();
 			Profiler::stop();
 			Profiler::stop();
+
+			//Update network client
+			if (IO::get()->keyPressed(DirectX::Keyboard::O))
+			{
+				m_netWorking = !m_netWorking;
+			}
+			if (m_netWorking)
+			{
+				ThreadPool::getInstance()->queue([&client] {
+					client.run();
+					});
+				client.imguiProperties();
+			}
 
 			/* -- Draw -- */
 			Profiler::start("Draw");

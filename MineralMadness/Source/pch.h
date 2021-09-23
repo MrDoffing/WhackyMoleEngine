@@ -9,6 +9,7 @@
 #include <condition_variable>
 #include <comdef.h>
 #include <CommonStates.h>
+#include <deque>
 #include <d2d1.h>
 #include <d2d1helper.h>
 #include <dwrite.h>
@@ -19,6 +20,8 @@
 #include <hidusage.h>
 #include <iostream>
 #include <iterator>
+#include <list>
+#include <string>
 #include <Keyboard.h>
 #include <limits>
 #include <list>
@@ -29,7 +32,9 @@
 #include <psapi.h>
 #include <queue>
 #include <string>
+#include <SFML/Network.hpp>
 #include <thread>
+#include <time.h>
 #include <vector>
 #include <wincodec.h>
 #include <Windows.h>
@@ -75,3 +80,6 @@
 	_Math.h contains following libraries:
 	#include <random>
 */
+
+#include "ThreadPool.h"
+#include "NetworkUtility.h"
