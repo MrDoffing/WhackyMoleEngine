@@ -37,4 +37,9 @@ Scene::Scene()
 	}
 
 	m_slicer.setAnimationPoints(m_mc.getPosition() - float3(0.05f, 0, 0.05f), m_mc.getPosition() + float3(1, 0, 1), 0.6f);
+	m_slicer.m_object.load("Cheese_slicer.fbx");
+	
+	m_slicer.m_object.setScale(0.13f);
+	m_slicer.m_object.rotateX(-3.14/2*1.3);
+	m_slicer.m_object.rotateY(3.14/4);
 }

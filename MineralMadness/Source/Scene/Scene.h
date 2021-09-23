@@ -15,6 +15,8 @@ public:
 	// super important
 	struct Slicer
 	{
+		GameObject m_object;
+
 		float3 m_pos;
 		float3 m_side = float3(1, 0, -1);
 		float m_incLength = 0.05f;
@@ -32,7 +34,7 @@ public:
 		{
 			for (size_t i = 0; i < m_nrDestoyBalls; i++)
 			{
-				float3 offset = m_side * (i - 0.5f) * m_incLength;
+				float3 offset = m_side * (i - m_nrDestoyBalls / 2) * m_incLength;
 				float3 pos = m_pos + offset;
 				mc.destroySphere(pos, m_destroyRadius);
 			}
@@ -45,6 +47,7 @@ public:
 				m_interValue += dt * m_aSpeed;
 				m_pos = float3::Lerp(m_pointA, m_pointB, m_interValue);
 				m_pos.y += m_height;
+				m_object.setPosition(m_pos);
 				// finished slice
 				if (m_interValue > 1.f)
 				{

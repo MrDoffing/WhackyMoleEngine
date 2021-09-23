@@ -62,6 +62,8 @@ void SceneManager::draw()
 	{
 		m_scene.m_lights[i].draw();
 	}
+
+	m_scene.m_slicer.m_object.draw();
 }
 
 void SceneManager::load(std::string sceneName)
