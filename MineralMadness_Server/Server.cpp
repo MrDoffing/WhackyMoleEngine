@@ -310,6 +310,9 @@ void Server::acceptClient()
 				packet << clientInfo;
 				client.cSocket->send(packet);
 
+				//Output
+				std::cout << client.cName << "(" << client.clientId << ")" << " connected to server" << std::endl;
+
 				break;
 			case sf::Socket::NotReady:
 				break;
