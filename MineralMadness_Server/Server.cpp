@@ -452,7 +452,7 @@ void Server::receiveMessage(Client client)
 
 void Server::activateClientThread(Client client)
 {
-	client.cThread = new std::thread(&Server::receiveMessage, client);
+	client.cThread = new std::thread(&Server::receiveMessage, this, client);
 }
 
 bool Server::IsAlive() const
