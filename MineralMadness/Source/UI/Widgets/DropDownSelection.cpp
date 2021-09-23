@@ -20,7 +20,7 @@ DropDownSelection::DropDownSelection(D2D1_RECT_F DropDownPosition, IDWriteTextFo
 
 bool DropDownSelection::checkMouseHover()
 {
-	if (m_renderDropDown) 
+	if (m_renderDropDown)
 	{
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
@@ -32,16 +32,16 @@ bool DropDownSelection::checkMouseHover()
 
 bool DropDownSelection::checkMouseClick()
 {
-	if (m_selectedDropDownOption.get()->checkMouseClick()) 
+	if (m_selectedDropDownOption.get()->checkMouseClick())
 	{
 		m_renderDropDown = true;
 		return true;
 	}
-	else if (m_renderDropDown) 
+	else if (m_renderDropDown)
 	{
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
-			if (m_dropDownOptions[i].get()->checkMouseClick()) 
+			if (m_dropDownOptions[i].get()->checkMouseClick())
 			{
 				setSelectedOption(m_dropDownOptions[i].get()->getText());
 				return true;
@@ -90,7 +90,8 @@ void DropDownSelection::setSelectedOption(std::wstring text)
 
 void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* format)
 {
-	if (m_dropDownOptions.empty()) {
+	if (m_dropDownOptions.empty())
+	{
 		m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
 			D2D1::RectF(
 				m_selectedDropDownOption->getPosition().left,
@@ -103,7 +104,8 @@ void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* 
 			)
 		);
 	}
-	else {
+	else 
+	{
 		m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
 			D2D1::RectF(
 				m_dropDownOptions.back()->getPosition().left,
@@ -126,12 +128,13 @@ void DropDownSelection::update()
 void DropDownSelection::render()
 {
 	this->checkMouseHover();
-	if (!this->checkMouseClick()) {
+	if (!this->checkMouseClick()) 
+	{
 		m_renderDropDown = false;
 	}
 	this->m_selectedDropDownOption.get()->render();
 	this->m_text.get()->render();
-	if (m_renderDropDown) 
+	if (m_renderDropDown)
 	{
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
