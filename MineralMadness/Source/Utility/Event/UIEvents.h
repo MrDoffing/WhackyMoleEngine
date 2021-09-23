@@ -9,13 +9,3 @@
 
 // At the moment this class will not be used, since the UI is not finished.
 // But it will be used at a later stage.
-
-struct Delegate2DFactoryEvent : TypedEvent<Delegate2DFactoryEvent>
-{
-	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
-};
-
-struct Delegate2DRenderTargetEvent : TypedEvent<Delegate2DRenderTargetEvent>
-{
-	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
-};

@@ -18,7 +18,7 @@ void SceneManager::update(double dt)
 		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
 		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 		// Rotation (delta time should not be applied here)
-		DirectX::XMINT2 mouseMovement = io->mouseMovement();
+		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 		float3 rotation = camera.getRotation();
 		rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
 		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
