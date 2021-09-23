@@ -380,7 +380,6 @@ void Server::receiveMessage()
 					}
 				});
 		}
-		tp->WaitForAll();
 	}
 }
 
