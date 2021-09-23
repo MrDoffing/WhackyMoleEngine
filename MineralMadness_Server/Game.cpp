@@ -3,10 +3,20 @@
 
 Game::Game()
 {
+	m_active = false;
+}
 
+Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList)
+{
+	m_players = playerList;
 }
 
 Game::~Game()
 {
 
+}
+
+bool Game::IsActive() const
+{
+	return m_active;
 }

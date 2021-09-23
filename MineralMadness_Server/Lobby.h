@@ -1,4 +1,5 @@
 #pragma once
+#include "Game.h"
 
 class Lobby
 {
@@ -7,9 +8,60 @@ class Lobby
 	Stores connected clients and performs a ready check before stating the game.
 	*/
 
+
 private:
+	//List of connected clients. List shared with game class.
+	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
+
+	//The game instace that this lobby handles.
+	std::shared_ptr<Game> m_game;
 	
+	//Packets that are used for client-server communication.
+	std::deque<ClientToServerMessage> m_csms;
+
+	//unique id
+	int m_id;
+
+	std::string m_lobbyName;
+
+	//List of chat messages sent, move to game?
+	std::list<ChatMessage> m_chatMessages;
+
+	//Handle packages
+	void handlePackages();
+
+	//Update game logic
+	void updateGameLogic();
+
+	//Send the snapshot
+	void sendSnapShot();
+
 public:
-	Lobby();
+	//Constructor
+	Lobby(std::string name, int id);
+	//Destructor
 	~Lobby();
+
+	//Handlers
+	bool InitializeGame();
+	bool RestartGame();
+	bool ClearPlayerList();
+
+	//List modifications
+	bool AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name);
+	bool RemovePlayer(std::shared_ptr<sf::TcpSocket> socket);
+
+	//Get-Set Functions
+	std::shared_ptr<Player> GetPlayer(std::shared_ptr<sf::TcpSocket>) const;
+	std::shared_ptr<Player> GetPlayer(int id) const;
+	int GetID() const;
+
+	//Networking
+	void receiveMessages(); //Handled on server side
+
+	//Push packet to lobby queue
+	void pushBackPacket(ClientToServerMessage csm);
+
+	//One lobby tick
+	void run();
 };

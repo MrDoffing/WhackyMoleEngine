@@ -74,8 +74,7 @@
     <ClCompile Include="Source\Utility\Timer\Timer.cpp" />
     <ClCompile Include="Source\UI\Widgets\Button.cpp" />
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
-    <ClCompile Include="Source\ResourceRepository\ResourceRepository.cpp" />
-    <ClCompile Include="Source\ResourceRepository\MeshRepository.cpp" />
+    <ClCompile Include="Source\Utility\Network\Client.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />
@@ -318,7 +317,9 @@
     <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
     <ClInclude Include="Source\ResourceRepository\ResourceRepository.h" />
     <ClInclude Include="Source\_UIWidgets.h" />
-    <ClInclude Include="Source\ResourceRepository\MeshRepository.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="FBXLib\libfbxsdk.lib" />
   </ItemGroup>
   <ItemGroup>
     <None Include="FBXLib\libfbxsdk.dll" />

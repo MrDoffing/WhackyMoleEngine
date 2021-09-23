@@ -1,12 +1,199 @@
 #include "pch.h"
 #include "Lobby.h"
 
-Lobby::Lobby()
+void Lobby::handlePackages()
 {
+	size_t nrOfPackages = m_csms.size(); //Because we dont want to dynamically increase the length of the loop when new packages come in
+	for (size_t i = 0; i < nrOfPackages; i++)
+	{
+		//Get a package
+		ClientToServerMessage csm = m_csms.front();
 
+		//Handle the package, currently only chat messages
+		m_chatMessages.push_back(csm.chatMessage);
+
+		//Remove the first item in the queue
+		m_csms.pop_front();
+	}
+}
+
+void Lobby::updateGameLogic()
+{
+	//Not a whole lot to do here right now
+	m_chatMessages.sort(compareChatMessage);
+}
+
+void Lobby::sendSnapShot()
+{
+	//"Create the snapshot"
+	std::string chatString;
+	size_t nrOfMessages = m_chatMessages.size();
+	for (size_t i = 0; i < nrOfMessages; i++)
+	{
+		chatString.append(m_chatMessages.front().stringMsg);
+		chatString.append("\n");
+		m_chatMessages.pop_front();
+	}
+
+	//Send the snapshot to every player
+	sf::Packet packet;
+	if (packet << chatString && chatString.size())
+	{
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			sf::Socket::Status status;
+			status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
+			switch (status)
+			{
+			case sf::Socket::Done:
+				break;
+			case sf::Socket::NotReady:
+				break;
+			case sf::Socket::Partial:
+				break;
+			case sf::Socket::Disconnected:
+				m_lobbyPlayers->at(i)->GetSocket()->disconnect();
+				m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+				break;
+			case sf::Socket::Error:
+				break;
+			default:
+				break;
+			}
+		}
+	}
+}
+
+Lobby::Lobby(std::string name, int id)
+{
+	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
+	m_game = std::make_shared<Game>(m_lobbyPlayers);
+
+	m_lobbyName = name;
+	m_id = id;
 }
 
 Lobby::~Lobby()
 {
 
+}
+
+bool Lobby::InitializeGame()
+{
+	return false;
+}
+
+bool Lobby::RestartGame()
+{
+	return false;
+}
+
+bool Lobby::AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name)
+{
+	std::shared_ptr<Player> player(new Player(socket, name));
+
+	m_lobbyPlayers->push_back(player);
+
+	return false;
+}
+
+bool Lobby::RemovePlayer(std::shared_ptr<sf::TcpSocket> socket)
+{
+	bool result = false;
+	size_t nrOfPlayers = m_lobbyPlayers->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_lobbyPlayers->at(i)->GetSocket() == socket)
+		{
+			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+			result = true;
+			break;
+		}
+	}
+
+	return result;
+}
+
+void Lobby::receiveMessages()
+{
+	/*ThreadPool* tp = ThreadPool::getInstance();
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		tp->queue([this, i] {
+			sf::Packet packet;
+			packet = GetPlayer(i)->recieveMessage();
+
+			m_packets.push_back(packet);
+			});
+	}*/
+}
+
+void Lobby::pushBackPacket(ClientToServerMessage csm)
+{
+	m_csms.push_back(csm);
+}
+
+void Lobby::run()
+{
+	//Handle packages
+	handlePackages();
+
+	//Update game logic
+	updateGameLogic();
+
+	//Send snapshot
+	sendSnapShot();
+}
+
+std::shared_ptr<Player> Lobby::GetPlayer(std::shared_ptr<sf::TcpSocket> socket) const
+{
+	std::shared_ptr<Player> player(new Player());
+	size_t nrOfPlayers = m_lobbyPlayers->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_lobbyPlayers->at(i)->GetSocket() == socket)
+		{
+			player = m_lobbyPlayers->at(i);
+			break;
+		}
+	}
+
+	return player;
+}
+
+std::shared_ptr<Player> Lobby::GetPlayer(int id) const
+{
+	std::shared_ptr<Player> player(new Player());
+	size_t nrOfPlayers = m_lobbyPlayers->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_lobbyPlayers->at(i)->GetId() == id)
+		{
+			player = m_lobbyPlayers->at(i);
+			break;
+		}
+	}
+
+	return player;
+}
+
+int Lobby::GetID() const
+{
+	return m_id;
+}
+
+bool Lobby::ClearPlayerList()
+{
+	bool result = false;
+
+	if (!m_game->IsActive())
+	{
+		m_lobbyPlayers->clear();
+		result = true;
+	}
+
+	return result;
 }
