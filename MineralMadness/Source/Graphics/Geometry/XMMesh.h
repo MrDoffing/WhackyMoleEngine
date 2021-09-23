@@ -25,9 +25,6 @@ private:
 	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
 	VertexBuffer<Vertex> m_vertexBuffer;
 
-	//std::vector<DirectX::XMFLOAT4> m_materials;
-	//VertexBuffer<DirectX::XMFLOAT4> m_materialsVertexBuffer;
-
 	std::vector<Material> m_materials;
 	VertexBuffer<Material> m_materialsVertexBuffer;
 

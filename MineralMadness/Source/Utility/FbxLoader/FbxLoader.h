@@ -1,7 +1,14 @@
 #ifndef FBXLOADER_H
 #define FBXLOADER_H
 
+#pragma once
+#pragma warning( push )
+
+#pragma warning( disable : 26495 )
+#pragma warning( disable : 26451 )
 #include <fbxsdk.h>
+
+#pragma warning( pop )
 #include "../../Graphics/Geometry/XMMesh.h"
 
 class FbxLoader

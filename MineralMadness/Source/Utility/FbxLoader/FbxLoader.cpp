@@ -109,7 +109,7 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
 
 			XMMesh->setVertex(currentVertex);
-			int poly = floor((float)i / 3.f);
+			int poly = (int)floor((float)i / 3.f);
 			int materialIndex = elementMaterial->GetIndexArray().GetAt(poly); // if getAt(0) it will give me materialID for polygon 0?
 
 
@@ -117,18 +117,18 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
 			{
 				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
-				currentMaterial.color = DirectX::XMFLOAT4(color[0], color[1], color[2], 1);
+				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1.f);
 				
 				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
- 				currentMaterial.specular = DirectX::XMFLOAT4(specular[0], specular[1], specular[2], 1);
+ 				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
 
 				XMMesh->setMatertial(currentMaterial);
 			}
 			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
 			{
 				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
-				currentMaterial.color = DirectX::XMFLOAT4(color[0], color[1], color[2], 1);
-				currentMaterial.specular = DirectX::XMFLOAT4(0,0,0,1);//What value to put?
+				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1);
+				currentMaterial.specular = DirectX::XMFLOAT4(0.f,0.f,0.f,1.f);//What value to put?
 				XMMesh->setMatertial(currentMaterial);
 			}
 		}	
@@ -145,8 +145,8 @@ void FbxLoader::getVertexData(FbxNode* node, XMMesh* XMMesh)
 DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2)
 {
 	DirectX::XMFLOAT2 XMFloat2;
-	XMFloat2.x = fbxVec2->mData[0];
-	XMFloat2.y = fbxVec2->mData[1];
+	XMFloat2.x = (float)fbxVec2->mData[0];
+	XMFloat2.y = (float)fbxVec2->mData[1];
 
 	return XMFloat2;
 }
@@ -154,8 +154,8 @@ DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2)
 DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2ref(const fbxsdk::FbxVector2& fbxVec2)
 {
 	DirectX::XMFLOAT2 XMFloat2;
-	XMFloat2.x = fbxVec2[0];
-	XMFloat2.y = fbxVec2[1];
+	XMFloat2.x = (float)fbxVec2[0];
+	XMFloat2.y = (float)fbxVec2[1];
 
 	return XMFloat2;
 }
@@ -164,9 +164,9 @@ DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2ref(const fbxsdk::FbxVector2& fbxVec2)
 DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3(fbxsdk::FbxVector4* fbxVec4)
 {
 	DirectX::XMFLOAT3 XMFloat3;
-	XMFloat3.x = fbxVec4->mData[0];
-	XMFloat3.y = fbxVec4->mData[1];
-	XMFloat3.z = fbxVec4->mData[2];
+	XMFloat3.x = (float)fbxVec4->mData[0];
+	XMFloat3.y = (float)fbxVec4->mData[1];
+	XMFloat3.z = (float)fbxVec4->mData[2];
 	
 	return XMFloat3;
 }
@@ -175,9 +175,9 @@ DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3(fbxsdk::FbxVector4* fbxVec4)
 DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3ref(const fbxsdk::FbxVector4& fbxVec4)
 {
 	DirectX::XMFLOAT3 XMFloat3;
-	XMFloat3.x = fbxVec4[0];
-	XMFloat3.y = fbxVec4[1];
-	XMFloat3.z = fbxVec4[2];
+	XMFloat3.x = (float)fbxVec4[0];
+	XMFloat3.y = (float)fbxVec4[1];
+	XMFloat3.z = (float)fbxVec4[2];
 
 	return XMFloat3;
 }
@@ -186,10 +186,10 @@ DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3ref(const fbxsdk::FbxVector4& fbxVec4)
 DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4(fbxsdk::FbxVector4 * fbxVec4)
 {
 	DirectX::XMFLOAT4 XMFloat4;
-	XMFloat4.x = fbxVec4->mData[0];
-	XMFloat4.y = fbxVec4->mData[1];
-	XMFloat4.z = fbxVec4->mData[2];
-	XMFloat4.w = fbxVec4->mData[3];
+	XMFloat4.x = (float)fbxVec4->mData[0];
+	XMFloat4.y = (float)fbxVec4->mData[1];
+	XMFloat4.z = (float)fbxVec4->mData[2];
+	XMFloat4.w = (float)fbxVec4->mData[3];
 
 	return XMFloat4;
 }
@@ -197,10 +197,10 @@ DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4(fbxsdk::FbxVector4 * fbxVec4)
 DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4ref(const fbxsdk::FbxVector4& fbxVec4)
 {
 	DirectX::XMFLOAT4 XMFloat4;
-	XMFloat4.x = fbxVec4[0];
-	XMFloat4.y = fbxVec4[1];
-	XMFloat4.z = fbxVec4[2];
-	XMFloat4.w = fbxVec4[3];
+	XMFloat4.x = (float)fbxVec4[0];
+	XMFloat4.y = (float)fbxVec4[1];
+	XMFloat4.z = (float)fbxVec4[2];
+	XMFloat4.w = (float)fbxVec4[3];
 
 	return XMFloat4;
 }
