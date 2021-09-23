@@ -78,6 +78,11 @@ void Button::ChangeText(std::wstring text)
 	this->m_text->changeText(text);
 }
 
+std::wstring Button::getText() const
+{
+	return m_text.get()->getText();
+}
+
 D2D1_RECT_F Button::getPosition() const
 {
 	return m_position;

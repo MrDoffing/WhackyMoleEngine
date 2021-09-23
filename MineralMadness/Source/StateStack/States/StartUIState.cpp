@@ -19,6 +19,11 @@ void StartUIState::init()
 	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(275.0f, 275.0f, 300.0f, 300.0f), m_textFormat->GetFormat(), L"Checkbox 1", 200.0f));
 	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(550.0f, 275.0f, 575.0f, 300.0f), m_textFormat->GetFormat(), L"Checkbox 2", 200.0f));
 	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(300.0f, 400.0f, 500.0f, 415.0f), m_textFormat->GetFormat(), m_formatSliderExample->GetFormat(), L"SLIDER", 200.0f));
+	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(D2D1::RectF(400.0f, 450.0f, 600.0f, 480.0f), m_textFormat->GetFormat(), m_formatSliderExample->GetFormat(), L"DROP DOWN", L"100"));
+	m_dropDownExample->addDropDownOption(L"200", m_formatSliderExample->GetFormat());
+	m_dropDownExample->addDropDownOption(L"300", m_formatSliderExample->GetFormat());
+	m_dropDownExample->addDropDownOption(L"400", m_formatSliderExample->GetFormat());
+	m_dropDownExample->addDropDownOption(L"500", m_formatSliderExample->GetFormat());
 	m_textX = std::unique_ptr<Text>(new Text(D2D1::RectF(100.0f, 175.0f, 300.0f, 225.0f), m_textFormat->GetFormat(), L""));
 	m_textY = std::unique_ptr<Text>(new Text(D2D1::RectF(350.0f, 175.0f, 550.0f, 225.0f), m_textFormat->GetFormat(), L""));
 
@@ -60,6 +65,7 @@ void StartUIState::drawUI()
 	m_checkbox1->render();
 	m_checkbox2->render();
 	m_sliderExample->render();
+	m_dropDownExample->render();
 	m_textX->render();
 	m_textY->render();
 
