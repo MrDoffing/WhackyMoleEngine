@@ -31,10 +31,12 @@
 #include <vector>
 #include <wincodec.h>
 #include <Windows.h>
+#include <windowsx.h>
 #include <wrl.h>
 #include <WRL/client.h>
 
 #pragma comment(lib, "d2d1")
+#pragma comment(lib, "Dwrite")
 
 #include "_SimpleMath.h"
 /*

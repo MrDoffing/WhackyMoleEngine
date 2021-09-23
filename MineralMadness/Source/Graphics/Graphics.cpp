@@ -2,7 +2,6 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 #include "Profiler.h"
-#include "Events.h"
 
 Graphics Graphics::m_this;
 
@@ -24,6 +23,9 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+	#if defined(DEBUG) || defined(_DEBUG)
+		//flags |= D3D11_CREATE_DEVICE_DEBUG;
+	#endif
 
 	// create a device, device context and swap chain using the information in the scd struct
 	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
@@ -48,6 +50,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
+
 	createDepthStencilStates();
 
 	// set viewport
@@ -165,6 +169,21 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 	return getInstance()->m_deviceContext.Get();
 }
 
+ID2D1RenderTarget* Graphics::get2DRenderTarget()
+{
+	return getInstance()->m_2DrenderTarget.Get();
+}
+
+ID2D1Factory* Graphics::get2Dfactory()
+{
+	return getInstance()->m_2Dfactory.Get();
+}
+
+IDWriteFactory* Graphics::getTextFactory()
+{
+	return getInstance()->m_textFactory.Get();
+}
+
 bool Graphics::SetWindowStyle_Borderless(HWND handle)
 {
 	LONG_PTR ret = SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_VISIBLE);
@@ -214,11 +233,6 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 	{
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
 	}
-
-	//Send out as an event for the 2D renderer
-	Delegate2DRenderTargetEvent event;
-	event.m_2DrenderTarget = m_2DrenderTarget;
-	event.dispatch();
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
@@ -401,6 +415,8 @@ void Graphics::resize(UINT width, UINT height)
 	m_deviceContext->OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
 	m_backbufferRTV.Reset();
 	m_depthBufferDSV.Reset();
+	m_2DrenderTarget.Reset();
+	m_pSurface.Reset();
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
 
 	// 2. Resize the existing swapchain
@@ -409,8 +425,7 @@ void Graphics::resize(UINT width, UINT height)
 	if (FAILED(hr_gd))
 		ErrorLogger::logError("(Graphics::resize) Failed getting swapChain description", hr_gd);
 
-	HRESULT hr = m_swapChain->ResizeBuffers(
-		2, width, height, sc_desc.BufferDesc.Format, NULL);
+	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.BufferDesc.Format, NULL);
 	if (FAILED(hr))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapchain buffers", hr);
 
@@ -426,7 +441,7 @@ void Graphics::resize(UINT width, UINT height)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	//create2DRenderTarget(m_swapChain.Get());
+	create2DRenderTarget(m_swapChain.Get());
 
 	// mark pipeline states to be updated
 	m_updatePipelineStates = true;
@@ -484,6 +499,7 @@ void Graphics::initilize(HWND handle)
 {
 	m_handlePtr = handle;
 
+	create2DFactory();
 	createDirect3DContext(handle);
 
 	initImGui(handle);
@@ -491,7 +507,7 @@ void Graphics::initilize(HWND handle)
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 
-	create2DFactory();
+	createTextFactory();
 	createResources();
 }
 
@@ -923,11 +939,15 @@ void Graphics::create2DFactory()
 	{
 		ErrorLogger::logError("(Graphics::create2DFactory) Failed creating the 2D factory!\n", check);
 	}
+}
 
-	//Send out as an event for the 2D renderer
-	Delegate2DFactoryEvent event;
-	event.m_2Dfactory = m_2Dfactory;
-	event.dispatch();
+void Graphics::createTextFactory()
+{
+	HRESULT check = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(Graphics::createTextFactory) Failed creating the text factory!\n", check);
+	}
 }
 
 std::string Graphics::toString(DeferredResource dr)

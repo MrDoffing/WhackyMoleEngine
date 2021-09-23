@@ -473,4 +473,7 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup>
+    <Image Include="Source\UI\Images\Doge.png" />
+  </ItemGroup>
 </Project>

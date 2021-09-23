@@ -63,6 +63,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
 	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
+	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
@@ -94,6 +95,7 @@ private:
 	void create2DRenderTarget(IDXGISwapChain* swapChain);
 	void createDepthStencilStates();
 	void create2DFactory();
+	void createTextFactory();
 	void createResources();
 
 	void initImGui(HWND handle);
@@ -115,7 +117,6 @@ private:
 
 	/* Transform deferred stage enum to string */
 	std::string toString(DeferredResource dr);
-
 private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
 	friend class D3DGame; // D3DGame class may use private functions
@@ -155,11 +156,13 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	/* Displays imgui window for changing rendering settings */
 	void imgui_properties_settings();
 	void imgui_properties_cameras();
-
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
 	static ID3D11DeviceContext* getDeviceContext();
+	static ID2D1RenderTarget* get2DRenderTarget();
+	static ID2D1Factory* get2Dfactory();
+	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
 
 	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' specifies maximum number of cameras. */
