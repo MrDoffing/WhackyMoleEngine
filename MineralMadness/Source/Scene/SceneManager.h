@@ -5,7 +5,7 @@
 /*
  Acts as an interface for a scene.
  Handles updating and drawing of the scene. 
- This interface shall specifically handle behavior and rendering of 3D gameplay
+ This interface shall specifically handle behavior and rendering of 3D gameplay.
 */
 class SceneManager
 {

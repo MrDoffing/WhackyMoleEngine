@@ -12,7 +12,6 @@ std::string toString(LPCWSTR LPCWstring);
 * Set data pointer and count parameters to fill buffer on creation. Set NULL if not desired.
 * Returns false if failed.
 */
-
 template <typename STRUCT>
 static bool CreateVertexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D11_USAGE usage = D3D11_USAGE_DEFAULT, STRUCT* data = NULL, size_t count = 0) 
 {
@@ -30,6 +29,33 @@ static bool CreateVertexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D
 	{
 		ErrorLogger::logError(
 			"(SimpleDirectX::CreateVertexBuffer) Failed creating vertex buffer!\n", check);
+		return false;
+	}
+	return true;
+}
+
+/*
+* Create index buffer from template.
+* Set data pointer and count parameters to fill buffer on creation. Set NULL if not desired.
+* Returns false if failed.
+*/
+template <typename STRUCT>
+static bool CreateIndexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D11_USAGE usage = D3D11_USAGE_DEFAULT, STRUCT* data = NULL, size_t count = 0)
+{
+	D3D11_BUFFER_DESC buffDesc;
+	memset(&buffDesc, 0, sizeof(buffDesc));
+	buffDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	buffDesc.Usage = usage;
+	buffDesc.ByteWidth = (UINT)(sizeof(STRUCT) * count);
+
+	D3D11_SUBRESOURCE_DATA buffData;
+	buffData.pSysMem = data;
+
+	HRESULT check = GetDevice()->CreateBuffer(&buffDesc, data ? &buffData : NULL, buffer.ReleaseAndGetAddressOf());
+	if (FAILED(check))
+	{
+		ErrorLogger::logError(
+			"(SimpleDirectX::CreateIndexBuffer) Failed creating index buffer!\n", check);
 		return false;
 	}
 	return true;
@@ -92,7 +118,7 @@ class VertexBuffer : public Microsoft::WRL::ComPtr<ID3D11Buffer>, public std::ve
 {
 private:
 	D3D11_USAGE m_buffUsage = D3D11_USAGE::D3D11_USAGE_DEFAULT;
-	size_t m_bufferSize = 0;
+	size_t m_bufferElementCount = 0;
 
 private:
 	/* Create vertex buffer from template description and template data. Returns false if failed */
@@ -103,13 +129,45 @@ public:
 	bool init(D3D11_USAGE usage = D3D11_USAGE_DEFAULT);
 
 	/* returns number of elements, allocated in buffer resource (May not match template vector size) */
-	size_t getBufferSize() const;
+	size_t getBufferElementCount() const;
 
 	/* Updates buffer resource from template data. Recreates resource buffer if size changed or if not yet initilized */
 	void updateBuffer();
 
 	/* Bind as vertex resource */
 	void bind(UINT register_slot = 0);
+	/* Calls draw method from deviceContext. Draws entire resource buffer. */
+	void drawCall();
+};
+
+/*
+* 
+*/
+class IndexBuffer : public Microsoft::WRL::ComPtr<ID3D11Buffer>, public std::vector<UINT>
+{
+private:
+	const DXGI_FORMAT m_format = DXGI_FORMAT_R32_UINT; // supports 'DXGI_FORMAT_R32_UINT' and 'DXGI_FORMAT_R16_UINT'
+	D3D11_USAGE m_buffUsage = D3D11_USAGE::D3D11_USAGE_DEFAULT;
+	size_t m_bufferElementCount = 0;
+
+private:
+	/* Create index buffer from template description and template data. Returns false if failed */
+	bool createBuffer();
+
+public:
+	/* Sets buffer usage and creates index buffer from template description and template data */
+	bool init(D3D11_USAGE usage = D3D11_USAGE_DEFAULT);
+
+	/* returns number of elements, allocated in buffer resource (May not match template vector size) */
+	size_t getBufferElementCount() const;
+	/* get resource format used when binding */
+	DXGI_FORMAT getFormat() const;
+
+	/* Updates buffer resource from template data. Recreates resource buffer if size changed or if not yet initilized */
+	void updateBuffer();
+
+	/* Bind as index resource */
+	void bind();
 	/* Calls draw method from deviceContext. Draws entire resource buffer. */
 	void drawCall();
 };
@@ -131,6 +189,9 @@ public:
 
 	/* Updates buffer resource from template data. Creates buffer resource if not already initilized */
 	void updateBuffer();
+
+	/* Set template data */
+	void set(STRUCT& data);
 
 	/* Bind to vertex shader */
 	void bindVS(UINT slot);
@@ -168,6 +229,12 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 	}
 }
 
+template<typename STRUCT>
+inline void ConstantBuffer<STRUCT>::set(STRUCT& data)
+{
+	*static_cast<STRUCT*>(this) = data;
+}
+
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindVS(UINT slot) 
 {
 	if (!m_initilized)
@@ -199,7 +266,7 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindCS(UINT slot)
 template <typename STRUCT> inline bool VertexBuffer<STRUCT>::createBuffer() 
 {
 	size_t size = std::vector<STRUCT>::size();
-	m_bufferSize = size;
+	m_bufferElementCount = size;
 
 	Microsoft::WRL::ComPtr<ID3D11Buffer>::Reset();
 	if (size > 0) 
@@ -216,9 +283,9 @@ inline bool VertexBuffer<STRUCT>::init(D3D11_USAGE usage)
 	return createBuffer();
 }
 
-template <typename STRUCT> inline size_t VertexBuffer<STRUCT>::getBufferSize() const 
+template <typename STRUCT> inline size_t VertexBuffer<STRUCT>::getBufferElementCount() const
 {
-	return m_bufferSize;
+	return m_bufferElementCount;
 }
 
 template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer() 
@@ -227,16 +294,16 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer()
 		createBuffer();
 	else 
 	{
-		if (std::vector<STRUCT>::size() != m_bufferSize)
+		if (std::vector<STRUCT>::size() != m_bufferElementCount)
 			createBuffer();
-		else if (m_bufferSize != 0) 
+		else if (m_bufferElementCount != 0)
 		{
 			GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<STRUCT>::data(), 0, 0);
 		}
 	}
 }
 
-template <typename STRUCT> inline void VertexBuffer<STRUCT>::bind(UINT register_slot) 
+template <typename STRUCT> inline void VertexBuffer<STRUCT>::bind(UINT register_slot)
 {
 	UINT strides = sizeof(STRUCT);
 	UINT offset = 0;

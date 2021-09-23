@@ -13,13 +13,14 @@ private:
 	{
 		float4x4 matWorld, matInvTraWorld;
 	}; 
+	ConstantBuffer<ModelMatrix> m_cbuffer_matrix;
 
 	virtual void _draw(const float4x4& matrix) = 0;
 	virtual void _drawShadow(const float4x4& matrix) = 0;
-
+	void drawAndUpdateBuffer(const float4x4& matrix);
+	void drawShadowAndUpdateBuffer(const float4x4& matrix);
 
 protected:
-
 	DrawableObject();
 
 	/* Help functions when drawing */
@@ -30,8 +31,6 @@ protected:
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getMatrixBuffer();
 
 public:
-	ConstantBuffer<ModelMatrix> m_cbuffer_matrix;
-
 	bool isVisible() const;
 	void setVisibility(bool state);
 	virtual DirectX::BoundingBox getLocalBoundingBox() const = 0;

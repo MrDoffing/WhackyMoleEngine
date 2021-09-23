@@ -5,7 +5,7 @@
 #include "SimpleDirectX.h"
 #include "Camera.h"
 #include "ResourceRepository.h"
-
+#include "Light.h"
 
 #define CAMERA_COUNT 8
 
@@ -17,7 +17,7 @@ class Graphics
 private: // --- PRIVATE VARIABLES ---
 
 	static Graphics m_this;
-	HWND m_handlePtr; // Window Handle
+	HWND m_handlePtr = nullptr; // Window Handle
 	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
 
 	// DirectX Resources
@@ -28,7 +28,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
 
-	enum DeferredResource 
+	enum DeferredResource
 	{
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
@@ -40,7 +40,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
 
-	D3D11_VIEWPORT m_viewport;
+	D3D11_VIEWPORT m_viewport = { 0 };
 
 	// Basic resources and Post-Processing
 	std::unique_ptr<DirectX::CommonStates> m_commonStates;
@@ -52,13 +52,23 @@ private: // --- PRIVATE VARIABLES ---
 	bool m_updatePipelineStates = true;
 	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
 	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
-	std::vector<std::shared_ptr<PipelineInstance>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+	std::vector<std::shared_ptr<DrawableLight>> m_lights;
+	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
 
 	// Deferred Rendering
-	ShaderSet m_shader_deferred;
+	ShaderSet m_shader_deferredAmbient;
+	ShaderSet m_shader_deferredLight;
+
+	// Direct2D Resources
+	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
+	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
+	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
+	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
+	ConstantBuffer<float4> m_cbuffer_ambient;
 	VertexBuffer<float2> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
 
@@ -83,7 +93,10 @@ private:
 	HRESULT createBackBuffer(IDXGISwapChain* swapChain);
 	void createDepthBuffer(IDXGISwapChain* swapChain);
 	void createDeferredViews(IDXGISwapChain* swapChain);
+	void create2DRenderTarget(IDXGISwapChain* swapChain);
 	void createDepthStencilStates();
+	void create2DFactory();
+	void createTextFactory();
 	void createResources();
 
 	void initImGui(HWND handle);
@@ -91,8 +104,10 @@ private:
 
 	/* Helper functions for drawing */
 	void drawDeferredStepTwo();
-	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances);
-	void filterPipelineInstances(std::vector<std::shared_ptr<PipelineInstance>>& instances);
+	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances);
+	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
 	// --- Rendering Setup ---
@@ -103,7 +118,6 @@ private:
 
 	/* Transform deferred stage enum to string */
 	std::string toString(DeferredResource dr);
-
 private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
 	friend class D3DGame; // D3DGame class may use private functions
@@ -113,9 +127,9 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	// --- Window settings ---
 	/* Resizes swapchain and recreates back buffer and depth buffer */
 	void resize(UINT width, UINT height);
-	/* 
-	* General method for switching screen mode. 
-	* 'width' and 'height' parameters sets screen size but may be overrided by method. 
+	/*
+	* General method for switching screen mode.
+	* 'width' and 'height' parameters sets screen size but may be overrided by method.
 	*/
 	void setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height);
 	/* Returns current screen mode */
@@ -143,11 +157,13 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	/* Displays imgui window for changing rendering settings */
 	void imgui_properties_settings();
 	void imgui_properties_cameras();
-
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
 	static ID3D11DeviceContext* getDeviceContext();
+	static ID2D1RenderTarget* get2DRenderTarget();
+	static ID2D1Factory* get2Dfactory();
+	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
 
 	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' specifies maximum number of cameras. */
@@ -164,11 +180,13 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	// Rendering
 	/* Push draw instance to rendering system as shadow */
-	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstance>& instance);
+	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as opaque */
-	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstance>& instance);
+	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as alpha */
-	void pushPipelineInstance_Alpha(std::shared_ptr<SortablePipelineInstance>& instance);
+	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
+	/* Push light instance to rendering system */
+	void pushLight(std::shared_ptr<DrawableLight> light);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);
