@@ -308,7 +308,6 @@ void Server::acceptClient()
 				m_clients.push_back(client);
 				//m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
 
-				activateClientThread(client);
 
 				//Send the client Id to the client, is there a better way to know who is sending it?
 				clientInfo.append(std::to_string(client.clientId));
@@ -317,6 +316,8 @@ void Server::acceptClient()
 
 				//Output
 				std::cout << client.cName << "(" << client.clientId << ")" << " connected to server" << std::endl;
+
+				activateClientThread(client);
 
 				break;
 			case sf::Socket::NotReady:
@@ -398,14 +399,13 @@ void Server::receiveMessages()
 
 void Server::receiveMessage(Client client)
 {
-	uint8_t clientIndex = getClientVectorIndex(client);
-	std::cout << "Hello I am a thread and I am receiving packages at index " << clientIndex << std::endl;
-	while (m_clients.at(clientIndex).cConnected)
+	std::cout << "Hello I am a thread and I am receiving packages at clientId " << client.clientId << std::endl;
+	while (client.cConnected)
 	{
 		//Receive the packet
 		sf::Packet incomingPacket;
 		ClientToServerMessage csm;
-		sf::Socket::Status status = m_clients.at(clientIndex).cSocket->receive(incomingPacket);
+		sf::Socket::Status status = client.cSocket->receive(incomingPacket);
 
 		switch (status)
 		{
@@ -437,9 +437,9 @@ void Server::receiveMessage(Client client)
 			std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
 			break;
 		case sf::Socket::Disconnected:
-			std::cout << "Client " << clientIndex << " disconnected" << std::endl;
-			m_clients.at(clientIndex).cSocket->disconnect();
-			m_clients.erase(m_clients.begin() + clientIndex);
+			std::cout << "Client " << client.clientId << " disconnected" << std::endl;
+			client.cSocket->disconnect();
+			//m_clients.erase(client); //TODO!
 			break;
 		case sf::Socket::Error:
 			std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
