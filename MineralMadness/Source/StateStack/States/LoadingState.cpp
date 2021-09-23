@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "LoadingState.h"
 
-LoadingState::LoadingState() : StateItem(State::LoadingState)
+LoadingState::LoadingState() : StateItem("LoadingState")
 {
 }
 

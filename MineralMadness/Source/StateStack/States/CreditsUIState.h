@@ -1,12 +1,12 @@
 #pragma once
 #include "StateItem.h"
 
-class StartMenuState : public StateItem
+class CreditsUIState : public StateItem
 {
 private:
 
 public:
-	StartMenuState();
+	CreditsUIState();
 
 	void init() override;
 	void update(double dt) override;

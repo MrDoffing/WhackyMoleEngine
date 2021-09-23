@@ -829,7 +829,7 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 
 	/* --- FIRST DEFERRED STEP --- */
-
+	Profiler::start("Deferred 1st Step");
 	// Bind and Call (Shadow & Opaque)
 	Profiler::start("Draw Shadow");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]);
@@ -845,13 +845,15 @@ void Graphics::drawPipelineStates()
 	Profiler::start("Draw Alpha");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
 	Profiler::stop();
+	Profiler::stop();
 
 	/* --- SECONDS DEFERRED STEP --- */
+	Profiler::start("Deferred 2nd Step");
 	if (m_renderingOverview == -1)
 		drawDeferredStepTwo();
 	else
 		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]);
-
+	Profiler::stop();
 	/* --- POST PROCESSING --- */
 	// ...
 }

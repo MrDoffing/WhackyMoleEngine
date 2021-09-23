@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "Scene.h"
-
 void Scene::reset()
 {
 }
@@ -13,11 +12,16 @@ Scene::Scene()
 {
 	m_obj.move(float3(0, 0, 1));
 	m_obj.setScale(0.001);
-	int size = 100;
+	int size = 64;
 	m_mc.generateData_cheese(size, size, size);
-	m_mc.runMarchingCubes();
-	m_mc.move(float3(0, 0, 1));
-	
+	m_mc.initCubes();
+	m_mc.runAllMarchingCubes();
+
+	m_mc.destroySphere(float3(0,0,0), 10);
+	m_mc.runQueuedMarchingCubes();
+
+	m_mc.move(float3(-0.3f, 0, 1));
+
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
 	{

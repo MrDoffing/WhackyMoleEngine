@@ -2,42 +2,33 @@
 #include "StateItem.h"
 #include "StateStack.h"
 
-StateItem::StateItem(State state) 
+void StateItem::pop_all()
 {
-	m_state = state;
+	m_request = std::make_shared<Request<EmptyStateItem>>(RequestBase::Type::POP_ALL, false);
+}
+
+StateItem::StateItem(std::string name)
+{
+	m_name = name;
 }
 
 StateItem::~StateItem() {}
 
-StateItem::State StateItem::getState() const { return m_state; }
-
-std::string StateItem::getStateAsString() const 
+std::shared_ptr<RequestBase> StateItem::popRequest()
 {
-	return m_stateStrings[m_state]; 
+	if (m_request.get() != nullptr) {
+		std::shared_ptr<RequestBase> ret = m_request;
+		m_request.reset();
+		return ret;
+	}
+	else
+		return std::shared_ptr<RequestBase>();
 }
 
-StateItem::Request StateItem::popRequest() 
-{
-	Request ret = m_request;
-	m_request = Request();
-	return ret;
+void StateItem::pop_one(bool restart) {
+	m_request = std::make_shared<Request<EmptyStateItem>>(RequestBase::Type::POP_ONE, restart);
 }
 
-void StateItem::push(StateItem::State state) 
-{ 
-	m_request.type = Request::Type::PUSH;
-	m_request.state = state;
-}
-
-void StateItem::pop(bool restart) 
-{
-	m_request.type = Request::Type::POP;
-	m_request.restart = restart;
-}
-
-void StateItem::pop(StateItem::State state, bool restart) 
-{
-	m_request.type = Request::Type::POP;
-	m_request.state = state;
-	m_request.restart = restart;
+std::string StateItem::getStateAsString() const {
+	return m_name;
 }

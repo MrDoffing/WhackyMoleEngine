@@ -24,7 +24,7 @@ inline void EventListener::attach()
 	// update local listening mask
 	EventID id = T::getEventID();
 	if (id >= m_bitMask.size())
-		m_bitMask.resize(id + 1);
+		m_bitMask.resize((size_t)id + (size_t)1);
 	m_bitMask[id] = true;
 
 	// push listener to event manager
