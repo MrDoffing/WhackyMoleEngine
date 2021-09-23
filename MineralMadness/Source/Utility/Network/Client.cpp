@@ -146,7 +146,7 @@ void Client::run()
 	if (!m_connected)
 	{
 		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565);
+		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565);
 		switch (status)
 		{
 		case sf::Socket::Done:

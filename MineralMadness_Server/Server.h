@@ -15,6 +15,9 @@ struct Client
 	std::shared_ptr<sf::TcpSocket> cSocket;
 	std::string cName = "Player";
 	int clientId = NULL;
+
+	std::thread* cThread = nullptr;
+	bool cConnected = false;
 };
 
 class Server
@@ -68,7 +71,10 @@ private:
 	void acceptClient();
 
 	//Receive message and put on a stack
-	void receiveMessage();
+	void receiveMessages();
+	void receiveMessage(Client client);
+
+	void activateClientThread(Client client);
 
 	//Helper function for sending a String to the server
 	sf::Socket::Status sendString(std::string str, const unsigned int iClient);
@@ -77,6 +83,8 @@ private:
 	bool removeClient(int idToRemove);
 
 	Client getClient(int clientId);
+
+	uint8_t getClientVectorIndex(Client client) const;
 
 public:
 	//Constructor

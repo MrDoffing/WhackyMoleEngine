@@ -211,6 +211,18 @@ Client Server::getClient(int clientId)
 	return Client();
 }
 
+uint8_t Server::getClientVectorIndex(Client client) const
+{
+	for (uint8_t i = 0; i < m_clients.size(); i++)
+	{
+		if (m_clients.at(i).clientId == client.clientId)
+		{
+			return i;
+		}
+	}
+	return NULL;
+}
+
 Server::Server()
 {
 	m_alive = true;
@@ -223,7 +235,7 @@ Server::Server()
 	}
 	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
 
-	receiverThread = std::thread(&Server::receiveMessage, this);
+	receiverThread = std::thread(&Server::receiveMessages, this);
 
 	CreateLobby();
 }
@@ -290,10 +302,13 @@ void Server::acceptClient()
 				client.cSocket = cSocket;
 				//client.cSocket->setBlocking(false);
 				client.clientId = nextClientId++;
+				client.cConnected = true;
 
 				//Add the client to our list of clients
 				m_clients.push_back(client);
-				m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
+				//m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
+
+				activateClientThread(client);
 
 				//Send the client Id to the client, is there a better way to know who is sending it?
 				clientInfo.append(std::to_string(client.clientId));
@@ -323,65 +338,121 @@ void Server::acceptClient()
 		});
 }
 
-void Server::receiveMessage()
+void Server::receiveMessages()
 {
-	ThreadPool* tp = ThreadPool::getInstance();
 	while (m_alive)
 	{
 		for (size_t i = 0; i < m_clients.size(); i++)
 		{
-			tp->queue([this, i]
+			{
+				//Receive the packet
+				sf::Packet incomingPacket;
+				ClientToServerMessage csm;
+				sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
+
+				switch (status)
 				{
-					//Receive the packet
-					sf::Packet incomingPacket;
-					ClientToServerMessage csm;
-					sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
+				case sf::Socket::Done:
+					std::cout << "Received packet!" << std::endl;
+					//Peek and push to correct lobby
+					incomingPacket >> csm;
 
-					switch (status)
+					if (csm.iLobby == UINT8_MAX)
 					{
-					case sf::Socket::Done:
-						std::cout << "Received packet!" << std::endl;
-						//Peek and push to correct lobby
-						incomingPacket >> csm;
-
-						if (csm.iLobby == UINT8_MAX)
+						m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
+					}
+					else
+					{
+						for (size_t i = 0; i < m_lobbys.size(); i++)
 						{
-							m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
-						}
-						else
-						{
-							for (size_t i = 0; i < m_lobbys.size(); i++)
+							if (m_lobbys.at(i)->GetID() == csm.iLobby)
 							{
-								if (m_lobbys.at(i)->GetID() == csm.iLobby)
-								{
-									m_lobbys.at(i)->pushBackPacket(csm);
-									break;
-								}
+								m_lobbys.at(i)->pushBackPacket(csm);
+								break;
 							}
 						}
-						break;
-					case sf::Socket::NotReady:
-						//std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
-						break;
-					case sf::Socket::Partial:
-						std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
-						break;
-					case sf::Socket::Disconnected:
-						std::cout << "Client " << i << " disconnected" << std::endl;
-						m_clients.at(i).cSocket->disconnect();
-						m_clients.erase(m_clients.begin() + i);
-						break;
-					case sf::Socket::Error:
-						std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
-						break;
-					default:
-						std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
+					}
+					break;
+				case sf::Socket::NotReady:
+					//std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
+					break;
+				case sf::Socket::Partial:
+					std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
+					break;
+				case sf::Socket::Disconnected:
+					std::cout << "Client " << i << " disconnected" << std::endl;
+					m_clients.at(i).cSocket->disconnect();
+					m_clients.erase(m_clients.begin() + i);
+					break;
+				case sf::Socket::Error:
+					std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
+					break;
+				default:
+					std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
+					break;
+				}
+			}
+		}
+	}
+}
+
+void Server::receiveMessage(Client client)
+{
+	uint8_t clientIndex = getClientVectorIndex(client);
+	while (m_clients.at(clientIndex).cConnected)
+	{
+		//Receive the packet
+		sf::Packet incomingPacket;
+		ClientToServerMessage csm;
+		sf::Socket::Status status = m_clients.at(clientIndex).cSocket->receive(incomingPacket);
+
+		switch (status)
+		{
+		case sf::Socket::Done:
+			std::cout << "Received packet!" << std::endl;
+			//Peek and push to correct lobby
+			incomingPacket >> csm;
+
+			if (csm.iLobby == UINT8_MAX)
+			{
+				m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
+			}
+			else
+			{
+				for (size_t i = 0; i < m_lobbys.size(); i++)
+				{
+					if (m_lobbys.at(i)->GetID() == csm.iLobby)
+					{
+						m_lobbys.at(i)->pushBackPacket(csm);
 						break;
 					}
-				});
+				}
+			}
+			break;
+		case sf::Socket::NotReady:
+			//std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
+			break;
+		case sf::Socket::Partial:
+			std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
+			break;
+		case sf::Socket::Disconnected:
+			std::cout << "Client " << clientIndex << " disconnected" << std::endl;
+			m_clients.at(clientIndex).cSocket->disconnect();
+			m_clients.erase(m_clients.begin() + clientIndex);
+			break;
+		case sf::Socket::Error:
+			std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
+			break;
+		default:
+			std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
+			break;
 		}
-		tp->WaitForAll();
 	}
+}
+
+void Server::activateClientThread(Client client)
+{
+	client.cThread = new std::thread(&Server::receiveMessage, client);
 }
 
 bool Server::IsAlive() const
