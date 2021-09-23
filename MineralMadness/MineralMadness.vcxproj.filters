@@ -1,80 +1,27 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl" />
-    <Filter Include="Source">
-      <UniqueIdentifier>{5ad7019b-3c66-480f-9ee6-562964b6b643}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{02cc4a85-ed00-481f-bb87-ff3fab8b8a68}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Audio">
-      <UniqueIdentifier>{40eefc69-3f52-416a-a16a-e9b7f92ff898}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\GameObject">
-      <UniqueIdentifier>{6d167b70-e696-4d1a-bfa9-3e2070ee861c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Graphics">
-      <UniqueIdentifier>{684a8dcb-8bba-4712-892b-80eedb6015ac}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Graphics\Shaders">
-      <UniqueIdentifier>{a94d9ca8-a138-41a4-8e5c-e67b79382c9b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\ImGui">
-      <UniqueIdentifier>{6490aa68-b5a0-4b38-a458-46aafaf18e2c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Utility">
-      <UniqueIdentifier>{4316d9eb-fb0f-4e2f-ba1c-0dd4e6fe44d6}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Utility\Profiler">
-      <UniqueIdentifier>{2b86579f-5e0d-48c4-a765-3cc042287df4}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Utility\Timer">
-      <UniqueIdentifier>{3cf0a26b-736e-43d5-b46c-706b518fc757}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Utility\Culling">
-      <UniqueIdentifier>{43b77aca-7d37-4fcc-b7fa-142e6b4d1380}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Utility\IO">
-      <UniqueIdentifier>{8b1aff1a-435d-4c89-9948-1eb808ba3f1b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Utility\ErrorLogger">
-      <UniqueIdentifier>{5d394956-8cff-4aaf-bdf7-eddec60e9924}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Utility\Event">
-      <UniqueIdentifier>{5bf6ed1b-ec9f-46a2-a7b5-10ce6d278955}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Utility\ThreadPool">
-      <UniqueIdentifier>{f7760586-7433-4d96-ac40-a8fbedd228cf}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\Terrain">
-      <UniqueIdentifier>{961305d7-6f7d-4dbc-9228-da7d69ce5118}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\UI">
-      <UniqueIdentifier>{827d3b88-002b-4fd4-818f-c04950f4afe8}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\UI\Widgets">
-      <UniqueIdentifier>{7fa06dc1-4d93-4b1d-aba2-e7bab6d36208}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\UI\Fonts">
-      <UniqueIdentifier>{0a80e6e0-8750-453e-ac0a-820a3ab4d712}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source\UI\Images">
-      <UniqueIdentifier>{3b117cec-3278-4068-a603-ae447d48d9b5}</UniqueIdentifier>
-    </Filter>
-    <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\VertexShader_Model.hlsl" />
-    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Model.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred_ambient.hlsl" />
     <FxCompile Include="Source\Graphics\Shaders\PixelShader_deferred_light.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Model.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_pasteSRV.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\PixelShader_Test.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_Model.hlsl" />
+    <FxCompile Include="Source\Graphics\Shaders\VertexShader_quad.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Camera\Camera.cpp" />
+    <ClCompile Include="Source\Graphics\Light.cpp" />
     <ClCompile Include="Source\Scene\Scene.cpp" />
     <ClCompile Include="Source\Scene\SceneManager.cpp" />
+    <ClCompile Include="Source\StateStack\StateItem.cpp" />
+    <ClCompile Include="Source\StateStack\StateStack.cpp" />
+    <ClCompile Include="Source\StateStack\States\EndRoundState.cpp" />
+    <ClCompile Include="Source\StateStack\States\LoadingState.cpp" />
+    <ClCompile Include="Source\StateStack\States\PlayState.cpp" />
+    <ClCompile Include="Source\StateStack\States\StartMenuState.cpp" />
     <ClCompile Include="Source\UI\Widgets\Slider.cpp" />
     <ClCompile Include="Source\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="Source\UI\Widgets\Checkbox.cpp" />
@@ -84,6 +31,7 @@
     <ClCompile Include="Source\GameObject\Identifier.cpp" />
     <ClCompile Include="Source\GameObject\Transformation.cpp" />
     <ClCompile Include="Source\Graphics\D3DGame.cpp" />
+    <ClCompile Include="Source\Graphics\Geometry\XMMesh.cpp" />
     <ClCompile Include="Source\Graphics\Graphics.cpp" />
     <ClCompile Include="Source\Graphics\PipelineState.cpp" />
     <ClCompile Include="Source\Graphics\ShaderSet.cpp" />
@@ -99,10 +47,13 @@
     <ClCompile Include="Source\pch.cpp" />
     <ClCompile Include="Source\UI\Widgets\UIComponent.cpp" />
     <ClCompile Include="Source\UI\Widgets\Text.cpp" />
+    <ClCompile Include="Source\Terrain\MarchingCube.cpp" />
+    <ClCompile Include="Source\Terrain\MarchingCubeData.cpp" />
     <ClCompile Include="Source\Utility\ErrorLogger\ErrorLogger.cpp" />
     <ClCompile Include="Source\Utility\Event\Event.cpp" />
     <ClCompile Include="Source\Utility\Event\EventListener.cpp" />
     <ClCompile Include="Source\Utility\Event\EventManager.cpp" />
+    <ClCompile Include="Source\Utility\FBXLoader\FbxLoader.cpp" />
     <ClCompile Include="Source\Utility\IO\Controls.cpp" />
     <ClCompile Include="Source\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="Source\Utility\Profiler\Profiler.cpp" />
@@ -247,9 +198,20 @@
     <ClCompile Include="Source\Terrain\MarchingCubeHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Graphics\Geometry\XMMesh.h" />
+    <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h" />
     <ClInclude Include="Source\Camera\Camera.h" />
+    <ClInclude Include="Source\Graphics\Light.h" />
     <ClInclude Include="Source\Scene\Scene.h" />
     <ClInclude Include="Source\Scene\SceneManager.h" />
+    <ClInclude Include="Source\StateStack\StateItem.h" />
+    <ClInclude Include="Source\StateStack\States.h" />
+    <ClInclude Include="Source\StateStack\StateStack.h" />
+    <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
+    <ClInclude Include="Source\StateStack\States\LoadingState.h" />
+    <ClInclude Include="Source\StateStack\States\PlayState.h" />
+    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\_UIWidgets.h" />
     <ClInclude Include="Source\Utility\Event\InputEvents.h" />
     <ClInclude Include="Source\UI\Widgets\Slider.h" />
     <ClInclude Include="Source\UI\Widgets\DropDownSelection.h" />
@@ -277,6 +239,8 @@
     <ClInclude Include="Source\UI\Widgets\UIComponent.h" />
     <ClInclude Include="Source\UI\Widgets\Text.h" />
     <ClInclude Include="Source\pch.h" />
+    <ClInclude Include="Source\Terrain\MarchingCube.h" />
+    <ClInclude Include="Source\Terrain\MarchingCubeData.h" />
     <ClInclude Include="Source\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h" />
     <ClInclude Include="Source\Utility\Event\Event.h" />
@@ -483,10 +447,10 @@
     <ClInclude Include="Source\Terrain\MarchingCubeHandler.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
-    <None Include="FBXLib\libfbxsdk.dll" />
+    <Library Include="FBXLib\libfbxsdk.lib" />
   </ItemGroup>
   <ItemGroup>
-    <Library Include="FBXLib\libfbxsdk.lib" />
+    <None Include="FBXLib\libfbxsdk.dll" />
+    <None Include="packages.config" />
   </ItemGroup>
 </Project>

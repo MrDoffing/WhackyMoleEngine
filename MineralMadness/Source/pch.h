@@ -35,6 +35,7 @@
 #include <WRL/client.h>
 
 #pragma comment(lib, "d2d1")
+#pragma comment(lib, "FBXLib/libfbxsdk.lib")
 
 #include "_SimpleMath.h"
 /*
