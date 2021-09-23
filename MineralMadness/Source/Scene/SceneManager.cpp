@@ -27,16 +27,30 @@ void SceneManager::update(double dt)
 
 
 		// Death laser
-		if (IO::keyDown(DirectX::Keyboard::L))
+		if (IO::mouseDown(IO::MouseButton::RIGHT))
 		{
-
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
 			float3 laserPos = camera.getPosition();
 			float radius = 5;
-			for (size_t i = 0; i < 15; i++)
+			for (float i = 0; i < 15; i++)
 			{
 				m_scene.m_mc.destroySphere(laserPos, radius);
+				laserPos += laserDir * 0.05f;
+			}
+		}
+		// Heat ray
+		if (IO::mouseDown(IO::MouseButton::LEFT))
+		{
+			float3 laserDir = camera.getForward();
+			laserDir.Normalize();
+			float3 laserPos = camera.getPosition();
+			float radius = 5;
+			for (float i = 0; i < 15; i++)
+			{
+				//m_scene.m_mc.destroySphere(laserPos, radius);
+				float b = 0.99f;
+				m_scene.m_mc.damageSphere(laserPos, radius, dt * (30 + 80 / ((i - b) * (i - b))));
 				laserPos += laserDir * 0.05f;
 			}
 		}

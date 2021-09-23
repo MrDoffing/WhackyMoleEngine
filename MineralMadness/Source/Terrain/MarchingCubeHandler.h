@@ -2,7 +2,7 @@
 #include "MarchingCube.h"
 
 // Creates and handles the marching cubes and the terrain data
-class MarchingCubeHandler: public DrawableObject
+class MarchingCubeHandler : public DrawableObject
 {
 private:
 	static const int s_nrCubes = 8;
@@ -53,14 +53,13 @@ public:
 	// Destroy terrain in a sphere. Radius unit is in data cells
 	void destroySphere(float3 worldPos, float radius);
 
-	/* idea:
-	 void damageSphere(float3 worldPos, float radius, float strength);
-	 where the bomb will not just destroy an even sphere but based on how damaged the terrain is.
-	 Should make more natural looking explosion tunnels.
-	 Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.
-	*/
+	//idea:
+	void damageSphere(float3 worldPos, float radius, float strength);
+	//where the bomb will not just destroy an even sphere but based on how damaged the terrain is.
+	//Should make more natural looking explosion tunnels.
+	//Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.	
 
-	// check terrain (maybe used for terrain interactions)
+    // check terrain (maybe used for terrain interactions)
 	float getTerrainValue(float3 worldPos);
 	bool isInGround(float3 worldPos);
 

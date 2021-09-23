@@ -316,11 +316,46 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 		{
 			for (int ix = (int)max(0, roundf(pos.x - radius)); ix < (int)min(roundf(pos.x + radius), m_sizeX - 1); ix++)
 			{
-				if ((pos - float3((float)ix, (float)iy, (float)iz)).Length() <= radius)
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
 				{
-					setTerrainPixel(ix, iy, iz, m_destroyValue);
+					float falloff = (radius - length*0.9f)/radius;
+					setTerrainPixel(ix, iy, iz, m_destroyValue*falloff);
 				}
-				if ((pos - float3((float)ix, (float)iy, (float)iz)).Length() < radius + 1)
+				if (length < radius + 1)
+				{
+					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
+					// This find will run unnecessarely often. Should look into alternative methods
+					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
+					if (std::find(m_marchingCubeQueue.begin(), m_marchingCubeQueue.end(), id) == m_marchingCubeQueue.end())
+						m_marchingCubeQueue.push_back(id);
+				}
+			}
+		}
+	}
+}
+
+void MarchingCubeHandler::damageSphere(float3 pos, float radius, float strength)
+{
+	pos = translateWorldToDataSpace(pos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	//raise destruction
+	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, roundf(pos.y - radius)); iy < (int)min(roundf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, roundf(pos.x - radius)); ix < (int)min(roundf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					float falloff = (radius - length * 0.4f) / radius;
+					float v = getTerrainPixel(ix, iy, iz);
+					
+					setTerrainPixel(ix, iy, iz, v + strength * falloff);
+				}
+				if (length < radius + 1)
 				{
 					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
 					// This find will run unnecessarely often. Should look into alternative methods
