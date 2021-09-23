@@ -288,7 +288,7 @@ void Server::acceptClient()
 			{
 			case sf::Socket::Done:
 				client.cSocket = cSocket;
-				client.cSocket->setBlocking(false);
+				//client.cSocket->setBlocking(false);
 				client.clientId = nextClientId++;
 
 				//Add the client to our list of clients
@@ -325,57 +325,62 @@ void Server::acceptClient()
 
 void Server::receiveMessage()
 {
+	ThreadPool* tp = ThreadPool::getInstance();
 	while (m_alive)
 	{
 		for (size_t i = 0; i < m_clients.size(); i++)
 		{
-			//Receive the packet
-			sf::Packet incomingPacket;
-			ClientToServerMessage csm;
-			sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
-
-			switch (status)
-			{
-			case sf::Socket::Done:
-				std::cout << "Received packet!" << std::endl;
-				//Peek and push to correct lobby
-				incomingPacket >> csm;
-
-				if (csm.iLobby == UINT8_MAX)
+			tp->queue([this, i]
 				{
-					m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
-				}
-				else
-				{
-					for (size_t i = 0; i < m_lobbys.size(); i++)
+					//Receive the packet
+					sf::Packet incomingPacket;
+					ClientToServerMessage csm;
+					sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
+
+					switch (status)
 					{
-						if (m_lobbys.at(i)->GetID() == csm.iLobby)
+					case sf::Socket::Done:
+						std::cout << "Received packet!" << std::endl;
+						//Peek and push to correct lobby
+						incomingPacket >> csm;
+
+						if (csm.iLobby == UINT8_MAX)
 						{
-							m_lobbys.at(i)->pushBackPacket(csm);
-							break;
+							m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
 						}
+						else
+						{
+							for (size_t i = 0; i < m_lobbys.size(); i++)
+							{
+								if (m_lobbys.at(i)->GetID() == csm.iLobby)
+								{
+									m_lobbys.at(i)->pushBackPacket(csm);
+									break;
+								}
+							}
+						}
+						break;
+					case sf::Socket::NotReady:
+						//std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
+						break;
+					case sf::Socket::Partial:
+						std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
+						break;
+					case sf::Socket::Disconnected:
+						std::cout << "Client " << i << " disconnected" << std::endl;
+						m_clients.at(i).cSocket->disconnect();
+						m_clients.erase(m_clients.begin() + i);
+						break;
+					case sf::Socket::Error:
+						std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
+						break;
+					default:
+						std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
+						break;
 					}
-				}
-				break;
-			case sf::Socket::NotReady:
-				std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
-				break;
-			case sf::Socket::Partial:
-				std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
-				break;
-			case sf::Socket::Disconnected:
-				std::cout << "Client " << i << " disconnected" << std::endl;
-				m_clients.at(i).cSocket->disconnect();
-				m_clients.erase(m_clients.begin() + i);
-				break;
-			case sf::Socket::Error:
-				std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
-				break;
-			default:
-				std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
-				break;
-			}
+				});
 		}
+		tp->WaitForAll();
 	}
 }
 
