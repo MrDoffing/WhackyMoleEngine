@@ -316,10 +316,12 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 		{
 			for (int ix = (int)max(0, roundf(pos.x - radius)); ix < (int)min(roundf(pos.x + radius), m_sizeX - 1); ix++)
 			{
-				if ((pos - float3((float)ix, (float)iy, (float)iz)).Length() < radius)
+				if ((pos - float3((float)ix, (float)iy, (float)iz)).Length() <= radius)
 				{
 					setTerrainPixel(ix, iy, iz, m_destroyValue);
-
+				}
+				if ((pos - float3((float)ix, (float)iy, (float)iz)).Length() < radius + 1)
+				{
 					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
 					// This find will run unnecessarely often. Should look into alternative methods
 					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
