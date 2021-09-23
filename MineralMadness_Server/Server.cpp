@@ -235,7 +235,7 @@ Server::Server()
 	}
 	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
 
-	receiverThread = std::thread(&Server::receiveMessages, this);
+	//receiverThread = std::thread(&Server::receiveMessages, this);
 
 	CreateLobby();
 }
@@ -399,6 +399,7 @@ void Server::receiveMessages()
 void Server::receiveMessage(Client client)
 {
 	uint8_t clientIndex = getClientVectorIndex(client);
+	std::cout << "Hello I am a thread and I am receiving packages at index " << clientIndex << std::endl;
 	while (m_clients.at(clientIndex).cConnected)
 	{
 		//Receive the packet
@@ -430,7 +431,7 @@ void Server::receiveMessage(Client client)
 			}
 			break;
 		case sf::Socket::NotReady:
-			//std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
+			std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
 			break;
 		case sf::Socket::Partial:
 			std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
