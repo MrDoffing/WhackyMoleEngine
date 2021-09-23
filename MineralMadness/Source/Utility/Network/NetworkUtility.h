@@ -44,10 +44,10 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 	return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage;
 }
 
-struct PacketWithIndex {
-	int clientIndex; //Define number of bits
-	sf::Packet packet;
-};
+//struct PacketWithIndex { //Deprecated
+//	int clientIndex; //Define number of bits
+//	sf::Packet packet;
+//};
 
 //struct MessagePacket 
 //{
