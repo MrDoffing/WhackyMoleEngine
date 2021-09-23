@@ -37,7 +37,7 @@ void SceneManager::update(double dt)
 			for (size_t i = 0; i < 15; i++)
 			{
 				m_scene.m_mc.destroySphere(laserPos, radius);
-				laserPos += laserDir * 0.05;
+				laserPos += laserDir * 0.05f;
 			}
 		}
 	}

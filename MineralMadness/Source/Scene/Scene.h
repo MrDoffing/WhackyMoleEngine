@@ -32,7 +32,7 @@ public:
 
 		void slice(MarchingCubeHandler& mc)
 		{
-			for (size_t i = 0; i < m_nrDestoyBalls; i++)
+			for (float i = 0; i < m_nrDestoyBalls; i++)
 			{
 				float3 offset = m_side * (i - m_nrDestoyBalls / 2) * m_incLength;
 				float3 pos = m_pos + offset;
@@ -40,11 +40,11 @@ public:
 			}
 		}
 
-		void update(float dt)
+		void update(double dt)
 		{
 			if (m_interValue >= 0)
 			{
-				m_interValue += dt * m_aSpeed;
+				m_interValue += (float)dt * m_aSpeed;
 				m_pos = float3::Lerp(m_pointA, m_pointB, m_interValue);
 				m_pos.y += m_height;
 				m_object.setPosition(m_pos);

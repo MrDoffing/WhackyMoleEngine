@@ -40,6 +40,6 @@ Scene::Scene()
 	m_slicer.m_object.load("Cheese_slicer.fbx");
 	
 	m_slicer.m_object.setScale(0.13f);
-	m_slicer.m_object.rotateX(-3.14/2*1.3);
-	m_slicer.m_object.rotateY(3.14/4);
+	m_slicer.m_object.rotateX(-3.14f/2*1.3f);
+	m_slicer.m_object.rotateY(3.14f/4.f);
 }
