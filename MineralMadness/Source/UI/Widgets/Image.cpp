@@ -12,7 +12,7 @@ std::wstring Image::getImageFilePath(std::wstring imageFile)
 	FilePath.append(NPath);
 
 	//Get image file
-	FilePath.append(L"\\UI\\Image\\");
+	FilePath.append(L"\\Source\\UI\\Images\\");
 	FilePath.append(imageFile);
 
 	return FilePath;
@@ -84,7 +84,7 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the WICbitmap!\n", check);
 		return false;
 	}
-	check = m_renderTarget->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
+	check = Graphics::getInstance()->get2DRenderTarget()->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the direct2D bitmap!\n", check);
@@ -103,8 +103,9 @@ Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
 		if (this->encodeBitMapFile(filePath.c_str())) 
 		{
 			if (this->fetchImageFrame() && this->createFormatConverter()) {
-				auto temp = this->m_bitmap.Get();
-				this->createDirect2DBitMap(&temp);
+				ID2D1Bitmap* tempBitmap;
+				this->createDirect2DBitMap(&tempBitmap);
+				m_bitmap = tempBitmap;
 			}
 		}
 	}
@@ -119,5 +120,5 @@ void Image::update()
 
 void Image::render()
 {
-	m_renderTarget->DrawBitmap(m_bitmap.Get(), m_position);
+	Graphics::getInstance()->get2DRenderTarget()->DrawBitmap(m_bitmap.Get(), m_position);
 }

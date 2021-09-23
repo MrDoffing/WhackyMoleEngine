@@ -3,10 +3,10 @@
 #include "AudioController.h"
 #include "Graphics.h"
 #include "ErrorLogger.h"
+#include "States.h"
 #include "Client.h"
 #include "ThreadPool.h"
 #include "Profiler.h"
-
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -89,7 +89,7 @@ int D3DGame::run()
 
 	m_timer.reset();
 
-	m_stateStack.push(StateItem::State::PlayState);
+	m_stateStack.push<PlayState>();
 
 	//Temporary location!
 	Client client;
@@ -114,20 +114,27 @@ int D3DGame::run()
 			Profiler::getInstance()->update(dt);
 
 			/* -- Update -- */
-
+			Profiler::start("Update");
 			// start imgui frame
+			Profiler::start("Start ImGui frame");
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
+			Profiler::stop();
 
 			// update active state
+			Profiler::start("Update state");
 			m_stateStack.update(dt);
+			Profiler::stop();
 
 			// update imgui
+			Profiler::start("Update imGui");
 			imgui_properties();
 			Graphics::getInstance()->imgui_properties_settings();
 			Graphics::getInstance()->imgui_properties_cameras();
 			Profiler::getInstance()->imgui_profile();
+			Profiler::stop();
+			Profiler::stop();
 
 			//Update network client
 			if (IO::get()->keyPressed(DirectX::Keyboard::O))
@@ -143,22 +150,32 @@ int D3DGame::run()
 			}
 
 			/* -- Draw -- */
+			Profiler::start("Draw");
+			Profiler::start("Draw 3D");
 			Graphics::getInstance()->newFrame(); // clear resources
 			m_stateStack.draw(); // push 3d draw calls to rendering system
 			Graphics::getInstance()->drawPipelineStates(); // draw 3d
+			Profiler::stop();
 
+			Profiler::start("Draw 2D");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup 2d rendering
 			m_stateStack.drawUI(); // draw 2d
+			Profiler::stop();
 
 			/* -- Draw ImGui -- */
+			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
 			// imgui assemble draw data
 			ImGui::Render();
 			// imgui Render Draw data
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+			Profiler::stop();
+			Profiler::stop();
 
 			/* -- PRESENT -- */
+			Profiler::start("Present");
 			Graphics::getInstance()->present();
+			Profiler::stop();
 
 			if (m_stateStack.isEmpty())
 				PostQuitMessage(0); // Push exit event to windows

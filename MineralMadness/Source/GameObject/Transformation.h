@@ -9,17 +9,10 @@ private:
 	float3 m_scale;
 	float3 m_rotation;
 	bool m_propertiesChanged = true;
-
-	struct ModelMatrix 
-	{
-		float4x4 matWorld, matInvTraWorld;
-	}; // matrix for translation, rotation and scale
-	static ConstantBuffer<ModelMatrix> m_cbuffer_matrices;
-
+	float4x4 m_worldMatrix;
 	//-- Private Functions --
 
 	void updateMatrix();
-	void updateBuffer();
 
 	virtual void onTransformChange();
 
@@ -50,13 +43,6 @@ public:
 	void lookAt(float3 target);
 	/* Change rotation to be facing specified direction. */
 	void lookTo(float3 direction);
-
-	/* Bind world&invWorld matrix to Vertex Shader. */
-	void VSBindMatrix(UINT indexRegister);
-	/* Bind world&invWorld matrix to Geometry Shader. */
-	void GSBindMatrix(UINT indexRegister);
-	/* Bind world&invWorld matrix to Pixel Shader. */
-	void PSBindMatrix(UINT indexRegister);
 
 	void stream_write(std::ofstream& file);
 	void stream_read(std::ifstream& file);

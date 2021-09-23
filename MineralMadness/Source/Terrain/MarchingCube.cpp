@@ -3,43 +3,27 @@
 #include "MarchingCubeData.h"
 #include "Graphics.h"
 
-void MarchingCube::initDataTexture(int sizeX, int sizeY, int sizeZ)
-{
-	m_sizeX = sizeX;
-	m_sizeY = sizeY;
-	m_sizeZ = sizeZ;
-	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
-
-	std::shared_ptr<float[]> sp(new float[m_totalSize]);
-	m_terrainData.swap(sp);
-	//m_terrainData = std::make_shared<float[]>(m_totalSize);
-}
-
-void MarchingCube::setTerrainPixel(int x, int y, int z, float value)
-{
-	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
-	if (0 <= index && index < m_totalSize)
-		m_terrainData[index] = value;
-
-}
+// init statics 
+int MarchingCube::s_nrCubes = 10;
+std::shared_ptr<float[]> MarchingCube::s_terrainData = nullptr;	
 
 float MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
-	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
-	if (0 <= index && index < m_totalSize)
-		return m_terrainData[index];
+	int3 totalSizes(m_sizeX * s_nrCubes, m_sizeY * s_nrCubes, m_sizeZ * s_nrCubes);
+	int totalTotal = totalSizes.x * totalSizes.y * totalSizes.z;
+
+	int index = (x + m_startDataPos.x) + (y + m_startDataPos.y) * totalSizes.x +
+		(z + m_startDataPos.z) * totalSizes.x * totalSizes.y;
+	//int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
+
+	if (0 <= index && index < totalTotal)
+		return s_terrainData[index];
 	else
 		return 100;
 }
 
-
-float MarchingCube::sampleTerrain(float x, float y, float z) const
-{
-	float returnValue = 0;
-	return returnValue;
-}
-
-float3 MarchingCube::translateWorldToDataSpace(float3 pos)
+// Not sure if works since hanlder update. maybe
+float3 MarchingCube::translateWorldToDataSpace(float3 pos) 
 {
 	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
 	float4x4 invWorldMat = getMatrix().Invert();
@@ -108,7 +92,8 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		DirectX::SimpleMath::Vector3 norm;
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		VertexData vertexData;
-
+		
+		m_mutex.lock();
 		for (int ip = 0; ip < 3; ip++)
 		{
 			vertexData.position = tri[ip];
@@ -116,6 +101,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 			m_vertexBuffer.push_back(vertexData);
 		}
+		m_mutex.unlock();
 	}
 }
 
@@ -124,6 +110,7 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstances.resize(1);
 	std::shared_ptr<PipelineInstance> instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	instance->setVertexBuffer(0, m_vertexBuffer);
+	
 	instance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	instance->setVertexDrawCall((UINT)m_vertexBuffer.size());
 	m_pipelineInstances[0] = instance;
@@ -131,8 +118,6 @@ void MarchingCube::fillPipelineInstances()
 
 void MarchingCube::_draw(const float4x4& matrix)
 {
-	runMarchingCubes(); // only runs if data has changed
-
 	updateMatrixBuffer(matrix);
 	for (size_t i = 0; i < m_pipelineInstances.size(); i++)
 	{
@@ -149,118 +134,17 @@ MarchingCube::MarchingCube()
 	m_sizeX = 0;
 	m_sizeY = 0;
 	m_sizeZ = 0;
-	m_totalSize = 0;
 	m_surfaceValue = 0.f;
 	m_destroyValue = 10.f;
-
-	m_dataHasChanged = false;
+	m_startDataPos = int3(0, 0, 0);
 }
 
 MarchingCube::~MarchingCube()
 {
 }
 
-void MarchingCube::generateData_sphere(int sizeX, int sizeY, int sizeZ)
-{
-	initDataTexture(sizeX, sizeY, sizeZ);
-
-	float boundSize = 10;
-	float planetRadius = 4;
-	float3 id;
-	float3 dataSizeMinusOne((float)sizeX - 1, (float)sizeY - 1, (float)sizeZ - 1);
-
-	for (int iz = 0; iz < sizeZ; iz++)
-	{
-		id.z = (float)iz;
-		for (int iy = 0; iy < sizeY; iy++)
-		{
-			id.y = (float)iy;
-			for (int ix = 0; ix < sizeX; ix++)
-			{
-				id.x = (float)ix;
-
-				// Sphere
-				float3 worldPos = ((id / dataSizeMinusOne) - float3(0.5, 0.5, 0.5)) * boundSize;
-				float distFromCentre = worldPos.Length();
-				float mapValue = distFromCentre - planetRadius;
-				setTerrainPixel(ix, iy, iz, mapValue);
-
-			}
-		}
-	}
-	m_dataHasChanged = true;
-}
-
-/* Simple placeholder data generation function.
-	Creates a cheese. */
-void MarchingCube::generateData_cheese(int sizeX, int sizeY, int sizeZ)
-{
-	initDataTexture(sizeX, sizeY, sizeZ);
-
-	for (float iz = 0; iz < sizeZ; iz++)
-	{
-		for (float iy = 0; iy < sizeY; iy++)
-		{
-			for (float ix = 0; ix < sizeX; ix++)
-			{
-				float radius = (sizeX + sizeZ) / 2.f;
-				float angle = 3 / 3.5f;
-				float2 pos(ix, iz);
-				float2 posNorm(pos);
-				posNorm.Normalize();
-				float2 one(1, 1);
-				one.Normalize();
-
-				if (pos.Length() < radius && posNorm.Dot(one) > angle)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), -10);
-				else
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
-
-				if (iy == 0 || (sizeY * 0.6) < iy)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
-			}
-		}
-	}
-
-	//Create cheese holes
-	for (size_t i = 0; i < 100; i++)
-	{
-		float x = RandomFloat(0.0f, 1.0f);
-		float y = RandomFloat(0.0f, 1.0f);
-		float z = RandomFloat(0.0f, 1.0f);
-		float strength = RandomFloat(m_sizeX * 0.01f, m_sizeX * 0.07f);;
-		destroySphere(float3(x, y, z), strength, false);
-	}
-
-	m_dataHasChanged = true;
-}
-
-void MarchingCube::setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[])
-{
-	m_sizeX = sizeX;
-	m_sizeY = sizeY;
-	m_sizeZ = sizeZ;
-	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
-
-	std::shared_ptr<float[]> sp(arr);
-	m_terrainData.swap(sp);
-}
-
-void MarchingCube::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<float[]> sp)
-{
-	m_sizeX = sizeX;
-	m_sizeY = sizeY;
-	m_sizeZ = sizeZ;
-	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
-	m_terrainData = sp;
-}
-
 void MarchingCube::runMarchingCubes()
 {
-	if (!m_dataHasChanged)
-		return;
-
-	m_cbuffer_matrix.init();	// temp lösning
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
 
 	for (int iz = 0; iz < m_sizeX; iz++)
@@ -274,59 +158,49 @@ void MarchingCube::runMarchingCubes()
 		}
 	}
 
-	bool setOriginAtCenter = false;
-	if (setOriginAtCenter)
-	{
-		for (size_t i = 0; i < m_vertexBuffer.size(); i++)
-		{
-			m_vertexBuffer[i].position.x -= 0.5f;
-			m_vertexBuffer[i].position.y -= 0.5f;
-			m_vertexBuffer[i].position.z -= 0.5f;
-		}
-	}
+	// Set origin of mesh to center. Not fully done, will mess with translating posititons to data
+	//bool setOriginAtCenter = false;	// 
+	//if (setOriginAtCenter)
+	//{
+	//	for (size_t i = 0; i < m_vertexBuffer.size(); i++)
+	//	{
+	//		m_vertexBuffer[i].position.x -= 0.5f;
+	//		m_vertexBuffer[i].position.y -= 0.5f;
+	//		m_vertexBuffer[i].position.z -= 0.5f;
+	//	}
+	//}
+
 	m_vertexBuffer.updateBuffer();
 	fillPipelineInstances();
-
-	m_dataHasChanged = false;
 }
 
-
-void MarchingCube::destroySphere(float3 pos, float radius, bool updateMesh)
+void MarchingCube::setStartDataPos(int3 pos)
 {
-	pos = translateWorldToDataSpace(pos);
-
-	//raise destruction
-	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
-	{
-		for (int iy = (int)max(0, roundf(pos.y - radius)); iy < (int)min(roundf(pos.y + radius), m_sizeY - 1); iy++)
-		{
-			for (int ix = (int)max(0, roundf(pos.x - radius)); ix < (int)min(roundf(pos.x + radius), m_sizeX - 1); ix++)
-			{
-				//if (pos.x - ix < radius3.x && pos.y - iy < radius3.y && pos.z - iz < radius3.z)
-				if ((pos - float3((float)ix, (float)iy, (float)iz)).Length() < radius)
-				{
-					setTerrainPixel(ix, iy, iz, m_destroyValue);
-				}
-			}
-		}
-	}
-
-	m_dataHasChanged = true;
-
-	// update terrain
-	if (updateMesh)
-		runMarchingCubes();
+	m_startDataPos = pos;
 }
 
-float MarchingCube::getTerrainValue(float3 worldPos)
+void MarchingCube::setTerrainData(std::shared_ptr<float[]> data)
 {
-	float3 pos = translateWorldToDataSpace(worldPos);
-	return getTerrainPixel((int)pos.x, (int)pos.y, (int)pos.z);
+	s_terrainData = data;
 }
 
-bool MarchingCube::isInGround(float3 worldPos)
+void MarchingCube::setNrCubes(int nr)
 {
-	return getTerrainValue(worldPos) < m_surfaceValue;
+	s_nrCubes = nr;
+}
+
+void MarchingCube::setDataSizes(int x, int y, int z)
+{
+	m_sizeX = x;
+	m_sizeY = y;
+	m_sizeZ = z;
+}
+
+void MarchingCube::setDataSizes(int3 sizes)
+{
+	m_sizeX = sizes.x;
+	m_sizeY = sizes.y;
+	m_sizeZ = sizes.z;
 }
 
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const

@@ -18,6 +18,7 @@ private:
 
 	DirectX::XMINT2 m_mouseMovement; // current frame movement
 	DirectX::XMINT2 m_mouseMovementEventAccumulation; // temporary variable for accumulating mouse movement events
+	DirectX::XMINT2 m_mouseCoordinates;	// mouse position based on window size
 
 	void enableImguiInput();
 	void disableImguiInput();
@@ -62,7 +63,8 @@ public:
 
 	static int scrollWheel();
 
-	static DirectX::XMINT2 mouseMovement();
+	static DirectX::XMINT2 getMouseMovement();
+	static DirectX::XMINT2 getMouseCoordinates();
 
 	// Checks if any keyboard key is pressed and returns the first one it finds.
 	static DirectX::Keyboard::Keys checkKeyPress();

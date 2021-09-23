@@ -18,7 +18,7 @@ private:
 
 	Timer m_timer;
 
-	StateStack m_stateStack;
+	StateStack m_stateStack = StateStack("Main");
 
 	//Temporary! REMOVE ME!
 	bool m_netWorking = false;

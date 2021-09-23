@@ -162,16 +162,16 @@ private:
 	static Profiler m_this;
 
 	//Time and frame measurements
-	const double TIME_REFRESH = 1.0;		// Interval between refreshes in seconds
-	const double FAST_TIME_REFRESH = 0.1;	// Interval between fast refreshes in seconds
+	const double TIME_REFRESH = 1.0;		// Interval between text refreshes in seconds
+	const double FAST_TIME_REFRESH = 0.1;	// Interval between graph refreshes in seconds
 	double m_time = 0.0;
 	double m_refreshTimer = 0.0;
 	double m_fastRefreshTimer = 0.0;
 	double m_dt = 0.0;
 	double m_fps = 0.0;
 	double m_fpsSlow = 0.0;
-	double m_dtMin = 100000.0;
-	double m_dtMax = 0.0;
+	double m_dtMin = 1000.0;
+	double m_dtMax = 0.0001;
 	int m_numberOfFrames = 0;
 	int m_fastNumberOfFrames = 0;
 
@@ -181,7 +181,6 @@ private:
 	std::shared_ptr<ScrollingBuffer> m_ramUsageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_cpuUsageBuffer;
 	std::shared_ptr<ScrollingBuffer> m_gpuUsageBuffer;
-
 	std::shared_ptr<ScrollingBuffer> m_fpsBuffer;
 	std::shared_ptr<ScrollingBuffer> m_fpsMinBuffer;
 	std::shared_ptr<ScrollingBuffer> m_fpsMaxBuffer;
@@ -193,36 +192,46 @@ private:
 	float m_gpuUsage = 0.0f;
 	float m_cpuUsage = 0.0f;
 
-	//Stuff used for CPU usage measurements
+	//For CPU usage measurements
 	ULARGE_INTEGER m_lastCPU, m_lastSysCPU, m_lastUserCPU;
 	int m_numProcessors;
 	HANDLE m_currentProcess;
 
+	//For GPU measurements
+	std::shared_ptr<IDXGIAdapter4> m_idxgiAdapter;
+
+	//Recording utilities
 	LARGE_INTEGER m_frequency;
 	std::list<TimeStamp> m_queue;
-
 	RecordingCollection m_collection = RecordingCollection("PROGRAM");
-
 	std::vector<std::string> getPathFromQueue();
 
 	void plotMemory(float timeShown);
 	void plotCpuAndGpu(float timeShown);
 	void plotFps(float timeShown);
 
+	//Simplified version of Canvas example
+	void updateRamUsage();
+	//Simplified version of Canvas example
+	void updateVramUsage();
+	//Calculate CPU usage for this process based on time spent in system and user mode
+	void updateCpuUsage();
+	//Get GPU usage from NvAPI. Only works with Nvidia GPUs.
+	void updateGpuUsage();
+
+	//Save the last 30 seconds of performance data
+	void saveBenchmark();
+
 	Profiler();
 
 public:
 	static Profiler* getInstance();
 
+	//Start a time stamp with a unique name and add it to a queue
 	static void start(std::string identifier);
+	//Pop the back time stamp in the queue and save its time and path
 	static void stop();
 
 	void update(double dt);
-
-	void updateRamUsage();
-	void updateVramUsage();
-	void updateCpuUsage(); //Very questionable function
-	void updateGpuUsage(); //Very questionable function
-
 	void imgui_profile();
 };

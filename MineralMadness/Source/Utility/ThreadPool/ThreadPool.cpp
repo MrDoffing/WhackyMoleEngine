@@ -49,7 +49,7 @@ void ThreadPool::WaitForAll()
 		std::unique_lock<std::mutex> lock(m_queueMutex);
 		if (!m_workQueue.empty()) 
 		{
-			m_workFinishedFence.wait(lock, [this] { return m_workQueue.empty(); });
+			m_workFinishedFence.wait(lock, [this] { return m_workQueue.empty() && !m_nrOfWorkingThreads; });
 		}
 	}
 }
@@ -78,6 +78,7 @@ void ThreadPool::ThreadLoop()
 			}
 
 			//Get the work
+			m_nrOfWorkingThreads++;
 			work = std::move(m_workQueue.front());
 			m_workQueue.pop_front();
 		}
@@ -86,6 +87,7 @@ void ThreadPool::ThreadLoop()
 		if (work.valid()) 
 		{
 			work();
+			m_nrOfWorkingThreads--;
 			m_workFinishedFence.notify_all();
 		}
 		else 

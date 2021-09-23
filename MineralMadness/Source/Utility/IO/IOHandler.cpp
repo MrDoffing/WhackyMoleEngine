@@ -22,6 +22,8 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 		break;
 
 	case WM_MOUSEMOVE:
+		m_mouseCoordinates.x = GET_X_LPARAM(lParam);
+		m_mouseCoordinates.y = GET_Y_LPARAM(lParam);
 	case WM_LBUTTONDOWN:
 	case WM_LBUTTONUP:
 	case WM_RBUTTONDOWN:
@@ -239,9 +241,14 @@ int IO::scrollWheel()
 	return IO::get()->m_mouseState.scrollWheelValue;
 }
 
-DirectX::XMINT2 IO::mouseMovement()
+DirectX::XMINT2 IO::getMouseMovement()
 {
 	return IO::get()->m_mouseMovement;
+}
+
+DirectX::XMINT2 IO::getMouseCoordinates()
+{
+	return IO::get()->m_mouseCoordinates;
 }
 
 DirectX::Keyboard::Keys IO::checkKeyPress()
@@ -308,6 +315,7 @@ IO::IO()
 	m_mouseMode = DirectX::Mouse::Mode();
 	m_mouseMovement = DirectX::XMINT2();
 	m_mouseMovementEventAccumulation = DirectX::XMINT2();
+	m_mouseCoordinates = DirectX::XMINT2();
 }
 
 bool IO::imguiBlockMouse() {
