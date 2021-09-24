@@ -75,6 +75,8 @@
     <ClCompile Include="Source\UI\Widgets\Button.cpp" />
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
     <ClCompile Include="Source\Utility\Network\Client.cpp" />
+    <ClCompile Include="Source\ResourceRepository\MeshRepository.cpp" />
+    <ClCompile Include="Source\ResourceRepository\ResourceRepository.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />
@@ -155,7 +157,169 @@
     <ClInclude Include="Source\UI\Widgets\Image.h" />
     <ClInclude Include="Source\Utility\Event\UIEvents.h" />
     <ClInclude Include="Source\Utility\Event\WindowEvents.h" />
+    <ClInclude Include="Source\StateStack\StateStack.h" />
+    <ClInclude Include="Source\StateStack\StateItem.h" />
+    <ClInclude Include="Source\StateStack\States.h" />
+    <ClInclude Include="Source\_DX11.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\_ImGui.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\_Math.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\_SimpleMath.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Audio\AudioController.h">
+      <Filter>Source\Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameObject\Drawable.h">
+      <Filter>Source\GameObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameObject\GameObject.h">
+      <Filter>Source\GameObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameObject\Identifier.h">
+      <Filter>Source\GameObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameObject\Transformation.h">
+      <Filter>Source\GameObject</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imconfig.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imgui.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imgui_impl_dx11.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imgui_impl_win32.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imgui_internal.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imgui_stdlib.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\implot.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\implot_internal.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imstb_rectpack.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imstb_textedit.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ImGui\imstb_truetype.h">
+      <Filter>Source\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\filesystemHelper.h">
+      <Filter>Source\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\fstreamLib.h">
+      <Filter>Source\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\SimpleDirectX.h">
+      <Filter>Source\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Timer\Timer.h">
+      <Filter>Source\Utility\Timer</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Profiler\Profiler.h">
+      <Filter>Source\Utility\Profiler</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\Event.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\EventListener.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\EventManager.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\Events.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\TypedEvent.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\ErrorLogger\ErrorLogger.h">
+      <Filter>Source\Utility\ErrorLogger</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Culling\CullingTrees.h">
+      <Filter>Source\Utility\Culling</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\IO\IOHandler.h">
+      <Filter>Source\Utility\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\D3DGame.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Graphics.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\PipelineState.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\ThreadPool\ThreadPool.h">
+      <Filter>Source\Utility\ThreadPool</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Terrain\MarchingCube.h">
+      <Filter>Source\Terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Terrain\MarchingCubeData.h">
+      <Filter>Source\Terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\UIComponent.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Text.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Button.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Image.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Checkbox.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\Slider.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\UI\Widgets\DropDownSelection.h">
+      <Filter>Source\UI\Widgets</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\WindowEvents.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\InputEvents.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Utility\Event\UIEvents.h">
+      <Filter>Source\Utility\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\ShaderSet.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\pch.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StateStack\States\EndRoundState.h" />
+    <ClInclude Include="Source\StateStack\States\LoadingState.h" />
+    <ClInclude Include="Source\StateStack\States\PlayState.h" />
+    <ClInclude Include="Source\StateStack\States\StartMenuState.h" />
+    <ClInclude Include="Source\ResourceRepository\ResourceRepository.h" />
     <ClInclude Include="Source\_UIWidgets.h" />
+    <ClInclude Include="Source\ResourceRepository\MeshRepository.h" />
     <ClInclude Include="Source\Utility\Network\Client.h" />
     <ClInclude Include="Source\Utility\Network\NetworkUtility.h" />
   </ItemGroup>
@@ -168,5 +332,8 @@
   </ItemGroup>
   <ItemGroup>
     <Image Include="Source\UI\Images\Doge.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="FBXLib\libfbxsdk.lib" />
   </ItemGroup>
 </Project>

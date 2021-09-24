@@ -29,10 +29,14 @@ void Mesh::clear()
 
 void Mesh::fillPipelineInstance(PipelineInstance& instance)
 {
-	m_vertexBuffer.updateBuffer();
-	m_materialsVertexBuffer.updateBuffer();
-
+	instance.m_vbufferResources.clear();
 	instance.setVertexBuffer(0, m_vertexBuffer);
 	instance.setVertexBuffer(1, m_materialsVertexBuffer);
 	instance.setVertexDrawCall((UINT)m_vertexBuffer.size());
+}
+
+void Mesh::updateBuffers()
+{
+	m_vertexBuffer.updateBuffer();
+	m_materialsVertexBuffer.updateBuffer();
 }
