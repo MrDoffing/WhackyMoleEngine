@@ -8,7 +8,7 @@ std::string LoadableResource::getPath() const
 
 bool LoadableResource::read(std::string path)
 {
-	if (_read(path)) 
+	if (_read(path))
 	{
 		m_path = path;
 		struct stat desc;
@@ -30,7 +30,7 @@ bool LoadableResource::readIfOld()
 bool LoadableResource::isResourceOld() const
 {
 	struct stat desc;
-	if (SimpleFilesystem::getFileDesc(m_path, desc)) 
+	if (SimpleFilesystem::getFileDesc(m_path, desc))
 	{
 		return desc.st_mtime > m_latestReadTime;
 	}

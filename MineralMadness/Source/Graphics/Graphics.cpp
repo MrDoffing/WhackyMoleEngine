@@ -397,7 +397,8 @@ void Graphics::imgui_properties_cameras()
 			std::string id = "Camera " + std::to_string(i);
 			if (m_activeCamera == i)
 				id += " [Active]";
-			if (ImGui::TreeNode(id.c_str())) {
+			if (ImGui::TreeNode(id.c_str()))
+			{
 				m_cameras[i].imgui_properties();
 				ImGui::TreePop();
 			}
@@ -473,7 +474,8 @@ void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& he
 
 	RECT desktop;
 	HWND hDesktop;
-	switch (mode) {
+	switch (mode)
+	{
 	case ScreenMode::Screen_Windowed:
 		SetWindowStyle_Windowed(handle);
 		resize(width, height);
@@ -966,7 +968,8 @@ void Graphics::drawDeferredStepTwo()
 		m_cbuffer_light.m_lightCount++;
 
 		// if batch is full or if last light
-		if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1) {
+		if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1)
+		{
 			// update lightbatch buffer
 			m_cbuffer_light.updateBuffer();
 			// Draw
@@ -1059,6 +1062,7 @@ std::string Graphics::toString(DeferredResource dr)
 	return strs[(int)dr];
 }
 
-Camera& Graphics::getCamera(size_t idx) {
+Camera& Graphics::getCamera(size_t idx)
+{
 	return m_cameras[idx];
 }
