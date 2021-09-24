@@ -47,7 +47,8 @@ template<typename STRUCT>
 inline bool ResourceRepository<STRUCT>::loadAndAppend(std::string filename)
 {
 	std::shared_ptr<STRUCT> resource = std::make_shared<STRUCT>();
-	if (resource->read(m_path + filename)) {
+	if (resource->read(m_path + filename)) 
+	{
 		m_resources.push_back(resource);
 		ErrorLogger::log("Loaded Resource: " + resource->getPath());
 		return true;
@@ -79,7 +80,8 @@ inline void ResourceRepository<STRUCT>::update(double dt)
 	if (m_timer > m_timeReset) {
 		m_timer -= m_timeReset;
 		// check age and read if old
-		for (size_t i = 0; i < m_resources.size(); i++) {
+		for (size_t i = 0; i < m_resources.size(); i++) 
+		{
 			if (m_resources[i]->readIfOld()) {
 				ErrorLogger::log("Updated Resource: " + m_resources[i]->getPath());
 			}

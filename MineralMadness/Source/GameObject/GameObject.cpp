@@ -5,7 +5,8 @@
 
 void GameObject::createPipelineInstance()
 {
-	if (m_mesh.get() != nullptr) {
+	if (m_mesh.get() != nullptr) 
+	{
 		m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Model);
 		m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 		m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
