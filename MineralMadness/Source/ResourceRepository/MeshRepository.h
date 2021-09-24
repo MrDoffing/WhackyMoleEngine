@@ -5,7 +5,8 @@
 #define MESH_PATH "Resources/Models/"
 
 /* Container for holding and reading shared mesh resources */
-class MeshResource : public LoadableResource {
+class MeshResource : public LoadableResource 
+{
 public:
 	std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
 

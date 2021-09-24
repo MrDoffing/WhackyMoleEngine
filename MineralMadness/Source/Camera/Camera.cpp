@@ -86,7 +86,8 @@ void Camera::init()
 void Camera::imgui_properties()
 {
 	Transformation::imgui_properties(false, false, true);
-	if (ImGui::TreeNode("Projection Properties")) {
+	if (ImGui::TreeNode("Projection Properties"))
+	{
 		ImGui::PushItemWidth(100);
 		ImGui::SliderAngle("Field Of View", &m_properties.m_fieldOfView, 1.f, 179.f);
 		ImGui::InputFloat("Aspect Ratio", &m_properties.m_aspectRatio);
