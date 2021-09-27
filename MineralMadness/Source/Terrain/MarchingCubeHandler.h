@@ -5,7 +5,7 @@
 class MarchingCubeHandler : public DrawableObject
 {
 private:
-	static const int s_nrCubes = 8;
+	static const int s_nrCubes = 10;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 	std::vector<int3> m_marchingCubeQueue;
 
@@ -62,6 +62,9 @@ public:
     // check terrain (maybe used for terrain interactions)
 	float getTerrainValue(float3 worldPos);
 	bool isInGround(float3 worldPos);
+
+	// Benchmark progress
+	static void benchMark();
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };

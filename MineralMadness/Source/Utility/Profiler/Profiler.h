@@ -231,6 +231,8 @@ public:
 	static void start(std::string identifier);
 	//Pop the back time stamp in the queue and save its time and path
 	static void stop();
+	//Same as stop() but also returns recorded time (in milliseconds)
+	static LONGLONG stopAndGetTime();
 
 	void update(double dt);
 	void imgui_profile();

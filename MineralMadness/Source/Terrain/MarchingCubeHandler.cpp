@@ -319,8 +319,8 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
 				if (length < radius)
 				{
-					float falloff = (radius - length*0.9f)/radius;
-					setTerrainPixel(ix, iy, iz, m_destroyValue*falloff);
+					float falloff = (radius - length * 0.9f) / radius;
+					setTerrainPixel(ix, iy, iz, m_destroyValue * falloff);
 				}
 				if (length < radius + 1)
 				{
@@ -352,7 +352,7 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, float strength)
 				{
 					float falloff = (radius - length * 0.4f) / radius;
 					float v = getTerrainPixel(ix, iy, iz);
-					
+
 					setTerrainPixel(ix, iy, iz, v + strength * falloff);
 				}
 				if (length < radius + 1)
@@ -377,4 +377,68 @@ float MarchingCubeHandler::getTerrainValue(float3 worldPos)
 bool MarchingCubeHandler::isInGround(float3 worldPos)
 {
 	return getTerrainValue(worldPos) < m_surfaceValue;
+}
+
+void MarchingCubeHandler::benchMark()
+{
+	std::unique_ptr<MarchingCubeHandler> mc;
+	int sizes[] = { 64, 128, 256, 512, 1024 };
+	int holes[] = { 2, 10, 20 };
+	std::string str = "nrCubes,sizes,GenerateSphere,runAll(ms),runQueued 2 holes,runQueuedSingle 2 holes,runQueued 10 holes,runQueuedSingel 10 holes,runQueued 20 holes,runQueuedSingel 20 holes\n";
+	std::string sep = ",";
+	LONGLONG time;
+
+	// anonymus functions
+	auto add = [&str, &sep](LONGLONG time) {str.append(std::to_string(time) + sep); };
+	//auto add = [&str, &tab](int time) {str.append(std::to_string(time) + tab); };
+	auto newLine = [&str]() {str.append("\n"); };
+
+	for (size_t i = 0; i < 5; i++)
+	{
+		mc = std::make_unique<MarchingCubeHandler>();
+		add(s_nrCubes);
+		add(sizes[i]);
+
+		// Generate
+		Profiler::start("");
+		mc->generateData_sphere(sizes[i], sizes[i], sizes[i]);
+		mc->initCubes();
+		time = Profiler::stopAndGetTime();
+		add(time);
+
+		// Run all
+		Profiler::start("");
+		mc->runAllMarchingCubes();
+		time = Profiler::stopAndGetTime();
+		add(time);
+
+		// Run queued
+		for (size_t iNrHoles = 0; iNrHoles < 3; iNrHoles++)
+		{
+			float3 randPos;
+
+			srand(0);
+			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
+			{
+				randPos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
+				mc->damageSphere(randPos, sizes[i] * 0.05f, 20);	// radius is in texel units. Multiply with size to scale
+			}
+			Profiler::start("");
+			mc->runQueuedMarchingCubes();
+			add(Profiler::stopAndGetTime());
+
+			srand(0);
+			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
+			{
+				randPos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
+				mc->damageSphere(randPos, sizes[i] * 0.05f, 20);	// radius is in texel units. Multiply with size to scale
+			}
+			Profiler::start("");
+			mc->runQueuedMarchingCubesSingleThread();
+			add(Profiler::stopAndGetTime());
+		}
+		newLine();
+	}
+
+	std::cout << str;
 }
