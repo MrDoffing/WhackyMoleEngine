@@ -4,8 +4,8 @@
 ThreadPool ThreadPool::m_this;
 
 ThreadPool::ThreadPool() {
-	//const unsigned int nrOfThreads = std::thread::hardware_concurrency();
-	const unsigned int nrOfThreads = 2;
+	//const unsigned int nrOfThreads = (std::thread::hardware_concurrency() / 2) - 1;
+	const unsigned int nrOfThreads = std::thread::hardware_concurrency();
 	if (nrOfThreads == 0)
 		exit(-1);
 	m_workerThreads.reserve((size_t)nrOfThreads);
