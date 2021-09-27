@@ -21,7 +21,7 @@ private:
 	std::string m_chatText;
 
 	//array
-	std::vector<ClientToServerMessage> arrayMsg;
+	
 
 	//Handle the incoming package
 	void handlePackages();

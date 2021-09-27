@@ -413,6 +413,7 @@ void Server::receiveMessage(Client client)
 		//ClientToServerMessage csm;
 		//new
 		std::vector<ClientToServerMessage> arrayMsg;
+		int nrElements;
 
 		sf::Socket::Status status = client.cSocket->receive(incomingPacket);
 
@@ -421,8 +422,8 @@ void Server::receiveMessage(Client client)
 		case sf::Socket::Done:
 			std::cout << "Received packet!" << std::endl;
 			//Peek and push to correct lobby
+			incomingPacket >> nrElements;
 			incomingPacket >> arrayMsg;
-
 
 			if (arrayMsg.at(0).iLobby == UINT8_MAX)
 			{

@@ -113,6 +113,8 @@ sf::Socket::Status Client::sendString(std::string str)
 
 sf::Socket::Status Client::SendArray(std::string str)
 {
+	std::vector<ClientToServerMessage> arrayMsg;
+
 	if (!str.size())
 	{
 		return sf::Socket::Status::Error;
@@ -129,13 +131,9 @@ sf::Socket::Status Client::SendArray(std::string str)
 	csm.chatMessage = chatMsg;
 	csm.clientId = m_clientId;
 
-	//new
+
 	arrayMsg.push_back(csm);
 
-	//old
-	//packet << csm;
-
-	//new
 	packet << arrayMsg;
 
 	status = m_socket.send(packet);
