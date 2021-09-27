@@ -90,8 +90,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 	return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage;
 }
 
-
-inline sf::Packet& operator <<(sf::Packet& Packet, const std::vector<ClientToServerMessage>& vector)
+template<class T>
+sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& vector)
 {
 	Packet << vector.size();
 	for (int i = 0; i < vector.size(); i++)
@@ -101,7 +101,8 @@ inline sf::Packet& operator <<(sf::Packet& Packet, const std::vector<ClientToSer
 	return Packet;
 }
 
-inline sf::Packet& operator >>(sf::Packet& Packet, std::vector<ClientToServerMessage>& vector)
+template<class T>
+sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 {
 	unsigned int size;
 	Packet >> size;
