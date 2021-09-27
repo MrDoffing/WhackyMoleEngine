@@ -127,7 +127,7 @@ bool Client::attemptConnection()
 		m_connectionMutex.unlock();
 
 		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565); //79.138.39.73
+		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
 		switch (status)
 		{
 		case sf::Socket::Done:
