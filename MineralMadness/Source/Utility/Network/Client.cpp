@@ -111,6 +111,60 @@ sf::Socket::Status Client::sendString(std::string str)
 	return status;
 }
 
+sf::Socket::Status Client::SendArray(std::string str)
+{
+	if (!str.size())
+	{
+		return sf::Socket::Status::Error;
+	}
+	sf::Packet packet;
+	sf::Socket::Status status;
+	ChatMessage chatMsg;
+	chatMsg.timeStamp = convertNowToString();
+	chatMsg.stringMsg = str;
+
+	ClientToServerMessage csm;
+	csm.iLobby = m_lobbyId;
+	csm.nrChatMessages++;
+	csm.chatMessage = chatMsg;
+	csm.clientId = m_clientId;
+
+	//new
+	arrayMsg.push_back(csm);
+
+	//old
+	//packet << csm;
+
+	//new
+	packet << arrayMsg;
+
+	status = m_socket.send(packet);
+
+	switch (status)
+	{
+	case sf::Socket::Done:
+		std::cout << "Packet sent!" << std::endl;
+		break;
+	case sf::Socket::NotReady:
+		std::cout << "Error while sending packet, Not ready" << std::endl;
+		break;
+	case sf::Socket::Partial:
+		std::cout << "Error packet sent partially" << std::endl;
+		break;
+	case sf::Socket::Disconnected:
+		std::cout << "Error disconnected from server" << std::endl;
+		m_socket.disconnect();
+		break;
+	case sf::Socket::Error:
+		std::cout << "Error sending packet to server" << std::endl;
+		break;
+	default:
+		std::cout << "Unhandled error while sending string" << std::endl;
+		break;
+	}
+	return status;
+}
+
 void Client::imguiProperties()
 {
 	static std::string inputStr = "";

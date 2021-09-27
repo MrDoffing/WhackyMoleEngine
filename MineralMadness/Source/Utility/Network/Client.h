@@ -20,6 +20,9 @@ private:
 	//chat window text
 	std::string m_chatText;
 
+	//array
+	std::vector<ClientToServerMessage> arrayMsg;
+
 	//Handle the incoming package
 	void handlePackages();
 
@@ -31,6 +34,9 @@ private:
 
 	//Helper function for sending a String to the server
 	sf::Socket::Status sendString(std::string str);
+
+	//Helper function for sending a Arrays to the server
+	sf::Socket::Status SendArray(std::string str);
 
 public:
 	//Public stuff

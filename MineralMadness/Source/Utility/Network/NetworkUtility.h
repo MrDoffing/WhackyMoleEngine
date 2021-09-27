@@ -34,6 +34,7 @@ struct ClientToServerMessage
 	ChatMessage chatMessage;
 };
 
+
 //Comparison function for ChatMessages, I shall call it: Nathanael's favorite function forever! (NaFaFuFo)
 inline bool compareChatMessage(const ChatMessage cm_1, const ChatMessage cm_2)
 {
@@ -87,6 +88,32 @@ inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& 
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 {
 	return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage;
+}
+
+template<class T>
+sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& A)
+{
+	Packet << A.size();
+	for (int i = 0; i < A.size(); i++)
+	{
+		Packet << A[i];
+	}
+	return Packet;
+}
+
+template<class T>
+sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& A)
+{
+	unsigned int size;
+	Packet >> size;
+	A.reserve(size);
+	for (int i = 0; i < size; i++)
+	{
+		T temp;
+		Packet >> temp;
+		A.push_back(temp);
+	}
+	return Packet;
 }
 
 //struct PacketWithIndex { //Deprecated
