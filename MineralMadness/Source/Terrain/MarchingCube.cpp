@@ -144,7 +144,9 @@ MarchingCube::~MarchingCube()
 
 void MarchingCube::runMarchingCubes()
 {
+	m_mutex.lock();
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+	m_mutex.unlock();
 
 	for (int iz = 0; iz < m_sizeX; iz++)
 	{

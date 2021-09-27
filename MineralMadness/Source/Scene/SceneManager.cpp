@@ -62,9 +62,8 @@ void SceneManager::update(double dt)
 	m_scene.m_slicer.update(dt);
 	m_scene.m_slicer.slice(m_scene.m_mc);
 
-
-	//m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
-	m_scene.m_mc.runQueuedMarchingCubesSingleThread();
+	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
+	//m_scene.m_mc.runQueuedMarchingCubesSingleThread();
 }
 
 void SceneManager::draw()
