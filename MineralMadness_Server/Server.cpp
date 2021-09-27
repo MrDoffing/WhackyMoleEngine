@@ -410,7 +410,7 @@ void Server::receiveMessage(Client client)
 		//Receive the packet
 		sf::Packet incomingPacket;
 
-		ClientToServerMessage csm;
+		//ClientToServerMessage csm;
 		//new
 		std::vector<ClientToServerMessage> arrayMsg;
 

@@ -177,7 +177,8 @@ void Client::imguiProperties()
 		ImGui::SetNextItemWidth(50);
 		if (ImGui::Button("Send") && m_connected)
 		{
-			sendString(inputStr);
+			//sendString(inputStr);
+			SendArray(inputStr);
 			inputStr.clear();
 		}
 	}

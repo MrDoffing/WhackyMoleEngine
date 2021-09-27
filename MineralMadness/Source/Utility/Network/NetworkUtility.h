@@ -91,26 +91,26 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 }
 
 
-inline sf::Packet& operator <<(sf::Packet& Packet, const std::vector<ClientToServerMessage>& A)
+inline sf::Packet& operator <<(sf::Packet& Packet, const std::vector<ClientToServerMessage>& vector)
 {
-	Packet << A.size();
-	for (int i = 0; i < A.size(); i++)
+	Packet << vector.size();
+	for (int i = 0; i < vector.size(); i++)
 	{
-		Packet << A[i];
+		Packet << vector[i];
 	}
 	return Packet;
 }
 
-inline sf::Packet& operator >>(sf::Packet& Packet, std::vector<ClientToServerMessage>& A)
+inline sf::Packet& operator >>(sf::Packet& Packet, std::vector<ClientToServerMessage>& vector)
 {
 	unsigned int size;
 	Packet >> size;
-	A.reserve(size);
+	vector.reserve(size);
 	for (int i = 0; i < size; i++)
 	{
 		ClientToServerMessage temp;
 		Packet >> temp;
-		A.push_back(temp);
+		vector.push_back(temp);
 	}
 	return Packet;
 }
