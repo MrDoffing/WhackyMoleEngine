@@ -3,7 +3,7 @@
 
 ThreadPool ThreadPool::m_this;
 
-ThreadPool::ThreadPool() 
+ThreadPool::ThreadPool()
 {
 	const unsigned int nrOfThreads = std::thread::hardware_concurrency();
 	if (nrOfThreads == 0)

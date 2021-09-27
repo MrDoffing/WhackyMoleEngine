@@ -1,7 +1,7 @@
 #pragma once
 #include "pch.h"
 
-class ThreadPool 
+class ThreadPool
 {
 private:
 	//Singleton
@@ -41,7 +41,7 @@ public:
 
 	//Add work to work queue
 	template<class F, class R = std::result_of_t<F& ()>>
-	std::future<R> queue(F&& f) 
+	std::future<R> queue(F&& f)
 	{
 		// wrap the function object into a packaged task, splitting
 		// execution from the return value:
