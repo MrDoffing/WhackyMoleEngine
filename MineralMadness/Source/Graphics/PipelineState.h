@@ -25,7 +25,8 @@ enum RenderingSection
 	AlphaRendering,
 	NrOfRenderingSections
 };
-static std::string RenderingSectionToString(RenderingSection section) {
+static std::string RenderingSectionToString(RenderingSection section)
+{
 	std::string strs[RenderingSection::NrOfRenderingSections] = {
 		"Shadow", "Opaque", "Alpha"
 	};

@@ -2,27 +2,28 @@
 #include "FbxLoader.h"
 #include "ErrorLogger.h"
 
-std::shared_ptr<Mesh> FbxLoader::load(std::string filepath)
+bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
-	std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
-	loadFbx(mesh, "ImporterDefault", filepath);
-	return mesh;
+	return loadFbx(mesh, "ImporterDefault", filepath);
 }
 
-void FbxLoader::loadFbx(std::shared_ptr<Mesh> mesh, const std::string name, const std::string filepath)
+bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string filepath)
 {
+	mesh.clear();
+
 	//Create manager, empty scene and importer - Change to smart pointers?
 	FbxManager* fbxManager = FbxManager::Create();
 	FbxScene* scene = FbxScene::Create(fbxManager, "");
 	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
-	
+
 	//Import the data from the fbx file and store in the scene
 	bool importStatus;
 	fbxImporter->Initialize(filepath.c_str());
 	importStatus = fbxImporter->Import(scene);
 	if (importStatus == false)
 	{
-		ErrorLogger::log("Error: " + name +  " import failed");
+		ErrorLogger::log("Error: " + name + " import failed");
+		return false;
 	}
 
 	//Clean up
@@ -36,12 +37,14 @@ void FbxLoader::loadFbx(std::shared_ptr<Mesh> mesh, const std::string name, cons
 	FbxNode* rootNode = scene->GetRootNode();
 	if (rootNode)
 	{
-		getVertexData(rootNode, mesh.get());
+		getVertexData(rootNode, &mesh);
 	}
 	else
 	{
 		ErrorLogger::log("Error: " + name + ": Root node not found ");
+		return false;
 	}
+	return true;
 }
 
 FbxLoader::FbxLoader()
@@ -72,8 +75,8 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		elementNormal = mesh->GetElementNormal();
 		elementUV = mesh->GetElementUV();
 		elementMaterial = mesh->GetElementMaterial();
-	
-	
+
+
 		//Should finish this to be able to read all kind of files but not necesary exactly right now
 		/*
 		fbxsdk::FbxLayerElement::EMappingMode mappingType = elementNormal->GetMappingMode();
@@ -83,7 +86,7 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		}
 		else if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByControlPoint) //There will be one mapping coordinate for each surface control point / vertex.
 		{
-			
+
 		}
 		else if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByPolygon) //There can be only one mapping coordinate for the whole polygon.
 		{
@@ -95,18 +98,18 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		}*/
 
 		//Get indices for vertex positions
-		int * indices = mesh->GetPolygonVertices();
+		int* indices = mesh->GetPolygonVertices();
 		int nrOfPolygons = mesh->GetPolygonCount();
 		int nrOfIndices = nrOfPolygons * 3;
-	
-		
+
+
 		//Pick out the data for each vertex and push to mesh
 		for (int i = 0; i < nrOfIndices; i++)
 		{
 			//set vertex buffer (position, normal, UV)
 			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
 			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(i));
-			int UVIndex  = elementUV->GetIndexArray().GetAt(i);
+			int UVIndex = elementUV->GetIndexArray().GetAt(i);
 			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
 
 			XMMesh->addVertex(currentVertex);
@@ -119,9 +122,9 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 			{
 				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
 				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1.f);
-				
+
 				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
- 				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
+				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
 
 				XMMesh->addMatertial(currentMaterial);
 			}
@@ -129,10 +132,10 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 			{
 				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
 				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1);
-				currentMaterial.specular = DirectX::XMFLOAT4(0.f,0.f,0.f,1.f);//What value to put?
+				currentMaterial.specular = DirectX::XMFLOAT4(0.f, 0.f, 0.f, 1.f);//What value to put?
 				XMMesh->addMatertial(currentMaterial);
 			}
-		}	
+		}
 	}
 
 	//Recursion keep searching the children
@@ -168,7 +171,7 @@ DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3(fbxsdk::FbxVector4* fbxVec4)
 	XMFloat3.x = (float)fbxVec4->mData[0];
 	XMFloat3.y = (float)fbxVec4->mData[1];
 	XMFloat3.z = (float)fbxVec4->mData[2];
-	
+
 	return XMFloat3;
 }
 
@@ -184,7 +187,7 @@ DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3ref(const fbxsdk::FbxVector4& fbxVec4)
 }
 
 //Translates a FbxVector4 to a DirectX XMFloat4
-DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4(fbxsdk::FbxVector4 * fbxVec4)
+DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4(fbxsdk::FbxVector4* fbxVec4)
 {
 	DirectX::XMFLOAT4 XMFloat4;
 	XMFloat4.x = (float)fbxVec4->mData[0];

@@ -1,5 +1,6 @@
 #pragma once
 #include "Scene.h"
+#include "ResourceRepository.h"
 
 /*
  Acts as an interface for a scene.

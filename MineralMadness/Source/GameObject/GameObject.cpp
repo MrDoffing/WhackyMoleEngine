@@ -1,10 +1,12 @@
 #include "pch.h"
 #include "GameObject.h"
 #include <Graphics.h>
+#include "MeshRepository.h"
 
 void GameObject::createPipelineInstance()
 {
-	if (m_mesh.get() != nullptr) {
+	if (m_mesh.get() != nullptr) 
+	{
 		m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Model);
 		m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 		m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
@@ -13,6 +15,9 @@ void GameObject::createPipelineInstance()
 
 void GameObject::_draw(const float4x4& matrix)
 {
+	// refill pipeline instance incase if mesh has been reloaded
+	m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
+	// push pipeline instance
 	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
 }
 
@@ -29,7 +34,7 @@ DirectX::BoundingBox GameObject::getLocalBoundingBox() const
 
 void GameObject::load(std::string fbxName)
 {
-	m_mesh = FbxLoader::load("Resources/Models/" + fbxName);
+	m_mesh = MeshRepository::getInstance()->get(fbxName)->mesh;
 	createPipelineInstance();
 }
 
