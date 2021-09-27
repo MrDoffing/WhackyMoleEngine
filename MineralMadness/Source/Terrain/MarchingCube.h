@@ -52,7 +52,7 @@ private:
 	// Handling stuff
 	int3 m_startDataPos;
 	static int s_nrCubes;
-	std::mutex m_mutex;
+	static std::mutex s_mutex;
 
 private:
 	float getTerrainPixel(int x, int y, int z) const;	

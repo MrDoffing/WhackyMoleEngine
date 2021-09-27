@@ -5,7 +5,8 @@
 
 // init statics 
 int MarchingCube::s_nrCubes = 10;
-std::shared_ptr<float[]> MarchingCube::s_terrainData = nullptr;	
+std::shared_ptr<float[]> MarchingCube::s_terrainData = nullptr;
+std::mutex MarchingCube::s_mutex;
 
 float MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
@@ -23,7 +24,7 @@ float MarchingCube::getTerrainPixel(int x, int y, int z) const
 }
 
 // Not sure if works since hanlder update. maybe
-float3 MarchingCube::translateWorldToDataSpace(float3 pos) 
+float3 MarchingCube::translateWorldToDataSpace(float3 pos)
 {
 	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
 	float4x4 invWorldMat = getMatrix().Invert();
@@ -92,8 +93,8 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		DirectX::SimpleMath::Vector3 norm;
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		VertexData vertexData;
-		
-		m_mutex.lock();
+
+		s_mutex.lock();
 		for (int ip = 0; ip < 3; ip++)
 		{
 			vertexData.position = tri[ip];
@@ -101,7 +102,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 			m_vertexBuffer.push_back(vertexData);
 		}
-		m_mutex.unlock();
+		s_mutex.unlock();
 	}
 }
 
@@ -110,7 +111,7 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstances.resize(1);
 	std::shared_ptr<PipelineInstance> instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	instance->setVertexBuffer(0, m_vertexBuffer);
-	
+
 	instance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	instance->setVertexDrawCall((UINT)m_vertexBuffer.size());
 	m_pipelineInstances[0] = instance;
@@ -144,9 +145,9 @@ MarchingCube::~MarchingCube()
 
 void MarchingCube::runMarchingCubes()
 {
-	m_mutex.lock();
+	s_mutex.lock();
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
-	m_mutex.unlock();
+	s_mutex.unlock();
 
 	for (int iz = 0; iz < m_sizeX; iz++)
 	{
@@ -154,7 +155,9 @@ void MarchingCube::runMarchingCubes()
 		{
 			for (int ix = 0; ix < m_sizeZ; ix++)
 			{
+
 				singleMarchCube(ix, iy, iz);
+
 			}
 		}
 	}
@@ -171,8 +174,10 @@ void MarchingCube::runMarchingCubes()
 	//	}
 	//}
 
+	s_mutex.lock();
 	m_vertexBuffer.updateBuffer();
 	fillPipelineInstances();
+	s_mutex.unlock();
 }
 
 void MarchingCube::setStartDataPos(int3 pos)
