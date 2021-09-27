@@ -3,8 +3,8 @@
 
 ThreadPool ThreadPool::m_this;
 
-ThreadPool::ThreadPool() {
-	//const unsigned int nrOfThreads = (std::thread::hardware_concurrency() / 2) - 1;
+ThreadPool::ThreadPool() 
+{
 	const unsigned int nrOfThreads = std::thread::hardware_concurrency();
 	if (nrOfThreads == 0)
 		exit(-1);
@@ -37,7 +37,7 @@ int ThreadPool::nrOfWorkItems() const { return (int)m_workQueue.size(); }
 void ThreadPool::WaitForAll() {
 	while (!m_workQueue.empty() || m_nrOfWorkingThreads > 0)
 	{
-		Sleep(0);
+		Sleep(0); //Yield processing time
 	}
 }
 
