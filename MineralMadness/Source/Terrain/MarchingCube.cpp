@@ -94,7 +94,6 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		VertexData vertexData;
 
-		s_mutex.lock();
 		for (int ip = 0; ip < 3; ip++)
 		{
 			vertexData.position = tri[ip];
@@ -102,7 +101,6 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 			m_vertexBuffer.push_back(vertexData);
 		}
-		s_mutex.unlock();
 	}
 }
 
@@ -145,9 +143,7 @@ MarchingCube::~MarchingCube()
 
 void MarchingCube::runMarchingCubes()
 {
-	s_mutex.lock();
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
-	s_mutex.unlock();
 
 	for (int iz = 0; iz < m_sizeX; iz++)
 	{
@@ -176,8 +172,8 @@ void MarchingCube::runMarchingCubes()
 
 	s_mutex.lock();
 	m_vertexBuffer.updateBuffer();
-	fillPipelineInstances();
 	s_mutex.unlock();
+	fillPipelineInstances();
 }
 
 void MarchingCube::setStartDataPos(int3 pos)
