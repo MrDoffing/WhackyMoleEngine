@@ -421,7 +421,7 @@ void Server::receiveMessage(Client client)
 		case sf::Socket::Done:
 			std::cout << "Received packet!" << std::endl;
 			//Peek and push to correct lobby
-			incomingPacket >> arrayMsg.at(0);
+			incomingPacket >> arrayMsg;
 
 
 			if (arrayMsg.at(0).iLobby == UINT8_MAX)

@@ -91,7 +91,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 }
 
 
-sf::Packet& operator <<(sf::Packet& Packet, const std::vector<ClientToServerMessage>& A)
+inline sf::Packet& operator <<(sf::Packet& Packet, const std::vector<ClientToServerMessage>& A)
 {
 	Packet << A.size();
 	for (int i = 0; i < A.size(); i++)
@@ -101,7 +101,7 @@ sf::Packet& operator <<(sf::Packet& Packet, const std::vector<ClientToServerMess
 	return Packet;
 }
 
-sf::Packet& operator >>(sf::Packet& Packet, std::vector<ClientToServerMessage>& A)
+inline sf::Packet& operator >>(sf::Packet& Packet, std::vector<ClientToServerMessage>& A)
 {
 	unsigned int size;
 	Packet >> size;
