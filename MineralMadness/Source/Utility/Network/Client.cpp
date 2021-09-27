@@ -200,7 +200,7 @@ void Client::run()
 
 	if (!m_connected)
 	{
-		m_connected = attemptConnection;
+		m_connected = attemptConnection();
 	}
 	if (m_connected) //Dont else this as the two if statements can happen simultaneously
 	{
