@@ -410,7 +410,7 @@ void Server::receiveMessage(Client client)
 		//Receive the packet
 		sf::Packet incomingPacket;
 
-		//ClientToServerMessage csm;
+		ClientToServerMessage csm;
 		//new
 		std::vector<ClientToServerMessage> arrayMsg;
 
@@ -421,7 +421,8 @@ void Server::receiveMessage(Client client)
 		case sf::Socket::Done:
 			std::cout << "Received packet!" << std::endl;
 			//Peek and push to correct lobby
-			incomingPacket >> arrayMsg;
+			incomingPacket >> arrayMsg.at(0);
+
 
 			if (arrayMsg.at(0).iLobby == UINT8_MAX)
 			{
