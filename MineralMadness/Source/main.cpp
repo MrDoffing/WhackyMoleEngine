@@ -28,6 +28,6 @@ int WINAPI wWinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 
 	ShowWindow(game.getHandle(), nCmdShow);
 
-	MarchingCubeHandler::benchMark();
+	//MarchingCubeHandler::benchMark();
 	return game.run();
 }

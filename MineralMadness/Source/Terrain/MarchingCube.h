@@ -1,6 +1,10 @@
 #pragma once
 #include "Drawable.h"
 #include "PipelineState.h"
+#define TERRAINDATATYPE char
+#define STR_VALUE(X) #X						// A lot of hoops to print out the terraintype macro
+#define TERRAINTYPE_NAME(X) STR_VALUE(X)
+#define TERRAINDATATYPESTR TERRAINTYPE_NAME(TERRAINDATATYPE)
 
 // 3D Vector; 32 bit signed integer components
 // taken from DirextXMath.h (XMINT3) to add equals operator
@@ -36,7 +40,7 @@ class MarchingCube : public DrawableObject
 
 private:
 	// Terrain data
-	static std::shared_ptr<char[]> s_terrainData;	// Basicly a 3D texture. This is a reference to the one in the handler
+	static std::shared_ptr<TERRAINDATATYPE[]> s_terrainData;	// Basicly a 3D texture. This is a reference to the one in the handler
 	int m_sizeX;	// How many data cells this marching cube uses
 	int m_sizeY;	
 	int m_sizeZ;	
@@ -75,7 +79,7 @@ public:
 
 	// handle stuff
 	void setStartDataPos(int3 pos);
-	static void setTerrainData(std::shared_ptr<char[]> data);
+	static void setTerrainData(std::shared_ptr<TERRAINDATATYPE[]> data);
 	static void setNrCubes(int nr);
 	void setDataSizes(int x, int y, int z);
 	void setDataSizes(int3 sizes);

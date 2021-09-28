@@ -5,11 +5,11 @@
 class MarchingCubeHandler : public DrawableObject
 {
 private:
-	static const int s_nrCubes = 15;
+	static const int s_nrCubes = 10;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 	std::vector<int3> m_marchingCubeQueue;
 
-	std::shared_ptr<char[]> m_terrainData;	// Basicly a 3D texture
+	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;
 	int m_sizeY;
 	int m_sizeZ;
@@ -19,7 +19,7 @@ private:
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
-	void setTerrainPixel(int x, int y, int z, char value);
+	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
 	char getTerrainPixel(int x, int y, int z) const;
 	//float sampleTerrain(float x, float y, float z) const;// idea: interpolates values. More explensive but should get smoother diagonals
 
@@ -43,8 +43,8 @@ public:
 	void runQueuedMarchingCubesSingleThread();
 
 	// data reading
-	void setTerrainData(int sizeX, int sizeY, int sizeZ, char arr[]);
-	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<char[]> sp);
+	void setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[]);
+	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp);
 
 	// Generates data. 
 	void generateData_sphere(int sizeX, int sizeY, int sizeZ);
@@ -54,7 +54,7 @@ public:
 	void destroySphere(float3 worldPos, float radius);
 
 	//idea:
-	void damageSphere(float3 worldPos, float radius, char strength);
+	void damageSphere(float3 worldPos, float radius, TERRAINDATATYPE strength);
 	//where the bomb will not just destroy an even sphere but based on how damaged the terrain is.
 	//Should make more natural looking explosion tunnels.
 	//Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.	

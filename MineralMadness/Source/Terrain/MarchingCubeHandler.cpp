@@ -11,11 +11,11 @@ void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 	m_sizeZ = sizeZ - (sizeZ % s_nrCubes);
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
-	std::shared_ptr<char[]> sp(new char[m_totalSize]);
+	std::shared_ptr<TERRAINDATATYPE[]> sp(new TERRAINDATATYPE[m_totalSize]);
 	m_terrainData.swap(sp);
 }
 
-void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, char value)
+void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value)
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize)
@@ -214,18 +214,18 @@ void MarchingCubeHandler::runQueuedMarchingCubesSingleThread()
 	Profiler::stop();
 }
 
-void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, char arr[])
+void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[])
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
 	m_sizeZ = sizeZ;
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
-	std::shared_ptr<char[]> sp(arr);
+	std::shared_ptr<TERRAINDATATYPE[]> sp(arr);
 	m_terrainData.swap(sp);
 }
 
-void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<char[]> sp)
+void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp)
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
@@ -335,7 +335,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 	}
 }
 
-void MarchingCubeHandler::damageSphere(float3 pos, float radius, char strength)
+void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE strength)
 {
 	pos = translateWorldToDataSpace(pos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
@@ -384,18 +384,24 @@ void MarchingCubeHandler::benchMark()
 	std::unique_ptr<MarchingCubeHandler> mc;
 	int sizes[] = { 64, 128, 256, 512, 1024 };
 	int holes[] = { 2, 10, 20 };
-	std::string str = "nrCubes,sizes,GenerateSphere,runAll(ms),runQueued 2 holes,runQueuedSingle 2 holes,runQueued 10 holes,runQueuedSingel 10 holes,runQueued 20 holes,runQueuedSingel 20 holes\n";
+	std::string str = "DataType,nrCubes,sizes,GenerateSphere,runAll(ms),runQueued 2 holes,runQueuedSingle 2 holes,runQueued 10 holes,runQueuedSingel 10 holes,runQueued 20 holes,runQueuedSingel 20 holes\n";
 	std::string sep = ",";
 	LONGLONG time;
 
 	// anonymus functions
 	auto add = [&str, &sep](LONGLONG time) {str.append(std::to_string(time) + sep); };
+	
 	//auto add = [&str, &tab](int time) {str.append(std::to_string(time) + tab); };
-	auto newLine = [&str]() {str.append("\n"); };
+	auto newLine = [&str]() {
+		str.append("\n");
+		std::cout << str;
+		str = "";
+	};
 
 	for (size_t i = 0; i < 5; i++)
 	{
 		mc = std::make_unique<MarchingCubeHandler>();
+		str.append(TERRAINDATATYPESTR + sep);
 		add(s_nrCubes);
 		add(sizes[i]);
 
