@@ -71,7 +71,7 @@ private:
 	void acceptClient();
 
 	//Receive message and put on a stack
-	void receiveMessages();
+	void receiveMessages(); //Deprecated
 	void receiveMessage(Client client);
 
 	void activateClientThread(Client client);
