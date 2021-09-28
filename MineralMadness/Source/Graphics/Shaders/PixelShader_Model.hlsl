@@ -11,7 +11,7 @@ struct v2p
     float4 hPos : SV_Position;
     float4 wPos : VIEW_POSITION;
     float2 uv : TEXCOORD;
-    float4 normal : NORMAL;
+    float3 normal : NORMAL;
     float4 color : COLOR;
     float4 specular : SPECULAR;
 };
@@ -22,7 +22,7 @@ DeferredViews main(v2p ip)
 {
     DeferredViews views;
     views.albedo = float4(ip.color.rgb * cb_color.rgb, 1); // todo: sample from texture
-    views.normal = ip.normal;
+    views.normal = float4(ip.normal, 1);
     views.specular = float4(1, 1, 1, 5); //ip.specular;
     views.wposition = ip.wPos;
     views.refraction = float4(0, 0, 0, 1);

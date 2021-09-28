@@ -10,6 +10,7 @@ class TestingState : public StateItem
 private:
 	double m_timeTotal = 0;
 	Light m_light;
+	Light m_light2;
 
 	GameObject m_cube;
 

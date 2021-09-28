@@ -31,7 +31,25 @@ void TestingState::update(double dt)
 	{
 		m_light.setPosition(0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
 		m_light.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
+		m_light.setSpecularColor(float3(1.f, 0.2f, 0.2f));
 		m_light.setRadius(10);
+
+		m_light2.setPosition(float3(0, 0.75f, 5));
+		m_light2.setDiffuseColor(float3(1.f));
+		m_light2.setSpecularColor(float3(1,1,1));
+		m_light2.setRadius(10);
+		Graphics::getInstance()->quickDraw_model(
+			"cube.fbx",
+			float3(0, 0, 5),
+			float3(1, 1, 1),
+			float3(1.f),
+			float3(1.f));
+		Graphics::getInstance()->quickDraw_model(
+			"sphere.fbx",
+			m_light2.getPosition(),
+			float3(0, 0, 0),
+			float3(0.025f),
+			m_light2.getDiffuseColor());
 
 		m_cube.setPosition(float3(0, 0, 0));
 		m_cube.setRotation(float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal)));
@@ -78,7 +96,7 @@ void TestingState::update(double dt)
 		pop_one(false);
 
 	// updat camera
-	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
+	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		// Movement
@@ -104,12 +122,13 @@ void TestingState::update(double dt)
 	if (m_playButton->checkMouseClick())
 		push<PlayState>();
 
-	
+
 }
 
 void TestingState::draw()
 {
 	m_light.draw();
+	m_light2.draw();
 	m_cube.draw();
 }
 

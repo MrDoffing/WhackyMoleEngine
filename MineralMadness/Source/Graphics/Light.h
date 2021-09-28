@@ -7,8 +7,8 @@
 struct LightBufferData {
 	float3 m_position;
 	float m_radius = 0;
-	float4 m_diffuseColor;
-	float4 m_specularColor;
+	float4 m_diffuseColor = float4(1.f);
+	float4 m_specularColor = float4(0.5f);
 };
 
 /* 
