@@ -29,8 +29,11 @@ void Client::handlePackages()
 		}
 		else if (incString.substr(0, 5) == "/ping")
 		{
-			//receivePing();
 			SendArray("/retPing");
+		}
+		else if (incString.substr(0, 8) == "/retPing")
+		{
+			receivePing();
 		}
 		else
 		{
@@ -139,7 +142,7 @@ bool Client::attemptConnection()
 		m_connectionMutex.unlock();
 
 		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("192.168.2.253", 25565); //79.138.39.73  //192.168.0.14
+		sf::Socket::Status status = m_socket.connect("192.168.2.221", 25565); //79.138.39.73  //192.168.0.14
 		switch (status)
 		{
 		case sf::Socket::Done:

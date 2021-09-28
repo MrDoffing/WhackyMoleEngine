@@ -61,7 +61,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 		}
 		else if (tempStr.substr(0, 5) == "/ping")
 		{
-			sendString("ping", csm.clientId);
+			sendString("/retPing", csm.clientId);
 		}
 		else if (tempStr.substr(0, 8) == "/retPing")
 		{
@@ -305,17 +305,18 @@ void Server::sendPing()
 {
 	for (unsigned int i = 0; i < m_clients.size(); i++)
 	{
-		m_sendTime = m_timer.getTimePassedAsMilliseconds();
-		std::cout << "Sending ping at: " << m_sendTime << "ms\n";
+		m_sendTime = std::chrono::high_resolution_clock::now();
+		//std::cout << "Sending ping at: " << m_sendTime << "ms\n";
 		sendString("/ping", m_clients.at(i).clientId);
 	}
 }
 
 void Server::receivePing()
 {
-	m_pingTime = (m_timer.getTimePassedAsMilliseconds() - m_sendTime) / 2.0;
-	std::cout << "Receiving ping at: " << m_timer.getTimePassedAsMilliseconds() << "ms\n";
-	std::cout << "Ping to client: " << m_pingTime << "ms\n";
+	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+	std::chrono::duration<double, std::milli> pingTime = now - m_sendTime;
+	//std::cout << "Receiving ping at: " << m_timer.getTimePassedAsMilliseconds() << "ms\n";
+	std::cout << "Ping to client: " << pingTime.count() << "ms\n";
 }
 
 void Server::acceptClient()

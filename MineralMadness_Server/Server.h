@@ -50,8 +50,10 @@ private:
 
 	//Timer variables for ping
 	Timer m_timer;
-	double m_sendTime = 0.0;
-	double m_pingTime = 0.0;
+	//double m_sendTime = 0.0;
+	//double m_pingTime = 0.0;
+	std::chrono::time_point<std::chrono::high_resolution_clock> m_sendTime;
+	std::chrono::time_point<std::chrono::high_resolution_clock> m_pingTime;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
