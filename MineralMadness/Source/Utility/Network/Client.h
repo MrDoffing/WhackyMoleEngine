@@ -1,4 +1,5 @@
 #pragma once
+#include "Timer.h"
 
 class Client {
 private:
@@ -26,6 +27,11 @@ private:
 	std::atomic_bool m_attemptingConnection = false;
 	std::mutex m_connectionMutex;
 
+	//Timer and variables for ping measurements
+	Timer m_timer;
+	double m_sendTime = 0.0;
+	double m_pingTime = 0.0;
+
 	//Handle the incoming package
 	void handlePackages();
 
@@ -34,6 +40,7 @@ private:
 
 	//Receive something from the server
 	void receivePackage();
+	void receivePing();
 
 	//Helper function for sending a String to the server
 	sf::Socket::Status sendString(std::string str);

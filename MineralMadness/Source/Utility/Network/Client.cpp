@@ -27,9 +27,10 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else if (incString.substr(0, 4) == "ping")
+		else if (incString.substr(0, 5) == "/ping")
 		{
-			std::cout << "Ping returned\n";
+			//receivePing();
+			SendArray("/retPing");
 		}
 		else
 		{
@@ -265,6 +266,7 @@ Client::~Client()
 
 void Client::run()
 {
+	m_timer.update();
 	//ThreadPool* tp = ThreadPool::getInstance();
 
 	if (!m_connected)
@@ -285,7 +287,14 @@ void Client::run()
 
 void Client::pingServer()
 {
+	m_sendTime = m_timer.getTimePassedAsMilliseconds();
 	SendArray("/ping");
+}
+
+void Client::receivePing()
+{
+	m_pingTime = (m_timer.getTimePassedAsMilliseconds() - m_sendTime) / 2.0;
+	std::cout << "Ping to server: " << m_pingTime << "ms\n";
 }
 
 //Laptop 14
