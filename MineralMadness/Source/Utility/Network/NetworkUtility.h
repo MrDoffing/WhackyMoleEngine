@@ -6,6 +6,28 @@
 //	MessageTypeMAX
 //};
 
+class SnapShot
+{
+public:
+	int snapShotType;
+};
+
+class SnapPlayerPosition : SnapShot
+{
+public: 
+	int playerId;
+	float3 position;
+	float3 direction;
+};
+
+class SnapBombPosition : SnapShot
+{
+public:
+	int bombId;
+	float3 position;
+	float3 direction;
+};
+
 struct ChatMessage
 {
 	std::string timeStamp;
