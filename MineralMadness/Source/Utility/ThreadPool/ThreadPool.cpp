@@ -6,98 +6,72 @@ ThreadPool ThreadPool::m_this;
 ThreadPool::ThreadPool()
 {
 	const unsigned int nrOfThreads = std::thread::hardware_concurrency();
-	if (nrOfThreads == 0) 
+	if (nrOfThreads == 0)
 		exit(-1);
-
 	m_workerThreads.reserve((size_t)nrOfThreads);
-	for (size_t i = 0; i < nrOfThreads; i++)
-	{
+	for (size_t i = 0; i < nrOfThreads; i++) {
 		m_workerThreads.emplace_back(&ThreadPool::ThreadLoop, this);
 	}
 }
 
-ThreadPool::~ThreadPool()
-{
+ThreadPool::~ThreadPool() {
 	WaitForAll();
 	m_close = true;
 	m_workQueue.clear();
 	m_newWorkFence.notify_all();
 	WaitForAll();
-	for (size_t i = 0; i < m_workerThreads.size(); i++)
-	{
+	for (size_t i = 0; i < m_workerThreads.size(); i++) {
 		m_workerThreads[i].join();
 	}
 }
 
-ThreadPool::ThreadPool(const unsigned int nrOfWorkerThreads)
-{
+ThreadPool::ThreadPool(const unsigned int nrOfWorkerThreads) {
 	m_workerThreads.reserve((size_t)nrOfWorkerThreads);
-	for (size_t i = 0; i < nrOfWorkerThreads; i++)
-	{
+	for (size_t i = 0; i < nrOfWorkerThreads; i++) {
 		m_workerThreads.emplace_back(&ThreadPool::ThreadLoop, this);
 	}
 }
 
-int ThreadPool::nrOfWorkItems() const
-{
-	return (int)m_workQueue.size();
-}
+int ThreadPool::nrOfWorkItems() const { return (int)m_workQueue.size(); }
 
-void ThreadPool::WaitForAll()
-{
+void ThreadPool::WaitForAll() {
+	while (!m_workQueue.empty() || m_nrOfWorkingThreads > 0)
 	{
-		std::unique_lock<std::mutex> lock(m_queueMutex);
-		if (!m_workQueue.empty()) 
-		{
-			m_workFinishedFence.wait(lock, [this] { return m_workQueue.empty() && !m_nrOfWorkingThreads; });
-		}
+		Sleep(0); //Yield processing time
 	}
 }
 
-int ThreadPool::nrOfWorkerThreads() const
-{
-	return (int)m_workerThreads.size();
-}
+int ThreadPool::nrOfWorkerThreads() const { return (int)m_workerThreads.size(); }
 
-void ThreadPool::ThreadLoop()
-{
+void ThreadPool::ThreadLoop() {
 	std::packaged_task<void()> work;
-	while (true) 
-	{
+	while (true) {
 		{
-			//Lock
+			// Lock
 			std::unique_lock<std::mutex> lock(m_queueMutex);
 
-			//Wait for work
-			m_newWorkFence.wait(lock, [this] {return m_close || (!m_workQueue.empty()); });
+			// Wait for work
+			m_newWorkFence.wait(lock, [this] { return m_close || (!m_workQueue.empty()); });
+			m_nrOfWorkingThreads++;
 
-			//Exit?
-			if (m_close) 
-			{
+			// Exit?
+			if (m_close) {
+				m_nrOfWorkingThreads--;
 				break;
 			}
 
-			//Get the work
-			m_nrOfWorkingThreads++;
+			// Get the work
 			work = std::move(m_workQueue.front());
 			m_workQueue.pop_front();
 		}
 
-		//Do the work
-		if (work.valid()) 
-		{
+		// Do the work
+		if (work.valid()) {
 			work();
-			m_nrOfWorkingThreads--;
-			m_workFinishedFence.notify_all();
 		}
-		else 
-		{
-			return;
-		}
+		m_nrOfWorkingThreads--;
+		m_workFinishedFence.notify_all();
 	}
 }
 
-ThreadPool* ThreadPool::getInstance()
-{
-	return &m_this;
-}
+ThreadPool* ThreadPool::getInstance() { return &m_this; }

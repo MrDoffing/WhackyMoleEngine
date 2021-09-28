@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "D3DGame.h"
 #include "Graphics.h"
-
+#include "MarchingCubeHandler.h"
 #ifndef HID_USAGE_PAGE_GENERIC
 #define HID_USAGE_PAGE_GENERIC ((USHORT)0x01)
 #endif
@@ -18,7 +18,6 @@ int WINAPI wWinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 
 	D3DGame game;
 	game.initilize(hInstance, 1280, 720);
-
 	// high definition mouse input
 	RAWINPUTDEVICE Rid[1];
 	Rid[0].usUsagePage = HID_USAGE_PAGE_GENERIC;
@@ -29,5 +28,6 @@ int WINAPI wWinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 
 	ShowWindow(game.getHandle(), nCmdShow);
 
+	//MarchingCubeHandler::benchMark();
 	return game.run();
 }

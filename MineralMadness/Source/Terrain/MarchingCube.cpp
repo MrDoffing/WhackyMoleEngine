@@ -5,9 +5,10 @@
 
 // init statics 
 int MarchingCube::s_nrCubes = 10;
-std::shared_ptr<float[]> MarchingCube::s_terrainData = nullptr;	
+std::shared_ptr<TERRAINDATATYPE[]> MarchingCube::s_terrainData = nullptr;
+std::mutex MarchingCube::s_mutex;
 
-float MarchingCube::getTerrainPixel(int x, int y, int z) const
+TERRAINDATATYPE MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
 	int3 totalSizes(m_sizeX * s_nrCubes, m_sizeY * s_nrCubes, m_sizeZ * s_nrCubes);
 	int totalTotal = totalSizes.x * totalSizes.y * totalSizes.z;
@@ -19,11 +20,11 @@ float MarchingCube::getTerrainPixel(int x, int y, int z) const
 	if (0 <= index && index < totalTotal)
 		return s_terrainData[index];
 	else
-		return 100;
+		return (TERRAINDATATYPE)100;
 }
 
 // Not sure if works since hanlder update. maybe
-float3 MarchingCube::translateWorldToDataSpace(float3 pos) 
+float3 MarchingCube::translateWorldToDataSpace(float3 pos)
 {
 	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
 	float4x4 invWorldMat = getMatrix().Invert();
@@ -49,10 +50,10 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		tx = x + MarchingCubeData::vertexOffset[i][0];
 		ty = y + MarchingCubeData::vertexOffset[i][1];
 		tz = z + MarchingCubeData::vertexOffset[i][2];
-		float value = getTerrainPixel((int)tx, (int)ty, (int)tz);
+		TERRAINDATATYPE value = getTerrainPixel((int)tx, (int)ty, (int)tz);
 
 		// Positions are scaled to make the whole marching cube unit length.
-		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, value);
+		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, (float)value);
 	}
 
 	// create index flag that identifies which corners are "inside" the surface
@@ -92,8 +93,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		DirectX::SimpleMath::Vector3 norm;
 		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		VertexData vertexData;
-		
-		m_mutex.lock();
+
 		for (int ip = 0; ip < 3; ip++)
 		{
 			vertexData.position = tri[ip];
@@ -101,7 +101,6 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 			m_vertexBuffer.push_back(vertexData);
 		}
-		m_mutex.unlock();
 	}
 }
 
@@ -110,7 +109,7 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstances.resize(1);
 	std::shared_ptr<PipelineInstance> instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	instance->setVertexBuffer(0, m_vertexBuffer);
-	
+
 	instance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	instance->setVertexDrawCall((UINT)m_vertexBuffer.size());
 	m_pipelineInstances[0] = instance;
@@ -134,7 +133,7 @@ MarchingCube::MarchingCube()
 	m_sizeY = 0;
 	m_sizeZ = 0;
 	m_surfaceValue = 0.f;
-	m_destroyValue = 10.f;
+	m_destroyValue = 125.f;
 	m_startDataPos = int3(0, 0, 0);
 }
 
@@ -152,7 +151,9 @@ void MarchingCube::runMarchingCubes()
 		{
 			for (int ix = 0; ix < m_sizeZ; ix++)
 			{
+
 				singleMarchCube(ix, iy, iz);
+
 			}
 		}
 	}
@@ -169,7 +170,9 @@ void MarchingCube::runMarchingCubes()
 	//	}
 	//}
 
+	s_mutex.lock();
 	m_vertexBuffer.updateBuffer();
+	s_mutex.unlock();
 	fillPipelineInstances();
 }
 
@@ -178,7 +181,7 @@ void MarchingCube::setStartDataPos(int3 pos)
 	m_startDataPos = pos;
 }
 
-void MarchingCube::setTerrainData(std::shared_ptr<float[]> data)
+void MarchingCube::setTerrainData(std::shared_ptr<TERRAINDATATYPE[]> data)
 {
 	s_terrainData = data;
 }
