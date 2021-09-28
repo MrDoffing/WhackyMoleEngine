@@ -16,7 +16,7 @@ private:
 	ConstantBuffer<ModelMatrix> m_cbuffer_matrix;
 
 	virtual void _draw(const float4x4& matrix) = 0;
-	virtual void _drawShadow(const float4x4& matrix) = 0;
+	virtual void _drawShadow(const float4x4& matrix);
 	void drawAndUpdateBuffer(const float4x4& matrix);
 	void drawShadowAndUpdateBuffer(const float4x4& matrix);
 
@@ -33,7 +33,7 @@ protected:
 public:
 	bool isVisible() const;
 	void setVisibility(bool state);
-	virtual DirectX::BoundingBox getLocalBoundingBox() const = 0;
+	virtual DirectX::BoundingBox getLocalBoundingBox() const;
 	DirectX::BoundingBox getBoundingBox();
 
 	void drawShadow();

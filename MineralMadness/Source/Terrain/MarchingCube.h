@@ -1,6 +1,10 @@
 #pragma once
 #include "Drawable.h"
 #include "PipelineState.h"
+#define TERRAINDATATYPE char
+#define STR_VALUE(X) #X						// A lot of hoops to print out the terraintype macro
+#define TERRAINTYPE_NAME(X) STR_VALUE(X)
+#define TERRAINDATATYPESTR TERRAINTYPE_NAME(TERRAINDATATYPE)
 
 // 3D Vector; 32 bit signed integer components
 // taken from DirextXMath.h (XMINT3) to add equals operator
@@ -36,14 +40,14 @@ class MarchingCube : public DrawableObject
 
 private:
 	// Terrain data
-	static std::shared_ptr<float[]> s_terrainData;	// Basicly a 3D texture. This is a reference to the one in the handler
+	static std::shared_ptr<TERRAINDATATYPE[]> s_terrainData;	// Basicly a 3D texture. This is a reference to the one in the handler
 	int m_sizeX;	// How many data cells this marching cube uses
 	int m_sizeY;	
 	int m_sizeZ;	
 		
 	// Marching stuff
-	float m_surfaceValue;	// At what density value a surface will be rendered
-	float m_destroyValue;   // Set value to this after when destroyed
+	float m_surfaceValue;		// At what density value a surface will be rendered
+	float m_destroyValue;		// Set value to this after when destroyed
 
 	// Graphics
 	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
@@ -52,10 +56,10 @@ private:
 	// Handling stuff
 	int3 m_startDataPos;
 	static int s_nrCubes;
-	std::mutex m_mutex;
+	static std::mutex s_mutex;
 
 private:
-	float getTerrainPixel(int x, int y, int z) const;	
+	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
 	//float sampleTerrain(float x, float y, float z) const;// interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);	// doesn't work right now as it doesn't account for the handler's transform.
@@ -75,7 +79,7 @@ public:
 
 	// handle stuff
 	void setStartDataPos(int3 pos);
-	static void setTerrainData(std::shared_ptr<float[]> data);
+	static void setTerrainData(std::shared_ptr<TERRAINDATATYPE[]> data);
 	static void setNrCubes(int nr);
 	void setDataSizes(int x, int y, int z);
 	void setDataSizes(int3 sizes);

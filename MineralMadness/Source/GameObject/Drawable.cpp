@@ -33,6 +33,10 @@ void DrawableObject::draw(const float4x4& matrix)
 		drawAndUpdateBuffer(XMMatrixMultiply(getMatrix(), matrix));
 }
 
+void DrawableObject::_drawShadow(const float4x4& matrix)
+{
+}
+
 void DrawableObject::drawAndUpdateBuffer(const float4x4& matrix)
 {
 	updateMatrixBuffer(matrix);
@@ -70,6 +74,13 @@ Microsoft::WRL::ComPtr<ID3D11Buffer> DrawableObject::getMatrixBuffer() { return 
 bool DrawableObject::isVisible() const { return m_visible; }
 
 void DrawableObject::setVisibility(bool state) { m_visible = state; }
+
+DirectX::BoundingBox DrawableObject::getLocalBoundingBox() const
+{
+	DirectX::BoundingBox bb;
+	DirectX::BoundingBox::CreateFromPoints(bb, getPosition(), getPosition());
+	return bb;
+}
 
 void DrawableObject::updateMatrixBuffer(const float4x4& matrix) 
 {

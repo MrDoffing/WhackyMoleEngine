@@ -6,6 +6,7 @@
 #include "Camera.h"
 #include "ResourceRepository.h"
 #include "Light.h"
+#include "QuickDraw.h"
 
 #define CAMERA_COUNT 8
 
@@ -55,6 +56,9 @@ private: // --- PRIVATE VARIABLES ---
 	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
 	std::vector<std::shared_ptr<DrawableLight>> m_lights;
 	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
+
+	// Quick Model Rendering Data
+	std::vector<std::shared_ptr<QuickDrawBatch>> m_quickDrawBatches;
 
 	// Deferred Rendering
 	ShaderSet m_shader_deferredAmbient;
@@ -115,6 +119,10 @@ private:
 	void createShaders();
 	/* Recreates pipeline states */
 	void updatePipelineStates();
+
+	// Quick Draw
+	/* push instances in quick draw list to rendering system */
+	void pushQuickList();
 
 	/* Transform deferred stage enum to string */
 	std::string toString(DeferredResource dr);
@@ -187,6 +195,9 @@ public: // --- PUBLIC FUNCTIONS ---
 	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
 	/* Push light instance to rendering system */
 	void pushLight(std::shared_ptr<DrawableLight> light);
+
+	/* Create request to draw model, using parameter data */
+	bool quickDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);

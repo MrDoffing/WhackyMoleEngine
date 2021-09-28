@@ -35,7 +35,7 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
 {
     float3 toLight = light.position - wpos;
     float toLightDistance = length(toLight);
-    toLight = normalize(toLight);
+    toLight /= toLightDistance; // normalize
 
     // distance
     float distanceFactor = saturate(toLightDistance / light.radius);

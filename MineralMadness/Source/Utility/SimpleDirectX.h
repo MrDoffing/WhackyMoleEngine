@@ -191,7 +191,7 @@ public:
 	void updateBuffer();
 
 	/* Set template data */
-	void set(STRUCT& data);
+	void set(const STRUCT& data);
 
 	/* Bind to vertex shader */
 	void bindVS(UINT slot);
@@ -235,7 +235,7 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 }
 
 template<typename STRUCT>
-inline void ConstantBuffer<STRUCT>::set(STRUCT& data)
+inline void ConstantBuffer<STRUCT>::set(const STRUCT& data)
 {
 	*static_cast<STRUCT*>(this) = data;
 }

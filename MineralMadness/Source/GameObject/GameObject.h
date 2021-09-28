@@ -18,6 +18,7 @@ class GameObject : public Identifier, public DrawableObject
 private:
 	std::shared_ptr<Mesh> m_mesh;
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
+	ConstantBuffer<float4> m_cbuffer_color;
 
 	void createPipelineInstance();
 
@@ -25,8 +26,10 @@ private:
 	virtual void _drawShadow(const float4x4& matrix);
 public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const;
+	void setColor(float3 color);
+	float3 getColor() const;
 
-	void load(std::string fbxName);
+	bool load(std::string fbxName);
 
 	virtual void update(double dt);
 	virtual void updatePhysics(double dt); // Future MultiThread Implementation
