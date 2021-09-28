@@ -63,6 +63,10 @@ void Server::handlePackage(ClientToServerMessage csm)
 		{
 			sendString("ping", csm.clientId);
 		}
+		else if (tempStr.substr(0, 8) == "/retPing")
+		{
+			receivePing();
+		}
 		else
 		{
 			std::cout << "Unhandled package with string: " << tempStr << std::endl;
@@ -257,6 +261,8 @@ Server::~Server()
 
 void Server::run()
 {
+	m_timer.reset();
+
 	std::chrono::time_point<std::chrono::high_resolution_clock> lap = std::chrono::high_resolution_clock::now();
 
 	std::chrono::microseconds ticktime(int((1.0 / SERVER_TICK_RATE) * 1000000));
@@ -269,8 +275,13 @@ void Server::run()
 	//While the server is supposed to run
 	while (m_alive)
 	{
+		m_timer.update();
+
 		//Accept an incoming client if any
 		acceptClient();
+
+		//Ping clients
+		sendPing();
 
 		//Handle all packages received so far
 		handlePackages();
@@ -288,6 +299,23 @@ void Server::run()
 		//std::cout << "laptime: " << std::chrono::duration_cast<std::chrono::microseconds>(temp).count() << " us" << std::endl;
 		lap = std::chrono::high_resolution_clock::now();
 	}
+}
+
+void Server::sendPing()
+{
+	for (unsigned int i = 0; i < m_clients.size(); i++)
+	{
+		m_sendTime = m_timer.getTimePassedAsMilliseconds();
+		std::cout << "Sending ping at: " << m_sendTime << "ms\n";
+		sendString("/ping", m_clients.at(i).clientId);
+	}
+}
+
+void Server::receivePing()
+{
+	m_pingTime = (m_timer.getTimePassedAsMilliseconds() - m_sendTime) / 2.0;
+	std::cout << "Receiving ping at: " << m_timer.getTimePassedAsMilliseconds() << "ms\n";
+	std::cout << "Ping to client: " << m_pingTime << "ms\n";
 }
 
 void Server::acceptClient()
