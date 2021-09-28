@@ -97,15 +97,13 @@ Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
 {
 	std::wstring filePath = getImageFilePath(imageFile);
 	this->m_position = position;
-	
+
 	if (this->createBitMapFactory()) 
 	{
 		if (this->encodeBitMapFile(filePath.c_str())) 
 		{
 			if (this->fetchImageFrame() && this->createFormatConverter()) {
-				ID2D1Bitmap* tempBitmap;
-				this->createDirect2DBitMap(&tempBitmap);
-				m_bitmap = tempBitmap;
+				this->createDirect2DBitMap(&m_bitmap);
 			}
 		}
 	}
