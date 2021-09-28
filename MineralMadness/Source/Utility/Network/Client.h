@@ -28,8 +28,7 @@ private:
 	std::mutex m_connectionMutex;
 
 	//Timer and variables for ping measurements
-	Timer m_timer;
-	double m_sendTime = 0.0;
+	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_pingTime = 0.0;
 
 	//Handle the incoming package

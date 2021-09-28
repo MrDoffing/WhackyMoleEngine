@@ -142,7 +142,7 @@ bool Client::attemptConnection()
 		m_connectionMutex.unlock();
 
 		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
+		sf::Socket::Status status = m_socket.connect("192.168.2.253", 25565); //79.138.39.73  //192.168.0.14 //192.168.2.253
 		switch (status)
 		{
 		case sf::Socket::Done:
@@ -269,7 +269,6 @@ Client::~Client()
 
 void Client::run()
 {
-	m_timer.update();
 	//ThreadPool* tp = ThreadPool::getInstance();
 
 	if (!m_connected)
@@ -290,13 +289,15 @@ void Client::run()
 
 void Client::pingServer()
 {
-	m_sendTime = m_timer.getTimePassedAsMilliseconds();
+	m_sendTime = std::chrono::steady_clock::now();
 	SendArray("/ping");
 }
 
 void Client::receivePing()
 {
-	m_pingTime = (m_timer.getTimePassedAsMilliseconds() - m_sendTime) / 2.0;
+	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+	std::chrono::duration<double, std::milli> pingTime = now - m_sendTime;
+	m_pingTime = pingTime.count() / 2.0;
 	std::cout << "Ping to server: " << m_pingTime << "ms\n";
 }
 
