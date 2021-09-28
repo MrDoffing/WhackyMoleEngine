@@ -24,6 +24,18 @@ inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm)
 	return packet;
 }
 
+inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3)
+{
+	packet << f3.x << f3.y << f3.z;
+	return packet;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, float3& f3)
+{
+	packet >> f3.x >> f3.y >> f3.z;
+	return packet;
+}
+
 struct ClientToServerMessage
 {
 	//Header
