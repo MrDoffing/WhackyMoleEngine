@@ -50,6 +50,9 @@
 #pragma warning( pop )
 #pragma comment(lib, "FBXLib/libfbxsdk.lib") // Link Lib
 
+//PhysX 
+#include "PxPhysicsAPI.h"
+
 #pragma comment(lib, "d2d1")
 #pragma comment(lib, "dxgi.lib")
 #pragma comment(lib, "Dwrite")

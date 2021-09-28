@@ -9,6 +9,7 @@ bool FbxLoader::load(Mesh& mesh, std::string filepath)
 
 bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string filepath)
 {
+	physx::PxRigidDynamic* aCapsuleActor;
 	mesh.clear();
 
 	//Create manager, empty scene and importer - Change to smart pointers?

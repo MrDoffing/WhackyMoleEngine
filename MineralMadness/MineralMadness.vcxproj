@@ -140,7 +140,7 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
-      <AdditionalIncludeDirectories>$(SolutionDir)MineralMadness\Source\FBX_SDK\2020.2\include;$(SolutionDir)SFML\include;$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>E:\Git\DV2526LargeGameProject-Grupp2\MineralMadness\PhysX\include;$(SolutionDir)MineralMadness\Source\FBX_SDK\2020.2\include;$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -164,14 +164,14 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
-      <AdditionalIncludeDirectories>$(SolutionDir)SFML\include;$(SolutionDir)SFML\include;$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>E:\Git\DV2526LargeGameProject-Grupp2\MineralMadness\PhysX\include;$(SolutionDir)SFML\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)SFML\lib;$(SolutionDir)MineralMadness\FBXLib\</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>E:\Git\DV2526LargeGameProject-Grupp2\PhysX\win.x86_64.vc142.md\release;$(SolutionDir)SFML\lib;$(SolutionDir)MineralMadness\FBXLib\</AdditionalLibraryDirectories>
       <AdditionalDependencies>FBXLib\libfbxsdk.lib;winmm.lib;sfml-system.lib;ws2_32.lib;sfml-network.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
