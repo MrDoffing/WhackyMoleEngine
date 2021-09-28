@@ -77,6 +77,8 @@
     <ClCompile Include="Source\Utility\Network\Client.cpp" />
     <ClCompile Include="Source\ResourceRepository\MeshRepository.cpp" />
     <ClCompile Include="Source\ResourceRepository\ResourceRepository.cpp" />
+    <ClCompile Include="Source\StateStack\States\TestingState.cpp" />
+    <ClCompile Include="Source\GameObject\QuickDraw.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />
@@ -322,6 +324,8 @@
     <ClInclude Include="Source\ResourceRepository\MeshRepository.h" />
     <ClInclude Include="Source\Utility\Network\Client.h" />
     <ClInclude Include="Source\Utility\Network\NetworkUtility.h" />
+    <ClInclude Include="Source\StateStack\States\TestingState.h" />
+    <ClInclude Include="Source\GameObject\QuickDraw.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="FBXLib\libfbxsdk.lib" />

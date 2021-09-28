@@ -7,7 +7,8 @@ void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
 
-	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) {
+	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
+	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		// Movement
 		float3 movement = float3(

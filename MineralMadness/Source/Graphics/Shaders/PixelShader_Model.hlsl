@@ -16,12 +16,14 @@ struct v2p
     float4 specular : SPECULAR;
 };
 
+float4 cb_color : register(b0);
+
 DeferredViews main(v2p ip)
 {
     DeferredViews views;
-    views.albedo = ip.color; // todo: sample from texture
+    views.albedo = float4(ip.color.rgb * cb_color.rgb, 1); // todo: sample from texture
     views.normal = ip.normal;
-    views.specular = float4(1, 1, 1, 5);//ip.specular;
+    views.specular = float4(1, 1, 1, 5); //ip.specular;
     views.wposition = ip.wPos;
     views.refraction = float4(0, 0, 0, 1);
 

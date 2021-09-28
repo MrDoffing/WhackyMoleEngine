@@ -5,6 +5,12 @@
 
 Graphics Graphics::m_this;
 
+void Graphics::pushQuickList()
+{
+	for (size_t iBatch = 0; iBatch < m_quickDrawBatches.size(); iBatch++)
+		m_quickDrawBatches[iBatch]->draw();
+}
+
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
 	// create a struct to hold information about the swap chain
@@ -23,11 +29,11 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
-	#if defined(DEBUG) || defined(_DEBUG)
-		//flags |= D3D11_CREATE_DEVICE_DEBUG;
-	#endif
+#if defined(DEBUG) || defined(_DEBUG)
+	//flags |= D3D11_CREATE_DEVICE_DEBUG;
+#endif
 
-	// create a device, device context and swap chain using the information in the scd struct
+// create a device, device context and swap chain using the information in the scd struct
 	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
 		D3D_DRIVER_TYPE_HARDWARE,
 		NULL,
@@ -82,7 +88,7 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 		ErrorLogger::logError("(D3DGame::createBackBuffer) Failed to create back buffer.", bFlag);
 		return rtFlag;
 	}
-	
+
 	return rtFlag;
 }
 
@@ -821,8 +827,39 @@ void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
 	}
 }
 
+bool Graphics::quickDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color)
+{
+	// find
+	int idx = -1;
+	for (int i = 0; i < m_quickDrawBatches.size(); i++)
+	{
+		if (*m_quickDrawBatches[i] == fbxName) {
+			idx = i;
+			break;
+		}
+	}
+	// create batch if wasnt found
+	if (idx == -1) {
+		std::shared_ptr<QuickDrawBatch> batch = std::make_shared<QuickDrawBatch>();
+		if (!batch->load(fbxName))
+			return false; // failed to find mesh
+		m_quickDrawBatches.push_back(batch);
+		idx = (int)m_quickDrawBatches.size() - 1;
+	}
+	// add instance
+	std::shared_ptr<QuickDrawBatch>& batch = m_quickDrawBatches[idx];
+	batch->add(position, rotation, scale, color);
+
+	return false;
+}
+
 void Graphics::drawPipelineStates()
 {
+	// Update Quick List
+	Profiler::start("QuickDrawList");
+	pushQuickList();
+	Profiler::stop();
+
 	// update active camera buffer
 	m_cameras[m_activeCamera].updateBuffers();
 

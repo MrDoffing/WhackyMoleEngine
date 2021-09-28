@@ -91,7 +91,8 @@ int D3DGame::run()
 
 	m_timer.reset();
 
-	m_stateStack.push<PlayState>();
+	//m_stateStack.push<PlayState>();
+	m_stateStack.push<TestingState>();
 
 	//Temporary location!
 	Client client;
