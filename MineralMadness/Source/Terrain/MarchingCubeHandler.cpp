@@ -22,7 +22,7 @@ void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, TERRAINDATATYPE v
 		m_terrainData[index] = value;
 }
 
-char MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
+TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize)
@@ -409,13 +409,13 @@ void MarchingCubeHandler::benchMark()
 		Profiler::start("");
 		mc->generateData_sphere(sizes[i], sizes[i], sizes[i]);
 		mc->initCubes();
-		time = Profiler::stopAndGetTime();
+		time = Profiler::stop();
 		add(time);
 
 		// Run all
 		Profiler::start("");
 		mc->runAllMarchingCubes();
-		time = Profiler::stopAndGetTime();
+		time = Profiler::stop();
 		add(time);
 
 		// Run queued
@@ -431,7 +431,7 @@ void MarchingCubeHandler::benchMark()
 			}
 			Profiler::start("");
 			mc->runQueuedMarchingCubes();
-			add(Profiler::stopAndGetTime());
+			add(Profiler::stop());
 
 			srand(0);
 			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
@@ -441,7 +441,7 @@ void MarchingCubeHandler::benchMark()
 			}
 			Profiler::start("");
 			mc->runQueuedMarchingCubesSingleThread();
-			add(Profiler::stopAndGetTime());
+			add(Profiler::stop());
 		}
 		newLine();
 	}

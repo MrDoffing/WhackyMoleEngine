@@ -46,8 +46,8 @@ private:
 	int m_sizeZ;	
 		
 	// Marching stuff
-	float m_surfaceValue;	// At what density value a surface will be rendered
-	float m_destroyValue;   // Set value to this after when destroyed
+	float m_surfaceValue;		// At what density value a surface will be rendered
+	float m_destroyValue;		// Set value to this after when destroyed
 
 	// Graphics
 	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
@@ -59,7 +59,7 @@ private:
 	static std::mutex s_mutex;
 
 private:
-	char getTerrainPixel(int x, int y, int z) const;
+	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
 	//float sampleTerrain(float x, float y, float z) const;// interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);	// doesn't work right now as it doesn't account for the handler's transform.

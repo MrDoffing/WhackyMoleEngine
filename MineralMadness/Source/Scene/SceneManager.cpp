@@ -51,7 +51,7 @@ void SceneManager::update(double dt)
 			//const float meltCoolDown = 5.f;
 			const float meltCoolDown = 0.005f;
 			static float meltCoolDownTimer = 0;
-			meltCoolDownTimer -= dt;
+			meltCoolDownTimer -= (float)dt;
 			if (meltCoolDownTimer < 0)
 			{
 				meltCoolDownTimer += meltCoolDown;

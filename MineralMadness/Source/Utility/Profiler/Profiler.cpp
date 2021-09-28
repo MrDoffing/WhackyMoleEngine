@@ -14,20 +14,7 @@ void Profiler::start(std::string identifier)
 	m_this.m_queue.back().queryTime();
 }
 
-void Profiler::stop()
-{
-	if (m_this.m_queue.size() == 0)
-	{
-		ErrorLogger::logWarning("(Profiler::stop) Failed recording time: Queue empty!");
-		return;
-	}
-	Recording rec = m_this.m_queue.back().record(m_this.m_frequency);
-	m_this.m_queue.pop_back();
-	std::vector<std::string> path = m_this.getPathFromQueue();
-	m_this.m_collection.add(path, rec);
-}
-
-LONGLONG Profiler::stopAndGetTime()
+LONGLONG Profiler::stop()
 {
 	if (m_this.m_queue.size() == 0)
 	{

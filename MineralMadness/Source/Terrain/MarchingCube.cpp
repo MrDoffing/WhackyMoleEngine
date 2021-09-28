@@ -8,7 +8,7 @@ int MarchingCube::s_nrCubes = 10;
 std::shared_ptr<TERRAINDATATYPE[]> MarchingCube::s_terrainData = nullptr;
 std::mutex MarchingCube::s_mutex;
 
-char MarchingCube::getTerrainPixel(int x, int y, int z) const
+TERRAINDATATYPE MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
 	int3 totalSizes(m_sizeX * s_nrCubes, m_sizeY * s_nrCubes, m_sizeZ * s_nrCubes);
 	int totalTotal = totalSizes.x * totalSizes.y * totalSizes.z;
@@ -20,7 +20,7 @@ char MarchingCube::getTerrainPixel(int x, int y, int z) const
 	if (0 <= index && index < totalTotal)
 		return s_terrainData[index];
 	else
-		return 100;
+		return (TERRAINDATATYPE)100;
 }
 
 // Not sure if works since hanlder update. maybe
@@ -50,10 +50,10 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		tx = x + MarchingCubeData::vertexOffset[i][0];
 		ty = y + MarchingCubeData::vertexOffset[i][1];
 		tz = z + MarchingCubeData::vertexOffset[i][2];
-		float value = getTerrainPixel((int)tx, (int)ty, (int)tz);
+		TERRAINDATATYPE value = getTerrainPixel((int)tx, (int)ty, (int)tz);
 
 		// Positions are scaled to make the whole marching cube unit length.
-		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, value);
+		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, (float)value);
 	}
 
 	// create index flag that identifies which corners are "inside" the surface
@@ -133,7 +133,7 @@ MarchingCube::MarchingCube()
 	m_sizeY = 0;
 	m_sizeZ = 0;
 	m_surfaceValue = 0.f;
-	m_destroyValue = 10.f;
+	m_destroyValue = 125.f;
 	m_startDataPos = int3(0, 0, 0);
 }
 

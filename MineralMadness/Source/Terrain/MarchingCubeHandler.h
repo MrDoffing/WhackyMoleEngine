@@ -20,7 +20,7 @@ private:
 private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
-	char getTerrainPixel(int x, int y, int z) const;
+	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
 	//float sampleTerrain(float x, float y, float z) const;// idea: interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);
