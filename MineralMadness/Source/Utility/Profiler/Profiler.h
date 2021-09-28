@@ -26,12 +26,18 @@ private:
 			else if (t < 1000000)
 			{
 				LONGLONG ms = t / 1000, msRest = t / 10 - ms * 100;
-				return std::to_string(ms) + "." + std::to_string(msRest) + " ms";
+				if (msRest < 10)
+					return std::to_string(ms) + ".0" + std::to_string(msRest) + " ms";
+				else
+					return std::to_string(ms) + "." + std::to_string(msRest) + " ms";
 			}
 			else
 			{
 				LONGLONG s = t / 1000000, sRest = t / 10000 - s * 100;
-				return std::to_string(s) + "." + std::to_string(sRest) + " s";
+				if (sRest < 10)
+					return std::to_string(s) + ".0" + std::to_string(sRest) + " s";
+				else
+					return std::to_string(s) + "." + std::to_string(sRest) + " s";
 			}
 		}
 		void append(LONGLONG elapsed)
