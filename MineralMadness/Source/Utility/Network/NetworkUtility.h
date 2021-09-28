@@ -119,7 +119,7 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 	unsigned int size;
 	Packet >> size;
 	vector.reserve(size);
-	for (int i = 0; i < size; i++)
+	for (unsigned int i = 0; i < size; i++)
 	{
 		ClientToServerMessage temp;
 		Packet >> temp;
