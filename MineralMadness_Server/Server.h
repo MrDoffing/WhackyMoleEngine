@@ -1,6 +1,5 @@
 #pragma once
 #include "Lobby.h"
-#include "Timer.h"
 
 #define SERVER_TICK_RATE 60.0
 
@@ -49,11 +48,9 @@ private:
 	std::thread receiverThread;
 
 	//Timer variables for ping
-	Timer m_timer;
-	//double m_sendTime = 0.0;
-	//double m_pingTime = 0.0;
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_pingTime = 0.0;
+	int m_pingCounter = 0;
 	bool m_waitingForPing = false;
 
 	//Handle the incoming package

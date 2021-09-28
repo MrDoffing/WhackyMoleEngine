@@ -160,7 +160,6 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\MineralMadness\Source\Utility\ThreadPool\ThreadPool.cpp" />
-    <ClCompile Include="..\MineralMadness\Source\Utility\Timer\Timer.cpp" />
     <ClCompile Include="Bomb.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Lobby.cpp" />
@@ -187,7 +186,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\MineralMadness\Source\Utility\ThreadPool\ThreadPool.h" />
-    <ClInclude Include="..\MineralMadness\Source\Utility\Timer\Timer.h" />
     <ClInclude Include="Bomb.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Lobby.h" />

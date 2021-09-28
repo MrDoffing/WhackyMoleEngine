@@ -53,9 +53,6 @@
     <ClCompile Include="..\MineralMadness\Source\Utility\ThreadPool\ThreadPool.cpp">
       <Filter>Source Files\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="..\MineralMadness\Source\Utility\Timer\Timer.cpp">
-      <Filter>Source Files\Utility</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Server.h">
@@ -86,9 +83,6 @@
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="..\MineralMadness\Source\Utility\ThreadPool\ThreadPool.h">
-      <Filter>Source Files\Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="..\MineralMadness\Source\Utility\Timer\Timer.h">
       <Filter>Source Files\Utility</Filter>
     </ClInclude>
   </ItemGroup>

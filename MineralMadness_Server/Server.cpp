@@ -261,8 +261,6 @@ Server::~Server()
 
 void Server::run()
 {
-	m_timer.reset();
-
 	std::chrono::time_point<std::chrono::high_resolution_clock> lap = std::chrono::high_resolution_clock::now();
 
 	std::chrono::microseconds ticktime(int((1.0 / SERVER_TICK_RATE) * 1000000));
@@ -275,14 +273,17 @@ void Server::run()
 	//While the server is supposed to run
 	while (m_alive)
 	{
-		m_timer.update();
-
 		//Accept an incoming client if any
 		acceptClient();
 
 		//Ping clients
-		if (!m_waitingForPing)
+		if (!m_waitingForPing && m_pingCounter > SERVER_TICK_RATE)
+		{
+			m_pingCounter = 0;
 			sendPing();
+		}
+		else
+			m_pingCounter++;
 
 		//Handle all packages received so far
 		handlePackages();
@@ -307,21 +308,17 @@ void Server::sendPing()
 	for (unsigned int i = 0; i < m_clients.size(); i++)
 	{
 		m_waitingForPing = true;
-		//std::cout << "m_waitingForPing = true" << std::endl;
 		m_sendTime = std::chrono::steady_clock::now();
-		//std::cout << "Sending ping at: " << m_sendTime << "ms\n";
 		sendString("/ping", m_clients.at(i).clientId);
+		return;
 	}
 }
 
 void Server::receivePing()
 {
 	m_waitingForPing = false;
-	//std::cout << "m_waitingForPing = false" << std::endl;
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 	std::chrono::duration<double, std::milli> pingTime = now - m_sendTime;
-	//double pingTime = std::chrono::high_resolution_clock::duration(std::chrono::high_resolution_clock::now() - m_sendTime).count();
-	//std::cout << "Receiving ping at: " << m_timer.getTimePassedAsMilliseconds() << "ms\n";
 	m_pingTime = pingTime.count() / 2.0;
 	std::cout << "Ping to client: " << m_pingTime << "ms\n";
 }
