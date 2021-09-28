@@ -27,6 +27,10 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
+		else if (incString.substr(0, 4) == "ping")
+		{
+			std::cout << "Ping returned\n";
+		}
 		else
 		{
 			//Assumed to be a snapshot
@@ -134,7 +138,7 @@ bool Client::attemptConnection()
 		m_connectionMutex.unlock();
 
 		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
+		sf::Socket::Status status = m_socket.connect("192.168.2.253", 25565); //79.138.39.73  //192.168.0.14
 		switch (status)
 		{
 		case sf::Socket::Done:
@@ -277,6 +281,11 @@ void Client::run()
 		handlePackages();
 		//	});
 	}
+}
+
+void Client::pingServer()
+{
+	SendArray("/ping");
 }
 
 //Laptop 14

@@ -54,6 +54,7 @@ public:
 	void initialize();
 
 	void run();
+	void pingServer();
 
 	//Imgui stuff
 	void imguiProperties();

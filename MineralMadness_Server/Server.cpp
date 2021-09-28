@@ -59,6 +59,10 @@ void Server::handlePackage(ClientToServerMessage csm)
 		{
 			//sendLobbyList(getClient(clientId));
 		}
+		else if (tempStr.substr(0, 5) == "/ping")
+		{
+			sendString("ping", csm.clientId);
+		}
 		else
 		{
 			std::cout << "Unhandled package with string: " << tempStr << std::endl;
