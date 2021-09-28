@@ -1,6 +1,13 @@
 #include "pch.h"
 #include "Client.h"
 
+Client Client::m_this;
+
+Client* Client::getInstance()
+{
+	return &m_this;
+}
+
 void Client::handlePackages()
 {
 	while (receivedPackets.size())
@@ -232,6 +239,11 @@ void Client::imguiProperties()
 		}
 	}
 	ImGui::End();
+}
+
+void Client::initialize()
+{
+
 }
 
 Client::Client()

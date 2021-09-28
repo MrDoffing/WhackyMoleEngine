@@ -2,6 +2,8 @@
 
 class Client {
 private:
+	static Client m_this;
+
 	//Private stuff
 	sf::TcpSocket m_socket;
 
@@ -43,10 +45,13 @@ private:
 	//Helper function for sending a Arrays to the server
 	sf::Socket::Status SendArray(std::string str);
 
-public:
-	//Public stuff
 	Client();
 	~Client();
+
+public:
+	//Public stuff
+	static Client* getInstance();
+	void initialize();
 
 	void run();
 

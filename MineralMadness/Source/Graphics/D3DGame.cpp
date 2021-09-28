@@ -93,9 +93,6 @@ int D3DGame::run()
 
 	m_stateStack.push<PlayState>();
 
-	//Temporary location!
-	Client client;
-
 	while (msg.message != WM_QUIT)
 	{
 		// Handle Messages
@@ -146,10 +143,11 @@ int D3DGame::run()
 			}
 			if (m_netWorking)
 			{
+				Client* client = Client::getInstance();
 				ThreadPool::getInstance()->queue([&client] {
-					client.run();
+					client->run();
 					});
-				client.imguiProperties();
+				client->imguiProperties();
 			}
 
 			/* -- Draw -- */
