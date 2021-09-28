@@ -46,12 +46,21 @@ void SceneManager::update(double dt)
 			laserDir.Normalize();
 			float3 laserPos = camera.getPosition();
 			float radius = 5;
-			for (double i = 0; i < 15; i++)
+			double b = 0.99;
+			
+			//const float meltCoolDown = 5.f;
+			const float meltCoolDown = 0.005f;
+			static float meltCoolDownTimer = 0;
+			meltCoolDownTimer -= dt;
+			if (meltCoolDownTimer < 0)
 			{
-				//m_scene.m_mc.destroySphere(laserPos, radius);
-				double b = 0.99;
-				m_scene.m_mc.damageSphere(laserPos, radius, (float)(dt * (30.0 + 80.0 / ((i - b) * (i - b)))));
-				laserPos += laserDir * 0.05f;
+				meltCoolDownTimer += meltCoolDown;
+				for (double i = 0; i < 15; i++)
+				{
+					m_scene.m_mc.damageSphere(laserPos, radius, (char)2);
+					//m_scene.m_mc.damageSphere(laserPos, radius, (char)(dt * (30.0 + 80.0 / ((i - b) * (i - b)))));
+					laserPos += laserDir * 0.05f;
+				}
 			}
 		}
 	}

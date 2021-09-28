@@ -5,10 +5,10 @@
 
 // init statics 
 int MarchingCube::s_nrCubes = 10;
-std::shared_ptr<float[]> MarchingCube::s_terrainData = nullptr;
+std::shared_ptr<char[]> MarchingCube::s_terrainData = nullptr;
 std::mutex MarchingCube::s_mutex;
 
-float MarchingCube::getTerrainPixel(int x, int y, int z) const
+char MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
 	int3 totalSizes(m_sizeX * s_nrCubes, m_sizeY * s_nrCubes, m_sizeZ * s_nrCubes);
 	int totalTotal = totalSizes.x * totalSizes.y * totalSizes.z;
@@ -181,7 +181,7 @@ void MarchingCube::setStartDataPos(int3 pos)
 	m_startDataPos = pos;
 }
 
-void MarchingCube::setTerrainData(std::shared_ptr<float[]> data)
+void MarchingCube::setTerrainData(std::shared_ptr<char[]> data)
 {
 	s_terrainData = data;
 }

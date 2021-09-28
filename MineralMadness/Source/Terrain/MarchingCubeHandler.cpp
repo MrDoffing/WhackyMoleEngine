@@ -11,18 +11,18 @@ void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 	m_sizeZ = sizeZ - (sizeZ % s_nrCubes);
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
-	std::shared_ptr<float[]> sp(new float[m_totalSize]);
+	std::shared_ptr<char[]> sp(new char[m_totalSize]);
 	m_terrainData.swap(sp);
 }
 
-void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, float value)
+void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, char value)
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize)
 		m_terrainData[index] = value;
 }
 
-float MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
+char MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize)
@@ -70,7 +70,7 @@ MarchingCubeHandler::MarchingCubeHandler()
 	m_totalSize = 0;
 
 	m_surfaceValue = 0.f;
-	m_destroyValue = 10.f;
+	m_destroyValue = 125.f;
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -214,18 +214,18 @@ void MarchingCubeHandler::runQueuedMarchingCubesSingleThread()
 	Profiler::stop();
 }
 
-void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[])
+void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, char arr[])
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
 	m_sizeZ = sizeZ;
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
-	std::shared_ptr<float[]> sp(arr);
+	std::shared_ptr<char[]> sp(arr);
 	m_terrainData.swap(sp);
 }
 
-void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<float[]> sp)
+void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<char[]> sp)
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
@@ -283,7 +283,7 @@ void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 				one.Normalize();
 
 				if (pos.Length() < radius && posNorm.Dot(one) > angle)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), -10);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), -120);
 				else
 					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
 
@@ -335,7 +335,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 	}
 }
 
-void MarchingCubeHandler::damageSphere(float3 pos, float radius, float strength)
+void MarchingCubeHandler::damageSphere(float3 pos, float radius, char strength)
 {
 	pos = translateWorldToDataSpace(pos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
@@ -353,7 +353,7 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, float strength)
 					float falloff = (radius - length * 0.4f) / radius;
 					float v = getTerrainPixel(ix, iy, iz);
 
-					setTerrainPixel(ix, iy, iz, v + strength * falloff);
+					setTerrainPixel(ix, iy, iz, min(125, v + strength * falloff));
 				}
 				if (length < radius + 1)
 				{

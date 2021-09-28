@@ -36,7 +36,7 @@ class MarchingCube : public DrawableObject
 
 private:
 	// Terrain data
-	static std::shared_ptr<float[]> s_terrainData;	// Basicly a 3D texture. This is a reference to the one in the handler
+	static std::shared_ptr<char[]> s_terrainData;	// Basicly a 3D texture. This is a reference to the one in the handler
 	int m_sizeX;	// How many data cells this marching cube uses
 	int m_sizeY;	
 	int m_sizeZ;	
@@ -55,7 +55,7 @@ private:
 	static std::mutex s_mutex;
 
 private:
-	float getTerrainPixel(int x, int y, int z) const;	
+	char getTerrainPixel(int x, int y, int z) const;
 	//float sampleTerrain(float x, float y, float z) const;// interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);	// doesn't work right now as it doesn't account for the handler's transform.
@@ -75,7 +75,7 @@ public:
 
 	// handle stuff
 	void setStartDataPos(int3 pos);
-	static void setTerrainData(std::shared_ptr<float[]> data);
+	static void setTerrainData(std::shared_ptr<char[]> data);
 	static void setNrCubes(int nr);
 	void setDataSizes(int x, int y, int z);
 	void setDataSizes(int3 sizes);
