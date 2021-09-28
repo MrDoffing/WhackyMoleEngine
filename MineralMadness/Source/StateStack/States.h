@@ -8,3 +8,4 @@
 #include "StartUIState.h"
 #include "LobbyUIState.h"
 #include "CreditsUIState.h"
+#include "TestingState.h"

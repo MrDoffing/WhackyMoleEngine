@@ -177,6 +177,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Source\Camera\Camera.cpp" />
+    <ClCompile Include="Source\GameObject\QuickDraw.cpp" />
     <ClCompile Include="Source\Graphics\Light.cpp" />
     <ClCompile Include="Source\ResourceRepository\MeshRepository.cpp" />
     <ClCompile Include="Source\ResourceRepository\ResourceRepository.cpp" />
@@ -192,6 +193,7 @@
     <ClCompile Include="Source\StateStack\States\MenuState.cpp" />
     <ClCompile Include="Source\StateStack\States\SettingsUIState.cpp" />
     <ClCompile Include="Source\StateStack\States\StartUIState.cpp" />
+    <ClCompile Include="Source\StateStack\States\TestingState.cpp" />
     <ClCompile Include="Source\Terrain\MarchingCubeHandler.cpp" />
     <ClCompile Include="Source\UI\TabSystem\TabStates\ControllsTab.cpp" />
     <ClCompile Include="Source\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
@@ -392,8 +394,10 @@
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\GameObject\QuickDraw.h" />
     <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />
     <ClInclude Include="Source\ResourceRepository\MeshRepository.h" />
+    <ClInclude Include="Source\StateStack\States\TestingState.h" />
     <ClInclude Include="Source\Utility\FBXLoader\FbxLoader.h" />
     <ClInclude Include="Source\Camera\Camera.h" />
     <ClInclude Include="Source\ResourceRepository\ResourceRepository.h" />
