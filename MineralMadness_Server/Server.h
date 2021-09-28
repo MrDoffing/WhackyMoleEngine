@@ -54,6 +54,7 @@ private:
 	//double m_pingTime = 0.0;
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_pingTime = 0.0;
+	bool m_waitingForPing = false;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated

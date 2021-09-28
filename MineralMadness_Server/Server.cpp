@@ -281,7 +281,8 @@ void Server::run()
 		acceptClient();
 
 		//Ping clients
-		sendPing();
+		if (!m_waitingForPing)
+			sendPing();
 
 		//Handle all packages received so far
 		handlePackages();
@@ -303,6 +304,7 @@ void Server::run()
 
 void Server::sendPing()
 {
+	m_waitingForPing = true;
 	for (unsigned int i = 0; i < m_clients.size(); i++)
 	{
 		m_sendTime = std::chrono::steady_clock::now();
@@ -313,6 +315,7 @@ void Server::sendPing()
 
 void Server::receivePing()
 {
+	m_waitingForPing = false;
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 	std::chrono::duration<double, std::milli> pingTime = now - m_sendTime;
 	//double pingTime = std::chrono::high_resolution_clock::duration(std::chrono::high_resolution_clock::now() - m_sendTime).count();
