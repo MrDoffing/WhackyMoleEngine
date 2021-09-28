@@ -833,13 +833,15 @@ bool Graphics::quickDraw_model(std::string fbxName, float3 position, float3 rota
 	int idx = -1;
 	for (int i = 0; i < m_quickDrawBatches.size(); i++)
 	{
-		if (*m_quickDrawBatches[i] == fbxName) {
+		if (*m_quickDrawBatches[i] == fbxName) 
+		{
 			idx = i;
 			break;
 		}
 	}
 	// create batch if wasnt found
-	if (idx == -1) {
+	if (idx == -1) 
+	{
 		std::shared_ptr<QuickDrawBatch> batch = std::make_shared<QuickDrawBatch>();
 		if (!batch->load(fbxName))
 			return false; // failed to find mesh

@@ -32,10 +32,12 @@ bool QuickDrawBatch::load(std::string fbxName)
 void QuickDrawBatch::add(float3 position, float3 rotation, float3 scale, float3 color)
 {
 	std::shared_ptr<QuickInstance> instance;
-	if (drawCalls < instances.size()) {
+	if (drawCalls < instances.size()) 
+	{
 		instance = instances[drawCalls];
 	}
-	else {
+	else 
+	{
 		instances.push_back(std::make_shared<QuickInstance>());
 		instance = instances.back();
 		mesh->fillPipelineInstance(*instance->m_pipeInstance.get());
