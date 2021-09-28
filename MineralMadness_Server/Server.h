@@ -1,7 +1,8 @@
 #pragma once
 #include "Lobby.h"
+#include "Timer.h"
 
-#define SERVER_TICK_RATE 60.0
+#define SERVER_TICK_RATE 2.0
 
 /*
 Handles the Networking.
@@ -46,6 +47,11 @@ private:
 
 	//Thread that only works with receiving packages
 	std::thread receiverThread;
+
+	//Timer variables for ping
+	Timer m_timer;
+	double m_sendTime = 0.0;
+	double m_pingTime = 0.0;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
@@ -95,6 +101,8 @@ public:
 
 	//Run
 	void run();
+	void sendPing();
+	void receivePing();
 
 	//Is the server live?
 	bool IsAlive() const;
