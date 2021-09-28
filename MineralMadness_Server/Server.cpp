@@ -304,9 +304,10 @@ void Server::run()
 
 void Server::sendPing()
 {
-	m_waitingForPing = true;
 	for (unsigned int i = 0; i < m_clients.size(); i++)
 	{
+		m_waitingForPing = true;
+		//std::cout << "m_waitingForPing = true" << std::endl;
 		m_sendTime = std::chrono::steady_clock::now();
 		//std::cout << "Sending ping at: " << m_sendTime << "ms\n";
 		sendString("/ping", m_clients.at(i).clientId);
@@ -316,6 +317,7 @@ void Server::sendPing()
 void Server::receivePing()
 {
 	m_waitingForPing = false;
+	//std::cout << "m_waitingForPing = false" << std::endl;
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 	std::chrono::duration<double, std::milli> pingTime = now - m_sendTime;
 	//double pingTime = std::chrono::high_resolution_clock::duration(std::chrono::high_resolution_clock::now() - m_sendTime).count();

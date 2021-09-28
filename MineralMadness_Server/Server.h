@@ -2,7 +2,7 @@
 #include "Lobby.h"
 #include "Timer.h"
 
-#define SERVER_TICK_RATE 2.0
+#define SERVER_TICK_RATE 60.0
 
 /*
 Handles the Networking.
