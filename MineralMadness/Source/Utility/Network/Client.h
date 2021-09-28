@@ -20,8 +20,9 @@ private:
 	//chat window text
 	std::string m_chatText;
 
-	//array
-	
+	//Initial connection
+	std::atomic_bool m_attemptingConnection = false;
+	std::mutex m_connectionMutex;
 
 	//Handle the incoming package
 	void handlePackages();
@@ -34,6 +35,10 @@ private:
 
 	//Helper function for sending a String to the server
 	sf::Socket::Status sendString(std::string str);
+
+	//Attempt connection to the server
+	bool attemptConnection();
+
 
 	//Helper function for sending a Arrays to the server
 	sf::Socket::Status SendArray(std::string str);

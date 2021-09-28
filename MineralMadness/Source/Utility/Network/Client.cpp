@@ -20,7 +20,7 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else 
+		else
 		{
 			//Assumed to be a snapshot
 			m_chatText.append(incString);
@@ -66,7 +66,7 @@ void Client::receivePackage()
 
 sf::Socket::Status Client::sendString(std::string str)
 {
-	if (!str.size()) 
+	if (!str.size())
 	{
 		return sf::Socket::Status::Error;
 	}
@@ -109,6 +109,57 @@ sf::Socket::Status Client::sendString(std::string str)
 		break;
 	}
 	return status;
+}
+
+bool Client::attemptConnection()
+{
+	m_connectionMutex.lock();
+	if (m_attemptingConnection)
+	{
+		//We are already attempting a connection
+		m_connectionMutex.unlock();
+		return false;
+	}
+	else
+	{
+		//Attempt connection
+		m_attemptingConnection = true;
+		m_connectionMutex.unlock();
+
+		m_socket.setBlocking(true);
+		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
+		switch (status)
+		{
+		case sf::Socket::Done:
+			m_connected = true;
+			m_socket.setBlocking(false);
+			std::cout << "Connected to server" << std::endl;
+			m_chatText.append("Connected to server\n");
+			return true;
+			break;
+		case sf::Socket::NotReady:
+			m_attemptingConnection = false;
+			break;
+		case sf::Socket::Partial:
+			std::cout << "Only partial connection to server: " << std::endl;
+			m_attemptingConnection = false;
+			m_socket.disconnect();
+			break;
+		case sf::Socket::Disconnected:
+			std::cout << "Disconnected while connecting to server: " << std::endl;
+			m_attemptingConnection = false;
+			m_socket.disconnect();
+			break;
+		case sf::Socket::Error:
+			std::cout << "Error connecting to server: " << std::endl;
+			m_attemptingConnection = false;
+			m_socket.disconnect();
+			break;
+		default:
+			break;
+		}
+	}
+	return false;
 }
 
 sf::Socket::Status Client::SendArray(std::string str)
@@ -202,30 +253,7 @@ void Client::run()
 
 	if (!m_connected)
 	{
-		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565); //79.138.39.73
-		switch (status)
-		{
-		case sf::Socket::Done:
-			m_connected = true;
-			m_socket.setBlocking(false);
-			std::cout << "Connected to server" << std::endl;
-			m_chatText.append("Connected to server\n");
-			break;
-		case sf::Socket::NotReady:
-			break;
-		case sf::Socket::Partial:
-			std::cout << "Only partial connection to server: " << std::endl;
-			break;
-		case sf::Socket::Disconnected:
-			std::cout << "Disconnected while connecting to server: " << std::endl;
-			break;
-		case sf::Socket::Error:
-			std::cout << "Error connecting to server: " << std::endl;
-			break;
-		default:
-			break;
-		}
+		m_connected = attemptConnection();
 	}
 	if (m_connected) //Dont else this as the two if statements can happen simultaneously
 	{
