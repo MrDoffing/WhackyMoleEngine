@@ -257,8 +257,8 @@ void MarchingCubeHandler::generateData_sphere(int sizeX, int sizeY, int sizeZ)
 				float3 worldPos = ((id / dataSizeMinusOne) - float3(0.5, 0.5, 0.5)) * boundSize;
 				float distFromCentre = worldPos.Length();
 				float mapValue = distFromCentre - planetRadius;
-				setTerrainPixel(ix, iy, iz, mapValue);
-
+				setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)mapValue);
+				 
 			}
 		}
 	}
@@ -320,7 +320,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 				if (length < radius)
 				{
 					float falloff = (radius - length * 0.9f) / radius;
-					setTerrainPixel(ix, iy, iz, m_destroyValue * falloff);
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(m_destroyValue * falloff));
 				}
 				if (length < radius + 1)
 				{
@@ -353,7 +353,7 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 					float falloff = (radius - length * 0.4f) / radius;
 					float v = getTerrainPixel(ix, iy, iz);
 
-					setTerrainPixel(ix, iy, iz, min(125, v + strength * falloff));
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)min(125, v + strength * falloff));
 				}
 				if (length < radius + 1)
 				{
