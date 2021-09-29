@@ -18,7 +18,8 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
-		ErrorLogger::logFloat3("Float3: ", ss.playerData.at(0).positions);
+		if(ss.playerData.size() > 0)
+			ErrorLogger::logFloat3("Float3: ", ss.playerData.at(0).positions);
 
 		//Handle the incoming package
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")

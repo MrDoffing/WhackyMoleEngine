@@ -162,6 +162,7 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 
 	SnapShot ss;
 	ss.chatMessage = str.c_str();
+
 	packet << ss;
 
 	if (clientPtr != nullptr)
@@ -295,7 +296,6 @@ void Server::acceptClient()
 			std::string clientInfo = "Client ID: ";
 
 			SnapShot ss;
-
 			sf::Packet packet;
 			switch (acceptingStatus)
 			{
