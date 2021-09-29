@@ -45,7 +45,7 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else
+		else if(ss.chatMessage.size() > 0)
 		{
 			//Assumed to be a snapshot
 			m_chatText.append(ss.chatMessage);
