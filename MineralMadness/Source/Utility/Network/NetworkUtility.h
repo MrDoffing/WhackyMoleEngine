@@ -6,7 +6,21 @@
 //	MessageTypeMAX
 //};
 
+struct PlayerPos
+{
+public:
+	std::vector<int> clientId;
+	std::vector<float3> positions;
+	std::vector<float3> directions;
+};
 
+struct SnapShot
+{
+public:
+	int type;
+
+	std::vector<PlayerPos> pos;
+};
 
 struct ChatMessage
 {
