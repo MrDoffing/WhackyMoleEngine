@@ -53,6 +53,7 @@ void Lobby::sendSnapShot()
 		PlayerData pd;
 		pd.playerId = m_lobbyPlayers->at(i)->GetId();
 		pd.positions = m_lobbyPlayers->at(i)->GetPos();
+		pd.directions = float3(1, 2, 3);
 		ss.playerData.push_back(pd);
 		ss.nrPlayerData++;
 	}

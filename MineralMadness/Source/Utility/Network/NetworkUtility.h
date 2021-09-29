@@ -121,12 +121,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd) { packet >> p
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss) 
 { 
-	packet << ss.chatMessage << ss.nrPlayerData <<ss.playerData << ss.nrBombData << ss.bombData; return packet;
+	packet << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss) 
 { 
-	int temp;
-	packet >> ss.chatMessage >> ss.nrPlayerData >> ss.playerData >> ss.nrBombData >> ss.bombData; return packet;
+	packet >> ss.chatMessage >> ss.nrPlayerData >> ss.nrPlayerData >> ss.playerData >> ss.nrBombData >> ss.nrBombData >> ss.bombData; return packet;
 }
 
 // ------------ Functions -----------------------
