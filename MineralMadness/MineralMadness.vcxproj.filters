@@ -80,6 +80,7 @@
     <ClCompile Include="Source\StateStack\States\TestingState.cpp" />
     <ClCompile Include="Source\GameObject\QuickDraw.cpp" />
     <ClCompile Include="Source\Terrain\TerrainGeneration\L_System.cpp" />
+    <ClCompile Include="Source\Terrain\TerrainGeneration\CaveCarver.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />
@@ -328,6 +329,7 @@
     <ClInclude Include="Source\StateStack\States\TestingState.h" />
     <ClInclude Include="Source\GameObject\QuickDraw.h" />
     <ClInclude Include="Source\Terrain\TerrainGeneration\L_System.h" />
+    <ClInclude Include="Source\Terrain\TerrainGeneration\CaveCarver.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="FBXLib\libfbxsdk.lib" />

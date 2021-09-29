@@ -49,6 +49,7 @@ public:
 	// Generates data. 
 	void generateData_sphere(int sizeX, int sizeY, int sizeZ);
 	void generateData_cheese(int sizeX, int sizeY, int sizeZ);
+	void generateData_fill(int sizeX, int sizeY, int sizeZ);
 
 	// Destroy terrain in a sphere. Radius unit is in data cells
 	void destroySphere(float3 worldPos, float radius);

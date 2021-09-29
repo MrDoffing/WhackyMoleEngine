@@ -176,6 +176,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Terrain\TerrainGeneration\CaveCarver.cpp" />
     <ClCompile Include="Source\Terrain\TerrainGeneration\L_System.cpp" />
     <ClCompile Include="Source\Camera\Camera.cpp" />
     <ClCompile Include="Source\GameObject\QuickDraw.cpp" />
@@ -395,6 +396,7 @@
     <ClCompile Include="Source\UI\Widgets\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Terrain\TerrainGeneration\CaveCarver.h" />
     <ClInclude Include="Source\Terrain\TerrainGeneration\L_System.h" />
     <ClInclude Include="Source\GameObject\QuickDraw.h" />
     <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />

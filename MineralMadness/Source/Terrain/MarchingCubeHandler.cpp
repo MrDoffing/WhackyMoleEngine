@@ -304,6 +304,12 @@ void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 	}
 }
 
+void MarchingCubeHandler::generateData_fill(int sizeX, int sizeY, int sizeZ)
+{
+	initDataTexture(sizeX, sizeY, sizeZ);
+	memset(m_terrainData.get(), -120, m_totalSize);
+}
+
 void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 {
 	pos = translateWorldToDataSpace(pos);
