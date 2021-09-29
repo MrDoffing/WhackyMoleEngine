@@ -24,7 +24,8 @@ void Slider::updateFilledBox()
 	if (filledBoxRight > m_sliderBox.right) {
 		filledBoxRight = m_sliderBox.right;
 	}
-	else if (filledBoxRight < m_sliderBox.left) {
+	else if (filledBoxRight < m_sliderBox.left)
+	{
 		filledBoxRight = m_sliderBox.left;
 	}
 
@@ -224,7 +225,8 @@ void Slider::update()
 
 // To ensure everything get's rendered in the correct order, the calls have to be structed in this way.
 // 1. Filled box 2. Slider outline 3. Button 4. Text.
-void Slider::render() {
+void Slider::render() 
+{
 	this->updateBrush(m_filledColor, m_filledOpacity);
 	Graphics::getInstance()->get2DRenderTarget()->FillRectangle(m_filledBox, m_brush.Get());
 
@@ -238,7 +240,8 @@ void Slider::render() {
 	this->m_minText->render();
 	this->m_maxText->render();
 
-	if (checkMouseHover() || m_mouseHolding) {
+	if (checkMouseHover() || m_mouseHolding) 
+	{
 		this->m_currentText->render();
 	}
 }
