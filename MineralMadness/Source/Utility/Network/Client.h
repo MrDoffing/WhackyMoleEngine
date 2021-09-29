@@ -47,6 +47,9 @@ private:
 	//Helper function for sending a Arrays to the server
 	sf::Socket::Status SendArray(std::string str);
 
+	//Reset player info, when getting disconnected and reconnecting
+	void resetClientInfo();
+
 	Client();
 	~Client();
 

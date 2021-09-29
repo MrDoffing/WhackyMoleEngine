@@ -65,8 +65,7 @@ void Client::receivePackage()
 			break;
 		case sf::Socket::Disconnected:
 			std::cout << "Packet receiving error: Disconnected" << std::endl;
-			m_socket.disconnect();
-			m_connected = false;
+			resetClientInfo();
 			break;
 		case sf::Socket::Error:
 			std::cout << "Packet receiving error: Error" << std::endl;
@@ -112,8 +111,7 @@ sf::Socket::Status Client::sendString(std::string str)
 		break;
 	case sf::Socket::Disconnected:
 		std::cout << "Error disconnected from server" << std::endl;
-		m_socket.disconnect();
-		m_connected = false;
+		resetClientInfo();
 		break;
 	case sf::Socket::Error:
 		std::cout << "Error sending packet to server" << std::endl;
@@ -147,8 +145,7 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 		break;
 	case sf::Socket::Disconnected:
 		std::cout << "Error disconnected from server" << std::endl;
-		m_socket.disconnect();
-		m_connected = false;
+		resetClientInfo();
 		break;
 	case sf::Socket::Error:
 		std::cout << "Error sending packet to server" << std::endl;
@@ -183,7 +180,7 @@ bool Client::attemptConnection()
 		break;
 	case sf::Socket::Disconnected:
 		std::cout << "Disconnected while connecting to server: " << std::endl;
-		m_socket.disconnect();
+		resetClientInfo();
 		break;
 	case sf::Socket::Error:
 		std::cout << "Error connecting to server: " << std::endl;
@@ -234,8 +231,7 @@ sf::Socket::Status Client::SendArray(std::string str)
 		break;
 	case sf::Socket::Disconnected:
 		std::cout << "Error disconnected from server" << std::endl;
-		m_socket.disconnect();
-		m_connected = false;
+		resetClientInfo();
 		break;
 	case sf::Socket::Error:
 		std::cout << "Error sending packet to server" << std::endl;
@@ -280,6 +276,14 @@ void Client::imguiProperties()
 void Client::initialize()
 {
 
+}
+
+void Client::resetClientInfo()
+{
+	m_socket.disconnect();
+	m_connected = false;
+	m_clientId = NULL;
+	m_lobbyId = UINT8_MAX;
 }
 
 Client::Client()
