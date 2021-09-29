@@ -24,6 +24,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 		//"Parse" the string
 		if (tempStr.substr(0, 5) == "/join")
 		{
+			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size()) << std::endl;
 			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
 			int iLobby = std::stoi(lobbyNrStr);
 
