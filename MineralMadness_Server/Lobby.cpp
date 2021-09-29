@@ -42,13 +42,13 @@ void Lobby::sendSnapShot()
 	SnapShot ss;
 	ss.chatMessage = chatString;
 
-	/*PlayerData pd;
+	PlayerData pd;
 	pd.playerId = 1;
 	pd.positions = float3(1, 2, 3);
 	pd.directions = float3(1, 2, 3);
 	pd.score = 50;
 	pd.health = 10;
-	ss.playerData.push_back(pd);*/
+	ss.playerData.push_back(pd);
 
 	if (packet << ss && chatString.size())//packet << chatString && chatString.size())
 	{
