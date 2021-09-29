@@ -107,8 +107,8 @@ inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet <<
 inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
 
 //Operator for SnapShot
-inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss) { packet << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss) { packet >> ss.nrPlayerData >> ss.playerData >> ss.nrBombData >> ss.bombData; return packet; }
+inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss) { packet << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss) { packet >> ss.chatMessage >> ss.nrPlayerData >> ss.playerData >> ss.nrBombData >> ss.bombData; return packet; }
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) { packet << bm.bombId << bm.positions << bm.directions; return packet; }
