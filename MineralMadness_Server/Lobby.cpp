@@ -27,7 +27,7 @@ void Lobby::handlePackages()
 void Lobby::updateGameLogic()
 {
 	//Not a whole lot to do here right now
-	m_chatMessages.sort(compareChatMessage);
+	//m_chatMessages.sort(compareChatMessage);
 }
 
 void Lobby::sendSnapShot()
