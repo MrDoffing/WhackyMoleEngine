@@ -52,7 +52,11 @@ void TestingState::update(double dt)
 			float3(0.025f),
 			m_light2.getDiffuseColor());
 
-		std::vector<float3> positions = Client::getInstance()->GetPositions();
+		std::vector<float3> temp = Client::getInstance()->GetPositions();
+		std::vector<float3> positions;
+
+		positions.insert(positions.end(), temp.begin(), temp.end());
+		
 		for (int i = 0; i < positions.size(); i++)
 		{
 			Graphics::getInstance()->quickDraw_model(
