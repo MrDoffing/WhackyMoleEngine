@@ -25,10 +25,4 @@ public:
 	void addMinerals(int nrOfMinerals);
 
 	
-
-	
-
-
-
-
 };
