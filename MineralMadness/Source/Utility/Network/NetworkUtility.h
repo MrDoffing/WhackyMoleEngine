@@ -1,67 +1,6 @@
 #pragma once
 
-//enum MessageType
-//{
-//	CHATMESSAGE,
-//	MessageTypeMAX
-//};
-
-struct PlayerPos
-{
-public:
-	std::vector<int> clientId;
-	std::vector<float3> positions;
-	std::vector<float3> directions;
-};
-
-struct SnapShot
-{
-public:
-	int type;
-
-	std::vector<PlayerPos> pos;
-};
-
-struct ChatMessage
-{
-	std::string timeStamp;
-	std::string stringMsg;
-};
-
-inline sf::Packet& operator <<(sf::Packet& packet, const ChatMessage& cm)
-{
-	packet << cm.timeStamp << cm.stringMsg;
-	return packet;
-}
-
-inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm)
-{
-	packet >> fcm.timeStamp >> fcm.stringMsg;
-	return packet;
-}
-
-inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3)
-{
-	packet << f3.x << f3.y << f3.z;
-	return packet;
-}
-
-inline sf::Packet& operator >>(sf::Packet& packet, float3& f3)
-{
-	packet >> f3.x >> f3.y >> f3.z;
-	return packet;
-}
-
-struct ClientToServerMessage
-{
-	//Header
-	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
-	int clientId;
-	uint8_t nrChatMessages = 0;
-
-	ChatMessage chatMessage;
-};
-
+// ------------ Miscellaneous -----------------------
 
 //Comparison function for ChatMessages, I shall call it: Nathanael's favorite function forever! (NaFaFuFo)
 inline bool compareChatMessage(const ChatMessage cm_1, const ChatMessage cm_2)
@@ -108,16 +47,6 @@ inline bool compareChatMessage(const ChatMessage cm_1, const ChatMessage cm_2)
 	}
 }
 
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm)
-{
-	return packet << csm.iLobby << csm.clientId << csm.nrChatMessages << csm.chatMessage;
-}
-
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
-{
-	return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage;
-}
-
 template<class T>
 sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& vector)
 {
@@ -144,17 +73,6 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 	return Packet;
 }
 
-//struct PacketWithIndex { //Deprecated
-//	int clientIndex; //Define number of bits
-//	sf::Packet packet;
-//};
-
-//struct MessagePacket 
-//{
-//	MessageType msgType = MessageType::MessageTypeMAX; //Error handling
-//	char* message;
-//};
-
 inline std::string convertNowToString() {
 
 	std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
@@ -169,4 +87,80 @@ inline std::string convertNowToString() {
 	timeStamp.append(std::to_string(nowTm.tm_sec));
 
 	return timeStamp;
+}
+
+// ----------  Server to Client ----------------------
+
+class SnapShot
+{
+public:
+	int snapShotType;
+};
+
+class SnapPlayerPosition : SnapShot
+{
+public: 
+	int playerId;
+	float3 position;
+	float3 direction;
+};
+
+class SnapBombPosition : SnapShot
+{
+public:
+	int bombId;
+	float3 position;
+	float3 direction;
+};
+
+struct ChatMessage
+{
+	std::string timeStamp;
+	std::string stringMsg;
+};
+
+inline sf::Packet& operator <<(sf::Packet& packet, const ChatMessage& cm)
+{
+	packet << cm.timeStamp << cm.stringMsg;
+	return packet;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm)
+{
+	packet >> fcm.timeStamp >> fcm.stringMsg;
+	return packet;
+}
+
+inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3)
+{
+	packet << f3.x << f3.y << f3.z;
+	return packet;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, float3& f3)
+{
+	packet >> f3.x >> f3.y >> f3.z;
+	return packet;
+}
+
+// ----------  Client to Server ----------------------
+
+struct ClientToServerMessage
+{
+	//Header
+	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
+	int clientId;
+	uint8_t nrChatMessages = 0;
+
+	ChatMessage chatMessage;
+};
+
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm)
+{
+	return packet << csm.iLobby << csm.clientId << csm.nrChatMessages << csm.chatMessage;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
+{
+	return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage;
 }
