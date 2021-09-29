@@ -121,6 +121,13 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 		break;
 	case sf::Socket::NotReady:
 		std::cout << "Error while sending packet, Not ready" << std::endl;
+		std::this_thread::sleep_for(std::chrono::seconds(1));
+		status = m_socket.send(packet);
+		if (status != sf::Socket::Done)
+		{
+			std::cout << "Error while sending packet again, Server might have crashed" << std::endl;
+			resetClientInfo();
+		}
 		break;
 	case sf::Socket::Partial:
 		std::cout << "Error packet sent partially" << std::endl;
