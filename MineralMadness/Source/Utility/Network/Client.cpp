@@ -21,13 +21,13 @@ void Client::handlePackages()
 
 		if (ss.playerData.size() > 0)
 		{
-			//m_positions.clear();
+			m_positions.clear();
 			for (int i = 0; i < ss.playerData.size(); i++)
 			{
 				ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
 
-				//if(ss.playerData.at(i).playerId != m_clientId)
-					//m_positions.push_back(ss.playerData.at(i).positions);
+				if(ss.playerData.at(i).playerId != m_clientId)
+					m_positions.push_back(ss.playerData.at(i).positions);
 			}
 		}
 			
