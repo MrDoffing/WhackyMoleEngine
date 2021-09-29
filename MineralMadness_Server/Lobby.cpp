@@ -9,8 +9,15 @@ void Lobby::handlePackages()
 		//Get a package
 		ClientToServerMessage csm = m_csms.front();
 
-		//Handle the package, currently only chat messages
-		m_chatMessages.push_back(csm.chatMessage);
+		if (csm.chatMessage.stringMsg == "/pos")
+		{
+			GetPlayer(csm.clientId)->SetPos(csm.position);
+		}
+		else
+		{
+			//Handle the package, currently only chat messages
+			m_chatMessages.push_back(csm.chatMessage);
+		}
 
 		//Remove the first item in the queue
 		m_csms.pop_front();
@@ -39,6 +46,17 @@ void Lobby::sendSnapShot()
 	sf::Packet packet;
 	SnapShot ss;
 	ss.chatMessage = chatString;
+
+	
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		PlayerData pd;
+		pd.playerId = m_lobbyPlayers->at(i)->GetId();
+		pd.positions = m_lobbyPlayers->at(i)->GetPos();
+		ss.playerData.push_back(pd);
+		ss.nrPlayerData++;
+	}
+
 
 	if (packet << ss && chatString.size())//packet << chatString && chatString.size())
 	{

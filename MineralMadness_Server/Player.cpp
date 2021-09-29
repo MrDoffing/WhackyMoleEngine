@@ -67,3 +67,13 @@ int Player::GetId() const
 {
 	return m_clientId;
 }
+
+float3 Player::GetPos() const
+{
+	return m_pos;
+}
+
+void Player::SetPos(float3 pos)
+{
+	m_pos = pos;
+}

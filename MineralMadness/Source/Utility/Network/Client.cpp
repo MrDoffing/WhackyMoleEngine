@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Client.h"
 #include "ErrorLogger.h"
+#include "Graphics.h"
 
 Client Client::m_this;
 
@@ -19,7 +20,13 @@ void Client::handlePackages()
 		incomingPacket >> ss;
 
 		if (ss.playerData.size() > 0)
-			ErrorLogger::logFloat3("Float3: ", ss.playerData.at(0).positions);
+		{
+			for (int i = 0; i < ss.playerData.size(); i++)
+			{
+				ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
+			}
+		}
+			
 
 		std::cout << ss.chatMessage << std::endl;
 
@@ -74,6 +81,25 @@ void Client::receivePackage()
 			std::cout << "Unhandled packet" << std::endl;
 			break;
 		}
+	}
+}
+
+void Client::streamPosition()
+{
+	if (m_lobbyId != UINT8_MAX)
+	{
+		ChatMessage cm;
+		cm.stringMsg = "/pos";
+		cm.timeStamp = convertNowToString();
+
+		ClientToServerMessage csm;
+		csm.chatMessage = cm;
+		csm.iLobby = m_lobbyId;
+		csm.clientId = m_clientId;
+		
+		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
+
+		sendClientToServer(csm);
 	}
 }
 
@@ -216,6 +242,8 @@ void Client::run()
 			receivePackage();
 
 			handlePackages();
+
+			streamPosition();
 		}
 		m_working = false;
 	}

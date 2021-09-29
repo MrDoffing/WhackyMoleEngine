@@ -29,11 +29,11 @@ private:
 	//Handle the incoming package
 	void handlePackages();
 
-	//Send something to the server
-
-
 	//Receive something from the server
 	void receivePackage();
+
+	//Send cam position to the server
+	void streamPosition();
 
 	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);

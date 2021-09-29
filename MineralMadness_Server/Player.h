@@ -20,6 +20,8 @@ private:
 	bool m_ready; //Used for ready check in lobby before game start.
 
 	std::shared_ptr<Transform> m_transform;
+
+	float3 m_pos;
 public:
 	//Constructor
 	Player();
@@ -38,4 +40,6 @@ public:
 	std::shared_ptr<sf::TcpSocket> GetSocket() const;
 	std::string GetName() const;
 	int GetId() const;
+	float3 GetPos() const;
+	void SetPos(float3 pos);
 };
