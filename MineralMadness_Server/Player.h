@@ -26,7 +26,7 @@ private:
 public:
 	//Constructor
 	Player();
-	Player(std::shared_ptr<sf::TcpSocket> socket, std::string name);
+	Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
 	//Destructor
 	~Player();
 

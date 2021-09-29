@@ -126,7 +126,7 @@ void Server::joinLobby(Client client, int lobbyId)
 		if (m_lobbys.at(i)->GetID() == lobbyId)
 		{
 			//Transfer ownership of pointer
-			m_lobbys.at(i)->AddPlayer(client.cSocket, client.cName);
+			m_lobbys.at(i)->AddPlayer(client.cSocket, client.cName, client.clientId);
 
 			//Output info
 			std::cout << client.cName << " (" << client.clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
