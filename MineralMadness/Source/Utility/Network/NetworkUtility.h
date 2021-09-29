@@ -76,7 +76,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm) { packet >>
 template<class T>
 sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& vector)
 {
-	Packet << vector.size();
+	//Packet << vector.size();
 	for (int i = 0; i < vector.size(); i++)
 	{
 		Packet << vector[i];
