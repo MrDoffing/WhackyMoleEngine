@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Client.h"
+#include "ErrorLogger.h"
 
 Client Client::m_this;
 
@@ -16,6 +17,8 @@ void Client::handlePackages()
 		//std::string incString;
 		SnapShot ss;
 		incomingPacket >> ss;
+
+		ErrorLogger::logFloat3("Float3: ", ss.playerData.at(0).positions);
 
 		//Handle the incoming package
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
