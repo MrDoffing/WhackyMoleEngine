@@ -1,5 +1,82 @@
 #pragma once
 
+// ----------  Server to Client ----------------------
+
+class SnapShot
+{
+public:
+	int snapShotType;
+};
+
+class SnapPlayerPosition : SnapShot
+{
+public: 
+	int playerId;
+	float3 position;
+	float3 direction;
+};
+
+class SnapBombPosition : SnapShot
+{
+public:
+	int bombId;
+	float3 position;
+	float3 direction;
+};
+
+struct ChatMessage
+{
+	std::string timeStamp;
+	std::string stringMsg;
+};
+
+inline sf::Packet& operator <<(sf::Packet& packet, const ChatMessage& cm)
+{
+	packet << cm.timeStamp << cm.stringMsg;
+	return packet;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm)
+{
+	packet >> fcm.timeStamp >> fcm.stringMsg;
+	return packet;
+}
+
+inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3)
+{
+	packet << f3.x << f3.y << f3.z;
+	return packet;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, float3& f3)
+{
+	packet >> f3.x >> f3.y >> f3.z;
+	return packet;
+}
+
+// ----------  Client to Server ----------------------
+
+struct ClientToServerMessage
+{
+	//Header
+	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
+	int clientId;
+	uint8_t nrChatMessages = 0;
+
+	ChatMessage chatMessage;
+};
+
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm)
+{
+	return packet << csm.iLobby << csm.clientId << csm.nrChatMessages << csm.chatMessage;
+}
+
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
+{
+	return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage;
+}
+
+
 // ------------ Miscellaneous -----------------------
 
 //Comparison function for ChatMessages, I shall call it: Nathanael's favorite function forever! (NaFaFuFo)
@@ -87,80 +164,4 @@ inline std::string convertNowToString() {
 	timeStamp.append(std::to_string(nowTm.tm_sec));
 
 	return timeStamp;
-}
-
-// ----------  Server to Client ----------------------
-
-class SnapShot
-{
-public:
-	int snapShotType;
-};
-
-class SnapPlayerPosition : SnapShot
-{
-public: 
-	int playerId;
-	float3 position;
-	float3 direction;
-};
-
-class SnapBombPosition : SnapShot
-{
-public:
-	int bombId;
-	float3 position;
-	float3 direction;
-};
-
-struct ChatMessage
-{
-	std::string timeStamp;
-	std::string stringMsg;
-};
-
-inline sf::Packet& operator <<(sf::Packet& packet, const ChatMessage& cm)
-{
-	packet << cm.timeStamp << cm.stringMsg;
-	return packet;
-}
-
-inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm)
-{
-	packet >> fcm.timeStamp >> fcm.stringMsg;
-	return packet;
-}
-
-inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3)
-{
-	packet << f3.x << f3.y << f3.z;
-	return packet;
-}
-
-inline sf::Packet& operator >>(sf::Packet& packet, float3& f3)
-{
-	packet >> f3.x >> f3.y >> f3.z;
-	return packet;
-}
-
-// ----------  Client to Server ----------------------
-
-struct ClientToServerMessage
-{
-	//Header
-	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
-	int clientId;
-	uint8_t nrChatMessages = 0;
-
-	ChatMessage chatMessage;
-};
-
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm)
-{
-	return packet << csm.iLobby << csm.clientId << csm.nrChatMessages << csm.chatMessage;
-}
-
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
-{
-	return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage;
 }
