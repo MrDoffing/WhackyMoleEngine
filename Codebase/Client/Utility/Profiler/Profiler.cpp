@@ -3,9 +3,6 @@
 #include "ErrorLogger.h"
 #include "IOHandler.h"
 
-//Include the NvAPI for GPU usage measurements. Might be better ways to do this.
-#pragma comment(lib, "Source/Utility/Profiler/nvapi64.lib")
-
 Profiler Profiler::m_this;
 
 void Profiler::start(std::string identifier)

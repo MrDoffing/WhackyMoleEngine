@@ -133,7 +133,7 @@ bool Server::RemoveLobby(int id)
 	return result;
 }
 
-void Server::joinLobby(Client client, int lobbyId)
+void Server::joinLobby(ServerClient client, int lobbyId)
 {
 	//Find the lobby
 	size_t iLobby = -1;
@@ -199,7 +199,7 @@ bool Server::removeClient(int idToRemove)
 	return removed;
 }
 
-Client Server::getClient(int clientId)
+ServerClient Server::getClient(int clientId)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
@@ -208,10 +208,10 @@ Client Server::getClient(int clientId)
 			return m_clients.at(i);
 		}
 	}
-	return Client();
+	return ServerClient();
 }
 
-uint8_t Server::getClientVectorIndex(Client client) const
+uint8_t Server::getClientVectorIndex(ServerClient client) const
 {
 	for (uint8_t i = 0; i < m_clients.size(); i++)
 	{
@@ -293,7 +293,7 @@ void Server::acceptClient()
 			std::shared_ptr<sf::TcpSocket> cSocket = std::make_shared<sf::TcpSocket>();
 			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
-			Client client;
+			ServerClient client;
 			std::string clientInfo = "Client ID: ";
 			sf::Packet packet;
 			switch (acceptingStatus)
@@ -397,7 +397,7 @@ void Server::acceptClient()
 //	}
 //}
 
-void Server::receiveMessage(Client client)
+void Server::receiveMessage(ServerClient client)
 {
 	std::cout << "Hello I am a thread and I am receiving packages at clientId " << client.clientId << std::endl;
 	while (client.cConnected)
@@ -437,7 +437,7 @@ void Server::receiveMessage(Client client)
 			std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
 			break;
 		case sf::Socket::Disconnected:
-			std::cout << "Client " << client.clientId << " disconnected" << std::endl;
+			std::cout << "ServerClient " << client.clientId << " disconnected" << std::endl;
 			client.cSocket->disconnect();
 			if(!removeClient(client.clientId))
 			{
@@ -455,7 +455,7 @@ void Server::receiveMessage(Client client)
 	}
 }
 
-void Server::activateClientThread(Client client)
+void Server::activateClientThread(ServerClient client)
 {
 	client.cThread = new std::thread(&Server::receiveMessage, this, client);
 }

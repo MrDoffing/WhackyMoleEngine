@@ -1,7 +1,7 @@
 #pragma once
 #include "SimpleDirectX.h"
 
-#define SHADERPATH "Source/Graphics/Shaders/"
+#define SHADERPATH "Source/Shaders/"
 
 class ShaderSet 
 {

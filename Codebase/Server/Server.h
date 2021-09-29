@@ -10,7 +10,7 @@ TCP connection with clients.
 Has a lobby and initiates the games.
 */
 
-struct Client 
+struct ServerClient 
 {
 	std::shared_ptr<sf::TcpSocket> cSocket;
 	std::string cName = "Player";
@@ -33,7 +33,7 @@ private:
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
 
 	//Vector of clients connected to server but no lobby
-	std::vector<Client> m_clients;
+	std::vector<ServerClient> m_clients;
 
 	//The id of the next incoming client (Not foolproof but should hold for a while)
 	int nextClientId = 1;
@@ -62,7 +62,7 @@ private:
 	//bool sendLobbyList(const unsigned int clientIndex);
 
 	//Move a client to a lobby
-	void joinLobby(Client, int lobbyId);
+	void joinLobby(ServerClient, int lobbyId);
 
 	//Ping, return latency?
 	void ping(unsigned int clientIndex);
@@ -72,9 +72,9 @@ private:
 
 	//Receive message and put on a stack
 	void receiveMessages(); //Deprecated
-	void receiveMessage(Client client);
+	void receiveMessage(ServerClient client);
 
-	void activateClientThread(Client client);
+	void activateClientThread(ServerClient client);
 
 	//Helper function for sending a String to the server
 	sf::Socket::Status sendString(std::string str, const unsigned int iClient);
@@ -82,9 +82,9 @@ private:
 	//Helper function to remove a client with a specific clientId
 	bool removeClient(int idToRemove);
 
-	Client getClient(int clientId);
+	ServerClient getClient(int clientId);
 
-	uint8_t getClientVectorIndex(Client client) const;
+	uint8_t getClientVectorIndex(ServerClient client) const;
 
 public:
 	//Constructor
