@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Controls.h"
+//#include "Controls.h"
 
 inline std::string convertNowToString() {
 
@@ -61,7 +61,7 @@ struct ClientToServerMessage
 	int clientId;
 
 	ChatMessage chatMessage;
-	bool input[NR_OF_CONTROL_BINDINGS] = { false };
+	bool input[11] = { false };
 	float3 rotation;
 };
 
