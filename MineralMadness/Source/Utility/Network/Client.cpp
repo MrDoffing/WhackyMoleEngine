@@ -115,7 +115,7 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 	switch (status)
 	{
 	case sf::Socket::Done:
-		std::cout << "Packet sent!" << std::endl;
+		//std::cout << "Packet sent!" << std::endl;
 		break;
 	case sf::Socket::NotReady:
 		std::cout << "Error while sending packet, Not ready" << std::endl;
