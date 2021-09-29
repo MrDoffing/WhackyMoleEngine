@@ -109,9 +109,9 @@ bool Lobby::RestartGame()
 	return false;
 }
 
-bool Lobby::AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name)
+bool Lobby::AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 {
-	std::shared_ptr<Player> player(new Player(socket, name));
+	std::shared_ptr<Player> player(new Player(socket, name, id));
 
 	m_lobbyPlayers->push_back(player);
 

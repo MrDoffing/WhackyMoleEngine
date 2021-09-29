@@ -48,7 +48,7 @@ public:
 	bool ClearPlayerList();
 
 	//List modifications
-	bool AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name);
+	bool AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
 	bool RemovePlayer(std::shared_ptr<sf::TcpSocket> socket);
 
 	//Get-Set Functions

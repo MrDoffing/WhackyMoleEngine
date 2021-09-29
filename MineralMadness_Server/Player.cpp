@@ -21,10 +21,11 @@ Player::Player()
 	m_ready = false;
 }
 
-Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name)
+Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 {
 	m_socket = socket;
 	m_name = name;
+	m_clientId = id;
 	m_ready = false;
 }
 
