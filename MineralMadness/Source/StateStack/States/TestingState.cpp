@@ -4,6 +4,7 @@
 #include "IOHandler.h"
 #include "Profiler.h"
 #include "States.h"
+#include "Client.h"
 
 TestingState::TestingState() : StateItem("TestingState")
 {
@@ -50,6 +51,17 @@ void TestingState::update(double dt)
 			float3(0, 0, 0),
 			float3(0.025f),
 			m_light2.getDiffuseColor());
+
+		std::vector<float3> positions = Client::getInstance()->GetPositions();
+		for (int i = 0; i < positions.size(); i++)
+		{
+			Graphics::getInstance()->quickDraw_model(
+				"sphere.fbx",
+				positions.at(i),
+				float3(0, 0, 0),
+				float3(1.f),
+				float3(1,0,0));
+		}
 
 		m_cube.setPosition(float3(0, 0, 0));
 		m_cube.setRotation(float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal)));
@@ -154,4 +166,10 @@ void TestingState::pause()
 
 void TestingState::restart()
 {
+}
+
+void TestingState::setPlayerPos(std::vector<float3> vec)
+{
+	playerpos.clear();
+	playerpos = vec;
 }

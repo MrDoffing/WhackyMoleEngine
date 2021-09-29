@@ -47,6 +47,8 @@ private:
 	Client();
 	~Client();
 
+	std::vector<float3> m_positions;
+
 public:
 	//Public stuff
 	static Client* getInstance();
@@ -56,4 +58,6 @@ public:
 
 	//Imgui stuff
 	void imguiProperties();
+
+	std::vector<float3> GetPositions();
 };

@@ -23,6 +23,9 @@ private:
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
+	//Motspelare
+	std::vector<float3> playerpos;
+
 public:
 	TestingState();
 
@@ -33,5 +36,7 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
+
+	void setPlayerPos(std::vector<float3> vec);
 };
 
