@@ -79,6 +79,7 @@
     <ClCompile Include="Source\ResourceRepository\ResourceRepository.cpp" />
     <ClCompile Include="Source\StateStack\States\TestingState.cpp" />
     <ClCompile Include="Source\GameObject\QuickDraw.cpp" />
+    <ClCompile Include="Source\Terrain\TerrainGeneration\L_System.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Graphics\Geometry\Mesh.h" />
@@ -326,6 +327,7 @@
     <ClInclude Include="Source\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="Source\StateStack\States\TestingState.h" />
     <ClInclude Include="Source\GameObject\QuickDraw.h" />
+    <ClInclude Include="Source\Terrain\TerrainGeneration\L_System.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="FBXLib\libfbxsdk.lib" />
