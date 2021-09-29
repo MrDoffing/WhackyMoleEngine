@@ -74,7 +74,7 @@ void Lobby::sendSnapShot()
 	}
 
 
-	if (packet << ss && chatString.size())//packet << chatString && chatString.size())
+	if (packet << ss)//packet << chatString && chatString.size())
 	{
 		sf::Socket::Status status;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
