@@ -36,7 +36,8 @@ bool Button::checkMouseHover()
 	return IO::get()->getMouseCoordinates().x > m_position.left
 		&& IO::get()->getMouseCoordinates().x < m_position.right
 		&& IO::get()->getMouseCoordinates().y > m_position.top
-		&& IO::get()->getMouseCoordinates().y < m_position.bottom;
+		&& IO::get()->getMouseCoordinates().y < m_position.bottom
+		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
 bool Button::checkMouseClick()
