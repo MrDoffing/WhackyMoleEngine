@@ -89,7 +89,6 @@ void Client::streamPosition()
 	if (m_lobbyId != UINT8_MAX)
 	{
 		ChatMessage cm;
-		cm.stringMsg = "/pos";
 		cm.timeStamp = convertNowToString();
 
 		ClientToServerMessage csm;
