@@ -34,11 +34,19 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else if (incString.substr(0, 5) == "/ping")
+		else if (ss.chatMessage.substr(0, 5) == "/ping")
 		{
-			SendArray("/retPing");
+			ChatMessage cm;
+			cm.stringMsg = "/retPing";
+			cm.timeStamp = convertNowToString();
+
+			ClientToServerMessage csm;
+			csm.chatMessage = cm;
+			csm.iLobby = m_lobbyId;
+			csm.clientId = m_clientId;
+			sendClientToServer(csm);
 		}
-		else if (incString.substr(0, 8) == "/retPing")
+		else if (ss.chatMessage.substr(0, 8) == "/retPing")
 		{
 			receivePing();
 		}
@@ -236,7 +244,15 @@ void Client::run()
 void Client::pingServer()
 {
 	m_sendTime = std::chrono::steady_clock::now();
-	SendArray("/ping");
+	ChatMessage cm;
+	cm.stringMsg = "/ping";
+	cm.timeStamp = convertNowToString();
+
+	ClientToServerMessage csm;
+	csm.chatMessage = cm;
+	csm.iLobby = m_lobbyId;
+	csm.clientId = m_clientId;
+	sendClientToServer(csm);
 }
 
 void Client::receivePing()
