@@ -47,7 +47,6 @@ void Client::handlePackages()
 		}
 		else if(ss.chatMessage.size() > 0)
 		{
-			//Assumed to be a snapshot
 			m_chatText.append(ss.chatMessage);
 		}
 
