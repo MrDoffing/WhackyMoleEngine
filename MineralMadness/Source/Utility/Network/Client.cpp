@@ -18,10 +18,19 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
-		if (ss.playerData.size() > 0)
-			ErrorLogger::logFloat3("Float3: ", ss.playerData.at(0).positions);
 
-		std::cout << ss.chatMessage << std::endl;
+		if (ss.ping)
+		{
+			ChatMessage cm;
+			cm.stringMsg = "/retPing";
+			cm.timeStamp = convertNowToString();
+
+			ClientToServerMessage csm;
+			csm.chatMessage = cm;
+			csm.iLobby = m_lobbyId;
+			csm.clientId = m_clientId;
+			sendClientToServer(csm);
+		}
 
 		//Handle the incoming package
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
@@ -33,18 +42,6 @@ void Client::handlePackages()
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
-		}
-		else if (ss.ping)
-		{
-			ChatMessage cm;
-			cm.stringMsg = "/retPing";
-			cm.timeStamp = convertNowToString();
-
-			ClientToServerMessage csm;
-			csm.chatMessage = cm;
-			csm.iLobby = m_lobbyId;
-			csm.clientId = m_clientId;
-			sendClientToServer(csm);
 		}
 		else
 		{
