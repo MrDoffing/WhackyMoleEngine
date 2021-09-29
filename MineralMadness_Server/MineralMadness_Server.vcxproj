@@ -80,7 +80,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
-    <IncludePath>$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\ThreadPool;$(SolutionDir)MineralMadness\;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\;$(SolutionDir)packages\directxtk_desktop_2017.2021.8.2.1\include;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)MineralMadness\Source\Utility\Network;$(SolutionDir)MineralMadness\Source\Utility\ThreadPool;$(SolutionDir)MineralMadness\;$(SolutionDir)MineralMadness\Source\ImGui;$(SolutionDir)MineralMadness\Source\;$(SolutionDir)packages\directxtk_desktop_2017.2021.8.2.1\include;$(SolutionDir)MineralMadness\Source\Utility\IO;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
