@@ -1,32 +1,6 @@
 #include "pch.h"
 #include "Server.h"
 
-//void Server::handlePackage(PacketWithIndex msg)
-//{
-//	//Thinking something like this, but you know with real structure
-//	std::string incomingString;
-//	msg.packet >> incomingString;
-//
-//	if (std::strcmp(incomingString.c_str(), "Hello server!") == 0)
-//	{
-//		std::cout << incomingString.c_str() << std::endl;
-//
-//		sendString("Hello client!", msg.clientIndex);
-//	}
-//	else if (std::strcmp(incomingString.c_str(), "pong") == 0)
-//	{
-//		std::chrono::time_point<std::chrono::high_resolution_clock> pong = std::chrono::high_resolution_clock::now();
-//
-//		std::chrono::duration<double> elapsed_seconds = pong - m_pings.at(msg.clientIndex);
-//
-//		std::cout << "Latency: " << elapsed_seconds.count() << std::endl;
-//	}
-//	else
-//	{
-//		std::cout << "Unhandled package" << std::endl;
-//	}
-//}
-
 void Server::handlePackage(ClientToServerMessage csm)
 {
 	std::string tempStr;

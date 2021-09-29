@@ -49,7 +49,7 @@ private:
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
-	void handlePackage(ClientToServerMessage); //Deprecated
+	void handlePackage(ClientToServerMessage);
 	void handlePackages();
 
 	//Create lobby
@@ -71,7 +71,7 @@ private:
 	void acceptClient();
 
 	//Receive message and put on a stack
-	void receiveMessages(); //Deprecated
+	//void receiveMessages(); //Deprecated
 	void receiveMessage(Client client);
 
 	void activateClientThread(Client client);
