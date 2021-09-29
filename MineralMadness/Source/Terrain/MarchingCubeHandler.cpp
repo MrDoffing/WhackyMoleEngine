@@ -11,18 +11,18 @@ void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 	m_sizeZ = sizeZ - (sizeZ % s_nrCubes);
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
-	std::shared_ptr<float[]> sp(new float[m_totalSize]);
+	std::shared_ptr<TERRAINDATATYPE[]> sp(new TERRAINDATATYPE[m_totalSize]);
 	m_terrainData.swap(sp);
 }
 
-void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, float value)
+void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value)
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize)
 		m_terrainData[index] = value;
 }
 
-float MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
+TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize)
@@ -70,7 +70,7 @@ MarchingCubeHandler::MarchingCubeHandler()
 	m_totalSize = 0;
 
 	m_surfaceValue = 0.f;
-	m_destroyValue = 10.f;
+	m_destroyValue = 125.f;
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -214,18 +214,18 @@ void MarchingCubeHandler::runQueuedMarchingCubesSingleThread()
 	Profiler::stop();
 }
 
-void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, float arr[])
+void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[])
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
 	m_sizeZ = sizeZ;
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
-	std::shared_ptr<float[]> sp(arr);
+	std::shared_ptr<TERRAINDATATYPE[]> sp(arr);
 	m_terrainData.swap(sp);
 }
 
-void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<float[]> sp)
+void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp)
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
@@ -257,8 +257,8 @@ void MarchingCubeHandler::generateData_sphere(int sizeX, int sizeY, int sizeZ)
 				float3 worldPos = ((id / dataSizeMinusOne) - float3(0.5, 0.5, 0.5)) * boundSize;
 				float distFromCentre = worldPos.Length();
 				float mapValue = distFromCentre - planetRadius;
-				setTerrainPixel(ix, iy, iz, mapValue);
-
+				setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)mapValue);
+				 
 			}
 		}
 	}
@@ -283,7 +283,7 @@ void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 				one.Normalize();
 
 				if (pos.Length() < radius && posNorm.Dot(one) > angle)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), -10);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), -120);
 				else
 					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
 
@@ -319,8 +319,8 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
 				if (length < radius)
 				{
-					float falloff = (radius - length*0.9f)/radius;
-					setTerrainPixel(ix, iy, iz, m_destroyValue*falloff);
+					float falloff = (radius - length * 0.9f) / radius;
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(m_destroyValue * falloff));
 				}
 				if (length < radius + 1)
 				{
@@ -335,7 +335,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 	}
 }
 
-void MarchingCubeHandler::damageSphere(float3 pos, float radius, float strength)
+void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE strength)
 {
 	pos = translateWorldToDataSpace(pos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
@@ -352,8 +352,8 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, float strength)
 				{
 					float falloff = (radius - length * 0.4f) / radius;
 					float v = getTerrainPixel(ix, iy, iz);
-					
-					setTerrainPixel(ix, iy, iz, v + strength * falloff);
+
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)min(125, v + strength * falloff));
 				}
 				if (length < radius + 1)
 				{
@@ -377,4 +377,74 @@ float MarchingCubeHandler::getTerrainValue(float3 worldPos)
 bool MarchingCubeHandler::isInGround(float3 worldPos)
 {
 	return getTerrainValue(worldPos) < m_surfaceValue;
+}
+
+void MarchingCubeHandler::benchMark()
+{
+	std::unique_ptr<MarchingCubeHandler> mc;
+	int sizes[] = { 64, 128, 256, 512, 1024 };
+	int holes[] = { 2, 10, 20 };
+	std::string str = "DataType,nrCubes,sizes,GenerateSphere,runAll(ms),runQueued 2 holes,runQueuedSingle 2 holes,runQueued 10 holes,runQueuedSingel 10 holes,runQueued 20 holes,runQueuedSingel 20 holes\n";
+	std::string sep = ",";
+	LONGLONG time;
+
+	// anonymus functions
+	auto add = [&str, &sep](LONGLONG time) {str.append(std::to_string(time) + sep); };
+	
+	//auto add = [&str, &tab](int time) {str.append(std::to_string(time) + tab); };
+	auto newLine = [&str]() {
+		str.append("\n");
+		std::cout << str;
+		str = "";
+	};
+
+	for (size_t i = 0; i < 5; i++)
+	{
+		mc = std::make_unique<MarchingCubeHandler>();
+		str.append(TERRAINDATATYPESTR + sep);
+		add(s_nrCubes);
+		add(sizes[i]);
+
+		// Generate
+		Profiler::start("");
+		mc->generateData_sphere(sizes[i], sizes[i], sizes[i]);
+		mc->initCubes();
+		time = Profiler::stop();
+		add(time);
+
+		// Run all
+		Profiler::start("");
+		mc->runAllMarchingCubes();
+		time = Profiler::stop();
+		add(time);
+
+		// Run queued
+		for (size_t iNrHoles = 0; iNrHoles < 3; iNrHoles++)
+		{
+			float3 randPos;
+
+			srand(0);
+			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
+			{
+				randPos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
+				mc->damageSphere(randPos, sizes[i] * 0.05f, 20);	// radius is in texel units. Multiply with size to scale
+			}
+			Profiler::start("");
+			mc->runQueuedMarchingCubes();
+			add(Profiler::stop());
+
+			srand(0);
+			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
+			{
+				randPos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
+				mc->damageSphere(randPos, sizes[i] * 0.05f, 20);	// radius is in texel units. Multiply with size to scale
+			}
+			Profiler::start("");
+			mc->runQueuedMarchingCubesSingleThread();
+			add(Profiler::stop());
+		}
+		newLine();
+	}
+
+	std::cout << str;
 }

@@ -8,7 +8,7 @@ struct v2p
 {
     float4 hPos : SV_Position;
     float4 wPos : VIEW_POSITION;
-    float4 normal : NORMAL;
+    float3 normal : NORMAL;
 };
 
 cbuffer matrixBuffer : register(b0)
@@ -31,7 +31,7 @@ v2p main(input ip)
     output.wPos = mul(float4(ip.pos, 1), cb_worldMatrix);
     output.hPos = mul(output.wPos, cb_viewProjMatrix);
     
-    output.normal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix);
+    output.normal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz;
     output.normal = normalize(output.normal);
     
     return output;

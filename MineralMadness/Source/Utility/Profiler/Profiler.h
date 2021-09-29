@@ -235,8 +235,8 @@ public:
 
 	//Start a time stamp with a unique name and add it to a queue
 	static void start(std::string identifier);
-	//Pop the back time stamp in the queue and save its time and path
-	static void stop();
+	//Pop the back time stamp in the queue and save its time and path. Also returns recorded time in milliseconds
+	static LONGLONG stop();
 
 	void update(double dt);
 	void imgui_profile();

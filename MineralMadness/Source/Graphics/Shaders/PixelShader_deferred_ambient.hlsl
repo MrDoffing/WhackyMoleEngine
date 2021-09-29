@@ -23,7 +23,7 @@ float4 main(float4 hpos : SV_POSITION) : SV_TARGET
 
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
-    float3 normal = tex_maps[1].Sample(smp, uv).xyz;
+    float3 normal = normalize(tex_maps[1].Sample(smp, uv).xyz);
     float4 specular = tex_maps[2].Sample(smp, uv);
     float3 specularReflection = specular.xyz;
     float specularIntensity = specular.w;
