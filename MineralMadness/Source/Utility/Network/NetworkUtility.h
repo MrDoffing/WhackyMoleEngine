@@ -104,8 +104,15 @@ inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& 
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) { return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.input >> csm.rotation; }
 
 //Operator for SnapShot
-inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss) { packet << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss) { packet >> ss.chatMessage >> ss.nrPlayerData >> ss.playerData >> ss.nrBombData >> ss.bombData; return packet; }
+inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss) 
+{ 
+	packet << ss.chatMessage << ss.nrPlayerData <<ss.playerData << ss.nrBombData << ss.bombData; return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss) 
+{ 
+	int temp;
+	packet >> ss.chatMessage >> ss.nrPlayerData >> temp >> ss.playerData >> ss.nrBombData >> temp >> ss.bombData; return packet;
+}
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) { packet << bm.bombId << bm.positions << bm.directions; return packet; }
