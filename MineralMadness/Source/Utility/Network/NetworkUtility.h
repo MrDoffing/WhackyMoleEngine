@@ -41,6 +41,7 @@ public:
 struct SnapShot
 {
 public:
+	bool ping = false;
 	std::string chatMessage;
 	uint8_t nrPlayerData = 0;
 	std::vector<PlayerData> playerData;
@@ -116,14 +117,14 @@ inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) { packe
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd) { packet >> pd.playerId >> pd.positions >> pd.directions >> pd.health >> pd.score; return packet; }
 
 //Operator for SnapShot
-inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss) 
-{ 
-	packet << ss.chatMessage << ss.nrPlayerData <<ss.playerData << ss.nrBombData << ss.bombData; return packet;
+inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
+{
+	packet << ss.ping << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss) 
-{ 
+inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
+{
 	int temp;
-	packet >> ss.chatMessage >> ss.nrPlayerData >> temp >> ss.playerData >> ss.nrBombData >> temp >> ss.bombData; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.nrPlayerData >> temp >> ss.playerData >> ss.nrBombData >> temp >> ss.bombData; return packet;
 }
 
 // ------------ Functions -----------------------

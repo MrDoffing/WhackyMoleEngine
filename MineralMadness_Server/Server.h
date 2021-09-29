@@ -10,7 +10,7 @@ TCP connection with clients.
 Has a lobby and initiates the games.
 */
 
-struct Client 
+struct Client
 {
 	std::shared_ptr<sf::TcpSocket> cSocket;
 	std::string cName = "Player";
@@ -41,17 +41,8 @@ private:
 	//Vector of received packages
 	std::deque<ClientToServerMessage> m_receivedMessages;
 
-	//Vector of sent pings, multiple becuase one per client TODO move to Lobby
-	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
-
 	//Thread that only works with receiving packages
 	std::thread receiverThread;
-
-	//Timer variables for ping
-	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
-	double m_pingTime = 0.0;
-	int m_pingCounter = 0;
-	bool m_waitingForPing = false;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
@@ -69,9 +60,6 @@ private:
 
 	//Move a client to a lobby
 	void joinLobby(Client, int lobbyId);
-
-	//Ping, return latency?
-	void ping(unsigned int clientIndex);
 
 	//Accept connection
 	void acceptClient();
@@ -101,8 +89,6 @@ public:
 
 	//Run
 	void run();
-	void sendPing();
-	void receivePing();
 
 	//Is the server live?
 	bool IsAlive() const;

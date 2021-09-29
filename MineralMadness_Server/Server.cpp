@@ -49,7 +49,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 		}
 		else if (tempStr.substr(0, 8) == "/retPing")
 		{
-			receivePing();
+			receivePing(csm.clientId);
 		}
 		else
 		{
@@ -152,13 +152,6 @@ void Server::joinLobby(Client client, int lobbyId)
 			break;
 		}
 	}
-}
-
-void Server::ping(unsigned int clientIndex)
-{
-	sendString("ping", clientIndex);
-	m_pings.at(clientIndex) = std::chrono::high_resolution_clock::now();
-	std::cout << "ping" << std::endl;
 }
 
 sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
@@ -271,15 +264,6 @@ void Server::run()
 		//Accept an incoming client if any
 		acceptClient();
 
-		//Ping clients
-		if (!m_waitingForPing && m_pingCounter > SERVER_TICK_RATE)
-		{
-			m_pingCounter = 0;
-			sendPing();
-		}
-		else
-			m_pingCounter++;
-
 		//Handle all packages received so far
 		handlePackages();
 
@@ -298,26 +282,6 @@ void Server::run()
 	}
 }
 
-void Server::sendPing()
-{
-	for (unsigned int i = 0; i < m_clients.size(); i++)
-	{
-		m_waitingForPing = true;
-		m_sendTime = std::chrono::steady_clock::now();
-		sendString("/ping", m_clients.at(i).clientId);
-		return;
-	}
-}
-
-void Server::receivePing()
-{
-	m_waitingForPing = false;
-	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
-	std::chrono::duration<double, std::milli> pingTime = now - m_sendTime;
-	m_pingTime = pingTime.count() / 2.0;
-	std::cout << "Ping to client: " << m_pingTime << "ms\n";
-}
-
 void Server::acceptClient()
 {
 	ThreadPool::getInstance()->queue([this]
@@ -326,7 +290,7 @@ void Server::acceptClient()
 			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
 			Client client;
-			
+
 			std::string clientInfo = "Client ID: ";
 
 			SnapShot ss;

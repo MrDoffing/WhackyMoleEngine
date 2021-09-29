@@ -149,9 +149,6 @@ int D3DGame::run()
 					client->run();
 					});
 				client->imguiProperties();
-
-				if (IO::get()->keyPressed(DirectX::Keyboard::P))
-					client->pingServer();
 			}
 
 			/* -- Draw -- */

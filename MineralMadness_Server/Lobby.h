@@ -15,7 +15,7 @@ private:
 
 	//The game instace that this lobby handles.
 	std::shared_ptr<Game> m_game;
-	
+
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServerMessage> m_csms;
 
@@ -26,6 +26,9 @@ private:
 
 	//List of chat messages sent, move to game?
 	std::list<ChatMessage> m_chatMessages;
+
+	//Ping check counter
+	int m_pingCounter = 0;
 
 	//Handle packages
 	void handlePackages();
@@ -61,6 +64,10 @@ public:
 
 	//Push packet to lobby queue
 	void pushBackPacket(ClientToServerMessage csm);
+
+	//Ping
+	void sendPing();
+	void receivePing(int clientId);
 
 	//One lobby tick
 	void run();

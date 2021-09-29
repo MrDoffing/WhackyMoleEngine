@@ -34,7 +34,7 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else if (ss.chatMessage.substr(0, 5) == "/ping")
+		else if (ss.ping)
 		{
 			ChatMessage cm;
 			cm.stringMsg = "/retPing";
@@ -45,10 +45,6 @@ void Client::handlePackages()
 			csm.iLobby = m_lobbyId;
 			csm.clientId = m_clientId;
 			sendClientToServer(csm);
-		}
-		else if (ss.chatMessage.substr(0, 8) == "/retPing")
-		{
-			receivePing();
 		}
 		else
 		{
@@ -130,7 +126,7 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
+	sf::Socket::Status status = m_socket.connect("192.168.2.253", 25565); //79.138.39.73  //192.168.0.14
 	switch (status)
 	{
 	case sf::Socket::Done:
@@ -239,28 +235,6 @@ void Client::run()
 	{
 		m_workMutex.unlock();
 	}
-}
-
-void Client::pingServer()
-{
-	m_sendTime = std::chrono::steady_clock::now();
-	ChatMessage cm;
-	cm.stringMsg = "/ping";
-	cm.timeStamp = convertNowToString();
-
-	ClientToServerMessage csm;
-	csm.chatMessage = cm;
-	csm.iLobby = m_lobbyId;
-	csm.clientId = m_clientId;
-	sendClientToServer(csm);
-}
-
-void Client::receivePing()
-{
-	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
-	std::chrono::duration<double, std::milli> pingTime = now - m_sendTime;
-	m_pingTime = pingTime.count() / 2.0;
-	std::cout << "Ping to server: " << m_pingTime << "ms\n";
 }
 
 //Laptop 14

@@ -67,3 +67,23 @@ int Player::GetId() const
 {
 	return m_clientId;
 }
+
+void Player::setPing(double ping)
+{
+	m_ping = ping;
+}
+
+void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime)
+{
+	m_sendTime = sendTime;
+}
+
+double Player::getPing() const
+{
+	return m_ping;
+}
+
+std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const
+{
+	return m_sendTime;
+}

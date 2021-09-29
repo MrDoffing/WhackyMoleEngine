@@ -38,7 +38,6 @@ private:
 
 	//Receive something from the server
 	void receivePackage();
-	void receivePing();
 
 	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
@@ -58,7 +57,6 @@ public:
 	void initialize();
 
 	void run();
-	void pingServer();
 
 	//Imgui stuff
 	void imguiProperties();
