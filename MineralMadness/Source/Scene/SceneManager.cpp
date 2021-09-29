@@ -80,6 +80,7 @@ void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
+	m_scene.m_player.draw();
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{

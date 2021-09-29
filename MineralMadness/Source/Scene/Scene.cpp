@@ -15,6 +15,10 @@ Scene::Scene()
 	m_obj.setScale(0.001f);
 	m_obj.load("Dumbell.fbx");
 
+	m_player.move(float3(-1, 1, 1));
+	m_player.setScale(0.25f);
+	m_player.load("sphere.fbx");
+
 	int size = 64;
 	m_mc.generateData_cheese(size, size, size);
 	m_mc.initCubes();
