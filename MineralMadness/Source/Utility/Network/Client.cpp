@@ -96,6 +96,8 @@ void Client::streamPosition()
 		csm.chatMessage = cm;
 		csm.iLobby = m_lobbyId;
 		csm.clientId = m_clientId;
+
+		csm.info = 2;
 		
 		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
 
@@ -190,7 +192,7 @@ void Client::imguiProperties()
 			csm.chatMessage = cm;
 			csm.iLobby = m_lobbyId;
 			csm.clientId = m_clientId;
-
+			csm.info = 1;
 			sendClientToServer(csm);
 
 			inputStr.clear();

@@ -9,11 +9,11 @@ void Lobby::handlePackages()
 		//Get a package
 		ClientToServerMessage csm = m_csms.front();
 
-		if (csm.chatMessage.stringMsg == "/pos")
+		if (csm.info == 2)
 		{
 			GetPlayer(csm.clientId)->SetPos(csm.position);
 		}
-		else
+		else if(csm.info == 1)
 		{
 			//Handle the package, currently only chat messages
 			m_chatMessages.push_back(csm.chatMessage);
@@ -27,7 +27,7 @@ void Lobby::handlePackages()
 void Lobby::updateGameLogic()
 {
 	//Not a whole lot to do here right now
-	//m_chatMessages.sort(compareChatMessage);
+	m_chatMessages.sort(compareChatMessage);
 }
 
 void Lobby::sendSnapShot()
