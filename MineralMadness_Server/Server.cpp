@@ -155,10 +155,14 @@ void Server::ping(unsigned int clientIndex)
 sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
 {
 	sf::Packet packet;
-	packet << str.c_str();
-	sf::Socket::Status status;
+	//packet << str.c_str();
+	sf::Socket::Status status = sf::Socket::Status::Error;
 
 	Client* clientPtr = getClient(iClient);
+
+	SnapShot ss;
+	ss.chatMessage = str.c_str();
+	packet << ss;
 
 	if (clientPtr != nullptr)
 	{
