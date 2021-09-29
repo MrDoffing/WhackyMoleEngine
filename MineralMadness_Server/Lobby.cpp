@@ -9,6 +9,21 @@ void Lobby::handlePackages()
 		//Get a package
 		ClientToServerMessage csm = m_csms.front();
 
+		std::cout << std::endl << std::endl << std::endl << std::endl;
+
+		std::cout << "Lobby: " << csm.iLobby << std::endl;
+		std::cout << "Client id: " << csm.clientId << std::endl;
+		std::cout << "Info: " << csm.info << std::endl;
+		std::cout << "Chat msg: " << csm.chatMessage.stringMsg << std::endl;
+		std::cout << "Time Stamp: " << csm.chatMessage.timeStamp << std::endl;
+		for (int i = 0; i < csm.input.size(); i++)
+		{
+			std::cout << "Input: " << i << ": " << csm.input.at(i) << std::endl;
+		}
+		std::cout << "Rotation: " << csm.rotation.x << ", " << csm.rotation.y << ", " << csm.rotation.z << std::endl;
+		std::cout << "Position: " << csm.position.x << ", " << csm.position.y << ", " << csm.position.z << std::endl;
+		
+
 		if (csm.info == 2)
 		{
 			GetPlayer(csm.clientId)->SetPos(csm.position);
