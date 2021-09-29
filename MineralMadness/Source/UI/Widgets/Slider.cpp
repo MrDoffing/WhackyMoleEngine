@@ -119,7 +119,8 @@ bool Slider::checkMouseHover()
 	return IO::get()->getMouseCoordinates().x > m_sliderBox.left
 		&& IO::get()->getMouseCoordinates().x < m_sliderBox.right
 		&& IO::get()->getMouseCoordinates().y > m_sliderBox.top
-		&& IO::get()->getMouseCoordinates().y < m_sliderBox.bottom;
+		&& IO::get()->getMouseCoordinates().y < m_sliderBox.bottom
+		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
 bool Slider::checkMouseHold()
