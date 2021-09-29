@@ -1,6 +1,6 @@
 #pragma once
 
-//Miscellaneous
+// ------------ Miscellaneous -----------------------
 
 //Comparison function for ChatMessages, I shall call it: Nathanael's favorite function forever! (NaFaFuFo)
 inline bool compareChatMessage(const ChatMessage cm_1, const ChatMessage cm_2)
