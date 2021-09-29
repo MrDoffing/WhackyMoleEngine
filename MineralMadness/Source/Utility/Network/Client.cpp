@@ -17,6 +17,8 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
+		std::cout << ss.chatMessage << std::endl;
+
 		//Handle the incoming package
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
