@@ -37,7 +37,19 @@ void Lobby::sendSnapShot()
 
 	//Send the snapshot to every player
 	sf::Packet packet;
-	if (packet << chatString && chatString.size())
+
+	PlayerData pd;
+	pd.playerId = 1;
+	pd.positions = float3(1, 2, 3);
+	pd.directions = float3(1, 2, 3);
+	pd.score = 50;
+	pd.health = 10;
+
+	SnapShot ss;
+	ss.playerData.push_back(pd);
+	ss.chatMessage = chatString;
+
+	if (packet << ss && chatString.size())//packet << chatString && chatString.size())
 	{
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{

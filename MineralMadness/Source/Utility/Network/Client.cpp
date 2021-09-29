@@ -13,24 +13,25 @@ void Client::handlePackages()
 	while (receivedPackets.size())
 	{
 		sf::Packet incomingPacket = receivedPackets.front();
-		std::string incString;
-		incomingPacket >> incString;
+		//std::string incString;
+		SnapShot ss;
+		incomingPacket >> ss;
 
 		//Handle the incoming package
-		if (incString.substr(0, 11) == "Client ID: ")
+		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
-			m_clientId = std::stoi(incString.substr(11, incString.size()));
+			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.size()));
 		}
-		else if (incString.substr(0, 10) == "Lobby ID: ")
+		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
-			m_lobbyId = std::stoi(incString.substr(10, incString.size()));
+			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
 		else
 		{
 			//Assumed to be a snapshot
-			m_chatText.append(incString);
+			m_chatText.append(ss.chatMessage);
 		}
 
 		receivedPackets.pop_front();
