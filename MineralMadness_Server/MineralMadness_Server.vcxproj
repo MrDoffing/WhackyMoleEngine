@@ -185,6 +185,7 @@
     <ClCompile Include="Transform.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\MineralMadness\Source\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="..\MineralMadness\Source\Utility\ThreadPool\ThreadPool.h" />
     <ClInclude Include="Bomb.h" />
     <ClInclude Include="Game.h" />
