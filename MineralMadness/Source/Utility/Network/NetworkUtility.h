@@ -23,17 +23,17 @@ inline std::string convertNowToString() {
 struct PlayerData
 {
 public:
-	int playerId;
+	int playerId = 0;
 	float3 positions;
 	float3 directions;
-	int health;
-	int score;
+	int health = 0;
+	int score = 0;
 };
 
 struct BombMovement
 {
 public:
-	int bombId;
+	int bombId = 0;
 	float3 positions;
 	float3 directions;
 };
@@ -42,9 +42,9 @@ struct SnapShot
 {
 public:
 	std::string chatMessage;
-	uint8_t nrPlayerData;
+	uint8_t nrPlayerData = 0;
 	std::vector<PlayerData> playerData;
-	uint8_t nrBombData;
+	uint8_t nrBombData = 0;
 	std::vector<BombMovement> bombData;
 };
 
@@ -61,17 +61,17 @@ struct ClientToServerMessage
 	int clientId;
 
 	ChatMessage chatMessage;
-	bool input[11] = { false };
+	std::vector<bool> input;
 	float3 rotation;
 };
+
+//Operator for float3
+inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
 
 //Operator for ChatMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ChatMessage& cm) { packet << cm.timeStamp << cm.stringMsg; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm) { packet >> fcm.timeStamp >> fcm.stringMsg; return packet; }
-
-//Operator for ClientToServerMessage
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm){ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.rotation; }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm){ return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.rotation; }
 
 template<class T>
 sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& vector)
@@ -90,7 +90,7 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 	unsigned int size;
 	Packet >> size;
 	vector.reserve(size);
-	for (int i = 0; i < size; i++)
+	for (unsigned int i = 0; i < size; i++)
 	{
 		T temp;
 		Packet >> temp;
@@ -99,9 +99,9 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 	return Packet;
 }
 
-//Operator for float3
-inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
+//Operator for ClientToServerMessage
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) { return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.input << csm.rotation; }
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) { return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.input >> csm.rotation; }
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss) { packet << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet; }
