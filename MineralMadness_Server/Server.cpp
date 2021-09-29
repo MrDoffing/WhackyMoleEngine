@@ -407,10 +407,7 @@ void Server::receiveMessage(Client client)
 		//Receive the packet
 		sf::Packet incomingPacket;
 
-		//ClientToServerMessage csm;
-		//new
-		std::vector<ClientToServerMessage> arrayMsg;
-		int nrElements;
+		ClientToServerMessage csm;
 
 		sf::Socket::Status status = client.cSocket->receive(incomingPacket);
 
@@ -419,30 +416,29 @@ void Server::receiveMessage(Client client)
 		case sf::Socket::Done:
 			std::cout << "Received packet!" << std::endl;
 			//Peek and push to correct lobby
-			incomingPacket >> nrElements;
-			incomingPacket >> arrayMsg;
+			incomingPacket >> csm;
 
-			if (arrayMsg.at(0).iLobby == UINT8_MAX)
+			if (csm.iLobby == UINT8_MAX)
 			{
-				m_receivedMessages.push_back(arrayMsg.at(0)); //Should be atomic and be support during MT
+				m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
 			}
 			else
 			{
 				for (size_t i = 0; i < m_lobbys.size(); i++)
 				{
-					if (m_lobbys.at(i)->GetID() == arrayMsg.at(0).iLobby)
+					if (m_lobbys.at(i)->GetID() == csm.iLobby)
 					{
-						m_lobbys.at(i)->pushBackPacket(arrayMsg.at(0));
+						m_lobbys.at(i)->pushBackPacket(csm);
 						break;
 					}
 				}
 			}
 			break;
 		case sf::Socket::NotReady:
-			std::cout << "Error receiving packet from " << arrayMsg.at(0).clientId << "not ready" << std::endl;
+			std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
 			break;
 		case sf::Socket::Partial:
-			std::cout << "Error receiving packet from " << arrayMsg.at(0).clientId << "Partial" << std::endl;
+			std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
 			break;
 		case sf::Socket::Disconnected:
 			std::cout << "Client " << client.clientId << " disconnected" << std::endl;
@@ -454,10 +450,10 @@ void Server::receiveMessage(Client client)
 			client.cConnected = false;
 			break;
 		case sf::Socket::Error:
-			std::cout << "Error receiving packet from " << arrayMsg.at(0).clientId << "Error" << std::endl;
+			std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
 			break;
 		default:
-			std::cout << "Error receiving packet from " << arrayMsg.at(0).clientId << "Unhandled" << std::endl;
+			std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
 			break;
 		}
 	}

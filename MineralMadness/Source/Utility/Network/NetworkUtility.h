@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Controls.h"
+
 inline std::string convertNowToString() {
 
 	std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
@@ -36,12 +38,6 @@ public:
 	float3 directions;
 };
 
-struct TerrainData
-{
-public:
-	//?
-};
-
 struct SnapShot
 {
 public:
@@ -63,9 +59,10 @@ struct ClientToServerMessage
 	//Header
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 	int clientId;
-	uint8_t nrChatMessages = 0;
 
 	ChatMessage chatMessage;
+	bool input[NR_OF_CONTROL_BINDINGS] = { false };
+	float3 rotation;
 };
 
 //Operator for ChatMessage
@@ -73,8 +70,8 @@ inline sf::Packet& operator <<(sf::Packet& packet, const ChatMessage& cm) { pack
 inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm) { packet >> fcm.timeStamp >> fcm.stringMsg; return packet; }
 
 //Operator for ClientToServerMessage
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm){ return packet << csm.iLobby << csm.clientId << csm.nrChatMessages << csm.chatMessage; }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm){ return packet >> csm.iLobby >> csm.clientId >> csm.nrChatMessages >> csm.chatMessage; }
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm){ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.rotation; }
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm){ return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.rotation; }
 
 template<class T>
 sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& vector)

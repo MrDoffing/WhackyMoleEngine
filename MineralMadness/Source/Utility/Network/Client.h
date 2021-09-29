@@ -38,6 +38,8 @@ private:
 	//Helper function for sending a String to the server
 	sf::Socket::Status sendString(std::string str);
 
+	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
+
 	//Attempt connection to the server
 	bool attemptConnection();
 
