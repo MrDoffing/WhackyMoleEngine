@@ -82,7 +82,7 @@ private:
 	//Helper function to remove a client with a specific clientId
 	bool removeClient(int idToRemove);
 
-	Client getClient(int clientId);
+	Client* getClient(int clientId);
 
 	uint8_t getClientVectorIndex(Client client) const;
 

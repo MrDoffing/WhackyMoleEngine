@@ -27,7 +27,16 @@ void Server::handlePackage(ClientToServerMessage csm)
 			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
 			int iLobby = std::stoi(lobbyNrStr);
 
-			joinLobby(getClient(csm.clientId), iLobby);
+			Client* clientPtr = getClient(csm.clientId);
+
+			if (clientPtr != nullptr)
+			{
+				joinLobby(*clientPtr, iLobby);
+			}
+			else
+			{
+				std::cout << "Error finding client in handlePackage" << std::endl;
+			}
 		}
 		else if (tempStr.substr(0, 12) == "/getLobbyList")
 		{
@@ -149,7 +158,17 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 	packet << str.c_str();
 	sf::Socket::Status status;
 
-	status = getClient(iClient).cSocket->send(packet);
+	Client* clientPtr = getClient(iClient);
+
+	if (clientPtr != nullptr)
+	{
+		status = clientPtr->cSocket->send(packet);
+	}
+	else
+	{
+		std::cout << "Error finding client in sendString()" << std::endl;
+	}
+
 
 	if (status != sf::Socket::Status::Done)
 	{
@@ -173,16 +192,16 @@ bool Server::removeClient(int idToRemove)
 	return removed;
 }
 
-Client Server::getClient(int clientId)
+Client* Server::getClient(int clientId)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
 		if (m_clients.at(i).clientId == clientId)
 		{
-			return m_clients.at(i);
+			return &m_clients.at(i);
 		}
 	}
-	return Client();
+	return nullptr;
 }
 
 uint8_t Server::getClientVectorIndex(Client client) const
@@ -419,7 +438,7 @@ void Server::receiveMessage(Client client)
 		case sf::Socket::Disconnected:
 			std::cout << "Client " << client.clientId << " disconnected" << std::endl;
 			client.cSocket->disconnect();
-			if(!removeClient(client.clientId))
+			if (!removeClient(client.clientId))
 			{
 				std::cout << "Error removing client " << client.clientId << " client not found" << std::endl;
 			}

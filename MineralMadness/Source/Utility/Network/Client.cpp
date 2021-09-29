@@ -108,6 +108,7 @@ sf::Socket::Status Client::sendString(std::string str)
 	case sf::Socket::Disconnected:
 		std::cout << "Error disconnected from server" << std::endl;
 		m_socket.disconnect();
+		m_connected = false;
 		break;
 	case sf::Socket::Error:
 		std::cout << "Error sending packet to server" << std::endl;
@@ -211,6 +212,7 @@ sf::Socket::Status Client::SendArray(std::string str)
 	case sf::Socket::Disconnected:
 		std::cout << "Error disconnected from server" << std::endl;
 		m_socket.disconnect();
+		m_connected = false;
 		break;
 	case sf::Socket::Error:
 		std::cout << "Error sending packet to server" << std::endl;
