@@ -3,6 +3,7 @@
 
 Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text, float textPadding) noexcept
 {
+	this->m_clicked = false;
 	this->m_position = buttonPosition;
 	this->m_textPadding = textPadding;
 
@@ -42,7 +43,27 @@ bool Button::checkMouseHover()
 
 bool Button::checkMouseClick()
 {
-	return IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover();
+	// Player clicked the button once and now released it,
+	// Player has clicked the button
+	if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && checkMouseHover() && m_clicked)
+	{
+		m_clicked = false;
+		return true;
+	}
+	// Player clicked the button put released it somewhere else,
+	// Player did not push the button
+	else if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && !checkMouseHover())
+	{
+		m_clicked = false;
+	}
+	// Player is only holding down the button,
+	// That does not mean they have clicked on it
+	else if (IO::get()->mouseDown(IO::MouseButton::LEFT) && checkMouseHover())
+	{
+		m_clicked = true;
+	}
+
+	return false;
 }
 
 void Button::changeBaseColor(UINT32 ButtonHexColor, float ButtonOpacity, UINT32 TextHexColor, float TextOpacity)
@@ -103,17 +124,20 @@ void Button::update()
 void Button::render()
 {
 	// If clicked
-	if (checkMouseClick()) {
+	if (this->m_clicked)
+	{
 		this->updateBrush(m_buttonClickColor, m_buttonClickOpacity);
 		this->m_text->changeColor(m_textClickColor, m_textClickOpacity);
 	}
 	// If hover
-	else if (checkMouseHover()) {
+	else if (checkMouseHover()) 
+	{
 		this->updateBrush(m_buttonHoverColor, m_buttonHoverOpacity);
 		this->m_text->changeColor(m_textHoverColor, m_textHoverOpacity);
 	}
 	// Otherwise base color
-	else {
+	else 
+	{
 		this->updateBrush(m_buttonBaseColor, m_buttonBaseOpacity);
 		this->m_text->changeColor(m_textBaseColor, m_textBaseOpacity);
 	}

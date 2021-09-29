@@ -17,6 +17,7 @@ private:
 	D2D1_RECT_F m_position;
 	float m_textPadding;
 	std::unique_ptr<Text> m_text;
+	bool m_clicked;
 
 	UINT32 m_buttonBaseColor;
 	float m_buttonBaseOpacity;
