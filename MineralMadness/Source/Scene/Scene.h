@@ -4,6 +4,7 @@
 #include "MarchingCubeHandler.h"
 #include <GameObject.h>
 #include "Light.h"
+#include "../PlayerClient/PlayerClient.h"
 
 class Scene
 {
@@ -11,6 +12,7 @@ public:
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
 	GameObject m_obj;
+	PlayerClient m_player;
 
 	// super important
 	struct Slicer
