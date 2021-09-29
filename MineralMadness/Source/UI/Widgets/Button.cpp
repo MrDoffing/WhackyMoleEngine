@@ -124,17 +124,20 @@ void Button::update()
 void Button::render()
 {
 	// If clicked
-	if (this->m_clicked) {
+	if (this->m_clicked)
+	{
 		this->updateBrush(m_buttonClickColor, m_buttonClickOpacity);
 		this->m_text->changeColor(m_textClickColor, m_textClickOpacity);
 	}
 	// If hover
-	else if (checkMouseHover()) {
+	else if (checkMouseHover()) 
+	{
 		this->updateBrush(m_buttonHoverColor, m_buttonHoverOpacity);
 		this->m_text->changeColor(m_textHoverColor, m_textHoverOpacity);
 	}
 	// Otherwise base color
-	else {
+	else 
+	{
 		this->updateBrush(m_buttonBaseColor, m_buttonBaseOpacity);
 		this->m_text->changeColor(m_textBaseColor, m_textBaseOpacity);
 	}
