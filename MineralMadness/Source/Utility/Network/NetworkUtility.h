@@ -107,8 +107,8 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 }
 
 //Operator for ClientToServerMessage
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) { return packet << csm.iLobby << csm.clientId << csm.info << csm.chatMessage << csm.input << csm.rotation << csm.position; }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) { return packet >> csm.iLobby >> csm.clientId >> csm.info >> csm.chatMessage >> csm.input >> csm.rotation >> csm.position; }
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) { return packet << csm.iLobby << csm.clientId << csm.info << csm.chatMessage << csm.rotation << csm.position; }
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) { return packet >> csm.iLobby >> csm.clientId >> csm.info >> csm.chatMessage >> csm.rotation >> csm.position; }
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) { packet << bm.bombId << bm.positions << bm.directions; return packet; }
