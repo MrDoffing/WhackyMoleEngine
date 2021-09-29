@@ -10,6 +10,7 @@ Client* Client::getInstance()
 
 void Client::handlePackages()
 {
+	std::cout << "handlePackages()" << std::endl;
 	while (receivedPackets.size())
 	{
 		sf::Packet incomingPacket = receivedPackets.front();
