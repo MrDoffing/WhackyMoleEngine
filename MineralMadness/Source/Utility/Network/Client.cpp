@@ -18,8 +18,8 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
-		//if(ss.playerData.size() > 0)
-			//ErrorLogger::logFloat3("Float3: ", ss.playerData.at(0).positions);
+		if(ss.playerData.size() > 0)
+			ErrorLogger::logFloat3("Float3: ", ss.playerData.at(0).positions);
 
 		std::cout << ss.chatMessage << std::endl;
 
