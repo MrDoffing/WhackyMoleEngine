@@ -18,7 +18,7 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
-		if(ss.playerData.size() > 0)
+		if (ss.playerData.size() > 0)
 			ErrorLogger::logFloat3("Float3: ", ss.playerData.at(0).positions);
 
 		//Handle the incoming package
@@ -160,51 +160,35 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 
 bool Client::attemptConnection()
 {
-	m_connectionMutex.lock();
-	if (m_attemptingConnection)
-	{
-		//We are already attempting a connection
-		m_connectionMutex.unlock();
-		return false;
-	}
-	else
-	{
-		//Attempt connection
-		m_attemptingConnection = true;
-		m_connectionMutex.unlock();
+	//Attempt connection
 
-		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
-		switch (status)
-		{
-		case sf::Socket::Done:
-			m_connected = true;
-			m_socket.setBlocking(false);
-			std::cout << "Connected to server" << std::endl;
-			m_chatText.append("Connected to server\n");
-			return true;
-			break;
-		case sf::Socket::NotReady:
-			m_attemptingConnection = false;
-			break;
-		case sf::Socket::Partial:
-			std::cout << "Only partial connection to server: " << std::endl;
-			m_attemptingConnection = false;
-			m_socket.disconnect();
-			break;
-		case sf::Socket::Disconnected:
-			std::cout << "Disconnected while connecting to server: " << std::endl;
-			m_attemptingConnection = false;
-			m_socket.disconnect();
-			break;
-		case sf::Socket::Error:
-			std::cout << "Error connecting to server: " << std::endl;
-			m_attemptingConnection = false;
-			m_socket.disconnect();
-			break;
-		default:
-			break;
-		}
+	m_socket.setBlocking(true);
+	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
+	switch (status)
+	{
+	case sf::Socket::Done:
+		m_connected = true;
+		m_socket.setBlocking(false);
+		std::cout << "Connected to server" << std::endl;
+		m_chatText.append("Connected to server\n");
+		return true;
+		break;
+	case sf::Socket::NotReady:
+		break;
+	case sf::Socket::Partial:
+		std::cout << "Only partial connection to server: " << std::endl;
+		m_socket.disconnect();
+		break;
+	case sf::Socket::Disconnected:
+		std::cout << "Disconnected while connecting to server: " << std::endl;
+		m_socket.disconnect();
+		break;
+	case sf::Socket::Error:
+		std::cout << "Error connecting to server: " << std::endl;
+		m_socket.disconnect();
+		break;
+	default:
+		break;
 	}
 	return false;
 }
@@ -311,21 +295,27 @@ Client::~Client()
 
 void Client::run()
 {
-	//ThreadPool* tp = ThreadPool::getInstance();
-
-	if (!m_connected)
+	m_workMutex.lock();
+	if (!m_working)
 	{
-		m_connected = attemptConnection();
+		m_working = true;
+		m_workMutex.unlock();
+
+		if (!m_connected)
+		{
+			m_connected = attemptConnection();
+		}
+		if (m_connected) //Dont else this as the two if statements can happen simultaneously
+		{
+			receivePackage();
+
+			handlePackages();
+		}
+		m_working = false;
 	}
-	if (m_connected) //Dont else this as the two if statements can happen simultaneously
+	else
 	{
-		//tp->queue([this] {
-		receivePackage();
-		//});
-
-		//tp->queue([this] {
-		handlePackages();
-		//	});
+		m_workMutex.unlock();
 	}
 }
 

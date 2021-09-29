@@ -8,7 +8,11 @@ private:
 	sf::TcpSocket m_socket;
 
 	//Are we connected to a server?
-	bool m_connected;
+	std::atomic_bool m_connected = false;
+
+	//Only one thread should work with network at any given time
+	std::atomic_bool m_working = false;
+	std::mutex m_workMutex;
 
 	//Client ID
 	int m_clientId = NULL;
@@ -21,10 +25,6 @@ private:
 
 	//chat window text
 	std::string m_chatText;
-
-	//Initial connection
-	std::atomic_bool m_attemptingConnection = false;
-	std::mutex m_connectionMutex;
 
 	//Handle the incoming package
 	void handlePackages();
