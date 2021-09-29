@@ -37,24 +37,14 @@ void Lobby::sendSnapShot()
 
 	//Send the snapshot to every player
 	sf::Packet packet;
-
-
 	SnapShot ss;
 	ss.chatMessage = chatString;
 
-	PlayerData pd;
-	pd.playerId = 1;
-	pd.positions = float3(1, 2, 3);
-	pd.directions = float3(1, 2, 3);
-	pd.score = 50;
-	pd.health = 10;
-	ss.playerData.push_back(pd);
-
 	if (packet << ss && chatString.size())//packet << chatString && chatString.size())
 	{
+		sf::Socket::Status status;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			sf::Socket::Status status;
 			status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
 			switch (status)
 			{

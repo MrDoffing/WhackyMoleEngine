@@ -77,52 +77,6 @@ void Client::receivePackage()
 	}
 }
 
-sf::Socket::Status Client::sendString(std::string str)
-{
-	if (!str.size())
-	{
-		return sf::Socket::Status::Error;
-	}
-	sf::Packet packet;
-	sf::Socket::Status status;
-	ChatMessage chatMsg;
-	chatMsg.timeStamp = convertNowToString();
-	chatMsg.stringMsg = str;
-
-	ClientToServerMessage csm;
-	csm.iLobby = m_lobbyId;
-	csm.chatMessage = chatMsg;
-	csm.clientId = m_clientId;
-
-	packet << csm;
-
-	status = m_socket.send(packet);
-
-	switch (status)
-	{
-	case sf::Socket::Done:
-		std::cout << "Packet sent!" << std::endl;
-		break;
-	case sf::Socket::NotReady:
-		std::cout << "Error while sending packet, Not ready" << std::endl;
-		break;
-	case sf::Socket::Partial:
-		std::cout << "Error packet sent partially" << std::endl;
-		break;
-	case sf::Socket::Disconnected:
-		std::cout << "Error disconnected from server" << std::endl;
-		resetClientInfo();
-		break;
-	case sf::Socket::Error:
-		std::cout << "Error sending packet to server" << std::endl;
-		break;
-	default:
-		std::cout << "Unhandled error while sending string" << std::endl;
-		break;
-	}
-	return status;
-}
-
 sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 {
 	sf::Packet packet;
@@ -159,8 +113,6 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 
 bool Client::attemptConnection()
 {
-	//Attempt connection
-
 	m_socket.setBlocking(true);
 	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
 	switch (status)
@@ -192,57 +144,6 @@ bool Client::attemptConnection()
 	return false;
 }
 
-sf::Socket::Status Client::SendArray(std::string str)
-{
-	std::vector<ClientToServerMessage> arrayMsg;
-
-	if (!str.size())
-	{
-		return sf::Socket::Status::Error;
-	}
-	sf::Packet packet;
-	sf::Socket::Status status;
-	ChatMessage chatMsg;
-	chatMsg.timeStamp = convertNowToString();
-	chatMsg.stringMsg = str;
-
-	ClientToServerMessage csm;
-	csm.iLobby = m_lobbyId;
-	csm.chatMessage = chatMsg;
-	csm.clientId = m_clientId;
-
-
-	arrayMsg.push_back(csm);
-
-	packet << arrayMsg;
-
-	status = m_socket.send(packet);
-
-	switch (status)
-	{
-	case sf::Socket::Done:
-		std::cout << "Packet sent!" << std::endl;
-		break;
-	case sf::Socket::NotReady:
-		std::cout << "Error while sending packet, Not ready" << std::endl;
-		break;
-	case sf::Socket::Partial:
-		std::cout << "Error packet sent partially" << std::endl;
-		break;
-	case sf::Socket::Disconnected:
-		std::cout << "Error disconnected from server" << std::endl;
-		resetClientInfo();
-		break;
-	case sf::Socket::Error:
-		std::cout << "Error sending packet to server" << std::endl;
-		break;
-	default:
-		std::cout << "Unhandled error while sending string" << std::endl;
-		break;
-	}
-	return status;
-}
-
 void Client::imguiProperties()
 {
 	static std::string inputStr = "";
@@ -265,8 +166,7 @@ void Client::imguiProperties()
 			csm.clientId = m_clientId;
 
 			sendClientToServer(csm);
-			//sendString(inputStr);
-			//SendArray(inputStr);
+
 			inputStr.clear();
 		}
 	}

@@ -35,17 +35,11 @@ private:
 	//Receive something from the server
 	void receivePackage();
 
-	//Helper function for sending a String to the server
-	sf::Socket::Status sendString(std::string str);
-
+	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
 
 	//Attempt connection to the server
 	bool attemptConnection();
-
-
-	//Helper function for sending a Arrays to the server
-	sf::Socket::Status SendArray(std::string str);
 
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();

@@ -155,26 +155,22 @@ void Server::ping(unsigned int clientIndex)
 
 sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
 {
-	sf::Packet packet;
-	//packet << str.c_str();
-	sf::Socket::Status status = sf::Socket::Status::Error;
-
-	Client* clientPtr = getClient(iClient);
-
 	SnapShot ss;
-	ss.chatMessage = str.c_str();
-
-	packet << ss;
+	sf::Packet packet;
+	sf::Socket::Status status = sf::Socket::Status::Error;
+	Client* clientPtr = getClient(iClient);
 
 	if (clientPtr != nullptr)
 	{
+		ss.chatMessage = str.c_str();
+		packet << ss;
+
 		status = clientPtr->cSocket->send(packet);
 	}
 	else
 	{
 		std::cout << "Error finding client in sendString()" << std::endl;
 	}
-
 
 	if (status != sf::Socket::Status::Done)
 	{
@@ -341,64 +337,6 @@ void Server::acceptClient()
 			}
 		});
 }
-
-//void Server::receiveMessages()
-//{
-//	while (m_alive)
-//	{
-//		for (size_t i = 0; i < m_clients.size(); i++)
-//		{
-//			{
-//				//Receive the packet
-//				sf::Packet incomingPacket;
-//				ClientToServerMessage csm;
-//				sf::Socket::Status status = m_clients.at(i).cSocket->receive(incomingPacket);
-//
-//				switch (status)
-//				{
-//				case sf::Socket::Done:
-//					std::cout << "Received packet!" << std::endl;
-//					//Peek and push to correct lobby
-//					incomingPacket >> csm;
-//
-//					if (csm.iLobby == UINT8_MAX)
-//					{
-//						m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
-//					}
-//					else
-//					{
-//						for (size_t i = 0; i < m_lobbys.size(); i++)
-//						{
-//							if (m_lobbys.at(i)->GetID() == csm.iLobby)
-//							{
-//								m_lobbys.at(i)->pushBackPacket(csm);
-//								break;
-//							}
-//						}
-//					}
-//					break;
-//				case sf::Socket::NotReady:
-//					//std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
-//					break;
-//				case sf::Socket::Partial:
-//					std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
-//					break;
-//				case sf::Socket::Disconnected:
-//					std::cout << "Client " << i << " disconnected" << std::endl;
-//					m_clients.at(i).cSocket->disconnect();
-//					m_clients.erase(m_clients.begin() + i);
-//					break;
-//				case sf::Socket::Error:
-//					std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
-//					break;
-//				default:
-//					std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
-//					break;
-//				}
-//			}
-//		}
-//	}
-//}
 
 void Server::receiveMessage(Client client)
 {
