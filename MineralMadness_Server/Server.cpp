@@ -287,7 +287,11 @@ void Server::acceptClient()
 			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
 			Client client;
+			
 			std::string clientInfo = "Client ID: ";
+
+			SnapShot ss;
+
 			sf::Packet packet;
 			switch (acceptingStatus)
 			{
@@ -304,7 +308,8 @@ void Server::acceptClient()
 
 				//Send the client Id to the client, is there a better way to know who is sending it?
 				clientInfo.append(std::to_string(client.clientId));
-				packet << clientInfo;
+				ss.chatMessage = clientInfo;
+				packet << ss;
 				client.cSocket->send(packet);
 
 				//Output
