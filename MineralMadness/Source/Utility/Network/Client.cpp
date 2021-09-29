@@ -61,7 +61,7 @@ void Client::receivePackage()
 		switch (status)
 		{
 		case sf::Socket::Done:
-			std::cout << "Packet received" << std::endl;
+			//std::cout << "Packet received" << std::endl;
 			receivedPackets.push_back(packet);
 			break;
 		case sf::Socket::NotReady:
