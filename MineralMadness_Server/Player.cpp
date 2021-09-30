@@ -78,7 +78,6 @@ void Player::SetPos(float3 pos)
 {
 	m_pos = pos;
 }
-}
 
 void Player::setPing(double ping)
 {
