@@ -26,11 +26,11 @@ void Client::handlePackages()
 			{
 				ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
 
-				if(ss.playerData.at(i).playerId != m_clientId)
+				if (ss.playerData.at(i).playerId != m_clientId)
 					m_positions.push_back(ss.playerData.at(i).positions);
 			}
 		}
-			
+
 
 		std::cout << ss.chatMessage << std::endl;
 
@@ -45,7 +45,7 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else if(ss.chatMessage.size() > 0)
+		else if (ss.chatMessage.size() > 0)
 		{
 			m_chatText.append(ss.chatMessage);
 		}
@@ -87,6 +87,53 @@ void Client::receivePackage()
 	}
 }
 
+void Client::receivePackageForMultithreaded()
+{
+	sf::Packet packet;
+	while (m_runThread)
+	{
+		if (m_connected)
+		{
+			sf::Socket::Status status = m_socket.receive(packet);
+
+			switch (status)
+			{
+			case sf::Socket::Done:
+				//std::cout << "Packet received" << std::endl;
+				receivedPackets.push_back(packet);
+				break;
+			case sf::Socket::NotReady:
+				//std::cout << "Packet receiving error: Not ready" << std::endl;
+				break;
+			case sf::Socket::Partial:
+				std::cout << "Packet receiving error: Partial" << std::endl;
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "Packet receiving error: Disconnected" << std::endl;
+				resetClientInfo();
+				break;
+			case sf::Socket::Error:
+				std::cout << "Packet receiving error: Error" << std::endl;
+				break;
+			default:
+				std::cout << "Unhandled packet" << std::endl;
+				break;
+			}
+		}
+		else
+		{
+			//Yield();
+			Sleep(1);
+		}
+	}
+}
+
+void Client::startReceivingThread()
+{
+	m_runThread = true;
+	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+}
+
 void Client::streamPosition()
 {
 	if (m_lobbyId != UINT8_MAX)
@@ -100,7 +147,7 @@ void Client::streamPosition()
 		csm.clientId = m_clientId;
 
 		csm.info = 2;
-		
+
 		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
 
 		sendClientToServer(csm);
@@ -217,6 +264,7 @@ void Client::initialize()
 
 void Client::resetClientInfo()
 {
+	m_runThread = false;
 	m_socket.disconnect();
 	m_connected = false;
 	m_clientId = NULL;
@@ -233,7 +281,11 @@ Client::Client()
 
 Client::~Client()
 {
+	m_runThread = false;
 	m_socket.disconnect();
+	m_connected = false;
+	m_receivePacketThread->join();
+	delete m_receivePacketThread;
 }
 
 void Client::run()
@@ -246,11 +298,19 @@ void Client::run()
 
 		if (!m_connected)
 		{
+			if (m_receivePacketThread != nullptr) 
+			{
+				m_receivePacketThread->join();
+				delete m_receivePacketThread;
+			}
 			m_connected = attemptConnection();
+			if (m_connected)
+			{
+				startReceivingThread();
+			}
 		}
 		if (m_connected) //Dont else this as the two if statements can happen simultaneously
 		{
-			receivePackage();
 
 			handlePackages();
 

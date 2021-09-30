@@ -26,11 +26,20 @@ private:
 	//chat window text
 	std::string m_chatText;
 
+	//Thread that receives packages
+	std::thread* m_receivePacketThread;
+
+	bool m_runThread = false;
+
 	//Handle the incoming package
 	void handlePackages();
 
 	//Receive something from the server
 	void receivePackage();
+	void receivePackageForMultithreaded();
+
+	//Start receiving packages
+	void startReceivingThread();
 
 	//Send cam position to the server
 	void streamPosition();
