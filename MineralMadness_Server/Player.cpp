@@ -81,12 +81,17 @@ void Player::SetPos(float3 pos)
 
 void Player::setPing(double ping)
 {
+	m_waitingForPingResponse = false;
 	m_ping = ping;
 }
 
 void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime)
 {
-	m_sendTime = sendTime;
+	if (!m_waitingForPingResponse)
+	{
+		m_sendTime = sendTime;
+		m_waitingForPingResponse = true;
+	}
 }
 
 double Player::getPing() const

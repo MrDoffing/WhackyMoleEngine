@@ -21,6 +21,7 @@ private:
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_ping = 0.0;
+	bool m_waitingForPingResponse = false;
 
 	std::shared_ptr<Transform> m_transform;
 

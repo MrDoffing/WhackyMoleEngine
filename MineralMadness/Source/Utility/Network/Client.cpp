@@ -23,6 +23,7 @@ void Client::handlePackages()
 		if (ss.playerData.size() > 0)
 		{
 			m_positions.clear();
+			
 			for (int i = 0; i < ss.playerData.size(); i++)
 			{
 				//print positions of all players
@@ -47,6 +48,20 @@ void Client::handlePackages()
 			csm.iLobby = m_lobbyId;
 			csm.clientId = m_clientId;
 			sendClientToServer(csm);
+
+			if (ss.playerData.size() > 0)
+			{
+				m_playersInfoString.clear();
+				for (int i = 0; i < ss.playerData.size(); i++)
+				{
+					std::string tempString = "Player ";
+					tempString.append(std::to_string(ss.playerData.at(i).playerId));
+					tempString.append(" (");
+					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
+					tempString.append("ms)");
+					m_playersInfoString.push_back(tempString);
+				}
+			}
 		}
 
 		//Handle the incoming package
@@ -271,6 +286,16 @@ void Client::imguiProperties()
 		}
 	}
 	ImGui::End();
+
+	if (ImGui::Begin("Lobby list"))
+	{
+
+		for (int i = 0; i < m_playersInfoString.size(); i++)
+		{
+			ImGui::BulletText(m_playersInfoString.at(i).c_str());
+		}
+	}
+	ImGui::End();
 }
 
 void Client::initialize()
@@ -349,7 +374,7 @@ void Client::run()
 	}
 }
 
-std::vector<float3> Client::GetPositions()
+std::vector<float3> Client::GetPositions() const
 {
 	return m_positions;
 }
