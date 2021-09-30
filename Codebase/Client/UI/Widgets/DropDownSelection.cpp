@@ -60,29 +60,29 @@ bool DropDownSelection::checkMouseClick()
 
 void DropDownSelection::changeBaseColor(UINT32 dropDownHexColor, float dropDownOpacity, UINT32 TextHexColor, float TextOpacity)
 {
-	m_selectedDropDownOption.get()->changeBaseColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
+	//m_selectedDropDownOption.get()->changeBaseColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
 	for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 	{
-		m_dropDownOptions[i].get()->changeBaseColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
+		//m_dropDownOptions[i].get()->changeBaseColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
 	}
 	m_text.get()->changeColor(TextHexColor, TextOpacity);
 }
 
 void DropDownSelection::changeHoverColor(UINT32 dropDownHexColor, float dropDownOpacity, UINT32 TextHexColor, float TextOpacity)
 {
-	m_selectedDropDownOption.get()->changeHoverColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
+	//m_selectedDropDownOption.get()->changeHoverColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
 	for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 	{
-		m_dropDownOptions[i].get()->changeHoverColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
+		//m_dropDownOptions[i].get()->changeHoverColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
 	}
 }
 
 void DropDownSelection::changeClickColor(UINT32 dropDownHexColor, float dropDownOpacity, UINT32 TextHexColor, float TextOpacity)
 {
-	m_selectedDropDownOption.get()->changeClickColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
+	//m_selectedDropDownOption.get()->changeClickColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
 	for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 	{
-		m_dropDownOptions[i].get()->changeClickColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
+		//m_dropDownOptions[i].get()->changeClickColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
 	}
 }
 

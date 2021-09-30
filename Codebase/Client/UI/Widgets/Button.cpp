@@ -16,20 +16,19 @@ Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstri
 		text)
 	);
 
-	this->m_buttonBaseColor = 0xcc0000;
-	this->m_buttonBaseOpacity = 1.0f;
-	this->m_textBaseColor = 0xffffff;
-	this->m_textBaseOpacity = 1.0f;
+	this->m_dropShadow = 3.0f;
+	this->m_textShadow = std::unique_ptr<Text>(new Text(D2D1::RectF(
+		m_position.left + m_textPadding + this->m_dropShadow,
+		m_position.top + m_textPadding + this->m_dropShadow,
+		m_position.right - m_textPadding + this->m_dropShadow,
+		m_position.bottom - m_textPadding + this->m_dropShadow),
+		format,
+		text)
+		);
 
-	this->m_buttonHoverColor = 0xcc0000;
-	this->m_buttonHoverOpacity = 0.5f;
-	this->m_textHoverColor = 0xffffff;
-	this->m_textHoverOpacity = 1.0f;
-
-	this->m_buttonClickColor = 0x3366ff;
-	this->m_buttonClickOpacity = 1.0f;
-	this->m_textClickColor = 0xffffff;
-	this->m_textClickOpacity = 1.0f;
+	this->m_buttonColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xcc0000, 1.0f), Color(0xcc0000, 0.5f), Color(0x3366ff, 0.5f)));
+	this->m_textColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xffffff, 1.0f)));
+	this->m_textShadowColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 0.5f)));
 }
 
 bool Button::checkMouseHover()
@@ -66,28 +65,25 @@ bool Button::checkMouseClick()
 	return false;
 }
 
-void Button::changeBaseColor(UINT32 ButtonHexColor, float ButtonOpacity, UINT32 TextHexColor, float TextOpacity)
+void Button::changeButtonColor(Color baseColor, Color hoverColor, Color clickColor)
 {
-	this->m_buttonBaseColor = ButtonHexColor;
-	this->m_buttonBaseOpacity = ButtonOpacity;
-	this->m_textBaseColor = TextHexColor;
-	this->m_textBaseOpacity = TextOpacity;
+	this->m_buttonColor->setBaseColor(baseColor);
+	this->m_buttonColor->setHoverColor(hoverColor);
+	this->m_buttonColor->setClickColor(clickColor);
 }
 
-void Button::changeHoverColor(UINT32 ButtonHexColor, float ButtonOpacity, UINT32 TextHexColor, float TextOpacity)
+void Button::changeTextColor(Color baseColor, Color hoverColor, Color clickColor)
 {
-	this->m_buttonHoverColor = ButtonHexColor;
-	this->m_buttonHoverOpacity = ButtonOpacity;
-	this->m_textHoverColor = TextHexColor;
-	this->m_textHoverOpacity = TextOpacity;
+	this->m_textColor->setBaseColor(baseColor);
+	this->m_textColor->setHoverColor(hoverColor);
+	this->m_textColor->setClickColor(clickColor);
 }
 
-void Button::changeClickColor(UINT32 ButtonHexColor, float ButtonOpacity, UINT32 TextHexColor, float TextOpacity)
+void Button::changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor)
 {
-	this->m_buttonClickColor = ButtonHexColor;
-	this->m_buttonClickOpacity = ButtonOpacity;
-	this->m_textClickColor = TextHexColor;
-	this->m_textClickOpacity = TextOpacity;
+	this->m_textShadowColor->setBaseColor(baseColor);
+	this->m_textShadowColor->setHoverColor(hoverColor);
+	this->m_textShadowColor->setClickColor(clickColor);
 }
 
 void Button::changeTextFormat(IDWriteTextFormat* format)
@@ -126,22 +122,26 @@ void Button::render()
 	// If clicked
 	if (this->m_clicked)
 	{
-		this->updateBrush(m_buttonClickColor, m_buttonClickOpacity);
-		this->m_text->changeColor(m_textClickColor, m_textClickOpacity);
+		this->updateBrush(m_buttonColor->getClickColor().m_color, m_buttonColor->getClickColor().m_opacity);
+		this->m_text->changeColor(m_textColor->getClickColor().m_color, m_textColor->getClickColor().m_opacity);
+		this->m_textShadow->changeColor(m_textShadowColor->getClickColor().m_color, m_textShadowColor->getClickColor().m_opacity);
 	}
 	// If hover
 	else if (checkMouseHover()) 
 	{
-		this->updateBrush(m_buttonHoverColor, m_buttonHoverOpacity);
-		this->m_text->changeColor(m_textHoverColor, m_textHoverOpacity);
+		this->updateBrush(m_buttonColor->getHoverColor().m_color, m_buttonColor->getHoverColor().m_opacity);
+		this->m_text->changeColor(m_textColor->getHoverColor().m_color, m_textColor->getHoverColor().m_opacity);
+		this->m_textShadow->changeColor(m_textShadowColor->getHoverColor().m_color, m_textShadowColor->getHoverColor().m_opacity);
 	}
 	// Otherwise base color
 	else 
 	{
-		this->updateBrush(m_buttonBaseColor, m_buttonBaseOpacity);
-		this->m_text->changeColor(m_textBaseColor, m_textBaseOpacity);
+		this->updateBrush(m_buttonColor->getBaseColor().m_color, m_buttonColor->getBaseColor().m_opacity);
+		this->m_text->changeColor(m_textColor->getBaseColor().m_color, m_textColor->getBaseColor().m_opacity);
+		this->m_textShadow->changeColor(m_textShadowColor->getBaseColor().m_color, m_textShadowColor->getBaseColor().m_opacity);
 	}
 	// Render based on the set colors
 	Graphics::getInstance()->get2DRenderTarget()->FillRectangle(m_position, m_brush.Get());
+	this->m_textShadow->render();
 	this->m_text->render();
 }
