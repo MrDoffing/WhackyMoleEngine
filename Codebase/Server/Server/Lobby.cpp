@@ -51,7 +51,7 @@ void Lobby::handlePackages()
 		{
 			receivePing(csm.clientId);
 		}
-		else if (tempStr.substr(0, 8) == "/setName")
+		else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
 		{
 			std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
 			GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
