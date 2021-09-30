@@ -106,14 +106,14 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_textedit.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_truetype.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Bomb.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Lobby.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Mineral.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Player.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Terrain.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Transform.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Mineral.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Player.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Terrain.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Transform.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.cpp">
@@ -235,13 +235,13 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Bomb.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Lobby.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Mineral.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Player.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Terrain.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Transform.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Game.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Mineral.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Player.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Terrain.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Transform.cpp" />
   </ItemGroup>
 </Project>
