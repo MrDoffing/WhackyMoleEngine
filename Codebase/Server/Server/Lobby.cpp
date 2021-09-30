@@ -45,9 +45,16 @@ void Lobby::handlePackages()
 			m_chatMessages.push_back(csm.chatMessage);
 		}
 
-		if (csm.chatMessage.stringMsg.substr(0, 8) == "/retPing")
+		std::string tempStr = csm.chatMessage.stringMsg;
+
+		if (tempStr.substr(0, 8) == "/retPing")
 		{
 			receivePing(csm.clientId);
+		}
+		else if (tempStr.substr(0, 8) == "/setName")
+		{
+			std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
+			GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
 		}
 
 
@@ -85,6 +92,7 @@ void Lobby::sendSnapShot()
 		pd.playerId = m_lobbyPlayers->at(i)->GetId();
 		pd.positions = m_lobbyPlayers->at(i)->GetPos();
 		pd.directions = float3(1, 2, 3);
+		pd.playerName = m_lobbyPlayers->at(i)->GetName();
 		pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 		ss.playerData.push_back(pd);
 		ss.nrPlayerData++;

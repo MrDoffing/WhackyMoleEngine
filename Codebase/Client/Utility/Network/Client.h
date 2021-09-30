@@ -4,12 +4,6 @@ class Client {
 private:
 	static Client m_this;
 
-	struct PlayerInfo
-	{
-		int playerId = 0;
-		double playerPing = 0;
-	};
-
 	//Private stuff
 	sf::TcpSocket m_socket;
 
