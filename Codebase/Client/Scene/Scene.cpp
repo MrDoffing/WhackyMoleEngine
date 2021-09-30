@@ -15,14 +15,15 @@ Scene::Scene()
 	m_obj.setScale(0.001f);
 	m_obj.load("Dumbell.fbx");
 
-	int size = 64;
-	m_mc.generateData_cheese(size, size, size);
+	m_player.move(float3(0.f, 0.f, 0.2f));
+	m_player.setScale(0.25f);
+	m_player.load("sphere.fbx");
+
+	int size = 250;
+	m_mc.generateData_testCave(size, size, size);
 	m_mc.initCubes();
 	m_mc.runAllMarchingCubes();
-
-	m_mc.destroySphere(float3(0, 0, 0), 10);
-	m_mc.runQueuedMarchingCubes();
-
+	m_mc.setScale(5);
 	m_mc.move(float3(-0.3f, 0, 1));
 
 	m_lights.resize(100);

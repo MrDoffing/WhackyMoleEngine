@@ -18,6 +18,12 @@ void SceneManager::update(double dt)
 		camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
 		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
+
+		//Player movment - Player model moves after camera atm
+		float3 camPos = camera.getPosition();
+		m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));
+	
+
 		// Rotation (delta time should not be applied here)
 		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 		float3 rotation = camera.getRotation();
@@ -25,6 +31,8 @@ void SceneManager::update(double dt)
 		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setRotation(rotation);
+		//Rotate player with the camera
+		m_scene.m_player.setRotation(rotation);
 
 
 		// Death laser
@@ -80,6 +88,7 @@ void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
+	m_scene.m_player.draw();
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{

@@ -12,8 +12,6 @@ IO* IO::get()
 
 bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 {
-
-
 	bool handled = true;
 	switch (message)
 	{
@@ -322,12 +320,12 @@ IO::IO()
 }
 
 bool IO::imguiBlockMouse() {
-	if (!Graphics::getInstance()->IsImGuiInitilized())
+	if (Graphics::getInstance()->IsImGuiInitilized())
 		return false;
 	return ImGui::GetIO().WantCaptureMouse;
 }
 bool IO::imguiBlockKeyboard() {
-	if (!Graphics::getInstance()->IsImGuiInitilized())
+	if (Graphics::getInstance()->IsImGuiInitilized())
 		return false;
 	return ImGui::GetIO().WantCaptureKeyboard;
 }

@@ -18,7 +18,7 @@ void StartUIState::init()
 	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"BACK", 10.0f));
 	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(275.0f, 275.0f, 300.0f, 300.0f), m_textFormat->GetFormat(), L"Checkbox 1", 200.0f));
 	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(550.0f, 275.0f, 575.0f, 300.0f), m_textFormat->GetFormat(), L"Checkbox 2", 200.0f));
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(300.0f, 400.0f, 500.0f, 415.0f), m_textFormat->GetFormat(), m_formatSliderExample->GetFormat(), L"SLIDER", 200.0f));
+	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(300.0f, 400.0f, 500.0f, 415.0f), m_textFormat->GetFormat(), m_formatSliderExample->GetFormat(), L"SLIDER", 50.0f, 150.0f, 200.0f));
 	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(D2D1::RectF(400.0f, 450.0f, 600.0f, 480.0f), m_textFormat->GetFormat(), m_formatSliderExample->GetFormat(), L"DROP DOWN", L"100"));
 	m_dropDownExample->addDropDownOption(L"200", m_formatSliderExample->GetFormat());
 	m_dropDownExample->addDropDownOption(L"300", m_formatSliderExample->GetFormat());
@@ -47,8 +47,24 @@ void StartUIState::update(double dt)
 
 	if (m_backButton->checkMouseClick())
 	{
+		// Button was clicked!
+		// Do an event here (in this case pop)
 		pop_one(false);
 	}
+
+	if (m_sliderExample->checkMouseHold()) 
+	{
+		// Player released the slider and made a decision
+		// fetch slider value and send event
+		// m_sliderExample->getSliderValue();
+	}
+
+	if (m_dropDownExample->checkMouseClick())
+	{
+		// Player clicked on one of the drop down options
+		// Fetch current selected values and send event
+	}
+
 }
 
 void StartUIState::draw()

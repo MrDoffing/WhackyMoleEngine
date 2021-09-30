@@ -3,6 +3,11 @@
 
 int main()
 {
+	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+
+	// random seed
+	srand((unsigned int)time(NULL));
+
 	std::cout << "Server initializing..." << std::endl;
 
 	std::shared_ptr<Server> m_server(new Server);

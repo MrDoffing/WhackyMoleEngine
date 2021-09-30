@@ -2,11 +2,23 @@
 
 class Client {
 private:
+	static Client m_this;
+
+	struct PlayerInfo
+	{
+		int playerId = 0;
+		double playerPing = 0;
+	};
+
 	//Private stuff
 	sf::TcpSocket m_socket;
 
 	//Are we connected to a server?
-	bool m_connected;
+	std::atomic_bool m_connected = false;
+
+	//Only one thread should work with network at any given time
+	std::atomic_bool m_working = false;
+	std::mutex m_workMutex;
 
 	//Client ID
 	int m_clientId = NULL;
@@ -20,33 +32,49 @@ private:
 	//chat window text
 	std::string m_chatText;
 
-	//Initial connection
-	std::atomic_bool m_attemptingConnection = false;
-	std::mutex m_connectionMutex;
+
+	//Thread that receives packages
+	std::thread* m_receivePacketThread = nullptr;
+
+	bool m_runThread = false;
 
 	//Handle the incoming package
 	void handlePackages();
 
-	//Send something to the server
-
-
 	//Receive something from the server
 	void receivePackage();
+	void receivePackageForMultithreaded();
 
-	//Helper function for sending a String to the server
-	sf::Socket::Status sendString(std::string str);
+	//Start receiving packages
+	void startReceivingThread();
+
+	//Send cam position to the server
+	void streamPosition();
+
+	//Helper function for sending a CSM to the server
+	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
 
 	//Attempt connection to the server
 	bool attemptConnection();
 
+	//Reset player info, when getting disconnected and reconnecting
+	void resetClientInfo();
+
+	Client();
+	~Client();
+
+	std::vector<float3> m_positions;
+	std::vector<std::string> m_playersInfoString;
 
 public:
 	//Public stuff
-	Client();
-	~Client();
+	static Client* getInstance();
+	void initialize();
 
 	void run();
 
 	//Imgui stuff
 	void imguiProperties();
+
+	std::vector<float3> GetPositions() const;
 };

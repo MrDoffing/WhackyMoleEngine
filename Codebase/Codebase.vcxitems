@@ -32,6 +32,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Scene.h" />
@@ -51,6 +52,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCube.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeData.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GamePropertiesTab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GameSettingsTab.h" />
@@ -131,6 +134,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\Scene.cpp" />
@@ -149,6 +153,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCube.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeData.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GameSettingsTab.cpp" />

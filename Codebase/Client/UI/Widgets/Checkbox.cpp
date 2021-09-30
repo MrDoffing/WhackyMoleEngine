@@ -28,7 +28,8 @@ bool Checkbox::checkMouseHover()
 	return IO::get()->getMouseCoordinates().x > m_checkBoxPosition.left
 		&& IO::get()->getMouseCoordinates().x < m_checkBoxPosition.right
 		&& IO::get()->getMouseCoordinates().y > m_checkBoxPosition.top
-		&& IO::get()->getMouseCoordinates().y < m_checkBoxPosition.bottom;
+		&& IO::get()->getMouseCoordinates().y < m_checkBoxPosition.bottom
+		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
 bool Checkbox::checkMouseClick()
