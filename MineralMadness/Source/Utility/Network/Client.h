@@ -31,7 +31,7 @@ private:
 	double m_pingTime = 0.0;
 
 	//Thread that receives packages
-	std::thread* m_receivePacketThread;
+	std::thread* m_receivePacketThread = nullptr;
 
 	bool m_runThread = false;
 

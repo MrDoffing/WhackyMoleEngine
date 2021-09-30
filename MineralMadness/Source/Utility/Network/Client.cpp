@@ -12,7 +12,8 @@ Client* Client::getInstance()
 
 void Client::handlePackages()
 {
-	while (receivedPackets.size())
+	size_t nrOfPackets = receivedPackets.size(); //Number of packets received since last update
+	for (size_t foo = 0; foo < nrOfPackets; foo++)
 	{
 		sf::Packet incomingPacket = receivedPackets.front();
 		//std::string incString;
@@ -31,7 +32,7 @@ void Client::handlePackages()
 					m_positions.push_back(ss.playerData.at(i).positions);
 			}
 		}
-			
+
 		//print out the chat messages in console
 		//std::cout << ss.chatMessage << std::endl;
 
@@ -136,7 +137,7 @@ void Client::receivePackageForMultithreaded()
 		}
 		else
 		{
-			//Yield();
+			//Yield(); //Research this
 			Sleep(1);
 		}
 	}
@@ -212,6 +213,7 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
+	bool connected = false;
 	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
 	switch (status)
 	{
@@ -220,7 +222,7 @@ bool Client::attemptConnection()
 		m_socket.setBlocking(false);
 		std::cout << "Connected to server" << std::endl;
 		m_chatText.append("Connected to server\n");
-		return true;
+		connected = true;
 		break;
 	case sf::Socket::NotReady:
 		break;
@@ -239,7 +241,7 @@ bool Client::attemptConnection()
 	default:
 		break;
 	}
-	return false;
+	return connected;
 }
 
 void Client::imguiProperties()
@@ -289,6 +291,7 @@ Client::Client()
 {
 	m_clientId = NULL;
 	m_connected = false;
+	m_runThread = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
 }
@@ -298,8 +301,11 @@ Client::~Client()
 	m_runThread = false;
 	m_socket.disconnect();
 	m_connected = false;
-	m_receivePacketThread->join();
-	delete m_receivePacketThread;
+	if (m_receivePacketThread != nullptr)
+	{
+		m_receivePacketThread->join();
+		delete m_receivePacketThread;
+	}
 }
 
 void Client::run()
@@ -307,17 +313,23 @@ void Client::run()
 	m_workMutex.lock();
 	if (!m_working)
 	{
+		//Only one thread to work with networking at any given time
 		m_working = true;
 		m_workMutex.unlock();
 
 		if (!m_connected)
 		{
-			if (m_receivePacketThread != nullptr) 
+			if (m_receivePacketThread != nullptr)
 			{
+				//If we have a thread dedicated to receiving packets, not needed while not connected
 				m_receivePacketThread->join();
 				delete m_receivePacketThread;
 			}
+
+			//Connect to the server
 			m_connected = attemptConnection();
+
+			// Start receiving packets if connected
 			if (m_connected)
 			{
 				startReceivingThread();
@@ -325,7 +337,6 @@ void Client::run()
 		}
 		if (m_connected) //Dont else this as the two if statements can happen simultaneously
 		{
-
 			handlePackages();
 
 			streamPosition();
