@@ -13,6 +13,10 @@ private:
 	std::unique_ptr<Text> m_maxText;
 	std::unique_ptr<Text> m_currentText;
 	float m_textdistanceToslider;
+	UINT m_sliderValue;
+	float m_minValue;
+	float m_maxValue;
+	bool m_mouseHolding;
 
 	D2D1_RECT_F m_filledBox;
 	UINT32 m_filledColor;
@@ -26,12 +30,20 @@ private:
 	UINT32 m_buttonColor;
 	float m_buttonOpacity;
 
-	UINT calculateCurrentValue();
-	bool checkMouseOnButton();
-	void updateFilled();
+	// Private updating functions
+	void updateFilledBox();
+	void updateCurrentValue();
 	void updateButton();
+	void updateSliderText();
 public:
-	Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text = L"Text holder", float textDistanceToSlider = 200.0f) noexcept;
+	Slider(D2D1_RECT_F sliderPosition, 
+		IDWriteTextFormat* descriptiveFormat, 
+		IDWriteTextFormat* sliderFormat, 
+		std::wstring text = L"Text holder", 
+		float minValue = 0.0f, 
+		float maxValue = 100.0f, 
+		float textDistanceToSlider = 200.0f
+	) noexcept;
 	virtual ~Slider() = default;
 
 	bool checkMouseHover();
@@ -44,6 +56,7 @@ public:
 	void changeSliderTextFormat(IDWriteTextFormat* format);
 	void ChangeText(std::wstring text);
 
+	UINT getSliderValue() const;
 	D2D1_RECT_F getPosition() const;
 
 	void update() override;

@@ -79,6 +79,7 @@
     <ClCompile Include="Source\ResourceRepository\ResourceRepository.cpp" />
     <ClCompile Include="Source\StateStack\States\TestingState.cpp" />
     <ClCompile Include="Source\GameObject\QuickDraw.cpp" />
+    <ClCompile Include="Source\PlayerClient\PlayerClient.cpp" />
     <ClCompile Include="Source\Terrain\TerrainGeneration\L_System.cpp" />
     <ClCompile Include="Source\Terrain\TerrainGeneration\CaveCarver.cpp" />
   </ItemGroup>
@@ -328,6 +329,7 @@
     <ClInclude Include="Source\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="Source\StateStack\States\TestingState.h" />
     <ClInclude Include="Source\GameObject\QuickDraw.h" />
+    <ClInclude Include="Source\PlayerClient\PlayerClient.h" />
     <ClInclude Include="Source\Terrain\TerrainGeneration\L_System.h" />
     <ClInclude Include="Source\Terrain\TerrainGeneration\CaveCarver.h" />
   </ItemGroup>
