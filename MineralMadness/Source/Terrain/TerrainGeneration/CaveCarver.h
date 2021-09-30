@@ -23,7 +23,7 @@ private:
 	std::vector<StructurePoint> m_structurePoints;
 
 public:
-	void createStructurePoints(std::string str);
-	
+	void createStructurePoints(std::string str, float3 startPos, float3 dir);
+	void carveData(MarchingCubeHandler& mc);
 };
 

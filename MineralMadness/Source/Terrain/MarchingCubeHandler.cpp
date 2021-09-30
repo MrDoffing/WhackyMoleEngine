@@ -1,7 +1,9 @@
 #include "pch.h"
 #include "MarchingCubeHandler.h"
-#include <Profiler.h>
-#include <ThreadPool\ThreadPool.h>
+#include "Profiler.h"
+#include "ThreadPool.h"
+#include "L_System.h"
+#include "CaveCarver.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -258,7 +260,7 @@ void MarchingCubeHandler::generateData_sphere(int sizeX, int sizeY, int sizeZ)
 				float distFromCentre = worldPos.Length();
 				float mapValue = distFromCentre - planetRadius;
 				setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)mapValue);
-				 
+
 			}
 		}
 	}
@@ -308,6 +310,36 @@ void MarchingCubeHandler::generateData_fill(int sizeX, int sizeY, int sizeZ)
 {
 	initDataTexture(sizeX, sizeY, sizeZ);
 	memset(m_terrainData.get(), -120, m_totalSize);
+
+	// comment out in final release. Draws a boundry around the cube
+
+	for (float iz = 0; iz < m_sizeZ; iz++)
+	{
+		for (float iy = 0; iy < m_sizeY; iy++)
+		{
+			for (float ix = 0; ix < m_sizeX; ix++)
+			{
+				if(((ix*iy*iz < 20) || (ix==m_sizeX-2) ||(iy==m_sizeY-2) ||(iz==m_sizeZ-2)) && sin(ix+iy+iz) < 0)
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
+			}
+		}
+	}
+}
+
+void MarchingCubeHandler::generateData_testCave(int sizeX, int sizeY, int sizeZ)
+{
+	generateData_fill(sizeX, sizeY, sizeZ);
+	L_System ls;
+	CaveCarver cc;
+
+	ls.createBasicRuleSet();
+	//ls.setSentence("IUIODIRILIC");
+	ls.setSentence("QICIHI[CCITOOOOLQ]OOLUUIDDQ");
+	ls.runIteration();
+	std::string str = ls.getSentence();
+
+	cc.createStructurePoints(str, getPosition() + float3(0.4f, 0.3f, 0), float3(0, 0, 1));
+	cc.carveData(*this);
 }
 
 void MarchingCubeHandler::destroySphere(float3 pos, float radius)
@@ -396,7 +428,7 @@ void MarchingCubeHandler::benchMark()
 
 	// anonymus functions
 	auto add = [&str, &sep](LONGLONG time) {str.append(std::to_string(time) + sep); };
-	
+
 	//auto add = [&str, &tab](int time) {str.append(std::to_string(time) + tab); };
 	auto newLine = [&str]() {
 		str.append("\n");

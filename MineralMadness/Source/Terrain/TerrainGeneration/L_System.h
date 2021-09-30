@@ -43,10 +43,10 @@ private:
 		}
 	};
 
-	std::string m_sentence;
+	std::string m_sentence = "";
 	std::vector<Rule> m_ruleSet;
 	
-	int m_generation;
+	int m_generation = 0;
 
 	bool isAtomic(char c);
 

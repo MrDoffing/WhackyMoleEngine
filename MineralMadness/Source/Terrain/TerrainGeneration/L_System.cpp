@@ -79,13 +79,12 @@ void L_System::runIteration(int iterations)
 	for (size_t iGenerations = 0; iGenerations < iterations; iGenerations++)
 	{
 		std::string next = "";
-		auto iter = m_sentence.begin();
-		while (iter != m_sentence.end())
+		for (std::string::iterator iter = m_sentence.begin(), end = m_sentence.end(); iter != end; iter++)
 		{
 			// if atomic
 			if (isAtomic(*iter))
 			{
-				next.push_back(*iter);				
+				next.push_back(*iter);
 			}
 			else {
 				// Check which rule
@@ -98,7 +97,6 @@ void L_System::runIteration(int iterations)
 					}
 				}
 			}
-			iter++;
 		}
 		m_sentence = next;
 		m_generation++;
