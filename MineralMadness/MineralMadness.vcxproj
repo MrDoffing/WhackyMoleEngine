@@ -146,7 +146,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)Libraries\SFML\lib;$(SolutionDir)Libraries\FBXLib\lib;$(SolutionDir)Libraries\nvapi\lib;$(SolutionDir)Libraries\PhysX\lib\Debug</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)Libraries\SFML\lib;$(SolutionDir)Libraries\FBXLib\lib;$(SolutionDir)Libraries\nvapi\lib;$(SolutionDir)Libraries\PhysX\lib\d_lib</AdditionalLibraryDirectories>
       <AdditionalDependencies>libfbxsdk.lib;sfml-system-d.lib;sfml-network-d.lib;nvapi64.lib;d2d1.lib;Dwrite.lib;dxgi.lib;PhysX_64.lib;PhysXCommon_64.lib;PhysXFoundation_64.lib;PhysXCooking_64.lib</AdditionalDependencies>
     </Link>
     <FxCompile>
