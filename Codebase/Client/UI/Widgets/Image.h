@@ -1,6 +1,8 @@
 #pragma once
 #include "UIComponent.h"
 
+#define PATH_IMAGES L"\\Assets\\UI\\Images\\"
+
 // This is the image UI class, it both loads and render images stored within the UI/Images folder.
 // The image object is flexiable in that the position and size doesn't have to be the same as the image file.
 class Image : public UIComponent {

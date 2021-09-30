@@ -127,7 +127,7 @@ std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
 	FilePath.append(NPath);
 
 	//Get provided font file
-	FilePath.append(L"\\Source\\UI\\Fonts\\");
+	FilePath.append(PATH_FONTS);
 	FilePath.append(fontFile);
 
 	return FilePath;

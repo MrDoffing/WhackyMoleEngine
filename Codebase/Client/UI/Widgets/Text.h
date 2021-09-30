@@ -1,6 +1,8 @@
 #pragma once
 #include "UIComponent.h"
 
+#define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
+
 // This is the text UI component.
 // This class is used for creating all type of text objects.
 // It is part of other widgets, but can also be used on it's own.

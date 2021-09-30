@@ -12,7 +12,7 @@ std::wstring Image::getImageFilePath(std::wstring imageFile)
 	FilePath.append(NPath);
 
 	//Get image file
-	FilePath.append(L"\\Source\\UI\\Images\\");
+	FilePath.append(PATH_IMAGES);
 	FilePath.append(imageFile);
 
 	return FilePath;

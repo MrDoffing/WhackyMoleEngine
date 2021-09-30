@@ -2,7 +2,7 @@
 #include "ResourceRepository.h"
 #include "FbxLoader.h"
 
-#define MESH_PATH "Resources/Models/"
+#define MESH_PATH "Assets/Models/"
 
 /* Container for holding and reading shared mesh resources */
 class MeshResource : public LoadableResource 
