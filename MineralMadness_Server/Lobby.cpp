@@ -7,8 +7,18 @@ void Lobby::handlePackages()
 	size_t nrOfPackages = m_csms.size(); //Because we dont want to dynamically increase the length of the loop when new packages come in
 	for (size_t i = 0; i < nrOfPackages; i++)
 	{
+		ClientToServerMessage csm;
+
 		//Get a package
-		ClientToServerMessage csm = m_csms.front();
+		if (&m_csms.front() != nullptr)
+		{
+			csm = m_csms.front();
+		}
+		else
+		{
+			std::cout << "Warning! Dequeue fron contains nullptr. Popping element." << std::endl;
+		}
+		
 		/*
 		std::cout << std::endl << std::endl << std::endl << std::endl;
 
