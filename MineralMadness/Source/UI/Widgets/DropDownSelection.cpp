@@ -39,14 +39,20 @@ bool DropDownSelection::checkMouseClick()
 	else if (m_renderDropDown)
 	{
 		// if player clicked and it was none of the options (the all returned false)
+		bool clickedAny = false;
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
 			if (m_dropDownOptions[i].get()->checkMouseClick())
 			{
 				setSelectedOption(m_dropDownOptions[i].get()->getText());
 				m_renderDropDown = false;
+				clickedAny = true;
 				return true;
 			}
+		}
+		if (!clickedAny && IO::get()->mouseReleased(IO::MouseButton::LEFT)) 
+		{
+			m_renderDropDown = false;
 		}
 	}
 	return false;
