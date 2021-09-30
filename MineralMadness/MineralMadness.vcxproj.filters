@@ -346,4 +346,8 @@
   <ItemGroup>
     <Library Include="FBXLib\libfbxsdk.lib" />
   </ItemGroup>
+  <ItemGroup>
+    <Font Include="Source\UI\Fonts\gogono-cocoa-mochi.regular.ttf" />
+    <Font Include="Source\UI\Fonts\blogger-sans.regular.ttf" />
+  </ItemGroup>
 </Project>

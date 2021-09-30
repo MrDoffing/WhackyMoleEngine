@@ -47,14 +47,24 @@ void StartUIState::update(double dt)
 
 	if (m_backButton->checkMouseClick())
 	{
+		// Button was clicked!
+		// Do an event here (in this case pop)
 		pop_one(false);
 	}
 
 	if (m_sliderExample->checkMouseHold()) 
 	{
-		// Player is done with slider
-		// fetch slider values and send event
+		// Player released the slider and made a decision
+		// fetch slider value and send event
+		// m_sliderExample->getSliderValue();
 	}
+
+	if (m_dropDownExample->checkMouseClick())
+	{
+		// Player clicked on one of the drop down options
+		// Fetch current selected values and send event
+	}
+
 }
 
 void StartUIState::draw()

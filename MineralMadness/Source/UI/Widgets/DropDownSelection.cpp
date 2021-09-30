@@ -35,24 +35,27 @@ bool DropDownSelection::checkMouseClick()
 	if (m_selectedDropDownOption.get()->checkMouseClick())
 	{
 		m_renderDropDown = true;
-		return true;
 	}
 	else if (m_renderDropDown)
 	{
+		// if player clicked and it was none of the options (the all returned false)
+		bool clickedAny = false;
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
 			if (m_dropDownOptions[i].get()->checkMouseClick())
 			{
 				setSelectedOption(m_dropDownOptions[i].get()->getText());
+				m_renderDropDown = false;
+				clickedAny = true;
 				return true;
 			}
 		}
-		return true;
+		if (!clickedAny && IO::get()->mouseReleased(IO::MouseButton::LEFT)) 
+		{
+			m_renderDropDown = false;
+		}
 	}
-	else
-	{
-		return false;
-	}
+	return false;
 }
 
 void DropDownSelection::changeBaseColor(UINT32 dropDownHexColor, float dropDownOpacity, UINT32 TextHexColor, float TextOpacity)
@@ -128,10 +131,6 @@ void DropDownSelection::update()
 void DropDownSelection::render()
 {
 	this->checkMouseHover();
-	if (!this->checkMouseClick()) 
-	{
-		m_renderDropDown = false;
-	}
 	this->m_selectedDropDownOption.get()->render();
 	this->m_text.get()->render();
 	if (m_renderDropDown)
