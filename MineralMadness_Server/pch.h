@@ -17,5 +17,6 @@
 #include <time.h>
 #include <vector>
 
+#include "_SimpleMath.h"
 #include "NetworkUtility.h"
 #include "ThreadPool.h"

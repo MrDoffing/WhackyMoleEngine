@@ -19,11 +19,17 @@ private:
 	int m_clientId;
 	bool m_ready; //Used for ready check in lobby before game start.
 
+	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
+	double m_ping = 0.0;
+	bool m_waitingForPingResponse = false;
+
 	std::shared_ptr<Transform> m_transform;
+
+	float3 m_pos;
 public:
 	//Constructor
 	Player();
-	Player(std::shared_ptr<sf::TcpSocket> socket, std::string name);
+	Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
 	//Destructor
 	~Player();
 
@@ -38,4 +44,11 @@ public:
 	std::shared_ptr<sf::TcpSocket> GetSocket() const;
 	std::string GetName() const;
 	int GetId() const;
+	float3 GetPos() const;
+	void SetPos(float3 pos);
+
+	void setPing(double ping);
+	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
+	double getPing() const;
+	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 };
