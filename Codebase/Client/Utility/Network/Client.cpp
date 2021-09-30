@@ -54,7 +54,7 @@ void Client::handlePackages()
 				m_playersInfoString.clear();
 				for (int i = 0; i < ss.playerData.size(); i++)
 				{
-					std::string tempString = "Player ";
+					std::string tempString = ss.playerData.at(i).playerName;
 					tempString.append(std::to_string(ss.playerData.at(i).playerId));
 					tempString.append(" (");
 					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
