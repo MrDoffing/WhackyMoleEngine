@@ -2,22 +2,6 @@
 
 //#include "Controls.h"
 
-inline std::string convertNowToString() {
-
-	std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
-	std::tm nowTm;
-	std::time_t nowTime = time(0);
-	localtime_s(&nowTm, &nowTime);
-
-	std::string timeStamp = std::to_string(nowTm.tm_hour);
-	timeStamp.append(":");
-	timeStamp.append(std::to_string(nowTm.tm_min));
-	timeStamp.append(":");
-	timeStamp.append(std::to_string(nowTm.tm_sec));
-
-	return timeStamp;
-}
-
 // ----------  Structs ----------------------
 
 struct PlayerData
@@ -61,7 +45,7 @@ struct ClientToServerMessage
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 	int clientId;
 
-	int info = 0;
+	int info = 0; // 0=nothing, 1=chatMsg, 2=positionUpdate -- Needs fix? What if two things at the same time?
 
 	ChatMessage chatMessage;
 	std::vector<bool> input;
@@ -131,6 +115,22 @@ inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 }
 
 // ------------ Functions -----------------------
+
+inline std::string convertNowToString() {
+
+	std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+	std::tm nowTm;
+	std::time_t nowTime = time(0);
+	localtime_s(&nowTm, &nowTime);
+
+	std::string timeStamp = std::to_string(nowTm.tm_hour);
+	timeStamp.append(":");
+	timeStamp.append(std::to_string(nowTm.tm_min));
+	timeStamp.append(":");
+	timeStamp.append(std::to_string(nowTm.tm_sec));
+
+	return timeStamp;
+}
 
 //Comparison function for ChatMessages, I shall call it: Nathanael's favorite function forever! (NaFaFuFo)
 inline bool compareChatMessage(const ChatMessage cm_1, const ChatMessage cm_2)
