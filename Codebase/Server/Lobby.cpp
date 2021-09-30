@@ -45,9 +45,16 @@ void Lobby::handlePackages()
 			m_chatMessages.push_back(csm.chatMessage);
 		}
 
-		if (csm.chatMessage.stringMsg.substr(0, 8) == "/retPing")
+		std::string tempStr = csm.chatMessage.stringMsg;
+
+		if (tempStr.substr(0, 8) == "/retPing")
 		{
 			receivePing(csm.clientId);
+		}
+		else if (tempStr.substr(0, 8) == "/setName")
+		{
+			std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
+			GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
 		}
 
 
