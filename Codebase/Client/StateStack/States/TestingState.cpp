@@ -18,6 +18,14 @@ void TestingState::init()
 	m_menuButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"Menu", 10.0f));
 	m_playButton = std::unique_ptr<Button>(new Button(D2D1::RectF(350.f, 550.0f, 550.f, 600.0f), m_textFormat->GetFormat(), L"Play", 10.0f));
 
+	//Make cheese
+	uint8_t cheeseSize = 250;
+	m_mc.generateData_cheese(cheeseSize, cheeseSize, cheeseSize);
+	m_mc.initCubes();
+	m_mc.runAllMarchingCubes();
+	m_mc.setScale(2);
+	m_mc.move(float3(3.f, -1.0f, 0.0f));
+
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 	m_cube.load("cube.fbx");
 }
@@ -37,7 +45,7 @@ void TestingState::update(double dt)
 
 		m_light2.setPosition(float3(0, 0.75f, 5));
 		m_light2.setDiffuseColor(float3(1.f));
-		m_light2.setSpecularColor(float3(1,1,1));
+		m_light2.setSpecularColor(float3(1, 1, 1));
 		m_light2.setRadius(10);
 		Graphics::getInstance()->quickDraw_model(
 			"cube.fbx",
@@ -56,7 +64,7 @@ void TestingState::update(double dt)
 		std::vector<float3> positions;
 
 		positions.insert(positions.end(), temp.begin(), temp.end());
-		
+
 		for (int i = 0; i < positions.size(); i++)
 		{
 			Graphics::getInstance()->quickDraw_model(
@@ -64,7 +72,7 @@ void TestingState::update(double dt)
 				positions.at(i),
 				float3(0, 0, 0),
 				float3(1.f),
-				float3(1,0,0));
+				float3(1, 0, 0));
 		}
 
 		m_cube.setPosition(float3(0, 0, 0));
@@ -146,6 +154,7 @@ void TestingState::draw()
 	m_light.draw();
 	m_light2.draw();
 	m_cube.draw();
+	m_mc.draw();
 }
 
 void TestingState::drawUI()
