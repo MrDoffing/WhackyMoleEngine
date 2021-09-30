@@ -26,20 +26,23 @@ int AudioController::findEffect(std::string sound)
 
 bool AudioController::load(std::string sound) 
 {
-	m_library.resize(m_library.size() + 1);
-	std::string path = m_pre_path + sound + m_fileEnding;
-	std::wstring wstr = std::wstring(path.begin(), path.end());
-	m_library[m_library.size() - 1].effect =
-		std::make_unique<DirectX::SoundEffect>(m_audioEngine.get(), wstr.c_str());
-	m_library[m_library.size() - 1].name = sound;
-	if (m_library[m_library.size() - 1].effect.get() == nullptr) 
-	{
-		//failed loading
-		m_library.pop_back();
-		ErrorLogger::logError("(AudioController) failed loading sound: " + path);
-		return false;
+	if (m_audioEngine.get() != nullptr) {
+		m_library.resize(m_library.size() + 1);
+		std::string path = m_pre_path + sound + m_fileEnding;
+		std::wstring wstr = std::wstring(path.begin(), path.end());
+		m_library[m_library.size() - 1].effect =
+			std::make_unique<DirectX::SoundEffect>(m_audioEngine.get(), wstr.c_str());
+		m_library[m_library.size() - 1].name = sound;
+		if (m_library[m_library.size() - 1].effect.get() == nullptr)
+		{
+			//failed loading
+			m_library.pop_back();
+			ErrorLogger::logError("(AudioController) failed loading sound: " + path);
+			return false;
+		}
+		return true;
 	}
-	return true;
+	return false;
 }
 
 float AudioController::getVolume(SoundType type) const 
@@ -77,10 +80,11 @@ AudioController::AudioController()
 {
 
 	// Needed to be able to load textures and possibly other things.
-	auto hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+	HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 	if (FAILED(hr)) 
 	{
-		ErrorLogger::messageBox("Failed to run CoInitalize(NULL) in AudioHandler");
+		//ErrorLogger::messageBox(hr, "Failed to run CoInitalize(NULL) in AudioHandler");
+		ErrorLogger::logError("Failed to run CoInitalize(NULL) in AudioHandler", hr);
 		return;
 	}
 

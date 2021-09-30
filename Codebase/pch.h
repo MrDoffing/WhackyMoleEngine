@@ -10,6 +10,7 @@
 #include <condition_variable>
 #include <comdef.h>
 #include <CommonStates.h>
+#include <chrono>
 #include <deque>
 #include <d2d1.h>
 #include <d2d1helper.h>
@@ -25,7 +26,6 @@
 #include <string>
 #include <Keyboard.h>
 #include <limits>
-#include <list>
 #include <memory>
 #include <Mouse.h>
 #include <mutex>
@@ -43,13 +43,12 @@
 #include <wrl.h>
 #include <WRL/client.h>
 
-// FBX Lib
+// FBX
 #pragma warning( push )
 #pragma warning( disable : 26495 )
 #pragma warning( disable : 26451 )
 #include <fbxsdk.h>
 #pragma warning( pop )
-#pragma comment(lib, "FBXLib/libfbxsdk.lib") // Link Lib
 
 //PhysX 
 #pragma warning( push )
@@ -93,5 +92,5 @@
 	#include <random>
 */
 
-#include "ThreadPool.h"
 #include "NetworkUtility.h"
+#include "ThreadPool.h"

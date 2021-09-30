@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "IOHandler.h"
 #include "ErrorLogger.h"
+#include "Graphics.h"
 
 IO IO::m_this;
 
@@ -83,12 +84,12 @@ void IO::event_frameReset()
 
 void IO::initilize(HWND hwnd)
 {
-    //key board
-    m_keyboard = std::make_unique<DirectX::Keyboard>(DirectX::Keyboard());
+	//key board
+	m_keyboard = std::make_unique<DirectX::Keyboard>(DirectX::Keyboard());
 
-    // mouse
-    m_mouse = std::make_unique<DirectX::Mouse>(DirectX::Mouse());
-    m_mouse->SetWindow(hwnd);
+	// mouse
+	m_mouse = std::make_unique<DirectX::Mouse>(DirectX::Mouse());
+	m_mouse->SetWindow(hwnd);
 }
 
 void IO::update()
@@ -102,9 +103,9 @@ void IO::update()
 	m_mouseTracker.Update(m_mouseState);
 
 	// ensure mouse visibility (it breaks sometimes)
-	if(m_mouseMode == DirectX::Mouse::Mode::MODE_ABSOLUTE && !m_mouse.get()->IsVisible())
+	if (m_mouseMode == DirectX::Mouse::Mode::MODE_ABSOLUTE && !m_mouse.get()->IsVisible())
 		m_mouse.get()->SetVisible(true);
-	else if(m_mouseMode == DirectX::Mouse::Mode::MODE_RELATIVE && m_mouse.get()->IsVisible())
+	else if (m_mouseMode == DirectX::Mouse::Mode::MODE_RELATIVE && m_mouse.get()->IsVisible())
 		m_mouse.get()->SetVisible(false);
 }
 
@@ -319,8 +320,12 @@ IO::IO()
 }
 
 bool IO::imguiBlockMouse() {
+	if (Graphics::getInstance()->IsImGuiInitilized())
+		return false;
 	return ImGui::GetIO().WantCaptureMouse;
 }
 bool IO::imguiBlockKeyboard() {
+	if (Graphics::getInstance()->IsImGuiInitilized())
+		return false;
 	return ImGui::GetIO().WantCaptureKeyboard;
 }
