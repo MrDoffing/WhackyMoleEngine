@@ -584,6 +584,10 @@
   <ItemGroup>
     <Image Include="Source\UI\Images\Doge.png" />
   </ItemGroup>
+  <ItemGroup>
+    <Font Include="Source\UI\Fonts\blogger-sans.regular.ttf" />
+    <Font Include="Source\UI\Fonts\gogono-cocoa-mochi.regular.ttf" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
     <Import Project="..\packages\directxtk_desktop_2017.2021.8.2.1\build\native\directxtk_desktop_2017.targets" Condition="Exists('..\packages\directxtk_desktop_2017.2021.8.2.1\build\native\directxtk_desktop_2017.targets')" />

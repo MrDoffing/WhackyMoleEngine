@@ -58,7 +58,7 @@ bool Button::checkMouseClick()
 	}
 	// Player is only holding down the button,
 	// That does not mean they have clicked on it
-	else if (IO::get()->mouseDown(IO::MouseButton::LEFT) && checkMouseHover())
+	else if (IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover())
 	{
 		m_clicked = true;
 	}
