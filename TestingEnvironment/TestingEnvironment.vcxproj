@@ -61,6 +61,7 @@
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <ImportGroup Label="Shared">
+    <Import Project="..\Codebase\Codebase.vcxitems" Label="Shared" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
@@ -77,15 +78,19 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)Codebase\ImGui;$(SolutionDir)Codebase\Server;$(SolutionDir)Codebase\Client\Utility\IO;$(SolutionDir)Codebase\Client\UI;$(SolutionDir)Codebase\Client\UI\TabSystem;$(SolutionDir)Codebase\Client\UI\TabSystem\TabStates;$(SolutionDir)Codebase\Client\Utility\Profiler;$(SolutionDir)Codebase\Client\Utility\Network;$(SolutionDir)Codebase\Client\Utility\ThreadPool;$(SolutionDir)Codebase\Client\Utility\ErrorLogger;$(SolutionDir)Codebase\Client\Utility\Event;$(SolutionDir)Codebase\Client\Utility\Timer;$(SolutionDir)Codebase\Client\Utility\Culling;$(SolutionDir)Codebase\Client\Utility\FbxLoader;$(SolutionDir)Codebase\Client\Utility;$(SolutionDir)Codebase\Client\GameObject;$(SolutionDir)Codebase\Client\Audio;$(SolutionDir)Codebase\Client\Graphics\Shaders;$(SolutionDir)Codebase\Client\Graphics\Geometry;$(SolutionDir)Codebase\Client\Graphics;$(SolutionDir)Codebase\Client\Terrain;$(SolutionDir)Codebase\Client\StateStack\States;$(SolutionDir)Codebase\Client\StateStack;$(SolutionDir)Codebase\Client\Scene;$(SolutionDir)Codebase\Client\Camera;$(SolutionDir)Codebase\Client\ResourceRepository;$(SolutionDir)Codebase\Client;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>true</LinkIncremental>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)Codebase\ImGui;$(SolutionDir)Codebase\Server;$(SolutionDir)Codebase\Client\Utility\IO;$(SolutionDir)Codebase\Client\UI;$(SolutionDir)Codebase\Client\UI\TabSystem;$(SolutionDir)Codebase\Client\UI\TabSystem\TabStates;$(SolutionDir)Codebase\Client\Utility\Profiler;$(SolutionDir)Codebase\Client\Utility\Network;$(SolutionDir)Codebase\Client\Utility\ThreadPool;$(SolutionDir)Codebase\Client\Utility\ErrorLogger;$(SolutionDir)Codebase\Client\Utility\Event;$(SolutionDir)Codebase\Client\Utility\Timer;$(SolutionDir)Codebase\Client\Utility\Culling;$(SolutionDir)Codebase\Client\Utility\FbxLoader;$(SolutionDir)Codebase\Client\Utility;$(SolutionDir)Codebase\Client\GameObject;$(SolutionDir)Codebase\Client\Audio;$(SolutionDir)Codebase\Client\Graphics\Shaders;$(SolutionDir)Codebase\Client\Graphics\Geometry;$(SolutionDir)Codebase\Client\Graphics;$(SolutionDir)Codebase\Client\Terrain;$(SolutionDir)Codebase\Client\StateStack\States;$(SolutionDir)Codebase\Client\StateStack;$(SolutionDir)Codebase\Client\Scene;$(SolutionDir)Codebase\Client\Camera;$(SolutionDir)Codebase\Client\ResourceRepository;$(SolutionDir)Codebase\Client;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)Codebase\ImGui;$(SolutionDir)Codebase\Server;$(SolutionDir)Codebase\Client\Utility\IO;$(SolutionDir)Codebase\Client\UI;$(SolutionDir)Codebase\Client\UI\TabSystem;$(SolutionDir)Codebase\Client\UI\TabSystem\TabStates;$(SolutionDir)Codebase\Client\Utility\Profiler;$(SolutionDir)Codebase\Client\Utility\Network;$(SolutionDir)Codebase\Client\Utility\ThreadPool;$(SolutionDir)Codebase\Client\Utility\ErrorLogger;$(SolutionDir)Codebase\Client\Utility\Event;$(SolutionDir)Codebase\Client\Utility\Timer;$(SolutionDir)Codebase\Client\Utility\Culling;$(SolutionDir)Codebase\Client\Utility\FbxLoader;$(SolutionDir)Codebase\Client\Utility;$(SolutionDir)Codebase\Client\GameObject;$(SolutionDir)Codebase\Client\Audio;$(SolutionDir)Codebase\Client\Graphics\Shaders;$(SolutionDir)Codebase\Client\Graphics\Geometry;$(SolutionDir)Codebase\Client\Graphics;$(SolutionDir)Codebase\Client\Terrain;$(SolutionDir)Codebase\Client\StateStack\States;$(SolutionDir)Codebase\Client\StateStack;$(SolutionDir)Codebase\Client\Scene;$(SolutionDir)Codebase\Client\Camera;$(SolutionDir)Codebase\Client\ResourceRepository;$(SolutionDir)Codebase\Client;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)Codebase\ImGui;$(SolutionDir)Codebase\Server;$(SolutionDir)Codebase\Client\Utility\IO;$(SolutionDir)Codebase\Client\UI;$(SolutionDir)Codebase\Client\UI\TabSystem;$(SolutionDir)Codebase\Client\UI\TabSystem\TabStates;$(SolutionDir)Codebase\Client\Utility\Profiler;$(SolutionDir)Codebase\Client\Utility\Network;$(SolutionDir)Codebase\Client\Utility\ThreadPool;$(SolutionDir)Codebase\Client\Utility\ErrorLogger;$(SolutionDir)Codebase\Client\Utility\Event;$(SolutionDir)Codebase\Client\Utility\Timer;$(SolutionDir)Codebase\Client\Utility\Culling;$(SolutionDir)Codebase\Client\Utility\FbxLoader;$(SolutionDir)Codebase\Client\Utility;$(SolutionDir)Codebase\Client\GameObject;$(SolutionDir)Codebase\Client\Audio;$(SolutionDir)Codebase\Client\Graphics\Shaders;$(SolutionDir)Codebase\Client\Graphics\Geometry;$(SolutionDir)Codebase\Client\Graphics;$(SolutionDir)Codebase\Client\Terrain;$(SolutionDir)Codebase\Client\StateStack\States;$(SolutionDir)Codebase\Client\StateStack;$(SolutionDir)Codebase\Client\Scene;$(SolutionDir)Codebase\Client\Camera;$(SolutionDir)Codebase\Client\ResourceRepository;$(SolutionDir)Codebase\Client;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -94,8 +99,8 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;$(SolutionDir)Libraries\SFML\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Codebase%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UseFullPaths>true</UseFullPaths>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
@@ -103,7 +108,8 @@
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;$(SolutionDir)Libraries\SFML\lib;$(SolutionDir)Libraries\FBXLib\lib;$(SolutionDir)Libraries\nvapi\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libfbxsdk.lib;winmm.lib;sfml-system.lib;ws2_32.lib;sfml-network.lib;nvapi64.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -111,14 +117,15 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;$(SolutionDir)Libraries\SFML\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Codebase%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UseFullPaths>true</UseFullPaths>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;$(SolutionDir)Libraries\SFML\lib;$(SolutionDir)Libraries\FBXLib\lib;$(SolutionDir)Libraries\nvapi\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libfbxsdk.lib;winmm.lib;sfml-system.lib;ws2_32.lib;sfml-network.lib;nvapi64.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -126,14 +133,15 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;$(SolutionDir)Libraries\SFML\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Codebase%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_DEBUG;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UseFullPaths>true</UseFullPaths>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;$(SolutionDir)Libraries\SFML\lib;$(SolutionDir)Libraries\FBXLib\lib;$(SolutionDir)Libraries\nvapi\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libfbxsdk.lib;winmm.lib;sfml-system.lib;ws2_32.lib;sfml-network.lib;nvapi64.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -143,8 +151,8 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;$(SolutionDir)Libraries\SFML\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Codebase%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;FBXSDK_SHARED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UseFullPaths>true</UseFullPaths>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
@@ -152,13 +160,28 @@
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;$(SolutionDir)Libraries\SFML\lib;$(SolutionDir)Libraries\FBXLib\lib;$(SolutionDir)Libraries\nvapi\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>libfbxsdk.lib;winmm.lib;sfml-system.lib;ws2_32.lib;sfml-network.lib;nvapi64.lib</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="TestingEnvironment.cpp" />
+    <ClCompile Include="Testing_ResourceRepository.cpp" />
+    <ClCompile Include="TestTemplate.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\packages\Microsoft.XAudio2.Redist.1.2.4\build\native\Microsoft.XAudio2.Redist.targets" Condition="Exists('..\packages\Microsoft.XAudio2.Redist.1.2.4\build\native\Microsoft.XAudio2.Redist.targets')" />
+    <Import Project="..\packages\directxtk_desktop_2017.2021.8.2.1\build\native\directxtk_desktop_2017.targets" Condition="Exists('..\packages\directxtk_desktop_2017.2021.8.2.1\build\native\directxtk_desktop_2017.targets')" />
   </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.XAudio2.Redist.1.2.4\build\native\Microsoft.XAudio2.Redist.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.XAudio2.Redist.1.2.4\build\native\Microsoft.XAudio2.Redist.targets'))" />
+    <Error Condition="!Exists('..\packages\directxtk_desktop_2017.2021.8.2.1\build\native\directxtk_desktop_2017.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\directxtk_desktop_2017.2021.8.2.1\build\native\directxtk_desktop_2017.targets'))" />
+  </Target>
 </Project>

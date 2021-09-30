@@ -14,7 +14,9 @@ EndProject
 Global
 	GlobalSection(SharedMSBuildProjectFiles) = preSolution
 		Codebase\Codebase.vcxitems*{650b494e-a5d1-46c2-a734-a6af7fe608fb}*SharedItemsImports = 9
+		Codebase\Codebase.vcxitems*{74408f63-afae-46dd-b7fb-319985a3bef4}*SharedItemsImports = 4
 		Codebase\Codebase.vcxitems*{94fd8a24-bced-423f-9290-25175a07af59}*SharedItemsImports = 4
+		Codebase\Codebase.vcxitems*{a52ff74d-354c-45d9-9f02-3a9683f31f1b}*SharedItemsImports = 4
 	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
