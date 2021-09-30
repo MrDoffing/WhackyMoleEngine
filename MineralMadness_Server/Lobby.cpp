@@ -23,23 +23,23 @@ void Lobby::handlePackages()
 		}
 		std::cout << "Rotation: " << csm.rotation.x << ", " << csm.rotation.y << ", " << csm.rotation.z << std::endl;
 		std::cout << "Position: " << csm.position.x << ", " << csm.position.y << ", " << csm.position.z << std::endl;*/
-		
+
 
 		if (csm.info == 2)
 		{
 			GetPlayer(csm.clientId)->SetPos(csm.position);
 		}
-		else if(csm.info == 1)
+		else if (csm.info == 1)
 		{
 			//Handle the package, currently only chat messages
 			m_chatMessages.push_back(csm.chatMessage);
 		}
-		
+
 		if (csm.chatMessage.stringMsg.substr(0, 8) == "/retPing")
 		{
 			receivePing(csm.clientId);
 		}
-		
+
 
 		//Remove the first item in the queue
 		m_csms.pop_front();
@@ -69,7 +69,6 @@ void Lobby::sendSnapShot()
 	SnapShot ss;
 	ss.chatMessage = chatString;
 
-	
 	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 	{
 		PlayerData pd;
@@ -259,19 +258,21 @@ void Lobby::sendPing()
 {
 	for (unsigned int i = 0; i < m_lobbyPlayers->size(); i++)
 	{
-		//m_lobbyPlayers->at(0)->setPingSendTime(std::chrono::steady_clock::now());
-		std::cout << "Set start for player: " << m_lobbyPlayers->at(i)->GetId() << "\n";
+		//Set time of ping sent
 		m_lobbyPlayers->at(i)->setPingSendTime(std::chrono::steady_clock::now());
-
 	}
 }
 
 void Lobby::receivePing(int clientId)
 {
+	//Set time of ping return
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+
+	//Get player who returend ping and set ping time
 	std::shared_ptr<Player> player = GetPlayer(clientId);
 	std::chrono::duration<double, std::milli> pingTime = now - player->getPingSendTime();
 	player->setPing(pingTime.count() / 2.0);
 
+	//Print player ping on server
 	std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
 }
