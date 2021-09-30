@@ -75,6 +75,8 @@ void Lobby::sendSnapShot()
 		pd.playerId = m_lobbyPlayers->at(i)->GetId();
 		pd.positions = m_lobbyPlayers->at(i)->GetPos();
 		pd.directions = float3(1, 2, 3);
+		pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+		std::cout << "Ping: " << pd.pingTime << "\n";
 		ss.playerData.push_back(pd);
 		ss.nrPlayerData++;
 	}

@@ -28,6 +28,7 @@ public:
 	float3 directions;
 	int health = 0;
 	int score = 0;
+	double pingTime = 0.0;
 };
 
 struct BombMovement
@@ -116,8 +117,8 @@ inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) { pac
 inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm) { packet >> bm.bombId >> bm.positions >> bm.directions; return packet; }
 
 //Operator for PlayerData
-inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) { packet << pd.playerId << pd.positions << pd.directions << pd.health << pd.score; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd) { packet >> pd.playerId >> pd.positions >> pd.directions >> pd.health >> pd.score; return packet; }
+inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) { packet << pd.playerId << pd.positions << pd.directions << pd.health << pd.score << pd.pingTime; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd) { packet >> pd.playerId >> pd.positions >> pd.directions >> pd.health >> pd.score >> pd.pingTime; return packet; }
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)

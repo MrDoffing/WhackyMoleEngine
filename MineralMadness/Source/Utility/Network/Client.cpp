@@ -22,15 +22,22 @@ void Client::handlePackages()
 		if (ss.playerData.size() > 0)
 		{
 			m_positions.clear();
+			m_playersInfo.clear();
 			for (int i = 0; i < ss.playerData.size(); i++)
 			{
-				ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
+				PlayerInfo tempPI;
+				tempPI.playerId = ss.playerData.at(i).playerId;
+				tempPI.playerPing = ss.playerData.at(i).pingTime;
+				std::cout << "Ping " << ss.playerData.at(i).pingTime << "\n";
+				m_playersInfo.push_back(tempPI);
+				//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
 
-				if(ss.playerData.at(i).playerId != m_clientId)
+				if (ss.playerData.at(i).playerId != m_clientId)
+				{
 					m_positions.push_back(ss.playerData.at(i).positions);
+				}
 			}
 		}
-			
 
 		std::cout << ss.chatMessage << std::endl;
 		if (ss.ping)
@@ -57,7 +64,7 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else if(ss.chatMessage.size() > 0)
+		else if (ss.chatMessage.size() > 0)
 		{
 			m_chatText.append(ss.chatMessage);
 		}
@@ -112,7 +119,7 @@ void Client::streamPosition()
 		csm.clientId = m_clientId;
 
 		csm.info = 2;
-		
+
 		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
 
 		sendClientToServer(csm);
@@ -163,7 +170,7 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
+	sf::Socket::Status status = m_socket.connect("192.168.2.253", 25565); //79.138.39.73  //192.168.0.14
 	switch (status)
 	{
 	case sf::Socket::Done:
@@ -217,6 +224,18 @@ void Client::imguiProperties()
 			sendClientToServer(csm);
 
 			inputStr.clear();
+		}
+	}
+	ImGui::End();
+
+	if (ImGui::Begin("Lobby list"))
+	{
+		std::string listItem;
+
+		for (int i = 0; i < m_playersInfo.size(); i++)
+		{
+			listItem = "Player: " + std::to_string(m_playersInfo.at(i).playerId) + " (" + std::to_string(m_playersInfo.at(i).playerPing) + "ms)";
+			ImGui::BulletText(listItem.c_str());
 		}
 	}
 	ImGui::End();
@@ -276,7 +295,7 @@ void Client::run()
 	}
 }
 
-std::vector<float3> Client::GetPositions()
+std::vector<float3> Client::GetPositions() const
 {
 	return m_positions;
 }

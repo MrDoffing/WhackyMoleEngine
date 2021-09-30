@@ -4,6 +4,12 @@ class Client {
 private:
 	static Client m_this;
 
+	struct PlayerInfo
+	{
+		int playerId = 0;
+		double playerPing = 0;
+	};
+
 	//Private stuff
 	sf::TcpSocket m_socket;
 
@@ -25,10 +31,6 @@ private:
 
 	//chat window text
 	std::string m_chatText;
-
-	//Timer and variables for ping measurements
-	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
-	double m_pingTime = 0.0;
 
 	//Handle the incoming package
 	void handlePackages();
@@ -52,6 +54,7 @@ private:
 	~Client();
 
 	std::vector<float3> m_positions;
+	std::vector<PlayerInfo> m_playersInfo;
 
 public:
 	//Public stuff
@@ -63,5 +66,5 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
-	std::vector<float3> GetPositions();
+	std::vector<float3> GetPositions() const;
 };
