@@ -108,8 +108,10 @@ void Lobby::sendSnapShot()
 			case sf::Socket::Partial:
 				break;
 			case sf::Socket::Disconnected:
+				std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
 				m_lobbyPlayers->at(i)->GetSocket()->disconnect();
 				m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+				std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
 				break;
 			case sf::Socket::Error:
 				break;
