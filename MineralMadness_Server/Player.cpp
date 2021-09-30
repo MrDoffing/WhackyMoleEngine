@@ -21,10 +21,11 @@ Player::Player()
 	m_ready = false;
 }
 
-Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name)
+Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 {
 	m_socket = socket;
 	m_name = name;
+	m_clientId = id;
 	m_ready = false;
 }
 
@@ -66,4 +67,39 @@ std::string Player::GetName() const
 int Player::GetId() const
 {
 	return m_clientId;
+}
+
+float3 Player::GetPos() const
+{
+	return m_pos;
+}
+
+void Player::SetPos(float3 pos)
+{
+	m_pos = pos;
+}
+
+void Player::setPing(double ping)
+{
+	m_waitingForPingResponse = false;
+	m_ping = ping;
+}
+
+void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime)
+{
+	if (!m_waitingForPingResponse)
+	{
+		m_sendTime = sendTime;
+		m_waitingForPingResponse = true;
+	}
+}
+
+double Player::getPing() const
+{
+	return m_ping;
+}
+
+std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const
+{
+	return m_sendTime;
 }

@@ -10,7 +10,7 @@ TCP connection with clients.
 Has a lobby and initiates the games.
 */
 
-struct Client 
+struct Client
 {
 	std::shared_ptr<sf::TcpSocket> cSocket;
 	std::string cName = "Player";
@@ -41,15 +41,12 @@ private:
 	//Vector of received packages
 	std::deque<ClientToServerMessage> m_receivedMessages;
 
-	//Vector of sent pings, multiple becuase one per client TODO move to Lobby
-	std::vector<std::chrono::time_point<std::chrono::high_resolution_clock>> m_pings;
-
 	//Thread that only works with receiving packages
 	std::thread receiverThread;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
-	void handlePackage(ClientToServerMessage); //Deprecated
+	void handlePackage(ClientToServerMessage);
 	void handlePackages();
 
 	//Create lobby
@@ -64,14 +61,11 @@ private:
 	//Move a client to a lobby
 	void joinLobby(Client, int lobbyId);
 
-	//Ping, return latency?
-	void ping(unsigned int clientIndex);
-
 	//Accept connection
 	void acceptClient();
 
 	//Receive message and put on a stack
-	void receiveMessages(); //Deprecated
+	//void receiveMessages(); //Deprecated
 	void receiveMessage(Client client);
 
 	void activateClientThread(Client client);
@@ -82,7 +76,7 @@ private:
 	//Helper function to remove a client with a specific clientId
 	bool removeClient(int idToRemove);
 
-	Client getClient(int clientId);
+	Client* getClient(int clientId);
 
 	uint8_t getClientVectorIndex(Client client) const;
 

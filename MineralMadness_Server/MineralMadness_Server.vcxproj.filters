@@ -85,5 +85,8 @@
     <ClInclude Include="..\MineralMadness\Source\Utility\ThreadPool\ThreadPool.h">
       <Filter>Source Files\Utility</Filter>
     </ClInclude>
+    <ClInclude Include="..\MineralMadness\Source\Utility\Network\NetworkUtility.h">
+      <Filter>Source Files\Network</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,29 +1,83 @@
 #include "pch.h"
 #include "Client.h"
+#include "ErrorLogger.h"
+#include "Graphics.h"
+
+Client Client::m_this;
+
+Client* Client::getInstance()
+{
+	return &m_this;
+}
 
 void Client::handlePackages()
 {
-	while (receivedPackets.size())
+	size_t nrOfPackets = receivedPackets.size(); //Number of packets received since last update
+	for (size_t foo = 0; foo < nrOfPackets; foo++)
 	{
 		sf::Packet incomingPacket = receivedPackets.front();
-		std::string incString;
-		incomingPacket >> incString;
+		//std::string incString;
+		SnapShot ss;
+		incomingPacket >> ss;
+
+		if (ss.playerData.size() > 0)
+		{
+			m_positions.clear();
+			
+			for (int i = 0; i < ss.playerData.size(); i++)
+			{
+				//print positions of all players
+				//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
+
+				if (ss.playerData.at(i).playerId != m_clientId)
+					m_positions.push_back(ss.playerData.at(i).positions);
+			}
+		}
+
+		//print out the chat messages in console
+		//std::cout << ss.chatMessage << std::endl;
+
+		if (ss.ping)
+		{
+			ChatMessage cm;
+			cm.stringMsg = "/retPing";
+			cm.timeStamp = convertNowToString();
+
+			ClientToServerMessage csm;
+			csm.chatMessage = cm;
+			csm.iLobby = m_lobbyId;
+			csm.clientId = m_clientId;
+			sendClientToServer(csm);
+
+			if (ss.playerData.size() > 0)
+			{
+				m_playersInfoString.clear();
+				for (int i = 0; i < ss.playerData.size(); i++)
+				{
+					std::string tempString = "Player ";
+					tempString.append(std::to_string(ss.playerData.at(i).playerId));
+					tempString.append(" (");
+					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
+					tempString.append("ms)");
+					m_playersInfoString.push_back(tempString);
+				}
+			}
+		}
 
 		//Handle the incoming package
-		if (incString.substr(0, 11) == "Client ID: ")
+		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
-			m_clientId = std::stoi(incString.substr(11, incString.size()));
+			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.size()));
 		}
-		else if (incString.substr(0, 10) == "Lobby ID: ")
+		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
-			m_lobbyId = std::stoi(incString.substr(10, incString.size()));
+			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else
+		else if (ss.chatMessage.size() > 0)
 		{
-			//Assumed to be a snapshot
-			m_chatText.append(incString);
+			m_chatText.append(ss.chatMessage);
 		}
 
 		receivedPackets.pop_front();
@@ -40,7 +94,7 @@ void Client::receivePackage()
 		switch (status)
 		{
 		case sf::Socket::Done:
-			std::cout << "Packet received" << std::endl;
+			//std::cout << "Packet received" << std::endl;
 			receivedPackets.push_back(packet);
 			break;
 		case sf::Socket::NotReady:
@@ -51,8 +105,7 @@ void Client::receivePackage()
 			break;
 		case sf::Socket::Disconnected:
 			std::cout << "Packet receiving error: Disconnected" << std::endl;
-			m_socket.disconnect();
-			m_connected = false;
+			resetClientInfo();
 			break;
 		case sf::Socket::Error:
 			std::cout << "Packet receiving error: Error" << std::endl;
@@ -64,23 +117,77 @@ void Client::receivePackage()
 	}
 }
 
-sf::Socket::Status Client::sendString(std::string str)
+void Client::receivePackageForMultithreaded()
 {
-	if (!str.size())
+	sf::Packet packet;
+	while (m_runThread)
 	{
-		return sf::Socket::Status::Error;
+		if (m_connected)
+		{
+			sf::Socket::Status status = m_socket.receive(packet);
+
+			switch (status)
+			{
+			case sf::Socket::Done:
+				//std::cout << "Packet received" << std::endl;
+				receivedPackets.push_back(packet);
+				break;
+			case sf::Socket::NotReady:
+				//std::cout << "Packet receiving error: Not ready" << std::endl;
+				break;
+			case sf::Socket::Partial:
+				std::cout << "Packet receiving error: Partial" << std::endl;
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "Packet receiving error: Disconnected" << std::endl;
+				resetClientInfo();
+				break;
+			case sf::Socket::Error:
+				std::cout << "Packet receiving error: Error" << std::endl;
+				break;
+			default:
+				std::cout << "Unhandled packet" << std::endl;
+				break;
+			}
+		}
+		else
+		{
+			//Yield(); //Research this
+			Sleep(1);
+		}
 	}
+}
+
+void Client::startReceivingThread()
+{
+	m_runThread = true;
+	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+}
+
+void Client::streamPosition()
+{
+	if (m_lobbyId != UINT8_MAX)
+	{
+		ChatMessage cm;
+		cm.timeStamp = convertNowToString();
+
+		ClientToServerMessage csm;
+		csm.chatMessage = cm;
+		csm.iLobby = m_lobbyId;
+		csm.clientId = m_clientId;
+
+		csm.info = 2;
+
+		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
+
+		sendClientToServer(csm);
+	}
+}
+
+sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
+{
 	sf::Packet packet;
 	sf::Socket::Status status;
-	ChatMessage chatMsg;
-	chatMsg.timeStamp = convertNowToString();
-	chatMsg.stringMsg = str;
-
-	ClientToServerMessage csm;
-	csm.iLobby = m_lobbyId;
-	csm.nrChatMessages++;
-	csm.chatMessage = chatMsg;
-	csm.clientId = m_clientId;
 
 	packet << csm;
 
@@ -89,17 +196,24 @@ sf::Socket::Status Client::sendString(std::string str)
 	switch (status)
 	{
 	case sf::Socket::Done:
-		std::cout << "Packet sent!" << std::endl;
+		//std::cout << "Packet sent!" << std::endl;
 		break;
 	case sf::Socket::NotReady:
 		std::cout << "Error while sending packet, Not ready" << std::endl;
+		std::this_thread::sleep_for(std::chrono::seconds(1));
+		status = m_socket.send(packet);
+		if (status != sf::Socket::Done)
+		{
+			std::cout << "Error while sending packet again, Server might have crashed" << std::endl;
+			resetClientInfo();
+		}
 		break;
 	case sf::Socket::Partial:
 		std::cout << "Error packet sent partially" << std::endl;
 		break;
 	case sf::Socket::Disconnected:
 		std::cout << "Error disconnected from server" << std::endl;
-		m_socket.disconnect();
+		resetClientInfo();
 		break;
 	case sf::Socket::Error:
 		std::cout << "Error sending packet to server" << std::endl;
@@ -113,53 +227,36 @@ sf::Socket::Status Client::sendString(std::string str)
 
 bool Client::attemptConnection()
 {
-	m_connectionMutex.lock();
-	if (m_attemptingConnection)
+	m_socket.setBlocking(true);
+	bool connected = false;
+	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
+	switch (status)
 	{
-		//We are already attempting a connection
-		m_connectionMutex.unlock();
-		return false;
+	case sf::Socket::Done:
+		m_connected = true;
+		m_socket.setBlocking(false);
+		std::cout << "Connected to server" << std::endl;
+		m_chatText.append("Connected to server\n");
+		connected = true;
+		break;
+	case sf::Socket::NotReady:
+		break;
+	case sf::Socket::Partial:
+		std::cout << "Only partial connection to server: " << std::endl;
+		m_socket.disconnect();
+		break;
+	case sf::Socket::Disconnected:
+		std::cout << "Disconnected while connecting to server: " << std::endl;
+		resetClientInfo();
+		break;
+	case sf::Socket::Error:
+		std::cout << "Error connecting to server: " << std::endl;
+		m_socket.disconnect();
+		break;
+	default:
+		break;
 	}
-	else
-	{
-		//Attempt connection
-		m_attemptingConnection = true;
-		m_connectionMutex.unlock();
-
-		m_socket.setBlocking(true);
-		sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
-		switch (status)
-		{
-		case sf::Socket::Done:
-			m_connected = true;
-			m_socket.setBlocking(false);
-			std::cout << "Connected to server" << std::endl;
-			m_chatText.append("Connected to server\n");
-			return true;
-			break;
-		case sf::Socket::NotReady:
-			m_attemptingConnection = false;
-			break;
-		case sf::Socket::Partial:
-			std::cout << "Only partial connection to server: " << std::endl;
-			m_attemptingConnection = false;
-			m_socket.disconnect();
-			break;
-		case sf::Socket::Disconnected:
-			std::cout << "Disconnected while connecting to server: " << std::endl;
-			m_attemptingConnection = false;
-			m_socket.disconnect();
-			break;
-		case sf::Socket::Error:
-			std::cout << "Error connecting to server: " << std::endl;
-			m_attemptingConnection = false;
-			m_socket.disconnect();
-			break;
-		default:
-			break;
-		}
-	}
-	return false;
+	return connected;
 }
 
 void Client::imguiProperties()
@@ -174,44 +271,111 @@ void Client::imguiProperties()
 		ImGui::SetNextItemWidth(50);
 		if (ImGui::Button("Send") && m_connected)
 		{
-			sendString(inputStr);
+			ChatMessage cm;
+			cm.stringMsg = inputStr;
+			cm.timeStamp = convertNowToString();
+
+			ClientToServerMessage csm;
+			csm.chatMessage = cm;
+			csm.iLobby = m_lobbyId;
+			csm.clientId = m_clientId;
+			csm.info = 1;
+			sendClientToServer(csm);
+
 			inputStr.clear();
 		}
 	}
 	ImGui::End();
+
+	if (ImGui::Begin("Lobby list"))
+	{
+
+		for (int i = 0; i < m_playersInfoString.size(); i++)
+		{
+			ImGui::BulletText(m_playersInfoString.at(i).c_str());
+		}
+	}
+	ImGui::End();
+}
+
+void Client::initialize()
+{
+
+}
+
+void Client::resetClientInfo()
+{
+	m_runThread = false;
+	m_socket.disconnect();
+	m_connected = false;
+	m_clientId = NULL;
+	m_lobbyId = UINT8_MAX;
 }
 
 Client::Client()
 {
 	m_clientId = NULL;
 	m_connected = false;
+	m_runThread = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
 }
 
 Client::~Client()
 {
+	m_runThread = false;
 	m_socket.disconnect();
+	m_connected = false;
+	if (m_receivePacketThread != nullptr)
+	{
+		delete m_receivePacketThread;
+	}
 }
 
 void Client::run()
 {
-	//ThreadPool* tp = ThreadPool::getInstance();
-
-	if (!m_connected)
+	m_workMutex.lock();
+	if (!m_working)
 	{
-		m_connected = attemptConnection();
-	}
-	if (m_connected) //Dont else this as the two if statements can happen simultaneously
-	{
-		//tp->queue([this] {
-		receivePackage();
-		//});
+		//Only one thread to work with networking at any given time
+		m_working = true;
+		m_workMutex.unlock();
 
-		//tp->queue([this] {
-		handlePackages();
-		//	});
+		if (!m_connected)
+		{
+			if (m_receivePacketThread != nullptr)
+			{
+				//If we have a thread dedicated to receiving packets, not needed while not connected
+				m_receivePacketThread->join();
+				delete m_receivePacketThread;
+			}
+
+			//Connect to the server
+			m_connected = attemptConnection();
+
+			// Start receiving packets if connected
+			if (m_connected)
+			{
+				startReceivingThread();
+			}
+		}
+		if (m_connected) //Dont else this as the two if statements can happen simultaneously
+		{
+			handlePackages();
+
+			streamPosition();
+		}
+		m_working = false;
 	}
+	else
+	{
+		m_workMutex.unlock();
+	}
+}
+
+std::vector<float3> Client::GetPositions() const
+{
+	return m_positions;
 }
 
 //Laptop 14
