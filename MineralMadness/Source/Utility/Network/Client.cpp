@@ -24,15 +24,29 @@ void Client::handlePackages()
 			m_positions.clear();
 			for (int i = 0; i < ss.playerData.size(); i++)
 			{
-				ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
+				//print positions of all players
+				//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
 
 				if (ss.playerData.at(i).playerId != m_clientId)
 					m_positions.push_back(ss.playerData.at(i).positions);
 			}
 		}
+			
+		//print out the chat messages in console
+		//std::cout << ss.chatMessage << std::endl;
 
+		if (ss.ping)
+		{
+			ChatMessage cm;
+			cm.stringMsg = "/retPing";
+			cm.timeStamp = convertNowToString();
 
-		std::cout << ss.chatMessage << std::endl;
+			ClientToServerMessage csm;
+			csm.chatMessage = cm;
+			csm.iLobby = m_lobbyId;
+			csm.clientId = m_clientId;
+			sendClientToServer(csm);
+		}
 
 		//Handle the incoming package
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")

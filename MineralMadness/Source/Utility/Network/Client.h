@@ -26,6 +26,10 @@ private:
 	//chat window text
 	std::string m_chatText;
 
+	//Timer and variables for ping measurements
+	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
+	double m_pingTime = 0.0;
+
 	//Thread that receives packages
 	std::thread* m_receivePacketThread;
 

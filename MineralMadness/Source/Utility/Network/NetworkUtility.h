@@ -2,22 +2,6 @@
 
 //#include "Controls.h"
 
-inline std::string convertNowToString() {
-
-	std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
-	std::tm nowTm;
-	std::time_t nowTime = time(0);
-	localtime_s(&nowTm, &nowTime);
-
-	std::string timeStamp = std::to_string(nowTm.tm_hour);
-	timeStamp.append(":");
-	timeStamp.append(std::to_string(nowTm.tm_min));
-	timeStamp.append(":");
-	timeStamp.append(std::to_string(nowTm.tm_sec));
-
-	return timeStamp;
-}
-
 // ----------  Structs ----------------------
 
 struct PlayerData
@@ -41,6 +25,7 @@ public:
 struct SnapShot
 {
 public:
+	bool ping = false;
 	std::string chatMessage;
 	uint8_t nrPlayerData = 0;
 	std::vector<PlayerData> playerData;
@@ -60,7 +45,7 @@ struct ClientToServerMessage
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 	int clientId;
 
-	int info = 0;
+	int info = 0; // 0=nothing, 1=chatMsg, 2=positionUpdate -- Needs fix? What if two things at the same time?
 
 	ChatMessage chatMessage;
 	std::vector<bool> input;
@@ -119,17 +104,33 @@ inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) { packe
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd) { packet >> pd.playerId >> pd.positions >> pd.directions >> pd.health >> pd.score; return packet; }
 
 //Operator for SnapShot
-inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss) 
-{ 
-	packet << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet;
+inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
+{
+	packet << ss.ping << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss) 
-{ 
+inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
+{
 	int temp;
-	packet >> ss.chatMessage >> ss.nrPlayerData >> temp >> ss.playerData >> ss.nrBombData >> temp >> ss.bombData; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.nrPlayerData >> temp >> ss.playerData >> ss.nrBombData >> temp >> ss.bombData; return packet;
 }
 
 // ------------ Functions -----------------------
+
+inline std::string convertNowToString() {
+
+	std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
+	std::tm nowTm;
+	std::time_t nowTime = time(0);
+	localtime_s(&nowTm, &nowTime);
+
+	std::string timeStamp = std::to_string(nowTm.tm_hour);
+	timeStamp.append(":");
+	timeStamp.append(std::to_string(nowTm.tm_min));
+	timeStamp.append(":");
+	timeStamp.append(std::to_string(nowTm.tm_sec));
+
+	return timeStamp;
+}
 
 //Comparison function for ChatMessages, I shall call it: Nathanael's favorite function forever! (NaFaFuFo)
 inline bool compareChatMessage(const ChatMessage cm_1, const ChatMessage cm_2)

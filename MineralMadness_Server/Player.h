@@ -19,6 +19,9 @@ private:
 	int m_clientId;
 	bool m_ready; //Used for ready check in lobby before game start.
 
+	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
+	double m_ping = 0.0;
+
 	std::shared_ptr<Transform> m_transform;
 
 	float3 m_pos;
@@ -42,4 +45,9 @@ public:
 	int GetId() const;
 	float3 GetPos() const;
 	void SetPos(float3 pos);
+
+	void setPing(double ping);
+	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
+	double getPing() const;
+	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 };

@@ -146,13 +146,6 @@ void Server::joinLobby(Client client, int lobbyId)
 	}
 }
 
-void Server::ping(unsigned int clientIndex)
-{
-	sendString("ping", clientIndex);
-	m_pings.at(clientIndex) = std::chrono::high_resolution_clock::now();
-	std::cout << "ping" << std::endl;
-}
-
 sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
 {
 	SnapShot ss;
@@ -289,7 +282,7 @@ void Server::acceptClient()
 			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
 			Client client;
-			
+
 			std::string clientInfo = "Client ID: ";
 
 			SnapShot ss;

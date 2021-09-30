@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Lobby.h"
+#include "Server.h"
 
 void Lobby::handlePackages()
 {
@@ -33,6 +34,12 @@ void Lobby::handlePackages()
 			//Handle the package, currently only chat messages
 			m_chatMessages.push_back(csm.chatMessage);
 		}
+		
+		if (csm.chatMessage.stringMsg.substr(0, 8) == "/retPing")
+		{
+			receivePing(csm.clientId);
+		}
+		
 
 		//Remove the first item in the queue
 		m_csms.pop_front();
@@ -73,8 +80,20 @@ void Lobby::sendSnapShot()
 		ss.nrPlayerData++;
 	}
 
+	//Ping clients
+	if (m_pingCounter > SERVER_TICK_RATE)
+	{
+		m_pingCounter = 0;
+		ss.ping = true;
+		sendPing();
+	}
+	else
+	{
+		ss.ping = false;
+		m_pingCounter++;
+	}
 
-	if (packet << ss)//packet << chatString && chatString.size())
+	if (packet << ss)// && chatString.size())
 	{
 		sf::Socket::Status status;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
@@ -129,6 +148,7 @@ bool Lobby::AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 {
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 
+	player->setPingSendTime(std::chrono::steady_clock::now());
 	m_lobbyPlayers->push_back(player);
 
 	return false;
@@ -233,4 +253,25 @@ bool Lobby::ClearPlayerList()
 	}
 
 	return result;
+}
+
+void Lobby::sendPing()
+{
+	for (unsigned int i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		//m_lobbyPlayers->at(0)->setPingSendTime(std::chrono::steady_clock::now());
+		std::cout << "Set start for player: " << m_lobbyPlayers->at(i)->GetId() << "\n";
+		m_lobbyPlayers->at(i)->setPingSendTime(std::chrono::steady_clock::now());
+
+	}
+}
+
+void Lobby::receivePing(int clientId)
+{
+	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+	std::shared_ptr<Player> player = GetPlayer(clientId);
+	std::chrono::duration<double, std::milli> pingTime = now - player->getPingSendTime();
+	player->setPing(pingTime.count() / 2.0);
+
+	std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
 }

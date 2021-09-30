@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <Audio.h>
+#include <chrono>
 #include <codecvt>
 #include <condition_variable>
 #include <comdef.h>
