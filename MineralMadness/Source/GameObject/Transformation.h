@@ -24,8 +24,10 @@ public:
 	float4x4 getInversedTransposedMatrix();
 	float4x4 getTranslateMatrix() const;
 	float4x4 getScalingMatrix() const;
-	float4x4 getRotationMatrix() const;
-
+	float4x4 getRotationMatrix() const;	
+	float3 getForward() const;  // get transforms's forward direction	
+	float3 getUp() const;		// get transforms's up direction	
+	float3 getRight() const;    // get transforms's right direction
 	virtual void setPosition(float3 position);
 	virtual void setScale(float3 scale);
 	virtual void setRotation(float3 rotation);

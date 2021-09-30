@@ -27,24 +27,6 @@ Microsoft::WRL::ComPtr<ID3D11Buffer> Camera::getConstantBuffer_CameraProperties(
 	return m_cbuffer_properties;
 }
 
-float3 Camera::getForward() const
-{
-	float4x4 rotMat = getRotationMatrix();
-	return float3::Transform(float3(0, 0, 1), rotMat);
-}
-
-float3 Camera::getUp() const
-{
-	float4x4 rotMat = getRotationMatrix();
-	return float3::Transform(float3(0, 1, 0), rotMat);
-}
-
-float3 Camera::getRight() const
-{
-	float4x4 rotMat = getRotationMatrix();
-	return float3::Transform(float3(1, 0, 0), rotMat);
-}
-
 void Camera::setProjection(float fov, float aspectRatio, float nearplane, float farplane)
 {
 	m_properties.m_fieldOfView = fov;
