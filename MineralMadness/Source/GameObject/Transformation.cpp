@@ -50,7 +50,25 @@ float4x4 Transformation::getRotationMatrix() const
 	;
 }
 
-void Transformation::setPosition(float3 position) 
+float3 Transformation::getForward() const
+{
+	float4x4 rotMat = getRotationMatrix();
+	return float3::Transform(float3(0, 0, 1), rotMat);
+}
+
+float3 Transformation::getUp() const
+{
+	float4x4 rotMat = getRotationMatrix();
+	return float3::Transform(float3(0, 1, 0), rotMat);
+}
+
+float3 Transformation::getRight() const
+{
+	float4x4 rotMat = getRotationMatrix();
+	return float3::Transform(float3(1, 0, 0), rotMat);
+}
+
+void Transformation::setPosition(float3 position)
 {
 	m_position = position;
 	m_propertiesChanged = true;

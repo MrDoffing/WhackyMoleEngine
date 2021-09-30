@@ -38,13 +38,6 @@ public:
 	/* Get constant buffer containing camera position, forward, up and right vectors */
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getConstantBuffer_CameraProperties();
 
-	/* get camera's forward direction */
-	float3 getForward() const;
-	/* get camera's up direction */
-	float3 getUp() const;
-	/* get camera's right direction */
-	float3 getRight() const;
-
 	/* Setup projection properties */
 	void setProjection(float fov, float aspectRatio, float nearplane, float farplane);
 	ProjectionProperties& projectionProperties();
