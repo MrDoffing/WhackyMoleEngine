@@ -54,7 +54,7 @@ private:
 	~Client();
 
 	std::vector<float3> m_positions;
-	std::vector<PlayerInfo> m_playersInfo;
+	std::vector<std::string> m_playersInfoString;
 
 public:
 	//Public stuff

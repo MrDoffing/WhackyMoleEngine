@@ -22,14 +22,10 @@ void Client::handlePackages()
 		if (ss.playerData.size() > 0)
 		{
 			m_positions.clear();
-			m_playersInfo.clear();
+			
 			for (int i = 0; i < ss.playerData.size(); i++)
 			{
-				PlayerInfo tempPI;
-				tempPI.playerId = ss.playerData.at(i).playerId;
-				tempPI.playerPing = ss.playerData.at(i).pingTime;
-				std::cout << "Ping " << ss.playerData.at(i).pingTime << "\n";
-				m_playersInfo.push_back(tempPI);
+				
 				//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
 
 				if (ss.playerData.at(i).playerId != m_clientId)
@@ -51,6 +47,20 @@ void Client::handlePackages()
 			csm.iLobby = m_lobbyId;
 			csm.clientId = m_clientId;
 			sendClientToServer(csm);
+
+			if (ss.playerData.size() > 0)
+			{
+				m_playersInfoString.clear();
+				for (int i = 0; i < ss.playerData.size(); i++)
+				{
+					std::string tempString = "Player ";
+					tempString.append(std::to_string(ss.playerData.at(i).playerId));
+					tempString.append(" (");
+					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
+					tempString.append("ms)");
+					m_playersInfoString.push_back(tempString);
+				}
+			}
 		}
 
 		//Handle the incoming package
@@ -230,12 +240,10 @@ void Client::imguiProperties()
 
 	if (ImGui::Begin("Lobby list"))
 	{
-		std::string listItem;
 
-		for (int i = 0; i < m_playersInfo.size(); i++)
+		for (int i = 0; i < m_playersInfoString.size(); i++)
 		{
-			listItem = "Player: " + std::to_string(m_playersInfo.at(i).playerId) + " (" + std::to_string(m_playersInfo.at(i).playerPing) + "ms)";
-			ImGui::BulletText(listItem.c_str());
+			ImGui::BulletText(m_playersInfoString.at(i).c_str());
 		}
 	}
 	ImGui::End();
