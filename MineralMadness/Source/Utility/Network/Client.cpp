@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Client.h"
 #include "ErrorLogger.h"
+#include "Graphics.h"
 
 Client Client::m_this;
 
@@ -18,7 +19,20 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
+		if (ss.playerData.size() > 0)
+		{
+			m_positions.clear();
+			for (int i = 0; i < ss.playerData.size(); i++)
+			{
+				ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
 
+				if(ss.playerData.at(i).playerId != m_clientId)
+					m_positions.push_back(ss.playerData.at(i).positions);
+			}
+		}
+			
+
+		std::cout << ss.chatMessage << std::endl;
 		if (ss.ping)
 		{
 			ChatMessage cm;
@@ -43,9 +57,8 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
-		else
+		else if(ss.chatMessage.size() > 0)
 		{
-			//Assumed to be a snapshot
 			m_chatText.append(ss.chatMessage);
 		}
 
@@ -63,7 +76,7 @@ void Client::receivePackage()
 		switch (status)
 		{
 		case sf::Socket::Done:
-			std::cout << "Packet received" << std::endl;
+			//std::cout << "Packet received" << std::endl;
 			receivedPackets.push_back(packet);
 			break;
 		case sf::Socket::NotReady:
@@ -86,6 +99,26 @@ void Client::receivePackage()
 	}
 }
 
+void Client::streamPosition()
+{
+	if (m_lobbyId != UINT8_MAX)
+	{
+		ChatMessage cm;
+		cm.timeStamp = convertNowToString();
+
+		ClientToServerMessage csm;
+		csm.chatMessage = cm;
+		csm.iLobby = m_lobbyId;
+		csm.clientId = m_clientId;
+
+		csm.info = 2;
+		
+		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
+
+		sendClientToServer(csm);
+	}
+}
+
 sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 {
 	sf::Packet packet;
@@ -98,10 +131,17 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 	switch (status)
 	{
 	case sf::Socket::Done:
-		std::cout << "Packet sent!" << std::endl;
+		//std::cout << "Packet sent!" << std::endl;
 		break;
 	case sf::Socket::NotReady:
 		std::cout << "Error while sending packet, Not ready" << std::endl;
+		std::this_thread::sleep_for(std::chrono::seconds(1));
+		status = m_socket.send(packet);
+		if (status != sf::Socket::Done)
+		{
+			std::cout << "Error while sending packet again, Server might have crashed" << std::endl;
+			resetClientInfo();
+		}
 		break;
 	case sf::Socket::Partial:
 		std::cout << "Error packet sent partially" << std::endl;
@@ -173,7 +213,7 @@ void Client::imguiProperties()
 			csm.chatMessage = cm;
 			csm.iLobby = m_lobbyId;
 			csm.clientId = m_clientId;
-
+			csm.info = 1;
 			sendClientToServer(csm);
 
 			inputStr.clear();
@@ -225,6 +265,8 @@ void Client::run()
 			receivePackage();
 
 			handlePackages();
+
+			streamPosition();
 		}
 		m_working = false;
 	}
@@ -232,6 +274,11 @@ void Client::run()
 	{
 		m_workMutex.unlock();
 	}
+}
+
+std::vector<float3> Client::GetPositions()
+{
+	return m_positions;
 }
 
 //Laptop 14

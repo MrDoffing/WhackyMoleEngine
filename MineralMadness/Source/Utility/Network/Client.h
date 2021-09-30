@@ -33,11 +33,11 @@ private:
 	//Handle the incoming package
 	void handlePackages();
 
-	//Send something to the server
-
-
 	//Receive something from the server
 	void receivePackage();
+
+	//Send cam position to the server
+	void streamPosition();
 
 	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
@@ -51,6 +51,8 @@ private:
 	Client();
 	~Client();
 
+	std::vector<float3> m_positions;
+
 public:
 	//Public stuff
 	static Client* getInstance();
@@ -60,4 +62,6 @@ public:
 
 	//Imgui stuff
 	void imguiProperties();
+
+	std::vector<float3> GetPositions();
 };

@@ -23,6 +23,8 @@ private:
 	double m_ping = 0.0;
 
 	std::shared_ptr<Transform> m_transform;
+
+	float3 m_pos;
 public:
 	//Constructor
 	Player();
@@ -41,6 +43,8 @@ public:
 	std::shared_ptr<sf::TcpSocket> GetSocket() const;
 	std::string GetName() const;
 	int GetId() const;
+	float3 GetPos() const;
+	void SetPos(float3 pos);
 
 	void setPing(double ping);
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);

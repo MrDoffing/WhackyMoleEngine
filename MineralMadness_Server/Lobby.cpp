@@ -9,16 +9,37 @@ void Lobby::handlePackages()
 	{
 		//Get a package
 		ClientToServerMessage csm = m_csms.front();
+		/*
+		std::cout << std::endl << std::endl << std::endl << std::endl;
 
+		std::cout << "Lobby: " << csm.iLobby << std::endl;
+		std::cout << "Client id: " << csm.clientId << std::endl;
+		std::cout << "Info: " << csm.info << std::endl;
+		std::cout << "Chat msg: " << csm.chatMessage.stringMsg << std::endl;
+		std::cout << "Time Stamp: " << csm.chatMessage.timeStamp << std::endl;
+		for (int i = 0; i < csm.input.size(); i++)
+		{
+			std::cout << "Input: " << i << ": " << csm.input.at(i) << std::endl;
+		}
+		std::cout << "Rotation: " << csm.rotation.x << ", " << csm.rotation.y << ", " << csm.rotation.z << std::endl;
+		std::cout << "Position: " << csm.position.x << ", " << csm.position.y << ", " << csm.position.z << std::endl;*/
+		
+
+		if (csm.info == 2)
+		{
+			GetPlayer(csm.clientId)->SetPos(csm.position);
+		}
+		else if(csm.info == 1)
+		{
+			//Handle the package, currently only chat messages
+			m_chatMessages.push_back(csm.chatMessage);
+		}
+		
 		if (csm.chatMessage.stringMsg.substr(0, 8) == "/retPing")
 		{
 			receivePing(csm.clientId);
 		}
-		else
-		{
-			//Handle the package
-			m_chatMessages.push_back(csm.chatMessage);
-		}
+		
 
 		//Remove the first item in the queue
 		m_csms.pop_front();
@@ -47,6 +68,17 @@ void Lobby::sendSnapShot()
 	sf::Packet packet;
 	SnapShot ss;
 	ss.chatMessage = chatString;
+
+	
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		PlayerData pd;
+		pd.playerId = m_lobbyPlayers->at(i)->GetId();
+		pd.positions = m_lobbyPlayers->at(i)->GetPos();
+		pd.directions = float3(1, 2, 3);
+		ss.playerData.push_back(pd);
+		ss.nrPlayerData++;
+	}
 
 	//Ping clients
 	if (m_pingCounter > SERVER_TICK_RATE)

@@ -51,6 +51,17 @@
 #pragma warning( pop )
 #pragma comment(lib, "FBXLib/libfbxsdk.lib") // Link Lib
 
+//PhysX 
+#pragma warning( push )
+#pragma warning( disable : 26495 )
+#pragma warning( disable : 26451 )
+#pragma warning( disable : 33010 )
+#include "PxPhysicsAPI.h"
+
+
+#pragma warning( pop )
+
+
 #pragma comment(lib, "d2d1")
 #pragma comment(lib, "dxgi.lib")
 #pragma comment(lib, "Dwrite")
