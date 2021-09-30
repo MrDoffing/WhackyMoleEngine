@@ -14,7 +14,7 @@ class Button : public UIComponent
 {
 private:
 	// Base objects
-	D2D1_RECT_F m_position;
+	D2D1_ROUNDED_RECT m_position;
 	float m_textPadding;
 	float m_dropShadow;
 	std::unique_ptr<Text> m_text;

@@ -11,7 +11,7 @@ void StartUIState::init()
 {
 	// All UI has to be constructed, this is an example for how they all get created.
 	// They can all still be fully customized afterwards using their own functions.
-	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Comic Sans MS", L"", 20.0f));
+	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", L"gogono-cocoa-mochi.regular.ttf", 30.0f));
 	m_formatSliderExample = std::unique_ptr<TextFormat>(new TextFormat(L"Comic Sans MS", L"", 11.0f));
 
 	m_doge = std::unique_ptr<Image>(new Image(D2D1::RectF(700.0f, 100.0f, 1000.0f, 400.0f), L"Doge.png"));

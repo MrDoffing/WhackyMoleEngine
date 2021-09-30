@@ -4,39 +4,39 @@
 Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text, float textPadding) noexcept
 {
 	this->m_clicked = false;
-	this->m_position = buttonPosition;
+	this->m_position = D2D1::RoundedRect(buttonPosition, 5.0f, 5.0f);
 	this->m_textPadding = textPadding;
 
 	this->m_text = std::unique_ptr<Text>(new Text(D2D1::RectF(
-		m_position.left + m_textPadding,
-		m_position.top + m_textPadding,
-		m_position.right - m_textPadding,
-		m_position.bottom - m_textPadding), 
+		m_position.rect.left + m_textPadding,
+		m_position.rect.top + m_textPadding,
+		m_position.rect.right - m_textPadding,
+		m_position.rect.bottom - m_textPadding),
 		format,
 		text)
 	);
 
 	this->m_dropShadow = 3.0f;
 	this->m_textShadow = std::unique_ptr<Text>(new Text(D2D1::RectF(
-		m_position.left + m_textPadding + this->m_dropShadow,
-		m_position.top + m_textPadding + this->m_dropShadow,
-		m_position.right - m_textPadding + this->m_dropShadow,
-		m_position.bottom - m_textPadding + this->m_dropShadow),
+		m_position.rect.left + m_textPadding + this->m_dropShadow,
+		m_position.rect.top + m_textPadding + this->m_dropShadow,
+		m_position.rect.right - m_textPadding + this->m_dropShadow,
+		m_position.rect.bottom - m_textPadding + this->m_dropShadow),
 		format,
 		text)
 		);
 
-	this->m_buttonColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xcc0000, 1.0f), Color(0xcc0000, 0.5f), Color(0x3366ff, 0.5f)));
+	this->m_buttonColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0x0eaf9b, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f)));
 	this->m_textColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xffffff, 1.0f)));
 	this->m_textShadowColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 0.5f)));
 }
 
 bool Button::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_position.left
-		&& IO::get()->getMouseCoordinates().x < m_position.right
-		&& IO::get()->getMouseCoordinates().y > m_position.top
-		&& IO::get()->getMouseCoordinates().y < m_position.bottom
+	return IO::get()->getMouseCoordinates().x > m_position.rect.left
+		&& IO::get()->getMouseCoordinates().x < m_position.rect.right
+		&& IO::get()->getMouseCoordinates().y > m_position.rect.top
+		&& IO::get()->getMouseCoordinates().y < m_position.rect.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
@@ -103,7 +103,7 @@ std::wstring Button::getText() const
 
 D2D1_RECT_F Button::getPosition() const
 {
-	return m_position;
+	return m_position.rect;
 }
 
 // For now we currently do not have readjustable UI,
@@ -141,7 +141,7 @@ void Button::render()
 		this->m_textShadow->changeColor(m_textShadowColor->getBaseColor().m_color, m_textShadowColor->getBaseColor().m_opacity);
 	}
 	// Render based on the set colors
-	Graphics::getInstance()->get2DRenderTarget()->FillRectangle(m_position, m_brush.Get());
+	Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
 	this->m_textShadow->render();
 	this->m_text->render();
 }
