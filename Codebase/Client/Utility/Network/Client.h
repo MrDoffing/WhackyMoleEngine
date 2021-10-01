@@ -69,7 +69,6 @@ private:
 
 public:
 	//Public stuff
-	Client();
 	static Client* getInstance();
 	void initialize();
 

@@ -302,11 +302,6 @@ void Client::imguiProperties()
 	ImGui::End();
 }
 
-Client::Client()
-{
-	ticktime = std::chrono::microseconds(int((1.0 / CLIENT_TICK_RATE) * 1000000));
-}
-
 void Client::initialize()
 {
 	
@@ -328,6 +323,8 @@ Client::Client()
 	m_runThread = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
+
+	ticktime = std::chrono::microseconds(int((1.0 / CLIENT_TICK_RATE) * 1000000));
 }
 
 Client::~Client()
