@@ -395,7 +395,7 @@ void Client::Tick()
 			streamPosition();
 			tickCounter += (1 / CLIENT_TICK_RATE);
 
-			std::cout << std::to_string(tickCounter) << std::endl;
+			std::cout << timer.count() << std::endl;
 
 			m_tick = true;
 		}
