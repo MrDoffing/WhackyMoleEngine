@@ -290,5 +290,5 @@ void Lobby::receivePing(int clientId)
 	player->setPing(pingTime.count() / 2.0);
 
 	//Print player ping on server
-	std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
+	//std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
 }
