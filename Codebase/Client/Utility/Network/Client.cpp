@@ -302,9 +302,14 @@ void Client::imguiProperties()
 	ImGui::End();
 }
 
+Client::Client()
+{
+	ticktime = std::chrono::microseconds(int((1.0 / CLIENT_TICK_RATE) * 1000000));
+}
+
 void Client::initialize()
 {
-
+	
 }
 
 void Client::resetClientInfo()
@@ -338,6 +343,25 @@ Client::~Client()
 
 void Client::run()
 {
+	if (m_tick)
+	{
+		m_tickLap = std::chrono::high_resolution_clock::now();
+		m_tick = false;
+	}
+	else
+	{
+		std::chrono::high_resolution_clock::duration timer((std::chrono::high_resolution_clock::now() - m_tickLap));
+
+		if (timer >= ticktime)
+		{
+			streamPosition();
+			tickCounter += (1 / CLIENT_TICK_RATE);
+			std::cout << std::to_string(tickCounter) << std::endl;
+
+			m_tick = true;
+		}
+	}
+
 	m_workMutex.lock();
 	if (!m_working)
 	{
@@ -367,7 +391,6 @@ void Client::run()
 		{
 			handlePackages();
 
-			streamPosition();
 		}
 		m_working = false;
 	}

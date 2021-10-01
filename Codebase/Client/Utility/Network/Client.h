@@ -1,5 +1,7 @@
 #pragma once
 
+#define CLIENT_TICK_RATE 120.0
+
 class Client {
 private:
 	static Client m_this;
@@ -60,8 +62,14 @@ private:
 	std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
 
+	std::chrono::time_point<std::chrono::high_resolution_clock> m_tickLap;
+	std::chrono::microseconds ticktime;
+	bool m_tick = true;
+	float tickCounter = 0;
+
 public:
 	//Public stuff
+	Client();
 	static Client* getInstance();
 	void initialize();
 
