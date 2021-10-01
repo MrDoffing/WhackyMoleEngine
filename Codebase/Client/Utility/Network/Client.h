@@ -58,6 +58,10 @@ private:
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
 
+	std::string readNameFromFile();
+	void saveNameToFile();
+	std::string m_filePath = "playerSettings.ini";
+
 	Client();
 	~Client();
 

@@ -32,6 +32,7 @@
 #include <PostProcess.h>
 #include <psapi.h>
 #include <queue>
+#include <sstream>
 #include <string>
 #include <SFML/Network.hpp>
 #include <thread>

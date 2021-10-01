@@ -23,7 +23,7 @@ void Client::handlePackages()
 		if (ss.playerData.size() > 0)
 		{
 			m_positions.clear();
-			
+
 			for (int i = 0; i < ss.playerData.size(); i++)
 			{
 				//print positions of all players
@@ -325,10 +325,46 @@ void Client::resetClientInfo()
 	m_lobbyId = UINT8_MAX;
 }
 
+std::string Client::readNameFromFile()
+{
+	//saveNameToFile();
+	std::ifstream file;
+	std::string in, word;
+	
+
+	file.open(m_filePath);
+
+	if (file.is_open())
+	{
+		std::getline(file, in);
+		std::cout << in;
+	}
+	else
+	{
+		std::cout << "Could not open player settings file\n";
+	}
+	file.close();
+
+	return in;
+}
+
+void Client::saveNameToFile()
+{
+	std::ofstream file;
+
+	file.open(m_filePath);
+
+	if (file.is_open())
+	{
+		file << "FileName";
+	}
+	file.close();
+}
+
 Client::Client()
 {
 	m_clientId = NULL;
-	m_name = "PlayerClient";
+	m_name = readNameFromFile();
 	m_connected = false;
 	m_runThread = false;
 	m_chatText.clear();
