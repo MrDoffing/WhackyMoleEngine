@@ -1,6 +1,7 @@
 #pragma once
 #include "Drawable.h"
 #include "Identifier.h"
+#include "Updatable.h"
 #include "FbxLoader.h"
 
 /* 
@@ -8,30 +9,26 @@ Base class for common features.
  - Position, Rotation and Scale
  - Drawable (hierarchy)
  - Unique Identifier
- - Model
  - Physics
- - Collisions
+ - Collisions Mesh
 Inherit this class for game entities.
 */
-class GameObject : public Identifier, public DrawableObject
+class GameObject : public Identifier, public DrawableObject, public Updatable
 {
 private:
-	std::shared_ptr<Mesh> m_mesh;
-	std::shared_ptr<PipelineInstance> m_pipelineInstance;
-	ConstantBuffer<float4> m_cbuffer_color;
 
-	void createPipelineInstance();
+	// todo: add collision mesh
 
-	virtual void _draw(const float4x4& matrix);
-	virtual void _drawShadow(const float4x4& matrix);
+	virtual void _draw(const float4x4& matrix) override = 0;
+
+protected:
+	bool createCollisionMesh(std::shared_ptr<Mesh> mesh);
+	bool createCollisionMesh(std::string fbxName);
+
 public:
-	virtual DirectX::BoundingBox getLocalBoundingBox() const;
-	void setColor(float3 color);
-	float3 getColor() const;
+	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 
-	bool load(std::string fbxName);
-
-	virtual void update(double dt);
+	virtual void update(double dt) override = 0;
 	virtual void updatePhysics(double dt); // Future MultiThread Implementation
 
 	// Object Event Functions

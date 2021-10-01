@@ -1,9 +1,9 @@
 #include "pch.h"
-#include "GameObject.h"
-#include <Graphics.h>
+#include "DrawableMesh.h"
+#include "Graphics.h"
 #include "MeshRepository.h"
 
-void GameObject::createPipelineInstance()
+void DrawableMesh::createPipelineInstance()
 {
 	if (m_mesh.get() != nullptr)
 	{
@@ -15,7 +15,7 @@ void GameObject::createPipelineInstance()
 	}
 }
 
-void GameObject::_draw(const float4x4& matrix)
+void DrawableMesh::_draw(const float4x4& matrix)
 {
 	m_cbuffer_color.updateBuffer();
 	// refill pipeline instance incase if mesh has been reloaded
@@ -24,29 +24,25 @@ void GameObject::_draw(const float4x4& matrix)
 	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
 }
 
-void GameObject::_drawShadow(const float4x4& matrix)
-{
-}
-
-DirectX::BoundingBox GameObject::getLocalBoundingBox() const
+DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
 {
 	DirectX::BoundingBox bb;
 	DirectX::BoundingBox::CreateFromPoints(bb, getPosition(), getPosition()); // Point with no extensions
 	return bb;
 }
 
-void GameObject::setColor(float3 color)
+void DrawableMesh::setColor(float3 color)
 {
 	m_cbuffer_color.set(float4(color.x, color.y, color.z, 1));
 }
 
-float3 GameObject::getColor() const
+float3 DrawableMesh::getColor() const
 {
 	float4 col = m_cbuffer_color;
 	return float3(col.x, col.y, col.z);
 }
 
-bool GameObject::load(std::string fbxName)
+bool DrawableMesh::load(std::string fbxName)
 {
 	std::shared_ptr<MeshResource> meshResource = MeshRepository::getInstance()->get(fbxName);
 	if (meshResource.get() == nullptr)
@@ -56,19 +52,7 @@ bool GameObject::load(std::string fbxName)
 	return true;
 }
 
-void GameObject::update(double dt)
-{
-}
-
-void GameObject::updatePhysics(double dt)
-{
-}
-
-void GameObject::onDestruction()
-{
-}
-
-GameObject::GameObject()
+DrawableMesh::DrawableMesh()
 {
 	m_cbuffer_color.set(float4(1, 1, 1, 1));
 }

@@ -29,7 +29,7 @@ void TestingState::update(double dt)
 
 	m_timeTotal += dt;
 
-	Camera& cam = Graphics::getInstance()->getCamera(0);
+	Camera& camera = Graphics::getInstance()->getCamera(0);
 	static float3 rotation;
 	std::vector<float3> corners;
 	corners.resize(m_frustum.CORNER_COUNT);
@@ -143,7 +143,6 @@ void TestingState::update(double dt)
 	// updat camera
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
-		Camera& camera = Graphics::getInstance()->getCamera(0);
 		// Movement
 		float3 movement = float3(
 			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
