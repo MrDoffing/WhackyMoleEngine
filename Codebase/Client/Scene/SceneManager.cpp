@@ -41,7 +41,7 @@ void SceneManager::update(double dt)
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
 			float3 laserPos = camera.getPosition();
-			float radius = 5;
+			float radius = 0.4f;
 			for (float i = 0; i < 15; i++)
 			{
 				m_scene.m_mc.destroySphere(laserPos, radius);
@@ -54,7 +54,7 @@ void SceneManager::update(double dt)
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
 			float3 laserPos = camera.getPosition();
-			float radius = 5;
+			float radius = 0.4f;
 			double b = 0.99;
 			
 			//const float meltCoolDown = 5.f;
@@ -78,7 +78,22 @@ void SceneManager::update(double dt)
 		m_scene.m_slicer.m_interValue = 0;
 
 	m_scene.m_slicer.update(dt);
-	m_scene.m_slicer.slice(m_scene.m_mc);
+	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
+		m_scene.m_slicer.slice(m_scene.m_mc);
+
+	auto g = Graphics::getInstance();
+	for (size_t x = 0; x < 2; x++)
+	{
+		for (size_t y = 0;y < 2; y++)
+		{
+			for (size_t z = 0; z < 2; z++)
+			{
+				g->quickDraw_model("cube.fbx", float3(x, y, z), float3::Zero, float3::One*0.01f, float3::One);
+
+			}
+		}
+	}
+
 
 	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
 	//m_scene.m_mc.runQueuedMarchingCubesSingleThread();

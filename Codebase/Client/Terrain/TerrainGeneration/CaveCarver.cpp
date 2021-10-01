@@ -34,9 +34,9 @@ void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 
 	struct Turtle
 	{
 		Transformation transform;
-		float speed = 0.05f;
+		float speed = 0.4f;
 		float angle = 0.5f;
-		float radius = 20.f;	// how large the ball will be later
+		float radius = 0.4f;	// how large the ball will be later
 	} turtle;
 
 	turtle.transform.setPosition(startPos);

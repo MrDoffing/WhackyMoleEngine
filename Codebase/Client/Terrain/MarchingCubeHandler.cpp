@@ -15,6 +15,9 @@ void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 
 	std::shared_ptr<TERRAINDATATYPE[]> sp(new TERRAINDATATYPE[m_totalSize]);
 	m_terrainData.swap(sp);
+
+	float longest = (float)max(max(m_sizeX, m_sizeY), m_sizeZ);
+	rescale(float3(m_sizeX / longest, m_sizeY / longest, m_sizeZ / longest));
 }
 
 void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value)
@@ -77,6 +80,13 @@ MarchingCubeHandler::MarchingCubeHandler()
 
 MarchingCubeHandler::~MarchingCubeHandler()
 {
+}
+
+void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
+{
+	setScale(scale);
+	initDataTexture(sizeX, sizeY, sizeZ);
+	initCubes();
 }
 
 void MarchingCubeHandler::initCubes()
@@ -236,10 +246,8 @@ void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::s
 	m_terrainData = sp;
 }
 
-void MarchingCubeHandler::generateData_sphere(int sizeX, int sizeY, int sizeZ)
+void MarchingCubeHandler::generateData_sphere()
 {
-	initDataTexture(sizeX, sizeY, sizeZ);
-
 	float boundSize = 10;
 	float planetRadius = 4;
 	float3 id;
@@ -266,10 +274,8 @@ void MarchingCubeHandler::generateData_sphere(int sizeX, int sizeY, int sizeZ)
 	}
 }
 
-void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
+void MarchingCubeHandler::generateData_cheese()
 {
-	initDataTexture(sizeX, sizeY, sizeZ);
-
 	for (float iz = 0; iz < m_sizeZ; iz++)
 	{
 		for (float iy = 0; iy < m_sizeY; iy++)
@@ -306,9 +312,8 @@ void MarchingCubeHandler::generateData_cheese(int sizeX, int sizeY, int sizeZ)
 	}
 }
 
-void MarchingCubeHandler::generateData_fill(int sizeX, int sizeY, int sizeZ)
+void MarchingCubeHandler::generateData_fill()
 {
-	initDataTexture(sizeX, sizeY, sizeZ);
 	memset(m_terrainData.get(), -120, m_totalSize);
 
 	// comment out in final release. Draws a boundry around the cube
@@ -319,16 +324,16 @@ void MarchingCubeHandler::generateData_fill(int sizeX, int sizeY, int sizeZ)
 		{
 			for (float ix = 0; ix < m_sizeX; ix++)
 			{
-				if(((ix*iy*iz < 20) || (ix==m_sizeX-2) ||(iy==m_sizeY-2) ||(iz==m_sizeZ-2)) && sin(ix+iy+iz) < 0)
+				if (((ix * iy * iz < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
 					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
 			}
 		}
 	}
 }
 
-void MarchingCubeHandler::generateData_testCave(int sizeX, int sizeY, int sizeZ)
+void MarchingCubeHandler::generateData_testCave()
 {
-	generateData_fill(sizeX, sizeY, sizeZ);
+	generateData_fill();
 	L_System ls;
 	CaveCarver cc;
 
@@ -346,6 +351,9 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 {
 	pos = translateWorldToDataSpace(pos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	radius = radius / voxelLength;
 
 	//raise destruction
 	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -377,6 +385,9 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 {
 	pos = translateWorldToDataSpace(pos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	radius = radius / voxelLength;
 
 	//raise destruction
 	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -445,8 +456,8 @@ void MarchingCubeHandler::benchMark()
 
 		// Generate
 		Profiler::start("");
-		mc->generateData_sphere(sizes[i], sizes[i], sizes[i]);
-		mc->initCubes();
+		mc->init(sizes[i], sizes[i], sizes[i], 1.f);
+		mc->generateData_sphere();
 		time = Profiler::stop();
 		add(time);
 

@@ -19,11 +19,10 @@ Scene::Scene()
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
-	int size = 250;
-	m_mc.generateData_testCave(size, size, size);
-	m_mc.initCubes();
+	int size = 128;
+	m_mc.init(size, size*0.5, size, 5.f);
+	m_mc.generateData_testCave();
 	m_mc.runAllMarchingCubes();
-	m_mc.setScale(5);
 	m_mc.move(float3(-0.3f, 0, 1));
 
 	m_lights.resize(100);
