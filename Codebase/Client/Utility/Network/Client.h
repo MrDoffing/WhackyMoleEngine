@@ -62,8 +62,11 @@ private:
 	std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
 
+	std::chrono::steady_clock::duration m_timer;
+	std::chrono::microseconds m_ticktime;
+
 	std::chrono::time_point<std::chrono::high_resolution_clock> m_tickLap;
-	std::chrono::microseconds ticktime;
+	
 	bool m_tick = true;
 	float tickCounter = 0;
 

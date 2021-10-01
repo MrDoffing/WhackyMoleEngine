@@ -324,7 +324,7 @@ Client::Client()
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
 
-	ticktime = std::chrono::microseconds(int((1.0 / CLIENT_TICK_RATE) * 1000000));
+	m_ticktime = std::chrono::microseconds(int((1.0 / CLIENT_TICK_RATE) * 1000000));
 }
 
 Client::~Client()
@@ -388,11 +388,10 @@ void Client::Tick()
 	}
 	else
 	{
-		std::chrono::high_resolution_clock::duration timer((std::chrono::high_resolution_clock::now() - m_tickLap));
-
-		if (timer >= ticktime)
+		if (std::chrono::steady_clock::duration((std::chrono::steady_clock::now() - m_tickLap)) >= m_ticktime)
 		{
 			streamPosition();
+
 			tickCounter += (1 / CLIENT_TICK_RATE);
 
 			std::cout << std::to_string(tickCounter) << std::endl;
