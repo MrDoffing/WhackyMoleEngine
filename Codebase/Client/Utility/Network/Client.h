@@ -1,4 +1,5 @@
 #pragma once
+#include "Timer.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -62,10 +63,12 @@ private:
 	std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
 
-	std::chrono::time_point<std::chrono::high_resolution_clock> m_tickLap;
-	std::chrono::microseconds ticktime;
-	bool m_tick = true;
-	float tickCounter = 0;
+	//std::chrono::time_point<std::chrono::steady_clock> m_tickLap;
+	Timer m_timer;
+	double m_nextTick = 0.0;
+	double m_ticktime;
+	//bool m_tick = true;
+	//float tickCounter = 0;
 
 public:
 	//Public stuff

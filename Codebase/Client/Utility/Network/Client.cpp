@@ -323,8 +323,9 @@ Client::Client()
 	m_runThread = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
+	m_nextTick = m_timer.getTimePassed();
 
-	ticktime = std::chrono::microseconds(int((1.0 / CLIENT_TICK_RATE) * 1000000));
+	m_ticktime = 1.0 / CLIENT_TICK_RATE;
 }
 
 Client::~Client()
@@ -341,6 +342,7 @@ Client::~Client()
 void Client::run()
 {
 	Tick();
+	m_timer.update();
 
 	m_workMutex.lock();
 	if (!m_working)
@@ -381,26 +383,35 @@ void Client::run()
 
 void Client::Tick()
 {
-	if (m_tick)
+	if (m_timer.getTimePassed() > m_nextTick)
 	{
-		m_tickLap = std::chrono::high_resolution_clock::now();
+		m_nextTick += m_ticktime;
+		streamPosition();
+		std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
+	}
+	/*if (m_tick)
+	{
+		m_tickLap = std::chrono::steady_clock::now();
 		m_tick = false;
 	}
 	else
 	{
-		std::chrono::high_resolution_clock::duration timer((std::chrono::high_resolution_clock::now() - m_tickLap));
+		
+		std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+		std::chrono::duration<double, std::milli> t = now - m_tickLap;
+
+		double timer = t.count();
 
 		if (timer >= ticktime)
 		{
-			streamPosition();
-			tickCounter += (1 / CLIENT_TICK_RATE);
+			
+			tickCounter += 1;
 
-			std::cout << std::to_string(tickCounter) << std::endl;
+			std::cout << std::to_string(tickCounter) << "Actual: " << m_timer.getTimePassed() << std::endl;
 
 			m_tick = true;
 		}
-	}
-	
+	}*/
 }
 
 std::vector<float3> Client::GetPositions() const
