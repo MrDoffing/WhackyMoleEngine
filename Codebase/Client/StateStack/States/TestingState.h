@@ -28,6 +28,7 @@ private:
 
 	//Marching cube structure
 	MarchingCubeHandler m_mc;
+	bool m_cheeseInitialised = false;
 
 public:
 	TestingState();

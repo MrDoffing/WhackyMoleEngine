@@ -18,14 +18,6 @@ void TestingState::init()
 	m_menuButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"Menu", 10.0f));
 	m_playButton = std::unique_ptr<Button>(new Button(D2D1::RectF(350.f, 550.0f, 550.f, 600.0f), m_textFormat->GetFormat(), L"Play", 10.0f));
 
-	//Make cheese
-	uint8_t cheeseSize = 250;
-	m_mc.generateData_cheese(cheeseSize, cheeseSize, cheeseSize);
-	m_mc.initCubes();
-	m_mc.runAllMarchingCubes();
-	m_mc.setScale(2);
-	m_mc.move(float3(3.f, -1.0f, 0.0f));
-
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 	m_cube.load("cube.fbx");
 }
@@ -105,6 +97,20 @@ void TestingState::update(double dt)
 				float3(0.f),
 				float3(0.03f),
 				float3(1, (float)cos(f * pi2 - m_timeTotal), (float)sin((1. - f) * pi2 - m_timeTotal)));
+		}
+
+		if (Client::getInstance()->GetSeed() != NULL && !m_cheeseInitialised)
+		{
+			srand(Client::getInstance()->GetSeed());
+			//Make cheese
+			uint8_t cheeseSize = 250;
+			m_mc.generateData_cheese(cheeseSize, cheeseSize, cheeseSize);
+			m_mc.initCubes();
+			m_mc.runAllMarchingCubes();
+			m_mc.setScale(2);
+			m_mc.move(float3(3.f, -1.0f, 0.0f));
+
+			m_cheeseInitialised = true;
 		}
 	}
 

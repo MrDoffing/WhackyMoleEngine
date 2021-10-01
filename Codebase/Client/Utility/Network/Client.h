@@ -77,5 +77,7 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
+	//Gets
 	std::vector<float3> GetPositions() const;
+	uint32_t GetSeed() const;
 };
