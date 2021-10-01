@@ -39,10 +39,15 @@ void Client::handlePackages()
 
 		if (ss.ping)
 		{
+			ClientToServerMessage temp;
+
+			temp.clientId = m_clientId;
+			temp.iLobby = m_lobbyId;
+			temp.transformChange = false;
+
 			ChatMessage cm;
 			cm.stringMsg = "/retPing";
 			cm.timeStamp = convertNowToString();
-			ClientToServerMessage temp;
 			temp.chatMessage = cm;
 
 			sendClientToServer(temp);
