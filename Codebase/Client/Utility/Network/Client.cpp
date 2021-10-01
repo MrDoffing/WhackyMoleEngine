@@ -385,6 +385,7 @@ Client::~Client()
 	m_connected = false;
 	if (m_receivePacketThread != nullptr)
 	{
+		m_receivePacketThread->join();
 		delete m_receivePacketThread;
 	}
 }
