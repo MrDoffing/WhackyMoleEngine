@@ -1,4 +1,7 @@
 #pragma once
+#include "Timer.h"
+
+#define CLIENT_TICK_RATE 60.0
 
 class Client {
 private:
@@ -20,6 +23,7 @@ private:
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
+	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
 	std::deque<sf::Packet> receivedPackets;
@@ -44,10 +48,10 @@ private:
 	void startReceivingThread();
 
 	//Send cam position to the server
-	void streamPosition();
+	void UpdatePosition();
 
 	//Helper function for sending a CSM to the server
-	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
+	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
 
 	//Helper function for sending a command string to the server
 	void sendCommand(std::string s);
@@ -68,6 +72,13 @@ private:
 	std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
 
+	//Client tickrate variables
+	Timer m_timer;
+	double m_nextTick = 0.0;
+	double m_ticktime;
+
+	ClientToServerMessage csm;
+
 public:
 	//Public stuff
 	static Client* getInstance();
@@ -75,8 +86,12 @@ public:
 
 	void run();
 
+	void Tick();
+
 	//Imgui stuff
 	void imguiProperties();
 
+	//Gets
 	std::vector<float3> GetPositions() const;
+	uint32_t GetSeed() const;
 };

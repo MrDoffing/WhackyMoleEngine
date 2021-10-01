@@ -67,7 +67,8 @@ void Client::handlePackages()
 		}
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
-			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.size()));
+			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
+			m_seed = std::stoi(ss.chatMessage.substr(ss.chatMessage.find("Seed: ") + 6, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 
@@ -163,36 +164,25 @@ void Client::startReceivingThread()
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
 }
 
-void Client::streamPosition()
+void Client::UpdatePosition()
 {
 	if (m_lobbyId != UINT8_MAX)
 	{
-		ChatMessage cm;
-		cm.timeStamp = convertNowToString();
-
-		ClientToServerMessage csm;
-		csm.chatMessage = cm;
-		csm.iLobby = m_lobbyId;
-		csm.clientId = m_clientId;
-
-		csm.info = 2;
-
+		csm.transformChange = true;
 		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
-
-		sendClientToServer(csm);
 	}
 }
 
-sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
+sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
 {
 	sf::Packet packet;
 	sf::Socket::Status status;
 
-	std::string message = csm.chatMessage.stringMsg;
+	std::string message = msg.chatMessage.stringMsg;
 	if (message.substr(0, 8) == "/setName" && message.size() > 8)
 		saveNameToFile(message.substr(9, message.size()));
 
-	packet << csm;
+	packet << msg;
 
 	status = m_socket.send(packet);
 
@@ -246,7 +236,7 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_socket.connect("192.168.2.253", 25565); //79.138.39.73  //192.168.0.14 //192.168.2.221
+	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
 	switch (status)
 	{
 	case sf::Socket::Done:
@@ -291,13 +281,7 @@ void Client::imguiProperties()
 			ChatMessage cm;
 			cm.stringMsg = inputStr;
 			cm.timeStamp = convertNowToString();
-
-			ClientToServerMessage csm;
 			csm.chatMessage = cm;
-			csm.iLobby = m_lobbyId;
-			csm.clientId = m_clientId;
-			csm.info = 1;
-			sendClientToServer(csm);
 
 			inputStr.clear();
 		}
@@ -327,6 +311,16 @@ void Client::resetClientInfo()
 	m_connected = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
+
+	ChatMessage cm;
+	cm.stringMsg = "";
+	cm.timeStamp = convertNowToString();
+	csm.chatMessage = cm;
+	csm.transformChange = false;
+	csm.position = float3(0, 0, 0);
+	csm.direction = float3(0, 0, 0);
+	csm.clientId = m_clientId;
+	csm.iLobby = m_lobbyId;
 }
 
 std::string Client::readNameFromFile()
@@ -371,6 +365,17 @@ Client::Client()
 	m_runThread = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
+	m_nextTick = m_timer.getTimePassed();
+
+	m_ticktime = 1.0 / CLIENT_TICK_RATE;
+
+	ChatMessage cm;
+	cm.stringMsg = "";
+	cm.timeStamp = convertNowToString();
+	csm.chatMessage = cm;
+	csm.transformChange = false;
+	csm.position = float3(0, 0, 0);
+	csm.direction = float3(0, 0, 0);
 }
 
 Client::~Client()
@@ -386,6 +391,9 @@ Client::~Client()
 
 void Client::run()
 {
+	Tick();
+	m_timer.update();
+
 	m_workMutex.lock();
 	if (!m_working)
 	{
@@ -395,10 +403,11 @@ void Client::run()
 
 		if (!m_connected)
 		{
+
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
-				m_receivePacketThread->join();
+				//m_receivePacketThread->join();
 				delete m_receivePacketThread;
 			}
 
@@ -414,8 +423,6 @@ void Client::run()
 		if (m_connected) //Dont else this as the two if statements can happen simultaneously
 		{
 			handlePackages();
-
-			streamPosition();
 		}
 		m_working = false;
 	}
@@ -425,9 +432,44 @@ void Client::run()
 	}
 }
 
+void Client::Tick()
+{
+	if (m_connected)
+	{
+		//handlePackages();
+
+		if (m_timer.getTimePassed() > m_nextTick)
+		{
+			//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
+			m_nextTick += m_ticktime;
+			//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
+
+			UpdatePosition();
+
+			ClientToServerMessage temp = csm;
+
+			csm.chatMessage.stringMsg = "";
+			csm.chatMessage.timeStamp = convertNowToString();
+			csm.clientId = m_clientId;
+			csm.iLobby = m_lobbyId;
+			csm.transformChange = false;
+			csm.position = float3(0, 0, 0);
+			csm.direction = float3(0, 0, 0);
+
+			sendClientToServer(temp);
+		}
+	}
+
+}
+
 std::vector<float3> Client::GetPositions() const
 {
 	return m_positions;
+}
+
+uint32_t Client::GetSeed() const
+{
+	return m_seed;
 }
 
 //Laptop 14

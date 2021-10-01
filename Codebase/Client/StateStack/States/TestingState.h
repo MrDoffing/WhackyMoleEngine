@@ -23,8 +23,12 @@ private:
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
-	//Motspelare
+	//Other players
 	std::vector<float3> playerpos;
+
+	//Marching cube structure
+	MarchingCubeHandler m_mc;
+	bool m_cheeseInitialised = false;
 
 public:
 	TestingState();

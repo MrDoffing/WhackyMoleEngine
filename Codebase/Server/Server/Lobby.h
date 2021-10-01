@@ -24,6 +24,8 @@ private:
 
 	std::string m_lobbyName;
 
+	uint32_t m_seed = rand() /*% (UINT32_MAX)*/;
+
 	//List of chat messages sent, move to game?
 	std::list<ChatMessage> m_chatMessages;
 
@@ -58,6 +60,7 @@ public:
 	std::shared_ptr<Player> GetPlayer(std::shared_ptr<sf::TcpSocket>) const;
 	std::shared_ptr<Player> GetPlayer(int id) const;
 	int GetID() const;
+	uint32_t GetSeed() const;
 
 	//Networking
 	void receiveMessages(); //Handled on server side
