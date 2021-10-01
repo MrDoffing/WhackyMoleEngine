@@ -43,7 +43,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 		{
 			//sendLobbyList(getClient(clientId));
 		}
-		else
+		else if (tempStr != "")
 		{
 			std::cout << "Unhandled package with string: " << tempStr << std::endl;
 		}

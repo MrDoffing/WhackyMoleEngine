@@ -18,45 +18,35 @@ void Lobby::handlePackages()
 		{
 			std::cout << "Warning! Dequeue fron contains nullptr. Popping element." << std::endl;
 		}
-		
-		/*
-		std::cout << std::endl << std::endl << std::endl << std::endl;
 
-		std::cout << "Lobby: " << csm.iLobby << std::endl;
-		std::cout << "Client id: " << csm.clientId << std::endl;
-		std::cout << "Info: " << csm.info << std::endl;
-		std::cout << "Chat msg: " << csm.chatMessage.stringMsg << std::endl;
-		std::cout << "Time Stamp: " << csm.chatMessage.timeStamp << std::endl;
-		for (int i = 0; i < csm.input.size(); i++)
-		{
-			std::cout << "Input: " << i << ": " << csm.input.at(i) << std::endl;
-		}
-		std::cout << "Rotation: " << csm.rotation.x << ", " << csm.rotation.y << ", " << csm.rotation.z << std::endl;
-		std::cout << "Position: " << csm.position.x << ", " << csm.position.y << ", " << csm.position.z << std::endl;*/
-
-
-		if (csm.info == 2)
+		//Check for change in player transform
+		if (csm.transformChange)
 		{
 			GetPlayer(csm.clientId)->SetPos(csm.position);
 		}
-		else if (csm.info == 1)
-		{
-			//Handle the package, currently only chat messages
-			m_chatMessages.push_back(csm.chatMessage);
-		}
 
-		std::string tempStr = csm.chatMessage.stringMsg;
-
-		if (tempStr.substr(0, 8) == "/retPing")
+		//Check for commands in chat window
+		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
 		{
-			receivePing(csm.clientId);
+			//Check string content
+			if (csm.chatMessage.stringMsg != "")
+			{
+				m_chatMessages.push_back(csm.chatMessage);
+			}
 		}
-		else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
+		else
 		{
-			std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
-			GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
+			std::string tempStr = csm.chatMessage.stringMsg;
+			if (tempStr.substr(0, 8) == "/retPing")
+			{
+				receivePing(csm.clientId);
+			}
+			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
+			{
+				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
+				GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
+			}
 		}
-
 
 		//Remove the first item in the queue
 		m_csms.pop_front();
@@ -300,5 +290,5 @@ void Lobby::receivePing(int clientId)
 	player->setPing(pingTime.count() / 2.0);
 
 	//Print player ping on server
-	std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
+	//std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
 }

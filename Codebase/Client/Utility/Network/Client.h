@@ -1,4 +1,7 @@
 #pragma once
+#include "Timer.h"
+
+#define CLIENT_TICK_RATE 60.0
 
 class Client {
 private:
@@ -44,10 +47,10 @@ private:
 	void startReceivingThread();
 
 	//Send cam position to the server
-	void streamPosition();
+	void UpdatePosition();
 
 	//Helper function for sending a CSM to the server
-	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
+	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
 
 	//Attempt connection to the server
 	bool attemptConnection();
@@ -61,12 +64,21 @@ private:
 	std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
 
+	//Client tickrate variables
+	Timer m_timer;
+	double m_nextTick = 0.0;
+	double m_ticktime;
+
+	ClientToServerMessage csm;
+
 public:
 	//Public stuff
 	static Client* getInstance();
 	void initialize();
 
 	void run();
+
+	void Tick();
 
 	//Imgui stuff
 	void imguiProperties();
