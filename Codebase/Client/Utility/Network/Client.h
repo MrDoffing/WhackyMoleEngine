@@ -1,6 +1,6 @@
 #pragma once
 
-#define CLIENT_TICK_RATE 120.0
+#define CLIENT_TICK_RATE 60.0
 
 class Client {
 private:

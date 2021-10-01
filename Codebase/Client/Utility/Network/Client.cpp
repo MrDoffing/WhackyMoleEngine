@@ -340,6 +340,8 @@ Client::~Client()
 
 void Client::run()
 {
+	Tick();
+
 	m_workMutex.lock();
 	if (!m_working)
 	{
@@ -368,8 +370,6 @@ void Client::run()
 		if (m_connected) //Dont else this as the two if statements can happen simultaneously
 		{
 			handlePackages();
-
-			Tick();
 		}
 		m_working = false;
 	}
@@ -395,11 +395,12 @@ void Client::Tick()
 			streamPosition();
 			tickCounter += (1 / CLIENT_TICK_RATE);
 
-			std::cout << timer.count() << std::endl;
+			std::cout << std::to_string(tickCounter) << std::endl;
 
 			m_tick = true;
 		}
 	}
+	
 }
 
 std::vector<float3> Client::GetPositions() const
