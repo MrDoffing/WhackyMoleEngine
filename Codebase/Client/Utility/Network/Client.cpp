@@ -83,7 +83,8 @@ void Client::handlePackages()
 		}
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
-			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.size()));
+			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
+			m_seed = std::stoi(ss.chatMessage.substr(ss.chatMessage.find("Seed: ") + 6, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 		}
@@ -230,7 +231,7 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14 //192.168.2.221
+	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
 	switch (status)
 	{
 	case sf::Socket::Done:
@@ -366,7 +367,7 @@ void Client::run()
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
-				m_receivePacketThread->join();
+				//m_receivePacketThread->join();
 				delete m_receivePacketThread;
 			}
 
@@ -424,6 +425,11 @@ void Client::Tick()
 std::vector<float3> Client::GetPositions() const
 {
 	return m_positions;
+}
+
+uint32_t Client::GetSeed() const
+{
+	return m_seed;
 }
 
 //Laptop 14

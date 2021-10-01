@@ -132,7 +132,7 @@ void Server::joinLobby(Client client, int lobbyId)
 			std::cout << client.cName << " (" << client.clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
 			//Inform client of the transfer
-			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
+			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->GetSeed());
 			sendString(iLobbyStr, client.clientId);
 
 			//Remove client from server's lists, No we are keeping the client for the server as well! Thats why its a shared pointer silly!
