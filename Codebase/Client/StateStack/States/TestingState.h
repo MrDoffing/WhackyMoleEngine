@@ -4,6 +4,7 @@
 #include "Light.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
+#include "CullingTrees.h"
 
 class TestingState : public StateItem
 {
@@ -19,14 +20,15 @@ private:
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
 
-
-
 	// Camera Properties
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
 	//Motspelare
 	std::vector<float3> playerpos;
+
+	DirectX::BoundingFrustum m_frustum;
+	GameObject m_cube_collision;
 
 public:
 	TestingState();

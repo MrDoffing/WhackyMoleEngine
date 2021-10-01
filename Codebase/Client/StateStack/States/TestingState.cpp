@@ -20,6 +20,7 @@ void TestingState::init()
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 	m_cube.load("cube.fbx");
+	m_cube_collision.load("cube.fbx");
 }
 
 void TestingState::update(double dt)
@@ -29,24 +30,31 @@ void TestingState::update(double dt)
 	m_timeTotal += dt;
 
 	Camera& cam = Graphics::getInstance()->getCamera(0);
-	DirectX::BoundingFrustum bf;
-	if (ImGui::Begin("Frustum Properties")) {
-		ImGui::InputFloat3("Origin", (float*)&bf.Origin);
-		ImGui::InputFloat4("Orientation", (float*)&bf.Orientation);
-		ImGui::InputFloat("Left Slope", (float*)&bf.LeftSlope);
-		ImGui::InputFloat("Right Slope", (float*)&bf.RightSlope);
-		ImGui::InputFloat("Top Slope", (float*)&bf.TopSlope);
-		ImGui::InputFloat("Bottom Slope", (float*)&bf.BottomSlope);
-		ImGui::InputFloat("Far Plane", (float*)&bf.Far);
-		ImGui::InputFloat("Near Plane", (float*)&bf.Near);
-	}
-	ImGui::End();
+	static float3 rotation;
 	std::vector<float3> corners;
-	corners.resize(bf.CORNER_COUNT);
+	corners.resize(m_frustum.CORNER_COUNT);
+	DirectX::BoundingFrustum bf = cam.getBoundingFrustum();
+	bf.Origin = float3();
+	bf.Near = 0.5f;
+	bf.Far = 2;
 	bf.GetCorners(corners.data());
 	for (size_t i = 0; i < corners.size(); i++)
 	{
-
+		Graphics::getInstance()->quickDraw_model("sphere.fbx", corners[i], float3(), float3(0.1f), float3(1.f));
+	}
+	DirectX::BoundingBox bb(float3(0, 0, 0), float3(0.5f));
+	DirectX::ContainmentType ctype = m_frustum.Contains(bb);
+	switch (ctype)
+	{
+	case DirectX::DISJOINT:
+		m_cube_collision.setColor(float3(1, 0, 0));
+		break;
+	case DirectX::INTERSECTS:
+		m_cube_collision.setColor(float3(1, 1, 0));
+		break;
+	case DirectX::CONTAINS:
+		m_cube_collision.setColor(float3(0, 1, 0));
+		break;
 	}
 
 	// update animation
@@ -166,7 +174,8 @@ void TestingState::draw()
 {
 	m_light.draw();
 	m_light2.draw();
-	m_cube.draw();
+	//m_cube.draw();
+	m_cube_collision.draw();
 }
 
 void TestingState::drawUI()
