@@ -2,15 +2,8 @@
 #include "Drawable.h"
 #include "FbxLoader.h"
 
-// MeshController
-// MeshHandler
-// Entity
-// Object
-// MeshModel
-// DrawableMesh
-// 
-
-class DrawableMesh : public DrawableObject {
+class DrawableMesh : public DrawableObject 
+{
 private:
 	std::shared_ptr<Mesh> m_mesh;
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
