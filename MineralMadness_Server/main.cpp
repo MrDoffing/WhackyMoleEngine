@@ -6,11 +6,7 @@ int main()
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
 	// random seed
-	srand(1337);
-	for (size_t i = 0; i < 1000; i++)
-	{
-		std::cout << rand() % 1000 << std::endl;
-	}
+	srand(time(NULL));
 
 	std::cout << "Server initializing..." << std::endl;
 

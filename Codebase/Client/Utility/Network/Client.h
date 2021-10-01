@@ -25,6 +25,7 @@ private:
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
+	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
 	std::deque<sf::Packet> receivedPackets;

@@ -254,6 +254,11 @@ int Lobby::GetID() const
 	return m_id;
 }
 
+uint32_t Lobby::GetSeed() const
+{
+	return m_seed;
+}
+
 bool Lobby::ClearPlayerList()
 {
 	bool result = false;
