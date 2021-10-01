@@ -39,6 +39,11 @@ struct ChatMessage
 {
 	std::string timeStamp;
 	std::string stringMsg;
+	ChatMessage(std::string str)
+	{
+		stringMsg = str;
+		timeStamp = convertNowToString();
+	}
 };
 
 struct ClientToServerMessage
@@ -47,11 +52,10 @@ struct ClientToServerMessage
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 	int clientId;
 
-	int info = 0; // 0=nothing, 1=chatMsg, 2=positionUpdate -- Needs fix? What if two things at the same time?
+	//int info = 0; // 0=nothing, 1=chatMsg, 2=positionUpdate -- Needs fix? What if two things at the same time?
 
 	ChatMessage chatMessage;
-	std::vector<bool> input;
-	float3 rotation;
+	float3 direction;
 	float3 position;
 };
 
@@ -94,8 +98,8 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 }
 
 //Operator for ClientToServerMessage
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) { return packet << csm.iLobby << csm.clientId << csm.info << csm.chatMessage << csm.rotation << csm.position; }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) { return packet >> csm.iLobby >> csm.clientId >> csm.info >> csm.chatMessage >> csm.rotation >> csm.position; }
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) { return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.direction << csm.position; }
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) { return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.direction >> csm.position; }
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) { packet << bm.bombId << bm.positions << bm.directions; return packet; }

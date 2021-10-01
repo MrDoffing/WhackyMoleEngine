@@ -63,12 +63,10 @@ private:
 	std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
 
-	//std::chrono::time_point<std::chrono::steady_clock> m_tickLap;
+	//Client tickrate variables
 	Timer m_timer;
 	double m_nextTick = 0.0;
 	double m_ticktime;
-	//bool m_tick = true;
-	//float tickCounter = 0;
 
 public:
 	//Public stuff

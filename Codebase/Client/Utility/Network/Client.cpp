@@ -172,8 +172,7 @@ void Client::streamPosition()
 {
 	if (m_lobbyId != UINT8_MAX)
 	{
-		ChatMessage cm;
-		cm.timeStamp = convertNowToString();
+		ChatMessage cm("");
 
 		ClientToServerMessage csm;
 		csm.chatMessage = cm;
@@ -385,33 +384,11 @@ void Client::Tick()
 {
 	if (m_timer.getTimePassed() > m_nextTick)
 	{
+		//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
 		m_nextTick += m_ticktime;
 		streamPosition();
 		std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
 	}
-	/*if (m_tick)
-	{
-		m_tickLap = std::chrono::steady_clock::now();
-		m_tick = false;
-	}
-	else
-	{
-		
-		std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
-		std::chrono::duration<double, std::milli> t = now - m_tickLap;
-
-		double timer = t.count();
-
-		if (timer >= ticktime)
-		{
-			
-			tickCounter += 1;
-
-			std::cout << std::to_string(tickCounter) << "Actual: " << m_timer.getTimePassed() << std::endl;
-
-			m_tick = true;
-		}
-	}*/
 }
 
 std::vector<float3> Client::GetPositions() const
