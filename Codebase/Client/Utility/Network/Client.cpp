@@ -54,8 +54,12 @@ void Client::handlePackages()
 				m_playersInfoString.clear();
 				for (int i = 0; i < ss.playerData.size(); i++)
 				{
-					std::string tempString = "Player ";
-					tempString.append(std::to_string(ss.playerData.at(i).playerId));
+					std::string tempString = ss.playerData.at(i).playerName;
+					if (tempString == "Player")
+					{
+						tempString.append(" ");
+						tempString.append(std::to_string(ss.playerData.at(i).playerId));
+					}
 					tempString.append(" (");
 					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
 					tempString.append("ms)");
@@ -230,7 +234,7 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14
+	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14 //192.168.2.221
 	switch (status)
 	{
 	case sf::Socket::Done:

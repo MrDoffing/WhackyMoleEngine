@@ -22,7 +22,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 		prevLoc = location;
 
 		//"Parse" the string
-		if (tempStr.substr(0, 5) == "/join")
+		if (tempStr.substr(0, 5) == "/join" && tempStr.size() > 5)
 		{
 			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size()) << std::endl;
 			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
