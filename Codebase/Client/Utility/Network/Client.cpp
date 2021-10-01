@@ -43,7 +43,6 @@ void Client::handlePackages()
 
 			if (ss.playerData.size() > 0)
 			{
-				std::cout << "Number of players in Lobby: " << ss.playerData.size() << "\n";
 				m_playersInfoString.clear();
 				for (int i = 0; i < ss.playerData.size(); i++)
 				{
