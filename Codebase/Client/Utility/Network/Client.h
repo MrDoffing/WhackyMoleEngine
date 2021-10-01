@@ -59,7 +59,7 @@ private:
 	void resetClientInfo();
 
 	std::string readNameFromFile();
-	void saveNameToFile();
+	void saveNameToFile(std::string name);
 	std::string m_filePath = "playerSettings.ini";
 
 	Client();

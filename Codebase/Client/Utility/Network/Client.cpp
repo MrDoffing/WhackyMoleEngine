@@ -188,6 +188,10 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 	sf::Packet packet;
 	sf::Socket::Status status;
 
+	std::string message = csm.chatMessage.stringMsg;
+	if (message.substr(0, 8) == "/setName" && message.size() > 8)
+		saveNameToFile(message.substr(9, message.size()));
+
 	packet << csm;
 
 	status = m_socket.send(packet);
@@ -327,36 +331,34 @@ void Client::resetClientInfo()
 
 std::string Client::readNameFromFile()
 {
-	//saveNameToFile();
 	std::ifstream file;
 	std::string in, word;
-	
+
 
 	file.open(m_filePath);
 
 	if (file.is_open())
 	{
 		std::getline(file, in);
-		std::cout << in;
+		file.close();
+		return in.substr(5, in.size());
 	}
 	else
 	{
-		std::cout << "Could not open player settings file\n";
+		return "Player";
 	}
-	file.close();
-
-	return in;
 }
 
-void Client::saveNameToFile()
+void Client::saveNameToFile(std::string name)
 {
+	m_name = name;
 	std::ofstream file;
 
 	file.open(m_filePath);
 
 	if (file.is_open())
 	{
-		file << "FileName";
+		file << "name=" << name << "\n";
 	}
 	file.close();
 }
