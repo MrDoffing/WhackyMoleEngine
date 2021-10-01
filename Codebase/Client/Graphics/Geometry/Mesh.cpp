@@ -9,6 +9,40 @@ Mesh::~Mesh()
 {
 }
 
+DirectX::BoundingBox Mesh::calcBoundingBox(const std::vector<Mesh::Vertex>& vertices)
+{
+	float3 pmin, pmax;
+	for (size_t i = 0; i < vertices.size(); i++)
+	{
+		if (i == 0) {
+			pmin = vertices[i].position;
+			pmax = vertices[i].position;
+		}
+		else {
+			pmin.x = min(pmin.x, vertices[i].position.x);
+			pmin.y = min(pmin.y, vertices[i].position.y);
+			pmin.z = min(pmin.z, vertices[i].position.z);
+
+			pmax.x = max(pmax.x, vertices[i].position.x);
+			pmax.y = max(pmax.y, vertices[i].position.y);
+			pmax.z = max(pmax.z, vertices[i].position.z);
+		}
+	}
+	DirectX::BoundingBox bb;
+	DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
+	return bb;
+}
+
+DirectX::BoundingBox Mesh::getLocalBoundingBox() const
+{
+	return m_boundingBox;
+}
+
+void Mesh::setupBoundingBox()
+{
+	m_boundingBox = calcBoundingBox(m_vertexBuffer);
+}
+
 void Mesh::addVertex(const Mesh::Vertex& vert)
 {
 	m_vertexBuffer.push_back(vert);

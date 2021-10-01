@@ -40,6 +40,7 @@ public:
 	size_t getLayerIndex() const;
 	size_t getSplitThreshold() const;
 	DirectX::BoundingBox getBoundingBox() const;
+	void getTreeBoundingBoxes(std::vector<DirectX::BoundingBox>& boxes) const;
 
 	void split();
 	bool add(const std::shared_ptr<ElementBB<Element>>& elementBB);
@@ -134,6 +135,7 @@ protected:
 	void resetFetchState();
 
 public:
+	void getTreeBoundingBoxes(std::vector<DirectX::BoundingBox>& boxes) const;
 	size_t size() const;
 
 	bool add(const DirectX::BoundingBox& bb, const Element& element, bool forceExpand = true);
@@ -235,6 +237,16 @@ template <typename Element> inline size_t BaseNode<Element>::getSplitThreshold()
 template <typename Element> inline DirectX::BoundingBox BaseNode<Element>::getBoundingBox() const 
 {
 	return m_boundingBox;
+}
+
+template<typename Element>
+inline void BaseNode<Element>::getTreeBoundingBoxes(std::vector<DirectX::BoundingBox>& boxes) const
+{
+	boxes.push_back(m_boundingBox);
+	if (isExpanded()) {
+		for (size_t i = 0; i < m_branches.size(); i++)
+			m_branches[i]->getTreeBoundingBoxes(boxes);
+	}
 }
 
 template <typename Element> inline void BaseNode<Element>::split() 
@@ -385,7 +397,14 @@ inline void CullingTree<Element, Node>::resetFetchState()
 		m_treeElements[i]->m_fetched = false;
 }
 
-template <typename Element, typename Node> inline size_t CullingTree<Element, Node>::size() const 
+template<typename Element, typename Node>
+inline void CullingTree<Element, Node>::getTreeBoundingBoxes(std::vector<DirectX::BoundingBox>& boxes) const
+{
+	boxes.clear();
+	m_node.getTreeBoundingBoxes(boxes);
+}
+
+template <typename Element, typename Node> inline size_t CullingTree<Element, Node>::size() const
 {
 	return m_treeElements.size();
 }

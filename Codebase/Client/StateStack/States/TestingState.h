@@ -27,8 +27,7 @@ private:
 	//Motspelare
 	std::vector<float3> playerpos;
 
-	DirectX::BoundingFrustum m_frustum;
-	GameObject m_cube_collision;
+	Octree<DrawableMesh> m_octree;
 
 public:
 	TestingState();
@@ -43,4 +42,3 @@ public:
 
 	void setPlayerPos(std::vector<float3> vec);
 };
-

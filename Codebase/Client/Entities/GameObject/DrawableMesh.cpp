@@ -26,9 +26,13 @@ void DrawableMesh::_draw(const float4x4& matrix)
 
 DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
 {
-	DirectX::BoundingBox bb;
-	DirectX::BoundingBox::CreateFromPoints(bb, getPosition(), getPosition()); // Point with no extensions
-	return bb;
+	if (m_mesh.get())
+		return m_mesh->getLocalBoundingBox();
+	else {
+		DirectX::BoundingBox bb;
+		DirectX::BoundingBox::CreateFromPoints(bb, getPosition(), getPosition()); // Point with no extensions
+		return bb;
+	}
 }
 
 void DrawableMesh::setColor(float3 color)
