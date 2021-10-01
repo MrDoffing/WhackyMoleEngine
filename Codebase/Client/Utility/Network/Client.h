@@ -77,7 +77,7 @@ private:
 	double m_nextTick = 0.0;
 	double m_ticktime;
 
-	ClientToServerMessage csm;
+	ClientToServerMessage m_csm;
 
 public:
 	//Public stuff

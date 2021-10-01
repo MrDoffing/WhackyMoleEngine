@@ -168,8 +168,8 @@ void Client::UpdatePosition()
 {
 	if (m_lobbyId != UINT8_MAX)
 	{
-		csm.transformChange = true;
-		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
+		m_csm.transformChange = true;
+		m_csm.position = Graphics::getInstance()->getCamera(0).getPosition();
 	}
 }
 
@@ -228,7 +228,7 @@ void Client::sendCommand(std::string s)
 	csm.chatMessage = cm;
 	csm.iLobby = m_lobbyId;
 	csm.clientId = m_clientId;
-	csm.info = 0;
+	csm.transformChange = false;
 	sendClientToServer(csm);
 }
 
@@ -281,7 +281,7 @@ void Client::imguiProperties()
 			ChatMessage cm;
 			cm.stringMsg = inputStr;
 			cm.timeStamp = convertNowToString();
-			csm.chatMessage = cm;
+			m_csm.chatMessage = cm;
 
 			inputStr.clear();
 		}
@@ -315,12 +315,12 @@ void Client::resetClientInfo()
 	ChatMessage cm;
 	cm.stringMsg = "";
 	cm.timeStamp = convertNowToString();
-	csm.chatMessage = cm;
-	csm.transformChange = false;
-	csm.position = float3(0, 0, 0);
-	csm.direction = float3(0, 0, 0);
-	csm.clientId = m_clientId;
-	csm.iLobby = m_lobbyId;
+	m_csm.chatMessage = cm;
+	m_csm.transformChange = false;
+	m_csm.position = float3(0, 0, 0);
+	m_csm.direction = float3(0, 0, 0);
+	m_csm.clientId = m_clientId;
+	m_csm.iLobby = m_lobbyId;
 }
 
 std::string Client::readNameFromFile()
@@ -372,10 +372,10 @@ Client::Client()
 	ChatMessage cm;
 	cm.stringMsg = "";
 	cm.timeStamp = convertNowToString();
-	csm.chatMessage = cm;
-	csm.transformChange = false;
-	csm.position = float3(0, 0, 0);
-	csm.direction = float3(0, 0, 0);
+	m_csm.chatMessage = cm;
+	m_csm.transformChange = false;
+	m_csm.position = float3(0, 0, 0);
+	m_csm.direction = float3(0, 0, 0);
 }
 
 Client::~Client()
@@ -446,15 +446,15 @@ void Client::Tick()
 
 			UpdatePosition();
 
-			ClientToServerMessage temp = csm;
+			ClientToServerMessage temp = m_csm;
 
-			csm.chatMessage.stringMsg = "";
-			csm.chatMessage.timeStamp = convertNowToString();
-			csm.clientId = m_clientId;
-			csm.iLobby = m_lobbyId;
-			csm.transformChange = false;
-			csm.position = float3(0, 0, 0);
-			csm.direction = float3(0, 0, 0);
+			m_csm.chatMessage.stringMsg = "";
+			m_csm.chatMessage.timeStamp = convertNowToString();
+			m_csm.clientId = m_clientId;
+			m_csm.iLobby = m_lobbyId;
+			m_csm.transformChange = false;
+			m_csm.position = float3(0, 0, 0);
+			m_csm.direction = float3(0, 0, 0);
 
 			sendClientToServer(temp);
 		}
