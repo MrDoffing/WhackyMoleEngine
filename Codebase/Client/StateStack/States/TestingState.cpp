@@ -28,76 +28,97 @@ void TestingState::update(double dt)
 
 	m_timeTotal += dt;
 
+	Camera& cam = Graphics::getInstance()->getCamera(0);
+	DirectX::BoundingFrustum bf;
+	if (ImGui::Begin("Frustum Properties")) {
+		ImGui::InputFloat3("Origin", (float*)&bf.Origin);
+		ImGui::InputFloat4("Orientation", (float*)&bf.Orientation);
+		ImGui::InputFloat("Left Slope", (float*)&bf.LeftSlope);
+		ImGui::InputFloat("Right Slope", (float*)&bf.RightSlope);
+		ImGui::InputFloat("Top Slope", (float*)&bf.TopSlope);
+		ImGui::InputFloat("Bottom Slope", (float*)&bf.BottomSlope);
+		ImGui::InputFloat("Far Plane", (float*)&bf.Far);
+		ImGui::InputFloat("Near Plane", (float*)&bf.Near);
+	}
+	ImGui::End();
+	std::vector<float3> corners;
+	corners.resize(bf.CORNER_COUNT);
+	bf.GetCorners(corners.data());
+	for (size_t i = 0; i < corners.size(); i++)
+	{
+
+	}
+
 	// update animation
 	{
-		m_light.setPosition(0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
-		m_light.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
-		m_light.setSpecularColor(float3(1.f, 0.2f, 0.2f));
-		m_light.setRadius(10);
+		//m_light.setPosition(0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
+		//m_light.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
+		//m_light.setSpecularColor(float3(1.f, 0.2f, 0.2f));
+		//m_light.setRadius(10);
 
-		m_light2.setPosition(float3(0, 0.75f, 5));
-		m_light2.setDiffuseColor(float3(1.f));
-		m_light2.setSpecularColor(float3(1,1,1));
-		m_light2.setRadius(10);
-		Graphics::getInstance()->quickDraw_model(
-			"cube.fbx",
-			float3(0, 0, 5),
-			float3(1, 1, 1),
-			float3(1.f),
-			float3(1.f));
-		Graphics::getInstance()->quickDraw_model(
-			"sphere.fbx",
-			m_light2.getPosition(),
-			float3(0, 0, 0),
-			float3(0.025f),
-			m_light2.getDiffuseColor());
+		//m_light2.setPosition(float3(0, 0.75f, 5));
+		//m_light2.setDiffuseColor(float3(1.f));
+		//m_light2.setSpecularColor(float3(1,1,1));
+		//m_light2.setRadius(10);
+		//Graphics::getInstance()->quickDraw_model(
+		//	"cube.fbx",
+		//	float3(0, 0, 5),
+		//	float3(1, 1, 1),
+		//	float3(1.f),
+		//	float3(1.f));
+		//Graphics::getInstance()->quickDraw_model(
+		//	"sphere.fbx",
+		//	m_light2.getPosition(),
+		//	float3(0, 0, 0),
+		//	float3(0.025f),
+		//	m_light2.getDiffuseColor());
 
-		std::vector<float3> temp = Client::getInstance()->GetPositions();
-		std::vector<float3> positions;
+		//std::vector<float3> temp = Client::getInstance()->GetPositions();
+		//std::vector<float3> positions;
 
-		positions.insert(positions.end(), temp.begin(), temp.end());
-		
-		for (int i = 0; i < positions.size(); i++)
-		{
-			Graphics::getInstance()->quickDraw_model(
-				"sphere.fbx",
-				positions.at(i),
-				float3(0, 0, 0),
-				float3(1.f),
-				float3(1,0,0));
-		}
+		//positions.insert(positions.end(), temp.begin(), temp.end());
+		//
+		//for (int i = 0; i < positions.size(); i++)
+		//{
+		//	Graphics::getInstance()->quickDraw_model(
+		//		"sphere.fbx",
+		//		positions.at(i),
+		//		float3(0, 0, 0),
+		//		float3(1.f),
+		//		float3(1,0,0));
+		//}
 
-		m_cube.setPosition(float3(0, 0, 0));
-		m_cube.setRotation(float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal)));
-		m_cube.setScale(float3(0.6f));
-		m_cube.setColor(float3(0.2f, 0.2f, 1));
+		//m_cube.setPosition(float3(0, 0, 0));
+		//m_cube.setRotation(float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal)));
+		//m_cube.setScale(float3(0.6f));
+		//m_cube.setColor(float3(0.2f, 0.2f, 1));
 
-		Graphics::getInstance()->quickDraw_model(
-			"sphere.fbx",
-			float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
-			float3(0, 0, 0),
-			float3(0.3f),
-			float3(0.2f, 1, 0.2f));
+		//Graphics::getInstance()->quickDraw_model(
+		//	"sphere.fbx",
+		//	float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
+		//	float3(0, 0, 0),
+		//	float3(0.3f),
+		//	float3(0.2f, 1, 0.2f));
 
-		Graphics::getInstance()->quickDraw_model(
-			"sphere.fbx",
-			m_light.getPosition(),
-			float3(0, 0, 0),
-			float3(0.1f),
-			float3(1, 1, 1));
+		//Graphics::getInstance()->quickDraw_model(
+		//	"sphere.fbx",
+		//	m_light.getPosition(),
+		//	float3(0, 0, 0),
+		//	float3(0.1f),
+		//	float3(1, 1, 1));
 
-		double pi2 = DirectX::XM_2PI;
-		for (size_t i = 0; i < 200; i++)
-		{
-			double f = (float)i / 200;
-			f *= pi2;
-			Graphics::getInstance()->quickDraw_model(
-				"sphere.fbx",
-				float3((float)cos(f), (float)sin(f), 0.05f * (float)cos(m_timeTotal + f * 10.)),
-				float3(0.f),
-				float3(0.03f),
-				float3(1, (float)cos(f * pi2 - m_timeTotal), (float)sin((1. - f) * pi2 - m_timeTotal)));
-		}
+		//double pi2 = DirectX::XM_2PI;
+		//for (size_t i = 0; i < 200; i++)
+		//{
+		//	double f = (float)i / 200;
+		//	f *= pi2;
+		//	Graphics::getInstance()->quickDraw_model(
+		//		"sphere.fbx",
+		//		float3((float)cos(f), (float)sin(f), 0.05f * (float)cos(m_timeTotal + f * 10.)),
+		//		float3(0.f),
+		//		float3(0.03f),
+		//		float3(1, (float)cos(f * pi2 - m_timeTotal), (float)sin((1. - f) * pi2 - m_timeTotal)));
+		//}
 	}
 
 	// lock/unlock mouse

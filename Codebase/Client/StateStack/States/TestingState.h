@@ -19,6 +19,8 @@ private:
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
 
+
+
 	// Camera Properties
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
