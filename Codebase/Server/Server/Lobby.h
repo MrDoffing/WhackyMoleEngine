@@ -24,7 +24,7 @@ private:
 
 	std::string m_lobbyName;
 
-	uint32_t m_seed = rand() % (UINT32_MAX + 1);
+	uint32_t m_seed = rand() /*% (UINT32_MAX)*/;
 
 	//List of chat messages sent, move to game?
 	std::list<ChatMessage> m_chatMessages;
