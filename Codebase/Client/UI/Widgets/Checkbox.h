@@ -26,7 +26,6 @@ private:
 
 	// Colors
 	std::unique_ptr<WidgetColor> m_checkBoxColor;
-	Color m_checkColor;
 	Color m_textColor;
 
 	bool changeGradientBrush();
@@ -40,7 +39,6 @@ public:
 	bool checkMouseClick();
 
 	void changeCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor);
-	void changeCheckColor(Color baseColor);
 	void changeTextColor(Color baseColor);				
 
 	D2D1_RECT_F getPosition() const;

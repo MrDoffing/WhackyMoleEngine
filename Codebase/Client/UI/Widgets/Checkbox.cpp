@@ -112,8 +112,6 @@ Checkbox::Checkbox(D2D1_RECT_F checkBoxPosition, IDWriteTextFormat* format, std:
 
 	this->m_checked = false;
 	this->m_checkBoxColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xc7dcd0, 1.0f), Color(0xffffff, 1.0f), Color(0xc7dcd0, 1.0f)));
-	this->m_checkColor.m_color = 0x1ebc73;
-	this->m_checkColor.m_opacity = 1.0f;
 	this->m_textColor.m_color = 0xffffff;
 	this->m_textColor.m_opacity = 1.0f;
 }
@@ -159,11 +157,6 @@ void Checkbox::changeCheckBoxColor(Color baseColor, Color hoverColor, Color clic
 	this->m_checkBoxColor->setClickColor(clickColor);
 }
 
-void Checkbox::changeCheckColor(Color baseColor)
-{
-	this->m_checkColor = baseColor;
-}
-
 void Checkbox::changeTextColor(Color baseColor)
 {
 	this->m_textColor = baseColor;
@@ -186,26 +179,24 @@ void Checkbox::render()
 	checkMouseClick();
 
 	//If it has been clicked on
-	if (m_checked)
-	{
-		this->updateBrush(m_checkColor.m_color, m_checkColor.m_opacity);
-		//Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(m_checkBoxPosition, m_gradientBrush.Get());
-
-		this->updateBrush(m_checkBoxColor->getClickColor().m_color, m_checkBoxColor->getClickColor().m_opacity);
-		Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(m_checkBoxPosition, m_brush.Get());
-	}
-	// If player is hovering
-	else if (checkMouseHover())
+	if (checkMouseHover())
 	{
 		this->updateBrush(m_checkBoxColor->getHoverColor().m_color, m_checkBoxColor->getHoverColor().m_opacity);
+	}
+	// If player is hovering
+	else if (m_checked)
+	{
+		this->updateBrush(m_checkBoxColor->getClickColor().m_color, m_checkBoxColor->getClickColor().m_opacity);
 	}
 	// Otherwise base color
 	else 
 	{
 		this->updateBrush(m_checkBoxColor->getBaseColor().m_color, m_checkBoxColor->getBaseColor().m_opacity);
 	}
+	// Draw base rectangle
 	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(m_checkBoxPosition, m_brush.Get(), 2.0f);
 
+	// Draw checkmark
 	if (m_checked) 
 	{
 		Graphics::getInstance()->get2DRenderTarget()->FillGeometry(m_checkGeometry.Get(), m_gradientBrush.Get());
