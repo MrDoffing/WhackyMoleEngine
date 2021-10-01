@@ -42,12 +42,10 @@ void Client::handlePackages()
 			ChatMessage cm;
 			cm.stringMsg = "/retPing";
 			cm.timeStamp = convertNowToString();
+			ClientToServerMessage temp;
+			temp.chatMessage = cm;
 
-			ClientToServerMessage csm;
-			csm.chatMessage = cm;
-			csm.iLobby = m_lobbyId;
-			csm.clientId = m_clientId;
-			sendClientToServer(csm);
+			sendClientToServer(temp);
 
 			if (ss.playerData.size() > 0)
 			{
@@ -168,31 +166,21 @@ void Client::startReceivingThread()
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
 }
 
-void Client::streamPosition()
+void Client::UpdatePosition()
 {
 	if (m_lobbyId != UINT8_MAX)
 	{
-		ChatMessage cm("");
-
-		ClientToServerMessage csm;
-		csm.chatMessage = cm;
-		csm.iLobby = m_lobbyId;
-		csm.clientId = m_clientId;
-
-		csm.info = 2;
-
+		csm.transformChange = true;
 		csm.position = Graphics::getInstance()->getCamera(0).getPosition();
-
-		sendClientToServer(csm);
 	}
 }
 
-sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
+sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
 {
 	sf::Packet packet;
 	sf::Socket::Status status;
 
-	packet << csm;
+	packet << msg;
 
 	status = m_socket.send(packet);
 
@@ -277,13 +265,7 @@ void Client::imguiProperties()
 			ChatMessage cm;
 			cm.stringMsg = inputStr;
 			cm.timeStamp = convertNowToString();
-
-			ClientToServerMessage csm;
 			csm.chatMessage = cm;
-			csm.iLobby = m_lobbyId;
-			csm.clientId = m_clientId;
-			csm.info = 1;
-			sendClientToServer(csm);
 
 			inputStr.clear();
 		}
@@ -325,6 +307,14 @@ Client::Client()
 	m_nextTick = m_timer.getTimePassed();
 
 	m_ticktime = 1.0 / CLIENT_TICK_RATE;
+
+	ChatMessage cm;
+	cm.stringMsg = "";
+	cm.timeStamp = convertNowToString();
+	csm.chatMessage = cm;
+	csm.transformChange = false;
+	csm.position = float3(0, 0, 0);
+	csm.direction = float3(0, 0, 0);
 }
 
 Client::~Client()
@@ -386,8 +376,20 @@ void Client::Tick()
 	{
 		//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
 		m_nextTick += m_ticktime;
-		streamPosition();
-		std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
+		//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
+
+		UpdatePosition();
+
+		sendClientToServer(csm);
+
+		//Reset "snapshot" every tick
+		ChatMessage cm;
+		cm.stringMsg = "";
+		cm.timeStamp = convertNowToString();
+		csm.chatMessage = cm;
+		csm.transformChange = false;
+		csm.position = float3(0, 0, 0);
+		csm.direction = float3(0, 0, 0);
 	}
 }
 

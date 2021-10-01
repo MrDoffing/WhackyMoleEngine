@@ -46,10 +46,10 @@ private:
 	void startReceivingThread();
 
 	//Send cam position to the server
-	void streamPosition();
+	void UpdatePosition();
 
 	//Helper function for sending a CSM to the server
-	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
+	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
 
 	//Attempt connection to the server
 	bool attemptConnection();
@@ -67,6 +67,8 @@ private:
 	Timer m_timer;
 	double m_nextTick = 0.0;
 	double m_ticktime;
+
+	ClientToServerMessage csm;
 
 public:
 	//Public stuff
