@@ -26,7 +26,7 @@ void StartUIState::init()
 
 	// Create slider
 	m_textBodyFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Blogger Sans", L"blogger-sans.regular.ttf", 11.0f));
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(300.0f, 400.0f, 500.0f, 415.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 200.0f));
+	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(300.0f, 400.0f, 600.0f, 425.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 200.0f));
 	
 	// Create dropDown
 	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(D2D1::RectF(400.0f, 450.0f, 600.0f, 480.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"DROP DOWN", L"100x200"));

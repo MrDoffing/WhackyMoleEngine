@@ -1,5 +1,6 @@
 #pragma once
 #include "UIComponent.h"
+#include "Button.h"
 #include "Text.h"
 
 // This is the slider class, it will create and manage any type of slider.
@@ -8,27 +9,29 @@
 class Slider : public UIComponent
 {
 private:
+	// Text objects
 	std::unique_ptr<Text> m_descriptiveText;
+	std::unique_ptr<Text> m_currentText;
 	std::unique_ptr<Text> m_minText;
 	std::unique_ptr<Text> m_maxText;
-	std::unique_ptr<Text> m_currentText;
 	float m_textdistanceToslider;
+
+	// Slider logic and values
 	UINT m_sliderValue;
 	float m_minValue;
 	float m_maxValue;
 	bool m_mouseHolding;
+	float m_sliderWidth;
+	float m_sliderHeight;
 
-	D2D1_RECT_F m_filledBox;
-	UINT32 m_filledColor;
-	float m_filledOpacity;
+	// Base objects
+	std::unique_ptr<Button> m_sliderButton;
+	D2D1_ROUNDED_RECT m_sliderBox;
+	D2D1_ROUNDED_RECT m_filledBox;
+	Color m_filledColor;
+	Color m_sliderColor;
 
-	D2D1_RECT_F m_sliderBox;
-	UINT32 m_sliderColor;
-	float m_sliderOpacity;
-
-	D2D1_ELLIPSE m_sliderButton;
-	UINT32 m_buttonColor;
-	float m_buttonOpacity;
+	//D2D1_ELLIPSE m_sliderButton;
 
 	// Private updating functions
 	void updateFilledBox();
@@ -49,8 +52,9 @@ public:
 	bool checkMouseHover();
 	bool checkMouseHold();
 
-	void changeBaseColor(UINT32 sliderHexColor, float sliderOpacity, UINT32 textHexColor, float textOpacity);
-	void changeFilledColor(UINT32 ButtonHexColor, float ButtonOpacity);
+	void changeSliderColor(Color baseColor);
+	void changeFilledSliderColor(Color baseColor);
+	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
 
 	void changeDescriptiveTextFormat(IDWriteTextFormat* format);
 	void changeSliderTextFormat(IDWriteTextFormat* format);

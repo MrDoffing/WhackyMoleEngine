@@ -86,6 +86,11 @@ void Button::changeTextShadowColor(Color baseColor, Color hoverColor, Color clic
 	this->m_textShadowColor->setClickColor(clickColor);
 }
 
+void Button::changeButtonPosition(D2D1_RECT_F buttonPosition, float roundness)
+{
+	this->m_position = D2D1::RoundedRect(buttonPosition, roundness, roundness);
+}
+
 void Button::changeTextFormat(IDWriteTextFormat* format)
 {
 	this->m_text->changeFormat(format);
