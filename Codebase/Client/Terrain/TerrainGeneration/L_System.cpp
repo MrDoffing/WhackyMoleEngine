@@ -44,12 +44,45 @@ L_System::~L_System()
 
 void L_System::createBasicRuleSet()
 {
+	// Several variations of the macros
+	std::string C[] =
+	{
+		"RFRF", "LFLF", "LUFLFLD", "LDFLFLU", "RUFRFRD", "RDFRFRU"
+	};
+	std::string H[] =
+	{
+		"UFFFD", "UUFFDD", "UUUFDDD", "UUUFFFDDD"
+	};
+	std::string Q[] =
+	{
+		"O[RFLFF][LFRFF]AFFF"
+	};
+	std::string T[] =
+	{
+		"[UUUFDFDFD]DDDFUFUFU"
+	};
+	std::string I[] =
+	{
+		"F", "FF", "FFF", "SSSFFFFFFFBBB"
+	};
+
+	std::vector<std::string> vec;
 	std::vector<Rule> ruleSet;
-	ruleSet.push_back(Rule('C', "RFRF"));
-	ruleSet.push_back(Rule('H', "UUFDD"));
-	ruleSet.push_back(Rule('Q', "O[RFLFF][LFRFF]AFFF"));
-	ruleSet.push_back(Rule('T', "[UUUFDFDFD]DDDFUFUFU"));
-	ruleSet.push_back(Rule('I', "FFF"));
+
+	vec.assign(C, C + sizeof(C) / sizeof(*C));
+	ruleSet.push_back(Rule('C', vec));
+
+	vec.assign(H, H + sizeof(H) / sizeof(*H));
+	ruleSet.push_back(Rule('H', vec));
+
+	vec.assign(Q, Q + sizeof(Q) / sizeof(*Q));
+	ruleSet.push_back(Rule('Q', vec));
+
+	vec.assign(T, T + sizeof(T) / sizeof(*T));
+	ruleSet.push_back(Rule('T', vec));
+
+	vec.assign(I, I + sizeof(I) / sizeof(*I));
+	ruleSet.push_back(Rule('I', vec));
 
 	m_ruleSet.insert(m_ruleSet.end(), ruleSet.begin(), ruleSet.end());
 }
@@ -92,7 +125,7 @@ void L_System::runIteration(int iterations)
 				{
 					if (*iter == m_ruleSet[iRule].a)
 					{
-						next.append(m_ruleSet[iRule].b);
+						next.append(m_ruleSet[iRule].getB());
 						break;
 					}
 				}

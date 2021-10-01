@@ -53,7 +53,7 @@ public:
 	void generateData_cheese();
 	void generateData_fill();
 
-	void generateData_testCave();
+	void generateData_testCave(unsigned int seed = rand());
 
 	// Destroy terrain in a sphere. Radius unit is in data cells
 	void destroySphere(float3 worldPos, float radius);

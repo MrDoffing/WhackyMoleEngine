@@ -77,23 +77,21 @@ void SceneManager::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::K))
 		m_scene.m_slicer.m_interValue = 0;
 
+	if (IO::keyPressed(DirectX::Keyboard::R))
+	{
+		m_scene.m_mc.generateData_testCave();
+		m_scene.m_mc.runAllMarchingCubes();
+	}
+	if (IO::keyPressed(DirectX::Keyboard::T))
+	{
+		unsigned int seed = 43110;
+		m_scene.m_mc.generateData_testCave(seed);
+		m_scene.m_mc.runAllMarchingCubes();
+	}
+
 	m_scene.m_slicer.update(dt);
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
 		m_scene.m_slicer.slice(m_scene.m_mc);
-
-	auto g = Graphics::getInstance();
-	for (size_t x = 0; x < 2; x++)
-	{
-		for (size_t y = 0;y < 2; y++)
-		{
-			for (size_t z = 0; z < 2; z++)
-			{
-				g->quickDraw_model("cube.fbx", float3(x, y, z), float3::Zero, float3::One*0.01f, float3::One);
-
-			}
-		}
-	}
-
 
 	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
 	//m_scene.m_mc.runQueuedMarchingCubesSingleThread();

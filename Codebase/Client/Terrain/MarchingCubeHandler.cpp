@@ -331,19 +331,20 @@ void MarchingCubeHandler::generateData_fill()
 	}
 }
 
-void MarchingCubeHandler::generateData_testCave()
+void MarchingCubeHandler::generateData_testCave(unsigned int seed)
 {
 	generateData_fill();
 	L_System ls;
 	CaveCarver cc;
 
+	srand(seed);
 	ls.createBasicRuleSet();
 	//ls.setSentence("IUIODIRILIC");
 	ls.setSentence("QICIHI[CCITOOOOLQ]OOLUUIDDQ");
 	ls.runIteration();
 	std::string str = ls.getSentence();
 
-	cc.createStructurePoints(str, getPosition() + float3(0.4f, 0.3f, 0), float3(0, 0, 1));
+	cc.createStructurePoints(str, getPosition() + getScale()/4.f, float3(1, 0, 1));
 	cc.carveData(*this);
 }
 

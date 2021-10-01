@@ -43,7 +43,7 @@ void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 
 	turtle.transform.lookTo(dir);
 
 	float angleIncrement = 3.14f * 0.1f;
-	float speedIncrement = 0.5f;
+	float speedIncrement = 0.1f;
 
 	std::vector<Turtle> turtleStack;
 
@@ -55,7 +55,7 @@ void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 
 		{
 		case 'F':
 			turtle.transform.move(turtle.transform.getForward() * turtle.speed);
-			m_structurePoints.push_back(StructurePoint(turtle.transform.getPosition(), turtle.radius));
+			m_structurePoints.push_back(StructurePoint(turtle.transform.getPosition(), turtle.speed));
 			break;
 		case 'R':
 			turtle.transform.rotateY(turtle.angle);
