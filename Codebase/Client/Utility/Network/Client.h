@@ -74,6 +74,8 @@ public:
 
 	void run();
 
+	void Tick();
+
 	//Imgui stuff
 	void imguiProperties();
 

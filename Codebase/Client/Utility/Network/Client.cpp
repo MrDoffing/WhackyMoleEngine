@@ -340,25 +340,6 @@ Client::~Client()
 
 void Client::run()
 {
-	if (m_tick)
-	{
-		m_tickLap = std::chrono::high_resolution_clock::now();
-		m_tick = false;
-	}
-	else
-	{
-		std::chrono::high_resolution_clock::duration timer((std::chrono::high_resolution_clock::now() - m_tickLap));
-
-		if (timer >= ticktime)
-		{
-			streamPosition();
-			tickCounter += (1 / CLIENT_TICK_RATE);
-			std::cout << std::to_string(tickCounter) << std::endl;
-
-			m_tick = true;
-		}
-	}
-
 	m_workMutex.lock();
 	if (!m_working)
 	{
@@ -388,12 +369,36 @@ void Client::run()
 		{
 			handlePackages();
 
+			Tick();
 		}
 		m_working = false;
 	}
 	else
 	{
 		m_workMutex.unlock();
+	}
+}
+
+void Client::Tick()
+{
+	if (m_tick)
+	{
+		m_tickLap = std::chrono::high_resolution_clock::now();
+		m_tick = false;
+	}
+	else
+	{
+		std::chrono::high_resolution_clock::duration timer((std::chrono::high_resolution_clock::now() - m_tickLap));
+
+		if (timer >= ticktime)
+		{
+			streamPosition();
+			tickCounter += (1 / CLIENT_TICK_RATE);
+
+			std::cout << std::to_string(tickCounter) << std::endl;
+
+			m_tick = true;
+		}
 	}
 }
 
