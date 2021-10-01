@@ -39,18 +39,11 @@ void Client::handlePackages()
 
 		if (ss.ping)
 		{
-			ChatMessage cm;
-			cm.stringMsg = "/retPing";
-			cm.timeStamp = convertNowToString();
-
-			ClientToServerMessage csm;
-			csm.chatMessage = cm;
-			csm.iLobby = m_lobbyId;
-			csm.clientId = m_clientId;
-			sendClientToServer(csm);
+			sendCommand("/retPing");
 
 			if (ss.playerData.size() > 0)
 			{
+				std::cout << "Number of players in Lobby: " << ss.playerData.size() << "\n";
 				m_playersInfoString.clear();
 				for (int i = 0; i < ss.playerData.size(); i++)
 				{
@@ -78,6 +71,9 @@ void Client::handlePackages()
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
+
+			std::string tempCommand = "/setName " + m_name;
+			sendCommand(tempCommand);
 		}
 		else if (ss.chatMessage.size() > 0)
 		{
@@ -229,11 +225,25 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage csm)
 	return status;
 }
 
+void Client::sendCommand(std::string s)
+{
+	ChatMessage cm;
+	cm.stringMsg = s;
+	cm.timeStamp = convertNowToString();
+
+	ClientToServerMessage csm;
+	csm.chatMessage = cm;
+	csm.iLobby = m_lobbyId;
+	csm.clientId = m_clientId;
+	csm.info = 0;
+	sendClientToServer(csm);
+}
+
 bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565); //79.138.39.73  //192.168.0.14 //192.168.2.221
+	sf::Socket::Status status = m_socket.connect("192.168.2.253", 25565); //79.138.39.73  //192.168.0.14 //192.168.2.221
 	switch (status)
 	{
 	case sf::Socket::Done:
@@ -319,6 +329,7 @@ void Client::resetClientInfo()
 Client::Client()
 {
 	m_clientId = NULL;
+	m_name = "PlayerClient";
 	m_connected = false;
 	m_runThread = false;
 	m_chatText.clear();

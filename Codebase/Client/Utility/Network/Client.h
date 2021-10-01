@@ -14,8 +14,9 @@ private:
 	std::atomic_bool m_working = false;
 	std::mutex m_workMutex;
 
-	//Client ID
+	//Client ID and name
 	int m_clientId = NULL;
+	std::string m_name;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
@@ -47,6 +48,9 @@ private:
 
 	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
+
+	//Helper function for sending a command string to the server
+	void sendCommand(std::string s);
 
 	//Attempt connection to the server
 	bool attemptConnection();
