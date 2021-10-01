@@ -407,8 +407,9 @@ void Client::run()
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
-				//m_receivePacketThread->join();
+				m_receivePacketThread->join();
 				delete m_receivePacketThread;
+				m_receivePacketThread = nullptr;
 			}
 
 			//Connect to the server
