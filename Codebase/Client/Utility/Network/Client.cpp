@@ -23,7 +23,7 @@ void Client::handlePackages()
 		if (ss.playerData.size() > 0)
 		{
 			m_positions.clear();
-			
+
 			for (int i = 0; i < ss.playerData.size(); i++)
 			{
 				//print positions of all players
@@ -39,18 +39,23 @@ void Client::handlePackages()
 
 		if (ss.ping)
 		{
-			ClientToServerMessage temp;
+			ClientToServerMessage csmTemp;
 
-			temp.clientId = m_clientId;
-			temp.iLobby = m_lobbyId;
-			temp.transformChange = false;
+			csmTemp.clientId = m_clientId;
+			csmTemp.iLobby = m_lobbyId;
+			csmTemp.transformChange = false;
+			csmTemp.position = float3(0, 0, 0);
+			csmTemp.direction = float3(0, 0, 0);
 
 			ChatMessage cm;
 			cm.stringMsg = "/retPing";
 			cm.timeStamp = convertNowToString();
-			temp.chatMessage = cm;
+			csmTemp.chatMessage = cm;
 
-			sendClientToServer(temp);
+			sf::Packet packet;
+
+			packet << csmTemp;
+			m_socket.send(packet);
 
 			if (ss.playerData.size() > 0)
 			{
@@ -290,7 +295,7 @@ void Client::imguiProperties()
 
 void Client::initialize()
 {
-	
+
 }
 
 void Client::resetClientInfo()
@@ -300,6 +305,16 @@ void Client::resetClientInfo()
 	m_connected = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
+
+	ChatMessage cm;
+	cm.stringMsg = "";
+	cm.timeStamp = convertNowToString();
+	csm.chatMessage = cm;
+	csm.transformChange = false;
+	csm.position = float3(0, 0, 0);
+	csm.direction = float3(0, 0, 0);
+	csm.clientId = m_clientId;
+	csm.iLobby = m_lobbyId;
 }
 
 Client::Client()
@@ -347,6 +362,7 @@ void Client::run()
 
 		if (!m_connected)
 		{
+
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
@@ -377,25 +393,32 @@ void Client::run()
 
 void Client::Tick()
 {
-	if (m_timer.getTimePassed() > m_nextTick)
+	if (m_connected)
 	{
-		//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
-		m_nextTick += m_ticktime;
-		//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
+		//handlePackages();
 
-		UpdatePosition();
+		if (m_timer.getTimePassed() > m_nextTick)
+		{
+			//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
+			m_nextTick += m_ticktime;
+			//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
 
-		sendClientToServer(csm);
+			UpdatePosition();
 
-		//Reset "snapshot" every tick
-		ChatMessage cm;
-		cm.stringMsg = "";
-		cm.timeStamp = convertNowToString();
-		csm.chatMessage = cm;
-		csm.transformChange = false;
-		csm.position = float3(0, 0, 0);
-		csm.direction = float3(0, 0, 0);
+			ClientToServerMessage temp = csm;
+
+			csm.chatMessage.stringMsg = "";
+			csm.chatMessage.timeStamp = convertNowToString();
+			csm.clientId = m_clientId;
+			csm.iLobby = m_lobbyId;
+			csm.transformChange = false;
+			csm.position = float3(0, 0, 0);
+			csm.direction = float3(0, 0, 0);
+
+			sendClientToServer(temp);
+		}
 	}
+
 }
 
 std::vector<float3> Client::GetPositions() const
