@@ -16,7 +16,7 @@ Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstri
 		text)
 	);
 
-	this->m_dropShadow = 3.0f;
+	this->m_dropShadow = 2.0f;
 	this->m_textShadow = std::unique_ptr<Text>(new Text(D2D1::RectF(
 		m_position.rect.left + m_textPadding + this->m_dropShadow,
 		m_position.rect.top + m_textPadding + this->m_dropShadow,
@@ -26,9 +26,9 @@ Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstri
 		text)
 		);
 
-	this->m_buttonColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0x0eaf9b, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f)));
-	this->m_textColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xffffff, 1.0f)));
-	this->m_textShadowColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 0.5f)));
+	this->m_buttonColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0x0b8a8f, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f)));
+	this->m_textColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xf79617, 1.0f)));
+	this->m_textShadowColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f)));
 }
 
 bool Button::checkMouseHover()

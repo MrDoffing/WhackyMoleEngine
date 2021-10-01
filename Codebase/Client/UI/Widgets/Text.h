@@ -12,8 +12,7 @@ class Text : public UIComponent
 private:
 	std::wstring m_text;
 	D2D1_RECT_F m_position;
-	UINT32 m_color;
-	float m_opacity;
+	Color m_color;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 public:
 	Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text = L"Text holder") noexcept;

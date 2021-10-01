@@ -1,20 +1,13 @@
 #include "pch.h"
 #include "Text.h"
 
-//Text::Text() noexcept
-//{
-//	m_text = L"Text Holder";
-//	m_color = 0xffffff;
-//	m_opacity = 1.0f;
-//}
-
 Text::Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text) noexcept
 {
 	m_format = textFormat;
 	m_position = textPosition;
 	m_text = text;
-	m_color = 0xffffff;
-	m_opacity = 1.0f;
+	m_color.m_color = 0xffffff;
+	m_color.m_opacity = 1.0f;
 }
 
 void Text::changeText(std::wstring text)
@@ -29,8 +22,8 @@ void Text::changePosition(D2D1_RECT_F position)
 
 void Text::changeColor(UINT32 hexColor, float opacity)
 {
-	m_color = hexColor;
-	m_opacity = opacity;
+	m_color.m_color = hexColor;
+	m_color.m_opacity = opacity;
 }
 
 void Text::changeFormat(IDWriteTextFormat* format)
@@ -59,7 +52,7 @@ void Text::update()
 // Then the text object needs to know the position, format and length before it can render.
 void Text::render()
 {
-	this->updateBrush(m_color, m_opacity);
+	this->updateBrush(m_color.m_color, m_color.m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->DrawTextW(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
@@ -150,6 +143,9 @@ TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size)
 	{
 		if (fetchFont(m_fontFile))
 		{
+			// once the file is approved for being installed,
+			// it still need some time before we can fetch it
+			/*Sleep(200);*/
 			fetchSystemfonts();
 			createFormat();
 		}
