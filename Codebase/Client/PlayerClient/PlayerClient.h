@@ -1,7 +1,7 @@
 #pragma once
-#include "../GameObject/GameObject.h"
+#include "DrawableMesh.h"
 
-class PlayerClient : public GameObject
+class PlayerClient : public DrawableMesh
 {
 private:
 	std::string m_name;

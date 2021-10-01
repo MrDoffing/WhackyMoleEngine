@@ -1,6 +1,6 @@
 #pragma once
 #include "StateItem.h"
-#include "GameObject.h"
+#include "DrawableMesh.h"
 #include "Light.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
@@ -12,7 +12,7 @@ private:
 	Light m_light;
 	Light m_light2;
 
-	GameObject m_cube;
+	DrawableMesh m_cube;
 
 	// UI examples to showcase how they work
 	std::unique_ptr<TextFormat> m_textFormat;
