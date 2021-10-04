@@ -817,14 +817,14 @@ bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rota
 	int idx = -1;
 	for (int i = 0; i < m_quickDrawModelBatches.size(); i++)
 	{
-		if (*m_quickDrawModelBatches[i] == fbxName) 
+		if (*m_quickDrawModelBatches[i] == fbxName)
 		{
 			idx = i;
 			break;
 		}
 	}
 	// create batch if wasnt found
-	if (idx == -1) 
+	if (idx == -1)
 	{
 		std::shared_ptr<DebugDrawModelBatch> batch = std::make_shared<DebugDrawModelBatch>();
 		if (!batch->load(fbxName))
@@ -941,21 +941,23 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	Profiler::stop();
 
-	/* --- SECONDS DEFERRED STEP --- */
-	Profiler::start("Deferred 2nd Step");
-	if (m_renderingOverview == -1)
+	// Render
+	if (m_renderingOverview != -1)
+		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]); // render one of the deferred views
+	else 
+	{
+		/* --- SECONDS DEFERRED STEP --- */
+		Profiler::start("Deferred 2nd Step");
 		drawDeferredStepTwo();
-	else
-		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]);
-	Profiler::stop();
+		Profiler::stop();
+		// Bind and Call (Post Deferred)
+		Profiler::start("Draw Post");
+		drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
+		Profiler::stop();
 
-	// Bind and Call (Post Deferred)
-	Profiler::start("Draw Post");
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
-	Profiler::stop();
-
-	/* --- POST PROCESSING --- */
-	// ...
+		/* --- POST PROCESSING --- */
+		// ...
+	}
 }
 
 void Graphics::createResources()
