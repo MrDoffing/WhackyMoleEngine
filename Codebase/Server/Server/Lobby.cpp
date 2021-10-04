@@ -49,11 +49,11 @@ void Lobby::handlePackages()
 			//There are no known reproduction steps for this crash -> Hard to find the problem. -> This should at least keep it from crashing.
 			//OBS! Potential loss of important packages in dequeue!!! (really small chance tho)
 			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue." << std::endl;
-			m_csms.clear(); 
+			m_csms.clear();
 			break;
 		}
 
-		if(m_csms.size() > 0)
+		if (m_csms.size() > 0)
 			m_csms.pop_front();
 	}
 }
@@ -66,70 +66,75 @@ void Lobby::updateGameLogic()
 
 void Lobby::sendSnapShot()
 {
-	//"Create the snapshot"
-	std::string chatString;
-	size_t nrOfMessages = m_chatMessages.size();
-	for (size_t i = 0; i < nrOfMessages; i++)
+	if (m_timer.getTimePassed() > m_nextTick)
 	{
-		chatString.append(m_chatMessages.front().stringMsg);
-		chatString.append("\n");
-		m_chatMessages.pop_front();
-	}
+		m_nextTick += m_ticktime;
 
-	//Send the snapshot to every player
-	sf::Packet packet;
-	SnapShot ss;
-	ss.chatMessage = chatString;
+		//"Create the snapshot"
+		std::string chatString;
+		size_t nrOfMessages = m_chatMessages.size();
+		for (size_t i = 0; i < nrOfMessages; i++)
+		{
+			chatString.append(m_chatMessages.front().stringMsg);
+			chatString.append("\n");
+			m_chatMessages.pop_front();
+		}
 
-	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
-	{
-		PlayerData pd;
-		pd.playerId = m_lobbyPlayers->at(i)->GetId();
-		pd.positions = m_lobbyPlayers->at(i)->GetPos();
-		pd.directions = float3(1, 2, 3);
-		pd.playerName = m_lobbyPlayers->at(i)->GetName();
-		pd.pingTime = m_lobbyPlayers->at(i)->getPing();
-		ss.playerData.push_back(pd);
-		ss.nrPlayerData++;
-	}
+		//Send the snapshot to every player
+		sf::Packet packet;
+		SnapShot ss;
+		ss.chatMessage = chatString;
 
-	//Ping clients
-	if (m_pingCounter > SERVER_TICK_RATE)
-	{
-		m_pingCounter = 0;
-		ss.ping = true;
-		sendPing();
-	}
-	else
-	{
-		ss.ping = false;
-		m_pingCounter++;
-	}
-
-	if (packet << ss)// && chatString.size())
-	{
-		sf::Socket::Status status;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
-			switch (status)
+			PlayerData pd;
+			pd.playerId = m_lobbyPlayers->at(i)->GetId();
+			pd.positions = m_lobbyPlayers->at(i)->GetPos();
+			pd.directions = float3(1, 2, 3);
+			pd.playerName = m_lobbyPlayers->at(i)->GetName();
+			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			ss.playerData.push_back(pd);
+			ss.nrPlayerData++;
+		}
+
+		//Ping clients
+		if (m_pingCounter > SERVER_TICK_RATE)
+		{
+			m_pingCounter = 0;
+			ss.ping = true;
+			sendPing();
+		}
+		else
+		{
+			ss.ping = false;
+			m_pingCounter++;
+		}
+
+		if (packet << ss)// && chatString.size())
+		{
+			sf::Socket::Status status;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
-			case sf::Socket::Done:
-				break;
-			case sf::Socket::NotReady:
-				break;
-			case sf::Socket::Partial:
-				break;
-			case sf::Socket::Disconnected:
-				std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
-				m_lobbyPlayers->at(i)->GetSocket()->disconnect();
-				m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
-				std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
-				break;
-			case sf::Socket::Error:
-				break;
-			default:
-				break;
+				status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
+				switch (status)
+				{
+				case sf::Socket::Done:
+					break;
+				case sf::Socket::NotReady:
+					break;
+				case sf::Socket::Partial:
+					break;
+				case sf::Socket::Disconnected:
+					std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
+					m_lobbyPlayers->at(i)->GetSocket()->disconnect();
+					m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+					std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
+					break;
+				case sf::Socket::Error:
+					break;
+				default:
+					break;
+				}
 			}
 		}
 	}
@@ -137,11 +142,17 @@ void Lobby::sendSnapShot()
 
 Lobby::Lobby(std::string name, int id)
 {
+	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
 	m_game = std::make_shared<Game>(m_lobbyPlayers);
 
+	//Lobby info
 	m_lobbyName = name;
 	m_id = id;
+
+	//Timer
+	m_nextTick = m_timer.getTimePassed();
+	m_ticktime = 1.0 / SERVER_TICK_RATE;
 }
 
 Lobby::~Lobby()
@@ -226,14 +237,19 @@ void Lobby::pushBackPacket(ClientToServerMessage csm)
 
 void Lobby::run()
 {
+
 	//Handle packages
 	handlePackages();
 
 	//Update game logic
 	updateGameLogic();
 
+	//Update the timer
+	m_timer.update();
+
 	//Send snapshot
 	sendSnapShot();
+
 }
 
 std::shared_ptr<Player> Lobby::GetPlayer(std::shared_ptr<sf::TcpSocket> socket) const
@@ -278,6 +294,11 @@ int Lobby::GetID() const
 uint32_t Lobby::GetSeed() const
 {
 	return m_seed;
+}
+
+size_t Lobby::GetNrOfPlayers() const
+{
+	return m_lobbyPlayers->size();
 }
 
 bool Lobby::ClearPlayerList()

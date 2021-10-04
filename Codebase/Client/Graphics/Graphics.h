@@ -129,6 +129,7 @@ private:
 private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
 	friend class D3DGame; // D3DGame class may use private functions
+	friend class D3DServer; // D3DServer class may use private functions
 
 	void initilize(HWND handle);
 
