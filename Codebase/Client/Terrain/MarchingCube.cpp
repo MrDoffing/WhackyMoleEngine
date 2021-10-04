@@ -170,9 +170,7 @@ void MarchingCube::runMarchingCubes()
 	//	}
 	//}
 
-	s_mutex.lock();
 	m_vertexBuffer.updateBuffer();
-	s_mutex.unlock();
 	fillPipelineInstances();
 }
 
