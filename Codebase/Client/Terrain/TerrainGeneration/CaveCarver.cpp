@@ -104,9 +104,9 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 {
 	std::vector<StructurePoint>::iterator iter;
 	std::vector<StructurePoint>::iterator end;
+	const float damage = 180;
 	for (iter = m_structurePoints.begin(), end = m_structurePoints.end(); iter != end; iter++)
 	{
-		mc.destroySphere(iter->pos, iter->radius);
+		mc.damageSphere(iter->pos, iter->radius, damage);
 	}
-
 }

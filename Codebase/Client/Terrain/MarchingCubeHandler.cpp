@@ -74,8 +74,8 @@ MarchingCubeHandler::MarchingCubeHandler()
 	m_sizeZ = 0;
 	m_totalSize = 0;
 
-	m_surfaceValue = 0.f;
-	m_destroyValue = 125.f;
+	m_surfaceValue = 126.f;
+	m_destroyValue = 255.f;
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -291,12 +291,12 @@ void MarchingCubeHandler::generateData_cheese()
 				one.Normalize();
 
 				if (pos.Length() < radius && posNorm.Dot(one) > angle)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), -120);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 0);
 				else
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), m_destroyValue);
 
 				if (iy == 0 || (m_sizeY * 0.6) < iy)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), m_destroyValue);
 			}
 		}
 	}
@@ -304,17 +304,17 @@ void MarchingCubeHandler::generateData_cheese()
 	//Create cheese holes
 	for (size_t i = 0; i < 100; i++)
 	{
-		float x = RandomFloat(0.0f, 1.0f);
-		float y = RandomFloat(0.0f, 1.0f);
-		float z = RandomFloat(0.0f, 1.0f);
-		float strength = RandomFloat(m_sizeX * 0.01f, m_sizeX * 0.07f);;
-		destroySphere(float3(x, y, z), strength);
+		float x = RandomFloat(0.0f, getScale().x);
+		float y = RandomFloat(0.0f, getScale().y);
+		float z = RandomFloat(0.0f, getScale().z);
+		float radius = RandomFloat(getScale().x*0.01f, getScale().x * 0.03f);;
+		destroySphere(float3(x, y, z), radius);
 	}
 }
 
 void MarchingCubeHandler::generateData_fill()
 {
-	memset(m_terrainData.get(), -120, m_totalSize);
+	memset(m_terrainData.get(), 0, m_totalSize);
 
 	// comment out in final release. Draws a boundry around the cube
 
@@ -325,7 +325,7 @@ void MarchingCubeHandler::generateData_fill()
 			for (float ix = 0; ix < m_sizeX; ix++)
 			{
 				if (((ix * iy * iz < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 10);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), m_destroyValue);
 			}
 		}
 	}
@@ -367,7 +367,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 				if (length < radius)
 				{
 					float falloff = (radius - length * 0.9f) / radius;
-					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(m_destroyValue * falloff));
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(m_destroyValue * falloff*0.5f + m_surfaceValue));
 				}
 				if (length < radius + 1)
 				{
@@ -403,7 +403,7 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 					float falloff = (radius - length * 0.4f) / radius;
 					float v = getTerrainPixel(ix, iy, iz);
 
-					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)min(125, v + strength * falloff));
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)min(255, v + strength * falloff));
 				}
 				if (length < radius + 1)
 				{

@@ -77,12 +77,12 @@ void SceneManager::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::K))
 		m_scene.m_slicer.m_interValue = 0;
 
-	if (IO::keyPressed(DirectX::Keyboard::R))
+	if (IO::keyPressed(DirectX::Keyboard::T))
 	{
 		m_scene.m_mc.generateData_testCave();
 		m_scene.m_mc.runAllMarchingCubes();
 	}
-	if (IO::keyPressed(DirectX::Keyboard::T))
+	if (IO::keyPressed(DirectX::Keyboard::Y))
 	{
 		unsigned int seed = 43110;
 		m_scene.m_mc.generateData_testCave(seed);

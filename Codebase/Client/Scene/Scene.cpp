@@ -19,17 +19,20 @@ Scene::Scene()
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
-	int size = 250;
-	m_mc.init(size, (int)(size*0.8f), size, 10.f);
-	m_mc.generateData_testCave();
+	int size = 100;
+	float scale = 20.f;
+	m_mc.init(size, (int)(size*0.8f), size, scale);
+	//m_mc.generateData_testCave();
+	m_mc.generateData_cheese();
 	m_mc.runAllMarchingCubes();
 	m_mc.move(float3(-0.3f, 0, 1));
 
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
 	{
-		m_lights[i].setPosition(float3(RandomFloat(-1, 2), RandomFloat(-0.5f, 1.f), RandomFloat(-1, 2)));
-		m_lights[i].setRadius(RandomFloat(1, 2));
+		float maxBound = scale*0.6f;
+		m_lights[i].setPosition(float3(RandomFloat(-1, maxBound), RandomFloat(-0.5f, maxBound), RandomFloat(-1, maxBound)));
+		m_lights[i].setRadius(RandomFloat(5, 10));
 		float3 color = float3(RandomFloat(), RandomFloat(), RandomFloat());
 		color.Normalize();
 		m_lights[i].setDiffuseColor(color);
