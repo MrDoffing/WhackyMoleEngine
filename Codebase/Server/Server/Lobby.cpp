@@ -182,6 +182,24 @@ bool Lobby::RemovePlayer(std::shared_ptr<sf::TcpSocket> socket)
 	return result;
 }
 
+bool Lobby::RemovePlayer(int idToRemove)
+{
+	bool result = false;
+	size_t nrOfPlayers = m_lobbyPlayers->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_lobbyPlayers->at(i)->GetId() == idToRemove)
+		{
+			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+			result = true;
+			break;
+		}
+	}
+
+	return result;
+}
+
 void Lobby::receiveMessages()
 {
 	/*ThreadPool* tp = ThreadPool::getInstance();

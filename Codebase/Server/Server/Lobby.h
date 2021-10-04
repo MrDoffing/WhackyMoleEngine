@@ -55,6 +55,7 @@ public:
 	//List modifications
 	bool AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
 	bool RemovePlayer(std::shared_ptr<sf::TcpSocket> socket);
+	bool RemovePlayer(int idToRemove);
 
 	//Get-Set Functions
 	std::shared_ptr<Player> GetPlayer(std::shared_ptr<sf::TcpSocket>) const;

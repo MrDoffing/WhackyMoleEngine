@@ -175,6 +175,7 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 bool Server::removeClient(int idToRemove)
 {
 	bool removed = false;
+	
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
 		if (m_clients.at(i).clientId == idToRemove)
@@ -184,6 +185,12 @@ bool Server::removeClient(int idToRemove)
 			break;
 		}
 	}
+
+	for (size_t j = 0; j < m_lobbys.size(); j++)
+	{
+		m_lobbys.at(j)->RemovePlayer(idToRemove);
+	}
+
 	return removed;
 }
 
