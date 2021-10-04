@@ -23,34 +23,36 @@ enum RenderingSection
 	ShadowRendering,
 	OpaqueRendering,
 	AlphaRendering,
+	PostDeferredRendering,	// deferred rendering isnt applied here
 	NrOfRenderingSections
 };
 static std::string RenderingSectionToString(RenderingSection section)
 {
 	std::string strs[RenderingSection::NrOfRenderingSections] = {
-		"Shadow", "Opaque", "Alpha"
+		"Shadow", "Opaque", "Alpha", "Post"
 	};
 	return strs[(int)section];
 }
 
 enum PipelineStage
 {
-	Stage_Vertex = 0,
-	Stage_Hull = 1,
-	Stage_Domain = 2,
-	Stage_Geometry = 3,
-	Stage_Fragment = 4,
-	NrOfStages = 5
+	Stage_Vertex,
+	Stage_Hull,
+	Stage_Domain,
+	Stage_Geometry,
+	Stage_Fragment,
+	NrOfStages
 };
 std::string toString(PipelineStage stage);
 
 enum PipelineStateIdentifier
 {
-	State_Test = 0,
-	State_Shadow = 1,
-	State_Model = 2,
-	State_MarchingCubes = 3,
-	NrOfStates = 4
+	State_Test,
+	State_Shadow,
+	State_Model,
+	State_MarchingCubes,
+	State_LineBatch,
+	NrOfStates
 };
 
 /* Bind sampler state to pipeline stage */
@@ -137,7 +139,7 @@ public:
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthStencilView;
 
 	// Viewport
-	D3D11_VIEWPORT m_viewport;
+	D3D11_VIEWPORT m_viewport = D3D11_VIEWPORT();
 
 	// Samplers (D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT)
 	std::vector<ResourceRegister<ID3D11SamplerState>> m_samplers[PipelineStage::NrOfStages];
@@ -163,6 +165,11 @@ public:
 			return (blendState.Get() == other.blendState.Get() &&
 				(memcmp(blendFactor, other.blendFactor, sizeof(float) * 4) == 0) &&
 				sampleMask == other.sampleMask);
+		}
+		void reset() {
+			blendState.Reset();
+			blendFactor[0] = 0, blendFactor[1] = 0, blendFactor[2] = 0, blendFactor[3] = 0;
+			sampleMask = 0xffffffff;
 		}
 	};
 	BlendStateResource m_blendStateResource;
@@ -216,6 +223,8 @@ public:
 
 public:
 	// -- Important Class Methods --
+
+	void reset();
 
 	/* Bind all resources to the GPU */
 	void bind();

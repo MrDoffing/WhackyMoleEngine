@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Camera.h"
 #include "ErrorLogger.h"
+#include "Graphics.h"
 
 float4x4 Camera::getViewMatrix() const
 {

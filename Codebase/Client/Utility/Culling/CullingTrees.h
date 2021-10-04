@@ -1,8 +1,22 @@
 #pragma once
-#include "_SimpleMath.h"
-#include <vector>
-#include <limits>
 #include "ErrorLogger.h"
+
+class FrustumPlanes {
+private:
+	static const int PlaneCount = 6;
+	// Near, Far, Right, Left, Top, Bottom
+	float4 m_planes[PlaneCount];
+
+public:
+	DirectX::ContainmentType Contains(const DirectX::BoundingBox& boundingBox) const;
+	DirectX::ContainmentType Contains(const DirectX::BoundingFrustum& boundingFrustum) const;
+	DirectX::ContainmentType Contains(const DirectX::BoundingOrientedBox& boundingOrientedBox) const;
+	DirectX::ContainmentType Contains(const DirectX::BoundingSphere& boundingSphere) const;
+	void Transform(const float4x4& matrix);
+
+	FrustumPlanes(const DirectX::BoundingFrustum& frustum);
+	FrustumPlanes();
+};
 
 template <typename ElementPart> struct ElementBB 
 {
@@ -20,9 +34,9 @@ template <typename ElementPart> struct ElementBB
 template <typename Element> class BaseNode 
 {
 protected:
-	size_t m_layerMax;
-	size_t m_layer;
-	size_t m_splitThreshold;
+	size_t m_layerMax = 0;
+	size_t m_layer = 0;
+	size_t m_splitThreshold = 2;
 	DirectX::BoundingBox m_boundingBox = DirectX::BoundingBox(float3(0.f), float3(0.f));
 	std::vector<std::shared_ptr<BaseNode<Element>>> m_branches;
 
@@ -40,17 +54,19 @@ public:
 	size_t getLayerIndex() const;
 	size_t getSplitThreshold() const;
 	DirectX::BoundingBox getBoundingBox() const;
-	void getTreeBoundingBoxes(std::vector<DirectX::BoundingBox>& boxes) const;
+	std::vector<std::shared_ptr<BaseNode<Element>>>& getBranches();
+	size_t getNodeCount() const;
 
 	void split();
 	bool add(const std::shared_ptr<ElementBB<Element>>& elementBB);
 	bool remove(const std::shared_ptr<ElementBB<Element>>& elementBB);
 
-	void cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& elements);
-	void cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& elements);
-	void cullElements(const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& elements);
-	void cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& elements);
-	void cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& elements);
+	size_t cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& elements);
+	size_t cullElements(const FrustumPlanes& frustum, std::vector<Element*>& elements);
+	size_t cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& elements);
+	size_t cullElements(const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& elements);
+	size_t cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& elements);
+	size_t cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& elements);
 
 	void reset();
 	void clear();
@@ -74,15 +90,15 @@ private:
 		size_t cap = ceil((float)BaseNode<Element>::m_elements.capacity() / 4);
 
 		static const float3 edges[4] = {
-			float3(0, 0, 0),
-			float3(1, 0, 0),
-			float3(0, 0, 1),
+			float3(-1, 0, -1),
+			float3(1, 0, -1),
+			float3(-1, 0, 1),
 			float3(1, 0, 1),
 		};
 		BaseNode<Element>::m_branches.resize(4);
 		for (size_t i = 0; i < BaseNode<Element>::m_branches.size(); i++) 
 		{
-			DirectX::BoundingBox bb(center + halfExtents * (edges[i] * 2 - float3(1.f)), halfExtents);
+			DirectX::BoundingBox bb(center + halfExtents * edges[i], halfExtents);
 			BaseNode<Element>::m_branches[i] = std::make_shared<QuadNode>();
 			BaseNode<Element>::m_branches[i]->initilize(
 				bb, BaseNode<Element>::m_layerMax, layer, BaseNode<Element>::m_splitThreshold, cap);
@@ -102,19 +118,19 @@ private:
 		float3 halfExtents = float3(BaseNode<Element>::m_boundingBox.Extents) / 2.0f;
 		size_t cap = (size_t)ceil((float)BaseNode<Element>::m_elements.capacity() / 8);
 		static const float3 edges[8] = {
-			float3(0, 0, 0),
-			float3(0, 1, 0),
-			float3(0, 0, 1),
-			float3(0, 1, 1),
-			float3(1, 0, 0),
-			float3(1, 1, 0),
-			float3(1, 0, 1),
+			float3(-1, -1, -1),
+			float3(-1, 1, -1),
+			float3(-1, -1, 1),
+			float3(-1, 1, 1),
+			float3(1, -1, -1),
+			float3(1, 1, -1),
+			float3(1, -1, 1),
 			float3(1, 1, 1),
 		};
 		BaseNode<Element>::m_branches.resize(8);
 		for (size_t i = 0; i < BaseNode<Element>::m_branches.size(); i++) 
 		{
-			DirectX::BoundingBox bb(center + halfExtents * (edges[i] * 2 - float3(1.f)), halfExtents);
+			DirectX::BoundingBox bb(center + halfExtents * edges[i], halfExtents);
 			BaseNode<Element>::m_branches[i] = std::make_shared<OctNode>();
 			BaseNode<Element>::m_branches[i]->initilize(bb, BaseNode<Element>::m_layerMax,
 				BaseNode<Element>::m_layer + 1, BaseNode<Element>::m_splitThreshold, cap);
@@ -135,7 +151,7 @@ protected:
 	void resetFetchState();
 
 public:
-	void getTreeBoundingBoxes(std::vector<DirectX::BoundingBox>& boxes) const;
+	Node& getBaseNode();
 	size_t size() const;
 
 	bool add(const DirectX::BoundingBox& bb, const Element& element, bool forceExpand = true);
@@ -145,11 +161,12 @@ public:
 
 	void changeBoundingBox(const DirectX::BoundingBox& bb);
 
-	void cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& list);
-	void cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& list);
-	void cullElements(const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& list);
-	void cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& list);
-	void cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list);
+	size_t cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& list);
+	size_t cullElements(const FrustumPlanes& frustum, std::vector<Element*>& list);
+	size_t cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& list);
+	size_t cullElements(const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& list);
+	size_t cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& list);
+	size_t cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list);
 
 	void initilize(DirectX::BoundingBox bb, size_t layerMax, size_t splitThreshold, size_t capacity = 0);
 	void reset();
@@ -239,16 +256,6 @@ template <typename Element> inline DirectX::BoundingBox BaseNode<Element>::getBo
 	return m_boundingBox;
 }
 
-template<typename Element>
-inline void BaseNode<Element>::getTreeBoundingBoxes(std::vector<DirectX::BoundingBox>& boxes) const
-{
-	boxes.push_back(m_boundingBox);
-	if (isExpanded()) {
-		for (size_t i = 0; i < m_branches.size(); i++)
-			m_branches[i]->getTreeBoundingBoxes(boxes);
-	}
-}
-
 template <typename Element> inline void BaseNode<Element>::split() 
 {
 	if (!isExpanded()) 
@@ -301,46 +308,67 @@ inline bool BaseNode<Element>::remove(const std::shared_ptr<ElementBB<Element>>&
 }
 
 template <typename Element>
-inline void BaseNode<Element>::cullElements(
+inline size_t BaseNode<Element>::cullElements(
 	const DirectX::BoundingFrustum& frustum, std::vector<Element*>& elements) 
 {
+	size_t count = 1;
 	DirectX::ContainmentType cType = frustum.Contains(m_boundingBox);
 	if (manageCullIntersection(cType, elements)) 
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
-			m_branches[i]->cullElements(frustum, elements);
+			count += m_branches[i]->cullElements(frustum, elements);
 	}
+	return count;
 }
 
 template <typename Element>
-inline void BaseNode<Element>::cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& elements) 
+inline size_t BaseNode<Element>::cullElements(
+	const FrustumPlanes& frustum, std::vector<Element*>& elements) 
 {
+	size_t count = 1;
+	DirectX::ContainmentType cType = frustum.Contains(m_boundingBox);
+	if (manageCullIntersection(cType, elements)) {
+		// cull deeper
+		for (size_t i = 0; i < m_branches.size(); i++)
+			count += m_branches[i]->cullElements(frustum, elements);
+	}
+	return count;
+}
+
+template <typename Element>
+inline size_t BaseNode<Element>::cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& elements)
+{
+	size_t count = 1;
 	DirectX::ContainmentType cType = bb.Contains(m_boundingBox);
 	if (manageCullIntersection(cType, elements)) 
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
-			m_branches[i]->cullElements(bb, elements);
+			count += m_branches[i]->cullElements(bb, elements);
 	}
+	return count;
 }
 
 template <typename Element>
-inline void BaseNode<Element>::cullElements(
+inline size_t BaseNode<Element>::cullElements(
 	const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& elements) 
 {
+	size_t count = 1;
 	DirectX::ContainmentType cType = obb.Contains(m_boundingBox);
 	if (manageCullIntersection(cType, elements)) 
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
-			m_branches[i]->cullElements(obb, elements);
+			count += m_branches[i]->cullElements(obb, elements);
 	}
+	return count;
 }
 
 template <typename Element>
-inline void BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& elements) 
+inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& elements)
 {
+	size_t count = 1;
 	float distance = 9999999.f;
 	DirectX::ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, distance)
 		? DirectX::ContainmentType::INTERSECTS
@@ -349,13 +377,17 @@ inline void BaseNode<Element>::cullElements(float3 ray_point, float3 ray_directi
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
-			m_branches[i]->cullElements(ray_point, ray_direction, elements);
+			count += m_branches[i]->cullElements(ray_point, ray_direction, elements);
 	}
+	return count;
 }
 
 template <typename Element>
-inline void BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& elements) 
+inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& elements)
 {
+	size_t count = 1;
+	if (ray_distance < 1e-21)
+		return;
 	DirectX::ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, ray_distance)
 		? DirectX::ContainmentType::INTERSECTS
 		: DirectX::ContainmentType::DISJOINT;
@@ -363,8 +395,9 @@ inline void BaseNode<Element>::cullElements(float3 ray_point, float3 ray_directi
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
-			m_branches[i]->cullElements(ray_point, ray_direction, elements);
+			count += m_branches[i]->cullElements(ray_point, ray_direction, elements);
 	}
+	return count;
 }
 
 template <typename Element> inline void BaseNode<Element>::reset() 
@@ -386,6 +419,20 @@ inline void BaseNode<Element>::initilize(DirectX::BoundingBox bb, size_t layerMa
 	m_elements.reserve(reserve);
 }
 
+template<typename Element>
+inline std::vector<std::shared_ptr<BaseNode<Element>>>& BaseNode<Element>::getBranches() {
+	return m_branches;
+}
+
+template<typename Element>
+inline size_t BaseNode<Element>::getNodeCount() const
+{
+	size_t count = 1;
+	for (size_t i = 0; i < m_branches.size(); i++)
+		count += m_branches[i]->getNodeCount();
+	return count;
+}
+
 template <typename Element> inline BaseNode<Element>::~BaseNode() {}
 
 template <typename Element> inline BaseNode<Element>::BaseNode() {}
@@ -395,13 +442,6 @@ inline void CullingTree<Element, Node>::resetFetchState()
 {
 	for (size_t i = 0; i < m_treeElements.size(); i++)
 		m_treeElements[i]->m_fetched = false;
-}
-
-template<typename Element, typename Node>
-inline void CullingTree<Element, Node>::getTreeBoundingBoxes(std::vector<DirectX::BoundingBox>& boxes) const
-{
-	boxes.clear();
-	m_node.getTreeBoundingBoxes(boxes);
 }
 
 template <typename Element, typename Node> inline size_t CullingTree<Element, Node>::size() const
@@ -508,52 +548,67 @@ inline void CullingTree<Element, Node>::changeBoundingBox(const DirectX::Boundin
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& list) 
+inline size_t CullingTree<Element, Node>::cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& list)
 {
 	list.clear();
 	list.reserve(m_treeElements.size());
-	m_node.cullElements(frustum, list);
+	size_t count = m_node.cullElements(frustum, list);
 	resetFetchState();
+	return count;
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& list) 
+inline size_t CullingTree<Element, Node>::cullElements(
+	const FrustumPlanes& frustum, std::vector<Element*>& list) {
+	list.clear();
+	list.reserve(m_treeElements.size());
+	size_t count = m_node.cullElements(frustum, list);
+	resetFetchState();
+	return count;
+}
+
+template <typename Element, typename Node>
+inline size_t CullingTree<Element, Node>::cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& list)
 {
 	list.clear();
 	list.reserve(m_treeElements.size());
-	m_node.cullElements(bb, list);
+	size_t count = m_node.cullElements(bb, list);
 	resetFetchState();
+	return count;
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::cullElements(const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& list) 
+inline size_t CullingTree<Element, Node>::cullElements(const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& list)
 {
 	list.clear();
 	list.reserve(m_treeElements.size());
-	m_node.cullElements(obb, list);
+	size_t count = m_node.cullElements(obb, list);
 	resetFetchState();
+	return count;
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& list) 
+inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& list)
 {
 	if (ray_direction.LengthSquared() == 0)
-		return;
+		return 0;
 	list.clear();
 	list.reserve(m_treeElements.size());
-	m_node.cullElements(ray_point, ray_direction, list);
+	size_t count = m_node.cullElements(ray_point, ray_direction, list);
 	resetFetchState();
+	return count;
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list) 
+inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list) 
 {
 	if (ray_direction.LengthSquared() == 0 || ray_distance == 0)
-		return; // Invalid ray
+		return 0; // Invalid ray
 	list.clear();
 	list.reserve(m_treeElements.size());
-	m_node.cullElements(ray_point, ray_direction, ray_distance, list);
+	size_t count = m_node.cullElements(ray_point, ray_direction, ray_distance, list);
 	resetFetchState();
+	return count;
 }
 
 template <typename Element, typename Node>
@@ -597,3 +652,8 @@ inline CullingTree<Element, Node>::CullingTree(
 }
 
 template <typename Element, typename Node> inline CullingTree<Element, Node>::~CullingTree() {}
+
+template <typename Element, typename Node>
+Node& CullingTree<Element, Node>::getBaseNode() {
+	return m_node;
+}

@@ -6,7 +6,8 @@
 #include "Camera.h"
 #include "ResourceRepository.h"
 #include "Light.h"
-#include "QuickDraw.h"
+#include "DebugDraw.h"
+#include "CullingTrees.h"
 
 #define CAMERA_COUNT 8
 
@@ -58,7 +59,10 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
 
 	// Quick Model Rendering Data
-	std::vector<std::shared_ptr<QuickDrawBatch>> m_quickDrawBatches;
+	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_quickDrawModelBatches;
+
+	// Quick line drawing data
+	DebugDrawLineBatch m_debugDrawLineBatch;
 
 	// Deferred Rendering
 	ShaderSet m_shader_deferredAmbient;
@@ -176,6 +180,7 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' specifies maximum number of cameras. */
 	Camera& getCamera(size_t idx);
+	Camera& getActiveCamera();
 	/* Sets active camera. Rendering system renders from the active camera */
 	void setActiveCamera(size_t idx);
 
@@ -193,11 +198,26 @@ public: // --- PUBLIC FUNCTIONS ---
 	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push draw instance to rendering system as alpha */
 	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
+	/* Push draw instance to post rendering. Will be rendered after deferred rendering. */
+	void pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push light instance to rendering system */
 	void pushLight(std::shared_ptr<DrawableLight> light);
 
-	/* Create request to draw model, using parameter data */
-	bool quickDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color);
+	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
+	bool debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color);
+	/* Create request to draw line, using parameter data. Should be used for debug purposes. */
+	void debugDraw_line(float3 startPosition, float3 endPosition, float3 color);
+
+	/* Draw bounding box shape using quick draw calls */
+	void debugDraw_boundingBox(const DirectX::BoundingBox& bb, float3 color);
+	/* Draw frustum shape using quick draw calls */
+	void debugDraw_frustum(const DirectX::BoundingFrustum& bf, float3 color);
+	/* Draw tree shape using quick draw calls */
+	template<typename TYPE>
+	void debugDraw_cullingTree(BaseNode<TYPE>* node);
+	/* Draw tree shape using quick draw calls. Color nodes green, yellow or red depending on containment type by frustum */
+	template<typename TYPE>
+	void debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX::BoundingFrustum& bf);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);
@@ -205,3 +225,42 @@ public: // --- PUBLIC FUNCTIONS ---
 	~Graphics();
 };
 
+template<typename TYPE>
+inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node)
+{
+	DirectX::BoundingBox bb = node->getBoundingBox();
+	bb.Extents = float3(bb.Extents) * 0.99f;
+	Graphics::getInstance()->debugDraw_boundingBox(bb, float3(1.f));
+
+	for (size_t i = 0; i < node->getBranches().size(); i++) {
+		BaseNode<TYPE>* childNode = node->getBranches()[i].get();
+		debugDraw_cullingTree(childNode);
+	}
+}
+
+template<typename TYPE>
+inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX::BoundingFrustum& bf)
+{
+	DirectX::BoundingBox bb = node->getBoundingBox();
+	DirectX::ContainmentType ctype = bf.Contains(bb);
+	float3 color;
+	switch (ctype)
+	{
+	case DirectX::DISJOINT:
+		color = float3(1, 0, 0);
+		break;
+	case DirectX::INTERSECTS:
+		color = float3(1, 1, 0);
+		break;
+	case DirectX::CONTAINS:
+		color = float3(0, 1, 0);
+		break;
+	}
+	bb.Extents = float3(bb.Extents) * 0.99f;
+	Graphics::getInstance()->debugDraw_boundingBox(bb, color);
+
+	for (size_t i = 0; i < node->getBranches().size(); i++) {
+		BaseNode<TYPE>* childNode = node->getBranches()[i].get();
+		debugDraw_cullingTree(childNode, bf);
+	}
+}

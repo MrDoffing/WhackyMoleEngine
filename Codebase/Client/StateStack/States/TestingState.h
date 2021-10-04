@@ -11,9 +11,6 @@ class TestingState : public StateItem
 private:
 	double m_timeTotal = 0;
 	Light m_light;
-	Light m_light2;
-
-	DrawableMesh m_cube;
 
 	// UI examples to showcase how they work
 	std::unique_ptr<TextFormat> m_textFormat;
