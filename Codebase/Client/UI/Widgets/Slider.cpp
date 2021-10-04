@@ -148,7 +148,7 @@ Slider::Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat,
 	this->m_sliderColor.m_color = 0xffffff;
 	this->m_sliderColor.m_opacity = 1.0f;
 
-	this->m_filledColor.m_color = 0x71c535;
+	this->m_filledColor.m_color = 0x91db69;
 	this->m_filledColor.m_opacity = 1.0;
 }
 

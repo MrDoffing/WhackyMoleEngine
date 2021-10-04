@@ -58,31 +58,17 @@ bool DropDownSelection::checkMouseClick()
 	return false;
 }
 
-void DropDownSelection::changeBaseColor(UINT32 dropDownHexColor, float dropDownOpacity, UINT32 TextHexColor, float TextOpacity)
+void DropDownSelection::changeSelectedColor(Color baseColor, Color hoverColor, Color clickColor)
 {
-	//m_selectedDropDownOption.get()->changeBaseColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
-	for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
-	{
-		//m_dropDownOptions[i].get()->changeBaseColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
-	}
-	m_text.get()->changeColor(TextHexColor, TextOpacity);
+	m_selectedDropDownOption->changeButtonColor(baseColor, hoverColor, clickColor);
+
 }
 
-void DropDownSelection::changeHoverColor(UINT32 dropDownHexColor, float dropDownOpacity, UINT32 TextHexColor, float TextOpacity)
+void DropDownSelection::changeOptionColor(Color baseColor, Color hoverColor, Color clickColor)
 {
-	//m_selectedDropDownOption.get()->changeHoverColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
-	for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
+	for (unsigned int i = 0; i < this->m_dropDownOptions.size(); i++)
 	{
-		//m_dropDownOptions[i].get()->changeHoverColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
-	}
-}
-
-void DropDownSelection::changeClickColor(UINT32 dropDownHexColor, float dropDownOpacity, UINT32 TextHexColor, float TextOpacity)
-{
-	//m_selectedDropDownOption.get()->changeClickColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
-	for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
-	{
-		//m_dropDownOptions[i].get()->changeClickColor(dropDownHexColor, dropDownOpacity, TextHexColor, TextOpacity);
+		m_dropDownOptions[i].get()->changeButtonColor(baseColor, hoverColor, clickColor);
 	}
 }
 
@@ -93,34 +79,26 @@ void DropDownSelection::setSelectedOption(std::wstring text)
 
 void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* format)
 {
+	D2D1_RECT_F nearestOption;
 	if (m_dropDownOptions.empty())
 	{
-		m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
-			D2D1::RectF(
-				m_selectedDropDownOption->getPosition().left,
-				m_selectedDropDownOption->getPosition().bottom,
-				m_selectedDropDownOption->getPosition().right,
-				m_selectedDropDownOption->getPosition().bottom + 30.0f),
-			format,
-			text,
-			5.0f)
-			)
-		);
+		nearestOption = m_selectedDropDownOption->getPosition();
 	}
 	else 
 	{
-		m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
-			D2D1::RectF(
-				m_dropDownOptions.back()->getPosition().left,
-				m_dropDownOptions.back()->getPosition().bottom,
-				m_dropDownOptions.back()->getPosition().right,
-				m_dropDownOptions.back()->getPosition().bottom + 30.0f),
-			format,
-			text,
-			5.0f)
-			)
-		);
+		nearestOption = m_dropDownOptions.back()->getPosition();
 	}
+	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
+		D2D1::RectF(
+			nearestOption.left,
+			nearestOption.bottom,
+			nearestOption.right,
+			nearestOption.bottom + 30.0f),
+		format,
+		text,
+		5.0f,
+		0.0f))
+	);
 }
 
 void DropDownSelection::update()
