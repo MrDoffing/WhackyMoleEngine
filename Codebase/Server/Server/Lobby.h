@@ -1,14 +1,12 @@
 #pragma once
 #include "Game.h"
 #include "Timer.h"
+
 class Lobby
 {
-
 	/*
 	Stores connected clients and performs a ready check before stating the game.
 	*/
-
-
 private:
 	//List of connected clients. List shared with game class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;

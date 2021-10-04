@@ -118,7 +118,7 @@ int D3DServer::run()
 			/* -- Draw -- */
 			Profiler::start("Draw");
 			Profiler::start("Clear resources");
-			Graphics::getInstance()->clearRenderingResources(float4(0.2f, 0.4f, 0.4f, 1.0f)); // clear resources
+			Graphics::getInstance()->newFrameBasic();
 			Profiler::stop();
 
 			/* -- Draw ImGui -- */
@@ -150,7 +150,7 @@ void D3DServer::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeig
 
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
-	Graphics::getInstance()->initilize(m_hMainWnd);
+	Graphics::getInstance()->initialiseBasic(m_hMainWnd);
 }
 
 D3DServer::D3DServer()
