@@ -1,24 +1,33 @@
 #include "pch.h"
-#include "Server.h"
+#include "D3DServer.h"
+#include "Graphics.h"
 
-int main()
+#ifndef HID_USAGE_PAGE_GENERIC
+#define HID_USAGE_PAGE_GENERIC ((USHORT)0x01)
+#endif
+#ifndef HID_USAGE_GENERIC_MOUSE
+#define HID_USAGE_GENERIC_MOUSE ((USHORT)0x02)
+#endif
+
+int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPWSTR lpCmdLine, _In_ int nCmdShow)
 {
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
 	// random seed
-	srand(time(NULL));
+	srand(unsigned int(time(NULL)));
 
-	std::cout << "Server initializing..." << std::endl;
+	D3DServer server;
+	server.initilize(hInstance, 1280, 720);
 
-	std::shared_ptr<Server> m_server(new Server);
+	// high definition mouse input
+	RAWINPUTDEVICE Rid[1];
+	Rid[0].usUsagePage = HID_USAGE_PAGE_GENERIC;
+	Rid[0].usUsage = HID_USAGE_GENERIC_MOUSE;
+	Rid[0].dwFlags = RIDEV_INPUTSINK;
+	Rid[0].hwndTarget = server.getHandle();
+	RegisterRawInputDevices(Rid, 1, sizeof(Rid[0]));
 
-	std::cout << "Initializing complete!" << std::endl;
+	ShowWindow(server.getHandle(), nCmdShow);
 
-	std::cout << "Listening..." << std::endl;
-	while (m_server->IsAlive())
-	{
-		m_server->run();
-		// m_server->Listen() or something like that.
-
-	}
+	return server.run();
 }
