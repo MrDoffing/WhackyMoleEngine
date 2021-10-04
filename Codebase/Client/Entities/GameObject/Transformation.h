@@ -7,7 +7,7 @@ class Transformation
 private:
 	float3 m_position;
 	float3 m_scale;
-	float3 m_rotation;
+	float3 m_rotation; // Pitch Yaw Roll
 	bool m_propertiesChanged = true;
 	float4x4 m_worldMatrix;
 	//-- Private Functions --
