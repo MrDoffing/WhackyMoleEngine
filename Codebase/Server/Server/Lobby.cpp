@@ -13,43 +13,47 @@ void Lobby::handlePackages()
 		if (&m_csms.front() != nullptr)
 		{
 			csm = m_csms.front();
-		}
-		else
-		{
-			std::cout << "Warning! Dequeue fron contains nullptr. Popping element." << std::endl;
-		}
 
-		//Check for change in player transform
-		if (csm.transformChange)
-		{
-			GetPlayer(csm.clientId)->SetPos(csm.position);
-		}
-
-		//Check for commands in chat window
-		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
-		{
-			//Check string content
-			if (csm.chatMessage.stringMsg != "")
+			//Check for change in player transform
+			if (csm.transformChange)
 			{
-				m_chatMessages.push_back(csm.chatMessage);
+				GetPlayer(csm.clientId)->SetPos(csm.position);
+			}
+
+			//Check for commands in chat window
+			if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
+			{
+				//Check string content
+				if (csm.chatMessage.stringMsg != "")
+				{
+					m_chatMessages.push_back(csm.chatMessage);
+				}
+			}
+			else
+			{
+				std::string tempStr = csm.chatMessage.stringMsg;
+				if (tempStr.substr(0, 8) == "/retPing")
+				{
+					receivePing(csm.clientId);
+				}
+				else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
+				{
+					std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
+					GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
+				}
 			}
 		}
 		else
 		{
-			std::string tempStr = csm.chatMessage.stringMsg;
-			if (tempStr.substr(0, 8) == "/retPing")
-			{
-				receivePing(csm.clientId);
-			}
-			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
-			{
-				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
-			}
+			//Temp fix for crash with dequeue sometimes containing nullptr.
+			//There are no known reproduction steps for this crash -> Hard to find the problem. -> This should at least keep it from crashing.
+			//OBS! Potential loss of important packages in dequeue!!!
+			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue." << std::endl;
+			m_csms.clear(); 
 		}
 
-		//Remove the first item in the queue
-		m_csms.pop_front();
+		if(m_csms.size() > 0)
+			m_csms.pop_front();
 	}
 }
 
