@@ -6,7 +6,6 @@
 // init statics 
 int MarchingCube::s_nrCubes = 10;
 std::shared_ptr<TERRAINDATATYPE[]> MarchingCube::s_terrainData = nullptr;
-std::mutex MarchingCube::s_mutex;
 
 TERRAINDATATYPE MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
