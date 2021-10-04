@@ -21,11 +21,16 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\GameObject\Drawable.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\GameObject\GameObject.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\GameObject\Identifier.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\GameObject\QuickDraw.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\GameObject\Transformation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\QuickDraw.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.h" />
@@ -124,11 +129,16 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\GameObject\Drawable.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\GameObject\GameObject.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\GameObject\Identifier.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\GameObject\QuickDraw.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\GameObject\Transformation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\QuickDraw.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.cpp" />

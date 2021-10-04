@@ -28,6 +28,8 @@ void TestingState::update(double dt)
 
 	m_timeTotal += dt;
 
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+
 	// update animation
 	{
 		m_light.setPosition(0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
@@ -128,7 +130,6 @@ void TestingState::update(double dt)
 	// updat camera
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
-		Camera& camera = Graphics::getInstance()->getCamera(0);
 		// Movement
 		float3 movement = float3(
 			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),

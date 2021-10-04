@@ -2,7 +2,8 @@
 #include "SimpleDirectX.h"
 #include "PipelineState.h"
 #include "MarchingCubeHandler.h"
-#include <GameObject.h>
+#include "GameObject.h"
+#include "DrawableMesh.h"
 #include "Light.h"
 #include "../PlayerClient/PlayerClient.h"
 
@@ -11,13 +12,14 @@ class Scene
 public:
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
-	GameObject m_obj;
+	DrawableMesh m_obj;
+	
 	PlayerClient m_player;
 
 	// super important
 	struct Slicer
 	{
-		GameObject m_object;
+		DrawableMesh m_object;
 
 		float3 m_pos;
 		float3 m_side = float3(1, 0, -1);
