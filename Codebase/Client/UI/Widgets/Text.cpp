@@ -97,72 +97,19 @@ void TextFormat::createFormat()
 	}
 }
 
-// Function used to fetch the font from the system which we want to use
-bool TextFormat::fetchFont(std::wstring fontFile)
-{
-	return !(AddFontResource(this->GetFontFilePath(fontFile).c_str()) == 0);
-}
-
-// Function used to remove fonts we have used
-void TextFormat::removeFont(std::wstring fontFile)
-{
-	RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
-}
-
-// Helper function for getting the filepath to the stored font
-std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
-{
-	std::wstring FilePath;
-
-	//Get current directory
-	TCHAR NPath[MAX_PATH];
-	GetCurrentDirectory(MAX_PATH, NPath);
-	FilePath.append(NPath);
-
-	//Get provided font file
-	FilePath.append(PATH_FONTS);
-	FilePath.append(fontFile);
-
-	return FilePath;
-}
-
-TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size) noexcept
+TextFormat::TextFormat(std::wstring fontName, float size) noexcept
 {
 	m_textFactory = Graphics::getInstance()->getTextFactory();
 
 	m_size = size;
 	m_fontName = fontName;
-	m_fontFile = fontFile;
 	m_fontStyle = DWRITE_FONT_STYLE_NORMAL;
 	m_fontWeight = DWRITE_FONT_WEIGHT_REGULAR;
 	m_fontStrech = DWRITE_FONT_STRETCH_NORMAL;
 	m_textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
 
-	// If a file is provided, download and fetch the file first before creating the format
-	if (!m_fontFile.empty())
-	{
-		if (fetchFont(m_fontFile))
-		{
-			// once the file is approved for being installed,
-			// it still need some time before we can fetch it
-			/*Sleep(200);*/
-			fetchSystemfonts();
-			createFormat();
-		}
-	}
-	else 
-	{
-		fetchSystemfonts();
-		createFormat();
-	}
-}
-
-TextFormat::~TextFormat()
-{
-	if (!m_fontFile.empty())
-	{
-		removeFont(m_fontFile);
-	}
+	fetchSystemfonts();
+	createFormat();
 }
 
 void TextFormat::changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)

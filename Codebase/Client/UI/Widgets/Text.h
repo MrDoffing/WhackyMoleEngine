@@ -1,8 +1,6 @@
 #pragma once
 #include "UIComponent.h"
 
-#define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
-
 // This is the text UI component.
 // This class is used for creating all type of text objects.
 // It is part of other widgets, but can also be used on it's own.
@@ -44,7 +42,6 @@ private:
 
 	float m_size;
 	std::wstring m_fontName;
-	std::wstring m_fontFile;
 	DWRITE_FONT_STYLE m_fontStyle;
 	DWRITE_FONT_WEIGHT m_fontWeight;
 	DWRITE_FONT_STRETCH m_fontStrech;
@@ -52,13 +49,9 @@ private:
 
 	void fetchSystemfonts();
 	void createFormat();
-
-	bool fetchFont(std::wstring fontFile);
-	void removeFont(std::wstring fontFile);
-	std::wstring GetFontFilePath(std::wstring fontFile);
 public:
-	TextFormat(std::wstring fontName = L"Comic Sans MS", std::wstring fontFile = L"", float size = 18.0f) noexcept;
-	virtual ~TextFormat();
+	TextFormat(std::wstring fontName = L"Blogger Sans", float size = 18.0f) noexcept;
+	virtual ~TextFormat() = default;
 
 	void changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment);
 	void changeFontStyle(DWRITE_FONT_STYLE style);

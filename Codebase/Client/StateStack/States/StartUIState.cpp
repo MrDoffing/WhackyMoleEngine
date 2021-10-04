@@ -13,12 +13,12 @@ void StartUIState::init()
 	// They can all still be fully customized afterwards using their own functions.
 
 	// Create the most common formats we will use
-	m_buttonTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", L"gogono-cocoa-mochi.regular.ttf", 30.0f));
-	m_titleTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", L"gogono-cocoa-mochi.regular.ttf", 25.0f));
+	m_buttonTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
+	m_titleTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 25.0f));
 	m_titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textBodyFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Blogger Sans", L"blogger-sans.regular.ttf", 16.0f));
+	m_textBodyFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Blogger Sans", 16.0f));
 	m_textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_dropDownBodyFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Blogger Sans", L"blogger-sans.regular.ttf", 18.0f));
+	m_dropDownBodyFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Blogger Sans", 18.0f));
 	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create image

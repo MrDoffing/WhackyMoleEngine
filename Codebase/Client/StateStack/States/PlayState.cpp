@@ -9,7 +9,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 void PlayState::init()
 {
-	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", L"gogono-cocoa-mochi.regular.ttf", 30.0f));
+	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
 	m_testButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"Back", 10.0f));
 }
 
