@@ -519,62 +519,6 @@ void Graphics::initilize(HWND handle)
 	createResources();
 }
 
-void Graphics::initialiseBasic(HWND handle)
-{
-	m_handlePtr = handle;
-
-	// create a struct to hold information about the swap chain
-	DXGI_SWAP_CHAIN_DESC scd;
-
-	// clear out the struct for use
-	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
-
-	// fill the swap chain description struct
-	scd.BufferCount = 1;                                    // one back buffer
-	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
-	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
-	scd.OutputWindow = handle;                           // the window to be used
-	scd.SampleDesc.Count = 1;                               // how many multisamples
-	scd.Windowed = TRUE;                                    // windowed/full-screen mode
-
-	// Set flags for the device context
-	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
-#if defined(DEBUG) || defined(_DEBUG)
-	//flags |= D3D11_CREATE_DEVICE_DEBUG;
-#endif
-
-// create a device, device context and swap chain using the information in the scd struct
-	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
-		D3D_DRIVER_TYPE_HARDWARE,
-		NULL,
-		flags,
-		NULL,
-		NULL,
-		D3D11_SDK_VERSION,
-		&scd,
-		m_swapChain.GetAddressOf(),
-		m_device.GetAddressOf(),
-		NULL,
-		m_deviceContext.GetAddressOf());
-	if (FAILED(hr))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
-
-	// create resources
-	createBackBuffer(m_swapChain.Get());
-	createDepthBuffer(m_swapChain.Get());
-
-	// set viewport
-	m_swapChain->GetDesc(&scd);
-	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
-	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
-	m_viewport.MinDepth = 0.0f;
-	m_viewport.MaxDepth = 1.0f;
-	m_viewport.TopLeftX = 0;
-	m_viewport.TopLeftY = 0;
-	
-	initImGui(handle);
-}
-
 void Graphics::clearRenderingResources(float4 color)
 {
 	// clear render target
@@ -611,13 +555,6 @@ void Graphics::newFrame()
 	float4 brown(134.f / 255, 84.f / 255, 57.f / 255, 1);
 	float4 darkBrown(45.f / 255, 36.f / 255, 36.f / 255, 1);
 	clearRenderingResources(darkBrown);
-}
-
-void Graphics::newFrameBasic()
-{
-	float4 color = float4(0.2f, 0.4f, 0.4f, 1.0f);
-	float clearColor[] = { color.x,color.y,color.z,color.w };
-	m_deviceContext->ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
 }
 
 void Graphics::present()
@@ -896,14 +833,14 @@ bool Graphics::quickDraw_model(std::string fbxName, float3 position, float3 rota
 	int idx = -1;
 	for (int i = 0; i < m_quickDrawBatches.size(); i++)
 	{
-		if (*m_quickDrawBatches[i] == fbxName)
+		if (*m_quickDrawBatches[i] == fbxName) 
 		{
 			idx = i;
 			break;
 		}
 	}
 	// create batch if wasnt found
-	if (idx == -1)
+	if (idx == -1) 
 	{
 		std::shared_ptr<QuickDrawBatch> batch = std::make_shared<QuickDrawBatch>();
 		if (!batch->load(fbxName))
