@@ -128,6 +128,7 @@ private:
 	void createShaders();
 	/* Recreates pipeline states */
 	void updatePipelineStates();
+	void clearPipelineStates();
 
 	// Quick Draw
 	/* push instances in quick draw list to rendering system */

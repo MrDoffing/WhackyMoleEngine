@@ -425,6 +425,7 @@ void Graphics::resize(UINT width, UINT height)
 	m_2DrenderTarget.Reset();
 	m_pSurface.Reset();
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
+	clearPipelineStates();
 
 	// 2. Resize the existing swapchain
 	DXGI_SWAP_CHAIN_DESC sc_desc;
@@ -649,10 +650,11 @@ void Graphics::createShaders()
 void Graphics::updatePipelineStates()
 {
 	// reset states
-	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++) {
-		m_pipelineStates[i].reset();
-		m_pipelineStates[i].setShader(m_shaderCollection[i]); // set shaders for all states
-	}
+	clearPipelineStates();
+
+	// set shaders
+	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
+		m_pipelineStates[i].setShader(m_shaderCollection[i]);
 
 	PipelineStateIdentifier id;
 	PipelineState* state = nullptr;
@@ -754,6 +756,13 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
+}
+
+void Graphics::clearPipelineStates()
+{
+	// reset states
+	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
+		m_pipelineStates[i] = PipelineState();
 }
 
 void Graphics::setActiveCamera(size_t idx)
