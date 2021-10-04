@@ -21,6 +21,7 @@ private:
 	float m_minValue;
 	float m_maxValue;
 	bool m_mouseHolding;
+	float m_buttonWidth;
 	float m_sliderWidth;
 	float m_sliderHeight;
 
@@ -30,8 +31,6 @@ private:
 	D2D1_ROUNDED_RECT m_filledBox;
 	Color m_filledColor;
 	Color m_sliderColor;
-
-	//D2D1_ELLIPSE m_sliderButton;
 
 	// Private updating functions
 	void updateFilledBox();

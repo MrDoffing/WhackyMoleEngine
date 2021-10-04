@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Button.h"
 
-Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text, float textPadding) noexcept
+Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
 	this->m_position = D2D1::RoundedRect(buttonPosition, 5.0f, 5.0f);

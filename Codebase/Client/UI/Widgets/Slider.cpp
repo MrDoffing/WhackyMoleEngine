@@ -4,9 +4,19 @@
 // Calculates the current value based on what percentage of the slider is filled
 void Slider::updateCurrentValue()
 {
+	// Calculate if we need to compensate for the button width
+	float filledBoxRight = (float)IO::get()->getMouseCoordinates().x;
+	if (filledBoxRight > m_sliderBox.rect.right - this->m_buttonWidth) {
+		filledBoxRight = m_sliderBox.rect.right;
+	}
+	else if (filledBoxRight < m_sliderBox.rect.left + this->m_buttonWidth)
+	{
+		filledBoxRight = m_sliderBox.rect.left;
+	}
+
 	// Calculate the current percentage of the slider
 	float sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left;
-	float filledWidth = this->m_filledBox.rect.right - this->m_filledBox.rect.left;
+	float filledWidth = filledBoxRight - this->m_filledBox.rect.left;
 	float percentage = (filledWidth / sliderWidth);
 
 	// Calculate slider range and value
@@ -21,12 +31,12 @@ void Slider::updateFilledBox()
 	// calculate based on mouse positon how slider should be changed.
 	// cap it if it goes beyond the slider.
 	float filledBoxRight = (float)IO::get()->getMouseCoordinates().x;
-	if (filledBoxRight > m_sliderBox.rect.right) {
-		filledBoxRight = m_sliderBox.rect.right;
+	if (filledBoxRight > m_sliderBox.rect.right - this->m_buttonWidth) {
+		filledBoxRight = m_sliderBox.rect.right - this->m_buttonWidth;
 	}
-	else if (filledBoxRight < m_sliderBox.rect.left)
+	else if (filledBoxRight < m_sliderBox.rect.left + this->m_buttonWidth)
 	{
-		filledBoxRight = m_sliderBox.rect.left;
+		filledBoxRight = m_sliderBox.rect.left + this->m_buttonWidth;
 	}
 
 	// update filled now based on the mouse positon.
@@ -46,10 +56,10 @@ void Slider::updateSliderText()
 	this->m_currentText->changeText(std::to_wstring(m_sliderValue));
 
 	this->m_currentText->changePosition(D2D1::RectF(
-		this->m_filledBox.rect.right - 50.0f,
-		this->m_filledBox.rect.top - 30.0f,
-		this->m_filledBox.rect.right + 50.0f,
-		this->m_filledBox.rect.top - 10.0f)
+		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.05f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.07f),
+		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.05f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f))
 	);
 }
 
@@ -57,9 +67,9 @@ void Slider::updateSliderText()
 void Slider::updateButton()
 {
 	this->m_sliderButton->changeButtonPosition(D2D1::RectF(
-		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.02f),
+		this->m_filledBox.rect.right - this->m_buttonWidth,
 		this->m_filledBox.rect.top,
-		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.02f),
+		this->m_filledBox.rect.right + this->m_buttonWidth,
 		this->m_filledBox.rect.bottom),
 		2.5f
 	);
@@ -83,16 +93,18 @@ Slider::Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat,
 		5.0f
 	);
 
+	this->m_buttonWidth = (this->m_sliderWidth * 0.02f);
 	this->m_sliderButton = std::unique_ptr<Button>(
 		new Button(
 			D2D1::RectF(
-				this->m_filledBox.rect.right + (this->m_sliderWidth * 0.02f),
+				this->m_filledBox.rect.right + m_buttonWidth,
 				this->m_filledBox.rect.top,
-				this->m_filledBox.rect.right - (this->m_sliderWidth * 0.02f),
+				this->m_filledBox.rect.right - m_buttonWidth,
 				this->m_filledBox.rect.bottom),
 			descriptiveFormat, 
 			L"", 
-			10.0f)
+			10.0f,
+			2.5f)
 		);
 
 	this->m_textdistanceToslider = textDistanceToSlider;
@@ -106,19 +118,19 @@ Slider::Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat,
 		);
 
 	this->m_minText = std::unique_ptr<Text>(new Text(D2D1::RectF(
-		this->m_sliderBox.rect.left - 50.0f,
+		this->m_sliderBox.rect.left - 2.5f,
 		this->m_sliderBox.rect.bottom,
-		this->m_sliderBox.rect.left + 50.0f,
-		this->m_sliderBox.rect.bottom + 20.0f),
+		this->m_sliderBox.rect.left + 15.0f,
+		this->m_sliderBox.rect.bottom + 25.0f),
 		sliderFormat,
 		std::to_wstring((UINT)m_minValue))
 		);
 
 	this->m_maxText = std::unique_ptr<Text>(new Text(D2D1::RectF(
-		this->m_sliderBox.rect.right - 50.0f,
+		this->m_sliderBox.rect.right - 25.0f,
 		this->m_sliderBox.rect.bottom,
-		this->m_sliderBox.rect.right + 50.0f,
-		this->m_sliderBox.rect.bottom + 20.0f),
+		this->m_sliderBox.rect.right,
+		this->m_sliderBox.rect.bottom + 25.0f),
 		sliderFormat,
 		std::to_wstring((UINT)m_maxValue))
 		);
@@ -149,8 +161,7 @@ bool Slider::checkMouseHover()
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
-// If return true then player is done with slider,
-// otherwise returns false.
+// Returns true then player is done with using slider slider, otherwise returns false.
 bool Slider::checkMouseHold()
 {
 	if ((IO::get()->mouseDown(IO::MouseButton::LEFT) && checkMouseHover()) || m_mouseHolding)
@@ -159,11 +170,7 @@ bool Slider::checkMouseHold()
 		updateCurrentValue();
 		updateButton();
 		updateSliderText();
-
-		if (!m_mouseHolding)
-		{
-			m_mouseHolding = true;
-		}
+		m_mouseHolding = true;
 	}
 
 	if (m_mouseHolding && IO::get()->mouseReleased(IO::MouseButton::LEFT))
@@ -172,23 +179,23 @@ bool Slider::checkMouseHold()
 		m_mouseHolding = false;
 		return true;
 	}
-	else
-	{
-		// Player is still deciding or not interacting with the slider
-		return false;
-	}
+	// Player is still deciding or not interacting with the slider
+	return false;
 }
 
 void Slider::changeSliderColor(Color baseColor)
 {
+	this->m_sliderColor = baseColor;
 }
 
 void Slider::changeFilledSliderColor(Color baseColor)
 {
+	this->m_filledColor = baseColor;
 }
 
 void Slider::changeButtonColor(Color baseColor, Color hoverColor, Color clickColor)
 {
+	this->m_sliderButton->changeButtonColor(baseColor, hoverColor, clickColor);
 }
 
 void Slider::changeDescriptiveTextFormat(IDWriteTextFormat* format)
@@ -232,10 +239,11 @@ void Slider::render()
 	this->updateBrush(m_filledColor.m_color, m_filledColor.m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(m_filledBox, m_brush.Get());
 
+	m_sliderButton->render();
+
 	this->updateBrush(m_sliderColor.m_color, m_sliderColor.m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(m_sliderBox, m_brush.Get(), 2.0f);
 
-	m_sliderButton->render();
 	this->m_descriptiveText->render();
 	this->m_minText->render();
 	this->m_maxText->render();
