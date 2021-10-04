@@ -54,16 +54,16 @@ void TestingState::update(double dt)
 			float3 angle2 = float3::Transform(float3(0, 0, 1), float4x4::CreateRotationY(f + istep));
 			for (size_t j = 0; j < 5; j++)
 			{
-				float bounceTime = fmod(m_timeTotal * 2, 5);
+				float bounceTime = (float)fmod(m_timeTotal * 2, 5);
 				float rest = Clamp<float>((bounceTime - j), 0.f, 1.f);
 				float bounce = cos(rest * DirectX::XM_2PI);
 				bounce = Map(bounce, -1, 1, 1, 1.5f);
 
 				float innerF = j * DirectX::XM_2PI / 5;
-				float3 point1 = float3::Transform(float3(0, 1, 0), float4x4::CreateRotationZ(f * 10 + innerF + m_timeTotal));
+				float3 point1 = float3::Transform(float3(0, 1, 0), float4x4::CreateRotationZ(f * 10 + innerF + (float)m_timeTotal));
 				point1 = float3::Transform(point1, float4x4::CreateRotationY(-f)) * innerRadius * bounce;
 
-				float3 point2 = float3::Transform(float3(0, 1, 0), float4x4::CreateRotationZ((f + istep) * 10 + innerF + m_timeTotal));
+				float3 point2 = float3::Transform(float3(0, 1, 0), float4x4::CreateRotationZ((f + istep) * 10 + innerF + (float)m_timeTotal));
 				point2 = float3::Transform(point2, float4x4::CreateRotationY(-(f + istep))) * innerRadius * bounce;
 
 
