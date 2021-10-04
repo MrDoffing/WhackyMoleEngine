@@ -64,19 +64,6 @@ HWND D3DServer::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHei
 
 void D3DServer::imgui_properties()
 {
-	static int winWidth = Graphics::getInstance()->getScreenSize().x, winHeight = Graphics::getInstance()->getScreenSize().y;
-	if (ImGui::Begin("Window Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
-	{
-		DirectX::XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
-		DirectX::XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
-		ImGui::Text("Screen Size: %i %i", screenSize.x, screenSize.y);
-		ImGui::Text("Window Size: %i %i", windowSize.x, windowSize.y);
-		ImGui::SetNextItemWidth(150);
-		ImGui::InputInt("Width", &winWidth);
-		ImGui::SetNextItemWidth(150);
-		ImGui::InputInt("Height", &winHeight);
-	}
-	ImGui::End();
 }
 
 HWND D3DServer::getHandle() const
@@ -89,7 +76,6 @@ int D3DServer::run()
 	MSG msg = { 0 };
 
 	m_timer.reset();
-
 
 	while (msg.message != WM_QUIT)
 	{
@@ -120,9 +106,6 @@ int D3DServer::run()
 
 			// update imgui
 			Profiler::start("Update imGui");
-			imgui_properties();
-			//Graphics::getInstance()->imgui_properties_settings();
-			//Graphics::getInstance()->imgui_properties_cameras();
 			Profiler::getInstance()->imgui_profile();
 			Profiler::stop();
 			Profiler::stop();
@@ -134,13 +117,8 @@ int D3DServer::run()
 
 			/* -- Draw -- */
 			Profiler::start("Draw");
-			Profiler::start("Draw 3D");
-			Graphics::getInstance()->newFrame(); // clear resources
-			Graphics::getInstance()->drawPipelineStates(); // draw 3d
-			Profiler::stop();
-
-			Profiler::start("Draw 2D");
-			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup 2d rendering
+			Profiler::start("Clear resources");
+			Graphics::getInstance()->clearRenderingResources(float4(0.2f, 0.4f, 0.4f, 1.0f)); // clear resources
 			Profiler::stop();
 
 			/* -- Draw ImGui -- */
@@ -157,9 +135,6 @@ int D3DServer::run()
 			Profiler::start("Present");
 			Graphics::getInstance()->present();
 			Profiler::stop();
-
-			//if (0)
-			//	PostQuitMessage(0); // Push exit event to windows
 
 			Profiler::stop();
 		}
