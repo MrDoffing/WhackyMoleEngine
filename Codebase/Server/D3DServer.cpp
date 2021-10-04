@@ -90,6 +90,7 @@ int D3DServer::run()
 
 	m_timer.reset();
 
+
 	while (msg.message != WM_QUIT)
 	{
 		// Handle Messages
@@ -124,6 +125,11 @@ int D3DServer::run()
 			//Graphics::getInstance()->imgui_properties_cameras();
 			Profiler::getInstance()->imgui_profile();
 			Profiler::stop();
+			Profiler::stop();
+
+			//Update server
+			Profiler::start("Server run");
+			m_server.run();
 			Profiler::stop();
 
 			/* -- Draw -- */

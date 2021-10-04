@@ -90,9 +90,9 @@ public:
 	//Run
 	void run();
 
+	//Imgui
+	void imguiProperties();
+
 	//Is the server live?
 	bool IsAlive() const;
 };
-
-//TODO
-// Add seperate infite loop thread for receiving messages

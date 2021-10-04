@@ -175,7 +175,7 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 bool Server::removeClient(int idToRemove)
 {
 	bool removed = false;
-	
+
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
 		if (m_clients.at(i).clientId == idToRemove)
@@ -248,37 +248,38 @@ Server::~Server()
 
 void Server::run()
 {
-	std::chrono::time_point<std::chrono::high_resolution_clock> lap = std::chrono::high_resolution_clock::now();
 
-	std::chrono::microseconds ticktime(int((1.0 / SERVER_TICK_RATE) * 1000000));
+	//Accept an incoming client if any
+	acceptClient();
 
-	std::cout << "Sleeptime: " << ticktime.count() << " us" << std::endl;
+	//Handle all packages received so far
+	handlePackages();
 
-	//temporary things to make sure the thing works REMOVE ME
-	std::chrono::time_point<std::chrono::high_resolution_clock> testLap;
-
-	//While the server is supposed to run
-	while (m_alive)
+	//Run updates for the lobbies, should be one thread per lobby
+	for (size_t i = 0; i < m_lobbys.size(); i++)
 	{
-		//Accept an incoming client if any
-		acceptClient();
+		m_lobbys.at(i)->run();
+	}
 
-		//Handle all packages received so far
-		handlePackages();
+	imguiProperties();
+}
 
-		//Run updates for the lobbies, should be one thread per lobby
+void Server::imguiProperties()
+{
+	std::string lobbyName;
+	std::string lobbyInfo;
+	if (ImGui::Begin("Lobbies"/*, NULL, ImGuiWindowFlags_None*/))
+	{
 		for (size_t i = 0; i < m_lobbys.size(); i++)
 		{
-			m_lobbys.at(i)->run();
+			lobbyName = "Lobby: " + std::to_string(m_lobbys.at(i)->GetID());
+			ImGui::BulletText(lobbyName.c_str());
+			lobbyInfo = "Players: " + std::to_string(m_lobbys.at(i)->GetNrOfPlayers());
+			ImGui::Indent(15.0f);
+			ImGui::BulletText(lobbyInfo.c_str());
 		}
-
-		//Wait for the next tick, messages will still be received and added to the stack
-		std::this_thread::sleep_for(ticktime - std::chrono::high_resolution_clock::duration(std::chrono::high_resolution_clock::now() - lap));
-
-		std::chrono::high_resolution_clock::duration temp((std::chrono::high_resolution_clock::now() - lap));
-		//std::cout << "laptime: " << std::chrono::duration_cast<std::chrono::microseconds>(temp).count() << " us" << std::endl;
-		lap = std::chrono::high_resolution_clock::now();
 	}
+	ImGui::End();
 }
 
 void Server::acceptClient()
