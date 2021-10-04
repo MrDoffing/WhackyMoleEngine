@@ -120,12 +120,14 @@ void TestingState::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 
-	// updat camera
-	static bool activeCamera = 0;
-	if (io->keyPressed(DirectX::Keyboard::Keys::Tab)) {
+	// update active camera
+	if (io->keyPressed(DirectX::Keyboard::Keys::Tab)) 
+	{
+		size_t activeCamera = Graphics::getInstance()->getActiveCameraIndex();
 		activeCamera = !activeCamera;
-		Graphics::getInstance()->setActiveCamera((int)activeCamera);
+		Graphics::getInstance()->setActiveCameraIndex((int)activeCamera);
 	}
+	// update camera movement
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getActiveCamera();

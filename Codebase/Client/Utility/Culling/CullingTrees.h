@@ -3,7 +3,7 @@
 
 class FrustumPlanes {
 private:
-	static const int PlaneCount = 6;
+	static const int PlaneCount = 6; // frustum contains 6 planes
 	// Near, Far, Right, Left, Top, Bottom
 	float4 m_planes[PlaneCount];
 
@@ -18,6 +18,11 @@ public:
 	FrustumPlanes();
 };
 
+/* 
+Container for template data. 
+Holds bounding box corresponding to element. 
+Used by BaseNode.
+*/
 template <typename ElementPart> struct ElementBB 
 {
 	bool m_fetched = false;
@@ -31,34 +36,46 @@ template <typename ElementPart> struct ElementBB
 	ElementBB() {}
 };
 
+/* 
+Base class for a node in a culling tree.
+Is an abstract class, use QuadNode or OctNode that defines the specific behavior.
+*/
 template <typename Element> class BaseNode 
 {
 protected:
-	size_t m_layerMax = 0;
-	size_t m_layer = 0;
-	size_t m_splitThreshold = 2;
+	size_t m_layerMax = 0; // 
+	size_t m_layer = 0; // nodes layer index
+	size_t m_capacity = 2; // node capacity, splits node if exceeded
 	DirectX::BoundingBox m_boundingBox = DirectX::BoundingBox(float3(0.f), float3(0.f));
-	std::vector<std::shared_ptr<BaseNode<Element>>> m_branches;
+	std::vector<std::shared_ptr<BaseNode<Element>>> m_branches; // sub nodes
 
 	std::vector<std::shared_ptr<ElementBB<Element>>> m_elements;
 
 	// --- Private Functions ---
+	/* Handles intersection result for node. Returns true if node need to check its branches aswell. */
 	bool manageCullIntersection(DirectX::ContainmentType intersectionState, std::vector<Element*>& elements);
 
+	/* Defines the split behavior */
 	virtual void _split() = 0;
 
 public:
+	/* Returns true if node has exceeded its element capacity */
 	bool isExpanded() const;
+	/* Returns number of elements in this node */
 	size_t getElementCount() const;
 	size_t getLayerMax() const;
 	size_t getLayerIndex() const;
-	size_t getSplitThreshold() const;
+	size_t getCapacity() const;
 	DirectX::BoundingBox getBoundingBox() const;
 	std::vector<std::shared_ptr<BaseNode<Element>>>& getBranches();
+	/* Recursivly counts number of nodes */
 	size_t getNodeCount() const;
 
+	/* Split node to sub nodes */
 	void split();
+	/* Add element reference to list if inside nodes bounding box. Recursivly adds to branches. */
 	bool add(const std::shared_ptr<ElementBB<Element>>& elementBB);
+	/* Remove element reference form list. Recursivly removes from branches. */
 	bool remove(const std::shared_ptr<ElementBB<Element>>& elementBB);
 
 	size_t cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& elements);
@@ -68,15 +85,19 @@ public:
 	size_t cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& elements);
 	size_t cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& elements);
 
+	/* Clears all branches and elements but keeps node setup */
 	void reset();
-	void clear();
 
-	void initilize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t splitThreshold, size_t reserve);
+	void initilize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t nodeCapacity, size_t reserve);
 
 	BaseNode();
 	virtual ~BaseNode();
 };
 
+/* 
+A type of BaseNode.
+Defines a quadtree node.
+*/
 template <typename Element> class QuadNode : public BaseNode<Element> 
 {
 private:
@@ -101,7 +122,7 @@ private:
 			DirectX::BoundingBox bb(center + halfExtents * edges[i], halfExtents);
 			BaseNode<Element>::m_branches[i] = std::make_shared<QuadNode>();
 			BaseNode<Element>::m_branches[i]->initilize(
-				bb, BaseNode<Element>::m_layerMax, layer, BaseNode<Element>::m_splitThreshold, cap);
+				bb, BaseNode<Element>::m_layerMax, layer, BaseNode<Element>::m_capacity, cap);
 		}
 	}
 
@@ -109,6 +130,10 @@ public:
 	QuadNode() : BaseNode<Element>() {}
 };
 
+/* 
+A type of BaseNode.
+Defines a octree node.
+*/
 template <typename Element> class OctNode : public BaseNode<Element> 
 {
 private:
@@ -133,7 +158,7 @@ private:
 			DirectX::BoundingBox bb(center + halfExtents * edges[i], halfExtents);
 			BaseNode<Element>::m_branches[i] = std::make_shared<OctNode>();
 			BaseNode<Element>::m_branches[i]->initilize(bb, BaseNode<Element>::m_layerMax,
-				BaseNode<Element>::m_layer + 1, BaseNode<Element>::m_splitThreshold, cap);
+				BaseNode<Element>::m_layer + 1, BaseNode<Element>::m_capacity, cap);
 		}
 	}
 
@@ -141,6 +166,10 @@ public:
 	OctNode() : BaseNode<Element>() {}
 };
 
+/* 
+Base class for a tree.
+Is abstract, use Quadtree or Octree to instantiate.
+*/
 template <typename Element, typename Node> class CullingTree 
 {
 protected:
@@ -148,17 +177,33 @@ protected:
 
 	std::vector<std::shared_ptr<ElementBB<Element>>> m_treeElements;
 
+	/* Clears fetching memory */
 	void resetFetchState();
 
 public:
 	Node& getBaseNode();
 	size_t size() const;
 
+	/* 
+	Appends element to list if inside tree structure. 
+	May force expand tree structure if added element is outside tree.
+	Returns true if added to list, false otherwise. 
+	*/
 	bool add(const DirectX::BoundingBox& bb, const Element& element, bool forceExpand = true);
+	/* Removes an element equivalent to the input parameter */
 	bool remove(const Element& element);
+	/* Remove specific index from list and tree */
 	void remove(size_t idx);
+	/* 
+	Removes specific element and adds it again with a updated bounding box. 
+	May force expand tree structure if updated element is outside tree structure 
+	*/
 	bool updateElement(size_t idx, const DirectX::BoundingBox& bb, bool forceExpand);
 
+	/* 
+	Changes size of the tree structure. 
+	Removes and adds all elements in the tree structure.
+	*/
 	void changeBoundingBox(const DirectX::BoundingBox& bb);
 
 	size_t cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& list);
@@ -168,9 +213,12 @@ public:
 	size_t cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& list);
 	size_t cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list);
 
-	void initilize(DirectX::BoundingBox bb, size_t layerMax, size_t splitThreshold, size_t capacity = 0);
+	void initilize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve = 0);
+	/* Clears element list and tree content but keeps base node */
 	void reset();
+	/* Clear element list and tree structure */
 	void clear();
+	/* Reserve number of elements in list */
 	void reserve(size_t size);
 
 	Element& operator[](const size_t& index);
@@ -179,12 +227,20 @@ public:
 	virtual ~CullingTree();
 };
 
+/*
+Quadtree structure.
+Each node splits into 4 sub-nodes on the X and Z axis.
+*/
 template <typename Element> class Quadtree : public CullingTree<Element, QuadNode<Element>> 
 {
 public:
 	Quadtree() : CullingTree<Element, QuadNode<Element>>() {}
 };
 
+/*
+Octree structure.
+Each node splits into 8 sub-nodes on all axises.
+*/
 template <typename Element> class Octree : public CullingTree<Element, OctNode<Element>> 
 {
 public:
@@ -246,9 +302,9 @@ template <typename Element> inline size_t BaseNode<Element>::getLayerIndex() con
 	return m_layer;
 }
 
-template <typename Element> inline size_t BaseNode<Element>::getSplitThreshold() const 
+template <typename Element> inline size_t BaseNode<Element>::getCapacity() const
 {
-	return m_splitThreshold;
+	return m_capacity;
 }
 
 template <typename Element> inline DirectX::BoundingBox BaseNode<Element>::getBoundingBox() const 
@@ -278,7 +334,7 @@ inline bool BaseNode<Element>::add(const std::shared_ptr<ElementBB<Element>>& el
 	if (m_boundingBox.Contains(elementBB->m_boundingBox) != DirectX::ContainmentType::DISJOINT) 
 	{
 		// split if to big
-		if (!isExpanded() && m_layer < m_layerMax && m_elements.size() >= m_splitThreshold)
+		if (!isExpanded() && m_layer < m_layerMax && m_elements.size() >= m_capacity)
 			split();
 		// add
 		m_elements.push_back(elementBB);
@@ -328,7 +384,8 @@ inline size_t BaseNode<Element>::cullElements(
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = frustum.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements)) {
+	if (manageCullIntersection(cType, elements)) 
+	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
 			count += m_branches[i]->cullElements(frustum, elements);
@@ -406,16 +463,14 @@ template <typename Element> inline void BaseNode<Element>::reset()
 	m_elements.clear();
 }
 
-template <typename Element> inline void BaseNode<Element>::clear() { reset(); }
-
 template <typename Element>
-inline void BaseNode<Element>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t splitThreshold, size_t reserve) 
+inline void BaseNode<Element>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t nodeCapacity, size_t reserve) 
 {
-	clear();
+	reset();
 	m_boundingBox = bb;
 	m_layerMax = layerMax;
 	m_layer = layer;
-	m_splitThreshold = splitThreshold;
+	m_capacity = nodeCapacity;
 	m_elements.reserve(reserve);
 }
 
@@ -534,7 +589,7 @@ inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX:
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::changeBoundingBox(const DirectX::BoundingBox& bb) 
 {
-	m_node.initilize(bb, m_node.getLayerMax(), m_node.getLayerIndex(), m_node.getSplitThreshold(), m_treeElements.size());
+	m_node.initilize(bb, m_node.getLayerMax(), m_node.getLayerIndex(), m_node.getCapacity(), m_treeElements.size());
 
 	for (size_t i = 0; i < m_treeElements.size(); i++) 
 	{
@@ -559,7 +614,8 @@ inline size_t CullingTree<Element, Node>::cullElements(const DirectX::BoundingFr
 
 template <typename Element, typename Node>
 inline size_t CullingTree<Element, Node>::cullElements(
-	const FrustumPlanes& frustum, std::vector<Element*>& list) {
+	const FrustumPlanes& frustum, std::vector<Element*>& list) 
+{
 	list.clear();
 	list.reserve(m_treeElements.size());
 	size_t count = m_node.cullElements(frustum, list);
@@ -612,11 +668,11 @@ inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t splitThreshold, size_t capacity) 
+inline void CullingTree<Element, Node>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve) 
 {
 	clear();
-	reserve(capacity);
-	m_node.initilize(bb, layerMax, 0, splitThreshold, capacity);
+	m_treeElements.reserve(reserve);
+	m_node.initilize(bb, layerMax, 0, nodeCapacity, reserve);
 }
 
 template <typename Element, typename Node>
@@ -629,7 +685,7 @@ template <typename Element, typename Node> inline void CullingTree<Element, Node
 {
 	m_treeElements.clear();
 	m_node.initilize(m_node.getBoundingBox(), m_node.getLayerMax(), m_node.getLayerIndex(),
-		m_node.getSplitThreshold(), 0);
+		m_node.getCapacity(), 0);
 }
 
 template <typename Element, typename Node> inline void CullingTree<Element, Node>::clear() 

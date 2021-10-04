@@ -60,7 +60,7 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
 
 	// Quick Model Rendering Data
-	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_quickDrawModelBatches;
+	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_debugDrawModelBatches;
 
 	// Quick line drawing data
 	DebugDrawLineBatch m_debugDrawLineBatch;
@@ -132,7 +132,7 @@ private:
 
 	// Quick Draw
 	/* push instances in quick draw list to rendering system */
-	void pushQuickList();
+	void pushDebugModelListToCallStack();
 
 	/* Transform deferred stage enum to string */
 	std::string toString(DeferredResource dr);
@@ -188,7 +188,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	Camera& getCamera(size_t idx);
 	Camera& getActiveCamera();
 	/* Sets active camera. Rendering system renders from the active camera */
-	void setActiveCamera(size_t idx);
+	void setActiveCameraIndex(size_t idx);
+	size_t getActiveCameraIndex() const;
 
 	/* Returns swapchain buffer width and height */
 	DirectX::XMINT2 getScreenSize() const;
@@ -235,7 +236,6 @@ template<typename TYPE>
 inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node)
 {
 	DirectX::BoundingBox bb = node->getBoundingBox();
-	bb.Extents = float3(bb.Extents) * 0.99f;
 	Graphics::getInstance()->debugDraw_boundingBox(bb, float3(1.f));
 
 	for (size_t i = 0; i < node->getBranches().size(); i++) {

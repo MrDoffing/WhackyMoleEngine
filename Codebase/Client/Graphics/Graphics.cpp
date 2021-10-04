@@ -5,10 +5,10 @@
 
 Graphics Graphics::m_this;
 
-void Graphics::pushQuickList()
+void Graphics::pushDebugModelListToCallStack()
 {
-	for (size_t iBatch = 0; iBatch < m_quickDrawModelBatches.size(); iBatch++)
-		m_quickDrawModelBatches[iBatch]->draw();
+	for (size_t iBatch = 0; iBatch < m_debugDrawModelBatches.size(); iBatch++)
+		m_debugDrawModelBatches[iBatch]->draw();
 }
 
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
@@ -765,12 +765,18 @@ void Graphics::clearPipelineStates()
 		m_pipelineStates[i] = PipelineState();
 }
 
-void Graphics::setActiveCamera(size_t idx)
+void Graphics::setActiveCameraIndex(size_t idx)
 {
-	if (m_activeCamera != idx) {
+	if (m_activeCamera != idx) 
+	{
 		m_activeCamera = (int)idx;
 		m_updatePipelineStates = true; // switch to new camera
 	}
+}
+
+size_t Graphics::getActiveCameraIndex() const
+{
+	return m_activeCamera;
 }
 
 void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance)
@@ -829,9 +835,9 @@ bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rota
 {
 	// find
 	int idx = -1;
-	for (int i = 0; i < m_quickDrawModelBatches.size(); i++)
+	for (int i = 0; i < m_debugDrawModelBatches.size(); i++)
 	{
-		if (*m_quickDrawModelBatches[i] == fbxName)
+		if (*m_debugDrawModelBatches[i] == fbxName)
 		{
 			idx = i;
 			break;
@@ -843,11 +849,11 @@ bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rota
 		std::shared_ptr<DebugDrawModelBatch> batch = std::make_shared<DebugDrawModelBatch>();
 		if (!batch->load(fbxName))
 			return false; // failed to find mesh
-		m_quickDrawModelBatches.push_back(batch);
-		idx = (int)m_quickDrawModelBatches.size() - 1;
+		m_debugDrawModelBatches.push_back(batch);
+		idx = (int)m_debugDrawModelBatches.size() - 1;
 	}
 	// add instance
-	std::shared_ptr<DebugDrawModelBatch>& batch = m_quickDrawModelBatches[idx];
+	std::shared_ptr<DebugDrawModelBatch>& batch = m_debugDrawModelBatches[idx];
 	batch->add(position, rotation, scale, color);
 
 	return false;
@@ -905,11 +911,11 @@ void Graphics::debugDraw_frustum(const DirectX::BoundingFrustum& bf, float3 colo
 
 void Graphics::drawPipelineStates()
 {
-	// Update Quick List
-	Profiler::start("QuickDrawList (Models)");
-	pushQuickList();
+	// Update Debug List
+	Profiler::start("DebugDrawList (Models)");
+	pushDebugModelListToCallStack();
 	Profiler::stop();
-	Profiler::start("QuickDrawList (Lines)");
+	Profiler::start("DebugDrawList (Lines)");
 	m_debugDrawLineBatch.draw();
 	Profiler::stop();
 
@@ -1011,7 +1017,8 @@ void Graphics::createResources()
 	m_cbuffer_ambient.init();
 
 	// setup camera
-	for (size_t i = 0; i < CAMERA_COUNT; i++) {
+	for (size_t i = 0; i < CAMERA_COUNT; i++) 
+	{
 		m_cameras[i].setProjection(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.001f, 100);
 		m_cameras[i].init(); // create buffers
 	}

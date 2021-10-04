@@ -29,7 +29,7 @@ enum RenderingSection
 static std::string RenderingSectionToString(RenderingSection section)
 {
 	std::string strs[RenderingSection::NrOfRenderingSections] = {
-		"Shadow", "Opaque", "Alpha", "Post"
+		"Shadow", "Opaque", "Alpha", "PostDeferred"
 	};
 	return strs[(int)section];
 }
