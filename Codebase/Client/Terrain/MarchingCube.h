@@ -56,7 +56,6 @@ private:
 	// Handling stuff
 	int3 m_startDataPos;
 	static int s_nrCubes;
-	static std::mutex s_mutex;
 
 private:
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;

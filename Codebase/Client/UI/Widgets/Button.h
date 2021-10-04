@@ -14,40 +14,37 @@ class Button : public UIComponent
 {
 private:
 	// Base objects
-	D2D1_RECT_F m_position;
+	D2D1_ROUNDED_RECT m_position;
 	float m_textPadding;
+	float m_dropShadow;
 	std::unique_ptr<Text> m_text;
+	std::unique_ptr<Text> m_textShadow;
 	bool m_clicked;
+	bool m_renderRounded;
+	bool m_renderDropShadow;
 
-	UINT32 m_buttonBaseColor;
-	float m_buttonBaseOpacity;
-	UINT32 m_textBaseColor;
-	float m_textBaseOpacity;
-
-	// Hover objects
-	UINT32 m_buttonHoverColor;
-	float m_buttonHoverOpacity;
-	UINT32 m_textHoverColor;
-	float m_textHoverOpacity;
-
-	// Click objects
-	UINT32 m_buttonClickColor;
-	float m_buttonClickOpacity;
-	UINT32 m_textClickColor;
-	float m_textClickOpacity;
+	// Color for the objects
+	std::unique_ptr<WidgetColor> m_buttonColor;
+	std::unique_ptr<WidgetColor> m_textColor;
+	std::unique_ptr<WidgetColor> m_textShadowColor;
 public:
-	Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textPadding = 10.0f) noexcept;
+	Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
 	virtual ~Button() = default;
 
 	bool checkMouseHover();
 	bool checkMouseClick();
 
-	void changeBaseColor(UINT32 ButtonHexColor, float ButtonOpacity, UINT32 TextHexColor, float TextOpacity);
-	void changeHoverColor(UINT32 ButtonHexColor, float ButtonOpacity, UINT32 TextHexColor, float TextOpacity);
-	void changeClickColor(UINT32 ButtonHexColor, float ButtonOpacity, UINT32 TextHexColor, float TextOpacity);
+	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
+	void changeTextColor(Color baseColor, Color hoverColor, Color clickColor);
+	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
 
+	void changeButtonPosition(D2D1_RECT_F buttonPosition, float roundness);
+	void changeTextPosition(D2D1_RECT_F TextPosition);
 	void changeTextFormat(IDWriteTextFormat* format);
-	void ChangeText(std::wstring text);
+	void changeText(std::wstring text);
+
+	void displayTextDropShadow(bool display);
+	void displayRoundedButtonCorners(bool display);
 
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;

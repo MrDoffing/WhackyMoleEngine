@@ -10,6 +10,7 @@
 #include "CullingTrees.h"
 
 #define CAMERA_COUNT 8
+#define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
 
 enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
@@ -106,6 +107,10 @@ private:
 	void create2DFactory();
 	void createTextFactory();
 	void createResources();
+
+	std::wstring GetFontFilePath(std::wstring fontFile);
+	void fetchFont(std::wstring fontFile);
+	void removeFont(std::wstring fontFile);
 
 	void initImGui(HWND handle);
 	void freeImGui();

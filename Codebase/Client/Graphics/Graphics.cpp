@@ -507,6 +507,9 @@ void Graphics::initilize(HWND handle)
 {
 	m_handlePtr = handle;
 
+	fetchFont(L"gogono-cocoa-mochi.regular.ttf");
+	fetchFont(L"blogger-sans.regular.ttf");
+
 	create2DFactory();
 	createDirect3DContext(handle);
 
@@ -564,6 +567,8 @@ void Graphics::present()
 
 Graphics::~Graphics()
 {
+	removeFont(L"gogono-cocoa-mochi.regular.ttf");
+	removeFont(L"blogger-sans.regular.ttf");
 	freeImGui();
 }
 
@@ -1001,6 +1006,32 @@ void Graphics::createResources()
 		m_cameras[i].setProjection(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.001f, 100);
 		m_cameras[i].init(); // create buffers
 	}
+}
+
+std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
+{
+	std::wstring FilePath;
+
+	//Get current directory
+	TCHAR NPath[MAX_PATH];
+	GetCurrentDirectory(MAX_PATH, NPath);
+	FilePath.append(NPath);
+
+	//Get provided font file
+	FilePath.append(PATH_FONTS);
+	FilePath.append(fontFile);
+
+	return FilePath;
+}
+
+void Graphics::fetchFont(std::wstring fontFile)
+{
+	AddFontResource(this->GetFontFilePath(fontFile).c_str());
+}
+
+void Graphics::removeFont(std::wstring fontFile)
+{
+	RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
 }
 
 void Graphics::drawDeferredStepTwo()
