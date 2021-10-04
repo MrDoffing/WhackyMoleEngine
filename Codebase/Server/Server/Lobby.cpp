@@ -47,9 +47,10 @@ void Lobby::handlePackages()
 		{
 			//Temp fix for crash with dequeue sometimes containing nullptr.
 			//There are no known reproduction steps for this crash -> Hard to find the problem. -> This should at least keep it from crashing.
-			//OBS! Potential loss of important packages in dequeue!!!
+			//OBS! Potential loss of important packages in dequeue!!! (really small chance tho)
 			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue." << std::endl;
 			m_csms.clear(); 
+			break;
 		}
 
 		if(m_csms.size() > 0)
