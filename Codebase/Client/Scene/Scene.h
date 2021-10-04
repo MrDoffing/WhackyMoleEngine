@@ -4,6 +4,7 @@
 #include "MarchingCubeHandler.h"
 #include "GameObject.h"
 #include "DrawableMesh.h"
+#include "Dynamite.h"
 #include "Light.h"
 #include "../PlayerClient/PlayerClient.h"
 
@@ -14,7 +15,11 @@ public:
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
 	
-	PlayerClient m_player;
+	std::shared_ptr<Dynamite> m_heldDynamite;
+	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
+
+
+	//PlayerClient m_player;
 
 	// super important
 	struct Slicer

@@ -21,7 +21,7 @@ void SceneManager::update(double dt)
 
 		//Player movment - Player model moves after camera atm
 		float3 camPos = camera.getPosition();
-		m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));
+		//m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));
 	
 
 		// Rotation (delta time should not be applied here)
@@ -32,11 +32,40 @@ void SceneManager::update(double dt)
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setRotation(rotation);
 		//Rotate player with the camera
-		m_scene.m_player.setRotation(rotation);
+		//m_scene.m_player.setRotation(rotation);
+
+
+		// Create dynamite
+		if (IO::mousePressed(IO::MouseButton::RIGHT))
+		{
+			float3 dynamitePos = camera.getPosition() + camera.getForward()/2.f;
+			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			//m_scene.m_testDynamite.setPosition(dynamitePos);
+		} 
+		// Cook dynamite
+		else if (m_scene.m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
+		{
+			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+		}
+		// Throw dynamite
+		if (IO::mouseReleased(IO::MouseButton::RIGHT))
+		{
+			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
+			m_scene.m_heldDynamite = nullptr;
+		}
+		// Cancel throw
+		//else if (IO::mousePressed(IO::MouseButton::LEFT)) 
+		//{
+		//	m_scene.m_heldDynamite = nullptr;
+		//}
 
 
 		// Death laser
-		if (IO::mouseDown(IO::MouseButton::RIGHT))
+		/*if (IO::mouseDown(IO::MouseButton::RIGHT))
 		{
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
@@ -47,7 +76,7 @@ void SceneManager::update(double dt)
 				m_scene.m_mc.destroySphere(laserPos, radius);
 				laserPos += laserDir * 0.05f;
 			}
-		}
+		}*/
 		// Heat ray
 		if (IO::mouseDown(IO::MouseButton::LEFT))
 		{
@@ -88,7 +117,14 @@ void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
-	m_scene.m_player.draw();
+	//m_scene.m_player.draw();
+
+	if (m_scene.m_heldDynamite != nullptr)
+		m_scene.m_heldDynamite->draw();
+	for (size_t i = 0; i < m_scene.m_dynamites.size(); i++)
+	{
+		m_scene.m_dynamites[i]->draw();
+	}
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{

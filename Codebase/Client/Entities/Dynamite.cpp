@@ -17,6 +17,7 @@ void Dynamite::update(double dt)
 
 Dynamite::Dynamite()
 {
-	m_model.load("cube.fbx");
+	m_model.load("sphere.fbx");
+	setScale(0.1f);
 	GameObject::createCollisionMesh("cube.fbx");
 }

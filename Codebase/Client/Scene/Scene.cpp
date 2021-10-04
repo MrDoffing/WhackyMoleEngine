@@ -15,9 +15,11 @@ Scene::Scene()
 	m_obj.setScale(0.001f);
 	m_obj.load("Dumbell.fbx");
 
-	m_player.move(float3(0.f, 0.f, 0.2f));
-	m_player.setScale(0.25f);
-	m_player.load("sphere.fbx");
+	//m_player.move(float3(0.f, 0.f, 0.2f));
+	//m_player.setScale(0.25f);
+	//m_player.load("sphere.fbx");
+
+	m_heldDynamite = nullptr;
 
 	int size = 250;
 	m_mc.generateData_testCave(size, size, size);
