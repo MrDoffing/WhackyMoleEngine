@@ -39,17 +39,57 @@ void TestingState::update(double dt)
 
 	m_timeTotal += dt;
 
-	// some portal thing
-	float3 lineBasePos(-3.f, 1.1f, 3.f);
-	float radius = 1.f;
-	for (size_t i = 0; i < 1000; i++)
 	{
-		float r = RandomFloat() * DirectX::XM_2PI;
-		float r2 = r + RandomFloat(-1.f, 1.f) * DirectX::XM_PI;
-		Graphics::getInstance()->debugDraw_line(
-			lineBasePos + float3(cos(r), sin(r), 0) * radius,
-			lineBasePos + float3(cos(r2), sin(r2), 0) * radius,
-			float3(RandomFloat(), RandomFloat(), RandomFloat()));
+		float3 bouncyRingPos(-5, 0, 5);
+		float3 colors[5] = { float3(1,0,0),float3(0,1,0), float3(0,0,1), float3(1,1,0), float3(0,1,1) };
+
+		float istep = DirectX::XM_2PI * 1.f / 200;
+		float f = 0;
+		float radius = 1;
+		float innerRadius = 0.1f;
+		for (size_t i = 0; i < 200; i++)
+		{
+
+			float3 angle1 = float3::Transform(float3(0, 0, 1), float4x4::CreateRotationY(f));
+			float3 angle2 = float3::Transform(float3(0, 0, 1), float4x4::CreateRotationY(f + istep));
+			for (size_t j = 0; j < 5; j++)
+			{
+				float bounceTime = fmod(m_timeTotal * 2, 5);
+				float rest = Clamp<float>((bounceTime - j), 0.f, 1.f);
+				float bounce = cos(rest * DirectX::XM_2PI);
+				bounce = Map(bounce, -1, 1, 1, 1.5f);
+
+				float innerF = j * DirectX::XM_2PI / 5;
+				float3 point1 = float3::Transform(float3(0, 1, 0), float4x4::CreateRotationZ(f * 10 + innerF + m_timeTotal));
+				point1 = float3::Transform(point1, float4x4::CreateRotationY(-f)) * innerRadius * bounce;
+
+				float3 point2 = float3::Transform(float3(0, 1, 0), float4x4::CreateRotationZ((f + istep) * 10 + innerF + m_timeTotal));
+				point2 = float3::Transform(point2, float4x4::CreateRotationY(-(f + istep))) * innerRadius * bounce;
+
+
+				Graphics::getInstance()->debugDraw_line(
+					bouncyRingPos + point1 + float3(cos(f), 0, sin(f)) * radius,
+					bouncyRingPos + point2 + float3(cos(f + istep), 0, sin(f + istep)) * radius,
+					colors[j]);
+			}
+
+			f += istep;
+		}
+	}
+
+	// some portal thing
+	{
+		float3 lineBasePos(-3.f, 1.1f, 3.f);
+		float radius = 1.f;
+		for (size_t i = 0; i < 1000; i++)
+		{
+			float r = RandomFloat() * DirectX::XM_2PI;
+			float r2 = r + RandomFloat(-1.f, 1.f) * DirectX::XM_PI;
+			Graphics::getInstance()->debugDraw_line(
+				lineBasePos + float3(cos(r), sin(r), 0) * radius,
+				lineBasePos + float3(cos(r2), sin(r2), 0) * radius,
+				float3(RandomFloat(), RandomFloat(), RandomFloat()));
+		}
 	}
 
 	// update animation
@@ -121,7 +161,7 @@ void TestingState::update(double dt)
 		pop_one(false);
 
 	// update active camera
-	if (io->keyPressed(DirectX::Keyboard::Keys::Tab)) 
+	if (io->keyPressed(DirectX::Keyboard::Keys::Tab))
 	{
 		size_t activeCamera = Graphics::getInstance()->getActiveCameraIndex();
 		activeCamera = !activeCamera;
@@ -168,7 +208,7 @@ void TestingState::draw()
 	bf.Near = 0.75f;
 	bf.Far = 12;
 	Graphics::getInstance()->debugDraw_frustum(bf, float3(0, 0, 1));
-	
+
 	// set octree elements color
 	Profiler::start("Culling Per Object");
 	for (size_t i = 0; i < m_octree.size(); i++)
@@ -203,15 +243,15 @@ void TestingState::draw()
 	Profiler::stop();
 
 	// Show octree culling stats in ImGui
-	if (ImGui::Begin("Octree Culling")) 
+	if (ImGui::Begin("Octree Culling"))
 	{
 		size_t octree_maxTests = m_octree.getBaseNode().getNodeCount();
 		std::string str = "Culling: ";
 		str += std::to_string(octree_tests);
 		str += "/";
 		str += std::to_string(octree_maxTests);
-		str += " ("+std::to_string((int)(100*float(octree_tests)/ octree_maxTests))+"%%)",
-		ImGui::Text(str.c_str());
+		str += " (" + std::to_string((int)(100 * float(octree_tests) / octree_maxTests)) + "%%)",
+			ImGui::Text(str.c_str());
 	}
 	ImGui::End();
 }
