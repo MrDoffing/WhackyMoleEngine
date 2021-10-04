@@ -21,21 +21,40 @@ Scene::Scene()
 
 
 	//PhysX bas test
-	//Foundation
+	physx::PxFoundation* foundation;
+	physx::PxPhysics* physicsBase;
+	physx::PxCooking* cooking;
+	physx::PxScene* scene;
 	physx::PxDefaultErrorCallback defaultErrorCallback;
 	physx::PxDefaultAllocator defaultAllocatorCallback;
-	physx::PxFoundation* foundation = PxCreateFoundation(PX_PHYSICS_VERSION, defaultAllocatorCallback, defaultErrorCallback);
+
+	//Foundation
+	foundation = PxCreateFoundation(PX_PHYSICS_VERSION, defaultAllocatorCallback, defaultErrorCallback);
+	if (!foundation)
+		ErrorLogger::log("PxCreateFoundation failed!");
 
 	//Physics
 	physx::PxTolerancesScale scale;
 	scale.length = 100;        // typical length of an object
 	scale.speed = 981;         // typical speed of an object, gravity*1s is a reasonable choice
-	physx::PxPhysics* physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *foundation, scale);
+	 physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *foundation, scale);
+	if (!physicsBase)
+		ErrorLogger::log("PxCreatePhysics failed!");
+
+	
+	cooking = PxCreateCooking(PX_PHYSICS_VERSION, *foundation, physx::PxCookingParams(scale));
+	if (!cooking)
+		ErrorLogger::log("PxCreateCooking failed!");
+
+	//if (!PxInitExtensions(*physicsBase, mPvd))
+	//	fatalError("PxInitExtensions failed!");
 
 	//Scene
-	physx::PxScene* scene;
 	physx::PxSceneDesc sceneDesc(physicsBase->getTolerancesScale());
 	sceneDesc.gravity = physx::PxVec3(0.0f, -9.81f, 0.0f);
+	physx::PxDefaultCpuDispatcher * CpuDispatcher = physx::PxDefaultCpuDispatcherCreate(2);
+	sceneDesc.cpuDispatcher = CpuDispatcher;
+	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	scene = physicsBase->createScene(sceneDesc);
 
 	//Actor and geometry
@@ -47,13 +66,29 @@ Scene::Scene()
 
 	physx::PxRigidDynamic* sphereActor = physicsBase->createRigidDynamic(physx::PxTransform(pos));
 	physx::PxMaterial* tempMat = physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxShape* sphereGeo = physx::PxRigidActorExt::createExclusiveShape(*sphereActor, physx::PxSphereGeometry(0.5), *tempMat);
+	physx::PxShape* sphereGeo = physicsBase->createShape(physx::PxSphereGeometry(1.0f), *tempMat, false);
+
 	sphereActor->attachShape(*sphereGeo);
 	physx::PxRigidBodyExt::updateMassAndInertia(*sphereActor, 10.0f);
 	scene->addActor(*sphereActor);
 
 	physx::PxRigidStatic* groundPlane = physx::PxCreatePlane(*physicsBase, physx::PxPlane(0, 1, 0, 0), *tempMat);
 	scene->addActor(*groundPlane);
+
+	//"Destructor"
+	scene->removeActor(*sphereActor);
+	scene->removeActor(*groundPlane);
+
+	sphereGeo->release();
+	groundPlane->release();
+	sphereActor->release();
+	tempMat->release();
+	CpuDispatcher->release();
+
+	scene->release();
+	cooking->release();
+	physicsBase->release();
+	foundation->release();
 	//------------------------------------------------------------------------------------------------------------------
 
 	int size = 250;
@@ -80,4 +115,9 @@ Scene::Scene()
 	m_slicer.m_object.setScale(0.13f);
 	m_slicer.m_object.rotateX(-3.14f/2*1.3f);
 	m_slicer.m_object.rotateY(3.14f/4.f);
+}
+
+Scene::~Scene()
+{
+
 }

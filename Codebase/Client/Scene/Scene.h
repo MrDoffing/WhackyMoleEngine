@@ -74,5 +74,8 @@ public:
 	void init();
 
 	Scene();
+	~Scene();
+
+	
 };
 
