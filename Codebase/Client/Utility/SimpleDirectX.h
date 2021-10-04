@@ -3,7 +3,7 @@
 
 ID3D11Device* GetDevice();
 ID3D11DeviceContext* GetDeviceContext();
-static std::mutex pp ; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
+static std::mutex s_DCMutex; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
 
 /* Transform LPCSWTR to string and returns it */
 std::string toString(LPCWSTR LPCWstring);
