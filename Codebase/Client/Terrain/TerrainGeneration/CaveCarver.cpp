@@ -104,9 +104,122 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 {
 	std::vector<StructurePoint>::iterator iter;
 	std::vector<StructurePoint>::iterator end;
-	const float damage = 180;
-	for (iter = m_structurePoints.begin(), end = m_structurePoints.end(); iter != end; iter++)
+	const TERRAINDATATYPE damage = 180;
+
+
+	float minX = 1000.f, maxX = 0.f, minY = 1000.f, maxY = 0.f, minZ = 1000.f, maxZ = 0.f;
+	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 	{
-		mc.damageSphere(iter->pos, iter->radius, damage);
+		minX = min(minX, m_structurePoints[i].pos.x);
+		maxX = max(maxX, m_structurePoints[i].pos.x);
+		minY = min(minY, m_structurePoints[i].pos.y);
+		maxY = max(maxY, m_structurePoints[i].pos.y);
+		minZ = min(minZ, m_structurePoints[i].pos.z);
+		maxZ = max(maxZ, m_structurePoints[i].pos.z);
+	}
+
+	// scale all structure points' positions to not be close or outside terrain edges 
+	
+	float3 target = mc.getScale() * 0.1f;
+	float3 targetMax = mc.getScale() * 0.9f;
+	float3 offsetToZero = -float3(minX, minY, minZ);
+
+	// if out of bounds X
+	if (minX < target.x || maxX > targetMax.x)
+	{
+		if (maxX - minX > targetMax.x - target.x) // needs rescaling
+		{
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				// move min to origo
+				m_structurePoints[i].pos.x += offsetToZero.x;
+
+				// rescale
+				m_structurePoints[i].pos.x *= (targetMax.x - target.x) / (maxX - minX);
+
+				// move min to target
+				m_structurePoints[i].pos.x += target.x;
+			}
+		}
+		else // just move to symmetry
+		{
+			// adjust targetMin
+			float diff = maxX - minX;
+			target.x = (mc.getScale().x - diff) * 0.5f;
+
+			// move min to new targetMin
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				m_structurePoints[i].pos.x += target.x - minX;
+			}
+		}
+	}
+
+	// if out of bounds Y
+	if (minY < target.y || maxY > targetMax.y)
+	{
+		if (maxY - minY > targetMax.y - target.y) // needs rescaling
+		{
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				// move min to origo
+				m_structurePoints[i].pos.y += offsetToZero.y;
+
+				// rescale
+				m_structurePoints[i].pos.y *= (targetMax.y - target.y) / (maxY - minY);
+
+				// move min to target
+				m_structurePoints[i].pos.y += target.y;
+			}
+		}
+		else // just move to symmetry
+		{
+			// adjust targetMin
+			float diff = maxY - minY;
+			target.y = (mc.getScale().y - diff) * 0.5f;
+
+			// move min to new targetMin
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				m_structurePoints[i].pos.y += target.y - minY;
+			}
+		}
+	}
+
+	// if out of bounds Z
+	if (minZ < target.z || maxZ > targetMax.z)
+	{
+		if (maxZ - minZ > targetMax.z - target.z) // needs rescaling
+		{
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				// move min to origo
+				m_structurePoints[i].pos.z += offsetToZero.z;
+
+				// rescale
+				m_structurePoints[i].pos.z *= (targetMax.z - target.z) / (maxZ - minZ);
+
+				// move min to target
+				m_structurePoints[i].pos.z += target.z;
+			}
+		}
+		else // just move to symmetry
+		{
+			// adjust targetMin
+			float diff = maxZ - minZ;
+			target.z = (mc.getScale().z - diff) * 0.5f;
+
+			// move min to new targetMin
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				m_structurePoints[i].pos.z += target.z - minZ;
+			}
+		}
+	}
+
+	// finaly, carve out terrain
+	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+	{
+		mc.damageSphere(m_structurePoints[i].pos, m_structurePoints[i].radius, damage);
 	}
 }

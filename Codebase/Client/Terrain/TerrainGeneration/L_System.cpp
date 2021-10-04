@@ -14,10 +14,10 @@
 | D | Pitch down	                |				| I | Represents a straightline							  |
 |---|-------------------------------|				----------------------------------------------------------
 | O | Increase the angle	        |
-|---|-------------------------------|
+|---|-------------------------------|				Own added macros
 | A | Decrease the angle	        |
-|---|-------------------------------|
-| B | Step increase		            |
+|---|-------------------------------|				J | general travel
+| B | Step increase		            |				K | branching
 |---|-------------------------------|
 | S | Step decrease		            |
 |---|-------------------------------|
@@ -47,23 +47,32 @@ void L_System::createBasicRuleSet()
 	// Several variations of the macros
 	std::string C[] =
 	{
-		"RFRF", "LFLF", "LUFLFLD", "LDFLFLU", "RUFRFRD", "RDFRFRU"
+		"RFRF", "LFLF","RFRFRFRF", "LFLFLFLF", "LUFLFLD", "LDFLFLU", "RUFRFRD", "RDFRFRU",
 	};
 	std::string H[] =
 	{
-		"UFFFD", "UUFFDD", "UUUFDDD", "UUUFFFDDD"
+		"UFFFD", "UUFFDD", "UUUFDDD", "UUUFFFDDD", 
 	};
 	std::string Q[] =
 	{
-		"O[RFLFF][LFRFF]AFFF"
+		"O[RFLFF][LFRFF]AFFF", "[ORA[LLFFF]F[LLFFF]F[LLFFF]F[LLFFF]F]L", "[C][C]F[CC]F[C]F", "[FFFFFFFFF]UUUUBF[DDDDFFFFFFFF]FSDDDDFFFFFFFFF"
 	};
 	std::string T[] =
 	{
-		"[UUUFDFDFD]DDDFUFUFU"
+		"UUU[LFDFRRDFLD]RFDFLLDFRD"
 	};
 	std::string I[] =
 	{
-		"F", "FF", "FFF", "SSSFFFFFFFBBB"
+		"F", "FF", "FFF", "SFFFFFFFB"
+	};
+
+	std::string J[] =
+	{
+		"IC", "CC", "H", "T", "TC"
+	};
+	std::string K[] =
+	{
+		"Q[JJJJK][LLLDJJJK]RRRRUJJJK", "Q[JJJJK]RRRRDJJUJK", "Q[JJJK]UJJDJK"
 	};
 
 	std::vector<std::string> vec;
@@ -83,6 +92,13 @@ void L_System::createBasicRuleSet()
 
 	vec.assign(I, I + sizeof(I) / sizeof(*I));
 	ruleSet.push_back(Rule('I', vec));
+
+	vec.assign(J, J + sizeof(J) / sizeof(*J));
+	ruleSet.push_back(Rule('J', vec));
+
+	vec.assign(K, K + sizeof(K) / sizeof(*K));
+	ruleSet.push_back(Rule('K', vec));
+
 
 	m_ruleSet.insert(m_ruleSet.end(), ruleSet.begin(), ruleSet.end());
 }

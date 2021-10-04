@@ -293,10 +293,10 @@ void MarchingCubeHandler::generateData_cheese()
 				if (pos.Length() < radius && posNorm.Dot(one) > angle)
 					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 0);
 				else
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), m_destroyValue);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
 
 				if (iy == 0 || (m_sizeY * 0.6) < iy)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), m_destroyValue);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
 			}
 		}
 	}
@@ -325,7 +325,7 @@ void MarchingCubeHandler::generateData_fill()
 			for (float ix = 0; ix < m_sizeX; ix++)
 			{
 				if (((ix * iy * iz < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), m_destroyValue);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
 			}
 		}
 	}
@@ -333,6 +333,7 @@ void MarchingCubeHandler::generateData_fill()
 
 void MarchingCubeHandler::generateData_testCave(unsigned int seed)
 {
+	Profiler::start("GenerateData_testCave");
 	generateData_fill();
 	L_System ls;
 	CaveCarver cc;
@@ -340,12 +341,13 @@ void MarchingCubeHandler::generateData_testCave(unsigned int seed)
 	srand(seed);
 	ls.createBasicRuleSet();
 	//ls.setSentence("IUIODIRILIC");
-	ls.setSentence("QICIHI[CCITOOOOLQ]OOLUUIDDQ");
-	ls.runIteration();
+	ls.setSentence("QK");
+	ls.runIteration(4);
 	std::string str = ls.getSentence();
 
 	cc.createStructurePoints(str, getPosition() + getScale()/4.f, float3(1, 0, 1));
 	cc.carveData(*this);
+	Profiler::stop();
 }
 
 void MarchingCubeHandler::destroySphere(float3 pos, float radius)
@@ -384,6 +386,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 
 void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE strength)
 {
+	//Profiler::start("damageSphere");
 	pos = translateWorldToDataSpace(pos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 
@@ -416,6 +419,7 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 			}
 		}
 	}
+	//Profiler::stop();
 }
 
 float MarchingCubeHandler::getTerrainValue(float3 worldPos)
