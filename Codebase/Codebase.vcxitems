@@ -32,6 +32,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.h" />
@@ -134,6 +135,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.cpp" />

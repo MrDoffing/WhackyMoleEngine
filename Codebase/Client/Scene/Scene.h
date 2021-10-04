@@ -5,6 +5,7 @@
 #include <GameObject.h>
 #include "Light.h"
 #include "../PlayerClient/PlayerClient.h"
+#include "../Physics/Physics.h"
 
 class Scene
 {
@@ -13,6 +14,7 @@ public:
 	std::vector<Light> m_lights;
 	GameObject m_obj;
 	PlayerClient m_player;
+	Physics m_physics;
 
 	// super important
 	struct Slicer
