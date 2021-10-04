@@ -1,12 +1,45 @@
 #include "pch.h"
 #include "DropDownSelection.h"
 
-DropDownSelection::DropDownSelection(D2D1_RECT_F DropDownPosition, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* dropDownFormat, std::wstring description, std::wstring SelectedDropDown) noexcept
+DropDownSelection::DropDownSelection(D2D1_RECT_F DropDownPosition, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
 {
 	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(DropDownPosition, dropDownFormat, SelectedDropDown, 5.0f));
-	addDropDownOption(SelectedDropDown, dropDownFormat);
+	this->m_selectedDropDownOption->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
+	this->m_selectedDropDownOption->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_selectedDropDownOption->displayTextDropShadow(false);
+	this->m_optionWidth = DropDownPosition.bottom - DropDownPosition.top;
 
-	this->m_textDistanceToDropDown = 200.0f;
+	float m_textPadding = 5.0f;
+	float adjustment = 5.0f;
+
+	//Create option object
+	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
+		D2D1::RectF(
+			m_selectedDropDownOption->getPosition().left,
+			m_selectedDropDownOption->getPosition().bottom - adjustment,
+			m_selectedDropDownOption->getPosition().right,
+			m_selectedDropDownOption->getPosition().bottom + this->m_optionWidth),
+		dropDownFormat,
+		SelectedDropDown,
+		m_textPadding,
+		0.0f))
+	);
+
+	m_dropDownOptions.back()->changeTextPosition(D2D1::RectF(
+		m_dropDownOptions.back()->getPosition().left + m_textPadding,
+		m_dropDownOptions.back()->getPosition().top + m_textPadding + adjustment,
+		m_dropDownOptions.back()->getPosition().right - m_textPadding,
+		m_dropDownOptions.back()->getPosition().bottom - m_textPadding
+	));
+
+	// Change text color for the recently added button/option.
+	this->m_dropDownOptions.back()->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
+	this->m_dropDownOptions.back()->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_dropDownOptions.back()->displayTextDropShadow(false);
+	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
+
+	// Create text object
+	this->m_textDistanceToDropDown = textDistanceToDropDown;
 	this->m_text = std::unique_ptr<Text>(new Text(D2D1::RectF(
 		this->m_selectedDropDownOption.get()->getPosition().left - this->m_textDistanceToDropDown,
 		this->m_selectedDropDownOption.get()->getPosition().top,
@@ -74,31 +107,31 @@ void DropDownSelection::changeOptionColor(Color baseColor, Color hoverColor, Col
 
 void DropDownSelection::setSelectedOption(std::wstring text)
 {
-	m_selectedDropDownOption.get()->ChangeText(text);
+	m_selectedDropDownOption.get()->changeText(text);
 }
 
 void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* format)
 {
-	D2D1_RECT_F nearestOption;
-	if (m_dropDownOptions.empty())
-	{
-		nearestOption = m_selectedDropDownOption->getPosition();
-	}
-	else 
-	{
-		nearestOption = m_dropDownOptions.back()->getPosition();
-	}
+	float m_textPadding = 5.0f;
+
+	//Create option object
 	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
 		D2D1::RectF(
-			nearestOption.left,
-			nearestOption.bottom,
-			nearestOption.right,
-			nearestOption.bottom + 30.0f),
+			m_dropDownOptions.back()->getPosition().left,
+			m_dropDownOptions.back()->getPosition().bottom,
+			m_dropDownOptions.back()->getPosition().right,
+			m_dropDownOptions.back()->getPosition().bottom + this->m_optionWidth),
 		format,
 		text,
-		5.0f,
+		m_textPadding,
 		0.0f))
 	);
+
+	// Change text color for the recently added button/option.
+	this->m_dropDownOptions.back()->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
+	this->m_dropDownOptions.back()->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_dropDownOptions.back()->displayTextDropShadow(false);
+	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
 }
 
 void DropDownSelection::update()
@@ -109,7 +142,6 @@ void DropDownSelection::update()
 void DropDownSelection::render()
 {
 	this->checkMouseHover();
-	this->m_selectedDropDownOption.get()->render();
 	this->m_text.get()->render();
 	if (m_renderDropDown)
 	{
@@ -118,4 +150,5 @@ void DropDownSelection::render()
 			m_dropDownOptions[i].get()->render();
 		}
 	}
+	this->m_selectedDropDownOption.get()->render();
 }

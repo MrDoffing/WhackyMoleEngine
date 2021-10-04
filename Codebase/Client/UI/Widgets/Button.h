@@ -20,6 +20,8 @@ private:
 	std::unique_ptr<Text> m_text;
 	std::unique_ptr<Text> m_textShadow;
 	bool m_clicked;
+	bool m_renderRounded;
+	bool m_renderDropShadow;
 
 	// Color for the objects
 	std::unique_ptr<WidgetColor> m_buttonColor;
@@ -37,8 +39,12 @@ public:
 	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
 
 	void changeButtonPosition(D2D1_RECT_F buttonPosition, float roundness);
+	void changeTextPosition(D2D1_RECT_F TextPosition);
 	void changeTextFormat(IDWriteTextFormat* format);
-	void ChangeText(std::wstring text);
+	void changeText(std::wstring text);
+
+	void displayTextDropShadow(bool display);
+	void displayRoundedButtonCorners(bool display);
 
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;

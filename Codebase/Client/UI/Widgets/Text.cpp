@@ -167,7 +167,8 @@ TextFormat::~TextFormat()
 
 void TextFormat::changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
 {
-	m_textAlignment = alignment;
+	this->m_textAlignment = alignment;
+	m_textFormat->SetTextAlignment(this->m_textAlignment);
 }
 
 void TextFormat::changeFontStyle(DWRITE_FONT_STYLE style)

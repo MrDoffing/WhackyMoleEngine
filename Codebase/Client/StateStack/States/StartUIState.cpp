@@ -12,28 +12,35 @@ void StartUIState::init()
 	// All UI has to be constructed, this is an example for how they all get created.
 	// They can all still be fully customized afterwards using their own functions.
 
+	// Create the most common formats we will use
+	m_buttonTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", L"gogono-cocoa-mochi.regular.ttf", 30.0f));
+	m_titleTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", L"gogono-cocoa-mochi.regular.ttf", 25.0f));
+	m_titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_textBodyFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Blogger Sans", L"blogger-sans.regular.ttf", 16.0f));
+	m_textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_dropDownBodyFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Blogger Sans", L"blogger-sans.regular.ttf", 18.0f));
+	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+
 	// Create image
 	m_doge = std::unique_ptr<Image>(new Image(D2D1::RectF(700.0f, 100.0f, 1000.0f, 400.0f), L"Doge.png"));
 
 	// Create button
-	m_buttonTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", L"gogono-cocoa-mochi.regular.ttf", 30.0f));
-	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
+	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(50.0f, 550.0f, 250.0f, 600.0f), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
 
 	// Create checkbox
-	m_titleTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", L"gogono-cocoa-mochi.regular.ttf", 25.0f));
-	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(275.0f, 275.0f, 300.0f, 300.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 200.0f));
-	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(550.0f, 275.0f, 575.0f, 300.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 200.0f));
+	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(275.0f, 275.0f, 300.0f, 300.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 225.0f));
+	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(550.0f, 275.0f, 575.0f, 300.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 225.0f));
 
 	// Create slider
-	m_textBodyFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Blogger Sans", L"blogger-sans.regular.ttf", 16.0f));
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(275.0f, 350.0f, 575.0f, 375.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 200.0f));
+	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(275.0f, 350.0f, 575.0f, 375.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 225.0f));
 	
 	// Create dropDown
-	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(D2D1::RectF(400.0f, 450.0f, 600.0f, 480.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"DROP DOWN", L"100x200"));
-	m_dropDownExample->addDropDownOption(L"200x400", m_textBodyFormat->GetFormat());
-	m_dropDownExample->addDropDownOption(L"300x600", m_textBodyFormat->GetFormat());
-	m_dropDownExample->addDropDownOption(L"400x300", m_textBodyFormat->GetFormat());
-	m_dropDownExample->addDropDownOption(L"500x100", m_textBodyFormat->GetFormat());
+	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(D2D1::RectF(275.0f, 450.0f, 575.0f, 480.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 225.0f));
+	m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample->addDropDownOption(L"500x100", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", m_dropDownBodyFormat->GetFormat());
 
 	// Create basic text object
 	m_textX = std::unique_ptr<Text>(new Text(D2D1::RectF(100.0f, 175.0f, 300.0f, 225.0f), m_buttonTextFormat->GetFormat(), L""));

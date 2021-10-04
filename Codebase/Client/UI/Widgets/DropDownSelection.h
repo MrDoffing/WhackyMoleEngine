@@ -10,6 +10,7 @@ private:
 	std::vector<std::unique_ptr<Button>> m_dropDownOptions;
 	std::unique_ptr<Text> m_text;
 	float m_textDistanceToDropDown;
+	float m_optionWidth;
 	bool m_renderDropDown;
 public:
 	DropDownSelection(
@@ -17,7 +18,8 @@ public:
 		IDWriteTextFormat* descriptiveFormat, 
 		IDWriteTextFormat* dropDownFormat, 
 		std::wstring description, 
-		std::wstring SelectedDropDown
+		std::wstring SelectedDropDown,
+		float textDistanceToDropDown = 200.0f
 	) noexcept;
 	virtual ~DropDownSelection() = default;
 

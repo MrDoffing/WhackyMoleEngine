@@ -4,6 +4,8 @@
 Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
+	this->m_renderRounded = true;
+	this->m_renderDropShadow = true;
 	this->m_position = D2D1::RoundedRect(buttonPosition, 5.0f, 5.0f);
 	this->m_textPadding = textPadding;
 
@@ -18,10 +20,10 @@ Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstri
 
 	this->m_dropShadow = 2.0f;
 	this->m_textShadow = std::unique_ptr<Text>(new Text(D2D1::RectF(
-		m_position.rect.left + m_textPadding + this->m_dropShadow,
-		m_position.rect.top + m_textPadding + this->m_dropShadow,
-		m_position.rect.right - m_textPadding + this->m_dropShadow,
-		m_position.rect.bottom - m_textPadding + this->m_dropShadow),
+		this->m_text->getPosition().left + this->m_dropShadow,
+		this->m_text->getPosition().top + this->m_dropShadow,
+		this->m_text->getPosition().right + this->m_dropShadow,
+		this->m_text->getPosition().bottom + this->m_dropShadow),
 		format,
 		text)
 		);
@@ -91,14 +93,37 @@ void Button::changeButtonPosition(D2D1_RECT_F buttonPosition, float roundness)
 	this->m_position = D2D1::RoundedRect(buttonPosition, roundness, roundness);
 }
 
+void Button::changeTextPosition(D2D1_RECT_F TextPosition)
+{
+	this->m_text->changePosition(TextPosition);
+
+	this->m_textShadow->changePosition(
+		D2D1::RectF(
+		this->m_text->getPosition().left + this->m_dropShadow,
+		this->m_text->getPosition().top + this->m_dropShadow,
+		this->m_text->getPosition().right + this->m_dropShadow,
+		this->m_text->getPosition().bottom + this->m_dropShadow)
+	);
+}
+
 void Button::changeTextFormat(IDWriteTextFormat* format)
 {
 	this->m_text->changeFormat(format);
 }
 
-void Button::ChangeText(std::wstring text)
+void Button::changeText(std::wstring text)
 {
 	this->m_text->changeText(text);
+}
+
+void Button::displayTextDropShadow(bool display)
+{
+	this->m_renderDropShadow = display;
+}
+
+void Button::displayRoundedButtonCorners(bool display)
+{
+	this->m_renderRounded = display;
 }
 
 std::wstring Button::getText() const
@@ -146,7 +171,19 @@ void Button::render()
 		this->m_textShadow->changeColor(m_textShadowColor->getBaseColor().m_color, m_textShadowColor->getBaseColor().m_opacity);
 	}
 	// Render based on the set colors
-	Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
-	this->m_textShadow->render();
+
+	if (m_renderRounded)
+	{
+		Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+	}
+	else
+	{
+		Graphics::getInstance()->get2DRenderTarget()->FillRectangle(this->m_position.rect, m_brush.Get());
+	}
+
+	if (m_renderDropShadow)
+	{
+		this->m_textShadow->render();
+	}
 	this->m_text->render();
 }

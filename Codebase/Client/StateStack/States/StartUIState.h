@@ -10,6 +10,7 @@ private:
 	std::unique_ptr<TextFormat> m_buttonTextFormat;
 	std::unique_ptr<TextFormat> m_titleTextFormat;
 	std::unique_ptr<TextFormat> m_textBodyFormat;
+	std::unique_ptr<TextFormat> m_dropDownBodyFormat;
 
 	std::unique_ptr<Image> m_doge;
 	std::unique_ptr<Button> m_backButton;
