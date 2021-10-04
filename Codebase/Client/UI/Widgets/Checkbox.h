@@ -10,15 +10,27 @@ class Checkbox : public UIComponent
 private:
 	// Base objects
 	std::unique_ptr<Text> m_text;
-	D2D1_RECT_F m_checkBoxPosition;
+	D2D1_ROUNDED_RECT m_checkBoxPosition;
 	float m_textDistanceToCheckBox;
-	UINT32 m_checkBoxColor;
-	float m_checkBoxOpacity;
-
-	// Checked box
+	float m_checkBoxWidth;
+	float m_checkBoxHeight;
 	bool m_checked;
-	UINT32 m_filledBoxColor;
-	float m_filledBoxOpacity;
+
+	// Checked object
+	Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> m_gradientBrush;
+	Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> m_gradientStops;
+
+	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_sink;
+
+	Microsoft::WRL::ComPtr<ID2D1PathGeometry> m_checkGeometry;
+
+	// Colors
+	std::unique_ptr<WidgetColor> m_checkBoxColor;
+	Color m_textColor;
+
+	bool changeGradientBrush();
+	void createGradientBrush();
+	void createCheckObject();
 public:
 	Checkbox(D2D1_RECT_F checkBoxPosition, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
 	virtual ~Checkbox() = default;
@@ -26,8 +38,8 @@ public:
 	bool checkMouseHover();
 	bool checkMouseClick();
 
-	void changeBaseColor(UINT32 checkBoxHexColor, float checkBoxOpacity, UINT32 textHexColor, float textOpacity);
-	void changeFilledColor(UINT32 checkBoxHexColor, float checkBoxOpacity);
+	void changeCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor);
+	void changeTextColor(Color baseColor);				
 
 	D2D1_RECT_F getPosition() const;
 
