@@ -11,11 +11,22 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
+    <ClCompile Include="Source\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Source\Shaders\PixelShader_deferred_ambient.hlsl" />
+    <FxCompile Include="Source\Shaders\PixelShader_deferred_light.hlsl" />
+    <FxCompile Include="Source\Shaders\PixelShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Shaders\PixelShader_Model.hlsl" />
+    <FxCompile Include="Source\Shaders\PixelShader_pasteSRV.hlsl" />
+    <FxCompile Include="Source\Shaders\PixelShader_Test.hlsl" />
+    <FxCompile Include="Source\Shaders\VertexShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Shaders\VertexShader_Model.hlsl" />
+    <FxCompile Include="Source\Shaders\VertexShader_quad.hlsl" />
   </ItemGroup>
 </Project>
