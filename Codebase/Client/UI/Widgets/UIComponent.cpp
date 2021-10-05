@@ -15,24 +15,65 @@ void UIComponent::updateBrush(UINT32 hexColor, float opacity)
 	this->m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
 }
 
+// We use events to make sure we only update the widgets when a new screen resulotion has been delegated.
+// Rendering 2D is not very expensive, but it does not make sense to recreate objects every frame.
 void UIComponent::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (WinResizeEvent::getEventID() == id) 
+	// This event should only be sent out whenever a change has been made
+	if (DelegateResolutionEvent::getEventID() == id)
 	{
-		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
-		this->m_windowWidth = v->width;
-		this->m_windowHeight = v->height;
+		const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
+		this->m_windowWidth = static_cast<float>(v->clientWidth);
+		this->m_windowHeight = static_cast<float>(v->clientHeight);
+
+		// Calculate new unit size
+		this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+		this->m_yUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+
+		// Update all widgets
+		this->update();
 	}
 }
 
 // Creates a basic brush, color doesn't matter as it will be written over
 UIComponent::UIComponent() noexcept
 {
+	EventListener::attach<DelegateResolutionEvent>();
+
 	this->createBrush(0xffffff, 0.5f);
 
-	m_windowWidth = 0u;
-	m_windowHeight = 0u;
+	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+
+	this->m_gridBlockAmount = 10.0f;
+	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+	this->m_yUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+}
+
+// Helper function to render the grid system for widget positioning.
+void UIComponent::renderGridSystem()
+{
+	this->updateBrush(0x63c4cc, 0.5f);
+	for (float x = 0; x < this->m_windowWidth; x += this->m_xUnitSize)
+	{
+		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+			D2D1::Point2F(x, 0.0f),
+			D2D1::Point2F(x, this->m_windowHeight),
+			m_brush.Get(),
+			0.5f
+		);
+	}
+
+	for (float y = 0; y < this->m_windowHeight; y += this->m_yUnitSize)
+	{
+		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+			D2D1::Point2F(0.0f, y),
+			D2D1::Point2F(this->m_windowWidth, y),
+			m_brush.Get(),
+			0.5f
+		);
+	}
 }
 
 
