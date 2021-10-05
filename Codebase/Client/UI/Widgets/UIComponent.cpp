@@ -23,6 +23,8 @@ void UIComponent::onEvent(const Event* e)
 		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
 		this->m_windowWidth = v->width;
 		this->m_windowHeight = v->height;
+		this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+		this->m_yUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
 	}
 }
 
@@ -33,6 +35,30 @@ UIComponent::UIComponent() noexcept
 
 	m_windowWidth = 0u;
 	m_windowHeight = 0u;
+}
+
+void UIComponent::renderGridSystem()
+{
+	this->updateBrush(0x63c4cc, 0.5f);
+	for (float x = 0; x < this->m_windowWidth; x += this->m_xUnitSize)
+	{
+		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+			D2D1::Point2F(x, 0.0f),
+			D2D1::Point2F(x, this->m_windowHeight),
+			m_brush.Get(),
+			0.5f
+		);
+	}
+
+	for (float y = 0; y < this->m_windowHeight; y += this->m_yUnitSize)
+	{
+		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+			D2D1::Point2F(0.0f, y),
+			D2D1::Point2F(this->m_windowWidth, y),
+			m_brush.Get(),
+			0.5f
+		);
+	}
 }
 
 
