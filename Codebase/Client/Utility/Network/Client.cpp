@@ -78,7 +78,7 @@ void Client::handlePackages()
 						e.pos = ss.playerData.at(i).positions;
 						e.rot = ss.playerData.at(i).rotation;
 						e.dir = ss.playerData.at(i).directions;
-						e.color = float3(rand(), rand(), rand());
+						e.color = float3(float(rand()%1000) / 1000.f, float(rand() % 1000)/1000.f, float(rand() % 1000)/1000.f);
 						m_enemies.push_back(e);
 					}
 				}
