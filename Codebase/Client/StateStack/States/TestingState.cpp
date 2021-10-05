@@ -19,7 +19,18 @@ void TestingState::init()
 	m_playButton = std::unique_ptr<Button>(new Button(D2D1::RectF(350.f, 550.0f, 550.f, 600.0f), m_textFormat->GetFormat(), L"Play", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
-	m_cube.load("cube.fbx");
+
+	// init octree
+	m_octree.initilize(DirectX::BoundingBox(float3(4.f), float3(2.5f)), 3, 3); // 4, 0
+	for (size_t i = 0; i < 1000; i++)
+	{
+		DrawableMesh model;
+		model.load("cube.fbx");
+		float r1 = RandomFloat() * DirectX::XM_2PI, r2 = RandomFloat() * DirectX::XM_2PI;
+		model.setPosition(float3(4.f) + float3(cos(r1) * cos(r2), sin(r1) * sin(r2), sin(r1) * cos(r2)) * 2.5);
+		model.setScale(0.2f);
+		m_octree.add(model.getBoundingBox(), model, true);
+	}
 }
 
 void TestingState::update(double dt)
@@ -28,31 +39,73 @@ void TestingState::update(double dt)
 
 	m_timeTotal += dt;
 
-	Camera& camera = Graphics::getInstance()->getCamera(0);
+	{
+		float3 bouncyRingPos(-5, 0, 5);
+		float3 colors[5] = { float3(1,0,0),float3(0,1,0), float3(0,0,1), float3(1,1,0), float3(0,1,1) };
+
+		float istep = DirectX::XM_2PI * 1.f / 200;
+		float f = 0;
+		float radius = 1;
+		float innerRadius = 0.1f;
+		for (size_t i = 0; i < 200; i++)
+		{
+
+			float3 angle1 = float3::Transform(float3(0, 0, 1), float4x4::CreateRotationY(f));
+			float3 angle2 = float3::Transform(float3(0, 0, 1), float4x4::CreateRotationY(f + istep));
+			for (size_t j = 0; j < 5; j++)
+			{
+				float bounceTime = (float)fmod(m_timeTotal * 2, 5);
+				float rest = Clamp<float>((bounceTime - j), 0.f, 1.f);
+				float bounce = cos(rest * DirectX::XM_2PI);
+				bounce = Map(bounce, -1, 1, 1, 1.5f);
+
+				float innerF = j * DirectX::XM_2PI / 5;
+				float3 point1 = float3::Transform(float3(0, 1, 0), float4x4::CreateRotationZ(f * 10 + innerF + (float)m_timeTotal));
+				point1 = float3::Transform(point1, float4x4::CreateRotationY(-f)) * innerRadius * bounce;
+
+				float3 point2 = float3::Transform(float3(0, 1, 0), float4x4::CreateRotationZ((f + istep) * 10 + innerF + (float)m_timeTotal));
+				point2 = float3::Transform(point2, float4x4::CreateRotationY(-(f + istep))) * innerRadius * bounce;
+
+
+				Graphics::getInstance()->debugDraw_line(
+					bouncyRingPos + point1 + float3(cos(f), 0, sin(f)) * radius,
+					bouncyRingPos + point2 + float3(cos(f + istep), 0, sin(f + istep)) * radius,
+					colors[j]);
+			}
+
+			f += istep;
+		}
+	}
+
+	// some portal thing
+	{
+		float3 lineBasePos(-3.f, 1.1f, 3.f);
+		float radius = 1.f;
+		for (size_t i = 0; i < 1000; i++)
+		{
+			float r = RandomFloat() * DirectX::XM_2PI;
+			float r2 = r + RandomFloat(-1.f, 1.f) * DirectX::XM_PI;
+			Graphics::getInstance()->debugDraw_line(
+				lineBasePos + float3(cos(r), sin(r), 0) * radius,
+				lineBasePos + float3(cos(r2), sin(r2), 0) * radius,
+				float3(RandomFloat(), RandomFloat(), RandomFloat()));
+		}
+	}
 
 	// update animation
+	float3 natnatArtPos(0, 0, 10);
 	{
-		m_light.setPosition(0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
+		m_light.setPosition(natnatArtPos + 0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
 		m_light.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
 		m_light.setSpecularColor(float3(1.f, 0.2f, 0.2f));
 		m_light.setRadius(10);
 
-		m_light2.setPosition(float3(0, 0.75f, 5));
-		m_light2.setDiffuseColor(float3(1.f));
-		m_light2.setSpecularColor(float3(1, 1, 1));
-		m_light2.setRadius(10);
-		Graphics::getInstance()->quickDraw_model(
+		Graphics::getInstance()->debugDraw_model(
 			"cube.fbx",
-			float3(0, 0, 5),
-			float3(1, 1, 1),
-			float3(1.f),
-			float3(1.f));
-		Graphics::getInstance()->quickDraw_model(
-			"sphere.fbx",
-			m_light2.getPosition(),
-			float3(0, 0, 0),
-			float3(0.025f),
-			m_light2.getDiffuseColor());
+			natnatArtPos,
+			float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal)),
+			float3(0.6f),
+			float3(0.2f, 0.2f, 1));
 
 		//Enemies
 		//-----------------------------------------------------------------------------------------------------
@@ -72,12 +125,12 @@ void TestingState::update(double dt)
 
 		Graphics::getInstance()->quickDraw_model(
 			"sphere.fbx",
-			float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
+			natnatArtPos + float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
 			float3(0, 0, 0),
 			float3(0.3f),
 			float3(0.2f, 1, 0.2f));
 
-		Graphics::getInstance()->quickDraw_model(
+		Graphics::getInstance()->debugDraw_model(
 			"sphere.fbx",
 			m_light.getPosition(),
 			float3(0, 0, 0),
@@ -89,9 +142,9 @@ void TestingState::update(double dt)
 		{
 			double f = (float)i / 200;
 			f *= pi2;
-			Graphics::getInstance()->quickDraw_model(
+			Graphics::getInstance()->debugDraw_model(
 				"sphere.fbx",
-				float3((float)cos(f), (float)sin(f), 0.05f * (float)cos(m_timeTotal + f * 10.)),
+				natnatArtPos + float3((float)cos(f), (float)sin(f), 0.05f * (float)cos(m_timeTotal + f * 10.)),
 				float3(0.f),
 				float3(0.03f),
 				float3(1, (float)cos(f * pi2 - m_timeTotal), (float)sin((1. - f) * pi2 - m_timeTotal)));
@@ -112,6 +165,20 @@ void TestingState::update(double dt)
 		}
 	}
 
+	// Network Players
+	std::vector<float3> temp = Client::getInstance()->GetPositions();
+	std::vector<float3> positions;
+	positions.insert(positions.end(), temp.begin(), temp.end());
+	for (int i = 0; i < positions.size(); i++)
+	{
+		Graphics::getInstance()->debugDraw_model(
+			"sphere.fbx",
+			positions.at(i),
+			float3(0, 0, 0),
+			float3(1.f),
+			float3(1, 0, 0));
+	}
+
 	// lock/unlock mouse
 	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
 	{
@@ -123,9 +190,17 @@ void TestingState::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 
-	// updat camera
+	// update active camera
+	if (io->keyPressed(DirectX::Keyboard::Keys::Tab))
+	{
+		size_t activeCamera = Graphics::getInstance()->getActiveCameraIndex();
+		activeCamera = !activeCamera;
+		Graphics::getInstance()->setActiveCameraIndex((int)activeCamera);
+	}
+	// update camera movement
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
+		Camera& camera = Graphics::getInstance()->getActiveCamera();
 		// Movement
 		float3 movement = float3(
 			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
@@ -153,6 +228,60 @@ void TestingState::update(double dt)
 void TestingState::draw()
 {
 	m_light.draw();
+
+	// draw cam#1 frustum
+	Camera& camera = Graphics::getInstance()->getCamera(1);
+	float3 corners[DirectX::BoundingFrustum::CORNER_COUNT];
+	DirectX::BoundingFrustum bf = camera.getBoundingFrustum();
+	bf.Near = 0.75f;
+	bf.Far = 12;
+	Graphics::getInstance()->debugDraw_frustum(bf, float3(0, 0, 1));
+
+	// set octree elements color
+	Profiler::start("Culling Per Object");
+	for (size_t i = 0; i < m_octree.size(); i++)
+	{
+		DirectX::ContainmentType ctype = bf.Contains(m_octree[i].getBoundingBox());
+		switch (ctype)
+		{
+		case DirectX::DISJOINT:
+			m_octree[i].setColor(float3(1, 0, 0));
+			break;
+		case DirectX::INTERSECTS:
+			m_octree[i].setColor(float3(1, 1, 0));
+			break;
+		case DirectX::CONTAINS:
+			m_octree[i].setColor(float3(0, 1, 0));
+			break;
+		}
+	}
+	Profiler::stop();
+
+	// cull and draw octree elements
+	Profiler::start("Culling Octree");
+	std::vector<DrawableMesh*> objs;
+	size_t octree_tests = m_octree.cullElements(bf, objs);
+	Profiler::stop();
+	for (size_t i = 0; i < objs.size(); i++)
+		objs[i]->draw();
+
+	// draw octree shape
+	Profiler::start("Draw Octree Nodes");
+	Graphics::getInstance()->debugDraw_cullingTree<DrawableMesh>(&m_octree.getBaseNode(), bf);
+	Profiler::stop();
+
+	// Show octree culling stats in ImGui
+	if (ImGui::Begin("Octree Culling"))
+	{
+		size_t octree_maxTests = m_octree.getBaseNode().getNodeCount();
+		std::string str = "Culling: ";
+		str += std::to_string(octree_tests);
+		str += "/";
+		str += std::to_string(octree_maxTests);
+		str += " (" + std::to_string((int)(100 * float(octree_tests) / octree_maxTests)) + "%%)",
+			ImGui::Text(str.c_str());
+	}
+	ImGui::End();
 	m_light2.draw();
 	m_cube.draw();
 	m_mc.draw();

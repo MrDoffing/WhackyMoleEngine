@@ -13,6 +13,8 @@
     <FxCompile Include="Source\Shaders\PixelShader_Test.hlsl" />
     <FxCompile Include="Source\Shaders\VertexShader_MarchingCube.hlsl" />
     <FxCompile Include="Source\Shaders\VertexShader_Model.hlsl" />
+    <FxCompile Include="Source\Shaders\VertexShader_lines.hlsl" />
+    <FxCompile Include="Source\Shaders\PixelShader_lines.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />

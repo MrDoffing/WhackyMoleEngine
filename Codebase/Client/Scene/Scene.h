@@ -25,7 +25,7 @@ public:
 		float3 m_side = float3(1, 0, -1);
 		float m_incLength = 0.02f;
 		int m_nrDestoyBalls = 10;
-		float m_destroyRadius = 7.f;
+		float m_destroyRadius = 0.5f;
 
 		// animation
 		float3 m_pointA;

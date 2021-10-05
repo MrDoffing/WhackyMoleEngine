@@ -4,15 +4,13 @@
 #include "Light.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
+#include "CullingTrees.h"
 
 class TestingState : public StateItem
 {
 private:
 	double m_timeTotal = 0;
 	Light m_light;
-	Light m_light2;
-
-	DrawableMesh m_cube;
 
 	// UI examples to showcase how they work
 	std::unique_ptr<TextFormat> m_textFormat;
@@ -26,6 +24,8 @@ private:
 	//Marching cube structure
 	MarchingCubeHandler m_mc;
 	bool m_cheeseInitialised = false;
+
+	Octree<DrawableMesh> m_octree;
 
 public:
 	TestingState();
@@ -41,4 +41,3 @@ public:
 	void updateEnemies(double dt);
 	void updateMC();
 };
-
