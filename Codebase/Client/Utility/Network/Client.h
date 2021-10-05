@@ -21,6 +21,8 @@ private:
 	int m_clientId = NULL;
 	std::string m_name;
 
+	double m_pingTime = 0.0;
+
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
 	uint32_t m_seed = NULL; //Lobby seed for random generation
@@ -30,7 +32,6 @@ private:
 
 	//chat window text
 	std::string m_chatText;
-
 
 	//Thread that receives packages
 	std::thread* m_receivePacketThread = nullptr;

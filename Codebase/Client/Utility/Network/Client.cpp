@@ -20,6 +20,34 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
+		if (ss.ping)
+		{
+			sendCommand("/retPing");
+
+			if (ss.playerData.size() > 0)
+			{
+				m_playersInfoString.clear();
+				for (int i = 0; i < ss.playerData.size(); i++)
+				{
+					if (ss.playerData.at(i).playerId == m_clientId)
+					{
+						m_pingTime = ss.playerData.at(i).pingTime;
+					}
+
+					std::string tempString = ss.playerData.at(i).playerName;
+					if (tempString == "Player")
+					{
+						tempString.append(" ");
+						tempString.append(std::to_string(ss.playerData.at(i).playerId));
+					}
+					tempString.append(" (");
+					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
+					tempString.append("ms)");
+					m_playersInfoString.push_back(tempString);
+				}
+			}
+		}
+
 		if (ss.playerData.size() > 0)
 		{
 			for (int i = 0; i < ss.playerData.size(); i++)
@@ -34,7 +62,7 @@ void Client::handlePackages()
 					{
 						if (ss.playerData.at(i).playerId == m_enemies.at(j).id)
 						{
-							m_enemies.at(j).pos = ss.playerData.at(i).positions;
+							m_enemies.at(j).pos = ss.playerData.at(i).positions + (ss.playerData.at(i).directions * ((ss.playerData.at(i).pingTime / 2) + (m_pingTime / 2)));
 							m_enemies.at(j).dir = ss.playerData.at(i).directions;
 							m_enemies.at(j).rot = ss.playerData.at(i).rotation;
 							exists = true;
@@ -58,28 +86,6 @@ void Client::handlePackages()
 		//print out the chat messages in console
 		//std::cout << ss.chatMessage << std::endl;
 
-		if (ss.ping)
-		{
-			sendCommand("/retPing");
-
-			if (ss.playerData.size() > 0)
-			{
-				m_playersInfoString.clear();
-				for (int i = 0; i < ss.playerData.size(); i++)
-				{
-					std::string tempString = ss.playerData.at(i).playerName;
-					if (tempString == "Player")
-					{
-						tempString.append(" ");
-						tempString.append(std::to_string(ss.playerData.at(i).playerId));
-					}
-					tempString.append(" (");
-					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
-					tempString.append("ms)");
-					m_playersInfoString.push_back(tempString);
-				}
-			}
-		}
 
 		//Handle the incoming package
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
