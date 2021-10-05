@@ -16,6 +16,7 @@ private:
 	std::unique_ptr<TextFormat> m_textFormat;
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
+	std::unique_ptr<Button> m_networkButton;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 2.f;

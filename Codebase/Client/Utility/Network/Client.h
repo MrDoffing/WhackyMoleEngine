@@ -65,7 +65,7 @@ private:
 
 	std::string readNameFromFile();
 	void saveNameToFile(std::string name);
-	std::string m_filePath = "playerSettings.ini";
+	std::string m_filePath = "playerSettings.txt";
 
 	Client();
 	~Client();

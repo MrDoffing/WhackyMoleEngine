@@ -17,6 +17,7 @@ void TestingState::init()
 	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
 	m_menuButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"Menu", 10.0f));
 	m_playButton = std::unique_ptr<Button>(new Button(D2D1::RectF(350.f, 550.0f, 550.f, 600.0f), m_textFormat->GetFormat(), L"Play", 10.0f));
+	m_networkButton = std::unique_ptr<Button>(new Button(D2D1::RectF(600.f, 550.0f, 800.f, 600.0f), m_textFormat->GetFormat(), L"Network", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
@@ -206,6 +207,9 @@ void TestingState::update(double dt)
 
 	if (m_playButton->checkMouseClick())
 		push<PlayState>();
+
+	if (m_networkButton->checkMouseClick())
+		push<NetworkState>();
 }
 
 void TestingState::draw()
@@ -287,6 +291,7 @@ void TestingState::drawUI()
 
 	m_menuButton->render();
 	m_playButton->render();
+	m_networkButton->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
