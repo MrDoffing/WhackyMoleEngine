@@ -1,7 +1,8 @@
 #pragma once
 #include "ErrorLogger.h"
 
-class FrustumPlanes {
+class FrustumPlanes 
+{
 private:
 	static const int PlaneCount = 6; // frustum contains 6 planes
 	// Near, Far, Right, Left, Top, Bottom
@@ -110,7 +111,8 @@ private:
 		size_t layer = BaseNode<Element>::m_layer + 1;
 		size_t cap = ceil((float)BaseNode<Element>::m_elements.capacity() / 4);
 
-		static const float3 edges[4] = {
+		static const float3 edges[4] = 
+		{
 			float3(-1, 0, -1),
 			float3(1, 0, -1),
 			float3(-1, 0, 1),
@@ -142,7 +144,8 @@ private:
 		float3 center = BaseNode<Element>::m_boundingBox.Center;
 		float3 halfExtents = float3(BaseNode<Element>::m_boundingBox.Extents) / 2.0f;
 		size_t cap = (size_t)ceil((float)BaseNode<Element>::m_elements.capacity() / 8);
-		static const float3 edges[8] = {
+		static const float3 edges[8] = 
+		{
 			float3(-1, -1, -1),
 			float3(-1, 1, -1),
 			float3(-1, -1, 1),
@@ -710,6 +713,7 @@ inline CullingTree<Element, Node>::CullingTree(
 template <typename Element, typename Node> inline CullingTree<Element, Node>::~CullingTree() {}
 
 template <typename Element, typename Node>
-Node& CullingTree<Element, Node>::getBaseNode() {
+Node& CullingTree<Element, Node>::getBaseNode() 
+{
 	return m_node;
 }

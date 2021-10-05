@@ -28,7 +28,8 @@ DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
 {
 	if (m_mesh.get())
 		return m_mesh->getLocalBoundingBox();
-	else {
+	else 
+	{
 		DirectX::BoundingBox bb;
 		DirectX::BoundingBox::CreateFromPoints(bb, getPosition(), getPosition()); // Point with no extensions
 		return bb;

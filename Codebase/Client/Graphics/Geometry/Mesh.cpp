@@ -14,11 +14,13 @@ DirectX::BoundingBox Mesh::calcBoundingBox(const std::vector<Mesh::Vertex>& vert
 	float3 pmin, pmax;
 	for (size_t i = 0; i < vertices.size(); i++)
 	{
-		if (i == 0) {
+		if (i == 0) 
+		{
 			pmin = vertices[i].position;
 			pmax = vertices[i].position;
 		}
-		else {
+		else 
+		{
 			pmin.x = min(pmin.x, vertices[i].position.x);
 			pmin.y = min(pmin.y, vertices[i].position.y);
 			pmin.z = min(pmin.z, vertices[i].position.z);
