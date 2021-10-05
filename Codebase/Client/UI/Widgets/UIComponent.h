@@ -16,37 +16,40 @@ enum class SCREEN_CATEGORY
 
 enum class GRID_X
 {
-	UNIT_0,			// left most side of the screen
-	UNIT_1,
-	UNIT_2,
-	UNIT_3,
-	Unit_4,
-	UNIT_5,
-	UNIT_6,
-	UNIT_7,
-	UNIT_8,
-	UNIT_9,
-	UNIT_10,
-	UNIT_11			// right most side of the screen
+	XMIN, 
+	X1, X2, X3, X4, X5, 
+	X6, X7, X8, X9, X10,
+	X11, X12, X13, X14, X15, 
+	X16, X17, X18, X19, X20, 
+	XMAX
 };
 
 
 enum class GRID_Y
 {
-	UNIT_0,			// top most side of the screen
-	UNIT_1,
-	UNIT_2,
-	UNIT_3,
-	Unit_4,
-	UNIT_5,
-	UNIT_6,
-	UNIT_7,
-	UNIT_8,
-	UNIT_9,
-	UNIT_10,
-	UNIT_11			// bottom most side of the screen
+	YMIN,
+	Y1, Y2, Y3, Y4, Y5,
+	Y6, Y7, Y8, Y9, Y10,
+	Y11, Y12, Y13, Y14, Y15,
+	Y16, Y17, Y18, Y19, Y20,
+	YMAX
 };
 
+struct GridPosition
+{
+	GRID_X m_left;
+	GRID_X m_right;
+	GRID_Y m_top;
+	GRID_Y m_bottom;
+
+	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX)
+	{
+		m_left = left;
+		m_right = right;
+		m_top = top;
+		m_bottom = bottom;
+	}
+};
 
 // This is the starting class for all widgets used for the UI.
 // It's purpose is the be the commmon ground between all widgets, preventing code repetition.
@@ -74,6 +77,8 @@ protected:
 	void createBrush(UINT32 hexColor, float opacity);
 	void updateBrush(UINT32 hexColor, float opacity);
 
+	void createGridSystem();
+	D2D1_RECT_F calculateGridPosition(GridPosition gridPosition) const;
 	SCREEN_CATEGORY calculateScreenCategory() const;
 
 	void onEvent(const Event* e) override;

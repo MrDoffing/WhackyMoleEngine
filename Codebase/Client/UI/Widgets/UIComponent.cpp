@@ -1,6 +1,16 @@
 #include "pch.h"
 #include "UIComponent.h"
 
+D2D1_RECT_F UIComponent::calculateGridPosition(GridPosition gridPosition) const
+{
+	float left = m_gridSystemMapX.find(gridPosition.m_left)->second;
+	float right = m_gridSystemMapX.find(gridPosition.m_right)->second;
+	float top = m_gridSystemMapY.find(gridPosition.m_top)->second;
+	float bottom = m_gridSystemMapY.find(gridPosition.m_bottom)->second;
+
+	return D2D1::RectF(left, top, right, bottom);
+}
+
 void UIComponent::createBrush(UINT32 hexColor, float opacity)
 {
 	HRESULT check = Graphics::getInstance()->get2DRenderTarget()->CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity), &m_brush);
@@ -13,6 +23,22 @@ void UIComponent::createBrush(UINT32 hexColor, float opacity)
 void UIComponent::updateBrush(UINT32 hexColor, float opacity)
 {
 	this->m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
+}
+
+void UIComponent::createGridSystem()
+{
+	if (!m_gridSystemMapX.empty() && !m_gridSystemMapY.empty())
+	{
+		m_gridSystemMapX.clear();
+		m_gridSystemMapY.clear();
+	}
+
+	// Create the values matched to thier float position
+	for (float i = 0.0f; i < m_gridBlockAmount; i++)
+	{
+		m_gridSystemMapX.insert(std::pair<GRID_X, float>(static_cast<GRID_X>(i), i * this->m_xUnitSize));
+		m_gridSystemMapY.insert(std::pair<GRID_Y, float>(static_cast<GRID_Y>(i), i * this->m_yUnitSize));
+	}
 }
 
 SCREEN_CATEGORY UIComponent::calculateScreenCategory() const
@@ -48,6 +74,9 @@ void UIComponent::onEvent(const Event* e)
 		this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
 		this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
 
+		// Create new gridsystem
+		this->createGridSystem();
+
 		// Update all widgets
 		this->update();
 	}
@@ -63,11 +92,13 @@ UIComponent::UIComponent() noexcept
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
 
-	this->m_gridBlockAmount = 30.0f;
+	this->m_gridBlockAmount = 20.0f;
 
 	this->m_screenSize = calculateScreenCategory();
 	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
 	this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
+
+	this->createGridSystem();
 }
 
 // Helper function to render the grid system for widget positioning.

@@ -22,7 +22,7 @@ void StartUIState::init()
 	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create image
-	m_doge = std::unique_ptr<Image>(new Image(D2D1::RectF(700.0f, 100.0f, 1000.0f, 400.0f), L"Doge.png"));
+	m_doge = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X11, GRID_X::X16, GRID_Y::Y2, GRID_Y::Y12), L"Doge.png"));
 
 	// Create button
 	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(50.0f, 550.0f, 250.0f, 600.0f), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
