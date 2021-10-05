@@ -71,19 +71,19 @@ void NetworkState::update(double dt)
 	}
 
 	//Update network client
-	if (IO::get()->keyPressed(DirectX::Keyboard::O))
+	//TODO FIX MULTITHREADING
+	/*if (IO::get()->keyPressed(DirectX::Keyboard::O))
 	{
 		m_netWorking = !m_netWorking;
 	}
 	if (m_netWorking)
 	{
 		Client* client = Client::getInstance();
-		//TODO FIX MULTITHREADING
-		//ThreadPool::getInstance()->queue([&client] {
+		ThreadPool::getInstance()->queue([&client] {
 			client->run();
-			//});
+			});
 		client->imguiProperties();
-	}
+	}*/
 
 	updateEnemies(dt);
 	updateMC();

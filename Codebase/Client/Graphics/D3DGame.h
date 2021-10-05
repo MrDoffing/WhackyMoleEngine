@@ -20,6 +20,9 @@ private:
 
 	StateStack m_stateStack = StateStack("Main");	
 
+	//Should be moved or removed later
+	bool m_netWorking = false;
+
 private: // --- PRIVATE FUNCTIONS ---
 
 	void onEvent(const Event* e) override;

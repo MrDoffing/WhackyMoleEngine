@@ -136,6 +136,21 @@ int D3DGame::run()
 			Profiler::stop();
 			Profiler::stop();
 
+			//Update network client
+			if (IO::get()->keyPressed(DirectX::Keyboard::O))
+			{
+				m_netWorking = !m_netWorking;
+			}
+			if (m_netWorking)
+			{
+				Client* client = Client::getInstance();
+				
+				ThreadPool::getInstance()->queue([&client] {
+					client->run();
+				});
+				client->imguiProperties();
+			}
+
 			/* -- Draw -- */
 			Profiler::start("Draw");
 			Profiler::start("Draw 3D");

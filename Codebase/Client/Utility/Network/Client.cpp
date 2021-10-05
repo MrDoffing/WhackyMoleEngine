@@ -278,7 +278,7 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
+	sf::Socket::Status status = m_socket.connect("192.168.2.253", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
 	switch (status)
 	{
 	case sf::Socket::Done:
@@ -332,10 +332,52 @@ void Client::imguiProperties()
 
 	if (ImGui::Begin("Lobby list"))
 	{
-
-		for (int i = 0; i < m_playersInfoString.size(); i++)
+		if (m_lobbyId < UINT8_MAX)
 		{
-			ImGui::BulletText(m_playersInfoString.at(i).c_str());
+			static std::string newName;
+			ImGui::InputText("Name", &newName);
+			static float3 newColor = float3(1.0f, 0.0f, 0.0f);
+			ImGui::ColorEdit3("Color", &newColor.x);
+
+			if (ImGui::Button("Set Name"))
+			{
+				sendCommand("/setName " + newName);
+			}
+
+			ImGui::SameLine();
+			if (ImGui::Button("Set Color"))
+			{
+				std::string command = "/setColor ";
+
+				if (int(newColor.x * 99) < 10)
+					command.append("0" + std::to_string(int(newColor.x * 99)));
+				else
+					command.append(std::to_string(int(newColor.x * 99)));
+
+				if (int(newColor.y * 99) < 10)
+					command.append("0" + std::to_string(int(newColor.y * 99)));
+				else
+					command.append(std::to_string(int(newColor.y * 99)));
+
+				if (int(newColor.z * 99) < 10)
+					command.append("0" + std::to_string(int(newColor.z * 99)));
+				else
+					command.append(std::to_string(int(newColor.z * 99)));
+
+				sendCommand(command);
+			}
+
+			for (int i = 0; i < m_playersInfoString.size(); i++)
+			{
+				ImGui::BulletText(m_playersInfoString.at(i).c_str());
+			}
+		}
+		else
+		{
+			if (ImGui::Button("Join lobby 0"))
+			{
+				sendCommand("/join 0");
+			}
 		}
 	}
 	ImGui::End();
