@@ -74,6 +74,8 @@ protected:
 	void createBrush(UINT32 hexColor, float opacity);
 	void updateBrush(UINT32 hexColor, float opacity);
 
+	SCREEN_CATEGORY calculateScreenCategory() const;
+
 	void onEvent(const Event* e) override;
 public:
 	UIComponent() noexcept;

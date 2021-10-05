@@ -15,6 +15,22 @@ void UIComponent::updateBrush(UINT32 hexColor, float opacity)
 	this->m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
 }
 
+SCREEN_CATEGORY UIComponent::calculateScreenCategory() const
+{
+	if (this->m_windowWidth < 720.0f)
+	{
+		return SCREEN_CATEGORY::SMALL;
+	}
+	else if (this->m_windowWidth > 2560.0f)
+	{
+		return SCREEN_CATEGORY::LARGE;
+	}
+	else
+	{
+		return SCREEN_CATEGORY::MEDIUM;
+	}
+}
+
 // We use events to make sure we only update the widgets when a new screen resulotion has been delegated.
 // Rendering 2D is not very expensive, but it does not make sense to recreate objects every frame.
 void UIComponent::onEvent(const Event* e)
@@ -28,8 +44,9 @@ void UIComponent::onEvent(const Event* e)
 		this->m_windowHeight = static_cast<float>(v->clientHeight);
 
 		// Calculate new unit size
+		this->m_screenSize = calculateScreenCategory();
 		this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
-		this->m_yUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+		this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
 
 		// Update all widgets
 		this->update();
@@ -44,11 +61,13 @@ UIComponent::UIComponent() noexcept
 	this->createBrush(0xffffff, 0.5f);
 
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
-	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
 
-	this->m_gridBlockAmount = 10.0f;
+	this->m_gridBlockAmount = 30.0f;
+
+	this->m_screenSize = calculateScreenCategory();
 	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
-	this->m_yUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+	this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
 }
 
 // Helper function to render the grid system for widget positioning.
