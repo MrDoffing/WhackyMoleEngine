@@ -62,7 +62,7 @@ void Client::handlePackages()
 					{
 						if (ss.playerData.at(i).playerId == m_enemies.at(j).id)
 						{
-							m_enemies.at(j).pos = ss.playerData.at(i).positions + (ss.playerData.at(i).directions * ((ss.playerData.at(i).pingTime / 2) + (m_pingTime / 2)));
+							m_enemies.at(j).pos = ss.playerData.at(i).positions;
 							m_enemies.at(j).dir = ss.playerData.at(i).directions;
 							m_enemies.at(j).rot = ss.playerData.at(i).rotation;
 							exists = true;
