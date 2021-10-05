@@ -118,12 +118,8 @@ void TestingState::update(double dt)
 		updateMC();
 		//-----------------------------------------------------------------------------------------------------
 
-		m_cube.setPosition(float3(0, 0, 0));
-		m_cube.setRotation(float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal)));
-		m_cube.setScale(float3(0.6f));
-		m_cube.setColor(float3(0.2f, 0.2f, 1));
 
-		Graphics::getInstance()->quickDraw_model(
+		Graphics::getInstance()->debugDraw_model(
 			"sphere.fbx",
 			natnatArtPos + float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
 			float3(0, 0, 0),
@@ -155,28 +151,15 @@ void TestingState::update(double dt)
 			srand(Client::getInstance()->GetSeed());
 			//Make cheese
 			uint8_t cheeseSize = 250;
-			m_mc.generateData_cheese(cheeseSize, cheeseSize, cheeseSize);
-			m_mc.initCubes();
+			m_mc.init(250, 250, 250, 10);
+			m_mc.generateData_cheese();
+			//m_mc.initCubes();
 			m_mc.runAllMarchingCubes();
 			m_mc.setScale(2);
 			m_mc.move(float3(3.f, -1.0f, 0.0f));
 
 			m_cheeseInitialised = true;
 		}
-	}
-
-	// Network Players
-	std::vector<float3> temp = Client::getInstance()->GetPositions();
-	std::vector<float3> positions;
-	positions.insert(positions.end(), temp.begin(), temp.end());
-	for (int i = 0; i < positions.size(); i++)
-	{
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			positions.at(i),
-			float3(0, 0, 0),
-			float3(1.f),
-			float3(1, 0, 0));
 	}
 
 	// lock/unlock mouse
@@ -229,6 +212,18 @@ void TestingState::draw()
 {
 	m_light.draw();
 
+	//temp - to be removed!
+	for (int i = 0; i < 10; i++)
+	{
+		Light l1;
+		l1.setPosition(float3(i*2, -1.0f, 0.0f));
+		l1.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
+		l1.setSpecularColor(float3(1.f, 0.2f, 0.2f));
+		l1.setRadius(10);
+		l1.draw();
+	}
+	
+	
 	// draw cam#1 frustum
 	Camera& camera = Graphics::getInstance()->getCamera(1);
 	float3 corners[DirectX::BoundingFrustum::CORNER_COUNT];
@@ -282,8 +277,6 @@ void TestingState::draw()
 			ImGui::Text(str.c_str());
 	}
 	ImGui::End();
-	m_light2.draw();
-	m_cube.draw();
 	m_mc.draw();
 }
 
@@ -320,7 +313,7 @@ void TestingState::updateEnemies(double dt)
 	{
 		enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
 
-		Graphics::getInstance()->quickDraw_model(
+		Graphics::getInstance()->debugDraw_model(
 			"sphere.fbx",
 			enemies->at(i).pos,
 			enemies->at(i).rot,
@@ -338,7 +331,7 @@ void TestingState::updateMC()
 	while (explosionPos->size() > 0)
 	{
 		updated = true;
-		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 20);
+		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.2f);
 		explosionPos->pop_back();
 
 		k++;
