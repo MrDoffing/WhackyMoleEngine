@@ -279,17 +279,23 @@ void IndexBuffer::updateBuffer()
 			createBuffer();
 		else if (m_bufferElementCount != 0)
 		{
+			s_DCMutex.lock();
 			GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<UINT>::data(), 0, 0);
+			s_DCMutex.unlock();
 		}
 	}
 }
 
 void IndexBuffer::bind()
 {
+	s_DCMutex.lock();
 	GetDeviceContext()->IASetIndexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), m_format, 0);
+	s_DCMutex.unlock();
 }
 
 void IndexBuffer::drawCall()
 {
+	s_DCMutex.lock();
 	GetDeviceContext()->DrawIndexed((UINT)std::vector<UINT>::size(), (UINT)0, (INT)0);
+	s_DCMutex.unlock();
 }

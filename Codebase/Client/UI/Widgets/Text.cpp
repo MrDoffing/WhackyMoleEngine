@@ -1,20 +1,13 @@
 #include "pch.h"
 #include "Text.h"
 
-//Text::Text() noexcept
-//{
-//	m_text = L"Text Holder";
-//	m_color = 0xffffff;
-//	m_opacity = 1.0f;
-//}
-
 Text::Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text) noexcept
 {
 	m_format = textFormat;
 	m_position = textPosition;
 	m_text = text;
-	m_color = 0xffffff;
-	m_opacity = 1.0f;
+	m_color.m_color = 0xffffff;
+	m_color.m_opacity = 1.0f;
 }
 
 void Text::changeText(std::wstring text)
@@ -29,8 +22,8 @@ void Text::changePosition(D2D1_RECT_F position)
 
 void Text::changeColor(UINT32 hexColor, float opacity)
 {
-	m_color = hexColor;
-	m_opacity = opacity;
+	m_color.m_color = hexColor;
+	m_color.m_opacity = opacity;
 }
 
 void Text::changeFormat(IDWriteTextFormat* format)
@@ -59,7 +52,7 @@ void Text::update()
 // Then the text object needs to know the position, format and length before it can render.
 void Text::render()
 {
-	this->updateBrush(m_color, m_opacity);
+	this->updateBrush(m_color.m_color, m_color.m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->DrawTextW(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
@@ -104,74 +97,25 @@ void TextFormat::createFormat()
 	}
 }
 
-// Function used to fetch the font from the system which we want to use
-bool TextFormat::fetchFont(std::wstring fontFile)
-{
-	return !(AddFontResource(this->GetFontFilePath(fontFile).c_str()) == 0);
-}
-
-// Function used to remove fonts we have used
-void TextFormat::removeFont(std::wstring fontFile)
-{
-	RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
-}
-
-// Helper function for getting the filepath to the stored font
-std::wstring TextFormat::GetFontFilePath(std::wstring fontFile)
-{
-	std::wstring FilePath;
-
-	//Get current directory
-	TCHAR NPath[MAX_PATH];
-	GetCurrentDirectory(MAX_PATH, NPath);
-	FilePath.append(NPath);
-
-	//Get provided font file
-	FilePath.append(PATH_FONTS);
-	FilePath.append(fontFile);
-
-	return FilePath;
-}
-
-TextFormat::TextFormat(std::wstring fontName, std::wstring fontFile, float size) noexcept
+TextFormat::TextFormat(std::wstring fontName, float size) noexcept
 {
 	m_textFactory = Graphics::getInstance()->getTextFactory();
 
 	m_size = size;
 	m_fontName = fontName;
-	m_fontFile = fontFile;
 	m_fontStyle = DWRITE_FONT_STYLE_NORMAL;
 	m_fontWeight = DWRITE_FONT_WEIGHT_REGULAR;
 	m_fontStrech = DWRITE_FONT_STRETCH_NORMAL;
 	m_textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
 
-	// If a file is provided, download and fetch the file first before creating the format
-	if (!m_fontFile.empty())
-	{
-		if (fetchFont(m_fontFile))
-		{
-			fetchSystemfonts();
-			createFormat();
-		}
-	}
-	else 
-	{
-		fetchSystemfonts();
-		createFormat();
-	}
-}
-
-TextFormat::~TextFormat()
-{
-	if (!m_fontFile.empty())
-	{
-		removeFont(m_fontFile);
-	}
+	fetchSystemfonts();
+	createFormat();
 }
 
 void TextFormat::changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
 {
-	m_textAlignment = alignment;
+	this->m_textAlignment = alignment;
+	m_textFormat->SetTextAlignment(this->m_textAlignment);
 }
 
 void TextFormat::changeFontStyle(DWRITE_FONT_STYLE style)

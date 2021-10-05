@@ -2,12 +2,15 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 
+// UI examples to showcase how they work
 class StartUIState : public StateItem
 {
 private:
-	// UI examples to showcase how they work
-	std::unique_ptr<TextFormat> m_textFormat;
-	std::unique_ptr<TextFormat> m_formatSliderExample;
+	// These are the basic types or formats we will need
+	std::unique_ptr<TextFormat> m_buttonTextFormat;
+	std::unique_ptr<TextFormat> m_titleTextFormat;
+	std::unique_ptr<TextFormat> m_textBodyFormat;
+	std::unique_ptr<TextFormat> m_dropDownBodyFormat;
 
 	std::unique_ptr<Image> m_doge;
 	std::unique_ptr<Button> m_backButton;
