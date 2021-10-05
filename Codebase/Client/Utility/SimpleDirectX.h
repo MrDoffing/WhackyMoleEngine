@@ -3,6 +3,7 @@
 
 ID3D11Device* GetDevice();
 ID3D11DeviceContext* GetDeviceContext();
+static std::mutex s_DCMutex; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
 
 /* Transform LPCSWTR to string and returns it */
 std::string toString(LPCWSTR LPCWstring);
@@ -230,7 +231,9 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 	else
 	{
 		STRUCT* data = this;
+		s_DCMutex.lock();
 		GetDeviceContext()->UpdateSubresource(Get(), 0, 0, data, 0, 0);
+		s_DCMutex.unlock();
 	}
 }
 
@@ -244,28 +247,40 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindVS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
+
+	s_DCMutex.lock();
 	GetDeviceContext()->VSSetConstantBuffers(slot, 1, GetAddressOf());
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindGS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
+
+	s_DCMutex.lock();
 	GetDeviceContext()->GSSetConstantBuffers(slot, 1, GetAddressOf());
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindPS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
+
+	s_DCMutex.lock();
 	GetDeviceContext()->PSSetConstantBuffers(slot, 1, GetAddressOf());
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindCS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
+
+	s_DCMutex.lock();
 	GetDeviceContext()->CSSetConstantBuffers(slot, 1, GetAddressOf());
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline bool VertexBuffer<STRUCT>::createBuffer()
@@ -302,17 +317,25 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer()
 		createBuffer();
 	}
 	else if (m_bufferElementCount != 0)
+	{
+		s_DCMutex.lock();
 		GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<STRUCT>::data(), 0, 0);
+		s_DCMutex.unlock();
+	}
 }
 
 template <typename STRUCT> inline void VertexBuffer<STRUCT>::bind(UINT register_slot)
 {
 	UINT strides = sizeof(STRUCT);
 	UINT offset = 0;
+	s_DCMutex.lock();
 	GetDeviceContext()->IASetVertexBuffers(register_slot, 1, GetAddressOf(), &strides, &offset);
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline void VertexBuffer<STRUCT>::drawCall()
 {
+	s_DCMutex.lock();
 	GetDeviceContext()->Draw(std::vector<STRUCT>::size(), 0);
+	s_DCMutex.unlock();
 }
