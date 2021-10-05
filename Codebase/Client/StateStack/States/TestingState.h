@@ -38,6 +38,6 @@ public:
 	void pause() override;
 	void restart() override;
 
-	void updateEnemies();
+	void updateEnemies(double dt);
 };
 

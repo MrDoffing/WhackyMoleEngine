@@ -61,7 +61,7 @@ void TestingState::update(double dt)
 
 		//positions.insert(positions.end(), temp.begin(), temp.end());
 
-		updateEnemies();
+		updateEnemies(dt);
 		//-----------------------------------------------------------------------------------------------------
 
 		m_cube.setPosition(float3(0, 0, 0));
@@ -183,13 +183,15 @@ void TestingState::restart()
 {
 }
 
-void TestingState::updateEnemies()
+void TestingState::updateEnemies(double dt)
 {
 
 	std::vector<Enemy> enemies = Client::getInstance()->GetEnemies();
 
 	for (int i = 0; i < enemies.size(); i++)
 	{
+		enemies.at(i).pos += enemies.at(i).dir * 60 * dt;
+
 		Graphics::getInstance()->quickDraw_model(
 			"sphere.fbx",
 			enemies.at(i).pos,
