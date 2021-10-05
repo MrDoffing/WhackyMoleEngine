@@ -267,6 +267,7 @@ void Client::sendCommand(std::string s)
 	csm.iLobby = m_lobbyId;
 	csm.clientId = m_clientId;
 	csm.transformChange = false;
+	csm.terrainChange = false;
 	sendClientToServer(csm);
 }
 
@@ -355,6 +356,7 @@ void Client::resetClientInfo()
 	cm.timeStamp = convertNowToString();
 	m_csm.chatMessage = cm;
 	m_csm.transformChange = false;
+	m_csm.terrainChange = false;
 	m_csm.position = float3(0, 0, 0);
 	m_csm.rotation = float3(0, 0, 0);
 	m_csm.clientId = m_clientId;
@@ -412,6 +414,7 @@ Client::Client()
 	cm.timeStamp = convertNowToString();
 	m_csm.chatMessage = cm;
 	m_csm.transformChange = false;
+	m_csm.terrainChange = false;
 	m_csm.position = float3(0, 0, 0);
 	m_csm.rotation = float3(0, 0, 0);
 }
@@ -486,6 +489,14 @@ void Client::Tick()
 
 			UpdatePosition();
 
+			if (Controls::getInstance()->controlDown(Controls::ControlFunction::INTERACT))
+			{
+				m_csm.terrainChange = true;
+				m_csm.ed.radius = 1;
+				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward();
+				std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+			}
+
 			ClientToServerMessage temp = m_csm;
 
 			m_csm.chatMessage.stringMsg = "";
@@ -493,16 +504,9 @@ void Client::Tick()
 			m_csm.clientId = m_clientId;
 			m_csm.iLobby = m_lobbyId;
 			m_csm.transformChange = false;
+			m_csm.terrainChange = false;
 			m_csm.position = float3(0, 0, 0);
 			m_csm.rotation = float3(0, 0, 0);
-
-			if (Controls::getInstance()->controlPressed(Controls::ControlFunction::INTERACT))
-			{
-				m_csm.terrainChange = true;
-				m_csm.ed.radius = 1;
-				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward();
-				std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-			}
 
 			sendClientToServer(temp);
 		}
