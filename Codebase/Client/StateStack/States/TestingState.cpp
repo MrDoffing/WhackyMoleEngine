@@ -62,6 +62,7 @@ void TestingState::update(double dt)
 		//positions.insert(positions.end(), temp.begin(), temp.end());
 
 		updateEnemies(dt);
+		updateMC();
 		//-----------------------------------------------------------------------------------------------------
 
 		m_cube.setPosition(float3(0, 0, 0));
