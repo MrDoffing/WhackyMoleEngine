@@ -10,47 +10,46 @@ void Lobby::handlePackages()
 		ClientToServerMessage csm;
 
 		//Get a package
-		if (&m_csms.front() != nullptr)
-		{
-			csm = m_csms.front();
-
-			//Check for change in player transform
-			if (csm.transformChange)
-			{
-				GetPlayer(csm.clientId)->SetPos(csm.position);
-			}
-
-			//Check for commands in chat window
-			if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
-			{
-				//Check string content
-				if (csm.chatMessage.stringMsg != "")
-				{
-					m_chatMessages.push_back(csm.chatMessage);
-				}
-			}
-			else
-			{
-				std::string tempStr = csm.chatMessage.stringMsg;
-				if (tempStr.substr(0, 8) == "/retPing")
-				{
-					receivePing(csm.clientId);
-				}
-				else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
-				{
-					std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
-					GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
-				}
-			}
-		}
-		else
+		if (&m_csms.front() == nullptr)
 		{
 			//Temp fix for crash with dequeue sometimes containing nullptr.
 			//There are no known reproduction steps for this crash -> Hard to find the problem. -> This should at least keep it from crashing.
 			//OBS! Potential loss of important packages in dequeue!!! (really small chance tho)
-			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue." << std::endl;
+			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue. Size of dequeue: " << m_csms.size() << std::endl;
 			m_csms.clear();
 			break;
+		}
+
+		csm = m_csms.front();
+
+		//Check for change in player transform
+		if (csm.transformChange)
+		{
+			GetPlayer(csm.clientId)->SetPos(csm.position);
+			GetPlayer(csm.clientId)->SetRot(csm.rotation);
+		}
+
+		//Check for commands in chat window
+		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
+		{
+			//Check string content
+			if (csm.chatMessage.stringMsg != "")
+			{
+				m_chatMessages.push_back(csm.chatMessage);
+			}
+		}
+		else
+		{
+			std::string tempStr = csm.chatMessage.stringMsg;
+			if (tempStr.substr(0, 8) == "/retPing")
+			{
+				receivePing(csm.clientId);
+			}
+			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
+			{
+				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
+				GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
+			}
 		}
 
 		if (m_csms.size() > 0)
@@ -90,7 +89,8 @@ void Lobby::sendSnapShot()
 			PlayerData pd;
 			pd.playerId = m_lobbyPlayers->at(i)->GetId();
 			pd.positions = m_lobbyPlayers->at(i)->GetPos();
-			pd.directions = float3(1, 2, 3);
+			pd.directions = m_lobbyPlayers->at(i)->GetDir();
+			pd.rotation = m_lobbyPlayers->at(i)->GetRot();
 			pd.playerName = m_lobbyPlayers->at(i)->GetName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			ss.playerData.push_back(pd);
@@ -331,7 +331,7 @@ void Lobby::receivePing(int clientId)
 	//Get player who returend ping and set ping time
 	std::shared_ptr<Player> player = GetPlayer(clientId);
 	std::chrono::duration<double, std::milli> pingTime = now - player->getPingSendTime();
-	player->setPing(pingTime.count() / 2.0);
+	player->setPing(pingTime.count());// / 2.0);
 
 	//Print player ping on server
 	//std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";

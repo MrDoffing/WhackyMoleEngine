@@ -23,9 +23,6 @@ private:
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
-	//Other players
-	std::vector<float3> playerpos;
-
 	//Marching cube structure
 	MarchingCubeHandler m_mc;
 	bool m_cheeseInitialised = false;
@@ -41,6 +38,6 @@ public:
 	void pause() override;
 	void restart() override;
 
-	void setPlayerPos(std::vector<float3> vec);
+	void updateEnemies(double dt);
 };
 

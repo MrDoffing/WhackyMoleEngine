@@ -54,20 +54,15 @@ void TestingState::update(double dt)
 			float3(0.025f),
 			m_light2.getDiffuseColor());
 
-		std::vector<float3> temp = Client::getInstance()->GetPositions();
-		std::vector<float3> positions;
+		//Enemies
+		//-----------------------------------------------------------------------------------------------------
+		//std::vector<float3> temp = Client::getInstance()->GetPositions();
+		//std::vector<float3> positions;
 
-		positions.insert(positions.end(), temp.begin(), temp.end());
+		//positions.insert(positions.end(), temp.begin(), temp.end());
 
-		for (int i = 0; i < positions.size(); i++)
-		{
-			Graphics::getInstance()->quickDraw_model(
-				"sphere.fbx",
-				positions.at(i),
-				float3(0, 0, 0),
-				float3(1.f),
-				float3(1, 0, 0));
-		}
+		updateEnemies(dt);
+		//-----------------------------------------------------------------------------------------------------
 
 		m_cube.setPosition(float3(0, 0, 0));
 		m_cube.setRotation(float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal)));
@@ -188,8 +183,20 @@ void TestingState::restart()
 {
 }
 
-void TestingState::setPlayerPos(std::vector<float3> vec)
+void TestingState::updateEnemies(double dt)
 {
-	playerpos.clear();
-	playerpos = vec;
+
+	std::vector<Enemy> enemies = Client::getInstance()->GetEnemies();
+
+	for (int i = 0; i < enemies.size(); i++)
+	{
+		enemies.at(i).pos += enemies.at(i).dir * 60 * dt;
+
+		Graphics::getInstance()->quickDraw_model(
+			"sphere.fbx",
+			enemies.at(i).pos,
+			enemies.at(i).rot,
+			float3(0.25f),
+			float3(1, 0, 0));
+	}
 }

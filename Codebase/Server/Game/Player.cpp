@@ -74,9 +74,25 @@ float3 Player::GetPos() const
 	return m_pos;
 }
 
+float3 Player::GetRot() const
+{
+	return m_rot;
+}
+
+float3 Player::GetDir() const
+{
+	return m_dir;
+}
+
 void Player::SetPos(float3 pos)
 {
+	m_dir = pos - m_pos;
 	m_pos = pos;
+}
+
+void Player::SetRot(float3 rot)
+{
+	m_rot = rot;
 }
 
 void Player::setPing(double ping)

@@ -21,6 +21,8 @@ private:
 	int m_clientId = NULL;
 	std::string m_name;
 
+	double m_pingTime = 0.0;
+
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
 	uint32_t m_seed = NULL; //Lobby seed for random generation
@@ -30,7 +32,6 @@ private:
 
 	//chat window text
 	std::string m_chatText;
-
 
 	//Thread that receives packages
 	std::thread* m_receivePacketThread = nullptr;
@@ -69,7 +70,7 @@ private:
 	Client();
 	~Client();
 
-	std::vector<float3> m_positions;
+	//std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
 
 	//Client tickrate variables
@@ -78,6 +79,8 @@ private:
 	double m_ticktime;
 
 	ClientToServerMessage m_csm;
+
+	std::vector<Enemy> m_enemies;
 
 public:
 	//Public stuff
@@ -92,6 +95,6 @@ public:
 	void imguiProperties();
 
 	//Gets
-	std::vector<float3> GetPositions() const;
+	std::vector<Enemy> GetEnemies() const;
 	uint32_t GetSeed() const;
 };
