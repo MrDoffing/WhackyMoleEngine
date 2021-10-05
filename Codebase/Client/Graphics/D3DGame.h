@@ -18,10 +18,7 @@ private:
 
 	Timer m_timer;
 
-	StateStack m_stateStack = StateStack("Main");	
-
-	//Should be moved or removed later
-	bool m_netWorking = false;
+	StateStack m_stateStack = StateStack("Main");
 
 private: // --- PRIVATE FUNCTIONS ---
 

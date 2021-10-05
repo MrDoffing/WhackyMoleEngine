@@ -383,6 +383,16 @@ void Client::imguiProperties()
 	ImGui::End();
 }
 
+bool Client::getNetworkAcitve() const
+{
+	return m_networkActive;
+}
+
+void Client::setNetworkActive(bool b)
+{
+	m_networkActive = b;
+}
+
 void Client::initialize()
 {
 
@@ -474,6 +484,20 @@ Client::~Client()
 	{
 		m_receivePacketThread->join();
 		delete m_receivePacketThread;
+	}
+}
+
+void Client::update()
+{
+	if (IO::get()->keyPressed(DirectX::Keyboard::O))
+		m_networkActive = !m_networkActive;
+		
+	if (m_networkActive)
+	{
+		ThreadPool::getInstance()->queue([this] {
+			this->run();
+			});
+		imguiProperties();
 	}
 }
 

@@ -70,26 +70,14 @@ void NetworkState::update(double dt)
 		m_cheeseInitialised = true;
 	}
 
-	//Update network client
-	//TODO FIX MULTITHREADING
-	/*if (IO::get()->keyPressed(DirectX::Keyboard::O))
-	{
-		m_netWorking = !m_netWorking;
-	}
-	if (m_netWorking)
-	{
-		Client* client = Client::getInstance();
-		ThreadPool::getInstance()->queue([&client] {
-			client->run();
-			});
-		client->imguiProperties();
-	}*/
-
 	updateEnemies(dt);
 	updateMC();
 
 	if (m_backButton->checkMouseClick())
+	{
+		Client::getInstance()->setNetworkActive(false);
 		pop_one(false);
+	}
 }
 
 void NetworkState::draw()
@@ -120,10 +108,12 @@ void NetworkState::drawUI()
 void NetworkState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	Client::getInstance()->setNetworkActive(true);
 }
 
 void NetworkState::pause()
 {
+	Client::getInstance()->setNetworkActive(false);
 }
 
 void NetworkState::restart()

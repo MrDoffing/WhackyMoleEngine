@@ -7,6 +7,8 @@ class Client {
 private:
 	static Client m_this;
 
+	bool m_networkActive = false;
+
 	//Private stuff
 	sf::TcpSocket m_socket;
 
@@ -90,12 +92,16 @@ public:
 	static Client* getInstance();
 	void initialize();
 
+	void update();
 	void run();
 
 	void Tick();
 
 	//Imgui stuff
 	void imguiProperties();
+
+	bool getNetworkAcitve() const;
+	void setNetworkActive(bool b);
 
 	//Gets
 	std::vector<Enemy>* GetEnemies();
