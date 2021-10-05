@@ -104,6 +104,7 @@ void StartUIState::drawUI()
 	m_dropDownExample->render();
 	m_textX->render();
 	m_textY->render();
+	m_textY->renderGridSystem();
 
 	for (int i = 0; i < 5; i++)
 		m_dogeText[i]->render();

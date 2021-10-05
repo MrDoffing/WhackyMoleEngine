@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Graphics.h"
+#include "Events.h"
 #include "ErrorLogger.h"
 #include "Profiler.h"
 
@@ -469,6 +470,12 @@ void Graphics::resize(UINT width, UINT height)
 	// Cameras
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 		m_cameras[i].projectionProperties().m_aspectRatio = (float)width / height; // set new aspect ratio
+
+	// Send out the new screen resulotion
+	DelegateResolutionEvent event;
+	event.clientWidth = getScreenSize().x;
+	event.clientHeight = getScreenSize().y;
+	event.dispatch();
 }
 
 void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height)

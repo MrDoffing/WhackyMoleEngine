@@ -58,7 +58,7 @@ protected:
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 
 	std::map<GRID_X, float> m_gridSystemMapX;
-	std::map<GRID_Y, float> m_gridSystemMapX;
+	std::map<GRID_Y, float> m_gridSystemMapY;
 
 	// For the gridSystem and scaling of UI
 	SCREEN_CATEGORY m_screenSize;
@@ -67,8 +67,8 @@ protected:
 	float m_yUnitSize;
 
 	// General information all UI components will need
-	UINT m_windowWidth;
-	UINT m_windowHeight;
+	float m_windowWidth;
+	float m_windowHeight;
 
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);
@@ -85,7 +85,7 @@ public:
 };
 
 // In majority of the objects there will exist a base color, hover color and click color. 
-// To make widgets less cluttered this class and struct will manage all of the color storage.
+// To make widgets less cluttered these classes and struct will manage all of the color storage.
 struct Color
 {
 	UINT32 m_color;
