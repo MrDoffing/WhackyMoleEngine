@@ -29,7 +29,7 @@ private:
 	float3 m_dir;
 	float3 m_rot;
 
-	float3 m_color;
+	float3 m_color = float3(1, 0, 0);
 public:
 	//Constructor
 	Player();

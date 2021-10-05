@@ -64,7 +64,7 @@ void Lobby::handlePackages()
 			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
 			{
 				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				GetPlayer(csm.clientId)->SetColor(tempStr.substr(9, tempStr.size()));
+				GetPlayer(csm.clientId)->SetColor(tempStr.substr(10, tempStr.size()));
 			}
 		}
 
