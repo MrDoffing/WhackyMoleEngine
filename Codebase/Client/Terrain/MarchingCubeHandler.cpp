@@ -302,12 +302,12 @@ void MarchingCubeHandler::generateData_cheese()
 	}
 
 	//Create cheese holes
-	for (size_t i = 0; i < 100; i++)
+	for (size_t i = 0; i < 70; i++)
 	{
 		float x = RandomFloat(0.0f, getScale().x);
 		float y = RandomFloat(0.0f, getScale().y);
 		float z = RandomFloat(0.0f, getScale().z);
-		float radius = RandomFloat(getScale().x * 0.01f, getScale().x * 0.03f);;
+		float radius = RandomFloat(getScale().x * 0.01f, getScale().x * 0.07f);;
 		destroySphere(float3(x, y, z), radius);
 	}
 }
