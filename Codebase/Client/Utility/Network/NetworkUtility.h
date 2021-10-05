@@ -15,6 +15,7 @@ public:
 	int health = 0;
 	int score = 0;
 	double pingTime = 0.0;
+	float3 color;
 };
 
 struct BombMovement
@@ -52,6 +53,7 @@ struct ClientToServerMessage
 	//Header
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 	int clientId;
+	float3 color;
 
 	//int info = 0; // 0=nothing, 1=chatMsg, 2=positionUpdate -- Needs fix? What if two things at the same time?
 
@@ -121,9 +123,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, ExplosionData& ed)
 
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.transformChange << csm.rotation << csm.position << csm.terrainChange << csm.ed; }
+{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.transformChange << csm.rotation << csm.position << csm.terrainChange << csm.ed; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
-{ return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position >> csm.terrainChange >> csm.ed; }
+{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position >> csm.terrainChange >> csm.ed; }
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) 
@@ -133,9 +135,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) 
-{ packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.score << pd.pingTime; return packet; }
+{ packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.score << pd.pingTime << pd.color; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd) 
-{ packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.score >> pd.pingTime; return packet; }
+{ packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.score >> pd.pingTime >> pd.color; return packet; }
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)

@@ -83,6 +83,8 @@ private:
 	std::vector<Enemy> m_enemies;
 	std::vector<float3> m_explosions;
 
+	float3 m_playerColor;
+
 public:
 	//Public stuff
 	static Client* getInstance();

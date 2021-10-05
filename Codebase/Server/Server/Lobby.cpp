@@ -22,6 +22,8 @@ void Lobby::handlePackages()
 
 		csm = m_csms.front();
 
+		GetPlayer(csm.clientId)->SetColor(csm.color);
+
 		//Check for change in player transform
 		if (csm.transformChange)
 		{
@@ -102,6 +104,7 @@ void Lobby::sendSnapShot()
 			pd.rotation = m_lobbyPlayers->at(i)->GetRot();
 			pd.playerName = m_lobbyPlayers->at(i)->GetName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			pd.color = m_lobbyPlayers->at(i)->GetColor();
 			ss.playerData.push_back(pd);
 		}
 

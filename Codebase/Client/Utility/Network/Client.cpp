@@ -78,7 +78,7 @@ void Client::handlePackages()
 						e.pos = ss.playerData.at(i).positions;
 						e.rot = ss.playerData.at(i).rotation;
 						e.dir = ss.playerData.at(i).directions;
-						e.color = float3(float(rand()%1000) / 1000.f, float(rand() % 1000)/1000.f, float(rand() % 1000)/1000.f);
+						e.color = ss.playerData.at(i).color;
 						m_enemies.push_back(e);
 					}
 				}
@@ -419,6 +419,7 @@ Client::Client()
 	m_csm.terrainChange = false;
 	m_csm.position = float3(0, 0, 0);
 	m_csm.rotation = float3(0, 0, 0);
+	m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
 }
 
 Client::~Client()
@@ -490,6 +491,8 @@ void Client::Tick()
 			//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
 
 			UpdatePosition();
+
+			m_csm.color = m_playerColor;
 
 			if (Controls::getInstance()->controlDown(Controls::ControlFunction::INTERACT))
 			{

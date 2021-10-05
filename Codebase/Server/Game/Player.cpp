@@ -95,6 +95,16 @@ void Player::SetRot(float3 rot)
 	m_rot = rot;
 }
 
+void Player::SetColor(float3 c)
+{
+	m_color = c;
+}
+
+float3 Player::GetColor() const
+{
+	return m_color;
+}
+
 void Player::setPing(double ping)
 {
 	m_waitingForPingResponse = false;
