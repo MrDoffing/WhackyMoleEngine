@@ -151,7 +151,7 @@ void TestingState::update(double dt)
 			srand(Client::getInstance()->GetSeed());
 			//Make cheese
 			uint8_t cheeseSize = 250;
-			m_mc.init(250, 250, 250, 10);
+			m_mc.init(250, 250, 250, 20);
 			m_mc.generateData_cheese();
 			//m_mc.initCubes();
 			m_mc.runAllMarchingCubes();
@@ -331,7 +331,7 @@ void TestingState::updateMC()
 	while (explosionPos->size() > 0)
 	{
 		updated = true;
-		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.2f);
+		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.1f);
 		explosionPos->pop_back();
 
 		k++;
