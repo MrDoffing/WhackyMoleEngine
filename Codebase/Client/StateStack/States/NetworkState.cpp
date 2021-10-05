@@ -194,7 +194,7 @@ void NetworkState::updateMC()
 	while (explosionPos->size() > 0)
 	{
 		updated = true;
-		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.1f);
+		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.12f);
 		explosionPos->pop_back();
 
 		k++;
