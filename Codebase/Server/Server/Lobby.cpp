@@ -29,6 +29,15 @@ void Lobby::handlePackages()
 			GetPlayer(csm.clientId)->SetRot(csm.rotation);
 		}
 
+		//Check for change in terrain
+		if (csm.terrainChange)
+		{
+			ExplosionData ed;
+			ed.pos = csm.ed.pos;
+			ed.radius = csm.ed.radius;
+			explosionQueue.push_back(ed);
+		}
+
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
 		{

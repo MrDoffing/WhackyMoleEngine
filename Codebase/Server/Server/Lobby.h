@@ -51,6 +51,8 @@ private:
 	//Send the snapshot
 	void sendSnapShot();
 
+	std::vector<ExplosionData> explosionQueue;
+
 public:
 	//Constructor
 	Lobby(std::string name, int id);

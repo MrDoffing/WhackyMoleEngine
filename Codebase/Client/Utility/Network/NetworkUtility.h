@@ -25,6 +25,12 @@ public:
 	float3 directions;
 };
 
+struct ExplosionData
+{
+	float3 pos;
+	float radius;
+};
+
 struct SnapShot
 {
 public:
@@ -34,6 +40,8 @@ public:
 	std::vector<PlayerData> playerData;
 	uint8_t nrBombData = 0;
 	std::vector<BombMovement> bombData;
+	uint8_t nrExplosions = 0;
+	std::vector<ExplosionData> explosionData;
 };
 
 struct ChatMessage
@@ -55,6 +63,9 @@ struct ClientToServerMessage
 	bool transformChange;
 	float3 rotation;
 	float3 position;
+
+	bool terrainChange;
+	ExplosionData ed;
 };
 
 //Other players
@@ -105,12 +116,26 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 }
 
 //Operator for ClientToServerMessage
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) { return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.transformChange << csm.rotation << csm.position; }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) { return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position; }
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
+{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.transformChange << csm.rotation << csm.position << csm.terrainChange << csm.ed; }
+
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
+{ return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position >> csm.terrainChange >> csm.ed; }
 
 //Operator for BombMovement
-inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) { packet << bm.bombId << bm.positions << bm.directions; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm) { packet >> bm.bombId >> bm.positions >> bm.directions; return packet; }
+inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) 
+{ packet << bm.bombId << bm.positions << bm.directions; return packet; }
+
+inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm) 
+{ packet >> bm.bombId >> bm.positions >> bm.directions; return packet; }
+
+//Operator for ExplosionData
+inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed) 
+{ packet << ed.pos << ed.radius; return packet; }
+
+inline sf::Packet& operator >>(sf::Packet& packet, ExplosionData& ed) 
+{ packet >> ed.pos >> ed.radius; return packet; }
+
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) { packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.score << pd.pingTime; return packet; }
@@ -119,12 +144,12 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd) { packet >> p
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
 {
-	packet << ss.ping << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData; return packet;
+	packet << ss.ping << ss.chatMessage << ss.nrPlayerData << ss.playerData << ss.nrBombData << ss.bombData << ss.nrExplosions << ss.explosionData; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 {
 	int temp;
-	packet >> ss.ping >> ss.chatMessage >> ss.nrPlayerData >> temp >> ss.playerData >> ss.nrBombData >> temp >> ss.bombData; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.nrPlayerData >> temp >> ss.playerData >> ss.nrBombData >> temp >> ss.bombData >> ss.nrExplosions >> temp >> ss.explosionData ; return packet;
 }
 
 // ------------ Functions -----------------------
