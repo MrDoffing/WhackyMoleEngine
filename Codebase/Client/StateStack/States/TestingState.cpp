@@ -108,18 +108,6 @@ void TestingState::update(double dt)
 			float3(0.6f),
 			float3(0.2f, 0.2f, 1));
 
-		//Enemies
-		//-----------------------------------------------------------------------------------------------------
-		//std::vector<float3> temp = Client::getInstance()->GetPositions();
-		//std::vector<float3> positions;
-
-		//positions.insert(positions.end(), temp.begin(), temp.end());
-
-		updateEnemies(dt);
-		updateMC();
-		//-----------------------------------------------------------------------------------------------------
-
-
 		Graphics::getInstance()->debugDraw_model(
 			"sphere.fbx",
 			natnatArtPos + float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
@@ -145,21 +133,6 @@ void TestingState::update(double dt)
 				float3(0.f),
 				float3(0.03f),
 				float3(1, (float)cos(f * pi2 - m_timeTotal), (float)sin((1. - f) * pi2 - m_timeTotal)));
-		}
-
-		if (Client::getInstance()->GetSeed() != NULL && !m_cheeseInitialised)
-		{
-			srand(Client::getInstance()->GetSeed());
-			//Make cheese
-			uint8_t cheeseSize = 250;
-			m_mc.init(250, 250, 250, 20);
-			m_mc.generateData_cheese();
-			//m_mc.initCubes();
-			m_mc.runAllMarchingCubes();
-			m_mc.setScale(2);
-			m_mc.move(float3(3.f, -1.0f, 0.0f));
-
-			m_cheeseInitialised = true;
 		}
 	}
 
@@ -215,19 +188,7 @@ void TestingState::update(double dt)
 void TestingState::draw()
 {
 	m_light.draw();
-
-	//temp - to be removed!
-	for (int i = 0; i < 10; i++)
-	{
-		Light l1;
-		l1.setPosition(float3(float(i*2), -1.0f, 0.0f));
-		l1.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
-		l1.setSpecularColor(float3(1.f, 0.2f, 0.2f));
-		l1.setRadius(10);
-		l1.draw();
-	}
-	
-	
+		
 	// draw cam#1 frustum
 	Camera& camera = Graphics::getInstance()->getCamera(1);
 	float3 corners[DirectX::BoundingFrustum::CORNER_COUNT];
@@ -281,7 +242,6 @@ void TestingState::draw()
 			ImGui::Text(str.c_str());
 	}
 	ImGui::End();
-	m_mc.draw();
 }
 
 void TestingState::drawUI()
@@ -309,46 +269,4 @@ void TestingState::restart()
 {
 }
 
-void TestingState::updateEnemies(double dt)
-{
 
-	std::vector<Enemy>* enemies = Client::getInstance()->GetEnemies();
-
-	for (int i = 0; i < enemies->size(); i++)
-	{
-		enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
-
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			enemies->at(i).pos,
-			enemies->at(i).rot,
-			float3(0.10f),
-			enemies->at(i).color);
-	}
-}
-
-void TestingState::updateMC()
-{
-	std::vector<float3>* explosionPos = Client::getInstance()->GetExplosionPositions();
-
-	bool updated = false;
-	int k = 0;
-	while (explosionPos->size() > 0)
-	{
-		updated = true;
-		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.1f);
-		explosionPos->pop_back();
-
-		k++;
-		if (k > 50)
-		{
-			ErrorLogger::logWarning("Warning! Testing State -> updateMC(), Too many iterations from while loop! Clearing vector.");
-			explosionPos->clear();
-			break;
-		}
-	}
-	if (updated)
-	{
-		m_mc.runQueuedMarchingCubes();
-	}
-}

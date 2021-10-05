@@ -8,8 +8,6 @@
 class NetworkState : public StateItem
 {
 private:
-	Light m_light;
-
 	// UI examples to showcase how they work
 	std::unique_ptr<TextFormat> m_textFormat;
 	std::unique_ptr<Button> m_backButton;
@@ -21,6 +19,8 @@ private:
 	//Marching cube structure
 	MarchingCubeHandler m_mc;
 	bool m_cheeseInitialised = false;
+
+	bool m_netWorking = true;
 
 public:
 	NetworkState();

@@ -22,10 +22,6 @@ private:
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
-	//Marching cube structure
-	MarchingCubeHandler m_mc;
-	bool m_cheeseInitialised = false;
-
 	Octree<DrawableMesh> m_octree;
 
 public:
@@ -38,7 +34,4 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
-
-	void updateEnemies(double dt);
-	void updateMC();
 };

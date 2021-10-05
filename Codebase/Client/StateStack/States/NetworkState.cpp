@@ -34,13 +34,6 @@ void NetworkState::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 
-	// update active camera
-	if (io->keyPressed(DirectX::Keyboard::Keys::Tab))
-	{
-		size_t activeCamera = Graphics::getInstance()->getActiveCameraIndex();
-		activeCamera = !activeCamera;
-		Graphics::getInstance()->setActiveCameraIndex((int)activeCamera);
-	}
 	// update camera movement
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
@@ -77,14 +70,30 @@ void NetworkState::update(double dt)
 		m_cheeseInitialised = true;
 	}
 
+	//Update network client
+	if (IO::get()->keyPressed(DirectX::Keyboard::O))
+	{
+		m_netWorking = !m_netWorking;
+	}
+	if (m_netWorking)
+	{
+		Client* client = Client::getInstance();
+		//TODO FIX MULTITHREADING
+		//ThreadPool::getInstance()->queue([&client] {
+			client->run();
+			//});
+		client->imguiProperties();
+	}
+
+	updateEnemies(dt);
+	updateMC();
+
 	if (m_backButton->checkMouseClick())
 		pop_one(false);
 }
 
 void NetworkState::draw()
 {
-	m_light.draw();
-
 	//temp - to be removed!
 	for (int i = 0; i < 10; i++)
 	{
