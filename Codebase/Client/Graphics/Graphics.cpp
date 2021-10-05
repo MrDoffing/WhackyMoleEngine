@@ -673,7 +673,7 @@ void Graphics::createShaders()
 		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
 	};
 	m_shaderCollection[PipelineStateIdentifier::State_LineBatch].createShaders(
-		L"VertexShader_lines.hlsl", nullptr, L"PixelShader_lines.hlsl", inputLayout_lines,
+		"VertexShader_lines.hlsl", "", "PixelShader_lines.hlsl", inputLayout_lines,
 		2);
 }
 
