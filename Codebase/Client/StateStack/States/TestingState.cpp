@@ -149,7 +149,7 @@ void TestingState::update(double dt)
 	if (m_playButton->checkMouseClick())
 		push<PlayState>();
 
-
+	m_mc.runQueuedMarchingCubes();
 }
 
 void TestingState::draw()
@@ -209,7 +209,7 @@ void TestingState::updateMC()
 	int k = 0;
 	while (explosionPos->size() > 0)
 	{
-		m_mc.destroySphere(explosionPos->at(explosionPos->size()-1), 1);
+		m_mc.destroySphere(explosionPos->at(explosionPos->size()-1), 20);
 		explosionPos->pop_back();
 
 		k++;
