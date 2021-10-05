@@ -29,7 +29,7 @@ public:
 struct ExplosionData
 {
 	float3 pos;
-	float radius;
+	float radius = 0.1f;
 };
 
 struct SnapShot
