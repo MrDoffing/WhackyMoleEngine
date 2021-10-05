@@ -69,7 +69,7 @@ private:
 	Client();
 	~Client();
 
-	std::vector<float3> m_positions;
+	//std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
 
 	//Client tickrate variables
@@ -78,6 +78,8 @@ private:
 	double m_ticktime;
 
 	ClientToServerMessage m_csm;
+
+	std::vector<Enemy> m_enemies;
 
 public:
 	//Public stuff
@@ -93,5 +95,6 @@ public:
 
 	//Gets
 	std::vector<float3> GetPositions() const;
+	std::vector<Enemy> GetEnemies() const;
 	uint32_t GetSeed() const;
 };

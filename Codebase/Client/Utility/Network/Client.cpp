@@ -22,15 +22,36 @@ void Client::handlePackages()
 
 		if (ss.playerData.size() > 0)
 		{
-			m_positions.clear();
-
 			for (int i = 0; i < ss.playerData.size(); i++)
 			{
 				//print positions of all players
 				//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
 
 				if (ss.playerData.at(i).playerId != m_clientId)
-					m_positions.push_back(ss.playerData.at(i).positions);
+				{
+					bool exists = false;
+					for (int j = 0; j < m_enemies.size(); j++)
+					{
+						if (ss.playerData.at(i).playerId == m_enemies.at(j).id)
+						{
+							m_enemies.at(j).pos = ss.playerData.at(i).positions;
+							m_enemies.at(j).dir = ss.playerData.at(i).directions;
+							m_enemies.at(j).rot = ss.playerData.at(i).rotation;
+							exists = true;
+							break;
+						}
+					}
+
+					if (!exists)
+					{
+						Enemy e;
+						e.id = ss.playerData.at(i).playerId;
+						e.pos = ss.playerData.at(i).positions;
+						e.rot = ss.playerData.at(i).rotation;
+						e.dir = ss.playerData.at(i).directions;
+						m_enemies.push_back(e);
+					}
+				}
 			}
 		}
 
@@ -170,6 +191,7 @@ void Client::UpdatePosition()
 	{
 		m_csm.transformChange = true;
 		m_csm.position = Graphics::getInstance()->getCamera(0).getPosition();
+		m_csm.rotation = Graphics::getInstance()->getCamera(0).getRotation();
 	}
 }
 
@@ -318,7 +340,7 @@ void Client::resetClientInfo()
 	m_csm.chatMessage = cm;
 	m_csm.transformChange = false;
 	m_csm.position = float3(0, 0, 0);
-	m_csm.direction = float3(0, 0, 0);
+	m_csm.rotation = float3(0, 0, 0);
 	m_csm.clientId = m_clientId;
 	m_csm.iLobby = m_lobbyId;
 }
@@ -375,7 +397,7 @@ Client::Client()
 	m_csm.chatMessage = cm;
 	m_csm.transformChange = false;
 	m_csm.position = float3(0, 0, 0);
-	m_csm.direction = float3(0, 0, 0);
+	m_csm.rotation = float3(0, 0, 0);
 }
 
 Client::~Client()
@@ -456,7 +478,7 @@ void Client::Tick()
 			m_csm.iLobby = m_lobbyId;
 			m_csm.transformChange = false;
 			m_csm.position = float3(0, 0, 0);
-			m_csm.direction = float3(0, 0, 0);
+			m_csm.rotation = float3(0, 0, 0);
 
 			sendClientToServer(temp);
 		}
@@ -467,6 +489,11 @@ void Client::Tick()
 std::vector<float3> Client::GetPositions() const
 {
 	return m_positions;
+}
+
+std::vector<Enemy> Client::GetEnemies() const
+{
+	return m_enemies;
 }
 
 uint32_t Client::GetSeed() const
