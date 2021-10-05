@@ -3,18 +3,14 @@
 #include "Graphics.h"
 #include "MeshRepository.h"
 
-void DebugModelInstance::_draw(const float4x4& matrix)
+size_t DebugDrawModelBatch::getCapacity() const
 {
-	m_cbuffer_color.updateBuffer();
-	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipeInstance);
+	return m_vbuffer_instancing.size();
 }
 
-DebugModelInstance::DebugModelInstance()
+std::string DebugDrawModelBatch::getMeshName() const
 {
-	m_cbuffer_color.init();
-	m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Model);
-	m_pipeInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipeInstance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+	return name;
 }
 
 bool DebugDrawModelBatch::load(std::string fbxName)
@@ -31,37 +27,47 @@ bool DebugDrawModelBatch::load(std::string fbxName)
 
 void DebugDrawModelBatch::add(float3 position, float3 rotation, float3 scale, float3 color)
 {
-	std::shared_ptr<DebugModelInstance> instance;
+	ModelInstanceBuffer* instanceBuffer = nullptr;
 	// get instance
-	if (drawCalls < instances.size()) 
+	if (drawCalls < m_vbuffer_instancing.size())
 	{
-		instance = instances[drawCalls];
+		// take instance reference
+		instanceBuffer = &m_vbuffer_instancing[drawCalls];
 	}
-	else 
+	else
 	{
 		// create new instance
-		instances.push_back(std::make_shared<DebugModelInstance>());
-		instance = instances.back();
-		mesh->fillPipelineInstance(*instance->m_pipeInstance.get());
+		m_vbuffer_instancing.resize(m_vbuffer_instancing.size() + 1);
+		instanceBuffer = &m_vbuffer_instancing.back();
+		mesh->fillPipelineInstance(*m_pipeInstance_instancing.get());
 	}
 	// increment call count
 	drawCalls++;
 	// set instance
-	instance->setPosition(position);
-	instance->setRotation(rotation);
-	instance->setScale(scale);
-	float4 col(color.x, color.y, color.z, 1);
-	instance->m_cbuffer_color.set(col);
+	Transformation transformation;
+	transformation.setPosition(position);
+	transformation.setRotation(rotation);
+	transformation.setScale(scale);
+	instanceBuffer->worldMatrix = transformation.getMatrix().Transpose();
+	instanceBuffer->invTraWorldMatrix = transformation.getMatrix().Invert(); // double transpose
+	instanceBuffer->color = color;
 }
 
 void DebugDrawModelBatch::draw()
 {
-	// fit to size
-	if (instances.size() != drawCalls)
-		instances.resize(drawCalls);
-	// draw
-	for (size_t iInstance = 0; iInstance < instances.size(); iInstance++)
-		instances[iInstance]->draw();
+	// shrink to fit
+	if (m_vbuffer_instancing.size() != drawCalls)
+		m_vbuffer_instancing.resize(drawCalls);
+
+	// Fill draw instance
+	m_vbuffer_instancing.updateBuffer();
+	m_pipeInstance_instancing->m_vbufferResources.clear();
+	mesh->fillPipelineInstance(*m_pipeInstance_instancing.get());
+	m_pipeInstance_instancing->setVertexBuffer(2, m_vbuffer_instancing);
+	m_pipeInstance_instancing->m_instanceCount = (UINT)drawCalls;
+	m_pipeInstance_instancing->m_startInstanceLocation = 0;
+	// Push draw instance
+	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipeInstance_instancing);
 	// reset calls
 	drawCalls = 0;
 }
@@ -69,6 +75,11 @@ void DebugDrawModelBatch::draw()
 bool DebugDrawModelBatch::operator==(const std::string& str) const
 {
 	return name == str;
+}
+
+size_t DebugDrawLineBatch::getCapacity() const
+{
+	return m_cbuffer_lines.size() / 2;
 }
 
 void DebugDrawLineBatch::add(float3 startPosition, float3 endPosition, float3 color)
@@ -88,12 +99,20 @@ void DebugDrawLineBatch::add(float3 startPosition, float3 endPosition, float3 co
 
 void DebugDrawLineBatch::draw()
 {
+	// shrink to fit
+	if (m_cbuffer_lines.size() != m_lineCount * 2)
+		m_cbuffer_lines.resize(m_lineCount * 2);
+
+	// update resource
 	m_cbuffer_lines.updateBuffer();
 
+	// fill draw instance
 	m_pipeInstance->m_vbufferResources.clear();
 	m_pipeInstance->setVertexBuffer(0, m_cbuffer_lines);
 	m_pipeInstance->setVertexDrawCall((UINT)m_lineCount * 2, 0);
+	// Push draw instance
 	Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipeInstance);
 
-	m_lineCount = 0; // reset
+	// Reset
+	m_lineCount = 0;
 }

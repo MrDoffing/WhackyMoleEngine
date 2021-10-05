@@ -242,13 +242,13 @@ HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, 
 
 bool IndexBuffer::createBuffer()
 {
-	size_t size = std::vector<UINT>::size();
-	m_bufferElementCount = size;
+	size_t capacity = std::vector<UINT>::capacity();
+	m_bufferElementCapacity = capacity;
 
 	Microsoft::WRL::ComPtr<ID3D11Buffer>::Reset();
-	if (size > 0)
+	if (capacity > 0)
 	{
-		return CreateIndexBuffer(*this, m_buffUsage, std::vector<UINT>::data(), size);
+		return CreateIndexBuffer(*this, m_buffUsage, std::vector<UINT>::data(), capacity);
 	}
 	return true;
 }
@@ -259,9 +259,9 @@ bool IndexBuffer::init(D3D11_USAGE usage)
 	return createBuffer();
 }
 
-size_t IndexBuffer::getBufferElementCount() const
+size_t IndexBuffer::getBufferElementCapacity() const
 {
-	return m_bufferElementCount;
+	return m_bufferElementCapacity;
 }
 
 DXGI_FORMAT IndexBuffer::getFormat() const
@@ -271,18 +271,17 @@ DXGI_FORMAT IndexBuffer::getFormat() const
 
 void IndexBuffer::updateBuffer()
 {
-	if (m_buffUsage == D3D11_USAGE_IMMUTABLE)
-		createBuffer();
-	else
+	if (m_buffUsage == D3D11_USAGE_IMMUTABLE ||
+		Microsoft::WRL::ComPtr<ID3D11Buffer>::Get() == nullptr ||
+		std::vector<UINT>::capacity() != m_bufferElementCapacity)
 	{
-		if (std::vector<UINT>::size() != m_bufferElementCount)
-			createBuffer();
-		else if (m_bufferElementCount != 0)
-		{
-			s_DCMutex.lock();
-			GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<UINT>::data(), 0, 0);
-			s_DCMutex.unlock();
-		}
+		createBuffer();
+	}
+	else if (m_bufferElementCapacity != 0)
+	{
+		s_DCMutex.lock();
+		GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<UINT>::data(), 0, 0);
+		s_DCMutex.unlock();
 	}
 }
 
