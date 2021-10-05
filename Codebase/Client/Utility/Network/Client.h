@@ -95,6 +95,6 @@ public:
 	void imguiProperties();
 
 	//Gets
-	std::vector<Enemy> GetEnemies() const;
+	std::vector<Enemy>* GetEnemies();
 	uint32_t GetSeed() const;
 };

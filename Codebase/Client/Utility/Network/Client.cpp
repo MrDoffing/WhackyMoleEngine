@@ -492,9 +492,9 @@ void Client::Tick()
 
 }
 
-std::vector<Enemy> Client::GetEnemies() const
+std::vector<Enemy>* Client::GetEnemies()
 {
-	return m_enemies;
+	return &m_enemies;
 }
 
 uint32_t Client::GetSeed() const

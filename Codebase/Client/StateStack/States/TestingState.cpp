@@ -186,16 +186,16 @@ void TestingState::restart()
 void TestingState::updateEnemies(double dt)
 {
 
-	std::vector<Enemy> enemies = Client::getInstance()->GetEnemies();
+	std::vector<Enemy>* enemies = Client::getInstance()->GetEnemies();
 
-	for (int i = 0; i < enemies.size(); i++)
+	for (int i = 0; i < enemies->size(); i++)
 	{
-		enemies.at(i).pos += enemies.at(i).dir * 60 * dt;
+		enemies->at(i).pos += enemies->at(i).dir * 60 * dt;
 
 		Graphics::getInstance()->quickDraw_model(
 			"sphere.fbx",
-			enemies.at(i).pos,
-			enemies.at(i).rot,
+			enemies->at(i).pos,
+			enemies->at(i).rot,
 			float3(0.25f),
 			float3(1, 0, 0));
 	}
