@@ -34,7 +34,7 @@ void UIComponent::createGridSystem()
 	}
 
 	// Create the values matched to thier float position
-	for (float i = 0.0f; i < m_gridBlockAmount; i++)
+	for (float i = 0.0f; i < m_gridBlockAmount + 1.0f; i++)
 	{
 		m_gridSystemMapX.insert(std::pair<GRID_X, float>(static_cast<GRID_X>(i), i * this->m_xUnitSize));
 		m_gridSystemMapY.insert(std::pair<GRID_Y, float>(static_cast<GRID_Y>(i), i * this->m_yUnitSize));
@@ -92,7 +92,7 @@ UIComponent::UIComponent() noexcept
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
 
-	this->m_gridBlockAmount = 20.0f;
+	this->m_gridBlockAmount = 21.0f;
 
 	this->m_screenSize = calculateScreenCategory();
 	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
