@@ -40,6 +40,5 @@ public:
 
 	void updateEnemies(double dt);
 	void updateMC();
-	void editMC(float3 pos, float radius);
 };
 

@@ -72,6 +72,7 @@ struct Enemy
 	float3 pos;
 	float3 rot;
 	float3 dir;
+	float3 color;
 };
 
 // ------------ Operators -----------------------

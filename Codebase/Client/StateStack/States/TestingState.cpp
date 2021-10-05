@@ -198,7 +198,7 @@ void TestingState::updateEnemies(double dt)
 			enemies.at(i).pos,
 			enemies.at(i).rot,
 			float3(0.10f),
-			float3(1, 0, 0));
+			enemies.at(i).color);
 	}
 }
 
@@ -214,11 +214,10 @@ void TestingState::updateMC()
 
 		k++;
 		if (k > 50)
+		{
+			ErrorLogger::logWarning("Warning! Testing State -> updateMC(), Too many iterations from while loop! Clearing vector.");
+			explosionPos->clear();
 			break;
+		}
 	}
-}
-
-void TestingState::editMC(float3 pos, float radius)
-{
-	m_mc.destroySphere(pos, radius);
 }
