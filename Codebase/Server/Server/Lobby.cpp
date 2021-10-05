@@ -22,7 +22,7 @@ void Lobby::handlePackages()
 
 		csm = m_csms.front();
 
-		GetPlayer(csm.clientId)->SetColor(csm.color);
+		//GetPlayer(csm.clientId)->SetColor(csm.color);
 
 		//Check for change in player transform
 		if (csm.transformChange)
@@ -60,6 +60,11 @@ void Lobby::handlePackages()
 			{
 				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
 				GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
+			}
+			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
+			{
+				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
+				GetPlayer(csm.clientId)->SetColor(tempStr.substr(9, tempStr.size()));
 			}
 		}
 

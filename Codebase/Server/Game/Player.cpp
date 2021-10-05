@@ -19,6 +19,7 @@ Player::Player()
 	m_clientId = 0;
 	m_name = "NO NAME";
 	m_ready = false;
+	m_color = float3(1, 0, 0);
 }
 
 Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
@@ -95,9 +96,16 @@ void Player::SetRot(float3 rot)
 	m_rot = rot;
 }
 
-void Player::SetColor(float3 c)
+void Player::SetColor(std::string c)
 {
-	m_color = c;
+	if (c.size() == 6)
+	{
+		float r = std::stof(c.substr(0, 1)) / 100;
+		float g = std::stof(c.substr(2, 3)) / 100;
+		float b = std::stof(c.substr(4, 5)) / 100;
+
+		m_color = float3(r, g, b);
+	}
 }
 
 float3 Player::GetColor() const

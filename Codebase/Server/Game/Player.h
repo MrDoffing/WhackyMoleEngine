@@ -55,7 +55,7 @@ public:
 	void SetPos(float3 pos);
 	void SetRot(float3 rot);
 
-	void SetColor(float3 c);
+	void SetColor(std::string color);
 	float3 GetColor() const;
 
 	void setPing(double ping);
