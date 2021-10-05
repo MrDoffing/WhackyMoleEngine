@@ -494,7 +494,7 @@ void Client::Tick()
 			{
 				m_csm.terrainChange = true;
 				m_csm.ed.radius = 1;
-				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward();
+				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
 				std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
 

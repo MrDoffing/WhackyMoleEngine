@@ -197,7 +197,7 @@ void TestingState::updateEnemies(double dt)
 			"sphere.fbx",
 			enemies.at(i).pos,
 			enemies.at(i).rot,
-			float3(0.25f),
+			float3(0.10f),
 			float3(1, 0, 0));
 	}
 }
