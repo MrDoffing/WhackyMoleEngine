@@ -21,7 +21,7 @@ Scene::Scene()
 
 	int size = 130;
 	float scale = 20.f;
-	float nrOfPlayers = 8;
+	int nrOfPlayers = 8;
 	unsigned int seed = rand();
 	m_mc.init(size, size, size, scale);
 	m_mc.generateData_testCave(nrOfPlayers, seed);
