@@ -7,6 +7,7 @@
 #include "Dynamite.h"
 #include "Light.h"
 #include "../PlayerClient/PlayerClient.h"
+#include "../Physics/Physics.h"
 
 class Scene
 {
@@ -15,6 +16,8 @@ public:
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
 	
+	Physics m_physics;
+
 	std::shared_ptr<Dynamite> m_heldDynamite;
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 
@@ -81,5 +84,8 @@ public:
 	void init();
 
 	Scene();
+	~Scene();
+
+	
 };
 

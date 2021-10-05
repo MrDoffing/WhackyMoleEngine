@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Scene.h"
 #include <ThreadPool\ThreadPool.h>
+
+
 void Scene::reset()
 {
 }
@@ -20,6 +22,12 @@ Scene::Scene()
 	//m_player.load("sphere.fbx");
 
 	m_heldDynamite = nullptr;
+
+	m_physics.initiatePhysX();
+	m_physics.addDynamicActor();
+	m_physics.addStaticActor();
+
+
 
 	int size = 250;
 	m_mc.generateData_testCave(size, size, size);
@@ -45,4 +53,9 @@ Scene::Scene()
 	m_slicer.m_object.setScale(0.13f);
 	m_slicer.m_object.rotateX(-3.14f/2*1.3f);
 	m_slicer.m_object.rotateY(3.14f/4.f);
+}
+
+Scene::~Scene()
+{
+
 }

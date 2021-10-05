@@ -6,6 +6,7 @@
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
+	m_scene.m_physics.update(dt);
 
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
 	{
