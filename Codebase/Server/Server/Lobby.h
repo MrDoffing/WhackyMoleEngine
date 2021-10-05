@@ -39,6 +39,9 @@ private:
 	double m_nextTick = 0.0;
 	double m_ticktime;
 
+	//Mutex for pushing back messages
+	std::mutex m_receiverMutex;
+
 	//Handle packages
 	void handlePackages();
 

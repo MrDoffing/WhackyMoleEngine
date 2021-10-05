@@ -360,7 +360,9 @@ void Server::receiveMessage(Client client)
 
 			if (csm.iLobby == UINT8_MAX)
 			{
+				m_receiveMutex.lock();
 				m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
+				m_receiveMutex.unlock();
 			}
 			else
 			{

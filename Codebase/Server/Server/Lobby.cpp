@@ -232,7 +232,9 @@ void Lobby::receiveMessages()
 
 void Lobby::pushBackPacket(ClientToServerMessage csm)
 {
+	m_receiverMutex.lock();
 	m_csms.push_back(csm);
+	m_receiverMutex.unlock();
 }
 
 void Lobby::run()

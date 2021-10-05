@@ -43,6 +43,7 @@ private:
 
 	//Thread that only works with receiving packages
 	std::thread receiverThread;
+	std::mutex m_receiveMutex;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
