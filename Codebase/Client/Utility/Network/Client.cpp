@@ -2,6 +2,7 @@
 #include "Client.h"
 #include "ErrorLogger.h"
 #include "Graphics.h"
+#include "Controls.h"
 
 Client Client::m_this;
 
@@ -85,7 +86,14 @@ void Client::handlePackages()
 
 		if (ss.explosionData.size() > 0)
 		{
-			//Loop through and edit terrain.
+			for (int i = 0; i < ss.explosionData.size(); i++)
+			{
+				float3 explosionPosition = ss.explosionData.at(i).pos;
+				float explosionRadius = ss.explosionData.at(i).radius;
+				
+				//Edit terrain with given variables
+				std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
+			}
 		}
 
 
@@ -487,6 +495,14 @@ void Client::Tick()
 			m_csm.transformChange = false;
 			m_csm.position = float3(0, 0, 0);
 			m_csm.rotation = float3(0, 0, 0);
+
+			if (Controls::getInstance()->controlPressed(Controls::ControlFunction::INTERACT))
+			{
+				m_csm.terrainChange = true;
+				m_csm.ed.radius = 1;
+				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward();
+				std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+			}
 
 			sendClientToServer(temp);
 		}
