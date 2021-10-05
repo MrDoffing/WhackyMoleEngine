@@ -5,10 +5,10 @@
 
 Graphics Graphics::m_this;
 
-void Graphics::pushQuickList()
+void Graphics::pushDebugModelListToCallStack()
 {
-	for (size_t iBatch = 0; iBatch < m_quickDrawBatches.size(); iBatch++)
-		m_quickDrawBatches[iBatch]->draw();
+	for (size_t iBatch = 0; iBatch < m_debugDrawModelBatches.size(); iBatch++)
+		m_debugDrawModelBatches[iBatch]->draw();
 }
 
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
@@ -425,6 +425,7 @@ void Graphics::resize(UINT width, UINT height)
 	m_2DrenderTarget.Reset();
 	m_pSurface.Reset();
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
+	clearPipelineStates();
 
 	// 2. Resize the existing swapchain
 	DXGI_SWAP_CHAIN_DESC sc_desc;
@@ -636,35 +637,24 @@ void Graphics::createShaders()
 		L"VertexShader_Model.hlsl", nullptr, L"PixelShader_Model.hlsl", inputLayout_Model,
 		5);
 
-	/* EXAMPLE ON ADDING SHADERS */
-	//D3D11_INPUT_ELEMENT_DESC inputLayout_vertex[] = {
-	//	{
-	//		"Position",					 // "semantic" name in shader
-	//		0,							 // "semantic" index (not used)
-	//		DXGI_FORMAT_R32G32B32_FLOAT, // size of ONE element (3 floats)
-	//		0,							 // input slot
-	//		0,							 // offset of first element
-	//		D3D11_INPUT_PER_VERTEX_DATA, // specify data PER vertex
-	//		0							 // used for INSTANCING (ignore)
-	//	},
-	//	{ "TexCoordinate", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-	//	{ "Normal", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 20, D3D11_INPUT_PER_VERTEX_DATA, 0 }
-	//};
-
-	//// Model Material
-	//m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
-	//	L"VertexShader_model_onlyMesh.hlsl", nullptr, L"PixelShader_model.hlsl", inputLayout_vertex,
-	//	3);
-	//// General Vertex Shadow
-	//m_shaderCollection[PipelineStateIdentifier::State_Shadow].createShaders(
-	//	L"VertexShader_shadow.hlsl", nullptr, nullptr, inputLayout_vertex, 3);
+	// Line 
+	D3D11_INPUT_ELEMENT_DESC inputLayout_lines[] = {
+		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+	m_shaderCollection[PipelineStateIdentifier::State_LineBatch].createShaders(
+		L"VertexShader_lines.hlsl", nullptr, L"PixelShader_lines.hlsl", inputLayout_lines,
+		2);
 }
 
 void Graphics::updatePipelineStates()
 {
 	// reset states
+	clearPipelineStates();
+
+	// set shaders
 	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
-		m_pipelineStates[i] = PipelineState();
+		m_pipelineStates[i].setShader(m_shaderCollection[i]);
 
 	PipelineStateIdentifier id;
 	PipelineState* state = nullptr;
@@ -724,7 +714,6 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->clearRenderTargetViews();
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
@@ -746,48 +735,48 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
-
-	//// Model Material
-	//id = PipelineStateIdentifier::State_Model;
-	//state = &m_pipelineStates[id];
-	//{
-	//	// Render View
-	//	state->setRenderTargetView(Graphics::getInstance()->getRenderTargetView());
-	//	// Depth View
-	//	state->setDepthStencilView(Graphics::getInstance()->getDepthStencilView());
-	//	// Viewport
-	//	state->setViewport(Graphics::getInstance()->getDefaultViewport());
-	//	// States
-	//	state->m_blendStateResource.blendState = m_commonStates->Opaque();
-	//	state->m_rasterizerState = m_commonStates->CullCounterClockwise();
-	//	state->m_depthState = m_commonStates->DepthDefault();
-	//	// Setup shadows
-	//	Graphics::getInstance()->getShadowMapper()->bind_shadowRendering(*state);
-	//	// Camera
-	//	SceneManager::getScene()->m_camera.bind(*state);
-	//	// Light
-	//	SceneManager::getScene()->m_skyBox.bind(*state);
-	//	// Shader
-	//	state->setShader(m_shaderCollection[id]);
-	//	// Topology
-	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	//}
-	//// Model Shadow
-	//id = PipelineStateIdentifier::State_Shadow;
-	//state = &m_pipelineStates[id];
-	//{
-	//	// Shadow setup (Viewport & DepthView & Constant Buffer)
-	//	Renderer::getInstance()->getShadowMapper()->bind_depthRendering(*state);
-	//	// Shader
-	//	state->setShader(m_shaderCollection[id]);
-	//	// Topology
-	//	state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	//}
+	// LineBatch State
+	id = PipelineStateIdentifier::State_LineBatch;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_commonStates->DepthDefault();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
 }
 
-void Graphics::setActiveCamera(size_t idx)
+void Graphics::clearPipelineStates()
 {
-	m_activeCamera = (int)idx;
+	// reset states
+	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
+		m_pipelineStates[i] = PipelineState();
+}
+
+void Graphics::setActiveCameraIndex(size_t idx)
+{
+	if (m_activeCamera != idx) 
+	{
+		m_activeCamera = (int)idx;
+		m_updatePipelineStates = true; // switch to new camera
+	}
+}
+
+size_t Graphics::getActiveCameraIndex() const
+{
+	return m_activeCamera;
 }
 
 void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance)
@@ -822,6 +811,16 @@ void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> 
 	}
 }
 
+void Graphics::pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanceBase> instance)
+{
+	instance->m_draw = true;
+	if (!instance->m_bound)
+	{
+		instance->m_bound = true;
+		m_pipelineInstances[RenderingSection::PostDeferredRendering].push_back(instance);
+	}
+}
+
 void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
 {
 	light->m_draw = true;
@@ -832,39 +831,92 @@ void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
 	}
 }
 
-bool Graphics::quickDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color)
+bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color)
 {
 	// find
 	int idx = -1;
-	for (int i = 0; i < m_quickDrawBatches.size(); i++)
+	for (int i = 0; i < m_debugDrawModelBatches.size(); i++)
 	{
-		if (*m_quickDrawBatches[i] == fbxName) 
+		if (*m_debugDrawModelBatches[i] == fbxName)
 		{
 			idx = i;
 			break;
 		}
 	}
 	// create batch if wasnt found
-	if (idx == -1) 
+	if (idx == -1)
 	{
-		std::shared_ptr<QuickDrawBatch> batch = std::make_shared<QuickDrawBatch>();
+		std::shared_ptr<DebugDrawModelBatch> batch = std::make_shared<DebugDrawModelBatch>();
 		if (!batch->load(fbxName))
 			return false; // failed to find mesh
-		m_quickDrawBatches.push_back(batch);
-		idx = (int)m_quickDrawBatches.size() - 1;
+		m_debugDrawModelBatches.push_back(batch);
+		idx = (int)m_debugDrawModelBatches.size() - 1;
 	}
 	// add instance
-	std::shared_ptr<QuickDrawBatch>& batch = m_quickDrawBatches[idx];
+	std::shared_ptr<DebugDrawModelBatch>& batch = m_debugDrawModelBatches[idx];
 	batch->add(position, rotation, scale, color);
 
 	return false;
 }
 
+void Graphics::debugDraw_line(float3 startPosition, float3 endPosition, float3 color)
+{
+	m_debugDrawLineBatch.add(startPosition, endPosition, color);
+}
+
+void Graphics::debugDraw_boundingBox(const DirectX::BoundingBox& bb, float3 color)
+{
+	float3 corners[DirectX::BoundingBox::CORNER_COUNT];
+	bb.GetCorners(corners);
+	// front
+	Graphics::getInstance()->debugDraw_line(corners[0], corners[1], color);
+	Graphics::getInstance()->debugDraw_line(corners[1], corners[2], color);
+	Graphics::getInstance()->debugDraw_line(corners[2], corners[3], color);
+	Graphics::getInstance()->debugDraw_line(corners[3], corners[0], color);
+	//back															
+	Graphics::getInstance()->debugDraw_line(corners[4], corners[5], color);
+	Graphics::getInstance()->debugDraw_line(corners[5], corners[6], color);
+	Graphics::getInstance()->debugDraw_line(corners[6], corners[7], color);
+	Graphics::getInstance()->debugDraw_line(corners[7], corners[4], color);
+	//edges															
+	Graphics::getInstance()->debugDraw_line(corners[0], corners[4], color);
+	Graphics::getInstance()->debugDraw_line(corners[1], corners[5], color);
+	Graphics::getInstance()->debugDraw_line(corners[2], corners[6], color);
+	Graphics::getInstance()->debugDraw_line(corners[3], corners[7], color);
+}
+
+void Graphics::debugDraw_frustum(const DirectX::BoundingFrustum& bf, float3 color)
+{
+	float3 corners[DirectX::BoundingFrustum::CORNER_COUNT];
+	bf.GetCorners(corners);
+	// spheres
+	for (size_t i = 0; i < DirectX::BoundingFrustum::CORNER_COUNT; i++)
+		Graphics::getInstance()->debugDraw_model("sphere.fbx", corners[i], float3(), float3(0.1f), color);
+	// front
+	Graphics::getInstance()->debugDraw_line(corners[0], corners[1], color);
+	Graphics::getInstance()->debugDraw_line(corners[1], corners[2], color);
+	Graphics::getInstance()->debugDraw_line(corners[2], corners[3], color);
+	Graphics::getInstance()->debugDraw_line(corners[3], corners[0], color);
+	//back															
+	Graphics::getInstance()->debugDraw_line(corners[4], corners[5], color);
+	Graphics::getInstance()->debugDraw_line(corners[5], corners[6], color);
+	Graphics::getInstance()->debugDraw_line(corners[6], corners[7], color);
+	Graphics::getInstance()->debugDraw_line(corners[7], corners[4], color);
+	//edges															
+	Graphics::getInstance()->debugDraw_line(corners[0], corners[4], color);
+	Graphics::getInstance()->debugDraw_line(corners[1], corners[5], color);
+	Graphics::getInstance()->debugDraw_line(corners[2], corners[6], color);
+	Graphics::getInstance()->debugDraw_line(corners[3], corners[7], color);
+}
+
 void Graphics::drawPipelineStates()
 {
-	// Update Quick List
-	Profiler::start("QuickDrawList");
-	pushQuickList();
+	// Update Debug List
+	Profiler::start("DebugDrawList (Models)");
+	pushDebugModelListToCallStack();
+	Profiler::stop();
+	Profiler::start("DebugDrawList (Lines)");
+	m_debugDrawLineBatch.draw();
 	Profiler::stop();
 
 	// update active camera buffer
@@ -909,15 +961,23 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	Profiler::stop();
 
-	/* --- SECONDS DEFERRED STEP --- */
-	Profiler::start("Deferred 2nd Step");
-	if (m_renderingOverview == -1)
+	// Render
+	if (m_renderingOverview != -1)
+		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]); // render one of the deferred views
+	else 
+	{
+		/* --- SECONDS DEFERRED STEP --- */
+		Profiler::start("Deferred 2nd Step");
 		drawDeferredStepTwo();
-	else
-		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]);
-	Profiler::stop();
-	/* --- POST PROCESSING --- */
-	// ...
+		Profiler::stop();
+		// Bind and Call (Post Deferred)
+		Profiler::start("Draw Post");
+		drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
+		Profiler::stop();
+
+		/* --- POST PROCESSING --- */
+		// ...
+	}
 }
 
 void Graphics::createResources()
@@ -957,9 +1017,11 @@ void Graphics::createResources()
 	m_cbuffer_ambient.init();
 
 	// setup camera
-	m_cameras[0].setProjection(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.001f, 100);
-	for (size_t i = 0; i < CAMERA_COUNT; i++)
+	for (size_t i = 0; i < CAMERA_COUNT; i++) 
+	{
+		m_cameras[i].setProjection(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.001f, 100);
 		m_cameras[i].init(); // create buffers
+	}
 }
 
 std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
@@ -1135,4 +1197,9 @@ std::string Graphics::toString(DeferredResource dr)
 Camera& Graphics::getCamera(size_t idx)
 {
 	return m_cameras[idx];
+}
+
+Camera& Graphics::getActiveCamera()
+{
+	return m_cameras[m_activeCamera];
 }

@@ -164,6 +164,29 @@ void PipelineState::setRasterizerState(
 	m_rasterizerState = rasterizerState;
 }
 
+void PipelineState::reset()
+{
+	m_renderTargetViews.clear();
+	m_depthStencilView.Reset();
+	m_viewport = D3D11_VIEWPORT();
+	for (size_t i = 0; i < PipelineStage::NrOfStages; i++)
+	{
+		m_samplers->clear();
+		m_cbuffers->clear();
+		m_SRVs->clear();
+	}
+	m_primitiveTopology = D3D_PRIMITIVE_TOPOLOGY::D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST; // Standard
+	m_blendStateResource.reset();
+	m_depthState.Reset();
+	m_rasterizerState.Reset();
+	m_inputLayout.Reset();
+	m_shader_vertex.Reset();
+	m_shader_hull.Reset();
+	m_shader_domain.Reset();
+	m_shader_geometry.Reset();
+	m_shader_pixel.Reset();
+}
+
 void PipelineState::bind()
 {
 	auto deviceContext = GetDeviceContext();

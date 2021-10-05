@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Camera.h"
 #include "ErrorLogger.h"
+#include "Graphics.h"
 
 float4x4 Camera::getViewMatrix() const
 {
@@ -15,6 +16,14 @@ float4x4 Camera::getProjectionMatrix() const
 float4x4 Camera::getPerspectiveMatrix() const
 {
 	return getViewMatrix() * getProjectionMatrix();
+}
+
+DirectX::BoundingFrustum Camera::getBoundingFrustum() const
+{
+	float height = tan(m_properties.m_fieldOfView / 2.f);
+	float width = height * m_properties.m_aspectRatio;
+	DirectX::BoundingFrustum bf (getPosition(), ToQuaternion(getRotation()), width, -width, height, -height, m_properties.m_farPlane, m_properties.m_nearPlane);
+	return bf;
 }
 
 Microsoft::WRL::ComPtr<ID3D11Buffer> Camera::getConstantBuffer_CameraMatrices()

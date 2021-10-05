@@ -33,6 +33,9 @@ private:
 	float4x4 getPerspectiveMatrix() const;
 
 public:
+	DirectX::BoundingFrustum getBoundingFrustum() const;
+	float3 getMousePickVector(float2 screenCoords) const;
+
 	/* Get constant buffer containing view and projection matrices */
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getConstantBuffer_CameraMatrices();
 	/* Get constant buffer containing camera position, forward, up and right vectors */

@@ -4,7 +4,9 @@
 
 bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
-	return loadFbx(mesh, "ImporterDefault", filepath);
+	bool success = loadFbx(mesh, "ImporterDefault", filepath);
+	mesh.setupBoundingBox();
+	return success;
 }
 
 bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string filepath)
