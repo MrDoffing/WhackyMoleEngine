@@ -14,10 +14,10 @@
 | D | Pitch down	                |				| I | Represents a straightline							  |
 |---|-------------------------------|				----------------------------------------------------------
 | O | Increase the angle	        |
-|---|-------------------------------|
+|---|-------------------------------|				Own added macros
 | A | Decrease the angle	        |
-|---|-------------------------------|
-| B | Step increase		            |
+|---|-------------------------------|				J | general travel
+| B | Step increase		            |				K | branching
 |---|-------------------------------|
 | S | Step decrease		            |
 |---|-------------------------------|
@@ -44,12 +44,61 @@ L_System::~L_System()
 
 void L_System::createBasicRuleSet()
 {
+	// Several variations of the macros
+	std::string C[] =
+	{
+		"RFRF", "LFLF","RFRFRFRF", "LFLFLFLF", "LUFLFLD", "LDFLFLU", "RUFRFRD", "RDFRFRU",
+	};
+	std::string H[] =
+	{
+		"UFFFD", "UUFFDD", "UUUFDDD", "UUUFFFDDD", 
+	};
+	std::string Q[] =
+	{
+		"O[RFLFF][LFRFF]AFFF", "[ORA[LLFFF]F[LLFFF]F[LLFFF]F[LLFFF]F]L", "[C][C]F[CC]F[C]F", 
+	};
+	std::string T[] =
+	{
+		"UUU[LFDFRRDFLD]RFDFLLDFRD"
+	};
+	std::string I[] =
+	{
+		"F", "FF", "FFF", "SFFFFFFFB", "[FFFFFFFFF]UUUUBF[DDDDFFFFFFFF]FSDDDDFFFFFFFFF"
+	};
+
+	std::string J[] =
+	{
+		"IC", "CC", "H", "T", "TC"
+	};
+	std::string K[] =
+	{
+		"QQQ[JJJJK][LLLDJJJK]RRRRUJJJK", "QQ[JJJJK]RRRRDJJUJK", "QQ[JJJK]UJJDJK"
+	};
+
+	std::vector<std::string> vec;
 	std::vector<Rule> ruleSet;
-	ruleSet.push_back(Rule('C', "RFRF"));
-	ruleSet.push_back(Rule('H', "UUFDD"));
-	ruleSet.push_back(Rule('Q', "O[RFLFF][LFRFF]AFFF"));
-	ruleSet.push_back(Rule('T', "[UUUFDFDFD]DDDFUFUFU"));
-	ruleSet.push_back(Rule('I', "FFF"));
+
+	vec.assign(C, C + sizeof(C) / sizeof(*C));
+	ruleSet.push_back(Rule('C', vec));
+
+	vec.assign(H, H + sizeof(H) / sizeof(*H));
+	ruleSet.push_back(Rule('H', vec));
+
+	vec.assign(Q, Q + sizeof(Q) / sizeof(*Q));
+	ruleSet.push_back(Rule('Q', vec));
+
+	vec.assign(T, T + sizeof(T) / sizeof(*T));
+	ruleSet.push_back(Rule('T', vec));
+
+	vec.assign(I, I + sizeof(I) / sizeof(*I));
+	ruleSet.push_back(Rule('I', vec));
+
+	vec.assign(J, J + sizeof(J) / sizeof(*J));
+	ruleSet.push_back(Rule('J', vec));
+
+	vec.assign(K, K + sizeof(K) / sizeof(*K));
+	ruleSet.push_back(Rule('K', vec));
+
 
 	m_ruleSet.insert(m_ruleSet.end(), ruleSet.begin(), ruleSet.end());
 }
@@ -92,7 +141,7 @@ void L_System::runIteration(int iterations)
 				{
 					if (*iter == m_ruleSet[iRule].a)
 					{
-						next.append(m_ruleSet[iRule].b);
+						next.append(m_ruleSet[iRule].getB());
 						break;
 					}
 				}
@@ -101,4 +150,11 @@ void L_System::runIteration(int iterations)
 		m_sentence = next;
 		m_generation++;
 	}
+}
+
+std::string L_System::runSentence(std::string axiom, int iterations)
+{
+	setSentence(axiom);
+	runIteration(iterations);
+	return m_sentence;
 }

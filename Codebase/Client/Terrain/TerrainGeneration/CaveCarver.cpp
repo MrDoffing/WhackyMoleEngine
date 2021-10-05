@@ -31,19 +31,22 @@
 
 void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 dir)
 {
+	if (dir.LengthSquared() == 0)
+		dir = float3(1, 0, 0);
+
 	struct Turtle
 	{
 		Transformation transform;
-		float speed = 0.05f;
+		float speed = 0.4f;
 		float angle = 0.5f;
-		float radius = 20.f;	// how large the ball will be later
+		float radius = 0.4f;	// how large the ball will be later
 	} turtle;
 
 	turtle.transform.setPosition(startPos);
 	turtle.transform.lookTo(dir);
 
 	float angleIncrement = 3.14f * 0.1f;
-	float speedIncrement = 0.5f;
+	float speedIncrement = 0.1f;
 
 	std::vector<Turtle> turtleStack;
 
@@ -55,7 +58,7 @@ void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 
 		{
 		case 'F':
 			turtle.transform.move(turtle.transform.getForward() * turtle.speed);
-			m_structurePoints.push_back(StructurePoint(turtle.transform.getPosition(), turtle.radius));
+			m_structurePoints.push_back(StructurePoint(turtle.transform.getPosition(), turtle.speed));
 			break;
 		case 'R':
 			turtle.transform.rotateY(turtle.angle);
@@ -104,9 +107,130 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 {
 	std::vector<StructurePoint>::iterator iter;
 	std::vector<StructurePoint>::iterator end;
-	for (iter = m_structurePoints.begin(), end = m_structurePoints.end(); iter != end; iter++)
+	const TERRAINDATATYPE damage = 180;
+
+
+	float minX = 1000.f, maxX = 0.f, minY = 1000.f, maxY = 0.f, minZ = 1000.f, maxZ = 0.f;
+	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 	{
-		mc.destroySphere(iter->pos, iter->radius);
+		minX = min(minX, m_structurePoints[i].pos.x);
+		maxX = max(maxX, m_structurePoints[i].pos.x);
+		minY = min(minY, m_structurePoints[i].pos.y);
+		maxY = max(maxY, m_structurePoints[i].pos.y);
+		minZ = min(minZ, m_structurePoints[i].pos.z);
+		maxZ = max(maxZ, m_structurePoints[i].pos.z);
 	}
 
+	// scale all structure points' positions to not be close or outside terrain edges 
+	
+	float3 target = mc.getScale() * 0.05f;
+	float3 targetMax = mc.getScale() * 0.95f;
+	float3 offsetToZero = -float3(minX, minY, minZ);
+
+	// if out of bounds X | Really wish I knew a nicer way to structure this part
+	if (minX < target.x || maxX > targetMax.x)
+	{
+		if (maxX - minX > targetMax.x - target.x) // needs rescaling
+		{
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				// move min to origo
+				m_structurePoints[i].pos.x += offsetToZero.x;
+
+				// rescale
+				m_structurePoints[i].pos.x *= (targetMax.x - target.x) / (maxX - minX);
+
+				// move min to target
+				m_structurePoints[i].pos.x += target.x;
+			}
+		}
+		else // just move to target boundry
+		{
+			float offset;
+			if (minX < target.x)
+				offset = target.x - minX;
+			else
+				offset = targetMax.x - maxX;
+			
+			// move min to new targetMin
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				m_structurePoints[i].pos.x += offset;
+			}
+		}
+	}
+
+	// if out of bounds Y
+	if (minY < target.y || maxY > targetMax.y)
+	{
+		if (maxY - minY > targetMax.y - target.y) // needs rescaling
+		{
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				// move min to origo
+				m_structurePoints[i].pos.y += offsetToZero.y;
+
+				// rescale
+				m_structurePoints[i].pos.y *= (targetMax.y - target.y) / (maxY - minY);
+
+				// move min to target
+				m_structurePoints[i].pos.y += target.y;
+			}
+		}
+		else // just move to target boundry
+		{
+			float offset;
+			if (minY < target.y)
+				offset = target.y - minY;
+			else
+				offset = targetMax.y - maxY;
+
+			// move min to new targetMin
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				m_structurePoints[i].pos.y += offset;
+			}
+		}
+	}
+
+	// if out of bounds Z
+	if (minZ < target.z || maxZ > targetMax.z)
+	{
+		if (maxZ - minZ > targetMax.z - target.z) // needs rescaling
+		{
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				// move min to origo
+				m_structurePoints[i].pos.z += offsetToZero.z;
+
+				// rescale
+				m_structurePoints[i].pos.z *= (targetMax.z - target.z) / (maxZ - minZ);
+
+				// move min to target
+				m_structurePoints[i].pos.z += target.z;
+			}
+		}
+		else // just move to target boundry
+		{
+			float offset;
+			if (minZ < target.z)
+				offset = target.z - minZ;
+			else
+				offset = targetMax.z - maxZ;
+
+			// move min to new targetMin
+			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+			{
+				m_structurePoints[i].pos.z += offset;
+			}
+		}
+	}
+
+	// finaly, carve out terrain
+	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
+	{
+		mc.damageSphere(m_structurePoints[i].pos, m_structurePoints[i].radius, damage);
+	}
+
+	m_structurePoints.clear();
 }
