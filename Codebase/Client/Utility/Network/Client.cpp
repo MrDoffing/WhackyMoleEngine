@@ -66,6 +66,7 @@ void Client::handlePackages()
 							m_enemies.at(j).pos = ss.playerData.at(i).positions;
 							m_enemies.at(j).dir = ss.playerData.at(i).directions;
 							m_enemies.at(j).rot = ss.playerData.at(i).rotation;
+							m_enemies.at(j).color = ss.playerData.at(i).color;
 							exists = true;
 							break;
 						}
