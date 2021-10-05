@@ -103,8 +103,10 @@ void Lobby::sendSnapShot()
 			pd.playerName = m_lobbyPlayers->at(i)->GetName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			ss.playerData.push_back(pd);
-			ss.nrPlayerData++;
 		}
+
+		ss.explosionData.insert(ss.explosionData.end(), explosionQueue.begin(), explosionQueue.end());
+		explosionQueue.clear();
 
 		//Ping clients
 		if (m_pingCounter > SERVER_TICK_RATE)

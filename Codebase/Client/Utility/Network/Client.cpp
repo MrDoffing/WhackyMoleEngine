@@ -83,8 +83,10 @@ void Client::handlePackages()
 			}
 		}
 
-		//print out the chat messages in console
-		//std::cout << ss.chatMessage << std::endl;
+		if (ss.explosionData.size() > 0)
+		{
+			//Loop through and edit terrain.
+		}
 
 
 		//Handle the incoming package
