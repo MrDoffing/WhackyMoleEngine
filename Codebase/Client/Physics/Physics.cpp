@@ -42,8 +42,11 @@ void Physics::update(double dt)
 	}
 
 	m_scene->simulate(dt);
-	m_scene->fetchResults(true);
+	m_scene->fetchResults(false);
+}
 
+void Physics::draw()
+{
 	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
 		testRenderObjects[i]->draw();
 }
@@ -81,26 +84,23 @@ void Physics::initiatePhysX()
 	
 }
 
-void Physics::addDynamicActor()
+void Physics::addDynamicActor(float3 position)
 {
-	GameObject* gameObject = new GameObject();
-	gameObject->load("sphere.fbx");
+	DrawableMesh* drawableMesh = new DrawableMesh();
+	drawableMesh->load("sphere.fbx");
+	drawableMesh->setScale(0.1f);
 
 	//Actor and geometry
-	physx::PxVec3 pos;
-	float3 position = float3(0.0f, 10.0f, 0.0f);
-	pos.x = position.x;
-	pos.y = position.y;
-	pos.z = position.z;
+	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	gameObject->setPosition(position);
-	testRenderObjects.push_back(gameObject);
+	drawableMesh->setPosition(position);
+	testRenderObjects.push_back(drawableMesh);
 
 	physx::PxRigidDynamic* actor;
 	dynamicActors.push_back(actor);
 	dynamicActors.back() = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxShape* sphereGeo = m_physicsBase->createShape(physx::PxSphereGeometry(1.0f), *tempMat, false);
+	physx::PxShape* sphereGeo = m_physicsBase->createShape(physx::PxSphereGeometry(0.1f), *tempMat, false);
 
 	dynamicActors.back()->attachShape(*sphereGeo);
 	physx::PxRigidBodyExt::updateMassAndInertia(*dynamicActors.back(), 10.0f);

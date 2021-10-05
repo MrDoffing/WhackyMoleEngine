@@ -6,7 +6,6 @@
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
-	m_scene.m_physics.update(dt);
 
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
 	{
@@ -55,7 +54,11 @@ void SceneManager::update(double dt)
 		{
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
+			//m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			//m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
+
+			m_scene.m_physics.addDynamicActor(dynamitePos);
+
 			m_scene.m_heldDynamite = nullptr;
 		}
 		// Cancel throw
@@ -110,14 +113,21 @@ void SceneManager::update(double dt)
 	m_scene.m_slicer.update(dt);
 	m_scene.m_slicer.slice(m_scene.m_mc);
 
+	m_scene.m_physics.update(dt);
+	for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++)
+		m_scene.m_dynamites[i]->update(dt);
+
 	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
 	//m_scene.m_mc.runQueuedMarchingCubesSingleThread();
 }
 
 void SceneManager::draw()
 {
+	m_scene.m_physics.draw();
+
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
+	m_scene.m_groundMarker.draw();
 	//m_scene.m_player.draw();
 
 	if (m_scene.m_heldDynamite != nullptr)

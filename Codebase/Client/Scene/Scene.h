@@ -15,7 +15,8 @@ public:
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
-	
+	DrawableMesh m_groundMarker;
+
 	Physics m_physics;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
