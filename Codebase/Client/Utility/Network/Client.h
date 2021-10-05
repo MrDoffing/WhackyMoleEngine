@@ -81,6 +81,7 @@ private:
 	ClientToServerMessage m_csm;
 
 	std::vector<Enemy> m_enemies;
+	std::vector<float3> m_explosions;
 
 public:
 	//Public stuff
@@ -97,4 +98,5 @@ public:
 	//Gets
 	std::vector<Enemy> GetEnemies() const;
 	uint32_t GetSeed() const;
+	std::vector<float3>* GetExplosionPositions();
 };

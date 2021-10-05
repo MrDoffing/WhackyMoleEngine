@@ -91,7 +91,8 @@ void Client::handlePackages()
 				float3 explosionPosition = ss.explosionData.at(i).pos;
 				float explosionRadius = ss.explosionData.at(i).radius;
 				
-				//Edit terrain with given variables
+				m_explosions.push_back(explosionPosition);
+				
 				std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
@@ -522,6 +523,11 @@ std::vector<Enemy> Client::GetEnemies() const
 uint32_t Client::GetSeed() const
 {
 	return m_seed;
+}
+
+std::vector<float3>* Client::GetExplosionPositions()
+{
+	return &m_explosions;
 }
 
 //Laptop 14

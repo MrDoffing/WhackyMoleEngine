@@ -200,3 +200,24 @@ void TestingState::updateEnemies(double dt)
 			float3(1, 0, 0));
 	}
 }
+
+void TestingState::updateMC()
+{
+	std::vector<float3>* explosionPos = Client::getInstance()->GetExplosionPositions();
+
+	int k = 0;
+	while (explosionPos->size() > 0)
+	{
+		m_mc.destroySphere(explosionPos->at(explosionPos->size()-1), 1);
+		explosionPos->pop_back();
+
+		k++;
+		if (k > 50)
+			break;
+	}
+}
+
+void TestingState::editMC(float3 pos, float radius)
+{
+	m_mc.destroySphere(pos, radius);
+}
