@@ -8,11 +8,11 @@
     <FxCompile Include="Source\Shaders\PixelShader_deferred_ambient.hlsl" />
     <FxCompile Include="Source\Shaders\PixelShader_deferred_light.hlsl" />
     <FxCompile Include="Source\Shaders\PixelShader_MarchingCube.hlsl" />
-    <FxCompile Include="Source\Shaders\PixelShader_Model.hlsl" />
     <FxCompile Include="Source\Shaders\PixelShader_pasteSRV.hlsl" />
     <FxCompile Include="Source\Shaders\PixelShader_Test.hlsl" />
     <FxCompile Include="Source\Shaders\VertexShader_MarchingCube.hlsl" />
     <FxCompile Include="Source\Shaders\VertexShader_Model.hlsl" />
+    <FxCompile Include="Source\Shaders\PixelShader_Model.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />

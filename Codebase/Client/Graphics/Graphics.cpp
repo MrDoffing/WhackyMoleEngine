@@ -154,6 +154,29 @@ void Graphics::bindBackAndDepthBuffer()
 	m_deviceContext->RSSetViewports(1, &m_viewport);
 }
 
+void Graphics::updateResources(double dt)
+{
+	// update shaders
+	if(ShaderSet::updateRepositories(dt))
+		m_updatePipelineStates = true;
+	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
+		if (m_shaderCollection->updateResources(dt))
+			m_updatePipelineStates = true;
+	m_shader_deferredAmbient.updateResources(dt);
+	m_shader_deferredLight.updateResources(dt);
+	m_shader_pasteSRV.updateResources(dt);
+
+	// update active camera buffer
+	m_cameras[m_activeCamera].updateBuffers();
+
+	// Recreate pipeline states if necessary
+	if (m_updatePipelineStates)
+	{
+		m_updatePipelineStates = false;
+		updatePipelineStates();
+	}
+}
+
 Graphics* Graphics::getInstance()
 {
 	return &m_this;
@@ -609,7 +632,7 @@ void Graphics::createShaders()
 	D3D11_INPUT_ELEMENT_DESC inputLayout_float2 = {
 		"POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 };
 	m_shaderCollection[PipelineStateIdentifier::State_Test].createShaders(
-		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_Test.hlsl", &inputLayout_float2,
+		"VertexShader_quad.hlsl", "", "PixelShader_Test.hlsl", &inputLayout_float2,
 		1);
 
 
@@ -620,7 +643,7 @@ void Graphics::createShaders()
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
-		L"VertexShader_MarchingCube.hlsl", nullptr, L"PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
+		"VertexShader_MarchingCube.hlsl", "", "PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
 		2);
 
 	// Model Material
@@ -633,7 +656,7 @@ void Graphics::createShaders()
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
-		L"VertexShader_Model.hlsl", nullptr, L"PixelShader_Model.hlsl", inputLayout_Model,
+		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
 
 	/* EXAMPLE ON ADDING SHADERS */
@@ -658,6 +681,11 @@ void Graphics::createShaders()
 	//// General Vertex Shadow
 	//m_shaderCollection[PipelineStateIdentifier::State_Shadow].createShaders(
 	//	L"VertexShader_shadow.hlsl", nullptr, nullptr, inputLayout_vertex, 3);
+}
+
+void Graphics::updateShaders()
+{
+
 }
 
 void Graphics::updatePipelineStates()
@@ -867,16 +895,6 @@ void Graphics::drawPipelineStates()
 	pushQuickList();
 	Profiler::stop();
 
-	// update active camera buffer
-	m_cameras[m_activeCamera].updateBuffers();
-
-	// Recreate pipeline states if necessary
-	if (m_updatePipelineStates)
-	{
-		m_updatePipelineStates = false;
-		updatePipelineStates();
-	}
-
 	// Remove instances not set to be drawn
 	Profiler::start("Remove Instances");
 	for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
@@ -926,13 +944,13 @@ void Graphics::createResources()
 	D3D11_INPUT_ELEMENT_DESC inputLayout_float2 = {
 			"POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 };
 	m_shader_pasteSRV.createShaders(
-		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_pasteSRV.hlsl", &inputLayout_float2,
+		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", &inputLayout_float2,
 		1);
 	m_shader_deferredAmbient.createShaders(
-		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred_ambient.hlsl", &inputLayout_float2,
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ambient.hlsl", &inputLayout_float2,
 		1);
 	m_shader_deferredLight.createShaders(
-		L"VertexShader_quad.hlsl", nullptr, L"PixelShader_deferred_light.hlsl", &inputLayout_float2,
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_light.hlsl", &inputLayout_float2,
 		1);
 
 	// Quad Vertex Buffer

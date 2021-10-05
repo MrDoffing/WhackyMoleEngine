@@ -122,6 +122,7 @@ private:
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */
 	void createShaders();
+	void updateShaders();
 	/* Recreates pipeline states */
 	void updatePipelineStates();
 
@@ -165,6 +166,9 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	void drawPipelineStates();
 	/* Binds back buffer, depth buffer and default viewport */
 	void bindBackAndDepthBuffer();
+
+	/* Update resources */
+	void updateResources(double dt);
 
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */

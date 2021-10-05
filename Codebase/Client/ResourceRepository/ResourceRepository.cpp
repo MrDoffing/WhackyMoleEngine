@@ -1,6 +1,11 @@
 #include "pch.h"
 #include "ResourceRepository.h"
 
+time_t LoadableResource::getAge() const
+{
+	return m_latestReadTime;
+}
+
 std::string LoadableResource::getPath() const
 {
 	return m_path;
