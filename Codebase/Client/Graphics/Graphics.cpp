@@ -1117,6 +1117,7 @@ void Graphics::drawDeferredStepTwo()
 			// reset light batch
 			m_cbuffer_light.m_lightCount = 0;
 		}
+		m_lights[i]->m_draw = false; // reset
 	}
 }
 
