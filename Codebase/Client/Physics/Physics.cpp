@@ -2,11 +2,6 @@
 #include "Physics.h"
 #include "ErrorLogger.h"
 
-Physics::Physics()
-{
-	//initiatePhysX();
-}
-
 Physics::~Physics()
 {
 	for (auto a : dynamicActors)
@@ -30,6 +25,27 @@ Physics::~Physics()
 physx::PxScene* Physics::getScene()
 {
 	return m_scene;
+}
+
+physx::PxPhysics* Physics::getPhysics()
+{
+	return m_physicsBase;
+}
+
+void Physics::update(double dt)
+{
+	for (unsigned int i = 0; i < testRenderObjects.size(); i++) 
+	{
+		physx::PxVec3 pos = dynamicActors[i]->getGlobalPose().p;
+		float3 renderPos = float3(pos.x, pos.y, pos.z);
+		testRenderObjects[i]->setPosition(renderPos);
+	}
+
+	m_scene->simulate(dt);
+	m_scene->fetchResults(true);
+
+	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
+		testRenderObjects[i]->draw();
 }
 
 void Physics::initiatePhysX()
@@ -67,12 +83,18 @@ void Physics::initiatePhysX()
 
 void Physics::addDynamicActor()
 {
+	GameObject* gameObject = new GameObject();
+	gameObject->load("sphere.fbx");
+
 	//Actor and geometry
 	physx::PxVec3 pos;
-	float3 position = float3(0.0f, 0.0f, 0.0f);
+	float3 position = float3(0.0f, 10.0f, 0.0f);
 	pos.x = position.x;
 	pos.y = position.y;
 	pos.z = position.z;
+
+	gameObject->setPosition(position);
+	testRenderObjects.push_back(gameObject);
 
 	physx::PxRigidDynamic* actor;
 	dynamicActors.push_back(actor);

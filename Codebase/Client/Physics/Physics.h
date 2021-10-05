@@ -1,8 +1,8 @@
 #pragma once
+#include "GameObject.h"
 
 class Physics
 {
-
 private:
 	//PhysX bas test
 	physx::PxFoundation* m_foundation;
@@ -15,11 +15,15 @@ private:
 
 	std::vector<physx::PxRigidDynamic*> dynamicActors; 
 	std::vector<physx::PxRigidStatic*> staticActors;
+
+	std::vector<GameObject*> testRenderObjects;
 public:
-	Physics();
 	~Physics();
 
 	physx::PxScene* getScene();
+	physx::PxPhysics* getPhysics();
+
+	void update(double dt);
 
 	void initiatePhysX();
 	void addDynamicActor();

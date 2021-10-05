@@ -15,7 +15,7 @@ public:
 	GameObject m_obj;
 	PlayerClient m_player;
 	Physics m_physics;
-
+	
 	// super important
 	struct Slicer
 	{

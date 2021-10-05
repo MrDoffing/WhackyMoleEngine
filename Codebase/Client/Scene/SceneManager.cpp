@@ -6,6 +6,7 @@
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
+	m_scene.m_physics.update(dt);
 
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
 	{
@@ -88,7 +89,7 @@ void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
-	m_scene.m_player.draw();
+	//m_scene.m_player.draw();
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{
