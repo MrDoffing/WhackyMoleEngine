@@ -216,7 +216,7 @@ void TestingState::draw()
 	for (int i = 0; i < 10; i++)
 	{
 		Light l1;
-		l1.setPosition(float3(i*2, -1.0f, 0.0f));
+		l1.setPosition(float3(float(i*2), -1.0f, 0.0f));
 		l1.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
 		l1.setSpecularColor(float3(1.f, 0.2f, 0.2f));
 		l1.setRadius(10);
