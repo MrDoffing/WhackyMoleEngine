@@ -31,6 +31,9 @@
 
 void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 dir)
 {
+	if (dir.LengthSquared() == 0)
+		dir = float3(1, 0, 0);
+
 	struct Turtle
 	{
 		Transformation transform;
@@ -120,11 +123,11 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 
 	// scale all structure points' positions to not be close or outside terrain edges 
 	
-	float3 target = mc.getScale() * 0.1f;
-	float3 targetMax = mc.getScale() * 0.9f;
+	float3 target = mc.getScale() * 0.05f;
+	float3 targetMax = mc.getScale() * 0.95f;
 	float3 offsetToZero = -float3(minX, minY, minZ);
 
-	// if out of bounds X
+	// if out of bounds X | Really wish I knew a nicer way to structure this part
 	if (minX < target.x || maxX > targetMax.x)
 	{
 		if (maxX - minX > targetMax.x - target.x) // needs rescaling
@@ -141,16 +144,18 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 				m_structurePoints[i].pos.x += target.x;
 			}
 		}
-		else // just move to symmetry
+		else // just move to target boundry
 		{
-			// adjust targetMin
-			float diff = maxX - minX;
-			target.x = (mc.getScale().x - diff) * 0.5f;
-
+			float offset;
+			if (minX < target.x)
+				offset = target.x - minX;
+			else
+				offset = targetMax.x - maxX;
+			
 			// move min to new targetMin
 			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 			{
-				m_structurePoints[i].pos.x += target.x - minX;
+				m_structurePoints[i].pos.x += offset;
 			}
 		}
 	}
@@ -172,16 +177,18 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 				m_structurePoints[i].pos.y += target.y;
 			}
 		}
-		else // just move to symmetry
+		else // just move to target boundry
 		{
-			// adjust targetMin
-			float diff = maxY - minY;
-			target.y = (mc.getScale().y - diff) * 0.5f;
+			float offset;
+			if (minY < target.y)
+				offset = target.y - minY;
+			else
+				offset = targetMax.y - maxY;
 
 			// move min to new targetMin
 			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 			{
-				m_structurePoints[i].pos.y += target.y - minY;
+				m_structurePoints[i].pos.y += offset;
 			}
 		}
 	}
@@ -203,16 +210,18 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 				m_structurePoints[i].pos.z += target.z;
 			}
 		}
-		else // just move to symmetry
+		else // just move to target boundry
 		{
-			// adjust targetMin
-			float diff = maxZ - minZ;
-			target.z = (mc.getScale().z - diff) * 0.5f;
+			float offset;
+			if (minZ < target.z)
+				offset = target.z - minZ;
+			else
+				offset = targetMax.z - maxZ;
 
 			// move min to new targetMin
 			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 			{
-				m_structurePoints[i].pos.z += target.z - minZ;
+				m_structurePoints[i].pos.z += offset;
 			}
 		}
 	}
@@ -222,4 +231,6 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 	{
 		mc.damageSphere(m_structurePoints[i].pos, m_structurePoints[i].radius, damage);
 	}
+
+	m_structurePoints.clear();
 }

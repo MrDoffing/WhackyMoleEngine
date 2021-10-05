@@ -307,7 +307,7 @@ void MarchingCubeHandler::generateData_cheese()
 		float x = RandomFloat(0.0f, getScale().x);
 		float y = RandomFloat(0.0f, getScale().y);
 		float z = RandomFloat(0.0f, getScale().z);
-		float radius = RandomFloat(getScale().x*0.01f, getScale().x * 0.03f);;
+		float radius = RandomFloat(getScale().x * 0.01f, getScale().x * 0.03f);;
 		destroySphere(float3(x, y, z), radius);
 	}
 }
@@ -324,28 +324,72 @@ void MarchingCubeHandler::generateData_fill()
 		{
 			for (float ix = 0; ix < m_sizeX; ix++)
 			{
-				if (((ix * iy * iz < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
+				if (((ix * iy /** iz*/ < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
 					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
 			}
 		}
 	}
 }
 
-void MarchingCubeHandler::generateData_testCave(unsigned int seed)
+void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int seed)
 {
 	Profiler::start("GenerateData_testCave");
 	generateData_fill();
 	L_System ls;
 	CaveCarver cc;
+	std::string str;
 
+	float sx = getScale().x;
+	float sy = getScale().y;
+	float sz = getScale().z;
+
+	// define spawnpoints, in range [0,1] later multiplied with scale (placement temp until we decide something better) 	// |407|
+	float3 playerSpawns[] =																									// |2 3|
+	{																														// |615|
+		{0.5f, 0.8f, 0.8f}, {0.5f, 0.8f, 0.2f}, {0.2f, 0.8f, 0.5f}, {0.8f, 0.8f, 0.5f},
+		{0.2f, 0.7f, 0.8f}, {0.8f, 0.7f, 0.2f}, {0.2f, 0.7f, 0.2f}, {0.8f, 0.7f, 0.8f}
+	};
+
+
+	// initiate cave L-system
 	srand(seed);
 	ls.createBasicRuleSet();
-	//ls.setSentence("IUIODIRILIC");
-	ls.setSentence("QK");
-	ls.runIteration(4);
-	std::string str = ls.getSentence();
 
-	cc.createStructurePoints(str, getPosition() + getScale()/4.f, float3(1, 0, 1));
+	int tunnelKind = 1;
+
+	if (tunnelKind == 0)	// one huge and some smaller
+	{
+		// Create main cave
+		str = ls.runSentence("K", 4);
+		cc.createStructurePoints(str, getPosition() + float3(sx * 0.5f, sy * 0.05f, sz * 0.5f), float3(1, 0, 1));
+
+		// Create more caves
+		str = ls.runSentence("K", 3);
+		cc.createStructurePoints(str, getPosition() + float3(sx * 0.9f, sy * 0.1f, sz * 0.9f), float3(-1, 0, -1));
+	}
+	else if (tunnelKind == 1) // plenty smaller caves
+	{
+		int nrOfCaves = 10;
+		for (size_t i = 0; i < nrOfCaves; i++)
+		{
+			str = ls.runSentence("K", 3);
+			float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.3f), RandomFloat(0, 1)) * getScale();;
+			cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
+		}
+	}
+	// carve data here so the spawnpoints later won't get scaled
+	cc.carveData(*this);
+
+
+	// create spawn points
+	for (size_t i = 0; i < nrOfPlayers; i++)
+	{
+		float3 pos = playerSpawns[i] * getScale() + getPosition();
+		float3 dir = float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f));
+		str = ls.runSentence("K", 2);
+		cc.createStructurePoints(str, pos, dir);
+	}
+
 	cc.carveData(*this);
 	Profiler::stop();
 }
@@ -369,7 +413,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 				if (length < radius)
 				{
 					float falloff = (radius - length * 0.9f) / radius;
-					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(m_destroyValue * falloff*0.5f + m_surfaceValue));
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(m_destroyValue * falloff * 0.5f + m_surfaceValue));
 				}
 				if (length < radius + 1)
 				{

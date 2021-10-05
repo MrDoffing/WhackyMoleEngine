@@ -55,7 +55,7 @@ void L_System::createBasicRuleSet()
 	};
 	std::string Q[] =
 	{
-		"O[RFLFF][LFRFF]AFFF", "[ORA[LLFFF]F[LLFFF]F[LLFFF]F[LLFFF]F]L", "[C][C]F[CC]F[C]F", "[FFFFFFFFF]UUUUBF[DDDDFFFFFFFF]FSDDDDFFFFFFFFF"
+		"O[RFLFF][LFRFF]AFFF", "[ORA[LLFFF]F[LLFFF]F[LLFFF]F[LLFFF]F]L", "[C][C]F[CC]F[C]F", 
 	};
 	std::string T[] =
 	{
@@ -63,7 +63,7 @@ void L_System::createBasicRuleSet()
 	};
 	std::string I[] =
 	{
-		"F", "FF", "FFF", "SFFFFFFFB"
+		"F", "FF", "FFF", "SFFFFFFFB", "[FFFFFFFFF]UUUUBF[DDDDFFFFFFFF]FSDDDDFFFFFFFFF"
 	};
 
 	std::string J[] =
@@ -72,7 +72,7 @@ void L_System::createBasicRuleSet()
 	};
 	std::string K[] =
 	{
-		"Q[JJJJK][LLLDJJJK]RRRRUJJJK", "Q[JJJJK]RRRRDJJUJK", "Q[JJJK]UJJDJK"
+		"QQQ[JJJJK][LLLDJJJK]RRRRUJJJK", "QQ[JJJJK]RRRRDJJUJK", "QQ[JJJK]UJJDJK"
 	};
 
 	std::vector<std::string> vec;
@@ -150,4 +150,11 @@ void L_System::runIteration(int iterations)
 		m_sentence = next;
 		m_generation++;
 	}
+}
+
+std::string L_System::runSentence(std::string axiom, int iterations)
+{
+	setSentence(axiom);
+	runIteration(iterations);
+	return m_sentence;
 }

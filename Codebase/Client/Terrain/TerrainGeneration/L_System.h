@@ -68,9 +68,10 @@ public:
 	void createBasicRuleSet();
 	void createTestRuleSet();
 
-	std::string getSentence();
 	void setSentence(std::string axiom);
-
+	std::string getSentence();
 	void runIteration(int iterations = 1);
+
+	std::string runSentence(std::string axiom, int iterations);
 
 };

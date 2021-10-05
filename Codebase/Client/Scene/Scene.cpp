@@ -21,15 +21,17 @@ Scene::Scene()
 
 	int size = 130;
 	float scale = 20.f;
+	float nrOfPlayers = 8;
+	unsigned int seed = rand();
 	m_mc.init(size, size, size, scale);
-	m_mc.generateData_testCave();
+	m_mc.generateData_testCave(nrOfPlayers, seed);
 	m_mc.runAllMarchingCubes();
 	m_mc.move(float3(-0.3f, 0, 1));
 
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
 	{
-		float maxBound = scale*0.6f;
+		float maxBound = scale*0.9f;
 		m_lights[i].setPosition(float3(RandomFloat(-1, maxBound), RandomFloat(-0.5f, maxBound), RandomFloat(-1, maxBound)));
 		m_lights[i].setRadius(RandomFloat(5, 10));
 		float3 color = float3(RandomFloat(), RandomFloat(), RandomFloat());
