@@ -105,8 +105,7 @@ void Lobby::sendSnapShot()
 			ss.playerData.push_back(pd);
 		}
 
-		ss.explosionData.insert(ss.explosionData.end(), explosionQueue.begin(), explosionQueue.end());
-		explosionQueue.clear();
+		ss.explosionData = explosionQueue;
 
 		//Ping clients
 		if (m_pingCounter > SERVER_TICK_RATE)
@@ -147,6 +146,7 @@ void Lobby::sendSnapShot()
 					break;
 				}
 			}
+			explosionQueue.clear();
 		}
 	}
 }
