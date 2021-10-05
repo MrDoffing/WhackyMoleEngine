@@ -94,7 +94,6 @@ public:
 	void imguiProperties();
 
 	//Gets
-	std::vector<float3> GetPositions() const;
 	std::vector<Enemy> GetEnemies() const;
 	uint32_t GetSeed() const;
 };

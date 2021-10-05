@@ -486,11 +486,6 @@ void Client::Tick()
 
 }
 
-std::vector<float3> Client::GetPositions() const
-{
-	return m_positions;
-}
-
 std::vector<Enemy> Client::GetEnemies() const
 {
 	return m_enemies;
