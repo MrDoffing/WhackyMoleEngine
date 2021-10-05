@@ -148,8 +148,6 @@ void TestingState::update(double dt)
 
 	if (m_playButton->checkMouseClick())
 		push<PlayState>();
-
-	m_mc.runQueuedMarchingCubes();
 }
 
 void TestingState::draw()
@@ -191,7 +189,7 @@ void TestingState::updateEnemies(double dt)
 
 	for (int i = 0; i < enemies->size(); i++)
 	{
-		enemies->at(i).pos += enemies->at(i).dir * 60 * dt;
+		enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
 
 		Graphics::getInstance()->quickDraw_model(
 			"sphere.fbx",
@@ -206,10 +204,12 @@ void TestingState::updateMC()
 {
 	std::vector<float3>* explosionPos = Client::getInstance()->GetExplosionPositions();
 
+	bool updated = false;
 	int k = 0;
 	while (explosionPos->size() > 0)
 	{
-		m_mc.destroySphere(explosionPos->at(explosionPos->size()-1), 20);
+		updated = true;
+		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 20);
 		explosionPos->pop_back();
 
 		k++;
@@ -219,5 +219,9 @@ void TestingState::updateMC()
 			explosionPos->clear();
 			break;
 		}
+	}
+	if (updated)
+	{
+		m_mc.runQueuedMarchingCubes();
 	}
 }
