@@ -15,6 +15,20 @@ void NetworkState::init()
 	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"Back", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
+
+	m_heldDynamite = nullptr;
+
+	m_physics.initiatePhysX();
+	m_physics.addStaticActor();
+	/*m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
+	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));*/
+	m_groundMarker.load("sphere.fbx");
+	m_groundMarker.setScale(0.01f);
+	m_groundMarker.setPosition(float3(0, 1, 0));
 }
 
 void NetworkState::update(double dt)
@@ -77,6 +91,38 @@ void NetworkState::update(double dt)
 		}
 	}
 
+	// Create dynamite
+	if (IO::mousePressed(IO::MouseButton::RIGHT))
+	{
+		float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+		m_heldDynamite = std::make_shared<Dynamite>();
+		m_heldDynamite->setPosition(dynamitePos);
+		//m_scene.m_testDynamite.setPosition(dynamitePos);
+	}
+	// Cook dynamite
+	else if (m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
+	{
+		float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+		m_heldDynamite->setPosition(dynamitePos);
+	}
+	// Throw dynamite
+	if (IO::mouseReleased(IO::MouseButton::RIGHT))
+	{
+		float3 forwardVec = camera.getForward();
+		float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
+		m_heldDynamite->setPosition(dynamitePos);
+		m_heldDynamite->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
+		m_heldDynamite->throwAway(forwardVec * 100.0f);
+		m_dynamites.push_back(m_heldDynamite);
+
+
+		m_heldDynamite = nullptr;
+	}
+
+	m_physics.update(dt);
+	for (unsigned int i = 0; i < m_dynamites.size(); i++)
+		m_dynamites[i]->update(dt);
+
 	// lock/unlock mouse
 	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
 	{
@@ -136,8 +182,17 @@ void NetworkState::update(double dt)
 
 void NetworkState::draw()
 {
+	m_physics.draw();
+
 	m_light.draw();
 	m_light2.draw();
+
+	if (m_heldDynamite != nullptr)
+		m_heldDynamite->draw();
+	for (size_t i = 0; i < m_dynamites.size(); i++)
+	{
+		m_dynamites[i]->draw();
+	}
 
 	m_mc.draw();
 }
