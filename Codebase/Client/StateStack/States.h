@@ -9,3 +9,4 @@
 #include "LobbyUIState.h"
 #include "CreditsUIState.h"
 #include "TestingState.h"
+#include "NetworkState.h"

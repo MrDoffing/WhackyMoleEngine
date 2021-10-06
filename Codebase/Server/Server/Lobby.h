@@ -1,6 +1,6 @@
 #pragma once
 #include "Game.h"
-
+#include "Timer.h"
 class Lobby
 {
 
@@ -22,13 +22,25 @@ private:
 	//unique id
 	int m_id;
 
+	//Fun name
 	std::string m_lobbyName;
+
+	//Randomly generated seed for further random generation
+	uint32_t m_seed = rand() /*% (UINT32_MAX)*/;
 
 	//List of chat messages sent, move to game?
 	std::list<ChatMessage> m_chatMessages;
 
 	//Ping check counter
 	int m_pingCounter = 0;
+
+	//Timer
+	Timer m_timer;
+	double m_nextTick = 0.0;
+	double m_ticktime;
+
+	//Mutex for pushing back messages
+	std::mutex m_receiverMutex;
 
 	//Handle packages
 	void handlePackages();
@@ -38,6 +50,8 @@ private:
 
 	//Send the snapshot
 	void sendSnapShot();
+
+	std::vector<ExplosionData> explosionQueue;
 
 public:
 	//Constructor
@@ -53,11 +67,14 @@ public:
 	//List modifications
 	bool AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
 	bool RemovePlayer(std::shared_ptr<sf::TcpSocket> socket);
+	bool RemovePlayer(int idToRemove);
 
 	//Get-Set Functions
 	std::shared_ptr<Player> GetPlayer(std::shared_ptr<sf::TcpSocket>) const;
 	std::shared_ptr<Player> GetPlayer(int id) const;
 	int GetID() const;
+	uint32_t GetSeed() const;
+	size_t GetNrOfPlayers() const;
 
 	//Networking
 	void receiveMessages(); //Handled on server side

@@ -50,6 +50,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SettingsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\StartUIState.h" />
@@ -111,6 +112,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_textedit.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_truetype.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\D3DServer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.h" />
@@ -156,6 +158,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SettingsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\StartUIState.cpp" />
@@ -246,6 +249,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\D3DServer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Game.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.cpp" />

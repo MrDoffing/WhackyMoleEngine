@@ -26,6 +26,10 @@ private:
 	std::shared_ptr<Transform> m_transform;
 
 	float3 m_pos;
+	float3 m_dir;
+	float3 m_rot;
+
+	float3 m_color = float3(1, 0, 0);
 public:
 	//Constructor
 	Player();
@@ -45,10 +49,18 @@ public:
 	std::string GetName() const;
 	int GetId() const;
 	float3 GetPos() const;
+	float3 GetRot() const;
+	float3 GetDir() const;
+
 	void SetPos(float3 pos);
+	void SetRot(float3 rot);
+
+	void SetColor(std::string color);
+	float3 GetColor() const;
 
 	void setPing(double ping);
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
 	double getPing() const;
+	
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 };

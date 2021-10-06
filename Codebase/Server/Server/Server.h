@@ -43,6 +43,7 @@ private:
 
 	//Thread that only works with receiving packages
 	std::thread receiverThread;
+	std::mutex m_receiveMutex;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
@@ -90,9 +91,9 @@ public:
 	//Run
 	void run();
 
+	//Imgui
+	void imguiProperties();
+
 	//Is the server live?
 	bool IsAlive() const;
 };
-
-//TODO
-// Add seperate infite loop thread for receiving messages

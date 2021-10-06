@@ -139,8 +139,10 @@ private:
 private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
 	friend class D3DGame; // D3DGame class may use private functions
+	friend class D3DServer; // D3DServer class may use private functions
 
 	void initilize(HWND handle);
+	void initialiseBasic(HWND handle);
 
 	// --- Window settings ---
 	/* Resizes swapchain and recreates back buffer and depth buffer */
@@ -164,6 +166,7 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	// --- Rendering ---
 	/* Clears back buffer, depthstencil buffer and all deferred views */
 	void newFrame();
+	void newFrameBasic();
 	/* Swap the backbuffer */
 	void present();
 	/* Binds and draws all pipeline states and instances. First step in deferred rendering. */
