@@ -21,6 +21,12 @@ void Text::changePosition(D2D1_RECT_F position)
 	this->m_position = position;
 }
 
+void Text::changePosition(GridPosition position)
+{
+	this->m_gridPosition = position;
+	this->m_position = this->m_gridPosition.getPosition();
+}
+
 void Text::changeColor(UINT32 hexColor, float opacity)
 {
 	this->m_color.m_color = hexColor;
@@ -46,7 +52,7 @@ D2D1_RECT_F Text::getPosition() const
 // This will be fixed at a later stage and will happen in this function.
 void Text::update()
 {
-
+	this->m_position = this->m_gridPosition.getPosition();
 }
 
 // The render works by first setting the color and opacity.

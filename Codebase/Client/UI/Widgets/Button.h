@@ -39,7 +39,9 @@ public:
 	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
 
 	void changeButtonPosition(D2D1_RECT_F buttonPosition, float roundness);
+	void changeButtonPosition(GridPosition buttonPosition, float roundness);
 	void changeTextPosition(D2D1_RECT_F TextPosition);
+	void changeTextPosition(GridPosition TextPosition);
 	void changeTextFormat(IDWriteTextFormat* format);
 	void changeText(std::wstring text);
 

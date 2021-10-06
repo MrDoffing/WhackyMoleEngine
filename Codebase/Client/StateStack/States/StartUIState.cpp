@@ -22,17 +22,17 @@ void StartUIState::init()
 	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create image
-	m_doge = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X11, 300.0f, GRID_Y::Y2, 300.0f), L"Doge.png"));
+	m_doge = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), L"Doge.png"));
 
 	// Create button
-	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 200.0f, GRID_Y::Y18, 50.0f), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
+	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
 
 	// Create checkbox
-	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X5, 25.0f, GRID_Y::Y8, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
-	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X9, 25.0f, GRID_Y::Y8, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
+	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
+	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
 
 	// Create slider
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(GRID_X::X5, GRID_X::X10, GRID_Y::Y10, GRID_Y::Y11), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 150.0f));
+	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 150.0f));
 	
 	// Create dropDown
 	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(GridPosition(GRID_X::X5, GRID_X::X10, GRID_Y::Y12, GRID_Y::Y13), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
@@ -43,8 +43,8 @@ void StartUIState::init()
 	m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", m_dropDownBodyFormat->GetFormat());
 
 	// Create basic text object
-	m_textX = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X5, 100.0f, GRID_Y::Y2, 100.0f), m_buttonTextFormat->GetFormat(), L""));
-	m_textY = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X9, 100.0f, GRID_Y::Y2, 100.0f), m_buttonTextFormat->GetFormat(), L""));
+	m_textX = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X1, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L""));
+	m_textY = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X3, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L""));
 }
 
 void StartUIState::update(double dt)

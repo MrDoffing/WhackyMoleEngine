@@ -17,8 +17,8 @@ DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* d
 	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
 		GridPosition(
 			m_selectedDropDownOption->getPosition().left,
-			m_selectedDropDownOption->getPosition().bottom - adjustment,
 			m_selectedDropDownOption->getPosition().right,
+			m_selectedDropDownOption->getPosition().bottom - adjustment,
 			m_selectedDropDownOption->getPosition().bottom + this->m_optionWidth),
 		dropDownFormat,
 		SelectedDropDown,
@@ -26,10 +26,10 @@ DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* d
 		0.0f))
 	);
 
-	m_dropDownOptions.back()->changeTextPosition(D2D1::RectF(
+	m_dropDownOptions.back()->changeTextPosition(GridPosition(
 		m_dropDownOptions.back()->getPosition().left + m_textPadding,
-		m_dropDownOptions.back()->getPosition().top + m_textPadding + adjustment,
 		m_dropDownOptions.back()->getPosition().right - m_textPadding,
+		m_dropDownOptions.back()->getPosition().top + m_textPadding + adjustment,
 		m_dropDownOptions.back()->getPosition().bottom - m_textPadding
 	));
 
@@ -43,8 +43,8 @@ DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* d
 	this->m_textDistanceToDropDown = textDistanceToDropDown;
 	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
 		this->m_selectedDropDownOption.get()->getPosition().left - this->m_textDistanceToDropDown,
-		this->m_selectedDropDownOption.get()->getPosition().top,
 		this->m_selectedDropDownOption.get()->getPosition().left - 10.0f,
+		this->m_selectedDropDownOption.get()->getPosition().top,
 		this->m_selectedDropDownOption.get()->getPosition().bottom),
 		descriptiveFormat,
 		description)
@@ -119,8 +119,8 @@ void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* 
 	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
 		GridPosition(
 			m_dropDownOptions.back()->getPosition().left,
-			m_dropDownOptions.back()->getPosition().bottom,
 			m_dropDownOptions.back()->getPosition().right,
+			m_dropDownOptions.back()->getPosition().bottom,
 			m_dropDownOptions.back()->getPosition().bottom + this->m_optionWidth),
 		format,
 		text,
@@ -141,20 +141,26 @@ void DropDownSelection::update()
 	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().bottom - this->m_selectedDropDownOption->getPosition().top;
 	float adjustment = 5.0f;
 
-	m_dropDownOptions[0]->changeButtonPosition(D2D1::RectF(
+	m_dropDownOptions[0]->changeButtonPosition(GridPosition(
 		m_selectedDropDownOption->getPosition().left,
-		m_selectedDropDownOption->getPosition().bottom - adjustment,
 		m_selectedDropDownOption->getPosition().right,
+		m_selectedDropDownOption->getPosition().bottom - adjustment,
 		m_selectedDropDownOption->getPosition().bottom + this->m_optionWidth), 0.0f);
 
 	for (unsigned int i = 1; i < m_dropDownOptions.size(); i++)
 	{
-		m_dropDownOptions[i]->changeButtonPosition(D2D1::RectF(
+		m_dropDownOptions[i]->changeButtonPosition(GridPosition(
 			m_dropDownOptions[i - 1]->getPosition().left,
-			m_dropDownOptions[i - 1]->getPosition().bottom,
 			m_dropDownOptions[i - 1]->getPosition().right,
+			m_dropDownOptions[i - 1]->getPosition().bottom,
 			m_dropDownOptions[i - 1]->getPosition().bottom + this->m_optionWidth), 0.0f);
 	}
+
+	this->m_text->changePosition(GridPosition(
+		this->m_selectedDropDownOption.get()->getPosition().left - this->m_textDistanceToDropDown,
+		this->m_selectedDropDownOption.get()->getPosition().left - 10.0f,
+		this->m_selectedDropDownOption.get()->getPosition().top,
+		this->m_selectedDropDownOption.get()->getPosition().bottom));
 }
 
 void DropDownSelection::render()

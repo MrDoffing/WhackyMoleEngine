@@ -21,6 +21,16 @@ enum class GRID_MODE
 	ABSOLUTE_GRID		// widget has a locked position in pixels, and does not consider the screen size.
 };
 
+enum class GRID_POSITION_TYPE
+{
+	TOP_LEFT,
+	TOP_RIGHT,
+	BOTTOM_LEFT,
+	BOTTOM_RIGHT,
+	CENTER,
+	NONE
+};
+
 enum class GRID_X
 {
 	XMIN,
@@ -58,6 +68,7 @@ private:
 	float m_windowWidth;
 	float m_windowHeight;
 
+	GRID_POSITION_TYPE m_position;
 	GRID_X m_leftRelative;
 	GRID_X m_rightRelative;
 	GRID_Y m_topRelative;
@@ -79,6 +90,9 @@ private:
 public:
 	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX);
 	GridPosition(GRID_X left, float right, GRID_Y top, float bottom);
+	GridPosition(float left, GRID_X right, GRID_Y top, float bottom);
+	GridPosition(GRID_X left, float right, float top, GRID_Y bottom);
+	GridPosition(float left, GRID_X right, float top, GRID_Y bottom);
 	GridPosition(float left, float right, float top, float bottom);
 	virtual ~GridPosition() = default;
 

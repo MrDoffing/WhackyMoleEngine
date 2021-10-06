@@ -98,8 +98,8 @@ Checkbox::Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstrin
 
 	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
 		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
-		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.left - 10.0f,
+		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom),
 		format,
 		text)
@@ -184,10 +184,10 @@ void Checkbox::update()
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
 	// Update the text
-	this->m_text->changePosition(D2D1::RectF(
+	this->m_text->changePosition(GridPosition(
 		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
-		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.left - 10.0f,
+		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom)
 	);
 
