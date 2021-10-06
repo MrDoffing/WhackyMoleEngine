@@ -414,4 +414,75 @@ void PipelineIndexInstance::call()
 
 PipelineIndexInstance::PipelineIndexInstance(PipelineStateIdentifier stateIdentifier) : PipelineInstanceBase(stateIdentifier)
 {
+
+}
+
+void PipelineInstancingInstance::bind()
+{
+	auto deviceContext = GetDeviceContext();
+
+	// Constant Buffers
+	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
+		for (size_t i = 0; i < m_cbuffers[stage].size(); i++)
+			PipeBindConstantBufferResource(m_cbuffers[stage][i], (PipelineStage)stage);
+
+	// Shader Resource Views
+	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
+		for (size_t i = 0; i < m_SRVs[stage].size(); i++)
+			PipeBindShaderViewResource(m_SRVs[stage][i], (PipelineStage)stage);
+
+	// Vertex Buffers
+	for (size_t i = 0; i < m_vbufferResources.size(); i++)
+	{
+		deviceContext->IASetVertexBuffers(m_vbufferResources[i].slot, 1,
+			m_vbufferResources[i].vbuffer.GetAddressOf(), &m_vbufferResources[i].stride,
+			&m_vbufferResources[i].offset);
+	}
+}
+
+void PipelineInstancingInstance::setInstancedDrawCall(UINT vertexCountPerInstance, UINT instanceCount, UINT startVertexLocation, UINT startInstanceLocation)
+{
+	m_vertexCountPerInstance = vertexCountPerInstance;
+	m_instanceCount = instanceCount;
+	m_startVertexLocation = startVertexLocation;
+	m_startInstanceLocation = startInstanceLocation;
+}
+
+void PipelineInstancingInstance::bind(PipelineInstanceBase& previousState)
+{
+	auto deviceContext = GetDeviceContext();
+
+	// Constant Buffers
+	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
+		for (size_t i = 0; i < m_cbuffers[stage].size(); i++)
+			if (!existsIn(m_cbuffers[stage][i], previousState.m_cbuffers[stage]))
+				PipeBindConstantBufferResource(m_cbuffers[stage][i], (PipelineStage)stage);
+
+	// Shader Resource Views
+	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
+		for (size_t i = 0; i < m_SRVs[stage].size(); i++)
+			if (!existsIn(m_SRVs[stage][i], previousState.m_SRVs[stage]))
+				PipeBindShaderViewResource(m_SRVs[stage][i], (PipelineStage)stage);
+
+	// Vertex Buffers
+	for (size_t i = 0; i < m_vbufferResources.size(); i++)
+	{
+		for (size_t j = 0; j < previousState.m_vbufferResources.size(); j++)
+			if (m_vbufferResources[i] == previousState.m_vbufferResources[j])
+				continue;
+
+		deviceContext->IASetVertexBuffers(m_vbufferResources[i].slot, 1,
+			m_vbufferResources[i].vbuffer.GetAddressOf(), &m_vbufferResources[i].stride,
+			&m_vbufferResources[i].offset);
+	}
+}
+
+void PipelineInstancingInstance::call()
+{
+	GetDeviceContext()->DrawInstanced(m_vertexCountPerInstance, m_instanceCount, m_startVertexLocation, m_startInstanceLocation);
+}
+
+PipelineInstancingInstance::PipelineInstancingInstance(PipelineStateIdentifier stateIdentifier) : PipelineInstanceBase(stateIdentifier)
+{
+
 }

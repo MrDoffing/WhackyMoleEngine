@@ -52,6 +52,7 @@ private:
 	void sendSnapShot();
 
 	std::vector<ExplosionData> explosionQueue;
+	std::vector<BombMovement> bombQueue;
 
 public:
 	//Constructor
@@ -60,21 +61,21 @@ public:
 	~Lobby();
 
 	//Handlers
-	bool InitializeGame();
-	bool RestartGame();
-	bool ClearPlayerList();
+	bool initializeGame();
+	bool restartGame();
+	bool clearPlayerList();
 
 	//List modifications
-	bool AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
-	bool RemovePlayer(std::shared_ptr<sf::TcpSocket> socket);
-	bool RemovePlayer(int idToRemove);
+	bool addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
+	bool removePlayer(std::shared_ptr<sf::TcpSocket> socket);
+	bool removePlayer(int idToRemove);
 
 	//Get-Set Functions
-	std::shared_ptr<Player> GetPlayer(std::shared_ptr<sf::TcpSocket>) const;
-	std::shared_ptr<Player> GetPlayer(int id) const;
-	int GetID() const;
-	uint32_t GetSeed() const;
-	size_t GetNrOfPlayers() const;
+	std::shared_ptr<Player> getPlayer(std::shared_ptr<sf::TcpSocket>) const;
+	std::shared_ptr<Player> getPlayer(int id) const;
+	int getID() const;
+	uint32_t getSeed() const;
+	size_t getNrOfPlayers() const;
 
 	//Networking
 	void receiveMessages(); //Handled on server side

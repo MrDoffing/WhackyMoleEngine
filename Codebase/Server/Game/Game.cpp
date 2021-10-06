@@ -16,7 +16,7 @@ Game::~Game()
 
 }
 
-bool Game::IsActive() const
+bool Game::isActive() const
 {
 	return m_active;
 }

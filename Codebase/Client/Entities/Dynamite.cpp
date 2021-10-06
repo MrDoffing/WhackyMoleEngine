@@ -1,9 +1,16 @@
 #include "pch.h"
 #include "Dynamite.h"
+#include "Graphics.h"
 
 void Dynamite::_draw(const float4x4& matrix)
 {
-	m_model.draw(matrix);
+	//m_model.draw(matrix);
+	Graphics::getInstance()->debugDraw_model(
+		"sphere.fbx",
+		this->getPosition(),
+		this->getRotation(),
+		float3(0.10f),
+		m_color);
 }
 
 void Dynamite::explode()
@@ -63,6 +70,11 @@ void Dynamite::addForce(float3 force)
 	m_actor->addForce(physForce);
 }
 
+void Dynamite::setColor(float3 c)
+{
+	m_color = c;
+}
+
 void Dynamite::igniteFuse(double detonationTime)
 {
 	m_detonationCountDown = detonationTime;
@@ -91,8 +103,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 	m_haveExploded = false;
 	m_detonationCountDown = 0.0;
 
-	m_model.load("sphere.fbx");
 	setScale(0.1f);
+	m_color = float3(1);
 }
 
 Dynamite::~Dynamite()

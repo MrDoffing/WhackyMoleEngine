@@ -21,7 +21,6 @@ public:
 	float3 getScale() const;
 	float3 getRotation() const;
 	float4x4 getMatrix();
-	float4x4 getInversedTransposedMatrix();
 	float4x4 getTranslateMatrix() const;
 	float4x4 getScalingMatrix() const;
 	float4x4 getRotationMatrix() const;	

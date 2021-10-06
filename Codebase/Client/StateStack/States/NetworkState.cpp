@@ -4,6 +4,7 @@
 #include "Profiler.h"
 #include "States.h"
 #include "Client.h"
+#include "NetworkState.h"
 
 NetworkState::NetworkState() : StateItem("NetworkState")
 {
@@ -15,6 +16,20 @@ void NetworkState::init()
 	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"Back", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
+
+	m_heldDynamite = nullptr;
+
+	m_physics.initiatePhysX();
+	m_physics.addStaticActor();
+	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
+	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
+	/*m_groundMarker.load("sphere.fbx");
+	m_groundMarker.setScale(0.01f);
+	m_groundMarker.setPosition(float3(0, 1, 0));*/
 }
 
 void NetworkState::update(double dt)
@@ -77,6 +92,38 @@ void NetworkState::update(double dt)
 		}
 	}
 
+	//// Create dynamite
+	//if (IO::mousePressed(IO::MouseButton::RIGHT))
+	//{
+	//	float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+	//	m_heldDynamite = std::make_shared<Dynamite>();
+	//	m_heldDynamite->setPosition(dynamitePos);
+	//	//m_scene.m_testDynamite.setPosition(dynamitePos);
+	//}
+	//// Cook dynamite
+	//else if (m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
+	//{
+	//	float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+	//	m_heldDynamite->setPosition(dynamitePos);
+	//}
+	//// Throw dynamite
+	//if (IO::mouseReleased(IO::MouseButton::RIGHT))
+	//{
+	//	/*float3 forwardVec = camera.getForward();
+	//	float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
+	//	m_heldDynamite->setPosition(dynamitePos);
+	//	m_heldDynamite->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
+	//	m_heldDynamite->throwAway(forwardVec * 100.0f);
+	//	m_dynamites.push_back(m_heldDynamite);*/
+
+
+	//	m_heldDynamite = nullptr;
+	//}
+
+	m_physics.update(dt);
+	for (unsigned int i = 0; i < m_dynamites.size(); i++)
+		m_dynamites[i]->update(dt);
+
 	// lock/unlock mouse
 	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
 	{
@@ -109,9 +156,9 @@ void NetworkState::update(double dt)
 		camera.setRotation(rotation);
 	}
 
-	if (Client::getInstance()->GetSeed() != NULL && !m_cheeseInitialised)
+	if (Client::getInstance()->getSeed() != NULL && !m_cheeseInitialised)
 	{
-		srand(Client::getInstance()->GetSeed());
+		srand(Client::getInstance()->getSeed());
 		//Make cheese
 		uint8_t cheeseSize = 250;
 		m_mc.init(250, 250, 250, 20);
@@ -127,6 +174,8 @@ void NetworkState::update(double dt)
 	updateEnemies(dt);
 	updateMC();
 
+	updateBombs(dt);
+
 	if (m_backButton->checkMouseClick())
 	{
 		Client::getInstance()->setNetworkActive(false);
@@ -136,8 +185,17 @@ void NetworkState::update(double dt)
 
 void NetworkState::draw()
 {
+	m_physics.draw();
+
 	m_light.draw();
 	m_light2.draw();
+
+	if (m_heldDynamite != nullptr)
+		m_heldDynamite->draw();
+	for (size_t i = 0; i < m_dynamites.size(); i++)
+	{
+		m_dynamites[i]->draw();
+	}
 
 	m_mc.draw();
 }
@@ -168,7 +226,7 @@ void NetworkState::restart()
 
 void NetworkState::updateEnemies(double dt)
 {
-	std::vector<Enemy>* enemies = Client::getInstance()->GetEnemies();
+	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
 
 	for (int i = 0; i < enemies->size(); i++)
 	{
@@ -183,9 +241,36 @@ void NetworkState::updateEnemies(double dt)
 	}
 }
 
+void NetworkState::updateBombs(double dt)
+{
+	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
+	int k = 0;
+
+	while (bombs->size() > 0)
+	{
+		std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();;
+		tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
+		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
+		tempBomb->throwAway(bombs->at(bombs->size() - 1).directions * 50.0f);
+		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
+
+		m_dynamites.push_back(tempBomb);
+
+		bombs->pop_back();
+
+		k++;
+		if (k > 50)
+		{
+			ErrorLogger::logWarning("Warning! Testing State -> updateBombs(), Too many iterations from while loop! Clearing vector.");
+			bombs->clear();
+			break;
+		}
+	}
+}
+
 void NetworkState::updateMC()
 {
-	std::vector<float3>* explosionPos = Client::getInstance()->GetExplosionPositions();
+	std::vector<float3>* explosionPos = Client::getInstance()->getExplosionPositions();
 
 	bool updated = false;
 	int k = 0;

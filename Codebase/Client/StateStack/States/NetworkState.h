@@ -11,6 +11,12 @@ private:
 	Light m_light;
 	Light m_light2;
 
+	//Physics balls
+	//DrawableMesh m_groundMarker;
+	Physics m_physics;
+	std::shared_ptr<Dynamite> m_heldDynamite;
+	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
+
 	// UI examples to showcase how they work
 	std::unique_ptr<TextFormat> m_textFormat;
 	std::unique_ptr<Button> m_backButton;
@@ -37,5 +43,6 @@ public:
 	void restart() override;
 
 	void updateEnemies(double dt);
+	void updateBombs(double dt);
 	void updateMC();
 };
