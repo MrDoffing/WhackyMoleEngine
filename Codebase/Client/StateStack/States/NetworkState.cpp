@@ -37,6 +37,7 @@ void NetworkState::update(double dt)
 	IO* io = IO::get();
 
 	m_timeTotal += dt;
+	m_mcUpdated = false;
 
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 
@@ -172,9 +173,10 @@ void NetworkState::update(double dt)
 	}
 
 	updateEnemies(dt);
+	updateBombs(dt);
 	updateMC();
 
-	updateBombs(dt);
+	
 
 	if (m_backButton->checkMouseClick())
 	{
@@ -253,6 +255,7 @@ void NetworkState::updateBombs(double dt)
 		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
 		tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 50.0f);
 		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
+		tempBomb->igniteFuse(0.5);
 
 		m_dynamites.push_back(tempBomb);
 
@@ -266,17 +269,28 @@ void NetworkState::updateBombs(double dt)
 			break;
 		}
 	}
+
+	for (int i = 0; i < m_dynamites.size(); i++)
+	{
+		Explosion explosionData;
+		if (m_dynamites.at(i)->haveExploded(explosionData))
+		{
+			m_mcUpdated = true;
+			m_mc.destroySphere(m_dynamites.at(i)->getPosition(), 0.2f);
+			m_dynamites.erase(m_dynamites.begin() + i);
+		}
+	}
 }
 
 void NetworkState::updateMC()
 {
 	std::vector<float3>* explosionPos = Client::getInstance()->getExplosionPositions();
 
-	bool updated = false;
+	//bool updated = false;
 	int k = 0;
 	while (explosionPos->size() > 0)
 	{
-		updated = true;
+		m_mcUpdated = true;
 		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.12f);
 		explosionPos->pop_back();
 
@@ -288,7 +302,7 @@ void NetworkState::updateMC()
 			break;
 		}
 	}
-	if (updated)
+	if (m_mcUpdated)
 	{
 		m_mc.runQueuedMarchingCubes();
 	}

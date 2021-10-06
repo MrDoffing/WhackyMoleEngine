@@ -27,6 +27,7 @@ private:
 
 	//Marching cube structure
 	MarchingCubeHandler m_mc;
+	bool m_mcUpdated = false;
 	bool m_cheeseInitialised = false;
 	
 	bool m_netWorking = true;
