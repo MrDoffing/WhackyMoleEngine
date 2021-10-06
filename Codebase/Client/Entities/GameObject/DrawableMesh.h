@@ -21,4 +21,7 @@ public:
 	bool load(std::string fbxName);
 
 	DrawableMesh();
+
+	std::shared_ptr<Mesh> getMesh();
+
 };

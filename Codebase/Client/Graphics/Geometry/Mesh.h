@@ -23,6 +23,7 @@ private:
 	VertexBuffer<Vertex> m_vertexBuffer;
 	VertexBuffer<Material> m_materialsVertexBuffer;
 	DirectX::BoundingBox m_boundingBox;
+	std::vector<float3> temp;
 
 private:
 	static DirectX::BoundingBox calcBoundingBox(const std::vector<Mesh::Vertex>& points);
@@ -45,6 +46,7 @@ public:
 
 	/* Update all buffers */
 	void updateBuffers();
+	std::vector<float3> getVertexPosition();
 
 	Mesh();
 	~Mesh();

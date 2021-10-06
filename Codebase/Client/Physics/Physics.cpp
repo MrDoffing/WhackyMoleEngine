@@ -80,7 +80,7 @@ void Physics::initiatePhysX()
 	//Scene
 	physx::PxSceneDesc sceneDesc(m_physicsBase->getTolerancesScale());
 	sceneDesc.gravity = physx::PxVec3(0.0f, -9.81f, 0.0f);
-	CpuDispatcher = physx::PxDefaultCpuDispatcherCreate(std::thread::hardware_concurrency()); //Hur många trådar?
+	CpuDispatcher = physx::PxDefaultCpuDispatcherCreate(2); //Hur många trådar?
 	sceneDesc.cpuDispatcher = CpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
@@ -153,38 +153,43 @@ void Physics::generateTriangleMeshCollider(std::vector<float3>& vertexData, floa
 	params.midphaseDesc = physx::PxMeshMidPhase::eBVH33;
 
 	//Settings, dont know if we want these
-	//// disable mesh cleaning - perform mesh validation on development configurations
+	// disable mesh cleaning - perform mesh validation on development configurations
 	//params.meshPreprocessParams |= physx::PxMeshPreprocessingFlag::eDISABLE_CLEAN_MESH;
 	//// disable edge precompute, edges are set for each triangle, slows contact generation
 	//params.meshPreprocessParams |= physx::PxMeshPreprocessingFlag::eDISABLE_ACTIVE_EDGES_PRECOMPUTE;
 	m_cooking->setParams(params);
+	bool res = m_cooking->validateTriangleMesh(meshDesc);
 
 #ifdef _DEBUG
 	// mesh should be validated before cooked without the mesh cleaning
-	bool res = m_cooking->validateTriangleMesh(meshDesc);
+	
 	PX_ASSERT(res);
 #endif
-	// Create triangle mesh
-	physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
-	m_triangleMeshes.push_back(triangleMesh); //Maybe we dont need to do this
-
-	//Add actor
-	physx::PxVec3 pos(position.x, position.y, position.z);
-	physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
-	meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
-
-	dynamicActors.push_back(meshActor);
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
-
-	physx::PxTriangleMeshGeometry meshGeo(triangleMesh);
-	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *tempMat);
-	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
-
-	dynamicActors.back()->attachShape(*meshShape);
-	m_scene->addActor(*dynamicActors.back());
 	
-	tempMat->release();
+	if (numVertices > 0)
+	{
+		// Create triangle mesh
+		physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
+		m_triangleMeshes.push_back(triangleMesh); //Maybe we dont need to do this
+
+		//Add actor
+		physx::PxVec3 pos(position.x, position.y, position.z);
+		physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
+		meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
+
+		dynamicActors.push_back(meshActor);
+		physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
+
+		physx::PxTriangleMeshGeometry meshGeo(triangleMesh);
+		physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *tempMat);
+		meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
+
+		dynamicActors.back()->attachShape(*meshShape);
+		m_scene->addActor(*dynamicActors.back());
+		tempMat->release();
+	}
 	delete[]vertices;
 	delete[]indices;
+
 
 }

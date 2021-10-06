@@ -13,9 +13,10 @@ void Scene::init()
 
 Scene::Scene()
 {
-	m_obj.move(float3(-1, 0, 1));
-	m_obj.setScale(0.001f);
-	m_obj.load("Dumbell.fbx");
+	m_obj.move(float3(0, 2, 0));
+	//m_obj.setScale(0.001f);
+	m_obj.load("cube.fbx");
+
 
 	//m_player.move(float3(0.f, 0.f, 0.2f));
 	//m_player.setScale(0.25f);
@@ -35,13 +36,19 @@ Scene::Scene()
 	m_groundMarker.setScale(0.01f);
 	m_groundMarker.setPosition(float3(0, 1, 0));
 
+	//Mesh collider test
+	Mesh* mesh = m_obj.getMesh().get();
+	std::vector<float3> data = mesh->getVertexPosition();
+	m_physics.generateTriangleMeshCollider(data, m_obj.getPosition());
+
 
 	int size = 130;
-	float scale = 20.f;
+	float scale = 1.f;
 	int nrOfPlayers = 8;
 	unsigned int seed = rand();
 	m_mc.init(size, size, size, scale);
-	m_mc.generateData_testCave(nrOfPlayers, seed);
+	//m_mc.generateData_testCave(nrOfPlayers, seed);
+	m_mc.generateData_cheese();
 	m_mc.runAllMarchingCubes();
 	m_mc.move(float3(-0.3f, 0, 1));
 
