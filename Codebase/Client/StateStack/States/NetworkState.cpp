@@ -20,12 +20,12 @@ void NetworkState::init()
 
 	m_physics.initiatePhysX();
 	m_physics.addStaticActor();
-	/*m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
 	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));*/
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
 	m_groundMarker.load("sphere.fbx");
 	m_groundMarker.setScale(0.01f);
 	m_groundMarker.setPosition(float3(0, 1, 0));

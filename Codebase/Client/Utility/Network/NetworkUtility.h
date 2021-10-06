@@ -65,6 +65,9 @@ struct ClientToServerMessage
 
 	bool terrainChange;
 	ExplosionData ed;
+
+	bool bombThrown;
+	BombMovement bm;
 };
 
 //Other players
@@ -123,9 +126,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, ExplosionData& ed)
 
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.transformChange << csm.rotation << csm.position << csm.terrainChange << csm.ed; }
+{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.transformChange << csm.rotation << csm.position << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
-{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position >> csm.terrainChange >> csm.ed; }
+{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm; }
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm) 
