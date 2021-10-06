@@ -137,7 +137,24 @@ void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* 
 
 void DropDownSelection::update()
 {
+	this->m_selectedDropDownOption->changeButtonPosition(calculateGridPosition(this->m_gridPosition), 5.0f);
+	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().bottom - this->m_selectedDropDownOption->getPosition().top;
+	float adjustment = 5.0f;
 
+	m_dropDownOptions[0]->changeButtonPosition(D2D1::RectF(
+		m_selectedDropDownOption->getPosition().left,
+		m_selectedDropDownOption->getPosition().bottom - adjustment,
+		m_selectedDropDownOption->getPosition().right,
+		m_selectedDropDownOption->getPosition().bottom + this->m_optionWidth), 0.0f);
+
+	for (unsigned int i = 1; i < m_dropDownOptions.size(); i++)
+	{
+		m_dropDownOptions[i]->changeButtonPosition(D2D1::RectF(
+			m_dropDownOptions[i - 1]->getPosition().left,
+			m_dropDownOptions[i - 1]->getPosition().bottom,
+			m_dropDownOptions[i - 1]->getPosition().right,
+			m_dropDownOptions[i - 1]->getPosition().bottom + this->m_optionWidth), 0.0f);
+	}
 }
 
 void DropDownSelection::render()

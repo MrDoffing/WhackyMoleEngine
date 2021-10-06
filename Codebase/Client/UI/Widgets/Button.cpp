@@ -91,6 +91,11 @@ void Button::changeTextShadowColor(Color baseColor, Color hoverColor, Color clic
 void Button::changeButtonPosition(D2D1_RECT_F buttonPosition, float roundness)
 {
 	this->m_position = D2D1::RoundedRect(buttonPosition, roundness, roundness);
+	this->changeTextPosition(D2D1::RectF(
+		m_position.rect.left + this->m_textPadding,
+		m_position.rect.top + this->m_textPadding,
+		m_position.rect.right - this->m_textPadding,
+		m_position.rect.bottom - this->m_textPadding));
 }
 
 void Button::changeTextPosition(D2D1_RECT_F TextPosition)
