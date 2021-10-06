@@ -17,7 +17,7 @@ void Dynamite::update(double dt)
 	{
 		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
 		float3 pos = float3(physPos.x, physPos.y, physPos.z);
-		m_model.setPosition(pos);
+		setPosition(pos);
 	}
 }
 
@@ -37,11 +37,17 @@ void Dynamite::activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics)
 	m_actor = physics->createRigidDynamic(physx::PxTransform(pos));
 	physx::PxMaterial* tempMat = physics->createMaterial(0.5f, 0.5f, 0.6f);
 	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxSphereGeometry(0.1f), *tempMat, false);
-	m_collisionMeshes.push_back(sphereCollisionMesh);
+	//m_collisionMeshes.push_back(sphereCollisionMesh);
 
 	m_actor->attachShape(*sphereCollisionMesh);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
 	scene->addActor(*m_actor);
+}
+
+void Dynamite::throwAway(float3 force)
+{
+	physx::PxVec3 physForce(force.x, force.y, force.z);
+	m_actor->addForce(physForce);
 }
 
 Dynamite::Dynamite()
@@ -50,4 +56,9 @@ Dynamite::Dynamite()
 	m_model.load("sphere.fbx");
 	setScale(0.1f);
 	GameObject::createCollisionMesh("cube.fbx");
+}
+
+Dynamite::~Dynamite()
+{
+	// m_actor is not being realesed from physics scene?
 }

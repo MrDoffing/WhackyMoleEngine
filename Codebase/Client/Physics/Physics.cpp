@@ -20,6 +20,9 @@ Physics::~Physics()
 	m_cooking->release();
 	m_physicsBase->release();
 	m_foundation->release();
+
+	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
+		delete testRenderObjects[i];
 }
 
 physx::PxScene* Physics::getScene()
@@ -34,15 +37,15 @@ physx::PxPhysics* Physics::getPhysics()
 
 void Physics::update(double dt)
 {
-	for (unsigned int i = 0; i < testRenderObjects.size(); i++) 
+	m_scene->simulate(dt);
+	m_scene->fetchResults(true);
+
+	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
 	{
 		physx::PxVec3 pos = dynamicActors[i]->getGlobalPose().p;
 		float3 renderPos = float3(pos.x, pos.y, pos.z);
 		testRenderObjects[i]->setPosition(renderPos);
 	}
-
-	m_scene->simulate(dt);
-	m_scene->fetchResults(false);
 }
 
 void Physics::draw()

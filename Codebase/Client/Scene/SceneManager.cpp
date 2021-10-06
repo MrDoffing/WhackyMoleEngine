@@ -34,7 +34,6 @@ void SceneManager::update(double dt)
 		//Rotate player with the camera
 		//m_scene.m_player.setRotation(rotation);
 
-
 		// Create dynamite
 		if (IO::mousePressed(IO::MouseButton::RIGHT))
 		{
@@ -52,12 +51,13 @@ void SceneManager::update(double dt)
 		// Throw dynamite
 		if (IO::mouseReleased(IO::MouseButton::RIGHT))
 		{
-			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+			float3 forwardVec = camera.getForward();
+			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			//m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
-			//m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
+			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			m_scene.m_heldDynamite->throwAway(forwardVec * 100.0f);
+			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
 
-			m_scene.m_physics.addDynamicActor(dynamitePos);
 
 			m_scene.m_heldDynamite = nullptr;
 		}
