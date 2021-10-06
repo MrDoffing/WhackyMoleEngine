@@ -8,7 +8,7 @@ bool Checkbox::setGradientProperties()
 	gradientStops[0].color = D2D1::ColorF(0x1ebc73, 1.0f);
 	gradientStops[0].position = 0.0f;
 	gradientStops[1].color = D2D1::ColorF(0x1ebc73, 1.0f);
-	gradientStops[1].position = 0.9f;
+	gradientStops[1].position = 0.5f;
 	gradientStops[2].color = D2D1::ColorF(0xcddf6c, 1.0f);
 	gradientStops[2].position = 1.0f;
 
@@ -135,21 +135,23 @@ bool Checkbox::checkMouseClick()
 // Returns true if checkbox was checked
 bool Checkbox::checkIfMouseChecked()
 {
-	if (checkMouseClick() && !this->m_checked) {
+	if (checkMouseClick() && !this->m_checked && !this->m_eventHappened) 
+	{
 		this->m_checked = true;
-		return true;
+		return this->m_eventHappened = true;
 	}
-	return false;
+	return this->m_eventHappened = false;
 }
 
 // Returns true if checkbox was unchecked
 bool Checkbox::checkIfMouseUnchecked()
 {
-	if (checkMouseClick() && this->m_checked) {
+	if (checkMouseClick() && this->m_checked && !this->m_eventHappened) 
+	{
 		this->m_checked = false;
-		return true;
+		return this->m_eventHappened = true;
 	}
-	return false;
+	return this->m_eventHappened = false;
 }
 
 void Checkbox::changeCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor)
@@ -172,7 +174,22 @@ D2D1_RECT_F Checkbox::getPosition() const
 // Updates the checkbox based on the provided grid information
 void Checkbox::update()
 {
+	// Create and calculate the checkbox
+	this->m_checkBoxPosition = D2D1::RoundedRect(calculateGridPosition(this->m_gridPosition), 5.0f, 5.0f);
+	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
+	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
+	// Update the text
+	this->m_text->changePosition(D2D1::RectF(
+		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
+		m_checkBoxPosition.rect.top,
+		m_checkBoxPosition.rect.left - 10.0f,
+		m_checkBoxPosition.rect.bottom)
+	);
+
+	// Recreate the new check object and brush as they are both position based
+	this->createGradientBrush();
+	this->createCheckObject();
 }
 
 void Checkbox::render()

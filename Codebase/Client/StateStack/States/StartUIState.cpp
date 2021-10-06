@@ -28,8 +28,8 @@ void StartUIState::init()
 	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(50.0f, 550.0f, 250.0f, 600.0f), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
 
 	// Create checkbox
-	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(275.0f, 275.0f, 300.0f, 300.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 225.0f));
-	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(550.0f, 275.0f, 575.0f, 300.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 225.0f));
+	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X5, GRID_X::X6, GRID_Y::Y8, GRID_Y::Y9), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
+	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X9, GRID_X::X10, GRID_Y::Y8, GRID_Y::Y9), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
 
 	// Create slider
 	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(275.0f, 350.0f, 575.0f, 375.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 225.0f));
@@ -83,6 +83,30 @@ void StartUIState::update(double dt)
 	{
 		// Player clicked on one of the drop down options
 		// Fetch current selected values and send event
+	}
+
+	if (m_checkbox1->checkIfMouseChecked()) 
+	{
+		// Player checked the checkbox!
+		// What happens now?
+	}
+
+	if (m_checkbox1->checkIfMouseUnchecked()) 
+	{
+		// Player unchecked the checkbox!
+		// What happens now?
+	}
+
+	if (m_checkbox2->checkIfMouseChecked()) 
+	{
+		// Player checked the checkbox!
+		// What happens now?
+	}
+
+	if (m_checkbox2->checkIfMouseUnchecked()) 
+	{
+		// Player unchecked the checkbox!
+		// What happens now?
 	}
 
 }

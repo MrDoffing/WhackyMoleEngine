@@ -15,6 +15,7 @@ private:
 	float m_textDistanceToCheckBox;
 	float m_checkBoxWidth;
 	float m_checkBoxHeight;
+	bool m_eventHappened;
 	bool m_checked;
 
 	// Checked object
