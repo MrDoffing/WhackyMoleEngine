@@ -503,7 +503,7 @@ void Client::update()
 
 void Client::run()
 {
-	Tick();
+	tick();
 	m_timer.update();
 
 	m_workMutex.lock();
@@ -545,7 +545,7 @@ void Client::run()
 	}
 }
 
-void Client::Tick()
+void Client::tick()
 {
 	if (m_connected)
 	{
@@ -586,17 +586,17 @@ void Client::Tick()
 
 }
 
-std::vector<Enemy>* Client::GetEnemies()
+std::vector<Enemy>* Client::getEnemies()
 {
 	return &m_enemies;
 }
 
-uint32_t Client::GetSeed() const
+uint32_t Client::getSeed() const
 {
 	return m_seed;
 }
 
-std::vector<float3>* Client::GetExplosionPositions()
+std::vector<float3>* Client::getExplosionPositions()
 {
 	return &m_explosions;
 }
