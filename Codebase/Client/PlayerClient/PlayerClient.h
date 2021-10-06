@@ -1,5 +1,6 @@
 #pragma once
 #include "DrawableMesh.h"
+#include "Physics.h"
 
 class PlayerClient : public DrawableMesh
 {
@@ -8,6 +9,7 @@ private:
 	float m_health;
 	int m_minerals;
 
+	physx::PxController* m_characterController;
 public: 
 	PlayerClient();
 	~PlayerClient();
@@ -24,5 +26,7 @@ public:
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 
-	
+	void setCharacterController(physx::PxController* controller);
+	void move(float3 dir, float dt, physx::PxControllerFilters filter);
+	void setPosition(float3 position) override;
 };

@@ -15,12 +15,22 @@ void SceneManager::update(double dt)
 			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
 			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
-		camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
-		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
-		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
+
+		movement *= m_cameraMovementSpeed;
+		float3 displacement = camera.getRight() * movement.x + 
+			camera.getUp() * movement.y + 
+			camera.getForward() * movement.z;
+		displacement.y -= 9; // gravity
+		m_scene.m_player.move(displacement, (float)dt, m_scene.m_physics.getControllerFilter());
+
+		camera.setPosition(m_scene.m_player.getPosition());
+
+		//camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
+		//camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
+		//camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 
 		//Player movment - Player model moves after camera atm
-		float3 camPos = camera.getPosition();
+		//float3 camPos = camera.getPosition();
 		//m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
 
 

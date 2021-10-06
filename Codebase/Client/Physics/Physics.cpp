@@ -88,8 +88,12 @@ void Physics::initiatePhysX()
 	m_scene = m_physicsBase->createScene(sceneDesc);
 	
 	// For character controller
-	m_controllerManager = PxCreateControllerManager(*m_scene);
-
+	
+	m_controllerManager = physx::PxCreateControllerManager(*m_scene);
+	m_filterData = NULL;
+	m_filterCallback = NULL;		
+	m_CCTFilterCallback = NULL;	
+	
 }
 
 physx::PxController* Physics::createCharacterController(float3 pos)
@@ -104,11 +108,16 @@ physx::PxController* Physics::createCharacterController(float3 pos)
 	if (desc.isValid() == false)
 	{
 		ErrorLogger::logError("Character controller description was not valid");
-		return;
+		return NULL;
 	}
 
 	m_characterController = m_controllerManager->createController(desc);
 	return m_characterController;
+}
+
+const physx::PxControllerFilters Physics::getControllerFilter() const
+{
+	return physx::PxControllerFilters(m_filterData, m_filterCallback, m_CCTFilterCallback);
 }
 
 void Physics::addDynamicActor(float3 position)

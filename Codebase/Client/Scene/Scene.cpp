@@ -17,9 +17,9 @@ Scene::Scene()
 	m_obj.setScale(0.001f);
 	m_obj.load("Dumbell.fbx");
 
-	//m_player.move(float3(0.f, 0.f, 0.2f));
-	//m_player.setScale(0.25f);
-	//m_player.load("sphere.fbx");
+	m_player.setPosition(float3(0, 1, 0));
+	m_player.setScale(0.25f);
+	m_player.load("sphere.fbx");
 
 	m_heldDynamite = nullptr;
 
@@ -48,7 +48,7 @@ Scene::Scene()
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
 	{
-		float maxBound = scale*0.9f;
+		float maxBound = scale * 0.9f;
 		m_lights[i].setPosition(float3(RandomFloat(-1, maxBound), RandomFloat(-0.5f, maxBound), RandomFloat(-1, maxBound)));
 		m_lights[i].setRadius(RandomFloat(5, 10));
 		float3 color = float3(RandomFloat(), RandomFloat(), RandomFloat());
@@ -59,10 +59,10 @@ Scene::Scene()
 
 	m_slicer.setAnimationPoints(m_mc.getPosition() - float3(0.05f, 0, 0.05f), m_mc.getPosition() + float3(1, 0, 1), 0.6f);
 	m_slicer.m_object.load("Cheese_slicer.fbx");
-	
+
 	m_slicer.m_object.setScale(0.13f);
-	m_slicer.m_object.rotateX(-3.14f/2*1.3f);
-	m_slicer.m_object.rotateY(3.14f/4.f);
+	m_slicer.m_object.rotateX(-3.14f / 2 * 1.3f);
+	m_slicer.m_object.rotateY(3.14f / 4.f);
 }
 
 Scene::~Scene()

@@ -17,6 +17,9 @@ private:
 	// Character controller
 	physx::PxControllerManager* m_controllerManager;
 	physx::PxController* m_characterController;
+	const physx::PxFilterData* m_filterData;					// User-defined filter data for 'move' function
+	physx::PxQueryFilterCallback* m_filterCallback;				// User-defined filter data for 'move' function
+	physx::PxControllerFilterCallback* m_CCTFilterCallback;		// User-defined filter data for 'move' function
 
 	std::vector<physx::PxRigidDynamic*> dynamicActors; 
 	std::vector<physx::PxRigidStatic*> staticActors;
@@ -32,7 +35,9 @@ public:
 	void draw();
 
 	void initiatePhysX();
-	physx::PxController* createCharacterController(float3 pos);
 	void addDynamicActor(float3 position);
 	void addStaticActor();
+
+	physx::PxController* createCharacterController(float3 pos);
+	const physx::PxControllerFilters getControllerFilter() const; 
 };

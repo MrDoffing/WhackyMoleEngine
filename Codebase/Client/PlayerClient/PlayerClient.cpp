@@ -3,7 +3,7 @@
 
 PlayerClient::PlayerClient()
 {
-	
+
 }
 
 PlayerClient::~PlayerClient()
@@ -52,4 +52,30 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
 	m_minerals += nrOfMinerals;
+}
+
+void PlayerClient::setCharacterController(physx::PxController* controller)
+{
+	m_characterController = controller;
+}
+
+void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
+{
+	physx::PxVec3 disp(dir.x, dir.y, dir.z);
+
+	const physx::PxU32 flags = m_characterController->move(disp, 0.01f, dt, filter);	// filter is right now set to NULL. 
+
+	// ex. check landing
+	//if (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN)
+	//{
+	//	//player.grounded = true
+	//}
+	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
+	Transformation::setPosition(float3(newPosition.x, newPosition.y, newPosition.z));
+}
+
+void PlayerClient::setPosition(float3 position)
+{
+	Transformation::setPosition(position);
+	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
