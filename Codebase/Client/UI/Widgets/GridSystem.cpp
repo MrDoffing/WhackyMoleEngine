@@ -55,9 +55,6 @@ void GridPosition::onEvent(const Event* e)
 
 		// Create new gridsystem
 		this->createGridSystem();
-
-		// Update all widgets
-		this->update();
 	}
 }
 
@@ -102,4 +99,14 @@ GridPosition::GridPosition(float left, float right, float top, float bottom, GRI
 D2D1_RECT_F GridPosition::getPosition()
 {
 	return D2D1_RECT_F();
+}
+
+float GridPosition::getXUnitSize()
+{
+	return m_xUnitSize;
+}
+
+float GridPosition::getYUnitSize()
+{
+	return m_yUnitSize;
 }

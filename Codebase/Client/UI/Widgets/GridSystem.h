@@ -75,10 +75,11 @@ private:
 	SCREEN_CATEGORY calculateScreenCategory() const;
 public:
 	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX, GRID_MODE mode = GRID_MODE::RELATIVE_GRID);
-	GridPosition(GRID_X left = GRID_X::XMIN, float right = 500.0f, GRID_Y top = GRID_Y::YMIN, float bottom = 500.0f, GRID_MODE mode = GRID_MODE::POSITION_GRID);
-	GridPosition(float left = 500.0f, float right = 500.0f, float top = 500.0f, float bottom = 500.0f, GRID_MODE mode = GRID_MODE::ABSOLUTE_GRID);
+	GridPosition(GRID_X left, float right, GRID_Y top, float bottom, GRID_MODE mode = GRID_MODE::POSITION_GRID);
+	GridPosition(float left, float right, float top, float bottom, GRID_MODE mode = GRID_MODE::ABSOLUTE_GRID);
+	virtual ~GridPosition() = default;
 
 	D2D1_RECT_F getPosition();
-
-	virtual ~GridPosition() = default;
+	float getXUnitSize();
+	float getYUnitSize();
 };

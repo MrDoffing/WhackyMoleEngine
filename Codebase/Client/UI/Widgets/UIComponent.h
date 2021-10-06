@@ -3,6 +3,7 @@
 #include "ErrorLogger.h"
 #include "graphics.h"
 #include "IOHandler.h"
+#include "GridSystem.h"
 
 // This is the starting class for all widgets used for the UI.
 // It's purpose is the be the commmon ground between all widgets, preventing code repetition.
@@ -10,8 +11,9 @@
 class UIComponent : EventListener 
 {
 protected:
-	// To do any type of drawing we need a brush object
+	// To do any type of drawing we need a brush object and a position
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
+	GridPosition m_gridPosition;
 
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);

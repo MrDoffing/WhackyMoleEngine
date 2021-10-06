@@ -32,29 +32,30 @@ void UIComponent::onEvent(const Event* e)
 UIComponent::UIComponent() noexcept
 {
 	EventListener::attach<DelegateResolutionEvent>();
-
 	this->createBrush(0xffffff, 0.5f);
 }
 
 // Helper function to render the grid system for widget positioning.
 void UIComponent::renderGridSystem()
 {
+	float width = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	float height = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
 	this->updateBrush(0x63c4cc, 0.5f);
-	for (float x = 0; x < this->m_windowWidth; x += this->m_xUnitSize)
+	for (float x = 0; x < width; x += m_gridPosition.getXUnitSize())
 	{
 		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
 			D2D1::Point2F(x, 0.0f),
-			D2D1::Point2F(x, this->m_windowHeight),
+			D2D1::Point2F(x, height),
 			m_brush.Get(),
 			0.5f
 		);
 	}
 
-	for (float y = 0; y < this->m_windowHeight; y += this->m_yUnitSize)
+	for (float y = 0; y < height; y += m_gridPosition.getYUnitSize())
 	{
 		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
 			D2D1::Point2F(0.0f, y),
-			D2D1::Point2F(this->m_windowWidth, y),
+			D2D1::Point2F(width, y),
 			m_brush.Get(),
 			0.5f
 		);
