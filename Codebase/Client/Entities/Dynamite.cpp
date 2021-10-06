@@ -29,8 +29,11 @@ void Dynamite::update(double dt)
 	if (m_physicsActive) 
 	{
 		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
+		physx::PxQuat physRot = m_actor->getGlobalPose().q;
 		float3 pos = float3(physPos.x, physPos.y, physPos.z);
+		float3 rot = float3(physRot.x, physRot.y, physRot.z);
 		setPosition(pos);
+		setRotation(rot);
 	}
 	if (m_ignited)
 	{

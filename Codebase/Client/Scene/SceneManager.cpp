@@ -129,7 +129,10 @@ void SceneManager::update(double dt)
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
 		m_scene.m_slicer.slice(m_scene.m_mc);
 
+	Profiler::start("Update physics");
 	m_scene.m_physics.update(dt);
+	Profiler::stop();
+
 	Explosion explosion;
 	auto it = m_scene.m_dynamites.begin();
 	while(it != m_scene.m_dynamites.end())
