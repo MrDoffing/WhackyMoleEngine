@@ -80,7 +80,7 @@ void Physics::initiatePhysX()
 	//Scene
 	physx::PxSceneDesc sceneDesc(m_physicsBase->getTolerancesScale());
 	sceneDesc.gravity = physx::PxVec3(0.0f, -9.81f, 0.0f);
-	CpuDispatcher = physx::PxDefaultCpuDispatcherCreate(2); //Hur många trådar?
+	CpuDispatcher = physx::PxDefaultCpuDispatcherCreate(std::thread::hardware_concurrency()); //Hur många trådar?
 	sceneDesc.cpuDispatcher = CpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
@@ -108,7 +108,6 @@ void Physics::addDynamicActor(float3 position)
 	dynamicActors.back()->attachShape(*sphereGeo);
 	physx::PxRigidBodyExt::updateMassAndInertia(*dynamicActors.back(), 10.0f);
 	m_scene->addActor(*dynamicActors.back());
-	
 }
 
 void Physics::addStaticActor()
@@ -119,4 +118,73 @@ void Physics::addStaticActor()
 	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 1, 0, 0), *tempMat);
 	m_scene->addActor(*staticActors.back());
 	
+}
+
+void Physics::generateTriangleMeshCollider(std::vector<float3>& vertexData, float3 position)
+{
+	//Set up data from inHouseMesh in a format PhysX can handle
+	const	physx::PxU32 numVertices = vertexData.size();
+	const	physx::PxU32 numTriangles = vertexData.size() / 3; 
+	std::vector<float3> positionVertices = vertexData;
+
+	physx::PxVec3* vertices = new physx::PxVec3[numVertices];
+	physx::PxU32* indices = new physx::PxU32[numVertices];
+	for (int i = 0; i < numVertices; i++)
+	{
+		indices[i] = i;
+		vertices[i].x = positionVertices.at(i).x;
+		vertices[i].y = positionVertices.at(i).y;
+		vertices[i].z = positionVertices.at(i).z;
+	}
+
+	//Triangle mesh desc - Vertices
+	physx::PxTriangleMeshDesc meshDesc;
+	meshDesc.points.count = numVertices;
+	meshDesc.points.stride = sizeof(physx::PxVec3);
+	meshDesc.points.data = vertices;
+	//indices
+	meshDesc.triangles.count = numTriangles;
+	meshDesc.triangles.stride = 3 * sizeof(physx::PxU32);
+	meshDesc.triangles.data = indices;
+
+	//Real time cooking
+	physx::PxTolerancesScale scale;
+	physx::PxCookingParams params(scale);
+	params.midphaseDesc = physx::PxMeshMidPhase::eBVH33;
+
+	//Settings, dont know if we want these
+	//// disable mesh cleaning - perform mesh validation on development configurations
+	//params.meshPreprocessParams |= physx::PxMeshPreprocessingFlag::eDISABLE_CLEAN_MESH;
+	//// disable edge precompute, edges are set for each triangle, slows contact generation
+	//params.meshPreprocessParams |= physx::PxMeshPreprocessingFlag::eDISABLE_ACTIVE_EDGES_PRECOMPUTE;
+	m_cooking->setParams(params);
+
+#ifdef _DEBUG
+	// mesh should be validated before cooked without the mesh cleaning
+	bool res = m_cooking->validateTriangleMesh(meshDesc);
+	PX_ASSERT(res);
+#endif
+	// Create triangle mesh
+	physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
+	m_triangleMeshes.push_back(triangleMesh); //Maybe we dont need to do this
+
+	//Add actor
+	physx::PxVec3 pos(position.x, position.y, position.z);
+	physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
+	meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
+
+	dynamicActors.push_back(meshActor);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
+
+	physx::PxTriangleMeshGeometry meshGeo(triangleMesh);
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *tempMat);
+	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
+
+	dynamicActors.back()->attachShape(*meshShape);
+	m_scene->addActor(*dynamicActors.back());
+	
+	tempMat->release();
+	delete[]vertices;
+	delete[]indices;
+
 }

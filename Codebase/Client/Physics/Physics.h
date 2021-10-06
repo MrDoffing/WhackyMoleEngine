@@ -18,6 +18,7 @@ private:
 	std::vector<physx::PxRigidStatic*> staticActors;
 
 	std::vector<DrawableMesh*> testRenderObjects;
+	std::vector<physx::PxTriangleMesh*> m_triangleMeshes; //Maybe should be map instead?
 public:
 	~Physics();
 
@@ -30,4 +31,6 @@ public:
 	void initiatePhysX();
 	void addDynamicActor(float3 position);
 	void addStaticActor();
+	void generateTriangleMeshCollider(std::vector<float3> &vertexData, float3 position);
+	
 };
