@@ -12,7 +12,7 @@ private:
 	Light m_light2;
 
 	//Physics balls
-	DrawableMesh m_groundMarker;
+	//DrawableMesh m_groundMarker;
 	Physics m_physics;
 	std::shared_ptr<Dynamite> m_heldDynamite;
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;

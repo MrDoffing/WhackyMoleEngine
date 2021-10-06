@@ -24,7 +24,7 @@ public:
 	int bombId = 0;
 	float3 positions;
 	float3 directions;
-	//float3 color;
+	float3 color;
 };
 
 struct ExplosionData
@@ -128,11 +128,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, ExplosionData& ed)
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm)
 {
-	packet << bm.bombId << bm.positions << bm.directions /*<< bm.color*/; return packet;
+	packet << bm.bombId << bm.positions << bm.directions << bm.color; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
 {
-	packet >> bm.bombId >> bm.positions >> bm.directions /*>> bm.color*/; return packet;
+	packet >> bm.bombId >> bm.positions >> bm.directions >> bm.color; return packet;
 }
 
 //Operator for ClientToServerMessage
