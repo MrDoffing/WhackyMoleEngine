@@ -466,12 +466,9 @@ void Client::run()
 
 	m_bombTimer -= m_timer.getDt();
 
-	m_workMutex.lock();
-	if (!m_working)
+	if (m_workMutex.try_lock())
 	{
 		//Only one thread to work with networking at any given time
-		m_working = true;
-		m_workMutex.unlock();
 
 		if (!m_connected)
 		{
@@ -497,10 +494,6 @@ void Client::run()
 		{
 			handlePackages();
 		}
-		m_working = false;
-	}
-	else
-	{
 		m_workMutex.unlock();
 	}
 }

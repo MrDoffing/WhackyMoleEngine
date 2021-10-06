@@ -16,7 +16,6 @@ private:
 	std::atomic_bool m_connected = false;
 
 	//Only one thread should work with network at any given time
-	std::atomic_bool m_working = false;
 	std::mutex m_workMutex;
 
 	//Client ID and name
