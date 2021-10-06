@@ -92,6 +92,7 @@ void Dynamite::addForce(float3 force)
 void Dynamite::setColor(float3 c)
 {
 	m_color = c;
+	m_currentColor = c;
 }
 
 void Dynamite::igniteFuse(double detonationTime)
