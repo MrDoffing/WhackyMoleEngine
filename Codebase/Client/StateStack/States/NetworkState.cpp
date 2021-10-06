@@ -107,18 +107,18 @@ void NetworkState::update(double dt)
 		m_heldDynamite->setPosition(dynamitePos);
 	}
 	// Throw dynamite
-	/*if (IO::mouseReleased(IO::MouseButton::RIGHT))
+	if (IO::mouseReleased(IO::MouseButton::RIGHT))
 	{
-		float3 forwardVec = camera.getForward();
+		/*float3 forwardVec = camera.getForward();
 		float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 		m_heldDynamite->setPosition(dynamitePos);
 		m_heldDynamite->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
 		m_heldDynamite->throwAway(forwardVec * 100.0f);
-		m_dynamites.push_back(m_heldDynamite);
+		m_dynamites.push_back(m_heldDynamite);*/
 
 
 		m_heldDynamite = nullptr;
-	}*/
+	}
 
 	m_physics.update(dt);
 	for (unsigned int i = 0; i < m_dynamites.size(); i++)
