@@ -1,9 +1,16 @@
 #include "pch.h"
 #include "Dynamite.h"
+#include "Graphics.h"
 
 void Dynamite::_draw(const float4x4& matrix)
 {
-	m_model.draw(matrix);
+	//m_model.draw(matrix);
+	Graphics::getInstance()->debugDraw_model(
+		"sphere.fbx",
+		this->getPosition(),
+		this->getRotation(),
+		float3(0.10f),
+		m_color);
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
@@ -50,11 +57,17 @@ void Dynamite::throwAway(float3 force)
 	m_actor->addForce(physForce);
 }
 
+void Dynamite::setColor(float3 c)
+{
+	m_color = c;
+}
+
 Dynamite::Dynamite()
 {
 	m_physicsActive = false;
-	m_model.load("sphere.fbx");
+	//m_model.load("sphere.fbx");
 	setScale(0.1f);
+	m_color = float3(1,0,0);
 	GameObject::createCollisionMesh("cube.fbx");
 }
 

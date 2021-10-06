@@ -106,7 +106,7 @@ void Client::handlePackages()
 				BombMovement bm;
 				bm.positions = ss.bombData.at(i).positions;
 				bm.directions = ss.bombData.at(i).directions;
-				//bm.color = ss.bombData.at(i).color;
+				bm.color = ss.bombData.at(i).color;
 
 				m_bombs.push_back(bm);
 
@@ -300,6 +300,7 @@ void Client::imguiProperties()
 				else
 					command.append(std::to_string(int(newColor.z * 99)));
 
+				m_playerColor = newColor;
 				sendCommand(command);
 			}
 
@@ -430,7 +431,8 @@ Client::Client()
 	m_csm.terrainChange = false;
 	m_csm.position = float3(0, 0, 0);
 	m_csm.rotation = float3(0, 0, 0);
-	m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
+	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
+	m_playerColor = float3(1, 0, 0);
 }
 
 Client::~Client()
@@ -534,7 +536,7 @@ void Client::tick()
 				m_csm.bombThrown = true;
 				m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
 				m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
-				//m_csm.bm.color = float3(1.0f - m_playerColor.x, 1.0f - m_playerColor.y, 1.0f - m_playerColor.z);
+				m_csm.bm.color = float3(1.0f - m_playerColor.x, 1.0f - m_playerColor.y, 1.0f - m_playerColor.z);
 				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
 

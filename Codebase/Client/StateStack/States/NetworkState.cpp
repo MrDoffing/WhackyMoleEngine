@@ -27,9 +27,9 @@ void NetworkState::init()
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
 	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
-	m_groundMarker.load("sphere.fbx");
+	/*m_groundMarker.load("sphere.fbx");
 	m_groundMarker.setScale(0.01f);
-	m_groundMarker.setPosition(float3(0, 1, 0));
+	m_groundMarker.setPosition(float3(0, 1, 0));*/
 }
 
 void NetworkState::update(double dt)
@@ -252,6 +252,8 @@ void NetworkState::updateBombs(double dt)
 		tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
 		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
 		tempBomb->throwAway(bombs->at(bombs->size() - 1).directions * 50.0f);
+		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
+		ErrorLogger::logFloat3("C:", bombs->at(bombs->size() - 1).color);
 
 		m_dynamites.push_back(tempBomb);
 
