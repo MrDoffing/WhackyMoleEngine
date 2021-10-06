@@ -1,1 +1,1 @@
-name=Albin
+name=Player
