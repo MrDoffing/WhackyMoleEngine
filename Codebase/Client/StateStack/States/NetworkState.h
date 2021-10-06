@@ -43,5 +43,6 @@ public:
 	void restart() override;
 
 	void updateEnemies(double dt);
+	void updateBombs(double dt);
 	void updateMC();
 };
