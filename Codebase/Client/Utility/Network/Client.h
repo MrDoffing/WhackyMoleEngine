@@ -65,6 +65,9 @@ private:
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
 
+	//Handle a set status, so we dont have to write the same code on 50 different places
+	void handleStatus(sf::Socket::Status);
+
 	std::string readNameFromFile();
 	void saveNameToFile(std::string name);
 	std::string m_filePath = "playerSettings.txt";
@@ -90,7 +93,6 @@ private:
 public:
 	//Public stuff
 	static Client* getInstance();
-	void initialize();
 
 	void update();
 	void run();
