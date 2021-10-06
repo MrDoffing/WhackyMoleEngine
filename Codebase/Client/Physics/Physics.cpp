@@ -37,7 +37,7 @@ physx::PxPhysics* Physics::getPhysics()
 
 void Physics::update(double dt)
 {
-	m_scene->simulate(dt);
+	m_scene->simulate((physx::PxReal)dt);
 	m_scene->fetchResults(true);
 
 	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
