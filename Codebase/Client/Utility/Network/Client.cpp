@@ -235,6 +235,7 @@ bool Client::attemptConnection()
 	if (status == sf::Socket::Status::Done)
 	{
 		connected = true;
+		m_chatText.append("Connected to server\n");
 	}
 
 	handleStatus(status);
@@ -354,20 +355,19 @@ void Client::handleStatus(sf::Socket::Status _status)
 	case sf::Socket::Done:
 		m_connected = true;
 		m_socket.setBlocking(false);
-		m_chatText.append("Connected to server\n");
 		break;
 	case sf::Socket::NotReady:
 		break;
 	case sf::Socket::Partial:
-		m_chatText.append("Only partial connection to server");
+		m_chatText.append("Only partial connection to server\n");
 		m_socket.disconnect();
 		break;
 	case sf::Socket::Disconnected:
-		m_chatText.append("Disconnected while connecting to server");
+		m_chatText.append("Disconnected while connecting to server\n");
 		resetClientInfo();
 		break;
 	case sf::Socket::Error:
-		m_chatText.append("Error connecting to server: ");
+		m_chatText.append("Error connecting to server\n");
 		m_socket.disconnect();
 		break;
 	default:
