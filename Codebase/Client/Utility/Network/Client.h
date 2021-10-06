@@ -65,6 +65,9 @@ private:
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
 
+	//Handle a set status, so we dont have to write the same code on 50 different places
+	void handleStatus(sf::Socket::Status);
+
 	std::string readNameFromFile();
 	void saveNameToFile(std::string name);
 	std::string m_filePath = "playerSettings.txt";
@@ -90,12 +93,11 @@ private:
 public:
 	//Public stuff
 	static Client* getInstance();
-	void initialize();
 
 	void update();
 	void run();
 
-	void Tick();
+	void tick();
 
 	//Imgui stuff
 	void imguiProperties();
@@ -104,7 +106,7 @@ public:
 	void setNetworkActive(bool b);
 
 	//Gets
-	std::vector<Enemy>* GetEnemies();
-	uint32_t GetSeed() const;
-	std::vector<float3>* GetExplosionPositions();
+	std::vector<Enemy>* getEnemies();
+	uint32_t getSeed() const;
+	std::vector<float3>* getExplosionPositions();
 };

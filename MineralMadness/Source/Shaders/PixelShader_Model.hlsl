@@ -12,7 +12,7 @@ struct v2p
     float4 wPos : VIEW_POSITION;
     float2 uv : TEXCOORD;
     float3 normal : NORMAL;
-    float4 color : COLOR;
+    float4 color : DIFFUSE;
     float4 specular : SPECULAR;
 };
 

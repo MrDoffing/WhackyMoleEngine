@@ -92,9 +92,9 @@ void Client::handlePackages()
 			{
 				float3 explosionPosition = ss.explosionData.at(i).pos;
 				float explosionRadius = ss.explosionData.at(i).radius;
-				
+
 				m_explosions.push_back(explosionPosition);
-				
+
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
@@ -131,29 +131,12 @@ void Client::receivePackage()
 	{
 		sf::Socket::Status status = m_socket.receive(packet);
 
-		switch (status)
+		if (status == sf::Socket::Done)
 		{
-		case sf::Socket::Done:
-			//std::cout << "Packet received" << std::endl;
 			receivedPackets.push_back(packet);
-			break;
-		case sf::Socket::NotReady:
-			//std::cout << "Packet receiving error: Not ready" << std::endl;
-			break;
-		case sf::Socket::Partial:
-			std::cout << "Packet receiving error: Partial" << std::endl;
-			break;
-		case sf::Socket::Disconnected:
-			std::cout << "Packet receiving error: Disconnected" << std::endl;
-			resetClientInfo();
-			break;
-		case sf::Socket::Error:
-			std::cout << "Packet receiving error: Error" << std::endl;
-			break;
-		default:
-			std::cout << "Unhandled packet" << std::endl;
-			break;
 		}
+
+		handleStatus(status);
 	}
 }
 
@@ -166,29 +149,11 @@ void Client::receivePackageForMultithreaded()
 		{
 			sf::Socket::Status status = m_socket.receive(packet);
 
-			switch (status)
+			if (status == sf::Socket::Done)
 			{
-			case sf::Socket::Done:
-				//std::cout << "Packet received" << std::endl;
 				receivedPackets.push_back(packet);
-				break;
-			case sf::Socket::NotReady:
-				//std::cout << "Packet receiving error: Not ready" << std::endl;
-				break;
-			case sf::Socket::Partial:
-				std::cout << "Packet receiving error: Partial" << std::endl;
-				break;
-			case sf::Socket::Disconnected:
-				std::cout << "Packet receiving error: Disconnected" << std::endl;
-				resetClientInfo();
-				break;
-			case sf::Socket::Error:
-				std::cout << "Packet receiving error: Error" << std::endl;
-				break;
-			default:
-				std::cout << "Unhandled packet" << std::endl;
-				break;
 			}
+			handleStatus(status);
 		}
 		else
 		{
@@ -227,35 +192,8 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
 
 	status = m_socket.send(packet);
 
-	switch (status)
-	{
-	case sf::Socket::Done:
-		//std::cout << "Packet sent!" << std::endl;
-		break;
-	case sf::Socket::NotReady:
-		std::cout << "Error while sending packet, Not ready" << std::endl;
-		std::this_thread::sleep_for(std::chrono::seconds(1));
-		status = m_socket.send(packet);
-		if (status != sf::Socket::Done)
-		{
-			std::cout << "Error while sending packet again, Server might have crashed" << std::endl;
-			resetClientInfo();
-		}
-		break;
-	case sf::Socket::Partial:
-		std::cout << "Error packet sent partially" << std::endl;
-		break;
-	case sf::Socket::Disconnected:
-		std::cout << "Error disconnected from server" << std::endl;
-		resetClientInfo();
-		break;
-	case sf::Socket::Error:
-		std::cout << "Error sending packet to server" << std::endl;
-		break;
-	default:
-		std::cout << "Unhandled error while sending string" << std::endl;
-		break;
-	}
+	handleStatus(status);
+
 	return status;
 }
 
@@ -279,32 +217,14 @@ bool Client::attemptConnection()
 	m_socket.setBlocking(true);
 	bool connected = false;
 	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
-	switch (status)
+
+	if (status == sf::Socket::Status::Done)
 	{
-	case sf::Socket::Done:
-		m_connected = true;
-		m_socket.setBlocking(false);
-		std::cout << "Connected to server" << std::endl;
-		m_chatText.append("Connected to server\n");
 		connected = true;
-		break;
-	case sf::Socket::NotReady:
-		break;
-	case sf::Socket::Partial:
-		std::cout << "Only partial connection to server: " << std::endl;
-		m_socket.disconnect();
-		break;
-	case sf::Socket::Disconnected:
-		std::cout << "Disconnected while connecting to server: " << std::endl;
-		resetClientInfo();
-		break;
-	case sf::Socket::Error:
-		std::cout << "Error connecting to server: " << std::endl;
-		m_socket.disconnect();
-		break;
-	default:
-		break;
 	}
+
+	handleStatus(status);
+
 	return connected;
 }
 
@@ -393,11 +313,6 @@ void Client::setNetworkActive(bool b)
 	m_networkActive = b;
 }
 
-void Client::initialize()
-{
-
-}
-
 void Client::resetClientInfo()
 {
 	m_runThread = false;
@@ -416,6 +331,34 @@ void Client::resetClientInfo()
 	m_csm.rotation = float3(0, 0, 0);
 	m_csm.clientId = m_clientId;
 	m_csm.iLobby = m_lobbyId;
+}
+
+void Client::handleStatus(sf::Socket::Status _status)
+{
+	switch (_status)
+	{
+	case sf::Socket::Done:
+		m_connected = true;
+		m_socket.setBlocking(false);
+		m_chatText.append("Connected to server\n");
+		break;
+	case sf::Socket::NotReady:
+		break;
+	case sf::Socket::Partial:
+		m_chatText.append("Only partial connection to server");
+		m_socket.disconnect();
+		break;
+	case sf::Socket::Disconnected:
+		m_chatText.append("Disconnected while connecting to server");
+		resetClientInfo();
+		break;
+	case sf::Socket::Error:
+		m_chatText.append("Error connecting to server: ");
+		m_socket.disconnect();
+		break;
+	default:
+		break;
+	}
 }
 
 std::string Client::readNameFromFile()
@@ -491,7 +434,7 @@ void Client::update()
 {
 	if (IO::get()->keyPressed(DirectX::Keyboard::O))
 		m_networkActive = !m_networkActive;
-		
+
 	if (m_networkActive)
 	{
 		ThreadPool::getInstance()->queue([this] {
@@ -503,7 +446,7 @@ void Client::update()
 
 void Client::run()
 {
-	Tick();
+	tick();
 	m_timer.update();
 
 	m_workMutex.lock();
@@ -545,7 +488,7 @@ void Client::run()
 	}
 }
 
-void Client::Tick()
+void Client::tick()
 {
 	if (m_connected)
 	{
@@ -586,20 +529,17 @@ void Client::Tick()
 
 }
 
-std::vector<Enemy>* Client::GetEnemies()
+std::vector<Enemy>* Client::getEnemies()
 {
 	return &m_enemies;
 }
 
-uint32_t Client::GetSeed() const
+uint32_t Client::getSeed() const
 {
 	return m_seed;
 }
 
-std::vector<float3>* Client::GetExplosionPositions()
+std::vector<float3>* Client::getExplosionPositions()
 {
 	return &m_explosions;
 }
-
-//Laptop 14
-//Desktop 25

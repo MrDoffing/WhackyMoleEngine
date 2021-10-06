@@ -15,6 +15,8 @@
     <FxCompile Include="Source\Shaders\VertexShader_Model.hlsl" />
     <FxCompile Include="Source\Shaders\VertexShader_lines.hlsl" />
     <FxCompile Include="Source\Shaders\PixelShader_lines.hlsl" />
+    <FxCompile Include="Source\Shaders\VertexShader_ModelInstancing.hlsl" />
+    <FxCompile Include="Source\Shaders\PixelShader_ModelInstancing.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />

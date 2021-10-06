@@ -109,9 +109,9 @@ void NetworkState::update(double dt)
 		camera.setRotation(rotation);
 	}
 
-	if (Client::getInstance()->GetSeed() != NULL && !m_cheeseInitialised)
+	if (Client::getInstance()->getSeed() != NULL && !m_cheeseInitialised)
 	{
-		srand(Client::getInstance()->GetSeed());
+		srand(Client::getInstance()->getSeed());
 		//Make cheese
 		uint8_t cheeseSize = 250;
 		m_mc.init(250, 250, 250, 20);
@@ -168,7 +168,7 @@ void NetworkState::restart()
 
 void NetworkState::updateEnemies(double dt)
 {
-	std::vector<Enemy>* enemies = Client::getInstance()->GetEnemies();
+	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
 
 	for (int i = 0; i < enemies->size(); i++)
 	{
@@ -185,7 +185,7 @@ void NetworkState::updateEnemies(double dt)
 
 void NetworkState::updateMC()
 {
-	std::vector<float3>* explosionPos = Client::getInstance()->GetExplosionPositions();
+	std::vector<float3>* explosionPos = Client::getInstance()->getExplosionPositions();
 
 	bool updated = false;
 	int k = 0;

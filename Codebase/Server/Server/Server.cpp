@@ -63,7 +63,7 @@ void Server::handlePackages()
 	}
 }
 
-bool Server::CreateLobby()
+bool Server::createLobby()
 {
 	bool result = false;
 
@@ -74,7 +74,7 @@ bool Server::CreateLobby()
 		bool exists = false;
 		for (int iterLobby = 0; iterLobby < m_lobbys.size(); iterLobby++)
 		{
-			if (m_lobbys.at(iterLobby)->GetID() == iterId)
+			if (m_lobbys.at(iterLobby)->getID() == iterId)
 			{
 				exists = true;
 			}
@@ -99,14 +99,14 @@ bool Server::CreateLobby()
 	return result;
 }
 
-bool Server::RemoveLobby(int id)
+bool Server::removeLobby(int id)
 {
 	bool result = false;
 	size_t nrOfLobbies = m_lobbys.size();
 
 	for (int i = 0; i < nrOfLobbies; i++)
 	{
-		if (m_lobbys.at(i)->GetID() == id)
+		if (m_lobbys.at(i)->getID() == id)
 		{
 			m_lobbys.erase(m_lobbys.begin() + i);
 			result = true;
@@ -123,16 +123,16 @@ void Server::joinLobby(Client client, int lobbyId)
 	size_t iLobby = -1;
 	for (size_t i = 0; i < m_lobbys.size(); i++)
 	{
-		if (m_lobbys.at(i)->GetID() == lobbyId)
+		if (m_lobbys.at(i)->getID() == lobbyId)
 		{
 			//Transfer ownership of pointer
-			m_lobbys.at(i)->AddPlayer(client.cSocket, client.cName, client.clientId);
+			m_lobbys.at(i)->addPlayer(client.cSocket, client.cName, client.clientId);
 
 			//Output info
 			std::cout << client.cName << " (" << client.clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
 			//Inform client of the transfer
-			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->GetSeed());
+			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->getSeed());
 			sendString(iLobbyStr, client.clientId);
 
 			//Remove client from server's lists, No we are keeping the client for the server as well! Thats why its a shared pointer silly!
@@ -188,7 +188,7 @@ bool Server::removeClient(int idToRemove)
 
 	for (size_t j = 0; j < m_lobbys.size(); j++)
 	{
-		m_lobbys.at(j)->RemovePlayer(idToRemove);
+		m_lobbys.at(j)->removePlayer(idToRemove);
 	}
 
 	return removed;
@@ -232,7 +232,7 @@ Server::Server()
 
 	//receiverThread = std::thread(&Server::receiveMessages, this);
 
-	CreateLobby();
+	createLobby();
 }
 
 Server::~Server()
@@ -272,9 +272,9 @@ void Server::imguiProperties()
 	{
 		for (size_t i = 0; i < m_lobbys.size(); i++)
 		{
-			lobbyName = "Lobby: " + std::to_string(m_lobbys.at(i)->GetID());
+			lobbyName = "Lobby: " + std::to_string(m_lobbys.at(i)->getID());
 			ImGui::BulletText(lobbyName.c_str());
-			lobbyInfo = "Players: " + std::to_string(m_lobbys.at(i)->GetNrOfPlayers());
+			lobbyInfo = "Players: " + std::to_string(m_lobbys.at(i)->getNrOfPlayers());
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
 		}
@@ -368,7 +368,7 @@ void Server::receiveMessage(Client client)
 			{
 				for (size_t i = 0; i < m_lobbys.size(); i++)
 				{
-					if (m_lobbys.at(i)->GetID() == csm.iLobby)
+					if (m_lobbys.at(i)->getID() == csm.iLobby)
 					{
 						m_lobbys.at(i)->pushBackPacket(csm);
 						break;
@@ -406,7 +406,7 @@ void Server::activateClientThread(Client client)
 	client.cThread = new std::thread(&Server::receiveMessage, this, client);
 }
 
-bool Server::IsAlive() const
+bool Server::isAlive() const
 {
 	return m_alive;
 }

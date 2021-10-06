@@ -27,8 +27,8 @@ void Lobby::handlePackages()
 		//Check for change in player transform
 		if (csm.transformChange)
 		{
-			GetPlayer(csm.clientId)->SetPos(csm.position);
-			GetPlayer(csm.clientId)->SetRot(csm.rotation);
+			getPlayer(csm.clientId)->setPos(csm.position);
+			getPlayer(csm.clientId)->setRot(csm.rotation);
 		}
 
 		//Check for change in terrain
@@ -59,12 +59,12 @@ void Lobby::handlePackages()
 			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
 			{
 				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
+				getPlayer(csm.clientId)->setName(tempStr.substr(9, tempStr.size()));
 			}
 			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
 			{
 				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				GetPlayer(csm.clientId)->SetColor(tempStr.substr(10, tempStr.size()));
+				getPlayer(csm.clientId)->setColor(tempStr.substr(10, tempStr.size()));
 			}
 		}
 
@@ -103,13 +103,13 @@ void Lobby::sendSnapShot()
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			PlayerData pd;
-			pd.playerId = m_lobbyPlayers->at(i)->GetId();
-			pd.positions = m_lobbyPlayers->at(i)->GetPos();
-			pd.directions = m_lobbyPlayers->at(i)->GetDir();
-			pd.rotation = m_lobbyPlayers->at(i)->GetRot();
-			pd.playerName = m_lobbyPlayers->at(i)->GetName();
+			pd.playerId = m_lobbyPlayers->at(i)->getId();
+			pd.positions = m_lobbyPlayers->at(i)->getPos();
+			pd.directions = m_lobbyPlayers->at(i)->getDir();
+			pd.rotation = m_lobbyPlayers->at(i)->getRot();
+			pd.playerName = m_lobbyPlayers->at(i)->getName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
-			pd.color = m_lobbyPlayers->at(i)->GetColor();
+			pd.color = m_lobbyPlayers->at(i)->getColor();
 			ss.playerData.push_back(pd);
 		}
 
@@ -133,7 +133,7 @@ void Lobby::sendSnapShot()
 			sf::Socket::Status status;
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
-				status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
+				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
 				switch (status)
 				{
 				case sf::Socket::Done:
@@ -144,7 +144,7 @@ void Lobby::sendSnapShot()
 					break;
 				case sf::Socket::Disconnected:
 					std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
-					m_lobbyPlayers->at(i)->GetSocket()->disconnect();
+					m_lobbyPlayers->at(i)->getSocket()->disconnect();
 					m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
 					std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
 					break;
@@ -179,17 +179,17 @@ Lobby::~Lobby()
 
 }
 
-bool Lobby::InitializeGame()
+bool Lobby::initializeGame()
 {
 	return false;
 }
 
-bool Lobby::RestartGame()
+bool Lobby::restartGame()
 {
 	return false;
 }
 
-bool Lobby::AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+bool Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 {
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 
@@ -199,14 +199,14 @@ bool Lobby::AddPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 	return false;
 }
 
-bool Lobby::RemovePlayer(std::shared_ptr<sf::TcpSocket> socket)
+bool Lobby::removePlayer(std::shared_ptr<sf::TcpSocket> socket)
 {
 	bool result = false;
 	size_t nrOfPlayers = m_lobbyPlayers->size();
 
 	for (int i = 0; i < nrOfPlayers; i++)
 	{
-		if (m_lobbyPlayers->at(i)->GetSocket() == socket)
+		if (m_lobbyPlayers->at(i)->getSocket() == socket)
 		{
 			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
 			result = true;
@@ -217,14 +217,14 @@ bool Lobby::RemovePlayer(std::shared_ptr<sf::TcpSocket> socket)
 	return result;
 }
 
-bool Lobby::RemovePlayer(int idToRemove)
+bool Lobby::removePlayer(int idToRemove)
 {
 	bool result = false;
 	size_t nrOfPlayers = m_lobbyPlayers->size();
 
 	for (int i = 0; i < nrOfPlayers; i++)
 	{
-		if (m_lobbyPlayers->at(i)->GetId() == idToRemove)
+		if (m_lobbyPlayers->at(i)->getId() == idToRemove)
 		{
 			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
 			result = true;
@@ -273,14 +273,14 @@ void Lobby::run()
 
 }
 
-std::shared_ptr<Player> Lobby::GetPlayer(std::shared_ptr<sf::TcpSocket> socket) const
+std::shared_ptr<Player> Lobby::getPlayer(std::shared_ptr<sf::TcpSocket> socket) const
 {
 	std::shared_ptr<Player> player(new Player());
 	size_t nrOfPlayers = m_lobbyPlayers->size();
 
 	for (int i = 0; i < nrOfPlayers; i++)
 	{
-		if (m_lobbyPlayers->at(i)->GetSocket() == socket)
+		if (m_lobbyPlayers->at(i)->getSocket() == socket)
 		{
 			player = m_lobbyPlayers->at(i);
 			break;
@@ -290,14 +290,14 @@ std::shared_ptr<Player> Lobby::GetPlayer(std::shared_ptr<sf::TcpSocket> socket) 
 	return player;
 }
 
-std::shared_ptr<Player> Lobby::GetPlayer(int id) const
+std::shared_ptr<Player> Lobby::getPlayer(int id) const
 {
 	std::shared_ptr<Player> player(new Player());
 	size_t nrOfPlayers = m_lobbyPlayers->size();
 
 	for (int i = 0; i < nrOfPlayers; i++)
 	{
-		if (m_lobbyPlayers->at(i)->GetId() == id)
+		if (m_lobbyPlayers->at(i)->getId() == id)
 		{
 			player = m_lobbyPlayers->at(i);
 			break;
@@ -307,26 +307,26 @@ std::shared_ptr<Player> Lobby::GetPlayer(int id) const
 	return player;
 }
 
-int Lobby::GetID() const
+int Lobby::getID() const
 {
 	return m_id;
 }
 
-uint32_t Lobby::GetSeed() const
+uint32_t Lobby::getSeed() const
 {
 	return m_seed;
 }
 
-size_t Lobby::GetNrOfPlayers() const
+size_t Lobby::getNrOfPlayers() const
 {
 	return m_lobbyPlayers->size();
 }
 
-bool Lobby::ClearPlayerList()
+bool Lobby::clearPlayerList()
 {
 	bool result = false;
 
-	if (!m_game->IsActive())
+	if (!m_game->isActive())
 	{
 		m_lobbyPlayers->clear();
 		result = true;
@@ -350,7 +350,7 @@ void Lobby::receivePing(int clientId)
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 
 	//Get player who returend ping and set ping time
-	std::shared_ptr<Player> player = GetPlayer(clientId);
+	std::shared_ptr<Player> player = getPlayer(clientId);
 	std::chrono::duration<double, std::milli> pingTime = now - player->getPingSendTime();
 	player->setPing(pingTime.count());// / 2.0);
 
