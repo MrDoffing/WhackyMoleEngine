@@ -1,6 +1,9 @@
 #include "graphics.h"
 #include "Events.h"
 
+//Has to always be one more than GRID_X and GRID_Y enums
+#define BLOCK_AMOUNT 21
+
 // For positioning of objects depending on screen size category,
 // May or may not be needed depending on how scaling will look.
 enum class SCREEN_CATEGORY
@@ -46,8 +49,8 @@ class GridPosition : EventListener
 private:
 	std::map<GRID_X, float> m_gridSystemMapX;
 	std::map<GRID_Y, float> m_gridSystemMapY;
-	GRID_MODE m_gridMode;
 	float m_gridBlockAmount;
+	GRID_MODE m_gridMode;
 	float m_xUnitSize;
 	float m_yUnitSize;
 
@@ -74,9 +77,9 @@ private:
 	void onEvent(const Event* e) override;
 	SCREEN_CATEGORY calculateScreenCategory() const;
 public:
-	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX, GRID_MODE mode = GRID_MODE::RELATIVE_GRID);
-	GridPosition(GRID_X left, float right, GRID_Y top, float bottom, GRID_MODE mode = GRID_MODE::POSITION_GRID);
-	GridPosition(float left, float right, float top, float bottom, GRID_MODE mode = GRID_MODE::ABSOLUTE_GRID);
+	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX);
+	GridPosition(GRID_X left, float right, GRID_Y top, float bottom);
+	GridPosition(float left, float right, float top, float bottom);
 	virtual ~GridPosition() = default;
 
 	D2D1_RECT_F getPosition();

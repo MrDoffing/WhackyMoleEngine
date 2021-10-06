@@ -20,22 +20,25 @@ void GridPosition::createGridSystem()
 
 D2D1_RECT_F GridPosition::calculateRelativeGridSize()
 {
-	float left = m_gridSystemMapX.find(gridPosition.m_leftRelative)->second;
-	float right = m_gridSystemMapX.find(gridPosition.m_rightRelative)->second;
-	float top = m_gridSystemMapY.find(gridPosition.m_topRelative)->second;
-	float bottom = m_gridSystemMapY.find(gridPosition.m_bottomRelative)->second;
+	float left = m_gridSystemMapX.find(this->m_leftRelative)->second;
+	float right = m_gridSystemMapX.find(this->m_rightRelative)->second;
+	float top = m_gridSystemMapY.find(this->m_topRelative)->second;
+	float bottom = m_gridSystemMapY.find(this->m_bottomRelative)->second;
 
 	return D2D1::RectF(left, top, right, bottom);
 }
 
 D2D1_RECT_F GridPosition::calculatePositionGridSize()
 {
-	return D2D1_RECT_F();
+	float left = m_gridSystemMapX.find(this->m_leftRelative)->second;
+	float top = m_gridSystemMapY.find(this->m_topRelative)->second;
+
+	return D2D1::RectF(left, top, this->m_rightAbsolute, this->m_bottomAbsolute);
 }
 
 D2D1_RECT_F GridPosition::calculateAbsoluteGridSize()
 {
-	return D2D1_RECT_F();
+	return D2D1::RectF(this->m_leftAbsolute, this->m_topAbsolute, this->m_rightAbsolute, this->m_bottomAbsolute);
 }
 
 void GridPosition::onEvent(const Event* e)
@@ -74,31 +77,105 @@ SCREEN_CATEGORY GridPosition::calculateScreenCategory() const
 	}
 }
 
-GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom, GRID_MODE mode)
+// widget will scale with the screen.
+GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 {
+	//Define everything related to the grid system
+	this->m_gridMode = GRID_MODE::RELATIVE_GRID;
+	this->m_gridBlockAmount = BLOCK_AMOUNT;
+
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
-
-	this->m_gridBlockAmount = 21.0f;
-
-	this->m_screenSize = calculateScreenCategory();
 	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
 	this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
+	this->m_screenSize = calculateScreenCategory();
 
+	// Save and set provided variables
+	this->m_leftRelative = left;
+	this->m_rightRelative = right;
+	this->m_topRelative = top;
+	this->m_bottomRelative = bottom;
+
+	this->m_leftAbsolute = 0.0f;
+	this->m_rightAbsolute = 0.0f;
+	this->m_topAbsolute = 0.0f;
+	this->m_bottomAbsolute = 0.0f;
+
+	// Create grid system
 	this->createGridSystem();
 }
 
-GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom, GRID_MODE mode)
+// widget has a position that will readjust with the screen, but the widget size is in pixels.
+GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 {
+	//Define everything related to the grid system
+	this->m_gridMode = GRID_MODE::POSITION_GRID;
+	this->m_gridBlockAmount = BLOCK_AMOUNT;
+
+	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
+	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+	this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
+	this->m_screenSize = calculateScreenCategory();
+
+	// Save and set provided variables
+	this->m_leftRelative = left;
+	this->m_rightRelative = GRID_X::XNONE;
+	this->m_topRelative = top;
+	this->m_bottomRelative = GRID_Y::YNONE;
+
+	this->m_leftAbsolute = 0.0f;
+	this->m_rightAbsolute = right;
+	this->m_topAbsolute = 0.0f;
+	this->m_bottomAbsolute = bottom;
+
+	// Create grid system
+	this->createGridSystem();
 }
 
-GridPosition::GridPosition(float left, float right, float top, float bottom, GRID_MODE mode)
+// widget has a locked position in pixels, and does not consider the screen size.
+GridPosition::GridPosition(float left, float right, float top, float bottom)
 {
+	//Define everything related to the grid system
+	this->m_gridMode = GRID_MODE::ABSOLUTE_GRID;
+	this->m_gridBlockAmount = BLOCK_AMOUNT;
+
+	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
+	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+	this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
+	this->m_screenSize = calculateScreenCategory();
+
+	// Save and set provided variables
+	this->m_leftRelative = GRID_X::XNONE;
+	this->m_rightRelative = GRID_X::XNONE;
+	this->m_topRelative = GRID_Y::YNONE;
+	this->m_bottomRelative = GRID_Y::YNONE;
+
+	this->m_leftAbsolute = left;
+	this->m_rightAbsolute = right;
+	this->m_topAbsolute = top;
+	this->m_bottomAbsolute = bottom;
+
+	// Create grid system
+	this->createGridSystem();
 }
 
+// Function used to fetch the position of an object
 D2D1_RECT_F GridPosition::getPosition()
 {
-	return D2D1_RECT_F();
+	if (this->m_gridMode == GRID_MODE::POSITION_GRID)
+	{
+		return calculatePositionGridSize();
+	}
+	else if (this->m_gridMode == GRID_MODE::RELATIVE_GRID)
+	{
+		return calculateRelativeGridSize();
+	}
+	else 
+	{
+		return calculateAbsoluteGridSize();
+	}
 }
 
 float GridPosition::getXUnitSize()
