@@ -1,7 +1,7 @@
 #pragma once
 #include "Drawable.h"
 #include "PipelineState.h"
-#define TERRAINDATATYPE char
+#define TERRAINDATATYPE unsigned char
 #define STR_VALUE(X) #X						// A lot of hoops to print out the terraintype macro
 #define TERRAINTYPE_NAME(X) STR_VALUE(X)
 #define TERRAINDATATYPESTR TERRAINTYPE_NAME(TERRAINDATATYPE)
@@ -56,7 +56,6 @@ private:
 	// Handling stuff
 	int3 m_startDataPos;
 	static int s_nrCubes;
-	static std::mutex s_mutex;
 
 private:
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;

@@ -22,8 +22,15 @@ public:
 private: 
 	VertexBuffer<Vertex> m_vertexBuffer;
 	VertexBuffer<Material> m_materialsVertexBuffer;
+	DirectX::BoundingBox m_boundingBox;
+
+private:
+	static DirectX::BoundingBox calcBoundingBox(const std::vector<Mesh::Vertex>& points);
 
 public: 
+	DirectX::BoundingBox getLocalBoundingBox() const;
+
+	void setupBoundingBox();
 
 	/* Appends vertex data point to vertex list */
 	void addVertex(const Vertex& vert);

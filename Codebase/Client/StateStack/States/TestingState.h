@@ -4,27 +4,25 @@
 #include "Light.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
+#include "CullingTrees.h"
 
 class TestingState : public StateItem
 {
 private:
 	double m_timeTotal = 0;
 	Light m_light;
-	Light m_light2;
-
-	DrawableMesh m_cube;
 
 	// UI examples to showcase how they work
 	std::unique_ptr<TextFormat> m_textFormat;
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
+	std::unique_ptr<Button> m_networkButton;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
-	//Motspelare
-	std::vector<float3> playerpos;
+	Octree<DrawableMesh> m_octree;
 
 public:
 	TestingState();
@@ -36,7 +34,4 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
-
-	void setPlayerPos(std::vector<float3> vec);
 };
-

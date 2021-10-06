@@ -3,9 +3,12 @@
 
 ID3D11Device* GetDevice();
 ID3D11DeviceContext* GetDeviceContext();
+static std::mutex s_DCMutex; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
 
 /* Transform LPCSWTR to string and returns it */
 std::string toString(LPCWSTR LPCWstring);
+/* Transform string to wstring and return it. Call wstring::c_str() after to transform to LPCSWTR. */
+std::wstring toWideString(const std::string& s);
 
 /*
 * Create vertex buffer from template.
@@ -104,11 +107,11 @@ bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV,
 bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags);
 
 /* Compile vertex shader from file */
-HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, LPCWSTR filename, std::string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob);
+HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, std::string filename, std::string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob);
 /* Compile geometry shader from file */
-HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, LPCWSTR filename, std::string entryPoint);
+HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, std::string filename, std::string entryPoint);
 /* Compile fragment shader from file */
-HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, LPCWSTR filename, std::string entryPoint);
+HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, std::string filename, std::string entryPoint);
 
 /*
 * Class manages vector defined by template class. Class also handles the vertex buffer resource.
@@ -230,7 +233,9 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 	else
 	{
 		STRUCT* data = this;
+		s_DCMutex.lock();
 		GetDeviceContext()->UpdateSubresource(Get(), 0, 0, data, 0, 0);
+		s_DCMutex.unlock();
 	}
 }
 
@@ -244,28 +249,40 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindVS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
+
+	s_DCMutex.lock();
 	GetDeviceContext()->VSSetConstantBuffers(slot, 1, GetAddressOf());
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindGS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
+
+	s_DCMutex.lock();
 	GetDeviceContext()->GSSetConstantBuffers(slot, 1, GetAddressOf());
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindPS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
+
+	s_DCMutex.lock();
 	GetDeviceContext()->PSSetConstantBuffers(slot, 1, GetAddressOf());
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindCS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
+
+	s_DCMutex.lock();
 	GetDeviceContext()->CSSetConstantBuffers(slot, 1, GetAddressOf());
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline bool VertexBuffer<STRUCT>::createBuffer()
@@ -302,17 +319,25 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer()
 		createBuffer();
 	}
 	else if (m_bufferElementCount != 0)
+	{
+		s_DCMutex.lock();
 		GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<STRUCT>::data(), 0, 0);
+		s_DCMutex.unlock();
+	}
 }
 
 template <typename STRUCT> inline void VertexBuffer<STRUCT>::bind(UINT register_slot)
 {
 	UINT strides = sizeof(STRUCT);
 	UINT offset = 0;
+	s_DCMutex.lock();
 	GetDeviceContext()->IASetVertexBuffers(register_slot, 1, GetAddressOf(), &strides, &offset);
+	s_DCMutex.unlock();
 }
 
 template <typename STRUCT> inline void VertexBuffer<STRUCT>::drawCall()
 {
+	s_DCMutex.lock();
 	GetDeviceContext()->Draw(std::vector<STRUCT>::size(), 0);
+	s_DCMutex.unlock();
 }

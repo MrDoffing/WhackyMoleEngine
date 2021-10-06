@@ -25,12 +25,17 @@ private:
 
 	float3 translateWorldToDataSpace(float3 worldPos);
 
+	
+
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
 	virtual void _drawShadow(const float4x4& matrix) {};
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
+
+	void init(int sizeX, int sizeY, int sizeZ, float scale);
+
 
 	// MC handling
 	void initCubes();
@@ -47,11 +52,11 @@ public:
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp);
 
 	// Generates data. 
-	void generateData_sphere(int sizeX, int sizeY, int sizeZ);
-	void generateData_cheese(int sizeX, int sizeY, int sizeZ);
-	void generateData_fill(int sizeX, int sizeY, int sizeZ);
+	void generateData_sphere();
+	void generateData_cheese();
+	void generateData_fill();
 
-	void generateData_testCave(int sizeX, int sizeY, int sizeZ);
+	void generateData_testCave(int nrOfPlayers = 2, unsigned int seed = rand());
 
 	// Destroy terrain in a sphere. Radius unit is in data cells
 	void destroySphere(float3 worldPos, float radius);

@@ -82,7 +82,6 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
 	Graphics::getInstance()->initilize(m_hMainWnd);
-
 }
 
 int D3DGame::run()
@@ -138,24 +137,16 @@ int D3DGame::run()
 			Profiler::stop();
 
 			//Update network client
-			if (IO::get()->keyPressed(DirectX::Keyboard::O))
-			{
-				m_netWorking = !m_netWorking;
-			}
-			if (m_netWorking)
-			{
-				Client* client = Client::getInstance();
-				ThreadPool::getInstance()->queue([&client] {
-					client->run();
-					});
-				client->imguiProperties();
-			}
+			Client::getInstance()->update();
 
 			/* -- Draw -- */
 			Profiler::start("Draw");
 			Profiler::start("Draw 3D");
 			Graphics::getInstance()->newFrame(); // clear resources
+			Profiler::start("Draw Instance Pushes");
 			m_stateStack.draw(); // push 3d draw calls to rendering system
+			Profiler::stop();
+			Graphics::getInstance()->updateResources(dt); // update resources before drawing
 			Graphics::getInstance()->drawPipelineStates(); // draw 3d
 			Profiler::stop();
 

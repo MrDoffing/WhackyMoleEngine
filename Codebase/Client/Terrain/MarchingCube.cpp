@@ -6,7 +6,6 @@
 // init statics 
 int MarchingCube::s_nrCubes = 10;
 std::shared_ptr<TERRAINDATATYPE[]> MarchingCube::s_terrainData = nullptr;
-std::mutex MarchingCube::s_mutex;
 
 TERRAINDATATYPE MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
@@ -132,8 +131,8 @@ MarchingCube::MarchingCube()
 	m_sizeX = 0;
 	m_sizeY = 0;
 	m_sizeZ = 0;
-	m_surfaceValue = 0.f;
-	m_destroyValue = 125.f;
+	m_surfaceValue = 126.f;
+	m_destroyValue = 255.f;
 	m_startDataPos = int3(0, 0, 0);
 }
 
@@ -170,9 +169,7 @@ void MarchingCube::runMarchingCubes()
 	//	}
 	//}
 
-	s_mutex.lock();
 	m_vertexBuffer.updateBuffer();
-	s_mutex.unlock();
 	fillPipelineInstances();
 }
 
