@@ -13,6 +13,13 @@ void Dynamite::_draw(const float4x4& matrix)
 		m_color);
 }
 
+void Dynamite::explode()
+{
+	m_ignited = false;
+	m_detonationCountDown = 0.0;
+	m_haveExploded = true;
+}
+
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -25,6 +32,12 @@ void Dynamite::update(double dt)
 		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
 		float3 pos = float3(physPos.x, physPos.y, physPos.z);
 		setPosition(pos);
+	}
+	if (m_ignited)
+	{
+		m_detonationCountDown -= dt;
+		if (m_detonationCountDown < 0.0)
+			explode();
 	}
 }
 
@@ -51,7 +64,7 @@ void Dynamite::activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics)
 	scene->addActor(*m_actor);
 }
 
-void Dynamite::throwAway(float3 force)
+void Dynamite::addForce(float3 force)
 {
 	physx::PxVec3 physForce(force.x, force.y, force.z);
 	m_actor->addForce(physForce);
@@ -62,13 +75,36 @@ void Dynamite::setColor(float3 c)
 	m_color = c;
 }
 
-Dynamite::Dynamite()
+void Dynamite::igniteFuse(double detonationTime)
 {
+	m_detonationCountDown = detonationTime;
+	m_ignited = true;
+}
+
+bool Dynamite::haveExploded(Explosion& explosion)
+{
+	if (m_haveExploded)
+	{
+		explosion.position = getPosition();
+		explosion.blastRadius = m_blastRadius;
+		explosion.blastForce = m_blastForce;
+	}
+
+	return m_haveExploded;
+}
+
+Dynamite::Dynamite(float blastForce, float blastRadius)
+{
+	m_blastForce = blastForce;
+	m_blastRadius = blastRadius;
+
+	m_ignited = false;
 	m_physicsActive = false;
-	//m_model.load("sphere.fbx");
+	m_haveExploded = false;
+	m_detonationCountDown = 0.0;
+
 	setScale(0.1f);
 	m_color = float3(1);
-	GameObject::createCollisionMesh("cube.fbx");
 }
 
 Dynamite::~Dynamite()
