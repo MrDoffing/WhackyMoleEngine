@@ -32,7 +32,7 @@ void StartUIState::init()
 	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X9, GRID_X::X10, GRID_Y::Y8, GRID_Y::Y9), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
 
 	// Create slider
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(275.0f, 350.0f, 575.0f, 375.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 225.0f));
+	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(GRID_X::X5, GRID_X::X10, GRID_Y::Y10, GRID_Y::Y11), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 150.0f));
 	
 	// Create dropDown
 	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(D2D1::RectF(275.0f, 450.0f, 575.0f, 480.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 225.0f));

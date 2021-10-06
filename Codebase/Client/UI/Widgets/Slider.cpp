@@ -17,11 +17,11 @@ void Slider::updateCurrentValue()
 	// Calculate the current percentage of the slider
 	float sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left;
 	float filledWidth = filledBoxRight - this->m_filledBox.rect.left;
-	float percentage = (filledWidth / sliderWidth);
+	this->m_currentPercentage = (filledWidth / sliderWidth);
 
 	// Calculate slider range and value
 	float range = m_maxValue - m_minValue;
-	float currentValue = percentage * range;
+	float currentValue = m_currentPercentage * range;
 	m_sliderValue = (UINT)(m_minValue + currentValue);
 }
 
@@ -75,19 +75,22 @@ void Slider::updateButton()
 	);
 }
 
-Slider::Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text, float minValue, float maxValue, float textDistanceToSlider) noexcept
+Slider::Slider(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text, float minValue, float maxValue, float textDistanceToSlider) noexcept
 {
 	this->m_mouseHolding = false;
 	this->m_minValue = minValue;
 	this->m_maxValue = maxValue;
-	this->m_sliderValue = (UINT)(maxValue*0.5);
-	this->m_sliderBox = D2D1::RoundedRect(sliderPosition, 5.0f, 5.0f);
+	this->m_currentPercentage = 0.5f;
+	this->m_sliderValue = (UINT)(maxValue* this->m_currentPercentage);
+	this->m_gridPosition = position;
+
+	this->m_sliderBox = D2D1::RoundedRect(calculateGridPosition(this->m_gridPosition), 5.0f, 5.0f);
 	this->m_sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left;
 	this->m_sliderHeight = this->m_sliderBox.rect.bottom - this->m_sliderBox.rect.top;
 	this->m_filledBox = D2D1::RoundedRect(D2D1::RectF(
 		this->m_sliderBox.rect.left,
 		this->m_sliderBox.rect.top,
-		this->m_sliderBox.rect.right - (this->m_sliderWidth*0.5f),
+		this->m_sliderBox.rect.left + (this->m_sliderWidth* this->m_currentPercentage),
 		this->m_sliderBox.rect.bottom), 
 		5.0f, 
 		5.0f
@@ -136,10 +139,10 @@ Slider::Slider(D2D1_RECT_F sliderPosition, IDWriteTextFormat* descriptiveFormat,
 		);
 
 	this->m_currentText = std::unique_ptr<Text>(new Text(D2D1::RectF(
-		this->m_filledBox.rect.right - 50.0f,
-		this->m_filledBox.rect.top - 20.0f,
-		this->m_filledBox.rect.right + 50.0f,
-		this->m_filledBox.rect.top - 5.0f),
+		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.05f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.07f),
+		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.05f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)),
 		sliderFormat,
 		std::to_wstring(m_sliderValue))
 		);
@@ -229,7 +232,49 @@ D2D1_RECT_F Slider::getPosition() const
 // This will be fixed at a later stage and will happen in this function.
 void Slider::update()
 {
+	// Update the main part of the slider
+	this->m_sliderBox = D2D1::RoundedRect(calculateGridPosition(this->m_gridPosition), 5.0f, 5.0f);
+	this->m_sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left;
+	this->m_sliderHeight = this->m_sliderBox.rect.bottom - this->m_sliderBox.rect.top;
+	
+	float filledBoxRight = this->m_sliderBox.rect.left + (this->m_sliderWidth * this->m_currentPercentage);
+	if (filledBoxRight > m_sliderBox.rect.right - this->m_buttonWidth) {
+		filledBoxRight = m_sliderBox.rect.right - this->m_buttonWidth;
+	}
+	else if (filledBoxRight < m_sliderBox.rect.left + this->m_buttonWidth)
+	{
+		filledBoxRight = m_sliderBox.rect.left + this->m_buttonWidth;
+	}
+	this->m_filledBox = D2D1::RoundedRect(D2D1::RectF(
+		this->m_sliderBox.rect.left,
+		this->m_sliderBox.rect.top,
+		filledBoxRight,
+		this->m_sliderBox.rect.bottom),
+		5.0f,
+		5.0f
+	);
+	this->updateButton();
 
+	// Update all text objects
+	this->updateSliderText();
+	this->m_descriptiveText->changePosition(D2D1::RectF(
+		this->m_sliderBox.rect.left - this->m_textdistanceToslider,
+		this->m_sliderBox.rect.top,
+		this->m_sliderBox.rect.left - 10.0f,
+		this->m_sliderBox.rect.bottom)
+	);
+	this->m_minText->changePosition(D2D1::RectF(
+		this->m_sliderBox.rect.left - 2.5f,
+		this->m_sliderBox.rect.bottom,
+		this->m_sliderBox.rect.left + 15.0f,
+		this->m_sliderBox.rect.bottom + 25.0f)
+	);
+	this->m_maxText->changePosition(D2D1::RectF(
+		this->m_sliderBox.rect.right - 25.0f,
+		this->m_sliderBox.rect.bottom,
+		this->m_sliderBox.rect.right,
+		this->m_sliderBox.rect.bottom + 25.0f)
+	);
 }
 
 // To ensure everything get's rendered in the correct order, the calls have to be structed in this way.

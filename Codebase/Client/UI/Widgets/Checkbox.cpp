@@ -138,9 +138,11 @@ bool Checkbox::checkIfMouseChecked()
 	if (checkMouseClick() && !this->m_checked && !this->m_eventHappened) 
 	{
 		this->m_checked = true;
-		return this->m_eventHappened = true;
+		this->m_eventHappened = true;
+		return this->m_eventHappened;
 	}
-	return this->m_eventHappened = false;
+	this->m_eventHappened = false;
+	return false;
 }
 
 // Returns true if checkbox was unchecked
@@ -149,9 +151,11 @@ bool Checkbox::checkIfMouseUnchecked()
 	if (checkMouseClick() && this->m_checked && !this->m_eventHappened) 
 	{
 		this->m_checked = false;
-		return this->m_eventHappened = true;
+		this->m_eventHappened = true;
+		return this->m_eventHappened;
 	}
-	return this->m_eventHappened = false;
+	this->m_eventHappened = false;
+	return false;
 }
 
 void Checkbox::changeCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor)

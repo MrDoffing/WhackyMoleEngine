@@ -17,6 +17,7 @@ private:
 	float m_textdistanceToslider;
 
 	// Slider logic and values
+	float m_currentPercentage;
 	UINT m_sliderValue;
 	float m_minValue;
 	float m_maxValue;
@@ -26,6 +27,7 @@ private:
 	float m_sliderHeight;
 
 	// Base objects
+	GridPosition m_gridPosition;
 	std::unique_ptr<Button> m_sliderButton;
 	D2D1_ROUNDED_RECT m_sliderBox;
 	D2D1_ROUNDED_RECT m_filledBox;
@@ -38,7 +40,7 @@ private:
 	void updateButton();
 	void updateSliderText();
 public:
-	Slider(D2D1_RECT_F sliderPosition, 
+	Slider(GridPosition position,
 		IDWriteTextFormat* descriptiveFormat, 
 		IDWriteTextFormat* sliderFormat, 
 		std::wstring text = L"Text holder", 
