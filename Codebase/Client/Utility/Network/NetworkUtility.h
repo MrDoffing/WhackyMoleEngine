@@ -59,14 +59,14 @@ struct ClientToServerMessage
 
 	ChatMessage chatMessage;
 
-	bool transformChange;
+	bool transformChange = false;
 	float3 rotation;
 	float3 position;
 
-	bool terrainChange;
+	bool terrainChange = false;
 	ExplosionData ed;
 
-	bool bombThrown;
+	bool bombThrown = false;
 	BombMovement bm;
 };
 
