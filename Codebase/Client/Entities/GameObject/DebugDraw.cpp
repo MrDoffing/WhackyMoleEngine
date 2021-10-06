@@ -27,6 +27,15 @@ bool DebugDrawModelBatch::load(std::string fbxName)
 
 void DebugDrawModelBatch::add(float3 position, float3 rotation, float3 scale, float3 color)
 {
+	Transformation transformation;
+	transformation.setPosition(position);
+	transformation.setRotation(rotation);
+	transformation.setScale(scale);
+	add(transformation.getMatrix(), color);
+}
+
+void DebugDrawModelBatch::add(const float4x4& worldMatrix, float3 color)
+{
 	ModelInstanceBuffer* instanceBuffer = nullptr;
 	// get instance
 	if (drawCalls < m_vbuffer_instancing.size())
@@ -44,12 +53,8 @@ void DebugDrawModelBatch::add(float3 position, float3 rotation, float3 scale, fl
 	// increment call count
 	drawCalls++;
 	// set instance
-	Transformation transformation;
-	transformation.setPosition(position);
-	transformation.setRotation(rotation);
-	transformation.setScale(scale);
-	instanceBuffer->worldMatrix = transformation.getMatrix().Transpose();
-	instanceBuffer->invTraWorldMatrix = transformation.getMatrix().Invert(); // double transpose
+	instanceBuffer->worldMatrix = worldMatrix.Transpose();
+	instanceBuffer->invTraWorldMatrix = worldMatrix.Invert(); // double transpose
 	instanceBuffer->color = color;
 }
 

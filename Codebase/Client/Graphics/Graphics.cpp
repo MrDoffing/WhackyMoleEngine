@@ -751,7 +751,7 @@ void Graphics::createShaders()
 
 	// Model Instancing
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInstancing].createShaders(
-		L"VertexShader_ModelInstancing.hlsl", nullptr, L"PixelShader_ModelInstancing.hlsl", inputLayout_Model,
+		"VertexShader_ModelInstancing.hlsl", "", "PixelShader_ModelInstancing.hlsl", inputLayout_Model,
 		14);
 
 	// Line 
@@ -976,6 +976,15 @@ void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
 
 bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color)
 {
+	Transformation transformation;
+	transformation.setPosition(position);
+	transformation.setRotation(rotation);
+	transformation.setScale(scale);
+	return debugDraw_model(fbxName, transformation.getMatrix(), color);
+}
+
+bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color)
+{
 	// find
 	int idx = -1;
 	for (int i = 0; i < m_debugDrawModelBatches.size(); i++)
@@ -997,7 +1006,7 @@ bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rota
 	}
 	// add instance
 	std::shared_ptr<DebugDrawModelBatch>& batch = m_debugDrawModelBatches[idx];
-	batch->add(position, rotation, scale, color);
+	batch->add(worldMatrix, color);
 
 	return false;
 }

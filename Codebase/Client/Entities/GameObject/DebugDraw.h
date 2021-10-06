@@ -22,6 +22,7 @@ public:
 
 	bool load(std::string fbxName);
 	void add(float3 position, float3 rotation, float3 scale, float3 color);
+	void add(const float4x4& worldMatrix, float3 color);
 	void draw();
 	bool operator==(const std::string& str) const;
 };

@@ -23,8 +23,9 @@ void DrawableObject::drawShadow(const float4x4& matrix)
 
 void DrawableObject::draw() 
 {
-	if (isVisible())
+	if (isVisible()) {
 		drawAndUpdateBuffer(getMatrix());
+	}
 }
 
 void DrawableObject::draw(const float4x4& matrix) 
@@ -84,6 +85,8 @@ DirectX::BoundingBox DrawableObject::getLocalBoundingBox() const
 
 void DrawableObject::updateMatrixBuffer(const float4x4& matrix) 
 {
+	if (m_cbuffer_matrix.matWorld.Transpose() == matrix)
+		return;
 	m_cbuffer_matrix.matWorld = matrix.Transpose();
 	m_cbuffer_matrix.matInvTraWorld = matrix.Invert(); // double transposes negates each other
 	m_cbuffer_matrix.updateBuffer();
