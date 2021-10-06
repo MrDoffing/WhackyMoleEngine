@@ -27,7 +27,7 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 
 void Dynamite::update(double dt)
 {
-	if (m_physicsActive) 
+	if (m_physicsActive)
 	{
 		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
 		float3 pos = float3(physPos.x, physPos.y, physPos.z);
@@ -62,6 +62,8 @@ void Dynamite::activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics)
 	m_actor->attachShape(*sphereCollisionMesh);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
 	scene->addActor(*m_actor);
+
+	m_scene = scene;
 }
 
 void Dynamite::addForce(float3 force)
@@ -109,5 +111,9 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 
 Dynamite::~Dynamite()
 {
+	if (m_scene != nullptr)
+	{
+		m_scene->removeActor(*m_actor);
+	}
 	// m_actor is not being realesed from physics scene?
 }

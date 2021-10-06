@@ -25,6 +25,8 @@ private:
 	//std::vector<physx::PxShape*> m_collisionMeshes;
 	//-----------------------------//
 
+	physx::PxScene* m_scene = nullptr; //For removing actors - Blame Filip
+
 	float3 m_color;
 
 	void _draw(const float4x4& matrix) override;
