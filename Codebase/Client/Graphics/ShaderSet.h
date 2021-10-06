@@ -2,25 +2,53 @@
 #include "SimpleDirectX.h"
 #include "ResourceRepository.h"
 
-#define SHADERPATH "Source/Shaders/"
+#define READCSO false // reads hlsl otherwise
+#define SHADERPATH_HLSL "Source/Shaders/hlsl/"
+#define SHADERPATH_CSO "Source/Shaders/cso/"
+#define APPENDENDING_HLSL(text) (text + ".hlsl")
+#define APPENDENDING_CSO(text) (text + ".cso")
 
-struct VertexShader : public LoadableResource {
+struct VertexShaderResource : public LoadableResource {
 	Microsoft::WRL::ComPtr<ID3DBlob> m_blob;
 	Microsoft::WRL::ComPtr<ID3D11VertexShader> m_vertexShader;
-	bool _read(std::string path) {
+	virtual bool _read(std::string path) override = 0;
+};
+struct VertexLoaderHLSL : public VertexShaderResource {
+	bool _read(std::string path) override {
 		return SUCCEEDED(CreateVertexShader(m_vertexShader, path, "main", m_blob));
 	}
 };
-struct GeometryShader : public LoadableResource {
+struct VertexLoaderCSO : public VertexShaderResource {
+	bool _read(std::string path) override {
+		return SUCCEEDED(CreateVertexShader_CSO(m_vertexShader, path, m_blob));
+	}
+};
+
+struct GeometryShaderResource : public LoadableResource {
 	Microsoft::WRL::ComPtr<ID3D11GeometryShader> m_geometryShader;
-	bool _read(std::string path) {
+};
+struct GeometryLoaderHLSL : public GeometryShaderResource {
+	bool _read(std::string path) override {
 		return SUCCEEDED(CreateGeometryShader(m_geometryShader, path, "main"));
 	}
 };
-struct PixelShader : public LoadableResource {
+struct GeometryLoaderCSO : public GeometryShaderResource {
+	bool _read(std::string path) override {
+		return SUCCEEDED(CreateGeometryShader_CSO(m_geometryShader, path));
+	}
+};
+
+struct PixelShaderResource : public LoadableResource {
 	Microsoft::WRL::ComPtr<ID3D11PixelShader> m_pixelShader;
-	bool _read(std::string path) {
+};
+struct PixelLoaderHLSL : public PixelShaderResource {
+	bool _read(std::string path) override {
 		return SUCCEEDED(CreateFragmentShader(m_pixelShader, path, "main"));
+	}
+};
+struct PixelLoaderCSO : public PixelShaderResource {
+	bool _read(std::string path) override {
+		return SUCCEEDED(CreateFragmentShader_CSO(m_pixelShader, path));
 	}
 };
 
@@ -32,17 +60,25 @@ protected:
 	Microsoft::WRL::ComPtr<ID3D11InputLayout> m_vertexLayout;
 	time_t m_layoutTime = 0;
 
-	static ResourceRepository<VertexShader> m_repository_vertexShaders;
-	static ResourceRepository<GeometryShader> m_repository_geometryShaders;
-	static ResourceRepository<PixelShader> m_repository_pixelShaders;
+	static ResourceRepository<VertexLoaderHLSL> m_repository_vertexShaders_hlsl;
+	static ResourceRepository<GeometryLoaderHLSL> m_repository_geometryShaders_hlsl;
+	static ResourceRepository<PixelLoaderHLSL> m_repository_pixelShaders_hlsl;
 
-	std::shared_ptr<VertexShader> m_vertexReference;
-	std::shared_ptr<GeometryShader> m_geometryReference;
-	std::shared_ptr<PixelShader> m_pixelReference;
+	static ResourceRepository<VertexLoaderCSO> m_repository_vertexShaders_cso;
+	static ResourceRepository<GeometryLoaderCSO> m_repository_geometryShaders_cso;
+	static ResourceRepository<PixelLoaderCSO> m_repository_pixelShaders_cso;
+
+	std::shared_ptr<VertexShaderResource> m_vertexReference;
+	std::shared_ptr<GeometryShaderResource> m_geometryReference;
+	std::shared_ptr<PixelShaderResource> m_pixelReference;
 
 private:
 
-	bool createInputLayout(std::vector<D3D11_INPUT_ELEMENT_DESC>& descriptions, std::shared_ptr<VertexShader>& vertexReference);
+	std::shared_ptr<VertexShaderResource> getVertexResource(std::string shaderName);
+	std::shared_ptr<GeometryShaderResource> getGeometryResource(std::string shaderName);
+	std::shared_ptr<PixelShaderResource> getPixelResource(std::string shaderName);
+
+	bool createInputLayout(std::vector<D3D11_INPUT_ELEMENT_DESC>& descriptions, std::shared_ptr<VertexShaderResource>& vertexReference);
 
 public:
 	Microsoft::WRL::ComPtr<ID3D11InputLayout> getInputLayout();
