@@ -55,7 +55,7 @@ void SceneManager::update(double dt)
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
-			m_scene.m_heldDynamite->throwAway(forwardVec * 100.0f);
+			m_scene.m_heldDynamite->addForce(forwardVec * 40.0f);
 			m_scene.m_heldDynamite->igniteFuse(3.0);
 			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
 
@@ -130,8 +130,29 @@ void SceneManager::update(double dt)
 		m_scene.m_slicer.slice(m_scene.m_mc);
 
 	m_scene.m_physics.update(dt);
-	for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++)
-		m_scene.m_dynamites[i]->update(dt);
+	Explosion explosion;
+	auto it = m_scene.m_dynamites.begin();
+	while(it != m_scene.m_dynamites.end())
+	{
+		(*it)->update(dt);
+		if ((*it)->haveExploded(explosion))
+		{
+			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
+			it = m_scene.m_dynamites.erase(it);
+
+			float3 explosionDir;
+			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++) 
+			{
+				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
+				if (explosionDir.Length() <= explosion.blastRadius) {
+					explosionDir.Normalize();
+					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
+				}
+			}
+		}
+		else
+			++it;
+	}
 
 	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
 }
@@ -142,7 +163,6 @@ void SceneManager::draw()
 
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
-	m_scene.m_groundMarker.draw();
 	//m_scene.m_player.draw();
 
 	if (m_scene.m_heldDynamite != nullptr)

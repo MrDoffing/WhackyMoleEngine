@@ -35,9 +35,9 @@ public:
 	void update(double dt) override;
 	//void attachCollisionMesh(physx::PxShape& shape);
 	void activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics);
-	void throwAway(float3 force);
+	void addForce(float3 force);
 	void igniteFuse(double detonationTime);
-	bool haveExploded(Explosion& explosion) const;
+	bool haveExploded(Explosion& explosion);
 
 	Dynamite(float blastForce = 300.0f, float blastRadius = 1.0f);
 	~Dynamite();

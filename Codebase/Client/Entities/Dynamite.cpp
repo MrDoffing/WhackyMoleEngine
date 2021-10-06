@@ -10,6 +10,7 @@ void Dynamite::explode()
 {
 	m_ignited = false;
 	m_detonationCountDown = 0.0;
+	m_haveExploded = true;
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
@@ -56,7 +57,7 @@ void Dynamite::activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics)
 	scene->addActor(*m_actor);
 }
 
-void Dynamite::throwAway(float3 force)
+void Dynamite::addForce(float3 force)
 {
 	physx::PxVec3 physForce(force.x, force.y, force.z);
 	m_actor->addForce(physForce);
@@ -68,11 +69,13 @@ void Dynamite::igniteFuse(double detonationTime)
 	m_ignited = true;
 }
 
-bool Dynamite::haveExploded(Explosion& explosion) const
+bool Dynamite::haveExploded(Explosion& explosion)
 {
 	if (m_haveExploded)
 	{
-		//explosion;
+		explosion.position = getPosition();
+		explosion.blastRadius = m_blastRadius;
+		explosion.blastForce = m_blastForce;
 	}
 
 	return m_haveExploded;
@@ -90,7 +93,6 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 
 	m_model.load("sphere.fbx");
 	setScale(0.1f);
-	GameObject::createCollisionMesh("cube.fbx");
 }
 
 Dynamite::~Dynamite()
