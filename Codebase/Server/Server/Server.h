@@ -43,6 +43,7 @@ private:
 
 	//Thread that only works with receiving packages
 	std::thread receiverThread;
+	std::mutex m_receiveMutex;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
@@ -50,10 +51,10 @@ private:
 	void handlePackages();
 
 	//Create lobby
-	bool CreateLobby();
+	bool createLobby();
 
 	//Remove lobby
-	bool RemoveLobby(int id);
+	bool removeLobby(int id);
 
 	//Send lobbylist
 	//bool sendLobbyList(const unsigned int clientIndex);
@@ -90,9 +91,9 @@ public:
 	//Run
 	void run();
 
-	//Is the server live?
-	bool IsAlive() const;
-};
+	//Imgui
+	void imguiProperties();
 
-//TODO
-// Add seperate infite loop thread for receiving messages
+	//Is the server live?
+	bool isAlive() const;
+};

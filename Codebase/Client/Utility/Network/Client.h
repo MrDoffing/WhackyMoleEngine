@@ -1,14 +1,13 @@
 #pragma once
+#include "Timer.h"
+
+#define CLIENT_TICK_RATE 60.0
 
 class Client {
 private:
 	static Client m_this;
 
-	struct PlayerInfo
-	{
-		int playerId = 0;
-		double playerPing = 0;
-	};
+	bool m_networkActive = false;
 
 	//Private stuff
 	sf::TcpSocket m_socket;
@@ -20,18 +19,21 @@ private:
 	std::atomic_bool m_working = false;
 	std::mutex m_workMutex;
 
-	//Client ID
+	//Client ID and name
 	int m_clientId = NULL;
+	std::string m_name;
+
+	double m_pingTime = 0.0;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
+	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
 	std::deque<sf::Packet> receivedPackets;
 
 	//chat window text
 	std::string m_chatText;
-
 
 	//Thread that receives packages
 	std::thread* m_receivePacketThread = nullptr;
@@ -49,10 +51,13 @@ private:
 	void startReceivingThread();
 
 	//Send cam position to the server
-	void streamPosition();
+	void UpdatePosition();
 
 	//Helper function for sending a CSM to the server
-	sf::Socket::Status sendClientToServer(ClientToServerMessage csm);
+	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
+
+	//Helper function for sending a command string to the server
+	void sendCommand(std::string s);
 
 	//Attempt connection to the server
 	bool attemptConnection();
@@ -60,21 +65,46 @@ private:
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
 
+	std::string readNameFromFile();
+	void saveNameToFile(std::string name);
+	std::string m_filePath = "playerSettings.txt";
+
 	Client();
 	~Client();
 
-	std::vector<float3> m_positions;
+	//std::vector<float3> m_positions;
 	std::vector<std::string> m_playersInfoString;
+
+	//Client tickrate variables
+	Timer m_timer;
+	double m_nextTick = 0.0;
+	double m_ticktime;
+
+	ClientToServerMessage m_csm;
+
+	std::vector<Enemy> m_enemies;
+	std::vector<float3> m_explosions;
+
+	float3 m_playerColor;
 
 public:
 	//Public stuff
 	static Client* getInstance();
 	void initialize();
 
+	void update();
 	void run();
+
+	void tick();
 
 	//Imgui stuff
 	void imguiProperties();
 
-	std::vector<float3> GetPositions() const;
+	bool getNetworkAcitve() const;
+	void setNetworkActive(bool b);
+
+	//Gets
+	std::vector<Enemy>* getEnemies();
+	uint32_t getSeed() const;
+	std::vector<float3>* getExplosionPositions();
 };

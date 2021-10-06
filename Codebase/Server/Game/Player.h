@@ -26,6 +26,10 @@ private:
 	std::shared_ptr<Transform> m_transform;
 
 	float3 m_pos;
+	float3 m_dir;
+	float3 m_rot;
+
+	float3 m_color = float3(1, 0, 0);
 public:
 	//Constructor
 	Player();
@@ -37,18 +41,23 @@ public:
 	sf::Packet recieveMessage();
 
 	//Get-Set functions
-	void SetSocket(std::shared_ptr<sf::TcpSocket> socket);
-	void SetName(std::string name);
-	void SetId(int id);
-	void SetReadyStatus(bool status);
-	std::shared_ptr<sf::TcpSocket> GetSocket() const;
-	std::string GetName() const;
-	int GetId() const;
-	float3 GetPos() const;
-	void SetPos(float3 pos);
-
+	void setSocket(std::shared_ptr<sf::TcpSocket> socket);
+	void setName(std::string name);
+	void setId(int id);
+	void setReadyStatus(bool status);
+	void setPos(float3 pos);
+	void setRot(float3 rot);
+	void setColor(std::string color);
 	void setPing(double ping);
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
+
+	std::shared_ptr<sf::TcpSocket> getSocket() const;
+	std::string getName() const;
+	int getId() const;
+	float3 getPos() const;
+	float3 getRot() const;
+	float3 getDir() const;
+	float3 getColor() const;
 	double getPing() const;
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 };

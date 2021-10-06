@@ -28,6 +28,18 @@ std::string toString(LPCWSTR LPCWstring)
 	return std::string(ch);
 }
 
+std::wstring toWideString(const std::string& s)
+{
+	int len;
+	int slength = (int)s.length() + 1;
+	len = MultiByteToWideChar(CP_ACP, 0, s.c_str(), slength, 0, 0);
+	wchar_t* buf = new wchar_t[len];
+	MultiByteToWideChar(CP_ACP, 0, s.c_str(), slength, buf, len);
+	std::wstring r(buf);
+	delete[] buf;
+	return r;
+}
+
 bool CreateShaderResourceView(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& SRV, const Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D)
 {
 	if (tex2D.Get() == nullptr)
@@ -116,15 +128,18 @@ bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XM
 	return true;
 }
 
-HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, LPCWSTR filename, std::string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob)
+HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, std::string filename, std::string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob)
 {
 	ID3D11Device* device = GetDevice();
+
+	std::wstring twstr = toWideString(filename); 
+	LPCWSTR wstr = twstr.c_str(); // must store wstring before converting it to lpcswtr!
 
 	ID3DBlob* pVS = nullptr;
 	ID3DBlob* errorBlob = nullptr;
 
 	// https://msdn.microsoft.com/en-us/library/windows/desktop/hh968107(v=vs.85).aspx
-	HRESULT result = D3DCompileFromFile(filename, // filename
+	HRESULT result = D3DCompileFromFile(wstr, // filename
 		nullptr,								  // optional macros
 		nullptr,								  // optional include files
 		entryPoint.c_str(),						  // entry point
@@ -138,7 +153,7 @@ HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, L
 	{
 		// compilation failed
 		ErrorLogger::messageBox(
-			result, "Failed compiling vertex shader with name: " + toString(filename) +
+			result, "Failed compiling vertex shader with name: " + filename +
 			"\nPotential solution is to set shader function name to 'main'");
 		if (errorBlob)
 		{
@@ -153,26 +168,29 @@ HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, L
 		blob.Get()->GetBufferPointer(), blob.Get()->GetBufferSize(), nullptr, shader.ReleaseAndGetAddressOf());
 	if (FAILED(result))
 		ErrorLogger::messageBox(
-			result, "Failed creating vertex shader with name: " + toString(filename));
+			result, "Failed creating vertex shader with name: " + filename);
 
 	return result;
 }
 
-HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, LPCWSTR filename, std::string entryPoint)
+HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, std::string filename, std::string entryPoint)
 {
 	ID3D11Device* device = Graphics::getDevice();
+
+	std::wstring twstr = toWideString(filename);
+	LPCWSTR wstr = twstr.c_str(); // must store wstring before converting it to lpcswtr!
 
 	ID3DBlob* pGS = nullptr;
 	ID3DBlob* errorBlob = nullptr;
 
 	HRESULT result = D3DCompileFromFile(
-		filename, nullptr, nullptr, entryPoint.c_str(), "gs_5_0", D3DCOMPILE_DEBUG, 0, &pGS, &errorBlob);
+		wstr, nullptr, nullptr, entryPoint.c_str(), "gs_5_0", D3DCOMPILE_DEBUG, 0, &pGS, &errorBlob);
 
 	if (FAILED(result))
 	{
 		// compilation failed
 		ErrorLogger::messageBox(
-			result, "Failed compiling geometry shader with name: " + toString(filename) +
+			result, "Failed compiling geometry shader with name: " + filename +
 			"\nPotential solution is to set shader function name to 'main'");
 		if (errorBlob)
 		{
@@ -188,20 +206,23 @@ HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shade
 	result = device->CreateGeometryShader(pGS->GetBufferPointer(), pGS->GetBufferSize(), nullptr,
 		shader.ReleaseAndGetAddressOf());
 	if (FAILED(result))
-		ErrorLogger::messageBox(result, "Failed creating geometry shader with name: " + toString(filename));
+		ErrorLogger::messageBox(result, "Failed creating geometry shader with name: " + filename);
 
 	pGS->Release();
 	return result;
 }
 
-HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, LPCWSTR filename, std::string entryPoint)
+HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, std::string filename, std::string entryPoint)
 {
 	ID3D11Device* device = Graphics::getDevice();
+
+	std::wstring twstr = toWideString(filename);
+	LPCWSTR wstr = twstr.c_str(); // must store wstring before converting it to lpcswtr!
 
 	ID3DBlob* pPS = nullptr;
 	ID3DBlob* errorBlob = nullptr;
 
-	HRESULT result = D3DCompileFromFile(filename, // filename
+	HRESULT result = D3DCompileFromFile(wstr, // filename
 		nullptr,								  // optional macros
 		nullptr,								  // optional include files
 		entryPoint.c_str(),						  // entry point
@@ -216,7 +237,7 @@ HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, 
 	{
 		// compilation failed
 		ErrorLogger::messageBox(
-			result, "Failed compiling fragment shader with name: " + toString(filename) +
+			result, "Failed compiling fragment shader with name: " + filename +
 			"\nPotential solution is to set shader function name to 'main'");
 		if (errorBlob)
 		{
@@ -233,7 +254,7 @@ HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, 
 		shader.ReleaseAndGetAddressOf());
 	if (FAILED(result))
 		ErrorLogger::messageBox(
-			result, "Failed creating fragment shader with name: " + toString(filename));
+			result, "Failed creating fragment shader with name: " + filename);
 
 	// we do not need anymore this COM object, so we release it.
 	pPS->Release();

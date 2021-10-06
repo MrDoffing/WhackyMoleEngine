@@ -34,49 +34,82 @@ Player::~Player()
 
 }
 
-void Player::SetSocket(std::shared_ptr<sf::TcpSocket> s)
+void Player::setSocket(std::shared_ptr<sf::TcpSocket> s)
 {
 	m_socket = s;
 }
 
-void Player::SetName(std::string n)
+void Player::setName(std::string n)
 {
 	m_name = n;
 }
 
-void Player::SetId(int id)
+void Player::setId(int id)
 {
 	m_clientId = id;
 }
 
-void Player::SetReadyStatus(bool status)
+void Player::setReadyStatus(bool status)
 {
 	m_ready = status;
 }
 
-std::shared_ptr<sf::TcpSocket> Player::GetSocket() const
+std::shared_ptr<sf::TcpSocket> Player::getSocket() const
 {
 	return m_socket;
 }
 
-std::string Player::GetName() const
+std::string Player::getName() const
 {
 	return m_name;
 }
 
-int Player::GetId() const
+int Player::getId() const
 {
 	return m_clientId;
 }
 
-float3 Player::GetPos() const
+float3 Player::getPos() const
 {
 	return m_pos;
 }
 
-void Player::SetPos(float3 pos)
+float3 Player::getRot() const
 {
+	return m_rot;
+}
+
+float3 Player::getDir() const
+{
+	return m_dir;
+}
+
+void Player::setPos(float3 pos)
+{
+	m_dir = pos - m_pos;
 	m_pos = pos;
+}
+
+void Player::setRot(float3 rot)
+{
+	m_rot = rot;
+}
+
+void Player::setColor(std::string c)
+{
+	if (c.size() == 6)
+	{
+		float r = std::stof(c.substr(0, 2)) / 100;
+		float g = std::stof(c.substr(2, 2)) / 100;
+		float b = std::stof(c.substr(4, 2)) / 100;
+
+		m_color = float3(r, g, b);
+	}
+}
+
+float3 Player::getColor() const
+{
+	return m_color;
 }
 
 void Player::setPing(double ping)
