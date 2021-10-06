@@ -21,6 +21,8 @@ Physics::~Physics()
 	m_physicsBase->release();
 	m_foundation->release();
 
+	m_controllerManager->release();	// also releases attached controllers
+
 	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
 		delete testRenderObjects[i];
 }
@@ -85,6 +87,28 @@ void Physics::initiatePhysX()
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
 	
+	// For character controller
+	m_controllerManager = PxCreateControllerManager(*m_scene);
+
+}
+
+physx::PxController* Physics::createCharacterController(float3 pos)
+{
+	physx::PxCapsuleControllerDesc desc;
+	// fill desc here
+	desc.height = 1.f;
+	desc.radius = 0.2f;
+	desc.slopeLimit = 0.8f;
+	desc.position = physx::PxExtendedVec3(pos.x, pos.y, pos.z);
+	
+	if (desc.isValid() == false)
+	{
+		ErrorLogger::logError("Character controller description was not valid");
+		return;
+	}
+
+	m_characterController = m_controllerManager->createController(desc);
+	return m_characterController;
 }
 
 void Physics::addDynamicActor(float3 position)

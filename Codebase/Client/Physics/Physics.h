@@ -13,6 +13,10 @@ private:
 	physx::PxDefaultErrorCallback m_defaultErrorCallback;
 	physx::PxDefaultAllocator m_defaultAllocatorCallback;
 	physx::PxDefaultCpuDispatcher* CpuDispatcher;
+	
+	// Character controller
+	physx::PxControllerManager* m_controllerManager;
+	physx::PxController* m_characterController;
 
 	std::vector<physx::PxRigidDynamic*> dynamicActors; 
 	std::vector<physx::PxRigidStatic*> staticActors;
@@ -28,6 +32,7 @@ public:
 	void draw();
 
 	void initiatePhysX();
+	physx::PxController* createCharacterController(float3 pos);
 	void addDynamicActor(float3 position);
 	void addStaticActor();
 };
