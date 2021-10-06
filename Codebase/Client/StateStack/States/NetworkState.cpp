@@ -4,6 +4,7 @@
 #include "Profiler.h"
 #include "States.h"
 #include "Client.h"
+#include "NetworkState.h"
 
 NetworkState::NetworkState() : StateItem("NetworkState")
 {
@@ -235,6 +236,32 @@ void NetworkState::updateEnemies(double dt)
 			enemies->at(i).rot,
 			float3(0.10f),
 			enemies->at(i).color);
+	}
+}
+
+void NetworkState::updateBombs(double dt)
+{
+	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
+	int k = 0;
+
+	while (bombs->size() > 0)
+	{
+		std::shared_ptr<Dynamite> tempBomb;
+		tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
+		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
+		tempBomb->throwAway(bombs->at(bombs->size() - 1).directions * 100.0f);
+
+		m_dynamites.push_back(tempBomb);
+
+		bombs->pop_back();
+
+		k++;
+		if (k > 50)
+		{
+			ErrorLogger::logWarning("Warning! Testing State -> updateBombs(), Too many iterations from while loop! Clearing vector.");
+			bombs->clear();
+			break;
+		}
 	}
 }
 
