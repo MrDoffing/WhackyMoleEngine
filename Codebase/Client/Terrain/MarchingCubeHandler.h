@@ -25,8 +25,7 @@ private:
 
 	float3 translateWorldToDataSpace(float3 worldPos);
 
-	// MC handling
-	void initCubes();
+	
 
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
@@ -36,6 +35,10 @@ public:
 	~MarchingCubeHandler();
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
+
+
+	// MC handling
+	void initCubes();
 
 	// Mech creating
 	void runAllMarchingCubes();

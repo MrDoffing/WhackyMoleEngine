@@ -10,49 +10,66 @@ void Lobby::handlePackages()
 		ClientToServerMessage csm;
 
 		//Get a package
-		if (&m_csms.front() != nullptr)
+		if (&m_csms.front() == nullptr)
 		{
-			csm = m_csms.front();
+			//Temp fix for crash with dequeue sometimes containing nullptr.
+			//There are no known reproduction steps for this crash -> Hard to find the problem. -> This should at least keep it from crashing.
+			//OBS! Potential loss of important packages in dequeue!!! (really small chance tho)
+			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue. Size of dequeue: " << m_csms.size() << std::endl;
+			m_csms.clear();
+			break;
+		}
+
+		csm = m_csms.front();
+
+		//GetPlayer(csm.clientId)->SetColor(csm.color);
+
+		//Check for change in player transform
+		if (csm.transformChange)
+		{
+			GetPlayer(csm.clientId)->SetPos(csm.position);
+			GetPlayer(csm.clientId)->SetRot(csm.rotation);
+		}
+
+		//Check for change in terrain
+		if (csm.terrainChange)
+		{
+			ExplosionData ed;
+			ed.pos = csm.ed.pos;
+			ed.radius = csm.ed.radius;
+			explosionQueue.push_back(ed);
+		}
+
+		//Check for commands in chat window
+		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
+		{
+			//Check string content
+			if (csm.chatMessage.stringMsg != "")
+			{
+				m_chatMessages.push_back(csm.chatMessage);
+			}
 		}
 		else
 		{
-			std::cout << "Warning! Dequeue fron contains nullptr. Popping element." << std::endl;
-		}
-		
-		/*
-		std::cout << std::endl << std::endl << std::endl << std::endl;
-
-		std::cout << "Lobby: " << csm.iLobby << std::endl;
-		std::cout << "Client id: " << csm.clientId << std::endl;
-		std::cout << "Info: " << csm.info << std::endl;
-		std::cout << "Chat msg: " << csm.chatMessage.stringMsg << std::endl;
-		std::cout << "Time Stamp: " << csm.chatMessage.timeStamp << std::endl;
-		for (int i = 0; i < csm.input.size(); i++)
-		{
-			std::cout << "Input: " << i << ": " << csm.input.at(i) << std::endl;
-		}
-		std::cout << "Rotation: " << csm.rotation.x << ", " << csm.rotation.y << ", " << csm.rotation.z << std::endl;
-		std::cout << "Position: " << csm.position.x << ", " << csm.position.y << ", " << csm.position.z << std::endl;*/
-
-
-		if (csm.info == 2)
-		{
-			GetPlayer(csm.clientId)->SetPos(csm.position);
-		}
-		else if (csm.info == 1)
-		{
-			//Handle the package, currently only chat messages
-			m_chatMessages.push_back(csm.chatMessage);
+			std::string tempStr = csm.chatMessage.stringMsg;
+			if (tempStr.substr(0, 8) == "/retPing")
+			{
+				receivePing(csm.clientId);
+			}
+			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
+			{
+				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
+				GetPlayer(csm.clientId)->SetName(tempStr.substr(9, tempStr.size()));
+			}
+			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
+			{
+				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
+				GetPlayer(csm.clientId)->SetColor(tempStr.substr(10, tempStr.size()));
+			}
 		}
 
-		if (csm.chatMessage.stringMsg.substr(0, 8) == "/retPing")
-		{
-			receivePing(csm.clientId);
-		}
-
-
-		//Remove the first item in the queue
-		m_csms.pop_front();
+		if (m_csms.size() > 0)
+			m_csms.pop_front();
 	}
 }
 
@@ -64,81 +81,97 @@ void Lobby::updateGameLogic()
 
 void Lobby::sendSnapShot()
 {
-	//"Create the snapshot"
-	std::string chatString;
-	size_t nrOfMessages = m_chatMessages.size();
-	for (size_t i = 0; i < nrOfMessages; i++)
+	if (m_timer.getTimePassed() > m_nextTick)
 	{
-		chatString.append(m_chatMessages.front().stringMsg);
-		chatString.append("\n");
-		m_chatMessages.pop_front();
-	}
+		m_nextTick += m_ticktime;
 
-	//Send the snapshot to every player
-	sf::Packet packet;
-	SnapShot ss;
-	ss.chatMessage = chatString;
+		//"Create the snapshot"
+		std::string chatString;
+		size_t nrOfMessages = m_chatMessages.size();
+		for (size_t i = 0; i < nrOfMessages; i++)
+		{
+			chatString.append(m_chatMessages.front().stringMsg);
+			chatString.append("\n");
+			m_chatMessages.pop_front();
+		}
 
-	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
-	{
-		PlayerData pd;
-		pd.playerId = m_lobbyPlayers->at(i)->GetId();
-		pd.positions = m_lobbyPlayers->at(i)->GetPos();
-		pd.directions = float3(1, 2, 3);
-		pd.pingTime = m_lobbyPlayers->at(i)->getPing();
-		ss.playerData.push_back(pd);
-		ss.nrPlayerData++;
-	}
+		//Send the snapshot to every player
+		sf::Packet packet;
+		SnapShot ss;
+		ss.chatMessage = chatString;
 
-	//Ping clients
-	if (m_pingCounter > SERVER_TICK_RATE)
-	{
-		m_pingCounter = 0;
-		ss.ping = true;
-		sendPing();
-	}
-	else
-	{
-		ss.ping = false;
-		m_pingCounter++;
-	}
-
-	if (packet << ss)// && chatString.size())
-	{
-		sf::Socket::Status status;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
-			switch (status)
+			PlayerData pd;
+			pd.playerId = m_lobbyPlayers->at(i)->GetId();
+			pd.positions = m_lobbyPlayers->at(i)->GetPos();
+			pd.directions = m_lobbyPlayers->at(i)->GetDir();
+			pd.rotation = m_lobbyPlayers->at(i)->GetRot();
+			pd.playerName = m_lobbyPlayers->at(i)->GetName();
+			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			pd.color = m_lobbyPlayers->at(i)->GetColor();
+			ss.playerData.push_back(pd);
+		}
+
+		ss.explosionData = explosionQueue;
+
+		//Ping clients
+		if (m_pingCounter > SERVER_TICK_RATE)
+		{
+			m_pingCounter = 0;
+			ss.ping = true;
+			sendPing();
+		}
+		else
+		{
+			ss.ping = false;
+			m_pingCounter++;
+		}
+
+		if (packet << ss)// && chatString.size())
+		{
+			sf::Socket::Status status;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
-			case sf::Socket::Done:
-				break;
-			case sf::Socket::NotReady:
-				break;
-			case sf::Socket::Partial:
-				break;
-			case sf::Socket::Disconnected:
-				std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
-				m_lobbyPlayers->at(i)->GetSocket()->disconnect();
-				m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
-				std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
-				break;
-			case sf::Socket::Error:
-				break;
-			default:
-				break;
+				status = m_lobbyPlayers->at(i)->GetSocket()->send(packet);
+				switch (status)
+				{
+				case sf::Socket::Done:
+					break;
+				case sf::Socket::NotReady:
+					break;
+				case sf::Socket::Partial:
+					break;
+				case sf::Socket::Disconnected:
+					std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
+					m_lobbyPlayers->at(i)->GetSocket()->disconnect();
+					m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+					std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
+					break;
+				case sf::Socket::Error:
+					break;
+				default:
+					break;
+				}
 			}
+			explosionQueue.clear();
 		}
 	}
 }
 
 Lobby::Lobby(std::string name, int id)
 {
+	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
 	m_game = std::make_shared<Game>(m_lobbyPlayers);
 
+	//Lobby info
 	m_lobbyName = name;
 	m_id = id;
+
+	//Timer
+	m_nextTick = m_timer.getTimePassed();
+	m_ticktime = 1.0 / SERVER_TICK_RATE;
 }
 
 Lobby::~Lobby()
@@ -184,6 +217,24 @@ bool Lobby::RemovePlayer(std::shared_ptr<sf::TcpSocket> socket)
 	return result;
 }
 
+bool Lobby::RemovePlayer(int idToRemove)
+{
+	bool result = false;
+	size_t nrOfPlayers = m_lobbyPlayers->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_lobbyPlayers->at(i)->GetId() == idToRemove)
+		{
+			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+			result = true;
+			break;
+		}
+	}
+
+	return result;
+}
+
 void Lobby::receiveMessages()
 {
 	/*ThreadPool* tp = ThreadPool::getInstance();
@@ -200,19 +251,26 @@ void Lobby::receiveMessages()
 
 void Lobby::pushBackPacket(ClientToServerMessage csm)
 {
+	m_receiverMutex.lock();
 	m_csms.push_back(csm);
+	m_receiverMutex.unlock();
 }
 
 void Lobby::run()
 {
+
 	//Handle packages
 	handlePackages();
 
 	//Update game logic
 	updateGameLogic();
 
+	//Update the timer
+	m_timer.update();
+
 	//Send snapshot
 	sendSnapShot();
+
 }
 
 std::shared_ptr<Player> Lobby::GetPlayer(std::shared_ptr<sf::TcpSocket> socket) const
@@ -254,6 +312,16 @@ int Lobby::GetID() const
 	return m_id;
 }
 
+uint32_t Lobby::GetSeed() const
+{
+	return m_seed;
+}
+
+size_t Lobby::GetNrOfPlayers() const
+{
+	return m_lobbyPlayers->size();
+}
+
 bool Lobby::ClearPlayerList()
 {
 	bool result = false;
@@ -284,8 +352,8 @@ void Lobby::receivePing(int clientId)
 	//Get player who returend ping and set ping time
 	std::shared_ptr<Player> player = GetPlayer(clientId);
 	std::chrono::duration<double, std::milli> pingTime = now - player->getPingSendTime();
-	player->setPing(pingTime.count() / 2.0);
+	player->setPing(pingTime.count());// / 2.0);
 
 	//Print player ping on server
-	std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
+	//std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
 }

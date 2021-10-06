@@ -16,13 +16,11 @@ private:
 	std::unique_ptr<TextFormat> m_textFormat;
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
+	std::unique_ptr<Button> m_networkButton;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 2.f;
 	float m_cameraRotationSpeed = 0.0025f;
-
-	//Motspelare
-	std::vector<float3> playerpos;
 
 	Octree<DrawableMesh> m_octree;
 
@@ -36,6 +34,4 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
-
-	void setPlayerPos(std::vector<float3> vec);
 };

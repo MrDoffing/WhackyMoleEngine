@@ -3,72 +3,61 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
+ResourceRepository<VertexShader> ShaderSet::m_repository_vertexShaders = ResourceRepository<VertexShader>(SHADERPATH);
+ResourceRepository<GeometryShader> ShaderSet::m_repository_geometryShaders = ResourceRepository<GeometryShader>(SHADERPATH);
+ResourceRepository<PixelShader> ShaderSet::m_repository_pixelShaders = ResourceRepository<PixelShader>(SHADERPATH);
+
 bool ShaderSet::isLoaded() const { return m_loaded; }
 
-bool ShaderSet::createShaders(LPCWSTR vertexName, LPCWSTR geometryName, LPCWSTR fragmentName,
-	D3D11_INPUT_ELEMENT_DESC* inputDesc, int inputDescCount) 
+bool ShaderSet::createShaders(std::string vertexName, std::string geometryName, std::string fragmentName,
+	D3D11_INPUT_ELEMENT_DESC* inputDesc, int inputDescCount)
 {
-
-	// Add filePath
-
-	std::string filePath = SHADERPATH;
-
-	std::string vertexShaderPathName = filePath + toString(vertexName);
-	std::wstring vertexWideString(vertexShaderPathName.begin(), vertexShaderPathName.end());
-	LPCWSTR vertexShaderName = vertexWideString.c_str();
-
-	std::string geometryShaderPathName = filePath + toString(geometryName);
-	std::wstring geometryWideString(geometryShaderPathName.begin(), geometryShaderPathName.end());
-	LPCWSTR geometryShaderName = geometryWideString.c_str();
-
-	std::string fragmentShaderPathName = filePath + toString(fragmentName);
-	std::wstring fragmentWideString(fragmentShaderPathName.begin(), fragmentShaderPathName.end());
-	LPCWSTR fragmentShaderName = fragmentWideString.c_str();
-
-	ID3D11Device* device = Graphics::getDevice();
-
-	// comppile & create vertex shader
-	m_loaded = true;
-	bool check = true;
-	Microsoft::WRL::ComPtr<ID3DBlob> pVS;
-	HRESULT result = CreateVertexShader(m_vertexShader, vertexShaderName, "main", pVS);
-	if (FAILED(result))
+	// create vertex
+	m_vertexReference = m_repository_vertexShaders.get(vertexName);
+	if (m_vertexReference.get() == nullptr)
+		return false;
+	// create input layout
+	m_inputDescriptions.resize(inputDescCount);
+	memcpy(m_inputDescriptions.data(), inputDesc, sizeof(D3D11_INPUT_ELEMENT_DESC) * inputDescCount);
+	if (!createInputLayout(m_inputDescriptions, m_vertexReference))
 		return false;
 
-	// create input layout
-	HRESULT res;
-	res = device->CreateInputLayout(inputDesc, inputDescCount, pVS->GetBufferPointer(),
-		pVS->GetBufferSize(), m_vertexLayout.ReleaseAndGetAddressOf());
-	if (FAILED(res)) 
+	// create geometry
+	if (geometryName != "") 
 	{
-		ErrorLogger::messageBox(res,
-			"(ShaderSet::createShaders) Failed creating InputLayout\n" + toString(vertexShaderName) + "\n" +
-			toString(geometryShaderName) + "\n" + toString(fragmentShaderName));
-		check = false;
+		m_geometryReference = m_repository_geometryShaders.get(geometryName);
+		if (m_geometryReference.get() == nullptr)
+			return false;
+	}
+	// create pixel
+	if (fragmentName != "") 
+	{
+		m_pixelReference = m_repository_pixelShaders.get(fragmentName);
+		if (m_pixelReference.get() == nullptr)
+			return false;
 	}
 
-	// compile & create geometry and fragment shader
-	if (geometryName != nullptr && FAILED(CreateGeometryShader(m_geometryShader, geometryShaderName, "main")))
-		return false;
-	if (fragmentName != nullptr && FAILED(CreateFragmentShader(m_pixelShader, fragmentShaderName, "main")))
-		return false;
+	m_loaded = true;
 	return true;
 }
 
-void ShaderSet::bindShadersAndLayout() 
+void ShaderSet::bindShadersAndLayout()
 {
 	ID3D11DeviceContext* deviceContext = Graphics::getDeviceContext();
 
-	deviceContext->VSSetShader(m_vertexShader.Get(), nullptr, 0);
+	if (m_vertexReference.get())
+		deviceContext->VSSetShader(m_vertexReference->m_vertexShader.Get(), nullptr, 0);
 	deviceContext->HSSetShader(nullptr, nullptr, 0);
 	deviceContext->DSSetShader(nullptr, nullptr, 0);
-	deviceContext->GSSetShader(m_geometryShader.Get(), nullptr, 0);
-	deviceContext->PSSetShader(m_pixelShader.Get(), nullptr, 0);
+	if (m_geometryReference.get())
+		deviceContext->GSSetShader(m_geometryReference->m_geometryShader.Get(), nullptr, 0);
+	if (m_pixelReference.get())
+		deviceContext->PSSetShader(m_pixelReference->m_pixelShader.Get(), nullptr, 0);
 
 	deviceContext->IASetInputLayout(m_vertexLayout.Get());
 }
 
-void ShaderSet::clearShaderBindings() 
+void ShaderSet::clearShaderBindings()
 {
 	ID3D11DeviceContext* deviceContext = Graphics::getDeviceContext();
 
@@ -79,20 +68,66 @@ void ShaderSet::clearShaderBindings()
 	deviceContext->PSSetShader(nullptr, nullptr, 0);
 }
 
-Microsoft::WRL::ComPtr<ID3D11InputLayout> ShaderSet::getInputLayout() { return m_vertexLayout; }
-
-Microsoft::WRL::ComPtr<ID3D11VertexShader> ShaderSet::getVertexShader() { return m_vertexShader; }
-
-Microsoft::WRL::ComPtr<ID3D11GeometryShader> ShaderSet::getGeometryShader() { return m_geometryShader; }
-
-Microsoft::WRL::ComPtr<ID3D11PixelShader> ShaderSet::getPixelShader() { return m_pixelShader; }
-
-ShaderSet::ShaderSet(LPCWSTR vertexName, LPCWSTR geometryName, LPCWSTR fragmentName,
-	D3D11_INPUT_ELEMENT_DESC* inputDesc, int inputDescCount) 
+bool ShaderSet::createInputLayout(std::vector<D3D11_INPUT_ELEMENT_DESC>& descriptions, std::shared_ptr<VertexShader>& vertexReference)
 {
-	createShaders(vertexName, geometryName, fragmentName, inputDesc, inputDescCount);
+	if (vertexReference.get() == nullptr)
+		return false;
+
+	// create input layout
+	HRESULT res;
+	res = GetDevice()->CreateInputLayout(descriptions.data(), (UINT)descriptions.size(), vertexReference->m_blob->GetBufferPointer(),
+		vertexReference->m_blob->GetBufferSize(), m_vertexLayout.ReleaseAndGetAddressOf());
+	if (FAILED(res))
+	{
+		ErrorLogger::messageBox(res,
+			"(ShaderSet::createInputLayout) Failed creating InputLayout\n" + vertexReference->getPath());
+		return false;
+	}
+	m_layoutTime = vertexReference->getAge();
+
+	return true;
 }
 
-ShaderSet::ShaderSet() {}
+bool ShaderSet::updateResources(double dt)
+{
+	if (m_loaded && m_vertexReference.get()) 
+	{
+		// check inputlayout age
+		if (m_layoutTime < m_vertexReference->getAge()) 
+		{
+			// update layout
+			createInputLayout(m_inputDescriptions, m_vertexReference);
+			return true;
+		}
+	}
+	return false;
+}
 
-ShaderSet::~ShaderSet() {}
+bool ShaderSet::updateRepositories(double dt)
+{
+	bool anyUpdates = false;
+	anyUpdates |= m_repository_vertexShaders.update(dt);
+	anyUpdates |= m_repository_geometryShaders.update(dt);
+	anyUpdates |= m_repository_pixelShaders.update(dt);
+	return anyUpdates;
+}
+
+Microsoft::WRL::ComPtr<ID3D11InputLayout> ShaderSet::getInputLayout() { return m_vertexLayout; }
+
+Microsoft::WRL::ComPtr<ID3D11VertexShader> ShaderSet::getVertexShader() {
+	if (m_vertexReference.get())
+		return m_vertexReference->m_vertexShader;
+	return Microsoft::WRL::ComPtr<ID3D11VertexShader>();
+}
+
+Microsoft::WRL::ComPtr<ID3D11GeometryShader> ShaderSet::getGeometryShader() {
+	if (m_geometryReference.get())
+		return m_geometryReference->m_geometryShader;
+	return Microsoft::WRL::ComPtr<ID3D11GeometryShader>();
+}
+
+Microsoft::WRL::ComPtr<ID3D11PixelShader> ShaderSet::getPixelShader() {
+	if (m_pixelReference.get())
+		return m_pixelReference->m_pixelShader;
+	return Microsoft::WRL::ComPtr<ID3D11PixelShader>();
+}
