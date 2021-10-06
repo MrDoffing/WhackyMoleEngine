@@ -384,6 +384,15 @@ void Graphics::imgui_properties_settings()
 	{
 		ImGui::Checkbox("VSync", &m_vsync);
 		ImGui::Separator();
+		size_t modelSum = 0;
+		for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
+			modelSum += m_debugDrawModelBatches[i]->getCapacity();
+		if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum)) {
+			for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
+				ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
+			ImGui::TreePop();
+		}
+		ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
 		ImGui::Text(("Lights: " + std::to_string(m_lights.size())).c_str());
 		for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
 		{
@@ -722,13 +731,28 @@ void Graphics::createShaders()
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+		{"WORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, 0 , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"WORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"WORLD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"WORLD", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"INVTRAWORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"INVTRAWORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"INVTRAWORLD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"INVTRAWORLD", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 }
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
+
+	// Model Instancing
+	m_shaderCollection[PipelineStateIdentifier::State_ModelInstancing].createShaders(
+		"VertexShader_ModelInstancing.hlsl", "", "PixelShader_ModelInstancing.hlsl", inputLayout_Model,
+		14);
 
 	// Line 
 	D3D11_INPUT_ELEMENT_DESC inputLayout_lines[] = {
@@ -828,6 +852,32 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
+	// Model Instancing State
+	id = PipelineStateIdentifier::State_ModelInstancing;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
 	// LineBatch State
 	id = PipelineStateIdentifier::State_LineBatch;
 	state = &m_pipelineStates[id];
@@ -860,7 +910,7 @@ void Graphics::clearPipelineStates()
 
 void Graphics::setActiveCameraIndex(size_t idx)
 {
-	if (m_activeCamera != idx) 
+	if (m_activeCamera != idx)
 	{
 		m_activeCamera = (int)idx;
 		m_updatePipelineStates = true; // switch to new camera
@@ -926,6 +976,15 @@ void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
 
 bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color)
 {
+	Transformation transformation;
+	transformation.setPosition(position);
+	transformation.setRotation(rotation);
+	transformation.setScale(scale);
+	return debugDraw_model(fbxName, transformation.getMatrix(), color);
+}
+
+bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color)
+{
 	// find
 	int idx = -1;
 	for (int i = 0; i < m_debugDrawModelBatches.size(); i++)
@@ -947,7 +1006,7 @@ bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rota
 	}
 	// add instance
 	std::shared_ptr<DebugDrawModelBatch>& batch = m_debugDrawModelBatches[idx];
-	batch->add(position, rotation, scale, color);
+	batch->add(worldMatrix, color);
 
 	return false;
 }
@@ -1047,7 +1106,7 @@ void Graphics::drawPipelineStates()
 	// Render
 	if (m_renderingOverview != -1)
 		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]); // render one of the deferred views
-	else 
+	else
 	{
 		/* --- SECONDS DEFERRED STEP --- */
 		Profiler::start("Deferred 2nd Step");
@@ -1100,7 +1159,7 @@ void Graphics::createResources()
 	m_cbuffer_ambient.init();
 
 	// setup camera
-	for (size_t i = 0; i < CAMERA_COUNT; i++) 
+	for (size_t i = 0; i < CAMERA_COUNT; i++)
 	{
 		m_cameras[i].setProjection(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.001f, 100);
 		m_cameras[i].init(); // create buffers

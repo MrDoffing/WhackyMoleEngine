@@ -50,6 +50,7 @@ enum PipelineStateIdentifier
 	State_Test,
 	State_Shadow,
 	State_Model,
+	State_ModelInstancing,
 	State_MarchingCubes,
 	State_LineBatch,
 	NrOfStates
@@ -243,7 +244,7 @@ bool existsIn(ResourceRegister<STRUCT>& r, std::vector<ResourceRegister<STRUCT>>
 	return false;
 }
 
-/* 
+/*
  Simple container for drawable instances used in the rendering system.
  Contains data for instance rendering state.
 */
@@ -314,7 +315,7 @@ public:
 	PipelineInstanceBase(PipelineStateIdentifier stateIdentifier);
 };
 
-/* 
+/*
  * Part of the rendering system.
  * Defines rendering data for an instance of an object.
  * Will be rendered using the standard draw call (DeviceContext::Draw())
@@ -358,6 +359,29 @@ public:
 	void call() override;
 
 	PipelineIndexInstance(PipelineStateIdentifier stateIdentifier);
+};
+
+/*
+Part of the rendering system.
+Defines rendering data for an instance of an object.
+Will be rendered using the instanced draw call (DeviceContext::DrawInstanced())
+*/
+class PipelineInstancingInstance : public PipelineInstanceBase
+{
+public:
+	UINT m_vertexCountPerInstance = 0;
+	UINT m_instanceCount = 0;
+	UINT m_startVertexLocation = 0;
+	UINT m_startInstanceLocation = 0;
+
+public:
+	void setInstancedDrawCall(UINT vertexCountPerInstance, UINT instanceCount, UINT startVertexLocation = 0, UINT startInstanceLocation = 0);
+
+	void bind() override;
+	void bind(PipelineInstanceBase& previousState) override;
+	void call() override;
+
+	PipelineInstancingInstance(PipelineStateIdentifier stateIdentifier);
 };
 
 template <typename STRUCT>
