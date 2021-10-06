@@ -45,6 +45,8 @@ Scene::Scene()
 	m_mc.runAllMarchingCubes();
 	m_mc.move(float3(-0.3f, 0, 1));
 
+	m_mc.setTriangleMeshes(m_physics);
+
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
 	{

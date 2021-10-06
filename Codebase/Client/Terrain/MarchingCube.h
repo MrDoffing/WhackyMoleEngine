@@ -83,6 +83,8 @@ public:
 	void setDataSizes(int x, int y, int z);
 	void setDataSizes(int3 sizes);
 
+	std::vector<float3> getVertexPositions();
+
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty
 };

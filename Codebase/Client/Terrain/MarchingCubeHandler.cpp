@@ -4,6 +4,7 @@
 #include "ThreadPool.h"
 #include "L_System.h"
 #include "CaveCarver.h"
+#include "Physics.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -545,4 +546,20 @@ void MarchingCubeHandler::benchMark()
 	}
 
 	std::cout << str;
+}
+
+void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
+{
+	for (int iz = 0; iz < s_nrCubes; iz++)
+	{
+		for (int iy = 0; iy < s_nrCubes; iy++)
+		{
+			for (int ix = 0; ix < s_nrCubes; ix++)
+			{
+				std::vector<float3> vec = m_mcs[ix][iy][iz].getVertexPositions();
+				physics.generateTriangleMeshCollider(vec, m_mcs[ix][iy][iz].getPosition());				
+			}
+		}
+	}
+
 }

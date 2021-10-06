@@ -202,6 +202,18 @@ void MarchingCube::setDataSizes(int3 sizes)
 	m_sizeZ = sizes.z;
 }
 
+std::vector<float3> MarchingCube::getVertexPositions()
+{
+	std::vector<float3> vec;
+	vec.resize(m_vertexBuffer.size());
+
+	for (size_t i = 0; i < m_vertexBuffer.size(); i++)
+	{
+		vec[i] = m_vertexBuffer[i].position;
+	}
+	return vec;
+}
+
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
