@@ -4,13 +4,12 @@
 
 void Dynamite::_draw(const float4x4& matrix)
 {
-	//m_model.draw(matrix);
 	Graphics::getInstance()->debugDraw_model(
-		"sphere.fbx",
+		m_modelName,
 		this->getPosition(),
 		this->getRotation(),
 		float3(0.10f),
-		m_color);
+		m_currentColor);
 }
 
 void Dynamite::explode()
@@ -36,7 +35,27 @@ void Dynamite::update(double dt)
 	if (m_ignited)
 	{
 		m_detonationCountDown -= dt;
-		if (m_detonationCountDown < 0.0)
+
+		if (m_flashingWarningColor) 
+		{
+			m_curFlashTime += dt;
+
+			if (m_curFlashTime >= m_flashTime) 
+			{
+				m_currentColor = m_color;
+				m_curFlashTime = 0.0f;
+				m_flashingWarningColor = false;
+
+				m_flashPoint /= 2.0f;
+			}
+		}
+		else if (m_detonationTime != 0.0 && m_detonationCountDown / m_detonationTime <= m_flashPoint)
+		{
+			m_flashingWarningColor = true;
+			m_currentColor = m_flashColor;
+		}
+
+		if (m_detonationCountDown <= 0.0)
 			explode();
 	}
 }
@@ -77,6 +96,7 @@ void Dynamite::setColor(float3 c)
 
 void Dynamite::igniteFuse(double detonationTime)
 {
+	m_detonationTime = detonationTime;
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
 }
@@ -101,10 +121,18 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 	m_ignited = false;
 	m_physicsActive = false;
 	m_haveExploded = false;
+	m_flashingWarningColor = false;
 	m_detonationCountDown = 0.0;
+	m_detonationTime = 0.0;
+	m_flashPoint = 0.5f;
+	m_flashTime = 0.15f;
+	m_curFlashTime = 0.0f;
 
+	m_modelName = "sphere.fbx";
 	setScale(0.1f);
 	m_color = float3(1);
+	m_currentColor = m_color;
+	m_flashColor = float3(1.0f, 0.25f, 0.25f);
 }
 
 Dynamite::~Dynamite()

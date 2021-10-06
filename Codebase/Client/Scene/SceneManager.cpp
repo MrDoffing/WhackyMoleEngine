@@ -55,7 +55,7 @@ void SceneManager::update(double dt)
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
-			m_scene.m_heldDynamite->addForce(forwardVec * 40.0f);
+			m_scene.m_heldDynamite->addForce(forwardVec * 10.0f);
 			m_scene.m_heldDynamite->igniteFuse(3.0);
 			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
 

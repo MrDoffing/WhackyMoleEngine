@@ -12,9 +12,21 @@ struct Explosion
 class Dynamite : public GameObject
 {
 private:
+	std::string m_modelName;
+	float3 m_color;
+	float3 m_flashColor;
+	float3 m_currentColor;
+
 	bool m_ignited;
 	bool m_haveExploded;
 	double m_detonationCountDown;
+	double m_detonationTime;
+
+	bool m_flashingWarningColor;
+	double m_flashTime;
+	double m_curFlashTime;
+	float m_flashPoint;
+
 	float m_blastRadius;
 	float m_blastForce;
 
@@ -24,8 +36,6 @@ private:
 	physx::PxRigidDynamic* m_actor;
 	//std::vector<physx::PxShape*> m_collisionMeshes;
 	//-----------------------------//
-
-	float3 m_color;
 
 	void _draw(const float4x4& matrix) override;
 	void explode();
