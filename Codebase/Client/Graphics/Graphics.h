@@ -218,6 +218,7 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
 	bool debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color);
+	bool debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color);
 	/* Create request to draw line, using parameter data. Should be used for debug purposes. */
 	void debugDraw_line(float3 startPosition, float3 endPosition, float3 color);
 

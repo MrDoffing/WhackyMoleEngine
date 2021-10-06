@@ -222,8 +222,11 @@ void TestingState::draw()
 	std::vector<DrawableMesh*> objs;
 	size_t octree_tests = m_octree.cullElements(bf, objs);
 	Profiler::stop();
+	Profiler::start("Draw culled objects");
 	for (size_t i = 0; i < objs.size(); i++)
 		objs[i]->draw();
+	Profiler::stop();
+	
 
 	// draw octree shape
 	Profiler::start("Draw Octree Nodes");

@@ -28,7 +28,7 @@ DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
 {
 	if (m_mesh.get())
 		return m_mesh->getLocalBoundingBox();
-	else 
+	else
 	{
 		DirectX::BoundingBox bb;
 		DirectX::BoundingBox::CreateFromPoints(bb, getPosition(), getPosition()); // Point with no extensions
@@ -54,6 +54,7 @@ bool DrawableMesh::load(std::string fbxName)
 		return false;
 	m_mesh = meshResource->mesh;
 	createPipelineInstance();
+	m_fbxName = fbxName;
 	return true;
 }
 
