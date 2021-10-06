@@ -25,10 +25,10 @@ bool ShaderSet::createShaders(std::string vertexName, std::string geometryName, 
 
 	// create vertex
 	m_vertexReference = getVertexResource(vertexName);
-	if (m_vertexReference.get() == nullptr) {
+	if (m_vertexReference.get() == nullptr)
 		failed = true;
-	}
-	else {
+	else 
+	{
 		// create input layout
 		m_inputDescriptions.resize(inputDescCount);
 		memcpy(m_inputDescriptions.data(), inputDesc, sizeof(D3D11_INPUT_ELEMENT_DESC) * inputDescCount);
@@ -53,7 +53,8 @@ bool ShaderSet::createShaders(std::string vertexName, std::string geometryName, 
 
 	if (failed)
 		return false;
-	else {
+	else 
+	{
 		m_loaded = true; // loaded succesfully
 		return true;
 	}
