@@ -27,7 +27,6 @@ private:
 	float m_sliderHeight;
 
 	// Base objects
-	GridPosition m_gridPosition;
 	std::unique_ptr<Button> m_sliderButton;
 	D2D1_ROUNDED_RECT m_sliderBox;
 	D2D1_ROUNDED_RECT m_filledBox;

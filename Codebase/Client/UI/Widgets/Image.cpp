@@ -97,7 +97,7 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 {
 	std::wstring filePath = getImageFilePath(imageFile);
 	this->m_gridPosition = position;
-	this->m_position = calculateGridPosition(this->m_gridPosition);
+	this->m_position = this->m_gridPosition.getPosition();
 
 	if (this->createBitMapFactory()) 
 	{
@@ -113,7 +113,7 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 // Updates the image based on the provided grid information
 void Image::update()
 {
-	this->m_position = calculateGridPosition(this->m_gridPosition);
+	this->m_position = this->m_gridPosition.getPosition();
 }
 
 void Image::render()

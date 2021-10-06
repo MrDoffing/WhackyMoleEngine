@@ -28,7 +28,7 @@ private:
 	std::unique_ptr<WidgetColor> m_textColor;
 	std::unique_ptr<WidgetColor> m_textShadowColor;
 public:
-	Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
+	Button(GridPosition position, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
 	virtual ~Button() = default;
 
 	bool checkMouseHover();

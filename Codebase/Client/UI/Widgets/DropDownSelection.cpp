@@ -4,7 +4,7 @@
 DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
 {
 	this->m_gridPosition = position;
-	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(calculateGridPosition(this->m_gridPosition), dropDownFormat, SelectedDropDown, 5.0f));
+	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(this->m_gridPosition, dropDownFormat, SelectedDropDown, 5.0f));
 	this->m_selectedDropDownOption->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 	this->m_selectedDropDownOption->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
 	this->m_selectedDropDownOption->displayTextDropShadow(false);
@@ -15,7 +15,7 @@ DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* d
 
 	//Create option object
 	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
-		D2D1::RectF(
+		GridPosition(
 			m_selectedDropDownOption->getPosition().left,
 			m_selectedDropDownOption->getPosition().bottom - adjustment,
 			m_selectedDropDownOption->getPosition().right,
@@ -41,7 +41,7 @@ DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* d
 
 	// Create text object
 	this->m_textDistanceToDropDown = textDistanceToDropDown;
-	this->m_text = std::unique_ptr<Text>(new Text(D2D1::RectF(
+	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
 		this->m_selectedDropDownOption.get()->getPosition().left - this->m_textDistanceToDropDown,
 		this->m_selectedDropDownOption.get()->getPosition().top,
 		this->m_selectedDropDownOption.get()->getPosition().left - 10.0f,
@@ -117,7 +117,7 @@ void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* 
 
 	//Create option object
 	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
-		D2D1::RectF(
+		GridPosition(
 			m_dropDownOptions.back()->getPosition().left,
 			m_dropDownOptions.back()->getPosition().bottom,
 			m_dropDownOptions.back()->getPosition().right,
@@ -137,7 +137,7 @@ void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* 
 
 void DropDownSelection::update()
 {
-	this->m_selectedDropDownOption->changeButtonPosition(calculateGridPosition(this->m_gridPosition), 5.0f);
+	this->m_selectedDropDownOption->changeButtonPosition(this->m_gridPosition.getPosition(), 5.0f);
 	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().bottom - this->m_selectedDropDownOption->getPosition().top;
 	float adjustment = 5.0f;
 

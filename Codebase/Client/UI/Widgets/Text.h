@@ -9,12 +9,11 @@ class Text : public UIComponent
 {
 private:
 	std::wstring m_text;
-	GridPosition m_gridPosition;
 	D2D1_RECT_F m_position;
 	Color m_color;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 public:
-	Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
+	Text(GridPosition position, IDWriteTextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);

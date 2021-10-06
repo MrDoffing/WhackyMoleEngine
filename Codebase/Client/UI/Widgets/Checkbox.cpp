@@ -91,12 +91,12 @@ void Checkbox::createCheckObject()
 Checkbox::Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstring text, float textDistanceTocheckBox) noexcept
 {
 	this->m_gridPosition = position;
-	this->m_checkBoxPosition = D2D1::RoundedRect(calculateGridPosition(this->m_gridPosition), 5.0f, 5.0f);
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
 	this->m_textDistanceToCheckBox = textDistanceTocheckBox;
 	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
-	this->m_text = std::unique_ptr<Text>(new Text(D2D1::RectF(
+	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
 		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.left - 10.0f,
@@ -179,7 +179,7 @@ D2D1_RECT_F Checkbox::getPosition() const
 void Checkbox::update()
 {
 	// Create and calculate the checkbox
-	this->m_checkBoxPosition = D2D1::RoundedRect(calculateGridPosition(this->m_gridPosition), 5.0f, 5.0f);
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
 	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 

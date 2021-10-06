@@ -33,7 +33,7 @@ D2D1_RECT_F GridPosition::calculatePositionGridSize()
 	float left = m_gridSystemMapX.find(this->m_leftRelative)->second;
 	float top = m_gridSystemMapY.find(this->m_topRelative)->second;
 
-	return D2D1::RectF(left, top, this->m_rightAbsolute, this->m_bottomAbsolute);
+	return D2D1::RectF(left, top, left + this->m_rightAbsolute, top + this->m_bottomAbsolute);
 }
 
 D2D1_RECT_F GridPosition::calculateAbsoluteGridSize()
@@ -80,6 +80,8 @@ SCREEN_CATEGORY GridPosition::calculateScreenCategory() const
 // widget will scale with the screen.
 GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 {
+	EventListener::attach<DelegateResolutionEvent>();
+
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::RELATIVE_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;
@@ -108,6 +110,8 @@ GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 // widget has a position that will readjust with the screen, but the widget size is in pixels.
 GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 {
+	EventListener::attach<DelegateResolutionEvent>();
+
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::POSITION_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;
@@ -136,6 +140,8 @@ GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 // widget has a locked position in pixels, and does not consider the screen size.
 GridPosition::GridPosition(float left, float right, float top, float bottom)
 {
+	EventListener::attach<DelegateResolutionEvent>();
+
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::ABSOLUTE_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;

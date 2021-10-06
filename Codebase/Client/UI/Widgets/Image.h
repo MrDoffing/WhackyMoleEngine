@@ -13,7 +13,6 @@ private:
 	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmap;
 
-	GridPosition m_gridPosition;
 	D2D1_RECT_F m_position;
 
 	std::wstring getImageFilePath(std::wstring imageFile);

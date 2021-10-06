@@ -1,15 +1,16 @@
 #include "pch.h"
 #include "Button.h"
 
-Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstring text, float textPadding, float roundness) noexcept
+Button::Button(GridPosition position, IDWriteTextFormat* format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
-	this->m_position = D2D1::RoundedRect(buttonPosition, 5.0f, 5.0f);
+	this->m_gridPosition = position;
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
 	this->m_textPadding = textPadding;
 
-	this->m_text = std::unique_ptr<Text>(new Text(D2D1::RectF(
+	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
 		m_position.rect.left + m_textPadding,
 		m_position.rect.top + m_textPadding,
 		m_position.rect.right - m_textPadding,
@@ -19,7 +20,7 @@ Button::Button(D2D1_RECT_F buttonPosition, IDWriteTextFormat* format, std::wstri
 	);
 
 	this->m_dropShadow = 2.0f;
-	this->m_textShadow = std::unique_ptr<Text>(new Text(D2D1::RectF(
+	this->m_textShadow = std::unique_ptr<Text>(new Text(GridPosition(
 		this->m_text->getPosition().left + this->m_dropShadow,
 		this->m_text->getPosition().top + this->m_dropShadow,
 		this->m_text->getPosition().right + this->m_dropShadow,

@@ -6,7 +6,6 @@
 class DropDownSelection : public UIComponent
 {
 private:
-	GridPosition m_gridPosition;
 	std::unique_ptr<Button> m_selectedDropDownOption;
 	std::vector<std::unique_ptr<Button>> m_dropDownOptions;
 	std::unique_ptr<Text> m_text;
