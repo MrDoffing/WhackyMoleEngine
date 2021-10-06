@@ -38,6 +38,6 @@ public:
 	void addDynamicActor(float3 position);
 	void addStaticActor();
 
-	physx::PxController* createCharacterController(float3 pos);
+	physx::PxController* createCharacterController(float3 pos = float3(0,0,0));
 	const physx::PxControllerFilters getControllerFilter() const; 
 };

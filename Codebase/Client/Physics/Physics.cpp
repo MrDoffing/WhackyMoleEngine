@@ -89,7 +89,7 @@ void Physics::initiatePhysX()
 	
 	// For character controller
 	
-	m_controllerManager = physx::PxCreateControllerManager(*m_scene);
+	m_controllerManager = PxCreateControllerManager(*m_scene);
 	m_filterData = NULL;
 	m_filterCallback = NULL;		
 	m_CCTFilterCallback = NULL;	
