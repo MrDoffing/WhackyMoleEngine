@@ -536,7 +536,7 @@ void Client::tick()
 				m_csm.bombThrown = true;
 				m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
 				m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
-				m_csm.bm.color = float3(1.0f - m_playerColor.x, 1.0f - m_playerColor.y, 1.0f - m_playerColor.z);
+				m_csm.bm.color = m_playerColor * 0.8f;
 				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
 

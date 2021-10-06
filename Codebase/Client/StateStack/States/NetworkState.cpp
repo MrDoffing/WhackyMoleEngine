@@ -253,7 +253,6 @@ void NetworkState::updateBombs(double dt)
 		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
 		tempBomb->throwAway(bombs->at(bombs->size() - 1).directions * 50.0f);
 		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
-		ErrorLogger::logFloat3("C:", bombs->at(bombs->size() - 1).color);
 
 		m_dynamites.push_back(tempBomb);
 

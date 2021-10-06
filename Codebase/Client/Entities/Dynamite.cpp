@@ -67,7 +67,7 @@ Dynamite::Dynamite()
 	m_physicsActive = false;
 	//m_model.load("sphere.fbx");
 	setScale(0.1f);
-	m_color = float3(1,0,0);
+	m_color = float3(1);
 	GameObject::createCollisionMesh("cube.fbx");
 }
 
