@@ -1,13 +1,14 @@
 #include "pch.h"
 #include "DropDownSelection.h"
 
-DropDownSelection::DropDownSelection(D2D1_RECT_F DropDownPosition, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
+DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
 {
-	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(DropDownPosition, dropDownFormat, SelectedDropDown, 5.0f));
+	this->m_gridPosition = position;
+	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(calculateGridPosition(this->m_gridPosition), dropDownFormat, SelectedDropDown, 5.0f));
 	this->m_selectedDropDownOption->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 	this->m_selectedDropDownOption->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
 	this->m_selectedDropDownOption->displayTextDropShadow(false);
-	this->m_optionWidth = DropDownPosition.bottom - DropDownPosition.top;
+	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().bottom - this->m_selectedDropDownOption->getPosition().top;
 
 	float m_textPadding = 5.0f;
 	float adjustment = 5.0f;

@@ -35,7 +35,7 @@ void StartUIState::init()
 	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(GRID_X::X5, GRID_X::X10, GRID_Y::Y10, GRID_Y::Y11), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 150.0f));
 	
 	// Create dropDown
-	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(D2D1::RectF(275.0f, 450.0f, 575.0f, 480.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 225.0f));
+	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(GridPosition(GRID_X::X5, GRID_X::X10, GRID_Y::Y12, GRID_Y::Y13), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
 	m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
 	m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
 	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());

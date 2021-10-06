@@ -3,10 +3,10 @@
 
 D2D1_RECT_F UIComponent::calculateGridPosition(GridPosition gridPosition) const
 {
-	float left = m_gridSystemMapX.find(gridPosition.m_left)->second;
-	float right = m_gridSystemMapX.find(gridPosition.m_right)->second;
-	float top = m_gridSystemMapY.find(gridPosition.m_top)->second;
-	float bottom = m_gridSystemMapY.find(gridPosition.m_bottom)->second;
+	float left = m_gridSystemMapX.find(gridPosition.m_leftRelative)->second;
+	float right = m_gridSystemMapX.find(gridPosition.m_rightRelative)->second;
+	float top = m_gridSystemMapY.find(gridPosition.m_topRelative)->second;
+	float bottom = m_gridSystemMapY.find(gridPosition.m_bottomRelative)->second;
 
 	return D2D1::RectF(left, top, right, bottom);
 }

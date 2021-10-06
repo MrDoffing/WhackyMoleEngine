@@ -9,6 +9,7 @@ class Text : public UIComponent
 {
 private:
 	std::wstring m_text;
+	GridPosition m_gridPosition;
 	D2D1_RECT_F m_position;
 	Color m_color;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;

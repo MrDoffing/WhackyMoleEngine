@@ -5,7 +5,8 @@
 #include "IOHandler.h"
 
 
-// May or may not be used depending on how scaling would work.
+// For positioning of objects depending on screen size category,
+// May or may not be needed depending on how scaling will look.
 enum class SCREEN_CATEGORY
 {
 	SMALL,		// screen.x <= 720px
@@ -13,6 +14,13 @@ enum class SCREEN_CATEGORY
 	LARGE		// screen.x => 2560px
 };
 
+
+enum class GRID_MODE
+{
+	RELATIVE_GRID,		// widget will scale with the screen.
+	POSITION_GRID,		// widget has a position that will readjust with the screen, but the widget size is in pixels.
+	ABSOLUTE_GRID		// widget has a locked position in pixels, and does not consider the screen size.
+};
 
 enum class GRID_X
 {
@@ -37,17 +45,22 @@ enum class GRID_Y
 
 struct GridPosition
 {
-	GRID_X m_left;
-	GRID_X m_right;
-	GRID_Y m_top;
-	GRID_Y m_bottom;
+	GRID_MODE m_gridMode;
+	GRID_X m_leftRelative;
+	GRID_X m_rightRelative;
+	GRID_Y m_topRelative;
+	GRID_Y m_bottomRelative;
+	float m_leftAbsolute;
+	float m_rightAbsolute;
+	float m_topAbsolute;
+	float m_bottomAbsolute;
 
 	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX)
 	{
-		m_left = left;
-		m_right = right;
-		m_top = top;
-		m_bottom = bottom;
+		m_leftRelative = left;
+		m_rightRelative = right;
+		m_topRelative = top;
+		m_bottomRelative = bottom;
 	}
 };
 

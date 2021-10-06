@@ -6,6 +6,7 @@
 class DropDownSelection : public UIComponent
 {
 private:
+	GridPosition m_gridPosition;
 	std::unique_ptr<Button> m_selectedDropDownOption;
 	std::vector<std::unique_ptr<Button>> m_dropDownOptions;
 	std::unique_ptr<Text> m_text;
@@ -14,7 +15,7 @@ private:
 	bool m_renderDropDown;
 public:
 	DropDownSelection(
-		D2D1_RECT_F DropDownPosition, 
+		GridPosition position,
 		IDWriteTextFormat* descriptiveFormat, 
 		IDWriteTextFormat* dropDownFormat, 
 		std::wstring description, 
