@@ -582,11 +582,11 @@ void Client::Tick()
 				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
 				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
-			if (Controls::getInstance()->controlReleased(Controls::ControlFunction::DIG))
+			if (Controls::getInstance()->controlReleased(Controls::ControlFunction::THROW))
 			{
 				m_csm.bombThrown = true;
 				m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
-				m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+				m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
 				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
 

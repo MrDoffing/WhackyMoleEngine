@@ -107,7 +107,7 @@ void NetworkState::update(double dt)
 		m_heldDynamite->setPosition(dynamitePos);
 	}
 	// Throw dynamite
-	if (IO::mouseReleased(IO::MouseButton::RIGHT))
+	/*if (IO::mouseReleased(IO::MouseButton::RIGHT))
 	{
 		float3 forwardVec = camera.getForward();
 		float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
@@ -118,7 +118,7 @@ void NetworkState::update(double dt)
 
 
 		m_heldDynamite = nullptr;
-	}
+	}*/
 
 	m_physics.update(dt);
 	for (unsigned int i = 0; i < m_dynamites.size(); i++)
@@ -173,6 +173,8 @@ void NetworkState::update(double dt)
 
 	updateEnemies(dt);
 	updateMC();
+
+	updateBombs(dt);
 
 	if (m_backButton->checkMouseClick())
 	{
