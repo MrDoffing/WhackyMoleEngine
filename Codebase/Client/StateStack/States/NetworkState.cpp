@@ -248,7 +248,7 @@ void NetworkState::updateBombs(double dt)
 
 	while (bombs->size() > 0)
 	{
-		std::shared_ptr<Dynamite> tempBomb;
+		std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();;
 		tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
 		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
 		tempBomb->throwAway(bombs->at(bombs->size() - 1).directions * 100.0f);

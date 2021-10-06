@@ -598,6 +598,7 @@ void Client::Tick()
 			m_csm.iLobby = m_lobbyId;
 			m_csm.transformChange = false;
 			m_csm.terrainChange = false;
+			m_csm.bombThrown = false;
 			m_csm.position = float3(0, 0, 0);
 			m_csm.rotation = float3(0, 0, 0);
 
