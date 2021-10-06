@@ -171,6 +171,9 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	/* Binds back buffer, depth buffer and default viewport */
 	void bindBackAndDepthBuffer();
 
+	/* Update resources */
+	void updateResources(double dt);
+
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */
 	void imgui_properties_settings();

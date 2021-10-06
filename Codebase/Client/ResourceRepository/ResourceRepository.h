@@ -10,6 +10,7 @@ private:
 	virtual bool _read(std::string path) = 0;
 	bool isResourceOld() const;
 public:
+	time_t getAge() const;
 	std::string getPath() const;
 	bool read(std::string path);
 	bool readIfOld();
@@ -35,7 +36,7 @@ public:
 	void setPath(std::string path);
 
 	/* Update repository. Checks age of resources and reads resources if updated. */
-	void update(double dt);
+	bool update(double dt);
 
 	/* Get resource as reference */
 	const std::shared_ptr<STRUCT> get(std::string filename);
@@ -74,8 +75,10 @@ inline void ResourceRepository<STRUCT>::setPath(std::string path)
 }
 
 template<typename STRUCT>
-inline void ResourceRepository<STRUCT>::update(double dt)
+inline bool ResourceRepository<STRUCT>::update(double dt)
 {
+	bool anyUpdates = false;
+
 	m_timer += dt;
 	if (m_timer > m_timeReset) {
 		m_timer -= m_timeReset;
@@ -84,9 +87,11 @@ inline void ResourceRepository<STRUCT>::update(double dt)
 		{
 			if (m_resources[i]->readIfOld()) {
 				ErrorLogger::log("Updated Resource: " + m_resources[i]->getPath());
+				anyUpdates = true;
 			}
 		}
 	}
+	return anyUpdates;
 }
 
 template<typename STRUCT>
