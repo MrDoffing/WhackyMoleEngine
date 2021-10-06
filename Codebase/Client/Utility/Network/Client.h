@@ -84,6 +84,7 @@ private:
 
 	std::vector<Enemy> m_enemies;
 	std::vector<float3> m_explosions;
+	std::vector<BombMovement> m_bombs;
 
 	float3 m_playerColor;
 
@@ -107,4 +108,5 @@ public:
 	std::vector<Enemy>* GetEnemies();
 	uint32_t GetSeed() const;
 	std::vector<float3>* GetExplosionPositions();
+	std::vector<BombMovement>* getBombPositions();
 };

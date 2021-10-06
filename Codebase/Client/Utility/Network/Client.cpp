@@ -99,6 +99,20 @@ void Client::handlePackages()
 			}
 		}
 
+		if (ss.bombData.size() > 0)
+		{
+			for (int i = 0; i < ss.bombData.size(); i++)
+			{
+				BombMovement bm;
+				bm.positions = ss.bombData.at(i).positions;
+				bm.directions = ss.bombData.at(i).directions;
+
+				m_bombs.push_back(bm);
+
+				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
+			}
+		}
+
 
 		//Handle the incoming package
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
@@ -561,11 +575,18 @@ void Client::Tick()
 
 			m_csm.color = m_playerColor;
 
-			if (Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+			if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
 			{
 				m_csm.terrainChange = true;
 				m_csm.ed.radius = 0.1f;
 				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+			}
+			if (Controls::getInstance()->controlReleased(Controls::ControlFunction::DIG))
+			{
+				m_csm.bombThrown = true;
+				m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
+				m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
 				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
 
@@ -599,6 +620,11 @@ uint32_t Client::GetSeed() const
 std::vector<float3>* Client::GetExplosionPositions()
 {
 	return &m_explosions;
+}
+
+std::vector<BombMovement>* Client::getBombPositions()
+{
+	return &m_bombs;
 }
 
 //Laptop 14
