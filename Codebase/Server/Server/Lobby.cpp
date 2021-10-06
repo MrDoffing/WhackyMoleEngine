@@ -46,6 +46,7 @@ void Lobby::handlePackages()
 			bm.positions = csm.bm.positions;
 			bm.directions = csm.bm.directions;
 			bm.bombId = csm.bm.bombId;
+			//bm.color = csm.bm.color;
 			bombQueue.push_back(bm);
 		}
 
