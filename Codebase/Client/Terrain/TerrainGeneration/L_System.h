@@ -34,18 +34,29 @@ class L_System
 private:
 	struct Rule {
 		char a;
-		std::string b;
+		std::vector<std::string> b;
 
 		Rule(char in_a, std::string in_b)
 		{
 			a = in_a;
+			b.push_back(in_b);
+		}
+		Rule(char in_a, std::vector<std::string> in_b)
+		{
+			a = in_a;
 			b = in_b;
+		}
+
+		std::string getB()
+		{
+			int index = rand() % b.size();
+			return b[index];
 		}
 	};
 
 	std::string m_sentence = "";
 	std::vector<Rule> m_ruleSet;
-	
+
 	int m_generation = 0;
 
 	bool isAtomic(char c);
@@ -57,9 +68,10 @@ public:
 	void createBasicRuleSet();
 	void createTestRuleSet();
 
-	std::string getSentence();
 	void setSentence(std::string axiom);
-	
+	std::string getSentence();
 	void runIteration(int iterations = 1);
+
+	std::string runSentence(std::string axiom, int iterations);
 
 };

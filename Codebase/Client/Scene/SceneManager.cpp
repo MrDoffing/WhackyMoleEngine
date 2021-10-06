@@ -7,7 +7,7 @@ void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
 
-	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
+	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		// Movement
@@ -21,8 +21,8 @@ void SceneManager::update(double dt)
 
 		//Player movment - Player model moves after camera atm
 		float3 camPos = camera.getPosition();
-		m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));
-	
+		//m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
+
 
 		// Rotation (delta time should not be applied here)
 		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -41,7 +41,7 @@ void SceneManager::update(double dt)
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
 			float3 laserPos = camera.getPosition();
-			float radius = 5;
+			float radius = 0.4f;
 			for (float i = 0; i < 15; i++)
 			{
 				m_scene.m_mc.destroySphere(laserPos, radius);
@@ -54,10 +54,9 @@ void SceneManager::update(double dt)
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
 			float3 laserPos = camera.getPosition();
-			float radius = 5;
+			float radius = 0.4f;
 			double b = 0.99;
-			
-			//const float meltCoolDown = 5.f;
+
 			const float meltCoolDown = 0.005f;
 			static float meltCoolDownTimer = 0;
 			meltCoolDownTimer -= (float)dt;
@@ -77,11 +76,26 @@ void SceneManager::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::K))
 		m_scene.m_slicer.m_interValue = 0;
 
+	
+	if (IO::keyPressed(DirectX::Keyboard::T))
+	{
+		int nrOfPlayers = 8;
+		m_scene.m_mc.generateData_testCave(nrOfPlayers);
+		m_scene.m_mc.runAllMarchingCubes();
+	}
+	if (IO::keyPressed(DirectX::Keyboard::Y))
+	{
+		int nrOfPlayers = 8;
+		unsigned int seed = 43110;
+		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
+		m_scene.m_mc.runAllMarchingCubes();
+	}
+
 	m_scene.m_slicer.update(dt);
-	m_scene.m_slicer.slice(m_scene.m_mc);
+	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
+		m_scene.m_slicer.slice(m_scene.m_mc);
 
 	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
-	//m_scene.m_mc.runQueuedMarchingCubesSingleThread();
 }
 
 void SceneManager::draw()
