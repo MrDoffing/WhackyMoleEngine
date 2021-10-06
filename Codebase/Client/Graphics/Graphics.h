@@ -126,7 +126,6 @@ private:
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */
 	void createShaders();
-	void updateShaders();
 	/* Recreates pipeline states */
 	void updatePipelineStates();
 	void clearPipelineStates();

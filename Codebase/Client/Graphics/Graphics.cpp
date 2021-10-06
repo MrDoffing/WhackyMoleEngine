@@ -677,11 +677,6 @@ void Graphics::createShaders()
 		2);
 }
 
-void Graphics::updateShaders()
-{
-
-}
-
 void Graphics::updatePipelineStates()
 {
 	// reset states
