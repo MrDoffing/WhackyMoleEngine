@@ -24,6 +24,7 @@ private:
 	std::string m_name;
 
 	double m_pingTime = 0.0;
+	double m_bombTimer = 0.0;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;

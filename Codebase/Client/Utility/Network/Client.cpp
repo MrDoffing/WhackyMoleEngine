@@ -463,6 +463,8 @@ void Client::run()
 	tick();
 	m_timer.update();
 
+	m_bombTimer -= m_timer.getDt();
+
 	m_workMutex.lock();
 	if (!m_working)
 	{
@@ -525,8 +527,9 @@ void Client::tick()
 				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
 				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
-			if (Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+			if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
 			{
+				m_bombTimer = 0.2;
 				m_csm.bombThrown = true;
 				m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
 				m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
