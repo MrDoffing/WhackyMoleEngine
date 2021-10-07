@@ -65,6 +65,9 @@ private: // --- PRIVATE VARIABLES ---
 	// Quick line drawing data
 	DebugDrawLineBatch m_debugDrawLineBatch;
 
+	// Debug Draw SRV
+	DebugDrawSRVs m_debugDrawSRVs;
+
 	// Deferred Rendering
 	ShaderSet m_shader_deferredAmbient;
 	ShaderSet m_shader_deferredLight;
@@ -78,7 +81,8 @@ private: // --- PRIVATE VARIABLES ---
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
 	ConstantBuffer<float4> m_cbuffer_ambient;
-	VertexBuffer<float2> m_vbuffer_quad;
+	ConstantBuffer<float4> m_cbuffer_screenCoords; // xy coord top left, zw coord bottom right
+	VertexBuffer<float4> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
 
 	// Cameras
@@ -213,6 +217,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
 	/* Push draw instance to post rendering. Will be rendered after deferred rendering. */
 	void pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanceBase> instance);
+	/* Push draw instance to late rendering. */
+	void pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push light instance to rendering system */
 	void pushLight(std::shared_ptr<DrawableLight> light);
 
@@ -221,6 +227,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	bool debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color);
 	/* Create request to draw line, using parameter data. Should be used for debug purposes. */
 	void debugDraw_line(float3 startPosition, float3 endPosition, float3 color);
+	/* Create request to draw srv at target location. Should be used for debug purposes. */
+	void debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 
 	/* Draw bounding box shape using quick draw calls */
 	void debugDraw_boundingBox(const DirectX::BoundingBox& bb, float3 color);
@@ -234,7 +242,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	void debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX::BoundingFrustum& bf);
 
 	/* Draws input SRV directly to the backbuffer */
-	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv);
+	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 
 	~Graphics();
 };

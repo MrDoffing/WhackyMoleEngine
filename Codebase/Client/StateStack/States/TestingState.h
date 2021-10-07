@@ -5,6 +5,7 @@
 #include "SceneManager.h"
 #include "_UIWidgets.h"
 #include "CullingTrees.h"
+#include "TextureRepository.h"
 
 class TestingState : public StateItem
 {
@@ -23,6 +24,8 @@ private:
 	float m_cameraRotationSpeed = 0.0025f;
 
 	Octree<DrawableMesh> m_octree;
+
+	std::shared_ptr<TextureResource> m_texture_doge;
 
 public:
 	TestingState();

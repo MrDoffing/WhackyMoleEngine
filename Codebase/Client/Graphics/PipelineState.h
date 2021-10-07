@@ -5,17 +5,26 @@
 /* Class for managing bounded dx11 resources */
 template <typename STRUCT> struct ResourceRegister
 {
-	Microsoft::WRL::ComPtr<STRUCT> resource;
+	STRUCT resource;
 	UINT slot;
-	bool operator==(const ResourceRegister<STRUCT>& other)
+	ResourceRegister(const STRUCT& _resource, UINT _slot)
 	{
-		return (resource.Get() == other.resource.Get() && slot == other.slot);
-	}
-	ResourceRegister(Microsoft::WRL::ComPtr<STRUCT>& _ptr, UINT _slot)
-	{
-		resource = _ptr;
+		resource = _resource;
 		slot = _slot;
 	}
+};
+
+template<typename STRUCT> class ResourceRegisterList {
+private:
+	std::vector<ResourceRegister<STRUCT>> m_resourceBindings;
+public:
+	size_t size() const;
+	void set(ResourceRegister<STRUCT> resource);
+	void clear();
+
+	bool exists(ResourceRegister<STRUCT> r) const;
+
+	ResourceRegister<STRUCT>& operator[](const size_t& idx);
 };
 
 enum RenderingSection
@@ -24,6 +33,7 @@ enum RenderingSection
 	OpaqueRendering,
 	AlphaRendering,
 	PostDeferredRendering,	// deferred rendering isnt applied here
+	LateRendering,
 	NrOfRenderingSections
 };
 static std::string RenderingSectionToString(RenderingSection section)
@@ -47,18 +57,18 @@ std::string toString(PipelineStage stage);
 
 enum PipelineStateIdentifier
 {
-	State_Test,
 	State_Shadow,
 	State_Model,
 	State_ModelInstancing,
 	State_MarchingCubes,
 	State_LineBatch,
+	State_PasteSRV,
 	NrOfStates
 };
 
 /* Bind sampler state to pipeline stage */
 static void PipeBindSamplerResource(
-	ResourceRegister<ID3D11SamplerState>& resource, PipelineStage stage)
+	ResourceRegister<Microsoft::WRL::ComPtr<ID3D11SamplerState>>& resource, PipelineStage stage)
 {
 	auto deviceContext = GetDeviceContext();
 	switch (stage)
@@ -82,7 +92,7 @@ static void PipeBindSamplerResource(
 }
 /* Bind constant buffer to pipeline stage */
 static void PipeBindConstantBufferResource(
-	ResourceRegister<ID3D11Buffer>& resource, PipelineStage stage)
+	ResourceRegister< Microsoft::WRL::ComPtr<ID3D11Buffer>>& resource, PipelineStage stage)
 {
 	auto deviceContext = GetDeviceContext();
 	switch (stage)
@@ -106,7 +116,7 @@ static void PipeBindConstantBufferResource(
 }
 /* Bind shader view to pipeline stage */
 static void PipeBindShaderViewResource(
-	ResourceRegister<ID3D11ShaderResourceView>& resource, PipelineStage stage)
+	ResourceRegister< Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& resource, PipelineStage stage)
 {
 	auto deviceContext = GetDeviceContext();
 	switch (stage)
@@ -143,13 +153,13 @@ public:
 	D3D11_VIEWPORT m_viewport = D3D11_VIEWPORT();
 
 	// Samplers (D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT)
-	std::vector<ResourceRegister<ID3D11SamplerState>> m_samplers[PipelineStage::NrOfStages];
+	ResourceRegisterList<Microsoft::WRL::ComPtr<ID3D11SamplerState>> m_samplers[PipelineStage::NrOfStages];
 
 	// Constant buffers (D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT)
-	std::vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
+	ResourceRegisterList<Microsoft::WRL::ComPtr<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
 
 	// Shader Resource Views (D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT)
-	std::vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
+	ResourceRegisterList<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
 
 	// Primitive Type
 	D3D_PRIMITIVE_TOPOLOGY m_primitiveTopology =
@@ -232,18 +242,6 @@ public:
 	void bind(PipelineState& previousState);
 };
 
-/* Check if bounded resource exists in list */
-template <typename STRUCT>
-bool existsIn(ResourceRegister<STRUCT>& r, std::vector<ResourceRegister<STRUCT>>& arr)
-{
-	for (size_t i = 0; i < arr.size(); i++)
-	{
-		if (arr[i] == r)
-			return true;
-	}
-	return false;
-}
-
 /*
  Simple container for drawable instances used in the rendering system.
  Contains data for instance rendering state.
@@ -262,24 +260,23 @@ public:
 	float m_sortFactor = -1; // value the rendering system use to sort with (Default set as PipelineStateIdentifier)
 
 	// Constant buffers (D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT)
-	std::vector<ResourceRegister<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
+	ResourceRegisterList<Microsoft::WRL::ComPtr<ID3D11Buffer>> m_cbuffers[PipelineStage::NrOfStages];
 
 	// Shader Resource Views (D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT)
-	std::vector<ResourceRegister<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
+	ResourceRegisterList<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> m_SRVs[PipelineStage::NrOfStages];
 
 	// Vertex Buffers (D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT)
-	struct VertexBufferResource
+	struct VertexResource
 	{
 		Microsoft::WRL::ComPtr<ID3D11Buffer> vbuffer;
 		UINT stride = 0, offset = 0;
-		UINT slot = 0;
-		bool operator==(const VertexBufferResource& other)
+		bool operator==(const VertexResource& other) const
 		{
-			return (vbuffer.Get() == other.vbuffer.Get() && stride == other.stride &&
-				offset == other.offset && slot == other.slot);
+			return (vbuffer == other.vbuffer && stride == other.stride &&
+				offset == other.offset);
 		}
 	};
-	std::vector<VertexBufferResource> m_vbufferResources;
+	ResourceRegisterList<VertexResource> m_vbufferResources;
 
 	// Index buffer
 	struct IndexBufferResource {
@@ -308,8 +305,8 @@ public:
 	template <typename STRUCT>
 	void setVertexBuffer(UINT slot, VertexBuffer<STRUCT>& vbufferClass, UINT offset = 0);
 
-	virtual void bind() = 0;
-	virtual void bind(PipelineInstanceBase& previousState) = 0;
+	void bind();
+	void bind(PipelineInstanceBase& previousState);
 	virtual void call() = 0;
 
 	PipelineInstanceBase(PipelineStateIdentifier stateIdentifier);
@@ -328,8 +325,6 @@ public:
 public:
 	void setVertexDrawCall(UINT vertexCount, UINT vertexOffset = 0);
 
-	void bind() override;
-	void bind(PipelineInstanceBase& previousState) override;
 	void call() override;
 
 
@@ -354,8 +349,6 @@ public:
 
 	void setIndexDrawCall(UINT indexCount, UINT startIndexLocation = 0, INT baseVertexLocation = 0);
 
-	void bind() override;
-	void bind(PipelineInstanceBase& previousState) override;
 	void call() override;
 
 	PipelineIndexInstance(PipelineStateIdentifier stateIdentifier);
@@ -377,8 +370,6 @@ public:
 public:
 	void setInstancedDrawCall(UINT vertexCountPerInstance, UINT instanceCount, UINT startVertexLocation = 0, UINT startInstanceLocation = 0);
 
-	void bind() override;
-	void bind(PipelineInstanceBase& previousState) override;
 	void call() override;
 
 	PipelineInstancingInstance(PipelineStateIdentifier stateIdentifier);
@@ -388,22 +379,65 @@ template <typename STRUCT>
 inline void PipelineInstanceBase::setVertexBuffer(
 	UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> vbuffer, UINT offset)
 {
-	VertexBufferResource res;
+	VertexResource res;
 	res.vbuffer = vbuffer;
 	res.stride = sizeof(STRUCT);
 	res.offset = offset;
-	res.slot = slot;
-	m_vbufferResources.push_back(res);
+	m_vbufferResources.set(ResourceRegister<VertexResource>(res, slot));
 }
 
 template <typename STRUCT>
 inline void PipelineInstanceBase::setVertexBuffer(
 	UINT slot, VertexBuffer<STRUCT>& vbufferClass, UINT offset)
 {
-	VertexBufferResource res;
+	VertexResource res;
 	res.vbuffer = vbufferClass;
 	res.stride = sizeof(STRUCT);
 	res.offset = offset;
-	res.slot = slot;
-	m_vbufferResources.push_back(res);
+	m_vbufferResources.set(ResourceRegister<VertexResource>(res, slot));
+}
+
+template<typename STRUCT>
+inline size_t ResourceRegisterList<STRUCT>::size() const
+{
+	return m_resourceBindings.size();
+}
+
+template<typename STRUCT>
+inline void ResourceRegisterList<STRUCT>::set(ResourceRegister<STRUCT> resource)
+{
+	// check if already exists
+	for (size_t i = 0; i < m_resourceBindings.size(); i++)
+	{
+		if (m_resourceBindings[i].slot == resource.slot) {
+			// update resource binding
+			m_resourceBindings[i].resource = resource.resource;
+			return;
+		}
+	}
+	// create new resource binding
+	m_resourceBindings.push_back(resource);
+}
+
+template<typename STRUCT>
+inline void ResourceRegisterList<STRUCT>::clear()
+{
+	m_resourceBindings.clear();
+}
+
+template<typename STRUCT>
+inline bool ResourceRegisterList<STRUCT>::exists(ResourceRegister<STRUCT> r) const
+{
+	for (size_t i = 0; i < m_resourceBindings.size(); i++)
+	{
+		if (m_resourceBindings[i].slot == r.slot && m_resourceBindings[i].resource == r.resource)
+			return true;
+	}
+	return false;
+}
+
+template<typename STRUCT>
+inline ResourceRegister<STRUCT>& ResourceRegisterList<STRUCT>::operator[](const size_t& idx)
+{
+	return m_resourceBindings[idx];
 }

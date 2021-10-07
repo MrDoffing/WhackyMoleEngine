@@ -32,6 +32,8 @@ void TestingState::init()
 		model.setScale(0.2f);
 		m_octree.add(model.getBoundingBox(), model, true);
 	}
+
+	m_texture_doge = TextureRepository::getInstance()->get("doge.png");
 }
 
 void TestingState::update(double dt)
@@ -188,6 +190,8 @@ void TestingState::update(double dt)
 void TestingState::draw()
 {
 	m_light.draw();
+
+	Graphics::getInstance()->debugDraw_srv(m_texture_doge->m_texture.getSRV(), float2(0.8f), float2(1.f));
 		
 	// draw cam#1 frustum
 	Camera& camera = Graphics::getInstance()->getCamera(1);

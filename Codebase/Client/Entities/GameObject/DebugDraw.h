@@ -44,3 +44,21 @@ public:
 	void draw();
 };
 
+/* Manages srv draw calls */
+class DebugDrawSRVs {
+private:
+	struct SRVInstance {
+		std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_PasteSRV);
+		ConstantBuffer<float4> m_cbuffer_screenCoords;
+	};
+	VertexBuffer<float4> m_vbuffer_quad; // screen quad
+	std::vector<SRVInstance> m_instances;
+	size_t m_calls = 0;
+public:
+	size_t getCapacity();
+
+	void init();
+
+	void add(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV);
+	void draw();
+};

@@ -14,7 +14,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCube.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Model.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteSRV.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_Test.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_lines.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCube.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Model.hlsl" />
