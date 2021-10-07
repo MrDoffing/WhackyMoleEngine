@@ -212,7 +212,7 @@ void NetworkState::updateBombs(double dt)
 		if ((*it)->haveExploded(explosion))
 		{
 			explodingLight expLight;
-			expLight.m_expLight.setDiffuseColor((*it)->getColor());
+			expLight.m_expLight.setDiffuseColor((*it)->getColor() * 2.0f);
 			expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
 			expLight.m_expLight.setPosition(explosion.position);
 			expLight.m_expLight.setRadius(5.f);
