@@ -40,8 +40,6 @@ private:
 
 	physx::PxScene* m_scene = nullptr; //For removing actors - Blame Filip
 
-	float3 m_color;
-
 	void _draw(const float4x4& matrix) override;
 	void explode();
 
@@ -55,7 +53,7 @@ public:
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);
 	void setColor(float3 c);
-	Dynamite(float blastForce = 50.0f, float blastRadius = 1.0f);
+	Dynamite(float blastForce = 0.5f, float blastRadius = 1.0f);
 	~Dynamite();
 };
 
