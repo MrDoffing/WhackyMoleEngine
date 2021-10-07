@@ -228,6 +228,10 @@ D2D1_RECT_F Slider::getPosition() const
 	return m_sliderBox.rect;
 }
 
+void Slider::scale()
+{
+}
+
 // For now we currently do not have scalable UI,
 // This will be fixed at a later stage and will happen in this function.
 void Slider::update()

@@ -48,6 +48,10 @@ D2D1_RECT_F Text::getPosition() const
 	return m_position;
 }
 
+void Text::scale()
+{
+}
+
 // For now we currently do not have scalable UI,
 // This will be fixed at a later stage and will happen in this function.
 void Text::update()

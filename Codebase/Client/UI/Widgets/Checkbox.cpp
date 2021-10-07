@@ -175,6 +175,10 @@ D2D1_RECT_F Checkbox::getPosition() const
 	return m_checkBoxPosition.rect;
 }
 
+void Checkbox::scale()
+{
+}
+
 // Updates the checkbox based on the provided grid information
 void Checkbox::update()
 {

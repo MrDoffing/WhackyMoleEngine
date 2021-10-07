@@ -135,6 +135,10 @@ void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* 
 	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
 }
 
+void DropDownSelection::scale()
+{
+}
+
 void DropDownSelection::update()
 {
 	this->m_selectedDropDownOption->changeButtonPosition(this->m_gridPosition.getPosition(), 5.0f);

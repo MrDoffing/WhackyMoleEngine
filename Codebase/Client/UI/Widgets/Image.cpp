@@ -110,6 +110,10 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 	}
 }
 
+void Image::scale()
+{
+}
+
 // Updates the image based on the provided grid information
 void Image::update()
 {

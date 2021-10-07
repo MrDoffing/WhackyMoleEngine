@@ -32,6 +32,7 @@ public:
 	void setSelectedOption(std::wstring text);
 	void addDropDownOption(std::wstring text, IDWriteTextFormat* format);
 
+	void scale() override;
 	void update() override;
 	void render() override;
 };

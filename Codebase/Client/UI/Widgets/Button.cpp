@@ -165,6 +165,10 @@ D2D1_RECT_F Button::getPosition() const
 	return m_position.rect;
 }
 
+void Button::scale()
+{
+}
+
 // For now we currently do not have readjustable UI,
 // This will be fixed at a later stage and will happen in this function.
 void Button::update()

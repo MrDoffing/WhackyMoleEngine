@@ -33,6 +33,7 @@ UIComponent::UIComponent() noexcept
 {
 	EventListener::attach<DelegateResolutionEvent>();
 	this->createBrush(0xffffff, 0.5f);
+	this->m_currentScale = 100.0f;
 }
 
 // Helper function to render the grid system for widget positioning.
