@@ -118,12 +118,4 @@ void Physics::addStaticActor(float4 plane)
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
 	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(plane.x, plane.y, plane.z, plane.w), *tempMat);
 	m_scene->addActor(*staticActors.back());
-	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(1, 0, 0, 5), *tempMat);
-	m_scene->addActor(*staticActors.back());
-	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(-1, 0, 0, 5), *tempMat);
-	m_scene->addActor(*staticActors.back());
-	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 0, 1, 5), *tempMat);
-	m_scene->addActor(*staticActors.back());
-	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 0, -1, 5), *tempMat);
-	m_scene->addActor(*staticActors.back());
 }
