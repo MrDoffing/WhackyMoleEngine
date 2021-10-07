@@ -182,8 +182,10 @@ void NetworkState::updateBombs(double dt)
 
 	while (bombs->size() > 0)
 	{
-		std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();;
-		tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
+		std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
+		float3 pos = bombs->at(bombs->size() - 1).positions;
+		pos.y -= 0.1f; //More natural, only for demo so... !REMOVE ME!
+		tempBomb->setPosition(pos);
 		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
 		tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.5f);
 		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
