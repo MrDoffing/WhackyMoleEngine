@@ -101,6 +101,11 @@ void Dynamite::setColor(float3 c)
 	m_currentColor = c;
 }
 
+float3 Dynamite::getColor() const
+{
+	return m_color;
+}
+
 void Dynamite::igniteFuse(double detonationTime)
 {
 	m_detonationTime = detonationTime;

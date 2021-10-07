@@ -43,34 +43,10 @@ void NetworkState::update(double dt)
 
 	// update animation
 	{
-		m_light.setPosition(0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
-		m_light.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
-		m_light.setSpecularColor(float3(1.f, 0.2f, 0.2f));
+		m_light.setPosition(float3(0.f, 3.0f, 0.f));
+		m_light.setDiffuseColor(float3(0.5f, 0.5f, 0.5f));
+		m_light.setSpecularColor(float3(1.f, 1.0f, 1.0f));
 		m_light.setRadius(10);
-
-		m_light2.setPosition(float3(0, 0.75f, 5));
-		m_light2.setDiffuseColor(float3(1.f));
-		m_light2.setSpecularColor(float3(1, 1, 1));
-		m_light2.setRadius(10);
-
-		Graphics::getInstance()->debugDraw_model(
-			"cube.fbx",
-			float3(0, 0, 5),
-			float3(1, 1, 1),
-			float3(1.f),
-			float3(1.f));
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			m_light2.getPosition(),
-			float3(0, 0, 0),
-			float3(0.025f),
-			m_light2.getDiffuseColor());
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
-			float3(0, 0, 0),
-			float3(0.3f),
-			float3(0.2f, 1, 0.2f));
 
 		Graphics::getInstance()->debugDraw_model(
 			"sphere.fbx",
@@ -78,48 +54,7 @@ void NetworkState::update(double dt)
 			float3(0, 0, 0),
 			float3(0.1f),
 			float3(1, 1, 1));
-
-		double pi2 = DirectX::XM_2PI;
-		for (size_t i = 0; i < 200; i++)
-		{
-			double f = (float)i / 200;
-			f *= pi2;
-			Graphics::getInstance()->debugDraw_model(
-				"sphere.fbx",
-				float3((float)cos(f), (float)sin(f), 0.05f * (float)cos(m_timeTotal + f * 10.)),
-				float3(0.f),
-				float3(0.03f),
-				float3(1, (float)cos(f * pi2 - m_timeTotal), (float)sin((1. - f) * pi2 - m_timeTotal)));
-		}
 	}
-
-	//// Create dynamite
-	//if (IO::mousePressed(IO::MouseButton::RIGHT))
-	//{
-	//	float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
-	//	m_heldDynamite = std::make_shared<Dynamite>();
-	//	m_heldDynamite->setPosition(dynamitePos);
-	//	//m_scene.m_testDynamite.setPosition(dynamitePos);
-	//}
-	//// Cook dynamite
-	//else if (m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
-	//{
-	//	float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
-	//	m_heldDynamite->setPosition(dynamitePos);
-	//}
-	//// Throw dynamite
-	//if (IO::mouseReleased(IO::MouseButton::RIGHT))
-	//{
-	//	/*float3 forwardVec = camera.getForward();
-	//	float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
-	//	m_heldDynamite->setPosition(dynamitePos);
-	//	m_heldDynamite->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
-	//	m_heldDynamite->throwAway(forwardVec * 100.0f);
-	//	m_dynamites.push_back(m_heldDynamite);*/
-
-
-	//	m_heldDynamite = nullptr;
-	//}
 
 	m_physics.update(dt);
 	for (unsigned int i = 0; i < m_dynamites.size(); i++)
@@ -164,10 +99,9 @@ void NetworkState::update(double dt)
 		uint8_t cheeseSize = 100;
 		m_mc.init(cheeseSize, cheeseSize, cheeseSize, 40);
 		m_mc.generateData_cheese();
-		//m_mc.initCubes();
 		m_mc.runAllMarchingCubes();
-		m_mc.setScale(2);
-		m_mc.move(float3(3.f, -1.0f, 0.0f));
+		m_mc.setScale(4);
+		m_mc.move(float3(0.f, 0.f, 0.0f));
 
 		m_cheeseInitialised = true;
 	}
@@ -175,8 +109,6 @@ void NetworkState::update(double dt)
 	updateEnemies(dt);
 	updateBombs(dt);
 	updateMC();
-
-	
 
 	if (m_backButton->checkMouseClick())
 	{
@@ -190,7 +122,10 @@ void NetworkState::draw()
 	m_physics.draw();
 
 	m_light.draw();
-	m_light2.draw();
+	for (size_t i = 0; i < m_explodingLights.size(); i++)
+	{
+		m_explodingLights.at(i).m_expLight.draw();
+	}
 
 	if (m_heldDynamite != nullptr)
 		m_heldDynamite->draw();
@@ -277,6 +212,13 @@ void NetworkState::updateBombs(double dt)
 		(*it)->update(dt);
 		if ((*it)->haveExploded(explosion))
 		{
+			explodingLight expLight;
+			expLight.m_expLight.setDiffuseColor((*it)->getColor());
+			expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+			expLight.m_expLight.setPosition(explosion.position);
+			expLight.m_expLight.setRadius(5.f);
+			m_explodingLights.push_back(expLight);
+
 			m_mcUpdated = true;
 			m_mc.damageSphere(explosion.position, 0.3f, 180);
 			it = m_dynamites.erase(it);
@@ -293,6 +235,16 @@ void NetworkState::updateBombs(double dt)
 		}
 		else
 			++it;
+	}
+
+	for (size_t i = 0; i < m_explodingLights.size(); i++)
+	{
+		m_explodingLights.at(i).m_expTimer -= dt;
+
+		if (m_explodingLights.at(i).m_expTimer <= 0)
+		{
+			m_explodingLights.erase(m_explodingLights.begin() + i);
+		}
 	}
 }
 

@@ -53,6 +53,7 @@ public:
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);
 	void setColor(float3 c);
+	float3 getColor() const;
 	Dynamite(float blastForce = 0.5f, float blastRadius = 1.0f);
 	~Dynamite();
 };
