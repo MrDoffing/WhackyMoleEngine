@@ -107,10 +107,12 @@ physx::PxController* Physics::createCharacterController(float3 pos)
 	desc.material = tempMat;
 	desc.slopeLimit = 0.8f;
 	desc.position = physx::PxExtendedVec3(pos.x, pos.y, pos.z);
-	
+	desc.stepOffset = 0.f;
 	desc.contactOffset = 0.01f;
 	desc.reportCallback = this;
 	desc.behaviorCallback = this;
+	desc.density = 10.f;
+	desc.nonWalkableMode = physx::PxControllerNonWalkableMode::Enum::ePREVENT_CLIMBING_AND_FORCE_SLIDING;
 
 	if (desc.isValid() != true)
 	{
@@ -186,7 +188,9 @@ void Physics::addStaticActor()
 	physx::PxRigidStatic* actor;
 	staticActors.push_back(actor);
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 1, 0, 0), *tempMat);
+	float3 norm(0.2f, 1, 0);
+	norm.Normalize();
+	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(norm.x,norm.y,norm.z, 0), *tempMat);
 	m_scene->addActor(*staticActors.back());
 	
 }
