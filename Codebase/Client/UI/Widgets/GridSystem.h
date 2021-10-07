@@ -1,0 +1,102 @@
+#include "graphics.h"
+#include "Events.h"
+
+//Has to always be one more than GRID_X and GRID_Y enums
+#define BLOCK_AMOUNT 21
+
+// For positioning of objects depending on screen size category,
+// May or may not be needed depending on how scaling will look.
+enum class SCREEN_CATEGORY
+{
+	SMALL,		// screen.x <= 720px
+	MEDIUM,		// screen.x > 720px && screen.x < 2560px	// example: 1920px
+	LARGE		// screen.x => 2560px
+};
+
+
+enum class GRID_MODE
+{
+	RELATIVE_GRID,		// widget will scale with the screen.
+	POSITION_GRID,		// widget has a position that will readjust with the screen, but the widget size is in pixels.
+	ABSOLUTE_GRID		// widget has a locked position in pixels, and does not consider the screen size.
+};
+
+enum class GRID_POSITION_TYPE
+{
+	TOP_LEFT,
+	TOP_RIGHT,
+	BOTTOM_LEFT,
+	BOTTOM_RIGHT,
+	CENTER,
+	NONE
+};
+
+enum class GRID_X
+{
+	XMIN,
+	X1, X2, X3, X4, X5,
+	X6, X7, X8, X9, X10,
+	X11, X12, X13, X14, X15,
+	X16, X17, X18, X19, X20,
+	XMAX,
+	XNONE
+};
+
+
+enum class GRID_Y
+{
+	YMIN,
+	Y1, Y2, Y3, Y4, Y5,
+	Y6, Y7, Y8, Y9, Y10,
+	Y11, Y12, Y13, Y14, Y15,
+	Y16, Y17, Y18, Y19, Y20,
+	YMAX,
+	YNONE
+};
+
+class GridPosition : EventListener
+{
+private:
+	std::map<GRID_X, float> m_gridSystemMapX;
+	std::map<GRID_Y, float> m_gridSystemMapY;
+	float m_gridBlockAmount;
+	GRID_MODE m_gridMode;
+	float m_xUnitSize;
+	float m_yUnitSize;
+
+	SCREEN_CATEGORY m_screenSize;
+	float m_windowWidth;
+	float m_windowHeight;
+
+	GRID_POSITION_TYPE m_position;
+	GRID_X m_leftRelative;
+	GRID_X m_rightRelative;
+	GRID_Y m_topRelative;
+	GRID_Y m_bottomRelative;
+
+	float m_leftAbsolute;
+	float m_rightAbsolute;
+	float m_topAbsolute;
+	float m_bottomAbsolute;
+
+	void createGridSystem();
+
+	D2D1_RECT_F calculateRelativeGridSize();
+	D2D1_RECT_F calculatePositionGridSize();
+	D2D1_RECT_F calculateAbsoluteGridSize();
+
+	void onEvent(const Event* e) override;
+	SCREEN_CATEGORY calculateScreenCategory() const;
+public:
+	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX);
+	GridPosition(GRID_X left, float right, GRID_Y top, float bottom);
+	GridPosition(float left, GRID_X right, GRID_Y top, float bottom);
+	GridPosition(GRID_X left, float right, float top, GRID_Y bottom);
+	GridPosition(float left, GRID_X right, float top, GRID_Y bottom);
+	GridPosition(float left, float right, float top, float bottom);
+	virtual ~GridPosition() = default;
+
+	D2D1_RECT_F getPosition();
+	float getXUnitSize();
+	float getYUnitSize();
+};
