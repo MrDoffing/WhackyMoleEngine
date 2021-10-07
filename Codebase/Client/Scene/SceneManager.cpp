@@ -24,11 +24,11 @@ void SceneManager::update(double dt)
 		forward.y = 0;
 		forward.Normalize();
 		float3 right = camera.getRight();
-		const float playerMovementSpeed = 10.f;
+		const float playerMovementSpeed = 3.f;
 
 		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
 			right * playerMovement.x * playerMovementSpeed;
-		displacement.y -= 9; // gravity
+		displacement.y -= 5; // gravity
 
 		static bool cameraMode = true;
 		if (IO::keyPressed(DirectX::Keyboard::G))
@@ -38,7 +38,7 @@ void SceneManager::update(double dt)
 		{
 			m_scene.m_player.move(displacement * (float)dt, (float)dt);
 			if (playerMovement.y && m_scene.m_player.isOnGround())
-				m_scene.m_player.move(float3::Up * 10, (float)dt, m_scene.m_physics.getControllerFilter());
+				m_scene.m_player.move(float3::Up * 4, (float)dt, m_scene.m_physics.getControllerFilter());
 			camera.setPosition(m_scene.m_player.getPosition());
 		}
 		else

@@ -35,7 +35,7 @@ Scene::Scene()
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
 
 	m_obj.move(float3(-1, 0, 1));
-	m_obj.setScale(0.001f);
+	m_obj.setScale(0.01f);
 	m_obj.load("Dumbell.fbx");
 
 	m_player.setCharacterController(m_physics.createCharacterController());
