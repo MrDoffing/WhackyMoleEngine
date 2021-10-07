@@ -14,14 +14,18 @@ template <typename STRUCT> struct ResourceRegister
 	}
 };
 
+/* Manages list of ResourceRegisters. Simplifies adding/replacing and checking resources. */
 template<typename STRUCT> class ResourceRegisterList {
 private:
 	std::vector<ResourceRegister<STRUCT>> m_resourceBindings;
 public:
 	size_t size() const;
+	/* Adds resource to list. Replaces other resource if they bind to the same slot. */
 	void set(ResourceRegister<STRUCT> resource);
+	/* Clear list */
 	void clear();
 
+	/* Returns true if bounded resource already exists in list */
 	bool exists(ResourceRegister<STRUCT> r) const;
 
 	ResourceRegister<STRUCT>& operator[](const size_t& idx);
@@ -409,7 +413,8 @@ inline void ResourceRegisterList<STRUCT>::set(ResourceRegister<STRUCT> resource)
 	// check if already exists
 	for (size_t i = 0; i < m_resourceBindings.size(); i++)
 	{
-		if (m_resourceBindings[i].slot == resource.slot) {
+		if (m_resourceBindings[i].slot == resource.slot) 
+		{
 			// update resource binding
 			m_resourceBindings[i].resource = resource.resource;
 			return;
