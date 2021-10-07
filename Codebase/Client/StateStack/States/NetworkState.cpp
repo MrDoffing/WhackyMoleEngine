@@ -53,7 +53,7 @@ void NetworkState::update(double dt)
 		float3(0, -5.0f, 0.0f),
 		float3(0.0f),
 		float3(10.0f),
-		float3(0.5,0.2,0.7));
+		float3(0.5f, 0.2f, 0.7f));
 
 	m_physics.update(dt);
 	for (unsigned int i = 0; i < m_dynamites.size(); i++)

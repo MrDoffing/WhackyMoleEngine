@@ -6,13 +6,13 @@ class Physics
 {
 private:
 	//PhysX bas test
-	physx::PxFoundation* m_foundation;
-	physx::PxPhysics* m_physicsBase;
-	physx::PxCooking* m_cooking;
-	physx::PxScene* m_scene;
+	physx::PxFoundation* m_foundation = nullptr;
+	physx::PxPhysics* m_physicsBase = nullptr;
+	physx::PxCooking* m_cooking = nullptr;
+	physx::PxScene* m_scene = nullptr;
 	physx::PxDefaultErrorCallback m_defaultErrorCallback;
 	physx::PxDefaultAllocator m_defaultAllocatorCallback;
-	physx::PxDefaultCpuDispatcher* CpuDispatcher;
+	physx::PxDefaultCpuDispatcher* m_cpuDispatcher = nullptr;
 
 	std::vector<physx::PxRigidDynamic*> dynamicActors; 
 	std::vector<physx::PxRigidStatic*> staticActors;

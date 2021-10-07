@@ -15,7 +15,7 @@ Physics::~Physics()
 		a->release();
 	}
 
-	CpuDispatcher->release();
+	m_cpuDispatcher->release();
 	m_scene->release();
 	m_cooking->release();
 	m_physicsBase->release();
@@ -80,8 +80,8 @@ void Physics::initiatePhysX()
 	//Scene
 	physx::PxSceneDesc sceneDesc(m_physicsBase->getTolerancesScale());
 	sceneDesc.gravity = physx::PxVec3(0.0f, -9.81f, 0.0f);
-	CpuDispatcher = physx::PxDefaultCpuDispatcherCreate(std::thread::hardware_concurrency()); //Hur många trådar?
-	sceneDesc.cpuDispatcher = CpuDispatcher;
+	m_cpuDispatcher = physx::PxDefaultCpuDispatcherCreate(std::thread::hardware_concurrency()); //Hur många trådar?
+	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
 
