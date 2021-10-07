@@ -109,6 +109,8 @@ public:
 	GridPosition(float left, float right, float top, float bottom);
 	virtual ~GridPosition() = default;
 
+	void scaleWidget(float percentage);
+
 	AbsolutePosition getOriginalSize();
 	AbsolutePosition getAbsolute();
 	RelativePosition getRelative();

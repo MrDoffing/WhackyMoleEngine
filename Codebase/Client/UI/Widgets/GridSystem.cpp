@@ -295,6 +295,46 @@ GridPosition::GridPosition(float left, float right, float top, float bottom)
 	this->createGridSystem();
 }
 
+void GridPosition::scaleWidget(float percentage)
+{
+	float left = m_originalSize.m_left;
+	float right = m_originalSize.m_right;
+	float top = m_originalSize.m_top;
+	float bottom = m_originalSize.m_bottom;
+	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT)
+	{
+		right = right * percentage;
+		bottom = bottom * percentage;
+	}
+	else if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT)
+	{
+		bottom = bottom * percentage;
+		left = left * percentage;
+	}
+	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT)
+	{
+		right = right * percentage;
+		top = top * percentage;
+	}
+	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
+	{
+		top = top * percentage;
+		left = left * percentage;
+	}
+	else if (this->m_positionType == GRID_POSITION_TYPE::CENTER)
+	{
+		float multiplier = percentage * 0.5f;
+		left = left * multiplier;
+		right = right * multiplier;
+		top = top * multiplier;
+		bottom = bottom * multiplier;
+	}
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = top;
+	this->m_absolutePosition.m_bottom = bottom;
+}
+
 AbsolutePosition GridPosition::getOriginalSize()
 {
 	return m_originalSize;

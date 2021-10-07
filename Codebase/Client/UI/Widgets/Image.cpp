@@ -113,12 +113,7 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 // To scale we need to change the values provided by increasing them
 void Image::scale()
 {
-	this->m_gridPosition.updateSize(
-		this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
-		this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
-		this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
-		this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
-	);
+	this->m_gridPosition.scaleWidget(this->m_currentScale);
 	this->update();
 }
 
