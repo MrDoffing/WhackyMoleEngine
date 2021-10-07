@@ -161,8 +161,8 @@ void NetworkState::update(double dt)
 	{
 		srand(Client::getInstance()->getSeed());
 		//Make cheese
-		uint8_t cheeseSize = 250;
-		m_mc.init(250, 250, 250, 20);
+		uint8_t cheeseSize = 100;
+		m_mc.init(cheeseSize, cheeseSize, cheeseSize, 40);
 		m_mc.generateData_cheese();
 		//m_mc.initCubes();
 		m_mc.runAllMarchingCubes();
@@ -277,7 +277,8 @@ void NetworkState::updateBombs(double dt)
 		(*it)->update(dt);
 		if ((*it)->haveExploded(explosion))
 		{
-			m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
+			m_mcUpdated = true;
+			m_mc.damageSphere(explosion.position, 0.3f, 180);
 			it = m_dynamites.erase(it);
 
 			float3 explosionDir;
