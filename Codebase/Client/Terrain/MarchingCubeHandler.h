@@ -1,6 +1,8 @@
 #pragma once
 #include "MarchingCube.h"
 
+class Physics;
+
 // Creates and handles the marching cubes and the terrain data
 class MarchingCubeHandler : public DrawableObject
 {
@@ -76,5 +78,7 @@ public:
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
+
+	void setTriangleMeshes(Physics& physics);
 };
 

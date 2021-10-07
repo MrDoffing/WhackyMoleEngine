@@ -13,9 +13,10 @@ void Scene::init()
 
 Scene::Scene()
 {
-	m_obj.move(float3(-1, 0, 1));
-	m_obj.setScale(0.001f);
-	m_obj.load("Dumbell.fbx");
+	m_obj.move(float3(-2, 2, 0));
+	m_obj.setScale(0.01f);
+	m_obj.load("dumbell.fbx");
+
 
 	//m_player.move(float3(0.f, 0.f, 0.2f));
 	//m_player.setScale(0.25f);
@@ -34,6 +35,13 @@ Scene::Scene()
 	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
 
+	//Mesh collider test
+	std::shared_ptr<Mesh> mesh;
+	mesh = m_obj.getMesh();
+	std::vector<float3> data = mesh->getVertexPosition();
+	m_physics.generateTriangleMeshCollider(data, m_obj.getPosition(), m_obj.getScale());
+
+
 	int size = 130;
 	float scale = 20.f;
 	int nrOfPlayers = 8;
@@ -42,6 +50,8 @@ Scene::Scene()
 	m_mc.generateData_testCave(nrOfPlayers, seed);
 	m_mc.runAllMarchingCubes();
 	m_mc.move(float3(-0.3f, 0, 1));
+	
+	//m_mc.setTriangleMeshes(m_physics); Does not 100% work right now- for next sprint
 
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
@@ -59,6 +69,7 @@ Scene::Scene()
 	m_slicer.m_object.load("Cheese_slicer.fbx");
 	
 	m_slicer.m_object.setScale(0.13f);
+	m_slicer.m_object.move(float3(0.f, 2.0f, 0.f));
 	m_slicer.m_object.rotateX(-3.14f/2*1.3f);
 	m_slicer.m_object.rotateY(3.14f/4.f);
 }

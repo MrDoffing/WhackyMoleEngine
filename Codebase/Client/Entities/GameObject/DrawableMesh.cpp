@@ -62,3 +62,8 @@ DrawableMesh::DrawableMesh()
 {
 	m_cbuffer_color.set(float4(1, 1, 1, 1));
 }
+
+std::shared_ptr<Mesh> DrawableMesh::getMesh()
+{
+	return m_mesh;
+}
