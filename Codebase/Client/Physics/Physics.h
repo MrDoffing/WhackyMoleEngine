@@ -30,5 +30,5 @@ public:
 	void initiatePhysX();
 	void addDynamicActor(float3 position);
 	void addStaticActor(float4 plane);
-	void generateTriangleMeshCollider(std::vector<float3> &vertexData, float3 position, float3 scale);
+	void generateTriangleMeshCollider(const std::vector<float3> &vertexData, float3 position, float3 scale);
 };

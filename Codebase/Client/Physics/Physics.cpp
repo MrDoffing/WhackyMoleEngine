@@ -130,21 +130,20 @@ void Physics::addStaticActor(float4 plane)
 	m_scene->addActor(*staticActors.back());
 }
 
-void Physics::generateTriangleMeshCollider(std::vector<float3>& vertexData, float3 position, float3 scale)
+void Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
 {
 	//Set up triangleMesh data
 	const	physx::PxU32 numVertices = (physx::PxU32)vertexData.size();
 	const	physx::PxU32 numTriangles = (physx::PxU32)(vertexData.size() / 3);
-	std::vector<float3> positionVertices = vertexData;
 
 	physx::PxVec3* vertices = new physx::PxVec3[numVertices];
 	physx::PxU32* indices = new physx::PxU32[numVertices];
 	for (int i = 0; i < (int)numVertices; i++)
 	{
 		indices[i] = i;
-		vertices[i].x = positionVertices.at(i).x;
-		vertices[i].y = positionVertices.at(i).y;
-		vertices[i].z = positionVertices.at(i).z;
+		vertices[i].x = vertexData[i].x;
+		vertices[i].y = vertexData[i].y;
+		vertices[i].z = vertexData[i].z;
 	}
 
 	//Triangle mesh desc - Vertices
