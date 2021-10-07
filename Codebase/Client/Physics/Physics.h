@@ -1,5 +1,4 @@
 #pragma once
-
 #include "DrawableMesh.h"
 
 class Physics
@@ -31,6 +30,6 @@ public:
 	void initiatePhysX();
 	void addDynamicActor(float3 position);
 	void addStaticActor();
-	void generateTriangleMeshCollider(std::vector<float3> &vertexData, float3 position);
+	void generateTriangleMeshCollider(std::vector<float3> &vertexData, float3 position, float3 scale);
 	
 };

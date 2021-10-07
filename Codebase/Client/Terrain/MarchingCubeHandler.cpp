@@ -557,7 +557,7 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 			for (int ix = 0; ix < s_nrCubes; ix++)
 			{
 				std::vector<float3> vec = m_mcs[ix][iy][iz].getVertexPositions();
-				physics.generateTriangleMeshCollider(vec, m_mcs[ix][iy][iz].getPosition());				
+				physics.generateTriangleMeshCollider(vec, m_mcs[ix][iy][iz].getPosition(), m_mcs[ix][iy][iz].getScale());
 			}
 		}
 	}
