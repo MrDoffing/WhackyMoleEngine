@@ -16,7 +16,6 @@ private:
 	std::atomic_bool m_connected = false;
 
 	//Only one thread should work with network at any given time
-	std::atomic_bool m_working = false;
 	std::mutex m_workMutex;
 
 	//Client ID and name
@@ -24,6 +23,7 @@ private:
 	std::string m_name;
 
 	double m_pingTime = 0.0;
+	double m_bombTimer = 0.0;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
@@ -87,6 +87,7 @@ private:
 
 	std::vector<Enemy> m_enemies;
 	std::vector<float3> m_explosions;
+	std::vector<BombMovement> m_bombs;
 
 	float3 m_playerColor;
 
@@ -109,4 +110,5 @@ public:
 	std::vector<Enemy>* getEnemies();
 	uint32_t getSeed() const;
 	std::vector<float3>* getExplosionPositions();
+	std::vector<BombMovement>* getBombPositions();
 };

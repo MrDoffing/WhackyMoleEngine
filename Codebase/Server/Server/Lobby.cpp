@@ -40,6 +40,16 @@ void Lobby::handlePackages()
 			explosionQueue.push_back(ed);
 		}
 
+		if (csm.bombThrown)
+		{
+			BombMovement bm;
+			bm.positions = csm.bm.positions;
+			bm.directions = csm.bm.directions;
+			bm.bombId = csm.bm.bombId;
+			bm.color = csm.bm.color;
+			bombQueue.push_back(bm);
+		}
+
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
 		{
@@ -115,6 +125,8 @@ void Lobby::sendSnapShot()
 
 		ss.explosionData = explosionQueue;
 
+		ss.bombData = bombQueue;
+
 		//Ping clients
 		if (m_pingCounter > SERVER_TICK_RATE)
 		{
@@ -155,6 +167,7 @@ void Lobby::sendSnapShot()
 				}
 			}
 			explosionQueue.clear();
+			bombQueue.clear();
 		}
 	}
 }
