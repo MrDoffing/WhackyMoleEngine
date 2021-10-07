@@ -29,5 +29,5 @@ public:
 
 	void initiatePhysX();
 	void addDynamicActor(float3 position);
-	void addStaticActor();
+	void addStaticActor(float4 plane);
 };

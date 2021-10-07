@@ -111,12 +111,12 @@ void Physics::addDynamicActor(float3 position)
 	
 }
 
-void Physics::addStaticActor()
+void Physics::addStaticActor(float4 plane)
 {
 	physx::PxRigidStatic* actor;
 	staticActors.push_back(actor);
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 1, 0, 0), *tempMat);
+	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(plane.x, plane.y, plane.z, plane.w), *tempMat);
 	m_scene->addActor(*staticActors.back());
 	
 }
