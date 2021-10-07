@@ -28,19 +28,19 @@ void StartUIState::init()
 	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
 
 	// Create checkbox
-	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
-	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
+	//m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
+	//m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
 
 	// Create slider
 	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f));
 	
 	// Create dropDown
-	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
-	m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
-	m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
-	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
-	m_dropDownExample->addDropDownOption(L"500x100", m_dropDownBodyFormat->GetFormat());
-	m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", m_dropDownBodyFormat->GetFormat());
+	//m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
+	//m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
+	//m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
+	//m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
+	//m_dropDownExample->addDropDownOption(L"500x100", m_dropDownBodyFormat->GetFormat());
+	//m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", m_dropDownBodyFormat->GetFormat());
 
 	// Create basic text object
 	m_textX = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X1, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L""));
@@ -68,35 +68,35 @@ void StartUIState::update(double dt)
 		event.dispatch();
 	}
 
-	if (m_dropDownExample->checkMouseClick())
-	{
-		// Player clicked on one of the drop down options
-		// Fetch current selected values and send event
-	}
+	//if (m_dropDownExample->checkMouseClick())
+	//{
+	//	// Player clicked on one of the drop down options
+	//	// Fetch current selected values and send event
+	//}
 
-	if (m_checkbox1->checkIfMouseChecked()) 
-	{
-		// Player checked the checkbox!
-		// What happens now?
-	}
+	//if (m_checkbox1->checkIfMouseChecked()) 
+	//{
+	//	// Player checked the checkbox!
+	//	// What happens now?
+	//}
 
-	if (m_checkbox1->checkIfMouseUnchecked()) 
-	{
-		// Player unchecked the checkbox!
-		// What happens now?
-	}
+	//if (m_checkbox1->checkIfMouseUnchecked()) 
+	//{
+	//	// Player unchecked the checkbox!
+	//	// What happens now?
+	//}
 
-	if (m_checkbox2->checkIfMouseChecked()) 
-	{
-		// Player checked the checkbox!
-		// What happens now?
-	}
+	//if (m_checkbox2->checkIfMouseChecked()) 
+	//{
+	//	// Player checked the checkbox!
+	//	// What happens now?
+	//}
 
-	if (m_checkbox2->checkIfMouseUnchecked()) 
-	{
-		// Player unchecked the checkbox!
-		// What happens now?
-	}
+	//if (m_checkbox2->checkIfMouseUnchecked()) 
+	//{
+	//	// Player unchecked the checkbox!
+	//	// What happens now?
+	//}
 
 }
 
@@ -111,10 +111,10 @@ void StartUIState::drawUI()
 
 	m_backButton->render();
 	m_doge->render();
-	m_checkbox1->render();
-	m_checkbox2->render();
+	//m_checkbox1->render();
+	//m_checkbox2->render();
 	m_sliderExample->render();
-	m_dropDownExample->render();
+	//m_dropDownExample->render();
 	m_textX->render();
 	m_textY->render();
 	m_textY->renderGridSystem();

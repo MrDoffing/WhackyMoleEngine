@@ -50,14 +50,8 @@ D2D1_RECT_F Text::getPosition() const
 
 void Text::scale()
 {
-	// So this works, but it since we can not scale the format/text size yet it is outcommented for now
-	//this->m_gridPosition.updateSize(
-	//	this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
-	//);
-	//this->update();
+	this->m_gridPosition.scaleWidget(this->m_currentScale);
+	this->update();
 }
 
 // For now we currently do not have scalable UI,
@@ -79,6 +73,7 @@ void Text::render()
 		this->m_position,
 		this->m_brush.Get()
 	);
+	Graphics::getInstance()->get2DRenderTarget()->DrawRectangle(this->m_position, m_brush.Get());
 }
 
 //--------------------------------------------------------------------------------------------------------
