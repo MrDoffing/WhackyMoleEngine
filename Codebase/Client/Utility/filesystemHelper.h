@@ -108,16 +108,14 @@ namespace SimpleFilesystem
 		}
 	}
 
-	static void cutEndings(std::vector<std::string>& paths)
+	static std::string cutEnding(std::string path)
 	{
-		for (size_t i = 0; i < paths.size(); i++)
+		size_t offset = path.find('.', 0);
+		if (offset != std::string::npos)
 		{
-			size_t offset = paths[i].find('.', 0);
-			if (offset != std::string::npos)
-			{
-				paths[i] = paths[i].substr(0, offset);
-			}
+			return path.substr(0, offset);
 		}
+		return path;
 	}
 
 }
