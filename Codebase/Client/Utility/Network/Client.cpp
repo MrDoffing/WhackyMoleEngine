@@ -84,6 +84,19 @@ void Client::handlePackages()
 					}
 				}
 			}
+
+			for (int i = 0; i < m_enemies.size(); i++)
+			{
+				bool exists = false;
+				for (int j = 0; j < ss.playerData.size(); j++)
+				{
+					if (m_enemies.at(i).id == ss.playerData.at(j).playerId)
+						exists = true;
+				}
+
+				if(!exists)
+					m_enemies.erase(m_enemies.begin() + i);
+			}
 		}
 
 		if (ss.explosionData.size() > 0)
