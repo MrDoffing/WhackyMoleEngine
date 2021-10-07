@@ -54,6 +54,25 @@ enum class GRID_Y
 	YNONE
 };
 
+struct RelativePosition 
+{
+	GRID_X m_left;
+	GRID_X m_right;
+	GRID_Y m_top;
+	GRID_Y m_bottom;
+};
+
+struct AbsolutePosition 
+{
+	float m_left;
+	float m_right;
+	float m_top;
+	float m_bottom;
+};
+
+// This is the grid position class, it purpose is to handle all the differeant variations which exsist when it comes to positioning of UI.
+// Currently it can handle relative and absolute coordinates, including a combination of both in case you want to place objects at specisic corners of the screen.
+// For now the gridsystem is locked at 20x20 but this will be improved at a later stage.
 class GridPosition : EventListener
 {
 private:
@@ -68,16 +87,9 @@ private:
 	float m_windowWidth;
 	float m_windowHeight;
 
-	GRID_POSITION_TYPE m_position;
-	GRID_X m_leftRelative;
-	GRID_X m_rightRelative;
-	GRID_Y m_topRelative;
-	GRID_Y m_bottomRelative;
-
-	float m_leftAbsolute;
-	float m_rightAbsolute;
-	float m_topAbsolute;
-	float m_bottomAbsolute;
+	GRID_POSITION_TYPE m_positionType;
+	RelativePosition m_relativePosition;
+	AbsolutePosition m_absolutePosition;
 
 	void createGridSystem();
 
@@ -95,6 +107,11 @@ public:
 	GridPosition(float left, GRID_X right, float top, GRID_Y bottom);
 	GridPosition(float left, float right, float top, float bottom);
 	virtual ~GridPosition() = default;
+
+	AbsolutePosition getAbsolute();
+	RelativePosition getRelative();
+
+	void updateSize(float left, float right, float top, float bottom);
 
 	D2D1_RECT_F getPosition();
 	float getXUnitSize();

@@ -26,14 +26,22 @@ void UIComponent::onEvent(const Event* e)
 		// Update all widgets
 		this->update();
 	}
+	else if (DelegateUIScaleEvent::getEventID() == id)
+	{
+		// Scale all widgets
+		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
+		this->m_currentScale = v->percentage;
+		this->scale();
+	}
 }
 
 // Creates a basic brush, color doesn't matter as it will be written over
 UIComponent::UIComponent() noexcept
 {
 	EventListener::attach<DelegateResolutionEvent>();
+	EventListener::attach<DelegateUIScaleEvent>();
 	this->createBrush(0xffffff, 0.5f);
-	this->m_currentScale = 100.0f;
+	this->m_currentScale = 1.0f;
 }
 
 // Helper function to render the grid system for widget positioning.
