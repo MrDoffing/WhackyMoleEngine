@@ -22,20 +22,20 @@ void StartUIState::init()
 	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create image
-	m_doge = std::unique_ptr<Image>(new Image(D2D1::RectF(700.0f, 100.0f, 1000.0f, 400.0f), L"Doge.png"));
+	m_doge = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
 
 	// Create button
-	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(50.0f, 550.0f, 250.0f, 600.0f), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
+	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
 
 	// Create checkbox
-	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(275.0f, 275.0f, 300.0f, 300.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 225.0f));
-	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(D2D1::RectF(550.0f, 275.0f, 575.0f, 300.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 225.0f));
+	m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
+	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
 
 	// Create slider
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(D2D1::RectF(275.0f, 350.0f, 575.0f, 375.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 225.0f));
+	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f));
 	
 	// Create dropDown
-	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(D2D1::RectF(275.0f, 450.0f, 575.0f, 480.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 225.0f));
+	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
 	m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
 	m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
 	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
@@ -43,21 +43,8 @@ void StartUIState::init()
 	m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", m_dropDownBodyFormat->GetFormat());
 
 	// Create basic text object
-	m_textX = std::unique_ptr<Text>(new Text(D2D1::RectF(100.0f, 175.0f, 300.0f, 225.0f), m_buttonTextFormat->GetFormat(), L""));
-	m_textY = std::unique_ptr<Text>(new Text(D2D1::RectF(350.0f, 175.0f, 550.0f, 225.0f), m_buttonTextFormat->GetFormat(), L""));
-
-	// Create and customize basic text object
-	m_dogeText[0] = std::unique_ptr<Text>(new Text(D2D1::RectF(590.0f, 125.0f, 890.0f, 175.0f), m_buttonTextFormat->GetFormat(), L"such UI"));
-	m_dogeText[0]->changeColor(0x33FF46, 1.0f);
-	m_dogeText[1] = std::unique_ptr<Text>(new Text(D2D1::RectF(780.0f, 170.0f, 1080.0f, 220.0f), m_buttonTextFormat->GetFormat(), L"very checkbox"));
-	m_dogeText[1]->changeColor(0xFF3333, 1.0f);
-	m_dogeText[2] = std::unique_ptr<Text>(new Text(D2D1::RectF(650.0f, 370.0f, 950.0f, 420.0f), m_buttonTextFormat->GetFormat(), L"much slider"));
-	m_dogeText[2]->changeColor(0xFFEF03, 1.0f);
-	m_buttonTextFormat->changeFontSize(15.0f);
-	m_dogeText[3] = std::unique_ptr<Text>(new Text(D2D1::RectF(600.0f, 320.0f, 900.0f, 370.0f), m_buttonTextFormat->GetFormat(), L"many button"));
-	m_dogeText[3]->changeColor(0x336BFF, 1.0f);
-	m_buttonTextFormat->changeFontSize(25.0f);
-	m_dogeText[4] = std::unique_ptr<Text>(new Text(D2D1::RectF(700.0f, 300.0f, 1100.0f, 350.0f), m_buttonTextFormat->GetFormat(), L"wow"));
+	m_textX = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X1, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L""));
+	m_textY = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X3, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L""));
 }
 
 void StartUIState::update(double dt)
@@ -76,13 +63,39 @@ void StartUIState::update(double dt)
 	{
 		// Player released the slider and made a decision
 		// fetch slider value and send event
-		// m_sliderExample->getSliderValue();
+		DelegateUIScaleEvent event;
+		event.percentage = ((float)m_sliderExample->getSliderValue()/100.0f);
+		event.dispatch();
 	}
 
 	if (m_dropDownExample->checkMouseClick())
 	{
 		// Player clicked on one of the drop down options
 		// Fetch current selected values and send event
+	}
+
+	if (m_checkbox1->checkIfMouseChecked()) 
+	{
+		// Player checked the checkbox!
+		// What happens now?
+	}
+
+	if (m_checkbox1->checkIfMouseUnchecked()) 
+	{
+		// Player unchecked the checkbox!
+		// What happens now?
+	}
+
+	if (m_checkbox2->checkIfMouseChecked()) 
+	{
+		// Player checked the checkbox!
+		// What happens now?
+	}
+
+	if (m_checkbox2->checkIfMouseUnchecked()) 
+	{
+		// Player unchecked the checkbox!
+		// What happens now?
 	}
 
 }
@@ -105,9 +118,6 @@ void StartUIState::drawUI()
 	m_textX->render();
 	m_textY->render();
 	m_textY->renderGridSystem();
-
-	for (int i = 0; i < 5; i++)
-		m_dogeText[i]->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }

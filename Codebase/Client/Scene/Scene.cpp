@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Scene.h"
-#include <ThreadPool\ThreadPool.h>
+#include <ThreadPool.h>
 
 
 void Scene::reset()
@@ -14,7 +14,9 @@ void Scene::init()
 Scene::Scene()
 {
 	m_physics.initiatePhysX();
-	m_physics.addStaticActor();
+
+	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));	// Adding the ground
+
 	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));

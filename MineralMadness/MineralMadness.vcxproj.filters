@@ -4,19 +4,21 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Source\Shaders\VertexShader_quad.hlsl" />
-    <FxCompile Include="Source\Shaders\PixelShader_deferred_ambient.hlsl" />
-    <FxCompile Include="Source\Shaders\PixelShader_deferred_light.hlsl" />
-    <FxCompile Include="Source\Shaders\PixelShader_MarchingCube.hlsl" />
-    <FxCompile Include="Source\Shaders\PixelShader_Model.hlsl" />
-    <FxCompile Include="Source\Shaders\PixelShader_pasteSRV.hlsl" />
-    <FxCompile Include="Source\Shaders\PixelShader_Test.hlsl" />
-    <FxCompile Include="Source\Shaders\VertexShader_MarchingCube.hlsl" />
-    <FxCompile Include="Source\Shaders\VertexShader_Model.hlsl" />
-    <FxCompile Include="Source\Shaders\VertexShader_lines.hlsl" />
-    <FxCompile Include="Source\Shaders\PixelShader_lines.hlsl" />
+    <ClCompile Include="Source\main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Source\main.cpp" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_quad.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ambient.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_light.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_lines.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_Model.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteSRV.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_Test.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_lines.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_Model.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_ModelInstancing.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_ModelInstancing.hlsl" />
   </ItemGroup>
 </Project>

@@ -7,14 +7,14 @@ class Physics:
 {
 private:
 	//PhysX bas test
-	physx::PxFoundation* m_foundation;
-	physx::PxPhysics* m_physicsBase;
-	physx::PxCooking* m_cooking;
-	physx::PxScene* m_scene;
+	physx::PxFoundation* m_foundation = nullptr;
+	physx::PxPhysics* m_physicsBase = nullptr;
+	physx::PxCooking* m_cooking = nullptr;
+	physx::PxScene* m_scene = nullptr;
 	physx::PxDefaultErrorCallback m_defaultErrorCallback;
 	physx::PxDefaultAllocator m_defaultAllocatorCallback;
-	physx::PxDefaultCpuDispatcher* CpuDispatcher;
-	
+	physx::PxDefaultCpuDispatcher* m_cpuDispatcher = nullptr;
+		
 	// Character controller
 	physx::PxControllerManager* m_controllerManager;
 	physx::PxController* m_characterController;
@@ -37,7 +37,7 @@ public:
 
 	void initiatePhysX();
 	void addDynamicActor(float3 position);
-	void addStaticActor();
+	void addStaticActor(float4 plane);
 
 	physx::PxController* createCharacterController(float3 pos = float3(0,0,0));
 	const physx::PxControllerFilters getControllerFilter() const; 

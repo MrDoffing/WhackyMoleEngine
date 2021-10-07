@@ -51,10 +51,10 @@ private:
 	void handlePackages();
 
 	//Create lobby
-	bool CreateLobby();
+	bool createLobby();
 
 	//Remove lobby
-	bool RemoveLobby(int id);
+	bool removeLobby(int id);
 
 	//Send lobbylist
 	//bool sendLobbyList(const unsigned int clientIndex);
@@ -95,5 +95,5 @@ public:
 	void imguiProperties();
 
 	//Is the server live?
-	bool IsAlive() const;
+	bool isAlive() const;
 };

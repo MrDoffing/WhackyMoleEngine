@@ -1,16 +1,16 @@
 #include "pch.h"
 #include "Checkbox.h"
 
-bool Checkbox::changeGradientBrush()
+bool Checkbox::setGradientProperties()
 {
 	// define and set gradient colors
 	D2D1_GRADIENT_STOP gradientStops[3];
 	gradientStops[0].color = D2D1::ColorF(0x1ebc73, 1.0f);
 	gradientStops[0].position = 0.0f;
 	gradientStops[1].color = D2D1::ColorF(0x1ebc73, 1.0f);
-	gradientStops[1].position = 9.0f;
-	gradientStops[1].color = D2D1::ColorF(0xcddf6c, 1.0f);
-	gradientStops[1].position = 1.0f;
+	gradientStops[1].position = 0.5f;
+	gradientStops[2].color = D2D1::ColorF(0xcddf6c, 1.0f);
+	gradientStops[2].position = 1.0f;
 
 
 	HRESULT check = Graphics::getInstance()->get2DRenderTarget()->CreateGradientStopCollection(gradientStops, 3, D2D1_GAMMA_1_0, D2D1_EXTEND_MODE_CLAMP, &m_gradientStops);
@@ -88,23 +88,24 @@ void Checkbox::createCheckObject()
 	}
 }
 
-Checkbox::Checkbox(D2D1_RECT_F checkBoxPosition, IDWriteTextFormat* format, std::wstring text, float textDistanceTocheckBox) noexcept
+Checkbox::Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstring text, float textDistanceTocheckBox) noexcept
 {
-	this->m_checkBoxPosition = D2D1::RoundedRect(checkBoxPosition, 5.0f, 5.0f);
+	this->m_gridPosition = position;
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
 	this->m_textDistanceToCheckBox = textDistanceTocheckBox;
 	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
-	this->m_text = std::unique_ptr<Text>(new Text(D2D1::RectF(
+	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
 		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
-		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.left - 10.0f,
+		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom),
 		format,
 		text)
 		);
 
-	if (this->changeGradientBrush()) 
+	if (this->setGradientProperties()) 
 	{
 		this->createGradientBrush();
 	}
@@ -125,28 +126,35 @@ bool Checkbox::checkMouseHover()
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
+// Only knows if the box was clicked, not if it was checked or unchecked
 bool Checkbox::checkMouseClick()
 {
-	// The checkBox was clicked
-	if (IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover()) {
-		// The check box was filled in, time to uncheck
-		if (m_checked) 
-		{
-			// What happenes when we want to uncheck something?
-			//
-			//
-		}
-		// The checkbox was not filled in, time to check it
-		else {
-			// What happens when we have checked it?
-			//
-			//
-		}
-		// Either way no matter it current state, we need to toggle it to the opposite one
-		m_checked = !m_checked;
-		return true;
+	return IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover();
+}
+
+// Returns true if checkbox was checked
+bool Checkbox::checkIfMouseChecked()
+{
+	if (checkMouseClick() && !this->m_checked && !this->m_eventHappened) 
+	{
+		this->m_checked = true;
+		this->m_eventHappened = true;
+		return this->m_eventHappened;
 	}
-	// We failed clicking on the checkbox
+	this->m_eventHappened = false;
+	return false;
+}
+
+// Returns true if checkbox was unchecked
+bool Checkbox::checkIfMouseUnchecked()
+{
+	if (checkMouseClick() && this->m_checked && !this->m_eventHappened) 
+	{
+		this->m_checked = false;
+		this->m_eventHappened = true;
+		return this->m_eventHappened;
+	}
+	this->m_eventHappened = false;
 	return false;
 }
 
@@ -167,11 +175,36 @@ D2D1_RECT_F Checkbox::getPosition() const
 	return m_checkBoxPosition.rect;
 }
 
-// For now we currently do not have scalable UI,
-// This will be fixed at a later stage and will happen in this function.
+void Checkbox::scale()
+{
+	//this->m_gridPosition.updateSize(
+	//	this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
+	//);
+	//this->update();
+}
+
+// Updates the checkbox based on the provided grid information
 void Checkbox::update()
 {
+	// Create and calculate the checkbox
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
+	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
+	// Update the text
+	this->m_text->changePosition(GridPosition(
+		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
+		m_checkBoxPosition.rect.left - 10.0f,
+		m_checkBoxPosition.rect.top,
+		m_checkBoxPosition.rect.bottom)
+	);
+
+	// Recreate the new check object and brush as they are both position based
+	this->createGradientBrush();
+	this->createCheckObject();
 }
 
 void Checkbox::render()

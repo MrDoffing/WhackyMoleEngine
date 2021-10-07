@@ -1,13 +1,14 @@
 #include "pch.h"
 #include "Text.h"
 
-Text::Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text) noexcept
+Text::Text(GridPosition position, IDWriteTextFormat* textFormat, std::wstring text) noexcept
 {
-	m_format = textFormat;
-	m_position = textPosition;
-	m_text = text;
-	m_color.m_color = 0xffffff;
-	m_color.m_opacity = 1.0f;
+	this->m_format = textFormat;
+	this->m_gridPosition = position;
+	this->m_position = this->m_gridPosition.getPosition();
+	this->m_text = text;
+	this->m_color.m_color = 0xffffff;
+	this->m_color.m_opacity = 1.0f;
 }
 
 void Text::changeText(std::wstring text)
@@ -17,18 +18,24 @@ void Text::changeText(std::wstring text)
 
 void Text::changePosition(D2D1_RECT_F position)
 {
-	m_position = position;
+	this->m_position = position;
+}
+
+void Text::changePosition(GridPosition position)
+{
+	this->m_gridPosition = position;
+	this->m_position = this->m_gridPosition.getPosition();
 }
 
 void Text::changeColor(UINT32 hexColor, float opacity)
 {
-	m_color.m_color = hexColor;
-	m_color.m_opacity = opacity;
+	this->m_color.m_color = hexColor;
+	this->m_color.m_opacity = opacity;
 }
 
 void Text::changeFormat(IDWriteTextFormat* format)
 {
-	m_format = format;
+	this->m_format = format;
 }
 
 std::wstring Text::getText() const
@@ -41,11 +48,23 @@ D2D1_RECT_F Text::getPosition() const
 	return m_position;
 }
 
+void Text::scale()
+{
+	// So this works, but it since we can not scale the format/text size yet it is outcommented for now
+	//this->m_gridPosition.updateSize(
+	//	this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
+	//);
+	//this->update();
+}
+
 // For now we currently do not have scalable UI,
 // This will be fixed at a later stage and will happen in this function.
 void Text::update()
 {
-
+	this->m_position = this->m_gridPosition.getPosition();
 }
 
 // The render works by first setting the color and opacity.
@@ -99,14 +118,14 @@ void TextFormat::createFormat()
 
 TextFormat::TextFormat(std::wstring fontName, float size) noexcept
 {
-	m_textFactory = Graphics::getInstance()->getTextFactory();
+	this->m_textFactory = Graphics::getInstance()->getTextFactory();
 
-	m_size = size;
-	m_fontName = fontName;
-	m_fontStyle = DWRITE_FONT_STYLE_NORMAL;
-	m_fontWeight = DWRITE_FONT_WEIGHT_REGULAR;
-	m_fontStrech = DWRITE_FONT_STRETCH_NORMAL;
-	m_textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
+	this->m_size = size;
+	this->m_fontName = fontName;
+	this->m_fontStyle = DWRITE_FONT_STYLE_NORMAL;
+	this->m_fontWeight = DWRITE_FONT_WEIGHT_REGULAR;
+	this->m_fontStrech = DWRITE_FONT_STRETCH_NORMAL;
+	this->m_textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
 
 	fetchSystemfonts();
 	createFormat();
@@ -120,19 +139,19 @@ void TextFormat::changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
 
 void TextFormat::changeFontStyle(DWRITE_FONT_STYLE style)
 {
-	m_fontStyle = style;
+	this->m_fontStyle = style;
 	createFormat();
 }
 
 void TextFormat::changeFontWeight(DWRITE_FONT_WEIGHT weight)
 {
-	m_fontWeight = weight;
+	this->m_fontWeight = weight;
 	createFormat();
 }
 
 void TextFormat::changeFontStrech(DWRITE_FONT_STRETCH strech)
 {
-	m_fontStrech = strech;
+	this->m_fontStrech = strech;
 	createFormat();
 }
 

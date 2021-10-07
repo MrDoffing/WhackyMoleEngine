@@ -14,7 +14,7 @@ private:
 	bool m_renderDropDown;
 public:
 	DropDownSelection(
-		D2D1_RECT_F DropDownPosition, 
+		GridPosition position,
 		IDWriteTextFormat* descriptiveFormat, 
 		IDWriteTextFormat* dropDownFormat, 
 		std::wstring description, 
@@ -32,6 +32,7 @@ public:
 	void setSelectedOption(std::wstring text);
 	void addDropDownOption(std::wstring text, IDWriteTextFormat* format);
 
+	void scale() override;
 	void update() override;
 	void render() override;
 };

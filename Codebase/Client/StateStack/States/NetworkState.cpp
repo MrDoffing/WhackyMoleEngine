@@ -4,6 +4,7 @@
 #include "Profiler.h"
 #include "States.h"
 #include "Client.h"
+#include "NetworkState.h"
 
 NetworkState::NetworkState() : StateItem("NetworkState")
 {
@@ -12,9 +13,16 @@ NetworkState::NetworkState() : StateItem("NetworkState")
 void NetworkState::init()
 {
 	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
-	m_backButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"Back", 10.0f));
+	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"Back", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
+
+	m_physics.initiatePhysX();
+	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));
+	m_physics.addStaticActor(float4(1.0f, 0.0f, 0.0f, 5.0f));
+	m_physics.addStaticActor(float4(-1.0f, 0.0f, 0.0f, 5.0f));
+	m_physics.addStaticActor(float4(0.0f, 0.0f, 1.0f, 5.0f));
+	m_physics.addStaticActor(float4(0.0f, 0.0f, -1.0f, 5.0f));
 }
 
 void NetworkState::update(double dt)
@@ -22,60 +30,34 @@ void NetworkState::update(double dt)
 	IO* io = IO::get();
 
 	m_timeTotal += dt;
+	m_mcUpdated = false;
 
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 
-	// update animation
-	{
-		m_light.setPosition(0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
-		m_light.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
-		m_light.setSpecularColor(float3(1.f, 0.2f, 0.2f));
-		m_light.setRadius(10);
 
-		m_light2.setPosition(float3(0, 0.75f, 5));
-		m_light2.setDiffuseColor(float3(1.f));
-		m_light2.setSpecularColor(float3(1, 1, 1));
-		m_light2.setRadius(10);
+	m_light.setPosition(float3(0.f, 3.0f, 0.f));
+	m_light.setDiffuseColor(float3(0.5f, 0.5f, 0.5f));
+	m_light.setSpecularColor(float3(1.f, 1.0f, 1.0f));
+	m_light.setRadius(10);
 
-		Graphics::getInstance()->debugDraw_model(
-			"cube.fbx",
-			float3(0, 0, 5),
-			float3(1, 1, 1),
-			float3(1.f),
-			float3(1.f));
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			m_light2.getPosition(),
-			float3(0, 0, 0),
-			float3(0.025f),
-			m_light2.getDiffuseColor());
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
-			float3(0, 0, 0),
-			float3(0.3f),
-			float3(0.2f, 1, 0.2f));
+	/*Graphics::getInstance()->debugDraw_model(
+		"sphere.fbx",
+		m_light.getPosition(),
+		float3(0, 0, 0),
+		float3(0.1f),
+		float3(1, 1, 1));*/
 
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			m_light.getPosition(),
-			float3(0, 0, 0),
-			float3(0.1f),
-			float3(1, 1, 1));
 
-		double pi2 = DirectX::XM_2PI;
-		for (size_t i = 0; i < 200; i++)
-		{
-			double f = (float)i / 200;
-			f *= pi2;
-			Graphics::getInstance()->debugDraw_model(
-				"sphere.fbx",
-				float3((float)cos(f), (float)sin(f), 0.05f * (float)cos(m_timeTotal + f * 10.)),
-				float3(0.f),
-				float3(0.03f),
-				float3(1, (float)cos(f * pi2 - m_timeTotal), (float)sin((1. - f) * pi2 - m_timeTotal)));
-		}
-	}
+	Graphics::getInstance()->debugDraw_model(
+		"cube.fbx",
+		float3(0, -5.0f, 0.0f),
+		float3(0.0f),
+		float3(10.0f),
+		float3(0.5f, 0.2f, 0.7f));
+
+	m_physics.update(dt);
+	for (unsigned int i = 0; i < m_dynamites.size(); i++)
+		m_dynamites[i]->update(dt);
 
 	// lock/unlock mouse
 	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
@@ -109,22 +91,22 @@ void NetworkState::update(double dt)
 		camera.setRotation(rotation);
 	}
 
-	if (Client::getInstance()->GetSeed() != NULL && !m_cheeseInitialised)
+	if (Client::getInstance()->getSeed() != NULL && !m_cheeseInitialised)
 	{
-		srand(Client::getInstance()->GetSeed());
+		srand(Client::getInstance()->getSeed());
 		//Make cheese
-		uint8_t cheeseSize = 250;
-		m_mc.init(250, 250, 250, 20);
+		uint8_t cheeseSize = 100;
+		m_mc.init(cheeseSize, cheeseSize, cheeseSize, 40);
 		m_mc.generateData_cheese();
-		//m_mc.initCubes();
 		m_mc.runAllMarchingCubes();
-		m_mc.setScale(2);
-		m_mc.move(float3(3.f, -1.0f, 0.0f));
+		m_mc.setScale(4);
+		m_mc.move(float3(0.f, 0.f, 1.0f));
 
 		m_cheeseInitialised = true;
 	}
 
 	updateEnemies(dt);
+	updateBombs(dt);
 	updateMC();
 
 	if (m_backButton->checkMouseClick())
@@ -136,8 +118,18 @@ void NetworkState::update(double dt)
 
 void NetworkState::draw()
 {
+	m_physics.draw();
+
 	m_light.draw();
-	m_light2.draw();
+	for (size_t i = 0; i < m_explodingLights.size(); i++)
+	{
+		m_explodingLights.at(i).m_expLight.draw();
+	}
+
+	for (size_t i = 0; i < m_dynamites.size(); i++)
+	{
+		m_dynamites[i]->draw();
+	}
 
 	m_mc.draw();
 }
@@ -168,7 +160,7 @@ void NetworkState::restart()
 
 void NetworkState::updateEnemies(double dt)
 {
-	std::vector<Enemy>* enemies = Client::getInstance()->GetEnemies();
+	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
 
 	for (int i = 0; i < enemies->size(); i++)
 	{
@@ -183,16 +175,89 @@ void NetworkState::updateEnemies(double dt)
 	}
 }
 
+void NetworkState::updateBombs(double dt)
+{
+	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
+	int k = 0;
+
+	while (bombs->size() > 0)
+	{
+		std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
+		float3 pos = bombs->at(bombs->size() - 1).positions;
+		pos.y -= 0.1f; //More natural, only for demo so... !REMOVE ME!
+		tempBomb->setPosition(pos);
+		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
+		tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.5f);
+		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
+		tempBomb->igniteFuse(30);
+
+		m_dynamites.push_back(tempBomb);
+
+		bombs->pop_back();
+
+		k++;
+		if (k > 50)
+		{
+			ErrorLogger::logWarning("Warning! Testing State -> updateBombs(), Too many iterations from while loop! Clearing vector.");
+			bombs->clear();
+			break;
+		}
+	}
+
+	Explosion explosion;
+	auto it = m_dynamites.begin();
+	while (it != m_dynamites.end())
+	{
+		(*it)->update(dt);
+		if ((*it)->haveExploded(explosion))
+		{
+			explodingLight expLight;
+			expLight.m_expLight.setDiffuseColor((*it)->getColor() * 2.0f);
+			expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+			expLight.m_expLight.setPosition(explosion.position);
+			expLight.m_expLight.setRadius(5.f);
+			m_explodingLights.push_back(expLight);
+
+			m_mcUpdated = true;
+			m_mc.damageSphere(explosion.position, 1.0f, 180);
+			it = m_dynamites.erase(it);
+
+			float3 explosionDir;
+			for (unsigned int i = 0; i < m_dynamites.size(); i++)
+			{
+				explosionDir = m_dynamites[i]->getPosition() - explosion.position;
+				if (explosionDir.Length() <= explosion.blastRadius)
+				{
+					explosionDir.Normalize();
+					m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
+				}
+			}
+		}
+		else
+			++it;
+	}
+
+	for (size_t i = 0; i < m_explodingLights.size(); i++)
+	{
+		m_explodingLights.at(i).m_expTimer -= dt;
+
+		if (m_explodingLights.at(i).m_expTimer <= 0)
+		{
+			m_explodingLights.erase(m_explodingLights.begin() + i);
+		}
+	}
+}
+
 void NetworkState::updateMC()
 {
-	std::vector<float3>* explosionPos = Client::getInstance()->GetExplosionPositions();
+	std::vector<float3>* explosionPos = Client::getInstance()->getExplosionPositions();
 
-	bool updated = false;
+	//bool updated = false;
 	int k = 0;
 	while (explosionPos->size() > 0)
 	{
-		updated = true;
-		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.12f);
+		m_mcUpdated = true;
+		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.2f);
 		explosionPos->pop_back();
 
 		k++;
@@ -203,7 +268,7 @@ void NetworkState::updateMC()
 			break;
 		}
 	}
-	if (updated)
+	if (m_mcUpdated)
 	{
 		m_mc.runQueuedMarchingCubes();
 	}

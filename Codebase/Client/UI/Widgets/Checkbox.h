@@ -14,6 +14,7 @@ private:
 	float m_textDistanceToCheckBox;
 	float m_checkBoxWidth;
 	float m_checkBoxHeight;
+	bool m_eventHappened;
 	bool m_checked;
 
 	// Checked object
@@ -28,21 +29,24 @@ private:
 	std::unique_ptr<WidgetColor> m_checkBoxColor;
 	Color m_textColor;
 
-	bool changeGradientBrush();
+	bool setGradientProperties();
 	void createGradientBrush();
 	void createCheckObject();
 public:
-	Checkbox(D2D1_RECT_F checkBoxPosition, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
+	Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
 	virtual ~Checkbox() = default;
 
 	bool checkMouseHover();
 	bool checkMouseClick();
+	bool checkIfMouseChecked();
+	bool checkIfMouseUnchecked();
 
 	void changeCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextColor(Color baseColor);				
 
 	D2D1_RECT_F getPosition() const;
 
+	void scale() override;
 	void update() override;
 	void render() override;
 };

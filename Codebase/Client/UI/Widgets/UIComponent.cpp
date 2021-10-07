@@ -23,16 +23,15 @@ void UIComponent::onEvent(const Event* e)
 	// This event should only be sent out whenever a change has been made
 	if (DelegateResolutionEvent::getEventID() == id)
 	{
-		const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
-		this->m_windowWidth = static_cast<float>(v->clientWidth);
-		this->m_windowHeight = static_cast<float>(v->clientHeight);
-
-		// Calculate new unit size
-		this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
-		this->m_yUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
-
 		// Update all widgets
 		this->update();
+	}
+	else if (DelegateUIScaleEvent::getEventID() == id)
+	{
+		// Scale all widgets
+		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
+		this->m_currentScale = v->percentage;
+		this->scale();
 	}
 }
 
@@ -40,36 +39,32 @@ void UIComponent::onEvent(const Event* e)
 UIComponent::UIComponent() noexcept
 {
 	EventListener::attach<DelegateResolutionEvent>();
-
+	EventListener::attach<DelegateUIScaleEvent>();
 	this->createBrush(0xffffff, 0.5f);
-
-	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
-	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
-
-	this->m_gridBlockAmount = 10.0f;
-	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
-	this->m_yUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+	this->m_currentScale = 1.0f;
 }
 
 // Helper function to render the grid system for widget positioning.
 void UIComponent::renderGridSystem()
 {
+	float width = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	float height = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
 	this->updateBrush(0x63c4cc, 0.5f);
-	for (float x = 0; x < this->m_windowWidth; x += this->m_xUnitSize)
+	for (float x = 0; x < width; x += m_gridPosition.getXUnitSize())
 	{
 		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
 			D2D1::Point2F(x, 0.0f),
-			D2D1::Point2F(x, this->m_windowHeight),
+			D2D1::Point2F(x, height),
 			m_brush.Get(),
 			0.5f
 		);
 	}
 
-	for (float y = 0; y < this->m_windowHeight; y += this->m_yUnitSize)
+	for (float y = 0; y < height; y += m_gridPosition.getYUnitSize())
 	{
 		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
 			D2D1::Point2F(0.0f, y),
-			D2D1::Point2F(this->m_windowWidth, y),
+			D2D1::Point2F(width, y),
 			m_brush.Get(),
 			0.5f
 		);

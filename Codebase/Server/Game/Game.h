@@ -35,6 +35,6 @@ public:
 	~Game();
 
 	//Active check
-	bool IsActive() const;
+	bool isActive() const;
 
 };
