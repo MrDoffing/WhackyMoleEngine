@@ -1,6 +1,5 @@
 #pragma once
 #include "Scene.h"
-#include "ResourceRepository.h"
 
 /*
  Acts as an interface for a scene.
@@ -13,7 +12,7 @@ private:
 	Scene m_scene;
 
 	// Camera Properties
-	float m_cameraMovementSpeed = 2.f;
+	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
 public:

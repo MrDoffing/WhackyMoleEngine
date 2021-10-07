@@ -22,7 +22,7 @@ public:
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 
 
-	//PlayerClient m_player;
+	PlayerClient m_player;
 
 	// super important
 	struct Slicer
