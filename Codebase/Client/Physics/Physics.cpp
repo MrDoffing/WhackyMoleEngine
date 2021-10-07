@@ -59,19 +59,28 @@ void Physics::initiatePhysX()
 	//Foundation
 	m_foundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_defaultAllocatorCallback, m_defaultErrorCallback);
 	if (!m_foundation)
+	{
 		ErrorLogger::log("PxCreateFoundation failed!");
-
+		return;
+	}
+	
 	//Physics
 	physx::PxTolerancesScale scale;
 	scale.length = 100;        // typical length of an object
 	scale.speed = 981;         // typical speed of an object, gravity*1s is a reasonable choice
 	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale);
 	if (!m_physicsBase)
+	{
 		ErrorLogger::log("PxCreatePhysics failed!");
-
+		return;
+	}
+	
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
 	if (!m_cooking)
+	{
 		ErrorLogger::log("PxCreateCooking failed!");
+		return;
+	}
 
 	//maybe need to fix?
 	//if (!PxInitExtensions(*physicsBase, mPvd))
@@ -84,7 +93,7 @@ void Physics::initiatePhysX()
 	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
-
+	
 }
 
 void Physics::addDynamicActor(float3 position)
