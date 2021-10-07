@@ -18,9 +18,11 @@ void SceneManager::update(double dt)
 
 		movement *= m_cameraMovementSpeed;
 		float3 displacement = camera.getRight() * movement.x + 
-			camera.getUp() * movement.y + 
+			float3::Up * movement.y + 
 			camera.getForward() * movement.z;
-		displacement.y -= 9; // gravity
+		displacement.y -= 1; // gravity
+
+		ErrorLogger::logFloat3("disp: ", displacement);
 		m_scene.m_player.move(displacement, (float)dt, m_scene.m_physics.getControllerFilter());
 
 		camera.setPosition(m_scene.m_player.getPosition());

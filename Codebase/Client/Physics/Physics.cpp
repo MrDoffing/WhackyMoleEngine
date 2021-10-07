@@ -4,6 +4,8 @@
 
 Physics::~Physics()
 {
+	m_controllerManager->release();	// also releases attached controllers. Has te be released before foundation and maybe something else.
+
 	for (auto a : dynamicActors)
 	{
 		m_scene->removeActor(*a);
@@ -20,8 +22,6 @@ Physics::~Physics()
 	m_cooking->release();
 	m_physicsBase->release();
 	m_foundation->release();
-
-	m_controllerManager->release();	// also releases attached controllers
 
 	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
 		delete testRenderObjects[i];
@@ -102,10 +102,17 @@ physx::PxController* Physics::createCharacterController(float3 pos)
 	// fill desc here
 	desc.height = 1.f;
 	desc.radius = 0.2f;
+
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
+	desc.material = tempMat;
 	desc.slopeLimit = 0.8f;
 	desc.position = physx::PxExtendedVec3(pos.x, pos.y, pos.z);
 	
-	if (desc.isValid() == false)
+	desc.contactOffset = 0.01f;
+	desc.reportCallback = this;
+	desc.behaviorCallback = this;
+
+	if (desc.isValid() != true)
 	{
 		ErrorLogger::logError("Character controller description was not valid");
 		return NULL;
@@ -119,6 +126,36 @@ const physx::PxControllerFilters Physics::getControllerFilter() const
 {
 	return physx::PxControllerFilters(m_filterData, m_filterCallback, m_CCTFilterCallback);
 }
+
+
+void Physics::onShapeHit(const physx::PxControllerShapeHit& hit)
+{
+}
+
+void Physics::onControllerHit(const physx::PxControllersHit& hit)
+{
+}
+
+void Physics::onObstacleHit(const physx::PxControllerObstacleHit& hit)
+{
+}
+
+physx::PxControllerBehaviorFlags Physics::getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor)
+{
+	return physx::PxControllerBehaviorFlags();
+}
+
+physx::PxControllerBehaviorFlags Physics::getBehaviorFlags(const physx::PxController& controller)
+{
+	return physx::PxControllerBehaviorFlags();
+}
+
+physx::PxControllerBehaviorFlags Physics::getBehaviorFlags(const physx::PxObstacle& obstacle)
+{
+	return physx::PxControllerBehaviorFlags();
+}
+
+
 
 void Physics::addDynamicActor(float3 position)
 {

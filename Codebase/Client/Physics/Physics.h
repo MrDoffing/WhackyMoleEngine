@@ -2,7 +2,8 @@
 
 #include "DrawableMesh.h"
 
-class Physics
+class Physics: 
+	public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback		// needed for character controller
 {
 private:
 	//PhysX bas test
@@ -17,7 +18,7 @@ private:
 	// Character controller
 	physx::PxControllerManager* m_controllerManager;
 	physx::PxController* m_characterController;
-	const physx::PxFilterData* m_filterData;					// User-defined filter data for 'move' function
+	const physx::PxFilterData* m_filterData;					// User-defined filter data for 'move' function. No, I don't know why it is const. It just was inte the sample
 	physx::PxQueryFilterCallback* m_filterCallback;				// User-defined filter data for 'move' function
 	physx::PxControllerFilterCallback* m_CCTFilterCallback;		// User-defined filter data for 'move' function
 
@@ -40,4 +41,15 @@ public:
 
 	physx::PxController* createCharacterController(float3 pos = float3(0,0,0));
 	const physx::PxControllerFilters getControllerFilter() const; 
+
+	// implements PxUserControllerHitReport
+	virtual void onShapeHit(const physx::PxControllerShapeHit& hit);
+	virtual void onControllerHit(const physx::PxControllersHit& hit);
+
+	virtual void onObstacleHit(const physx::PxControllerObstacleHit& hit);
+
+	// Implements PxControllerBehaviorCallback
+	virtual physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor);
+	virtual physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller);
+	virtual physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle);
 };
