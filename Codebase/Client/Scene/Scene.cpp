@@ -23,9 +23,6 @@ Scene::Scene()
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
 	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
-	m_groundMarker.load("sphere.fbx");
-	m_groundMarker.setScale(0.01f);
-	m_groundMarker.setPosition(float3(0, 1, 0));
 
 	m_obj.move(float3(-1, 0, 1));
 	m_obj.setScale(0.001f);
