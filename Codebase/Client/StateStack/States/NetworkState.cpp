@@ -255,7 +255,7 @@ void NetworkState::updateBombs(double dt)
 		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
 		tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.5f);
 		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
-		tempBomb->igniteFuse(0.5);
+		tempBomb->igniteFuse(30);
 
 		m_dynamites.push_back(tempBomb);
 
@@ -270,15 +270,28 @@ void NetworkState::updateBombs(double dt)
 		}
 	}
 
-	for (int i = 0; i < m_dynamites.size(); i++)
+	Explosion explosion;
+	auto it = m_dynamites.begin();
+	while (it != m_dynamites.end())
 	{
-		Explosion explosionData;
-		if (m_dynamites.at(i)->haveExploded(explosionData))
+		(*it)->update(dt);
+		if ((*it)->haveExploded(explosion))
 		{
-			m_mcUpdated = true;
-			m_mc.destroySphere(m_dynamites.at(i)->getPosition(), 0.2f);
-			m_dynamites.erase(m_dynamites.begin() + i);
+			m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
+			it = m_dynamites.erase(it);
+
+			float3 explosionDir;
+			for (unsigned int i = 0; i < m_dynamites.size(); i++)
+			{
+				explosionDir = m_dynamites[i]->getPosition() - explosion.position;
+				if (explosionDir.Length() <= explosion.blastRadius) {
+					explosionDir.Normalize();
+					m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
+				}
+			}
 		}
+		else
+			++it;
 	}
 }
 

@@ -84,7 +84,7 @@ void Physics::initiatePhysX()
 	sceneDesc.cpuDispatcher = CpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
-	
+
 }
 
 void Physics::addDynamicActor(float3 position)
@@ -108,7 +108,7 @@ void Physics::addDynamicActor(float3 position)
 	dynamicActors.back()->attachShape(*sphereGeo);
 	physx::PxRigidBodyExt::updateMassAndInertia(*dynamicActors.back(), 10.0f);
 	m_scene->addActor(*dynamicActors.back());
-	
+
 }
 
 void Physics::addStaticActor()
@@ -118,5 +118,12 @@ void Physics::addStaticActor()
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
 	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 1, 0, 0), *tempMat);
 	m_scene->addActor(*staticActors.back());
-	
+	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(1, 0, 0, 5), *tempMat);
+	m_scene->addActor(*staticActors.back());
+	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(-1, 0, 0, 5), *tempMat);
+	m_scene->addActor(*staticActors.back());
+	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 0, 1, 5), *tempMat);
+	m_scene->addActor(*staticActors.back());
+	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 0, -1, 5), *tempMat);
+	m_scene->addActor(*staticActors.back());
 }
