@@ -224,7 +224,7 @@ void NetworkState::updateBombs(double dt)
 			m_explodingLights.push_back(expLight);
 
 			m_mcUpdated = true;
-			m_mc.damageSphere(explosion.position, 0.3f, 180);
+			m_mc.damageSphere(explosion.position, 1.0f, 180);
 			it = m_dynamites.erase(it);
 
 			float3 explosionDir;
