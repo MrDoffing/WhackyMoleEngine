@@ -17,23 +17,12 @@ void NetworkState::init()
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
-	m_heldDynamite = nullptr;
-
 	m_physics.initiatePhysX();
 	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));
 	m_physics.addStaticActor(float4(1.0f, 0.0f, 0.0f, 5.0f));
 	m_physics.addStaticActor(float4(-1.0f, 0.0f, 0.0f, 5.0f));
 	m_physics.addStaticActor(float4(0.0f, 0.0f, 1.0f, 5.0f));
 	m_physics.addStaticActor(float4(0.0f, 0.0f, -1.0f, 5.0f));
-	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
-	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
-	/*m_groundMarker.load("sphere.fbx");
-	m_groundMarker.setScale(0.01f);
-	m_groundMarker.setPosition(float3(0, 1, 0));*/
 }
 
 void NetworkState::update(double dt)
@@ -45,20 +34,26 @@ void NetworkState::update(double dt)
 
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 
-	// update animation
-	{
-		m_light.setPosition(float3(0.f, 3.0f, 0.f));
-		m_light.setDiffuseColor(float3(0.5f, 0.5f, 0.5f));
-		m_light.setSpecularColor(float3(1.f, 1.0f, 1.0f));
-		m_light.setRadius(10);
 
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			m_light.getPosition(),
-			float3(0, 0, 0),
-			float3(0.1f),
-			float3(1, 1, 1));
-	}
+	m_light.setPosition(float3(0.f, 3.0f, 0.f));
+	m_light.setDiffuseColor(float3(0.5f, 0.5f, 0.5f));
+	m_light.setSpecularColor(float3(1.f, 1.0f, 1.0f));
+	m_light.setRadius(10);
+
+	/*Graphics::getInstance()->debugDraw_model(
+		"sphere.fbx",
+		m_light.getPosition(),
+		float3(0, 0, 0),
+		float3(0.1f),
+		float3(1, 1, 1));*/
+
+
+	Graphics::getInstance()->debugDraw_model(
+		"cube.fbx",
+		float3(0, -5.0f, 0.0f),
+		float3(0.0f),
+		float3(10.0f),
+		float3(0.5,0.2,0.7));
 
 	m_physics.update(dt);
 	for (unsigned int i = 0; i < m_dynamites.size(); i++)
@@ -105,7 +100,7 @@ void NetworkState::update(double dt)
 		m_mc.generateData_cheese();
 		m_mc.runAllMarchingCubes();
 		m_mc.setScale(4);
-		m_mc.move(float3(0.f, 0.f, 0.0f));
+		m_mc.move(float3(0.f, 0.f, 1.0f));
 
 		m_cheeseInitialised = true;
 	}
@@ -131,8 +126,6 @@ void NetworkState::draw()
 		m_explodingLights.at(i).m_expLight.draw();
 	}
 
-	if (m_heldDynamite != nullptr)
-		m_heldDynamite->draw();
 	for (size_t i = 0; i < m_dynamites.size(); i++)
 	{
 		m_dynamites[i]->draw();
