@@ -3,7 +3,10 @@
 
 PlayerClient::PlayerClient()
 {
-
+	m_onGround = false;
+	m_health = 0;
+	m_minerals = 0;
+	m_characterController = nullptr;
 }
 
 PlayerClient::~PlayerClient()
@@ -81,7 +84,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	}
 	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
-	Transformation::setPosition(float3(newPosition.x, newPosition.y, newPosition.z));
+	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
 }
 
 void PlayerClient::setPosition(float3 position)

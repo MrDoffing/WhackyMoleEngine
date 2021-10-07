@@ -30,19 +30,27 @@ void SceneManager::update(double dt)
 			right * playerMovement.x * playerMovementSpeed;
 		displacement.y -= 9; // gravity
 
-		m_scene.m_player.move(displacement * (float)dt, (float)dt);
-		if (playerMovement.y && m_scene.m_player.isOnGround())
-			m_scene.m_player.move(float3::Up * 10, (float)dt, m_scene.m_physics.getControllerFilter());
-		camera.setPosition(m_scene.m_player.getPosition());
+		static bool cameraMode = true;
+		if (IO::keyPressed(DirectX::Keyboard::G))
+			cameraMode = !cameraMode;
 
+		if (cameraMode)
+		{
+			m_scene.m_player.move(displacement * (float)dt, (float)dt);
+			if (playerMovement.y && m_scene.m_player.isOnGround())
+				m_scene.m_player.move(float3::Up * 10, (float)dt, m_scene.m_physics.getControllerFilter());
+			camera.setPosition(m_scene.m_player.getPosition());
+		}
+		else
+		{
+			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
+			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
+			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 
-		//camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
-		//camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
-		//camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
-
-		//Player movment - Player model moves after camera atm
-		//float3 camPos = camera.getPosition();
-		//m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
+			//Player movment - Player model moves after camera atm
+			float3 camPos = camera.getPosition();
+			m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
+		}
 
 
 		// Rotation (delta time should not be applied here)

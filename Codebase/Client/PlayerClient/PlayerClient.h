@@ -10,7 +10,7 @@ private:
 	int m_minerals;
 
 	physx::PxController* m_characterController;
-	bool m_onGround = false;
+	bool m_onGround;
 public: 
 	PlayerClient();
 	~PlayerClient();

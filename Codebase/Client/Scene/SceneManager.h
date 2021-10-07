@@ -13,7 +13,7 @@ private:
 	Scene m_scene;
 
 	// Camera Properties
-	float m_cameraMovementSpeed = 2.f;
+	float m_cameraMovementSpeed = 10.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
 public:

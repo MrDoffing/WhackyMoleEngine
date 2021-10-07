@@ -39,7 +39,7 @@ physx::PxPhysics* Physics::getPhysics()
 
 void Physics::update(double dt)
 {
-	m_scene->simulate(dt);
+	m_scene->simulate((float)dt);
 	m_scene->fetchResults(true);
 
 	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
@@ -188,7 +188,7 @@ void Physics::addStaticActor()
 	physx::PxRigidStatic* actor;
 	staticActors.push_back(actor);
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	float3 norm(0.2f, 1, 0);
+	float3 norm(0.f, 1.f, 0.f);
 	norm.Normalize();
 	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(norm.x,norm.y,norm.z, 0), *tempMat);
 	m_scene->addActor(*staticActors.back());
