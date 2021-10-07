@@ -20,10 +20,10 @@ void GridPosition::createGridSystem()
 
 D2D1_RECT_F GridPosition::calculateRelativeGridSize()
 {
-	float left = m_gridSystemMapX.find(this->m_leftRelative)->second;
-	float right = m_gridSystemMapX.find(this->m_rightRelative)->second;
-	float top = m_gridSystemMapY.find(this->m_topRelative)->second;
-	float bottom = m_gridSystemMapY.find(this->m_bottomRelative)->second;
+	float left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
+	float right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
+	float top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
+	float bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
 
 	return D2D1::RectF(left, top, right, bottom);
 }
@@ -34,33 +34,33 @@ D2D1_RECT_F GridPosition::calculatePositionGridSize()
 	float top = 0.0f;
 	float right = 0.0f;
 	float bottom = 0.0f;
-	if (this->m_position == GRID_POSITION_TYPE::TOP_LEFT) 
+	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT) 
 	{
-		left = m_gridSystemMapX.find(this->m_leftRelative)->second;
-		top = m_gridSystemMapY.find(this->m_topRelative)->second;
-		right = left + this->m_rightAbsolute;
-		bottom = top + this->m_bottomAbsolute;
+		left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
+		top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
+		right = left + this->m_absolutePosition.m_right;
+		bottom = top + this->m_absolutePosition.m_bottom;
 	}
-	else if(this->m_position == GRID_POSITION_TYPE::TOP_RIGHT)
+	else if(this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT)
 	{
-		right = m_gridSystemMapX.find(this->m_rightRelative)->second;
-		top = m_gridSystemMapY.find(this->m_topRelative)->second;
-		left = right - this->m_leftAbsolute;
-		bottom = top + this->m_bottomAbsolute;
+		right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
+		top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
+		left = right - this->m_absolutePosition.m_left;
+		bottom = top + this->m_absolutePosition.m_bottom;
 	}
-	else if (this->m_position == GRID_POSITION_TYPE::BOTTOM_LEFT)
+	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT)
 	{
-		left = m_gridSystemMapX.find(this->m_leftRelative)->second;
-		bottom = m_gridSystemMapY.find(this->m_bottomRelative)->second;
-		right = left + this->m_rightAbsolute;
-		top = bottom - this->m_topAbsolute;
+		left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
+		bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
+		right = left + this->m_absolutePosition.m_right;
+		top = bottom - this->m_absolutePosition.m_top;
 	}
-	else if (this->m_position == GRID_POSITION_TYPE::BOTTOM_RIGHT) 
+	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT) 
 	{
-		right = m_gridSystemMapX.find(this->m_rightRelative)->second;
-		bottom = m_gridSystemMapY.find(this->m_bottomRelative)->second;
-		left = right - this->m_leftAbsolute;
-		top = bottom - this->m_topAbsolute;
+		right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
+		bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
+		left = right - this->m_absolutePosition.m_left;
+		top = bottom - this->m_absolutePosition.m_top;
 	}
 
 	return D2D1::RectF(left, top, right, bottom);
@@ -68,7 +68,7 @@ D2D1_RECT_F GridPosition::calculatePositionGridSize()
 
 D2D1_RECT_F GridPosition::calculateAbsoluteGridSize()
 {
-	return D2D1::RectF(this->m_leftAbsolute, this->m_topAbsolute, this->m_rightAbsolute, this->m_bottomAbsolute);
+	return D2D1::RectF(this->m_absolutePosition.m_left, this->m_absolutePosition.m_top, this->m_absolutePosition.m_right, this->m_absolutePosition.m_bottom);
 }
 
 void GridPosition::onEvent(const Event* e)
@@ -115,7 +115,7 @@ GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::RELATIVE_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;
-	this->m_position = GRID_POSITION_TYPE::NONE;
+	this->m_positionType = GRID_POSITION_TYPE::NONE;
 
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
@@ -124,15 +124,16 @@ GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 	this->m_screenSize = calculateScreenCategory();
 
 	// Save and set provided variables
-	this->m_leftRelative = left;
-	this->m_rightRelative = right;
-	this->m_topRelative = top;
-	this->m_bottomRelative = bottom;
+	this->m_relativePosition.m_left = left;
+	this->m_relativePosition.m_right = right;
+	this->m_relativePosition.m_top = top;
+	this->m_relativePosition.m_bottom = bottom;
 
-	this->m_leftAbsolute = 0.0f;
-	this->m_rightAbsolute = 0.0f;
-	this->m_topAbsolute = 0.0f;
-	this->m_bottomAbsolute = 0.0f;
+	this->m_absolutePosition.m_left = 0.0f;
+	this->m_absolutePosition.m_right = 0.0f;
+	this->m_absolutePosition.m_top = 0.0f;
+	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -146,7 +147,7 @@ GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::POSITION_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;
-	this->m_position = GRID_POSITION_TYPE::TOP_LEFT;
+	this->m_positionType = GRID_POSITION_TYPE::TOP_LEFT;
 
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
@@ -155,15 +156,16 @@ GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 	this->m_screenSize = calculateScreenCategory();
 
 	// Save and set provided variables
-	this->m_leftRelative = left;
-	this->m_rightRelative = GRID_X::XNONE;
-	this->m_topRelative = top;
-	this->m_bottomRelative = GRID_Y::YNONE;
+	this->m_relativePosition.m_left = left;
+	this->m_relativePosition.m_right = GRID_X::XNONE;
+	this->m_relativePosition.m_top = top;
+	this->m_relativePosition.m_bottom = GRID_Y::YNONE;
 
-	this->m_leftAbsolute = 0.0f;
-	this->m_rightAbsolute = right;
-	this->m_topAbsolute = 0.0f;
-	this->m_bottomAbsolute = bottom;
+	this->m_absolutePosition.m_left = 0.0f;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = 0.0f;
+	this->m_absolutePosition.m_bottom = bottom;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -176,7 +178,7 @@ GridPosition::GridPosition(float left, GRID_X right, GRID_Y top, float bottom)
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::POSITION_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;
-	this->m_position = GRID_POSITION_TYPE::TOP_RIGHT;
+	this->m_positionType = GRID_POSITION_TYPE::TOP_RIGHT;
 
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
@@ -185,15 +187,16 @@ GridPosition::GridPosition(float left, GRID_X right, GRID_Y top, float bottom)
 	this->m_screenSize = calculateScreenCategory();
 
 	// Save and set provided variables
-	this->m_leftRelative = GRID_X::XNONE;
-	this->m_rightRelative = right;
-	this->m_topRelative = top;
-	this->m_bottomRelative = GRID_Y::YNONE;
+	this->m_relativePosition.m_left = GRID_X::XNONE;
+	this->m_relativePosition.m_right = right;
+	this->m_relativePosition.m_top = top;
+	this->m_relativePosition.m_bottom = GRID_Y::YNONE;
 
-	this->m_leftAbsolute = left;
-	this->m_rightAbsolute = 0.0f;
-	this->m_topAbsolute = 0.0f;
-	this->m_bottomAbsolute = bottom;
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = 0.0f;
+	this->m_absolutePosition.m_top = 0.0f;
+	this->m_absolutePosition.m_bottom = bottom;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -206,7 +209,7 @@ GridPosition::GridPosition(GRID_X left, float right, float top, GRID_Y bottom)
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::POSITION_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;
-	this->m_position = GRID_POSITION_TYPE::BOTTOM_LEFT;
+	this->m_positionType = GRID_POSITION_TYPE::BOTTOM_LEFT;
 
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
@@ -215,15 +218,16 @@ GridPosition::GridPosition(GRID_X left, float right, float top, GRID_Y bottom)
 	this->m_screenSize = calculateScreenCategory();
 
 	// Save and set provided variables
-	this->m_leftRelative = left;
-	this->m_rightRelative = GRID_X::XNONE;
-	this->m_topRelative = GRID_Y::YNONE;
-	this->m_bottomRelative = bottom;
+	this->m_relativePosition.m_left = left;
+	this->m_relativePosition.m_right = GRID_X::XNONE;
+	this->m_relativePosition.m_top = GRID_Y::YNONE;
+	this->m_relativePosition.m_bottom = bottom;
 
-	this->m_leftAbsolute = 0.0f;
-	this->m_rightAbsolute = right;
-	this->m_topAbsolute = top;
-	this->m_bottomAbsolute = 0.0f;
+	this->m_absolutePosition.m_left = 0.0f;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = top;
+	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -236,7 +240,7 @@ GridPosition::GridPosition(float left, GRID_X right, float top, GRID_Y bottom)
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::POSITION_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;
-	this->m_position = GRID_POSITION_TYPE::BOTTOM_RIGHT;
+	this->m_positionType = GRID_POSITION_TYPE::BOTTOM_RIGHT;
 
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
@@ -245,15 +249,16 @@ GridPosition::GridPosition(float left, GRID_X right, float top, GRID_Y bottom)
 	this->m_screenSize = calculateScreenCategory();
 
 	// Save and set provided variables
-	this->m_leftRelative = GRID_X::XNONE;
-	this->m_rightRelative = right;
-	this->m_topRelative = GRID_Y::YNONE;
-	this->m_bottomRelative = bottom;
+	this->m_relativePosition.m_left = GRID_X::XNONE;
+	this->m_relativePosition.m_right = right;
+	this->m_relativePosition.m_top = GRID_Y::YNONE;
+	this->m_relativePosition.m_bottom = bottom;
 
-	this->m_leftAbsolute = left;
-	this->m_rightAbsolute = 0.0f;
-	this->m_topAbsolute = top;
-	this->m_bottomAbsolute = 0.0f;
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = 0.0f;
+	this->m_absolutePosition.m_top = top;
+	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -275,18 +280,42 @@ GridPosition::GridPosition(float left, float right, float top, float bottom)
 	this->m_screenSize = calculateScreenCategory();
 
 	// Save and set provided variables
-	this->m_leftRelative = GRID_X::XNONE;
-	this->m_rightRelative = GRID_X::XNONE;
-	this->m_topRelative = GRID_Y::YNONE;
-	this->m_bottomRelative = GRID_Y::YNONE;
+	this->m_relativePosition.m_left = GRID_X::XNONE;
+	this->m_relativePosition.m_right = GRID_X::XNONE;
+	this->m_relativePosition.m_top = GRID_Y::YNONE;
+	this->m_relativePosition.m_bottom = GRID_Y::YNONE;
 
-	this->m_leftAbsolute = left;
-	this->m_rightAbsolute = right;
-	this->m_topAbsolute = top;
-	this->m_bottomAbsolute = bottom;
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = top;
+	this->m_absolutePosition.m_bottom = bottom;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
+}
+
+AbsolutePosition GridPosition::getOriginalSize()
+{
+	return m_originalSize;
+}
+
+AbsolutePosition GridPosition::getAbsolute()
+{
+	return this->m_absolutePosition;
+}
+
+RelativePosition GridPosition::getRelative()
+{
+	return this->m_relativePosition;
+}
+
+void GridPosition::updateSize(float left, float right, float top, float bottom)
+{
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = top;
+	this->m_absolutePosition.m_bottom = bottom;
 }
 
 // Function used to fetch the position of an object

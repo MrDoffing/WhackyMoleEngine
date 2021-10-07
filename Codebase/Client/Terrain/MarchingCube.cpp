@@ -19,7 +19,7 @@ TERRAINDATATYPE MarchingCube::getTerrainPixel(int x, int y, int z) const
 	if (0 <= index && index < totalTotal)
 		return s_terrainData[index];
 	else
-		return (TERRAINDATATYPE)100;
+		return (TERRAINDATATYPE)255;
 }
 
 // Not sure if works since hanlder update. maybe
@@ -200,6 +200,18 @@ void MarchingCube::setDataSizes(int3 sizes)
 	m_sizeX = sizes.x;
 	m_sizeY = sizes.y;
 	m_sizeZ = sizes.z;
+}
+
+std::vector<float3> MarchingCube::getVertexPositions()
+{
+	std::vector<float3> vec;
+	vec.resize(m_vertexBuffer.size());
+
+	for (size_t i = 0; i < m_vertexBuffer.size(); i++)
+	{
+		vec[i] = m_vertexBuffer[i].position;
+	}
+	return vec;
 }
 
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const

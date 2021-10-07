@@ -84,6 +84,19 @@ void Client::handlePackages()
 					}
 				}
 			}
+
+			for (int i = 0; i < m_enemies.size(); i++)
+			{
+				bool exists = false;
+				for (int j = 0; j < ss.playerData.size(); j++)
+				{
+					if (m_enemies.at(i).id == ss.playerData.at(j).playerId)
+						exists = true;
+				}
+
+				if(!exists)
+					m_enemies.erase(m_enemies.begin() + i);
+			}
 		}
 
 		if (ss.explosionData.size() > 0)
@@ -94,6 +107,21 @@ void Client::handlePackages()
 				float explosionRadius = ss.explosionData.at(i).radius;
 
 				m_explosions.push_back(explosionPosition);
+
+				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
+			}
+		}
+
+		if (ss.bombData.size() > 0)
+		{
+			for (int i = 0; i < ss.bombData.size(); i++)
+			{
+				BombMovement bm;
+				bm.positions = ss.bombData.at(i).positions;
+				bm.directions = ss.bombData.at(i).directions;
+				bm.color = ss.bombData.at(i).color;
+
+				m_bombs.push_back(bm);
 
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
@@ -221,6 +249,7 @@ bool Client::attemptConnection()
 	if (status == sf::Socket::Status::Done)
 	{
 		connected = true;
+		m_chatText.append("Connected to server\n");
 	}
 
 	handleStatus(status);
@@ -284,6 +313,7 @@ void Client::imguiProperties()
 				else
 					command.append(std::to_string(int(newColor.z * 99)));
 
+				m_playerColor = newColor;
 				sendCommand(command);
 			}
 
@@ -340,20 +370,19 @@ void Client::handleStatus(sf::Socket::Status _status)
 	case sf::Socket::Done:
 		m_connected = true;
 		m_socket.setBlocking(false);
-		m_chatText.append("Connected to server\n");
 		break;
 	case sf::Socket::NotReady:
 		break;
 	case sf::Socket::Partial:
-		m_chatText.append("Only partial connection to server");
+		m_chatText.append("Only partial connection to server\n");
 		m_socket.disconnect();
 		break;
 	case sf::Socket::Disconnected:
-		m_chatText.append("Disconnected while connecting to server");
+		m_chatText.append("Disconnected while connecting to server\n");
 		resetClientInfo();
 		break;
 	case sf::Socket::Error:
-		m_chatText.append("Error connecting to server: ");
+		m_chatText.append("Error connecting to server\n");
 		m_socket.disconnect();
 		break;
 	default:
@@ -415,7 +444,8 @@ Client::Client()
 	m_csm.terrainChange = false;
 	m_csm.position = float3(0, 0, 0);
 	m_csm.rotation = float3(0, 0, 0);
-	m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
+	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
+	m_playerColor = float3(1, 0, 0);
 }
 
 Client::~Client()
@@ -449,12 +479,11 @@ void Client::run()
 	tick();
 	m_timer.update();
 
-	m_workMutex.lock();
-	if (!m_working)
+	m_bombTimer -= m_timer.getDt();
+
+	if (m_workMutex.try_lock())
 	{
 		//Only one thread to work with networking at any given time
-		m_working = true;
-		m_workMutex.unlock();
 
 		if (!m_connected)
 		{
@@ -480,10 +509,6 @@ void Client::run()
 		{
 			handlePackages();
 		}
-		m_working = false;
-	}
-	else
-	{
 		m_workMutex.unlock();
 	}
 }
@@ -504,11 +529,20 @@ void Client::tick()
 
 			m_csm.color = m_playerColor;
 
-			if (Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+			if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
 			{
 				m_csm.terrainChange = true;
 				m_csm.ed.radius = 0.1f;
 				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+			}
+			if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+			{
+				m_bombTimer = 0.2;
+				m_csm.bombThrown = true;
+				m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
+				m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
+				m_csm.bm.color = m_playerColor * 2.0f;
 				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
 
@@ -520,6 +554,7 @@ void Client::tick()
 			m_csm.iLobby = m_lobbyId;
 			m_csm.transformChange = false;
 			m_csm.terrainChange = false;
+			m_csm.bombThrown = false;
 			m_csm.position = float3(0, 0, 0);
 			m_csm.rotation = float3(0, 0, 0);
 
@@ -543,3 +578,11 @@ std::vector<float3>* Client::getExplosionPositions()
 {
 	return &m_explosions;
 }
+
+std::vector<BombMovement>* Client::getBombPositions()
+{
+	return &m_bombs;
+}
+
+//Laptop 14
+//Desktop 25

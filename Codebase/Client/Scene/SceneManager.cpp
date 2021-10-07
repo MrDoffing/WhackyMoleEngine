@@ -15,13 +15,58 @@ void SceneManager::update(double dt)
 			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
 			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
-		camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
-		camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
-		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 
-		//Player movment - Player model moves after camera atm
-		float3 camPos = camera.getPosition();
-		//m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
+		float3 playerMovement = float3(
+			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+			float(io->keyDown(DirectX::Keyboard::Space)),
+			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+		float3 forward = camera.getForward();
+		forward.y = 0;
+		forward.Normalize();
+		float3 right = camera.getRight();
+		const float playerMovementSpeed = 3.f;
+
+		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
+			right * playerMovement.x * playerMovementSpeed;
+		
+
+		static bool cameraMode = true;
+		if (IO::keyPressed(DirectX::Keyboard::G))
+			cameraMode = !cameraMode;
+
+		if (cameraMode)
+		{
+			// for jumping
+			static float verticalVector = 0;
+			if (playerMovement.y && m_scene.m_player.isOnGround())
+			{
+				verticalVector = 4.f;
+			}
+			else if (m_scene.m_player.isOnGround())
+			{
+				verticalVector = 0.f;
+			}
+			else
+			{
+				float gravity = 9.82f;
+				verticalVector -= gravity * (float)dt;
+			}
+			displacement.y = verticalVector;
+			
+			// all movement
+			m_scene.m_player.move(displacement * (float)dt, (float)dt);
+			camera.setPosition(m_scene.m_player.getPosition());
+		}
+		else
+		{
+			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
+			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
+			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
+
+			//Player movment - Player model moves after camera atm
+			float3 camPos = camera.getPosition();
+			m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
+		}
 
 
 		// Rotation (delta time should not be applied here)
@@ -32,11 +77,45 @@ void SceneManager::update(double dt)
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setRotation(rotation);
 		//Rotate player with the camera
-		m_scene.m_player.setRotation(rotation);
+		//m_scene.m_player.setRotation(rotation);
+
+		// Create dynamite
+		if (IO::mousePressed(IO::MouseButton::RIGHT))
+		{
+			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			//m_scene.m_testDynamite.setPosition(dynamitePos);
+		}
+		// Cook dynamite
+		else if (m_scene.m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
+		{
+			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+		}
+		// Throw dynamite
+		if (IO::mouseReleased(IO::MouseButton::RIGHT))
+		{
+			float3 forwardVec = camera.getForward();
+			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			m_scene.m_heldDynamite->addForce(forwardVec * 0.2f);
+			m_scene.m_heldDynamite->igniteFuse(3.0);
+			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
+
+
+			m_scene.m_heldDynamite = nullptr;
+		}
+		// Cancel throw
+		//else if (IO::mousePressed(IO::MouseButton::LEFT)) 
+		//{
+		//	m_scene.m_heldDynamite = nullptr;
+		//}
 
 
 		// Death laser
-		if (IO::mouseDown(IO::MouseButton::RIGHT))
+		/*if (IO::mouseDown(IO::MouseButton::RIGHT))
 		{
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
@@ -47,7 +126,7 @@ void SceneManager::update(double dt)
 				m_scene.m_mc.destroySphere(laserPos, radius);
 				laserPos += laserDir * 0.05f;
 			}
-		}
+		}*/
 		// Heat ray
 		if (IO::mouseDown(IO::MouseButton::LEFT))
 		{
@@ -76,7 +155,7 @@ void SceneManager::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::K))
 		m_scene.m_slicer.m_interValue = 0;
 
-	
+
 	if (IO::keyPressed(DirectX::Keyboard::T))
 	{
 		int nrOfPlayers = 8;
@@ -95,14 +174,51 @@ void SceneManager::update(double dt)
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
 		m_scene.m_slicer.slice(m_scene.m_mc);
 
+	Profiler::start("Update physics");
+	m_scene.m_physics.update(dt);
+	Profiler::stop();
+
+	Explosion explosion;
+	auto it = m_scene.m_dynamites.begin();
+	while(it != m_scene.m_dynamites.end())
+	{
+		(*it)->update(dt);
+		if ((*it)->haveExploded(explosion))
+		{
+			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
+			it = m_scene.m_dynamites.erase(it);
+
+			float3 explosionDir;
+			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++) 
+			{
+				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
+				if (explosionDir.Length() <= explosion.blastRadius) {
+					explosionDir.Normalize();
+					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
+				}
+			}
+		}
+		else
+			++it;
+	}
+
 	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
 }
 
 void SceneManager::draw()
 {
+	m_scene.m_physics.draw();
+
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
-	m_scene.m_player.draw();
+	//m_scene.m_player.draw();
+
+	if (m_scene.m_heldDynamite != nullptr)
+		m_scene.m_heldDynamite->draw();
+	for (size_t i = 0; i < m_scene.m_dynamites.size(); i++)
+	{
+		m_scene.m_dynamites[i]->draw();
+	}
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{

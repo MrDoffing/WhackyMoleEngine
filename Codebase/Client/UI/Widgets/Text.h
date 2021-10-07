@@ -25,6 +25,7 @@ public:
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
 
+	void scale() override;
 	void update() override;
 	void render() override;
 };

@@ -68,7 +68,7 @@ bool DropDownSelection::checkMouseClick()
 {
 	if (m_selectedDropDownOption.get()->checkMouseClick())
 	{
-		m_renderDropDown = true;
+		m_renderDropDown = !m_renderDropDown;
 	}
 	else if (m_renderDropDown)
 	{
@@ -133,6 +133,17 @@ void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* 
 	this->m_dropDownOptions.back()->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
 	this->m_dropDownOptions.back()->displayTextDropShadow(false);
 	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
+}
+
+void DropDownSelection::scale()
+{
+	//this->m_gridPosition.updateSize(
+	//	this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
+	//);
+	//this->update();
 }
 
 void DropDownSelection::update()

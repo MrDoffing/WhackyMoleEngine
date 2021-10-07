@@ -13,6 +13,7 @@ class UIComponent : EventListener
 protected:
 	// To do any type of drawing we need a brush object and a position
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
+	float m_currentScale;
 	GridPosition m_gridPosition;
 
 	// For setting and editing the color of the created objects
@@ -25,6 +26,7 @@ public:
 	virtual ~UIComponent() = default;
 	void renderGridSystem();
 
+	virtual void scale() = 0;
 	virtual void update() = 0;
 	virtual void render() = 0;
 };

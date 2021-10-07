@@ -4,8 +4,10 @@
 #include "MarchingCubeHandler.h"
 #include "GameObject.h"
 #include "DrawableMesh.h"
+#include "Dynamite.h"
 #include "Light.h"
-#include "../PlayerClient/PlayerClient.h"
+#include "PlayerClient.h"
+#include "Physics.h"
 
 class Scene
 {
@@ -13,7 +15,13 @@ public:
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
-	
+
+	Physics m_physics;
+
+	std::shared_ptr<Dynamite> m_heldDynamite;
+	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
+
+
 	PlayerClient m_player;
 
 	// super important
@@ -76,5 +84,8 @@ public:
 	void init();
 
 	Scene();
+	~Scene();
+
+	
 };
 
