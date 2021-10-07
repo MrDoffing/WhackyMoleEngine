@@ -133,6 +133,7 @@ GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 	this->m_absolutePosition.m_right = 0.0f;
 	this->m_absolutePosition.m_top = 0.0f;
 	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -164,6 +165,7 @@ GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 	this->m_absolutePosition.m_right = right;
 	this->m_absolutePosition.m_top = 0.0f;
 	this->m_absolutePosition.m_bottom = bottom;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -194,6 +196,7 @@ GridPosition::GridPosition(float left, GRID_X right, GRID_Y top, float bottom)
 	this->m_absolutePosition.m_right = 0.0f;
 	this->m_absolutePosition.m_top = 0.0f;
 	this->m_absolutePosition.m_bottom = bottom;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -224,6 +227,7 @@ GridPosition::GridPosition(GRID_X left, float right, float top, GRID_Y bottom)
 	this->m_absolutePosition.m_right = right;
 	this->m_absolutePosition.m_top = top;
 	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -254,6 +258,7 @@ GridPosition::GridPosition(float left, GRID_X right, float top, GRID_Y bottom)
 	this->m_absolutePosition.m_right = 0.0f;
 	this->m_absolutePosition.m_top = top;
 	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
@@ -284,9 +289,15 @@ GridPosition::GridPosition(float left, float right, float top, float bottom)
 	this->m_absolutePosition.m_right = right;
 	this->m_absolutePosition.m_top = top;
 	this->m_absolutePosition.m_bottom = bottom;
+	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
 	this->createGridSystem();
+}
+
+AbsolutePosition GridPosition::getOriginalSize()
+{
+	return m_originalSize;
 }
 
 AbsolutePosition GridPosition::getAbsolute()

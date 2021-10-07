@@ -90,6 +90,7 @@ private:
 	GRID_POSITION_TYPE m_positionType;
 	RelativePosition m_relativePosition;
 	AbsolutePosition m_absolutePosition;
+	AbsolutePosition m_originalSize;
 
 	void createGridSystem();
 
@@ -108,6 +109,7 @@ public:
 	GridPosition(float left, float right, float top, float bottom);
 	virtual ~GridPosition() = default;
 
+	AbsolutePosition getOriginalSize();
 	AbsolutePosition getAbsolute();
 	RelativePosition getRelative();
 
