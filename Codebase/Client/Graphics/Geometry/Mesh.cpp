@@ -85,3 +85,12 @@ void Mesh::updateBuffers()
 	m_vertexBuffer.updateBuffer();
 	m_materialsVertexBuffer.updateBuffer();
 }
+
+std::vector<float3> Mesh::getVertexPosition()
+{
+	for (auto &vert : m_vertexBuffer)
+	{
+		temp.push_back(vert.position);
+	}
+	return temp;
+}
