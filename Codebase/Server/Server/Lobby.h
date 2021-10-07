@@ -52,6 +52,7 @@ private:
 	void sendSnapShot();
 
 	std::vector<ExplosionData> explosionQueue;
+	std::vector<BombMovement> bombQueue;
 
 public:
 	//Constructor

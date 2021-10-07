@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Scene.h"
-#include <ThreadPool\ThreadPool.h>
+#include <ThreadPool.h>
+
+
 void Scene::reset()
 {
 }
@@ -15,9 +17,22 @@ Scene::Scene()
 	m_obj.setScale(0.001f);
 	m_obj.load("Dumbell.fbx");
 
-	m_player.move(float3(0.f, 0.f, 0.2f));
-	m_player.setScale(0.25f);
-	m_player.load("sphere.fbx");
+	//m_player.move(float3(0.f, 0.f, 0.2f));
+	//m_player.setScale(0.25f);
+	//m_player.load("sphere.fbx");
+
+	m_heldDynamite = nullptr;
+
+	m_physics.initiatePhysX();
+
+	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));	// Adding the ground
+
+	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
+	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
 
 	int size = 130;
 	float scale = 20.f;
@@ -46,4 +61,9 @@ Scene::Scene()
 	m_slicer.m_object.setScale(0.13f);
 	m_slicer.m_object.rotateX(-3.14f/2*1.3f);
 	m_slicer.m_object.rotateY(3.14f/4.f);
+}
+
+Scene::~Scene()
+{
+
 }

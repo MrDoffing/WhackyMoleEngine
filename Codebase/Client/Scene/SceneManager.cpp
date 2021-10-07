@@ -32,11 +32,45 @@ void SceneManager::update(double dt)
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setRotation(rotation);
 		//Rotate player with the camera
-		m_scene.m_player.setRotation(rotation);
+		//m_scene.m_player.setRotation(rotation);
+
+		// Create dynamite
+		if (IO::mousePressed(IO::MouseButton::RIGHT))
+		{
+			float3 dynamitePos = camera.getPosition() + camera.getForward()/2.f;
+			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			//m_scene.m_testDynamite.setPosition(dynamitePos);
+		} 
+		// Cook dynamite
+		else if (m_scene.m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
+		{
+			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+		}
+		// Throw dynamite
+		if (IO::mouseReleased(IO::MouseButton::RIGHT))
+		{
+			float3 forwardVec = camera.getForward();
+			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			m_scene.m_heldDynamite->addForce(forwardVec * 0.2f);
+			m_scene.m_heldDynamite->igniteFuse(3.0);
+			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
+
+
+			m_scene.m_heldDynamite = nullptr;
+		}
+		// Cancel throw
+		//else if (IO::mousePressed(IO::MouseButton::LEFT)) 
+		//{
+		//	m_scene.m_heldDynamite = nullptr;
+		//}
 
 
 		// Death laser
-		if (IO::mouseDown(IO::MouseButton::RIGHT))
+		/*if (IO::mouseDown(IO::MouseButton::RIGHT))
 		{
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
@@ -47,7 +81,7 @@ void SceneManager::update(double dt)
 				m_scene.m_mc.destroySphere(laserPos, radius);
 				laserPos += laserDir * 0.05f;
 			}
-		}
+		}*/
 		// Heat ray
 		if (IO::mouseDown(IO::MouseButton::LEFT))
 		{
@@ -95,14 +129,51 @@ void SceneManager::update(double dt)
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
 		m_scene.m_slicer.slice(m_scene.m_mc);
 
+	Profiler::start("Update physics");
+	m_scene.m_physics.update(dt);
+	Profiler::stop();
+
+	Explosion explosion;
+	auto it = m_scene.m_dynamites.begin();
+	while(it != m_scene.m_dynamites.end())
+	{
+		(*it)->update(dt);
+		if ((*it)->haveExploded(explosion))
+		{
+			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
+			it = m_scene.m_dynamites.erase(it);
+
+			float3 explosionDir;
+			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++) 
+			{
+				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
+				if (explosionDir.Length() <= explosion.blastRadius) {
+					explosionDir.Normalize();
+					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
+				}
+			}
+		}
+		else
+			++it;
+	}
+
 	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
 }
 
 void SceneManager::draw()
 {
+	m_scene.m_physics.draw();
+
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
-	m_scene.m_player.draw();
+	//m_scene.m_player.draw();
+
+	if (m_scene.m_heldDynamite != nullptr)
+		m_scene.m_heldDynamite->draw();
+	for (size_t i = 0; i < m_scene.m_dynamites.size(); i++)
+	{
+		m_scene.m_dynamites[i]->draw();
+	}
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{
