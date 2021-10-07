@@ -28,7 +28,7 @@ void SceneManager::update(double dt)
 
 		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
 			right * playerMovement.x * playerMovementSpeed;
-		displacement.y -= 5; // gravity
+		
 
 		static bool cameraMode = true;
 		if (IO::keyPressed(DirectX::Keyboard::G))
@@ -36,9 +36,25 @@ void SceneManager::update(double dt)
 
 		if (cameraMode)
 		{
-			m_scene.m_player.move(displacement * (float)dt, (float)dt);
+			// for jumping
+			static float verticalVector = 0;
 			if (playerMovement.y && m_scene.m_player.isOnGround())
-				m_scene.m_player.move(float3::Up * 4, (float)dt, m_scene.m_physics.getControllerFilter());
+			{
+				verticalVector = 4.f;
+			}
+			else if (m_scene.m_player.isOnGround())
+			{
+				verticalVector = 0.f;
+			}
+			else
+			{
+				float gravity = 9.82f;
+				verticalVector -= gravity * (float)dt;
+			}
+			displacement.y = verticalVector;
+			
+			// all movement
+			m_scene.m_player.move(displacement * (float)dt, (float)dt);
 			camera.setPosition(m_scene.m_player.getPosition());
 		}
 		else
