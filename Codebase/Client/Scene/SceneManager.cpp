@@ -16,16 +16,25 @@ void SceneManager::update(double dt)
 			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-		movement *= m_cameraMovementSpeed;
-		float3 displacement = camera.getRight() * movement.x + 
-			float3::Up * movement.y + 
-			camera.getForward() * movement.z;
-		displacement.y -= 1; // gravity
+		float3 playerMovement = float3(
+			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+			float(io->keyDown(DirectX::Keyboard::Space)),
+			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+		float3 forward = camera.getForward();
+		forward.y = 0;
+		forward.Normalize();
+		float3 right = camera.getRight();
+		const float playerMovementSpeed = 10.f;
 
-		ErrorLogger::logFloat3("disp: ", displacement);
-		m_scene.m_player.move(displacement, (float)dt, m_scene.m_physics.getControllerFilter());
+		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
+			right * playerMovement.x * playerMovementSpeed;
+		displacement.y -= 9; // gravity
 
+		m_scene.m_player.move(displacement * (float)dt, (float)dt);
+		if (playerMovement.y && m_scene.m_player.isOnGround())
+			m_scene.m_player.move(float3::Up * 10, (float)dt, m_scene.m_physics.getControllerFilter());
 		camera.setPosition(m_scene.m_player.getPosition());
+
 
 		//camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 		//camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
@@ -49,11 +58,11 @@ void SceneManager::update(double dt)
 		// Create dynamite
 		if (IO::mousePressed(IO::MouseButton::RIGHT))
 		{
-			float3 dynamitePos = camera.getPosition() + camera.getForward()/2.f;
+			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
-		} 
+		}
 		// Cook dynamite
 		else if (m_scene.m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
 		{
@@ -121,7 +130,7 @@ void SceneManager::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::K))
 		m_scene.m_slicer.m_interValue = 0;
 
-	
+
 	if (IO::keyPressed(DirectX::Keyboard::T))
 	{
 		int nrOfPlayers = 8;
