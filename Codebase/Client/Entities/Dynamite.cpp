@@ -69,7 +69,7 @@ void Dynamite::activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics)
 void Dynamite::addForce(float3 force)
 {
 	physx::PxVec3 physForce(force.x, force.y, force.z);
-	m_actor->addForce(physForce);
+	m_actor->addForce(physForce, physx::PxForceMode::eIMPULSE);
 }
 
 void Dynamite::setColor(float3 c)
