@@ -123,8 +123,8 @@ void Physics::addStaticActor()
 
 void Physics::generateTriangleMeshCollider(std::vector<float3>& vertexData, float3 position, float3 scale)
 {
-	//Set up data from inHouseMesh in a format PhysX can handle
-	const	physx::PxU32 numVertices = vertexData.size();
+	//Set up triangleMesh data
+	const	physx::PxU32 numVertices = (physx::PxU32)vertexData.size();
 	const	physx::PxU32 numTriangles = vertexData.size() / 3; 
 	std::vector<float3> positionVertices = vertexData;
 
