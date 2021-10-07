@@ -24,7 +24,10 @@ Scene::Scene()
 	m_heldDynamite = nullptr;
 
 	m_physics.initiatePhysX();
-	m_physics.addStaticActor();	// Adding ground
+
+	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));	// Adding the ground
+
+
 
 	int size = 130;
 	float scale = 20.f;

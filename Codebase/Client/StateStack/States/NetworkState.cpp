@@ -20,7 +20,11 @@ void NetworkState::init()
 	m_heldDynamite = nullptr;
 
 	m_physics.initiatePhysX();
-	m_physics.addStaticActor();
+	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));
+	m_physics.addStaticActor(float4(1.0f, 0.0f, 0.0f, 5.0f));
+	m_physics.addStaticActor(float4(-1.0f, 0.0f, 0.0f, 5.0f));
+	m_physics.addStaticActor(float4(0.0f, 0.0f, 1.0f, 5.0f));
+	m_physics.addStaticActor(float4(0.0f, 0.0f, -1.0f, 5.0f));
 	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
