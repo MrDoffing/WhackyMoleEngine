@@ -38,7 +38,7 @@ physx::PxPhysics* Physics::getPhysics()
 
 void Physics::update(double dt)
 {
-	m_scene->simulate(dt);
+	m_scene->simulate((physx::PxReal)dt);
 	m_scene->fetchResults(true);
 
 	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
@@ -125,12 +125,12 @@ void Physics::generateTriangleMeshCollider(std::vector<float3>& vertexData, floa
 {
 	//Set up triangleMesh data
 	const	physx::PxU32 numVertices = (physx::PxU32)vertexData.size();
-	const	physx::PxU32 numTriangles = vertexData.size() / 3; 
+	const	physx::PxU32 numTriangles = (physx::PxU32)(vertexData.size() / 3);
 	std::vector<float3> positionVertices = vertexData;
 
 	physx::PxVec3* vertices = new physx::PxVec3[numVertices];
 	physx::PxU32* indices = new physx::PxU32[numVertices];
-	for (int i = 0; i < numVertices; i++)
+	for (int i = 0; i < (int)numVertices; i++)
 	{
 		indices[i] = i;
 		vertices[i].x = positionVertices.at(i).x;

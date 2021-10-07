@@ -79,7 +79,7 @@ void Mesh::updateBuffers()
 
 std::vector<float3> Mesh::getVertexPosition()
 {
-	for (auto vert : m_vertexBuffer)
+	for (auto &vert : m_vertexBuffer)
 	{
 		temp.push_back(vert.position);
 	}
