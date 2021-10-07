@@ -226,7 +226,8 @@ void NetworkState::updateBombs(double dt)
 			for (unsigned int i = 0; i < m_dynamites.size(); i++)
 			{
 				explosionDir = m_dynamites[i]->getPosition() - explosion.position;
-				if (explosionDir.Length() <= explosion.blastRadius) {
+				if (explosionDir.Length() <= explosion.blastRadius)
+				{
 					explosionDir.Normalize();
 					m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
 				}
