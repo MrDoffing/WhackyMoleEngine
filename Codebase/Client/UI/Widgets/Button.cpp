@@ -167,8 +167,8 @@ D2D1_RECT_F Button::getPosition() const
 
 void Button::scale()
 {
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->update();
+	//this->m_gridPosition.scaleWidget(this->m_currentScale);
+	//this->update();
 }
 
 // For now we currently do not have readjustable UI,

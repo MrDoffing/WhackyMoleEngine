@@ -50,8 +50,8 @@ D2D1_RECT_F Text::getPosition() const
 
 void Text::scale()
 {
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->update();
+	//this->m_gridPosition.scaleWidget(this->m_currentScale);
+	//this->update();
 }
 
 // For now we currently do not have scalable UI,

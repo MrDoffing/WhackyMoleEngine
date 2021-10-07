@@ -13,6 +13,10 @@ private:
 	std::unique_ptr<TextFormat> m_dropDownBodyFormat;
 
 	std::unique_ptr<Image> m_doge;
+	std::unique_ptr<Image> m_test1;
+	std::unique_ptr<Image> m_test2;
+	std::unique_ptr<Image> m_test3;
+	std::unique_ptr<Image> m_test4;
 	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Checkbox> m_checkbox1;
 	std::unique_ptr<Checkbox> m_checkbox2;

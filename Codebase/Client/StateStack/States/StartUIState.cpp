@@ -22,7 +22,15 @@ void StartUIState::init()
 	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create image
-	m_doge = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
+	//m_doge = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
+	//Top left
+	m_test1 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 300.0f), L"Doge.png"));
+	//Top right
+	m_test2 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), L"Doge.png"));
+	//Bottom left
+	m_test3 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, 300.0f, GRID_Y::Y20), L"Doge.png"));
+	//Bottom right
+	m_test4 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, 300.0f, GRID_Y::Y20), L"Doge.png"));
 
 	// Create button
 	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
@@ -109,10 +117,14 @@ void StartUIState::drawUI()
 	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	m_backButton->render();
-	m_doge->render();
+	//m_doge->render();
 	//m_checkbox1->render();
 	//m_checkbox2->render();
+	m_test1->render();
+	m_test2->render();
+	m_test3->render();
+	m_test4->render();
+	m_backButton->render();
 	m_sliderExample->render();
 	//m_dropDownExample->render();
 	m_textX->render();

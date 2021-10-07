@@ -18,56 +18,84 @@ void GridPosition::createGridSystem()
 	}
 }
 
+float GridPosition::calculateWidth(AbsolutePosition position)
+{
+	float width = position.m_right - position.m_left;
+	if (width < 0) 
+	{
+		width = width * (-1.0f);
+	}
+	return width;
+}
+
+float GridPosition::calculateHeight(AbsolutePosition position)
+{
+	float height = position.m_bottom - position.m_top;
+	if (height < 0)
+	{
+		height = height * (-1.0f);
+	}
+	return height;
+}
+
 D2D1_RECT_F GridPosition::calculateRelativeGridSize()
 {
-	float left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
-	float right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
-	float top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
-	float bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
+	this->m_absolutePosition.m_left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
+	this->m_absolutePosition.m_right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
+	this->m_absolutePosition.m_top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
+	this->m_absolutePosition.m_bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
 
-	return D2D1::RectF(left, top, right, bottom);
+	this->m_absolutePosition.m_width = this->m_absolutePosition.m_right - this->m_absolutePosition.m_left;
+	this->m_absolutePosition.m_height = this->m_absolutePosition.m_bottom - this->m_absolutePosition.m_top;
+
+	return D2D1::RectF(this->m_absolutePosition.m_left, this->m_absolutePosition.m_top, this->m_absolutePosition.m_right, this->m_absolutePosition.m_bottom);
 }
 
 D2D1_RECT_F GridPosition::calculatePositionGridSize()
 {
-	float left = 0.0f;
-	float top = 0.0f;
-	float right = 0.0f;
-	float bottom = 0.0f;
 	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT) 
 	{
-		left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
-		top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
-		right = left + this->m_absolutePosition.m_right;
-		bottom = top + this->m_absolutePosition.m_bottom;
+		this->m_absolutePosition.m_left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
+		this->m_absolutePosition.m_top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
+		this->m_absolutePosition.m_right = this->m_absolutePosition.m_left + this->m_absolutePosition.m_width;
+		this->m_absolutePosition.m_bottom = this->m_absolutePosition.m_top + this->m_absolutePosition.m_height;
 	}
 	else if(this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT)
 	{
-		right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
-		top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
-		left = right - this->m_absolutePosition.m_left;
-		bottom = top + this->m_absolutePosition.m_bottom;
+		this->m_absolutePosition.m_right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
+		this->m_absolutePosition.m_top = m_gridSystemMapY.find(this->m_relativePosition.m_top)->second;
+		this->m_absolutePosition.m_left = this->m_absolutePosition.m_right - this->m_absolutePosition.m_width;
+		this->m_absolutePosition.m_bottom = this->m_absolutePosition.m_top + this->m_absolutePosition.m_height;
 	}
 	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT)
 	{
-		left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
-		bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
-		right = left + this->m_absolutePosition.m_right;
-		top = bottom - this->m_absolutePosition.m_top;
+		this->m_absolutePosition.m_left = m_gridSystemMapX.find(this->m_relativePosition.m_left)->second;
+		this->m_absolutePosition.m_bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
+		this->m_absolutePosition.m_right = this->m_absolutePosition.m_left + this->m_absolutePosition.m_width;
+		this->m_absolutePosition.m_top = this->m_absolutePosition.m_bottom - this->m_absolutePosition.m_height;
 	}
 	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT) 
 	{
-		right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
-		bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
-		left = right - this->m_absolutePosition.m_left;
-		top = bottom - this->m_absolutePosition.m_top;
+		this->m_absolutePosition.m_right = m_gridSystemMapX.find(this->m_relativePosition.m_right)->second;
+		this->m_absolutePosition.m_bottom = m_gridSystemMapY.find(this->m_relativePosition.m_bottom)->second;
+		this->m_absolutePosition.m_left = this->m_absolutePosition.m_right - this->m_absolutePosition.m_width;
+		this->m_absolutePosition.m_top = this->m_absolutePosition.m_bottom - this->m_absolutePosition.m_height;
 	}
 
-	return D2D1::RectF(left, top, right, bottom);
+	this->m_absolutePosition.m_width = this->m_absolutePosition.m_right - this->m_absolutePosition.m_left;
+	this->m_absolutePosition.m_height = this->m_absolutePosition.m_bottom - this->m_absolutePosition.m_top;
+
+	return D2D1::RectF(this->m_absolutePosition.m_left, this->m_absolutePosition.m_top, this->m_absolutePosition.m_right, this->m_absolutePosition.m_bottom);
 }
 
 D2D1_RECT_F GridPosition::calculateAbsoluteGridSize()
 {
+	this->m_originalSize.m_width = this->m_originalSize.m_right - this->m_originalSize.m_left;
+	this->m_originalSize.m_height = this->m_originalSize.m_bottom - this->m_originalSize.m_top;
+
+	this->m_absolutePosition.m_width = this->m_absolutePosition.m_right - this->m_absolutePosition.m_left;
+	this->m_absolutePosition.m_height = this->m_absolutePosition.m_bottom - this->m_absolutePosition.m_top;
+
 	return D2D1::RectF(this->m_absolutePosition.m_left, this->m_absolutePosition.m_top, this->m_absolutePosition.m_right, this->m_absolutePosition.m_bottom);
 }
 
@@ -133,6 +161,8 @@ GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 	this->m_absolutePosition.m_right = 0.0f;
 	this->m_absolutePosition.m_top = 0.0f;
 	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
 	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
@@ -165,6 +195,8 @@ GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 	this->m_absolutePosition.m_right = right;
 	this->m_absolutePosition.m_top = 0.0f;
 	this->m_absolutePosition.m_bottom = bottom;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
 	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
@@ -196,6 +228,8 @@ GridPosition::GridPosition(float left, GRID_X right, GRID_Y top, float bottom)
 	this->m_absolutePosition.m_right = 0.0f;
 	this->m_absolutePosition.m_top = 0.0f;
 	this->m_absolutePosition.m_bottom = bottom;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
 	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
@@ -227,6 +261,8 @@ GridPosition::GridPosition(GRID_X left, float right, float top, GRID_Y bottom)
 	this->m_absolutePosition.m_right = right;
 	this->m_absolutePosition.m_top = top;
 	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
 	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
@@ -258,6 +294,8 @@ GridPosition::GridPosition(float left, GRID_X right, float top, GRID_Y bottom)
 	this->m_absolutePosition.m_right = 0.0f;
 	this->m_absolutePosition.m_top = top;
 	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
 	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
@@ -272,6 +310,7 @@ GridPosition::GridPosition(float left, float right, float top, float bottom)
 	//Define everything related to the grid system
 	this->m_gridMode = GRID_MODE::ABSOLUTE_GRID;
 	this->m_gridBlockAmount = BLOCK_AMOUNT;
+	this->m_positionType = GRID_POSITION_TYPE::CENTER;
 
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
@@ -289,6 +328,8 @@ GridPosition::GridPosition(float left, float right, float top, float bottom)
 	this->m_absolutePosition.m_right = right;
 	this->m_absolutePosition.m_top = top;
 	this->m_absolutePosition.m_bottom = bottom;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
 	this->m_originalSize = this->m_absolutePosition;
 
 	// Create grid system
@@ -297,23 +338,24 @@ GridPosition::GridPosition(float left, float right, float top, float bottom)
 
 void GridPosition::scaleWidget(float percentage)
 {
-	float left = m_originalSize.m_left;
-	float right = m_originalSize.m_right;
-	float top = m_originalSize.m_top;
-	float bottom = m_originalSize.m_bottom;
+	float left = m_absolutePosition.m_left;
+	float right = m_absolutePosition.m_right;
+	float top = m_absolutePosition.m_top;
+	float bottom = m_absolutePosition.m_bottom;
+
 	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT)
 	{
-		right = right * percentage;
-		bottom = bottom * percentage;
+		right = left + this->m_originalSize.m_width * percentage;
+		bottom = top + this->m_originalSize.m_height * percentage;
 	}
 	else if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT)
 	{
-		bottom = bottom * percentage;
+		bottom = top + this->m_originalSize.m_height * percentage;
 		left = left * percentage;
 	}
 	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT)
 	{
-		right = right * percentage;
+		right = left + this->m_originalSize.m_width * percentage;
 		top = top * percentage;
 	}
 	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
@@ -321,13 +363,13 @@ void GridPosition::scaleWidget(float percentage)
 		top = top * percentage;
 		left = left * percentage;
 	}
-	else if (this->m_positionType == GRID_POSITION_TYPE::CENTER)
+	else if (this->m_positionType == GRID_POSITION_TYPE::CENTER || this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		float multiplier = percentage * 0.5f;
 		left = left * multiplier;
-		right = right * multiplier;
+		right = left + this->m_originalSize.m_width * percentage;
 		top = top * multiplier;
-		bottom = bottom * multiplier;
+		bottom = top + this->m_originalSize.m_height * percentage;
 	}
 	this->m_absolutePosition.m_left = left;
 	this->m_absolutePosition.m_right = right;
@@ -356,6 +398,8 @@ void GridPosition::updateSize(float left, float right, float top, float bottom)
 	this->m_absolutePosition.m_right = right;
 	this->m_absolutePosition.m_top = top;
 	this->m_absolutePosition.m_bottom = bottom;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
 }
 
 // Function used to fetch the position of an object
