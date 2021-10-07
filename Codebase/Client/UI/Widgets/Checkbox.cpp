@@ -177,13 +177,13 @@ D2D1_RECT_F Checkbox::getPosition() const
 
 void Checkbox::scale()
 {
-	this->m_gridPosition.updateSize(
-		this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
-		this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
-		this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
-		this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
-	);
-	this->update();
+	//this->m_gridPosition.updateSize(
+	//	this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
+	//	this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
+	//);
+	//this->update();
 }
 
 // Updates the checkbox based on the provided grid information
