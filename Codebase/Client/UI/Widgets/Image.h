@@ -25,6 +25,7 @@ public:
 	Image(GridPosition position, std::wstring imageFile) noexcept;
 	virtual ~Image() = default;
 
+	void scale() override;
 	void update() override;
 	void render() override;
 };

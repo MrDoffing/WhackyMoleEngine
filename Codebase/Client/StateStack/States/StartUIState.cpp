@@ -22,7 +22,7 @@ void StartUIState::init()
 	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create image
-	m_doge = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), L"Doge.png"));
+	m_doge = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
 
 	// Create button
 	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
@@ -32,10 +32,10 @@ void StartUIState::init()
 	m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
 
 	// Create slider
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"SLIDER", 50.0f, 150.0f, 150.0f));
+	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f));
 	
 	// Create dropDown
-	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(GridPosition(GRID_X::X5, GRID_X::X10, GRID_Y::Y12, GRID_Y::Y13), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
+	m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
 	m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
 	m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
 	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
@@ -63,7 +63,9 @@ void StartUIState::update(double dt)
 	{
 		// Player released the slider and made a decision
 		// fetch slider value and send event
-		// m_sliderExample->getSliderValue();
+		DelegateUIScaleEvent event;
+		event.percentage = ((float)m_sliderExample->getSliderValue()/100.0f);
+		event.dispatch();
 	}
 
 	if (m_dropDownExample->checkMouseClick())
