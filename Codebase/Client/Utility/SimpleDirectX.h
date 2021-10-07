@@ -108,10 +108,13 @@ bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XM
 
 /* Compile vertex shader from file */
 HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, std::string filename, std::string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob);
+HRESULT CreateVertexShader_CSO(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, std::string filename, Microsoft::WRL::ComPtr<ID3DBlob>& blob);
 /* Compile geometry shader from file */
 HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, std::string filename, std::string entryPoint);
+HRESULT CreateGeometryShader_CSO(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, std::string filename);
 /* Compile fragment shader from file */
 HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, std::string filename, std::string entryPoint);
+HRESULT CreateFragmentShader_CSO(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, std::string filename);
 
 /*
 * Class manages vector defined by template class. Class also handles the vertex buffer resource.

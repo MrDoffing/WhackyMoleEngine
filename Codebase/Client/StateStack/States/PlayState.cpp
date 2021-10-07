@@ -11,7 +11,7 @@ PlayState::PlayState() : StateItem("PlayState")
 void PlayState::init()
 {
 	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
-	m_testButton = std::unique_ptr<Button>(new Button(D2D1::RectF(100.0f, 550.0f, 300.0f, 600.0f), m_textFormat->GetFormat(), L"Back", 10.0f));
+	m_testButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"Back", 10.0f));
 }
 
 void PlayState::update(double dt)

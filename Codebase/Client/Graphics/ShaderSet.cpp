@@ -3,42 +3,61 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
-ResourceRepository<VertexShader> ShaderSet::m_repository_vertexShaders = ResourceRepository<VertexShader>(SHADERPATH);
-ResourceRepository<GeometryShader> ShaderSet::m_repository_geometryShaders = ResourceRepository<GeometryShader>(SHADERPATH);
-ResourceRepository<PixelShader> ShaderSet::m_repository_pixelShaders = ResourceRepository<PixelShader>(SHADERPATH);
+ResourceRepository<VertexLoaderHLSL> ShaderSet::m_repository_vertexShaders_hlsl = ResourceRepository<VertexLoaderHLSL>(SHADERPATH_HLSL);
+ResourceRepository<GeometryLoaderHLSL> ShaderSet::m_repository_geometryShaders_hlsl = ResourceRepository<GeometryLoaderHLSL>(SHADERPATH_HLSL);
+ResourceRepository<PixelLoaderHLSL> ShaderSet::m_repository_pixelShaders_hlsl = ResourceRepository<PixelLoaderHLSL>(SHADERPATH_HLSL);
+
+ResourceRepository<VertexLoaderCSO> ShaderSet::m_repository_vertexShaders_cso = ResourceRepository<VertexLoaderCSO>(SHADERPATH_CSO);
+ResourceRepository<GeometryLoaderCSO> ShaderSet::m_repository_geometryShaders_cso = ResourceRepository<GeometryLoaderCSO>(SHADERPATH_CSO);
+ResourceRepository<PixelLoaderCSO> ShaderSet::m_repository_pixelShaders_cso = ResourceRepository<PixelLoaderCSO>(SHADERPATH_CSO);
 
 bool ShaderSet::isLoaded() const { return m_loaded; }
 
 bool ShaderSet::createShaders(std::string vertexName, std::string geometryName, std::string fragmentName,
 	D3D11_INPUT_ELEMENT_DESC* inputDesc, int inputDescCount)
 {
+	bool failed = false;
+
+	// remove ending as they cannot be specified yet
+	vertexName = SimpleFilesystem::cutEnding(vertexName);
+	geometryName = SimpleFilesystem::cutEnding(geometryName);
+	fragmentName = SimpleFilesystem::cutEnding(fragmentName);
+
 	// create vertex
-	m_vertexReference = m_repository_vertexShaders.get(vertexName);
+	m_vertexReference = getVertexResource(vertexName);
 	if (m_vertexReference.get() == nullptr)
-		return false;
-	// create input layout
-	m_inputDescriptions.resize(inputDescCount);
-	memcpy(m_inputDescriptions.data(), inputDesc, sizeof(D3D11_INPUT_ELEMENT_DESC) * inputDescCount);
-	if (!createInputLayout(m_inputDescriptions, m_vertexReference))
-		return false;
+		failed = true;
+	else 
+	{
+		// create input layout
+		m_inputDescriptions.resize(inputDescCount);
+		memcpy(m_inputDescriptions.data(), inputDesc, sizeof(D3D11_INPUT_ELEMENT_DESC) * inputDescCount);
+		if (!createInputLayout(m_inputDescriptions, m_vertexReference))
+			failed = true;
+	}
 
 	// create geometry
-	if (geometryName != "") 
+	if (geometryName != "")
 	{
-		m_geometryReference = m_repository_geometryShaders.get(geometryName);
+		m_geometryReference = getGeometryResource(geometryName);
 		if (m_geometryReference.get() == nullptr)
-			return false;
+			failed = true;
 	}
 	// create pixel
-	if (fragmentName != "") 
+	if (fragmentName != "")
 	{
-		m_pixelReference = m_repository_pixelShaders.get(fragmentName);
+		m_pixelReference = getPixelResource(fragmentName);
 		if (m_pixelReference.get() == nullptr)
-			return false;
+			failed = true;
 	}
 
-	m_loaded = true;
-	return true;
+	if (failed)
+		return false;
+	else 
+	{
+		m_loaded = true; // loaded succesfully
+		return true;
+	}
 }
 
 void ShaderSet::bindShadersAndLayout()
@@ -68,7 +87,31 @@ void ShaderSet::clearShaderBindings()
 	deviceContext->PSSetShader(nullptr, nullptr, 0);
 }
 
-bool ShaderSet::createInputLayout(std::vector<D3D11_INPUT_ELEMENT_DESC>& descriptions, std::shared_ptr<VertexShader>& vertexReference)
+std::shared_ptr<VertexShaderResource> ShaderSet::getVertexResource(std::string shaderName)
+{
+	if (READCSO)
+		return m_repository_vertexShaders_cso.get(APPENDENDING_CSO(shaderName));
+	else
+		return m_repository_vertexShaders_hlsl.get(APPENDENDING_HLSL(shaderName));
+}
+
+std::shared_ptr<GeometryShaderResource> ShaderSet::getGeometryResource(std::string shaderName)
+{
+	if (READCSO)
+		return m_repository_geometryShaders_cso.get(APPENDENDING_CSO(shaderName));
+	else
+		return m_repository_geometryShaders_hlsl.get(APPENDENDING_HLSL(shaderName));
+}
+
+std::shared_ptr<PixelShaderResource> ShaderSet::getPixelResource(std::string shaderName)
+{
+	if (READCSO)
+		return m_repository_pixelShaders_cso.get(APPENDENDING_CSO(shaderName));
+	else
+		return m_repository_pixelShaders_hlsl.get(APPENDENDING_HLSL(shaderName));
+}
+
+bool ShaderSet::createInputLayout(std::vector<D3D11_INPUT_ELEMENT_DESC>& descriptions, std::shared_ptr<VertexShaderResource>& vertexReference)
 {
 	if (vertexReference.get() == nullptr)
 		return false;
@@ -90,10 +133,10 @@ bool ShaderSet::createInputLayout(std::vector<D3D11_INPUT_ELEMENT_DESC>& descrip
 
 bool ShaderSet::updateResources(double dt)
 {
-	if (m_loaded && m_vertexReference.get()) 
+	if (m_loaded && m_vertexReference.get())
 	{
 		// check inputlayout age
-		if (m_layoutTime < m_vertexReference->getAge()) 
+		if (m_layoutTime < m_vertexReference->getAge())
 		{
 			// update layout
 			createInputLayout(m_inputDescriptions, m_vertexReference);
@@ -106,9 +149,16 @@ bool ShaderSet::updateResources(double dt)
 bool ShaderSet::updateRepositories(double dt)
 {
 	bool anyUpdates = false;
-	anyUpdates |= m_repository_vertexShaders.update(dt);
-	anyUpdates |= m_repository_geometryShaders.update(dt);
-	anyUpdates |= m_repository_pixelShaders.update(dt);
+	anyUpdates |= m_repository_vertexShaders_hlsl.update(dt);
+	anyUpdates |= m_repository_geometryShaders_hlsl.update(dt);
+	anyUpdates |= m_repository_pixelShaders_hlsl.update(dt);
+
+	/* CSO files should not be possible to hotreload */
+	/* Uncomment code if hotreloading CSO files is desired */
+	//anyUpdates |= m_repository_vertexShaders_cso.update(dt);
+	//anyUpdates |= m_repository_geometryShaders_cso.update(dt);
+	//anyUpdates |= m_repository_pixelShaders_cso.update(dt);
+
 	return anyUpdates;
 }
 
