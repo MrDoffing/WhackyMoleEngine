@@ -6,8 +6,8 @@
 #include "DrawableMesh.h"
 #include "Dynamite.h"
 #include "Light.h"
-#include "../PlayerClient/PlayerClient.h"
-#include "../Physics/Physics.h"
+#include "PlayerClient.h"
+#include "Physics.h"
 
 class Scene
 {
@@ -15,7 +15,6 @@ public:
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
-	DrawableMesh m_groundMarker;
 
 	Physics m_physics;
 

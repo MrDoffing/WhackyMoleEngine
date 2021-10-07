@@ -93,10 +93,11 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 	return true;
 }
 
-Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
+Image::Image(GridPosition position, std::wstring imageFile) noexcept
 {
 	std::wstring filePath = getImageFilePath(imageFile);
-	this->m_position = position;
+	this->m_gridPosition = position;
+	this->m_position = this->m_gridPosition.getPosition();
 
 	if (this->createBitMapFactory()) 
 	{
@@ -109,11 +110,10 @@ Image::Image(D2D1_RECT_F position, std::wstring imageFile) noexcept
 	}
 }
 
-// For now we currently do not have scalable UI,
-// This will be fixed at a later stage and will happen in this function.
+// Updates the image based on the provided grid information
 void Image::update()
 {
-
+	this->m_position = this->m_gridPosition.getPosition();
 }
 
 void Image::render()

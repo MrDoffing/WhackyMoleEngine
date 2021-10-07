@@ -16,7 +16,7 @@ Physics::~Physics()
 		a->release();
 	}
 
-	CpuDispatcher->release();
+	m_cpuDispatcher->release();
 	m_scene->release();
 	m_cooking->release();
 	m_physicsBase->release();
@@ -60,19 +60,28 @@ void Physics::initiatePhysX()
 	//Foundation
 	m_foundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_defaultAllocatorCallback, m_defaultErrorCallback);
 	if (!m_foundation)
+	{
 		ErrorLogger::log("PxCreateFoundation failed!");
-
+		return;
+	}
+	
 	//Physics
 	physx::PxTolerancesScale scale;
 	scale.length = 100;        // typical length of an object
 	scale.speed = 981;         // typical speed of an object, gravity*1s is a reasonable choice
 	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale);
 	if (!m_physicsBase)
+	{
 		ErrorLogger::log("PxCreatePhysics failed!");
-
+		return;
+	}
+	
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
 	if (!m_cooking)
+	{
 		ErrorLogger::log("PxCreateCooking failed!");
+		return;
+	}
 
 	//maybe need to fix?
 	//if (!PxInitExtensions(*physicsBase, mPvd))
@@ -81,8 +90,8 @@ void Physics::initiatePhysX()
 	//Scene
 	physx::PxSceneDesc sceneDesc(m_physicsBase->getTolerancesScale());
 	sceneDesc.gravity = physx::PxVec3(0.0f, -9.81f, 0.0f);
-	CpuDispatcher = physx::PxDefaultCpuDispatcherCreate(std::thread::hardware_concurrency()); //Hur många trådar?
-	sceneDesc.cpuDispatcher = CpuDispatcher;
+	m_cpuDispatcher = physx::PxDefaultCpuDispatcherCreate(std::thread::hardware_concurrency()); //Hur mï¿½nga trï¿½dar?
+	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
 	
@@ -109,16 +118,16 @@ void Physics::addDynamicActor(float3 position)
 	dynamicActors.back()->attachShape(*sphereGeo);
 	physx::PxRigidBodyExt::updateMassAndInertia(*dynamicActors.back(), 10.0f);
 	m_scene->addActor(*dynamicActors.back());
+
 }
 
-void Physics::addStaticActor()
+void Physics::addStaticActor(float4 plane)
 {
 	physx::PxRigidStatic* actor;
 	staticActors.push_back(actor);
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(0, 1, 0, 0), *tempMat);
+	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(plane.x, plane.y, plane.z, plane.w), *tempMat);
 	m_scene->addActor(*staticActors.back());
-	
 }
 
 void Physics::generateTriangleMeshCollider(std::vector<float3>& vertexData, float3 position, float3 scale)

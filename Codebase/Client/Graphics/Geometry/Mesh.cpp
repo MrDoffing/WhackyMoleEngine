@@ -71,6 +71,15 @@ void Mesh::fillPipelineInstance(PipelineInstance& instance)
 	instance.setVertexDrawCall((UINT)m_vertexBuffer.size());
 }
 
+void Mesh::fillPipelineInstance(PipelineInstancingInstance& instance)
+{
+	instance.m_vbufferResources.clear();
+	instance.setVertexBuffer(0, m_vertexBuffer);
+	instance.setVertexBuffer(1, m_materialsVertexBuffer);
+	instance.m_vertexCountPerInstance = (UINT)m_vertexBuffer.size();
+	instance.m_startVertexLocation = 0;
+}
+
 void Mesh::updateBuffers()
 {
 	m_vertexBuffer.updateBuffer();

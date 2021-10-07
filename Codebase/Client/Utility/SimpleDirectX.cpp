@@ -132,7 +132,7 @@ HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, s
 {
 	ID3D11Device* device = GetDevice();
 
-	std::wstring twstr = toWideString(filename); 
+	std::wstring twstr = toWideString(filename);
 	LPCWSTR wstr = twstr.c_str(); // must store wstring before converting it to lpcswtr!
 
 	ID3DBlob* pVS = nullptr;
@@ -173,6 +173,21 @@ HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, s
 	return result;
 }
 
+HRESULT CreateVertexShader_CSO(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, std::string filename, Microsoft::WRL::ComPtr<ID3DBlob>& blob)
+{
+	std::wstring wstr = toWideString(filename);
+	LPCWSTR lpcwstr = wstr.c_str();
+	HRESULT blobHR = D3DReadFileToBlob(lpcwstr, blob.ReleaseAndGetAddressOf());
+	if (FAILED(blobHR)) {
+		ErrorLogger::logError("(SimpleDirectX::CreateVertexShader_CSO) Failed reading vertex shader file: " + filename, blobHR);
+		return blobHR;
+	}
+	HRESULT hr = GetDevice()->CreateVertexShader(blob->GetBufferPointer(), blob->GetBufferSize(), nullptr, shader.ReleaseAndGetAddressOf());
+	if (FAILED(hr))
+		ErrorLogger::logError("(SimpleDirectX::CreateVertexShader_CSO) Failed creating vertex shader from bytecode: " + filename, hr);
+	return hr;
+}
+
 HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, std::string filename, std::string entryPoint)
 {
 	ID3D11Device* device = Graphics::getDevice();
@@ -210,6 +225,22 @@ HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shade
 
 	pGS->Release();
 	return result;
+}
+
+HRESULT CreateGeometryShader_CSO(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shader, std::string filename)
+{
+	std::wstring wstr = toWideString(filename);
+	LPCWSTR lpcwstr = wstr.c_str();
+	Microsoft::WRL::ComPtr<ID3DBlob> blob;
+	HRESULT blobHR = D3DReadFileToBlob(lpcwstr, blob.GetAddressOf());
+	if (FAILED(blobHR)) {
+		ErrorLogger::logError("(SimpleDirectX::CreateGeometryShader_CSO) Failed reading geometry shader file: " + filename, blobHR);
+		return blobHR;
+	}
+	HRESULT hr = GetDevice()->CreateGeometryShader(blob->GetBufferPointer(), blob->GetBufferSize(), nullptr, shader.ReleaseAndGetAddressOf());
+	if (FAILED(hr))
+		ErrorLogger::logError("(SimpleDirectX::CreateGeometryShader_CSO) Failed creating geometry shader from bytecode: " + filename, hr);
+	return hr;
 }
 
 HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, std::string filename, std::string entryPoint)
@@ -261,15 +292,31 @@ HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, 
 	return result;
 }
 
+HRESULT CreateFragmentShader_CSO(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, std::string filename)
+{
+	std::wstring wstr = toWideString(filename);
+	LPCWSTR lpcwstr = wstr.c_str();
+	Microsoft::WRL::ComPtr<ID3DBlob> blob;
+	HRESULT blobHR = D3DReadFileToBlob(lpcwstr, blob.GetAddressOf());
+	if (FAILED(blobHR)) {
+		ErrorLogger::logError("(SimpleDirectX::CreateFragmentShader_CSO) Failed reading pixel shader file: " + filename, blobHR);
+		return blobHR;
+	}
+	HRESULT hr = GetDevice()->CreatePixelShader(blob->GetBufferPointer(), blob->GetBufferSize(), nullptr, shader.ReleaseAndGetAddressOf());
+	if (FAILED(hr))
+		ErrorLogger::logError("(SimpleDirectX::CreateFragmentShader_CSO) Failed creating pixel shader from bytecode: " + filename, hr);
+	return hr;
+}
+
 bool IndexBuffer::createBuffer()
 {
-	size_t size = std::vector<UINT>::size();
-	m_bufferElementCount = size;
+	size_t capacity = std::vector<UINT>::capacity();
+	m_bufferElementCapacity = capacity;
 
 	Microsoft::WRL::ComPtr<ID3D11Buffer>::Reset();
-	if (size > 0)
+	if (capacity > 0)
 	{
-		return CreateIndexBuffer(*this, m_buffUsage, std::vector<UINT>::data(), size);
+		return CreateIndexBuffer(*this, m_buffUsage, std::vector<UINT>::data(), capacity);
 	}
 	return true;
 }
@@ -280,9 +327,9 @@ bool IndexBuffer::init(D3D11_USAGE usage)
 	return createBuffer();
 }
 
-size_t IndexBuffer::getBufferElementCount() const
+size_t IndexBuffer::getBufferElementCapacity() const
 {
-	return m_bufferElementCount;
+	return m_bufferElementCapacity;
 }
 
 DXGI_FORMAT IndexBuffer::getFormat() const
@@ -292,18 +339,17 @@ DXGI_FORMAT IndexBuffer::getFormat() const
 
 void IndexBuffer::updateBuffer()
 {
-	if (m_buffUsage == D3D11_USAGE_IMMUTABLE)
-		createBuffer();
-	else
+	if (m_buffUsage == D3D11_USAGE_IMMUTABLE ||
+		Microsoft::WRL::ComPtr<ID3D11Buffer>::Get() == nullptr ||
+		std::vector<UINT>::capacity() != m_bufferElementCapacity)
 	{
-		if (std::vector<UINT>::size() != m_bufferElementCount)
-			createBuffer();
-		else if (m_bufferElementCount != 0)
-		{
-			s_DCMutex.lock();
-			GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<UINT>::data(), 0, 0);
-			s_DCMutex.unlock();
-		}
+		createBuffer();
+	}
+	else if (m_bufferElementCapacity != 0)
+	{
+		s_DCMutex.lock();
+		GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<UINT>::data(), 0, 0);
+		s_DCMutex.unlock();
 	}
 }
 

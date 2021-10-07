@@ -5,13 +5,13 @@ class Physics
 {
 private:
 	//PhysX bas test
-	physx::PxFoundation* m_foundation = NULL;
-	physx::PxPhysics* m_physicsBase = NULL;
-	physx::PxCooking* m_cooking = NULL;
-	physx::PxScene* m_scene = NULL;
+	physx::PxFoundation* m_foundation = nullptr;
+	physx::PxPhysics* m_physicsBase = nullptr;
+	physx::PxCooking* m_cooking = nullptr;
+	physx::PxScene* m_scene = nullptr;
 	physx::PxDefaultErrorCallback m_defaultErrorCallback;
 	physx::PxDefaultAllocator m_defaultAllocatorCallback;
-	physx::PxDefaultCpuDispatcher* CpuDispatcher = NULL;
+	physx::PxDefaultCpuDispatcher* m_cpuDispatcher = nullptr;
 
 	std::vector<physx::PxRigidDynamic*> dynamicActors; 
 	std::vector<physx::PxRigidStatic*> staticActors;
@@ -29,7 +29,6 @@ public:
 
 	void initiatePhysX();
 	void addDynamicActor(float3 position);
-	void addStaticActor();
+	void addStaticActor(float4 plane);
 	void generateTriangleMeshCollider(std::vector<float3> &vertexData, float3 position, float3 scale);
-	
 };

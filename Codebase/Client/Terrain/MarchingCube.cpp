@@ -19,7 +19,7 @@ TERRAINDATATYPE MarchingCube::getTerrainPixel(int x, int y, int z) const
 	if (0 <= index && index < totalTotal)
 		return s_terrainData[index];
 	else
-		return (TERRAINDATATYPE)100;
+		return (TERRAINDATATYPE)255;
 }
 
 // Not sure if works since hanlder update. maybe

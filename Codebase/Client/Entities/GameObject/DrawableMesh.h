@@ -5,6 +5,7 @@
 class DrawableMesh : public DrawableObject 
 {
 private:
+	std::string m_fbxName = "";
 	std::shared_ptr<Mesh> m_mesh;
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	ConstantBuffer<float4> m_cbuffer_color;

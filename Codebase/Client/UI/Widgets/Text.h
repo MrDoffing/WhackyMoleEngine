@@ -13,11 +13,12 @@ private:
 	Color m_color;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 public:
-	Text(D2D1_RECT_F textPosition, IDWriteTextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
+	Text(GridPosition position, IDWriteTextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);
 	void changePosition(D2D1_RECT_F position);
+	void changePosition(GridPosition position);
 	void changeColor(UINT32 hexColor, float opacity);
 	void changeFormat(IDWriteTextFormat* format);
 

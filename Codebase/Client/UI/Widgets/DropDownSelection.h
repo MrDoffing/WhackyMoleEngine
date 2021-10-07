@@ -14,7 +14,7 @@ private:
 	bool m_renderDropDown;
 public:
 	DropDownSelection(
-		D2D1_RECT_F DropDownPosition, 
+		GridPosition position,
 		IDWriteTextFormat* descriptiveFormat, 
 		IDWriteTextFormat* dropDownFormat, 
 		std::wstring description, 

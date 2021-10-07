@@ -9,7 +9,18 @@ class NetworkState : public StateItem
 private:
 	double m_timeTotal = 0;
 	Light m_light;
-	Light m_light2;
+
+	//Physics balls
+	//DrawableMesh m_groundMarker;
+	Physics m_physics;
+	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
+	struct explodingLight 
+	{
+		Light m_expLight;
+		double m_expTimer = 0.1;
+	};
+	std::vector<explodingLight> m_explodingLights;
+
 
 	// UI examples to showcase how they work
 	std::unique_ptr<TextFormat> m_textFormat;
@@ -21,6 +32,7 @@ private:
 
 	//Marching cube structure
 	MarchingCubeHandler m_mc;
+	bool m_mcUpdated = false;
 	bool m_cheeseInitialised = false;
 	
 	bool m_netWorking = true;
@@ -37,5 +49,6 @@ public:
 	void restart() override;
 
 	void updateEnemies(double dt);
+	void updateBombs(double dt);
 	void updateMC();
 };
