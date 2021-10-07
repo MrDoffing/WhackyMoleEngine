@@ -375,6 +375,8 @@ void GridPosition::scaleWidget(float percentage)
 	this->m_absolutePosition.m_right = right;
 	this->m_absolutePosition.m_top = top;
 	this->m_absolutePosition.m_bottom = bottom;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
 }
 
 AbsolutePosition GridPosition::getOriginalSize()
