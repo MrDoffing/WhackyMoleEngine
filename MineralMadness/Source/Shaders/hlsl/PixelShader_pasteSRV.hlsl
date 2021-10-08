@@ -1,12 +1,13 @@
-cbuffer ClientSize : register(b0) {
-	float4 cb_size;
+struct v2p
+{
+    float4 hPos : SV_POSITION;
+    float2 uv : TEXCOORD;
 };
 
 Texture2D tex : register(t0);
 SamplerState smp;
 
-float4 main(float4 hpos : SV_POSITION) : SV_TARGET
+float4 main(v2p ip) : SV_TARGET
 {
-	float2 uv = hpos.xy / cb_size.xy;
-	return tex.Sample(smp, uv).rgba;
+    return tex.Sample(smp, ip.uv).rgba;
 }

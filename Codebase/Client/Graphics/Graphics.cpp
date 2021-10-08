@@ -158,7 +158,7 @@ void Graphics::bindBackAndDepthBuffer()
 void Graphics::updateResources(double dt)
 {
 	// update shaders
-	if(ShaderSet::updateRepositories(dt))
+	if (ShaderSet::updateRepositories(dt))
 		m_updatePipelineStates = true;
 	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
 		if (m_shaderCollection->updateResources(dt))
@@ -393,6 +393,7 @@ void Graphics::imgui_properties_settings()
 			ImGui::TreePop();
 		}
 		ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
+		ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
 		ImGui::Text(("Lights: " + std::to_string(m_lights.size())).c_str());
 		for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
 		{
@@ -675,8 +676,16 @@ Graphics::~Graphics()
 	freeImGui();
 }
 
-void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv)
+void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
 {
+	m_debugDrawSRVs.add(srv, topLeftUV, bottomRightUV);
+}
+
+void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
+{
+	if (srv.Get() == nullptr)
+		return; // empty view
+
 	// Bind Back buffer (exclude depth buffer)
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), NULL);
 	// Bind default viewport
@@ -696,8 +705,9 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind constant buffer (screen size)
-
-	m_cbuffer_screenSize.bindPS(0);
+	m_cbuffer_screenCoords.set(float4(topLeftUV.x, topLeftUV.y, bottomRightUV.x, bottomRightUV.y));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
 
 	// Bind SRV
 	m_deviceContext->PSSetShaderResources(0, 1, srv.GetAddressOf());
@@ -709,13 +719,6 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 
 void Graphics::createShaders()
 {
-	D3D11_INPUT_ELEMENT_DESC inputLayout_float2 = {
-		"POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 };
-	m_shaderCollection[PipelineStateIdentifier::State_Test].createShaders(
-		"VertexShader_quad.hlsl", "", "PixelShader_Test.hlsl", &inputLayout_float2,
-		1);
-
-
 	// MarchingCubes Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_MarchingCubes[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -762,6 +765,15 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_LineBatch].createShaders(
 		"VertexShader_lines.hlsl", "", "PixelShader_lines.hlsl", inputLayout_lines,
 		2);
+
+	// Paste SRV
+	D3D11_INPUT_ELEMENT_DESC inputLayout_pasteSRV[] = {
+		{ "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+	m_shaderCollection[PipelineStateIdentifier::State_PasteSRV].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", inputLayout_pasteSRV,
+		2);
 }
 
 void Graphics::updatePipelineStates()
@@ -775,30 +787,6 @@ void Graphics::updatePipelineStates()
 
 	PipelineStateIdentifier id;
 	PipelineState* state = nullptr;
-
-	// Test State
-	id = PipelineStateIdentifier::State_Test;
-	state = &m_pipelineStates[id];
-	{
-		// Render View
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
-		// Depth View
-		state->setDepthStencilView(m_depthBufferDSV);
-		// Viewport
-		state->setViewport(m_viewport);
-		// States
-		state->m_blendStateResource.blendState = m_commonStates->Opaque();
-		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
-		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
-		// Shader
-		state->setShader(m_shaderCollection[id]);
-		// Topology
-		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	}
 
 	// MarchingCube State
 	id = PipelineStateIdentifier::State_MarchingCubes;
@@ -899,6 +887,26 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
+
+	// Paste SRV State
+	id = PipelineStateIdentifier::State_PasteSRV;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_backbufferRTV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_commonStates->DepthNone();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		// ...
+	}
 }
 
 void Graphics::clearPipelineStates()
@@ -961,6 +969,16 @@ void Graphics::pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanc
 	{
 		instance->m_bound = true;
 		m_pipelineInstances[RenderingSection::PostDeferredRendering].push_back(instance);
+	}
+}
+
+void Graphics::pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstanceBase> instance)
+{
+	instance->m_draw = true;
+	if (!instance->m_bound)
+	{
+		instance->m_bound = true;
+		m_pipelineInstances[RenderingSection::LateRendering].push_back(instance);
 	}
 }
 
@@ -1070,6 +1088,7 @@ void Graphics::drawPipelineStates()
 	Profiler::start("DebugDrawList (Lines)");
 	m_debugDrawLineBatch.draw();
 	Profiler::stop();
+	m_debugDrawSRVs.draw();
 
 	// Remove instances not set to be drawn
 	Profiler::start("Remove Instances");
@@ -1116,6 +1135,10 @@ void Graphics::drawPipelineStates()
 		Profiler::start("Draw Post");
 		drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
 		Profiler::stop();
+		// Bind and Call (Late)
+		Profiler::start("Draw late");
+		drawPipelineInstances(m_pipelineInstances[RenderingSection::LateRendering]);
+		Profiler::stop();
 
 		/* --- POST PROCESSING --- */
 		// ...
@@ -1125,26 +1148,28 @@ void Graphics::drawPipelineStates()
 void Graphics::createResources()
 {
 	// Shaders
-	D3D11_INPUT_ELEMENT_DESC inputLayout_float2 = {
-			"POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 };
+	D3D11_INPUT_ELEMENT_DESC inputLayout_pasteSRV[] = {
+		{ "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
 	m_shader_pasteSRV.createShaders(
-		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", &inputLayout_float2,
-		1);
+		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", inputLayout_pasteSRV,
+		2);
 	m_shader_deferredAmbient.createShaders(
-		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ambient.hlsl", &inputLayout_float2,
-		1);
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ambient.hlsl", inputLayout_pasteSRV,
+		2);
 	m_shader_deferredLight.createShaders(
-		"VertexShader_quad.hlsl", "", "PixelShader_deferred_light.hlsl", &inputLayout_float2,
-		1);
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_light.hlsl", inputLayout_pasteSRV,
+		2);
 
 	// Quad Vertex Buffer
 	m_vbuffer_quad.resize(6);
-	m_vbuffer_quad[0] = float2(1, 1);
-	m_vbuffer_quad[1] = float2(1, -1);
-	m_vbuffer_quad[2] = float2(-1, 1);
-	m_vbuffer_quad[3] = float2(-1, -1);
-	m_vbuffer_quad[4] = float2(-1, 1);
-	m_vbuffer_quad[5] = float2(1, -1);
+	m_vbuffer_quad[0] = float4(1, 1, 1, 0);
+	m_vbuffer_quad[1] = float4(1, -1, 1, 1);
+	m_vbuffer_quad[2] = float4(-1, 1, 0, 0);
+	m_vbuffer_quad[3] = float4(-1, -1, 0, 1);
+	m_vbuffer_quad[4] = float4(-1, 1, 0, 0);
+	m_vbuffer_quad[5] = float4(1, -1, 1, 1);
 	m_vbuffer_quad.updateBuffer();
 
 	// Constant Buffer (Screen Size)
@@ -1164,6 +1189,8 @@ void Graphics::createResources()
 		m_cameras[i].setProjection(DirectX::XM_PI / 2.5f, getClientSize().x / (float)getClientSize().y, 0.001f, 100);
 		m_cameras[i].init(); // create buffers
 	}
+
+	m_debugDrawSRVs.init();
 }
 
 std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
@@ -1220,7 +1247,9 @@ void Graphics::drawDeferredStepTwo()
 	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
-	m_cbuffer_screenSize.bindPS(0); // screen size
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
 	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_ambient.bindPS(2); // ambient
 

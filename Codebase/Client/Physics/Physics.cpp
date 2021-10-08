@@ -110,8 +110,8 @@ physx::PxController* Physics::createCharacterController(float3 pos)
 {
 	physx::PxCapsuleControllerDesc desc;
 	// fill desc here
-	desc.height = 1.f;
-	desc.radius = 0.2f;
+	desc.height = 0.3f;
+	desc.radius = 0.1f;
 
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
 	desc.material = tempMat;

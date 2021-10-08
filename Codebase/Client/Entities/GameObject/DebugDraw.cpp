@@ -121,3 +121,63 @@ void DebugDrawLineBatch::draw()
 	// Reset
 	m_lineCount = 0;
 }
+
+size_t DebugDrawSRVs::getCapacity()
+{
+	return m_instances.size();
+}
+
+void DebugDrawSRVs::init()
+{
+	// Quad Vertex Buffer
+	m_vbuffer_quad.resize(6);
+	m_vbuffer_quad[0] = float4(1, 1, 1, 0);
+	m_vbuffer_quad[1] = float4(1, -1, 1, 1);
+	m_vbuffer_quad[2] = float4(-1, 1, 0, 0);
+	m_vbuffer_quad[3] = float4(-1, -1, 0, 1);
+	m_vbuffer_quad[4] = float4(-1, 1, 0, 0);
+	m_vbuffer_quad[5] = float4(1, -1, 1, 1);
+	m_vbuffer_quad.updateBuffer();
+}
+
+void DebugDrawSRVs::add(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV)
+{
+	SRVInstance* instance = nullptr;
+	// get instance
+	if (m_calls < m_instances.size())
+	{
+		// take instance reference
+		instance = &m_instances[m_calls];
+	}
+	else
+	{
+		// create new instance
+		m_instances.push_back(SRVInstance());
+		instance = &m_instances.back();
+		instance->m_cbuffer_screenCoords.init();
+		instance->m_pipeInstance->setConstantBuffer(0, instance->m_cbuffer_screenCoords, PipelineStage::Stage_Vertex);
+		instance->m_pipeInstance->setVertexBuffer(0, m_vbuffer_quad);
+		instance->m_pipeInstance->setVertexDrawCall(6, 0);
+	}
+	// increment call count
+	m_calls++;
+	// set instance
+	float4 rect = float4(topLeftUV.x, topLeftUV.y, bottomRightUV.x, bottomRightUV.y);
+	instance->m_cbuffer_screenCoords.set(rect);
+	instance->m_cbuffer_screenCoords.updateBuffer();
+	instance->m_pipeInstance->setShaderResourceView(0, srv, PipelineStage::Stage_Fragment);
+}
+
+void DebugDrawSRVs::draw()
+{
+	// shrink to fit
+	if (m_instances.size() != m_calls)
+		m_instances.resize(m_calls);
+
+	// push instances
+	for (size_t i = 0; i < m_calls; i++)
+		Graphics::getInstance()->pushPipelineInstance_LateRendering(m_instances[i].m_pipeInstance);
+
+	// Reset
+	m_calls = 0;
+}

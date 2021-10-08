@@ -178,7 +178,8 @@ HRESULT CreateVertexShader_CSO(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shade
 	std::wstring wstr = toWideString(filename);
 	LPCWSTR lpcwstr = wstr.c_str();
 	HRESULT blobHR = D3DReadFileToBlob(lpcwstr, blob.ReleaseAndGetAddressOf());
-	if (FAILED(blobHR)) {
+	if (FAILED(blobHR))
+	{
 		ErrorLogger::logError("(SimpleDirectX::CreateVertexShader_CSO) Failed reading vertex shader file: " + filename, blobHR);
 		return blobHR;
 	}
@@ -233,7 +234,8 @@ HRESULT CreateGeometryShader_CSO(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& s
 	LPCWSTR lpcwstr = wstr.c_str();
 	Microsoft::WRL::ComPtr<ID3DBlob> blob;
 	HRESULT blobHR = D3DReadFileToBlob(lpcwstr, blob.GetAddressOf());
-	if (FAILED(blobHR)) {
+	if (FAILED(blobHR))
+	{
 		ErrorLogger::logError("(SimpleDirectX::CreateGeometryShader_CSO) Failed reading geometry shader file: " + filename, blobHR);
 		return blobHR;
 	}
@@ -298,7 +300,8 @@ HRESULT CreateFragmentShader_CSO(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shad
 	LPCWSTR lpcwstr = wstr.c_str();
 	Microsoft::WRL::ComPtr<ID3DBlob> blob;
 	HRESULT blobHR = D3DReadFileToBlob(lpcwstr, blob.GetAddressOf());
-	if (FAILED(blobHR)) {
+	if (FAILED(blobHR))
+	{
 		ErrorLogger::logError("(SimpleDirectX::CreateFragmentShader_CSO) Failed reading pixel shader file: " + filename, blobHR);
 		return blobHR;
 	}
@@ -365,4 +368,96 @@ void IndexBuffer::drawCall()
 	s_DCMutex.lock();
 	GetDeviceContext()->DrawIndexed((UINT)std::vector<UINT>::size(), (UINT)0, (INT)0);
 	s_DCMutex.unlock();
+}
+
+bool Texture::create(DirectX::XMINT2 size, DXGI_FORMAT format) { return create(size, D3D11_BIND_SHADER_RESOURCE, format); }
+
+bool Texture::load(std::string path)
+{
+	std::wstring str = toWideString(path);
+
+	m_SRV.Reset();
+	Microsoft::WRL::ComPtr<ID3D11Resource> resource;
+	HRESULT res = DirectX::CreateWICTextureFromFile(GetDevice(), str.c_str(),
+		resource.GetAddressOf(), m_SRV.ReleaseAndGetAddressOf());
+	if (FAILED(res))
+	{
+		ErrorLogger::logError("(Texture::Load) Failed to create SRV buffer from file! Path: " + path, res);
+		return false;
+	}
+
+	resource.As(&m_tex2D);
+	CD3D11_TEXTURE2D_DESC texDesc;
+	m_tex2D->GetDesc(&texDesc);
+
+	m_size = DirectX::XMINT2(texDesc.Width, texDesc.Height);
+	m_loaded = true;
+	return true;
+}
+
+Texture::~Texture() {}
+
+bool Texture::create(DirectX::XMINT2 size, D3D11_BIND_FLAG bindFlags, DXGI_FORMAT format)
+{ 	// texture 2d
+	m_size = size;
+
+	if (!CreateTexture2D(m_tex2D, size, format, D3D11_USAGE::D3D11_USAGE_DEFAULT, bindFlags))
+		return false;
+
+	if (!CreateShaderResourceView(m_SRV, m_tex2D))
+		return false;
+
+	m_loaded = true;
+	return true;
+}
+
+bool Texture::isLoaded() const { return m_loaded; }
+
+DirectX::XMINT2 Texture::getSize() const { return m_size; }
+
+Microsoft::WRL::ComPtr<ID3D11Texture2D>& Texture::getTex2D() { return m_tex2D; }
+
+Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& Texture::getSRV() { return m_SRV; }
+
+Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RenderTexture::getRTV() { return m_RTV; }
+
+bool RenderTexture::create(DirectX::XMINT2 size, DXGI_FORMAT format)
+{
+	if (!Texture::create(
+		size, (D3D11_BIND_FLAG)(D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET), format))
+		return false;
+
+	if (!CreateRenderTargetView(m_RTV, m_tex2D))
+		return false;
+
+	return true;
+}
+
+bool RenderTexture::load(std::string path)
+{
+	std::wstring str = toWideString(path);
+	// create SRV and Tex2D
+	m_SRV.Reset();
+	Microsoft::WRL::ComPtr<ID3D11Resource> resource;
+	HRESULT res = DirectX::CreateWICTextureFromFileEx(GetDevice(), str.c_str(), 0,
+		D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET, 0, 0,
+		DirectX::WIC_LOADER_DEFAULT, resource.GetAddressOf(), m_SRV.ReleaseAndGetAddressOf());
+	if (FAILED(res))
+	{
+		ErrorLogger::logError("(RenderTexture::load) Failed to create SRV buffer from file! Path: " + path, res);
+		return false;
+	}
+	// get properties
+	m_tex2D.Reset();
+	resource.As(&m_tex2D);
+	CD3D11_TEXTURE2D_DESC texDesc;
+	m_tex2D->GetDesc(&texDesc);
+	m_size = DirectX::XMINT2(texDesc.Width, texDesc.Height);
+
+	// create RTV
+	if (!CreateRenderTargetView(m_RTV, m_tex2D))
+		return false;
+
+	m_loaded = true;
+	return true;
 }
