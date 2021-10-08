@@ -39,7 +39,7 @@ public:
 	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 	void changeButtonPosition(GridPosition buttonPosition, float roundness);
-	void changeTextPosition(GridPosition TextPosition);
+	void changeTextPosition(float left, float right, float top, float bottom);
 	void changeTextFormat(IDWriteTextFormat* format);
 	void changeText(std::wstring text);
 

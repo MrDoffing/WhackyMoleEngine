@@ -402,7 +402,7 @@ void GridPosition::changeAbsolutePosition(float left, float right, float top, fl
 	this->m_absolutePosition.m_bottom = bottom;
 	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
 	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
-	this->m_originalSize = this->m_absolutePosition;
+	//this->m_originalSize = this->m_absolutePosition;
 }
 
 void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)

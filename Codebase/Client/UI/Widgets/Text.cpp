@@ -16,9 +16,9 @@ void Text::changeText(std::wstring text)
 	this->m_text = text;
 }
 
-void Text::changePosition(GridPosition position)
+void Text::changePosition(float left, float right, float top, float bottom)
 {
-	this->m_gridPosition = position;
+	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
 	this->m_position = this->m_gridPosition.getPosition();
 }
 

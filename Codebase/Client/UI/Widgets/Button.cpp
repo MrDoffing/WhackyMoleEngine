@@ -102,22 +102,22 @@ void Button::changeButtonPosition(GridPosition buttonPosition, float roundness)
 {
 	this->m_gridPosition = buttonPosition;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness, roundness);
-	this->changeTextPosition(GridPosition(
+	this->changeTextPosition(
 		m_position.rect.left + this->m_textPadding,
 		m_position.rect.top + this->m_textPadding,
 		m_position.rect.right - this->m_textPadding,
-		m_position.rect.bottom - this->m_textPadding));
+		m_position.rect.bottom - this->m_textPadding);
 }
 
-void Button::changeTextPosition(GridPosition TextPosition)
+void Button::changeTextPosition(float left, float right, float top, float bottom)
 {
-	this->m_text->changePosition(TextPosition);
+	this->m_text->changePosition(left, right, top, bottom);
 
-	this->m_textShadow->changePosition(GridPosition(
+	this->m_textShadow->changePosition(
 			this->m_text->getPosition().left + this->m_dropShadow,
 			this->m_text->getPosition().right + this->m_dropShadow,
 			this->m_text->getPosition().top + this->m_dropShadow,
-			this->m_text->getPosition().bottom + this->m_dropShadow)
+			this->m_text->getPosition().bottom + this->m_dropShadow
 	);
 }
 
@@ -166,17 +166,17 @@ void Button::scale()
 void Button::update()
 {
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
-	this->m_text->changePosition(GridPosition(
+	this->m_text->changePosition(
 		m_position.rect.left + m_textPadding,
 		m_position.rect.right - m_textPadding,
 		m_position.rect.top + m_textPadding,
-		m_position.rect.bottom - m_textPadding)
+		m_position.rect.bottom - m_textPadding
 	);
-	this->m_textShadow->changePosition(GridPosition(
+	this->m_textShadow->changePosition(
 		this->m_text->getPosition().left + this->m_dropShadow,
 		this->m_text->getPosition().right + this->m_dropShadow,
 		this->m_text->getPosition().top + this->m_dropShadow,
-		this->m_text->getPosition().bottom + this->m_dropShadow)
+		this->m_text->getPosition().bottom + this->m_dropShadow
 	);
 }
 

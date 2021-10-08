@@ -195,11 +195,11 @@ void Checkbox::update()
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
 	// Update the text
-	this->m_text->changePosition(GridPosition(
+	this->m_text->changePosition(
 		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
 		m_checkBoxPosition.rect.left - 10.0f,
 		m_checkBoxPosition.rect.top,
-		m_checkBoxPosition.rect.bottom)
+		m_checkBoxPosition.rect.bottom
 	);
 
 	// Recreate the new check object and brush as they are both position based

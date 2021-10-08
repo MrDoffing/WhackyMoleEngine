@@ -26,12 +26,12 @@ DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* d
 		0.0f))
 	);
 
-	m_dropDownOptions.back()->changeTextPosition(GridPosition(
+	m_dropDownOptions.back()->changeTextPosition(
 		m_dropDownOptions.back()->getPosition().left + m_textPadding,
 		m_dropDownOptions.back()->getPosition().right - m_textPadding,
 		m_dropDownOptions.back()->getPosition().top + m_textPadding + adjustment,
 		m_dropDownOptions.back()->getPosition().bottom - m_textPadding
-	));
+	);
 
 	// Change text color for the recently added button/option.
 	this->m_dropDownOptions.back()->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
@@ -167,11 +167,11 @@ void DropDownSelection::update()
 			m_dropDownOptions[i - 1]->getPosition().bottom + this->m_optionWidth), 0.0f);
 	}
 
-	this->m_text->changePosition(GridPosition(
+	this->m_text->changePosition(
 		this->m_selectedDropDownOption.get()->getPosition().left - this->m_textDistanceToDropDown,
 		this->m_selectedDropDownOption.get()->getPosition().left - 10.0f,
 		this->m_selectedDropDownOption.get()->getPosition().top,
-		this->m_selectedDropDownOption.get()->getPosition().bottom));
+		this->m_selectedDropDownOption.get()->getPosition().bottom);
 }
 
 void DropDownSelection::render()

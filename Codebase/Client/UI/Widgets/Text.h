@@ -17,7 +17,7 @@ public:
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);
-	void changePosition(GridPosition position);
+	void changePosition(float left, float right, float top, float bottom);
 	void changeColor(UINT32 hexColor, float opacity);
 	void changeFormat(IDWriteTextFormat* format);
 	void changeGridPositionType(GRID_POSITION_TYPE positionType);

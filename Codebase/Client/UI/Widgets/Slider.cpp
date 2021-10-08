@@ -55,11 +55,11 @@ void Slider::updateSliderText()
 {
 	this->m_currentText->changeText(std::to_wstring(m_sliderValue));
 
-	this->m_currentText->changePosition(GridPosition(
+	this->m_currentText->changePosition(
 		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.05f),
 		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.05f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.07f),
-		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f))
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)
 	);
 }
 
@@ -268,23 +268,23 @@ void Slider::update()
 
 	// Update all text objects
 	this->updateSliderText();
-	this->m_descriptiveText->changePosition(GridPosition(
+	this->m_descriptiveText->changePosition(
 		this->m_sliderBox.rect.left - this->m_textdistanceToslider,
 		this->m_sliderBox.rect.left - 10.0f,
 		this->m_sliderBox.rect.top,
-		this->m_sliderBox.rect.bottom)
+		this->m_sliderBox.rect.bottom
 	);
-	this->m_minText->changePosition(GridPosition(
+	this->m_minText->changePosition(
 		this->m_sliderBox.rect.left - 2.5f,
 		this->m_sliderBox.rect.left + 15.0f,
 		this->m_sliderBox.rect.bottom,
-		this->m_sliderBox.rect.bottom + 25.0f)
+		this->m_sliderBox.rect.bottom + 25.0f
 	);
-	this->m_maxText->changePosition(GridPosition(
+	this->m_maxText->changePosition(
 		this->m_sliderBox.rect.right - 25.0f,
 		this->m_sliderBox.rect.right,
 		this->m_sliderBox.rect.bottom,
-		this->m_sliderBox.rect.bottom + 25.0f)
+		this->m_sliderBox.rect.bottom + 25.0f
 	);
 }
 
