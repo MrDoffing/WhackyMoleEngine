@@ -19,7 +19,7 @@ void Text::changeText(std::wstring text)
 void Text::changePosition(float left, float right, float top, float bottom)
 {
 	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
-	this->m_position = this->m_gridPosition.getPosition();
+	this->update();
 }
 
 void Text::changeColor(UINT32 hexColor, float opacity)
