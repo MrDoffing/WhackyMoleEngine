@@ -16,6 +16,7 @@ private:
 	// Base objects
 	D2D1_ROUNDED_RECT m_position;
 	float m_textPadding;
+	float m_currentTextPadding;
 	float m_dropShadow;
 	std::unique_ptr<Text> m_text;
 	std::unique_ptr<Text> m_textShadow;

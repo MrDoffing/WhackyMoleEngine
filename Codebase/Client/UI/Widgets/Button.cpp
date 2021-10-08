@@ -9,6 +9,7 @@ Button::Button(GridPosition position, IDWriteTextFormat* format, std::wstring te
 	this->m_gridPosition = position;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
 	this->m_textPadding = textPadding;
+	this->m_currentTextPadding = textPadding;
 
 	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
 		m_position.rect.left + m_textPadding,
@@ -103,10 +104,10 @@ void Button::changeButtonPosition(GridPosition buttonPosition, float roundness)
 	this->m_gridPosition = buttonPosition;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness, roundness);
 	this->changeTextPosition(
-		m_position.rect.left + this->m_textPadding,
-		m_position.rect.top + this->m_textPadding,
-		m_position.rect.right - this->m_textPadding,
-		m_position.rect.bottom - this->m_textPadding);
+		m_position.rect.left + this->m_currentTextPadding,
+		m_position.rect.top + this->m_currentTextPadding,
+		m_position.rect.right - this->m_currentTextPadding,
+		m_position.rect.bottom - this->m_currentTextPadding);
 }
 
 void Button::changeTextPosition(float left, float right, float top, float bottom)
@@ -154,6 +155,7 @@ D2D1_RECT_F Button::getPosition() const
 void Button::scale()
 {
 	this->m_gridPosition.scaleWidget(this->m_currentScale);
+	this->m_currentTextPadding = this->m_textPadding * this->m_currentScale;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
 	//this->m_text->scale();
 	//this->m_textShadow->scale();
@@ -167,10 +169,10 @@ void Button::update()
 {
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
 	this->m_text->changePosition(
-		m_position.rect.left + m_textPadding,
-		m_position.rect.right - m_textPadding,
-		m_position.rect.top + m_textPadding,
-		m_position.rect.bottom - m_textPadding
+		m_position.rect.left + m_currentTextPadding,
+		m_position.rect.right - m_currentTextPadding,
+		m_position.rect.top + m_currentTextPadding,
+		m_position.rect.bottom - m_currentTextPadding
 	);
 	this->m_textShadow->changePosition(
 		this->m_text->getPosition().left + this->m_dropShadow,
