@@ -37,7 +37,7 @@ public:
 	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
-
+	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 	void changeButtonPosition(GridPosition buttonPosition, float roundness);
 	void changeTextPosition(GridPosition TextPosition);
 	void changeTextFormat(IDWriteTextFormat* format);

@@ -394,6 +394,22 @@ RelativePosition GridPosition::getRelative()
 	return this->m_relativePosition;
 }
 
+void GridPosition::changeAbsolutePosition(float left, float right, float top, float bottom)
+{
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = top;
+	this->m_absolutePosition.m_bottom = bottom;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
+	this->m_originalSize = this->m_absolutePosition;
+}
+
+void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
+{
+	this->m_positionType = positionType;
+}
+
 void GridPosition::updateSize(float left, float right, float top, float bottom)
 {
 	this->m_absolutePosition.m_left = left;
@@ -402,6 +418,11 @@ void GridPosition::updateSize(float left, float right, float top, float bottom)
 	this->m_absolutePosition.m_bottom = bottom;
 	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
 	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
+}
+
+GRID_POSITION_TYPE GridPosition::getGridPositionType()
+{
+	return this->m_positionType;
 }
 
 // Function used to fetch the position of an object

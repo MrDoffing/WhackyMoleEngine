@@ -33,6 +33,11 @@ void Text::changeFormat(IDWriteTextFormat* format)
 	this->m_format = format;
 }
 
+void Text::changeGridPositionType(GRID_POSITION_TYPE positionType)
+{
+	this->m_gridPosition.changeGridPositionType(positionType);
+}
+
 std::wstring Text::getText() const
 {
 	return m_text;

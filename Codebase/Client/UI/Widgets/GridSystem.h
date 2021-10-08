@@ -119,8 +119,11 @@ public:
 	AbsolutePosition getAbsolute();
 	RelativePosition getRelative();
 
+	void changeAbsolutePosition(float left, float right, float top, float bottom);
+	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 	void updateSize(float left, float right, float top, float bottom);
 
+	GRID_POSITION_TYPE getGridPositionType();
 	D2D1_RECT_F getPosition();
 	float getXUnitSize();
 	float getYUnitSize();
