@@ -30,9 +30,10 @@ void Dynamite::update(double dt)
 	{
 		m_actor->wakeUp();
 		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
-		physx::PxQuat physRot = m_actor->getGlobalPose().q;
+		physx::PxQuat physQuat = m_actor->getGlobalPose().q;
 		float3 pos = float3(physPos.x, physPos.y, physPos.z);
-		float3 rot = float3(physRot.x, physRot.y, physRot.z);
+		float4 quat = float4(physQuat.x, physQuat.y, physQuat.z, physQuat.w);
+		float3 rot = ToEulerAngles(quat);
 		setPosition(pos);
 		setRotation(rot);
 	}
