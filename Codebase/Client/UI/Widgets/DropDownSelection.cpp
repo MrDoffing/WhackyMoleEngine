@@ -148,7 +148,7 @@ void DropDownSelection::scale()
 
 void DropDownSelection::update()
 {
-	this->m_selectedDropDownOption->changeButtonPosition(this->m_gridPosition.getPosition(), 5.0f);
+	this->m_selectedDropDownOption->changeButtonPosition(this->m_gridPosition, 5.0f);
 	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().bottom - this->m_selectedDropDownOption->getPosition().top;
 	float adjustment = 5.0f;
 

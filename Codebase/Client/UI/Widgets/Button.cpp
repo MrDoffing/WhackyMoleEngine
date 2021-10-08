@@ -89,16 +89,6 @@ void Button::changeTextShadowColor(Color baseColor, Color hoverColor, Color clic
 	this->m_textShadowColor->setClickColor(clickColor);
 }
 
-void Button::changeButtonPosition(D2D1_RECT_F buttonPosition, float roundness)
-{
-	this->m_position = D2D1::RoundedRect(buttonPosition, roundness, roundness);
-	this->changeTextPosition(D2D1::RectF(
-		m_position.rect.left + this->m_textPadding,
-		m_position.rect.top + this->m_textPadding,
-		m_position.rect.right - this->m_textPadding,
-		m_position.rect.bottom - this->m_textPadding));
-}
-
 void Button::changeButtonPosition(GridPosition buttonPosition, float roundness)
 {
 	this->m_gridPosition = buttonPosition;
@@ -108,19 +98,6 @@ void Button::changeButtonPosition(GridPosition buttonPosition, float roundness)
 		m_position.rect.top + this->m_textPadding,
 		m_position.rect.right - this->m_textPadding,
 		m_position.rect.bottom - this->m_textPadding));
-}
-
-void Button::changeTextPosition(D2D1_RECT_F TextPosition)
-{
-	this->m_text->changePosition(TextPosition);
-
-	this->m_textShadow->changePosition(
-		D2D1::RectF(
-		this->m_text->getPosition().left + this->m_dropShadow,
-		this->m_text->getPosition().top + this->m_dropShadow,
-		this->m_text->getPosition().right + this->m_dropShadow,
-		this->m_text->getPosition().bottom + this->m_dropShadow)
-	);
 }
 
 void Button::changeTextPosition(GridPosition TextPosition)

@@ -16,11 +16,6 @@ void Text::changeText(std::wstring text)
 	this->m_text = text;
 }
 
-void Text::changePosition(D2D1_RECT_F position)
-{
-	this->m_position = position;
-}
-
 void Text::changePosition(GridPosition position)
 {
 	this->m_gridPosition = position;
