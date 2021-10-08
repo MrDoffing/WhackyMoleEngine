@@ -209,6 +209,52 @@ public:
 	void bindCS(UINT slot);
 };
 
+/*
+Class that simplifies loading and creating textures
+*/
+class Texture {
+protected:
+	bool m_loaded = false;
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> m_tex2D;
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_SRV;
+	DirectX::XMINT2 m_size = DirectX::XMINT2(0, 0);
+
+	bool create(DirectX::XMINT2 size,
+		D3D11_BIND_FLAG bindFlags = D3D11_BIND_FLAG::D3D11_BIND_SHADER_RESOURCE,
+		DXGI_FORMAT format = DXGI_FORMAT::DXGI_FORMAT_R8G8B8A8_UNORM);
+
+public:
+	bool isLoaded() const;
+	DirectX::XMINT2 getSize() const;
+
+	Microsoft::WRL::ComPtr<ID3D11Texture2D>& getTex2D();
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& getSRV();
+
+	/* Create readable texture resource from parameters */
+	bool create(DirectX::XMINT2 size, DXGI_FORMAT format = DXGI_FORMAT::DXGI_FORMAT_R8G8B8A8_UNORM);
+	/* Loads texture from file that can be used as input in the GPU pipeline */
+	bool load(std::string path);
+
+	virtual ~Texture();
+};
+
+/*
+Class that simplifies loading and creating textures.
+Also creates render target view so that it can be set as output in GPU pipeline.
+*/
+class RenderTexture : public Texture {
+private:
+	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_RTV;
+
+public:
+	Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& getRTV();
+
+	/* Create readable and writable texture resource from parameters */
+	bool create(DirectX::XMINT2 size, DXGI_FORMAT format = DXGI_FORMAT::DXGI_FORMAT_R8G8B8A8_UNORM);
+	/* Loads texture from file that can be used as input and output in the GPU pipeline */
+	bool load(std::string path);
+};
+
 template <typename STRUCT> inline bool ConstantBuffer<STRUCT>::init()
 {
 	return createBuffer();

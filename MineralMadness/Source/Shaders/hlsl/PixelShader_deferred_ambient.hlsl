@@ -1,3 +1,9 @@
+struct v2p
+{
+    float4 hPos : SV_POSITION;
+    float2 uv : TEXCOORD;
+};
+
 cbuffer ClientSize : register(b0)
 {
     float4 cb_size;
@@ -17,9 +23,9 @@ cbuffer AmbientBuffer : register(b2)
 Texture2D tex_maps[5] : register(t0);
 SamplerState smp;
 
-float4 main(float4 hpos : SV_POSITION) : SV_TARGET
+float4 main(v2p ip) : SV_TARGET
 {
-    float2 uv = hpos.xy / cb_size.xy;
+    float2 uv = ip.uv;
 
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;

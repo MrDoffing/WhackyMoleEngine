@@ -1,3 +1,8 @@
+struct v2p
+{
+    float4 hPos : SV_POSITION;
+    float2 uv : TEXCOORD;
+};
 
 cbuffer ClientSize : register(b0)
 {
@@ -64,9 +69,9 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
     return col;
 }
 
-float4 main(float4 hpos : SV_POSITION) : SV_TARGET
+float4 main(v2p ip) : SV_TARGET
 {
-    float2 uv = hpos.xy / cb_size.xy;
+    float2 uv = ip.uv;
 
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;

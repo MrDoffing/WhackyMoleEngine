@@ -67,6 +67,7 @@
 #include <windowsx.h>
 
 #include "_SimpleMath.h"
+#include <WICTextureLoader.h>
 /*
 	_SimpleMath.h contains following files and libraries:
 	#include "_DX11.h"
