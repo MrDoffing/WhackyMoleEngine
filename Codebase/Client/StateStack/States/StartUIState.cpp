@@ -26,19 +26,19 @@ void StartUIState::init()
 	// 
 	//Top left
 	//m_test1 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 300.0f), L"Doge.png"));
-	m_test1 = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 300.0f), m_buttonTextFormat->GetFormat(), L"TOP LEFT"));
+	m_test1 = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L"TOP LEFT"));
 	//Top right
 	//m_test2 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), L"Doge.png"));
-	m_test2 = std::unique_ptr<Text>(new Text(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), m_buttonTextFormat->GetFormat(), L"TOP RIGHT"));
+	m_test2 = std::unique_ptr<Button>(new Button(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L"TOP RIGHT"));
 	//Bottom left
 	//m_test3 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, 300.0f, GRID_Y::Y20), L"Doge.png"));
-	m_test3 = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X1, 300.0f, 300.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM LEFT"));
+	m_test3 = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 300.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM LEFT"));
 	//Bottom right
 	//m_test4 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, 300.0f, GRID_Y::Y20), L"Doge.png"));
-	m_test4 = std::unique_ptr<Text>(new Text(GridPosition(300.0f, GRID_X::X20, 300.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM RIGHT"));
+	m_test4 = std::unique_ptr<Button>(new Button(GridPosition(300.0f, GRID_X::X20, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM RIGHT"));
 
 	// Create button
-	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
+	//m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
 
 	// Create checkbox
 	//m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
@@ -65,12 +65,12 @@ void StartUIState::update(double dt)
 	m_textX->changeText(std::to_wstring(IO::get()->getMouseCoordinates().x));
 	m_textY->changeText(std::to_wstring(IO::get()->getMouseCoordinates().y));
 
-	if (m_backButton->checkMouseClick())
-	{
-		// Button was clicked!
-		// Do an event here (in this case pop)
-		pop_one(false);
-	}
+	//if (m_backButton->checkMouseClick())
+	//{
+	//	// Button was clicked!
+	//	// Do an event here (in this case pop)
+	//	pop_one(false);
+	//}
 
 	if (m_sliderExample->checkMouseHold()) 
 	{
@@ -79,6 +79,19 @@ void StartUIState::update(double dt)
 		DelegateUIScaleEvent event;
 		event.percentage = ((float)m_sliderExample->getSliderValue()/100.0f);
 		event.dispatch();
+	}
+
+	if (m_test1->checkMouseClick())
+	{
+	}
+	if (m_test2->checkMouseClick())
+	{
+	}
+	if (m_test3->checkMouseClick())
+	{
+	}
+	if (m_test4->checkMouseClick())
+	{
 	}
 
 	//if (m_dropDownExample->checkMouseClick())
@@ -129,11 +142,11 @@ void StartUIState::drawUI()
 	m_test2->render();
 	m_test3->render();
 	m_test4->render();
-	m_backButton->render();
+	//m_backButton->render();
 	m_sliderExample->render();
 	//m_dropDownExample->render();
-	m_textX->render();
-	m_textY->render();
+	//m_textX->render();
+	//m_textY->render();
 	m_textY->renderGridSystem();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
