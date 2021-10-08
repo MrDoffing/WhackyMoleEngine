@@ -14,7 +14,8 @@ private:
 	std::unique_ptr<Text> m_currentText;
 	std::unique_ptr<Text> m_minText;
 	std::unique_ptr<Text> m_maxText;
-	float m_textdistanceToslider;
+	float m_textDistance;
+	float m_currentTextDistance;
 
 	// Slider logic and values
 	float m_currentPercentage;

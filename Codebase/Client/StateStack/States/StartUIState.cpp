@@ -25,13 +25,13 @@ void StartUIState::init()
 	//m_doge = std::make_unique<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
 	// 
 	//Top left
-	m_test1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X5, 25.0f, GRID_Y::Y1, 25.0f), m_buttonTextFormat->GetFormat(), L"TOP LEFT");
+	m_test1 = std::make_unique<Slider>(GridPosition(GRID_X::X1, 200.0f, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
 	//Top right
-	m_test2 = std::make_unique<Checkbox>(GridPosition(25.0f, GRID_X::X20, GRID_Y::Y1, 25.0f), m_buttonTextFormat->GetFormat(), L"TOP RIGHT");
+	m_test2 = std::make_unique<Slider>(GridPosition(200.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
 	//Bottom left
-	m_test3 = std::make_unique<Checkbox>(GridPosition(GRID_X::X5, 25.0f, 25.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM LEFT");
+	m_test3 = std::make_unique<Slider>(GridPosition(GRID_X::X1, 200.0f, 30.0f, GRID_Y::Y15), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
 	//Bottom right
-	m_test4 = std::make_unique<Checkbox>(GridPosition(25.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM RIGHT");
+	m_test4 = std::make_unique<Slider>(GridPosition(200.0f, GRID_X::X20, 30.0f, GRID_Y::Y15), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
 
 	// Create button
 	//m_backButton = std::make_unique<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
@@ -77,16 +77,16 @@ void StartUIState::update(double dt)
 		event.dispatch();
 	}
 
-	if (m_test1->checkIfMouseChecked())
+	if (m_test1->checkMouseHold())
 	{
 	}
-	if (m_test2->checkIfMouseChecked())
+	if (m_test2->checkMouseHold())
 	{
 	}
-	if (m_test3->checkIfMouseChecked())
+	if (m_test3->checkMouseHold())
 	{
 	}
-	if (m_test4->checkIfMouseChecked())
+	if (m_test4->checkMouseHold())
 	{
 	}
 

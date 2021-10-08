@@ -9,7 +9,8 @@ private:
 	std::unique_ptr<Button> m_selectedDropDownOption;
 	std::vector<std::unique_ptr<Button>> m_dropDownOptions;
 	std::unique_ptr<Text> m_text;
-	float m_textDistanceToDropDown;
+	float m_textDistance;
+	float m_currentTextDistance;
 	float m_optionWidth;
 	bool m_renderDropDown;
 public:

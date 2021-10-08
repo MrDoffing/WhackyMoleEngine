@@ -39,7 +39,7 @@ public:
 	void changeTextColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeGridPositionType(GRID_POSITION_TYPE positionType);
-	void changeButtonPosition(GridPosition buttonPosition, float roundness);
+	void changeButtonPosition(float left, float right, float top, float bottom, float roundness);
 	void changeTextPosition(float left, float right, float top, float bottom);
 	void changeTextFormat(IDWriteTextFormat* format);
 	void changeText(std::wstring text);
@@ -48,7 +48,7 @@ public:
 	void displayRoundedButtonCorners(bool display);
 
 	std::wstring getText() const;
-	D2D1_RECT_F getPosition() const;
+	AbsolutePosition getPosition();
 
 	void scale() override;
 	void update() override;
