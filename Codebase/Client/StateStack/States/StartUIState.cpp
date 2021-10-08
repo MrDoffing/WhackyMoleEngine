@@ -22,33 +22,29 @@ void StartUIState::init()
 	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create image
-	//m_doge = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
+	//m_doge = std::make_unique<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
 	// 
 	//Top left
-	//m_test1 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 300.0f), L"Doge.png"));
-	m_test1 = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L"TOP LEFT"));
+	m_test1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X5, 25.0f, GRID_Y::Y1, 25.0f), m_buttonTextFormat->GetFormat(), L"TOP LEFT");
 	//Top right
-	//m_test2 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), L"Doge.png"));
-	m_test2 = std::unique_ptr<Button>(new Button(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L"TOP RIGHT"));
+	m_test2 = std::make_unique<Checkbox>(GridPosition(25.0f, GRID_X::X20, GRID_Y::Y1, 25.0f), m_buttonTextFormat->GetFormat(), L"TOP RIGHT");
 	//Bottom left
-	//m_test3 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, 300.0f, GRID_Y::Y20), L"Doge.png"));
-	m_test3 = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 300.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM LEFT"));
+	m_test3 = std::make_unique<Checkbox>(GridPosition(GRID_X::X5, 25.0f, 25.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM LEFT");
 	//Bottom right
-	//m_test4 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, 300.0f, GRID_Y::Y20), L"Doge.png"));
-	m_test4 = std::unique_ptr<Button>(new Button(GridPosition(300.0f, GRID_X::X20, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM RIGHT"));
+	m_test4 = std::make_unique<Checkbox>(GridPosition(25.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM RIGHT");
 
 	// Create button
-	//m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
+	//m_backButton = std::make_unique<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
 
 	// Create checkbox
-	//m_checkbox1 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
-	//m_checkbox2 = std::unique_ptr<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
+	//m_checkbox1 = std::make_unique<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
+	//m_checkbox2 = std::make_unique<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
 
 	// Create slider
-	m_sliderExample = std::unique_ptr<Slider>(new Slider(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f));
+	m_sliderExample = std::make_unique<Slider>(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
 	
 	// Create dropDown
-	//m_dropDownExample = std::unique_ptr<DropDownSelection>(new DropDownSelection(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
+	//m_dropDownExample = std::make_unique<DropDownSelection>(new DropDownSelection(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
 	//m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
 	//m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
 	//m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
@@ -81,16 +77,16 @@ void StartUIState::update(double dt)
 		event.dispatch();
 	}
 
-	if (m_test1->checkMouseClick())
+	if (m_test1->checkIfMouseChecked())
 	{
 	}
-	if (m_test2->checkMouseClick())
+	if (m_test2->checkIfMouseChecked())
 	{
 	}
-	if (m_test3->checkMouseClick())
+	if (m_test3->checkIfMouseChecked())
 	{
 	}
-	if (m_test4->checkMouseClick())
+	if (m_test4->checkIfMouseChecked())
 	{
 	}
 

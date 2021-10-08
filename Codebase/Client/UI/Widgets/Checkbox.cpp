@@ -92,18 +92,20 @@ Checkbox::Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstrin
 {
 	this->m_gridPosition = position;
 	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
-	this->m_textDistanceToCheckBox = textDistanceTocheckBox;
+	this->m_textDistance = textDistanceTocheckBox;
+	this->m_currentTextDistance = textDistanceTocheckBox;
 	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
 	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
-		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
+		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
 		m_checkBoxPosition.rect.left - 10.0f,
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom),
 		format,
 		text)
 		);
+	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
 	if (this->setGradientProperties()) 
 	{
@@ -177,13 +179,9 @@ D2D1_RECT_F Checkbox::getPosition() const
 
 void Checkbox::scale()
 {
-	//this->m_gridPosition.updateSize(
-	//	this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
-	//);
-	//this->update();
+	this->m_gridPosition.scaleWidget(this->m_currentScale);
+	this->m_currentTextDistance = this->m_textDistance * this->m_currentScale;
+	this->update();
 }
 
 // Updates the checkbox based on the provided grid information
@@ -196,7 +194,7 @@ void Checkbox::update()
 
 	// Update the text
 	this->m_text->changePosition(
-		m_checkBoxPosition.rect.left - m_textDistanceToCheckBox,
+		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
 		m_checkBoxPosition.rect.left - 10.0f,
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom

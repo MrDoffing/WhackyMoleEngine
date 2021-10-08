@@ -157,9 +157,6 @@ void Button::scale()
 	this->m_gridPosition.scaleWidget(this->m_currentScale);
 	this->m_currentTextPadding = this->m_textPadding * this->m_currentScale;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
-	//this->m_text->scale();
-	//this->m_textShadow->scale();
-
 	this->update();
 }
 
