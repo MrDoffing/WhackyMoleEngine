@@ -9,14 +9,11 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MineralMadness_Server", "Mi
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Codebase", "Codebase\Codebase.vcxitems", "{650B494E-A5D1-46C2-A734-A6AF7FE608FB}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TestingEnvironment", "TestingEnvironment\TestingEnvironment.vcxproj", "{A52FF74D-354C-45D9-9F02-3A9683F31F1B}"
-EndProject
 Global
 	GlobalSection(SharedMSBuildProjectFiles) = preSolution
 		Codebase\Codebase.vcxitems*{650b494e-a5d1-46c2-a734-a6af7fe608fb}*SharedItemsImports = 9
 		Codebase\Codebase.vcxitems*{74408f63-afae-46dd-b7fb-319985a3bef4}*SharedItemsImports = 4
 		Codebase\Codebase.vcxitems*{94fd8a24-bced-423f-9290-25175a07af59}*SharedItemsImports = 4
-		Codebase\Codebase.vcxitems*{a52ff74d-354c-45d9-9f02-3a9683f31f1b}*SharedItemsImports = 4
 	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -41,14 +38,6 @@ Global
 		{74408F63-AFAE-46DD-B7FB-319985A3BEF4}.Release|x64.Build.0 = Release|x64
 		{74408F63-AFAE-46DD-B7FB-319985A3BEF4}.Release|x86.ActiveCfg = Release|Win32
 		{74408F63-AFAE-46DD-B7FB-319985A3BEF4}.Release|x86.Build.0 = Release|Win32
-		{A52FF74D-354C-45D9-9F02-3A9683F31F1B}.Debug|x64.ActiveCfg = Debug|x64
-		{A52FF74D-354C-45D9-9F02-3A9683F31F1B}.Debug|x64.Build.0 = Debug|x64
-		{A52FF74D-354C-45D9-9F02-3A9683F31F1B}.Debug|x86.ActiveCfg = Debug|Win32
-		{A52FF74D-354C-45D9-9F02-3A9683F31F1B}.Debug|x86.Build.0 = Debug|Win32
-		{A52FF74D-354C-45D9-9F02-3A9683F31F1B}.Release|x64.ActiveCfg = Release|x64
-		{A52FF74D-354C-45D9-9F02-3A9683F31F1B}.Release|x64.Build.0 = Release|x64
-		{A52FF74D-354C-45D9-9F02-3A9683F31F1B}.Release|x86.ActiveCfg = Release|Win32
-		{A52FF74D-354C-45D9-9F02-3A9683F31F1B}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
