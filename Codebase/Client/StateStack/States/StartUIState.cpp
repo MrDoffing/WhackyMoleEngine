@@ -23,14 +23,19 @@ void StartUIState::init()
 
 	// Create image
 	//m_doge = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
+	// 
 	//Top left
-	m_test1 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 300.0f), L"Doge.png"));
+	//m_test1 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 300.0f), L"Doge.png"));
+	m_test1 = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y1, 300.0f), m_buttonTextFormat->GetFormat(), L"TOP LEFT"));
 	//Top right
-	m_test2 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), L"Doge.png"));
+	//m_test2 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), L"Doge.png"));
+	m_test2 = std::unique_ptr<Text>(new Text(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 300.0f), m_buttonTextFormat->GetFormat(), L"TOP RIGHT"));
 	//Bottom left
-	m_test3 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, 300.0f, GRID_Y::Y20), L"Doge.png"));
+	//m_test3 = std::unique_ptr<Image>(new Image(GridPosition(GRID_X::X1, 300.0f, 300.0f, GRID_Y::Y20), L"Doge.png"));
+	m_test3 = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X1, 300.0f, 300.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM LEFT"));
 	//Bottom right
-	m_test4 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, 300.0f, GRID_Y::Y20), L"Doge.png"));
+	//m_test4 = std::unique_ptr<Image>(new Image(GridPosition(300.0f, GRID_X::X20, 300.0f, GRID_Y::Y20), L"Doge.png"));
+	m_test4 = std::unique_ptr<Text>(new Text(GridPosition(300.0f, GRID_X::X20, 300.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BOTTOM RIGHT"));
 
 	// Create button
 	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));

@@ -351,24 +351,24 @@ void GridPosition::scaleWidget(float percentage)
 	else if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT)
 	{
 		bottom = top + this->m_originalSize.m_height * percentage;
-		left = left * percentage;
+		left = right - this->m_originalSize.m_width * percentage;
 	}
 	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT)
 	{
 		right = left + this->m_originalSize.m_width * percentage;
-		top = top * percentage;
+		top = bottom - this->m_originalSize.m_height * percentage;
 	}
 	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
 	{
-		top = top * percentage;
-		left = left * percentage;
+		top = bottom - this->m_originalSize.m_height * percentage;
+		left = right - this->m_originalSize.m_width * percentage;
 	}
 	else if (this->m_positionType == GRID_POSITION_TYPE::CENTER || this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		float multiplier = percentage * 0.5f;
-		left = left * multiplier;
+		left = right - this->m_originalSize.m_width * percentage;
 		right = left + this->m_originalSize.m_width * percentage;
-		top = top * multiplier;
+		top = bottom - this->m_originalSize.m_height * percentage;
 		bottom = top + this->m_originalSize.m_height * percentage;
 	}
 	this->m_absolutePosition.m_left = left;
