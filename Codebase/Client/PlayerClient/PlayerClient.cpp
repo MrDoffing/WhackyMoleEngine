@@ -3,7 +3,10 @@
 
 PlayerClient::PlayerClient()
 {
-	
+	m_onGround = false;
+	m_health = 0;
+	m_minerals = 0;
+	m_characterController = nullptr;
 }
 
 PlayerClient::~PlayerClient()
@@ -29,6 +32,11 @@ int PlayerClient::getMinerals()
 	return m_minerals;
 }
 
+bool PlayerClient::isOnGround()
+{
+	return m_onGround;
+}
+
 void PlayerClient::setName(std::string name)
 {
 	m_name = name;
@@ -52,4 +60,35 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
 	m_minerals += nrOfMinerals;
+}
+
+void PlayerClient::setCharacterController(physx::PxController* controller)
+{
+	m_characterController = controller;
+}
+
+void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
+{
+	physx::PxVec3 disp(dir.x, dir.y, dir.z);
+	
+	const physx::PxU32 flags = m_characterController->move(disp, 0.0001f, dt, filter);	// filter properties is right now set to NULL. elapsedTime doesn't seem to do anything
+
+	// ex. check landing
+	if (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN)
+	{
+		m_onGround = true;
+	}
+	else
+	{
+		m_onGround = false;
+	}
+	physx::PxControllerFilters();
+	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
+	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
+}
+
+void PlayerClient::setPosition(float3 position)
+{
+	Transformation::setPosition(position);
+	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
