@@ -40,7 +40,7 @@ float Game::getTimePassed() const
 
 float Game::getTimeRemaining() const
 {
-	return m_timeLimit;
+	return (float)m_timeLimit;
 }
 
 void Game::setTimeLimit(float t)
