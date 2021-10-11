@@ -287,6 +287,7 @@ void Server::acceptClient()
 	ThreadPool::getInstance()->queue([this]
 		{
 			std::shared_ptr<sf::TcpSocket> cSocket = std::make_shared<sf::TcpSocket>();
+			std::shared_ptr<sf::UdpSocket> cUdpSocket = std::make_shared<sf::UdpSocket>();
 			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
 			Client client;
@@ -299,6 +300,7 @@ void Server::acceptClient()
 			{
 			case sf::Socket::Done:
 				client.cSocket = cSocket;
+				client.cUdpSocket = cUdpSocket;
 				//client.cSocket->setBlocking(false);
 				client.clientId = nextClientId++;
 				client.cConnected = true;
@@ -401,9 +403,55 @@ void Server::receiveMessage(Client client)
 	}
 }
 
+void Server::receiveUdpMessage(Client client)
+{
+	std::cout << "Hello I am a thread and I am receiving UDP packages at clientId " << client.clientId << std::endl;
+	client.cUdpSocket->bind(25565);
+
+	while (client.cConnected)
+	{
+		//Receive the packet
+		sf::Packet incomingPacket;
+
+		//ClientToServerMessage csm;
+		PlayerData pd;
+
+		sf::IpAddress sender;
+		unsigned short port;
+		sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
+
+		switch (status)
+		{
+		case sf::Socket::Done:
+			//std::cout << "Received packet!" << std::endl;
+			//Peek and push to correct lobby
+			incomingPacket >> pd;
+
+			std::cout << pd.playerName << "\n";
+			break;
+		case sf::Socket::NotReady:
+			std::cout << "Error receiving packet from " << pd.playerName << " : Not ready" << std::endl;
+			break;
+		case sf::Socket::Partial:
+			std::cout << "Error receiving packet from " << pd.playerName << " : Partial" << std::endl;
+			break;
+		case sf::Socket::Disconnected:
+			std::cout << "Error receiving packet from " << pd.playerName << " : Disconnected" << std::endl;
+			break;
+		case sf::Socket::Error:
+			std::cout << "Error receiving packet from " << pd.playerName << " : Error" << std::endl;
+			break;
+		default:
+			std::cout << "Error receiving packet from " << pd.playerName << " : Unhandled" << std::endl;
+			break;
+		}
+	}
+}
+
 void Server::activateClientThread(Client client)
 {
 	client.cThread = new std::thread(&Server::receiveMessage, this, client);
+	client.cUdpThread = new std::thread(&Server::receiveUdpMessage, this, client);
 }
 
 bool Server::isAlive() const

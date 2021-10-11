@@ -11,6 +11,7 @@ private:
 
 	//Private stuff
 	sf::TcpSocket m_socket;
+	sf::UdpSocket m_udpSocket;
 
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
