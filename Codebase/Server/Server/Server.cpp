@@ -288,6 +288,7 @@ void Server::imguiProperties()
 			lobbyInfo = "Players: " + std::to_string(m_lobbys.at(i)->getNrOfPlayers());
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
+			ImGui::Indent(0.0f);
 		}
 		if (ImGui::Button("Create new lobby"))
 		{
