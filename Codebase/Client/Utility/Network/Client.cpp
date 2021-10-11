@@ -260,7 +260,7 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
+	sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
 
 	if (status == sf::Socket::Status::Done)
 	{
@@ -280,10 +280,10 @@ void Client::imguiProperties()
 	{
 		ImGui::InputTextMultiline("#420", &m_chatText, ImVec2(300, 250), ImGuiInputTextFlags_ReadOnly);
 		ImGui::SetNextItemWidth(200);
-		ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
+		bool updated = ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(50);
-		if ((ImGui::Button("Send") /*|| ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue)*/) && m_connected)
+		if ((ImGui::Button("Send") || updated) && m_connected)
 		{
 			ChatMessage cm;
 			cm.stringMsg = inputStr;

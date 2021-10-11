@@ -289,6 +289,10 @@ void Server::imguiProperties()
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
 		}
+		if (ImGui::Button("Create new lobby"))
+		{
+			createLobby();
+		}
 	}
 	ImGui::End();
 }
