@@ -129,12 +129,15 @@ void Client::handlePackages()
 
 
 		//Handle the incoming package
-		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
+
+		//Updating lobbylist or client ID
+		if (ss.chatMessage.substr(0, 11) == "Client ID: ") 
 		{
 			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
-			size_t i = 0;
+
+			//Update lobby list
 			size_t currentPos = ss.chatMessage.find('\n') + 1;
-			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ")
+			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ") 
 			{
 				currentPos += 6;
 				lobbyInfo newLobby;
@@ -148,8 +151,10 @@ void Client::handlePackages()
 					newLobby.nrOfPlayers = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
 					currentPos = ss.chatMessage.find('\n', currentPos) + 1;
 				}
+
+				//Do we already have this lobby?
 				bool foundLobby = false;
-				for (size_t i = 0; i < m_lobbys.size(); i++)
+				for (size_t i = 0; i < m_lobbys.size(); i++) 
 				{
 					if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
 					{
@@ -160,7 +165,9 @@ void Client::handlePackages()
 						break;
 					}
 				}
-				if(!foundLobby)
+
+				//We didnt have this lobby, add it to the list
+				if(!foundLobby) 
 				{
 					m_lobbys.push_back(newLobby);
 				}
