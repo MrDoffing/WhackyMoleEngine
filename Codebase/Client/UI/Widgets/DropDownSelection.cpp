@@ -148,6 +148,7 @@ void DropDownSelection::scale()
 
 void DropDownSelection::update()
 {
+	this->m_gridPosition.getPosition();
 	this->m_selectedDropDownOption->changeButtonPosition(
 		this->m_gridPosition.getAbsolute().m_left,
 		this->m_gridPosition.getAbsolute().m_right,
@@ -156,14 +157,15 @@ void DropDownSelection::update()
 		5.0f
 	);
 
+	// Bug: currently we get the old values of button
 	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().m_bottom - this->m_selectedDropDownOption->getPosition().m_top;
 	float adjustment = 5.0f;
 
 	m_dropDownOptions[0]->changeButtonPosition(
-		m_selectedDropDownOption->getPosition().m_left,
-		m_selectedDropDownOption->getPosition().m_right,
-		m_selectedDropDownOption->getPosition().m_bottom - adjustment,
-		m_selectedDropDownOption->getPosition().m_bottom + this->m_optionWidth,
+		this->m_gridPosition.getAbsolute().m_left,
+		this->m_gridPosition.getAbsolute().m_right,
+		this->m_gridPosition.getAbsolute().m_bottom - adjustment,
+		this->m_gridPosition.getAbsolute().m_bottom + this->m_optionWidth,
 		0.0f
 	);
 
@@ -179,10 +181,13 @@ void DropDownSelection::update()
 	}
 
 	this->m_text->changePosition(
-		this->m_selectedDropDownOption.get()->getPosition().m_left - this->m_currentTextDistance,
-		this->m_selectedDropDownOption.get()->getPosition().m_left - 10.0f,
-		this->m_selectedDropDownOption.get()->getPosition().m_top,
-		this->m_selectedDropDownOption.get()->getPosition().m_bottom);
+		this->m_gridPosition.getAbsolute().m_left - this->m_currentTextDistance,
+		this->m_gridPosition.getAbsolute().m_left - 10.0f,
+		this->m_gridPosition.getAbsolute().m_top,
+		this->m_gridPosition.getAbsolute().m_bottom);
+
+	std::cout << "Main button left: " << this->m_selectedDropDownOption->getPosition().m_left << std::endl;
+	std::cout << "sub button left: " << this->m_dropDownOptions[0]->getPosition().m_left << std::endl;
 }
 
 void DropDownSelection::render()

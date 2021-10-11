@@ -24,14 +24,14 @@ void StartUIState::init()
 	// Create image
 	//m_doge = std::make_unique<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
 	// 
-	//Top left
-	m_test1 = std::make_unique<Slider>(GridPosition(GRID_X::X1, 200.0f, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
-	//Top right
-	m_test2 = std::make_unique<Slider>(GridPosition(200.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
-	//Bottom left
-	m_test3 = std::make_unique<Slider>(GridPosition(GRID_X::X1, 200.0f, 30.0f, GRID_Y::Y15), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
-	//Bottom right
-	m_test4 = std::make_unique<Slider>(GridPosition(200.0f, GRID_X::X20, 30.0f, GRID_Y::Y15), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
+	////Top left
+	//m_test1 = std::make_unique<Slider>(GridPosition(GRID_X::X1, 200.0f, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
+	////Top right
+	//m_test2 = std::make_unique<Slider>(GridPosition(200.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
+	////Bottom left
+	//m_test3 = std::make_unique<Slider>(GridPosition(GRID_X::X1, 200.0f, 30.0f, GRID_Y::Y15), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
+	////Bottom right
+	//m_test4 = std::make_unique<Slider>(GridPosition(200.0f, GRID_X::X20, 30.0f, GRID_Y::Y15), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
 
 	// Create button
 	//m_backButton = std::make_unique<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
@@ -44,10 +44,10 @@ void StartUIState::init()
 	m_sliderExample = std::make_unique<Slider>(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f);
 	
 	// Create dropDown
-	//m_dropDownExample = std::make_unique<DropDownSelection>(new DropDownSelection(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f));
-	//m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
-	//m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
-	//m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample = std::make_unique<DropDownSelection>(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_dropDownBodyFormat->GetFormat(), L"DROP DOWN", L"100x200", 150.0f);
+	m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
 	//m_dropDownExample->addDropDownOption(L"500x100", m_dropDownBodyFormat->GetFormat());
 	//m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", m_dropDownBodyFormat->GetFormat());
 
@@ -77,24 +77,24 @@ void StartUIState::update(double dt)
 		event.dispatch();
 	}
 
-	if (m_test1->checkMouseHold())
-	{
-	}
-	if (m_test2->checkMouseHold())
-	{
-	}
-	if (m_test3->checkMouseHold())
-	{
-	}
-	if (m_test4->checkMouseHold())
-	{
-	}
-
-	//if (m_dropDownExample->checkMouseClick())
+	//if (m_test1->checkMouseHold())
 	//{
-	//	// Player clicked on one of the drop down options
-	//	// Fetch current selected values and send event
 	//}
+	//if (m_test2->checkMouseHold())
+	//{
+	//}
+	//if (m_test3->checkMouseHold())
+	//{
+	//}
+	//if (m_test4->checkMouseHold())
+	//{
+	//}
+
+	if (m_dropDownExample->checkMouseClick())
+	{
+		// Player clicked on one of the drop down options
+		// Fetch current selected values and send event
+	}
 
 	//if (m_checkbox1->checkIfMouseChecked()) 
 	//{
@@ -134,13 +134,13 @@ void StartUIState::drawUI()
 	//m_doge->render();
 	//m_checkbox1->render();
 	//m_checkbox2->render();
-	m_test1->render();
-	m_test2->render();
-	m_test3->render();
-	m_test4->render();
+	//m_test1->render();
+	//m_test2->render();
+	//m_test3->render();
+	//m_test4->render();
 	//m_backButton->render();
 	m_sliderExample->render();
-	//m_dropDownExample->render();
+	m_dropDownExample->render();
 	//m_textX->render();
 	//m_textY->render();
 	m_textY->renderGridSystem();
