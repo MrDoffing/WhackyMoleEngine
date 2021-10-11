@@ -21,16 +21,22 @@ private:
 	std::vector<std::shared_ptr<Bomb>> m_bombs;
 
 	Timer m_timer;
+	double m_timeLimit;
 public:
 	//Constructor
-	Game();
 	Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList);
 	//Destructor
 	~Game();
 
+	void startGame();
+
+	void update();
+
 	//Active check
 	bool isActive() const;
 
-	float GetTimePassed() const;
+	float getTimePassed() const;
+	float getTimeRemaining() const;
+	void setTimeLimit(float t);
 
 };
