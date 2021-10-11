@@ -50,7 +50,7 @@ void Client::handlePackages()
 		}
 
 		gameTimeLimit = ss.gameTimeLimit;
-		std::cout << gameTimeLimit << std::endl;
+
 		if (ss.playerData.size() > 0)
 		{
 			for (int i = 0; i < ss.playerData.size(); i++)

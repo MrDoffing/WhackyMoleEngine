@@ -20,6 +20,7 @@ private:
 	//List of active bombs in the game.
 	std::vector<std::shared_ptr<Bomb>> m_bombs;
 
+	//Game Timer
 	Timer m_timer;
 	double m_timeLimit;
 public:
@@ -28,13 +29,16 @@ public:
 	//Destructor
 	~Game();
 
+	//Start Game
 	void startGame();
 
+	//Game loop
 	void update();
 
 	//Active check
 	bool isActive() const;
 
+	//Get/Set functions
 	float getTimePassed() const;
 	float getTimeRemaining() const;
 	void setTimeLimit(float t);
