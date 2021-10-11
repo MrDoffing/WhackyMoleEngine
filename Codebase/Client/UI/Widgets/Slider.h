@@ -19,6 +19,7 @@ private:
 
 	// Slider logic and values
 	float m_currentPercentage;
+	float m_range;
 	UINT m_sliderValue;
 	float m_minValue;
 	float m_maxValue;
@@ -45,7 +46,8 @@ public:
 		IDWriteTextFormat* sliderFormat, 
 		std::wstring text = L"Text holder", 
 		float minValue = 0.0f, 
-		float maxValue = 100.0f, 
+		float maxValue = 100.0f,
+		UINT currentValue = 50u,
 		float textDistanceToSlider = 200.0f
 	) noexcept;
 	virtual ~Slider() = default;

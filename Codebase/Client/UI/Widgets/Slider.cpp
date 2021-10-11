@@ -20,9 +20,9 @@ void Slider::updateCurrentValue()
 	this->m_currentPercentage = (filledWidth / sliderWidth);
 
 	// Calculate slider range and value
-	float range = m_maxValue - m_minValue;
-	float currentValue = m_currentPercentage * range;
-	m_sliderValue = (UINT)(m_minValue + currentValue);
+	this->m_range = this->m_maxValue - this->m_minValue;
+	float currentValue = m_currentPercentage * this->m_range;
+	this->m_sliderValue = static_cast<UINT>(this->m_minValue + currentValue);
 }
 
 // For updating the filled rectangle when the player is holding the slider
@@ -75,13 +75,14 @@ void Slider::updateButton()
 	);
 }
 
-Slider::Slider(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text, float minValue, float maxValue, float textDistanceToSlider) noexcept
+Slider::Slider(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text, float minValue, float maxValue, UINT currentValue, float textDistanceToSlider) noexcept
 {
 	this->m_mouseHolding = false;
 	this->m_minValue = minValue;
 	this->m_maxValue = maxValue;
-	this->m_currentPercentage = 0.5f;
-	this->m_sliderValue = (UINT)(maxValue* this->m_currentPercentage);
+	this->m_sliderValue = currentValue;
+	this->m_range = this->m_maxValue - this->m_minValue;
+	this->m_currentPercentage = static_cast<float>(this->m_sliderValue) / this->m_maxValue;
 	this->m_gridPosition = position;
 
 	this->m_sliderBox = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
