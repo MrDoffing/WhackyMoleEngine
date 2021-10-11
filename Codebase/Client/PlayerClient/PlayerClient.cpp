@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "PlayerClient.h"
 
+
 PlayerClient::PlayerClient()
 {
 	m_onGround = false;
@@ -93,19 +94,21 @@ void PlayerClient::setPosition(float3 position)
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
 
-bool PlayerClient::hitscanSphere(physx::PxScene* scene)
+bool PlayerClient::hitscanSphere(physx::PxScene* scene, Camera &cam)
 {
 	bool hit; 
 
 	physx::PxSweepBuffer sweepHit;
-	physx::PxSphereGeometry sweepSphere(0.1f);
+	physx::PxSphereGeometry sweepSphere(0.2f);
 	float3 pos = this->getPosition();
-	float3 dir = this->getForward();
-	float3 offsetPos = pos + (dir * 1.1f);
+	float3 dir = cam.getForward();
+	float3 offset(0.f, 0.f, 0.5f);
+	float3 offsetPos = pos + offset;
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z); //Need to noramlize is it already?
-	float range = 1.f;
+	float range = 1.0f;
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
 
+	
 	return hit;
 }

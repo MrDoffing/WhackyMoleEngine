@@ -1,5 +1,6 @@
 #pragma once
 #include "DrawableMesh.h"
+#include "Camera.h"
 
 class PlayerClient : public DrawableMesh
 {
@@ -30,5 +31,5 @@ public:
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
 
-	bool hitscanSphere(physx::PxScene* scene);
+	bool hitscanSphere(physx::PxScene* scene, Camera& cam);
 };

@@ -170,10 +170,11 @@ void SceneManager::update(double dt)
 		m_scene.m_mc.runAllMarchingCubes();
 	}
 
-	if (IO::keyPressed(DirectX::Keyboard::X))
+	if (IO::keyPressed(DirectX::Keyboard::X))	
 	{
+		Camera& camera = Graphics::getInstance()->getCamera(0);
 		ErrorLogger::log("Start sweeping");
-		if (m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene()))
+		if (m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), camera ))
 		{
 			ErrorLogger::log("Something was hit");
 		}
