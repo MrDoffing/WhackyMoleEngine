@@ -18,6 +18,7 @@ Physics::~Physics()
 		a->release();
 	}
 
+	//m_pvd->release();
 	m_cpuDispatcher->release();
 	m_scene->release();
 	m_cooking->release();
@@ -77,6 +78,8 @@ void Physics::initiatePhysX()
 		ErrorLogger::log("PxCreatePhysics failed!");
 		return;
 	}
+
+	//m_pvd = PxCreatePvd(*m_foundation);
 	
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
 	if (!m_cooking)

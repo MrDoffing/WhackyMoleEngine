@@ -13,7 +13,9 @@ private:
 	physx::PxDefaultErrorCallback m_defaultErrorCallback;
 	physx::PxDefaultAllocator m_defaultAllocatorCallback;
 	physx::PxDefaultCpuDispatcher* m_cpuDispatcher = nullptr;
-		
+	
+	//physx::PxPvd* m_pvd = nullptr;
+
 	// Character controller
 	physx::PxControllerManager* m_controllerManager;
 	physx::PxController* m_characterController;
