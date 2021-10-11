@@ -3,15 +3,7 @@
 #include "Terrain.h"
 #include "Player.h"
 #include "Bomb.h"
-
-
-/*
-Game loop.
-
-Puts together "snapshots" of the game-state that is sent back to the clients.
-These snapshots are made up of everything that has changes since last snapshot.
-
-*/
+#include "Timer.h"
 
 class Game
 {
@@ -27,6 +19,8 @@ private:
 
 	//List of active bombs in the game.
 	std::vector<std::shared_ptr<Bomb>> m_bombs;
+
+	Timer m_timer;
 public:
 	//Constructor
 	Game();
@@ -36,5 +30,7 @@ public:
 
 	//Active check
 	bool isActive() const;
+
+	float GetTimePassed() const;
 
 };

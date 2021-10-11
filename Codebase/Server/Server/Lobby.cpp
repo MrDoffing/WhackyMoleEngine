@@ -91,6 +91,7 @@ void Lobby::updateGameLogic()
 
 void Lobby::sendSnapShot()
 {
+	std::cout << m_game->GetTimePassed() << std::endl;
 	if (m_timer.getTimePassed() > m_nextTick)
 	{
 		m_nextTick += m_ticktime;

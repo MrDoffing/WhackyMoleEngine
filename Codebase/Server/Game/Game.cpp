@@ -20,3 +20,8 @@ bool Game::isActive() const
 {
 	return m_active;
 }
+
+float Game::GetTimePassed() const
+{
+	return (float)m_timer.getTimePassed();
+}
