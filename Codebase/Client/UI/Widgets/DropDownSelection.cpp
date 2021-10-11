@@ -185,9 +185,6 @@ void DropDownSelection::update()
 		this->m_gridPosition.getAbsolute().m_left - 10.0f,
 		this->m_gridPosition.getAbsolute().m_top,
 		this->m_gridPosition.getAbsolute().m_bottom);
-
-	std::cout << "Main button left: " << this->m_selectedDropDownOption->getPosition().m_left << std::endl;
-	std::cout << "sub button left: " << this->m_dropDownOptions[0]->getPosition().m_left << std::endl;
 }
 
 void DropDownSelection::render()
