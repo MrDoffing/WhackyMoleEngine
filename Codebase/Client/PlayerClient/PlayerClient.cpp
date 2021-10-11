@@ -8,6 +8,10 @@ PlayerClient::PlayerClient()
 	m_health = 0;
 	m_minerals = 0;
 	m_characterController = nullptr;
+
+	m_pickaxe.hitSphereRadius = 0.2f;
+	m_pickaxe.offset = float3(0.0f, 0.0f, 0.5f);
+	m_pickaxe.range = 1.0f;
 }
 
 PlayerClient::~PlayerClient()
@@ -99,16 +103,38 @@ bool PlayerClient::hitscanSphere(physx::PxScene* scene, Camera &cam)
 	bool hit; 
 
 	physx::PxSweepBuffer sweepHit;
-	physx::PxSphereGeometry sweepSphere(0.2f);
+	physx::PxSphereGeometry sweepSphere(m_pickaxe.hitSphereRadius);
 	float3 pos = this->getPosition();
 	float3 dir = cam.getForward();
-	float3 offset(0.f, 0.f, 0.5f);
+	float3 offset = m_pickaxe.offset;
 	float3 offsetPos = pos + offset;
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z); //Need to noramlize is it already?
-	float range = 1.0f;
+	float range = m_pickaxe.range;
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
 
 	
 	return hit;
+}
+
+void PlayerClient::setPickaxeSettings(float hitSphereRadius, float3 offset, float range)
+{
+	m_pickaxe.hitSphereRadius = hitSphereRadius;
+	m_pickaxe.offset = offset;
+	m_pickaxe.range = range;
+}
+
+void PlayerClient::setPickaxeRadius(float hitSphereRadius)
+{
+	m_pickaxe.hitSphereRadius = hitSphereRadius;
+}
+
+void PlayerClient::setPickaxeoffset(float3 offset)
+{
+	m_pickaxe.offset = offset;
+}
+
+void PlayerClient::setPickaxeRange(float range)
+{
+	m_pickaxe.range = range;
 }

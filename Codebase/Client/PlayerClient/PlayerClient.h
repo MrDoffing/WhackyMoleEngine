@@ -2,12 +2,20 @@
 #include "DrawableMesh.h"
 #include "Camera.h"
 
+struct meleeWeaponSetting
+{
+	float hitSphereRadius;
+	float3 offset;
+	float range;
+};
 class PlayerClient : public DrawableMesh
 {
 private:
 	std::string m_name;
 	float m_health;
 	int m_minerals;
+
+	meleeWeaponSetting m_pickaxe;
 
 	physx::PxController* m_characterController;
 	bool m_onGround;
@@ -32,4 +40,10 @@ public:
 	void setPosition(float3 position) override;
 
 	bool hitscanSphere(physx::PxScene* scene, Camera& cam);
+
+	//Utility functions for weapon settings with default values
+	void setPickaxeSettings(float hitSphereRadius = 0.2f, float3 offset = float3(0.0f, 0.0f, 0.5f), float range = 1.0f);
+	void setPickaxeRadius(float hitSphereRadius = 0.2f);
+	void setPickaxeoffset(float3 offset = float3(0.0f, 0.0f, 0.5f));
+	void setPickaxeRange(float range = 1.0f);
 };
