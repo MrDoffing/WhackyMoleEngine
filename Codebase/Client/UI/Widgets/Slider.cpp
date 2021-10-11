@@ -4,7 +4,7 @@
 // Calculates the current value based on what percentage of the slider is filled
 void Slider::updateCurrentValue()
 {
-	this->m_sliderValue = (UINT)(this->m_currentPercentage * this->m_range + this->m_minValue);
+	this->m_sliderValue = this->m_currentPercentage * this->m_range + this->m_minValue;
 }
 
 // For updating the filled rectangle when the player is holding the slider
@@ -32,7 +32,7 @@ void Slider::updateFilledBox()
 // For updating the text object with new values and position
 void Slider::updateSliderText()
 {
-	this->m_currentText->changeText(std::to_wstring(m_sliderValue));
+	this->m_currentText->changeText(std::to_wstring((UINT)m_sliderValue));
 
 	this->m_currentText->changePosition(
 		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.05f),
@@ -54,7 +54,7 @@ void Slider::updateButton()
 	);
 }
 
-Slider::Slider(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text, float minValue, float maxValue, UINT currentValue, float textDistanceToSlider) noexcept
+Slider::Slider(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text, float minValue, float maxValue, float currentValue, float textDistanceToSlider) noexcept
 {
 	// Define values and state of the slider
 	this->m_mouseHolding = false;
@@ -133,7 +133,7 @@ Slider::Slider(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWr
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.07f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)),
 		sliderFormat,
-		std::to_wstring(m_sliderValue))
+		std::to_wstring((UINT)m_sliderValue))
 		);
 	this->m_currentText->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
@@ -208,7 +208,7 @@ void Slider::ChangeText(std::wstring text)
 	this->m_descriptiveText->changeText(text);
 }
 
-UINT Slider::getSliderValue() const
+float Slider::getSliderValue() const
 {
 	return m_sliderValue;
 }

@@ -73,7 +73,6 @@ void Text::render()
 		this->m_position,
 		this->m_brush.Get()
 	);
-	Graphics::getInstance()->get2DRenderTarget()->DrawRectangle(this->m_position, m_brush.Get());
 }
 
 //--------------------------------------------------------------------------------------------------------

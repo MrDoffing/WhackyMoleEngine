@@ -22,23 +22,14 @@ void StartUIState::init()
 	m_dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create image
-	//m_doge = std::make_unique<Image>(new Image(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png"));
-	// 
-	////Top left
-	m_test1 = std::make_unique<Slider>(GridPosition(GRID_X::X1, 200.0f, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 50.0f, 150.0f);
-	//Top right
-	m_test2 = std::make_unique<Slider>(GridPosition(200.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 100.0f, 150.0f);
-	//Bottom left
-	m_test3 = std::make_unique<Slider>(GridPosition(GRID_X::X1, 200.0f, 30.0f, GRID_Y::Y15), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 150.0f, 150.0f);
-	//Bottom right
-	m_test4 = std::make_unique<Slider>(GridPosition(200.0f, GRID_X::X20, 30.0f, GRID_Y::Y15), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 200.0f, 150.0f);
+	m_doge = std::make_unique<Image>(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png");
 
 	// Create button
-	//m_backButton = std::make_unique<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f));
+	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f);
 
 	// Create checkbox
-	//m_checkbox1 = std::make_unique<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f));
-	//m_checkbox2 = std::make_unique<Checkbox>(new Checkbox(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f));
+	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 1", 150.0f);
+	m_checkbox2 = std::make_unique<Checkbox>(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), m_titleTextFormat->GetFormat(), L"Checkbox 2", 150.0f);
 
 	// Create slider
 	m_sliderExample = std::make_unique<Slider>(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), m_titleTextFormat->GetFormat(), m_textBodyFormat->GetFormat(), L"Scale UI", 50.0f, 200.0f, 100.0f, 150.0f);
@@ -48,12 +39,12 @@ void StartUIState::init()
 	m_dropDownExample->addDropDownOption(L"Hello there", m_dropDownBodyFormat->GetFormat());
 	m_dropDownExample->addDropDownOption(L"300x600", m_dropDownBodyFormat->GetFormat());
 	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", m_dropDownBodyFormat->GetFormat());
-	//m_dropDownExample->addDropDownOption(L"500x100", m_dropDownBodyFormat->GetFormat());
-	//m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample->addDropDownOption(L"500x100", m_dropDownBodyFormat->GetFormat());
+	m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", m_dropDownBodyFormat->GetFormat());
 
 	// Create basic text object
-	m_textX = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X1, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L""));
-	m_textY = std::unique_ptr<Text>(new Text(GridPosition(GRID_X::X3, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L""));
+	m_textX = std::make_unique<Text>(GridPosition(GRID_X::X1, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L"");
+	m_textY = std::make_unique<Text>(GridPosition(GRID_X::X3, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat->GetFormat(), L"");
 }
 
 void StartUIState::update(double dt)
@@ -61,12 +52,12 @@ void StartUIState::update(double dt)
 	m_textX->changeText(std::to_wstring(IO::get()->getMouseCoordinates().x));
 	m_textY->changeText(std::to_wstring(IO::get()->getMouseCoordinates().y));
 
-	//if (m_backButton->checkMouseClick())
-	//{
-	//	// Button was clicked!
-	//	// Do an event here (in this case pop)
-	//	pop_one(false);
-	//}
+	if (m_backButton->checkMouseClick())
+	{
+		// Button was clicked!
+		// Do an event here (in this case pop)
+		pop_one(false);
+	}
 
 	if (m_sliderExample->checkMouseHold()) 
 	{
@@ -77,48 +68,35 @@ void StartUIState::update(double dt)
 		event.dispatch();
 	}
 
-	if (m_test1->checkMouseHold())
+	if (m_dropDownExample->checkMouseClick())
 	{
-	}
-	if (m_test2->checkMouseHold())
-	{
-	}
-	if (m_test3->checkMouseHold())
-	{
-	}
-	if (m_test4->checkMouseHold())
-	{
+		// Player clicked on one of the drop down options
+		// Fetch current selected values and send event
 	}
 
-	//if (m_dropDownExample->checkMouseClick())
-	//{
-	//	// Player clicked on one of the drop down options
-	//	// Fetch current selected values and send event
-	//}
+	if (m_checkbox1->checkIfMouseChecked()) 
+	{
+		// Player checked the checkbox!
+		// What happens now?
+	}
 
-	//if (m_checkbox1->checkIfMouseChecked()) 
-	//{
-	//	// Player checked the checkbox!
-	//	// What happens now?
-	//}
+	if (m_checkbox1->checkIfMouseUnchecked()) 
+	{
+		// Player unchecked the checkbox!
+		// What happens now?
+	}
 
-	//if (m_checkbox1->checkIfMouseUnchecked()) 
-	//{
-	//	// Player unchecked the checkbox!
-	//	// What happens now?
-	//}
+	if (m_checkbox2->checkIfMouseChecked()) 
+	{
+		// Player checked the checkbox!
+		// What happens now?
+	}
 
-	//if (m_checkbox2->checkIfMouseChecked()) 
-	//{
-	//	// Player checked the checkbox!
-	//	// What happens now?
-	//}
-
-	//if (m_checkbox2->checkIfMouseUnchecked()) 
-	//{
-	//	// Player unchecked the checkbox!
-	//	// What happens now?
-	//}
+	if (m_checkbox2->checkIfMouseUnchecked()) 
+	{
+		// Player unchecked the checkbox!
+		// What happens now?
+	}
 
 }
 
@@ -131,18 +109,14 @@ void StartUIState::drawUI()
 	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	//m_doge->render();
-	//m_checkbox1->render();
-	//m_checkbox2->render();
-	m_test1->render();
-	m_test2->render();
-	m_test3->render();
-	m_test4->render();
-	//m_backButton->render();
+	m_doge->render();
+	m_checkbox1->render();
+	m_checkbox2->render();
+	m_backButton->render();
 	m_sliderExample->render();
-	//m_dropDownExample->render();
-	//m_textX->render();
-	//m_textY->render();
+	m_dropDownExample->render();
+	m_textX->render();
+	m_textY->render();
 	m_textY->renderGridSystem();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
