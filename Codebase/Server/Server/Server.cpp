@@ -39,7 +39,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 				std::cout << "Error finding client in handlePackage" << std::endl;
 			}
 		}
-		else if (tempStr.substr(0, 12) == "/getLobbyList")
+		else if (tempStr.substr(0, 13) == "/getLobbyList")
 		{
 			std::string clientInfo = "Client ID: ";
 			clientInfo.append(std::to_string(csm.clientId) + '\n');
