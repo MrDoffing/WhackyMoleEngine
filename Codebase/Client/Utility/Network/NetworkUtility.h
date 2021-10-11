@@ -1,6 +1,10 @@
 #pragma once
 
-//#include "Controls.h"
+//Albin - 79.138.39.73
+//Filip - 192.168.0.14 
+//Simon - 192.168.2.221
+#define SERVER_IP "192.168.2.221"
+#define SERVER_PORT 25565
 
 // ----------  Structs ----------------------
 
@@ -71,6 +75,14 @@ struct ClientToServerMessage
 	BombMovement bm;
 };
 
+struct PlayerPosition
+{
+	int clientId;
+	std::string playerName; //Just for debugging
+	float3 position;
+	float3 rotation;
+};
+
 //Other players
 struct Enemy
 {
@@ -118,6 +130,12 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 	}
 	return Packet;
 }
+
+//Operator for PlayerPosition
+inline sf::Packet& operator <<(sf::Packet& packet, const PlayerPosition& pp)
+{ return packet << pp.clientId << pp.playerName << pp.position << pp.rotation; }
+inline sf::Packet& operator >>(sf::Packet& packet, PlayerPosition& pp)
+{ return packet >> pp.clientId >> pp.playerName >> pp.position >> pp.rotation; }
 
 //Operator for ExplosionData
 inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed)

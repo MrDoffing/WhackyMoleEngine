@@ -222,7 +222,7 @@ Server::Server()
 {
 	m_alive = true;
 
-	sf::Socket::Status listeningStatus = m_listenSocket.listen(25565);
+	sf::Socket::Status listeningStatus = m_listenSocket.listen(SERVER_PORT);
 	if (listeningStatus != sf::Socket::Done)
 	{
 		std::cout << "error listening: " << listeningStatus << std::endl;
@@ -406,7 +406,7 @@ void Server::receiveMessage(Client client)
 void Server::receiveUdpMessage(Client client)
 {
 	std::cout << "Hello I am a thread and I am receiving UDP packages at clientId " << client.clientId << std::endl;
-	client.cUdpSocket->bind(25565);
+	client.cUdpSocket->bind(SERVER_PORT);
 
 	while (client.cConnected)
 	{
@@ -414,7 +414,7 @@ void Server::receiveUdpMessage(Client client)
 		sf::Packet incomingPacket;
 
 		//ClientToServerMessage csm;
-		PlayerData pd;
+		PlayerPosition pp;
 
 		sf::IpAddress sender;
 		unsigned short port;
@@ -425,24 +425,24 @@ void Server::receiveUdpMessage(Client client)
 		case sf::Socket::Done:
 			//std::cout << "Received packet!" << std::endl;
 			//Peek and push to correct lobby
-			incomingPacket >> pd;
+			incomingPacket >> pp;
 
-			std::cout << pd.playerName << "\n";
+			std::cout << pp.playerName << " x: " << pp.position.x << " y: " << pp.position.y << " z: " << pp.position.z << "\n";
 			break;
 		case sf::Socket::NotReady:
-			std::cout << "Error receiving packet from " << pd.playerName << " : Not ready" << std::endl;
+			std::cout << "Error receiving packet from " << pp.playerName << " : Not ready" << std::endl;
 			break;
 		case sf::Socket::Partial:
-			std::cout << "Error receiving packet from " << pd.playerName << " : Partial" << std::endl;
+			std::cout << "Error receiving packet from " << pp.playerName << " : Partial" << std::endl;
 			break;
 		case sf::Socket::Disconnected:
-			std::cout << "Error receiving packet from " << pd.playerName << " : Disconnected" << std::endl;
+			std::cout << "Error receiving packet from " << pp.playerName << " : Disconnected" << std::endl;
 			break;
 		case sf::Socket::Error:
-			std::cout << "Error receiving packet from " << pd.playerName << " : Error" << std::endl;
+			std::cout << "Error receiving packet from " << pp.playerName << " : Error" << std::endl;
 			break;
 		default:
-			std::cout << "Error receiving packet from " << pd.playerName << " : Unhandled" << std::endl;
+			std::cout << "Error receiving packet from " << pp.playerName << " : Unhandled" << std::endl;
 			break;
 		}
 	}
