@@ -41,7 +41,21 @@ void Server::handlePackage(ClientToServerMessage csm)
 		}
 		else if (tempStr.substr(0, 12) == "/getLobbyList")
 		{
-			//sendLobbyList(getClient(clientId));
+			std::string clientInfo = "Client ID: ";
+			clientInfo.append(std::to_string(csm.clientId) + '\n');
+			clientInfo.append(getLobbyInfoString());
+
+			sf::Packet packet;
+
+			SnapShot ss;
+			ss.chatMessage = clientInfo;
+			packet << ss;
+
+			Client* client = getClient(csm.clientId);
+			if (client != nullptr)
+			{
+				client->cSocket->send(packet);
+			}
 		}
 		else if (tempStr != "")
 		{
