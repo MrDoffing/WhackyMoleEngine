@@ -64,10 +64,6 @@ struct ClientToServerMessage
 
 	ChatMessage chatMessage;
 
-	bool transformChange = false;
-	float3 rotation;
-	float3 position;
-
 	bool terrainChange = false;
 	ExplosionData ed;
 
@@ -77,6 +73,7 @@ struct ClientToServerMessage
 
 struct PlayerPosition
 {
+	uint8_t lobbyIndex = UINT8_MAX;
 	int clientId;
 	std::string playerName; //Just for debugging
 	float3 position;
@@ -133,9 +130,9 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 
 //Operator for PlayerPosition
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerPosition& pp)
-{ return packet << pp.clientId << pp.playerName << pp.position << pp.rotation; }
+{ return packet << pp.lobbyIndex << pp.clientId << pp.playerName << pp.position << pp.rotation; }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerPosition& pp)
-{ return packet >> pp.clientId >> pp.playerName >> pp.position >> pp.rotation; }
+{ return packet >> pp.lobbyIndex >> pp.clientId >> pp.playerName >> pp.position >> pp.rotation; }
 
 //Operator for ExplosionData
 inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed)
@@ -155,9 +152,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
 
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.transformChange << csm.rotation << csm.position << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm; }
+{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
-{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm; }
+{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm; }
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) 

@@ -201,9 +201,7 @@ void Client::UpdatePosition()
 {
 	if (m_lobbyId != UINT8_MAX)
 	{
-		m_csm.transformChange = true;
-		m_csm.position = Graphics::getInstance()->getCamera(0).getPosition();
-		m_csm.rotation = Graphics::getInstance()->getCamera(0).getRotation();
+
 	}
 }
 
@@ -235,7 +233,6 @@ void Client::sendCommand(std::string s)
 	csm.chatMessage = cm;
 	csm.iLobby = m_lobbyId;
 	csm.clientId = m_clientId;
-	csm.transformChange = false;
 	csm.terrainChange = false;
 	sendClientToServer(csm);
 }
@@ -355,10 +352,7 @@ void Client::resetClientInfo()
 	cm.stringMsg = "";
 	cm.timeStamp = convertNowToString();
 	m_csm.chatMessage = cm;
-	m_csm.transformChange = false;
 	m_csm.terrainChange = false;
-	m_csm.position = float3(0, 0, 0);
-	m_csm.rotation = float3(0, 0, 0);
 	m_csm.clientId = m_clientId;
 	m_csm.iLobby = m_lobbyId;
 }
@@ -440,10 +434,7 @@ Client::Client()
 	cm.stringMsg = "";
 	cm.timeStamp = convertNowToString();
 	m_csm.chatMessage = cm;
-	m_csm.transformChange = false;
 	m_csm.terrainChange = false;
-	m_csm.position = float3(0, 0, 0);
-	m_csm.rotation = float3(0, 0, 0);
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
 	m_playerColor = float3(1, 0, 0);
 }
@@ -525,7 +516,7 @@ void Client::tick()
 			m_nextTick += m_ticktime;
 			//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
 
-			UpdatePosition();
+			//UpdatePosition();
 
 			m_csm.color = m_playerColor;
 
@@ -552,19 +543,17 @@ void Client::tick()
 			m_csm.chatMessage.timeStamp = convertNowToString();
 			m_csm.clientId = m_clientId;
 			m_csm.iLobby = m_lobbyId;
-			m_csm.transformChange = false;
 			m_csm.terrainChange = false;
 			m_csm.bombThrown = false;
-			m_csm.position = float3(0, 0, 0);
-			m_csm.rotation = float3(0, 0, 0);
 
 			sendClientToServer(temp);
 
 
 			//UDP test
 			PlayerPosition playerPos;
-			playerPos.playerName = m_name;
+			playerPos.lobbyIndex = m_lobbyId;
 			playerPos.clientId = m_clientId;
+			playerPos.playerName = m_name;
 			playerPos.position = Graphics::getInstance()->getCamera(0).getPosition();
 			playerPos.rotation = Graphics::getInstance()->getCamera(0).getRotation();
 			sf::Packet packet;

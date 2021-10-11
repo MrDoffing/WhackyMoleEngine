@@ -23,13 +23,7 @@ void Lobby::handlePackages()
 		csm = m_csms.front();
 
 		//GetPlayer(csm.clientId)->SetColor(csm.color);
-
-		//Check for change in player transform
-		if (csm.transformChange)
-		{
-			getPlayer(csm.clientId)->setPos(csm.position);
-			getPlayer(csm.clientId)->setRot(csm.rotation);
-		}
+	
 
 		//Check for change in terrain
 		if (csm.terrainChange)

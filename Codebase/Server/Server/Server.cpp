@@ -420,6 +420,8 @@ void Server::receiveUdpMessage(Client client)
 		unsigned short port;
 		sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
 
+		std::cout << "IP: " << sender << " Port: " << port << "\n";
+
 		switch (status)
 		{
 		case sf::Socket::Done:
@@ -427,7 +429,24 @@ void Server::receiveUdpMessage(Client client)
 			//Peek and push to correct lobby
 			incomingPacket >> pp;
 
-			std::cout << pp.playerName << " x: " << pp.position.x << " y: " << pp.position.y << " z: " << pp.position.z << "\n";
+			if (pp.lobbyIndex == UINT8_MAX)
+			{
+				std::cout << pp.playerName << " x: " << pp.position.x << " y: " << pp.position.y << " z: " << pp.position.z << "\n";
+			}
+			else
+			{
+				for (size_t i = 0; i < m_lobbys.size(); i++)
+				{
+					if (m_lobbys.at(i)->getID() == pp.lobbyIndex)
+					{
+						std::shared_ptr<Player> player = m_lobbys.at(i)->getPlayer(pp.clientId);
+						player->setPos(pp.position);
+						player->setRot(pp.rotation);
+						break;
+					}
+				}
+			}
+
 			break;
 		case sf::Socket::NotReady:
 			std::cout << "Error receiving packet from " << pp.playerName << " : Not ready" << std::endl;
