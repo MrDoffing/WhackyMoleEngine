@@ -1,10 +1,11 @@
 #pragma once
 #include <PipelineState.h>
+#include "CullingTrees.h"
 
 /* Container for all mesh related data and buffers */
 class Mesh
 {
-public: 
+public:
 	/* Vertex buffer used in shaders */
 	struct Vertex
 	{
@@ -18,36 +19,61 @@ public:
 		float4 color;
 		float4 specular;
 	};
+	/* Set of vertices that forms a triangle */
+	struct Triangle {
+		Vertex points[3];
+		/* returns the plane normal of the triangle */
+		float3 calcFlatNormal() const {
+			float3 normal = (points[1].position - points[0].position).Cross(points[2].position - points[0].position);
+			normal.Normalize();
+			return normal;
+		}
+	};
 
-private: 
+private:
+	Octree<Triangle> m_collisionMesh; // used for ray casting
+
 	VertexBuffer<Vertex> m_vertexBuffer;
 	VertexBuffer<Material> m_materialsVertexBuffer;
 	DirectX::BoundingBox m_boundingBox;
-	std::vector<float3> temp;
 
 private:
 	static DirectX::BoundingBox calcBoundingBox(const std::vector<Mesh::Vertex>& points);
+	static void fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices);
 
-public: 
+public:
 	DirectX::BoundingBox getLocalBoundingBox() const;
+	std::vector<float3> getVertexPositions();
+	Octree<Triangle>& getMeshOctree();
 
+	/* Calculates and sets boundingbox from vertex data */
 	void setupBoundingBox();
+	/* initilize octree with vertex data */
+	void setupTriangleOctree();
 
 	/* Appends vertex data point to vertex list */
 	void addVertex(const Vertex& vert);
 	/* Appends material data point to material vertex list */
 	void addMatertial(const Mesh::Material& material);
 
-	/* Clears all data and resources */
-	void clear();
 
 	/* Fills pipeline instance with mesh buffers */
 	void fillPipelineInstance(PipelineInstance& instance);
 	void fillPipelineInstance(PipelineInstancingInstance& instance);
 
+	/*
+	Raycast against triangle mesh (local space).
+	Returns true if ray collided with any triangles.
+	Parameter 'distance' defines the ray length and will also be overwritten by the rays collision distance.
+	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
+	*/
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+
 	/* Update all buffers */
 	void updateBuffers();
-	std::vector<float3> getVertexPosition();
+
+	/* Clears all data and resources */
+	void clear();
 
 	Mesh();
 	~Mesh();

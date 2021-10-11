@@ -34,6 +34,11 @@ void TestingState::init()
 	}
 
 	m_texture_doge = TextureRepository::getInstance()->get("doge.png");
+
+	m_rayTestMesh.load("dumbell.fbx");
+	m_rayTestMesh.setScale(0.025f);
+	m_rayTestMesh.setRotation(float3(0, 1, 0));
+	m_rayTestMesh.setPosition(float3(-3, -3, -3));
 }
 
 void TestingState::update(double dt)
@@ -177,6 +182,21 @@ void TestingState::update(double dt)
 		camera.setRotation(rotation);
 	}
 
+	// ray casting
+	{
+		Camera& camera = Graphics::getInstance()->getActiveCamera();
+		float3 rayPoint = camera.getPosition();
+		float3 rayDirection = camera.getForward();
+		float distance = 9999;
+		float3 intersectionPoint, intersectionNormal;
+		Profiler::start("Ray Cast Test");
+		if (m_rayTestMesh.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) {
+			ray_pos = intersectionPoint;
+			ray_dir = intersectionNormal;
+		}
+		Profiler::stop();
+	}
+
 	if (m_menuButton->checkMouseClick())
 		push<MenuState>();
 
@@ -190,6 +210,11 @@ void TestingState::update(double dt)
 void TestingState::draw()
 {
 	m_light.draw();
+
+	m_rayTestMesh.draw();
+
+	Graphics::getInstance()->debugDraw_model("sphere.fbx", ray_pos, float3(), float3(0.1f), float3(1, 0, 0));
+	Graphics::getInstance()->debugDraw_line(ray_pos, ray_pos + ray_dir * 1.f, float3(1, 0, 0));
 
 	Graphics::getInstance()->debugDraw_srv(m_texture_doge->m_texture.getSRV(), float2(0.9f), float2(1.f));
 
@@ -227,8 +252,10 @@ void TestingState::draw()
 	size_t octree_tests = m_octree.cullElements(bf, objs);
 	Profiler::stop();
 	Profiler::start("Draw culled objects");
-	for (size_t i = 0; i < objs.size(); i++)
-		objs[i]->draw();
+	for (size_t i = 0; i < objs.size(); i++) {
+		Graphics::getInstance()->debugDraw_model("cube.fbx", objs[i]->getMatrix(), objs[i]->getColor());
+		//objs[i]->draw();
+	}
 	Profiler::stop();
 
 
@@ -236,6 +263,12 @@ void TestingState::draw()
 	Profiler::start("Draw Octree Nodes");
 	Graphics::getInstance()->debugDraw_cullingTree<DrawableMesh>(&m_octree.getBaseNode(), bf);
 	Profiler::stop();
+
+	// draw dumbell octree
+	Graphics::getInstance()->debugDraw_cullingTree(&m_rayTestMesh.getMesh()->getMeshOctree().getBaseNode(), camera.getPosition(), camera.getForward(), m_rayTestMesh.getMatrix());
+
+	// draw frustum forward line
+	Graphics::getInstance()->debugDraw_line(camera.getPosition() + camera.getForward() * bf.Near, camera.getPosition() + camera.getForward() * bf.Far, float3(0, 0, 1));
 
 	// Show octree culling stats in ImGui
 	if (ImGui::Begin("Octree Culling"))

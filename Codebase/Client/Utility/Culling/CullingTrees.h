@@ -447,7 +447,7 @@ inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direc
 {
 	size_t count = 1;
 	if (ray_distance < 1e-21)
-		return;
+		return 0;
 	DirectX::ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, ray_distance)
 		? DirectX::ContainmentType::INTERSECTS
 		: DirectX::ContainmentType::DISJOINT;

@@ -14,12 +14,12 @@ DirectX::BoundingBox Mesh::calcBoundingBox(const std::vector<Mesh::Vertex>& vert
 	float3 pmin, pmax;
 	for (size_t i = 0; i < vertices.size(); i++)
 	{
-		if (i == 0) 
+		if (i == 0)
 		{
 			pmin = vertices[i].position;
 			pmax = vertices[i].position;
 		}
-		else 
+		else
 		{
 			pmin.x = min(pmin.x, vertices[i].position.x);
 			pmin.y = min(pmin.y, vertices[i].position.y);
@@ -35,6 +35,33 @@ DirectX::BoundingBox Mesh::calcBoundingBox(const std::vector<Mesh::Vertex>& vert
 	return bb;
 }
 
+void Mesh::fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices)
+{
+	DirectX::BoundingBox meshBoundingBox = calcBoundingBox(vertices);
+
+	octree.reset();
+	size_t triangleCount = vertices.size() / 3;
+	octree.initilize(meshBoundingBox, 3, 6, triangleCount);
+	for (size_t i = 0; i < triangleCount; i++)
+	{
+		size_t idx = i * 3;
+		Triangle triangle;
+		triangle.points[0] = vertices[idx + 0];
+		triangle.points[1] = vertices[idx + 1];
+		triangle.points[2] = vertices[idx + 2];
+		float3 pmin, pmax;
+		pmin.x = min(triangle.points[0].position.x, min(triangle.points[1].position.x, triangle.points[2].position.x));
+		pmin.y = min(triangle.points[0].position.y, min(triangle.points[1].position.y, triangle.points[2].position.y));
+		pmin.z = min(triangle.points[0].position.z, min(triangle.points[1].position.z, triangle.points[2].position.z));
+		pmax.x = max(triangle.points[0].position.x, max(triangle.points[1].position.x, triangle.points[2].position.x));
+		pmax.y = max(triangle.points[0].position.y, max(triangle.points[1].position.y, triangle.points[2].position.y));
+		pmax.z = max(triangle.points[0].position.z, max(triangle.points[1].position.z, triangle.points[2].position.z));
+		DirectX::BoundingBox bb;
+		DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
+		octree.add(bb, triangle, false);
+	}
+}
+
 DirectX::BoundingBox Mesh::getLocalBoundingBox() const
 {
 	return m_boundingBox;
@@ -43,6 +70,11 @@ DirectX::BoundingBox Mesh::getLocalBoundingBox() const
 void Mesh::setupBoundingBox()
 {
 	m_boundingBox = calcBoundingBox(m_vertexBuffer);
+}
+
+void Mesh::setupTriangleOctree()
+{
+	fillOctree(m_collisionMesh, m_vertexBuffer);
 }
 
 void Mesh::addVertex(const Mesh::Vertex& vert)
@@ -80,17 +112,51 @@ void Mesh::fillPipelineInstance(PipelineInstancingInstance& instance)
 	instance.m_startVertexLocation = 0;
 }
 
+bool Mesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	std::vector<Triangle*> triangles;
+	m_collisionMesh.cullElements(rayPosition, rayDirection, distance, triangles);
+	float tmin = -1;
+	size_t triIdx = 0;
+	for (size_t i = 0; i < triangles.size(); i++)
+	{
+		float triangleRayDistance = distance;
+		if (DirectX::TriangleTests::Intersects(rayPosition, rayDirection, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triangleRayDistance)) {
+			if (tmin == -1 || triangleRayDistance < tmin) {
+				tmin = triangleRayDistance;
+				triIdx = i;
+			}
+		}
+	}
+	if (tmin != -1) {
+		// hit
+		distance = tmin; // distance
+		intersectionPosition = rayPosition + rayDirection * tmin; // position
+		intersectionNormal = triangles[triIdx]->calcFlatNormal(); // normal
+		return true;
+	}
+	else {
+		// miss
+		return false;
+	}
+}
+
 void Mesh::updateBuffers()
 {
 	m_vertexBuffer.updateBuffer();
 	m_materialsVertexBuffer.updateBuffer();
 }
 
-std::vector<float3> Mesh::getVertexPosition()
+std::vector<float3> Mesh::getVertexPositions()
 {
-	for (auto &vert : m_vertexBuffer)
-	{
-		temp.push_back(vert.position);
-	}
-	return temp;
+	std::vector<float3> positions;
+	positions.reserve(m_vertexBuffer.size());
+	for (auto& vert : m_vertexBuffer)
+		positions.push_back(vert.position);
+	return positions;
+}
+
+Octree<Mesh::Triangle>& Mesh::getMeshOctree()
+{
+	return m_collisionMesh;
 }

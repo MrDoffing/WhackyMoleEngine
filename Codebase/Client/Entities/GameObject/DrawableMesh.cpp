@@ -22,6 +22,8 @@ void DrawableMesh::_draw(const float4x4& matrix)
 	m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
 	// push pipeline instance
 	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
+
+
 }
 
 DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
@@ -45,6 +47,42 @@ float3 DrawableMesh::getColor() const
 {
 	float4 col = m_cbuffer_color;
 	return float3(col.x, col.y, col.z);
+}
+
+std::shared_ptr<Mesh> DrawableMesh::getMesh() const
+{
+	return m_mesh;
+}
+
+bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	if (m_mesh.get()) {
+		// Get matrices
+		float4x4 mWorld = getMatrix();
+		float4x4 mInvWorld = mWorld.Invert();
+		float4x4 mInvTraWorld = mInvWorld.Transpose();
+		// Transform to local space
+		float3 lrayPos = float3::Transform(rayPosition, mInvWorld);
+		float3 lrayPosDest = float3::Transform(rayPosition + rayDirection * distance, mInvWorld);
+		float3 lrayDir = lrayPosDest - lrayPos;
+		float lrayDistance = lrayDir.Length();
+		lrayDir /= lrayDistance;
+		// local raycast
+		float3 lIntersectionPosition, lIntersectionNormal;
+		if (m_mesh->raycast(lrayPos, lrayDir, lrayDistance, lIntersectionPosition, lIntersectionNormal)) {
+			// position
+			intersectionPosition = float3::Transform(lIntersectionPosition, mWorld);
+			// normal
+			intersectionNormal = float3::TransformNormal(lIntersectionNormal, mInvTraWorld);
+			intersectionNormal.Normalize();
+			// distance
+			distance = (intersectionPosition - rayPosition).Length();
+			return true; // hit
+		}
+		else
+			return false; // miss
+	}
+	return false; // no mesh
 }
 
 bool DrawableMesh::load(std::string fbxName)

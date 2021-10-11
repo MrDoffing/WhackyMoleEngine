@@ -48,7 +48,7 @@ Scene::Scene()
 	//Mesh collider test
 	std::shared_ptr<Mesh> mesh;
 	mesh = m_obj.getMesh();
-	std::vector<float3> data = mesh->getVertexPosition();
+	std::vector<float3> data = mesh->getVertexPositions();
 	m_physics.generateTriangleMeshCollider(data, m_obj.getPosition(), m_obj.getScale());
 
 

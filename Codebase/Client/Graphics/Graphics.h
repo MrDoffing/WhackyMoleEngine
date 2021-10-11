@@ -230,16 +230,19 @@ public: // --- PUBLIC FUNCTIONS ---
 	/* Create request to draw srv at target location. Should be used for debug purposes. */
 	void debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 
-	/* Draw bounding box shape using quick draw calls */
+	/* Draw bounding box shape using debug draw calls */
 	void debugDraw_boundingBox(const DirectX::BoundingBox& bb, float3 color);
-	/* Draw frustum shape using quick draw calls */
+	void debugDraw_boundingOrientedBox(const DirectX::BoundingOrientedBox& bb, float3 color);
+	/* Draw frustum shape using debug draw calls */
 	void debugDraw_frustum(const DirectX::BoundingFrustum& bf, float3 color);
-	/* Draw tree shape using quick draw calls */
+	/* Draw tree shape using debug draw calls */
 	template<typename TYPE>
-	void debugDraw_cullingTree(BaseNode<TYPE>* node);
-	/* Draw tree shape using quick draw calls. Color nodes green, yellow or red depending on containment type by frustum */
+	void debugDraw_cullingTree(BaseNode<TYPE>* node, float4x4 worldMatrix = float4x4::Identity);
+	/* Draw tree shape using debug draw calls. Color nodes green, yellow or red depending on containment type by frustum */
 	template<typename TYPE>
-	void debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX::BoundingFrustum& bf);
+	void debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX::BoundingFrustum& bf, float4x4 worldMatrix = float4x4::Identity);
+	template<typename TYPE>
+	void debugDraw_cullingTree(BaseNode<TYPE>* node, float3 rayPosition, float3 rayDirection, float4x4 worldMatrix = float4x4::Identity);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
@@ -248,40 +251,69 @@ public: // --- PUBLIC FUNCTIONS ---
 };
 
 template<typename TYPE>
-inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node)
+inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, float4x4 worldMatrix)
 {
-	DirectX::BoundingBox bb = node->getBoundingBox();
-	Graphics::getInstance()->debugDraw_boundingBox(bb, float3(1.f));
+	DirectX::BoundingOrientedBox bob;
+	DirectX::BoundingOrientedBox::CreateFromBoundingBox(bob, node->getBoundingBox());
+	bob.Transform(bob, worldMatrix);
+	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, float3(1.f));
 
 	for (size_t i = 0; i < node->getBranches().size(); i++) {
 		BaseNode<TYPE>* childNode = node->getBranches()[i].get();
-		debugDraw_cullingTree(childNode);
+		debugDraw_cullingTree(childNode, worldMatrix);
 	}
 }
 
 template<typename TYPE>
-inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX::BoundingFrustum& bf)
+inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX::BoundingFrustum& bf, float4x4 worldMatrix)
 {
-	DirectX::BoundingBox bb = node->getBoundingBox();
-	DirectX::ContainmentType ctype = bf.Contains(bb);
+	DirectX::BoundingOrientedBox bob;
+	DirectX::BoundingOrientedBox::CreateFromBoundingBox(bob, node->getBoundingBox());
+	bob.Transform(bob, worldMatrix);
+
+	DirectX::ContainmentType ctype = bf.Contains(bob);
 	float3 color;
 	switch (ctype)
 	{
 	case DirectX::DISJOINT:
-		color = float3(1, 0, 0);
+		color = float3(1, 0, 0); // red
 		break;
 	case DirectX::INTERSECTS:
-		color = float3(1, 1, 0);
+		color = float3(1, 1, 0); // yellow
 		break;
 	case DirectX::CONTAINS:
-		color = float3(0, 1, 0);
+		color = float3(0, 1, 0); // green
 		break;
 	}
-	bb.Extents = float3(bb.Extents) * 0.99f;
-	Graphics::getInstance()->debugDraw_boundingBox(bb, color);
+	bob.Extents = float3(bob.Extents) * 0.99f;
+	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, color);
 
-	for (size_t i = 0; i < node->getBranches().size(); i++) {
-		BaseNode<TYPE>* childNode = node->getBranches()[i].get();
-		debugDraw_cullingTree(childNode, bf);
+	if (ctype == DirectX::INTERSECTS) {
+		for (size_t i = 0; i < node->getBranches().size(); i++) {
+			BaseNode<TYPE>* childNode = node->getBranches()[i].get();
+			debugDraw_cullingTree(childNode, bf, worldMatrix);
+		}
+	}
+}
+
+template<typename TYPE>
+inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, float3 rayPosition, float3 rayDirection, float4x4 worldMatrix)
+{
+	DirectX::BoundingOrientedBox bob;
+	DirectX::BoundingOrientedBox::CreateFromBoundingBox(bob, node->getBoundingBox());
+	bob.Transform(bob, worldMatrix);
+
+	float rayDistance = 9999;
+	bool intersection = bob.Intersects(rayPosition, rayDirection, rayDistance);
+	float3 color = (intersection ? float3(1, 1, 0) : float3(1, 0, 0));
+
+	bob.Extents = float3(bob.Extents) * 0.99f;
+	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, color);
+
+	if (intersection) {
+		for (size_t i = 0; i < node->getBranches().size(); i++) {
+			BaseNode<TYPE>* childNode = node->getBranches()[i].get();
+			debugDraw_cullingTree(childNode, rayPosition, rayDirection, worldMatrix);
+		}
 	}
 }

@@ -6,6 +6,7 @@ bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
 	bool success = loadFbx(mesh, "ImporterDefault", filepath);
 	mesh.setupBoundingBox();
+	mesh.setupTriangleOctree();
 	return success;
 }
 
