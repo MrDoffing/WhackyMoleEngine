@@ -21,6 +21,7 @@ private:
 	std::unique_ptr<Text> m_text;
 	std::unique_ptr<Text> m_textShadow;
 	bool m_clicked;
+	bool m_scalable;
 	bool m_renderRounded;
 	bool m_renderDropShadow;
 
@@ -43,6 +44,7 @@ public:
 	void changeTextPosition(float left, float right, float top, float bottom);
 	void changeTextFormat(IDWriteTextFormat* format);
 	void changeText(std::wstring text);
+	void changeScalable(bool scalable);
 
 	void displayTextDropShadow(bool display);
 	void displayRoundedButtonCorners(bool display);

@@ -4,6 +4,7 @@
 Button::Button(GridPosition position, IDWriteTextFormat* format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
+	this->m_scalable = true;
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
 	this->m_gridPosition = position;
@@ -133,6 +134,11 @@ void Button::changeText(std::wstring text)
 	this->m_text->changeText(text);
 }
 
+void Button::changeScalable(bool scalable)
+{
+	this->m_scalable = scalable;
+}
+
 void Button::displayTextDropShadow(bool display)
 {
 	this->m_renderDropShadow = display;
@@ -155,10 +161,13 @@ AbsolutePosition Button::getPosition()
 
 void Button::scale()
 {
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->m_currentTextPadding = this->m_textPadding * this->m_currentScale;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
-	this->update();
+	if (this->m_scalable) 
+	{
+		this->m_gridPosition.scaleWidget(this->m_currentScale);
+		this->m_currentTextPadding = this->m_textPadding * this->m_currentScale;
+		this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+		this->update();
+	}
 }
 
 // For now we currently do not have readjustable UI,

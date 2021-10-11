@@ -93,6 +93,7 @@ Slider::Slider(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWr
 			2.5f)
 		);
 	this->m_sliderButton->changeGridPositionType(this->m_gridPosition.getGridPositionType());
+	this->m_sliderButton->changeScalable(false);
 
 	this->m_textDistance = textDistanceToSlider;
 	this->m_currentTextDistance = this->m_textDistance;
@@ -242,7 +243,14 @@ void Slider::update()
 		5.0f,
 		5.0f
 	);
-	this->updateButton();
+
+	this->m_sliderButton->changeButtonPosition(
+		this->m_filledBox.rect.right - this->m_buttonWidth,
+		this->m_filledBox.rect.right + this->m_buttonWidth,
+		this->m_filledBox.rect.top,
+		this->m_filledBox.rect.bottom,
+		2.5f
+	);
 
 	// Update all text objects
 	this->updateSliderText();
@@ -264,10 +272,6 @@ void Slider::update()
 		this->m_sliderBox.rect.bottom,
 		this->m_sliderBox.rect.bottom + 25.0f
 	);
-
-	std::cout << "grid bottom: " << this->m_gridPosition.getPosition().bottom << std::endl;
-	std::cout << "slider bottom: " << this->m_sliderBox.rect.bottom << std::endl;
-	std::cout << "text top: " << this->m_maxText->getPosition().top << std::endl;
 }
 
 // To ensure everything get's rendered in the correct order, the calls have to be structed in this way.
