@@ -139,6 +139,8 @@ void Client::handlePackages()
 				currentPos += 6;
 				lobbyInfo newLobby;
 				newLobby.lobbyID = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
+
+
 				currentPos = ss.chatMessage.find('\n', currentPos) + 1;
 				if (ss.chatMessage.substr(currentPos, 8) == "Players ")
 				{
@@ -146,7 +148,22 @@ void Client::handlePackages()
 					newLobby.nrOfPlayers = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
 					currentPos = ss.chatMessage.find('\n', currentPos) + 1;
 				}
-				m_lobbys.push_back(newLobby);
+				bool foundLobby = false;
+				for (size_t i = 0; i < m_lobbys.size(); i++)
+				{
+					if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
+					{
+						foundLobby = true;
+
+						m_lobbys.at(i).nrOfPlayers = newLobby.nrOfPlayers;
+
+						break;
+					}
+				}
+				if(!foundLobby)
+				{
+					m_lobbys.push_back(newLobby);
+				}
 			}
 		}
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
