@@ -92,3 +92,20 @@ void PlayerClient::setPosition(float3 position)
 	Transformation::setPosition(position);
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
+
+bool PlayerClient::hitscanSphere(physx::PxScene* scene)
+{
+	bool hit; 
+
+	physx::PxSweepBuffer sweepHit;
+	physx::PxSphereGeometry sweepSphere(0.1f);
+	float3 pos = this->getPosition();
+	float3 dir = this->getForward();
+	float3 offsetPos = pos + (dir * 1.1f);
+	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
+	physx::PxVec3 direction(dir.x, dir.y, dir.z); //Need to noramlize is it already?
+	float range = 1.f;
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+
+	return hit;
+}

@@ -29,4 +29,6 @@ public:
 	void setCharacterController(physx::PxController* controller);
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
+
+	bool hitscanSphere(physx::PxScene* scene);
 };

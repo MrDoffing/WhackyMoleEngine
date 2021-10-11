@@ -170,6 +170,15 @@ void SceneManager::update(double dt)
 		m_scene.m_mc.runAllMarchingCubes();
 	}
 
+	if (IO::keyPressed(DirectX::Keyboard::X))
+	{
+		ErrorLogger::log("Start sweeping");
+		if (m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene()))
+		{
+			ErrorLogger::log("Something was hit");
+		}
+	}
+
 	m_scene.m_slicer.update(dt);
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
 		m_scene.m_slicer.slice(m_scene.m_mc);
