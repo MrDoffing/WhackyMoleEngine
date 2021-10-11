@@ -94,7 +94,7 @@ void Client::handlePackages()
 						exists = true;
 				}
 
-				if(!exists)
+				if (!exists)
 					m_enemies.erase(m_enemies.begin() + i);
 			}
 		}
@@ -131,7 +131,23 @@ void Client::handlePackages()
 		//Handle the incoming package
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
-			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.size()));
+			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
+			size_t i = 0;
+			size_t currentPos = ss.chatMessage.find('\n') + 1;
+			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ")
+			{
+				currentPos += 6;
+				lobbyInfo newLobby;
+				newLobby.lobbyID = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
+				currentPos = ss.chatMessage.find('\n', currentPos) + 1;
+				if (ss.chatMessage.substr(currentPos, 8) == "Players ")
+				{
+					currentPos += 8;
+					newLobby.nrOfPlayers = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
+					currentPos = ss.chatMessage.find('\n', currentPos) + 1;
+				}
+				m_lobbys.push_back(newLobby);
+			}
 		}
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
@@ -267,7 +283,7 @@ void Client::imguiProperties()
 		ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(50);
-		if (ImGui::Button("Send") && m_connected)
+		if ((ImGui::Button("Send") /*|| ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue)*/) && m_connected)
 		{
 			ChatMessage cm;
 			cm.stringMsg = inputStr;
@@ -324,9 +340,19 @@ void Client::imguiProperties()
 		}
 		else
 		{
-			if (ImGui::Button("Join lobby 0"))
+			for (size_t i = 0; i < m_lobbys.size(); i++)
 			{
-				sendCommand("/join 0");
+				std::string buttonName = "Join lobby ";
+				std::string lobbyId = std::to_string(m_lobbys.at(i).lobbyID);
+
+				buttonName.append(lobbyId.c_str());
+				if (ImGui::Button(buttonName.c_str()))
+				{
+					std::string command = "/join "; 
+					command.append(lobbyId.c_str());
+					sendCommand(command.c_str());
+				}
+				ImGui::Text("Current players: %i", m_lobbys.at(i).nrOfPlayers);
 			}
 		}
 	}

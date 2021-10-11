@@ -38,6 +38,16 @@ private:
 	//Thread that receives packages
 	std::thread* m_receivePacketThread = nullptr;
 
+	//Struct that holds info about lobbies
+	struct lobbyInfo
+	{
+		int lobbyID;
+		size_t nrOfPlayers;
+	};
+
+	//Vector of lobbies currently on the server
+	std::vector<lobbyInfo> m_lobbys;
+
 	bool m_runThread = false;
 
 	//Handle the incoming package
