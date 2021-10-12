@@ -83,6 +83,9 @@ private:
 	double m_nextTick = 0.0;
 	double m_ticktime;
 
+	//Time Limit for current active game session
+	float gameTimeLimit = -1.0f;
+
 	ClientToServerMessage m_csm;
 
 	std::vector<Enemy> m_enemies;
