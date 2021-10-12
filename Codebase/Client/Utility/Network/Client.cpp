@@ -159,7 +159,8 @@ void Client::receivePackageForMultithreaded()
 
 void Client::receiveUdpMessage()
 {
-	while (m_connected)
+	//Only used while in a lobby
+	while (m_runUdpThread)
 	{
 		//Receive the packet
 		sf::Packet incomingPacket;
@@ -168,7 +169,6 @@ void Client::receiveUdpMessage()
 		sf::IpAddress sender;
 		unsigned short port;
 		sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
-
 
 		switch (status)
 		{
@@ -270,8 +270,14 @@ void Client::receiveUdpMessage()
 
 void Client::startReceivingThread()
 {
+	//Start regular receiver thread
 	m_runThread = true;
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+
+	//Start UDP receiver thread
+	m_udpSocket.setBlocking(false);
+	m_runUdpThread = true;
+	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 }
 
 void Client::UpdatePosition()
@@ -347,9 +353,6 @@ bool Client::attemptConnection()
 	{
 		connected = true;
 		m_chatText.append("Connected to server\n");
-
-		m_udpSocket.setBlocking(true);
-		m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 	}
 
 	handleStatus(status);
@@ -471,6 +474,7 @@ void Client::resetClientInfo()
 {
 	m_runThread = false;
 	m_socket.disconnect();
+	m_runUdpThread = false;
 	m_connected = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
@@ -570,6 +574,8 @@ Client::Client()
 Client::~Client()
 {
 	m_runThread = false;
+	m_runUdpThread = false;
+
 	m_socket.disconnect();
 	m_connected = false;
 	if (m_receivePacketThread != nullptr)
@@ -613,6 +619,13 @@ void Client::run()
 				m_receivePacketThread->join();
 				delete m_receivePacketThread;
 				m_receivePacketThread = nullptr;
+			}
+
+			if (m_udpReceiverThread != nullptr)
+			{
+				m_udpReceiverThread->join();
+				delete m_udpReceiverThread;
+				m_udpReceiverThread = nullptr;
 			}
 
 			//Connect to the server

@@ -50,6 +50,7 @@ private:
 	std::vector<lobbyInfo> m_lobbys;
 
 	bool m_runThread = false;
+	bool m_runUdpThread = false;
 
 	//Handle the incoming package
 	void handlePackages();
