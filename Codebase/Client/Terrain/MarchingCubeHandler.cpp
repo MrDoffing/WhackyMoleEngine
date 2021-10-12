@@ -94,7 +94,7 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 void MarchingCubeHandler::initOctree()
 {
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes); // local chunk size
-	size_t cap = pow(s_nrCubes, 3); // element count
+	size_t cap = (size_t)pow(s_nrCubes, 3); // element count
 	int branching = (int)floor(log2(s_nrCubes)); // optimal branching steps
 	m_octree.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
 	for (size_t x = 0; x < s_nrCubes; x++)
@@ -142,7 +142,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	std::vector<MarchingCube**> cubes;
 	float octreeDistance = lrayDistance;
 	m_octree.cullElements(lrayPos, lrayDir, octreeDistance, cubes);
-	m_rayInfo.totalCubes = pow(s_nrCubes, 3);
+	m_rayInfo.totalCubes = (size_t)pow(s_nrCubes, 3);
 	m_rayInfo.culledCubes = cubes.size();
 
 	// check intersected cubes
