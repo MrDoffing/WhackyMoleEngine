@@ -49,7 +49,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 		this->m_selectedDropDownOption.get()->getPosition().m_top,
 		this->m_selectedDropDownOption.get()->getPosition().m_bottom),
 		descriptiveFormat,
-		description)
+		description
 		);
 	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 	this->m_renderDropDown = false;
@@ -131,7 +131,7 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 		format,
 		text,
 		m_textPadding,
-		0.0f))
+		0.0f)
 	);
 
 	// Change text color for the recently added button/option.

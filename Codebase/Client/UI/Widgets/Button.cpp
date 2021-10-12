@@ -18,7 +18,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 		m_position.rect.top + m_textPadding,
 		m_position.rect.bottom - m_textPadding),
 		format,
-		text)
+		text
 	);
 	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
@@ -29,7 +29,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 		this->m_text->getPosition().top + this->m_dropShadow,
 		this->m_text->getPosition().bottom + this->m_dropShadow),
 		format,
-		text)
+		text
 		);
 	this->m_textShadow->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 

@@ -261,13 +261,13 @@ void Slider::update()
 		this->m_sliderBox.rect.bottom
 	);
 	this->m_minText->changePosition(
-		this->m_sliderBox.rect.left - 2.5f,
-		this->m_sliderBox.rect.left + 15.0f,
+		this->m_sliderBox.rect.left - (2.5f * this->m_currentScale),
+		this->m_sliderBox.rect.left + (15.0f * this->m_currentScale),
 		this->m_sliderBox.rect.bottom,
 		this->m_sliderBox.rect.bottom + 25.0f
 	);
 	this->m_maxText->changePosition(
-		this->m_sliderBox.rect.right - 25.0f,
+		this->m_sliderBox.rect.right - (25.0f * this->m_currentScale),
 		this->m_sliderBox.rect.right,
 		this->m_sliderBox.rect.bottom,
 		this->m_sliderBox.rect.bottom + 25.0f

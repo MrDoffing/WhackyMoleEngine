@@ -103,7 +103,7 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom),
 		format,
-		text)
+		text
 		);
 	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
