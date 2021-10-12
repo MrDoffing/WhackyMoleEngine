@@ -115,7 +115,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_textedit.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_truetype.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PhysicsDebugConnector.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\D3DServer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
@@ -256,7 +256,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\PhysicsDebugConnector.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\D3DServer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Game.cpp" />

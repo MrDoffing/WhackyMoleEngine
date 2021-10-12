@@ -70,18 +70,20 @@ void Physics::initiatePhysX()
 		return;
 	}
 	
+	// Physics Visual Debugger (PVD)
+	m_pvdConnector.init(*m_foundation);
+
 	//Physics
 	physx::PxTolerancesScale scale;
 	scale.length = 100;        // typical length of an object
 	scale.speed = 981;         // typical speed of an object, gravity*1s is a reasonable choice
-	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale);
+	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale, false, m_pvdConnector.getPvd());
 	if (!m_physicsBase)
 	{
 		ErrorLogger::log("PxCreatePhysics failed!");
 		return;
 	}
 
-	m_pvdConnector.init(*m_foundation);
 	m_pvdConnector.connect();
 	
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
@@ -104,13 +106,13 @@ void Physics::initiatePhysX()
 	m_scene = m_physicsBase->createScene(sceneDesc);
 	
 
-	physx::PxPvdSceneClient* pvdClient = m_scene->getScenePvdClient();
+	/*physx::PxPvdSceneClient* pvdClient = m_scene->getScenePvdClient();
 	if (pvdClient)
 	{
 		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_CONSTRAINTS, true);
 		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_CONTACTS, true);
 		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_SCENEQUERIES, true);
-	}
+	}*/
 
 
 	// For character controller

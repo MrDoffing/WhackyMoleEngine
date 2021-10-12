@@ -1,6 +1,6 @@
 #pragma once
 #include "DrawableMesh.h"
-#include "PhysicsDebugConnector.h"
+#include "PvdConnector.h"
 
 class Physics: 
 	public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback		// needed for character controller
@@ -15,7 +15,7 @@ private:
 	physx::PxDefaultAllocator m_defaultAllocatorCallback;
 	physx::PxDefaultCpuDispatcher* m_cpuDispatcher = nullptr;
 
-	PhysicsDebugConnector m_pvdConnector;
+	PvdConnector m_pvdConnector;
 
 	// Character controller
 	physx::PxControllerManager* m_controllerManager;

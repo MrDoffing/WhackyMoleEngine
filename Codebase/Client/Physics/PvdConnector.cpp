@@ -1,8 +1,8 @@
 #include "pch.h"
-#include "PhysicsDebugConnector.h"
+#include "PvdConnector.h"
 #include "ErrorLogger.h"
 
-PhysicsDebugConnector::PhysicsDebugConnector()
+PvdConnector::PvdConnector()
 {
 	m_pvd = nullptr;
 	m_transport = nullptr;
@@ -11,30 +11,35 @@ PhysicsDebugConnector::PhysicsDebugConnector()
 	m_timeout = 1000;
 }
 
-PhysicsDebugConnector::~PhysicsDebugConnector()
+PvdConnector::~PvdConnector()
 {
 }
 
-void PhysicsDebugConnector::init(physx::PxFoundation& foundation)
+physx::PxPvd* PvdConnector::getPvd() const
+{
+	return m_pvd;
+}
+
+void PvdConnector::init(physx::PxFoundation& foundation)
 {
 	m_pvd = PxCreatePvd(foundation);
 	if (!m_pvd)
 		ErrorLogger::log("PVD failed to be created");
 }
 
-void PhysicsDebugConnector::connect(std::string localIpPvdHost)
+void PvdConnector::connect(std::string localIpPvdHost)
 {
 	m_transport = physx::PxDefaultPvdSocketTransportCreate(localIpPvdHost.c_str(), m_port, m_timeout);
 	if (!m_pvd->connect(*m_transport, physx::PxPvdInstrumentationFlag::eALL))
 		ErrorLogger::log("Failed establishing a connection to PVD");
 }
 
-void PhysicsDebugConnector::disconnect()
+void PvdConnector::disconnect()
 {
 	m_pvd->disconnect();
 }
 
-void PhysicsDebugConnector::release()
+void PvdConnector::release()
 {
 	//physx::PxPvdTransport* transport = m_pvd->getTransport();
 

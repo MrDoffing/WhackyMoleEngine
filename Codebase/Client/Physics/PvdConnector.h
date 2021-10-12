@@ -1,6 +1,6 @@
 #pragma once
 
-class PhysicsDebugConnector
+class PvdConnector
 {
 private:
 	physx::PxPvd* m_pvd;
@@ -10,8 +10,10 @@ private:
 	unsigned int m_timeout;	// Number of milliseconds before connection timeout
 
 public:
-	PhysicsDebugConnector();
-	~PhysicsDebugConnector();
+	PvdConnector();
+	~PvdConnector();
+
+	physx::PxPvd* getPvd() const;
 
 	void init(physx::PxFoundation& foundation);
 	void connect(std::string localIpPvdHost = "127.0.0.1");
