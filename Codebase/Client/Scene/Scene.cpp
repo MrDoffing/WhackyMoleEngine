@@ -13,14 +13,6 @@ void Scene::init()
 
 Scene::Scene()
 {
-	m_obj.move(float3(-1, 0, 1));
-	m_obj.setScale(0.001f);
-	m_obj.load("Dumbell.fbx");
-
-	//m_player.move(float3(0.f, 0.f, 0.2f));
-	//m_player.setScale(0.25f);
-	//m_player.load("sphere.fbx");
-
 	m_heldDynamite = nullptr;
 
 	m_physics.initiatePhysX();
@@ -35,15 +27,13 @@ Scene::Scene()
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
 
 	m_obj.move(float3(-1, 0, 1));
-	m_obj.setScale(0.01f);
-	m_obj.load("Dumbell.fbx");
+	m_obj.setScale(2.f);
+	m_obj.load("crystal1.fbx");
 
 	m_player.setCharacterController(m_physics.createCharacterController());
 	m_player.setPosition(float3(0, 1, 0));
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
-
-	m_heldDynamite = nullptr;
 
 	//Mesh collider test
 	std::shared_ptr<Mesh> mesh;
