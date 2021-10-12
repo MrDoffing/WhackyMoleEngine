@@ -97,7 +97,7 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
-	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
+	this->m_text = std::make_unique<Text>(GridPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
 		m_checkBoxPosition.rect.left - 10.0f,
 		m_checkBoxPosition.rect.top,

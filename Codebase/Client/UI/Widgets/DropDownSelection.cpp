@@ -14,8 +14,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 	this->m_adjustment = 5.0f;
 
 	//Create option object
-	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
-		GridPosition(
+	m_dropDownOptions.push_back(std::make_unique<Button>(GridPosition(
 			m_selectedDropDownOption->getPosition().m_left,
 			m_selectedDropDownOption->getPosition().m_right,
 			m_selectedDropDownOption->getPosition().m_bottom,
@@ -23,7 +22,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 		dropDownFormat,
 		SelectedDropDown,
 		m_textPadding,
-		0.0f))
+		0.0f)
 	);
 
 	this->m_dropDownOptions.back()->changeGridPositionType(this->m_gridPosition.getGridPositionType());
@@ -44,7 +43,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 	// Create text object
 	this->m_textDistance = textDistanceToDropDown;
 	this->m_currentTextDistance = textDistanceToDropDown;
-	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
+	this->m_text = std::make_unique<Text>(GridPosition(
 		this->m_selectedDropDownOption.get()->getPosition().m_left - this->m_currentTextDistance,
 		this->m_selectedDropDownOption.get()->getPosition().m_left - 10.0f,
 		this->m_selectedDropDownOption.get()->getPosition().m_top,
@@ -123,7 +122,7 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 	float m_textPadding = 5.0f;
 
 	//Create option object
-	m_dropDownOptions.push_back(std::unique_ptr<Button>(new Button(
+	m_dropDownOptions.push_back(std::make_unique<Button>(
 		GridPosition(
 			m_dropDownOptions.back()->getPosition().m_left,
 			m_dropDownOptions.back()->getPosition().m_right,

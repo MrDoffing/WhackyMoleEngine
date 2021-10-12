@@ -12,7 +12,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
 
-	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
+	this->m_text = std::make_unique<Text>(GridPosition(
 		m_position.rect.left + m_textPadding,
 		m_position.rect.right - m_textPadding,
 		m_position.rect.top + m_textPadding,
@@ -23,7 +23,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
 	this->m_dropShadow = 2.0f;
-	this->m_textShadow = std::unique_ptr<Text>(new Text(GridPosition(
+	this->m_textShadow = std::make_unique<Text>(GridPosition(
 		this->m_text->getPosition().left + this->m_dropShadow,
 		this->m_text->getPosition().right + this->m_dropShadow,
 		this->m_text->getPosition().top + this->m_dropShadow,
@@ -33,9 +33,9 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 		);
 	this->m_textShadow->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
-	this->m_buttonColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0x0b8a8f, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f)));
-	this->m_textColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xf79617, 1.0f)));
-	this->m_textShadowColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f)));
+	this->m_buttonColor = std::make_unique<WidgetColor>(Color(0x0b8a8f, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_textColor = std::make_unique<WidgetColor>(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xf79617, 1.0f));
+	this->m_textShadowColor = std::make_unique<WidgetColor>(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 }
 
 bool Button::checkMouseHover()
