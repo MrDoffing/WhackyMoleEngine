@@ -9,5 +9,5 @@
 
 struct DelegateUIScaleEvent : TypedEvent<DelegateUIScaleEvent>
 {
-	float percentage;
+	float percentage = 1.0f;
 };
