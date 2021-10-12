@@ -14,11 +14,13 @@ private:
 	std::unique_ptr<Text> m_currentText;
 	std::unique_ptr<Text> m_minText;
 	std::unique_ptr<Text> m_maxText;
-	float m_textdistanceToslider;
+	float m_textDistance;
+	float m_currentTextDistance;
 
 	// Slider logic and values
 	float m_currentPercentage;
-	UINT m_sliderValue;
+	float m_range;
+	float m_sliderValue;
 	float m_minValue;
 	float m_maxValue;
 	bool m_mouseHolding;
@@ -44,7 +46,8 @@ public:
 		IDWriteTextFormat* sliderFormat, 
 		std::wstring text = L"Text holder", 
 		float minValue = 0.0f, 
-		float maxValue = 100.0f, 
+		float maxValue = 100.0f,
+		float currentValue = 50.0f,
 		float textDistanceToSlider = 200.0f
 	) noexcept;
 	virtual ~Slider() = default;
@@ -60,7 +63,7 @@ public:
 	void changeSliderTextFormat(IDWriteTextFormat* format);
 	void ChangeText(std::wstring text);
 
-	UINT getSliderValue() const;
+	float getSliderValue() const;
 	D2D1_RECT_F getPosition() const;
 
 	void scale() override;

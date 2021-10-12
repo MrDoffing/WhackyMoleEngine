@@ -52,6 +52,8 @@ void Physics::update(double dt)
 		float3 renderPos = float3(pos.x, pos.y, pos.z);
 		testRenderObjects[i]->setPosition(renderPos);
 	}
+
+	m_pvdConnector.updateImGui();
 }
 
 void Physics::draw()
@@ -83,8 +85,6 @@ void Physics::initiatePhysX()
 		ErrorLogger::log("PxCreatePhysics failed!");
 		return;
 	}
-
-	m_pvdConnector.connect();
 	
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
 	if (!m_cooking)
@@ -104,16 +104,6 @@ void Physics::initiatePhysX()
 	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
-	
-
-	/*physx::PxPvdSceneClient* pvdClient = m_scene->getScenePvdClient();
-	if (pvdClient)
-	{
-		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_CONSTRAINTS, true);
-		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_CONTACTS, true);
-		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_SCENEQUERIES, true);
-	}*/
-
 
 	// For character controller
 	

@@ -16,10 +16,12 @@ private:
 	// Base objects
 	D2D1_ROUNDED_RECT m_position;
 	float m_textPadding;
+	float m_currentTextPadding;
 	float m_dropShadow;
 	std::unique_ptr<Text> m_text;
 	std::unique_ptr<Text> m_textShadow;
 	bool m_clicked;
+	bool m_scalable;
 	bool m_renderRounded;
 	bool m_renderDropShadow;
 
@@ -37,19 +39,18 @@ public:
 	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
-
-	void changeButtonPosition(D2D1_RECT_F buttonPosition, float roundness);
-	void changeButtonPosition(GridPosition buttonPosition, float roundness);
-	void changeTextPosition(D2D1_RECT_F TextPosition);
-	void changeTextPosition(GridPosition TextPosition);
+	void changeGridPositionType(GRID_POSITION_TYPE positionType);
+	void changeButtonPosition(float left, float right, float top, float bottom, float roundness);
+	void changeTextPosition(float left, float right, float top, float bottom);
 	void changeTextFormat(IDWriteTextFormat* format);
 	void changeText(std::wstring text);
+	void changeScalable(bool scalable);
 
 	void displayTextDropShadow(bool display);
 	void displayRoundedButtonCorners(bool display);
 
 	std::wstring getText() const;
-	D2D1_RECT_F getPosition() const;
+	AbsolutePosition getPosition();
 
 	void scale() override;
 	void update() override;
