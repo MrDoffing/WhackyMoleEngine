@@ -24,8 +24,8 @@ void Slider::updateFilledBox()
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + ((this->m_sliderWidth * this->m_currentPercentage) + this->m_buttonWidth),
 		this->m_sliderBox.rect.bottom),
-		5.0f,
-		5.0f
+		5.0f * this->m_currentScale,
+		5.0f * this->m_currentScale
 	);
 }
 
@@ -50,7 +50,7 @@ void Slider::updateButton()
 		this->m_filledBox.rect.right + this->m_buttonWidth,
 		this->m_filledBox.rect.top,
 		this->m_filledBox.rect.bottom,
-		2.5f
+		2.5f * this->m_currentScale
 	);
 }
 
@@ -66,7 +66,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 	this->m_gridPosition = position;
 
 	// Prepare values for render calculations
-	this->m_sliderBox = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_sliderBox = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
 	this->m_buttonWidth = ((this->m_sliderBox.rect.right - this->m_sliderBox.rect.left) * 0.02f);
 	this->m_sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left - (this->m_buttonWidth * 2.0f);
 	this->m_sliderHeight = this->m_sliderBox.rect.bottom - this->m_sliderBox.rect.top;
@@ -76,8 +76,8 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + (this->m_sliderWidth * this->m_currentPercentage + this->m_buttonWidth),
 		this->m_sliderBox.rect.bottom), 
-		5.0f, 
-		5.0f
+		5.0f * this->m_currentScale,
+		5.0f * this->m_currentScale
 	);
 
 	this->m_sliderButton = std::unique_ptr<Button>(
@@ -90,7 +90,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 			descriptiveFormat, 
 			L"", 
 			10.0f,
-			2.5f)
+			2.5f * this->m_currentScale)
 		);
 	this->m_sliderButton->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 	this->m_sliderButton->changeScalable(false);
@@ -230,7 +230,7 @@ void Slider::scale()
 void Slider::update()
 {
 	// Update the main part of the slider
-	this->m_sliderBox = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_sliderBox = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
 	this->m_buttonWidth = ((this->m_sliderBox.rect.right - this->m_sliderBox.rect.left) * 0.02f);
 	this->m_sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left - (this->m_buttonWidth * 2.0f);
 	this->m_sliderHeight = this->m_sliderBox.rect.bottom - this->m_sliderBox.rect.top;
@@ -240,8 +240,8 @@ void Slider::update()
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + ((this->m_sliderWidth * this->m_currentPercentage) + this->m_buttonWidth),
 		this->m_sliderBox.rect.bottom),
-		5.0f,
-		5.0f
+		5.0f * this->m_currentScale,
+		5.0f * this->m_currentScale
 	);
 
 	this->m_sliderButton->changeButtonPosition(
@@ -249,7 +249,7 @@ void Slider::update()
 		this->m_filledBox.rect.right + this->m_buttonWidth,
 		this->m_filledBox.rect.top,
 		this->m_filledBox.rect.bottom,
-		2.5f
+		2.5f * this->m_currentScale
 	);
 
 	// Update all text objects

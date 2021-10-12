@@ -8,7 +8,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
 	this->m_gridPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
 
@@ -103,7 +103,7 @@ void Button::changeGridPositionType(GRID_POSITION_TYPE positionType)
 void Button::changeButtonPosition(float left, float right, float top, float bottom, float roundness)
 {
 	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness, roundness);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
 
 	this->changeTextPosition(
 		left + this->m_currentTextPadding,
@@ -165,7 +165,7 @@ void Button::scale()
 	{
 		this->m_gridPosition.scaleWidget(this->m_currentScale);
 		this->m_currentTextPadding = this->m_textPadding * this->m_currentScale;
-		this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+		this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
 		this->update();
 	}
 }
@@ -174,7 +174,7 @@ void Button::scale()
 // This will be fixed at a later stage and will happen in this function.
 void Button::update()
 {
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
 	this->m_text->changePosition(
 		m_position.rect.left + m_currentTextPadding,
 		m_position.rect.right - m_currentTextPadding,

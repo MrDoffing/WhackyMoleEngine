@@ -12,7 +12,9 @@ private:
 	float m_textDistance;
 	float m_currentTextDistance;
 	float m_optionWidth;
+	float m_adjustment;
 	bool m_renderDropDown;
+	Color m_separatorColor;
 public:
 	DropDownSelection(
 		GridPosition position,
