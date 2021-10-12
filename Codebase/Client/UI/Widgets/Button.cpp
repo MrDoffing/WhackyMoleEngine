@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Button.h"
 
-Button::Button(GridPosition position, IDWriteTextFormat* format, std::wstring text, float textPadding, float roundness) noexcept
+Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
 	this->m_scalable = true;
@@ -124,7 +124,7 @@ void Button::changeTextPosition(float left, float right, float top, float bottom
 	);
 }
 
-void Button::changeTextFormat(IDWriteTextFormat* format)
+void Button::changeTextFormat(std::shared_ptr<TextFormat> format)
 {
 	this->m_text->changeFormat(format);
 }

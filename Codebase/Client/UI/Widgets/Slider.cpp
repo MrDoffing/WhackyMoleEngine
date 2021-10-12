@@ -54,7 +54,7 @@ void Slider::updateButton()
 	);
 }
 
-Slider::Slider(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* sliderFormat, std::wstring text, float minValue, float maxValue, float currentValue, float textDistanceToSlider) noexcept
+Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFormat, std::shared_ptr<TextFormat> sliderFormat, std::wstring text, float minValue, float maxValue, float currentValue, float textDistanceToSlider) noexcept
 {
 	// Define values and state of the slider
 	this->m_mouseHolding = false;
@@ -191,12 +191,12 @@ void Slider::changeButtonColor(Color baseColor, Color hoverColor, Color clickCol
 	this->m_sliderButton->changeButtonColor(baseColor, hoverColor, clickColor);
 }
 
-void Slider::changeDescriptiveTextFormat(IDWriteTextFormat* format)
+void Slider::changeDescriptiveTextFormat(std::shared_ptr<TextFormat> format)
 {
 	this->m_descriptiveText->changeFormat(format);
 }
 
-void Slider::changeSliderTextFormat(IDWriteTextFormat* format)
+void Slider::changeSliderTextFormat(std::shared_ptr<TextFormat> format)
 {
 	this->m_minText->changeFormat(format);
 	this->m_maxText->changeFormat(format);

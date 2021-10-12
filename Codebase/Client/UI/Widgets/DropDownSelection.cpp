@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "DropDownSelection.h"
 
-DropDownSelection::DropDownSelection(GridPosition position, IDWriteTextFormat* descriptiveFormat, IDWriteTextFormat* dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
+DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<TextFormat> descriptiveFormat, std::shared_ptr<TextFormat> dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
 {
 	this->m_gridPosition = position;
 	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(this->m_gridPosition, dropDownFormat, SelectedDropDown, 5.0f));
@@ -114,7 +114,7 @@ void DropDownSelection::setSelectedOption(std::wstring text)
 	m_selectedDropDownOption.get()->changeText(text);
 }
 
-void DropDownSelection::addDropDownOption(std::wstring text, IDWriteTextFormat* format)
+void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<TextFormat> format)
 {
 	float m_textPadding = 5.0f;
 

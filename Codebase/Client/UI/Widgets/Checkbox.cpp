@@ -88,7 +88,7 @@ void Checkbox::createCheckObject()
 	}
 }
 
-Checkbox::Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstring text, float textDistanceTocheckBox) noexcept
+Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textDistanceTocheckBox) noexcept
 {
 	this->m_gridPosition = position;
 	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
