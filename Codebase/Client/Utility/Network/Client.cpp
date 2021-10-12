@@ -558,7 +558,7 @@ void Client::tick()
 			playerPos.rotation = Graphics::getInstance()->getCamera(0).getRotation();
 			sf::Packet packet;
 			packet << playerPos;
-			m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
+			m_udpSocket.send(packet, SERVER_IP, 25566);
 		}
 	}
 

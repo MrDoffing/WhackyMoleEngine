@@ -229,6 +229,7 @@ Server::Server()
 		m_alive = false;
 	}
 	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
+	m_udpThread = new std::thread(&Server::receiveUdpMessage, this);
 
 	//receiverThread = std::thread(&Server::receiveMessages, this);
 
@@ -300,7 +301,7 @@ void Server::acceptClient()
 			{
 			case sf::Socket::Done:
 				client.cSocket = cSocket;
-				client.cUdpSocket = cUdpSocket;
+				//client.cUdpSocket = cUdpSocket;
 				//client.cSocket->setBlocking(false);
 				client.clientId = nextClientId++;
 				client.cConnected = true;
@@ -403,12 +404,13 @@ void Server::receiveMessage(Client client)
 	}
 }
 
-void Server::receiveUdpMessage(Client client)
+void Server::receiveUdpMessage()
 {
-	std::cout << "Hello I am a thread and I am receiving UDP packages at clientId " << client.clientId << std::endl;
-	client.cUdpSocket->bind(SERVER_PORT);
+	std::cout << "Hello I am a thread and I am receiving UDP packages " << std::endl;
+	//client.cUdpSocket->bind(SERVER_PORT);
+	m_udpSocket.bind(SERVER_PORT);
 
-	while (client.cConnected)
+	while (true)
 	{
 		//Receive the packet
 		sf::Packet incomingPacket;
@@ -418,7 +420,10 @@ void Server::receiveUdpMessage(Client client)
 
 		sf::IpAddress sender;
 		unsigned short port;
-		sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
+		//sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
+		sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
+
+		//if ()
 
 		std::cout << "IP: " << sender << " Port: " << port << "\n";
 
@@ -470,7 +475,7 @@ void Server::receiveUdpMessage(Client client)
 void Server::activateClientThread(Client client)
 {
 	client.cThread = new std::thread(&Server::receiveMessage, this, client);
-	client.cUdpThread = new std::thread(&Server::receiveUdpMessage, this, client);
+	//client.cUdpThread = new std::thread(&Server::receiveUdpMessage, this, client);
 }
 
 bool Server::isAlive() const
