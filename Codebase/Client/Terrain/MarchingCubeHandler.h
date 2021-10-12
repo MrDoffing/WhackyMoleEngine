@@ -7,7 +7,7 @@ class Physics;
 class MarchingCubeHandler : public DrawableObject
 {
 private:
-	static const int s_nrCubes = 10;
+	static const int s_nrCubes = 16;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 	std::vector<int3> m_marchingCubeQueue;
 

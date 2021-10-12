@@ -202,7 +202,7 @@ void SceneManager::update(double dt)
 			++it;
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
+	m_scene.m_mc.runQueuedMarchingCubes();
 }
 
 void SceneManager::draw()
