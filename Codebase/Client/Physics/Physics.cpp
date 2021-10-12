@@ -40,6 +40,7 @@ physx::PxPhysics* Physics::getPhysics()
 
 void Physics::update(double dt)
 {
+	
 	m_scene->simulate((physx::PxReal)dt);
 	m_scene->fetchResults(true);
 
@@ -96,6 +97,7 @@ void Physics::initiatePhysX()
 	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
+	m_scene->setBounceThresholdVelocity(0);
 	
 	// For character controller
 	
@@ -197,9 +199,10 @@ void Physics::addStaticActor(float4 plane)
 {
 	physx::PxRigidStatic* actor;
 	staticActors.push_back(actor);
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.9f);
 	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(plane.x, plane.y, plane.z, plane.w), *tempMat);
 	m_scene->addActor(*staticActors.back());
+	
 }
 
 void Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
