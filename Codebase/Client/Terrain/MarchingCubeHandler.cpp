@@ -200,23 +200,86 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 	Profiler::stop();
 }
 
+void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
+{
+	Profiler::start("RunAllMarchingCubes_with_Physics");
+	// Erase all previous actors (when recreating terrain)
+	for (int z = 0; z < s_nrCubes; z++)
+	{
+		for (int y = 0; y < s_nrCubes; y++)
+		{
+			for (int x = 0; x < s_nrCubes; x++)
+			{
+				if (m_mcsActor[x][y][z] != nullptr)
+				{
+					physics.getScene()->removeActor(*m_mcsActor[x][y][z]);
+					m_mcsActor[x][y][z] = nullptr;
+				}
+			}
+		}
+	}
+
+	// create mesh
+	ThreadPool* tp = ThreadPool::getInstance();
+	for (int z = 0; z < s_nrCubes; z++)
+	{
+		tp->queue([this, z] {
+			for (int y = 0; y < s_nrCubes; y++)
+			{
+				for (int x = 0; x < s_nrCubes; x++)
+				{
+					m_mcs[x][y][z].runMarchingCubes();
+				}
+			}
+			});
+	}
+	tp->WaitForAll();
+	m_marchingCubeQueue.clear();
+
+	// create collider mesh
+	setTriangleMeshes(physics);
+	Profiler::stop();
+}
+
 void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 {
 	Profiler::start("RunQueuedMarchingCubes");
 	Profiler::start("Marching cube");
 
 	ThreadPool* tp = ThreadPool::getInstance();
+	std::mutex mutex;
 	size_t size = m_marchingCubeQueue.size();
 	for (size_t i = 0; i < size; i++)
 	{
 		int3 id = m_marchingCubeQueue[i];
-		tp->queue([this, id] {
+		tp->queue([this, id, &physics, &mutex] {
+			//	// remove old actor
+			//if (m_mcsActor[id.x][id.y][id.z] != nullptr)
+			//{
+			//	mutex.lock();
+			//	physics.getScene()->removeActor(*m_mcsActor[id.x][id.y][id.z]);
+			//	mutex.unlock();
+			//}
+
+			// update terrain mesh
 			m_mcs[id.x][id.y][id.z].runMarchingCubes();
+
+			// update terrain collider mesh
+			//float4 pos = float4(0, 0, 0, 1);
+			//pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
+			//float3 correctPos(pos.x, pos.y, pos.z);
+
+			//std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
+			//mutex.lock();
+			//m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
+			//mutex.unlock();
 			});
 	}
 	tp->WaitForAll();
 	Profiler::stop();
-	// todo:: multithread mesh cooking
+	// todo:: multithread mesh cooking	- tried it but didn't get any observable performance boost. 
+	// Keeping it single threaded for now for readabilit and easier profiling
+
 	Profiler::start("uppdate collider mesh");
 	for (size_t i = 0; i < size; i++)
 	{
@@ -226,19 +289,13 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 			physics.getScene()->removeActor(*m_mcsActor[id.x][id.y][id.z]);
 
 		// insert new actor
-		std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
-		if (vec.size() > 0)
-		{
-			float4 pos = float4(0, 0, 0, 1);
-			pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
-			float3 correctPos(pos.x, pos.y, pos.z);
+		float4 pos = float4(0, 0, 0, 1);
+		pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
+		float3 correctPos(pos.x, pos.y, pos.z);
 
-			m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
-		}
-		else
-		{
-			m_mcsActor[id.x][id.y][id.z] = nullptr;
-		}
+		std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
+		m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
+
 	}
 	m_marchingCubeQueue.clear();
 	Profiler::stop();

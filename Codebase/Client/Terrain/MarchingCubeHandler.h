@@ -45,9 +45,10 @@ public:
 	void initCubes();
 
 	// Mech creating
-	void runAllMarchingCubes();
-	void runQueuedMarchingCubes(); // doesn't update collide terrain
+	void runAllMarchingCubes(Physics& physics);
 	void runQueuedMarchingCubes(Physics& physics);
+	void runAllMarchingCubes(); // doesn't update collide terrain
+	void runQueuedMarchingCubes(); // doesn't update collide terrain
 
 	void runAllMarchingCubesSingleThread();
 	void runQueuedMarchingCubesSingleThread();
