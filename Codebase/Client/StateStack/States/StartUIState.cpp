@@ -119,6 +119,8 @@ void StartUIState::drawUI()
 	m_textY->render();
 	//m_textY->renderGridSystem();
 
+	m_crosshair.render();
+
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
