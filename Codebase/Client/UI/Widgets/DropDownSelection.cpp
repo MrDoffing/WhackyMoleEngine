@@ -18,7 +18,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 		GridPosition(
 			m_selectedDropDownOption->getPosition().m_left,
 			m_selectedDropDownOption->getPosition().m_right,
-			m_selectedDropDownOption->getPosition().m_bottom - this->m_adjustment,
+			m_selectedDropDownOption->getPosition().m_bottom,
 			m_selectedDropDownOption->getPosition().m_bottom + this->m_optionWidth),
 		dropDownFormat,
 		SelectedDropDown,
@@ -28,12 +28,12 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 
 	this->m_dropDownOptions.back()->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 	this->m_dropDownOptions.back()->changeScalable(false);
-	m_dropDownOptions.back()->changeTextPosition(
-		m_dropDownOptions.back()->getPosition().m_left + m_textPadding,
-		m_dropDownOptions.back()->getPosition().m_right - m_textPadding,
-		m_dropDownOptions.back()->getPosition().m_top + m_textPadding + this->m_adjustment,
-		m_dropDownOptions.back()->getPosition().m_bottom - m_textPadding
-	);
+	//m_dropDownOptions.back()->changeTextPosition(
+	//	m_dropDownOptions.back()->getPosition().m_left + m_textPadding,
+	//	m_dropDownOptions.back()->getPosition().m_right - m_textPadding,
+	//	m_dropDownOptions.back()->getPosition().m_top + m_textPadding + this->m_adjustment,
+	//	m_dropDownOptions.back()->getPosition().m_bottom - m_textPadding
+	//);
 
 	// Change text color for the recently added button/option.
 	this->m_dropDownOptions.back()->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
@@ -55,7 +55,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 	this->m_renderDropDown = false;
 
-	this->m_separatorColor.m_color = 0x30e1b9;
+	this->m_separatorColor.m_color = 0x0eaf9b;
 	this->m_separatorColor.m_opacity = 1.0;
 }
 
@@ -168,7 +168,7 @@ void DropDownSelection::update()
 	m_dropDownOptions[0]->changeButtonPosition(
 		this->m_gridPosition.getAbsolute().m_left,
 		this->m_gridPosition.getAbsolute().m_right,
-		this->m_gridPosition.getAbsolute().m_bottom - this->m_adjustment,
+		this->m_gridPosition.getAbsolute().m_bottom,
 		this->m_gridPosition.getAbsolute().m_bottom + this->m_optionWidth,
 		0.0f
 	);
@@ -195,18 +195,24 @@ void DropDownSelection::render()
 {
 	this->checkMouseHover();
 	this->m_text.get()->render();
-	this->m_selectedDropDownOption.get()->render();
+	this->m_selectedDropDownOption->render();
 	if (m_renderDropDown)
 	{
+		this->updateBrush(m_separatorColor.m_color, m_separatorColor.m_opacity);
+		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_left, m_selectedDropDownOption->getPosition().m_bottom),
+			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_right, m_selectedDropDownOption->getPosition().m_bottom),
+			m_brush.Get(),
+			5.0f * this->m_currentScale
+		);
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
 			m_dropDownOptions[i]->render();
-			this->updateBrush(m_separatorColor.m_color, m_separatorColor.m_opacity);
 			Graphics::getInstance()->get2DRenderTarget()->DrawLine(
-				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_left, m_dropDownOptions[i]->getPosition().m_top),
-				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_right, m_dropDownOptions[i]->getPosition().m_top),
+				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_left, m_dropDownOptions[i]->getPosition().m_bottom),
+				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_right, m_dropDownOptions[i]->getPosition().m_bottom),
 				m_brush.Get(),
-				2.0f * this->m_currentScale
+				2.5f * this->m_currentScale
 			);
 		}
 	}
