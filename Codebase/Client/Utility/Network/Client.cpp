@@ -298,6 +298,9 @@ bool Client::attemptConnection()
 	{
 		connected = true;
 		m_chatText.append("Connected to server\n");
+
+		m_udpSocket.setBlocking(true);
+		m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 	}
 
 	handleStatus(status);
@@ -496,8 +499,6 @@ Client::Client()
 	m_csm.terrainChange = false;
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
 	m_playerColor = float3(1, 0, 0);
-
-	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 }
 
 Client::~Client()
