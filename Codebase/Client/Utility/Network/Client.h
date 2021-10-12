@@ -11,6 +11,8 @@ private:
 
 	//Private stuff
 	sf::TcpSocket m_socket;
+	std::thread* m_receivePacketThread = nullptr;
+	
 	sf::UdpSocket m_udpSocket;
 	std::thread* m_udpReceiverThread = nullptr;
 
@@ -36,9 +38,6 @@ private:
 
 	//chat window text
 	std::string m_chatText;
-
-	//Thread that receives packages
-	std::thread* m_receivePacketThread = nullptr;
 
 	//Struct that holds info about lobbies
 	struct lobbyInfo
@@ -68,6 +67,9 @@ private:
 
 	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
+
+	//Collects and sends a struct of client information to the server with UDP
+	void sendClientInfoToServer();
 
 	//Helper function for sending a command string to the server
 	void sendCommand(std::string s);

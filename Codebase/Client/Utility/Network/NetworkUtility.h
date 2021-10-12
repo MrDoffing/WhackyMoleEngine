@@ -64,9 +64,6 @@ struct ClientToServerMessage
 	//Header
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 	int clientId;
-	float3 color;
-
-	//int info = 0; // 0=nothing, 1=chatMsg, 2=positionUpdate -- Needs fix? What if two things at the same time?
 
 	ChatMessage chatMessage;
 
@@ -79,13 +76,13 @@ struct ClientToServerMessage
 	std::vector<DamageEvent> playerDamage;
 };
 
-struct PlayerPosition
+struct ClientInformation
 {
 	uint8_t lobbyIndex = UINT8_MAX;
 	int clientId;
-	std::string playerName; //Just for debugging
 	float3 position;
 	float3 rotation;
+	float3 color;
 };
 
 //Other players
@@ -136,11 +133,11 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 	return Packet;
 }
 
-//Operator for PlayerPosition
-inline sf::Packet& operator <<(sf::Packet& packet, const PlayerPosition& pp)
-{ return packet << pp.lobbyIndex << pp.clientId << pp.playerName << pp.position << pp.rotation; }
-inline sf::Packet& operator >>(sf::Packet& packet, PlayerPosition& pp)
-{ return packet >> pp.lobbyIndex >> pp.clientId >> pp.playerName >> pp.position >> pp.rotation; }
+//Operator for ClientInformation
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientInformation& ci)
+{ return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color; }
+inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
+{ return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color; }
 
 //Operator for ExplosionData
 inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed)
@@ -170,9 +167,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, DamageEvent& de)
 
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage; }
+{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
-{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm >> csm.playerDamage; }
+{ return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm >> csm.playerDamage; }
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) 

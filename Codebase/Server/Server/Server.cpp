@@ -285,9 +285,6 @@ void Server::run()
 	//Handle all packages received so far
 	handlePackages();
 
-	
-	//receiveUdpMessage();
-
 	//Run updates for the lobbies, should be one thread per lobby
 	for (size_t i = 0; i < m_lobbys.size(); i++)
 	{
@@ -295,6 +292,13 @@ void Server::run()
 	}
 
 	imguiProperties();
+
+	//Start UDP thread
+	if (!m_udpThreadStarted)
+	{
+		m_udpThread = new std::thread(&Server::receiveUdpMessage, this);
+		m_udpThreadStarted = true;
+	}
 }
 
 void Server::imguiProperties()
@@ -322,13 +326,6 @@ void Server::imguiProperties()
 
 void Server::acceptClient()
 {
-	if (m_firstClient)
-	{
-		m_udpThread = new std::thread(&Server::receiveUdpMessage, this);
-		m_firstClient = false;
-	}
-	
-
 	ThreadPool::getInstance()->queue([this]
 		{
 			std::shared_ptr<sf::TcpSocket> cSocket = std::make_shared<sf::TcpSocket>();
@@ -451,48 +448,32 @@ void Server::receiveMessage(Client client)
 
 void Server::receiveUdpMessage()
 {
-	//std::cout << "Hello I am a thread and I am receiving UDP packages " << std::endl;
-	//client.cUdpSocket->bind(SERVER_PORT);
-	
-
-	while (true)
+	while (m_alive)
 	{
-		//Receive the packet
+		//Varibles used for receiving packet
 		sf::Packet incomingPacket;
-
-		//ClientToServerMessage csm;
-		PlayerPosition pp;
-
+		ClientInformation clientInfo;
 		sf::IpAddress sender;
 		unsigned short port;
-		//sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
+
+		//Receive packet. Sender and port are IP and port from packet source
 		sf::Socket::Status status = m_udpSocket->receive(incomingPacket, sender, port);
-		//m_udpSocket.send(incomingPacket, sender, port);
-
-		//if ()
-
-		//std::cout << "IP: " << sender << " Port: " << port << "\n";
 
 		switch (status)
 		{
 		case sf::Socket::Done:
 			//std::cout << "Received packet!" << std::endl;
-			//Peek and push to correct lobby
-			incomingPacket >> pp;
+			incomingPacket >> clientInfo;
 
-			if (pp.lobbyIndex == UINT8_MAX)
-			{
-				std::cout << pp.playerName << " x: " << pp.position.x << " y: " << pp.position.y << " z: " << pp.position.z << "\n";
-			}
-			else
+			if (clientInfo.lobbyIndex != UINT8_MAX)
 			{
 				for (size_t i = 0; i < m_lobbys.size(); i++)
 				{
-					if (m_lobbys.at(i)->getID() == pp.lobbyIndex)
+					if (m_lobbys.at(i)->getID() == clientInfo.lobbyIndex)
 					{
-						std::shared_ptr<Player> player = m_lobbys.at(i)->getPlayer(pp.clientId);
-						player->setPos(pp.position);
-						player->setRot(pp.rotation);
+						std::shared_ptr<Player> player = m_lobbys.at(i)->getPlayer(clientInfo.clientId);
+						player->setPos(clientInfo.position);
+						player->setRot(clientInfo.rotation);
 						player->setIpAndPort(sender, port);
 						break;
 					}
@@ -501,19 +482,19 @@ void Server::receiveUdpMessage()
 
 			break;
 		case sf::Socket::NotReady:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Not ready" << std::endl;
+			std::cout << "Error receiving UDP packet : Not ready" << std::endl;
 			break;
 		case sf::Socket::Partial:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Partial" << std::endl;
+			std::cout << "Error receiving UDP packet : Partial" << std::endl;
 			break;
 		case sf::Socket::Disconnected:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Disconnected" << std::endl;
+			std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
 			break;
 		case sf::Socket::Error:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Error" << std::endl;
+			std::cout << "Error receiving UDP packet : Error" << std::endl;
 			break;
 		default:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Unhandled" << std::endl;
+			std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
 			break;
 		}
 	}
@@ -522,7 +503,6 @@ void Server::receiveUdpMessage()
 void Server::activateClientThread(Client client)
 {
 	client.cThread = new std::thread(&Server::receiveMessage, this, client);
-	//client.cUdpThread = new std::thread(&Server::receiveUdpMessage, this, client);
 }
 
 bool Server::isAlive() const

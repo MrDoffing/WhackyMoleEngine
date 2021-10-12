@@ -17,7 +17,7 @@ void Client::handlePackages()
 	for (size_t foo = 0; foo < nrOfPackets; foo++)
 	{
 		sf::Packet incomingPacket = receivedPackets.front();
-		//std::string incString;
+
 		SnapShot ss;
 		incomingPacket >> ss;
 
@@ -55,9 +55,6 @@ void Client::handlePackages()
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
-
-
-		//Handle the incoming package
 
 		//Updating lobbylist or client ID
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ") 
@@ -162,42 +159,28 @@ void Client::receivePackageForMultithreaded()
 
 void Client::receiveUdpMessage()
 {
-	//std::cout << "Hello I am a thread and I am receiving UDP packages " << std::endl;
-	//client.cUdpSocket->bind(SERVER_PORT);
-
-
-	while (true)
+	while (m_connected)
 	{
 		//Receive the packet
 		sf::Packet incomingPacket;
-
-		//ClientToServerMessage csm;
 		std::vector<PlayerData> playerData;
 
 		sf::IpAddress sender;
 		unsigned short port;
-		//sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
 		sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
 
-		//if ()
-
-		//std::cout << "IP: " << sender << " Port: " << port << "\n";
 
 		switch (status)
 		{
 		case sf::Socket::Done:
 			//std::cout << "Received packet!" << std::endl;
-			//Peek and push to correct lobby
 			int temp;
 			incomingPacket >> temp;
 			incomingPacket >> playerData;
 
-			
-			//std::cout << playerData.at(0).playerName;
-
 			if (playerData.size() > 0)
 			{
-				std::cout << "Here";
+				//Create info string for lobby list
 				m_playersInfoString.clear();
 				for (int i = 0; i < playerData.size(); i++)
 				{
@@ -218,11 +201,9 @@ void Client::receiveUdpMessage()
 					m_playersInfoString.push_back(tempString);
 				}
 
+				//Update or create enemy players
 				for (int i = 0; i < playerData.size(); i++)
 				{
-					//print positions of all players
-					//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
-
 					if (playerData.at(i).playerId != m_clientId)
 					{
 						bool exists = false;
@@ -252,6 +233,7 @@ void Client::receiveUdpMessage()
 					}
 				}
 
+				//Remove players not in lobby
 				for (int i = 0; i < m_enemies.size(); i++)
 				{
 					bool exists = false;
@@ -266,22 +248,21 @@ void Client::receiveUdpMessage()
 				}
 			}
 	
-
 			break;
 		case sf::Socket::NotReady:
-			std::cout << "Error receiving packet : Not ready" << std::endl;
+			std::cout << "Error receiving UDP packet : Not ready" << std::endl;
 			break;
 		case sf::Socket::Partial:
-			std::cout << "Error receiving packet : Partial" << std::endl;
+			std::cout << "Error receiving UDP packet : Partial" << std::endl;
 			break;
 		case sf::Socket::Disconnected:
-			std::cout << "Error receiving packet : Disconnected" << std::endl;
+			std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
 			break;
 		case sf::Socket::Error:
-			std::cout << "Error receiving packet : Error" << std::endl;
+			std::cout << "Error receiving UDP packet : Error" << std::endl;
 			break;
 		default:
-			std::cout << "Error receiving packet : Unhandled" << std::endl;
+			std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
 			break;
 		}
 	}
@@ -317,6 +298,29 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
 	handleStatus(status);
 
 	return status;
+}
+
+void Client::sendClientInfoToServer()
+{
+	ClientInformation clientInfo;
+	clientInfo.lobbyIndex = m_lobbyId;
+	clientInfo.clientId = m_clientId;
+	clientInfo.color = m_playerColor;
+
+	if (m_lobbyId != UINT8_MAX)
+	{
+		clientInfo.position = Graphics::getInstance()->getCamera(0).getPosition();
+		clientInfo.rotation = Graphics::getInstance()->getCamera(0).getRotation();
+	}
+	else
+	{
+		clientInfo.position = float3(0,0,0);
+		clientInfo.rotation = float3(0,0,0);
+	}
+	
+	sf::Packet packet;
+	packet << clientInfo;
+	m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
 }
 
 void Client::sendCommand(std::string s)
@@ -573,6 +577,11 @@ Client::~Client()
 		m_receivePacketThread->join();
 		delete m_receivePacketThread;
 	}
+	if (m_udpReceiverThread != nullptr)
+	{
+		m_udpReceiverThread->join();
+		delete m_udpReceiverThread;
+	}
 }
 
 void Client::update()
@@ -632,24 +641,18 @@ void Client::tick()
 {
 	if (m_connected)
 	{
-		//handlePackages();
 
 		if (m_timer.getTimePassed() > m_nextTick)
 		{
 			//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
 			m_nextTick += m_ticktime;
-			//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
+
 			if (m_lobbyId == UINT8_MAX)
 			{
 				sendCommand("/getLobbyList");
 			}
 			else
 			{
-
-				//UpdatePosition();
-
-				m_csm.color = m_playerColor;
-
 				if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
 				{
 					m_csm.terrainChange = true;
@@ -680,18 +683,7 @@ void Client::tick()
 				m_playerDamage.clear();
 
 				sendClientToServer(temp);
-
-
-				//UDP test
-				PlayerPosition playerPos;
-				playerPos.lobbyIndex = m_lobbyId;
-				playerPos.clientId = m_clientId;
-				playerPos.playerName = m_name;
-				playerPos.position = Graphics::getInstance()->getCamera(0).getPosition();
-				playerPos.rotation = Graphics::getInstance()->getCamera(0).getRotation();
-				sf::Packet packet;
-				packet << playerPos;
-				m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
+				sendClientInfoToServer();
 			}
 		}
 	}
@@ -716,6 +708,3 @@ std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
 }
-
-//Laptop 14
-//Desktop 25

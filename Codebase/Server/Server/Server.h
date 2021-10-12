@@ -33,6 +33,9 @@ private:
 	//Is the server live?
 	bool m_alive;
 
+	//Start UDP receiver thread
+	bool m_udpThreadStarted = false;
+
 	//Pointer to game lobbys
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
 
@@ -88,7 +91,6 @@ private:
 
 	std::string getLobbyInfoString();
 
-	bool m_firstClient = true;
 public:
 	//Constructor
 	Server();
