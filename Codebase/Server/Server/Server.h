@@ -18,7 +18,6 @@ struct Client
 	int clientId = NULL;
 
 	std::thread* cThread = nullptr;
-	std::thread* cUdpThread = nullptr;
 	bool cConnected = false;
 };
 

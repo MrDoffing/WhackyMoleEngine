@@ -195,6 +195,7 @@ bool Server::removeClient(int idToRemove)
 		if (m_clients.at(i).clientId == idToRemove)
 		{
 			m_clients.at(i).cSocket->disconnect();
+			delete m_clients.at(i).cThread;
 			m_clients.erase(m_clients.begin() + i);
 			removed = true;
 			break;
