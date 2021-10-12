@@ -8,7 +8,7 @@ void Dynamite::_draw(const float4x4& matrix)
 		m_modelName,
 		this->getPosition(),
 		this->getRotation(),
-		float3(0.10f),
+		this->getScale(),
 		m_currentColor);
 }
 
@@ -143,8 +143,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 	m_flashTime = 0.15f;
 	m_curFlashTime = 0.0f;
 
-	m_modelName = "sphere.fbx";
-	setScale(0.1f);
+	m_modelName = "Bomb.fbx";
+	
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);

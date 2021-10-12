@@ -550,6 +550,7 @@ void MarchingCubeHandler::benchMark()
 
 void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 {
+	Profiler::start("MarchingCubeHandler::setTriangleMeshes");
 	for (int iz = 0; iz < s_nrCubes; iz++)
 	{
 		for (int iy = 0; iy < s_nrCubes; iy++)
@@ -560,7 +561,8 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 				std::vector<float3> vec = m_mcs[ix][iy][iz].getVertexPositions();
 				if (vec.size() > 0)
 				{
-					float4 pos = float4(m_mcs[ix][iy][iz].getPosition().x, m_mcs[ix][iy][iz].getPosition().y, m_mcs[ix][iy][iz].getPosition().z, 1);
+					float4 pos = float4(0, 0, 0, 1);
+
 					pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[ix][iy][iz].getMatrix(), this->getMatrix()));
 
 					float3 correctPos(pos.x, pos.y, pos.z);
@@ -570,5 +572,5 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 			}
 		}
 	}
-
+	Profiler::stop();
 }

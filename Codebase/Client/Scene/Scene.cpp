@@ -13,14 +13,6 @@ void Scene::init()
 
 Scene::Scene()
 {
-	m_obj.move(float3(-1, 0, 1));
-	m_obj.setScale(0.001f);
-	m_obj.load("Dumbell.fbx");
-
-	//m_player.move(float3(0.f, 0.f, 0.2f));
-	//m_player.setScale(0.25f);
-	//m_player.load("sphere.fbx");
-
 	m_heldDynamite = nullptr;
 
 	m_physics.initiatePhysX();
@@ -35,15 +27,13 @@ Scene::Scene()
 	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
 
 	m_obj.move(float3(-1, 0, 1));
-	m_obj.setScale(0.01f);
-	m_obj.load("Dumbell.fbx");
+	m_obj.setScale(2.f);
+	m_obj.load("crystal1.fbx");
 
 	m_player.setCharacterController(m_physics.createCharacterController());
 	m_player.setPosition(float3(0, 1, 0));
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
-
-	m_heldDynamite = nullptr;
 
 	//Mesh collider test
 	std::shared_ptr<Mesh> mesh;
@@ -56,12 +46,13 @@ Scene::Scene()
 	float scale = 20.f;
 	int nrOfPlayers = 8;
 	unsigned int seed = rand();
+
 	m_mc.init(size, size, size, scale);
 	m_mc.generateData_testCave(nrOfPlayers, seed);
 	m_mc.runAllMarchingCubes();
 	m_mc.move(float3(-0.3f, 0, 1));
 
-	//m_mc.setTriangleMeshes(m_physics); //Does not 100% work right now- for next sprint
+	//m_mc.setTriangleMeshes(m_physics); // Does work now, but tanks performance
 
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)

@@ -86,6 +86,8 @@ private:
 
 	uint8_t getClientVectorIndex(Client client) const;
 
+	std::string getLobbyInfoString();
+
 	bool m_firstClient = true;
 public:
 	//Constructor

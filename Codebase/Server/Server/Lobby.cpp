@@ -81,6 +81,8 @@ void Lobby::updateGameLogic()
 {
 	//Not a whole lot to do here right now
 	m_chatMessages.sort(compareChatMessage);
+
+	m_game->update();
 }
 
 void Lobby::sendSnapShot()
@@ -103,6 +105,7 @@ void Lobby::sendSnapShot()
 		sf::Packet packet;
 		SnapShot ss;
 		ss.chatMessage = chatString;
+		ss.gameTimeLimit = m_game->getTimeRemaining();
 
 		ss.explosionData = explosionQueue;
 
@@ -182,6 +185,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
 	m_game = std::make_shared<Game>(m_lobbyPlayers);
+	m_game->startGame();
 
 	//Lobby info
 	m_lobbyName = name;

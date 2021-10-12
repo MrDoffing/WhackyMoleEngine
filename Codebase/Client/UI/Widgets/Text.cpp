@@ -16,14 +16,9 @@ void Text::changeText(std::wstring text)
 	this->m_text = text;
 }
 
-void Text::changePosition(D2D1_RECT_F position)
+void Text::changePosition(float left, float right, float top, float bottom)
 {
-	this->m_position = position;
-}
-
-void Text::changePosition(GridPosition position)
-{
-	this->m_gridPosition = position;
+	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
 	this->m_position = this->m_gridPosition.getPosition();
 }
 
@@ -38,6 +33,11 @@ void Text::changeFormat(IDWriteTextFormat* format)
 	this->m_format = format;
 }
 
+void Text::changeGridPositionType(GRID_POSITION_TYPE positionType)
+{
+	this->m_gridPosition.changeGridPositionType(positionType);
+}
+
 std::wstring Text::getText() const
 {
 	return m_text;
@@ -50,14 +50,8 @@ D2D1_RECT_F Text::getPosition() const
 
 void Text::scale()
 {
-	// So this works, but it since we can not scale the format/text size yet it is outcommented for now
-	//this->m_gridPosition.updateSize(
-	//	this->m_gridPosition.getOriginalSize().m_left * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_right * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_top * this->m_currentScale,
-	//	this->m_gridPosition.getOriginalSize().m_bottom * this->m_currentScale
-	//);
-	//this->update();
+	this->m_gridPosition.scaleWidget(this->m_currentScale);
+	this->update();
 }
 
 // For now we currently do not have scalable UI,

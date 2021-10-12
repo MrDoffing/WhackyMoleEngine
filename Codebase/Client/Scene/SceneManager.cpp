@@ -66,7 +66,7 @@ void SceneManager::update(double dt)
 
 			//Player movment - Player model moves after camera atm
 			float3 camPos = camera.getPosition();
-			m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
+			m_scene.m_player.setPosition(float3(camPos));	
 		}
 
 		//Client::getInstance()->dealDamageToPlayer(1, 15);
