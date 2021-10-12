@@ -202,7 +202,7 @@ void SceneManager::update(double dt)
 			++it;
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes();
+	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
 }
 
 void SceneManager::draw()

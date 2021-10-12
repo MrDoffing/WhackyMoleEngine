@@ -7,7 +7,11 @@ Physics::~Physics()
 {
 	m_pvdConnector.disconnect();
 
-	m_controllerManager->release();	// also releases attached controllers. Has te be released before foundation and maybe something else.
+	m_controllerManager->release();	// also releases attached controllers. Has to be released before foundation and maybe something else.
+
+	// Placeholder stuff
+	m_placeHolderMaterial->release();
+
 
 	for (auto a : dynamicActors)
 	{
@@ -19,7 +23,6 @@ Physics::~Physics()
 		m_scene->removeActor(*a);
 		a->release();
 	}
-
 	m_cpuDispatcher->release();
 	m_scene->release();
 	m_cooking->release();
@@ -71,7 +74,7 @@ void Physics::initiatePhysX()
 		ErrorLogger::log("PxCreateFoundation failed!");
 		return;
 	}
-	
+
 	// Physics Visual Debugger (PVD)
 	m_pvdConnector.init(*m_foundation);
 
@@ -85,7 +88,7 @@ void Physics::initiatePhysX()
 		ErrorLogger::log("PxCreatePhysics failed!");
 		return;
 	}
-	
+
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
 	if (!m_cooking)
 	{
@@ -106,12 +109,14 @@ void Physics::initiatePhysX()
 	m_scene = m_physicsBase->createScene(sceneDesc);
 
 	// For character controller
-	
 	m_controllerManager = PxCreateControllerManager(*m_scene);
 	m_filterData = NULL;
-	m_filterCallback = NULL;		
-	m_CCTFilterCallback = NULL;	
-	
+	m_filterCallback = NULL;
+	m_CCTFilterCallback = NULL;
+
+	// Placeholder stuff
+	m_placeHolderMaterial = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
+
 }
 
 physx::PxController* Physics::createCharacterController(float3 pos)
@@ -210,8 +215,11 @@ void Physics::addStaticActor(float4 plane)
 	m_scene->addActor(*staticActors.back());
 }
 
-void Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
+physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
 {
+	if (vertexData.size() == 0)
+		return nullptr;
+
 	Profiler::start("generateTriangleMeshCollider");
 	//Set up triangleMesh data
 	const	physx::PxU32 numVertices = (physx::PxU32)vertexData.size();
@@ -238,43 +246,42 @@ void Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData
 
 	//Settings, dont know if we want these
 	// disable mesh cleaning - perform mesh validation on development configurations
-	params.meshPreprocessParams |= physx::PxMeshPreprocessingFlag::eDISABLE_CLEAN_MESH;
+	//params.meshPreprocessParams |= physx::PxMeshPreprocessingFlag::eDISABLE_CLEAN_MESH;
 	//// disable edge precompute, edges are set for each triangle, slows contact generation
-	params.meshPreprocessParams |= physx::PxMeshPreprocessingFlag::eDISABLE_ACTIVE_EDGES_PRECOMPUTE;
+	//params.meshPreprocessParams |= physx::PxMeshPreprocessingFlag::eDISABLE_ACTIVE_EDGES_PRECOMPUTE;
 	m_cooking->setParams(params);
 	bool res = m_cooking->validateTriangleMesh(meshDesc);
 
 #ifdef _DEBUG
 	// mesh should be validated before cooked without the mesh cleaning
-	
+
 	PX_ASSERT(res);
 #endif
-	
-	if (numVertices > 0)
-	{
-		Profiler::start("mesh cooking");
-		physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
-		//m_triangleMeshes.push_back(triangleMesh); //Maybe we dont need to do this
-		Profiler::stop();
 
-		//Add actor
+	Profiler::start("mesh cooking");
+	physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
+	//m_triangleMeshes.push_back(triangleMesh); //Maybe we dont need to do this
+	Profiler::stop();
 
-		physx::PxVec3 pos(position.x, position.y, position.z);
-		physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
-		meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
+	//Add actor
 
-		dynamicActors.push_back(meshActor);
-		physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
-		
-		physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
-		physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *tempMat);
-		meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
+	physx::PxVec3 pos(position.x, position.y, position.z);
+	physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
+	meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
 
-		dynamicActors.back()->attachShape(*meshShape);
-		m_scene->addActor(*dynamicActors.back());
-		tempMat->release();
-	}
+	//dynamicActors.push_back(meshActor);
+	//physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
+
+	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial);
+	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
+
+	meshActor->attachShape(*meshShape);
+	m_scene->addActor(*meshActor);
+	//tempMat->release();
+
 	delete[]indices;
 
 	Profiler::stop();
+	return meshActor;
 }
