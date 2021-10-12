@@ -11,6 +11,7 @@ private:
 
 	//Private stuff
 	sf::TcpSocket m_socket;
+	sf::UdpSocket m_udpSocket;
 
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
@@ -88,6 +89,8 @@ private:
 
 	ClientToServerMessage m_csm;
 
+	std::vector<DamageEvent> m_playerDamage;
+
 	std::vector<Enemy> m_enemies;
 	std::vector<float3> m_explosions;
 	std::vector<BombMovement> m_bombs;
@@ -108,6 +111,8 @@ public:
 
 	bool getNetworkAcitve() const;
 	void setNetworkActive(bool b);
+
+	void dealDamageToPlayer(int id, int dmg);
 
 	//Gets
 	std::vector<Enemy>* getEnemies();

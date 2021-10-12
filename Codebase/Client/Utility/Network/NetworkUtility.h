@@ -1,6 +1,10 @@
 #pragma once
 
-//#include "Controls.h"
+//Albin - 79.138.39.73
+//Filip - 192.168.0.14 
+//Simon - 192.168.2.221
+#define SERVER_IP "79.138.39.73"
+#define SERVER_PORT 25565
 
 // ----------  Structs ----------------------
 
@@ -50,6 +54,12 @@ struct ChatMessage
 	std::string stringMsg;
 };
 
+struct DamageEvent
+{
+	int playerId;
+	int dmg;
+};
+
 struct ClientToServerMessage
 {
 	//Header
@@ -61,15 +71,22 @@ struct ClientToServerMessage
 
 	ChatMessage chatMessage;
 
-	bool transformChange = false;
-	float3 rotation;
-	float3 position;
-
 	bool terrainChange = false;
 	ExplosionData ed;
 
 	bool bombThrown = false;
 	BombMovement bm;
+
+	std::vector<DamageEvent> playerDamage;
+};
+
+struct PlayerPosition
+{
+	uint8_t lobbyIndex = UINT8_MAX;
+	int clientId;
+	std::string playerName; //Just for debugging
+	float3 position;
+	float3 rotation;
 };
 
 //Other players
@@ -120,6 +137,12 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 	return Packet;
 }
 
+//Operator for PlayerPosition
+inline sf::Packet& operator <<(sf::Packet& packet, const PlayerPosition& pp)
+{ return packet << pp.lobbyIndex << pp.clientId << pp.playerName << pp.position << pp.rotation; }
+inline sf::Packet& operator >>(sf::Packet& packet, PlayerPosition& pp)
+{ return packet >> pp.lobbyIndex >> pp.clientId >> pp.playerName >> pp.position >> pp.rotation; }
+
 //Operator for ExplosionData
 inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed)
 { packet << ed.pos << ed.radius; return packet; }
@@ -136,11 +159,21 @@ inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
 	packet >> bm.bombId >> bm.positions >> bm.directions >> bm.color; return packet;
 }
 
+//Operator for playerDamage
+inline sf::Packet& operator <<(sf::Packet& packet, const DamageEvent& de)
+{
+	packet << de.playerId << de.dmg; return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, DamageEvent& de)
+{
+	packet >> de.playerId >> de.dmg; return packet;
+}
+
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.transformChange << csm.rotation << csm.position << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm; }
+{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
-{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm; }
+{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm >> csm.playerDamage; }
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) 
