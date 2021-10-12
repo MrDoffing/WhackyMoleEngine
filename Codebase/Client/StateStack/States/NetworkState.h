@@ -22,8 +22,7 @@ private:
 	std::vector<explodingLight> m_explodingLights;
 
 
-	// UI examples to showcase how they work
-	std::unique_ptr<TextFormat> m_textFormat;
+	// UI
 	std::unique_ptr<Button> m_backButton;
 
 	// Camera Properties

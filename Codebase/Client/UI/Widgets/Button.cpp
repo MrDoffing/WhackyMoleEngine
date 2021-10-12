@@ -1,41 +1,41 @@
 #include "pch.h"
 #include "Button.h"
 
-Button::Button(GridPosition position, IDWriteTextFormat* format, std::wstring text, float textPadding, float roundness) noexcept
+Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
 	this->m_scalable = true;
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
 	this->m_gridPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
 
-	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
+	this->m_text = std::make_unique<Text>(GridPosition(
 		m_position.rect.left + m_textPadding,
 		m_position.rect.right - m_textPadding,
 		m_position.rect.top + m_textPadding,
 		m_position.rect.bottom - m_textPadding),
 		format,
-		text)
+		text
 	);
 	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
 	this->m_dropShadow = 2.0f;
-	this->m_textShadow = std::unique_ptr<Text>(new Text(GridPosition(
+	this->m_textShadow = std::make_unique<Text>(GridPosition(
 		this->m_text->getPosition().left + this->m_dropShadow,
 		this->m_text->getPosition().right + this->m_dropShadow,
 		this->m_text->getPosition().top + this->m_dropShadow,
 		this->m_text->getPosition().bottom + this->m_dropShadow),
 		format,
-		text)
+		text
 		);
 	this->m_textShadow->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
-	this->m_buttonColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0x0b8a8f, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f)));
-	this->m_textColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xf79617, 1.0f)));
-	this->m_textShadowColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f)));
+	this->m_buttonColor = std::make_unique<WidgetColor>(Color(0x0b8a8f, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_textColor = std::make_unique<WidgetColor>(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xf79617, 1.0f));
+	this->m_textShadowColor = std::make_unique<WidgetColor>(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 }
 
 bool Button::checkMouseHover()
@@ -103,7 +103,7 @@ void Button::changeGridPositionType(GRID_POSITION_TYPE positionType)
 void Button::changeButtonPosition(float left, float right, float top, float bottom, float roundness)
 {
 	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness, roundness);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
 
 	this->changeTextPosition(
 		left + this->m_currentTextPadding,
@@ -124,7 +124,7 @@ void Button::changeTextPosition(float left, float right, float top, float bottom
 	);
 }
 
-void Button::changeTextFormat(IDWriteTextFormat* format)
+void Button::changeTextFormat(std::shared_ptr<TextFormat> format)
 {
 	this->m_text->changeFormat(format);
 }
@@ -165,7 +165,7 @@ void Button::scale()
 	{
 		this->m_gridPosition.scaleWidget(this->m_currentScale);
 		this->m_currentTextPadding = this->m_textPadding * this->m_currentScale;
-		this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+		this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
 		this->update();
 	}
 }
@@ -174,7 +174,7 @@ void Button::scale()
 // This will be fixed at a later stage and will happen in this function.
 void Button::update()
 {
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
 	this->m_text->changePosition(
 		m_position.rect.left + m_currentTextPadding,
 		m_position.rect.right - m_currentTextPadding,
