@@ -32,3 +32,13 @@ public:
 	void restart() override;
 };
 
+//Should include:
+// * Lobby name
+// * Chat window
+// * Player information
+//		* names
+//		* colours
+//		* ready status
+//		* ping
+// * Back button
+// * Settings button

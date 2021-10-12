@@ -142,7 +142,7 @@ void Client::handlePackages()
 			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ") 
 			{
 				currentPos += 6;
-				lobbyInfo newLobby;
+				LobbyInfo newLobby;
 				newLobby.lobbyID = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
 
 
@@ -634,6 +634,11 @@ void Client::tick()
 std::vector<Enemy>* Client::getEnemies()
 {
 	return &m_enemies;
+}
+
+std::vector<Client::LobbyInfo>* Client::getLobbies()
+{
+	return &m_lobbys;
 }
 
 uint32_t Client::getSeed() const

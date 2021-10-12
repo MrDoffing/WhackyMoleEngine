@@ -4,6 +4,13 @@
 #define CLIENT_TICK_RATE 60.0
 
 class Client {
+public:
+	//Struct that holds info about lobbies
+	struct LobbyInfo
+	{
+		int lobbyID;
+		size_t nrOfPlayers;
+	};
 private:
 	static Client m_this;
 
@@ -38,15 +45,9 @@ private:
 	//Thread that receives packages
 	std::thread* m_receivePacketThread = nullptr;
 
-	//Struct that holds info about lobbies
-	struct lobbyInfo
-	{
-		int lobbyID;
-		size_t nrOfPlayers;
-	};
 
 	//Vector of lobbies currently on the server
-	std::vector<lobbyInfo> m_lobbys;
+	std::vector<LobbyInfo> m_lobbys;
 
 	bool m_runThread = false;
 
@@ -66,8 +67,6 @@ private:
 	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
 
-	//Helper function for sending a command string to the server
-	void sendCommand(std::string s);
 
 	//Attempt connection to the server
 	bool attemptConnection();
@@ -113,6 +112,9 @@ public:
 
 	void tick();
 
+	//Helper function for sending a command string to the server
+	void sendCommand(std::string s);
+
 	//Imgui stuff
 	void imguiProperties();
 
@@ -121,6 +123,7 @@ public:
 
 	//Gets
 	std::vector<Enemy>* getEnemies();
+	std::vector<LobbyInfo>* getLobbies();
 	uint32_t getSeed() const;
 	uint8_t getLobbyId() const;
 	std::vector<float3>* getExplosionPositions();

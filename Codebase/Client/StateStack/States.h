@@ -7,6 +7,7 @@
 #include "SettingsUIState.h"
 #include "StartUIState.h"
 #include "LobbyUIState.h"
+#include "LobbyListUIState.h"
 #include "CreditsUIState.h"
 #include "TestingState.h"
 #include "NetworkState.h"

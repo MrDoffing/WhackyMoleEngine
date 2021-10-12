@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "LobbyUIState.h"
+#include "Client.h"
 
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
@@ -50,8 +51,8 @@ void LobbyUIState::update(double dt)
 
 	if (m_readyButton->checkMouseClick())
 	{
-		//Send readycheck to network
-
+		//Send ready check to internet
+		Client::getInstance()->sendCommand("/ready");
 	}
 }
 

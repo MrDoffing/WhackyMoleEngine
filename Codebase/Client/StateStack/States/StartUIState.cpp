@@ -65,7 +65,7 @@ void StartUIState::update(double dt)
 	{
 		// Button was clicked!
 		// Do an event here
-		push<LobbyUIState>();
+		push<LobbyListUIState>();
 	}
 
 	if (m_sliderExample->checkMouseHold()) 
