@@ -5,6 +5,8 @@
 
 Physics::~Physics()
 {
+	m_pvdConnector.disconnect();
+
 	m_controllerManager->release();	// also releases attached controllers. Has te be released before foundation and maybe something else.
 
 	for (auto a : dynamicActors)
@@ -22,6 +24,7 @@ Physics::~Physics()
 	m_scene->release();
 	m_cooking->release();
 	m_physicsBase->release();
+	m_pvdConnector.release();
 	m_foundation->release();
 
 	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
@@ -67,16 +70,21 @@ void Physics::initiatePhysX()
 		return;
 	}
 	
+	// Physics Visual Debugger (PVD)
+	m_pvdConnector.init(*m_foundation);
+
 	//Physics
 	physx::PxTolerancesScale scale;
 	scale.length = 100;        // typical length of an object
 	scale.speed = 981;         // typical speed of an object, gravity*1s is a reasonable choice
-	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale);
+	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale, false, m_pvdConnector.getPvd());
 	if (!m_physicsBase)
 	{
 		ErrorLogger::log("PxCreatePhysics failed!");
 		return;
 	}
+
+	m_pvdConnector.connect();
 	
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
 	if (!m_cooking)
@@ -97,6 +105,16 @@ void Physics::initiatePhysX()
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
 	
+
+	/*physx::PxPvdSceneClient* pvdClient = m_scene->getScenePvdClient();
+	if (pvdClient)
+	{
+		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_CONSTRAINTS, true);
+		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_CONTACTS, true);
+		pvdClient->setScenePvdFlag(physx::PxPvdSceneFlag::eTRANSMIT_SCENEQUERIES, true);
+	}*/
+
+
 	// For character controller
 	
 	m_controllerManager = PxCreateControllerManager(*m_scene);
