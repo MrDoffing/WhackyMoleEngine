@@ -229,7 +229,9 @@ Server::Server()
 		m_alive = false;
 	}
 	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
-	m_udpThread = new std::thread(&Server::receiveUdpMessage, this);
+	m_udpSocket.setBlocking(true);
+	m_udpSocket.bind(SERVER_PORT);
+	
 
 	//receiverThread = std::thread(&Server::receiveMessages, this);
 
@@ -255,6 +257,9 @@ void Server::run()
 
 	//Handle all packages received so far
 	handlePackages();
+
+	
+	//receiveUdpMessage();
 
 	//Run updates for the lobbies, should be one thread per lobby
 	for (size_t i = 0; i < m_lobbys.size(); i++)
@@ -285,6 +290,13 @@ void Server::imguiProperties()
 
 void Server::acceptClient()
 {
+	if (m_firstClient)
+	{
+		m_udpThread = new std::thread(&Server::receiveUdpMessage, this);
+		m_firstClient = false;
+	}
+	
+
 	ThreadPool::getInstance()->queue([this]
 		{
 			std::shared_ptr<sf::TcpSocket> cSocket = std::make_shared<sf::TcpSocket>();
@@ -406,9 +418,9 @@ void Server::receiveMessage(Client client)
 
 void Server::receiveUdpMessage()
 {
-	std::cout << "Hello I am a thread and I am receiving UDP packages " << std::endl;
+	//std::cout << "Hello I am a thread and I am receiving UDP packages " << std::endl;
 	//client.cUdpSocket->bind(SERVER_PORT);
-	m_udpSocket.bind(SERVER_PORT);
+	
 
 	while (true)
 	{
@@ -425,7 +437,7 @@ void Server::receiveUdpMessage()
 
 		//if ()
 
-		std::cout << "IP: " << sender << " Port: " << port << "\n";
+		//std::cout << "IP: " << sender << " Port: " << port << "\n";
 
 		switch (status)
 		{

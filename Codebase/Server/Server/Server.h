@@ -86,6 +86,7 @@ private:
 
 	uint8_t getClientVectorIndex(Client client) const;
 
+	bool m_firstClient = true;
 public:
 	//Constructor
 	Server();
