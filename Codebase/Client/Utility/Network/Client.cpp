@@ -24,82 +24,9 @@ void Client::handlePackages()
 		if (ss.ping)
 		{
 			sendCommand("/retPing");
-
-			if (ss.playerData.size() > 0)
-			{
-				m_playersInfoString.clear();
-				for (int i = 0; i < ss.playerData.size(); i++)
-				{
-					if (ss.playerData.at(i).playerId == m_clientId)
-					{
-						m_pingTime = ss.playerData.at(i).pingTime;
-					}
-
-					std::string tempString = ss.playerData.at(i).playerName;
-					if (tempString == "Player")
-					{
-						tempString.append(" ");
-						tempString.append(std::to_string(ss.playerData.at(i).playerId));
-					}
-					tempString.append(" (");
-					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
-					tempString.append("ms)");
-					m_playersInfoString.push_back(tempString);
-				}
-			}
 		}
 
 		gameTimeLimit = ss.gameTimeLimit;
-
-		if (ss.playerData.size() > 0)
-		{
-			for (int i = 0; i < ss.playerData.size(); i++)
-			{
-				//print positions of all players
-				//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
-
-				if (ss.playerData.at(i).playerId != m_clientId)
-				{
-					bool exists = false;
-					for (int j = 0; j < m_enemies.size(); j++)
-					{
-						if (ss.playerData.at(i).playerId == m_enemies.at(j).id)
-						{
-							m_enemies.at(j).pos = ss.playerData.at(i).positions;
-							m_enemies.at(j).dir = ss.playerData.at(i).directions;
-							m_enemies.at(j).rot = ss.playerData.at(i).rotation;
-							m_enemies.at(j).color = ss.playerData.at(i).color;
-							exists = true;
-							break;
-						}
-					}
-
-					if (!exists)
-					{
-						Enemy e;
-						e.id = ss.playerData.at(i).playerId;
-						e.pos = ss.playerData.at(i).positions;
-						e.rot = ss.playerData.at(i).rotation;
-						e.dir = ss.playerData.at(i).directions;
-						e.color = ss.playerData.at(i).color;
-						m_enemies.push_back(e);
-					}
-				}
-			}
-
-			for (int i = 0; i < m_enemies.size(); i++)
-			{
-				bool exists = false;
-				for (int j = 0; j < ss.playerData.size(); j++)
-				{
-					if (m_enemies.at(i).id == ss.playerData.at(j).playerId)
-						exists = true;
-				}
-
-				if (!exists)
-					m_enemies.erase(m_enemies.begin() + i);
-			}
-		}
 
 		if (ss.explosionData.size() > 0)
 		{
@@ -719,7 +646,7 @@ void Client::tick()
 			else
 			{
 
-			//UpdatePosition();
+				//UpdatePosition();
 
 				m_csm.color = m_playerColor;
 
@@ -740,34 +667,34 @@ void Client::tick()
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 				}
 
-			m_csm.playerDamage = m_playerDamage;
+				m_csm.playerDamage = m_playerDamage;
 
-			ClientToServerMessage temp = m_csm;
+				ClientToServerMessage temp = m_csm;
 
-			m_csm.chatMessage.stringMsg = "";
-			m_csm.chatMessage.timeStamp = convertNowToString();
-			m_csm.clientId = m_clientId;
-			m_csm.iLobby = m_lobbyId;
-			m_csm.terrainChange = false;
-			m_csm.bombThrown = false;
-			m_playerDamage.clear();
+				m_csm.chatMessage.stringMsg = "";
+				m_csm.chatMessage.timeStamp = convertNowToString();
+				m_csm.clientId = m_clientId;
+				m_csm.iLobby = m_lobbyId;
+				m_csm.terrainChange = false;
+				m_csm.bombThrown = false;
+				m_playerDamage.clear();
 
-			sendClientToServer(temp);
+				sendClientToServer(temp);
 
 
-			//UDP test
-			PlayerPosition playerPos;
-			playerPos.lobbyIndex = m_lobbyId;
-			playerPos.clientId = m_clientId;
-			playerPos.playerName = m_name;
-			playerPos.position = Graphics::getInstance()->getCamera(0).getPosition();
-			playerPos.rotation = Graphics::getInstance()->getCamera(0).getRotation();
-			sf::Packet packet;
-			packet << playerPos;
-			m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
+				//UDP test
+				PlayerPosition playerPos;
+				playerPos.lobbyIndex = m_lobbyId;
+				playerPos.clientId = m_clientId;
+				playerPos.playerName = m_name;
+				playerPos.position = Graphics::getInstance()->getCamera(0).getPosition();
+				playerPos.rotation = Graphics::getInstance()->getCamera(0).getRotation();
+				sf::Packet packet;
+				packet << playerPos;
+				m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
+			}
 		}
 	}
-
 }
 
 std::vector<Enemy>* Client::getEnemies()
