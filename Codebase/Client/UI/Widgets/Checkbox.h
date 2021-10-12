@@ -11,7 +11,8 @@ private:
 	// Base objects
 	std::unique_ptr<Text> m_text;
 	D2D1_ROUNDED_RECT m_checkBoxPosition;
-	float m_textDistanceToCheckBox;
+	float m_textDistance;
+	float m_currentTextDistance;
 	float m_checkBoxWidth;
 	float m_checkBoxHeight;
 	bool m_eventHappened;

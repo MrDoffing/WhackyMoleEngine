@@ -5,6 +5,8 @@
 
 Physics::~Physics()
 {
+	m_pvdConnector.disconnect();
+
 	m_controllerManager->release();	// also releases attached controllers. Has te be released before foundation and maybe something else.
 
 	for (auto a : dynamicActors)
@@ -22,6 +24,7 @@ Physics::~Physics()
 	m_scene->release();
 	m_cooking->release();
 	m_physicsBase->release();
+	m_pvdConnector.release();
 	m_foundation->release();
 
 	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
@@ -49,6 +52,8 @@ void Physics::update(double dt)
 		float3 renderPos = float3(pos.x, pos.y, pos.z);
 		testRenderObjects[i]->setPosition(renderPos);
 	}
+
+	m_pvdConnector.updateImGui();
 }
 
 void Physics::draw()
@@ -67,11 +72,14 @@ void Physics::initiatePhysX()
 		return;
 	}
 	
+	// Physics Visual Debugger (PVD)
+	m_pvdConnector.init(*m_foundation);
+
 	//Physics
 	physx::PxTolerancesScale scale;
 	scale.length = 100;        // typical length of an object
 	scale.speed = 981;         // typical speed of an object, gravity*1s is a reasonable choice
-	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale);
+	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale, false, m_pvdConnector.getPvd());
 	if (!m_physicsBase)
 	{
 		ErrorLogger::log("PxCreatePhysics failed!");
@@ -96,7 +104,7 @@ void Physics::initiatePhysX()
 	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
-	
+
 	// For character controller
 	
 	m_controllerManager = PxCreateControllerManager(*m_scene);

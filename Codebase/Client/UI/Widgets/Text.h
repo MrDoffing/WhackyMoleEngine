@@ -17,10 +17,10 @@ public:
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);
-	void changePosition(D2D1_RECT_F position);
-	void changePosition(GridPosition position);
+	void changePosition(float left, float right, float top, float bottom);
 	void changeColor(UINT32 hexColor, float opacity);
 	void changeFormat(IDWriteTextFormat* format);
+	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
