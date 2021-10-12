@@ -195,7 +195,7 @@ void Checkbox::update()
 	// Update the text
 	this->m_text->changePosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
-		m_checkBoxPosition.rect.left - 10.0f,
+		m_checkBoxPosition.rect.left - (10.0f * this->m_currentScale),
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom
 	);

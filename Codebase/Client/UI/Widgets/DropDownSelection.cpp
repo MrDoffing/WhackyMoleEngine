@@ -185,7 +185,7 @@ void DropDownSelection::update()
 
 	this->m_text->changePosition(
 		this->m_gridPosition.getAbsolute().m_left - this->m_currentTextDistance,
-		this->m_gridPosition.getAbsolute().m_left - 10.0f,
+		this->m_gridPosition.getAbsolute().m_left - (10.0f * this->m_currentScale),
 		this->m_gridPosition.getAbsolute().m_top,
 		this->m_gridPosition.getAbsolute().m_bottom);
 }

@@ -58,9 +58,6 @@ public:
 	void changeSliderColor(Color baseColor);
 	void changeFilledSliderColor(Color baseColor);
 	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
-
-	void changeDescriptiveTextFormat(std::shared_ptr<TextFormat> format);
-	void changeSliderTextFormat(std::shared_ptr<TextFormat> format);
 	void ChangeText(std::wstring text);
 
 	float getSliderValue() const;

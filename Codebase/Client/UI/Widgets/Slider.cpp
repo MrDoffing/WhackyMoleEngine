@@ -191,18 +191,6 @@ void Slider::changeButtonColor(Color baseColor, Color hoverColor, Color clickCol
 	this->m_sliderButton->changeButtonColor(baseColor, hoverColor, clickColor);
 }
 
-void Slider::changeDescriptiveTextFormat(std::shared_ptr<TextFormat> format)
-{
-	this->m_descriptiveText->changeFormat(format);
-}
-
-void Slider::changeSliderTextFormat(std::shared_ptr<TextFormat> format)
-{
-	this->m_minText->changeFormat(format);
-	this->m_maxText->changeFormat(format);
-	this->m_currentText->changeFormat(format);
-}
-
 void Slider::ChangeText(std::wstring text)
 {
 	this->m_descriptiveText->changeText(text);
@@ -256,7 +244,7 @@ void Slider::update()
 	this->updateSliderText();
 	this->m_descriptiveText->changePosition(
 		this->m_sliderBox.rect.left - this->m_currentTextDistance,
-		this->m_sliderBox.rect.left - 10.0f,
+		this->m_sliderBox.rect.left - (10.0f * this->m_currentScale),
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.bottom
 	);
@@ -264,13 +252,13 @@ void Slider::update()
 		this->m_sliderBox.rect.left - (2.5f * this->m_currentScale),
 		this->m_sliderBox.rect.left + (15.0f * this->m_currentScale),
 		this->m_sliderBox.rect.bottom,
-		this->m_sliderBox.rect.bottom + 25.0f
+		this->m_sliderBox.rect.bottom + (25.0f * this->m_currentScale)
 	);
 	this->m_maxText->changePosition(
 		this->m_sliderBox.rect.right - (25.0f * this->m_currentScale),
 		this->m_sliderBox.rect.right,
 		this->m_sliderBox.rect.bottom,
-		this->m_sliderBox.rect.bottom + 25.0f
+		this->m_sliderBox.rect.bottom + (25.0f * this->m_currentScale)
 	);
 }
 
