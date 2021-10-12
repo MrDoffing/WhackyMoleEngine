@@ -191,6 +191,57 @@ void Client::receivePackageForMultithreaded()
 	}
 }
 
+void Client::receiveUdpMessage()
+{
+	//std::cout << "Hello I am a thread and I am receiving UDP packages " << std::endl;
+	//client.cUdpSocket->bind(SERVER_PORT);
+
+
+	while (true)
+	{
+		//Receive the packet
+		sf::Packet incomingPacket;
+
+		//ClientToServerMessage csm;
+		PlayerPosition pp;
+
+		sf::IpAddress sender;
+		unsigned short port;
+		//sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
+		sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
+
+		//if ()
+
+		//std::cout << "IP: " << sender << " Port: " << port << "\n";
+
+		switch (status)
+		{
+		case sf::Socket::Done:
+			//std::cout << "Received packet!" << std::endl;
+			//Peek and push to correct lobby
+			incomingPacket >> pp;
+			std::cout << "Packet returned to " << pp.playerName << "\n";
+
+			break;
+		case sf::Socket::NotReady:
+			std::cout << "Error receiving packet from " << pp.playerName << " : Not ready" << std::endl;
+			break;
+		case sf::Socket::Partial:
+			std::cout << "Error receiving packet from " << pp.playerName << " : Partial" << std::endl;
+			break;
+		case sf::Socket::Disconnected:
+			std::cout << "Error receiving packet from " << pp.playerName << " : Disconnected" << std::endl;
+			break;
+		case sf::Socket::Error:
+			std::cout << "Error receiving packet from " << pp.playerName << " : Error" << std::endl;
+			break;
+		default:
+			std::cout << "Error receiving packet from " << pp.playerName << " : Unhandled" << std::endl;
+			break;
+		}
+	}
+}
+
 void Client::startReceivingThread()
 {
 	m_runThread = true;
@@ -445,6 +496,8 @@ Client::Client()
 	m_csm.terrainChange = false;
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
 	m_playerColor = float3(1, 0, 0);
+
+	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 }
 
 Client::~Client()

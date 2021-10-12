@@ -434,6 +434,7 @@ void Server::receiveUdpMessage()
 		unsigned short port;
 		//sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
 		sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
+		m_udpSocket.send(incomingPacket, sender, port);
 
 		//if ()
 
