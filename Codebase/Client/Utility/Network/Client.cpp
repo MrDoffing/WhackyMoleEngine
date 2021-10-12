@@ -145,11 +145,16 @@ void Client::receiveUdpMessage()
 		switch (status)
 		{
 		case sf::Socket::Done:
-			//std::cout << "Received packet!" << std::endl;
+			std::cout << "Received packet!" << std::endl;
 			//Peek and push to correct lobby
 			incomingPacket >> playerData;
+
+			
+			//std::cout << playerData.at(0).playerName;
+
 			if (playerData.size() > 0)
 			{
+				std::cout << "Here";
 				m_playersInfoString.clear();
 				for (int i = 0; i < playerData.size(); i++)
 				{

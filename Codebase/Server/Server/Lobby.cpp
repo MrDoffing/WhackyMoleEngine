@@ -146,7 +146,7 @@ void Lobby::sendSnapShot()
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				
-				m_udpSocket.send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
 				
 				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
 
@@ -177,7 +177,7 @@ void Lobby::sendSnapShot()
 	}
 }
 
-Lobby::Lobby(std::string name, int id)
+Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 {
 	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
@@ -186,6 +186,8 @@ Lobby::Lobby(std::string name, int id)
 	//Lobby info
 	m_lobbyName = name;
 	m_id = id;
+
+	m_udpSocket = udpSocket;
 
 	//Timer
 	m_nextTick = m_timer.getTimePassed();

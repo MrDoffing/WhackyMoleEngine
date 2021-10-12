@@ -27,7 +27,7 @@ class Server
 private:
 	//Socket
 	sf::TcpListener m_listenSocket;
-	sf::UdpSocket m_udpSocket;
+	std::shared_ptr<sf::UdpSocket> m_udpSocket;
 	std::thread* m_udpThread = nullptr;
 
 	//Is the server live?

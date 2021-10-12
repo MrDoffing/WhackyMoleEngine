@@ -90,7 +90,7 @@ bool Server::createLobby()
 	{
 		std::string lobbyName = "Lobby: " + std::to_string(id); //Give client option to name their own lobby?
 
-		std::shared_ptr<Lobby> lobby(new Lobby(lobbyName, id));
+		std::shared_ptr<Lobby> lobby(new Lobby(lobbyName, id, m_udpSocket));
 		m_lobbys.push_back(lobby);
 
 		result = true;
@@ -229,8 +229,10 @@ Server::Server()
 		m_alive = false;
 	}
 	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
-	m_udpSocket.setBlocking(true);
-	m_udpSocket.bind(SERVER_PORT);
+
+	m_udpSocket = std::make_shared<sf::UdpSocket>();
+	m_udpSocket->setBlocking(true);
+	m_udpSocket->bind(SERVER_PORT);
 	
 
 	//receiverThread = std::thread(&Server::receiveMessages, this);
@@ -433,7 +435,7 @@ void Server::receiveUdpMessage()
 		sf::IpAddress sender;
 		unsigned short port;
 		//sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
-		sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
+		sf::Socket::Status status = m_udpSocket->receive(incomingPacket, sender, port);
 		//m_udpSocket.send(incomingPacket, sender, port);
 
 		//if ()
