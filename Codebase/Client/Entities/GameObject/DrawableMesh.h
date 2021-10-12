@@ -7,10 +7,7 @@ class DrawableMesh : public DrawableObject
 private:
 	std::string m_fbxName = "";
 	std::shared_ptr<Mesh> m_mesh;
-	std::shared_ptr<PipelineInstance> m_pipelineInstance;
-	ConstantBuffer<float4> m_cbuffer_color;
-
-	void createPipelineInstance();
+	float3 m_color = float3(1.f);
 
 	virtual void _draw(const float4x4& matrix) override;
 
@@ -31,7 +28,4 @@ public:
 	bool load(std::string fbxName);
 
 	DrawableMesh();
-
-	std::shared_ptr<Mesh> getMesh();
-
 };

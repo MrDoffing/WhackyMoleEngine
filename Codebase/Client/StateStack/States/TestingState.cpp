@@ -213,17 +213,13 @@ void TestingState::update(double dt)
 		}
 		Profiler::stop();
 		static MarchingCubeHandler::CubeRayCastInfo rayInfo;
-		if (IO::keyDown(DirectX::Keyboard::Keys::X) || IO::keyPressed(DirectX::Keyboard::Keys::C)) {
-			Profiler::start("MC Ray Cast Test");
-			bool check = m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal);
-			Profiler::stop();
-			if (check) {
-				ray_pos = intersectionPoint;
-				ray_dir = intersectionNormal;
-
-			}
-			rayInfo = m_mc.getRayCastInfo();
+		Profiler::start("MC Raycast Test");
+		if (m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) {
+			ray_pos = intersectionPoint;
+			ray_dir = intersectionNormal;
 		}
+		Profiler::stop();
+		rayInfo = m_mc.getRayCastInfo();
 		if (ImGui::Begin("Marching Cube Ray Cast Info")) {
 			ImGui::InputFloat("Ray Distance", &rayDistance);
 			ImGui::Text("Culled Cubes: %i/%i", rayInfo.culledCubes, rayInfo.totalCubes);
