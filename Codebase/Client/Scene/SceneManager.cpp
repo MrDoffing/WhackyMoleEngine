@@ -170,15 +170,7 @@ void SceneManager::update(double dt)
 		m_scene.m_mc.runAllMarchingCubes();
 	}
 
-	if (IO::keyPressed(DirectX::Keyboard::X))	
-	{
-		Camera& camera = Graphics::getInstance()->getCamera(0);
-		ErrorLogger::log("Start sweeping");
-		if (m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), camera ))
-		{
-			ErrorLogger::log("Something was hit");
-		}
-	}
+
 
 	m_scene.m_slicer.update(dt);
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
@@ -187,6 +179,16 @@ void SceneManager::update(double dt)
 	Profiler::start("Update physics");
 	m_scene.m_physics.update(dt);
 	Profiler::stop();
+
+	if (IO::keyPressed(DirectX::Keyboard::X))
+	{
+		Camera& camera = Graphics::getInstance()->getCamera(0);
+		ErrorLogger::log("Start sweeping");
+		if (m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), camera.getForward()))
+		{
+			ErrorLogger::log("Something was hit");
+		}
+	}
 
 	Explosion explosion;
 	auto it = m_scene.m_dynamites.begin();

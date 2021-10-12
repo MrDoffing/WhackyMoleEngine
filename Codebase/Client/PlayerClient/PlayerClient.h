@@ -1,6 +1,5 @@
 #pragma once
 #include "DrawableMesh.h"
-#include "Camera.h"
 
 struct meleeWeaponSetting
 {
@@ -39,7 +38,7 @@ public:
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
 
-	bool hitscanSphere(physx::PxScene* scene, Camera& cam);
+	bool hitscanSphere(physx::PxScene* scene, float3 forward);
 
 	//Utility functions for weapon settings with default values
 	void setPickaxeSettings(float hitSphereRadius = 0.2f, float3 offset = float3(0.0f, 0.0f, 0.5f), float range = 1.0f);

@@ -98,14 +98,14 @@ void PlayerClient::setPosition(float3 position)
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
 
-bool PlayerClient::hitscanSphere(physx::PxScene* scene, Camera &cam)
+bool PlayerClient::hitscanSphere(physx::PxScene* scene, float3 forward)
 {
-	bool hit; 
+	bool hit;
 
 	physx::PxSweepBuffer sweepHit;
 	physx::PxSphereGeometry sweepSphere(m_pickaxe.hitSphereRadius);
 	float3 pos = this->getPosition();
-	float3 dir = cam.getForward();
+	float3 dir = forward;
 	float3 offset = m_pickaxe.offset;
 	float3 offsetPos = pos + offset;
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
@@ -113,7 +113,6 @@ bool PlayerClient::hitscanSphere(physx::PxScene* scene, Camera &cam)
 	float range = m_pickaxe.range;
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
 
-	
 	return hit;
 }
 
