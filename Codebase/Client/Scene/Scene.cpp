@@ -46,6 +46,7 @@ Scene::Scene()
 	float scale = 20.f;
 	int nrOfPlayers = 8;
 	unsigned int seed = rand();
+
 	m_mc.init(size, size, size, scale);
 	m_mc.generateData_testCave(nrOfPlayers, seed);
 	m_mc.runAllMarchingCubes();
