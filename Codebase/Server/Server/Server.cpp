@@ -194,6 +194,7 @@ bool Server::removeClient(int idToRemove)
 	{
 		if (m_clients.at(i).clientId == idToRemove)
 		{
+			m_clients.at(i).cSocket->disconnect();
 			m_clients.erase(m_clients.begin() + i);
 			removed = true;
 			break;
@@ -269,9 +270,12 @@ Server::~Server()
 {
 	m_alive = false;
 	ThreadPool::getInstance()->WaitForAll();
-	for (size_t i = 0; i < m_clients.size(); i++)
+	m_udpThread->join();
+	m_udpThread->join();
+	int size = m_clients.size();
+	for (size_t i = 0; i < size; i++)
 	{
-		m_clients.at(i).cSocket->disconnect();
+		removeClient(m_clients.at(0).clientId);
 	}
 	m_listenSocket.close();
 }
@@ -429,11 +433,11 @@ void Server::receiveMessage(Client client)
 			break;
 		case sf::Socket::Disconnected:
 			std::cout << "Client " << client.clientId << " disconnected" << std::endl;
-			client.cSocket->disconnect();
-			if (!removeClient(client.clientId))
-			{
-				std::cout << "Error removing client " << client.clientId << " client not found" << std::endl;
-			}
+			//client.cSocket->disconnect();
+			//if (!removeClient(client.clientId))
+			//{
+			//	std::cout << "Error removing client " << client.clientId << " client not found" << std::endl;
+			//}
 			client.cConnected = false;
 			break;
 		case sf::Socket::Error:
