@@ -10,6 +10,7 @@ private:
 	SceneManager m_sceneManager;
 
 	// UI
+	Crosshair m_crosshair;
 	std::unique_ptr<Button> m_testButton;
 
 public:

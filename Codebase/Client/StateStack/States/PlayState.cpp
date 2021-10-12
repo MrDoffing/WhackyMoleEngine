@@ -42,6 +42,10 @@ void PlayState::drawUI()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
 	m_testButton->render();
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
+	{
+		m_crosshair.render();
+	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
