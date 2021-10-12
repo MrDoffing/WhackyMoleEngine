@@ -57,9 +57,8 @@ void PvdConnector::connect(std::string pvdHost)
 
 	physx::PxPvdTransport* transport = m_pvd->getTransport();
 
-	if (transport != nullptr) {
+	if (transport != nullptr) 
 		transport->release();
-	}
 
 	transport = physx::PxDefaultPvdSocketTransportCreate(pvdHost.c_str(), m_port, m_timeout);
 	if (!m_pvd->connect(*transport, physx::PxPvdInstrumentationFlag::eALL))
