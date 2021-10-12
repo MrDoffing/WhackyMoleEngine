@@ -53,6 +53,12 @@ struct ChatMessage
 	std::string stringMsg;
 };
 
+struct DamageEvent
+{
+	int playerId;
+	int dmg;
+};
+
 struct ClientToServerMessage
 {
 	//Header
@@ -69,6 +75,8 @@ struct ClientToServerMessage
 
 	bool bombThrown = false;
 	BombMovement bm;
+
+	std::vector<DamageEvent> playerDamage;
 };
 
 struct PlayerPosition
@@ -150,11 +158,21 @@ inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
 	packet >> bm.bombId >> bm.positions >> bm.directions >> bm.color; return packet;
 }
 
+//Operator for playerDamage
+inline sf::Packet& operator <<(sf::Packet& packet, const DamageEvent& de)
+{
+	packet << de.playerId << de.dmg; return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, DamageEvent& de)
+{
+	packet >> de.playerId >> de.dmg; return packet;
+}
+
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm; }
+{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
-{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm; }
+{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm >> csm.playerDamage; }
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) 

@@ -340,6 +340,14 @@ void Client::setNetworkActive(bool b)
 	m_networkActive = b;
 }
 
+void Client::dealDamageToPlayer(int id, int dmg)
+{
+	DamageEvent de;
+	de.playerId = id;
+	de.dmg = dmg;
+	m_playerDamage.push_back(de);
+}
+
 void Client::resetClientInfo()
 {
 	m_runThread = false;
@@ -537,6 +545,8 @@ void Client::tick()
 				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 			}
 
+			m_csm.playerDamage = m_playerDamage;
+
 			ClientToServerMessage temp = m_csm;
 
 			m_csm.chatMessage.stringMsg = "";
@@ -545,6 +555,7 @@ void Client::tick()
 			m_csm.iLobby = m_lobbyId;
 			m_csm.terrainChange = false;
 			m_csm.bombThrown = false;
+			m_playerDamage.clear();
 
 			sendClientToServer(temp);
 
