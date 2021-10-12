@@ -1,5 +1,6 @@
 #pragma once
 #include "Scene.h"
+#include "IOHandler.h"
 
 /*
  Acts as an interface for a scene.
@@ -14,6 +15,9 @@ private:
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
+
+	void gameModeUpdate(IO* io, float dt);
+	void cheeseSlicer();
 
 public:
 

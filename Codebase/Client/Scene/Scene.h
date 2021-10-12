@@ -8,6 +8,8 @@
 #include "Light.h"
 #include "PlayerClient.h"
 #include "Physics.h"
+#include "EnemyPlayer.h"
+#include "Client.h"
 
 class Scene
 {
@@ -21,7 +23,7 @@ public:
 	std::shared_ptr<Dynamite> m_heldDynamite;
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 
-
+	std::vector<EnemyPlayer> m_enemyDummies;
 	PlayerClient m_player;
 
 	// super important

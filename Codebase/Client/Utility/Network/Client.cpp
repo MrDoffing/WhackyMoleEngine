@@ -603,5 +603,15 @@ std::vector<BombMovement>* Client::getBombPositions()
 	return &m_bombs;
 }
 
+int Client::getId()
+{
+	return m_clientId;
+}
+
+std::string Client::getName()
+{
+	return m_name;
+}
+
 //Laptop 14
 //Desktop 25

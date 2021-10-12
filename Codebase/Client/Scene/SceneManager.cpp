@@ -1,13 +1,11 @@
 #include "pch.h"
 #include "SceneManager.h"
 #include "Graphics.h"
-#include "IOHandler.h"
+
 #include "Client.h"
 
-void SceneManager::update(double dt)
+void SceneManager::gameModeUpdate(IO* io, float dt)
 {
-	IO* io = IO::get();
-
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -29,7 +27,7 @@ void SceneManager::update(double dt)
 
 		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
 			right * playerMovement.x * playerMovementSpeed;
-		
+
 
 		static bool cameraMode = true;
 		if (IO::keyPressed(DirectX::Keyboard::G))
@@ -53,7 +51,7 @@ void SceneManager::update(double dt)
 				verticalVector -= gravity * (float)dt;
 			}
 			displacement.y = verticalVector;
-			
+
 			// all movement
 			m_scene.m_player.move(displacement * (float)dt, (float)dt);
 			camera.setPosition(m_scene.m_player.getPosition());
@@ -66,10 +64,10 @@ void SceneManager::update(double dt)
 
 			//Player movment - Player model moves after camera atm
 			float3 camPos = camera.getPosition();
-			m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
+			m_scene.m_player.setPosition(float3(camera.getForward() + camPos + float3(0.0f, -0.5f, 0.1f)));
 		}
 
-		//Client::getInstance()->dealDamageToPlayer(1, 15);
+
 
 		// Rotation (delta time should not be applied here)
 		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -80,6 +78,7 @@ void SceneManager::update(double dt)
 		camera.setRotation(rotation);
 		//Rotate player with the camera
 		//m_scene.m_player.setRotation(rotation);
+
 
 		// Create dynamite
 		if (IO::mousePressed(IO::MouseButton::RIGHT))
@@ -153,9 +152,22 @@ void SceneManager::update(double dt)
 			}
 		}
 	}
+}
 
+void SceneManager::cheeseSlicer()
+{
 	if (IO::keyPressed(DirectX::Keyboard::K))
 		m_scene.m_slicer.m_interValue = 0;
+}
+
+void SceneManager::update(double dt)
+{
+	IO* io = IO::get();
+
+	gameModeUpdate(io, dt);
+	cheeseSlicer();
+
+	
 
 
 	if (IO::keyPressed(DirectX::Keyboard::T))
@@ -172,8 +184,6 @@ void SceneManager::update(double dt)
 		m_scene.m_mc.runAllMarchingCubes();
 	}
 
-
-
 	m_scene.m_slicer.update(dt);
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
 		m_scene.m_slicer.slice(m_scene.m_mc);
@@ -186,10 +196,20 @@ void SceneManager::update(double dt)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		ErrorLogger::log("Start sweeping");
-		if (m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), camera.getForward()))
+		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), camera.getForward());
+		
+		for (int i = 0; i < hitInfo.getNbTouches(); i++)
 		{
-			ErrorLogger::log("Something was hit");
+			std::string stringId = hitInfo.getTouch(i).actor->getName();
+			int id = std::atoi(stringId.c_str());
+
+			Client::getInstance()->dealDamageToPlayer(id, 15);
+
 		}
+		
+
+			ErrorLogger::log("Something was hit");
+		
 	}
 
 	Explosion explosion;

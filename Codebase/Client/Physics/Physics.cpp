@@ -191,6 +191,8 @@ void Physics::addDynamicActor(float3 position)
 	physx::PxRigidBodyExt::updateMassAndInertia(*dynamicActors.back(), 10.0f);
 	m_scene->addActor(*dynamicActors.back());
 
+	
+
 }
 
 void Physics::addStaticActor(float4 plane)

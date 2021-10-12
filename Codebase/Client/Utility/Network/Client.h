@@ -119,4 +119,6 @@ public:
 	uint32_t getSeed() const;
 	std::vector<float3>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	int getId();
+	std::string getName();
 };

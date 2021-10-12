@@ -32,6 +32,11 @@ float PlayerClient::getHealth()
 	return m_health;
 }
 
+int PlayerClient::getId()
+{
+	return m_playerId;
+}
+
 int PlayerClient::getMinerals()
 {
 	return m_minerals;
@@ -67,6 +72,11 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 	m_minerals += nrOfMinerals;
 }
 
+void PlayerClient::setId()
+{
+	m_playerId = Client::getInstance()->getId();
+}
+
 void PlayerClient::setCharacterController(physx::PxController* controller)
 {
 	m_characterController = controller;
@@ -98,7 +108,7 @@ void PlayerClient::setPosition(float3 position)
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
 
-bool PlayerClient::hitscanSphere(physx::PxScene* scene, float3 forward)
+physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene, float3 forward)
 {
 	bool hit;
 
@@ -112,8 +122,14 @@ bool PlayerClient::hitscanSphere(physx::PxScene* scene, float3 forward)
 	physx::PxVec3 direction(dir.x, dir.y, dir.z); //Need to noramlize is it already?
 	float range = m_pickaxe.range;
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
-
-	return hit;
+	if (hit)
+	{
+		return sweepHit;
+	}
+	else
+	{
+		return NULL;
+	}
 }
 
 void PlayerClient::setPickaxeSettings(float hitSphereRadius, float3 offset, float range)

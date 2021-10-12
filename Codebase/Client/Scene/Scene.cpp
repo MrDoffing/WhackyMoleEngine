@@ -41,9 +41,17 @@ Scene::Scene()
 	std::vector<float3> data = mesh->getVertexPosition();
 	m_physics.generateTriangleMeshCollider(data, m_obj.getPosition(), m_obj.getScale());
 
+	//std::vector<Enemy>& networkEnemies = *Client::getInstance()->getEnemies();
+	//for (int i = 0; i < networkEnemies.size(); i++)
+	//{
+	//	EnemyPlayer* temp;
+	//	Enemy e = networkEnemies.at(i);
+	//	temp->setData(e.id, e.pos, e.rot, e.dir, e.color);
+	//	m_enemyDummies.push_back(*temp);
+	//}
 
 	int size = 130;
-	float scale = 20.f;
+	float scale = 20.f; 
 	int nrOfPlayers = 8;
 	unsigned int seed = rand();
 	m_mc.init(size, size, size, scale);
