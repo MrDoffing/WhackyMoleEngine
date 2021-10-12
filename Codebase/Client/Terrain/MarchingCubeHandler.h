@@ -1,15 +1,28 @@
 #pragma once
 #include "MarchingCube.h"
+#include "CullingTrees.h"
 
 class Physics;
 
 // Creates and handles the marching cubes and the terrain data
 class MarchingCubeHandler : public DrawableObject
 {
+public:
+	struct CubeRayCastInfo {
+		size_t totalCubes;
+		size_t culledCubes;
+		size_t rayIntersectedCubes;
+		size_t loopIterations;
+		size_t totalTriangles;
+		size_t culledTriangles;
+	};
 private:
 	static const int s_nrCubes = 10;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 	std::vector<int3> m_marchingCubeQueue;
+
+	Octree<MarchingCube*> m_octree; // contains references to marching cube chunks
+	CubeRayCastInfo m_rayInfo;
 
 	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;
@@ -38,6 +51,15 @@ public:
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
 
+	// Octree
+	void initOctree();
+	/*
+	Raycast against terrain mesh.
+	Returns true if ray collided with any triangles.
+	Parameter 'distance' defines the ray length and will also be overwritten by the rays collision distance.
+	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
+	*/
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 	// MC handling
 	void initCubes();
@@ -80,5 +102,7 @@ public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
 
 	void setTriangleMeshes(Physics& physics);
+
+	CubeRayCastInfo getRayCastInfo() const;
 };
 

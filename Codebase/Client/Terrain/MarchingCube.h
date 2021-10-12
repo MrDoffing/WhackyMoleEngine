@@ -1,6 +1,7 @@
 #pragma once
 #include "Drawable.h"
 #include "PipelineState.h"
+#include "CullingTrees.h"
 #define TERRAINDATATYPE unsigned char
 #define STR_VALUE(X) #X						// A lot of hoops to print out the terraintype macro
 #define TERRAINTYPE_NAME(X) STR_VALUE(X)
@@ -36,7 +37,16 @@ class MarchingCube : public DrawableObject
 		float3 position;
 		float3 normal;
 	};
-
+	/* Set of vertices that forms a triangle */
+	struct Triangle {
+		VertexData points[3];
+		/* returns the plane normal of the triangle */
+		float3 calcFlatNormal() const {
+			float3 normal = (points[1].position - points[0].position).Cross(points[2].position - points[0].position);
+			normal.Normalize();
+			return normal;
+		}
+	};
 
 private:
 	// Terrain data
@@ -52,6 +62,8 @@ private:
 	// Graphics
 	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
 	VertexBuffer<VertexData> m_vertexBuffer;
+
+	Octree<Triangle> m_octreeMesh;
 
 	// Handling stuff
 	int3 m_startDataPos;
@@ -84,9 +96,17 @@ public:
 	void setDataSizes(int3 sizes);
 
 	std::vector<float3> getVertexPositions();
+	std::vector<VertexData>& getVertexData();
 
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty
+
+	/*
+	Returns true if ray collided with any triangles.
+	Parameter 'distance' defines the ray length and will also be overwritten by the rays collision distance.
+	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
+	*/
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, size_t& tests);
 };
 
 // TODO: Rewrite singleMarchingCube to use float coordinates + scale as input. 

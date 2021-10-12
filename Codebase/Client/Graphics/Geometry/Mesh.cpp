@@ -120,9 +120,9 @@ bool Mesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, flo
 	size_t triIdx = 0;
 	for (size_t i = 0; i < triangles.size(); i++)
 	{
-		float triangleRayDistance = distance;
+		float triangleRayDistance = 0;
 		if (DirectX::TriangleTests::Intersects(rayPosition, rayDirection, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triangleRayDistance)) {
-			if (tmin == -1 || triangleRayDistance < tmin) {
+			if (triangleRayDistance < distance && (tmin == -1 || triangleRayDistance < tmin)) {
 				tmin = triangleRayDistance;
 				triIdx = i;
 			}

@@ -39,6 +39,22 @@ void TestingState::init()
 	m_rayTestMesh.setScale(0.025f);
 	m_rayTestMesh.setRotation(float3(0, 1, 0));
 	m_rayTestMesh.setPosition(float3(-3, -3, -3));
+
+	int size = 60;
+	float scale = 10.f;
+	int nrOfPlayers = 4;
+	unsigned int seed = rand();
+	m_mc.init(size, size, size, scale);
+	m_mc.generateData_testCave(nrOfPlayers, seed);
+	m_mc.runAllMarchingCubes();
+	m_mc.move(float3(-10 - 3, 0, 6));
+
+	m_terrainLights.resize(10);
+	for (size_t i = 0; i < m_terrainLights.size(); i++)
+	{
+		m_terrainLights[i].setPosition(float3(RandomFloat(), RandomFloat(), RandomFloat()) * 10 + m_mc.getPosition());
+		m_terrainLights[i].setRadius(4.f);
+	}
 }
 
 void TestingState::update(double dt)
@@ -187,14 +203,35 @@ void TestingState::update(double dt)
 		Camera& camera = Graphics::getInstance()->getActiveCamera();
 		float3 rayPoint = camera.getPosition();
 		float3 rayDirection = camera.getForward();
-		float distance = 9999;
+		static float rayDistance = 9999;
+		float distance = rayDistance;
 		float3 intersectionPoint, intersectionNormal;
-		Profiler::start("Ray Cast Test");
+		Profiler::start("Model Ray Cast Test");
 		if (m_rayTestMesh.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) {
 			ray_pos = intersectionPoint;
 			ray_dir = intersectionNormal;
 		}
 		Profiler::stop();
+		static MarchingCubeHandler::CubeRayCastInfo rayInfo;
+		if (IO::keyDown(DirectX::Keyboard::Keys::X) || IO::keyPressed(DirectX::Keyboard::Keys::C)) {
+			Profiler::start("MC Ray Cast Test");
+			bool check = m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal);
+			Profiler::stop();
+			if (check) {
+				ray_pos = intersectionPoint;
+				ray_dir = intersectionNormal;
+
+			}
+			rayInfo = m_mc.getRayCastInfo();
+		}
+		if (ImGui::Begin("Marching Cube Ray Cast Info")) {
+			ImGui::InputFloat("Ray Distance", &rayDistance);
+			ImGui::Text("Culled Cubes: %i/%i", rayInfo.culledCubes, rayInfo.totalCubes);
+			ImGui::Text("Ray Intersected Cubes: %i/%i", rayInfo.rayIntersectedCubes, rayInfo.culledCubes);
+			ImGui::Text("Cube Tests: %i/%i", rayInfo.loopIterations, rayInfo.rayIntersectedCubes);
+			ImGui::Text("Culled Triangles: %i/%i", rayInfo.culledTriangles, rayInfo.totalTriangles);
+		}
+		ImGui::End();
 	}
 
 	if (m_menuButton->checkMouseClick())
@@ -212,6 +249,12 @@ void TestingState::draw()
 	m_light.draw();
 
 	m_rayTestMesh.draw();
+
+	m_mc.draw();
+	for (size_t i = 0; i < m_terrainLights.size(); i++) {
+		m_terrainLights[i].draw();
+		Graphics::getInstance()->debugDraw_model("sphere.fbx", m_terrainLights[i].getPosition(), float3(), float3(0.1f), float3(1.f));
+	}
 
 	Graphics::getInstance()->debugDraw_model("sphere.fbx", ray_pos, float3(), float3(0.1f), float3(1, 0, 0));
 	Graphics::getInstance()->debugDraw_line(ray_pos, ray_pos + ray_dir * 1.f, float3(1, 0, 0));
