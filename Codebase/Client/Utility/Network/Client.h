@@ -122,6 +122,7 @@ public:
 	//Gets
 	std::vector<Enemy>* getEnemies();
 	uint32_t getSeed() const;
+	uint8_t getLobbyId() const;
 	std::vector<float3>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
 };

@@ -14,6 +14,7 @@ private:
 
 	std::unique_ptr<Image> m_doge;
 	std::unique_ptr<Button> m_backButton;
+	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Checkbox> m_checkbox1;
 	std::unique_ptr<Checkbox> m_checkbox2;
 	std::unique_ptr<Slider> m_sliderExample;

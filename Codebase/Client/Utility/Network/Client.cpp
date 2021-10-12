@@ -175,6 +175,7 @@ void Client::handlePackages()
 				}
 			}
 		}
+		//Join a lobby
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
@@ -638,6 +639,11 @@ std::vector<Enemy>* Client::getEnemies()
 uint32_t Client::getSeed() const
 {
 	return m_seed;
+}
+
+uint8_t Client::getLobbyId() const
+{
+	return m_lobbyId;
 }
 
 std::vector<float3>* Client::getExplosionPositions()
