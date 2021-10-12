@@ -19,6 +19,9 @@ private:
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServerMessage> m_csms;
 
+	//UDP socket for sending snapshots
+	sf::UdpSocket m_udpSocket;
+
 	//unique id
 	int m_id;
 

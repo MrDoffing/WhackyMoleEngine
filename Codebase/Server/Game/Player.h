@@ -25,6 +25,9 @@ private:
 
 	std::shared_ptr<Transform> m_transform;
 
+	sf::IpAddress m_ip;
+	unsigned short m_port;
+
 	float3 m_pos;
 	float3 m_dir;
 	float3 m_rot;
@@ -50,6 +53,7 @@ public:
 	void setColor(std::string color);
 	void setPing(double ping);
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
+	void setIpAndPort(sf::IpAddress ip, unsigned short port);
 
 	std::shared_ptr<sf::TcpSocket> getSocket() const;
 	std::string getName() const;
@@ -59,5 +63,9 @@ public:
 	float3 getDir() const;
 	float3 getColor() const;
 	double getPing() const;
+
+	sf::IpAddress getIp() const;
+	unsigned short getPort() const;
+
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 };

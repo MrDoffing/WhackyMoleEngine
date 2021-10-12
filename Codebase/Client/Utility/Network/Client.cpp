@@ -24,80 +24,8 @@ void Client::handlePackages()
 		if (ss.ping)
 		{
 			sendCommand("/retPing");
-
-			if (ss.playerData.size() > 0)
-			{
-				m_playersInfoString.clear();
-				for (int i = 0; i < ss.playerData.size(); i++)
-				{
-					if (ss.playerData.at(i).playerId == m_clientId)
-					{
-						m_pingTime = ss.playerData.at(i).pingTime;
-					}
-
-					std::string tempString = ss.playerData.at(i).playerName;
-					if (tempString == "Player")
-					{
-						tempString.append(" ");
-						tempString.append(std::to_string(ss.playerData.at(i).playerId));
-					}
-					tempString.append(" (");
-					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
-					tempString.append("ms)");
-					m_playersInfoString.push_back(tempString);
-				}
-			}
 		}
 
-		if (ss.playerData.size() > 0)
-		{
-			for (int i = 0; i < ss.playerData.size(); i++)
-			{
-				//print positions of all players
-				//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
-
-				if (ss.playerData.at(i).playerId != m_clientId)
-				{
-					bool exists = false;
-					for (int j = 0; j < m_enemies.size(); j++)
-					{
-						if (ss.playerData.at(i).playerId == m_enemies.at(j).id)
-						{
-							m_enemies.at(j).pos = ss.playerData.at(i).positions;
-							m_enemies.at(j).dir = ss.playerData.at(i).directions;
-							m_enemies.at(j).rot = ss.playerData.at(i).rotation;
-							m_enemies.at(j).color = ss.playerData.at(i).color;
-							exists = true;
-							break;
-						}
-					}
-
-					if (!exists)
-					{
-						Enemy e;
-						e.id = ss.playerData.at(i).playerId;
-						e.pos = ss.playerData.at(i).positions;
-						e.rot = ss.playerData.at(i).rotation;
-						e.dir = ss.playerData.at(i).directions;
-						e.color = ss.playerData.at(i).color;
-						m_enemies.push_back(e);
-					}
-				}
-			}
-
-			for (int i = 0; i < m_enemies.size(); i++)
-			{
-				bool exists = false;
-				for (int j = 0; j < ss.playerData.size(); j++)
-				{
-					if (m_enemies.at(i).id == ss.playerData.at(j).playerId)
-						exists = true;
-				}
-
-				if(!exists)
-					m_enemies.erase(m_enemies.begin() + i);
-			}
-		}
 
 		if (ss.explosionData.size() > 0)
 		{
@@ -203,7 +131,7 @@ void Client::receiveUdpMessage()
 		sf::Packet incomingPacket;
 
 		//ClientToServerMessage csm;
-		PlayerPosition pp;
+		std::vector<PlayerData> playerData;
 
 		sf::IpAddress sender;
 		unsigned short port;
@@ -219,24 +147,93 @@ void Client::receiveUdpMessage()
 		case sf::Socket::Done:
 			//std::cout << "Received packet!" << std::endl;
 			//Peek and push to correct lobby
-			incomingPacket >> pp;
-			std::cout << "Packet returned to " << pp.playerName << "\n";
+			incomingPacket >> playerData;
+			if (playerData.size() > 0)
+			{
+				m_playersInfoString.clear();
+				for (int i = 0; i < playerData.size(); i++)
+				{
+					if (playerData.at(i).playerId == m_clientId)
+					{
+						m_pingTime = playerData.at(i).pingTime;
+					}
+
+					std::string tempString = playerData.at(i).playerName;
+					if (tempString == "Player")
+					{
+						tempString.append(" ");
+						tempString.append(std::to_string(playerData.at(i).playerId));
+					}
+					tempString.append(" (");
+					tempString.append(std::to_string(playerData.at(i).pingTime));
+					tempString.append("ms)");
+					m_playersInfoString.push_back(tempString);
+				}
+
+				for (int i = 0; i < playerData.size(); i++)
+				{
+					//print positions of all players
+					//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
+
+					if (playerData.at(i).playerId != m_clientId)
+					{
+						bool exists = false;
+						for (int j = 0; j < m_enemies.size(); j++)
+						{
+							if (playerData.at(i).playerId == m_enemies.at(j).id)
+							{
+								m_enemies.at(j).pos = playerData.at(i).positions;
+								m_enemies.at(j).dir = playerData.at(i).directions;
+								m_enemies.at(j).rot = playerData.at(i).rotation;
+								m_enemies.at(j).color = playerData.at(i).color;
+								exists = true;
+								break;
+							}
+						}
+
+						if (!exists)
+						{
+							Enemy e;
+							e.id = playerData.at(i).playerId;
+							e.pos = playerData.at(i).positions;
+							e.rot = playerData.at(i).rotation;
+							e.dir = playerData.at(i).directions;
+							e.color = playerData.at(i).color;
+							m_enemies.push_back(e);
+						}
+					}
+				}
+
+				for (int i = 0; i < m_enemies.size(); i++)
+				{
+					bool exists = false;
+					for (int j = 0; j < playerData.size(); j++)
+					{
+						if (m_enemies.at(i).id == playerData.at(j).playerId)
+							exists = true;
+					}
+
+					if (!exists)
+						m_enemies.erase(m_enemies.begin() + i);
+				}
+			}
+	
 
 			break;
 		case sf::Socket::NotReady:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Not ready" << std::endl;
+			std::cout << "Error receiving packet : Not ready" << std::endl;
 			break;
 		case sf::Socket::Partial:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Partial" << std::endl;
+			std::cout << "Error receiving packet : Partial" << std::endl;
 			break;
 		case sf::Socket::Disconnected:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Disconnected" << std::endl;
+			std::cout << "Error receiving packet : Disconnected" << std::endl;
 			break;
 		case sf::Socket::Error:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Error" << std::endl;
+			std::cout << "Error receiving packet : Error" << std::endl;
 			break;
 		default:
-			std::cout << "Error receiving packet from " << pp.playerName << " : Unhandled" << std::endl;
+			std::cout << "Error receiving packet : Unhandled" << std::endl;
 			break;
 		}
 	}

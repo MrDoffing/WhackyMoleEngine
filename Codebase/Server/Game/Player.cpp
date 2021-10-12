@@ -127,9 +127,25 @@ void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> 
 	}
 }
 
+void Player::setIpAndPort(sf::IpAddress ip, unsigned short port)
+{
+	m_ip = ip;
+	m_port = port;
+}
+
 double Player::getPing() const
 {
 	return m_ping;
+}
+
+sf::IpAddress Player::getIp() const
+{
+	return m_ip;
+}
+
+unsigned short Player::getPort() const
+{
+	return m_port;
 }
 
 std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const

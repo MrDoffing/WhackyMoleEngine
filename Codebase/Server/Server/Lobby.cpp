@@ -104,19 +104,6 @@ void Lobby::sendSnapShot()
 		SnapShot ss;
 		ss.chatMessage = chatString;
 
-		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
-		{
-			PlayerData pd;
-			pd.playerId = m_lobbyPlayers->at(i)->getId();
-			pd.positions = m_lobbyPlayers->at(i)->getPos();
-			pd.directions = m_lobbyPlayers->at(i)->getDir();
-			pd.rotation = m_lobbyPlayers->at(i)->getRot();
-			pd.playerName = m_lobbyPlayers->at(i)->getName();
-			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
-			pd.color = m_lobbyPlayers->at(i)->getColor();
-			ss.playerData.push_back(pd);
-		}
-
 		ss.explosionData = explosionQueue;
 
 		ss.bombData = bombQueue;
@@ -134,12 +121,36 @@ void Lobby::sendSnapShot()
 			m_pingCounter++;
 		}
 
+
+		//Playerdata over UDP
+		std::vector<PlayerData> playerData;
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			PlayerData pd;
+			pd.playerId = m_lobbyPlayers->at(i)->getId();
+			pd.positions = m_lobbyPlayers->at(i)->getPos();
+			pd.directions = m_lobbyPlayers->at(i)->getDir();
+			pd.rotation = m_lobbyPlayers->at(i)->getRot();
+			pd.playerName = m_lobbyPlayers->at(i)->getName();
+			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			pd.color = m_lobbyPlayers->at(i)->getColor();
+			playerData.push_back(pd);
+		}
+
+		sf::Packet udpPacket;
+		udpPacket << playerData;
+
 		if (packet << ss)// && chatString.size())
 		{
 			sf::Socket::Status status;
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
+				
+				m_udpSocket.send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+				
 				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
+
+
 				switch (status)
 				{
 				case sf::Socket::Done:

@@ -434,7 +434,7 @@ void Server::receiveUdpMessage()
 		unsigned short port;
 		//sf::Socket::Status status = client.cUdpSocket->receive(incomingPacket, sender, port);
 		sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
-		m_udpSocket.send(incomingPacket, sender, port);
+		//m_udpSocket.send(incomingPacket, sender, port);
 
 		//if ()
 
@@ -460,6 +460,7 @@ void Server::receiveUdpMessage()
 						std::shared_ptr<Player> player = m_lobbys.at(i)->getPlayer(pp.clientId);
 						player->setPos(pp.position);
 						player->setRot(pp.rotation);
+						player->setIpAndPort(sender, port);
 						break;
 					}
 				}
