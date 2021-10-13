@@ -11,6 +11,16 @@ private:
 	// Drawables
 	std::unique_ptr<Button> m_backButton;
 
+	struct LobbyInfo
+	{
+		int m_lobbyID = UINT8_MAX;
+		Text m_lobbyName;
+		Text m_nrOfPlayers;
+		Button m_joinButton;
+	};
+
+	std::vector<std::unique_ptr<LobbyInfo>> m_lobbies;
+
 public:
 	LobbyListUIState();
 

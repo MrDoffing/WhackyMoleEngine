@@ -11,3 +11,14 @@ struct DelegateUIScaleEvent : TypedEvent<DelegateUIScaleEvent>
 {
 	float percentage = 1.0f;
 };
+
+struct ConnectToServerOrLobby : TypedEvent<ConnectToServerOrLobby>
+{
+	enum ConnectTo 
+	{
+		Nothing,
+		Server,
+		Lobby
+	};
+	ConnectTo connectionType = ConnectTo::Nothing;
+};

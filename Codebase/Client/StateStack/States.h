@@ -11,3 +11,4 @@
 #include "CreditsUIState.h"
 #include "TestingState.h"
 #include "NetworkState.h"
+#include "ConnectingUIState.h"

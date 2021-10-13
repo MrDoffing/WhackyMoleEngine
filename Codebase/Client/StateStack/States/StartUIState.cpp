@@ -65,7 +65,10 @@ void StartUIState::update(double dt)
 	{
 		// Button was clicked!
 		// Do an event here
-		push<LobbyListUIState>();
+		push<ConnectingUIState>();
+		ConnectToServerOrLobby event;
+		event.connectionType = ConnectToServerOrLobby::Server;
+		event.dispatch();
 	}
 
 	if (m_sliderExample->checkMouseHold()) 

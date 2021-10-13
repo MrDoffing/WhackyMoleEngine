@@ -13,7 +13,7 @@ private:
 	Color m_color;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 public:
-	Text(GridPosition position, IDWriteTextFormat* textFormat, std::wstring text = L"Text holder") noexcept;
+	Text(GridPosition position = GridPosition(0.f, 0.f, 0.f, 0.f), IDWriteTextFormat* textFormat = nullptr, std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);

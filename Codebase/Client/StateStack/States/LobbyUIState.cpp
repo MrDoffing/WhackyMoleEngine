@@ -46,6 +46,7 @@ void LobbyUIState::update(double dt)
 	{
 		// Button was clicked!
 		// Do an event here (in this case pop)
+		Client::getInstance()->sendCommand("/leave");
 		pop_one(false);
 	}
 

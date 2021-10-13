@@ -33,7 +33,7 @@ private:
 	double m_bombTimer = 0.0;
 
 	//What lobby are we in?
-	uint8_t m_lobbyId = UINT8_MAX;
+	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
 	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
@@ -126,6 +126,7 @@ public:
 	std::vector<LobbyInfo>* getLobbies();
 	uint32_t getSeed() const;
 	uint8_t getLobbyId() const;
+	bool isConnected() const;
 	std::vector<float3>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
 };

@@ -287,11 +287,12 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
+	sf::Socket::Status status = m_socket.connect("192.168.0.14", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
 
 	if (status == sf::Socket::Status::Done)
 	{
 		connected = true;
+		m_lobbyId = UINT8_MAX;
 		m_chatText.append("Connected to server\n");
 	}
 
@@ -649,6 +650,11 @@ uint32_t Client::getSeed() const
 uint8_t Client::getLobbyId() const
 {
 	return m_lobbyId;
+}
+
+bool Client::isConnected() const
+{
+	return m_connected;
 }
 
 std::vector<float3>* Client::getExplosionPositions()

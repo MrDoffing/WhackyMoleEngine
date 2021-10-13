@@ -18,19 +18,19 @@ private:
 	float m_textPadding;
 	float m_currentTextPadding;
 	float m_dropShadow;
-	std::unique_ptr<Text> m_text;
-	std::unique_ptr<Text> m_textShadow;
+	Text m_text;
+	Text m_textShadow;
 	bool m_clicked;
 	bool m_scalable;
 	bool m_renderRounded;
 	bool m_renderDropShadow;
 
 	// Color for the objects
-	std::unique_ptr<WidgetColor> m_buttonColor;
-	std::unique_ptr<WidgetColor> m_textColor;
-	std::unique_ptr<WidgetColor> m_textShadowColor;
+	WidgetColor m_buttonColor;
+	WidgetColor m_textColor;
+	WidgetColor m_textShadowColor;
 public:
-	Button(GridPosition position, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
+	Button(GridPosition position = GridPosition(0.f, 0.f, 0.f, 0.f), IDWriteTextFormat* format = nullptr, std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
 	virtual ~Button() = default;
 
 	bool checkMouseHover();
