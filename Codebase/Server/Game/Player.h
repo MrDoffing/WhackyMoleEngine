@@ -46,6 +46,7 @@ public:
 	sf::Packet recieveMessage();
 
 	void takeDamage(int dmg);
+	void addScore(int score);
 
 	//Get-Set functions
 	void setSocket(std::shared_ptr<sf::TcpSocket> socket);

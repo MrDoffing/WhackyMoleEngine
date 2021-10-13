@@ -44,11 +44,13 @@ void Lobby::handlePackages()
 			bombQueue.push_back(bm);
 		}
 
-		for (int i = 0; i < csm.playerDamage.size(); i++)
-		{
-			getPlayer(csm.playerDamage[i].playerId)->takeDamage(csm.playerDamage[i].dmg);
-			std::cout << "here";
-		}
+		m_game->distributeDamage(csm.playerDamage);
+		getPlayer(csm.clientId)->addScore(csm.scoreChange);
+		//for (int i = 0; i < csm.playerDamage.size(); i++)
+		//{
+		//	getPlayer(csm.playerDamage[i].playerId)->takeDamage(csm.playerDamage[i].dmg);
+		//	std::cout << "here";
+		//}
 
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")

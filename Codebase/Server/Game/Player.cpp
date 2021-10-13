@@ -20,6 +20,11 @@ void Player::takeDamage(int dmg)
 	std::cout << dmg << std::endl;
 }
 
+void Player::addScore(int score)
+{
+	m_score += score;
+}
+
 Player::Player()
 {
 	m_clientId = 0;
