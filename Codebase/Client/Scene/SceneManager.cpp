@@ -28,7 +28,7 @@ void SceneManager::update(double dt)
 
 		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
 			right * playerMovement.x * playerMovementSpeed;
-		
+
 
 		static bool cameraMode = true;
 		if (IO::keyPressed(DirectX::Keyboard::G))
@@ -52,7 +52,7 @@ void SceneManager::update(double dt)
 				verticalVector -= gravity * (float)dt;
 			}
 			displacement.y = verticalVector;
-			
+
 			// all movement
 			m_scene.m_player.move(displacement * (float)dt, (float)dt);
 			camera.setPosition(m_scene.m_player.getPosition());
@@ -65,7 +65,7 @@ void SceneManager::update(double dt)
 
 			//Player movment - Player model moves after camera atm
 			float3 camPos = camera.getPosition();
-			m_scene.m_player.setPosition(float3(camPos));	
+			m_scene.m_player.setPosition(float3(camPos));
 		}
 
 
@@ -186,7 +186,7 @@ void SceneManager::update(double dt)
 
 	Explosion explosion;
 	auto it = m_scene.m_dynamites.begin();
-	while(it != m_scene.m_dynamites.end())
+	while (it != m_scene.m_dynamites.end())
 	{
 		(*it)->update(dt);
 		if ((*it)->haveExploded(explosion))
@@ -195,7 +195,7 @@ void SceneManager::update(double dt)
 			it = m_scene.m_dynamites.erase(it);
 
 			float3 explosionDir;
-			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++) 
+			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++)
 			{
 				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
 				if (explosionDir.Length() <= explosion.blastRadius) {
@@ -209,10 +209,34 @@ void SceneManager::update(double dt)
 	}
 
 	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
+
+
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	if (IO::keyPressed(DirectX::Keyboard::Keys::E)) {
+		m_scene.m_hookStart = camera.getPosition();
+		m_scene.m_hookForward = camera.getForward();
+		m_scene.m_hookFactor = 0;
+		m_scene.m_hookActive = true;
+	}
+
+	//m_scene.m_mc.
+
+	float hookSpeed = 2;
+	if (m_scene.m_hookActive)
+		m_scene.m_hookFactor = Clamp<float>(m_scene.m_hookFactor + hookSpeed * dt, 0, 999);
+
+	float3 ropeStart = float3::Transform(float3(0, -0.25f, 1.f), camera.getMatrix());
+	float3 hookEnd = m_scene.m_hookStart + m_scene.m_hookForward * m_scene.m_hookFactor;
+	m_scene.m_hook.setPosition(hookEnd);
+	m_scene.m_hook.lookTo(m_scene.m_hookForward);
+	m_scene.m_rope.setPoints(ropeStart, hookEnd);
 }
 
 void SceneManager::draw()
 {
+	m_scene.m_rope.draw();
+	m_scene.m_hook.draw();
+
 	m_scene.m_physics.draw();
 
 	m_scene.m_mc.draw();

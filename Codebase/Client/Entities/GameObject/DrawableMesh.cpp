@@ -17,11 +17,13 @@ void DrawableMesh::createPipelineInstance()
 
 void DrawableMesh::_draw(const float4x4& matrix)
 {
-	m_cbuffer_color.updateBuffer();
-	// refill pipeline instance incase if mesh has been reloaded
-	m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
-	// push pipeline instance
-	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
+	if (m_mesh.get()) {
+		m_cbuffer_color.updateBuffer();
+		// refill pipeline instance incase if mesh has been reloaded
+		m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
+		// push pipeline instance
+		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
+	}
 }
 
 DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const

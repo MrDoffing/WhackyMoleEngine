@@ -74,6 +74,9 @@ Scene::Scene()
 	m_slicer.m_object.move(float3(0.f, 2.0f, 0.f));
 	m_slicer.m_object.rotateX(-3.14f / 2 * 1.3f);
 	m_slicer.m_object.rotateY(3.14f / 4.f);
+
+	m_hook.load("grapplingHook.fbx");
+	m_hook.setScale(0.05f);
 }
 
 Scene::~Scene()

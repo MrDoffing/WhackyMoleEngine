@@ -8,6 +8,7 @@
 #include "Light.h"
 #include "PlayerClient.h"
 #include "Physics.h"
+#include "GrapplingRope.h"
 
 class Scene
 {
@@ -22,6 +23,11 @@ public:
 	std::shared_ptr<Dynamite> m_heldDynamite;
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 
+	GrapplingRope m_rope;
+	DrawableMesh m_hook;
+	float m_hookFactor = 0;
+	bool m_hookActive = false;
+	float3 m_hookStart, m_hookForward;
 
 	PlayerClient m_player;
 

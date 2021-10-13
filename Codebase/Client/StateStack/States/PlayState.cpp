@@ -16,11 +16,11 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
-	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE)) 
+	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
 	{
-		if(IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();
-		else 
+		else
 			IO::get()->setMouseModeRelative();
 	}
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
@@ -42,7 +42,7 @@ void PlayState::drawUI()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
 	m_testButton->render();
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		m_crosshair.render();
 	}

@@ -774,6 +774,7 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_PasteSRV].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", inputLayout_pasteSRV,
 		2);
+
 }
 
 void Graphics::updatePipelineStates()
