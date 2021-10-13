@@ -64,5 +64,6 @@ public:
 	void scale() override;
 	void update() override;
 	void render() override;
+	void renderTextBox();
 };
 
