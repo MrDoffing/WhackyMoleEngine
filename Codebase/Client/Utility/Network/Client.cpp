@@ -47,6 +47,7 @@ void Client::handlePackages()
 			for (int i = 0; i < ss.bombData.size(); i++)
 			{
 				BombMovement bm;
+				bm.bombId = ss.bombData.at(i).bombId;
 				bm.positions = ss.bombData.at(i).positions;
 				bm.directions = ss.bombData.at(i).directions;
 				bm.color = ss.bombData.at(i).color;
