@@ -15,9 +15,13 @@ private:
 	Color m_healthColor;
 	Color m_barColor;
 	Color m_emptyBarColor;
+
+	void updateHealth();
 public:
-	Healthbar(GridPosition position, float currentHealthPercentage, float maxHealth) noexcept;
+	Healthbar(GridPosition position, float currentHealth, float maxHealth) noexcept;
 	virtual ~Healthbar() = default;
+
+	void setCurrentHealth(float currentHealth);
 
 	void scale() override;
 	void update() override;
