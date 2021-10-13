@@ -276,8 +276,7 @@ Server::~Server()
 	ThreadPool::getInstance()->WaitForAll();
 	m_udpThread->join();
 	delete(m_udpThread);
-	int size = m_clients.size();
-	for (size_t i = 0; i < size; i++)
+	while (m_clients.size() > 0)
 	{
 		removeClient(m_clients.at(0).clientId);
 	}
