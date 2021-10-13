@@ -71,6 +71,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\UITabManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Button.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.h" />
@@ -83,7 +84,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventListener.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Events.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\InputEvents.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\GameplayEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\TypedEvent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\UIEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\WindowEvents.h" />
@@ -183,6 +184,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\UITabManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Button.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.cpp" />

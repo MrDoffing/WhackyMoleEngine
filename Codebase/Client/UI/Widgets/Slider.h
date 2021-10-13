@@ -42,8 +42,8 @@ private:
 	void updateSliderText();
 public:
 	Slider(GridPosition position,
-		IDWriteTextFormat* descriptiveFormat, 
-		IDWriteTextFormat* sliderFormat, 
+		std::shared_ptr<TextFormat> descriptiveFormat,
+		std::shared_ptr<TextFormat> sliderFormat,
 		std::wstring text = L"Text holder", 
 		float minValue = 0.0f, 
 		float maxValue = 100.0f,
@@ -58,9 +58,6 @@ public:
 	void changeSliderColor(Color baseColor);
 	void changeFilledSliderColor(Color baseColor);
 	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
-
-	void changeDescriptiveTextFormat(IDWriteTextFormat* format);
-	void changeSliderTextFormat(IDWriteTextFormat* format);
 	void ChangeText(std::wstring text);
 
 	float getSliderValue() const;

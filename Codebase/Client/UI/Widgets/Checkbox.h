@@ -34,7 +34,7 @@ private:
 	void createGradientBrush();
 	void createCheckObject();
 public:
-	Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
+	Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
 	virtual ~Checkbox() = default;
 
 	bool checkMouseHover();
