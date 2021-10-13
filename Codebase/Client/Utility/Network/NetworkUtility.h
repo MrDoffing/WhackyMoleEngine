@@ -1,6 +1,10 @@
 #pragma once
 
-//#include "Controls.h"
+//Albin - 79.138.39.73
+//Filip - 192.168.0.14 
+//Simon - 192.168.2.221 or 192.168.2.253
+#define SERVER_IP "79.138.39.73"
+#define SERVER_PORT 25565
 
 // ----------  Structs ----------------------
 
@@ -38,8 +42,7 @@ struct SnapShot
 public:
 	bool ping = false;
 	std::string chatMessage;
-	float gameTimeLimit;
-	std::vector<PlayerData> playerData;
+	float gameTimeLimit = 0.0f;
 	std::vector<BombMovement> bombData;
 	std::vector<ExplosionData> explosionData;
 };
@@ -50,32 +53,45 @@ struct ChatMessage
 	std::string stringMsg;
 };
 
+struct DamageEvent
+{
+	int playerId;
+	int dmg;
+};
+
 struct ClientToServerMessage
 {
 	//Header
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
-	int clientId;
-	float3 color;
-
-	//int info = 0; // 0=nothing, 1=chatMsg, 2=positionUpdate -- Needs fix? What if two things at the same time?
+	int clientId = 0;
 
 	ChatMessage chatMessage;
-
-	bool transformChange = false;
-	float3 rotation;
-	float3 position;
 
 	bool terrainChange = false;
 	ExplosionData ed;
 
 	bool bombThrown = false;
 	BombMovement bm;
+
+	std::vector<DamageEvent> playerDamage;
+	int scoreChange;
+};
+
+struct ClientInformation
+{
+	uint8_t lobbyIndex = UINT8_MAX;
+	int clientId = 0;
+	float3 position;
+	float3 rotation;
+	float3 color;
 };
 
 //Other players
 struct Enemy
 {
-	int id;
+	int id = 0;
+	int health;
+	int score;
 	float3 pos;
 	float3 rot;
 	float3 dir;
@@ -120,6 +136,12 @@ sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 	return Packet;
 }
 
+//Operator for ClientInformation
+inline sf::Packet& operator <<(sf::Packet& packet, const ClientInformation& ci)
+{ return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color; }
+inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
+{ return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color; }
+
 //Operator for ExplosionData
 inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed)
 { packet << ed.pos << ed.radius; return packet; }
@@ -136,11 +158,24 @@ inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
 	packet >> bm.bombId >> bm.positions >> bm.directions >> bm.color; return packet;
 }
 
+//Operator for playerDamage
+inline sf::Packet& operator <<(sf::Packet& packet, const DamageEvent& de)
+{
+	packet << de.playerId << de.dmg; return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, DamageEvent& de)
+{
+	packet >> de.playerId >> de.dmg; return packet;
+}
+
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.color << csm.chatMessage << csm.transformChange << csm.rotation << csm.position << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm; }
+{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage << csm.scoreChange; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
-{ return packet >> csm.iLobby >> csm.clientId >> csm.color >> csm.chatMessage >> csm.transformChange >> csm.rotation >> csm.position >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm; }
+{ 
+	int temp;
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> csm.scoreChange; 
+}
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) 
@@ -150,11 +185,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
-{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.playerData << ss.bombData << ss.explosionData; return packet; }
+{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.bombData << ss.explosionData; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 {
 	int temp;
-	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.playerData >> temp >> ss.bombData >> temp >> ss.explosionData ; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.bombData >> temp >> ss.explosionData ; return packet;
 }
 
 // ------------ Functions -----------------------

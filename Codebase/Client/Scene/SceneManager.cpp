@@ -2,6 +2,7 @@
 #include "SceneManager.h"
 #include "Graphics.h"
 #include "IOHandler.h"
+#include "Client.h"
 
 void SceneManager::update(double dt)
 {
@@ -68,6 +69,7 @@ void SceneManager::update(double dt)
 			m_scene.m_player.setPosition(float3(camPos));	
 		}
 
+		//Client::getInstance()->dealDamageToPlayer(1, 15);
 
 		// Rotation (delta time should not be applied here)
 		DirectX::XMINT2 mouseMovement = io->getMouseMovement();

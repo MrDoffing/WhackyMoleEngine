@@ -79,9 +79,11 @@ void Dynamite::activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics)
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
 	m_actor = physics->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxMaterial* tempMat = physics->createMaterial(0.5f, 0.5f, 0.6f);
+	physx::PxMaterial* tempMat = physics->createMaterial(0.5f, 0.5f, 0.5f);
 	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxSphereGeometry(0.1f), *tempMat, false);
 	//m_collisionMeshes.push_back(sphereCollisionMesh);
+
+	
 
 	m_actor->attachShape(*sphereCollisionMesh);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);

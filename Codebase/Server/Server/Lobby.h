@@ -19,6 +19,9 @@ private:
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServerMessage> m_csms;
 
+	//UDP socket for sending snapshots
+	std::shared_ptr<sf::UdpSocket> m_udpSocket;
+
 	//unique id
 	int m_id;
 
@@ -56,7 +59,7 @@ private:
 
 public:
 	//Constructor
-	Lobby(std::string name, int id);
+	Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket);
 	//Destructor
 	~Lobby();
 

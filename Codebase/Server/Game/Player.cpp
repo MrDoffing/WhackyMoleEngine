@@ -14,6 +14,16 @@ sf::Packet Player::recieveMessage()
 	return packet;
 }
 
+void Player::takeDamage(int dmg)
+{
+	m_health -= dmg;
+}
+
+void Player::addScore(int score)
+{
+	m_score += score;
+}
+
 Player::Player()
 {
 	m_clientId = 0;
@@ -127,9 +137,35 @@ void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> 
 	}
 }
 
+void Player::setIpAndPort(sf::IpAddress ip, unsigned short port)
+{
+	m_ip = ip;
+	m_port = port;
+}
+
 double Player::getPing() const
 {
 	return m_ping;
+}
+
+int Player::getHealth() const
+{
+	return m_health;
+}
+
+int Player::getScore() const
+{
+	return m_score;
+}
+
+sf::IpAddress Player::getIp() const
+{
+	return m_ip;
+}
+
+unsigned short Player::getPort() const
+{
+	return m_port;
 }
 
 std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const
