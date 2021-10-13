@@ -29,9 +29,12 @@ void Lobby::handlePackages()
 		if (csm.terrainChange)
 		{
 			ExplosionData ed;
-			ed.pos = csm.ed.pos;
-			ed.radius = csm.ed.radius;
-			explosionQueue.push_back(ed);
+			for (int i = 0; i < csm.ed.size(); i++)
+			{
+				ed.pos = csm.ed.at(i).pos;
+				ed.radius = csm.ed.at(i).radius;
+				explosionQueue.push_back(ed);
+			}
 		}
 
 		if (csm.bombThrown)

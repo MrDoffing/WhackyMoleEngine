@@ -32,10 +32,11 @@ void Client::handlePackages()
 		{
 			for (int i = 0; i < ss.explosionData.size(); i++)
 			{
-				float3 explosionPosition = ss.explosionData.at(i).pos;
-				float explosionRadius = ss.explosionData.at(i).radius;
+				ExplosionData explosion;
+				explosion.pos = ss.explosionData.at(i).pos;
+				explosion.radius = ss.explosionData.at(i).radius;
 
-				m_explosions.push_back(explosionPosition);
+				m_explosions.push_back(explosion);
 
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
@@ -467,6 +468,11 @@ void Client::dealDamageToPlayer(int id, int dmg)
 	m_playerDamage.push_back(de);
 }
 
+void Client::addExplosion(ExplosionData exp)
+{
+	m_explosionsToSend.push_back(exp);
+}
+
 void Client::resetClientInfo()
 {
 	m_runThread = false;
@@ -666,20 +672,25 @@ void Client::tick()
 				if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
 				{
 					m_csm.terrainChange = true;
-					m_csm.ed.radius = 0.1f;
-					m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+					ExplosionData explosion;
+
+					explosion.radius = 0.2f;
+					explosion.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+					m_explosionsToSend.push_back(explosion);
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 				}
 				if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
 				{
 					m_bombTimer = 0.2;
 					m_csm.bombThrown = true;
+					m_csm.bm.bombId = m_clientId;
 					m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
 					m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
 					m_csm.bm.color = m_playerColor * 2.0f;
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 				}
 
+				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
 
 				ClientToServerMessage temp = m_csm;
@@ -691,6 +702,7 @@ void Client::tick()
 				m_csm.terrainChange = false;
 				m_csm.bombThrown = false;
 				m_playerDamage.clear();
+				m_explosionsToSend.clear();
 
 				sendClientToServer(temp);
 				sendClientInfoToServer();
@@ -709,7 +721,7 @@ uint32_t Client::getSeed() const
 	return m_seed;
 }
 
-std::vector<float3>* Client::getExplosionPositions()
+std::vector<ExplosionData>* Client::getExplosionPositions()
 {
 	return &m_explosions;
 }
@@ -717,4 +729,9 @@ std::vector<float3>* Client::getExplosionPositions()
 std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
+}
+
+int Client::getId() const
+{
+	return m_clientId;
 }

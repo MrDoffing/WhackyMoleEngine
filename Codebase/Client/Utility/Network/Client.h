@@ -106,7 +106,8 @@ private:
 	std::vector<DamageEvent> m_playerDamage;
 
 	std::vector<Enemy> m_enemies;
-	std::vector<float3> m_explosions;
+	std::vector<ExplosionData> m_explosions;
+	std::vector<ExplosionData> m_explosionsToSend;
 	std::vector<BombMovement> m_bombs;
 
 	float3 m_playerColor;
@@ -114,6 +115,8 @@ private:
 public:
 	//Public stuff
 	static Client* getInstance();
+
+	int getId() const;
 
 	void update();
 	void run();
@@ -128,9 +131,12 @@ public:
 
 	void dealDamageToPlayer(int id, int dmg);
 
+	//Add an explosion that will be sent to the server in the next Tick
+	void addExplosion(ExplosionData exp);
+
 	//Gets
 	std::vector<Enemy>* getEnemies();
 	uint32_t getSeed() const;
-	std::vector<float3>* getExplosionPositions();
+	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
 };
