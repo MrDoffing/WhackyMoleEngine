@@ -1,11 +1,16 @@
 #pragma once
 #include "UIComponent.h"
+#include "Image.h"
 
 class Healthbar : public UIComponent
 {
 private:
 	D2D1_ROUNDED_RECT m_health;
 	D2D1_ROUNDED_RECT m_bar;
+
+	float m_imageSize;
+	Image m_heart;
+	Image m_brokenHeart;
 
 	float m_currentPercentage;
 	float m_maxHealth;

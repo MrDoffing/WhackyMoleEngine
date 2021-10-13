@@ -190,21 +190,25 @@ bool Server::removeClient(int idToRemove)
 {
 	bool removed = false;
 
+	for (size_t j = 0; j < m_lobbys.size(); j++)
+	{
+		m_lobbys.at(j)->removePlayer(idToRemove);
+		std::cout << "Player " << idToRemove << " removed!" << std::endl;
+	}
+
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
 		if (m_clients.at(i).clientId == idToRemove)
 		{
 			m_clients.at(i).cSocket->disconnect();
 			delete m_clients.at(i).cThread;
+			m_clients.at(i).cConnected = false;
+			
 			m_clients.erase(m_clients.begin() + i);
 			removed = true;
+			std::cout << "Client " << idToRemove << " removed!" << std::endl;
 			break;
 		}
-	}
-
-	for (size_t j = 0; j < m_lobbys.size(); j++)
-	{
-		m_lobbys.at(j)->removePlayer(idToRemove);
 	}
 
 	return removed;
@@ -271,7 +275,7 @@ Server::Server()
 Server::~Server()
 {
 	m_alive = false;
-	
+
 	//Send packet to self to kill thread
 	//sf::Packet endPacket;
 	//sf::IpAddress ip;
@@ -289,7 +293,6 @@ Server::~Server()
 
 void Server::run()
 {
-
 	//Accept an incoming client if any
 	acceptClient();
 
@@ -442,12 +445,7 @@ void Server::receiveMessage(Client client)
 				break;
 			case sf::Socket::Disconnected:
 				std::cout << "Client " << client.clientId << " disconnected" << std::endl;
-				//client.cSocket->disconnect();
-				//if (!removeClient(client.clientId))
-				//{
-				//	std::cout << "Error removing client " << client.clientId << " client not found" << std::endl;
-				//}
-				client.cConnected = false;
+				removeClient(client.clientId);
 				break;
 			case sf::Socket::Error:
 				std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
@@ -515,7 +513,7 @@ void Server::receiveUdpMessage()
 			}
 		}
 
-		
+
 	}
 }
 

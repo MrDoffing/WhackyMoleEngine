@@ -103,7 +103,6 @@ private:
 
 	ClientToServerMessage m_csm;
 
-	std::vector<DamageEvent> m_playerDamage;
 
 	std::vector<Enemy> m_enemies;
 	std::vector<ExplosionData> m_explosions;
@@ -130,6 +129,9 @@ public:
 	void setNetworkActive(bool b);
 
 	void dealDamageToPlayer(int id, int dmg);
+	void addScore(int score);
+
+	void clearCSM();
 
 	//Add an explosion that will be sent to the server in the next Tick
 	void addExplosion(ExplosionData exp);
