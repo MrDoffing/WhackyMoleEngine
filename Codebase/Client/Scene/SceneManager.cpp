@@ -167,6 +167,8 @@ void SceneManager::update(double dt)
 	gameModeUpdate(io, dt);
 	cheeseSlicer();
 
+
+	m_scene.m_player.update(dt);
 	
 
 
@@ -201,6 +203,7 @@ void SceneManager::update(double dt)
 	//Swing pixaxe
 	if (IO::keyPressed(DirectX::Keyboard::X))
 	{
+		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		ErrorLogger::log("Start sweeping");
 		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
@@ -279,7 +282,7 @@ void SceneManager::draw()
 
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
-	//m_scene.m_player.draw();
+	m_scene.m_player.draw();
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();

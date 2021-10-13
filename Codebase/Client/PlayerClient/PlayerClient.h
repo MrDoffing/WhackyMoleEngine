@@ -1,6 +1,7 @@
 #pragma once
 #include "DrawableMesh.h"
 #include "Client.h"
+#include "Pickaxe.h"
 
 struct meleeWeaponSetting
 {
@@ -16,10 +17,12 @@ private:
 	float m_health;
 	int m_minerals;
 
-	meleeWeaponSetting m_pickaxe;
+	Pickaxe m_pickaxe;
+	meleeWeaponSetting m_pickaxeSettings;
 
 	physx::PxController* m_characterController;
 	bool m_onGround;
+	void _draw(const float4x4& matrix) override;
 public: 
 	PlayerClient();
 	~PlayerClient();
@@ -50,4 +53,6 @@ public:
 	void setPickaxeoffset(float offset = 0.5f);
 	void setPickaxeRange(float range = 1.0f);
 
+	void startPickaxeAnimation(bool start);
+	
 };
