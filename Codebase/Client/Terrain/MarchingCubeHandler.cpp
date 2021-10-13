@@ -66,6 +66,9 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 			}
 		}
 	}
+
+
+
 }
 
 MarchingCubeHandler::MarchingCubeHandler()
@@ -78,7 +81,7 @@ MarchingCubeHandler::MarchingCubeHandler()
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
 
-	m_mcsActor = std::vector<std::vector<std::vector< physx::PxRigidDynamic*>>>(s_nrCubes, std::vector<std::vector< physx::PxRigidDynamic*>>(s_nrCubes, std::vector< physx::PxRigidDynamic*>(s_nrCubes, nullptr)));
+	m_mcsActor = makeVec3D<physx::PxRigidDynamic*>(s_nrCubes, nullptr);
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
