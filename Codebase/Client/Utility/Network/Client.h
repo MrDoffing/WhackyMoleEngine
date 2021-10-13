@@ -103,12 +103,10 @@ private:
 
 	ClientToServerMessage m_csm;
 
-	//std::vector<DamageEvent> m_playerDamage;
 
 	std::vector<Enemy> m_enemies;
 	std::vector<float3> m_explosions;
 	std::vector<BombMovement> m_bombs;
-	//float m_scoreChange = 0;
 
 	float3 m_playerColor;
 
