@@ -35,10 +35,13 @@ public:
 	//Game loop
 	void update();
 
+	void distributeDamage(std::vector<DamageEvent> events);
+
 	//Active check
 	bool isActive() const;
 
 	//Get/Set functions
+	std::shared_ptr<Player> getPlayer(int id) const;
 	float getTimePassed() const;
 	float getTimeRemaining() const;
 	void setTimeLimit(float t);

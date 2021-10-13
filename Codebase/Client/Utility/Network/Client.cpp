@@ -214,6 +214,8 @@ void Client::receiveUdpMessage()
 								if (playerData.at(i).playerId == m_enemies.at(j).id)
 								{
 									m_enemies.at(j).pos = playerData.at(i).positions;
+									m_enemies.at(j).health = playerData.at(i).health;
+									m_enemies.at(j).score = playerData.at(i).score;
 									m_enemies.at(j).dir = playerData.at(i).directions;
 									m_enemies.at(j).rot = playerData.at(i).rotation;
 									m_enemies.at(j).color = playerData.at(i).color;
@@ -227,6 +229,8 @@ void Client::receiveUdpMessage()
 								Enemy e;
 								e.id = playerData.at(i).playerId;
 								e.pos = playerData.at(i).positions;
+								e.health = playerData.at(i).health;
+								e.score = playerData.at(i).score;
 								e.rot = playerData.at(i).rotation;
 								e.dir = playerData.at(i).directions;
 								e.color = playerData.at(i).color;
@@ -464,7 +468,26 @@ void Client::dealDamageToPlayer(int id, int dmg)
 	DamageEvent de;
 	de.playerId = id;
 	de.dmg = dmg;
-	m_playerDamage.push_back(de);
+	m_csm.playerDamage.push_back(de);
+}
+
+void Client::addScore(int score)
+{
+	m_scoreChange += score;
+}
+
+void Client::clearCSM()
+{
+	m_csm.clientId = m_clientId;
+	m_csm.iLobby = m_lobbyId;
+
+	m_csm.chatMessage.stringMsg = "";
+	m_csm.chatMessage.timeStamp = convertNowToString();
+	m_csm.terrainChange = false;
+	m_csm.bombThrown = false;
+	m_csm.playerDamage.clear();
+	//m_playerDamage.clear();
+	m_csm.scoreChange = 0;
 }
 
 void Client::resetClientInfo()
@@ -680,17 +703,9 @@ void Client::tick()
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 				}
 
-				m_csm.playerDamage = m_playerDamage;
-
 				ClientToServerMessage temp = m_csm;
 
-				m_csm.chatMessage.stringMsg = "";
-				m_csm.chatMessage.timeStamp = convertNowToString();
-				m_csm.clientId = m_clientId;
-				m_csm.iLobby = m_lobbyId;
-				m_csm.terrainChange = false;
-				m_csm.bombThrown = false;
-				m_playerDamage.clear();
+				clearCSM();
 
 				sendClientToServer(temp);
 				sendClientInfoToServer();

@@ -44,6 +44,8 @@ void Lobby::handlePackages()
 			bombQueue.push_back(bm);
 		}
 
+		m_game->distributeDamage(csm.playerDamage);
+
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
 		{
@@ -132,6 +134,8 @@ void Lobby::sendSnapShot()
 			PlayerData pd;
 			pd.playerId = m_lobbyPlayers->at(i)->getId();
 			pd.positions = m_lobbyPlayers->at(i)->getPos();
+			pd.health = m_lobbyPlayers->at(i)->getHealth();
+			pd.score = m_lobbyPlayers->at(i)->getScore();
 			pd.directions = m_lobbyPlayers->at(i)->getDir();
 			pd.rotation = m_lobbyPlayers->at(i)->getRot();
 			pd.playerName = m_lobbyPlayers->at(i)->getName();

@@ -14,6 +14,11 @@ sf::Packet Player::recieveMessage()
 	return packet;
 }
 
+void Player::takeDamage(int dmg)
+{
+	m_health -= dmg;
+}
+
 Player::Player()
 {
 	m_clientId = 0;
@@ -136,6 +141,16 @@ void Player::setIpAndPort(sf::IpAddress ip, unsigned short port)
 double Player::getPing() const
 {
 	return m_ping;
+}
+
+int Player::getHealth() const
+{
+	return m_health;
+}
+
+int Player::getScore() const
+{
+	return m_score;
 }
 
 sf::IpAddress Player::getIp() const
