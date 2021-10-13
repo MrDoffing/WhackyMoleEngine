@@ -200,6 +200,10 @@ void Client::receiveUdpMessage()
 						tempString.append(" (");
 						tempString.append(std::to_string(playerData.at(i).pingTime));
 						tempString.append("ms)");
+						tempString.append(", HP: ");
+						tempString.append(std::to_string(playerData.at(i).health));
+						tempString.append(", Score: ");
+						tempString.append(std::to_string(playerData.at(i).score));
 						m_playersInfoString.push_back(tempString);
 					}
 
@@ -692,6 +696,7 @@ void Client::tick()
 					m_csm.ed.radius = 0.1f;
 					m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+					addScore(1);
 				}
 				if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
 				{
@@ -701,6 +706,7 @@ void Client::tick()
 					m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
 					m_csm.bm.color = m_playerColor * 2.0f;
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+					dealDamageToPlayer(m_clientId, 5);
 				}
 
 				ClientToServerMessage temp = m_csm;
