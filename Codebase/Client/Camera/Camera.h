@@ -34,7 +34,8 @@ private:
 
 public:
 	DirectX::BoundingFrustum getBoundingFrustum() const;
-	float3 getMousePickVector(float2 screenCoords) const;
+	/* Interpolates frustum edges by the screen coordinate and returns the resulting normalized vector. Parameter 'screenCoord' shall be normalized between [0, 1]. */
+	float3 getPickingVector(float2 screenCoords) const;
 
 	/* Get constant buffer containing view and projection matrices */
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getConstantBuffer_CameraMatrices();

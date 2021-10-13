@@ -429,7 +429,7 @@ template <typename Element>
 inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& elements)
 {
 	size_t count = 1;
-	float distance = 9999999.f;
+	float distance = 0;
 	DirectX::ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, distance)
 		? DirectX::ContainmentType::INTERSECTS
 		: DirectX::ContainmentType::DISJOINT;
@@ -447,15 +447,17 @@ inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direc
 {
 	size_t count = 1;
 	if (ray_distance < 1e-21)
-		return;
-	DirectX::ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, ray_distance)
+		return 0;
+	float bbRayDistance = 0;
+	DirectX::ContainmentType cType = m_boundingBox.Contains(ray_point) || (m_boundingBox.Intersects(ray_point, ray_direction, bbRayDistance) && bbRayDistance <= ray_distance)
 		? DirectX::ContainmentType::INTERSECTS
 		: DirectX::ContainmentType::DISJOINT;
+
 	if (manageCullIntersection(cType, elements)) 
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
-			count += m_branches[i]->cullElements(ray_point, ray_direction, elements);
+			count += m_branches[i]->cullElements(ray_point, ray_direction, ray_distance, elements);
 	}
 	return count;
 }
