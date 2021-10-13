@@ -509,11 +509,11 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 	radius = radius / voxelLength;
 
 	//raise destruction
-	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
 	{
-		for (int iy = (int)max(0, roundf(pos.y - radius)); iy < (int)min(roundf(pos.y + radius), m_sizeY - 1); iy++)
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
 		{
-			for (int ix = (int)max(0, roundf(pos.x - radius)); ix < (int)min(roundf(pos.x + radius), m_sizeX - 1); ix++)
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
 			{
 				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
 				if (length < radius)
@@ -521,7 +521,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 					float falloff = (radius - length * 0.9f) / radius;
 					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(m_destroyValue * falloff * 0.5f + m_surfaceValue));
 				}
-				if (length < radius + 1)
+				if (length < radius + 2)
 				{
 					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
 					// This find will run unnecessarely often. Should look into alternative methods
@@ -536,7 +536,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 
 void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE strength)
 {
-	//Profiler::start("damageSphere");
+	Profiler::start("damageSphere");
 	pos = translateWorldToDataSpace(pos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 
@@ -544,11 +544,11 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 	radius = radius / voxelLength;
 
 	//raise destruction
-	for (int iz = (int)max(0, roundf(pos.z - radius)); iz < (int)min(roundf(pos.z + radius), m_sizeZ - 1); iz++)
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
 	{
-		for (int iy = (int)max(0, roundf(pos.y - radius)); iy < (int)min(roundf(pos.y + radius), m_sizeY - 1); iy++)
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
 		{
-			for (int ix = (int)max(0, roundf(pos.x - radius)); ix < (int)min(roundf(pos.x + radius), m_sizeX - 1); ix++)
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
 			{
 				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
 				if (length < radius)
@@ -558,7 +558,7 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 
 					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)min(255, v + strength * falloff));
 				}
-				if (length < radius + 1)
+				if (length < radius + 2)
 				{
 					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
 					// This find will run unnecessarely often. Should look into alternative methods
@@ -569,7 +569,7 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 			}
 		}
 	}
-	//Profiler::stop();
+	Profiler::stop();
 }
 
 float MarchingCubeHandler::getTerrainValue(float3 worldPos)
