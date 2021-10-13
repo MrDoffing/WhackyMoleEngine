@@ -160,14 +160,20 @@ void SceneManager::update(double dt)
 	{
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers);
-		m_scene.m_mc.runAllMarchingCubes();
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
 	}
 	if (IO::keyPressed(DirectX::Keyboard::Y))
 	{
 		int nrOfPlayers = 8;
 		unsigned int seed = 43110;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
-		m_scene.m_mc.runAllMarchingCubes();
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
 	}
 
 	m_scene.m_slicer.update(dt);
@@ -202,7 +208,7 @@ void SceneManager::update(double dt)
 			++it;
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
+	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
 }
 
 void SceneManager::draw()

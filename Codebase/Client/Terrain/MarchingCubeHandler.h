@@ -7,8 +7,10 @@ class Physics;
 class MarchingCubeHandler : public DrawableObject
 {
 private:
-	static const int s_nrCubes = 10;
+	static const int s_nrCubes = 16;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
+
+	std::vector<std::vector<std::vector< physx::PxRigidDynamic*>>> m_mcsActor;
 	std::vector<int3> m_marchingCubeQueue;
 
 	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
@@ -43,8 +45,10 @@ public:
 	void initCubes();
 
 	// Mech creating
-	void runAllMarchingCubes();
-	void runQueuedMarchingCubes();
+	void runAllMarchingCubes(Physics& physics);
+	void runQueuedMarchingCubes(Physics& physics);
+	void runAllMarchingCubes(); // doesn't update collide terrain
+	void runQueuedMarchingCubes(); // doesn't update collide terrain
 
 	void runAllMarchingCubesSingleThread();
 	void runQueuedMarchingCubesSingleThread();

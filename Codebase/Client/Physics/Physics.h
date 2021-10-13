@@ -29,6 +29,9 @@ private:
 
 	std::vector<DrawableMesh*> testRenderObjects;
 	std::vector<physx::PxTriangleMesh*> m_triangleMeshes; //Maybe should be map instead?
+
+	// Placeholder stuff
+	physx::PxMaterial* m_placeHolderMaterial;	// needed because it sometimes failed when constantly remaking in function
 public:
 	~Physics();
 
@@ -41,7 +44,7 @@ public:
 	void initiatePhysX();
 	void addDynamicActor(float3 position);
 	void addStaticActor(float4 plane);
-	void generateTriangleMeshCollider(const std::vector<float3> &vertexData, float3 position, float3 scale);
+	physx::PxRigidDynamic* generateTriangleMeshCollider(const std::vector<float3> &vertexData, float3 position, float3 scale);
 
 	physx::PxController* createCharacterController(float3 pos = float3(0,0,0));
 	const physx::PxControllerFilters getControllerFilter() const; 
