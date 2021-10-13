@@ -590,18 +590,11 @@ void Client::tick()
 			{
 
 				UpdatePosition();
-			m_csm.playerDamage = m_playerDamage;
+			
 
-			ClientToServerMessage temp = m_csm;
+				ClientToServerMessage temp = m_csm;
 
-				m_csm.color = m_playerColor;
-			m_csm.chatMessage.stringMsg = "";
-			m_csm.chatMessage.timeStamp = convertNowToString();
-			m_csm.clientId = m_clientId;
-			m_csm.iLobby = m_lobbyId;
-			m_csm.terrainChange = false;
-			m_csm.bombThrown = false;
-			m_playerDamage.clear();
+				
 
 				if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
 				{
@@ -620,21 +613,20 @@ void Client::tick()
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 				}
 
-				ClientToServerMessage temp = m_csm;
 
+				m_csm.color = m_playerColor;
 				m_csm.chatMessage.stringMsg = "";
 				m_csm.chatMessage.timeStamp = convertNowToString();
 				m_csm.clientId = m_clientId;
 				m_csm.iLobby = m_lobbyId;
-				m_csm.transformChange = false;
 				m_csm.terrainChange = false;
 				m_csm.bombThrown = false;
-				m_csm.position = float3(0, 0, 0);
-				m_csm.rotation = float3(0, 0, 0);
-
+				m_playerDamage.clear();
+				m_csm.playerDamage = m_playerDamage;
 				sendClientToServer(temp);
+				
 			}
-			sendClientToServer(temp);
+		
 
 
 			//UDP test
