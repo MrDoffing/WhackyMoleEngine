@@ -271,8 +271,12 @@ Server::Server()
 Server::~Server()
 {
 	m_alive = false;
+
+	//Send packet to self to kill thread
 	sf::Packet endPacket;
-	m_udpSocket->send(endPacket, SERVER_IP, SERVER_PORT);
+	sf::IpAddress ip;
+	m_udpSocket->send(endPacket, ip.getLocalAddress(), SERVER_PORT);
+
 	ThreadPool::getInstance()->WaitForAll();
 	m_udpThread->join();
 	delete(m_udpThread);
