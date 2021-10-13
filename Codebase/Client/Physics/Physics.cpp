@@ -283,6 +283,7 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
 
 	meshActor->attachShape(*meshShape);
+	meshActor->setName("A triangle mesh");
 	//tempMat->release();
 
 	m_scene->addActor(*meshActor);

@@ -225,7 +225,7 @@ void SceneManager::update(double dt)
 					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
 
 					//If actor has server Id. 
-					if (dynamicActor->userData == nullptr)
+					if (dynamicActor->userData != nullptr)
 					{
 						int id = (int)dynamicActor->userData;
 						ErrorLogger::log("Id: " + std::to_string(id));
