@@ -108,6 +108,7 @@ private:
 	std::vector<ExplosionData> m_explosions;
 	std::vector<ExplosionData> m_explosionsToSend;
 	std::vector<BombMovement> m_bombs;
+	std::vector<DamageEvent> m_playerDamage;
 
 	float3 m_playerColor;
 
