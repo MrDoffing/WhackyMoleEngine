@@ -16,6 +16,8 @@ private:
 	sf::UdpSocket m_udpSocket;
 	std::thread* m_udpReceiverThread = nullptr;
 
+	sf::SocketSelector m_selector;
+
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
 
@@ -62,9 +64,6 @@ private:
 
 	//Start receiving packages
 	void startReceivingThread();
-
-	//Send cam position to the server
-	void UpdatePosition();
 
 	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);

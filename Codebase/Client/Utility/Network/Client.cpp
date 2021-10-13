@@ -162,108 +162,111 @@ void Client::receiveUdpMessage()
 	//Only used while in a lobby
 	while (m_runUdpThread)
 	{
-		//Receive the packet
-		sf::Packet incomingPacket;
-		std::vector<PlayerData> playerData;
-
-		sf::IpAddress sender;
-		unsigned short port;
-		sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
-
-		switch (status)
+		if (m_selector.wait(sf::seconds(0.1f)))
 		{
-		case sf::Socket::Done:
-			//std::cout << "Received packet!" << std::endl;
-			int temp;
-			incomingPacket >> temp;
-			incomingPacket >> playerData;
+			//Receive the packet
+			sf::Packet incomingPacket;
+			std::vector<PlayerData> playerData;
 
-			if (playerData.size() > 0)
+			sf::IpAddress sender;
+			unsigned short port;
+			sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
+
+			switch (status)
 			{
-				//Create info string for lobby list
-				m_playersInfoString.clear();
-				for (int i = 0; i < playerData.size(); i++)
+			case sf::Socket::Done:
+				//std::cout << "Received packet!" << std::endl;
+				int temp;
+				incomingPacket >> temp;
+				incomingPacket >> playerData;
+
+				if (playerData.size() > 0)
 				{
-					if (playerData.at(i).playerId == m_clientId)
+					//Create info string for lobby list
+					m_playersInfoString.clear();
+					for (int i = 0; i < playerData.size(); i++)
 					{
-						m_pingTime = playerData.at(i).pingTime;
+						if (playerData.at(i).playerId == m_clientId)
+						{
+							m_pingTime = playerData.at(i).pingTime;
+						}
+
+						std::string tempString = playerData.at(i).playerName;
+						if (tempString == "Player")
+						{
+							tempString.append(" ");
+							tempString.append(std::to_string(playerData.at(i).playerId));
+						}
+						tempString.append(" (");
+						tempString.append(std::to_string(playerData.at(i).pingTime));
+						tempString.append("ms)");
+						m_playersInfoString.push_back(tempString);
 					}
 
-					std::string tempString = playerData.at(i).playerName;
-					if (tempString == "Player")
+					//Update or create enemy players
+					for (int i = 0; i < playerData.size(); i++)
 					{
-						tempString.append(" ");
-						tempString.append(std::to_string(playerData.at(i).playerId));
-					}
-					tempString.append(" (");
-					tempString.append(std::to_string(playerData.at(i).pingTime));
-					tempString.append("ms)");
-					m_playersInfoString.push_back(tempString);
-				}
+						if (playerData.at(i).playerId != m_clientId)
+						{
+							bool exists = false;
+							for (int j = 0; j < m_enemies.size(); j++)
+							{
+								if (playerData.at(i).playerId == m_enemies.at(j).id)
+								{
+									m_enemies.at(j).pos = playerData.at(i).positions;
+									m_enemies.at(j).dir = playerData.at(i).directions;
+									m_enemies.at(j).rot = playerData.at(i).rotation;
+									m_enemies.at(j).color = playerData.at(i).color;
+									exists = true;
+									break;
+								}
+							}
 
-				//Update or create enemy players
-				for (int i = 0; i < playerData.size(); i++)
-				{
-					if (playerData.at(i).playerId != m_clientId)
+							if (!exists)
+							{
+								Enemy e;
+								e.id = playerData.at(i).playerId;
+								e.pos = playerData.at(i).positions;
+								e.rot = playerData.at(i).rotation;
+								e.dir = playerData.at(i).directions;
+								e.color = playerData.at(i).color;
+								m_enemies.push_back(e);
+							}
+						}
+					}
+
+					//Remove players not in lobby
+					for (int i = 0; i < m_enemies.size(); i++)
 					{
 						bool exists = false;
-						for (int j = 0; j < m_enemies.size(); j++)
+						for (int j = 0; j < playerData.size(); j++)
 						{
-							if (playerData.at(i).playerId == m_enemies.at(j).id)
-							{
-								m_enemies.at(j).pos = playerData.at(i).positions;
-								m_enemies.at(j).dir = playerData.at(i).directions;
-								m_enemies.at(j).rot = playerData.at(i).rotation;
-								m_enemies.at(j).color = playerData.at(i).color;
+							if (m_enemies.at(i).id == playerData.at(j).playerId)
 								exists = true;
-								break;
-							}
 						}
 
 						if (!exists)
-						{
-							Enemy e;
-							e.id = playerData.at(i).playerId;
-							e.pos = playerData.at(i).positions;
-							e.rot = playerData.at(i).rotation;
-							e.dir = playerData.at(i).directions;
-							e.color = playerData.at(i).color;
-							m_enemies.push_back(e);
-						}
+							m_enemies.erase(m_enemies.begin() + i);
 					}
 				}
 
-				//Remove players not in lobby
-				for (int i = 0; i < m_enemies.size(); i++)
-				{
-					bool exists = false;
-					for (int j = 0; j < playerData.size(); j++)
-					{
-						if (m_enemies.at(i).id == playerData.at(j).playerId)
-							exists = true;
-					}
-
-					if (!exists)
-						m_enemies.erase(m_enemies.begin() + i);
-				}
+				break;
+			case sf::Socket::NotReady:
+				std::cout << "Error receiving UDP packet : Not ready" << std::endl;
+				break;
+			case sf::Socket::Partial:
+				std::cout << "Error receiving UDP packet : Partial" << std::endl;
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
+				break;
+			case sf::Socket::Error:
+				std::cout << "Error receiving UDP packet : Error" << std::endl;
+				break;
+			default:
+				std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
+				break;
 			}
-	
-			break;
-		case sf::Socket::NotReady:
-			std::cout << "Error receiving UDP packet : Not ready" << std::endl;
-			break;
-		case sf::Socket::Partial:
-			std::cout << "Error receiving UDP packet : Partial" << std::endl;
-			break;
-		case sf::Socket::Disconnected:
-			std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
-			break;
-		case sf::Socket::Error:
-			std::cout << "Error receiving UDP packet : Error" << std::endl;
-			break;
-		default:
-			std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
-			break;
 		}
 	}
 }
@@ -276,16 +279,10 @@ void Client::startReceivingThread()
 
 	//Start UDP receiver thread
 	m_udpSocket.setBlocking(true);
+	m_udpSocket.bind(m_udpSocket.AnyPort());
+	m_selector.add(m_udpSocket);
 	m_runUdpThread = true;
 	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
-}
-
-void Client::UpdatePosition()
-{
-	if (m_lobbyId != UINT8_MAX)
-	{
-
-	}
 }
 
 sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
