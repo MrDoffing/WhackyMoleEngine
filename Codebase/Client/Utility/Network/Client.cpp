@@ -672,7 +672,6 @@ void Client::tick()
 			{
 				if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
 				{
-					m_csm.terrainChange = true;
 					ExplosionData explosion;
 
 					explosion.radius = 0.2f;
@@ -690,6 +689,9 @@ void Client::tick()
 					m_csm.bm.color = m_playerColor * 2.0f;
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 				}
+
+				if (m_explosionsToSend.size() > 0)
+					m_csm.terrainChange = true;
 
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
