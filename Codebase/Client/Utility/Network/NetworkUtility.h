@@ -169,7 +169,10 @@ inline sf::Packet& operator >>(sf::Packet& packet, DamageEvent& de)
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
 { return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.terrainChange << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
-{ return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm >> csm.playerDamage; }
+{
+	int temp;
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.terrainChange >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> csm.playerDamage; 
+}
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) 
