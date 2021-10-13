@@ -49,6 +49,8 @@ void Client::handlePackages()
 			}
 		}
 
+		gameTimeLimit = ss.gameTimeLimit;
+
 		if (ss.playerData.size() > 0)
 		{
 			for (int i = 0; i < ss.playerData.size(); i++)
@@ -94,7 +96,7 @@ void Client::handlePackages()
 						exists = true;
 				}
 
-				if(!exists)
+				if (!exists)
 					m_enemies.erase(m_enemies.begin() + i);
 			}
 		}
@@ -129,9 +131,49 @@ void Client::handlePackages()
 
 
 		//Handle the incoming package
-		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
+
+		//Updating lobbylist or client ID
+		if (ss.chatMessage.substr(0, 11) == "Client ID: ") 
 		{
-			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.size()));
+			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
+
+			//Update lobby list
+			size_t currentPos = ss.chatMessage.find('\n') + 1;
+			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ") 
+			{
+				currentPos += 6;
+				lobbyInfo newLobby;
+				newLobby.lobbyID = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
+
+
+				currentPos = ss.chatMessage.find('\n', currentPos) + 1;
+				if (ss.chatMessage.substr(currentPos, 8) == "Players ")
+				{
+					currentPos += 8;
+					newLobby.nrOfPlayers = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
+					currentPos = ss.chatMessage.find('\n', currentPos) + 1;
+				}
+
+				//Do we already have this lobby?
+				bool foundLobby = false;
+				for (size_t i = 0; i < m_lobbys.size(); i++) 
+				{
+					if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
+					{
+						foundLobby = true;
+
+						m_lobbys.at(i).nrOfPlayers = newLobby.nrOfPlayers;
+
+						break;
+					}
+				}
+
+				//We didnt have this lobby, add it to the list
+				if(!foundLobby) 
+				{
+					m_lobbys.push_back(newLobby);
+				}
+			}
 		}
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
@@ -264,10 +306,10 @@ void Client::imguiProperties()
 	{
 		ImGui::InputTextMultiline("#420", &m_chatText, ImVec2(300, 250), ImGuiInputTextFlags_ReadOnly);
 		ImGui::SetNextItemWidth(200);
-		ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
+		bool updated = ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(50);
-		if (ImGui::Button("Send") && m_connected)
+		if ((ImGui::Button("Send") || updated) && m_connected)
 		{
 			ChatMessage cm;
 			cm.stringMsg = inputStr;
@@ -324,11 +366,27 @@ void Client::imguiProperties()
 		}
 		else
 		{
-			if (ImGui::Button("Join lobby 0"))
+			for (size_t i = 0; i < m_lobbys.size(); i++)
 			{
-				sendCommand("/join 0");
+				std::string buttonName = "Join lobby ";
+				std::string lobbyId = std::to_string(m_lobbys.at(i).lobbyID);
+
+				buttonName.append(lobbyId.c_str());
+				if (ImGui::Button(buttonName.c_str()))
+				{
+					std::string command = "/join ";
+					command.append(lobbyId.c_str());
+					sendCommand(command.c_str());
+				}
+				ImGui::Text("Current players: %i", m_lobbys.at(i).nrOfPlayers);
 			}
 		}
+	}
+	ImGui::End();
+	
+	if (ImGui::Begin("Game Time"))
+	{
+		ImGui::Text("Time: %f", gameTimeLimit);
 	}
 	ImGui::End();
 }
@@ -350,6 +408,7 @@ void Client::resetClientInfo()
 	m_connected = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
+	m_lobbys.clear();
 
 	ChatMessage cm;
 	cm.stringMsg = "";
@@ -476,11 +535,6 @@ void Client::update()
 
 void Client::run()
 {
-	tick();
-	m_timer.update();
-
-	m_bombTimer -= m_timer.getDt();
-
 	if (m_workMutex.try_lock())
 	{
 		//Only one thread to work with networking at any given time
@@ -507,6 +561,11 @@ void Client::run()
 		}
 		if (m_connected) //Dont else this as the two if statements can happen simultaneously
 		{
+			tick();
+			m_timer.update();
+
+			m_bombTimer -= m_timer.getDt();
+
 			handlePackages();
 		}
 		m_workMutex.unlock();
@@ -524,41 +583,48 @@ void Client::tick()
 			//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
 			m_nextTick += m_ticktime;
 			//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
-
-			UpdatePosition();
-
-			m_csm.color = m_playerColor;
-
-			if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
+			if (m_lobbyId == UINT8_MAX)
 			{
-				m_csm.terrainChange = true;
-				m_csm.ed.radius = 0.1f;
-				m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
-				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				sendCommand("/getLobbyList");
 			}
-			if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+			else
 			{
-				m_bombTimer = 0.2;
-				m_csm.bombThrown = true;
-				m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
-				m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
-				m_csm.bm.color = m_playerColor * 2.0f;
-				//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+
+				UpdatePosition();
+
+				m_csm.color = m_playerColor;
+
+				if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
+				{
+					m_csm.terrainChange = true;
+					m_csm.ed.radius = 0.1f;
+					m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				}
+				if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+				{
+					m_bombTimer = 0.2;
+					m_csm.bombThrown = true;
+					m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
+					m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
+					m_csm.bm.color = m_playerColor * 2.0f;
+					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				}
+
+				ClientToServerMessage temp = m_csm;
+
+				m_csm.chatMessage.stringMsg = "";
+				m_csm.chatMessage.timeStamp = convertNowToString();
+				m_csm.clientId = m_clientId;
+				m_csm.iLobby = m_lobbyId;
+				m_csm.transformChange = false;
+				m_csm.terrainChange = false;
+				m_csm.bombThrown = false;
+				m_csm.position = float3(0, 0, 0);
+				m_csm.rotation = float3(0, 0, 0);
+
+				sendClientToServer(temp);
 			}
-
-			ClientToServerMessage temp = m_csm;
-
-			m_csm.chatMessage.stringMsg = "";
-			m_csm.chatMessage.timeStamp = convertNowToString();
-			m_csm.clientId = m_clientId;
-			m_csm.iLobby = m_lobbyId;
-			m_csm.transformChange = false;
-			m_csm.terrainChange = false;
-			m_csm.bombThrown = false;
-			m_csm.position = float3(0, 0, 0);
-			m_csm.rotation = float3(0, 0, 0);
-
-			sendClientToServer(temp);
 		}
 	}
 

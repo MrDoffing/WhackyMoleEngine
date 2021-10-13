@@ -14,10 +14,10 @@ void TestingState::init()
 {
 	// All UI has to be constructed, this is an example for how they all get created.
 	// They can all still be fully customized afterwards using their own functions.
-	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
-	m_menuButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"UI", 10.0f));
-	m_playButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X4, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"Play", 10.0f));
-	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X7, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"Network", 10.0f));
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_menuButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"UI", 10.0f));
+	m_playButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X4, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Play", 10.0f));
+	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X7, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Network", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 

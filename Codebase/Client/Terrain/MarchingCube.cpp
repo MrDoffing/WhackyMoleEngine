@@ -89,8 +89,11 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		tri[1] = MarchingCubeData::pointLerp(cubeCorners[a0], cubeCorners[b0], m_surfaceValue);
 		tri[2] = MarchingCubeData::pointLerp(cubeCorners[a2], cubeCorners[b2], m_surfaceValue);
 
-		DirectX::SimpleMath::Vector3 norm;
-		norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
+		float3 norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
+		// if all points are in the same position (happens when middle point equals the surface value)
+		if (norm == float3(0, 0, 0))
+			continue;
+
 		VertexData vertexData;
 
 		for (int ip = 0; ip < 3; ip++)

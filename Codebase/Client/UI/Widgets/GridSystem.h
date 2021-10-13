@@ -68,6 +68,8 @@ struct AbsolutePosition
 	float m_right;
 	float m_top;
 	float m_bottom;
+	float m_width;
+	float m_height;
 };
 
 // This is the grid position class, it purpose is to handle all the differeant variations which exsist when it comes to positioning of UI.
@@ -94,6 +96,8 @@ private:
 
 	void createGridSystem();
 
+	float calculateWidth(AbsolutePosition position);
+	float calculateHeight(AbsolutePosition position);
 	D2D1_RECT_F calculateRelativeGridSize();
 	D2D1_RECT_F calculatePositionGridSize();
 	D2D1_RECT_F calculateAbsoluteGridSize();
@@ -109,12 +113,17 @@ public:
 	GridPosition(float left, float right, float top, float bottom);
 	virtual ~GridPosition() = default;
 
+	void scaleWidget(float percentage);
+
 	AbsolutePosition getOriginalSize();
 	AbsolutePosition getAbsolute();
 	RelativePosition getRelative();
 
+	void changeAbsolutePosition(float left, float right, float top, float bottom);
+	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 	void updateSize(float left, float right, float top, float bottom);
 
+	GRID_POSITION_TYPE getGridPositionType();
 	D2D1_RECT_F getPosition();
 	float getXUnitSize();
 	float getYUnitSize();

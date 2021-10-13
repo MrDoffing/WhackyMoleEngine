@@ -13,8 +13,7 @@ private:
 	double m_timeTotal = 0;
 	Light m_light;
 
-	// UI examples to showcase how they work
-	std::unique_ptr<TextFormat> m_textFormat;
+	// UI
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_networkButton;
