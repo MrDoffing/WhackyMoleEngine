@@ -17,7 +17,6 @@ sf::Packet Player::recieveMessage()
 void Player::takeDamage(int dmg)
 {
 	m_health -= dmg;
-	std::cout << dmg << std::endl;
 }
 
 void Player::addScore(int score)
