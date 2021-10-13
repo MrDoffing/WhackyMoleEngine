@@ -316,7 +316,8 @@ void TestingState::draw()
 	Profiler::stop();
 
 	// draw dumbell octree
-	Graphics::getInstance()->debugDraw_cullingTree(&m_rayTestMesh.getMesh()->getMeshOctree().getBaseNode(), camera.getPosition(), camera.getForward(), m_rayTestMesh.getMatrix());
+	Camera& activeCamera = Graphics::getInstance()->getActiveCamera();
+	Graphics::getInstance()->debugDraw_cullingTree(&m_rayTestMesh.getMesh()->getMeshOctree().getBaseNode(), activeCamera.getPosition(), activeCamera.getForward(), m_rayTestMesh.getMatrix());
 
 	// draw frustum forward line
 	Graphics::getInstance()->debugDraw_line(camera.getPosition() + camera.getForward() * bf.Near, camera.getPosition() + camera.getForward() * bf.Far, float3(0, 0, 1));
