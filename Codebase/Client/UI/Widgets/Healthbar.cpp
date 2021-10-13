@@ -59,10 +59,22 @@ void Healthbar::setCurrentHealth(float currentHealth)
 
 void Healthbar::scale()
 {
+	this->m_gridPosition.scaleWidget(this->m_currentScale);
+	this->update();
 }
 
 void Healthbar::update()
 {
+	this->m_bar = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 2.5f * this->m_currentScale, 2.5f * this->m_currentScale);
+	this->m_health = D2D1::RoundedRect(D2D1::RectF(
+		this->m_bar.rect.left,
+		this->m_bar.rect.top,
+		this->m_bar.rect.left + (this->m_barWidth * this->m_currentPercentage),
+		this->m_bar.rect.bottom),
+		2.5f * this->m_currentScale,
+		2.5f * this->m_currentScale
+	);
+
 }
 
 void Healthbar::render()
@@ -73,6 +85,12 @@ void Healthbar::render()
 	this->updateBrush(m_healthColor.m_color, m_healthColor.m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_health, m_brush.Get());
 
+	this->updateBrush(0xea4f36, m_barColor.m_opacity);
+	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_health, m_brush.Get(), 3.0f);
+
 	this->updateBrush(m_barColor.m_color, m_barColor.m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_bar, m_brush.Get(), 3.0f);
+
+	this->updateBrush(0xffffff, m_barColor.m_opacity);
+	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_bar, m_brush.Get(), 0.5f);
 }
