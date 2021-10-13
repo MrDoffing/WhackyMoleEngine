@@ -472,7 +472,7 @@ void Client::dealDamageToPlayer(int id, int dmg)
 	DamageEvent de;
 	de.playerId = id;
 	de.dmg = dmg;
-	m_csm.playerDamage.push_back(de);
+	m_playerDamage.push_back(de);
 }
 
 void Client::addScore(int score)
@@ -490,7 +490,7 @@ void Client::clearCSM()
 	m_csm.terrainChange = false;
 	m_csm.bombThrown = false;
 	m_csm.playerDamage.clear();
-	//m_playerDamage.clear();
+	m_playerDamage.clear();
 	m_csm.scoreChange = 0;
 }
 
@@ -586,11 +586,10 @@ Client::Client()
 
 	m_ticktime = 1.0 / CLIENT_TICK_RATE;
 
-	ChatMessage cm;
-	cm.stringMsg = "";
-	cm.timeStamp = convertNowToString();
-	m_csm.chatMessage = cm;
-	m_csm.terrainChange = false;
+	//ChatMessage cm;
+	//cm.stringMsg = "";
+	//cm.timeStamp = convertNowToString();
+	//m_csm.chatMessage = cm;
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
 	m_playerColor = float3(1, 0, 0);
 }
@@ -708,6 +707,8 @@ void Client::tick()
 					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
 					dealDamageToPlayer(m_clientId, 5);
 				}
+
+				m_csm.playerDamage = m_playerDamage;
 
 				ClientToServerMessage temp = m_csm;
 
