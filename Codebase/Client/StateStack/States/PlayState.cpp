@@ -11,7 +11,8 @@ PlayState::PlayState() : StateItem("PlayState")
 void PlayState::init()
 {
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_testButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Back", 10.0f));
+	m_testButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Back", 10.0f);
+	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X2, 25.0f, GRID_Y::Y15, 300.0f), 1.0f, 100.0f);
 }
 
 void PlayState::update(double dt)
@@ -41,6 +42,7 @@ void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
+	m_Healthbar->render();
 	m_testButton->render();
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
 	{
