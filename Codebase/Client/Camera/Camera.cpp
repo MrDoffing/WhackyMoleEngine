@@ -26,6 +26,22 @@ DirectX::BoundingFrustum Camera::getBoundingFrustum() const
 	return bf;
 }
 
+float3 Camera::getPickingVector(float2 screenCoords) const
+{
+	float3 points[DirectX::BoundingFrustum::CORNER_COUNT];
+	getBoundingFrustum().GetCorners(points);
+	float3 origin = getPosition();
+	float3 topLeft = points[0] - origin;
+	float3 topRight = points[1] - origin;
+	float3 bottomLeft = points[3] - origin;
+	float3 bottomRight = points[2] - origin;
+	float3 topLerp = Lerp(topLeft, topRight, screenCoords.x);
+	float3 bottomLerp = Lerp(bottomLeft, bottomRight, screenCoords.x);
+	float3 middleLerp = Lerp(topLerp, bottomLerp, screenCoords.y);
+	middleLerp.Normalize();
+	return middleLerp;
+}
+
 Microsoft::WRL::ComPtr<ID3D11Buffer> Camera::getConstantBuffer_CameraMatrices()
 {
 	return m_cbuffer_matrices;

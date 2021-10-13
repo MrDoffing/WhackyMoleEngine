@@ -201,8 +201,16 @@ void TestingState::update(double dt)
 	// ray casting
 	{
 		Camera& camera = Graphics::getInstance()->getActiveCamera();
-		float3 rayPoint = camera.getPosition();
-		float3 rayDirection = camera.getForward();
+		float3 rayPoint = camera.getPosition(), rayDirection;
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) {
+			rayDirection = camera.getForward();
+		}
+		else {
+			DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
+			DirectX::XMINT2 mousePos = IO::getMouseCoordinates();
+			float2 screenCoord = float2((float)mousePos.x / clientSize.x, (float)mousePos.y / clientSize.y);
+			rayDirection = camera.getPickingVector(screenCoord);
+		}
 		static float rayDistance = 9999;
 		float distance = rayDistance;
 		float3 intersectionPoint, intersectionNormal;
