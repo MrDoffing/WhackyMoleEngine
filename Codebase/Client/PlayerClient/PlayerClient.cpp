@@ -12,6 +12,8 @@ PlayerClient::PlayerClient()
 	m_pickaxe.hitSphereRadius = 0.2f;
 	m_pickaxe.offset = float3(0.0f, 0.0f, 0.5f);
 	m_pickaxe.range = 1.0f;
+
+	setId();
 }
 
 PlayerClient::~PlayerClient()
@@ -80,6 +82,10 @@ void PlayerClient::setId()
 void PlayerClient::setCharacterController(physx::PxController* controller)
 {
 	m_characterController = controller;
+	m_characterController->getActor()->setName("Player");
+	m_characterController->getActor()->userData = (void*)m_playerId;
+	
+
 }
 
 void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
@@ -122,14 +128,9 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene, float3 f
 	physx::PxVec3 direction(dir.x, dir.y, dir.z); //Need to noramlize is it already?
 	float range = m_pickaxe.range;
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
-	if (hit)
-	{
+	
 		return sweepHit;
-	}
-	else
-	{
-		return NULL;
-	}
+	
 }
 
 void PlayerClient::setPickaxeSettings(float hitSphereRadius, float3 offset, float range)

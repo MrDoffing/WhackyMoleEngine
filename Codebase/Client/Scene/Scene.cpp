@@ -19,12 +19,12 @@ Scene::Scene()
 
 	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));	// Adding the ground
 
-	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(-5.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
-	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
+	m_physics.addDynamicActor(float3(0.5f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, 5.0f));
+	m_physics.addDynamicActor(float3(5.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, -5.0f));
 
 	m_obj.move(float3(-1, 0, 1));
 	m_obj.setScale(2.f);

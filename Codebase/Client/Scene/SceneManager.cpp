@@ -192,23 +192,54 @@ void SceneManager::update(double dt)
 	m_scene.m_physics.update(dt);
 	Profiler::stop();
 
+	//Swing pixaxe
 	if (IO::keyPressed(DirectX::Keyboard::X))
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		ErrorLogger::log("Start sweeping");
 		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), camera.getForward());
 		
-		for (int i = 0; i < hitInfo.getNbTouches(); i++)
+		if (hitInfo.hasAnyHits())// If anything was hit
 		{
-			std::string stringId = hitInfo.getTouch(i).actor->getName();
-			int id = std::atoi(stringId.c_str());
+			for (int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+			{
+				//Get the set name of the actor for debug
+				/*const char name = *hitInfo.getAnyHit(i).actor->getName(); 
+				std::string stringId = std::to_string(name);
+				ErrorLogger::log(stringId + " was hit");*/
 
-			Client::getInstance()->dealDamageToPlayer(id, 15);
+				 
+				std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+				ErrorLogger::log(stringId + " was hit");
+				
+				//Get the player id, set in userData in actor, also cast to dynamic actor
+				physx::PxRigidActor * actor =  hitInfo.getAnyHit(i).actor;
+				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
+				{
+					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
 
+					//If actor has server Id. 
+					if (dynamicActor->userData == nullptr)
+					{
+						int id = (int)dynamicActor->userData;
+						ErrorLogger::log("Id: " + std::to_string(id));
+						Client::getInstance()->dealDamageToPlayer(id, 15);
+					}
+
+					
+					//If actor is not kinematic, apply some force for visual effect of hit
+					if (dynamicActor->getRigidBodyFlags() != physx::PxRigidBodyFlag::eKINEMATIC)
+					{
+						dynamicActor->addForce(physx::PxVec3(0.f, 10000.f, 0.f)); 
+						//TODO: Maybe flash crosshair red for visualisation of hit too? 
+					}
+					
+				}
+			}
 		}
 		
 
-			ErrorLogger::log("Something was hit");
+			
 		
 	}
 
