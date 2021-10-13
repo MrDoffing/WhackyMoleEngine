@@ -11,6 +11,7 @@ private:
 
 	// UI
 	Crosshair m_crosshair;
+	std::unique_ptr<Healthbar> m_Healthbar;
 	std::unique_ptr<Button> m_testButton;
 
 public:
