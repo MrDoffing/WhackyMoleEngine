@@ -72,6 +72,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\UITabManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Button.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.h" />
@@ -116,6 +117,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_textedit.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_truetype.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\D3DServer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
@@ -184,6 +186,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\UITabManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Button.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.cpp" />
@@ -257,6 +260,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\D3DServer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Game.cpp" />

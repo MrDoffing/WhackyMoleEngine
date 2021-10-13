@@ -54,12 +54,13 @@ Scene::Scene()
 	float scale = 20.f; 
 	int nrOfPlayers = 8;
 	unsigned int seed = rand();
+
 	m_mc.init(size, size, size, scale);
 	m_mc.generateData_testCave(nrOfPlayers, seed);
 	m_mc.runAllMarchingCubes();
 	m_mc.move(float3(-0.3f, 0, 1));
 
-	//m_mc.setTriangleMeshes(m_physics); //Does not 100% work right now- for next sprint
+	//m_mc.setTriangleMeshes(m_physics); // Does work now, but tanks performance
 
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)

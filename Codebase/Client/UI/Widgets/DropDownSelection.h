@@ -9,14 +9,17 @@ private:
 	std::unique_ptr<Button> m_selectedDropDownOption;
 	std::vector<std::unique_ptr<Button>> m_dropDownOptions;
 	std::unique_ptr<Text> m_text;
-	float m_textDistanceToDropDown;
+	float m_textDistance;
+	float m_currentTextDistance;
 	float m_optionWidth;
+	float m_adjustment;
 	bool m_renderDropDown;
+	Color m_separatorColor;
 public:
 	DropDownSelection(
 		GridPosition position,
-		IDWriteTextFormat* descriptiveFormat, 
-		IDWriteTextFormat* dropDownFormat, 
+		std::shared_ptr<TextFormat> descriptiveFormat,
+		std::shared_ptr<TextFormat> dropDownFormat,
 		std::wstring description, 
 		std::wstring SelectedDropDown,
 		float textDistanceToDropDown = 200.0f
@@ -30,7 +33,7 @@ public:
 	void changeOptionColor(Color baseColor, Color hoverColor, Color clickColor);
 
 	void setSelectedOption(std::wstring text);
-	void addDropDownOption(std::wstring text, IDWriteTextFormat* format);
+	void addDropDownOption(std::wstring text, std::shared_ptr<TextFormat> format);
 
 	void scale() override;
 	void update() override;

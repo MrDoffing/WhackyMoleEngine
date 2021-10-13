@@ -9,8 +9,8 @@ class PlayState : public StateItem
 private:
 	SceneManager m_sceneManager;
 
-	// UI examples to showcase how they work
-	std::unique_ptr<TextFormat> m_textFormat;
+	// UI
+	Crosshair m_crosshair;
 	std::unique_ptr<Button> m_testButton;
 
 public:

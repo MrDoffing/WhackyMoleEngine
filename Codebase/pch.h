@@ -56,8 +56,7 @@
 #pragma warning( disable : 26495 )
 #pragma warning( disable : 26451 )
 #pragma warning( disable : 33010 )
-#include "PxPhysicsAPI.h"
-
+#include <PxPhysicsAPI.h>
 #pragma warning( pop )
 
 //D2D1

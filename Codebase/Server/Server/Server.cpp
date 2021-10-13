@@ -39,9 +39,23 @@ void Server::handlePackage(ClientToServerMessage csm)
 				std::cout << "Error finding client in handlePackage" << std::endl;
 			}
 		}
-		else if (tempStr.substr(0, 12) == "/getLobbyList")
+		else if (tempStr.substr(0, 13) == "/getLobbyList")
 		{
-			//sendLobbyList(getClient(clientId));
+			std::string clientInfo = "Client ID: ";
+			clientInfo.append(std::to_string(csm.clientId) + '\n');
+			clientInfo.append(getLobbyInfoString());
+
+			sf::Packet packet;
+
+			SnapShot ss;
+			ss.chatMessage = clientInfo;
+			packet << ss;
+
+			Client* client = getClient(csm.clientId);
+			if (client != nullptr)
+			{
+				client->cSocket->send(packet);
+			}
 		}
 		else if (tempStr != "")
 		{
@@ -218,6 +232,17 @@ uint8_t Server::getClientVectorIndex(Client client) const
 	return NULL;
 }
 
+std::string Server::getLobbyInfoString()
+{
+	std::string lobbyInfo;
+	for (size_t i = 0; i < m_lobbys.size(); i++)
+	{
+		lobbyInfo.append("Lobby " + std::to_string(m_lobbys.at(i)->getID()) + '\n');
+		lobbyInfo.append("Players " + std::to_string(m_lobbys.at(i)->getNrOfPlayers()) + '\n');
+	}
+	return lobbyInfo;
+}
+
 Server::Server()
 {
 	m_alive = true;
@@ -283,6 +308,11 @@ void Server::imguiProperties()
 			lobbyInfo = "Players: " + std::to_string(m_lobbys.at(i)->getNrOfPlayers());
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
+			ImGui::Unindent(15.0f);
+		}
+		if (ImGui::Button("Create new lobby"))
+		{
+			createLobby();
 		}
 	}
 	ImGui::End();
@@ -324,7 +354,8 @@ void Server::acceptClient()
 
 
 				//Send the client Id to the client, is there a better way to know who is sending it?
-				clientInfo.append(std::to_string(client.clientId));
+				clientInfo.append(std::to_string(client.clientId) + '\n');
+				clientInfo.append(getLobbyInfoString());
 				ss.chatMessage = clientInfo;
 				packet << ss;
 				client.cSocket->send(packet);

@@ -11,7 +11,8 @@ private:
 	// Base objects
 	std::unique_ptr<Text> m_text;
 	D2D1_ROUNDED_RECT m_checkBoxPosition;
-	float m_textDistanceToCheckBox;
+	float m_textDistance;
+	float m_currentTextDistance;
 	float m_checkBoxWidth;
 	float m_checkBoxHeight;
 	bool m_eventHappened;
@@ -33,7 +34,7 @@ private:
 	void createGradientBrush();
 	void createCheckObject();
 public:
-	Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
+	Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
 	virtual ~Checkbox() = default;
 
 	bool checkMouseHover();
