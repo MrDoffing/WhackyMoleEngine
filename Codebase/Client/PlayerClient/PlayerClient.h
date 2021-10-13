@@ -5,7 +5,7 @@
 struct meleeWeaponSetting
 {
 	float hitSphereRadius;
-	float3 offset;
+	float offset;
 	float range;
 };
 class PlayerClient : public DrawableMesh
@@ -42,12 +42,12 @@ public:
 	void move(float3 dir,float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
 
-	physx::PxSweepBuffer hitscanSphere(physx::PxScene* scene, float3 forward);
+	physx::PxSweepBuffer hitscanSphere(physx::PxScene* scene);
 
 	//Utility functions for weapon settings with default values
-	void setPickaxeSettings(float hitSphereRadius = 0.2f, float3 offset = float3(0.0f, 0.0f, 0.5f), float range = 1.0f);
+	void setPickaxeSettings(float hitSphereRadius = 0.2f, float offset = 0.5f, float range = 1.0f);
 	void setPickaxeRadius(float hitSphereRadius = 0.2f);
-	void setPickaxeoffset(float3 offset = float3(0.0f, 0.0f, 0.5f));
+	void setPickaxeoffset(float offset = 0.5f);
 	void setPickaxeRange(float range = 1.0f);
 
 };

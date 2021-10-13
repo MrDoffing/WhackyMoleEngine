@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "PlayerClient.h"
-
+#include "Graphics.h"
 
 PlayerClient::PlayerClient()
 {
@@ -10,7 +10,7 @@ PlayerClient::PlayerClient()
 	m_characterController = nullptr;
 
 	m_pickaxe.hitSphereRadius = 0.2f;
-	m_pickaxe.offset = float3(0.0f, 0.0f, 0.5f);
+	m_pickaxe.offset = 0.5f;
 	m_pickaxe.range = 1.0f;
 
 	setId();
@@ -114,26 +114,26 @@ void PlayerClient::setPosition(float3 position)
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
 
-physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene, float3 forward)
+physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene)
 {
+	Camera& camera = Graphics::getInstance()->getCamera(0);
 	bool hit;
 
 	physx::PxSweepBuffer sweepHit;
 	physx::PxSphereGeometry sweepSphere(m_pickaxe.hitSphereRadius);
 	float3 pos = this->getPosition();
-	float3 dir = forward;
-	float3 offset = m_pickaxe.offset;
-	float3 offsetPos = pos + offset;
+	float3 dir = camera.getForward();
+	float offset = m_pickaxe.offset;
+	float3 offsetPos = pos + (dir * offset);
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
-	physx::PxVec3 direction(dir.x, dir.y, dir.z); //Need to noramlize is it already?
+	physx::PxVec3 direction(dir.x, dir.y, dir.z);
 	float range = m_pickaxe.range;
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
 	
-		return sweepHit;
-	
+	return sweepHit;
 }
 
-void PlayerClient::setPickaxeSettings(float hitSphereRadius, float3 offset, float range)
+void PlayerClient::setPickaxeSettings(float hitSphereRadius, float offset, float range)
 {
 	m_pickaxe.hitSphereRadius = hitSphereRadius;
 	m_pickaxe.offset = offset;
@@ -145,7 +145,7 @@ void PlayerClient::setPickaxeRadius(float hitSphereRadius)
 	m_pickaxe.hitSphereRadius = hitSphereRadius;
 }
 
-void PlayerClient::setPickaxeoffset(float3 offset)
+void PlayerClient::setPickaxeoffset(float offset)
 {
 	m_pickaxe.offset = offset;
 }

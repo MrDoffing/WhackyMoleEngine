@@ -203,18 +203,12 @@ void SceneManager::update(double dt)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), camera.getForward());
+		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
 		
 		if (hitInfo.hasAnyHits())// If anything was hit
 		{
 			for (int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
 			{
-				//Get the set name of the actor for debug
-				/*const char name = *hitInfo.getAnyHit(i).actor->getName(); 
-				std::string stringId = std::to_string(name);
-				ErrorLogger::log(stringId + " was hit");*/
-
-				 
 				std::string stringId = hitInfo.getAnyHit(i).actor->getName();
 				ErrorLogger::log(stringId + " was hit");
 				
@@ -232,21 +226,15 @@ void SceneManager::update(double dt)
 						Client::getInstance()->dealDamageToPlayer(id, 15);
 					}
 
-					
 					//If actor is not kinematic, apply some force for visual effect of hit
 					if (dynamicActor->getRigidBodyFlags() != physx::PxRigidBodyFlag::eKINEMATIC)
 					{
 						dynamicActor->addForce(physx::PxVec3(0.f, 10000.f, 0.f)); 
 						//TODO: Maybe flash crosshair red for visualisation of hit too? 
 					}
-					
 				}
 			}
 		}
-		
-
-			
-		
 	}
 
 	Explosion explosion;
