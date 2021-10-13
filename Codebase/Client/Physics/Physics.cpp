@@ -107,7 +107,7 @@ void Physics::initiatePhysX()
 	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
-	m_scene->setBounceThresholdVelocity(0);
+	m_scene->setBounceThresholdVelocity(1.0f);
 	
 	// For character controller
 	m_controllerManager = PxCreateControllerManager(*m_scene);
