@@ -173,3 +173,9 @@ void Text::render()
 		this->m_brush.Get()
 	);
 }
+
+// Helper function for when you want to know where a text actually is positioned
+void Text::renderTextBox()
+{
+	Graphics::getInstance()->get2DRenderTarget()->DrawRectangle(this->m_position, this->m_brush.Get());
+}
