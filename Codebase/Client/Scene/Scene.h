@@ -17,6 +17,7 @@ public:
 	DrawableMesh m_obj;
 
 	Physics m_physics;
+	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
