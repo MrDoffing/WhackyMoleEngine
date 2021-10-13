@@ -116,7 +116,7 @@ void Physics::initiatePhysX()
 	m_CCTFilterCallback = NULL;
 
 	// Placeholder stuff
-	m_placeHolderMaterial = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
+	m_placeHolderMaterial = m_physicsBase->createMaterial(1.f, 1.f, 0.5f);
 
 }
 
