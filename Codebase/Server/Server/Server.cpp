@@ -201,6 +201,7 @@ bool Server::removeClient(int idToRemove)
 		if (m_clients.at(i).clientId == idToRemove)
 		{
 			m_clients.at(i).cSocket->disconnect();
+			delete m_clients.at(i).cThread;
 			m_clients.at(i).cConnected = false;
 			
 			m_clients.erase(m_clients.begin() + i);
@@ -444,7 +445,7 @@ void Server::receiveMessage(Client client)
 				break;
 			case sf::Socket::Disconnected:
 				std::cout << "Client " << client.clientId << " disconnected" << std::endl;
-				client.cConnected = false;
+				removeClient(client.clientId);
 				break;
 			case sf::Socket::Error:
 				std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
@@ -455,8 +456,6 @@ void Server::receiveMessage(Client client)
 			}
 		}
 	}
-	removeClient(client.clientId);
-	delete client.cThread;
 }
 
 void Server::receiveUdpMessage()
