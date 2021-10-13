@@ -19,6 +19,8 @@ struct Client
 
 	std::thread* cThread = nullptr;
 	bool cConnected = false;
+
+	sf::SocketSelector m_selector;
 };
 
 class Server
@@ -50,6 +52,8 @@ private:
 	//Thread that only works with receiving packages
 	//std::thread receiverThread;
 	std::mutex m_receiveMutex;
+
+	sf::SocketSelector m_udpSelector;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
