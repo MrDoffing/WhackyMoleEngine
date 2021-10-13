@@ -275,7 +275,7 @@ void Client::startReceivingThread()
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
 
 	//Start UDP receiver thread
-	m_udpSocket.setBlocking(false);
+	m_udpSocket.setBlocking(true);
 	m_runUdpThread = true;
 	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 }

@@ -258,9 +258,8 @@ Server::Server()
 	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
 
 	m_udpSocket = std::make_shared<sf::UdpSocket>();
-	m_udpSocket->setBlocking(false);
+	m_udpSocket->setBlocking(true);
 	m_udpSocket->bind(SERVER_PORT);
-	
 
 	//receiverThread = std::thread(&Server::receiveMessages, this);
 
@@ -347,7 +346,6 @@ void Server::acceptClient()
 			{
 			case sf::Socket::Done:
 				client.cSocket = cSocket;
-				//client.cUdpSocket = cUdpSocket;
 				//client.cSocket->setBlocking(false);
 				client.clientId = nextClientId++;
 				client.cConnected = true;
