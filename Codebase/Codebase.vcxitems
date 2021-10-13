@@ -85,7 +85,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventListener.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Events.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\InputEvents.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\GameplayEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\TypedEvent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\UIEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\WindowEvents.h" />
