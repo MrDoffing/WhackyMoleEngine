@@ -77,6 +77,8 @@ private:
 
 	void singleMarchCube(int x, int y, int z);
 
+	void fillOctree(const std::vector<VertexData>& vertices);
+
 	void fillPipelineInstances();
 	// override parents
 	void _draw(const float4x4& matrix) override;	

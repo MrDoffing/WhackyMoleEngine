@@ -258,7 +258,8 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, float4x4 world
 	bob.Transform(bob, worldMatrix);
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, float3(1.f));
 
-	for (size_t i = 0; i < node->getBranches().size(); i++) {
+	for (size_t i = 0; i < node->getBranches().size(); i++) 
+	{
 		BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 		debugDraw_cullingTree(childNode, worldMatrix);
 	}
@@ -288,8 +289,10 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX:
 	bob.Extents = float3(bob.Extents) * 0.99f;
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, color);
 
-	if (ctype == DirectX::INTERSECTS) {
-		for (size_t i = 0; i < node->getBranches().size(); i++) {
+	if (ctype == DirectX::INTERSECTS) 
+	{
+		for (size_t i = 0; i < node->getBranches().size(); i++) 
+		{
 			BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 			debugDraw_cullingTree(childNode, bf, worldMatrix);
 		}
@@ -310,8 +313,10 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, float3 rayPosi
 	bob.Extents = float3(bob.Extents) * 0.99f;
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, color);
 
-	if (intersection) {
-		for (size_t i = 0; i < node->getBranches().size(); i++) {
+	if (intersection) 
+	{
+		for (size_t i = 0; i < node->getBranches().size(); i++) 
+		{
 			BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 			debugDraw_cullingTree(childNode, rayPosition, rayDirection, worldMatrix);
 		}

@@ -106,6 +106,31 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 	}
 }
 
+void MarchingCube::fillOctree(const std::vector<VertexData>& vertices)
+{
+	size_t triangleCount = vertices.size() / 3;
+	m_octreeMesh.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), 3, 5, triangleCount);
+	for (size_t i = 0; i < triangleCount; i++)
+	{
+		size_t idx = i * 3;
+		Triangle tri;
+		tri.points[0] = vertices[idx + 0];
+		tri.points[1] = vertices[idx + 1];
+		tri.points[2] = vertices[idx + 2];
+		float3 pmin, pmax;
+		pmin.x = min(tri.points[0].position.x, min(tri.points[1].position.x, tri.points[2].position.x));
+		pmin.y = min(tri.points[0].position.y, min(tri.points[1].position.y, tri.points[2].position.y));
+		pmin.z = min(tri.points[0].position.z, min(tri.points[1].position.z, tri.points[2].position.z));
+
+		pmax.x = max(tri.points[0].position.x, max(tri.points[1].position.x, tri.points[2].position.x));
+		pmax.y = max(tri.points[0].position.y, max(tri.points[1].position.y, tri.points[2].position.y));
+		pmax.z = max(tri.points[0].position.z, max(tri.points[1].position.z, tri.points[2].position.z));
+		DirectX::BoundingBox bb;
+		DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
+		m_octreeMesh.add(bb, tri, false);
+	}
+}
+
 void MarchingCube::fillPipelineInstances()
 {
 	m_pipelineInstances.resize(1);
@@ -173,27 +198,7 @@ void MarchingCube::runMarchingCubes()
 	//}
 
 	// fill octree
-	size_t triangleCount = m_vertexBuffer.size() / 3;
-	m_octreeMesh.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), 3, 5, triangleCount);
-	for (size_t i = 0; i < triangleCount; i++)
-	{
-		size_t idx = i * 3;
-		Triangle tri;
-		tri.points[0] = m_vertexBuffer[idx + 0];
-		tri.points[1] = m_vertexBuffer[idx + 1];
-		tri.points[2] = m_vertexBuffer[idx + 2];
-		float3 pmin, pmax;
-		pmin.x = min(tri.points[0].position.x, min(tri.points[1].position.x, tri.points[2].position.x));
-		pmin.y = min(tri.points[0].position.y, min(tri.points[1].position.y, tri.points[2].position.y));
-		pmin.z = min(tri.points[0].position.z, min(tri.points[1].position.z, tri.points[2].position.z));
-
-		pmax.x = max(tri.points[0].position.x, max(tri.points[1].position.x, tri.points[2].position.x));
-		pmax.y = max(tri.points[0].position.y, max(tri.points[1].position.y, tri.points[2].position.y));
-		pmax.z = max(tri.points[0].position.z, max(tri.points[1].position.z, tri.points[2].position.z));
-		DirectX::BoundingBox bb;
-		DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
-		m_octreeMesh.add(bb, tri, false);
-	}
+	fillOctree(m_vertexBuffer);
 
 	// setup rendering
 	m_vertexBuffer.updateBuffer();

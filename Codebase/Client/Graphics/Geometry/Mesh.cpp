@@ -45,10 +45,12 @@ void Mesh::fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices)
 	for (size_t i = 0; i < triangleCount; i++)
 	{
 		size_t idx = i * 3;
+		// create triangle
 		Triangle triangle;
 		triangle.points[0] = vertices[idx + 0];
 		triangle.points[1] = vertices[idx + 1];
 		triangle.points[2] = vertices[idx + 2];
+		// calc bounding points
 		float3 pmin, pmax;
 		pmin.x = min(triangle.points[0].position.x, min(triangle.points[1].position.x, triangle.points[2].position.x));
 		pmin.y = min(triangle.points[0].position.y, min(triangle.points[1].position.y, triangle.points[2].position.y));
@@ -56,8 +58,10 @@ void Mesh::fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices)
 		pmax.x = max(triangle.points[0].position.x, max(triangle.points[1].position.x, triangle.points[2].position.x));
 		pmax.y = max(triangle.points[0].position.y, max(triangle.points[1].position.y, triangle.points[2].position.y));
 		pmax.z = max(triangle.points[0].position.z, max(triangle.points[1].position.z, triangle.points[2].position.z));
+		// create bounding box
 		DirectX::BoundingBox bb;
 		DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
+		// add to octree
 		octree.add(bb, triangle, false);
 	}
 }
@@ -121,21 +125,25 @@ bool Mesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, flo
 	for (size_t i = 0; i < triangles.size(); i++)
 	{
 		float triangleRayDistance = 0;
-		if (DirectX::TriangleTests::Intersects(rayPosition, rayDirection, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triangleRayDistance)) {
-			if (triangleRayDistance < distance && (tmin == -1 || triangleRayDistance < tmin)) {
+		if (DirectX::TriangleTests::Intersects(rayPosition, rayDirection, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triangleRayDistance)) 
+		{
+			if (triangleRayDistance < distance && (tmin == -1 || triangleRayDistance < tmin)) 
+			{
 				tmin = triangleRayDistance;
 				triIdx = i;
 			}
 		}
 	}
-	if (tmin != -1) {
+	if (tmin != -1) 
+	{
 		// hit
 		distance = tmin; // distance
 		intersectionPosition = rayPosition + rayDirection * tmin; // position
 		intersectionNormal = triangles[triIdx]->calcFlatNormal(); // normal
 		return true;
 	}
-	else {
+	else 
+	{
 		// miss
 		return false;
 	}

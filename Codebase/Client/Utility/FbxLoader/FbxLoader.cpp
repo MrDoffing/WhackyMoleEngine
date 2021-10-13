@@ -4,10 +4,11 @@
 
 bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
-	bool success = loadFbx(mesh, "ImporterDefault", filepath);
+	if(!loadFbx(mesh, "ImporterDefault", filepath))
+		return false;
 	mesh.setupBoundingBox();
 	mesh.setupTriangleOctree();
-	return success;
+	return true;
 }
 
 bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string filepath)

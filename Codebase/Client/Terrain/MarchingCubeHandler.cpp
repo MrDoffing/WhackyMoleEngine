@@ -112,20 +112,21 @@ void MarchingCubeHandler::initOctree()
 	}
 }
 
-struct CubeTest {
+struct CubeIntersection {
 	MarchingCube* cube;
 	float distance = 0;
 };
-int compareCubeTests(const void* a, const void* b) {
-	float va = (*(CubeTest*)a).distance;
-	float vb = (*(CubeTest*)b).distance;
+/* function for sorting with qsort */
+int compareCubeIntersections(const void* a, const void* b) 
+{
+	float va = (*(CubeIntersection*)a).distance;
+	float vb = (*(CubeIntersection*)b).distance;
 	if (va < vb)
 		return -1;
 	else if (va > vb)
 		return 1;
 	return 0;
 }
-
 bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
 	// Get matrices
@@ -146,15 +147,17 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	m_rayInfo.culledCubes = cubes.size();
 
 	// check intersected cubes
-	std::vector<CubeTest> intersectedCubes;
+	std::vector<CubeIntersection> intersectedCubes;
 	intersectedCubes.reserve(cubes.size());
 	for (size_t i = 0; i < cubes.size(); i++)
 	{
 		float cubeDistance = 0;
 		DirectX::BoundingBox cubeBB = (*cubes[i])->getBoundingBox();
-		if (cubeBB.Contains(lrayPos) || (cubeBB.Intersects(lrayPos, lrayDir, cubeDistance) && cubeDistance < lrayDistance)) {
-			if (cubeDistance <= lrayDistance) {
-				CubeTest cubeTest;
+		if (cubeBB.Contains(lrayPos) || (cubeBB.Intersects(lrayPos, lrayDir, cubeDistance) && cubeDistance < lrayDistance)) 
+		{
+			if (cubeDistance <= lrayDistance) 
+			{
+				CubeIntersection cubeTest;
 				cubeTest.cube = *cubes[i];
 				cubeTest.distance = cubeDistance;
 				intersectedCubes.push_back(cubeTest);
@@ -162,7 +165,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 		}
 	}
 	// sort intersected cubes
-	qsort(intersectedCubes.data(), intersectedCubes.size(), sizeof(CubeTest), compareCubeTests);
+	qsort(intersectedCubes.data(), intersectedCubes.size(), sizeof(CubeIntersection), compareCubeIntersections);
 	m_rayInfo.rayIntersectedCubes = intersectedCubes.size();
 
 	// raycast against sorted cubes
@@ -178,9 +181,11 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 		MarchingCube* cube = intersectedCubes[i].cube;
 		float lrayCubeDistance = lrayDistance;
 		float3 cubeIntersectionPoint, cubeIntersectionNormal;
-		if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests)) {
+		if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests)) 
+		{
 			// hit
-			if (tmin == -1 || lrayCubeDistance < tmin) {
+			if (tmin == -1 || lrayCubeDistance < tmin) 
+			{
 				tmin = lrayCubeDistance;
 				lPoint = cubeIntersectionPoint;
 				lNormal = cubeIntersectionNormal;
@@ -193,7 +198,8 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	m_rayInfo.culledTriangles = triTests;
 
 	// calculate result
-	if (tmin != -1) {
+	if (tmin != -1) 
+	{
 		// position
 		intersectionPosition = float3::Transform(lPoint, mWorld);
 		// normal

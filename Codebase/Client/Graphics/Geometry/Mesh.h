@@ -23,7 +23,8 @@ public:
 	struct Triangle {
 		Vertex points[3];
 		/* returns the plane normal of the triangle */
-		float3 calcFlatNormal() const {
+		float3 calcFlatNormal() const 
+		{
 			float3 normal = (points[1].position - points[0].position).Cross(points[2].position - points[0].position);
 			normal.Normalize();
 			return normal;

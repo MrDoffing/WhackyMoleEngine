@@ -60,6 +60,8 @@ public:
 	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
 	*/
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+	/* Returns information on latest raycast call */
+	CubeRayCastInfo getRayCastInfo() const;
 
 	// MC handling
 	void initCubes();
@@ -102,7 +104,5 @@ public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
 
 	void setTriangleMeshes(Physics& physics);
-
-	CubeRayCastInfo getRayCastInfo() const;
 };
 

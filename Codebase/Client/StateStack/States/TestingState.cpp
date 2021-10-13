@@ -202,10 +202,12 @@ void TestingState::update(double dt)
 	{
 		Camera& camera = Graphics::getInstance()->getActiveCamera();
 		float3 rayPoint = camera.getPosition(), rayDirection;
-		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) {
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
+		{
 			rayDirection = camera.getForward();
 		}
-		else {
+		else 
+		{
 			DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 			DirectX::XMINT2 mousePos = IO::getMouseCoordinates();
 			float2 screenCoord = float2((float)mousePos.x / clientSize.x, (float)mousePos.y / clientSize.y);
@@ -215,20 +217,23 @@ void TestingState::update(double dt)
 		float distance = rayDistance;
 		float3 intersectionPoint, intersectionNormal;
 		Profiler::start("Model Ray Cast Test");
-		if (m_rayTestMesh.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) {
+		if (m_rayTestMesh.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) 
+		{
 			ray_pos = intersectionPoint;
 			ray_dir = intersectionNormal;
 		}
 		Profiler::stop();
 		static MarchingCubeHandler::CubeRayCastInfo rayInfo;
 		Profiler::start("MC Raycast Test");
-		if (m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) {
+		if (m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) 
+		{
 			ray_pos = intersectionPoint;
 			ray_dir = intersectionNormal;
 		}
 		Profiler::stop();
 		rayInfo = m_mc.getRayCastInfo();
-		if (ImGui::Begin("Marching Cube Ray Cast Info")) {
+		if (ImGui::Begin("Marching Cube Ray Cast Info")) 
+		{
 			ImGui::InputFloat("Ray Distance", &rayDistance);
 			ImGui::Text("Culled Cubes: %i/%i", rayInfo.culledCubes, rayInfo.totalCubes);
 			ImGui::Text("Ray Intersected Cubes: %i/%i", rayInfo.rayIntersectedCubes, rayInfo.culledCubes);
@@ -255,7 +260,8 @@ void TestingState::draw()
 	m_rayTestMesh.draw();
 
 	m_mc.draw();
-	for (size_t i = 0; i < m_terrainLights.size(); i++) {
+	for (size_t i = 0; i < m_terrainLights.size(); i++) 
+	{
 		m_terrainLights[i].draw();
 		Graphics::getInstance()->debugDraw_model("sphere.fbx", m_terrainLights[i].getPosition(), float3(), float3(0.1f), float3(1.f));
 	}
@@ -299,10 +305,8 @@ void TestingState::draw()
 	size_t octree_tests = m_octree.cullElements(bf, objs);
 	Profiler::stop();
 	Profiler::start("Draw culled objects");
-	for (size_t i = 0; i < objs.size(); i++) {
-		Graphics::getInstance()->debugDraw_model("cube.fbx", objs[i]->getMatrix(), objs[i]->getColor());
-		//objs[i]->draw();
-	}
+	for (size_t i = 0; i < objs.size(); i++) 
+		objs[i]->draw();
 	Profiler::stop();
 
 
