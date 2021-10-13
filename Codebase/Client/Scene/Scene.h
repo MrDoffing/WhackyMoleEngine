@@ -26,8 +26,16 @@ public:
 	GrapplingRope m_rope;
 	DrawableMesh m_hook;
 	float m_hookFactor = 0;
-	bool m_hookActive = false;
+	float m_hookMaxDistance = 5;
+	bool m_hookGrab = false;
+	enum HookState {
+		Hook_Inactive = 0,
+		Hook_Throw = 1,
+		Hook_Grabbed = 2,
+		Hook_Retract = 3
+	} m_hookState = Hook_Inactive;
 	float3 m_hookStart, m_hookForward;
+	float3 m_hookDest;
 
 	PlayerClient m_player;
 

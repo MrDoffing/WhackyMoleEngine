@@ -70,7 +70,7 @@ void PlayerClient::setCharacterController(physx::PxController* controller)
 void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 {
 	physx::PxVec3 disp(dir.x, dir.y, dir.z);
-	
+
 	const physx::PxU32 flags = m_characterController->move(disp, 0.0001f, dt, filter);	// filter properties is right now set to NULL. elapsedTime doesn't seem to do anything
 
 	// ex. check landing

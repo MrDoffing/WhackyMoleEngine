@@ -6,7 +6,7 @@
 class GrapplingRope
 {
 private:
-	const float m_radius = 0.05f;
+	const float m_radius = 0.02f;
 	float3 m_position_begin, m_position_end;
 	DrawableMesh m_rope;
 
