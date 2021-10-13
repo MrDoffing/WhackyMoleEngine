@@ -209,8 +209,16 @@ void SceneManager::update(double dt)
 		{
 			for (int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
 			{
-				std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-				ErrorLogger::log(stringId + " was hit");
+				if (hitInfo.getAnyHit(i).actor->getName())
+				{
+					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+					ErrorLogger::log(stringId + " was hit");
+				}
+				else
+				{
+					ErrorLogger::log("Something was hit");
+				}
+				
 				
 				//Get the player id, set in userData in actor, also cast to dynamic actor
 				physx::PxRigidActor * actor =  hitInfo.getAnyHit(i).actor;
@@ -229,7 +237,8 @@ void SceneManager::update(double dt)
 					//If actor is not kinematic, apply some force for visual effect of hit
 					if (dynamicActor->getRigidBodyFlags() != physx::PxRigidBodyFlag::eKINEMATIC)
 					{
-						dynamicActor->addForce(physx::PxVec3(0.f, 10000.f, 0.f)); 
+						float force = dynamicActor->getMass()*1000.f;
+						dynamicActor->addForce(physx::PxVec3(0.f, force, 0.f)); 
 						//TODO: Maybe flash crosshair red for visualisation of hit too? 
 					}
 				}
