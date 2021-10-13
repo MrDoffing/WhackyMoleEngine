@@ -261,6 +261,8 @@ Server::Server()
 	m_udpSocket->setBlocking(true);
 	m_udpSocket->bind(SERVER_PORT);
 
+	//m_selector.add(m_udpSocket);
+
 	//receiverThread = std::thread(&Server::receiveMessages, this);
 
 	createLobby();
@@ -269,6 +271,8 @@ Server::Server()
 Server::~Server()
 {
 	m_alive = false;
+	sf::Packet endPacket;
+	m_udpSocket->send(endPacket, SERVER_IP, SERVER_PORT);
 	ThreadPool::getInstance()->WaitForAll();
 	m_udpThread->join();
 	delete(m_udpThread);
@@ -333,7 +337,6 @@ void Server::acceptClient()
 	ThreadPool::getInstance()->queue([this]
 		{
 			std::shared_ptr<sf::TcpSocket> cSocket = std::make_shared<sf::TcpSocket>();
-			std::shared_ptr<sf::UdpSocket> cUdpSocket = std::make_shared<sf::UdpSocket>();
 			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
 			Client client;
