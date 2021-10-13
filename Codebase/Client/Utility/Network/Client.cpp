@@ -279,7 +279,7 @@ void Client::startReceivingThread()
 
 	//Start UDP receiver thread
 	m_udpSocket.setBlocking(true);
-	m_udpSocket.bind(m_udpSocket.AnyPort());
+	m_udpSocket.bind(m_udpSocket.AnyPort);
 	m_selector.add(m_udpSocket);
 	m_runUdpThread = true;
 	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);

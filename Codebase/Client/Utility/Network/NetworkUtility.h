@@ -42,7 +42,7 @@ struct SnapShot
 public:
 	bool ping = false;
 	std::string chatMessage;
-	float gameTimeLimit;
+	float gameTimeLimit = 0.0f;
 	std::vector<BombMovement> bombData;
 	std::vector<ExplosionData> explosionData;
 };
@@ -63,7 +63,7 @@ struct ClientToServerMessage
 {
 	//Header
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
-	int clientId;
+	int clientId = 0;
 
 	ChatMessage chatMessage;
 
@@ -79,7 +79,7 @@ struct ClientToServerMessage
 struct ClientInformation
 {
 	uint8_t lobbyIndex = UINT8_MAX;
-	int clientId;
+	int clientId = 0;
 	float3 position;
 	float3 rotation;
 	float3 color;
@@ -88,7 +88,7 @@ struct ClientInformation
 //Other players
 struct Enemy
 {
-	int id;
+	int id = 0;
 	float3 pos;
 	float3 rot;
 	float3 dir;
