@@ -1056,6 +1056,27 @@ void Graphics::debugDraw_boundingBox(const DirectX::BoundingBox& bb, float3 colo
 	Graphics::getInstance()->debugDraw_line(corners[3], corners[7], color);
 }
 
+void Graphics::debugDraw_boundingOrientedBox(const DirectX::BoundingOrientedBox& bb, float3 color)
+{
+	float3 corners[DirectX::BoundingOrientedBox::CORNER_COUNT];
+	bb.GetCorners(corners);
+	// front
+	Graphics::getInstance()->debugDraw_line(corners[0], corners[1], color);
+	Graphics::getInstance()->debugDraw_line(corners[1], corners[2], color);
+	Graphics::getInstance()->debugDraw_line(corners[2], corners[3], color);
+	Graphics::getInstance()->debugDraw_line(corners[3], corners[0], color);
+	//back															
+	Graphics::getInstance()->debugDraw_line(corners[4], corners[5], color);
+	Graphics::getInstance()->debugDraw_line(corners[5], corners[6], color);
+	Graphics::getInstance()->debugDraw_line(corners[6], corners[7], color);
+	Graphics::getInstance()->debugDraw_line(corners[7], corners[4], color);
+	//edges															
+	Graphics::getInstance()->debugDraw_line(corners[0], corners[4], color);
+	Graphics::getInstance()->debugDraw_line(corners[1], corners[5], color);
+	Graphics::getInstance()->debugDraw_line(corners[2], corners[6], color);
+	Graphics::getInstance()->debugDraw_line(corners[3], corners[7], color);
+}
+
 void Graphics::debugDraw_frustum(const DirectX::BoundingFrustum& bf, float3 color)
 {
 	float3 corners[DirectX::BoundingFrustum::CORNER_COUNT];

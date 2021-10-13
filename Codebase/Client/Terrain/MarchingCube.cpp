@@ -106,6 +106,31 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 	}
 }
 
+void MarchingCube::fillOctree(const std::vector<VertexData>& vertices)
+{
+	size_t triangleCount = vertices.size() / 3;
+	m_octreeMesh.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), 3, 5, triangleCount);
+	for (size_t i = 0; i < triangleCount; i++)
+	{
+		size_t idx = i * 3;
+		Triangle tri;
+		tri.points[0] = vertices[idx + 0];
+		tri.points[1] = vertices[idx + 1];
+		tri.points[2] = vertices[idx + 2];
+		float3 pmin, pmax;
+		pmin.x = min(tri.points[0].position.x, min(tri.points[1].position.x, tri.points[2].position.x));
+		pmin.y = min(tri.points[0].position.y, min(tri.points[1].position.y, tri.points[2].position.y));
+		pmin.z = min(tri.points[0].position.z, min(tri.points[1].position.z, tri.points[2].position.z));
+
+		pmax.x = max(tri.points[0].position.x, max(tri.points[1].position.x, tri.points[2].position.x));
+		pmax.y = max(tri.points[0].position.y, max(tri.points[1].position.y, tri.points[2].position.y));
+		pmax.z = max(tri.points[0].position.z, max(tri.points[1].position.z, tri.points[2].position.z));
+		DirectX::BoundingBox bb;
+		DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
+		m_octreeMesh.add(bb, tri, false);
+	}
+}
+
 void MarchingCube::fillPipelineInstances()
 {
 	m_pipelineInstances.resize(1);
@@ -172,6 +197,10 @@ void MarchingCube::runMarchingCubes()
 	//	}
 	//}
 
+	// fill octree
+	fillOctree(m_vertexBuffer);
+
+	// setup rendering
 	m_vertexBuffer.updateBuffer();
 	fillPipelineInstances();
 }
@@ -217,7 +246,61 @@ std::vector<float3> MarchingCube::getVertexPositions()
 	return vec;
 }
 
+std::vector<MarchingCube::VertexData>& MarchingCube::getVertexData()
+{
+	return m_vertexBuffer;
+}
+
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const
 {
-	return DirectX::BoundingBox();
+	return DirectX::BoundingBox(float3(0.5f), float3(0.5f));
+}
+
+bool MarchingCube::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, size_t& tests)
+{
+	// Get matrices
+	float4x4 mWorld = getMatrix();
+	float4x4 mInvWorld = mWorld.Invert();
+	float4x4 mInvTraWorld = mInvWorld.Transpose();
+	// Transform to local space
+	float3 lrayPos = float3::Transform(rayPosition, mInvWorld);
+	float3 lrayPosDest = float3::Transform(rayPosition + rayDirection * distance, mInvWorld);
+	float3 lrayDir = lrayPosDest - lrayPos;
+	float lrayDistance = lrayDir.Length();
+	lrayDir /= lrayDistance;
+	// cull octree
+	std::vector<Triangle*> triangles;
+	float octreeDistance = lrayDistance;
+	m_octreeMesh.cullElements(lrayPos, lrayDir, octreeDistance, triangles);
+	tests += triangles.size();
+	// triangle intersection tests
+	float tmin = -1;
+	size_t triIdx = 0;
+	for (size_t i = 0; i < triangles.size(); i++)
+	{
+		float triDistance = lrayDistance;
+		if (DirectX::TriangleTests::Intersects(lrayPos, lrayDir, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triDistance)) {
+			if (triDistance <= lrayDistance && (tmin == -1 || triDistance < tmin)) {
+				tmin = triDistance;
+				triIdx = i;
+			}
+		}
+	}
+	// calculate result
+	if (tmin != -1) {
+		//hit
+		float3 lPoint = lrayPos + lrayDir * tmin; // position
+		float3 lNormal = triangles[triIdx]->calcFlatNormal(); // normal
+
+		// position
+		intersectionPosition = float3::Transform(lPoint, mWorld);
+		// normal
+		intersectionNormal = float3::TransformNormal(lNormal, mInvTraWorld);
+		intersectionNormal.Normalize();
+		// distance
+		distance = (intersectionPosition - rayPosition).Length();
+		return true;
+	}
+	else
+		return false; // miss
 }

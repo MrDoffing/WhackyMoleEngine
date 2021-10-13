@@ -26,6 +26,12 @@ private:
 
 	std::shared_ptr<TextureResource> m_texture_doge;
 
+	MarchingCubeHandler m_mc;
+	std::vector<Light> m_terrainLights;
+
+	DrawableMesh m_rayTestMesh;
+	float3 ray_pos, ray_dir = float3(0, 0, 1);
+
 public:
 	TestingState();
 
