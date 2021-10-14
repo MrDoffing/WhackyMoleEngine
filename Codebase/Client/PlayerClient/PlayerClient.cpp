@@ -6,7 +6,8 @@
 void PlayerClient::sendHealthToHUD()
 {
 	DelegatePlayerHealthEvent event;
-	event.percentage = m_currentHealth / m_maxHealth;
+	event.currentHealth = m_currentHealth;
+	event.maxHealth = m_maxHealth;
 	event.dispatch();
 }
 
@@ -76,7 +77,7 @@ void PlayerClient::respawn()
 	sendMineralsToHUD();
 }
 
-void PlayerClient::addDamage(float damage)
+void PlayerClient::takeDamage(float damage)
 {
 	m_currentHealth = m_currentHealth - damage;
 	if (m_currentHealth < 0.0f)

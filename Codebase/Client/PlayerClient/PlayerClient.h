@@ -34,7 +34,7 @@ public:
 	void setName(std::string name);
 	void setHealth(float maxHealth);
 	void addHealth(float health);
-	void addDamage(float damage);
+	void takeDamage(float damage);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 

@@ -26,7 +26,7 @@ public:
 	Healthbar(GridPosition position, float currentHealth, float maxHealth) noexcept;
 	virtual ~Healthbar() = default;
 
-	void setCurrentHealth(float currentHealth);
+	void setCurrentHealth(float currentHealth, float maxHealth);
 
 	void scale() override;
 	void update() override;
