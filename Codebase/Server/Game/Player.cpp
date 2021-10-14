@@ -78,6 +78,10 @@ int Player::getId() const
 {
 	return m_clientId;
 }
+bool Player::getReadyStatus() const
+{
+	return m_ready;
+}
 
 float3 Player::getPos() const
 {

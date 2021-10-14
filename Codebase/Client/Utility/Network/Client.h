@@ -48,13 +48,6 @@ private:
 	//chat window text
 	std::string m_chatText;
 
-	//Struct that holds info about lobbies
-	struct lobbyInfo
-	{
-		int lobbyID;
-		size_t nrOfPlayers;
-	};
-
 	//Vector of lobbies currently on the server
 	std::vector<LobbyInfo> m_lobbys;
 
@@ -113,6 +106,7 @@ private:
 	std::vector<ExplosionData> m_explosionsToSend;
 	std::vector<BombMovement> m_bombs;
 	std::vector<DamageEvent> m_playerDamage;
+	std::vector<ReadySet> m_readySet;
 
 	float3 m_playerColor;
 
@@ -152,4 +146,5 @@ public:
 	bool isConnected() const;
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	std::vector<ReadySet>* getReadySet();
 };

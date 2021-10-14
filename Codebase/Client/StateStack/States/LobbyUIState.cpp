@@ -36,11 +36,12 @@ void LobbyUIState::update(double dt)
 {
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
-	/*for (size_t i = 0; i < m_playerNames.size(); i++)
+	std::vector<ReadySet>* playerReadys = Client::getInstance()->getReadySet();
+	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
-		m_playerNames.at(i).m_playerName->changeText();
-		m_playerNames.at(i).m_playerName->changeText();
-	}*/
+		m_playerNames[i].m_playerName->changeText(std::to_wstring(playerReadys->at(i).playerId));
+		m_playerNames[i].m_playerReady->changeCheckedStatus(true);
+	}
 
 	if (m_backButton->checkMouseClick())
 	{

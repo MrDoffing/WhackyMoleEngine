@@ -58,15 +58,23 @@ void Client::handlePackages()
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
+		if (ss.readyData.size() > 0)
+		{
+			m_readySet.clear();
+			for (size_t i = 0; i < ss.readyData.size(); i++)
+			{
+				m_readySet.push_back(ss.readyData.at(i));
+			}
+		}
 
 		//Updating lobbylist or client ID
-		if (ss.chatMessage.substr(0, 11) == "Client ID: ") 
+		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
 			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
 
 			//Update lobby list
 			size_t currentPos = ss.chatMessage.find('\n') + 1;
-			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ") 
+			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ")
 			{
 				currentPos += 6;
 				LobbyInfo newLobby;
@@ -83,7 +91,7 @@ void Client::handlePackages()
 
 				//Do we already have this lobby?
 				bool foundLobby = false;
-				for (size_t i = 0; i < m_lobbys.size(); i++) 
+				for (size_t i = 0; i < m_lobbys.size(); i++)
 				{
 					if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
 					{
@@ -96,7 +104,7 @@ void Client::handlePackages()
 				}
 
 				//We didnt have this lobby, add it to the list
-				if(!foundLobby) 
+				if (!foundLobby)
 				{
 					m_lobbys.push_back(newLobby);
 				}
@@ -333,10 +341,10 @@ void Client::sendClientInfoToServer()
 	}
 	else
 	{
-		clientInfo.position = float3(0,0,0);
-		clientInfo.rotation = float3(0,0,0);
+		clientInfo.position = float3(0, 0, 0);
+		clientInfo.rotation = float3(0, 0, 0);
 	}
-	
+
 	sf::Packet packet;
 	packet << clientInfo;
 	m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
@@ -463,7 +471,7 @@ void Client::imguiProperties()
 		}
 	}
 	ImGui::End();
-	
+
 	if (ImGui::Begin("Game Time"))
 	{
 		ImGui::Text("Time: %f", gameTimeLimit);
@@ -505,7 +513,7 @@ void Client::clearCSM()
 	m_csm.bombThrown = false;
 	m_csm.playerDamage.clear();
 	m_explosionsToSend.clear();
-	m_csm.scoreChange = 0;	
+	m_csm.scoreChange = 0;
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -776,6 +784,11 @@ std::vector<ExplosionData>* Client::getExplosionPositions()
 std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
+}
+
+std::vector<ReadySet>* Client::getReadySet()
+{
+	return &m_readySet;
 }
 
 int Client::getId() const
