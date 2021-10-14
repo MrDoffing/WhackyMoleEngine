@@ -44,6 +44,12 @@ void Player::addScore(int score)
 	m_score += score;
 }
 
+void Player::clear()
+{
+	m_score = 0;
+	m_health = 100;
+}
+
 void Player::setSocket(std::shared_ptr<sf::TcpSocket> s)
 {
 	m_socket = s;

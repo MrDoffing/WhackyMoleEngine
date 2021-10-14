@@ -48,6 +48,8 @@ public:
 	void takeDamage(int dmg);
 	void addScore(int score);
 
+	void clear();
+
 	//Get-Set functions
 	void setSocket(std::shared_ptr<sf::TcpSocket> socket);
 	void setName(std::string name);

@@ -7,8 +7,10 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
 	m_game = std::make_shared<Game>(m_lobbyPlayers);
+
+	//Call these functions somewhere else in the future
 	m_game->setWinCondition(500);
-	m_game->setTimeLimit(20);
+	m_game->setTimeLimit(60);
 	m_game->startGame();
 
 	//Lobby info

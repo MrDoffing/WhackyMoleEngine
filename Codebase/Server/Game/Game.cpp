@@ -18,6 +18,11 @@ void Game::startGame()
 	m_active = true;
 	m_timeLimit = m_endCondition.timeLimit;
 	m_timer.reset();
+
+	for (int i = 0; i < m_players->size(); i++)
+	{
+		m_players->at(i)->clear();
+	}
 }
 
 void Game::update()
