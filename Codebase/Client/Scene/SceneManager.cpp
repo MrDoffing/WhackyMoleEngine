@@ -232,7 +232,7 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	//Swing pixaxe
-	if (Controls::controlPressed(Controls::DIG))
+	if (Controls::controlDown(Controls::DIG))
 	{
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
