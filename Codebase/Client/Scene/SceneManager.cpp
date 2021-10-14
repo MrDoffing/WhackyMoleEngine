@@ -176,15 +176,18 @@ void SceneManager::updateEnemies(double dt)
 			if (m_scene.m_enemyDummies.at(j).getID() == enemies->at(i).id)
 			{
 				enemyExists = true;
+				
+				
 				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
+				m_scene.m_enemyDummies.at(j).update(dt);
 			}
 		}
 
 		if (!enemyExists)
 		{
-			EnemyPlayer newEnemy;
-			newEnemy.setId(enemies->at(i).id);
+			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
+			newEnemy.initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
 			m_scene.m_enemyDummies.push_back(newEnemy);
 		}
 	}
@@ -240,6 +243,8 @@ void SceneManager::update(double dt)
 	Profiler::start("Update physics");
 	m_scene.m_physics.update(dt);
 	Profiler::stop();
+
+	
 
 	//Swing pixaxe
 	if (Controls::controlDown(Controls::DIG))
@@ -320,7 +325,6 @@ void SceneManager::update(double dt)
 void SceneManager::draw()
 {
 	m_scene.m_physics.draw();
-
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
@@ -330,6 +334,11 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_dynamites.size(); i++)
 	{
 		m_scene.m_dynamites[i]->draw();
+	}
+
+	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
+	{
+		m_scene.m_enemyDummies.at(i).draw();
 	}
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
