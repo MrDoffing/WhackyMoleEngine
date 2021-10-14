@@ -477,7 +477,7 @@ void Client::dealDamageToPlayer(int id, int dmg)
 		DamageEvent de;
 		de.playerId = id;
 		de.dmg = dmg;
-		playerDamage.push_back(de);
+		m_playerDamage.push_back(de);
 	}
 }
 
