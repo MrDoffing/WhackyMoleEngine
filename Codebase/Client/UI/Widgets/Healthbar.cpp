@@ -70,9 +70,10 @@ Healthbar::Healthbar(GridPosition position, float currentHealth, float maxHealth
 	this->m_emptyBarColor.m_opacity = 1.0f;
 }
 
-void Healthbar::setCurrentHealth(float currentHealth)
+void Healthbar::setCurrentHealth(float currentHealth, float maxHealth)
 {
 	this->m_currentHealth = currentHealth;
+	this->m_maxHealth = maxHealth;
 	this->updateHealth();
 }
 

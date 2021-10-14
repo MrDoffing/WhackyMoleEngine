@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Events.h"
 #include "PlayerClient.h"
 #include "Graphics.h"
 
@@ -7,10 +8,29 @@ void PlayerClient::_draw(const float4x4& matrix)
 	m_pickaxe.draw();
 }
 
+// Whenever player health gets changed we have to send out that information 
+void PlayerClient::sendHealthToHUD()
+{
+	DelegatePlayerHealthEvent event;
+	event.currentHealth = m_currentHealth;
+	event.maxHealth = m_maxHealth;
+	event.dispatch();
+}
+
+// Whenever player minerals gets changed we have to send out that information 
+void PlayerClient::sendMineralsToHUD()
+{
+	DelegatePlayerInventoryEvent event;
+	event.mineralAmount = m_minerals;
+	event.dispatch();
+}
+
 PlayerClient::PlayerClient()
 {
 	m_onGround = false;
-	m_health = 0;
+	m_alive = true;
+	m_maxHealth = 100.0f;
+	m_currentHealth = 100.0f;
 	m_minerals = 0;
 	m_characterController = nullptr;
 
@@ -33,9 +53,14 @@ std::string PlayerClient::getName()
 	return m_name;
 }
 
-float PlayerClient::getHealth()
+float PlayerClient::getCurrentHealth() const
 {
-	return m_health;
+	return m_currentHealth;
+}
+
+float PlayerClient::getMaxHealth() const
+{
+	return m_maxHealth;
 }
 
 int PlayerClient::getId()
@@ -53,29 +78,68 @@ bool PlayerClient::isOnGround()
 	return m_onGround;
 }
 
+bool PlayerClient::isAlive()
+{
+	return m_alive;
+}
+
+void PlayerClient::respawn()
+{
+	m_currentHealth = m_maxHealth;
+	m_minerals = 0;
+	m_alive = true;
+
+	sendHealthToHUD();
+	sendMineralsToHUD();
+}
+
+void PlayerClient::takeDamage(float damage)
+{
+	m_currentHealth = m_currentHealth - damage;
+	if (m_currentHealth < 0.0f)
+	{
+		m_currentHealth = 0.0f;
+		m_alive = false;
+
+		// For now we respawn the player immediately,
+		// this can be changed later by checking if isAlive() and then respawn.
+		respawn();
+	}
+	sendHealthToHUD();
+}
+
 void PlayerClient::setName(std::string name)
 {
 	m_name = name;
 }
 
-void PlayerClient::setHealth(float health)
+void PlayerClient::setHealth(float maxHealth)
 {
-	m_health = health;
+	m_maxHealth = maxHealth;
+	sendHealthToHUD();
 }
 
 void PlayerClient::addHealth(float health)
 {
-	m_health += health;
+	m_currentHealth += health;
+	if (m_currentHealth > m_maxHealth)
+	{
+		m_currentHealth = m_maxHealth;
+	}
+
+	sendHealthToHUD();
 }
 
 void PlayerClient::setMinerals(int nrOfMinerals)
 {
 	m_minerals = nrOfMinerals;
+	sendMineralsToHUD();
 }
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	m_minerals += nrOfMinerals;
+	m_minerals = m_minerals + nrOfMinerals;
+	sendMineralsToHUD();
 }
 
 void PlayerClient::setId()

@@ -31,6 +31,8 @@ private:
 	double m_pingTime = 0.0;
 	double m_bombTimer = 0.0;
 
+	bool m_gameOver = false;
+
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
 	uint32_t m_seed = NULL; //Lobby seed for random generation
@@ -103,7 +105,6 @@ private:
 
 	ClientToServerMessage m_csm;
 
-
 	std::vector<Enemy> m_enemies;
 	std::vector<ExplosionData> m_explosions;
 	std::vector<ExplosionData> m_explosionsToSend;
@@ -111,6 +112,9 @@ private:
 	std::vector<DamageEvent> m_playerDamage;
 
 	float3 m_playerColor;
+	int m_playerHealth = -1;
+	int m_playerScore = -1;
+	float m_gameTimeRemaining = -1;
 
 public:
 	//Public stuff
@@ -145,4 +149,7 @@ public:
 	std::vector<BombMovement>* getBombPositions();
 	int getId() const;
 	std::string getName() const;
+	int GetMyHealth() const;
+	int GetMyScore() const;
+	float GetGameTimeRemaining() const;
 };

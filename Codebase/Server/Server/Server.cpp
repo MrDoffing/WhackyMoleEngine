@@ -1,6 +1,41 @@
 #include "pch.h"
 #include "Server.h"
 
+Server::Server()
+{
+	m_alive = true;
+
+	sf::Socket::Status listeningStatus = m_listenSocket.listen(SERVER_PORT);
+	if (listeningStatus != sf::Socket::Done)
+	{
+		std::cout << "error listening: " << listeningStatus << std::endl;
+		m_alive = false;
+	}
+	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
+
+	m_udpSocket = std::make_shared<sf::UdpSocket>();
+	m_udpSocket->setBlocking(true);
+	m_udpSocket->bind(SERVER_PORT);
+
+	m_udpSelector.add(*m_udpSocket);
+
+	createLobby();
+}
+
+Server::~Server()
+{
+	m_alive = false;
+
+	ThreadPool::getInstance()->WaitForAll();
+	m_udpThread->join();
+	delete(m_udpThread);
+	while (m_clients.size() > 0)
+	{
+		removeClient(m_clients.at(0).clientId);
+	}
+	m_listenSocket.close();
+}
+
 void Server::handlePackage(ClientToServerMessage csm)
 {
 	std::string tempStr;
@@ -148,13 +183,6 @@ void Server::joinLobby(Client client, int lobbyId)
 			//Inform client of the transfer
 			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->getSeed());
 			sendString(iLobbyStr, client.clientId);
-
-			//Remove client from server's lists, No we are keeping the client for the server as well! Thats why its a shared pointer silly!
-			/*if (!removeClient(client.clientId))
-			{
-				std::cout << "Error removing client: " << client.clientId << std::endl;
-			}*/
-
 			break;
 		}
 	}
@@ -247,48 +275,6 @@ std::string Server::getLobbyInfoString()
 		lobbyInfo.append("Players " + std::to_string(m_lobbys.at(i)->getNrOfPlayers()) + '\n');
 	}
 	return lobbyInfo;
-}
-
-Server::Server()
-{
-	m_alive = true;
-
-	sf::Socket::Status listeningStatus = m_listenSocket.listen(SERVER_PORT);
-	if (listeningStatus != sf::Socket::Done)
-	{
-		std::cout << "error listening: " << listeningStatus << std::endl;
-		m_alive = false;
-	}
-	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
-
-	m_udpSocket = std::make_shared<sf::UdpSocket>();
-	m_udpSocket->setBlocking(true);
-	m_udpSocket->bind(SERVER_PORT);
-
-	m_udpSelector.add(*m_udpSocket);
-
-	//receiverThread = std::thread(&Server::receiveMessages, this);
-
-	createLobby();
-}
-
-Server::~Server()
-{
-	m_alive = false;
-
-	//Send packet to self to kill thread
-	//sf::Packet endPacket;
-	//sf::IpAddress ip;
-	//m_udpSocket->send(endPacket, ip.getLocalAddress(), SERVER_PORT);
-
-	ThreadPool::getInstance()->WaitForAll();
-	m_udpThread->join();
-	delete(m_udpThread);
-	while (m_clients.size() > 0)
-	{
-		removeClient(m_clients.at(0).clientId);
-	}
-	m_listenSocket.close();
 }
 
 void Server::run()

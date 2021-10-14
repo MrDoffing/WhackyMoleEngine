@@ -242,6 +242,11 @@ void SceneManager::updateBombs(double dt)
 			expLight.m_expLight.setRadius(5.f);
 			m_scene.m_explodingLights.push_back(expLight);
 
+			// TODO: check if player was within the explosion
+			// TODO: if yes, calculate distance to explosion and add that to player health
+			m_scene.m_player.takeDamage(5.0f);
+			m_scene.m_player.addMinerals(3);
+
 			if ((*it)->getOwner() == Client::getInstance()->getId())
 			{
 				m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
