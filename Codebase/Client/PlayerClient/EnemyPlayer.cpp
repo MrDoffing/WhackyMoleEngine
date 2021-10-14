@@ -4,7 +4,7 @@
 
 EnemyPlayer::EnemyPlayer()
 {
-	m_modelName = "Sphere.fbx";
+	m_modelName = "Player.fbx";
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -37,7 +37,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		this->getPosition(),
 		this->getRotation(),
 		this->getScale(),
-		float3(0.f,0.f,0.f));
+		float3(1.f,1.f,1.f));
 }
 
 void EnemyPlayer::initActor(physx::PxPhysics* physics, physx::PxScene* scene)
