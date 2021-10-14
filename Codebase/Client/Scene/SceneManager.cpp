@@ -186,6 +186,10 @@ void SceneManager::update(double dt)
 	m_scene.m_physics.update(dt);
 	Profiler::stop();
 
+	if (!m_scene.m_player.isAlive()) {
+		m_scene.m_player.respawn();
+	}
+
 	Explosion explosion;
 	auto it = m_scene.m_dynamites.begin();
 	while(it != m_scene.m_dynamites.end())
@@ -193,11 +197,16 @@ void SceneManager::update(double dt)
 		(*it)->update(dt);
 		if ((*it)->haveExploded(explosion))
 		{
-			// TODO: check if player was within the explosion
-			// TODO: if yes, calculate distance to explosion and add that to player health
-			m_scene.m_player.takeDamage(5.0f);
 			m_scene.m_player.addMinerals(3);
-			
+
+			// If player is within explosition raditus
+			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
+			if (bombDistance <= explosion.blastRadius)
+			{
+				// Player takes damage based on how close they where to the bomb
+				float damage = explosion.blastRadius - bombDistance;
+				m_scene.m_player.takeDamage(damage * 50.0f);
+			}
 
 			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
 			it = m_scene.m_dynamites.erase(it);

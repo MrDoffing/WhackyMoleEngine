@@ -24,7 +24,7 @@ PlayerClient::PlayerClient()
 	m_onGround = false;
 	m_alive = true;
 	m_maxHealth = 100.0f;
-	m_currentHealth = 100.0f;
+	m_currentHealth = m_maxHealth;
 	m_minerals = 0;
 	m_characterController = nullptr;
 }
@@ -67,10 +67,11 @@ bool PlayerClient::isAlive()
 	return m_alive;
 }
 
-void PlayerClient::respawn()
+void PlayerClient::respawn(float3 position)
 {
 	m_currentHealth = m_maxHealth;
 	m_minerals = 0;
+	setPosition(position);
 	m_alive = true;
 
 	sendHealthToHUD();

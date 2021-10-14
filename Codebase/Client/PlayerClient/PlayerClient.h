@@ -29,7 +29,7 @@ public:
 	bool isOnGround();
 	bool isAlive();
 
-	void respawn();
+	void respawn(float3 position);
 
 	void setName(std::string name);
 	void setHealth(float maxHealth);
