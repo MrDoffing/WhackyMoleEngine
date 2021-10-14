@@ -1,6 +1,26 @@
 #include "pch.h"
 #include "Player.h"
 
+Player::Player()
+{
+	m_clientId = 0;
+	m_name = "NO NAME";
+	m_ready = false;
+}
+
+Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+{
+	m_socket = socket;
+	m_name = name;
+	m_clientId = id;
+	m_ready = false;
+}
+
+Player::~Player()
+{
+
+}
+
 sf::Packet Player::recieveMessage()
 {
 	sf::Packet packet;
@@ -22,26 +42,6 @@ void Player::takeDamage(int dmg)
 void Player::addScore(int score)
 {
 	m_score += score;
-}
-
-Player::Player()
-{
-	m_clientId = 0;
-	m_name = "NO NAME";
-	m_ready = false;
-}
-
-Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
-{
-	m_socket = socket;
-	m_name = name;
-	m_clientId = id;
-	m_ready = false;
-}
-
-Player::~Player()
-{
-
 }
 
 void Player::setSocket(std::shared_ptr<sf::TcpSocket> s)

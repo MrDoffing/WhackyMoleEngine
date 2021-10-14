@@ -6,6 +6,41 @@
 
 Client Client::m_this;
 
+Client::Client()
+{
+	m_clientId = NULL;
+	m_name = readNameFromFile();
+	m_connected = false;
+	m_runThread = false;
+	m_chatText.clear();
+	m_chatText.append("Client initialised\n");
+	m_nextTick = m_timer.getTimePassed();
+
+	m_ticktime = 1.0 / CLIENT_TICK_RATE;
+
+	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
+	m_playerColor = float3(1, 0, 0);
+}
+
+Client::~Client()
+{
+	m_runThread = false;
+	m_runUdpThread = false;
+
+	m_socket.disconnect();
+	m_connected = false;
+	if (m_receivePacketThread != nullptr)
+	{
+		m_receivePacketThread->join();
+		delete m_receivePacketThread;
+	}
+	if (m_udpReceiverThread != nullptr)
+	{
+		m_udpReceiverThread->join();
+		delete m_udpReceiverThread;
+	}
+}
+
 Client* Client::getInstance()
 {
 	return &m_this;
@@ -588,41 +623,6 @@ void Client::saveNameToFile(std::string name)
 		file << "name=" << name << "\n";
 	}
 	file.close();
-}
-
-Client::Client()
-{
-	m_clientId = NULL;
-	m_name = readNameFromFile();
-	m_connected = false;
-	m_runThread = false;
-	m_chatText.clear();
-	m_chatText.append("Client initialised\n");
-	m_nextTick = m_timer.getTimePassed();
-
-	m_ticktime = 1.0 / CLIENT_TICK_RATE;
-
-	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
-	m_playerColor = float3(1, 0, 0);
-}
-
-Client::~Client()
-{
-	m_runThread = false;
-	m_runUdpThread = false;
-
-	m_socket.disconnect();
-	m_connected = false;
-	if (m_receivePacketThread != nullptr)
-	{
-		m_receivePacketThread->join();
-		delete m_receivePacketThread;
-	}
-	if (m_udpReceiverThread != nullptr)
-	{
-		m_udpReceiverThread->join();
-		delete m_udpReceiverThread;
-	}
 }
 
 void Client::update()

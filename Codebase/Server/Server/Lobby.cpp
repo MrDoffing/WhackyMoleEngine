@@ -2,6 +2,29 @@
 #include "Lobby.h"
 #include "Server.h"
 
+Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
+{
+	//Players and game
+	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
+	m_game = std::make_shared<Game>(m_lobbyPlayers);
+	m_game->startGame();
+
+	//Lobby info
+	m_lobbyName = name;
+	m_id = id;
+
+	m_udpSocket = udpSocket;
+
+	//Timer
+	m_nextTick = m_timer.getTimePassed();
+	m_ticktime = 1.0 / SERVER_TICK_RATE;
+}
+
+Lobby::~Lobby()
+{
+
+}
+
 void Lobby::handlePackages()
 {
 	size_t nrOfPackages = m_csms.size(); //Because we dont want to dynamically increase the length of the loop when new packages come in
@@ -12,9 +35,6 @@ void Lobby::handlePackages()
 		//Get a package
 		if (&m_csms.front() == nullptr)
 		{
-			//Temp fix for crash with dequeue sometimes containing nullptr.
-			//There are no known reproduction steps for this crash -> Hard to find the problem. -> This should at least keep it from crashing.
-			//OBS! Potential loss of important packages in dequeue!!! (really small chance tho)
 			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue. Size of dequeue: " << m_csms.size() << std::endl;
 			m_csms.clear();
 			break;
@@ -194,29 +214,6 @@ void Lobby::sendSnapShot()
 			bombQueue.clear();
 		}
 	}
-}
-
-Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
-{
-	//Players and game
-	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
-	m_game = std::make_shared<Game>(m_lobbyPlayers);
-	m_game->startGame();
-
-	//Lobby info
-	m_lobbyName = name;
-	m_id = id;
-
-	m_udpSocket = udpSocket;
-
-	//Timer
-	m_nextTick = m_timer.getTimePassed();
-	m_ticktime = 1.0 / SERVER_TICK_RATE;
-}
-
-Lobby::~Lobby()
-{
-
 }
 
 bool Lobby::initializeGame()
