@@ -85,10 +85,6 @@ void PlayerClient::takeDamage(float damage)
 	{
 		m_currentHealth = 0.0f;
 		m_alive = false;
-
-		// For now we respawn the player immediately,
-		// this can be changed later by checking if isAlive() and then respawn.
-		respawn();
 	}
 	sendHealthToHUD();
 }

@@ -187,7 +187,8 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	if (!m_scene.m_player.isAlive()) {
-		m_scene.m_player.respawn();
+		// How and where should a player spawn/respawn?
+		m_scene.m_player.respawn(float3(0, 1, 0));
 	}
 
 	Explosion explosion;
