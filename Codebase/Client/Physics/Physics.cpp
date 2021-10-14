@@ -119,23 +119,25 @@ void Physics::initiatePhysX()
 
 }
 
-physx::PxController* Physics::createCharacterController(float3 pos)
+physx::PxController* Physics::createCharacterController(float3 pos, PlayerClient* ptr)
 {
 	physx::PxCapsuleControllerDesc desc;
 	// fill desc here
 	desc.height = 0.3f;
 	desc.radius = 0.1f;
 
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
+	//physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.0f, 0.0f, 0.0f);
 	desc.material = tempMat;
 	desc.slopeLimit = 0.8f;
 	desc.position = physx::PxExtendedVec3(pos.x, pos.y, pos.z);
 	desc.stepOffset = 0.f;
 	desc.contactOffset = 0.01f;
-	desc.reportCallback = this;
-	desc.behaviorCallback = this;
+	desc.reportCallback = ptr;
+	desc.behaviorCallback = ptr;
 	desc.density = 10.f;
 	desc.nonWalkableMode = physx::PxControllerNonWalkableMode::Enum::ePREVENT_CLIMBING_AND_FORCE_SLIDING;
+	//desc.nonWalkableMode = physx::PxControllerNonWalkableMode::Enum::ePREVENT_CLIMBING;
 
 	if (desc.isValid() != true)
 	{
@@ -151,36 +153,6 @@ const physx::PxControllerFilters Physics::getControllerFilter() const
 {
 	return physx::PxControllerFilters(m_filterData, m_filterCallback, m_CCTFilterCallback);
 }
-
-
-void Physics::onShapeHit(const physx::PxControllerShapeHit& hit)
-{
-}
-
-void Physics::onControllerHit(const physx::PxControllersHit& hit)
-{
-}
-
-void Physics::onObstacleHit(const physx::PxControllerObstacleHit& hit)
-{
-}
-
-physx::PxControllerBehaviorFlags Physics::getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor)
-{
-	return physx::PxControllerBehaviorFlags();
-}
-
-physx::PxControllerBehaviorFlags Physics::getBehaviorFlags(const physx::PxController& controller)
-{
-	return physx::PxControllerBehaviorFlags();
-}
-
-physx::PxControllerBehaviorFlags Physics::getBehaviorFlags(const physx::PxObstacle& obstacle)
-{
-	return physx::PxControllerBehaviorFlags();
-}
-
-
 
 void Physics::addDynamicActor(float3 position)
 {

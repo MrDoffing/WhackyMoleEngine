@@ -30,7 +30,7 @@ Scene::Scene()
 	m_obj.setScale(2.f);
 	m_obj.load("crystal1.fbx");
 
-	m_player.setCharacterController(m_physics.createCharacterController());
+	m_player.setCharacterController(m_physics.createCharacterController(float3(), &m_player));
 	m_player.setPosition(float3(0, 1, 0));
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");

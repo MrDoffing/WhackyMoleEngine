@@ -27,6 +27,8 @@ public:
 	DrawableMesh m_hook;
 	float m_hookFactor = 0;
 	float m_hookMaxDistance = 5;
+	float m_hookMaxVelocity = 7;
+	float m_hookRopeMinLength = 0.5f;
 	bool m_hookGrab = false;
 	enum HookState {
 		Hook_Inactive = 0,

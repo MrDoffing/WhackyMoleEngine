@@ -10,74 +10,40 @@ void SceneManager::update(double dt)
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
-		// Movement
-		float3 movement = float3(
-			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
-			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-		float3 playerMovement = float3(
-			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-			float(io->keyDown(DirectX::Keyboard::Space)),
-			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
-		float3 forward = camera.getForward();
-		forward.y = 0;
-		forward.Normalize();
-		float3 right = camera.getRight();
-		const float playerMovementSpeed = 3.f;
-
-		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
-			right * playerMovement.x * playerMovementSpeed;
-
-
-		static bool cameraMode = true;
 		if (IO::keyPressed(DirectX::Keyboard::G))
-			cameraMode = !cameraMode;
+			m_cameraMode = !m_cameraMode;
 
-		if (cameraMode)
+		if (m_cameraMode == 1)
 		{
-			// for jumping
-			static float verticalVector = 0;
-			if (playerMovement.y && m_scene.m_player.isOnGround())
-			{
-				verticalVector = 4.f;
-			}
-			else if (m_scene.m_player.isOnGround())
-			{
-				verticalVector = 0.f;
-			}
-			else
-			{
-				float gravity = 9.82f;
-				verticalVector -= gravity * (float)dt;
-			}
-			displacement.y = verticalVector;
+			float3 forward = camera.getForward();
+			forward.y = 0;
+			forward.Normalize();
+			float3 right = camera.getRight();
 
-			// all movement
-			m_scene.m_player.move(displacement * (float)dt, (float)dt);
-			camera.setPosition(m_scene.m_player.getPosition());
-		}
-		else
-		{
+			// Movement
+			float3 movement = float3(
+				float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+
 			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 
+			// Rotation (delta time should not be applied here)
+			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+			float3 rotation = camera.getRotation();
+			rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
+			rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
+			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+			camera.setRotation(rotation);
+
 			//Player movment - Player model moves after camera atm
-			float3 camPos = camera.getPosition();
-			m_scene.m_player.setPosition(float3(camPos));
+			m_scene.m_player.setPosition(camera.getPosition());
 		}
-
-
-		// Rotation (delta time should not be applied here)
-		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-		float3 rotation = camera.getRotation();
-		rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
-		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
-		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-		camera.setRotation(rotation);
-		//Rotate player with the camera
-		//m_scene.m_player.setRotation(rotation);
+		else
+			m_scene.m_player.update(dt);
 
 		// Create dynamite
 		if (IO::mousePressed(IO::MouseButton::RIGHT))
@@ -274,7 +240,28 @@ void SceneManager::update(double dt)
 			}
 			else {
 				// throw player
-				// ... ?
+				/*float3 force = m_scene.m_hookDest - camera.getPosition();
+				force.Normalize();
+				force *= 30;
+				m_scene.m_player.applyForce(force * dt);*/
+
+				//float3 force = m_scene.m_hookDest - camera.getPosition();
+				//force.Normalize();
+				//force *= 4;
+				//m_scene.m_player.setForce(force);
+
+				float3 hookDesiredVelocity = m_scene.m_hookDest - camera.getPosition();
+				float hookLength = hookDesiredVelocity.Length();
+				hookDesiredVelocity.Normalize();
+				hookDesiredVelocity *= m_scene.m_hookMaxVelocity;
+				float3 playerVelocity = m_scene.m_player.getVelocity();
+				float3 velDiff = hookDesiredVelocity - playerVelocity;
+				//playerVelocity += velDiff * (1 - pow(0.5f, dt));
+				float sd = 1.f;
+				if (hookLength > m_scene.m_hookRopeMinLength + sd)
+					m_scene.m_player.applyForce(velDiff * (1 - pow(0.0001f, dt)));
+				else if (hookLength > m_scene.m_hookRopeMinLength)
+					m_scene.m_player.applyForce(((hookLength - m_scene.m_hookRopeMinLength) / sd) * velDiff * (1 - pow(0.0001f, dt)));
 
 				// movement
 				float3 hookEnd = Lerp<float3>(m_scene.m_hookStart, m_scene.m_hookDest, m_scene.m_hookFactor);

@@ -1,9 +1,9 @@
 #pragma once
 #include "DrawableMesh.h"
 #include "PvdConnector.h"
+#include "PlayerClient.h"
 
-class Physics: 
-	public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback		// needed for character controller
+class Physics
 {
 private:
 	//PhysX bas test
@@ -46,17 +46,6 @@ public:
 	void addStaticActor(float4 plane);
 	physx::PxRigidDynamic* generateTriangleMeshCollider(const std::vector<float3> &vertexData, float3 position, float3 scale);
 
-	physx::PxController* createCharacterController(float3 pos = float3(0,0,0));
+	physx::PxController* createCharacterController(float3 pos, PlayerClient* ptr);
 	const physx::PxControllerFilters getControllerFilter() const; 
-
-	// implements PxUserControllerHitReport
-	virtual void onShapeHit(const physx::PxControllerShapeHit& hit);
-	virtual void onControllerHit(const physx::PxControllersHit& hit);
-
-	virtual void onObstacleHit(const physx::PxControllerObstacleHit& hit);
-
-	// Implements PxControllerBehaviorCallback
-	virtual physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor);
-	virtual physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller);
-	virtual physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle);
 };
