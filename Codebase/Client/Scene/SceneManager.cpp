@@ -178,7 +178,6 @@ void SceneManager::updateEnemies(double dt)
 				enemyExists = true;
 				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
-
 			}
 		}
 
@@ -333,6 +332,13 @@ void SceneManager::draw()
 	}
 
 	m_scene.m_slicer.m_object.draw();
+
+	Graphics::getInstance()->debugDraw_model(
+		"cube.fbx",
+		float3(8.0f, -15.0f, 8.0f),
+		float3(0.0f),
+		float3(30.0f),
+		float3(0.5f, 0.2f, 0.7f));
 }
 
 void SceneManager::load(std::string sceneName)
