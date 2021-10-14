@@ -47,8 +47,14 @@ Scene::Scene()
 	//	EnemyPlayer temp;
 	//	Enemy e = networkEnemies.at(i);
 	//	temp.setData(e.id, e.pos, e.rot, e.dir, e.color);
-	//	m_enemyDummies.push_back(*temp);
+	//	m_enemyDummies.push_back(temp);
 	//}
+
+	//Temp enemey
+	EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
+	temp.initActor(m_physics.getPhysics(), m_physics.getScene());
+	//temp.setData(15, float3(0.f, 5.0f, 0.f), float3(0.5f, 0.5f, 0.5f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
+	m_enemyDummies.push_back(temp);
 
 	int size = 130;
 	float scale = 20.f; 

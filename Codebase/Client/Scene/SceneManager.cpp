@@ -170,8 +170,6 @@ void SceneManager::update(double dt)
 
 	m_scene.m_player.update(dt);
 	
-
-
 	if (IO::keyPressed(DirectX::Keyboard::T))
 	{
 		int nrOfPlayers = 8;
@@ -199,6 +197,8 @@ void SceneManager::update(double dt)
 	Profiler::start("Update physics");
 	m_scene.m_physics.update(dt);
 	Profiler::stop();
+
+	m_scene.m_enemyDummies.at(0).update(dt);
 
 	//Swing pixaxe
 	if (IO::keyPressed(DirectX::Keyboard::X))
@@ -279,7 +279,6 @@ void SceneManager::update(double dt)
 void SceneManager::draw()
 {
 	m_scene.m_physics.draw();
-
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
@@ -289,6 +288,11 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_dynamites.size(); i++)
 	{
 		m_scene.m_dynamites[i]->draw();
+	}
+
+	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
+	{
+		m_scene.m_enemyDummies.at(i).draw();
 	}
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)

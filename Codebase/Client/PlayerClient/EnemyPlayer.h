@@ -6,13 +6,14 @@ class EnemyPlayer : public GameObject
 private:
 	std::string m_modelName;
 	int m_id;
-
+	float3 m_dir;
 	float3 m_color;
+	float m_scale;
 	physx::PxRigidDynamic* m_actor;
 	void _draw(const float4x4& matrix)override;
 
 public: 
-	EnemyPlayer();
+	EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color);
 	~EnemyPlayer();
 
 	void setId(int id );
