@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SceneManager.h"
 #include "Graphics.h"
+#include "Controls.h"
 
 #include "Client.h"
 
@@ -160,6 +161,35 @@ void SceneManager::cheeseSlicer()
 		m_scene.m_slicer.m_interValue = 0;
 }
 
+void SceneManager::updateEnemies(double dt)
+{
+	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
+
+	bool enemyExists = false;
+	for (int i = 0; i < enemies->size(); i++)
+	{
+		enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
+
+		enemyExists = false;
+		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+		{
+			if (m_scene.m_enemyDummies.at(j).getID() == enemies->at(i).id)
+			{
+				enemyExists = true;
+				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
+				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
+			}
+		}
+
+		if (!enemyExists)
+		{
+			EnemyPlayer newEnemy;
+			newEnemy.setId(enemies->at(i).id);
+			m_scene.m_enemyDummies.push_back(newEnemy);
+		}
+	}
+}
+
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
@@ -169,7 +199,20 @@ void SceneManager::update(double dt)
 
 
 	m_scene.m_player.update(dt);
+	updateEnemies(dt);
 	
+
+	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
+	{
+		int nrOfPlayers = 8;
+		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
+
+		m_synchedCaveCreated = true;
+	}
 	if (IO::keyPressed(DirectX::Keyboard::T))
 	{
 		int nrOfPlayers = 8;
@@ -201,7 +244,7 @@ void SceneManager::update(double dt)
 	m_scene.m_enemyDummies.at(0).update(dt);
 
 	//Swing pixaxe
-	if (IO::keyPressed(DirectX::Keyboard::X))
+	if (Controls::controlDown(Controls::DIG))
 	{
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -299,8 +342,19 @@ void SceneManager::draw()
 	{
 		m_scene.m_lights[i].draw();
 	}
+	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
+	{
+		m_scene.m_enemyDummies[i].draw();
+	}
 
 	m_scene.m_slicer.m_object.draw();
+
+	Graphics::getInstance()->debugDraw_model(
+		"cube.fbx",
+		float3(8.0f, -15.0f, 8.0f),
+		float3(0.0f),
+		float3(30.0f),
+		float3(0.5f, 0.2f, 0.7f));
 }
 
 void SceneManager::load(std::string sceneName)

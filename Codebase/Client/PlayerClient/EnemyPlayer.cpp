@@ -14,6 +14,13 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 }
 
+EnemyPlayer::EnemyPlayer()
+{
+	m_modelName = "Sphere.fbx"; 
+	m_color = float3(0.f,0.f,0.f);
+	m_scale = 0.5f;
+}
+
 EnemyPlayer::~EnemyPlayer()
 {
 	//m_actor->release();

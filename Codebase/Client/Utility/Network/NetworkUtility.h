@@ -3,7 +3,7 @@
 //Albin - 79.138.39.73
 //Filip - 192.168.0.14 
 //Simon - 192.168.2.221 or 192.168.2.253
-#define SERVER_IP "79.138.39.73"
+#define SERVER_IP "192.168.2.253"
 #define SERVER_PORT 25565
 
 // ----------  Structs ----------------------

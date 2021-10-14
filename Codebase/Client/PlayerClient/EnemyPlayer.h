@@ -14,6 +14,7 @@ private:
 
 public: 
 	EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color);
+	EnemyPlayer();
 	~EnemyPlayer();
 
 	void setId(int id );

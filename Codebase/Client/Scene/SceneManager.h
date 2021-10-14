@@ -16,8 +16,12 @@ private:
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
 
+	bool m_synchedCaveCreated = false;
+
 	void gameModeUpdate(IO* io, float dt);
 	void cheeseSlicer();
+
+	void updateEnemies(double dt);
 
 public:
 
