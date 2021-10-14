@@ -65,7 +65,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 			//Player movment - Player model moves after camera atm
 			float3 camPos = camera.getPosition();
-			m_scene.m_player.setPosition(float3(camPos));	
+			m_scene.m_player.setPosition(float3(camPos));
 		}
 
 
@@ -82,21 +82,23 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 
 		// Create dynamite
-		if (IO::mousePressed(IO::MouseButton::RIGHT))
+		if (Controls::controlPressed(Controls::THROW))
 		{
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			m_scene.m_heldDynamite->setColor(m_scene.m_player.getColor());
+			m_scene.m_heldDynamite->setOwner(m_scene.m_player.getId());
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
 		}
 		// Cook dynamite
-		else if (m_scene.m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
+		else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
 		{
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 		}
 		// Throw dynamite
-		if (IO::mouseReleased(IO::MouseButton::RIGHT))
+		if (Controls::controlReleased(Controls::THROW))
 		{
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
@@ -106,14 +108,14 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_scene.m_heldDynamite->igniteFuse(3.0);
 			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
 
-
 			m_scene.m_heldDynamite = nullptr;
+
+			BombMovement bomb;
+			bomb.positions = dynamitePos;
+			bomb.directions = forwardVec;
+
+			Client::getInstance()->addBomb(bomb);
 		}
-		// Cancel throw
-		//else if (IO::mousePressed(IO::MouseButton::LEFT)) 
-		//{
-		//	m_scene.m_heldDynamite = nullptr;
-		//}
 
 
 		// Death laser
@@ -130,28 +132,28 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			}
 		}*/
 		// Heat ray
-		if (IO::mouseDown(IO::MouseButton::LEFT))
-		{
-			float3 laserDir = camera.getForward();
-			laserDir.Normalize();
-			float3 laserPos = camera.getPosition();
-			float radius = 0.4f;
-			double b = 0.99;
+		//if (IO::mouseDown(IO::MouseButton::LEFT))
+		//{
+		//	float3 laserDir = camera.getForward();
+		//	laserDir.Normalize();
+		//	float3 laserPos = camera.getPosition();
+		//	float radius = 0.4f;
+		//	double b = 0.99;
 
-			const float meltCoolDown = 0.005f;
-			static float meltCoolDownTimer = 0;
-			meltCoolDownTimer -= (float)dt;
-			if (meltCoolDownTimer < 0)
-			{
-				meltCoolDownTimer += meltCoolDown;
-				for (double i = 0; i < 15; i++)
-				{
-					m_scene.m_mc.damageSphere(laserPos, radius, (char)2);
-					//m_scene.m_mc.damageSphere(laserPos, radius, (char)(dt * (30.0 + 80.0 / ((i - b) * (i - b)))));
-					laserPos += laserDir * 0.05f;
-				}
-			}
-		}
+		//	const float meltCoolDown = 0.005f;
+		//	static float meltCoolDownTimer = 0;
+		//	meltCoolDownTimer -= (float)dt;
+		//	if (meltCoolDownTimer < 0)
+		//	{
+		//		meltCoolDownTimer += meltCoolDown;
+		//		for (double i = 0; i < 15; i++)
+		//		{
+		//			m_scene.m_mc.damageSphere(laserPos, radius, (char)2);
+		//			//m_scene.m_mc.damageSphere(laserPos, radius, (char)(dt * (30.0 + 80.0 / ((i - b) * (i - b)))));
+		//			laserPos += laserDir * 0.05f;
+		//		}
+		//	}
+		//}
 	}
 }
 
@@ -176,19 +178,127 @@ void SceneManager::updateEnemies(double dt)
 			if (m_scene.m_enemyDummies.at(j).getID() == enemies->at(i).id)
 			{
 				enemyExists = true;
-				
-				
+
 				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j).update(dt);
 			}
 		}
 
-		if (!enemyExists)
+		if (!enemyExists && enemies->at(i).id != m_scene.m_player.getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
 			newEnemy.initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
 			m_scene.m_enemyDummies.push_back(newEnemy);
+		}
+	}
+}
+
+void SceneManager::updateBombs(double dt)
+{
+	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
+	int k = 0;
+
+	while (bombs->size() > 0)
+	{
+		if (bombs->at(bombs->size() - 1).bombId != Client::getInstance()->getId())
+		{
+			std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
+			float3 pos = bombs->at(bombs->size() - 1).positions;
+			pos.y -= 0.1f; //More natural, only for demo so... !REMOVE ME!
+			tempBomb->setPosition(pos);
+			tempBomb->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
+			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
+			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
+			tempBomb->igniteFuse(3.0f);
+
+			m_scene.m_dynamites.push_back(tempBomb);
+		}
+
+		bombs->pop_back();
+
+		k++;
+		if (k > 50)
+		{
+			ErrorLogger::logWarning("Warning! Testing State -> updateBombs(), Too many iterations from while loop! Clearing vector.");
+			bombs->clear();
+			break;
+		}
+	}
+
+	Explosion explosion;
+	auto it = m_scene.m_dynamites.begin();
+	while (it != m_scene.m_dynamites.end())
+	{
+		(*it)->update(dt);
+		if ((*it)->haveExploded(explosion))
+		{
+			Scene::ExplodingLight expLight;
+			expLight.m_expLight.setDiffuseColor((*it)->getColor() * 2.0f);
+			expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+			expLight.m_expLight.setPosition(explosion.position);
+			expLight.m_expLight.setRadius(5.f);
+			m_scene.m_explodingLights.push_back(expLight);
+
+			if ((*it)->getOwner() == Client::getInstance()->getId())
+			{
+				m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
+
+				//Send the explosion to the server
+				ExplosionData exp;
+				exp.pos = explosion.position;
+				exp.radius = explosion.blastRadius;
+				Client::getInstance()->addExplosion(exp);
+			}
+
+			it = m_scene.m_dynamites.erase(it);
+
+			float3 explosionDir;
+			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++)
+			{
+				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
+				if (explosionDir.Length() <= explosion.blastRadius)
+				{
+					explosionDir.Normalize();
+					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
+				}
+			}
+		}
+		else
+			++it;
+	}
+
+	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
+	{
+		m_scene.m_explodingLights.at(i).m_expTimer -= dt;
+
+		if (m_scene.m_explodingLights.at(i).m_expTimer <= 0)
+		{
+			m_scene.m_explodingLights.erase(m_scene.m_explodingLights.begin() + i);
+		}
+	}
+}
+
+void SceneManager::updateNetworkTerrainDamage()
+{
+	std::vector<ExplosionData>* explosion = Client::getInstance()->getExplosionPositions();
+
+	int k = 0;
+	while (explosion->size() > 0)
+	{
+		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
+		{
+			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
+		}
+		explosion->pop_back();
+
+		k++;
+		if (k > 50)
+		{
+			ErrorLogger::logWarning("Warning! Testing State -> updateMC(), Too many iterations from while loop! Clearing vector.");
+			explosion->clear();
+			break;
 		}
 	}
 }
@@ -203,7 +313,9 @@ void SceneManager::update(double dt)
 
 	m_scene.m_player.update(dt);
 	updateEnemies(dt);
-	
+	updateBombs(dt);
+	updateNetworkTerrainDamage();
+
 
 	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
 	{
@@ -244,16 +356,22 @@ void SceneManager::update(double dt)
 	m_scene.m_physics.update(dt);
 	Profiler::stop();
 
-	
+
 
 	//Swing pixaxe
-	if (Controls::controlDown(Controls::DIG))
+	if (Controls::controlPressed(Controls::DIG))
 	{
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		ErrorLogger::log("Start sweeping");
 		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
-		
+
+		ExplosionData pickaxeDestruction;
+		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.2f;
+		pickaxeDestruction.radius = 0.5f;
+		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		Client::getInstance()->addExplosion(pickaxeDestruction);
+
 		if (hitInfo.hasAnyHits())// If anything was hit
 		{
 			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
@@ -267,10 +385,10 @@ void SceneManager::update(double dt)
 				{
 					ErrorLogger::log("Something was hit");
 				}
-				
-				
+
+
 				//Get the player id, set in userData in actor, also cast to dynamic actor
-				physx::PxRigidActor * actor =  hitInfo.getAnyHit(i).actor;
+				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
 				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
 				{
 					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
@@ -286,37 +404,13 @@ void SceneManager::update(double dt)
 					//If actor is not kinematic, apply some force for visual effect of hit
 					if (dynamicActor->getRigidBodyFlags() != physx::PxRigidBodyFlag::eKINEMATIC)
 					{
-						float force = dynamicActor->getMass()*1000.f;
-						dynamicActor->addForce(physx::PxVec3(0.f, force, 0.f)); 
+						float force = dynamicActor->getMass() * 1000.f;
+						dynamicActor->addForce(physx::PxVec3(0.f, force, 0.f));
 						//TODO: Maybe flash crosshair red for visualisation of hit too? 
 					}
 				}
 			}
 		}
-	}
-
-	Explosion explosion;
-	auto it = m_scene.m_dynamites.begin();
-	while(it != m_scene.m_dynamites.end())
-	{
-		(*it)->update(dt);
-		if ((*it)->haveExploded(explosion))
-		{
-			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
-			it = m_scene.m_dynamites.erase(it);
-
-			float3 explosionDir;
-			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++) 
-			{
-				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
-				if (explosionDir.Length() <= explosion.blastRadius) {
-					explosionDir.Normalize();
-					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
-				}
-			}
-		}
-		else
-			++it;
 	}
 
 	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
@@ -348,6 +442,10 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 	{
 		m_scene.m_enemyDummies[i].draw();
+	}
+	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
+	{
+		m_scene.m_explodingLights.at(i).m_expLight.draw();
 	}
 
 	m_scene.m_slicer.m_object.draw();

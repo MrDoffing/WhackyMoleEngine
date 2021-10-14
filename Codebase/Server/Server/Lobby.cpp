@@ -33,6 +33,7 @@ void Lobby::handlePackages()
 			{
 				ed.pos = csm.ed.at(i).pos;
 				ed.radius = csm.ed.at(i).radius;
+				ed.explosionId = csm.ed.at(i).explosionId;
 				explosionQueue.push_back(ed);
 			}
 		}

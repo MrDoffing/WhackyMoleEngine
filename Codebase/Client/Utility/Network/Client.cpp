@@ -59,13 +59,13 @@ void Client::handlePackages()
 		}
 
 		//Updating lobbylist or client ID
-		if (ss.chatMessage.substr(0, 11) == "Client ID: ") 
+		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
 			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
 
 			//Update lobby list
 			size_t currentPos = ss.chatMessage.find('\n') + 1;
-			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ") 
+			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ")
 			{
 				currentPos += 6;
 				lobbyInfo newLobby;
@@ -82,7 +82,7 @@ void Client::handlePackages()
 
 				//Do we already have this lobby?
 				bool foundLobby = false;
-				for (size_t i = 0; i < m_lobbys.size(); i++) 
+				for (size_t i = 0; i < m_lobbys.size(); i++)
 				{
 					if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
 					{
@@ -95,7 +95,7 @@ void Client::handlePackages()
 				}
 
 				//We didnt have this lobby, add it to the list
-				if(!foundLobby) 
+				if (!foundLobby)
 				{
 					m_lobbys.push_back(newLobby);
 				}
@@ -327,10 +327,10 @@ void Client::sendClientInfoToServer()
 	}
 	else
 	{
-		clientInfo.position = float3(0,0,0);
-		clientInfo.rotation = float3(0,0,0);
+		clientInfo.position = float3(0, 0, 0);
+		clientInfo.rotation = float3(0, 0, 0);
 	}
-	
+
 	sf::Packet packet;
 	packet << clientInfo;
 	m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
@@ -452,7 +452,7 @@ void Client::imguiProperties()
 		}
 	}
 	ImGui::End();
-	
+
 	if (ImGui::Begin("Game Time"))
 	{
 		ImGui::Text("Time: %f", gameTimeLimit);
@@ -472,10 +472,13 @@ void Client::setNetworkActive(bool b)
 
 void Client::dealDamageToPlayer(int id, int dmg)
 {
-	DamageEvent de;
-	de.playerId = id;
-	de.dmg = dmg;
-	m_csm.playerDamage.push_back(de);
+	if (m_connected)
+	{
+		DamageEvent de;
+		de.playerId = id;
+		de.dmg = dmg;
+		m_csm.playerDamage.push_back(de);
+	}
 }
 
 void Client::addScore(int score)
@@ -494,12 +497,16 @@ void Client::clearCSM()
 	m_csm.bombThrown = false;
 	m_csm.playerDamage.clear();
 	m_explosionsToSend.clear();
-	m_csm.scoreChange = 0;	
+	m_csm.scoreChange = 0;
 }
 
 void Client::addExplosion(ExplosionData exp)
 {
-	m_explosionsToSend.push_back(exp);
+	if (m_connected)
+	{
+		exp.explosionId = m_clientId;
+		m_explosionsToSend.push_back(exp);
+	}
 }
 
 void Client::resetClientInfo()
@@ -693,27 +700,27 @@ void Client::tick()
 			}
 			else
 			{
-				if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
-				{
-					ExplosionData explosion;
+				//if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
+				//{
+				//	ExplosionData explosion;
 
-					explosion.radius = 0.2f;
-					explosion.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
-					m_explosionsToSend.push_back(explosion);
-					addScore(1);
-					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-				}
-				if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
-				{
-					m_bombTimer = 0.2;
-					m_csm.bombThrown = true;
-					m_csm.bm.bombId = m_clientId;
-					m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
-					m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
-					m_csm.bm.color = m_playerColor * 2.0f;
-					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-					dealDamageToPlayer(m_clientId, 5);
-				}
+				//	explosion.radius = 0.2f;
+				//	explosion.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+				//	m_explosionsToSend.push_back(explosion);
+				//	addScore(1);
+				//	//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				//}
+				//if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+				//{
+				//	m_bombTimer = 0.2;
+				//	m_csm.bombThrown = true;
+				//	m_csm.bm.bombId = m_clientId;
+				//	m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
+				//	m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
+				//	m_csm.bm.color = m_playerColor * 2.0f;
+				//	//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				//	dealDamageToPlayer(m_clientId, 5);
+				//}
 
 				if (m_explosionsToSend.size() > 0)
 					m_csm.terrainChange = true;
@@ -724,7 +731,6 @@ void Client::tick()
 				ClientToServerMessage temp = m_csm;
 
 				clearCSM();
-
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
@@ -756,6 +762,15 @@ std::vector<BombMovement>* Client::getBombPositions()
 int Client::getId() const
 {
 	return m_clientId;
+}
+
+void Client::addBomb(BombMovement bomb)
+{
+	m_csm.bombThrown = true;
+	m_csm.bm.bombId = m_clientId;
+	m_csm.bm.directions = bomb.directions;
+	m_csm.bm.positions = bomb.positions;
+	m_csm.bm.color = m_playerColor * 2.0f;
 }
 
 std::string Client::getName() const

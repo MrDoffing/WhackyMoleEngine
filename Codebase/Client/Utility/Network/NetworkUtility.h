@@ -33,6 +33,7 @@ public:
 
 struct ExplosionData
 {
+	int explosionId = 0;
 	float3 pos;
 	float radius = 0.1f;
 };
@@ -144,9 +145,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 
 //Operator for ExplosionData
 inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed)
-{ packet << ed.pos << ed.radius; return packet; }
+{ packet << ed.explosionId << ed.pos << ed.radius; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, ExplosionData& ed)
-{ packet >> ed.pos >> ed.radius; return packet; }
+{ packet >> ed.explosionId >> ed.pos >> ed.radius; return packet; }
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm)

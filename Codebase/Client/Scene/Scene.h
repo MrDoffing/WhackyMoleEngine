@@ -27,6 +27,13 @@ public:
 	std::vector<EnemyPlayer> m_enemyDummies;
 	PlayerClient m_player;
 
+	struct ExplodingLight
+	{
+		Light m_expLight;
+		double m_expTimer = 0.1;
+	};
+	std::vector<ExplodingLight> m_explodingLights;
+
 	// super important
 	struct Slicer
 	{

@@ -135,6 +135,9 @@ public:
 	//Add an explosion that will be sent to the server in the next Tick
 	void addExplosion(ExplosionData exp);
 
+	//Add a bomb that will be sent to the server in the next Tick
+	void addBomb(BombMovement bomb);
+
 	//Gets
 	std::vector<Enemy>* getEnemies();
 	uint32_t getSeed() const;

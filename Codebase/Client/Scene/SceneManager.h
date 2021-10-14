@@ -22,6 +22,8 @@ private:
 	void cheeseSlicer();
 
 	void updateEnemies(double dt);
+	void updateBombs(double dt);
+	void updateNetworkTerrainDamage();
 
 public:
 
