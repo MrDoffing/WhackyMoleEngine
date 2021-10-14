@@ -12,8 +12,8 @@ NetworkState::NetworkState() : StateItem("NetworkState")
 
 void NetworkState::init()
 {
-	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
-	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"Back", 10.0f));
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Back", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
@@ -60,7 +60,7 @@ void NetworkState::update(double dt)
 		m_dynamites[i]->update(dt);
 
 	// lock/unlock mouse
-	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
+	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE) || IO::get()->keyPressed(DirectX::Keyboard::C))
 	{
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();
@@ -189,6 +189,7 @@ void NetworkState::updateBombs(double dt)
 		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
 		tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.5f);
 		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
+		tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 		tempBomb->igniteFuse(30);
 
 		m_dynamites.push_back(tempBomb);
@@ -218,8 +219,18 @@ void NetworkState::updateBombs(double dt)
 			expLight.m_expLight.setRadius(5.f);
 			m_explodingLights.push_back(expLight);
 
-			m_mcUpdated = true;
-			m_mc.damageSphere(explosion.position, 1.0f, 180);
+			if ((*it)->getOwner() == Client::getInstance()->getId())
+			{
+				m_mcUpdated = true;
+				m_mc.damageSphere(explosion.position, 1.0f, 180);
+
+				//Send the explosion to the server
+				ExplosionData exp;
+				exp.pos = explosion.position;
+				exp.radius = 1.0f;
+				Client::getInstance()->addExplosion(exp);
+			}
+
 			it = m_dynamites.erase(it);
 
 			float3 explosionDir;
@@ -250,21 +261,21 @@ void NetworkState::updateBombs(double dt)
 
 void NetworkState::updateMC()
 {
-	std::vector<float3>* explosionPos = Client::getInstance()->getExplosionPositions();
+	std::vector<ExplosionData>* explosion = Client::getInstance()->getExplosionPositions();
 
 	//bool updated = false;
 	int k = 0;
-	while (explosionPos->size() > 0)
+	while (explosion->size() > 0)
 	{
 		m_mcUpdated = true;
-		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.2f);
-		explosionPos->pop_back();
+		m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
+		explosion->pop_back();
 
 		k++;
 		if (k > 50)
 		{
 			ErrorLogger::logWarning("Warning! Testing State -> updateMC(), Too many iterations from while loop! Clearing vector.");
-			explosionPos->clear();
+			explosion->clear();
 			break;
 		}
 	}

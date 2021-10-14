@@ -13,8 +13,7 @@ private:
 	double m_timeTotal = 0;
 	Light m_light;
 
-	// UI examples to showcase how they work
-	std::unique_ptr<TextFormat> m_textFormat;
+	// UI
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_networkButton;
@@ -26,6 +25,12 @@ private:
 	Octree<DrawableMesh> m_octree;
 
 	std::shared_ptr<TextureResource> m_texture_doge;
+
+	MarchingCubeHandler m_mc;
+	std::vector<Light> m_terrainLights;
+
+	DrawableMesh m_rayTestMesh;
+	float3 ray_pos, ray_dir = float3(0, 0, 1);
 
 public:
 	TestingState();

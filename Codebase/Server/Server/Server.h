@@ -13,11 +13,14 @@ Has a lobby and initiates the games.
 struct Client
 {
 	std::shared_ptr<sf::TcpSocket> cSocket;
+	//std::shared_ptr<sf::UdpSocket> cUdpSocket;
 	std::string cName = "Player";
 	int clientId = NULL;
 
 	std::thread* cThread = nullptr;
 	bool cConnected = false;
+
+	sf::SocketSelector m_selector;
 };
 
 class Server
@@ -25,9 +28,14 @@ class Server
 private:
 	//Socket
 	sf::TcpListener m_listenSocket;
+	std::shared_ptr<sf::UdpSocket> m_udpSocket;
+	std::thread* m_udpThread = nullptr;
 
 	//Is the server live?
 	bool m_alive;
+
+	//Start UDP receiver thread
+	bool m_udpThreadStarted = false;
 
 	//Pointer to game lobbys
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
@@ -42,8 +50,10 @@ private:
 	std::deque<ClientToServerMessage> m_receivedMessages;
 
 	//Thread that only works with receiving packages
-	std::thread receiverThread;
+	//std::thread receiverThread;
 	std::mutex m_receiveMutex;
+
+	sf::SocketSelector m_udpSelector;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
@@ -68,6 +78,7 @@ private:
 	//Receive message and put on a stack
 	//void receiveMessages(); //Deprecated
 	void receiveMessage(Client client);
+	void receiveUdpMessage();
 
 	void activateClientThread(Client client);
 

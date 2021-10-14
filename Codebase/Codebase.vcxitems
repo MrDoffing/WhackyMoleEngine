@@ -73,6 +73,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\UITabManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Button.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.h" />
@@ -85,7 +86,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventListener.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Events.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\InputEvents.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\GameplayEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\TypedEvent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\UIEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\WindowEvents.h" />
@@ -105,6 +106,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_Math.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_SimpleMath.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_UIWidgets.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Healthbar.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -187,6 +189,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\UITabManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Button.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.cpp" />
@@ -206,6 +209,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Healthbar.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

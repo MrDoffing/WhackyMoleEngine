@@ -88,22 +88,22 @@ void Checkbox::createCheckObject()
 	}
 }
 
-Checkbox::Checkbox(GridPosition position, IDWriteTextFormat* format, std::wstring text, float textDistanceTocheckBox) noexcept
+Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textDistanceTocheckBox) noexcept
 {
 	this->m_gridPosition = position;
-	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
 	this->m_textDistance = textDistanceTocheckBox;
 	this->m_currentTextDistance = textDistanceTocheckBox;
 	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
-	this->m_text = std::unique_ptr<Text>(new Text(GridPosition(
+	this->m_text = std::make_unique<Text>(GridPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
 		m_checkBoxPosition.rect.left - 10.0f,
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom),
 		format,
-		text)
+		text
 		);
 	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
@@ -188,14 +188,14 @@ void Checkbox::scale()
 void Checkbox::update()
 {
 	// Create and calculate the checkbox
-	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f, 5.0f);
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
 	this->m_checkBoxWidth = m_checkBoxPosition.rect.right - m_checkBoxPosition.rect.left;
 	this->m_checkBoxHeight = m_checkBoxPosition.rect.bottom - m_checkBoxPosition.rect.top;
 
 	// Update the text
 	this->m_text->changePosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
-		m_checkBoxPosition.rect.left - 10.0f,
+		m_checkBoxPosition.rect.left - (10.0f * this->m_currentScale),
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom
 	);

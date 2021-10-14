@@ -23,21 +23,18 @@ void Lobby::handlePackages()
 		csm = m_csms.front();
 
 		//GetPlayer(csm.clientId)->SetColor(csm.color);
-
-		//Check for change in player transform
-		if (csm.transformChange)
-		{
-			getPlayer(csm.clientId)->setPos(csm.position);
-			getPlayer(csm.clientId)->setRot(csm.rotation);
-		}
+	
 
 		//Check for change in terrain
 		if (csm.terrainChange)
 		{
 			ExplosionData ed;
-			ed.pos = csm.ed.pos;
-			ed.radius = csm.ed.radius;
-			explosionQueue.push_back(ed);
+			for (int i = 0; i < csm.ed.size(); i++)
+			{
+				ed.pos = csm.ed.at(i).pos;
+				ed.radius = csm.ed.at(i).radius;
+				explosionQueue.push_back(ed);
+			}
 		}
 
 		if (csm.bombThrown)
@@ -49,6 +46,9 @@ void Lobby::handlePackages()
 			bm.color = csm.bm.color;
 			bombQueue.push_back(bm);
 		}
+
+		m_game->distributeDamage(csm.playerDamage);
+		getPlayer(csm.clientId)->addScore(csm.scoreChange);
 
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
@@ -113,19 +113,6 @@ void Lobby::sendSnapShot()
 		ss.chatMessage = chatString;
 		ss.gameTimeLimit = m_game->getTimeRemaining();
 
-		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
-		{
-			PlayerData pd;
-			pd.playerId = m_lobbyPlayers->at(i)->getId();
-			pd.positions = m_lobbyPlayers->at(i)->getPos();
-			pd.directions = m_lobbyPlayers->at(i)->getDir();
-			pd.rotation = m_lobbyPlayers->at(i)->getRot();
-			pd.playerName = m_lobbyPlayers->at(i)->getName();
-			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
-			pd.color = m_lobbyPlayers->at(i)->getColor();
-			ss.playerData.push_back(pd);
-		}
-
 		ss.explosionData = explosionQueue;
 
 		ss.bombData = bombQueue;
@@ -143,12 +130,38 @@ void Lobby::sendSnapShot()
 			m_pingCounter++;
 		}
 
+
+		//Playerdata over UDP
+		std::vector<PlayerData> playerData;
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			PlayerData pd;
+			pd.playerId = m_lobbyPlayers->at(i)->getId();
+			pd.positions = m_lobbyPlayers->at(i)->getPos();
+			pd.health = m_lobbyPlayers->at(i)->getHealth();
+			pd.score = m_lobbyPlayers->at(i)->getScore();
+			pd.directions = m_lobbyPlayers->at(i)->getDir();
+			pd.rotation = m_lobbyPlayers->at(i)->getRot();
+			pd.playerName = m_lobbyPlayers->at(i)->getName();
+			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			pd.color = m_lobbyPlayers->at(i)->getColor();
+			playerData.push_back(pd);
+		}
+
+		sf::Packet udpPacket;
+		udpPacket << playerData;
+
 		if (packet << ss)// && chatString.size())
 		{
 			sf::Socket::Status status;
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
+				
+				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+				
 				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
+
+
 				switch (status)
 				{
 				case sf::Socket::Done:
@@ -175,7 +188,7 @@ void Lobby::sendSnapShot()
 	}
 }
 
-Lobby::Lobby(std::string name, int id)
+Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 {
 	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
@@ -185,6 +198,8 @@ Lobby::Lobby(std::string name, int id)
 	//Lobby info
 	m_lobbyName = name;
 	m_id = id;
+
+	m_udpSocket = udpSocket;
 
 	//Timer
 	m_nextTick = m_timer.getTimePassed();

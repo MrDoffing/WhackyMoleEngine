@@ -2,6 +2,7 @@
 #include "SceneManager.h"
 #include "Graphics.h"
 #include "IOHandler.h"
+#include "Client.h"
 
 void SceneManager::update(double dt)
 {
@@ -65,9 +66,10 @@ void SceneManager::update(double dt)
 
 			//Player movment - Player model moves after camera atm
 			float3 camPos = camera.getPosition();
-			m_scene.m_player.setPosition(float3(camera.getForward()+ camPos + float3(0.0f, -0.5f, 0.1f)));	
+			m_scene.m_player.setPosition(float3(camPos));	
 		}
 
+		//Client::getInstance()->dealDamageToPlayer(1, 15);
 
 		// Rotation (delta time should not be applied here)
 		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -160,14 +162,20 @@ void SceneManager::update(double dt)
 	{
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers);
-		m_scene.m_mc.runAllMarchingCubes();
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
 	}
 	if (IO::keyPressed(DirectX::Keyboard::Y))
 	{
 		int nrOfPlayers = 8;
 		unsigned int seed = 43110;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
-		m_scene.m_mc.runAllMarchingCubes();
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
 	}
 
 	m_scene.m_slicer.update(dt);
@@ -185,6 +193,12 @@ void SceneManager::update(double dt)
 		(*it)->update(dt);
 		if ((*it)->haveExploded(explosion))
 		{
+			// TODO: check if player was within the explosion
+			// TODO: if yes, calculate distance to explosion and add that to player health
+			m_scene.m_player.takeDamage(5.0f);
+			m_scene.m_player.addMinerals(3);
+			
+
 			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
 			it = m_scene.m_dynamites.erase(it);
 
@@ -202,7 +216,7 @@ void SceneManager::update(double dt)
 			++it;
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes();	// faster but crashes or freezes ;(
+	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
 }
 
 void SceneManager::draw()

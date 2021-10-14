@@ -6,12 +6,7 @@
 class StartUIState : public StateItem
 {
 private:
-	// These are the basic types or formats we will need
-	std::unique_ptr<TextFormat> m_buttonTextFormat;
-	std::unique_ptr<TextFormat> m_titleTextFormat;
-	std::unique_ptr<TextFormat> m_textBodyFormat;
-	std::unique_ptr<TextFormat> m_dropDownBodyFormat;
-
+	Crosshair m_crosshair;
 	std::unique_ptr<Image> m_doge;
 	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Button> m_playButton;

@@ -1,0 +1,20 @@
+#pragma once
+#include "UIComponent.h"
+
+class Crosshair : public UIComponent
+{
+private:
+	float m_dotSize;
+	float m_circleSize;
+	D2D1_POINT_2F m_screenCenter;
+	D2D1_ELLIPSE m_crosshairDot;
+	D2D1_ELLIPSE m_crosshairCircle;
+	Color m_color;
+public:
+	Crosshair() noexcept;
+	virtual ~Crosshair() = default;
+
+	void scale() override;
+	void update() override;
+	void render() override;
+};

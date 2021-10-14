@@ -5,6 +5,7 @@
 #include "L_System.h"
 #include "CaveCarver.h"
 #include "Physics.h"
+#include "Graphics.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -54,18 +55,17 @@ float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
 
 void MarchingCubeHandler::_draw(const float4x4& matrix)
 {
-	// todo: needs culling
-
-	for (int z = 0; z < s_nrCubes; z++)
-	{
-		for (int y = 0; y < s_nrCubes; y++)
-		{
-			for (int x = 0; x < s_nrCubes; x++)
-			{
-				m_mcs[x][y][z].draw(matrix);
-			}
-		}
-	}
+	// fetch frustum planes
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	FrustumPlanes fp(camera.getBoundingFrustum());
+	// transform to local space
+	fp.Transform(getMatrix().Invert()); // transform frustum planes to local space
+	// cull octree
+	std::vector<MarchingCube**> cubes;
+	m_octree.cullElements(fp, cubes);
+	// draw chunks
+	for (size_t i = 0; i < cubes.size(); i++)
+		(*cubes[i])->draw(matrix);
 }
 
 MarchingCubeHandler::MarchingCubeHandler()
@@ -77,6 +77,8 @@ MarchingCubeHandler::MarchingCubeHandler()
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
+
+	m_mcsActor = std::vector<std::vector<std::vector< physx::PxRigidDynamic*>>>(s_nrCubes, std::vector<std::vector< physx::PxRigidDynamic*>>(s_nrCubes, std::vector< physx::PxRigidDynamic*>(s_nrCubes, nullptr)));
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -88,6 +90,129 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 	setScale(scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
 	initCubes();
+	initOctree();
+}
+
+void MarchingCubeHandler::initOctree()
+{
+	float3 worldStride(float3(1, 1, 1) / s_nrCubes); // local chunk size
+	size_t cap = (size_t)pow(s_nrCubes, 3); // element count
+	int branching = (int)floor(log2(s_nrCubes)); // optimal branching steps
+	m_octree.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
+	for (size_t x = 0; x < s_nrCubes; x++)
+	{
+		for (size_t y = 0; y < s_nrCubes; y++)
+		{
+			for (size_t z = 0; z < s_nrCubes; z++)
+			{
+				float3 pos = float3((float)x, (float)y, (float)z) * worldStride;
+				float3 size = worldStride;
+				DirectX::BoundingBox bb(pos + size * 0.5f, size * 0.5f);
+				m_octree.add(bb, &m_mcs[x][y][z], false);
+			}
+		}
+	}
+}
+
+struct CubeIntersection {
+	MarchingCube* cube;
+	float distance = 0;
+};
+/* function for sorting with qsort */
+int compareCubeIntersections(const void* a, const void* b) 
+{
+	float va = (*(CubeIntersection*)a).distance;
+	float vb = (*(CubeIntersection*)b).distance;
+	if (va < vb)
+		return -1;
+	else if (va > vb)
+		return 1;
+	return 0;
+}
+bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	// Get matrices
+	float4x4 mWorld = getMatrix();
+	float4x4 mInvWorld = mWorld.Invert();
+	float4x4 mInvTraWorld = mInvWorld.Transpose();
+	// Transform to local space
+	float3 lrayPos = float3::Transform(rayPosition, mInvWorld);
+	float3 lrayPosDest = float3::Transform(rayPosition + rayDirection * distance, mInvWorld);
+	float3 lrayDir = lrayPosDest - lrayPos;
+	float lrayDistance = lrayDir.Length();
+	lrayDir /= lrayDistance;
+	// cull octree
+	std::vector<MarchingCube**> cubes;
+	float octreeDistance = lrayDistance;
+	m_octree.cullElements(lrayPos, lrayDir, octreeDistance, cubes);
+	m_rayInfo.totalCubes = (size_t)pow(s_nrCubes, 3);
+	m_rayInfo.culledCubes = cubes.size();
+
+	// check intersected cubes
+	std::vector<CubeIntersection> intersectedCubes;
+	intersectedCubes.reserve(cubes.size());
+	for (size_t i = 0; i < cubes.size(); i++)
+	{
+		float cubeDistance = 0;
+		DirectX::BoundingBox cubeBB = (*cubes[i])->getBoundingBox();
+		if (cubeBB.Contains(lrayPos) || (cubeBB.Intersects(lrayPos, lrayDir, cubeDistance) && cubeDistance < lrayDistance)) 
+		{
+			if (cubeDistance <= lrayDistance) 
+			{
+				CubeIntersection cubeTest;
+				cubeTest.cube = *cubes[i];
+				cubeTest.distance = cubeDistance;
+				intersectedCubes.push_back(cubeTest);
+			}
+		}
+	}
+	// sort intersected cubes
+	qsort(intersectedCubes.data(), intersectedCubes.size(), sizeof(CubeIntersection), compareCubeIntersections);
+	m_rayInfo.rayIntersectedCubes = intersectedCubes.size();
+
+	// raycast against sorted cubes
+	size_t triTests = 0;
+	size_t triTotal = 0;
+	float tmin = -1;
+	float3 lPoint, lNormal;
+	int iterations = 0;
+	for (size_t i = 0; i < intersectedCubes.size(); i++)
+	{
+		iterations++;
+		triTotal += intersectedCubes[i].cube->getVertexData().size() / 3;
+		MarchingCube* cube = intersectedCubes[i].cube;
+		float lrayCubeDistance = lrayDistance;
+		float3 cubeIntersectionPoint, cubeIntersectionNormal;
+		if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests)) 
+		{
+			// hit
+			if (tmin == -1 || lrayCubeDistance < tmin) 
+			{
+				tmin = lrayCubeDistance;
+				lPoint = cubeIntersectionPoint;
+				lNormal = cubeIntersectionNormal;
+				break; // can break as this is the closest triangle
+			}
+		}
+	}
+	m_rayInfo.loopIterations = iterations;
+	m_rayInfo.totalTriangles = triTotal;
+	m_rayInfo.culledTriangles = triTests;
+
+	// calculate result
+	if (tmin != -1) 
+	{
+		// position
+		intersectionPosition = float3::Transform(lPoint, mWorld);
+		// normal
+		intersectionNormal = float3::TransformNormal(lNormal, mInvTraWorld);
+		intersectionNormal.Normalize();
+		// distance
+		distance = (intersectionPosition - rayPosition).Length();
+		return true; // hit 
+	}
+	else
+		return false; // miss
 }
 
 void MarchingCubeHandler::initCubes()
@@ -189,11 +314,114 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 		int3 id = m_marchingCubeQueue.back();
 		m_marchingCubeQueue.pop_back();
 		tp->queue([this, id] {
+
 			m_mcs[id.x][id.y][id.z].runMarchingCubes();
 			});
 	}
 
 	tp->WaitForAll();
+	Profiler::stop();
+}
+
+void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
+{
+	Profiler::start("RunAllMarchingCubes_with_Physics");
+	// Erase all previous actors (when recreating terrain)
+	for (int z = 0; z < s_nrCubes; z++)
+	{
+		for (int y = 0; y < s_nrCubes; y++)
+		{
+			for (int x = 0; x < s_nrCubes; x++)
+			{
+				if (m_mcsActor[x][y][z] != nullptr)
+				{
+					physics.getScene()->removeActor(*m_mcsActor[x][y][z]);
+					m_mcsActor[x][y][z] = nullptr;
+				}
+			}
+		}
+	}
+
+	// create mesh
+	ThreadPool* tp = ThreadPool::getInstance();
+	for (int z = 0; z < s_nrCubes; z++)
+	{
+		tp->queue([this, z] {
+			for (int y = 0; y < s_nrCubes; y++)
+			{
+				for (int x = 0; x < s_nrCubes; x++)
+				{
+					m_mcs[x][y][z].runMarchingCubes();
+				}
+			}
+			});
+	}
+	tp->WaitForAll();
+	m_marchingCubeQueue.clear();
+
+	// create collider mesh
+	setTriangleMeshes(physics);
+	Profiler::stop();
+}
+
+void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
+{
+	Profiler::start("RunQueuedMarchingCubes");
+	Profiler::start("Marching cube");
+
+	ThreadPool* tp = ThreadPool::getInstance();
+	std::mutex mutex;
+	size_t size = m_marchingCubeQueue.size();
+	for (size_t i = 0; i < size; i++)
+	{
+		int3 id = m_marchingCubeQueue[i];
+		tp->queue([this, id, &physics, &mutex] {
+			//	// remove old actor
+			//if (m_mcsActor[id.x][id.y][id.z] != nullptr)
+			//{
+			//	mutex.lock();
+			//	physics.getScene()->removeActor(*m_mcsActor[id.x][id.y][id.z]);
+			//	mutex.unlock();
+			//}
+
+			// update terrain mesh
+			m_mcs[id.x][id.y][id.z].runMarchingCubes();
+
+			// update terrain collider mesh
+			//float4 pos = float4(0, 0, 0, 1);
+			//pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
+			//float3 correctPos(pos.x, pos.y, pos.z);
+
+			//std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
+			//mutex.lock();
+			//m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
+			//mutex.unlock();
+			});
+	}
+	tp->WaitForAll();
+	Profiler::stop();
+	// todo:: multithread mesh cooking	- tried it but didn't get any observable performance boost. 
+	// Keeping it single threaded for now for readabilit and easier profiling
+
+	Profiler::start("uppdate collider mesh");
+	for (size_t i = 0; i < size; i++)
+	{
+		int3 id = m_marchingCubeQueue[i];
+		// remove old actor
+		if (m_mcsActor[id.x][id.y][id.z] != nullptr)
+			physics.getScene()->removeActor(*m_mcsActor[id.x][id.y][id.z]);
+
+		// insert new actor
+		float4 pos = float4(0, 0, 0, 1);
+		pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
+		float3 correctPos(pos.x, pos.y, pos.z);
+
+		std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
+		m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
+
+	}
+	m_marchingCubeQueue.clear();
+	Profiler::stop();
 	Profiler::stop();
 }
 
@@ -550,6 +778,7 @@ void MarchingCubeHandler::benchMark()
 
 void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 {
+	Profiler::start("MarchingCubeHandler::setTriangleMeshes");
 	for (int iz = 0; iz < s_nrCubes; iz++)
 	{
 		for (int iy = 0; iy < s_nrCubes; iy++)
@@ -560,15 +789,21 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 				std::vector<float3> vec = m_mcs[ix][iy][iz].getVertexPositions();
 				if (vec.size() > 0)
 				{
-					float4 pos = float4(m_mcs[ix][iy][iz].getPosition().x, m_mcs[ix][iy][iz].getPosition().y, m_mcs[ix][iy][iz].getPosition().z, 1);
+					float4 pos = float4(0, 0, 0, 1);
+
 					pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[ix][iy][iz].getMatrix(), this->getMatrix()));
 
 					float3 correctPos(pos.x, pos.y, pos.z);
 
-					physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[ix][iy][iz].getScale() * this->getScale());
+					m_mcsActor[ix][iy][iz] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[ix][iy][iz].getScale() * this->getScale());
 				}
 			}
 		}
 	}
+	Profiler::stop();
+}
 
+MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const
+{
+	return m_rayInfo;
 }
