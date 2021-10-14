@@ -154,6 +154,7 @@ void Client::handlePackages()
 		if (ss.gameOver)
 		{
 			//GAME OVER - RETURN TO LOBBY / SHOW SCOREBOARD ...
+			std::cout << "GAME_OVER! ";
 		}
 
 		receivedPackets.pop_front();

@@ -16,6 +16,7 @@ Game::~Game()
 void Game::startGame()
 {
 	m_active = true;
+	m_timeLimit = m_endCondition.timeLimit;
 	m_timer.reset();
 }
 
@@ -30,6 +31,23 @@ void Game::update()
 
 bool Game::gameOver()
 {
+	bool result = false;
+
+	if (m_timeLimit <= 0)
+	{
+		result = true;
+	}
+	else
+	{
+		for (int i = 0; i < m_players->size(); i++)
+		{
+			if (m_players->at(i)->getScore() >= m_endCondition.scoreInBank)
+			{
+				result = true;
+			}
+		}
+	}
+
 	return false;
 }
 
@@ -62,7 +80,12 @@ float Game::getTimeRemaining() const
 	return (float)m_timeLimit;
 }
 
+void Game::setWinCondition(int score)
+{
+	m_endCondition.scoreInBank = score;
+}
+
 void Game::setTimeLimit(float t)
 {
-	m_timeLimit = t;
+	m_endCondition.timeLimit = t;
 }
