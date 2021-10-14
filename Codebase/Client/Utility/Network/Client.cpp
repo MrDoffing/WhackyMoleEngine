@@ -3,6 +3,7 @@
 #include "ErrorLogger.h"
 #include "Graphics.h"
 #include "Controls.h"
+#include "Events.h"
 
 Client Client::m_this;
 
@@ -185,6 +186,10 @@ void Client::handlePackages()
 
 			std::string tempCommand = "/setName " + m_name;
 			sendCommand(tempCommand);
+
+			ConnectToServerOrLobby event;
+			event.connectionType = ConnectToServerOrLobby::Lobby;
+			event.dispatch();
 		}
 		else if (ss.chatMessage.size() > 0)
 		{
@@ -294,6 +299,10 @@ bool Client::attemptConnection()
 		connected = true;
 		m_lobbyId = UINT8_MAX;
 		m_chatText.append("Connected to server\n");
+
+		ConnectToServerOrLobby event;
+		event.connectionType = ConnectToServerOrLobby::Server;
+		event.dispatch();
 	}
 
 	handleStatus(status);

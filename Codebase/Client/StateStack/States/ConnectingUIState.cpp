@@ -6,7 +6,7 @@
 void ConnectingUIState::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (WinResizeEvent::getEventID() == id)
+	if (ConnectToServerOrLobby::getEventID() == id)
 	{
 		const ConnectToServerOrLobby* v = static_cast<const ConnectToServerOrLobby*>(e);
 		m_connectionType = v->connectionType;
@@ -15,11 +15,11 @@ void ConnectingUIState::onEvent(const Event* e)
 
 ConnectingUIState::ConnectingUIState() : StateItem("ConnectingUIState")
 {
+	EventListener::attach<ConnectToServerOrLobby>();
 }
 
 void ConnectingUIState::init()
 {
-	EventListener::attach<ConnectToServerOrLobby>();
 
 	m_timer = 0.0;
 
@@ -47,12 +47,14 @@ void ConnectingUIState::update(double dt)
 	case ConnectToServerOrLobby::Server:
 		if (Client::getInstance()->isConnected())
 		{
+			pop_one(false);
 			push<LobbyListUIState>();
 		}
 		break;
 	case ConnectToServerOrLobby::Lobby:
 		if (Client::getInstance()->getLobbyId() != UINT8_MAX)
 		{
+			pop_one(false);
 			push<LobbyUIState>();
 		}
 		break;
