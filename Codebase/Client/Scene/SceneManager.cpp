@@ -204,7 +204,7 @@ void SceneManager::update(double dt)
 
 	m_scene.m_player.update(dt);
 	updateEnemies(dt);
-	m_scene.m_enemyDummies.at(0).update(dt);
+	
 
 	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
 	{
