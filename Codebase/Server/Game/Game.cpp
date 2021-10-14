@@ -48,7 +48,7 @@ bool Game::gameOver()
 		}
 	}
 
-	return false;
+	return result;
 }
 
 void Game::distributeDamage(std::vector<DamageEvent> events)

@@ -45,7 +45,7 @@ public:
 	float gameTimeLimit = 0.0f;
 	std::vector<BombMovement> bombData;
 	std::vector<ExplosionData> explosionData;
-	bool gameOver;
+	bool gameOver = false;
 };
 
 struct ChatMessage
