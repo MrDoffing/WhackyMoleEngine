@@ -728,7 +728,7 @@ void Client::tick()
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
->>>>>>>>> Temporary merge branch 2
+			}
 		}
 	}
 }
@@ -752,7 +752,13 @@ std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
 }
+
 int Client::getId() const
 {
 	return m_clientId;
+}
+
+std::string Client::getName() const
+{
+	return m_name;
 }

@@ -164,7 +164,7 @@ void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
 
-	gameModeUpdate(io, dt);
+	gameModeUpdate(io, (float)dt);
 	cheeseSlicer();
 
 
@@ -210,7 +210,7 @@ void SceneManager::update(double dt)
 		
 		if (hitInfo.hasAnyHits())// If anything was hit
 		{
-			for (int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
 			{
 				if (hitInfo.getAnyHit(i).actor->getName())
 				{

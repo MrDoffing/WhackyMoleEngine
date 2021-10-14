@@ -58,11 +58,11 @@ void Pickaxe::update(double dt)
 		
 		if (m_animationParameters.rewind == false)
 		{
-			m_animationParameters.t += dt+ 0.01f;
+			m_animationParameters.t += dt * 5.f;
 		}
 		else
 		{
-			m_animationParameters.t -= dt+ 0.01f;
+			m_animationParameters.t -= dt * 5.f;
 		}
 			
 		float3 currentRot = (m_animationParameters.startRot * (1 - m_animationParameters.t)) + (m_animationParameters.endRot * m_animationParameters.t) + camera.getRotation();

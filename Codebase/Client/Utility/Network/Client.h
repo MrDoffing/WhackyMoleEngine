@@ -116,8 +116,6 @@ public:
 	//Public stuff
 	static Client* getInstance();
 
-	int getId() const;
-
 	void update();
 	void run();
 
@@ -142,6 +140,6 @@ public:
 	uint32_t getSeed() const;
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
-	int getId();
-	std::string getName();
+	int getId() const;
+	std::string getName() const;
 };
