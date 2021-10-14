@@ -202,7 +202,17 @@ void SceneManager::update(double dt)
 	updateEnemies(dt);
 	
 
+	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
+	{
+		int nrOfPlayers = 8;
+		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
 
+		m_synchedCaveCreated = true;
+	}
 	if (IO::keyPressed(DirectX::Keyboard::T))
 	{
 		int nrOfPlayers = 8;
