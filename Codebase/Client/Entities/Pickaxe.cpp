@@ -35,37 +35,37 @@ void Pickaxe::update(double dt)
 	pos += (camera.getRight() * 0.1f);
 	this->setPosition(pos);
 	
-	if (m_hitAnimation == false)
+	if (m_animationParameters.play == false)
 	{
 		
 		this->setRotation(float3(-5.5f, 0.f, 0.f) + camera.getRotation());
 
 	}
-	else 
+	else //Play hit animation
 	{
 		
-		if(t >= 1)
+		if(m_animationParameters.t >= 1)
 		{
-			m_rewind = true;
+			m_animationParameters.rewind = true;
 			
 		}
-		else if (t < 0)
+		else if (m_animationParameters.t < 0)
 		{
-			m_hitAnimation = false;
-			m_rewind = false;
-			t = 0;
+			m_animationParameters.play = false;
+			m_animationParameters.rewind = false;
+			m_animationParameters.t = 0;
 		}
 		
-		if (m_rewind == false)
+		if (m_animationParameters.rewind == false)
 		{
-			t += dt+ 0.01f;
+			m_animationParameters.t += dt+ 0.01f;
 		}
 		else
 		{
-			t -= dt+ 0.01f;
+			m_animationParameters.t -= dt+ 0.01f;
 		}
 			
-		float3 currentRot = (startRot * (1 - t)) + (endRot * t) + camera.getRotation();
+		float3 currentRot = (m_animationParameters.startRot * (1 - m_animationParameters.t)) + (m_animationParameters.endRot * m_animationParameters.t) + camera.getRotation();
 		this->setRotation(currentRot);
 
 	}
@@ -80,5 +80,42 @@ void Pickaxe::setTransform(float3 pos, float3 rot, float3 scale)
 
 void Pickaxe::startAnimation(bool start)
 {
-	m_hitAnimation = start;
+	m_animationParameters.play = start;
+}
+
+void Pickaxe::setPickaxeSettings(float hitSphereRadius, float offset, float range)
+{
+	m_pickaxeSettings.hitSphereRadius = hitSphereRadius;
+	m_pickaxeSettings.offset = offset;
+	m_pickaxeSettings.range = range;
+}
+
+void Pickaxe::setPickaxeRadius(float hitSphereRadius)
+{
+	m_pickaxeSettings.hitSphereRadius = hitSphereRadius;
+}
+
+void Pickaxe::setPickaxeoffset(float offset)
+{
+	m_pickaxeSettings.offset = offset;
+}
+
+void Pickaxe::setPickaxeRange(float range)
+{
+	m_pickaxeSettings.range = range;
+}
+
+float Pickaxe::getRadius()
+{
+	return m_pickaxeSettings.hitSphereRadius;
+}
+
+float Pickaxe::getOffset()
+{
+	return m_pickaxeSettings.offset;
+}
+
+float Pickaxe::getRange()
+{
+	return m_pickaxeSettings.range;
 }

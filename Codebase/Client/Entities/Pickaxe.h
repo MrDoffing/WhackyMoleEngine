@@ -1,13 +1,27 @@
 #pragma once
 #include "GameObject.h"
-class Pickaxe : public GameObject
+
+struct meleeWeaponSettings
 {
-private:
-	bool m_hitAnimation =false;
-	bool m_rewind = false;
+	float hitSphereRadius = 0.2f;
+	float offset = 0.5f;
+	float range = 1.0f;
+};
+struct hitAnimation
+{
+	bool play = false;
+	bool rewind = false;
 	float t = 0;
 	float3 startRot = float3(-5.5f, 0.f, 0.f);
 	float3 endRot = float3(-4.5f, 0.f, 0.f);
+};
+
+class Pickaxe : public GameObject
+{
+private:
+	meleeWeaponSettings m_pickaxeSettings;
+	hitAnimation m_animationParameters;
+	
 	void _draw(const float4x4& matrix) override;
 public:
 	Pickaxe();
@@ -18,5 +32,15 @@ public:
 
 	void setTransform(float3 pos, float3 rot, float3 scale);
 	void startAnimation(bool start);
+
+	//Utility functions for weapon settings with default values
+	void setPickaxeSettings(float hitSphereRadius = 0.2f, float offset = 0.5f, float range = 1.0f);
+	void setPickaxeRadius(float hitSphereRadius = 0.2f);
+	void setPickaxeoffset(float offset = 0.5f);
+	void setPickaxeRange(float range = 1.0f);
+
+	float getRadius();
+	float getOffset();
+	float getRange();
 
 };

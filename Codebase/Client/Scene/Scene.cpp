@@ -44,9 +44,9 @@ Scene::Scene()
 	//std::vector<Enemy>& networkEnemies = *Client::getInstance()->getEnemies();
 	//for (int i = 0; i < networkEnemies.size(); i++)
 	//{
-	//	EnemyPlayer* temp;
+	//	EnemyPlayer temp;
 	//	Enemy e = networkEnemies.at(i);
-	//	temp->setData(e.id, e.pos, e.rot, e.dir, e.color);
+	//	temp.setData(e.id, e.pos, e.rot, e.dir, e.color);
 	//	m_enemyDummies.push_back(*temp);
 	//}
 

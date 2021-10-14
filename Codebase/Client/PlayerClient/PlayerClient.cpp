@@ -15,9 +15,6 @@ PlayerClient::PlayerClient()
 	m_characterController = nullptr;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
-	m_pickaxeSettings.hitSphereRadius = 0.2f;
-	m_pickaxeSettings.offset = 0.5f;
-	m_pickaxeSettings.range = 1.0f;
 	setId();
 }
 
@@ -127,39 +124,17 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene)
 	bool hit;
 
 	physx::PxSweepBuffer sweepHit;
-	physx::PxSphereGeometry sweepSphere(m_pickaxeSettings.hitSphereRadius);
+	physx::PxSphereGeometry sweepSphere(m_pickaxe.getRadius());
 	float3 pos = this->getPosition();
 	float3 dir = camera.getForward();
-	float offset = m_pickaxeSettings.offset;
+	float offset = m_pickaxe.getOffset();
 	float3 offsetPos = pos + (dir * offset);
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	float range = m_pickaxeSettings.range;
+	float range = m_pickaxe.getRange();
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
 	
 	return sweepHit;
-}
-
-void PlayerClient::setPickaxeSettings(float hitSphereRadius, float offset, float range)
-{
-	m_pickaxeSettings.hitSphereRadius = hitSphereRadius;
-	m_pickaxeSettings.offset = offset;
-	m_pickaxeSettings.range = range;
-}
-
-void PlayerClient::setPickaxeRadius(float hitSphereRadius)
-{
-	m_pickaxeSettings.hitSphereRadius = hitSphereRadius;
-}
-
-void PlayerClient::setPickaxeoffset(float offset)
-{
-	m_pickaxeSettings.offset = offset;
-}
-
-void PlayerClient::setPickaxeRange(float range)
-{
-	m_pickaxeSettings.range = range;
 }
 
 void PlayerClient::startPickaxeAnimation(bool start)

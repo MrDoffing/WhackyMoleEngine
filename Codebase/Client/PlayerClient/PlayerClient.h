@@ -3,12 +3,7 @@
 #include "Client.h"
 #include "Pickaxe.h"
 
-struct meleeWeaponSetting
-{
-	float hitSphereRadius;
-	float offset;
-	float range;
-};
+
 class PlayerClient : public DrawableMesh
 {
 private:
@@ -18,7 +13,7 @@ private:
 	int m_minerals;
 
 	Pickaxe m_pickaxe;
-	meleeWeaponSetting m_pickaxeSettings;
+
 
 	physx::PxController* m_characterController;
 	bool m_onGround;
@@ -46,13 +41,6 @@ public:
 	void setPosition(float3 position) override;
 
 	physx::PxSweepBuffer hitscanSphere(physx::PxScene* scene);
-
-	//Utility functions for weapon settings with default values
-	void setPickaxeSettings(float hitSphereRadius = 0.2f, float offset = 0.5f, float range = 1.0f);
-	void setPickaxeRadius(float hitSphereRadius = 0.2f);
-	void setPickaxeoffset(float offset = 0.5f);
-	void setPickaxeRange(float range = 1.0f);
-
 	void startPickaxeAnimation(bool start);
 	
 };
