@@ -19,6 +19,8 @@ private:
 	void gameModeUpdate(IO* io, float dt);
 	void cheeseSlicer();
 
+	void updateEnemies(double dt);
+
 public:
 
 	void update(double dt);

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SceneManager.h"
 #include "Graphics.h"
+#include "Controls.h"
 
 #include "Client.h"
 
@@ -160,6 +161,36 @@ void SceneManager::cheeseSlicer()
 		m_scene.m_slicer.m_interValue = 0;
 }
 
+void SceneManager::updateEnemies(double dt)
+{
+	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
+
+	bool enemyExists = false;
+	for (int i = 0; i < enemies->size(); i++)
+	{
+		enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
+
+		enemyExists = false;
+		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+		{
+			if (m_scene.m_enemyDummies.at(j).getID() == enemies->at(i).id)
+			{
+				enemyExists = true;
+				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
+				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
+
+			}
+		}
+
+		if (!enemyExists)
+		{
+			EnemyPlayer newEnemy;
+			newEnemy.setId(enemies->at(i).id);
+			m_scene.m_enemyDummies.push_back(newEnemy);
+		}
+	}
+}
+
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
@@ -169,6 +200,7 @@ void SceneManager::update(double dt)
 
 
 	m_scene.m_player.update(dt);
+	updateEnemies(dt);
 	
 
 
@@ -201,7 +233,7 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	//Swing pixaxe
-	if (IO::keyPressed(DirectX::Keyboard::X))
+	if (Controls::controlPressed(Controls::DIG))
 	{
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -294,6 +326,10 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{
 		m_scene.m_lights[i].draw();
+	}
+	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
+	{
+		m_scene.m_enemyDummies[i].draw();
 	}
 
 	m_scene.m_slicer.m_object.draw();
