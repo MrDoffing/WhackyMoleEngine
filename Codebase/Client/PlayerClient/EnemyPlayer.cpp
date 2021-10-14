@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "EnemyPlayer.h"
 #include "Graphics.h"
+#include "Camera.h"
 
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color)
 {
@@ -10,7 +11,7 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	this->setRotation(rot);
 	m_dir = dir;
 	m_color = color;
-	m_scale = 0.5f;
+	m_scale = 1.0f;
 
 }
 
@@ -47,9 +48,11 @@ void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 col
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+
 	Graphics::getInstance()->debugDraw_model(
 		m_modelName,
-		this->getPosition(),
+		this->getPosition() + (camera.getUp() * -0.28f),
 		this->getRotation(),
 		float3(m_scale, m_scale, m_scale),
 		m_color);
@@ -63,7 +66,7 @@ void EnemyPlayer::initActor(physx::PxPhysics* physics, physx::PxScene* scene)
 	m_actor = physics->createRigidDynamic(physx::PxTransform(pos));
 	//m_actor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
 	physx::PxMaterial* tempMat = physics->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxSphereGeometry(m_scale), *tempMat, false);
+	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxCapsuleGeometry(0.1f, 0.15f), *tempMat, false);
 
 	m_actor->attachShape(*sphereCollisionMesh);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
@@ -80,6 +83,20 @@ void EnemyPlayer::update(double dt)
 		float4 quat = ToQuaternion(this->getRotation());
 		physx::PxTransform transform(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(quat.x, quat.y, quat.z, quat.w));
 		m_actor->setGlobalPose(transform);
+
+		if (m_hit)
+		{
+			m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now
+			m_timer -= (3.0f * dt);
+
+			if (m_timer < 0)
+			{
+				m_hit = false;
+				m_timer = 1.f;
+				//m_color = float3(0.0f, 0.f, 1.f);
+
+			}
+		}
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
@@ -90,6 +107,16 @@ DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
 void EnemyPlayer::setColor(float3 color)
 {
 	m_color = color;
+}
+
+int EnemyPlayer::getId()
+{
+	return m_id;
+}
+
+void EnemyPlayer::setHit(bool hit)
+{
+	m_hit = hit;
 }
 
 

@@ -10,7 +10,9 @@ private:
 	float3 m_color;
 	float m_scale;
 	physx::PxRigidDynamic* m_actor;
+	bool m_hit = false;
 	void _draw(const float4x4& matrix)override;
+	float m_timer = 1.f;
 
 
 public: 
@@ -28,5 +30,6 @@ public:
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
-
+	int getId();
+	void setHit(bool hit);
 };

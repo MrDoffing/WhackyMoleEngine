@@ -180,7 +180,7 @@ void SceneManager::updateEnemies(double dt)
 				
 				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
+				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color); //This feels stupid
 				m_scene.m_enemyDummies.at(j).update(dt);
 			}
 		}
@@ -204,7 +204,7 @@ void SceneManager::update(double dt)
 
 	m_scene.m_player.update(dt);
 	updateEnemies(dt);
-	
+	m_scene.m_enemyDummies.at(0).update(dt);
 
 	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
 	{
@@ -282,6 +282,16 @@ void SceneManager::update(double dt)
 						int id = (int)dynamicActor->userData;
 						ErrorLogger::log("Id: " + std::to_string(id));
 						Client::getInstance()->dealDamageToPlayer(id, 15);
+
+						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+						{
+							if (id == m_scene.m_enemyDummies.at(j).getId())
+							{
+								m_scene.m_enemyDummies.at(j).setHit(true);
+							}
+						}
+
+
 					}
 
 					//If actor is not kinematic, apply some force for visual effect of hit
@@ -336,12 +346,6 @@ void SceneManager::draw()
 	{
 		m_scene.m_dynamites[i]->draw();
 	}
-
-	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-	{
-		m_scene.m_enemyDummies.at(i).draw();
-	}
-
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{
 		m_scene.m_lights[i].draw();
