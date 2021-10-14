@@ -68,7 +68,7 @@ struct ClientToServerMessage
 	ChatMessage chatMessage;
 
 	bool terrainChange = false;
-	ExplosionData ed;
+	std::vector<ExplosionData> ed;
 
 	bool bombThrown = false;
 	BombMovement bm;
@@ -174,7 +174,7 @@ inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& 
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
 { 
 	int temp;
-	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.terrainChange >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> csm.scoreChange; 
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> csm.terrainChange >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> csm.scoreChange;
 }
 
 //Operator for PlayerData

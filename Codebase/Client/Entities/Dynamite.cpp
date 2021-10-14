@@ -109,6 +109,16 @@ float3 Dynamite::getColor() const
 	return m_color;
 }
 
+void Dynamite::setOwner(int id)
+{
+	m_owner = id;
+}
+
+int Dynamite::getOwner() const
+{
+	return m_owner;
+}
+
 void Dynamite::igniteFuse(double detonationTime)
 {
 	m_detonationTime = detonationTime;
