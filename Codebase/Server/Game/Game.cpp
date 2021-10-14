@@ -28,6 +28,20 @@ void Game::update()
 	}
 }
 
+void Game::distributeDamage(std::vector<DamageEvent> events)
+{
+	for (int i = 0; i < events.size(); i++)
+	{
+		for (int j = 0; j < m_players->size(); j++)
+		{
+			if (m_players->at(j)->getId() == events.at(i).playerId)
+			{
+				m_players->at(j)->takeDamage(events.at(i).dmg);
+			}
+		}
+	}
+}
+
 bool Game::isActive() const
 {
 	return m_active;

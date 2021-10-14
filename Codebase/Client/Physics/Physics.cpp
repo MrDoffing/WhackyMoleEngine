@@ -107,7 +107,8 @@ void Physics::initiatePhysX()
 	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
 	m_scene = m_physicsBase->createScene(sceneDesc);
-
+	m_scene->setBounceThresholdVelocity(1.0f);
+	
 	// For character controller
 	m_controllerManager = PxCreateControllerManager(*m_scene);
 	m_filterData = NULL;
@@ -115,7 +116,7 @@ void Physics::initiatePhysX()
 	m_CCTFilterCallback = NULL;
 
 	// Placeholder stuff
-	m_placeHolderMaterial = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
+	m_placeHolderMaterial = m_physicsBase->createMaterial(1.f, 1.f, 0.5f);
 
 }
 
@@ -214,7 +215,7 @@ void Physics::addStaticActor(float4 plane)
 {
 	physx::PxRigidStatic* actor;
 	staticActors.push_back(actor);
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.9f);
 	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(plane.x, plane.y, plane.z, plane.w), *tempMat);
 	staticActors.back()->setName("A static actor");
 	//staticActors.back()->setName(std::to_string(staticActors.size()).c_str());

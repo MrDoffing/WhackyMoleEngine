@@ -31,6 +31,9 @@ private:
 	float m_blastRadius;
 	float m_blastForce;
 
+	//Network ID of client throwing the bomb
+	int m_owner;
+
 	//-------- PhysX stuff --------//
 	bool m_physicsActive;
 
@@ -54,6 +57,11 @@ public:
 	bool haveExploded(Explosion& explosion);
 	void setColor(float3 c);
 	float3 getColor() const;
+
+	void setOwner(int id);
+	int getOwner() const;
+
+
 	Dynamite(float blastForce = 0.5f, float blastRadius = 1.0f);
 	~Dynamite();
 };

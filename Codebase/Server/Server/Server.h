@@ -18,8 +18,9 @@ struct Client
 	int clientId = NULL;
 
 	std::thread* cThread = nullptr;
-	std::thread* cUdpThread = nullptr;
 	bool cConnected = false;
+
+	sf::SocketSelector m_selector;
 };
 
 class Server
@@ -27,11 +28,14 @@ class Server
 private:
 	//Socket
 	sf::TcpListener m_listenSocket;
-	sf::UdpSocket m_udpSocket;
+	std::shared_ptr<sf::UdpSocket> m_udpSocket;
 	std::thread* m_udpThread = nullptr;
 
 	//Is the server live?
 	bool m_alive;
+
+	//Start UDP receiver thread
+	bool m_udpThreadStarted = false;
 
 	//Pointer to game lobbys
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
@@ -48,6 +52,8 @@ private:
 	//Thread that only works with receiving packages
 	//std::thread receiverThread;
 	std::mutex m_receiveMutex;
+
+	sf::SocketSelector m_udpSelector;
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
@@ -87,7 +93,7 @@ private:
 	uint8_t getClientVectorIndex(Client client) const;
 
 	std::string getLobbyInfoString();
-	bool m_firstClient = true;
+
 public:
 	//Constructor
 	Server();
