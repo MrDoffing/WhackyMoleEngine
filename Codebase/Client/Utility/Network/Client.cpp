@@ -153,8 +153,7 @@ void Client::handlePackages()
 
 		if (ss.gameOver)
 		{
-			//GAME OVER - RETURN TO LOBBY / SHOW SCOREBOARD ...
-			std::cout << "GAME_OVER! ";
+			m_gameOver = true;
 		}
 
 		receivedPackets.pop_front();
@@ -501,7 +500,10 @@ void Client::imguiProperties()
 	
 	if (ImGui::Begin("Game Time"))
 	{
-		ImGui::Text("Time: %f", gameTimeLimit);
+		if(!m_gameOver)
+			ImGui::Text("Time: %f", gameTimeLimit);
+		else
+			ImGui::Text("GAME OVER");
 	}
 	ImGui::End();
 }
