@@ -195,7 +195,8 @@ void SceneManager::update(double dt)
 		{
 			// TODO: check if player was within the explosion
 			// TODO: if yes, calculate distance to explosion and add that to player health
-			m_scene.m_player.addDamage(5.0f);
+			/*m_scene.m_player.addDamage(5.0f);*/
+			m_scene.m_player.addMinerals(3);
 			
 
 			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);

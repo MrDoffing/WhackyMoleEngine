@@ -3,9 +3,25 @@
 #include "PlayState.h"
 #include "IOHandler.h"
 
+void PlayState::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (DelegatePlayerHealthEvent::getEventID() == id)
+	{
+		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
+		m_Healthbar->setCurrentHealth(v->percentage);
+	}
+	else if (DelegatePlayerInventoryEvent::getEventID() == id)
+	{
+		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
+		m_mineralsAmount->changeText(std::to_wstring(v->mineralAmount));
+	}
+}
+
 PlayState::PlayState() : StateItem("PlayState")
 {
-
+	EventListener::attach<DelegatePlayerHealthEvent>();
+	EventListener::attach<DelegatePlayerInventoryEvent>();
 }
 
 void PlayState::init()

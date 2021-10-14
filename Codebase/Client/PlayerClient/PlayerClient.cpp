@@ -78,7 +78,7 @@ void PlayerClient::respawn()
 
 void PlayerClient::addDamage(float damage)
 {
-	m_currentHealth -= damage;
+	m_currentHealth = m_currentHealth - damage;
 	if (m_currentHealth < 0.0f)
 	{
 		m_currentHealth = 0.0f;
@@ -116,11 +116,13 @@ void PlayerClient::addHealth(float health)
 void PlayerClient::setMinerals(int nrOfMinerals)
 {
 	m_minerals = nrOfMinerals;
+	sendMineralsToHUD();
 }
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	m_minerals += nrOfMinerals;
+	m_minerals = m_minerals + nrOfMinerals;
+	sendMineralsToHUD();
 }
 
 void PlayerClient::setCharacterController(physx::PxController* controller)
