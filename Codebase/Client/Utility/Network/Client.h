@@ -78,9 +78,6 @@ private:
 	//Collects and sends a struct of client information to the server with UDP
 	void sendClientInfoToServer();
 
-	//Helper function for sending a command string to the server
-	void sendCommand(std::string s);
-
 	//Attempt connection to the server
 	bool attemptConnection();
 

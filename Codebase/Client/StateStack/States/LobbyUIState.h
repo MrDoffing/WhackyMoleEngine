@@ -7,18 +7,18 @@ class LobbyUIState : public StateItem
 private:
 	struct LobbyPlayer
 	{
-		std::unique_ptr<Text> m_playerName;
-		std::unique_ptr<Checkbox> m_playerReady;
+		std::shared_ptr<Text> m_playerName;
+		std::shared_ptr<Checkbox> m_playerReady;
 	};
 
 	// Formats
-	std::unique_ptr<TextFormat> m_buttonTextFormat;
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
 
 	// Drawables
-	std::unique_ptr<Button> m_backButton;
-	std::unique_ptr<Text> m_lobbyName;
+	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<Text> m_lobbyName;
 	LobbyPlayer m_playerNames[8]; //Set a maximum number of players?
-	std::unique_ptr<Button> m_readyButton;
+	std::shared_ptr<Button> m_readyButton;
 
 public:
 	LobbyUIState();

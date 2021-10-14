@@ -10,10 +10,10 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 void LobbyListUIState::init()
 {
 	// Create the most common formats we will use
-	m_buttonTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
+	m_buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 
 	//Create drawables
-	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"BACK", 10.0f);
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat, L"BACK", 10.0f);
 }
 
 void LobbyListUIState::update(double dt)
@@ -41,24 +41,24 @@ void LobbyListUIState::update(double dt)
 		if (!found) //No
 		{
 			//Then add it!
-			LobbyInfo newLobby;
-			newLobby.m_lobbyID = lobbyInfo->at(i).lobbyID;
+			std::shared_ptr<LobbyInfo> newLobby = std::make_shared<LobbyInfo>();
+			newLobby->m_lobbyID = lobbyInfo->at(i).lobbyID;
 
 			//newLobby.m_joinButton.changeTextPosition((1280.f / 10.f) + 300.f, 150.0f, 50.0f + (i * 50.f), 200.f);
-			newLobby.m_joinButton.changeButtonPosition((1280.f / 10.f) + 300.f, (1280.f / 10.f) + 450.f, 50.0f + (i * 50.f), 100.f + (i * 50.f), 1.0f);
-			newLobby.m_joinButton.changeTextFormat(m_buttonTextFormat->GetFormat());
-			newLobby.m_joinButton.changeText(L"JOIN");
+			newLobby->m_joinButton.changeButtonPosition((1280.f / 10.f) + 300.f, (1280.f / 10.f) + 450.f, 50.0f + (i * 50.f), 100.f + (i * 50.f), 1.0f);
+			newLobby->m_joinButton.changeTextFormat(m_buttonTextFormat);
+			newLobby->m_joinButton.changeText(L"JOIN");
 			//newLobby.m_joinButton.changeButtonColor(Color(0xFF0000, 1.0f), Color(0x00FF00, 1.0f), Color(0x0000FF, 1.0f));
 
-			newLobby.m_nrOfPlayers.changePosition((1280.f / 10.f) + 300.f, 150.0f, 50.0f + (i * 50.f), 200.f);
-			newLobby.m_nrOfPlayers.changeFormat(m_buttonTextFormat->GetFormat());
-			newLobby.m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
+			newLobby->m_nrOfPlayers.changePosition((1280.f / 10.f) + 300.f, 150.0f, 50.0f + (i * 50.f), 200.f);
+			newLobby->m_nrOfPlayers.changeFormat(m_buttonTextFormat);
+			newLobby->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
 
-			newLobby.m_lobbyName.changePosition((1280.f / 10.f) + 300.f, 150.0f, 50.0f + (i * 50.f), 200.f);
-			newLobby.m_lobbyName.changeFormat(m_buttonTextFormat->GetFormat());
-			newLobby.m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
+			newLobby->m_lobbyName.changePosition((1280.f / 10.f) + 300.f, 150.0f, 50.0f + (i * 50.f), 200.f);
+			newLobby->m_lobbyName.changeFormat(m_buttonTextFormat);
+			newLobby->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
 
-			m_lobbies.push_back(std::make_unique<LobbyInfo>(newLobby));
+			m_lobbies.push_back(newLobby);
 		}
 	}
 

@@ -9,11 +9,11 @@ class ConnectingUIState : public StateItem, EventListener
 {
 private:
 	// Formats
-	std::unique_ptr<TextFormat> m_buttonTextFormat;
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
 
 	// Drawables
-	std::unique_ptr<Button> m_cancelButton;
-	std::unique_ptr<Text> m_connectingText;
+	std::shared_ptr<Button> m_cancelButton;
+	std::shared_ptr<Text> m_connectingText;
 
 	//Utility variables
 	double m_timer = 0.0;

@@ -23,11 +23,11 @@ void ConnectingUIState::init()
 
 	m_timer = 0.0;
 
-	m_buttonTextFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
+	m_buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 
-	m_cancelButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat->GetFormat(), L"Cancel", 10.0f);
+	m_cancelButton = std::make_shared<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat, L"Cancel", 10.0f);
 
-	m_connectingText = std::make_unique<Text>(GridPosition(GRID_X::X10, 150.0f, 50.0f, GRID_Y::Y10), m_buttonTextFormat->GetFormat(), L"Connecting . . . ");
+	m_connectingText = std::make_shared<Text>(GridPosition(GRID_X::X10, 150.0f, 50.0f, GRID_Y::Y10), m_buttonTextFormat, L"Connecting . . . ");
 }
 
 void ConnectingUIState::update(double dt)

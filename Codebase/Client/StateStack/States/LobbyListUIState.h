@@ -6,10 +6,10 @@ class LobbyListUIState : public StateItem
 {
 private:
 	// Formats
-	std::unique_ptr<TextFormat> m_buttonTextFormat;
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
 
 	// Drawables
-	std::unique_ptr<Button> m_backButton;
+	std::shared_ptr<Button> m_backButton;
 
 	struct LobbyInfo
 	{
@@ -19,7 +19,7 @@ private:
 		Button m_joinButton;
 	};
 
-	std::vector<std::unique_ptr<LobbyInfo>> m_lobbies;
+	std::vector<std::shared_ptr<LobbyInfo>> m_lobbies;
 
 public:
 	LobbyListUIState();
