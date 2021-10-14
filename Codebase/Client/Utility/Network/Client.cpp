@@ -477,7 +477,7 @@ void Client::dealDamageToPlayer(int id, int dmg)
 		DamageEvent de;
 		de.playerId = id;
 		de.dmg = dmg;
-		m_csm.playerDamage.push_back(de);
+		playerDamage.push_back(de);
 	}
 }
 
@@ -495,6 +495,7 @@ void Client::clearCSM()
 	m_csm.chatMessage.timeStamp = convertNowToString();
 	m_csm.terrainChange = false;
 	m_csm.bombThrown = false;
+	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
 	m_explosionsToSend.clear();
 	m_csm.scoreChange = 0;
@@ -727,13 +728,18 @@ void Client::tick()
 
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
-
+				
 				ClientToServerMessage temp = m_csm;
 
 				clearCSM();
+				m_playerDamage.clear();
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
+
+
+
+				
 			}
 		}
 	}
