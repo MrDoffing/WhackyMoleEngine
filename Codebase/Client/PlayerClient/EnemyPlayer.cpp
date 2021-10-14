@@ -4,7 +4,7 @@
 
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color)
 {
-	m_modelName = "Sphere.fbx";
+	m_modelName = "Player.fbx";
 	m_id = id;
 	this->setPosition(pos);
 	this->setRotation(rot);
@@ -68,32 +68,28 @@ void EnemyPlayer::initActor(physx::PxPhysics* physics, physx::PxScene* scene)
 	m_actor->attachShape(*sphereCollisionMesh);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
 	setActorName();
+	m_actor->userData = (void*)m_id;
 	scene->addActor(*m_actor);
+	
 }
 
 void EnemyPlayer::update(double dt)
 {
-	if (!m_addForce) //PxActor should follow the dummy
-	{
+		//PxActor follow the dummy
 		float3 pos = this->getPosition();
 		float4 quat = ToQuaternion(this->getRotation());
 		physx::PxTransform transform(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(quat.x, quat.y, quat.z, quat.w));
 		m_actor->setGlobalPose(transform);
-	}
-	else
-	{
-		m_actor->wakeUp();
-		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
-		physx::PxQuat physQuat = m_actor->getGlobalPose().q;
-		float3 pos = float3(physPos.x, physPos.y, physPos.z);
-		float4 quat = float4(physQuat.x, physQuat.y, physQuat.z, physQuat.w);
-		float3 rot = ToEulerAngles(quat);
-		this->setPosition(pos);
-		this->setRotation(rot);
-	}
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
 }
+
+void EnemyPlayer::setColor(float3 color)
+{
+	m_color = color;
+}
+
+

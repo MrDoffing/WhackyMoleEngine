@@ -180,6 +180,7 @@ void SceneManager::updateEnemies(double dt)
 				
 				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
+				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
 				m_scene.m_enemyDummies.at(j).update(dt);
 			}
 		}
