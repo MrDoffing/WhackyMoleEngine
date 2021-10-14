@@ -103,7 +103,6 @@ private:
 
 	ClientToServerMessage m_csm;
 
-
 	std::vector<Enemy> m_enemies;
 	std::vector<ExplosionData> m_explosions;
 	std::vector<ExplosionData> m_explosionsToSend;
@@ -111,6 +110,9 @@ private:
 	std::vector<DamageEvent> m_playerDamage;
 
 	float3 m_playerColor;
+	int m_playerHealth = -1;
+	int m_playerScore = -1;
+	float m_gameTimeRemaining = -1;
 
 public:
 	//Public stuff
@@ -142,4 +144,7 @@ public:
 	uint32_t getSeed() const;
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	int GetMyHealth() const;
+	int GetMyScore() const;
+	float GetGameTimeRemaining() const;
 };

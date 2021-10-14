@@ -26,11 +26,11 @@ void Lobby::handlePackages()
 	
 
 		//Check for change in terrain
-		if (csm.terrainChange)
+		if (csm.ed.size() > 0)
 		{
-			ExplosionData ed;
 			for (int i = 0; i < csm.ed.size(); i++)
 			{
+				ExplosionData ed;
 				ed.pos = csm.ed.at(i).pos;
 				ed.radius = csm.ed.at(i).radius;
 				explosionQueue.push_back(ed);
@@ -130,6 +130,14 @@ void Lobby::sendSnapShot()
 			m_pingCounter++;
 		}
 
+		if (m_game->gameOver())
+		{
+			ss.gameOver = true;
+		}
+		else
+		{
+			ss.gameOver = false;
+		}
 
 		//Playerdata over UDP
 		std::vector<PlayerData> playerData;

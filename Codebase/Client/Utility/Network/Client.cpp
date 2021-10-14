@@ -116,6 +116,11 @@ void Client::handlePackages()
 			m_chatText.append(ss.chatMessage);
 		}
 
+		if (ss.gameOver)
+		{
+			//GAME OVER - RETURN TO LOBBY / SHOW SCOREBOARD ...
+		}
+
 		receivedPackets.pop_front();
 	}
 }
@@ -209,6 +214,7 @@ void Client::receiveUdpMessage()
 						m_playersInfoString.push_back(tempString);
 					}
 
+
 					//Update or create enemy players
 					for (int i = 0; i < playerData.size(); i++)
 					{
@@ -242,6 +248,11 @@ void Client::receiveUdpMessage()
 								e.color = playerData.at(i).color;
 								m_enemies.push_back(e);
 							}
+						}
+						else
+						{
+							m_playerHealth = playerData.at(i).health;
+							m_playerScore = playerData.at(i).score;
 						}
 					}
 
@@ -346,7 +357,6 @@ void Client::sendCommand(std::string s)
 	csm.chatMessage = cm;
 	csm.iLobby = m_lobbyId;
 	csm.clientId = m_clientId;
-	csm.terrainChange = false;
 	csm.scoreChange = 0;
 	sendClientToServer(csm);
 }
@@ -490,7 +500,6 @@ void Client::clearCSM()
 
 	m_csm.chatMessage.stringMsg = "";
 	m_csm.chatMessage.timeStamp = convertNowToString();
-	m_csm.terrainChange = false;
 	m_csm.bombThrown = false;
 	m_csm.playerDamage.clear();
 	m_explosionsToSend.clear();
@@ -516,7 +525,6 @@ void Client::resetClientInfo()
 	cm.stringMsg = "";
 	cm.timeStamp = convertNowToString();
 	m_csm.chatMessage = cm;
-	m_csm.terrainChange = false;
 	m_csm.clientId = m_clientId;
 	m_csm.iLobby = m_lobbyId;
 }
@@ -715,9 +723,6 @@ void Client::tick()
 					dealDamageToPlayer(m_clientId, 5);
 				}
 
-				if (m_explosionsToSend.size() > 0)
-					m_csm.terrainChange = true;
-
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
 
@@ -750,6 +755,21 @@ std::vector<ExplosionData>* Client::getExplosionPositions()
 std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
+}
+
+int Client::GetMyHealth() const
+{
+	return m_playerHealth;
+}
+
+int Client::GetMyScore() const
+{
+	return m_playerScore;
+}
+
+float Client::GetGameTimeRemaining() const
+{
+	return m_gameTimeRemaining;
 }
 
 int Client::getId() const

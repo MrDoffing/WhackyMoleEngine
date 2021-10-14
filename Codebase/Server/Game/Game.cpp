@@ -28,6 +28,11 @@ void Game::update()
 	}
 }
 
+bool Game::gameOver()
+{
+	return false;
+}
+
 void Game::distributeDamage(std::vector<DamageEvent> events)
 {
 	for (int i = 0; i < events.size(); i++)

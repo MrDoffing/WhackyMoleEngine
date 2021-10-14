@@ -35,6 +35,8 @@ public:
 	//Game loop
 	void update();
 
+	bool gameOver();
+
 	void distributeDamage(std::vector<DamageEvent> events);
 
 	//Active check
