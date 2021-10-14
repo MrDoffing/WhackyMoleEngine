@@ -198,8 +198,6 @@ void SceneManager::update(double dt)
 		(*it)->update(dt);
 		if ((*it)->haveExploded(explosion))
 		{
-			m_scene.m_player.addMinerals(3);
-
 			// If player is within explosition raditus
 			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
 			if (bombDistance <= explosion.blastRadius)
