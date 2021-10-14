@@ -5,24 +5,36 @@ class PlayerClient : public DrawableMesh
 {
 private:
 	std::string m_name;
-	float m_health;
+	bool m_alive;
+
+	float m_maxHealth;
+	float m_currentHealth;
+
 	int m_minerals;
 
 	physx::PxController* m_characterController;
 	bool m_onGround;
+
+	void sendHealthToHUD();
+	void sendMineralsToHUD();
 public: 
 	PlayerClient();
 	~PlayerClient();
 
 	void update(double dt);
 	std::string getName();
-	float getHealth();
+	float getCurrentHealth() const;
+	float getMaxHealth() const;
 	int getMinerals();
 	bool isOnGround();
+	bool isAlive();
+
+	void respawn();
 
 	void setName(std::string name);
-	void setHealth(float health);
+	void setHealth(float maxHealth);
 	void addHealth(float health);
+	void addDamage(float damage);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 
