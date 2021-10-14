@@ -5,7 +5,8 @@
 
 struct DelegatePlayerHealthEvent : TypedEvent<DelegatePlayerHealthEvent>
 {
-	float percentage = 1.0f;
+	float currentHealth = 0.0f;
+	float maxHealth = 0.0f;
 };
 
 struct DelegatePlayerInventoryEvent : TypedEvent<DelegatePlayerInventoryEvent>

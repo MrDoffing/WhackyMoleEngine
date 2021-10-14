@@ -4,7 +4,7 @@
 #include "SceneManager.h"
 #include "_UIWidgets.h"
 
-class PlayState : public StateItem
+class PlayState : public StateItem, public EventListener
 {
 private:
 	SceneManager m_sceneManager;
@@ -16,6 +16,7 @@ private:
 	std::unique_ptr<Healthbar> m_Healthbar;
 	std::unique_ptr<Button> m_testButton;
 
+	void onEvent(const Event* e) override;
 public:
 	PlayState();
 
