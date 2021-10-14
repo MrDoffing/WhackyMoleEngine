@@ -73,14 +73,24 @@ void EnemyPlayer::initActor(physx::PxPhysics* physics, physx::PxScene* scene)
 
 void EnemyPlayer::update(double dt)
 {
-	m_actor->wakeUp();
-	physx::PxVec3 physPos = m_actor->getGlobalPose().p;
-	physx::PxQuat physQuat = m_actor->getGlobalPose().q;
-	float3 pos = float3(physPos.x, physPos.y, physPos.z);
-	float4 quat = float4(physQuat.x, physQuat.y, physQuat.z, physQuat.w);
-	float3 rot = ToEulerAngles(quat);
-	this->setPosition(pos);
-	this->setRotation(rot);
+	if (!m_addForce) //PxActor should follow the dummy
+	{
+		float3 pos = this->getPosition();
+		float4 quat = ToQuaternion(this->getRotation());
+		physx::PxTransform transform(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(quat.x, quat.y, quat.z, quat.w));
+		m_actor->setGlobalPose(transform);
+	}
+	else
+	{
+		m_actor->wakeUp();
+		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
+		physx::PxQuat physQuat = m_actor->getGlobalPose().q;
+		float3 pos = float3(physPos.x, physPos.y, physPos.z);
+		float4 quat = float4(physQuat.x, physQuat.y, physQuat.z, physQuat.w);
+		float3 rot = ToEulerAngles(quat);
+		this->setPosition(pos);
+		this->setRotation(rot);
+	}
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

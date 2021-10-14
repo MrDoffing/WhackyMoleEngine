@@ -11,6 +11,7 @@ private:
 	float m_scale;
 	physx::PxRigidDynamic* m_actor;
 	void _draw(const float4x4& matrix)override;
+	bool m_addForce = false;
 
 public: 
 	EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color);
