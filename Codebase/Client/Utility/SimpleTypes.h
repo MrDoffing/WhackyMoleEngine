@@ -56,5 +56,5 @@ vec3D<T> makeVec3D(int size, T init)
 template<typename T>
 int3 getVec3DSizes(const vec3D<T>& vec)
 {
-	return int3(vec.size(), vec[0].size(), vec[0][0].size());
+	return int3((int)vec.size(), (int)vec[0].size(), (int)vec[0][0].size());
 }

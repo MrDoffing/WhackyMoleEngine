@@ -158,8 +158,8 @@ void SceneManager::update(double dt)
 
 	// Random visualizer
 	int size = 50;
-	static float amplitudesLow[] = {0.14, 0.19, 0.4, 0.15, 0.0, 0.04 };
-	static float amplitudesHigh[] = {0.03, 0.04, 0.0, 0.27, 0.4, 0 };
+	static float amplitudesLow[] = {0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
+	static float amplitudesHigh[] = {0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
 	static vec3D<float> vecLow = MineralPlacer::getRandomMap(size, 10, amplitudesLow);
 	static vec3D<float> vecHigh = MineralPlacer::getRandomMap(size, 10, amplitudesHigh);
 	static vec3D<float> vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);

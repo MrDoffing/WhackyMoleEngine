@@ -7,7 +7,7 @@
 // Intention is to move to warped 
 class CaveCarver
 {
-private:
+public:
 	struct StructurePoint
 	{
 		float3 pos;
@@ -19,11 +19,13 @@ private:
 			radius = in_radius;
 		}
 	};
+private:
 
 	std::vector<StructurePoint> m_structurePoints;
 
 public:
 	void createStructurePoints(std::string str, float3 startPos, float3 dir);
 	void carveData(MarchingCubeHandler& mc);
+	const std::vector<StructurePoint>& getStructurePoints() const;
 };
 

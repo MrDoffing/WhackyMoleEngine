@@ -16,3 +16,9 @@ public:
 
 };
 
+/*
+todo: använd terrängdatan för att lägga till punkter i terrängen. 
+todo: Använd vec3D combo för att placera ut objekt
+todo: flytta objekt i luften. ex random raycast för placering på terräng.
+
+*/

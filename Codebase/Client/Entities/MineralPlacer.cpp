@@ -5,12 +5,13 @@
 vec3D<float> takeAverage(vec3D<float>& map)
 {
 	int3 sizes = getVec3DSizes(map);
-	vec3D<float> copy = makeVec3D<float>(sizes - 1, 0);
-	for (size_t x = 0; x < sizes.x - 1; x++)
+	int3 copySizes = sizes - 1;
+	vec3D<float> copy = makeVec3D<float>(copySizes, 0);
+	for (size_t x = 0; x < sizes.x; x++)
 	{
-		for (size_t y = 0; y < sizes.y - 1; y++)
+		for (size_t y = 0; y < sizes.y; y++)
 		{
-			for (size_t z = 0; z < sizes.z - 1; z++)
+			for (size_t z = 0; z < sizes.z; z++)
 			{
 				copy[x][y][z] = map[x][y][z] * 3 + map[x + 1][y][z] + map[x][y + 1][z] + map[x][y][z + 1] + map[x + 1][y + 1][z] + map[x + 1][y][z + 1] + map[x][y + 1][z + 1] + map[x + 1][y + 1][z + 1] * 0.5f;
 				copy[x][y][z] /= 9.5f;
@@ -44,18 +45,18 @@ vec3D<float> noise(float freq, int size)
 {
 	vec3D<float> map = makeVec3D<float>(size, 0);
 	float stepSize = 0.01f;
-	float phaseX = RandomFloat(0, 2 * M_PI);
-	float phaseY = RandomFloat(0, 2 * M_PI);
-	float phaseZ = RandomFloat(0, 2 * M_PI);
+	float phaseX = RandomFloat(0, 2 * (float)M_PI);
+	float phaseY = RandomFloat(0, 2 * (float)M_PI);
+	float phaseZ = RandomFloat(0, 2 * (float)M_PI);
 	for (size_t x = 0; x < size; x++)
 	{
 		for (size_t y = 0; y < size; y++)
 		{
 			for (size_t z = 0; z < size; z++)
 			{
-				map[x][y][z] =  sinf(2 * M_PI * freq * (x ) / size + phaseX);
-				map[x][y][z] += sinf(2 * M_PI * freq * (y ) / size + phaseY);
-				map[x][y][z] += sinf(2 * M_PI * freq * (z) / size + phaseZ);
+				map[x][y][z] =  sinf(2 * (float)M_PI * freq * (x ) / size + phaseX);
+				map[x][y][z] += sinf(2 * (float)M_PI * freq * (y ) / size + phaseY);
+				map[x][y][z] += sinf(2 * (float)M_PI * freq * (z) / size + phaseZ);
 				map[x][y][z] *= 0.33f;
 				map[x][y][z] = abs(map[x][y][z]);
 			}
@@ -68,7 +69,7 @@ vec3D<float> randomNoise(float freq, int size)
 {
 	vec3D<float> map = makeVec3D<float>(size, 0);
 	float stepSize = 0.01f;
-	float phase = RandomFloat(0, 2 * M_PI);
+	float phase = RandomFloat(0, 2 * (float)M_PI);
 	for (size_t x = 0; x < size; x++)
 	{
 		for (size_t y = 0; y < size; y++)
@@ -106,7 +107,7 @@ vec3D<float> weightedSum(std::vector<vec3D<float>> maps, float amplitudes[], int
 vec3D<float> MineralPlacer::getRandomMap(int dataSize, int nrOfObjects, float amplitudes[])
 {
 	const int nr = 6;
-	int frequencies[] = { 1, 2, 4, 8, 16, 32 };
+	float frequencies[] = { 1, 2, 4, 8, 16, 32 };
 	//float amplitudes[] = { 1.0,0.7,0.5,0.3,0.2,0.1 };
 	std::vector<vec3D<float>> maps;
 	maps.resize(nr);
@@ -148,7 +149,7 @@ vec3D<float> MineralPlacer::getFiltered(vec3D<float>& low, vec3D<float>& high)
 
 void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float3 color)
 {
-	float3 vecSizes(vec.size(), vec[0].size(), vec[0][0].size());
+	float3 vecSizes((float)vec.size(), (float)vec[0].size(), (float)vec[0][0].size());
 	float3 cubeDist = sizes / vecSizes;
 	float3 offset;
 	DirectX::BoundingBox box;
@@ -159,7 +160,7 @@ void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float
 			for (size_t z = 0; z < vecSizes.z; z++)
 			{
 				float val = vec[x][y][z];
-				offset = float3(x, y, z) * cubeDist;
+				offset = float3((float)x, (float)y, (float)z) * cubeDist;
 				box.Center = pos + offset;
 				box.Extents = float3(1, 1, 1) * 0.13f * val;
 				float mod = fmodf(val, 1);

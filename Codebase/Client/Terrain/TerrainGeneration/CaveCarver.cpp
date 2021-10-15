@@ -29,6 +29,18 @@
 ------------------------------------
 */
 
+struct StructurePoint
+{
+	float3 pos;
+	float radius;
+	//float noise;
+	StructurePoint(float3 in_pos, float in_radius)
+	{
+		pos = in_pos;
+		radius = in_radius;
+	}
+};
+
 void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 dir)
 {
 	if (dir.LengthSquared() == 0)
@@ -233,4 +245,9 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 	}
 
 	m_structurePoints.clear();
+}
+
+const std::vector<CaveCarver::StructurePoint>& CaveCarver::getStructurePoints() const
+{
+	return m_structurePoints;
 }
