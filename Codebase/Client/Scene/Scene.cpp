@@ -31,7 +31,7 @@ Scene::Scene()
 	m_obj.load("crystal1.fbx");
 
 	m_player.setCharacterController(m_physics.createCharacterController());
-	m_player.setPosition(float3(0, 1, 0));
+	m_player.setPosition(float3(0, 1, -1));
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
@@ -50,7 +50,6 @@ Scene::Scene()
 	m_mc.init(size, size, size, scale);
 	m_mc.generateData_testCave(nrOfPlayers, seed);
 	m_mc.runAllMarchingCubes();
-	m_mc.move(float3(-0.3f, 0, 1));
 
 	if (m_EnableTerrainCollision)
 		m_mc.setTriangleMeshes(m_physics); // Does work now, but tanks performance
