@@ -35,6 +35,19 @@ Scene::Scene()
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
+	// Set how many banks we are planning on having here,
+	// For example based on amount of players.
+	// For now we only create one and place it outside of the terrain for testing reasons
+	m_banks.resize(1);
+	for (size_t i = 0; i < m_banks.size(); i++)
+	{
+		// TODO: fetch a position from the marching cube algorithm
+		// TODO: verify if the position is already taken by a player or another bank
+		m_banks[i].setPosition(float3(0, 0, -1));
+		m_banks[i].setScale(1.0f);
+		m_banks[i].load("Bank.fbx");
+	}
+
 	//Mesh collider test
 	std::shared_ptr<Mesh> mesh;
 	mesh = m_obj.getMesh();

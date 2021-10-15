@@ -299,6 +299,11 @@ void SceneManager::draw()
 		m_scene.m_dynamites[i]->draw();
 	}
 
+	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
+	{
+		m_scene.m_banks[i].draw();
+	}
+
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{
 		m_scene.m_lights[i].draw();
@@ -309,4 +314,5 @@ void SceneManager::draw()
 
 void SceneManager::load(std::string sceneName)
 {
+
 }
