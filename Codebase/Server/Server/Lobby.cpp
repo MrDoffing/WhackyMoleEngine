@@ -177,6 +177,7 @@ void Lobby::sendSnapShot()
 		{
 			//Do stuff here!
 			ss.gameOver = true;
+			m_inLobby = true;
 		}
 
 		//Playerdata over UDP
@@ -233,6 +234,26 @@ void Lobby::sendSnapShot()
 			explosionQueue.clear();
 			bombQueue.clear();
 		}
+	}
+}
+
+void Lobby::attemptStartGame()
+{
+	bool allReady = false;
+
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		allReady = m_lobbyPlayers->at(i)->getReadyStatus();
+		if (!allReady) // At least one is not ready
+		{
+			break;
+		}
+	}
+
+	if (allReady)
+	{
+		//Start the match
+		m_inLobby = false;
 	}
 }
 
@@ -322,6 +343,11 @@ void Lobby::run()
 	if (!m_inLobby)
 	{
 		updateGameLogic();
+	}
+	else
+	{
+		//Update lobby logic
+		attemptStartGame();
 	}
 
 	//Update the timer
