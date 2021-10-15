@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "StartUIState.h"
 #include "IOHandler.h"
+#include "States.h"
+#include "Client.h"
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
@@ -26,6 +28,7 @@ void StartUIState::init()
 
 	// Create button
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), buttonTextFormat, L"BACK", 10.0f);
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y18), buttonTextFormat, L"PLAY", 10.0f);
 
 	// Create checkbox
 	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), titleTextFormat, L"Checkbox 1", 150.0f);
@@ -57,6 +60,14 @@ void StartUIState::update(double dt)
 		// Button was clicked!
 		// Do an event here (in this case pop)
 		pop_one(false);
+	}
+	
+	if (m_playButton->checkMouseClick())
+	{
+		// Button was clicked!
+		// Do an event here
+		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
+		push<ConnectingUIState>();
 	}
 
 	if (m_sliderExample->checkMouseHold()) 
@@ -113,6 +124,7 @@ void StartUIState::drawUI()
 	m_checkbox1->render();
 	m_checkbox2->render();
 	m_backButton->render();
+	m_playButton->render();
 	m_sliderExample->render();
 	m_dropDownExample->render();
 	m_textX->render();

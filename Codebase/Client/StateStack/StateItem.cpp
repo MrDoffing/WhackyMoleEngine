@@ -4,7 +4,7 @@
 
 void StateItem::pop_all()
 {
-	m_request = std::make_shared<Request<EmptyStateItem>>(RequestBase::Type::POP_ALL, false);
+	m_requests.push_back(std::make_shared<Request<EmptyStateItem>>(RequestBase::Type::POP_ALL, false));
 }
 
 StateItem::StateItem(std::string name)
@@ -16,9 +16,9 @@ StateItem::~StateItem() {}
 
 std::shared_ptr<RequestBase> StateItem::popRequest()
 {
-	if (m_request.get() != nullptr) {
-		std::shared_ptr<RequestBase> ret = m_request;
-		m_request.reset();
+	if (m_requests.size() != 0) {
+		std::shared_ptr<RequestBase> ret = m_requests.front();
+		m_requests.pop_front();
 		return ret;
 	}
 	else
@@ -26,7 +26,7 @@ std::shared_ptr<RequestBase> StateItem::popRequest()
 }
 
 void StateItem::pop_one(bool restart) {
-	m_request = std::make_shared<Request<EmptyStateItem>>(RequestBase::Type::POP_ONE, restart);
+	m_requests.push_back(std::make_shared<Request<EmptyStateItem>>(RequestBase::Type::POP_ONE, restart));
 }
 
 std::string StateItem::getStateAsString() const {

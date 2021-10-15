@@ -3,6 +3,7 @@
 #include "ErrorLogger.h"
 #include "Graphics.h"
 #include "Controls.h"
+#include "Events.h"
 
 Client Client::m_this;
 
@@ -92,18 +93,26 @@ void Client::handlePackages()
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
+		if (ss.readyData.size() > 0)
+		{
+			m_readySet.clear();
+			for (size_t i = 0; i < ss.readyData.size(); i++)
+			{
+				m_readySet.push_back(ss.readyData.at(i));
+			}
+		}
 
 		//Updating lobbylist or client ID
-		if (ss.chatMessage.substr(0, 11) == "Client ID: ") 
+		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
 			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
 
 			//Update lobby list
 			size_t currentPos = ss.chatMessage.find('\n') + 1;
-			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ") 
+			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ")
 			{
 				currentPos += 6;
-				lobbyInfo newLobby;
+				LobbyInfo newLobby;
 				newLobby.lobbyID = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
 
 
@@ -117,7 +126,7 @@ void Client::handlePackages()
 
 				//Do we already have this lobby?
 				bool foundLobby = false;
-				for (size_t i = 0; i < m_lobbys.size(); i++) 
+				for (size_t i = 0; i < m_lobbys.size(); i++)
 				{
 					if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
 					{
@@ -130,12 +139,13 @@ void Client::handlePackages()
 				}
 
 				//We didnt have this lobby, add it to the list
-				if(!foundLobby) 
+				if (!foundLobby)
 				{
 					m_lobbys.push_back(newLobby);
 				}
 			}
 		}
+		//Join a lobby
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
@@ -373,10 +383,10 @@ void Client::sendClientInfoToServer()
 	}
 	else
 	{
-		clientInfo.position = float3(0,0,0);
-		clientInfo.rotation = float3(0,0,0);
+		clientInfo.position = float3(0, 0, 0);
+		clientInfo.rotation = float3(0, 0, 0);
 	}
-	
+
 	sf::Packet packet;
 	packet << clientInfo;
 	m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
@@ -400,11 +410,13 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
+	m_connectingTo = ConnectTo::Server;
 	sf::Socket::Status status = m_socket.connect(SERVER_IP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
 	{
 		connected = true;
+		m_lobbyId = UINT8_MAX;
 		m_chatText.append("Connected to server\n");
 	}
 
@@ -497,7 +509,7 @@ void Client::imguiProperties()
 		}
 	}
 	ImGui::End();
-	
+
 	if (ImGui::Begin("Game Time"))
 	{
 		if(!m_gameOver)
@@ -541,7 +553,7 @@ void Client::clearCSM()
 	m_csm.bombThrown = false;
 	m_csm.playerDamage.clear();
 	m_explosionsToSend.clear();
-	m_csm.scoreChange = 0;	
+	m_csm.scoreChange = 0;
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -745,9 +757,34 @@ std::vector<Enemy>* Client::getEnemies()
 	return &m_enemies;
 }
 
+std::vector<Client::LobbyInfo>* Client::getLobbies()
+{
+	return &m_lobbys;
+}
+
 uint32_t Client::getSeed() const
 {
 	return m_seed;
+}
+
+uint8_t Client::getLobbyId() const
+{
+	return m_lobbyId;
+}
+
+bool Client::isConnected() const
+{
+	return m_connected;
+}
+
+Client::ConnectTo Client::getConnectTo() const
+{
+	return m_connectingTo;
+}
+
+void Client::setConnectTo(const ConnectTo newConnection)
+{
+	m_connectingTo = newConnection;
 }
 
 std::vector<ExplosionData>* Client::getExplosionPositions()
@@ -773,6 +810,11 @@ int Client::GetMyScore() const
 float Client::GetGameTimeRemaining() const
 {
 	return m_gameTimeRemaining;
+}
+
+std::vector<ReadySet>* Client::getReadySet()
+{
+	return &m_readySet;
 }
 
 int Client::getId() const
