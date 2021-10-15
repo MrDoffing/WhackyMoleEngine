@@ -176,7 +176,7 @@ void SceneManager::updateEnemies(double dt)
 		enemyExists = false;
 		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(j).getID() == enemies->at(i).id)
+			if (m_scene.m_enemyDummies.at(j).getId() == enemies->at(i).id)
 			{
 				enemyExists = true;
 
@@ -200,7 +200,7 @@ void SceneManager::updateEnemies(double dt)
 		bool exists = false;
 		for (int j = 0; j < enemies->size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(i).getID() == enemies->at(j).id)
+			if (m_scene.m_enemyDummies.at(i).getId() == enemies->at(j).id)
 			{
 				exists = true;
 			}
@@ -397,7 +397,7 @@ void SceneManager::update(double dt)
 	{
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
-		ErrorLogger::log("Start sweeping");
+		//ErrorLogger::log("Start sweeping");
 		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
 
 		ExplosionData pickaxeDestruction;
@@ -414,11 +414,11 @@ void SceneManager::update(double dt)
 				if (hitInfo.getAnyHit(i).actor->getName())
 				{
 					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-					ErrorLogger::log(stringId + " was hit");
+					//ErrorLogger::log(stringId + " was hit");
 				}
 				else
 				{
-					ErrorLogger::log("Something was hit");
+					//ErrorLogger::log("Something was hit");
 				}
 
 
@@ -432,7 +432,7 @@ void SceneManager::update(double dt)
 					if (dynamicActor->userData != nullptr)
 					{
 						int id = (int)(INT64)dynamicActor->userData;
-						ErrorLogger::log("Id: " + std::to_string(id));
+						//ErrorLogger::log("Id: " + std::to_string(id));
 						Client::getInstance()->dealDamageToPlayer(id, 15);
 
 						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
