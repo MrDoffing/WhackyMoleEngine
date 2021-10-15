@@ -783,6 +783,11 @@ int Client::GetMyScore() const
 	return m_playerScore;
 }
 
+float3 Client::GetMyColor() const
+{
+	return m_playerColor;
+}
+
 float Client::GetGameTimeRemaining() const
 {
 	return m_gameTimeRemaining;
