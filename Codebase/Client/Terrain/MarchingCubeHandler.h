@@ -1,6 +1,8 @@
 #pragma once
 #include "MarchingCube.h"
+#include "CaveCarver.h"
 
+// forward decarations
 class Physics;
 
 // Creates and handles the marching cubes and the terrain data
@@ -21,6 +23,9 @@ private:
 
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
+
+	// Structure points used in carving algorithm
+	std::vector<CaveCarver::StructurePoint> m_structurePoints;
 private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
@@ -57,6 +62,9 @@ public:
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[]);
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp);
 
+	const std::vector<CaveCarver::StructurePoint>& getStructurePoints() const;
+	void drawStructurePoints();
+
 	// Generates data. 
 	void generateData_sphere();
 	void generateData_cheese();
@@ -83,6 +91,7 @@ public:
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
 
+	// Update all collision meshes
 	void setTriangleMeshes(Physics& physics);
 };
 

@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "CaveCarver.h"
+#include "MarchingCubeHandler.h"
 
 /*	Alphabet table						Macro Table
  ___________________________________	 _________________________________________________________
@@ -115,13 +116,8 @@ void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 
 
 }
 
-void CaveCarver::carveData(MarchingCubeHandler& mc)
+void CaveCarver::ajustPointsToTerrain(MarchingCubeHandler& mc)
 {
-	std::vector<StructurePoint>::iterator iter;
-	std::vector<StructurePoint>::iterator end;
-	const TERRAINDATATYPE damage = 180;
-
-
 	float minX = 1000.f, maxX = 0.f, minY = 1000.f, maxY = 0.f, minZ = 1000.f, maxZ = 0.f;
 	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 	{
@@ -134,7 +130,7 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 	}
 
 	// scale all structure points' positions to not be close or outside terrain edges 
-	
+
 	float3 target = mc.getScale() * 0.05f;
 	float3 targetMax = mc.getScale() * 0.95f;
 	float3 offsetToZero = -float3(minX, minY, minZ);
@@ -163,7 +159,7 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 				offset = target.x - minX;
 			else
 				offset = targetMax.x - maxX;
-			
+
 			// move min to new targetMin
 			for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 			{
@@ -237,6 +233,16 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 			}
 		}
 	}
+}
+
+void CaveCarver::carveData(MarchingCubeHandler& mc)
+{
+	std::vector<StructurePoint>::iterator iter;
+	std::vector<StructurePoint>::iterator end;
+	const TERRAINDATATYPE damage = 180;
+
+
+	
 
 	// finaly, carve out terrain
 	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)

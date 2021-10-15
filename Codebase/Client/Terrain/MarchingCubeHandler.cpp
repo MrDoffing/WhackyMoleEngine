@@ -5,6 +5,7 @@
 #include "L_System.h"
 #include "CaveCarver.h"
 #include "Physics.h"
+#include "Graphics.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -355,6 +356,23 @@ void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::s
 	m_terrainData = sp;
 }
 
+const std::vector<CaveCarver::StructurePoint>& MarchingCubeHandler::getStructurePoints() const
+{
+	return m_structurePoints;
+}
+
+void MarchingCubeHandler::drawStructurePoints()
+{
+	for (auto point : m_structurePoints)
+	{
+		float4x4 translation = float4x4::CreateTranslation(point.pos + getPosition());
+		float4x4 scale = float4x4::CreateScale(point.radius);
+		float4x4 mat = scale * translation;
+
+		Graphics::getInstance()->debugDraw_model("sphere.fbx", mat, float3::One);
+	}
+}
+
 void MarchingCubeHandler::generateData_sphere()
 {
 	float boundSize = 10;
@@ -465,7 +483,7 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	ls.createBasicRuleSet();
 
 	int tunnelKind = 1;
-
+	std::vector<CaveCarver::StructurePoint> newPoints;
 	if (tunnelKind == 0)	// one huge and some smaller
 	{
 		// Create main cave
@@ -486,9 +504,9 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 			cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
 		}
 	}
-	// carve data here so the spawnpoints later won't get scaled
-	cc.carveData(*this);
-
+	
+	cc.ajustPointsToTerrain(*this);		// adjust data here so the spawnpoints later won't get scaled
+	
 
 	// create spawn points
 	for (size_t i = 0; i < nrOfPlayers; i++)
@@ -498,6 +516,8 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 		str = ls.runSentence("K", 2);
 		cc.createStructurePoints(str, pos, dir);
 	}
+
+	m_structurePoints = cc.getStructurePoints();	// get structure before carve deletes it
 
 	cc.carveData(*this);
 	Profiler::stop();
