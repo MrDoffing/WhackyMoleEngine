@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "SceneManager.h"
 #include "Graphics.h"
-#include "IOHandler.h"
+#include "Controls.h"
 #include "Client.h"
 #include "MineralPlacer.h"
 
@@ -19,9 +19,9 @@ void SceneManager::update(double dt)
 			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
 		float3 playerMovement = float3(
-			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-			float(io->keyDown(DirectX::Keyboard::Space)),
-			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+			float(Controls::controlDown(Controls::ControlFunction::RIGHT) - Controls::controlDown(Controls::ControlFunction::LEFT)),
+			float(Controls::controlDown(Controls::ControlFunction::JUMP)),
+			float(Controls::controlDown(Controls::ControlFunction::FORWARD) - Controls::controlDown(Controls::ControlFunction::BACKWARD)));
 		float3 forward = camera.getForward();
 		forward.y = 0;
 		forward.Normalize();
@@ -83,7 +83,7 @@ void SceneManager::update(double dt)
 		//m_scene.m_player.setRotation(rotation);
 
 		// Create dynamite
-		if (IO::mousePressed(IO::MouseButton::RIGHT))
+		if (Controls::controlPressed(Controls::ControlFunction::THROW))
 		{
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
@@ -91,13 +91,13 @@ void SceneManager::update(double dt)
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
 		}
 		// Cook dynamite
-		else if (m_scene.m_heldDynamite != nullptr && IO::mouseDown(IO::MouseButton::RIGHT))
+		else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::ControlFunction::THROW))
 		{
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 		}
 		// Throw dynamite
-		if (IO::mouseReleased(IO::MouseButton::RIGHT))
+		if (Controls::controlReleased(Controls::ControlFunction::THROW))
 		{
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
@@ -131,7 +131,7 @@ void SceneManager::update(double dt)
 			}
 		}*/
 		// Heat ray
-		if (IO::mouseDown(IO::MouseButton::LEFT))
+		if (Controls::controlDown(Controls::ControlFunction::DIG))
 		{
 			float3 laserDir = camera.getForward();
 			laserDir.Normalize();
@@ -193,17 +193,15 @@ void SceneManager::update(double dt)
 
 	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
 	{
-		// If player can see and is within distance of a bank
-		if (m_scene.m_banks[i].isVisible()) {
-			float bankDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), m_scene.m_banks[i].getPosition());
-			if (bankDistance <= m_scene.m_banks[i].getBankRadius())
+		// If player is within distance of a bank
+		float bankDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), m_scene.m_banks[i].getPosition());
+		if (bankDistance <= m_scene.m_banks[i].getBankRadius())
+		{
+			// And player interacts with bank, store minerals
+			if (Controls::controlPressed(Controls::ControlFunction::INTERACT))
 			{
-				// Allow player to press a button to store minerals in bank
-				if (IO::mousePressed(IO::MouseButton::LEFT))
-				{
-					m_scene.m_banks[i].storeMinerals(m_scene.m_player.getMinerals());
-					m_scene.m_player.setMinerals(0);
-				}
+				m_scene.m_banks[i].storeMinerals(m_scene.m_player.getMinerals());
+				m_scene.m_player.setMinerals(0);
 			}
 		}
 	}
