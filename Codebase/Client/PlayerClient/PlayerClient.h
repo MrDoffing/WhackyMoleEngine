@@ -9,16 +9,22 @@ private:
 	int m_minerals;
 
 	float m_rotationSpeed = 0.0025f;
-	const float m_movementSpeed = 2.f;
-	const float m_movementSpeedInAir = 0.01f;
-	const float m_desiredSpeedInAir = m_movementSpeed;
-	const float m_inAirAcceleration = 0.00001f;
+	const float m_movementSpeed = 2.f; // speed of the player (units/seconds)
+	const float m_desiredSpeedInAir = m_movementSpeed; // speed in air is the same as movement speed
+	const float m_inAirAcceleration = 0.00001f; // how quickly the player reaches max velocity (0 = instantly, 1 = never)
+	const float m_slopeLimit = 0.4; // slope angle when it is too steep (0 = wall, 1 = floor)
 	float3 m_velocity;
+
+	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
+	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
+
+	bool m_collisionsOnMove = false; // any collisions in controller::move 
+	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
 
 	const int m_linkedCameraIndex = 0;
 
 	physx::PxController* m_characterController;
-	bool m_onGround;
+	bool m_onGround; // is the player touching the ground
 public:
 	PlayerClient();
 	~PlayerClient();

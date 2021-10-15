@@ -32,18 +32,23 @@ void PlayerClient::update(double dt)
 		float3 right = camera.getRight();
 
 		if (isOnGround()) {
+			// horizontal movement
 			m_velocity += forward * movement.z * m_movementSpeed +
 				right * movement.x * m_movementSpeed;
 
+			// jumping
 			m_velocity.y = Clamp<float>(movement.y, 0, 1) * 4.f;
+
+			m_jumpTimer = m_jumpMaxTime; // reset jump timer
 		}
 		else {
 			// in air
+			// horizontal movement
 			float3 desiredVelocity = forward * movement.z + right * movement.x;
 			desiredVelocity.Normalize();
 			float3 desiredDirection = desiredVelocity;
 			desiredVelocity *= m_desiredSpeedInAir;
-		
+
 			if (desiredVelocity.Length() > 0) {
 				float speedInDir = m_velocity.Dot(desiredDirection);
 				float3 flatVelocity = m_velocity - speedInDir * desiredDirection;
@@ -54,8 +59,17 @@ void PlayerClient::update(double dt)
 				}
 			}
 
+			// jumping
+			if (m_jumpTimer > 0 && movement.y > 0) {
+				m_velocity.y = 4.f;
+				m_jumpTimer = 0; // nullify jump timer after jump
+			}
+			m_jumpTimer = Clamp<float>(m_jumpTimer - dt, 0, 1); // reduce jump timer when in air
+
+			// apply velocity to movement
 			float gravity = 9.82f;
 			m_velocity.y -= gravity * (float)dt;
+
 		}
 
 		move(m_velocity * (float)dt, dt);
@@ -145,22 +159,15 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 {
 	physx::PxVec3 disp(dir.x, dir.y, dir.z);
 
+	m_collisionsOnMove = false; // reset
 	const physx::PxU32 flags = m_characterController->move(disp, 0.0001f, dt, filter);	// filter properties is right now set to NULL. elapsedTime doesn't seem to do anything
 
-	if (flags) {
-		// any collisions
-		//m_velocity *= 0;
-
-	}
-	// ex. check landing
-	if (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN)
-	{
+	// Check landing
+	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
+	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround)
 		m_onGround = true;
-	}
 	else
-	{
 		m_onGround = false;
-	}
 	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
@@ -176,9 +183,13 @@ void PlayerClient::onShapeHit(const physx::PxControllerShapeHit& hit)
 {
 	//ErrorLogger::log("OnShapeHit");
 
-	// remove velocity pointing towards normal
+	// remove velocity force against normal
 	float3 normal = float3(hit.worldNormal.x, hit.worldNormal.y, hit.worldNormal.z);
-	m_velocity = m_velocity - normal * m_velocity.Dot(normal);
+	m_velocity -= normal * m_velocity.Dot(normal);
+
+	// store information on collision
+	m_collisionsOnMove = true; // collided in move
+	m_latestCollisionNormal = normal;
 }
 
 void PlayerClient::onControllerHit(const physx::PxControllersHit& hit)
