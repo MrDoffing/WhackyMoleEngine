@@ -16,9 +16,7 @@ Scene::Scene()
 	m_heldDynamite = nullptr;
 
 	m_physics.initiatePhysX();
-
 	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));	// Adding the ground
-
 	m_physics.addDynamicActor(float3(-5.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.5f, 20.0f, 0.0f));
@@ -40,6 +38,10 @@ Scene::Scene()
 	mesh = m_obj.getMesh();
 	std::vector<float3> data = mesh->getVertexPositions();
 	m_physics.generateTriangleMeshCollider(data, m_obj.getPosition(), m_obj.getScale());
+
+	Mineral temp;
+	temp.initActor(m_physics.getPhysics(), m_physics.getScene());
+	m_minerals.push_back(temp);
 
 	//Temp enemey
 	//EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));

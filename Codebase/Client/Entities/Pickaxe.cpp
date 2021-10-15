@@ -9,7 +9,7 @@ void Pickaxe::_draw(const float4x4& matrix)
 		this->getPosition(),
 		this->getRotation(),
 		this->getScale(),
-		float3(0.f, 0.f, 0.f));
+		float3(1.f, 1.f, 1.f));
 }
 
 Pickaxe::Pickaxe()

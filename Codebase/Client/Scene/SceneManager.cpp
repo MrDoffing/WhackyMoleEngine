@@ -439,6 +439,7 @@ void SceneManager::draw()
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
 
+
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 	for (size_t i = 0; i < m_scene.m_dynamites.size(); i++)
@@ -456,6 +457,10 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 	{
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
+	}
+	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
+	{
+		m_scene.m_minerals.at(i).draw();
 	}
 
 	m_scene.m_slicer.m_object.draw();

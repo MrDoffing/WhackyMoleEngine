@@ -10,6 +10,7 @@
 #include "Physics.h"
 #include "EnemyPlayer.h"
 #include "Client.h"
+#include "Mineral.h"
 
 class Scene
 {
@@ -26,6 +27,8 @@ public:
 
 	std::vector<EnemyPlayer> m_enemyDummies;
 	PlayerClient m_player;
+	std::vector<Mineral> m_minerals;
+
 
 	struct ExplodingLight
 	{
