@@ -19,7 +19,7 @@ Client::Client()
 	m_ticktime = 1.0 / CLIENT_TICK_RATE;
 
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
-	m_playerColor = float3(1, 0, 0);
+	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 }
 
 Client::~Client()
@@ -441,7 +441,7 @@ void Client::imguiProperties()
 		{
 			static std::string newName;
 			ImGui::InputText("Name", &newName);
-			static float3 newColor = float3(1.0f, 0.0f, 0.0f);
+			static float3 newColor = m_playerColor;
 			ImGui::ColorEdit3("Color", &newColor.x);
 
 			if (ImGui::Button("Set Name"))
