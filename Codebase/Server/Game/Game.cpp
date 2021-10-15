@@ -16,7 +16,13 @@ Game::~Game()
 void Game::startGame()
 {
 	m_active = true;
+	m_timeLimit = m_endCondition.timeLimit;
 	m_timer.reset();
+
+	for (int i = 0; i < m_players->size(); i++)
+	{
+		m_players->at(i)->clear();
+	}
 }
 
 void Game::update()
@@ -25,6 +31,42 @@ void Game::update()
 	{
 		m_timer.update();
 		m_timeLimit -= (float)m_timer.getDt();
+	}
+}
+
+bool Game::gameOver()
+{
+	bool result = false;
+
+	if (m_timeLimit <= 0)
+	{
+		result = true;
+	}
+	else
+	{
+		for (int i = 0; i < m_players->size(); i++)
+		{
+			if (m_players->at(i)->getScore() >= m_endCondition.scoreInBank)
+			{
+				result = true;
+			}
+		}
+	}
+
+	return result;
+}
+
+void Game::distributeDamage(std::vector<DamageEvent> events)
+{
+	for (int i = 0; i < events.size(); i++)
+	{
+		for (int j = 0; j < m_players->size(); j++)
+		{
+			if (m_players->at(j)->getId() == events.at(i).playerId)
+			{
+				m_players->at(j)->takeDamage(events.at(i).dmg);
+			}
+		}
 	}
 }
 
@@ -43,7 +85,12 @@ float Game::getTimeRemaining() const
 	return (float)m_timeLimit;
 }
 
+void Game::setWinCondition(int score)
+{
+	m_endCondition.scoreInBank = score;
+}
+
 void Game::setTimeLimit(float t)
 {
-	m_timeLimit = t;
+	m_endCondition.timeLimit = t;
 }

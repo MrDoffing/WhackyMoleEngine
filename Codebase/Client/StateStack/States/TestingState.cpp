@@ -14,10 +14,10 @@ void TestingState::init()
 {
 	// All UI has to be constructed, this is an example for how they all get created.
 	// They can all still be fully customized afterwards using their own functions.
-	m_textFormat = std::unique_ptr<TextFormat>(new TextFormat(L"Gogono Cocoa Mochi", 30.0f));
-	m_menuButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"UI", 10.0f));
-	m_playButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X4, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"Play", 10.0f));
-	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X7, 150.0f, GRID_Y::Y19, 50.0f), m_textFormat->GetFormat(), L"Network", 10.0f));
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_menuButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"UI", 10.0f));
+	m_playButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X4, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Play", 10.0f));
+	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X7, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Network", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
@@ -34,6 +34,27 @@ void TestingState::init()
 	}
 
 	m_texture_doge = TextureRepository::getInstance()->get("doge.png");
+
+	m_rayTestMesh.load("dumbell.fbx");
+	m_rayTestMesh.setScale(0.025f);
+	m_rayTestMesh.setRotation(float3(0, 1, 0));
+	m_rayTestMesh.setPosition(float3(-3, -3, -3));
+
+	int size = 60;
+	float scale = 10.f;
+	int nrOfPlayers = 4;
+	unsigned int seed = rand();
+	m_mc.init(size, size, size, scale);
+	m_mc.generateData_testCave(nrOfPlayers, seed);
+	m_mc.runAllMarchingCubes();
+	m_mc.move(float3(-10 - 3, 0, 6));
+
+	m_terrainLights.resize(10);
+	for (size_t i = 0; i < m_terrainLights.size(); i++)
+	{
+		m_terrainLights[i].setPosition(float3(RandomFloat(), RandomFloat(), RandomFloat()) * 10 + m_mc.getPosition());
+		m_terrainLights[i].setRadius(4.f);
+	}
 }
 
 void TestingState::update(double dt)
@@ -177,6 +198,51 @@ void TestingState::update(double dt)
 		camera.setRotation(rotation);
 	}
 
+	// ray casting
+	{
+		Camera& camera = Graphics::getInstance()->getActiveCamera();
+		float3 rayPoint = camera.getPosition(), rayDirection;
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
+		{
+			rayDirection = camera.getForward();
+		}
+		else 
+		{
+			DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
+			DirectX::XMINT2 mousePos = IO::getMouseCoordinates();
+			float2 screenCoord = float2((float)mousePos.x / clientSize.x, (float)mousePos.y / clientSize.y);
+			rayDirection = camera.getPickingVector(screenCoord);
+		}
+		static float rayDistance = 9999;
+		float distance = rayDistance;
+		float3 intersectionPoint, intersectionNormal;
+		Profiler::start("Model Ray Cast Test");
+		if (m_rayTestMesh.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) 
+		{
+			ray_pos = intersectionPoint;
+			ray_dir = intersectionNormal;
+		}
+		Profiler::stop();
+		static MarchingCubeHandler::CubeRayCastInfo rayInfo;
+		Profiler::start("MC Raycast Test");
+		if (m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) 
+		{
+			ray_pos = intersectionPoint;
+			ray_dir = intersectionNormal;
+		}
+		Profiler::stop();
+		rayInfo = m_mc.getRayCastInfo();
+		if (ImGui::Begin("Marching Cube Ray Cast Info")) 
+		{
+			ImGui::InputFloat("Ray Distance", &rayDistance);
+			ImGui::Text("Culled Cubes: %i/%i", rayInfo.culledCubes, rayInfo.totalCubes);
+			ImGui::Text("Ray Intersected Cubes: %i/%i", rayInfo.rayIntersectedCubes, rayInfo.culledCubes);
+			ImGui::Text("Cube Tests: %i/%i", rayInfo.loopIterations, rayInfo.rayIntersectedCubes);
+			ImGui::Text("Culled Triangles: %i/%i", rayInfo.culledTriangles, rayInfo.totalTriangles);
+		}
+		ImGui::End();
+	}
+
 	if (m_menuButton->checkMouseClick())
 		push<MenuState>();
 
@@ -190,6 +256,18 @@ void TestingState::update(double dt)
 void TestingState::draw()
 {
 	m_light.draw();
+
+	m_rayTestMesh.draw();
+
+	m_mc.draw();
+	for (size_t i = 0; i < m_terrainLights.size(); i++) 
+	{
+		m_terrainLights[i].draw();
+		Graphics::getInstance()->debugDraw_model("sphere.fbx", m_terrainLights[i].getPosition(), float3(), float3(0.1f), float3(1.f));
+	}
+
+	Graphics::getInstance()->debugDraw_model("sphere.fbx", ray_pos, float3(), float3(0.1f), float3(1, 0, 0));
+	Graphics::getInstance()->debugDraw_line(ray_pos, ray_pos + ray_dir * 1.f, float3(1, 0, 0));
 
 	Graphics::getInstance()->debugDraw_srv(m_texture_doge->m_texture.getSRV(), float2(0.9f), float2(1.f));
 
@@ -227,7 +305,7 @@ void TestingState::draw()
 	size_t octree_tests = m_octree.cullElements(bf, objs);
 	Profiler::stop();
 	Profiler::start("Draw culled objects");
-	for (size_t i = 0; i < objs.size(); i++)
+	for (size_t i = 0; i < objs.size(); i++) 
 		objs[i]->draw();
 	Profiler::stop();
 
@@ -236,6 +314,13 @@ void TestingState::draw()
 	Profiler::start("Draw Octree Nodes");
 	Graphics::getInstance()->debugDraw_cullingTree<DrawableMesh>(&m_octree.getBaseNode(), bf);
 	Profiler::stop();
+
+	// draw dumbell octree
+	Camera& activeCamera = Graphics::getInstance()->getActiveCamera();
+	Graphics::getInstance()->debugDraw_cullingTree(&m_rayTestMesh.getMesh()->getMeshOctree().getBaseNode(), activeCamera.getPosition(), activeCamera.getForward(), m_rayTestMesh.getMatrix());
+
+	// draw frustum forward line
+	Graphics::getInstance()->debugDraw_line(camera.getPosition() + camera.getForward() * bf.Near, camera.getPosition() + camera.getForward() * bf.Far, float3(0, 0, 1));
 
 	// Show octree culling stats in ImGui
 	if (ImGui::Begin("Octree Culling"))

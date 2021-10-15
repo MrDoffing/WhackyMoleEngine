@@ -18,12 +18,17 @@ private:
 	std::shared_ptr<sf::TcpSocket> m_socket;
 	int m_clientId;
 	bool m_ready; //Used for ready check in lobby before game start.
+	int m_health = 100;
+	int m_score = 0;
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_ping = 0.0;
 	bool m_waitingForPingResponse = false;
 
 	std::shared_ptr<Transform> m_transform;
+
+	sf::IpAddress m_ip;
+	unsigned short m_port;
 
 	float3 m_pos;
 	float3 m_dir;
@@ -40,6 +45,11 @@ public:
 	//Networking
 	sf::Packet recieveMessage();
 
+	void takeDamage(int dmg);
+	void addScore(int score);
+
+	void clear();
+
 	//Get-Set functions
 	void setSocket(std::shared_ptr<sf::TcpSocket> socket);
 	void setName(std::string name);
@@ -50,6 +60,7 @@ public:
 	void setColor(std::string color);
 	void setPing(double ping);
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
+	void setIpAndPort(sf::IpAddress ip, unsigned short port);
 
 	std::shared_ptr<sf::TcpSocket> getSocket() const;
 	std::string getName() const;
@@ -59,5 +70,12 @@ public:
 	float3 getDir() const;
 	float3 getColor() const;
 	double getPing() const;
+
+	int getHealth() const;
+	int getScore() const;
+
+	sf::IpAddress getIp() const;
+	unsigned short getPort() const;
+
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 };

@@ -4,15 +4,19 @@
 #include "SceneManager.h"
 #include "_UIWidgets.h"
 
-class PlayState : public StateItem
+class PlayState : public StateItem, public EventListener
 {
 private:
 	SceneManager m_sceneManager;
 
-	// UI examples to showcase how they work
-	std::unique_ptr<TextFormat> m_textFormat;
+	// UI
+	Crosshair m_crosshair;
+	std::unique_ptr<Image> m_minerals;
+	std::unique_ptr<Text> m_mineralsAmount;
+	std::unique_ptr<Healthbar> m_Healthbar;
 	std::unique_ptr<Button> m_testButton;
 
+	void onEvent(const Event* e) override;
 public:
 	PlayState();
 
