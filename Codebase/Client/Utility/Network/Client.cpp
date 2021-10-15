@@ -544,7 +544,6 @@ void Client::clearCSM()
 	m_csm.bombThrown = false;
 	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
-	m_explosionsToSend.clear();
 	m_csm.scoreChange = 0;
 }
 
@@ -741,6 +740,7 @@ void Client::tick()
 
 				clearCSM();
 				m_playerDamage.clear();
+				m_explosionsToSend.clear();
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);

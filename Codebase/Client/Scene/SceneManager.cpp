@@ -88,7 +88,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 			m_scene.m_heldDynamite->setColor(m_scene.m_player.getColor());
-			m_scene.m_heldDynamite->setOwner(m_scene.m_player.getId());
+			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
 		}
 		// Cook dynamite
