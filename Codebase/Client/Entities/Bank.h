@@ -16,6 +16,3 @@ public:
 
 	void storeMinerals(int amount);
 };
-
-//TODO: make the bank render
-//TODO: make the bank contain all the information it needs
