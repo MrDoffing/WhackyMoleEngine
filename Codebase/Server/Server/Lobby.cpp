@@ -47,7 +47,7 @@ void Lobby::handlePackages()
 		csm = m_csms.front();
 
 		//GetPlayer(csm.clientId)->SetColor(csm.color);
-	
+
 
 		//Check for change in terrain
 		if (csm.ed.size() > 0)
@@ -99,6 +99,18 @@ void Lobby::handlePackages()
 			{
 				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
 				getPlayer(csm.clientId)->setColor(tempStr.substr(10, tempStr.size()));
+			}
+			else if (tempStr.substr(0, 6) == "/ready")
+			{
+				//Set ready
+				std::cout << "Ready Request from " << csm.clientId << std::endl;
+				getPlayer(csm.clientId)->setReadyStatus(true);
+			}
+			else if (tempStr.substr(0, 8) == "/unready")
+			{
+				//Set ready
+				std::cout << "Unready Request from " << csm.clientId << std::endl;
+				getPlayer(csm.clientId)->setReadyStatus(false);
 			}
 		}
 
@@ -154,6 +166,13 @@ void Lobby::sendSnapShot()
 			m_pingCounter++;
 		}
 
+		if (m_inLobby)
+		{
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
+			}
+		}
 		if (m_game->gameOver())
 		{
 			//Do stuff here!
@@ -185,9 +204,9 @@ void Lobby::sendSnapShot()
 			sf::Socket::Status status;
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
-				
+
 				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
-				
+
 				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
 
 
@@ -296,12 +315,14 @@ void Lobby::pushBackPacket(ClientToServerMessage csm)
 
 void Lobby::run()
 {
-
 	//Handle packages
 	handlePackages();
 
 	//Update game logic
-	updateGameLogic();
+	if (!m_inLobby)
+	{
+		updateGameLogic();
+	}
 
 	//Update the timer
 	m_timer.update();
@@ -358,6 +379,11 @@ uint32_t Lobby::getSeed() const
 size_t Lobby::getNrOfPlayers() const
 {
 	return m_lobbyPlayers->size();
+}
+
+bool Lobby::inLobby() const
+{
+	return m_inLobby;
 }
 
 bool Lobby::clearPlayerList()

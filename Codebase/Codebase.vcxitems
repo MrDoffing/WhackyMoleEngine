@@ -47,9 +47,11 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.h" />
@@ -163,9 +165,11 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.cpp" />

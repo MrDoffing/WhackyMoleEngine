@@ -91,6 +91,7 @@ int D3DGame::run()
 	m_timer.reset();
 
 	//m_stateStack.push<PlayState>();
+	//m_stateStack.push<MenuState>();
 	m_stateStack.push<TestingState>();
 
 	while (msg.message != WM_QUIT)
