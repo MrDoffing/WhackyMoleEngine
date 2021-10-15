@@ -213,8 +213,8 @@ void SceneManager::update(double dt)
 		(*it)->update(dt);
 		if ((*it)->haveExploded(explosion))
 		{
-
-			m_scene.m_player.setMinerals(100);
+			// This is only here to showcase that the bank deposit works
+			m_scene.m_player.addMinerals(100);
 
 			// If player is within explosition raditus
 			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
