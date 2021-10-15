@@ -186,7 +186,7 @@ void SceneManager::updateEnemies(double dt)
 			}
 		}
 
-		if (!enemyExists && enemies->at(i).id != m_scene.m_player.getId())
+		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
 			newEnemy.initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
