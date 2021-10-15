@@ -793,6 +793,11 @@ float Client::GetGameTimeRemaining() const
 	return m_gameTimeRemaining;
 }
 
+bool Client::isConnected() const
+{
+	return m_connected;
+}
+
 int Client::getId() const
 {
 	return m_clientId;

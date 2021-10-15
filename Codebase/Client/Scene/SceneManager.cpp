@@ -447,7 +447,8 @@ void SceneManager::update(double dt)
 		}
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
+	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
+		m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
 }
 
 void SceneManager::draw()

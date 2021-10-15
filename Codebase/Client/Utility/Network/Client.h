@@ -153,4 +153,5 @@ public:
 	int GetMyScore() const;
 	float3 GetMyColor() const;
 	float GetGameTimeRemaining() const;
+	bool isConnected() const;
 };
