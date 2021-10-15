@@ -205,9 +205,7 @@ void SceneManager::updateBombs(double dt)
 		if (bombs->at(bombs->size() - 1).bombId != Client::getInstance()->getId())
 		{
 			std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
-			float3 pos = bombs->at(bombs->size() - 1).positions;
-			pos.y -= 0.1f; //More natural, only for demo so... !REMOVE ME!
-			tempBomb->setPosition(pos);
+			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
 			tempBomb->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
