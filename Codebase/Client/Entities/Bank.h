@@ -5,13 +5,14 @@ class Bank : public DrawableMesh
 {
 private:
 	int m_storedMinerals;
-
-	//Network ID of which client stored what minerals
-	int m_playerID;
+	float m_bankRadius;
 
 public:
 	Bank() noexcept;
 	virtual ~Bank() = default;
+
+	float getBankRadius() const;
+	int getMineralAmount() const;
 
 	void storeMinerals(int amount);
 };

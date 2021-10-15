@@ -191,6 +191,23 @@ void SceneManager::update(double dt)
 		m_scene.m_player.respawn(float3(0, 1, 0));
 	}
 
+	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
+	{
+		// If player can see and is within distance of a bank
+		if (m_scene.m_banks[i].isVisible()) {
+			float bankDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), m_scene.m_banks[i].getPosition());
+			if (bankDistance <= m_scene.m_banks[i].getBankRadius())
+			{
+				// Allow player to press a button to store minerals in bank
+				if (IO::mousePressed(IO::MouseButton::LEFT))
+				{
+					m_scene.m_banks[i].storeMinerals(m_scene.m_player.getMinerals());
+					m_scene.m_player.setMinerals(0);
+				}
+			}
+		}
+	}
+
 	Explosion explosion;
 	auto it = m_scene.m_dynamites.begin();
 	while (it != m_scene.m_dynamites.end())
@@ -198,6 +215,9 @@ void SceneManager::update(double dt)
 		(*it)->update(dt);
 		if ((*it)->haveExploded(explosion))
 		{
+
+			m_scene.m_player.setMinerals(100);
+
 			// If player is within explosition raditus
 			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
 			if (bombDistance <= explosion.blastRadius)
