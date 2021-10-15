@@ -835,11 +835,6 @@ std::vector<ReadySet>* Client::getReadySet()
 	return &m_readySet;
 }
 
-bool Client::isConnected() const
-{
-	return m_connected;
-}
-
 int Client::getId() const
 {
 	return m_clientId;

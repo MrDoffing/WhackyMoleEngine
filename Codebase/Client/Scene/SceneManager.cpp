@@ -276,6 +276,15 @@ void SceneManager::updateBombs(double dt)
 				Client::getInstance()->addExplosion(exp);
 			}
 
+			// If player is within explosition raditus
+			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
+			if (bombDistance <= explosion.blastRadius)
+			{
+				// Player takes damage based on how close they where to the bomb
+				float damage = explosion.blastRadius - bombDistance;
+				m_scene.m_player.takeDamage(damage * 50.0f);
+			}
+
 			it = m_scene.m_dynamites.erase(it);
 
 			float3 explosionDir;
@@ -334,12 +343,10 @@ void SceneManager::update(double dt)
 	gameModeUpdate(io, (float)dt);
 	cheeseSlicer();
 
-
 	m_scene.m_player.update(dt);
 	updateEnemies(dt);
 	updateBombs(dt);
 	updateNetworkTerrainDamage();
-
 
 	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
 	{
@@ -384,26 +391,6 @@ void SceneManager::update(double dt)
 		// How and where should a player spawn/respawn?
 		m_scene.m_player.respawn(float3(0, 1, 0));
 	}
-
-	Explosion explosion;
-	auto it = m_scene.m_dynamites.begin();
-	while (it != m_scene.m_dynamites.end())
-	{
-		(*it)->update(dt);
-		if ((*it)->haveExploded(explosion))
-		{
-			// If player is within explosition raditus
-			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
-			if (bombDistance <= explosion.blastRadius)
-			{
-				// Player takes damage based on how close they where to the bomb
-				float damage = explosion.blastRadius - bombDistance;
-				m_scene.m_player.takeDamage(damage * 50.0f);
-			}
-
-			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
-			it = m_scene.m_dynamites.erase(it);
-
 
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))
@@ -455,23 +442,6 @@ void SceneManager::update(double dt)
 								m_scene.m_enemyDummies.at(j).setHit(true);
 							}
 						}
-
-
-					}
-
-			float3 explosionDir;
-			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++)
-			{
-				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
-				if (explosionDir.Length() <= explosion.blastRadius) {
-					explosionDir.Normalize();
-					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
-					//If actor is not kinematic, apply some force for visual effect of hit
-					if (dynamicActor->getRigidBodyFlags() != physx::PxRigidBodyFlag::eKINEMATIC)
-					{
-						float force = dynamicActor->getMass() * 1000.f;
-						dynamicActor->addForce(physx::PxVec3(0.f, force, 0.f));
-						//TODO: Maybe flash crosshair red for visualisation of hit too? 
 					}
 				}
 			}

@@ -171,5 +171,4 @@ public:
 	float3 GetMyColor() const;
 	float GetGameTimeRemaining() const;
 	std::vector<ReadySet>* getReadySet();
-	bool isConnected() const;
 };
