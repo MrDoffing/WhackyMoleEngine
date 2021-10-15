@@ -193,6 +193,25 @@ void SceneManager::updateEnemies(double dt)
 			m_scene.m_enemyDummies.push_back(newEnemy);
 		}
 	}
+
+	for (int i = 0; i < m_scene.m_enemyDummies.size(); i++)
+	{
+		bool exists = false;
+		for (int j = 0; j < enemies->size(); j++)
+		{
+			if (m_scene.m_enemyDummies.at(i).getID() == enemies->at(j).id)
+			{
+				exists = true;
+			}
+		}
+
+		if (!exists)
+		{
+			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
+		}
+	}
+
+
 }
 
 void SceneManager::updateBombs(double dt)

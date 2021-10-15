@@ -19,7 +19,7 @@ Server::Server()
 
 	m_udpSelector.add(*m_udpSocket);
 
-	//createLobby();
+	createLobby();
 }
 
 Server::~Server()
