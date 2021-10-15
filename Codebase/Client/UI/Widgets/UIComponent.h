@@ -51,7 +51,7 @@ private:
 	Color m_hover;
 	Color m_click;
 public:
-	WidgetColor(Color baseColor, Color hoverColor, Color clickColor) noexcept;
+	WidgetColor(Color baseColor = Color(), Color hoverColor = Color(), Color clickColor = Color()) noexcept;
 	virtual ~WidgetColor() = default;
 
 	void setBaseColor(Color baseColor);
