@@ -54,8 +54,8 @@ vec3D<float> noise(float freq, int size)
 		{
 			for (size_t z = 0; z < size; z++)
 			{
-				map[x][y][z] =  sinf(2 * (float)M_PI * freq * (x ) / size + phaseX);
-				map[x][y][z] += sinf(2 * (float)M_PI * freq * (y ) / size + phaseY);
+				map[x][y][z] = sinf(2 * (float)M_PI * freq * (x) / size + phaseX);
+				map[x][y][z] += sinf(2 * (float)M_PI * freq * (y) / size + phaseY);
 				map[x][y][z] += sinf(2 * (float)M_PI * freq * (z) / size + phaseZ);
 				map[x][y][z] *= 0.33f;
 				map[x][y][z] = abs(map[x][y][z]);
@@ -144,6 +144,48 @@ vec3D<float> MineralPlacer::getFiltered(vec3D<float>& low, vec3D<float>& high)
 	}
 
 	return combo;
+}
+
+void MineralPlacer::addCavePoints(vec3D<float>& data, const std::vector<CaveCarver::StructurePoint>& points, float mapScale, int nrOfPointsToUse)
+{
+	std::vector<int> indices;
+	int size = points.size();
+	nrOfPointsToUse = min(nrOfPointsToUse, size);
+
+	// extract number of non-same indices
+	for (size_t count = 0; count < nrOfPointsToUse;)
+	{
+		int random = rand() % size;
+		// if not in vector
+		if (std::find(indices.begin(), indices.end(), random) == indices.end())
+		{
+			indices.push_back(random);
+			++count;
+		}
+	}
+
+	// add to data. Similarly to destroySphere in MarchingCubeHandler. 
+	float invVoxelLength = data[0].size() / mapScale;
+	for (size_t i = 0; i < nrOfPointsToUse; i++)
+	{
+		// Translate to data units
+		float3 pos = points[indices[i]].pos * invVoxelLength;
+		float radius = points[indices[i]].radius * invVoxelLength;
+
+		// add points to vec3D
+		for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), size - 1); iz++)
+		{
+			for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), size - 1); iy++)
+			{
+				for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), size - 1); ix++)
+				{
+					float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+					if (length < radius)
+						data[ix][iy][iz] = 1;
+				}
+			}
+		}
+	}
 }
 
 

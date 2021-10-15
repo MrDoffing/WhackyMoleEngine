@@ -484,7 +484,7 @@ void MarchingCubeHandler::drawStructurePoints()
 {
 	for (auto point : m_structurePoints)
 	{
-		float4x4 translation = float4x4::CreateTranslation(point.pos);
+		float4x4 translation = float4x4::CreateTranslation(point.pos + getPosition());
 		float4x4 scale = float4x4::CreateScale(point.radius);
 		float4x4 mat = scale * translation;
 

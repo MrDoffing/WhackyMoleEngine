@@ -223,9 +223,9 @@ void SceneManager::update(double dt)
 	int size = 50;
 	static float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
 	static float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
-	static vec3D<float> vecLow = MineralPlacer::getRandomMap(size, 10, amplitudesLow);
-	static vec3D<float> vecHigh = MineralPlacer::getRandomMap(size, 10, amplitudesHigh);
-	static vec3D<float> vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
+	static vec3D<float> vecLow;
+	static vec3D<float> vecHigh;
+	static vec3D<float> vecCombo;
 	int nr = 6;
 	static bool checks[3] = { false, false, true };
 
@@ -250,12 +250,15 @@ void SceneManager::update(double dt)
 		ImGui::Checkbox("show low freq", &checks[0]);
 		ImGui::Checkbox("show high freq", &checks[1]);
 		ImGui::Checkbox("show spawn", &checks[2]);
-		if (ImGui::Button("Reset seed"))
+		static bool firstTime = true;
+		if (ImGui::Button("Reset seed") || firstTime)
 		{
 			vecLow = MineralPlacer::getRandomMap(size, 10, amplitudesLow);
+			MineralPlacer::addCavePoints(vecLow, m_scene.m_mc.getStructurePoints(), m_scene.m_mc.getScale().x, 30);
 			vecHigh = MineralPlacer::getRandomMap(size, 10, amplitudesHigh);
 			vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
 
+			firstTime = false;
 		}
 	}
 	ImGui::End();
