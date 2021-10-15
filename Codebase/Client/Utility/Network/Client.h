@@ -1,5 +1,6 @@
 #pragma once
 #include "Timer.h"
+#include "NetworkUtility.h"
 
 #define CLIENT_TICK_RATE 60.0
 
