@@ -39,8 +39,8 @@ Scene::Scene()
 	std::vector<float3> data = mesh->getVertexPositions();
 	m_physics.generateTriangleMeshCollider(data, m_obj.getPosition(), m_obj.getScale());
 
-	Mineral temp;
-	temp.initActor(m_physics.getPhysics(), m_physics.getScene());
+	Mineral* temp = new Mineral();
+	temp->initActor(m_physics.getPhysics(), m_physics.getScene());
 	m_minerals.push_back(temp);
 
 	//Temp enemey

@@ -24,11 +24,13 @@ private:
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
 	void updateNetworkTerrainDamage();
+	void updateShards(double dt);
+	void onPickaxeSwing();
+	void scanForShards();
 
 public:
 
 	void update(double dt);
-
 	void draw();
 
 	/* Loads scene from given name */

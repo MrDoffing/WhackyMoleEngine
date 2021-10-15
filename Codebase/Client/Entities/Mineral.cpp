@@ -4,6 +4,7 @@
 
 Mineral::Mineral()
 {
+	m_health = 30;
 	m_modelName = "Crystal1.fbx";
 	this->setPosition(float3(0.f, 0.f, 0.f));
 	this->setRotation(float3(0.f, 0.f, 0.f));
@@ -12,7 +13,10 @@ Mineral::Mineral()
 
 Mineral::~Mineral()
 {
-
+	if (m_scene != nullptr)
+	{
+		m_scene->removeActor(*m_actor);
+	}
 }
 
 void Mineral::_draw(const float4x4& matrix)
@@ -45,8 +49,9 @@ void Mineral::initActor(physx::PxPhysics* physics, physx::PxScene* scene)
 	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxSphereGeometry(0.2f), *tempMat, false);
 
 	m_actor->attachShape(*sphereCollisionMesh);
-	m_actor->setName("A mineral");
-
+	m_actor->setName("mineral");
+	m_actor->userData = this;
+	m_scene = scene;
 	scene->addActor(*m_actor);
 }
 
@@ -58,5 +63,15 @@ void Mineral::setModel(std::string modelName)
 void Mineral::setColor(float3 color)
 {
 	m_color = color;
+}
+
+void Mineral::takeDamage(int damage)
+{
+	m_health -= damage;
+}
+
+int Mineral::getHealth()
+{
+	return m_health;
 }
 

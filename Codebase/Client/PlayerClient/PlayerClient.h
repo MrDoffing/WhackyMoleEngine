@@ -54,6 +54,7 @@ public:
 	void setPosition(float3 position) override;
 
 	physx::PxSweepBuffer hitscanSphere(physx::PxScene* scene);
+	physx::PxSweepBuffer hitscanSphere(physx::PxScene* scene, float radius, float offset, float range);
 	void startPickaxeAnimation(bool start);
 	
 };

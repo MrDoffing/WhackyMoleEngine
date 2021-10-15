@@ -309,6 +309,164 @@ void SceneManager::updateNetworkTerrainDamage()
 	}
 }
 
+void SceneManager::updateShards(double dt)
+{
+	for (size_t i = 0; i < m_scene.m_shards.size(); i++)
+	{
+		m_scene.m_shards.at(i)->update(dt);
+	}
+
+}
+
+void SceneManager::onPickaxeSwing()
+{
+	if (Controls::controlPressed(Controls::DIG))
+	{
+		m_scene.m_player.startPickaxeAnimation(true);
+		Camera& camera = Graphics::getInstance()->getCamera(0);
+		ErrorLogger::log("Start sweeping");
+		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
+
+		ExplosionData pickaxeDestruction;
+		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.2f;
+		pickaxeDestruction.radius = 0.5f;
+		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		Client::getInstance()->addExplosion(pickaxeDestruction);
+
+		if (hitInfo.hasAnyHits())// If anything was hit
+		{
+			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+			{
+				if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
+				{
+					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+					ErrorLogger::log(stringId + " was hit");
+
+					if (stringId.compare("mineral")== 0) //Hit a mineral, spawn a shard
+					{
+						physx::PxVec3 pos = hitInfo.getAnyHit(i).position;
+						float3 position(pos.x, pos.y, pos.z);
+
+						//Spawn a shard
+						MineralShard* temp = new MineralShard(position);
+						temp->initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
+						m_scene.m_shards.push_back(temp);
+
+
+						physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+						if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
+						{
+							physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
+
+							//If actor has server Id. 
+							if (staticActor->userData != nullptr)
+							{
+								Mineral* temp = (Mineral*)staticActor->userData;
+
+								for (int j = 0; j < m_scene.m_minerals.size(); j++)
+								{
+									if (temp->getID() == m_scene.m_minerals.at(j)->getID())
+									{
+										m_scene.m_minerals.at(j)->takeDamage(10);
+										if (m_scene.m_minerals.at(j)->getHealth() <= 0)
+										{
+						
+											delete m_scene.m_minerals.at(j);
+											m_scene.m_minerals.erase(m_scene.m_minerals.begin()+j);
+
+											
+										}
+									}
+								}
+
+							}
+						}
+					}
+				}
+				else
+				{
+					ErrorLogger::log("Something was hit");
+				}
+
+
+				//Get the player id, set in userData in actor, also cast to dynamic actor
+				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
+				{
+					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
+
+					//If actor has server Id. 
+					if (dynamicActor->userData != nullptr)
+					{
+						int id = (int)dynamicActor->userData;
+						ErrorLogger::log("Id: " + std::to_string(id));
+						Client::getInstance()->dealDamageToPlayer(id, 15);
+
+						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+						{
+							if (id == m_scene.m_enemyDummies.at(j).getId())
+							{
+								m_scene.m_enemyDummies.at(j).setHit(true);
+							}
+						}
+
+
+					}
+
+					//If actor is not kinematic, apply some force for visual effect of hit
+					if (dynamicActor->getRigidBodyFlags() != physx::PxRigidBodyFlag::eKINEMATIC)
+					{
+						float force = dynamicActor->getMass() * 1000.f;
+						dynamicActor->addForce(physx::PxVec3(0.f, force, 0.f));
+						 
+					}
+				}
+			}
+		}
+	}
+}
+
+void SceneManager::scanForShards()
+{
+	physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), 1.f, 0.f, 0.01f);
+	if (hitInfo.hasAnyHits())// If anything was hit
+	{
+		for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+		{
+			if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
+			{
+				std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+				
+
+				if (stringId.compare("shard") == 0) //Hit a shard, pick up
+				{
+					m_scene.m_player.addMinerals(1);
+					physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+					if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
+					{
+						physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
+
+						//If actor has server Id. 
+						if (dynamicActor->userData != nullptr)
+						{
+							MineralShard* temp = (MineralShard*)dynamicActor->userData;
+							
+							for (int j = 0; j < m_scene.m_shards.size(); j++)
+							{
+								if (temp->getID() == m_scene.m_shards.at(j)->getID())
+								{
+									delete m_scene.m_shards.at(j);
+									m_scene.m_shards.erase(m_scene.m_shards.begin()+j);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
@@ -321,6 +479,7 @@ void SceneManager::update(double dt)
 	updateEnemies(dt);
 	updateBombs(dt);
 	updateNetworkTerrainDamage();
+	updateShards(dt);
 
 
 	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
@@ -365,69 +524,8 @@ void SceneManager::update(double dt)
 
 
 	//Swing pixaxe
-	if (Controls::controlPressed(Controls::DIG))
-	{
-		m_scene.m_player.startPickaxeAnimation(true);
-		Camera& camera = Graphics::getInstance()->getCamera(0);
-		ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
-
-		ExplosionData pickaxeDestruction;
-		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.2f;
-		pickaxeDestruction.radius = 0.5f;
-		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
-		Client::getInstance()->addExplosion(pickaxeDestruction);
-
-		if (hitInfo.hasAnyHits())// If anything was hit
-		{
-			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
-			{
-				if (hitInfo.getAnyHit(i).actor->getName())
-				{
-					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-					ErrorLogger::log(stringId + " was hit");
-				}
-				else
-				{
-					ErrorLogger::log("Something was hit");
-				}
-
-
-				//Get the player id, set in userData in actor, also cast to dynamic actor
-				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
-				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
-				{
-					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
-
-					//If actor has server Id. 
-					if (dynamicActor->userData != nullptr)
-					{
-						int id = (int)dynamicActor->userData;
-						ErrorLogger::log("Id: " + std::to_string(id));
-						Client::getInstance()->dealDamageToPlayer(id, 15);
-
-						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
-						{
-							if (id == m_scene.m_enemyDummies.at(j).getId())
-							{
-								m_scene.m_enemyDummies.at(j).setHit(true);
-							}
-						}
-
-
-					}
-
-					//If actor is not kinematic, apply some force for visual effect of hit
-					if (dynamicActor->getRigidBodyFlags() != physx::PxRigidBodyFlag::eKINEMATIC)
-					{
-						float force = dynamicActor->getMass() * 1000.f;
-						dynamicActor->addForce(physx::PxVec3(0.f, force, 0.f));
-						//TODO: Maybe flash crosshair red for visualisation of hit too? 
-					}
-				}
-			}
-		}
-	}
+	onPickaxeSwing();
+	scanForShards();
 
 	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
 }
@@ -460,7 +558,11 @@ void SceneManager::draw()
 	}
 	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
 	{
-		m_scene.m_minerals.at(i).draw();
+		m_scene.m_minerals.at(i)->draw();
+	}
+	for (size_t i = 0; i < m_scene.m_shards.size(); i++)
+	{
+		m_scene.m_shards.at(i)->draw();
 	}
 
 	m_scene.m_slicer.m_object.draw();

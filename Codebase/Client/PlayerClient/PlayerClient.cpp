@@ -201,6 +201,23 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene)
 	return sweepHit;
 }
 
+physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene, float radius, float offset, float range)
+{
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	bool hit;
+
+	physx::PxSweepBuffer sweepHit;
+	physx::PxSphereGeometry sweepSphere(radius);
+	float3 pos = this->getPosition();
+	float3 dir = camera.getForward();
+	float3 offsetPos = pos + (dir * offset);
+	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
+	physx::PxVec3 direction(dir.x, dir.y, dir.z);
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+
+	return sweepHit;
+}
+
 void PlayerClient::startPickaxeAnimation(bool start)
 {
 	m_pickaxe.startAnimation(start);
