@@ -267,7 +267,7 @@ void SceneManager::update(double dt)
 		MineralPlacer::drawDebug(vecCombo, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(0, 0, 1));
 	
 	// strukture point vis
-	static bool showStructurePoints = true;
+	static bool showStructurePoints = false;
 	if (ImGui::Button("show structurePoints"))
 	{
 		showStructurePoints = !showStructurePoints;
