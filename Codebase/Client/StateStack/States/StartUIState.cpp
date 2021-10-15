@@ -28,7 +28,7 @@ void StartUIState::init()
 
 	// Create button
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), buttonTextFormat, L"BACK", 10.0f);
-	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), buttonTextFormat, L"PLAY", 10.0f);
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y18), buttonTextFormat, L"PLAY", 10.0f);
 
 	// Create checkbox
 	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), titleTextFormat, L"Checkbox 1", 150.0f);
