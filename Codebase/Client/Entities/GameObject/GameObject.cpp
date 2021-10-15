@@ -22,8 +22,14 @@ void GameObject::update(double dt)
 {
 }
 
-void GameObject::updatePhysics(double dt)
+bool GameObject::isMarkedForDeletion() const
 {
+	return m_markedForDeletion;
+}
+
+void GameObject::markForDeletion()
+{
+	m_markedForDeletion = true;
 }
 
 void GameObject::onDestruction()

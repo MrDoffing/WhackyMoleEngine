@@ -2,6 +2,7 @@
 #include "Identifier.h"
 
 int Identifier::s_idCounter;
+int Identifier::s_classIDCounter;
 
 Identifier::Identifier()
 {
@@ -16,6 +17,11 @@ int Identifier::CreateID()
 InstanceID Identifier::getID() const 
 {
 	return m_id;
+}
+
+ClassID Identifier::getClassID() const
+{
+	return m_classID;
 }
 
 bool Identifier::operator==(const Identifier& other) 

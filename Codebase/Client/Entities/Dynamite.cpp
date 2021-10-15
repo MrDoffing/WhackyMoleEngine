@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Dynamite.h"
 #include "Graphics.h"
+#include "Scene.h"
 
 void Dynamite::_draw(const float4x4& matrix)
 {
@@ -17,6 +18,29 @@ void Dynamite::explode()
 	m_ignited = false;
 	m_detonationCountDown = 0.0;
 	m_haveExploded = true;
+
+	// TODO: check if player was within the explosion
+	// TODO: if yes, calculate distance to explosion and add that to player health
+	Scene* scene = SceneItem::getScene();
+	scene->m_player.takeDamage(5.0f);
+	scene->m_player.addMinerals(3);
+
+	scene->m_mc.damageSphere(getPosition(), m_blastRadius, 180);
+	markForDeletion(); // delete object
+
+	float3 explosionDir;
+	const std::vector<std::shared_ptr<GameObject>>* dynamites = scene->getGameObjects<Dynamite>();
+	for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
+	{
+		Dynamite* dynamite = static_cast<Dynamite*>(dynamites->at(iDyn).get());
+		if (dynamite == this || dynamite->isMarkedForDeletion())
+			continue; // skip
+		explosionDir = dynamites->at(iDyn)->getPosition() - getPosition();
+		if (explosionDir.Length() <= m_blastRadius) {
+			explosionDir.Normalize();
+			dynamite->addForce(explosionDir * m_blastForce);
+		}
+	}
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
@@ -158,6 +182,9 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
+
+	Taggable::attachTag(Tag::Tag_Dynamite);
+	Identifier::setupClassID<Dynamite>();
 }
 
 Dynamite::~Dynamite()

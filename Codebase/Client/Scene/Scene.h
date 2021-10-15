@@ -11,7 +11,17 @@
 
 class Scene
 {
+private:
+	/*  */
+	void removeGameObject(size_t idx);
+	bool removeGameObject(std::shared_ptr<GameObject> obj);
+
 public:
+	std::vector<std::shared_ptr<GameObject>> m_gameObjects;
+	std::vector<std::vector<std::shared_ptr<GameObject>>> m_gameObjects_classIDReference;
+	std::vector<std::shared_ptr<GameObject>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
+
+
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
@@ -20,7 +30,6 @@ public:
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
-	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 
 
 	PlayerClient m_player;
@@ -79,14 +88,48 @@ public:
 	};
 	Slicer m_slicer;
 public:
+
+	void addGameObject(std::shared_ptr<GameObject> obj);
+	template<typename TYPE>
+	std::shared_ptr<TYPE> createGameObject();
+
+	const std::vector<std::shared_ptr<GameObject>>& getGameObjects();
+	const std::vector<std::shared_ptr<GameObject>>& getGameObjects(Taggable::Tag tag);
+	template<typename TYPE>
+	const std::vector<std::shared_ptr<GameObject>>* getGameObjects();
+
 	/* Restarts game scene back to original state */
 	void reset();
 
 	void init();
 
+	void cleanGameObjectList();
+
 	Scene();
 	~Scene();
 
-	
+
 };
 
+template<typename TYPE>
+inline std::shared_ptr<TYPE> Scene::createGameObject()
+{
+	std::shared_ptr<TYPE> gobj = std::make_shared<TYPE>();
+	addGameObject(gobj);
+	return gobj;
+}
+
+template<typename TYPE>
+inline const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects()
+{
+	int cid = Identifier::checkClassID<TYPE>();
+	if (cid == -1) {
+		ErrorLogger::logWarning("(Scene::getGameObjects) Failed fetching gameobject list of specific type! Has Invalid ClassID!");
+		return nullptr;
+	}
+	if (cid >= m_gameObjects_classIDReference.size()) {
+		return nullptr;
+	}
+
+	return &m_gameObjects_classIDReference[cid]; // succesful fetch
+}

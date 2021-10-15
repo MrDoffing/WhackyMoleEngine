@@ -3,12 +3,100 @@
 #include "ThreadPool.h"
 
 
+void Scene::addGameObject(std::shared_ptr<GameObject> obj)
+{
+	if (obj.get()) {
+		obj->link(this);
+		// add to list
+		m_gameObjects.push_back(obj);
+		// add to class id list
+		int cid = (int)obj->getClassID();
+		if (cid != -1) {
+			if (m_gameObjects_classIDReference.size() <= cid)
+				m_gameObjects_classIDReference.resize((size_t)cid + 1);
+			m_gameObjects_classIDReference[cid].push_back(obj);
+		}
+		else
+			ErrorLogger::logWarning("(Scene::addGameObject) Failed adding gameobject to class reference list! ClassID was invalid!");
+		// add to reference lists
+		for (size_t i = 0; i < Taggable::NrOfTags; i++)
+		{
+			if (obj->hasTag((Taggable::Tag)i))
+				m_gameObjects_tagReference[i].push_back(obj);
+		}
+	}
+}
+
+void Scene::removeGameObject(size_t idx)
+{
+	std::shared_ptr<GameObject> obj = m_gameObjects[idx];
+	// remove from class reference list
+	int cid = (int)obj->getClassID();
+	if (cid != -1) {
+		if (m_gameObjects_classIDReference.size() > cid) {
+			for (size_t iClassRef = 0; iClassRef < m_gameObjects_classIDReference[cid].size(); iClassRef++)
+			{
+				if (obj == m_gameObjects_classIDReference[cid][iClassRef]) {
+					m_gameObjects_classIDReference[cid].erase(m_gameObjects_classIDReference[cid].begin() + iClassRef);
+					break;
+				}
+			}
+		}
+	}
+	else
+		ErrorLogger::logWarning("(Scene::removeGameObject) Failed removing object from class reference list! Has invalid ClassID!");
+	// remove from reference lists
+	for (size_t iTag = 0; iTag < Taggable::Tag::NrOfTags; iTag++)
+	{
+		if (obj->hasTag((Taggable::Tag)iTag))
+		{
+			for (size_t iRef = 0; iRef < m_gameObjects_tagReference[iTag].size(); iRef++)
+			{
+				if (obj == m_gameObjects_tagReference[iTag][iRef]) {
+					m_gameObjects_tagReference[iTag].erase(m_gameObjects_tagReference[iTag].begin() + iRef);
+					break;
+				}
+			}
+		}
+	}
+	// remove from list
+	m_gameObjects.erase(m_gameObjects.begin() + idx);
+}
+
+bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)
+{
+	// find
+	for (size_t iObj = 0; iObj < m_gameObjects.size(); iObj++)
+	{
+		if (obj == m_gameObjects[iObj])
+		{
+			removeGameObject(iObj);
+			return true;
+		}
+	}
+	return false; // didnt find object
+}
+
+const std::vector<std::shared_ptr<GameObject>>& Scene::getGameObjects(Taggable::Tag tag)
+{
+	return m_gameObjects_tagReference[tag];
+}
+
 void Scene::reset()
 {
 }
 
 void Scene::init()
 {
+}
+
+void Scene::cleanGameObjectList()
+{
+	for (int iObj = m_gameObjects.size()-1; iObj >= 0; iObj--)
+	{
+		if (m_gameObjects[iObj]->isMarkedForDeletion())
+			removeGameObject(iObj);
+	}
 }
 
 Scene::Scene()

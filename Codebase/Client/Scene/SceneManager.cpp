@@ -98,15 +98,18 @@ void SceneManager::update(double dt)
 		// Throw dynamite
 		if (IO::mouseReleased(IO::MouseButton::RIGHT))
 		{
+			// create dynamite
+			std::shared_ptr<Dynamite> dynamite = m_scene.createGameObject<Dynamite>();
+
+			// set dynamite stuff
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
-			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
-			m_scene.m_heldDynamite->addForce(forwardVec * 0.2f);
-			m_scene.m_heldDynamite->igniteFuse(3.0);
-			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
+			dynamite->setPosition(dynamitePos);
+			dynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			dynamite->addForce(forwardVec * 0.2f);
+			dynamite->igniteFuse(3.0);
 
-
+			// clear held dynamite
 			m_scene.m_heldDynamite = nullptr;
 		}
 		// Cancel throw
@@ -186,41 +189,18 @@ void SceneManager::update(double dt)
 	m_scene.m_physics.update(dt);
 	Profiler::stop();
 
-	Explosion explosion;
-	auto it = m_scene.m_dynamites.begin();
-	while(it != m_scene.m_dynamites.end())
-	{
-		(*it)->update(dt);
-		if ((*it)->haveExploded(explosion))
-		{
-			// TODO: check if player was within the explosion
-			// TODO: if yes, calculate distance to explosion and add that to player health
-			m_scene.m_player.takeDamage(5.0f);
-			m_scene.m_player.addMinerals(3);
-			
-
-			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
-			it = m_scene.m_dynamites.erase(it);
-
-			float3 explosionDir;
-			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++) 
-			{
-				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
-				if (explosionDir.Length() <= explosion.blastRadius) {
-					explosionDir.Normalize();
-					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
-				}
-			}
-		}
-		else
-			++it;
-	}
-
 	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
+
+	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
+		m_scene.m_gameObjects[i]->update(dt);
+	m_scene.cleanGameObjectList(); // removes gameobjects marked for deletion
 }
 
 void SceneManager::draw()
 {
+	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
+		m_scene.m_gameObjects[i]->draw();
+
 	m_scene.m_physics.draw();
 
 	m_scene.m_mc.draw();
@@ -229,10 +209,6 @@ void SceneManager::draw()
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
-	for (size_t i = 0; i < m_scene.m_dynamites.size(); i++)
-	{
-		m_scene.m_dynamites[i]->draw();
-	}
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{

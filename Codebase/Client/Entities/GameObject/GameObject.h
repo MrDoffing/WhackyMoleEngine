@@ -3,6 +3,8 @@
 #include "Identifier.h"
 #include "Updatable.h"
 #include "FbxLoader.h"
+#include "SceneItem.h"
+#include "Taggable.h"
 
 /* 
 Base class for common features. 
@@ -13,10 +15,10 @@ Base class for common features.
  - Collisions Mesh
 Inherit this class for game entities.
 */
-class GameObject : public Identifier, public DrawableObject, public Updatable
+class GameObject : public Identifier, public DrawableObject, public Updatable, public SceneItem, public Taggable
 {
 private:
-
+	bool m_markedForDeletion = false;
 	// todo: add collision mesh
 
 	virtual void _draw(const float4x4& matrix) override = 0;
@@ -28,11 +30,12 @@ protected:
 public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 
-	virtual void update(double dt) override = 0;
-	virtual void updatePhysics(double dt); // Future MultiThread Implementation
+	virtual void update(double dt) override;
+
+	bool isMarkedForDeletion() const;
+	void markForDeletion();
 
 	// Object Event Functions
-	virtual void onCollision(void* dataPtr) = delete; // Shall input parameter with collision data
 	virtual void onDestruction(); // If manually deconstructed by another system
 		
 	GameObject();
