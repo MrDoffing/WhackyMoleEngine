@@ -38,6 +38,7 @@ void ConnectingUIState::update(double dt)
 		{
 			pop_one(false);
 			push<LobbyListUIState>();
+			Client::getInstance()->setConnectTo(Client::ConnectTo::Nothing);
 		}
 		break;
 	case Client::ConnectTo::Lobby:
@@ -45,6 +46,7 @@ void ConnectingUIState::update(double dt)
 		{
 			pop_one(false);
 			push<LobbyUIState>();
+			Client::getInstance()->setConnectTo(Client::ConnectTo::Nothing);
 		}
 		break;
 	default:
