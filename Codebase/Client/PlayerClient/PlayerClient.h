@@ -39,7 +39,7 @@ public:
 	bool isOnGround();
 	bool isAlive();
 
-	void respawn();
+	void respawn(float3 position);
 
 	void setName(std::string name = Client::getInstance()->getName());
 	void setHealth(float maxHealth);

@@ -1,0 +1,34 @@
+#pragma once
+#include "StateItem.h"
+#include "_UIWidgets.h"
+
+class LobbyListUIState : public StateItem
+{
+private:
+	// Formats
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
+
+	// Drawables
+	std::shared_ptr<Button> m_backButton;
+
+	struct LobbyInfo
+	{
+		int m_lobbyID = UINT8_MAX;
+		Text m_lobbyName;
+		Text m_nrOfPlayers;
+		Button m_joinButton;
+	};
+
+	std::vector<std::shared_ptr<LobbyInfo>> m_lobbies;
+
+public:
+	LobbyListUIState();
+
+	void init() override;
+	void update(double dt) override;
+	void draw() override;
+	void drawUI() override;
+	void play() override;
+	void pause() override;
+	void restart() override;
+};

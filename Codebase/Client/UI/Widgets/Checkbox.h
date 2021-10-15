@@ -43,7 +43,8 @@ public:
 	bool checkIfMouseUnchecked();
 
 	void changeCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor);
-	void changeTextColor(Color baseColor);				
+	void changeTextColor(Color baseColor);
+	void changeCheckedStatus(bool status);
 
 	D2D1_RECT_F getPosition() const;
 

@@ -1,9 +1,24 @@
 #pragma once
 #include "StateItem.h"
+#include "_UIWidgets.h"
 
 class LobbyUIState : public StateItem
 {
 private:
+	struct LobbyPlayer
+	{
+		std::shared_ptr<Text> m_playerName;
+		std::shared_ptr<Checkbox> m_playerReady;
+	};
+
+	// Formats
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
+
+	// Drawables
+	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<Text> m_lobbyName;
+	LobbyPlayer m_playerNames[8]; //Set a maximum number of players?
+	std::shared_ptr<Button> m_readyButton;
 
 public:
 	LobbyUIState();
@@ -17,3 +32,13 @@ public:
 	void restart() override;
 };
 
+//Should include:
+// * Lobby name
+// * Chat window
+// * Player information
+//		* names
+//		* colours
+//		* ready status
+//		* ping
+// * Back button
+// * Settings button
