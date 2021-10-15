@@ -1,11 +1,12 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "Client.h"
 
 #define TIMEOUT 5.0
 
 //This state is for when we are attempting to connect to a lobby or server
-class ConnectingUIState : public StateItem, EventListener
+class ConnectingUIState : public StateItem
 {
 private:
 	// Formats
@@ -17,10 +18,7 @@ private:
 
 	//Utility variables
 	double m_timer = 0.0;
-	ConnectToServerOrLobby::ConnectTo m_connectionType = ConnectToServerOrLobby::ConnectTo::Nothing;
-
-	//Event
-	void onEvent(const Event* e) override;
+	Client::ConnectTo m_connectionType = Client::ConnectTo::Nothing;
 
 public:
 	ConnectingUIState();

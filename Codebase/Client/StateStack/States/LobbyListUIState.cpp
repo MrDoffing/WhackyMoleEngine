@@ -73,6 +73,7 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbies.at(i)->m_joinButton.checkMouseClick())
 		{
 			//Join this lobby
+			Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
 			Client::getInstance()->sendCommand("/join " + std::to_string(m_lobbies.at(i)->m_lobbyID));
 
 			//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO

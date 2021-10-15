@@ -120,10 +120,6 @@ void Client::handlePackages()
 
 			std::string tempCommand = "/setName " + m_name;
 			sendCommand(tempCommand);
-
-			ConnectToServerOrLobby event;
-			event.connectionType = ConnectToServerOrLobby::Lobby;
-			event.dispatch();
 		}
 		else if (ss.chatMessage.size() > 0)
 		{
@@ -369,6 +365,7 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
+	m_connectingTo = ConnectTo::Server;
 	sf::Socket::Status status = m_socket.connect(SERVER_IP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
@@ -376,10 +373,6 @@ bool Client::attemptConnection()
 		connected = true;
 		m_lobbyId = UINT8_MAX;
 		m_chatText.append("Connected to server\n");
-
-		ConnectToServerOrLobby event;
-		event.connectionType = ConnectToServerOrLobby::Server;
-		event.dispatch();
 	}
 
 	handleStatus(status);
@@ -774,6 +767,16 @@ uint8_t Client::getLobbyId() const
 bool Client::isConnected() const
 {
 	return m_connected;
+}
+
+Client::ConnectTo Client::getConnectTo() const
+{
+	return m_connectingTo;
+}
+
+void Client::setConnectTo(const ConnectTo newConnection)
+{
+	m_connectingTo = newConnection;
 }
 
 std::vector<ExplosionData>* Client::getExplosionPositions()

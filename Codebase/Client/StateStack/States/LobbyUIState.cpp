@@ -14,11 +14,7 @@ void LobbyUIState::init()
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat, L"Lobby name"); //I want this at center of the screen
-	/*for (size_t i = 0; i < m_playerNames.size(); i++)
-	{
-		m_playerNames.at(i).m_playerName = std::make_shared<Text>(GridPosition(float(GRID_X::X7) + float(i % 2), 100.0f, float(GRID_Y::Y5) + float(floor(i / 2)), 50.0f), m_buttonTextFormat->GetFormat(), L"Player");
-		m_playerNames.at(i).m_playerReady = std::make_shared<Checkbox>(GridPosition(float(GRID_X::X7) + float(i % 2), 100.0f, float(GRID_Y::Y5) + float(floor(i / 2)), 50.0f), m_buttonTextFormat->GetFormat(), L"Checkbox 1", 150.0f);
-	}*/
+
 	//For testing purpoise
 	for (size_t i = 0; i < 8; i++)
 	{
@@ -50,7 +46,7 @@ void LobbyUIState::update(double dt)
 			}
 			else
 			{
-				m_readyButton->changeText(L"UNREADY");
+				m_readyButton->changeText(L"READY");
 			}
 		}
 	}
@@ -66,7 +62,14 @@ void LobbyUIState::update(double dt)
 	if (m_readyButton->checkMouseClick())
 	{
 		//Send ready check to internet
-		Client::getInstance()->sendCommand("/ready");
+		if (m_readyButton->getText() == L"READY")
+		{
+			Client::getInstance()->sendCommand("/ready");
+		}
+		else
+		{
+			Client::getInstance()->sendCommand("/unready");
+		}
 	}
 }
 

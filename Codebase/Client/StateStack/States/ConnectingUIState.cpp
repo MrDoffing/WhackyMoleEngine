@@ -1,21 +1,9 @@
 #include "pch.h"
 #include "ConnectingUIState.h"
-#include "Client.h"
 #include "States.h"
-
-void ConnectingUIState::onEvent(const Event* e)
-{
-	EventID id = e->getID();
-	if (ConnectToServerOrLobby::getEventID() == id)
-	{
-		const ConnectToServerOrLobby* v = static_cast<const ConnectToServerOrLobby*>(e);
-		m_connectionType = v->connectionType;
-	}
-}
 
 ConnectingUIState::ConnectingUIState() : StateItem("ConnectingUIState")
 {
-	EventListener::attach<ConnectToServerOrLobby>();
 }
 
 void ConnectingUIState::init()
@@ -34,6 +22,7 @@ void ConnectingUIState::update(double dt)
 {
 	m_timer += dt;
 	uint8_t lobbyID = Client::getInstance()->getLobbyId();
+	m_connectionType = Client::getInstance()->getConnectTo();
 
 	if (m_cancelButton->checkMouseClick() || m_timer > TIMEOUT) //Return if timed out, display an error message TODO
 	{
@@ -42,16 +31,16 @@ void ConnectingUIState::update(double dt)
 
 	switch (m_connectionType)
 	{
-	case ConnectToServerOrLobby::Nothing:
+	case Client::ConnectTo::Nothing:
 		break;
-	case ConnectToServerOrLobby::Server:
+	case Client::ConnectTo::Server:
 		if (Client::getInstance()->isConnected())
 		{
 			pop_one(false);
 			push<LobbyListUIState>();
 		}
 		break;
-	case ConnectToServerOrLobby::Lobby:
+	case Client::ConnectTo::Lobby:
 		if (Client::getInstance()->getLobbyId() != UINT8_MAX)
 		{
 			pop_one(false);
@@ -82,7 +71,7 @@ void ConnectingUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
-	m_connectionType = ConnectToServerOrLobby::ConnectTo::Nothing;
+	m_connectionType = Client::ConnectTo::Nothing;
 }
 
 void ConnectingUIState::pause()

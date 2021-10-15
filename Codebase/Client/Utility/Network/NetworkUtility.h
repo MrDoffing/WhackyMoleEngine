@@ -166,11 +166,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, ExplosionData& ed)
 //Operator for ReadySet
 inline sf::Packet& operator <<(sf::Packet& packet, const ReadySet& rs)
 {
-	packet << rs.playerId << rs.readyState; return packet;
+	packet << rs.playerId << rs.readyState << rs.name; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ReadySet& rs)
 {
-	packet >> rs.playerId >> rs.readyState; return packet;
+	packet >> rs.playerId >> rs.readyState >> rs.name; return packet;
 }
 
 //Operator for BombMovement

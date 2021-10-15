@@ -2,6 +2,7 @@
 #include "StartUIState.h"
 #include "IOHandler.h"
 #include "States.h"
+#include "Client.h"
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
@@ -65,6 +66,7 @@ void StartUIState::update(double dt)
 	{
 		// Button was clicked!
 		// Do an event here
+		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
 		push<ConnectingUIState>();
 	}
 

@@ -11,6 +11,14 @@ public:
 		int lobbyID;
 		size_t nrOfPlayers;
 	};
+
+	//Enum for what the client is connecting to
+	enum ConnectTo
+	{
+		Nothing,
+		Server,
+		Lobby
+	};
 private:
 	static Client m_this;
 
@@ -53,6 +61,9 @@ private:
 
 	bool m_runThread = false;
 	bool m_runUdpThread = false;
+
+	//What are we connecting to
+	ConnectTo m_connectingTo = ConnectTo::Nothing;
 
 	//Handle the incoming package
 	void handlePackages();
@@ -144,6 +155,8 @@ public:
 	uint32_t getSeed() const;
 	uint8_t getLobbyId() const;
 	bool isConnected() const;
+	ConnectTo getConnectTo() const;
+	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
 	std::vector<ReadySet>* getReadySet();
