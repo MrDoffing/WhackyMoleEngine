@@ -484,7 +484,7 @@ void MarchingCubeHandler::drawStructurePoints()
 {
 	for (auto point : m_structurePoints)
 	{
-		float4x4 translation = float4x4::CreateTranslation(point.pos + getPosition());
+		float4x4 translation = float4x4::CreateTranslation(point.pos);
 		float4x4 scale = float4x4::CreateScale(point.radius);
 		float4x4 mat = scale * translation;
 
@@ -624,8 +624,10 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 		}
 	}
 	
-	cc.ajustPointsToTerrain(*this);		// adjust data here so the spawnpoints later won't get scaled
-	
+	cc.ajustPointsToTerrain(*this);		
+	m_structurePoints = cc.getStructurePoints();	// get structure before carve deletes it
+	cc.carveData(*this);			// // carve resets structure points here so the spawnpoints later won't get scaled the same
+
 
 	// create spawn points
 	for (size_t i = 0; i < nrOfPlayers; i++)
@@ -636,8 +638,8 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 		cc.createStructurePoints(str, pos, dir);
 	}
 
-	m_structurePoints = cc.getStructurePoints();	// get structure before carve deletes it
-
+	cc.ajustPointsToTerrain(*this);		
+	m_structurePoints.insert(m_structurePoints.end(), cc.getStructurePoints().begin(), cc.getStructurePoints().end());
 	cc.carveData(*this);
 	Profiler::stop();
 }

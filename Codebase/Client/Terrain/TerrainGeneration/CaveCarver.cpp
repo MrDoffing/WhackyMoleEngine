@@ -131,8 +131,10 @@ void CaveCarver::ajustPointsToTerrain(MarchingCubeHandler& mc)
 
 	// scale all structure points' positions to not be close or outside terrain edges 
 
-	float3 target = mc.getScale() * 0.05f;
-	float3 targetMax = mc.getScale() * 0.95f;
+	float3 minDistanceToWall(1.8f);
+
+	float3 target = mc.getPosition()+ minDistanceToWall;
+	float3 targetMax = mc.getPosition() + mc.getScale() - minDistanceToWall;
 	float3 offsetToZero = -float3(minX, minY, minZ);
 
 	// if out of bounds X | Really wish I knew a nicer way to structure this part
@@ -240,9 +242,6 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 	std::vector<StructurePoint>::iterator iter;
 	std::vector<StructurePoint>::iterator end;
 	const TERRAINDATATYPE damage = 180;
-
-
-	
 
 	// finaly, carve out terrain
 	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
