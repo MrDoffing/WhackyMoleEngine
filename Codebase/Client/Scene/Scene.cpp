@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Scene.h"
 #include "ThreadPool.h"
-
+#include "MineralPlacer.h"
 
 void Scene::reset()
 {
@@ -28,7 +28,7 @@ Scene::Scene()
 
 	m_obj.move(float3(-1, 0, 1));
 	m_obj.setScale(2.f);
-	m_obj.load("crystal1.fbx");
+	m_obj.load("Mineral1.fbx");
 
 	m_player.setCharacterController(m_physics.createCharacterController());
 	m_player.setPosition(float3(0, 1, -1));
@@ -66,13 +66,6 @@ Scene::Scene()
 		m_lights[i].setSpecularColor(color * 0.5f);
 	}
 
-	m_slicer.setAnimationPoints(m_mc.getPosition() - float3(0.05f, 0, 0.05f), m_mc.getPosition() + float3(1, 0, 1), 0.6f);
-	m_slicer.m_object.load("Cheese_slicer.fbx");
-
-	m_slicer.m_object.setScale(0.13f);
-	m_slicer.m_object.move(float3(0.f, 2.0f, 0.f));
-	m_slicer.m_object.rotateX(-3.14f / 2 * 1.3f);
-	m_slicer.m_object.rotateY(3.14f / 4.f);
 }
 
 Scene::~Scene()

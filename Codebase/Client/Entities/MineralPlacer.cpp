@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "MineralPlacer.h"
 #include "Graphics.h"
+#include "DrawableMesh.h"
+#include "MarchingCubeHandler.h"
 
 vec3D<float> takeAverage(vec3D<float>& map)
 {
@@ -104,7 +106,7 @@ vec3D<float> weightedSum(std::vector<vec3D<float>> maps, float amplitudes[], int
 	return map;
 }
 
-vec3D<float> MineralPlacer::getRandomMap(int dataSize, int nrOfObjects, float amplitudes[])
+vec3D<float> MineralPlacer::getRandomMap(int dataSize, float amplitudes[])
 {
 	const int nr = 6;
 	float frequencies[] = { 1, 2, 4, 8, 16, 32 };
@@ -208,11 +210,77 @@ void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float
 				float mod = fmodf(val, 1);
 				if (val > 0.5)
 					Graphics::getInstance()->debugDraw_model("cube.fbx", box.Center, float3::Zero, float3::One * 0.25f * val, color * val);
-				//else if (val > 1 && mod > 0.8f)
-				//	Graphics::getInstance()->debugDraw_model("cube.fbx", box.Center, float3::Zero, float3::One * 0.25f * mod, float3(0, 1, 0) * mod);
-				/*else
-					Graphics::getInstance()->debugDraw_boundingBox(box, float3::Zero);*/
 			}
 		}
 	}
+}
+
+void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects, vec3D<float>& data)
+{
+	std::vector<DrawableMesh> objects(nrOfObjects);
+	std::vector<float3> possibleLocations;
+
+	float4x4 mcMat = mc.getMatrix();
+
+	// find all possible placement locations
+	float3 dataSizes((float)data.size(), (float)data[0].size(), (float)data[0][0].size());
+	float limit = 0.5f;
+	for (size_t x = 0; x < dataSizes.x; x++)
+	{
+		for (size_t y = 0; y < dataSizes.y; y++)
+		{
+			for (size_t z = 0; z < dataSizes.z; z++)
+			{
+				if (data[x][y][z] > limit)
+				{
+					float3 pos = float3(x, y, z);
+					pos = pos / dataSizes;
+					pos = float3::Transform(pos, mcMat);
+
+					possibleLocations.push_back(pos);
+				}
+			}
+		}
+	}
+	nrOfObjects = min(possibleLocations.size(), nrOfObjects);
+
+	// place all objects
+	std::vector<std::string> objNames({ "Mineral1.fbx", "Mineral2.fbx" });
+	int nrOfNames = objNames.size();
+	std::string name;
+	objects.resize(nrOfObjects);
+	for (size_t i = 0; i < nrOfObjects; i++)
+	{
+		name = objNames[rand() % nrOfNames];
+		DrawableMesh obj;
+		obj.load(name);
+		int index = rand() % possibleLocations.size();
+		float3 pos = possibleLocations[index];
+		possibleLocations.erase(possibleLocations.begin() + index);
+		if (!mc.isInGround(pos))
+		{
+			float dist = 10;
+			float3 intersectPosition, intersectNormal;
+			float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+			rayDir.Normalize();
+
+			if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+			{
+				pos = intersectPosition;
+
+				obj.lookTo(intersectNormal);
+			}
+		}
+		else
+		{
+			obj.lookTo(float3::Up);
+		}
+
+		obj.setPosition(pos);
+
+
+
+		objects[i] = obj;
+	}
+	outObjects.insert(outObjects.end(), objects.begin(), objects.end());
 }

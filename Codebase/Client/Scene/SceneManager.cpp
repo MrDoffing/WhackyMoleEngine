@@ -155,8 +155,6 @@ void SceneManager::update(double dt)
 		}
 	}
 
-	if (IO::keyPressed(DirectX::Keyboard::K))
-		m_scene.m_slicer.m_interValue = 0;
 
 	if (IO::keyPressed(DirectX::Keyboard::T))
 	{
@@ -178,9 +176,6 @@ void SceneManager::update(double dt)
 			m_scene.m_mc.runAllMarchingCubes();
 	}
 
-	m_scene.m_slicer.update(dt);
-	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
-		m_scene.m_slicer.slice(m_scene.m_mc);
 
 	Profiler::start("Update physics");
 	m_scene.m_physics.update(dt);
@@ -197,7 +192,7 @@ void SceneManager::update(double dt)
 			// TODO: if yes, calculate distance to explosion and add that to player health
 			m_scene.m_player.takeDamage(5.0f);
 			m_scene.m_player.addMinerals(3);
-			
+
 
 			m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
 			it = m_scene.m_dynamites.erase(it);
@@ -253,11 +248,13 @@ void SceneManager::update(double dt)
 		static bool firstTime = true;
 		if (ImGui::Button("Reset seed") || firstTime)
 		{
-			vecLow = MineralPlacer::getRandomMap(size, 10, amplitudesLow);
-			MineralPlacer::addCavePoints(vecLow, m_scene.m_mc.getStructurePoints(), m_scene.m_mc.getScale().x, 30);
-			vecHigh = MineralPlacer::getRandomMap(size, 10, amplitudesHigh);
+			vecLow = MineralPlacer::getRandomMap(size, amplitudesLow);
+			MineralPlacer::addCavePoints(vecLow, m_scene.m_mc.getStructurePoints(), m_scene.m_mc.getScale().x, 50);
+			vecHigh = MineralPlacer::getRandomMap(size, amplitudesHigh);
 			vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
 
+			m_scene.m_objects.clear();
+			MineralPlacer::placeObjectsFromData(m_scene.m_mc, 1000, m_scene.m_objects, vecCombo);
 			firstTime = false;
 		}
 	}
@@ -268,7 +265,7 @@ void SceneManager::update(double dt)
 		MineralPlacer::drawDebug(vecHigh, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(0, 1, 0));
 	if (checks[2])
 		MineralPlacer::drawDebug(vecCombo, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(0, 0, 1));
-	
+
 	// strukture point vis
 	static bool showStructurePoints = false;
 	if (ImGui::Button("show structurePoints"))
@@ -286,6 +283,10 @@ void SceneManager::draw()
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	//m_scene.m_player.draw();
+	for (size_t i = 0; i < m_scene.m_objects.size(); i++)
+	{
+		m_scene.m_objects[i].draw();
+	}
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
@@ -299,7 +300,6 @@ void SceneManager::draw()
 		m_scene.m_lights[i].draw();
 	}
 
-	m_scene.m_slicer.m_object.draw();
 }
 
 void SceneManager::load(std::string sceneName)
