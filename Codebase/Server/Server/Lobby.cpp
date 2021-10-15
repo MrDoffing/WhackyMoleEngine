@@ -129,7 +129,7 @@ void Lobby::updateGameLogic()
 
 void Lobby::sendSnapShot()
 {
-	if (m_timer.getTimePassed() > m_nextTick)
+	if (m_timer.getTimePassed() > m_nextTick) //<---------------
 	{
 		m_nextTick += m_ticktime;
 
@@ -172,6 +172,7 @@ void Lobby::sendSnapShot()
 			{
 				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
 			}
+			attemptStartGame();
 		}
 		if (m_game->gameOver())
 		{
@@ -335,12 +336,6 @@ void Lobby::pushBackPacket(ClientToServerMessage csm)
 
 void Lobby::run()
 {
-	if (m_inLobby)
-	{
-		//Can we start a match?
-		attemptStartGame();
-	}
-
 	//Handle packages
 	handlePackages();
 
