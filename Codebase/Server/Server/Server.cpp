@@ -19,12 +19,14 @@ Server::Server()
 
 	m_udpSelector.add(*m_udpSocket);
 
-	createLobby();
+	//createLobby();
 }
 
 Server::~Server()
 {
 	m_alive = false;
+
+	m_udpSelector.clear();
 
 	ThreadPool::getInstance()->WaitForAll();
 	m_udpThread->join();
@@ -34,6 +36,7 @@ Server::~Server()
 		removeClient(m_clients.at(0)->clientId);
 	}
 	m_listenSocket.close();
+	m_udpSocket->unbind();
 }
 
 void Server::handlePackage(ClientToServerMessage csm)
