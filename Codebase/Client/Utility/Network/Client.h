@@ -47,6 +47,7 @@ private:
 	double m_bombTimer = 0.0;
 
 	bool m_gameOver = false;
+	bool m_inMatch = false;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
@@ -160,6 +161,7 @@ public:
 	uint8_t getLobbyId() const;
 	bool isConnected() const;
 	ConnectTo getConnectTo() const;
+	bool getInMatch() const;
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();

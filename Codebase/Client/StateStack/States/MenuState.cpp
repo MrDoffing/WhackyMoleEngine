@@ -24,6 +24,10 @@ void MenuState::update(double dt)
 	if (m_UIstateStack.isEmpty()) {
 		StateItem::pop_one(false);
 	}
+	if (Client::getInstance()->getInMatch())
+	{
+		push<NetworkState>(); //Network state? Maybe playstate in the future?
+	}
 }
 
 void MenuState::draw()

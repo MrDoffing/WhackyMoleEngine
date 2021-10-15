@@ -96,9 +96,19 @@ void Client::handlePackages()
 		if (ss.readyData.size() > 0)
 		{
 			m_readySet.clear();
+			bool allReady = true;
 			for (size_t i = 0; i < ss.readyData.size(); i++)
 			{
 				m_readySet.push_back(ss.readyData.at(i));
+
+				if (allReady)
+				{
+					allReady = ss.readyData.at(i).readyState;
+				}
+			}
+			if (allReady)
+			{
+				m_inMatch = true;
 			}
 		}
 
@@ -512,7 +522,7 @@ void Client::imguiProperties()
 
 	if (ImGui::Begin("Game Time"))
 	{
-		if(!m_gameOver)
+		if (!m_gameOver)
 			ImGui::Text("Time: %f", gameTimeLimit);
 		else
 			ImGui::Text("GAME OVER");
@@ -780,6 +790,11 @@ bool Client::isConnected() const
 Client::ConnectTo Client::getConnectTo() const
 {
 	return m_connectingTo;
+}
+
+bool Client::getInMatch() const
+{
+	return m_inMatch;
 }
 
 void Client::setConnectTo(const ConnectTo newConnection)
