@@ -336,6 +336,9 @@ void Lobby::pushBackPacket(ClientToServerMessage csm)
 
 void Lobby::run()
 {
+	//Can we start a match?
+	attemptStartGame();
+
 	//Handle packages
 	handlePackages();
 
@@ -344,11 +347,7 @@ void Lobby::run()
 	{
 		updateGameLogic();
 	}
-	else
-	{
-		//Update lobby logic
-		attemptStartGame();
-	}
+
 
 	//Update the timer
 	m_timer.update();
