@@ -186,13 +186,32 @@ void SceneManager::updateEnemies(double dt)
 			}
 		}
 
-		if (!enemyExists && enemies->at(i).id != m_scene.m_player.getId())
+		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
 			newEnemy.initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
 			m_scene.m_enemyDummies.push_back(newEnemy);
 		}
 	}
+
+	for (int i = 0; i < m_scene.m_enemyDummies.size(); i++)
+	{
+		bool exists = false;
+		for (int j = 0; j < enemies->size(); j++)
+		{
+			if (m_scene.m_enemyDummies.at(i).getID() == enemies->at(j).id)
+			{
+				exists = true;
+			}
+		}
+
+		if (!exists)
+		{
+			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
+		}
+	}
+
+
 }
 
 void SceneManager::updateBombs(double dt)
