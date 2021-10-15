@@ -344,9 +344,15 @@ void SceneManager::update(double dt)
 	cheeseSlicer();
 
 	m_scene.m_player.update(dt);
+	Profiler::start("Update Enemies");
 	updateEnemies(dt);
+	Profiler::stop();
+	Profiler::start("Update Bombs");
 	updateBombs(dt);
+	Profiler::stop();
+	Profiler::start("Update Explosions");
 	updateNetworkTerrainDamage();
+	Profiler::stop();
 
 	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
 	{
