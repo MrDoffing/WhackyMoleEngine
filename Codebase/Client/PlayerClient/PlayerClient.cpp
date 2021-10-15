@@ -151,7 +151,7 @@ void PlayerClient::setCharacterController(physx::PxController* controller)
 {
 	m_characterController = controller;
 	m_characterController->getActor()->setName("Player");
-	m_characterController->getActor()->userData = (void*)m_playerId;
+	m_characterController->getActor()->userData = (void* POINTER_32)m_playerId;
 	
 
 }

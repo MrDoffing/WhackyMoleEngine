@@ -420,7 +420,7 @@ void SceneManager::update(double dt)
 					//If actor has server Id. 
 					if (dynamicActor->userData != nullptr)
 					{
-						int id = (int)dynamicActor->userData;
+						int id = (int)(INT64)dynamicActor->userData;
 						ErrorLogger::log("Id: " + std::to_string(id));
 						Client::getInstance()->dealDamageToPlayer(id, 15);
 
