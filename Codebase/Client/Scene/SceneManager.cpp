@@ -371,8 +371,9 @@ void SceneManager::update(double dt)
 		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
 
 		ExplosionData pickaxeDestruction;
-		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.2f;
-		pickaxeDestruction.radius = 0.5f;
+		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
+		pickaxeDestruction.pos += camera.getUp() * 0.15f;
+		pickaxeDestruction.radius = 0.4f;
 		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 
