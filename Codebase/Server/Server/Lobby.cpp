@@ -177,7 +177,6 @@ void Lobby::sendSnapShot()
 		{
 			//Do stuff here!
 			ss.gameOver = true;
-			m_inLobby = true;
 		}
 
 		//Playerdata over UDP
@@ -336,25 +335,23 @@ void Lobby::pushBackPacket(ClientToServerMessage csm)
 
 void Lobby::run()
 {
-	//Can we start a match?
-	attemptStartGame();
+	if (m_inLobby)
+	{
+		//Can we start a match?
+		attemptStartGame();
+	}
 
 	//Handle packages
 	handlePackages();
 
 	//Update game logic
-	if (!m_inLobby)
-	{
-		updateGameLogic();
-	}
-
+	updateGameLogic();
 
 	//Update the timer
 	m_timer.update();
 
 	//Send snapshot
 	sendSnapShot();
-
 }
 
 std::shared_ptr<Player> Lobby::getPlayer(std::shared_ptr<sf::TcpSocket> socket) const
