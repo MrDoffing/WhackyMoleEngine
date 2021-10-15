@@ -151,5 +151,6 @@ public:
 	std::string getName() const;
 	int GetMyHealth() const;
 	int GetMyScore() const;
+	float3 GetMyColor() const;
 	float GetGameTimeRemaining() const;
 };

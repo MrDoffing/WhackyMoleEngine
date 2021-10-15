@@ -87,7 +87,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->setColor(m_scene.m_player.getColor());
+			m_scene.m_heldDynamite->setColor(Client::getInstance()->GetMyColor());
 			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
 		}
