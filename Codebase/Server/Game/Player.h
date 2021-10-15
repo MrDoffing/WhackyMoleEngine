@@ -62,6 +62,7 @@ public:
 
 	std::shared_ptr<sf::TcpSocket> getSocket() const;
 	std::string getName() const;
+	std::wstring getWideName() const;
 	int getId() const;
 	bool getReadyStatus() const;
 	float3 getPos() const;

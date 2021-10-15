@@ -146,7 +146,7 @@ void Lobby::sendSnapShot()
 		{
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
-				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus()));
+				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
 			}
 		}
 

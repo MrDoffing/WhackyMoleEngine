@@ -41,11 +41,13 @@ struct ReadySet
 {
 	uint8_t playerId;
 	bool readyState;
+	std::wstring name;
 
-	ReadySet(uint8_t id = NULL, bool _readyState = false)
+	ReadySet(uint8_t id = NULL, bool _readyState = false, std::wstring _name = L"Player")
 	{
 		playerId = id;
 		readyState = _readyState;
+		name = _name;
 	}
 };
 

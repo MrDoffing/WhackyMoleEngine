@@ -82,6 +82,7 @@ void ConnectingUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
+	m_connectionType = ConnectToServerOrLobby::ConnectTo::Nothing;
 }
 
 void ConnectingUIState::pause()

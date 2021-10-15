@@ -74,6 +74,12 @@ std::string Player::getName() const
 	return m_name;
 }
 
+std::wstring Player::getWideName() const
+{
+	std::wstring name(m_name.begin(), m_name.end());
+	return name;
+}
+
 int Player::getId() const
 {
 	return m_clientId;
