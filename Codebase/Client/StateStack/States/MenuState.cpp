@@ -43,6 +43,10 @@ void MenuState::drawUI()
 void MenuState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	if (!m_UIstateStack.isEmpty())
+	{
+		m_UIstateStack.CurrentState()->play();
+	}
 }
 
 void MenuState::pause()
