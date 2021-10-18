@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SceneManager.h"
 #include "Graphics.h"
+#include "Profiler.h"
 #include "Controls.h"
 
 #include "Client.h"
@@ -8,6 +9,8 @@
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
+	Physics* physics = Physics::get();
+
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -104,7 +107,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			m_scene.m_heldDynamite->activatePhysics();
 			m_scene.m_heldDynamite->addForce(forwardVec * 0.2f);
 			m_scene.m_heldDynamite->igniteFuse(3.0);
 			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
@@ -184,7 +187,7 @@ void SceneManager::updateEnemies(double dt)
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
-			newEnemy.initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
+			newEnemy.initActor();
 			m_scene.m_enemyDummies.push_back(newEnemy);
 		}
 	}
@@ -220,7 +223,7 @@ void SceneManager::updateBombs(double dt)
 		{
 			std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
 			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
-			tempBomb->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			tempBomb->activatePhysics();
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
@@ -330,6 +333,7 @@ void SceneManager::updateNetworkTerrainDamage()
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
+	Physics* physics = Physics::get();
 
 	gameModeUpdate(io, (float)dt);
 
@@ -349,7 +353,7 @@ void SceneManager::update(double dt)
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 
@@ -360,7 +364,7 @@ void SceneManager::update(double dt)
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers);
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 	}
@@ -370,7 +374,7 @@ void SceneManager::update(double dt)
 		unsigned int seed = 43110;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 	}
@@ -382,7 +386,8 @@ void SceneManager::update(double dt)
 
 
 	Profiler::start("Update physics");
-	m_scene.m_physics.update(dt);
+	physics->update(dt);
+	physics->updatePvdInterface();
 	Profiler::stop();
 
 	if (!m_scene.m_player.isAlive()) {
@@ -411,7 +416,7 @@ void SceneManager::update(double dt)
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		//ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
+		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere();
 
 		ExplosionData pickaxeDestruction;
 		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
@@ -468,14 +473,14 @@ void SceneManager::update(double dt)
 
 	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 
-	if (!(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()))
-		m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
+	
 
+	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
+		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 }
 
 void SceneManager::draw()
 {
-	m_scene.m_physics.draw();
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();

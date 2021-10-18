@@ -23,7 +23,11 @@ mono_crash.*
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
-x64/
+x64/*
+!x64/Debug
+!x64/Release
+x64/Debug/*
+x64/Release/*
 x86/
 [Ww][Ii][Nn]32/
 [Aa][Rr][Mm]/
@@ -366,3 +370,11 @@ FodyWeavers.xsd
 
 # Benchmark data files
 *.csv
+
+# Files not to be ignored
+!x64/Debug/PhysXCharacterKinematic_static_64.pdb
+!x64/Release/PhysXCharacterKinematic_static_64.pdb
+!x64/Debug/PhysXExtensions_static_64.pdb
+!x64/Release/PhysXExtensions_static_64.pdb
+!x64/Debug/PhysXPvdSDK_static_64.pdb
+!x64/Release/PhysXPvdSDK_static_64.pdb

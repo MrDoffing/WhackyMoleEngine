@@ -18,8 +18,11 @@ public:
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
+
+	physx::PxRigidActor* m_ground;
+	std::shared_ptr<SceneID> m_sceneId;
+
 	std::vector<DrawableMesh> m_minerals;
-	Physics m_physics;
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
