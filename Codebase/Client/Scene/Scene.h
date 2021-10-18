@@ -41,8 +41,6 @@ public:
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
-
-	/*std::vector<Bank> m_banks;*/
 	std::vector<EnemyPlayer> m_enemyDummies;
 
 	struct ExplodingLight
