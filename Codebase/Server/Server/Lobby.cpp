@@ -179,7 +179,7 @@ void Lobby::sendSnapShot()
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
 			}
 			m_inLobby = true;
-
+			m_game.reset();
 		}
 		if (m_inLobby)
 		{
