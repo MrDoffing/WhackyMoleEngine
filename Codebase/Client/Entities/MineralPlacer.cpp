@@ -234,7 +234,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			{
 				if (data[x][y][z] > limit)
 				{
-					float3 pos = float3(x, y, z);
+					float3 pos = float3((float)x, (float)y, (float)z);
 					pos = pos / dataSizes;
 					pos = float3::Transform(pos, mcMat);
 
@@ -243,11 +243,11 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			}
 		}
 	}
-	nrOfObjects = min(possibleLocations.size(), nrOfObjects);
+	nrOfObjects = min((int)possibleLocations.size(), nrOfObjects);
 
 	// place all objects
 	std::vector<std::string> objNames({ "Mineral1.fbx", "Mineral2.fbx" });
-	int nrOfNames = objNames.size();
+	int nrOfNames = (int)objNames.size();
 	std::string name;
 	objects.resize(nrOfObjects);
 	for (size_t i = 0; i < nrOfObjects; i++)
@@ -271,13 +271,13 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 				pos = intersectPosition;
 
 				obj.lookTo(intersectNormal);
-				obj.rotateZ(random);
+				obj.rotateZ((float)random);
 			}
 		}
 		else
 		{
 			// todo: skapa mineral meshar som ser bättre ut att vara i marken och använd dem här istället
-			obj.rotate(float3(random, random *1.5f, random * 0.9f));
+			obj.rotate(float3((float)random, random *1.5f, random * 0.9f));
 		}
 
 		obj.setPosition(pos);
