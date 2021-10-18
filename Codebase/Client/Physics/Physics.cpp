@@ -205,16 +205,21 @@ void Physics::destroyScene(std::shared_ptr<SceneID> sceneId)
 void Physics::update(double dt)
 {
 	
+	double physicsRate = 1.0 / 60.0;
+
+	if (dt > 1.0 / 30.0)
+		physicsRate = min(dt, 0.2);
+
 	if (m_activeSceneId != -1)
 	{
 		// Recomended way of doing the simulation according to the documentation because
 		// it prevents big sudden jumps and jittery movements due to small and large dt.
 		m_time += dt;
 
-		if (m_time >= 1.0 / 60.0)
+		while (m_time >= physicsRate)
 		{
-			m_time -= 1.0 / 60.0;
-			m_scenes[m_activeSceneId]->simulate((physx::PxReal)(1.0 / 60.0));
+			m_time -= physicsRate;
+			m_scenes[m_activeSceneId]->simulate((physx::PxReal)(physicsRate));
 			m_scenes[m_activeSceneId]->fetchResults(true);
 		}
 	}
