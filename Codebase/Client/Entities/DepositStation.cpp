@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "DepositStation.h"
 #include "Events.h"
+#include "Graphics.h"
 #include "Controls.h"
 #include "Scene.h"
 
@@ -13,14 +14,25 @@ void DepositStation::sendIneractUIEvent()
 
 void DepositStation::_draw(const float4x4& matrix)
 {
-
+	Graphics::getInstance()->debugDraw_model(
+		m_model,
+		this->getPosition(),
+		this->getRotation(),
+		this->getScale(),
+		m_color
+	);
 }
 
-DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStation>())
+DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClassID<DepositStation>())
 {
 	m_withinDistance = false;
+	m_model = "Bank.fbx";
+	m_color = float3(0.49f, 0.44f, 0.54f);
+
     m_storedMinerals = 0;
     m_stationRadius = 1.0f;
+	this->setPosition(position);
+	createCollisionMesh(m_model);
 }
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
@@ -38,7 +50,7 @@ void DepositStation::update(double dt)
 		if (!m_withinDistance) 
 		{
 			m_withinDistance = true;
-			sendIneractUIEvent();
+			this->sendIneractUIEvent();
 		}
 
 		// If player presses interact and has minerals, store minerals
