@@ -77,9 +77,23 @@ bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)
 	return false; // didnt find object
 }
 
-const std::vector<std::shared_ptr<GameObject>>& Scene::getGameObjects(Taggable::Tag tag)
+std::shared_ptr<GameObject> Scene::getGameObject(InstanceID id)
 {
-	return m_gameObjects_tagReference[tag];
+	for (size_t i = 0; i < m_gameObjects.size(); i++)
+	{
+		if (m_gameObjects[i]->getID() == id)
+			return m_gameObjects[i];
+	}
+	return std::shared_ptr<GameObject>();
+}
+
+const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects() {
+	return &m_gameObjects;
+}
+
+const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects(Taggable::Tag tag)
+{
+	return &m_gameObjects_tagReference[tag];
 }
 
 void Scene::reset()
@@ -92,7 +106,7 @@ void Scene::init()
 
 void Scene::cleanGameObjectList()
 {
-	for (int iObj = m_gameObjects.size()-1; iObj >= 0; iObj--)
+	for (int iObj = (int)m_gameObjects.size() - 1; iObj >= 0; iObj--)
 	{
 		if (m_gameObjects[iObj]->isMarkedForDeletion())
 			removeGameObject(iObj);

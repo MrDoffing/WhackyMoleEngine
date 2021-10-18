@@ -29,13 +29,13 @@ void Dynamite::explode()
 	markForDeletion(); // delete object
 
 	float3 explosionDir;
-	const std::vector<std::shared_ptr<GameObject>>* dynamites = scene->getGameObjects<Dynamite>();
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
 	for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
 	{
-		Dynamite* dynamite = static_cast<Dynamite*>(dynamites->at(iDyn).get());
+		Dynamite* dynamite = dynamites->at(iDyn).get();
 		if (dynamite == this || dynamite->isMarkedForDeletion())
 			continue; // skip
-		explosionDir = dynamites->at(iDyn)->getPosition() - getPosition();
+		explosionDir = dynamite->getPosition() - getPosition();
 		if (explosionDir.Length() <= m_blastRadius) {
 			explosionDir.Normalize();
 			dynamite->addForce(explosionDir * m_blastForce);
@@ -162,7 +162,7 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
-Dynamite::Dynamite(float blastForce, float blastRadius)
+Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>())
 {
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
@@ -183,8 +183,7 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
 
-	Taggable::attachTag(Tag::Tag_Dynamite);
-	Identifier::setupClassID<Dynamite>();
+	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
 Dynamite::~Dynamite()

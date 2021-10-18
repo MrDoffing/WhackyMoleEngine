@@ -13,36 +13,22 @@ private:
 	InstanceID m_id;
 
 	static InstanceID CreateID();
-	template<typename CLASS>
-	static ClassID createClassID();
 protected:
-	template<typename CLASS>
-	void setupClassID();
-	Identifier();
+	Identifier(ClassID classID);
 public:
 	InstanceID getID() const;
 	ClassID getClassID() const;
+	/* Returns ClassID for template class */
 	template<typename CLASS>
-	static ClassID checkClassID();
+	static ClassID GetClassID();
 	bool operator==(const Identifier& other);
 	bool operator!=(const Identifier& other);
 };
 
 template<typename CLASS>
-inline ClassID Identifier::createClassID()
+inline ClassID Identifier::GetClassID()
 {
 	static ClassID classID = (ClassID)s_classIDCounter++;
 	return classID;
-}
-
-template<typename CLASS>
-inline void Identifier::setupClassID()
-{
-	m_classID = createClassID<CLASS>();
-}
-
-template<typename CLASS>
-ClassID Identifier::checkClassID() {
-	return createClassID<CLASS>();
 }
 

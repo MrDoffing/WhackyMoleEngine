@@ -36,7 +36,7 @@ void GameObject::onDestruction()
 {
 }
 
-GameObject::GameObject()
+GameObject::GameObject(ClassID classID) : Identifier(classID)
 {
 	
 }

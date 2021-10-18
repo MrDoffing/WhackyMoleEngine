@@ -4,9 +4,10 @@
 int Identifier::s_idCounter;
 int Identifier::s_classIDCounter;
 
-Identifier::Identifier()
+Identifier::Identifier(ClassID classID)
 {
 	m_id = CreateID();
+	m_classID = classID;
 }
 
 int Identifier::CreateID()

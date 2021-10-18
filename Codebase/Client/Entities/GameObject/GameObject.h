@@ -38,6 +38,6 @@ public:
 	// Object Event Functions
 	virtual void onDestruction(); // If manually deconstructed by another system
 		
-	GameObject();
+	GameObject(ClassID classID);
 };
 

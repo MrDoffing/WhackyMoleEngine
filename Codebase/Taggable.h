@@ -4,9 +4,6 @@ class Taggable
 {
 public:
 	enum Tag {
-		Tag_Dynamite,
-		Tag_DepositStation,
-		Tag_MineralShard,
 		Tag_Pushable,
 		NrOfTags
 	};
