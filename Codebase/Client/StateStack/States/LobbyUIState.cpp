@@ -98,6 +98,7 @@ void LobbyUIState::play()
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
 	Client::getInstance()->resetReadySet();
+	Client::getInstance()->setGameOver(false);
 }
 
 void LobbyUIState::pause()

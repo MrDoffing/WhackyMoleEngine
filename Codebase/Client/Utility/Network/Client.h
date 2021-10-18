@@ -177,5 +177,6 @@ public:
 	float3 GetMyColor() const;
 	float GetGameTimeRemaining() const;
 	bool getGameOver() const;
+	void setGameOver(bool);
 	std::vector<ReadySet>* getReadySet();
 };

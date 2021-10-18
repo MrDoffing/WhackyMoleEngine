@@ -852,6 +852,11 @@ bool Client::getGameOver() const
 	return m_gameOver;
 }
 
+void Client::setGameOver(bool gameOver)
+{
+	m_gameOver = gameOver;
+}
+
 std::vector<ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
