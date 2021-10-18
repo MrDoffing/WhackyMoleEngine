@@ -1,6 +1,9 @@
 #include "pch.h"
 #include "Dynamite.h"
 #include "Graphics.h"
+#include "Profiler.h"
+#include "Physics.h"
+#include "Scene.h"
 
 void Dynamite::_draw(const float4x4& matrix)
 {
@@ -17,6 +20,53 @@ void Dynamite::explode()
 	m_ignited = false;
 	m_detonationCountDown = 0.0;
 	m_haveExploded = true;
+
+	markForDeletion(); // delete object
+
+	Scene* scene = SceneItem::getScene();
+
+	float3 explosionPosition = getPosition();
+
+	Scene::ExplodingLight expLight;
+	expLight.m_expLight.setDiffuseColor(getColor() * 2.0f);
+	expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+	expLight.m_expLight.setPosition(explosionPosition);
+	expLight.m_expLight.setRadius(5.f);
+	scene->m_explodingLights.push_back(expLight);
+
+	if (getOwner() == Client::getInstance()->getId())
+	{
+		scene->m_mc.damageSphere(explosionPosition, m_blastRadius, 180);
+
+		//Send the explosion to the server
+		ExplosionData exp;
+		exp.pos = explosionPosition;
+		exp.radius = m_blastRadius;
+		Client::getInstance()->addExplosion(exp);
+	}
+
+	// If player is within explosition raditus
+	float bombDistance = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+	if (bombDistance <= m_blastRadius)
+	{
+		// Player takes damage based on how close they where to the bomb
+		float damage = m_blastRadius - bombDistance;
+		scene->m_player.takeDamage(damage * 50.0f);
+	}
+
+	float3 explosionDir;
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
+	for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
+	{
+		Dynamite* dynamite = dynamites->at(iDyn).get();
+		if (dynamite == this || dynamite->isMarkedForDeletion())
+			continue; // skip
+		explosionDir = dynamite->getPosition() - getPosition();
+		if (explosionDir.Length() <= m_blastRadius) {
+			explosionDir.Normalize();
+			dynamite->addForce(explosionDir * m_blastForce);
+		}
+	}
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
@@ -65,29 +115,20 @@ void Dynamite::update(double dt)
 	}
 }
 
-//void Dynamite::attachCollisionMesh(physx::PxShape& shape)
-//{
-//	m_actor->attachShape(shape);
-//	m_collisionMeshes.push_back(&shape);
-//}
-
-void Dynamite::activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics)
+void Dynamite::activatePhysics()
 {
 	m_physicsActive = true;
 
 	float3 position = getPosition();
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	m_actor = physics->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxMaterial* tempMat = physics->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxSphereGeometry(0.1f), *tempMat, false);
-	//m_collisionMeshes.push_back(sphereCollisionMesh);
+	m_actor = Physics::get()->getPhysicsBase()->createRigidDynamic(physx::PxTransform(pos));
+	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.1f, float3(0.5f, 0.5f, 0.5f));
 
-	m_actor->attachShape(*sphereCollisionMesh);
+	m_actor->attachShape(*sphereCollisionShape);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
-	scene->addActor(*m_actor);
-
-	m_scene = scene;
+	Physics::get()->addActor(m_actor);
+	sphereCollisionShape->release();
 }
 
 void Dynamite::addForce(float3 force)
@@ -105,6 +146,16 @@ void Dynamite::setColor(float3 c)
 float3 Dynamite::getColor() const
 {
 	return m_color;
+}
+
+void Dynamite::setOwner(int id)
+{
+	m_owner = id;
+}
+
+int Dynamite::getOwner() const
+{
+	return m_owner;
 }
 
 void Dynamite::igniteFuse(double detonationTime)
@@ -126,7 +177,7 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
-Dynamite::Dynamite(float blastForce, float blastRadius)
+Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>())
 {
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
@@ -146,13 +197,13 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
+
+	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
 Dynamite::~Dynamite()
 {
-	if (m_scene != nullptr)
-	{
-		m_scene->removeActor(*m_actor);
-	}
-	// m_actor is not being realesed from physics scene?
+	physx::PxScene* scene = Physics::get()->getScene();
+	if (scene != nullptr)
+		Physics::get()->removeActor(m_actor);
 }

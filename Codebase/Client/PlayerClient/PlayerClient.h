@@ -1,10 +1,19 @@
 #pragma once
 #include "DrawableMesh.h"
+#include "Client.h"
+#include "Pickaxe.h"
+#include "Physics.h"
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback
 {
 private:
 	std::string m_name;
+	bool m_alive;
+
+	float m_maxHealth;
+	float m_currentHealth;
+
+	int m_playerId;
 	float m_health;
 	int m_minerals;
 
@@ -23,25 +32,39 @@ private:
 
 	const int m_linkedCameraIndex = 0;
 
+	Pickaxe m_pickaxe;
+
 	physx::PxController* m_characterController;
 	bool m_onGround; // is the player touching the ground
-public:
+
+	void sendHealthToHUD();
+	void sendMineralsToHUD();
+	void _draw(const float4x4& matrix) override;
+public: 
 	PlayerClient();
 	~PlayerClient();
 
+	void initialize();
+	void update(double dt);
 	std::string getName();
-	float getHealth();
+	float getCurrentHealth() const;
+	float getMaxHealth() const;
 	int getMinerals();
 	float3 getVelocity() const;
+	int getId();
 	bool isOnGround();
+	bool isAlive();
 
-	void setName(std::string name);
-	void setHealth(float health);
+	void respawn(float3 position);
+
+	void setName(std::string name = Client::getInstance()->getName());
+	void setHealth(float maxHealth);
 	void addHealth(float health);
+	void takeDamage(float damage);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
+	void setId();
 
-	void update(double dt);
 	void applyForce(float3 force);
 	void setForce(float3 force);
 
@@ -56,4 +79,8 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
+
+	physx::PxSweepBuffer hitscanSphere();
+	void startPickaxeAnimation(bool start);
+	
 };

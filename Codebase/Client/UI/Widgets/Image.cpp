@@ -110,6 +110,17 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 	}
 }
 
+void Image::changePosition(float left, float right, float top, float bottom)
+{
+	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
+	this->m_position = this->m_gridPosition.getPosition();
+}
+
+void Image::changeGridPositionType(GRID_POSITION_TYPE positionType)
+{
+	this->m_gridPosition.changeGridPositionType(positionType);
+}
+
 void Image::scale()
 {
 	this->m_gridPosition.scaleWidget(this->m_currentScale);

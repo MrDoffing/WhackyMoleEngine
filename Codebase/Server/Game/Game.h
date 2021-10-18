@@ -4,6 +4,13 @@
 #include "Player.h"
 #include "Bomb.h"
 #include "Timer.h"
+#include "NetworkUtility.h"
+
+struct EndCondition 
+{
+	float timeLimit;
+	int scoreInBank;
+};
 
 class Game
 {
@@ -23,7 +30,10 @@ private:
 	//Game Timer
 	Timer m_timer;
 	double m_timeLimit;
+
+	EndCondition m_endCondition;
 public:
+
 	//Constructor
 	Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList);
 	//Destructor
@@ -32,8 +42,14 @@ public:
 	//Start Game
 	void startGame();
 
+	void setWinCondition(int score);
+
 	//Game loop
 	void update();
+
+	bool gameOver();
+
+	void distributeDamage(std::vector<DamageEvent> events);
 
 	//Active check
 	bool isActive() const;

@@ -3,21 +3,43 @@
 #include "PlayState.h"
 #include "IOHandler.h"
 
+void PlayState::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (DelegatePlayerHealthEvent::getEventID() == id)
+	{
+		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
+ 		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
+	}
+	else if (DelegatePlayerInventoryEvent::getEventID() == id)
+	{
+		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
+		m_mineralsAmount->changeText(std::to_wstring(v->mineralAmount));
+	}
+}
+
 PlayState::PlayState() : StateItem("PlayState")
 {
-
+	EventListener::attach<DelegatePlayerHealthEvent>();
+	EventListener::attach<DelegatePlayerInventoryEvent>();
 }
 
 void PlayState::init()
 {
+	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+
 	m_testButton = std::make_unique<Button>(GridPosition(150.0f, GRID_X::X20, 50.0f, GRID_Y::Y20), textFormat, L"Back", 10.0f);
-	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y19, 25.0f), 75.0f, 100.0f);
+	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y19, 25.0f), 100.0f, 100.0f);
+	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, 50.0f, GRID_Y::Y16, 50.0f), L"Minerals.png");
+	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X2, 100.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"0");
 }
 
 void PlayState::update(double dt)
 {
-	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
+	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE) || IO::get()->keyPressed(DirectX::Keyboard::C))
 	{
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();
@@ -44,7 +66,10 @@ void PlayState::drawUI()
 
 	m_Healthbar->render();
 	m_testButton->render();
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+	m_minerals->render();
+	m_mineralsAmount->render();
+
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
 	{
 		m_crosshair.render();
 	}
@@ -59,6 +84,7 @@ void PlayState::play()
 
 void PlayState::pause()
 {
+
 }
 
 void PlayState::restart()

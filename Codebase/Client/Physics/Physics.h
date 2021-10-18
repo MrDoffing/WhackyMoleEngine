@@ -3,49 +3,81 @@
 #include "PvdConnector.h"
 #include "PlayerClient.h"
 
+class SceneID
+{
+private:
+	friend class Physics;
+	int id;
+
+public:
+	SceneID()
+	{
+		id = -1;
+	};
+	int getID() const
+	{
+		return id;
+	};
+};
+
 class Physics
 {
 private:
-	//PhysX bas test
+	static Physics m_this;
+	double m_time = 0;
+
+	// PhysX base
 	physx::PxFoundation* m_foundation = nullptr;
 	physx::PxPhysics* m_physicsBase = nullptr;
 	physx::PxCooking* m_cooking = nullptr;
-	physx::PxScene* m_scene = nullptr;
-	physx::PxDefaultErrorCallback m_defaultErrorCallback;
-	physx::PxDefaultAllocator m_defaultAllocatorCallback;
 	physx::PxDefaultCpuDispatcher* m_cpuDispatcher = nullptr;
 
+	// Scenes and scene specific objects
+	std::vector<physx::PxControllerManager*> m_controlManagers;
+	std::vector<std::shared_ptr<SceneID>> m_sceneIds;
+	std::vector<physx::PxScene*> m_scenes;
+	int m_activeSceneId;
+
+	// Memory handling
+	physx::PxDefaultErrorCallback m_defaultErrorCallback;
+	physx::PxDefaultAllocator m_defaultAllocatorCallback;
+
+	// PVD
 	PvdConnector m_pvdConnector;
 
-	// Character controller
-	physx::PxControllerManager* m_controllerManager;
-	physx::PxController* m_characterController;
-	const physx::PxFilterData* m_filterData;					// User-defined filter data for 'move' function. No, I don't know why it is const. It just was inte the sample
-	physx::PxQueryFilterCallback* m_filterCallback;				// User-defined filter data for 'move' function
-	physx::PxControllerFilterCallback* m_CCTFilterCallback;		// User-defined filter data for 'move' function
-
-	std::vector<physx::PxRigidDynamic*> dynamicActors; 
-	std::vector<physx::PxRigidStatic*> staticActors;
-
-	std::vector<DrawableMesh*> testRenderObjects;
-	std::vector<physx::PxTriangleMesh*> m_triangleMeshes; //Maybe should be map instead?
-
 	// Placeholder stuff
-	physx::PxMaterial* m_placeHolderMaterial;	// needed because it sometimes failed when constantly remaking in function
+	physx::PxMaterial* m_placeHolderMaterial = nullptr;	// needed because it sometimes failed when constantly remaking in function
+
+	Physics();
+
 public:
 	~Physics();
 
+	static Physics* get();
+	physx::PxPhysics* getPhysicsBase();
+
+	// Scene related functions
+	std::shared_ptr<SceneID> createScene(float3 gravity = float3(0.0f, -9.81f, 0.0f));
+	void setActiveScene(std::shared_ptr<SceneID> sceneId);
+	void setActiveScene();
+	physx::PxScene* getScene(std::shared_ptr<SceneID> sceneId);
 	physx::PxScene* getScene();
-	physx::PxPhysics* getPhysics();
+	void destroyScene(std::shared_ptr<SceneID> sceneId);
 
+	// General
 	void update(double dt);
-	void draw();
+	void updatePvdInterface();
+	void addActor(physx::PxActor* actor);
+	void removeActor(physx::PxActor* actor);
 
-	void initiatePhysX();
-	void addDynamicActor(float3 position);
-	void addStaticActor(float4 plane);
+	// Create functions
+	physx::PxShape* createSphere(float radius, float3 material);
+	physx::PxShape* createCapsule(float radius, float halfHight, float3 material);
+	physx::PxShape* createBox(float3 halfWidths, float3 material);
+	physx::PxShape* createPlane(float4 localOrientation, float3 material);
+	//physx::PxShape* createConvexShape();
+	//physx::PxShape* createTriangleShape();
+
 	physx::PxRigidDynamic* generateTriangleMeshCollider(const std::vector<float3> &vertexData, float3 position, float3 scale);
-
-	physx::PxController* createCharacterController(float3 pos, PlayerClient* ptr);
-	const physx::PxControllerFilters getControllerFilter() const; 
+	physx::PxController* createCharacterController(physx::PxUserControllerHitReport* hit, physx::PxControllerBehaviorCallback* behavior, float3 pos = float3(0, 0, 0));
 };

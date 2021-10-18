@@ -2,6 +2,33 @@
 #include "Lobby.h"
 #include "Server.h"
 
+Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
+{
+	//Players and game
+	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
+	m_game = std::make_shared<Game>(m_lobbyPlayers);
+
+	//Call these functions somewhere else in the future
+	m_game->setWinCondition(500);
+	m_game->setTimeLimit(60);
+	m_game->startGame();
+
+	//Lobby info
+	m_lobbyName = name;
+	m_id = id;
+
+	m_udpSocket = udpSocket;
+
+	//Timer
+	m_nextTick = m_timer.getTimePassed();
+	m_ticktime = 1.0 / SERVER_TICK_RATE;
+}
+
+Lobby::~Lobby()
+{
+
+}
+
 void Lobby::handlePackages()
 {
 	size_t nrOfPackages = m_csms.size(); //Because we dont want to dynamically increase the length of the loop when new packages come in
@@ -12,9 +39,6 @@ void Lobby::handlePackages()
 		//Get a package
 		if (&m_csms.front() == nullptr)
 		{
-			//Temp fix for crash with dequeue sometimes containing nullptr.
-			//There are no known reproduction steps for this crash -> Hard to find the problem. -> This should at least keep it from crashing.
-			//OBS! Potential loss of important packages in dequeue!!! (really small chance tho)
 			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue. Size of dequeue: " << m_csms.size() << std::endl;
 			m_csms.clear();
 			break;
@@ -24,20 +48,18 @@ void Lobby::handlePackages()
 
 		//GetPlayer(csm.clientId)->SetColor(csm.color);
 
-		//Check for change in player transform
-		if (csm.transformChange)
-		{
-			getPlayer(csm.clientId)->setPos(csm.position);
-			getPlayer(csm.clientId)->setRot(csm.rotation);
-		}
 
 		//Check for change in terrain
-		if (csm.terrainChange)
+		if (csm.ed.size() > 0)
 		{
-			ExplosionData ed;
-			ed.pos = csm.ed.pos;
-			ed.radius = csm.ed.radius;
-			explosionQueue.push_back(ed);
+			for (int i = 0; i < csm.ed.size(); i++)
+			{
+				ExplosionData ed;
+				ed.pos = csm.ed.at(i).pos;
+				ed.radius = csm.ed.at(i).radius;
+				ed.explosionId = csm.ed.at(i).explosionId;
+				explosionQueue.push_back(ed);
+			}
 		}
 
 		if (csm.bombThrown)
@@ -49,6 +71,9 @@ void Lobby::handlePackages()
 			bm.color = csm.bm.color;
 			bombQueue.push_back(bm);
 		}
+
+		m_game->distributeDamage(csm.playerDamage);
+		getPlayer(csm.clientId)->addScore(csm.scoreChange);
 
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
@@ -75,6 +100,18 @@ void Lobby::handlePackages()
 			{
 				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
 				getPlayer(csm.clientId)->setColor(tempStr.substr(10, tempStr.size()));
+			}
+			else if (tempStr.substr(0, 6) == "/ready")
+			{
+				//Set ready
+				std::cout << "Ready Request from " << csm.clientId << std::endl;
+				getPlayer(csm.clientId)->setReadyStatus(true);
+			}
+			else if (tempStr.substr(0, 8) == "/unready")
+			{
+				//Set ready
+				std::cout << "Unready Request from " << csm.clientId << std::endl;
+				getPlayer(csm.clientId)->setReadyStatus(false);
 			}
 		}
 
@@ -113,19 +150,6 @@ void Lobby::sendSnapShot()
 		ss.chatMessage = chatString;
 		ss.gameTimeLimit = m_game->getTimeRemaining();
 
-		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
-		{
-			PlayerData pd;
-			pd.playerId = m_lobbyPlayers->at(i)->getId();
-			pd.positions = m_lobbyPlayers->at(i)->getPos();
-			pd.directions = m_lobbyPlayers->at(i)->getDir();
-			pd.rotation = m_lobbyPlayers->at(i)->getRot();
-			pd.playerName = m_lobbyPlayers->at(i)->getName();
-			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
-			pd.color = m_lobbyPlayers->at(i)->getColor();
-			ss.playerData.push_back(pd);
-		}
-
 		ss.explosionData = explosionQueue;
 
 		ss.bombData = bombQueue;
@@ -143,12 +167,50 @@ void Lobby::sendSnapShot()
 			m_pingCounter++;
 		}
 
+		if (m_inLobby)
+		{
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
+			}
+		}
+		if (m_game->gameOver())
+		{
+			//Do stuff here!
+			ss.gameOver = true;
+		}
+
+		//Playerdata over UDP
+		std::vector<PlayerData> playerData;
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			PlayerData pd;
+			pd.playerId = m_lobbyPlayers->at(i)->getId();
+			pd.positions = m_lobbyPlayers->at(i)->getPos();
+			pd.health = m_lobbyPlayers->at(i)->getHealth();
+			pd.score = m_lobbyPlayers->at(i)->getScore();
+			pd.directions = m_lobbyPlayers->at(i)->getDir();
+			pd.rotation = m_lobbyPlayers->at(i)->getRot();
+			pd.playerName = m_lobbyPlayers->at(i)->getName();
+			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			pd.color = m_lobbyPlayers->at(i)->getColor();
+			playerData.push_back(pd);
+		}
+
+		sf::Packet udpPacket;
+		udpPacket << playerData;
+
 		if (packet << ss)// && chatString.size())
 		{
 			sf::Socket::Status status;
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
+
+				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+
 				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
+
+
 				switch (status)
 				{
 				case sf::Socket::Done:
@@ -173,27 +235,6 @@ void Lobby::sendSnapShot()
 			bombQueue.clear();
 		}
 	}
-}
-
-Lobby::Lobby(std::string name, int id)
-{
-	//Players and game
-	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
-	m_game = std::make_shared<Game>(m_lobbyPlayers);
-	m_game->startGame();
-
-	//Lobby info
-	m_lobbyName = name;
-	m_id = id;
-
-	//Timer
-	m_nextTick = m_timer.getTimePassed();
-	m_ticktime = 1.0 / SERVER_TICK_RATE;
-}
-
-Lobby::~Lobby()
-{
-
 }
 
 bool Lobby::initializeGame()
@@ -275,12 +316,14 @@ void Lobby::pushBackPacket(ClientToServerMessage csm)
 
 void Lobby::run()
 {
-
 	//Handle packages
 	handlePackages();
 
 	//Update game logic
-	updateGameLogic();
+	if (!m_inLobby)
+	{
+		updateGameLogic();
+	}
 
 	//Update the timer
 	m_timer.update();
@@ -337,6 +380,11 @@ uint32_t Lobby::getSeed() const
 size_t Lobby::getNrOfPlayers() const
 {
 	return m_lobbyPlayers->size();
+}
+
+bool Lobby::inLobby() const
+{
+	return m_inLobby;
 }
 
 bool Lobby::clearPlayerList()

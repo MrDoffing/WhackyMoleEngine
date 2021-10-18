@@ -1,6 +1,44 @@
 #include "pch.h"
 #include "Server.h"
 
+Server::Server()
+{
+	m_alive = true;
+
+	sf::Socket::Status listeningStatus = m_listenSocket.listen(SERVER_PORT);
+	if (listeningStatus != sf::Socket::Done)
+	{
+		std::cout << "error listening: " << listeningStatus << std::endl;
+		m_alive = false;
+	}
+	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
+
+	m_udpSocket = std::make_shared<sf::UdpSocket>();
+	m_udpSocket->setBlocking(true);
+	m_udpSocket->bind(SERVER_PORT);
+
+	m_udpSelector.add(*m_udpSocket);
+
+	createLobby();
+}
+
+Server::~Server()
+{
+	m_alive = false;
+
+	m_udpSelector.clear();
+
+	ThreadPool::getInstance()->WaitForAll();
+	m_udpThread->join();
+	m_udpThread.reset();
+	while (m_clients.size() > 0)
+	{
+		removeClient(m_clients.at(0)->clientId);
+	}
+	m_listenSocket.close();
+	m_udpSocket->unbind();
+}
+
 void Server::handlePackage(ClientToServerMessage csm)
 {
 	std::string tempStr;
@@ -28,11 +66,11 @@ void Server::handlePackage(ClientToServerMessage csm)
 			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
 			int iLobby = std::stoi(lobbyNrStr);
 
-			Client* clientPtr = getClient(csm.clientId);
+			std::shared_ptr<Client> clientPtr = getClient(csm.clientId);
 
 			if (clientPtr != nullptr)
 			{
-				joinLobby(*clientPtr, iLobby);
+				joinLobby(clientPtr, iLobby);
 			}
 			else
 			{
@@ -51,7 +89,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 			ss.chatMessage = clientInfo;
 			packet << ss;
 
-			Client* client = getClient(csm.clientId);
+			std::shared_ptr<Client> client = getClient(csm.clientId);
 			if (client != nullptr)
 			{
 				client->cSocket->send(packet);
@@ -104,7 +142,7 @@ bool Server::createLobby()
 	{
 		std::string lobbyName = "Lobby: " + std::to_string(id); //Give client option to name their own lobby?
 
-		std::shared_ptr<Lobby> lobby(new Lobby(lobbyName, id));
+		std::shared_ptr<Lobby> lobby(new Lobby(lobbyName, id, m_udpSocket));
 		m_lobbys.push_back(lobby);
 
 		result = true;
@@ -131,7 +169,7 @@ bool Server::removeLobby(int id)
 	return result;
 }
 
-void Server::joinLobby(Client client, int lobbyId)
+void Server::joinLobby(std::shared_ptr<Client> client, int lobbyId)
 {
 	//Find the lobby
 	size_t iLobby = -1;
@@ -140,21 +178,14 @@ void Server::joinLobby(Client client, int lobbyId)
 		if (m_lobbys.at(i)->getID() == lobbyId)
 		{
 			//Transfer ownership of pointer
-			m_lobbys.at(i)->addPlayer(client.cSocket, client.cName, client.clientId);
+			m_lobbys.at(i)->addPlayer(client->cSocket, client->cName, client->clientId);
 
 			//Output info
-			std::cout << client.cName << " (" << client.clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
+			std::cout << client->cName << " (" << client->clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
 			//Inform client of the transfer
 			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->getSeed());
-			sendString(iLobbyStr, client.clientId);
-
-			//Remove client from server's lists, No we are keeping the client for the server as well! Thats why its a shared pointer silly!
-			/*if (!removeClient(client.clientId))
-			{
-				std::cout << "Error removing client: " << client.clientId << std::endl;
-			}*/
-
+			sendString(iLobbyStr, client->clientId);
 			break;
 		}
 	}
@@ -165,7 +196,7 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 	SnapShot ss;
 	sf::Packet packet;
 	sf::Socket::Status status = sf::Socket::Status::Error;
-	Client* clientPtr = getClient(iClient);
+	std::shared_ptr<Client> clientPtr = getClient(iClient);
 
 	if (clientPtr != nullptr)
 	{
@@ -190,41 +221,57 @@ bool Server::removeClient(int idToRemove)
 {
 	bool removed = false;
 
-	for (size_t i = 0; i < m_clients.size(); i++)
+	for (size_t j = 0; j < m_lobbys.size(); j++)
 	{
-		if (m_clients.at(i).clientId == idToRemove)
+		if (m_lobbys.at(j)->removePlayer(idToRemove))
 		{
-			m_clients.erase(m_clients.begin() + i);
-			removed = true;
-			break;
+			std::cout << "Player " << idToRemove << " removed!" << std::endl;
 		}
 	}
 
-	for (size_t j = 0; j < m_lobbys.size(); j++)
+	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		m_lobbys.at(j)->removePlayer(idToRemove);
+		if (m_clients.at(i)->clientId == idToRemove)
+		{
+			m_clients.at(i)->cConnected = false;
+			//std::cout << m_clients.at(i)->cThread.use_count() << std::endl;
+			m_clients.at(i)->cThread->join();
+			m_clients.at(i)->cThread.reset();
+			m_clients.at(i)->m_selector.remove(*m_clients.at(i)->cSocket);
+			m_clients.at(i)->m_selector.clear();
+			m_clients.at(i)->cSocket->disconnect();
+			
+			
+			//std::cout << "Before: " << m_clients.at(i).use_count() << std::endl;
+			m_clients.at(i).reset();
+			//std::cout << "After: " << m_clients.at(i).use_count() << std::endl;
+			m_clients.erase(m_clients.begin() + i);
+			removed = true;
+			std::cout << "Client " << idToRemove << " removed!" << std::endl;
+			break;
+		}
 	}
 
 	return removed;
 }
 
-Client* Server::getClient(int clientId)
+std::shared_ptr<Client> Server::getClient(int clientId)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients.at(i).clientId == clientId)
+		if (m_clients.at(i)->clientId == clientId)
 		{
-			return &m_clients.at(i);
+			return m_clients.at(i);
 		}
 	}
 	return nullptr;
 }
 
-uint8_t Server::getClientVectorIndex(Client client) const
+uint8_t Server::getClientVectorIndex(std::shared_ptr<Client> client) const
 {
 	for (uint8_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients.at(i).clientId == client.clientId)
+		if (m_clients.at(i)->clientId == client->clientId)
 		{
 			return i;
 		}
@@ -243,37 +290,8 @@ std::string Server::getLobbyInfoString()
 	return lobbyInfo;
 }
 
-Server::Server()
-{
-	m_alive = true;
-
-	sf::Socket::Status listeningStatus = m_listenSocket.listen(25565);
-	if (listeningStatus != sf::Socket::Done)
-	{
-		std::cout << "error listening: " << listeningStatus << std::endl;
-		m_alive = false;
-	}
-	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
-
-	//receiverThread = std::thread(&Server::receiveMessages, this);
-
-	createLobby();
-}
-
-Server::~Server()
-{
-	m_alive = false;
-	ThreadPool::getInstance()->WaitForAll();
-	for (size_t i = 0; i < m_clients.size(); i++)
-	{
-		m_clients.at(i).cSocket->disconnect();
-	}
-	m_listenSocket.close();
-}
-
 void Server::run()
 {
-
 	//Accept an incoming client if any
 	acceptClient();
 
@@ -286,7 +304,21 @@ void Server::run()
 		m_lobbys.at(i)->run();
 	}
 
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		if (!m_clients.at(i)->cConnected)
+			removeClient(m_clients.at(i)->clientId);
+		
+	}
+
 	imguiProperties();
+
+	//Start UDP thread
+	if (!m_udpThreadStarted)
+	{
+		m_udpThread = std::make_shared<std::thread>(&Server::receiveUdpMessage, this);
+		m_udpThreadStarted = true;
+	}
 }
 
 void Server::imguiProperties()
@@ -319,7 +351,7 @@ void Server::acceptClient()
 			std::shared_ptr<sf::TcpSocket> cSocket = std::make_shared<sf::TcpSocket>();
 			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
 			bool succeeded = false;
-			Client client;
+			std::shared_ptr<Client> client = std::make_shared<Client>();
 
 			std::string clientInfo = "Client ID: ";
 
@@ -328,10 +360,12 @@ void Server::acceptClient()
 			switch (acceptingStatus)
 			{
 			case sf::Socket::Done:
-				client.cSocket = cSocket;
-				//client.cSocket->setBlocking(false);
-				client.clientId = nextClientId++;
-				client.cConnected = true;
+				client->cSocket = cSocket;
+
+				//client.cSocket->setBlocking(false); //UGLY FIX
+
+				client->clientId = nextClientId++;
+				client->cConnected = true;
 
 				//Add the client to our list of clients
 				m_clients.push_back(client);
@@ -339,14 +373,14 @@ void Server::acceptClient()
 
 
 				//Send the client Id to the client, is there a better way to know who is sending it?
-				clientInfo.append(std::to_string(client.clientId) + '\n');
+				clientInfo.append(std::to_string(client->clientId) + '\n');
 				clientInfo.append(getLobbyInfoString());
 				ss.chatMessage = clientInfo;
 				packet << ss;
-				client.cSocket->send(packet);
+				client->cSocket->send(packet);
 
 				//Output
-				std::cout << client.cName << "(" << client.clientId << ")" << " connected to server" << std::endl;
+				std::cout << client->cName << "(" << client->clientId << ")" << " connected to server" << std::endl;
 
 				activateClientThread(client);
 
@@ -370,71 +404,129 @@ void Server::acceptClient()
 		});
 }
 
-void Server::receiveMessage(Client client)
+void Server::receiveMessage(std::shared_ptr<Client> client)
 {
-	std::cout << "Hello I am a thread and I am receiving packages at clientId " << client.clientId << std::endl;
-	while (client.cConnected)
+	std::cout << "Hello I am a thread and I am receiving packages at clientId " << client->clientId << std::endl;
+	while (client->cConnected)
 	{
 		//Receive the packet
 		sf::Packet incomingPacket;
 
 		ClientToServerMessage csm;
 
-		sf::Socket::Status status = client.cSocket->receive(incomingPacket);
-
-		switch (status)
+		if (client->m_selector.wait(sf::seconds(0.1f)))
 		{
-		case sf::Socket::Done:
-			//std::cout << "Received packet!" << std::endl;
-			//Peek and push to correct lobby
-			incomingPacket >> csm;
+			sf::Socket::Status status = client->cSocket->receive(incomingPacket);
 
-			if (csm.iLobby == UINT8_MAX)
+			switch (status)
 			{
-				m_receiveMutex.lock();
-				m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
-				m_receiveMutex.unlock();
-			}
-			else
-			{
-				for (size_t i = 0; i < m_lobbys.size(); i++)
+			case sf::Socket::Done:
+				//std::cout << "Received packet!" << std::endl;
+				//Peek and push to correct lobby
+				incomingPacket >> csm;
+
+				if (csm.iLobby == UINT8_MAX)
 				{
-					if (m_lobbys.at(i)->getID() == csm.iLobby)
+					m_receiveMutex.lock();
+					m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
+					m_receiveMutex.unlock();
+				}
+				else
+				{
+					for (size_t i = 0; i < m_lobbys.size(); i++)
 					{
-						m_lobbys.at(i)->pushBackPacket(csm);
-						break;
+						if (m_lobbys.at(i)->getID() == csm.iLobby)
+						{
+							m_lobbys.at(i)->pushBackPacket(csm);
+							break;
+						}
 					}
 				}
+				break;
+			case sf::Socket::NotReady:
+				std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
+				break;
+			case sf::Socket::Partial:
+				std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "Client " << client->clientId << " disconnected" << std::endl;
+				client->cConnected = false;
+				break;
+			case sf::Socket::Error:
+				std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
+				break;
+			default:
+				std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
+				break;
 			}
-			break;
-		case sf::Socket::NotReady:
-			std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
-			break;
-		case sf::Socket::Partial:
-			std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
-			break;
-		case sf::Socket::Disconnected:
-			std::cout << "Client " << client.clientId << " disconnected" << std::endl;
-			client.cSocket->disconnect();
-			if (!removeClient(client.clientId))
-			{
-				std::cout << "Error removing client " << client.clientId << " client not found" << std::endl;
-			}
-			client.cConnected = false;
-			break;
-		case sf::Socket::Error:
-			std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
-			break;
-		default:
-			std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
-			break;
 		}
 	}
 }
 
-void Server::activateClientThread(Client client)
+void Server::receiveUdpMessage()
 {
-	client.cThread = new std::thread(&Server::receiveMessage, this, client);
+	while (m_alive)
+	{
+		if (m_udpSelector.wait(sf::seconds(0.1f)))
+		{
+			//Varibles used for receiving packet
+			sf::Packet incomingPacket;
+			ClientInformation clientInfo;
+			sf::IpAddress sender;
+			unsigned short port;
+
+			//Receive packet. Sender and port are IP and port from packet source
+			sf::Socket::Status status = m_udpSocket->receive(incomingPacket, sender, port);
+
+			switch (status)
+			{
+			case sf::Socket::Done:
+				//std::cout << "Received packet!" << std::endl;
+				incomingPacket >> clientInfo;
+
+				if (clientInfo.lobbyIndex != UINT8_MAX)
+				{
+					for (size_t i = 0; i < m_lobbys.size(); i++)
+					{
+						if (m_lobbys.at(i)->getID() == clientInfo.lobbyIndex)
+						{
+							std::shared_ptr<Player> player = m_lobbys.at(i)->getPlayer(clientInfo.clientId);
+							player->setPos(clientInfo.position);
+							player->setRot(clientInfo.rotation);
+							player->setIpAndPort(sender, port);
+							break;
+						}
+					}
+				}
+
+				break;
+			case sf::Socket::NotReady:
+				std::cout << "Error receiving UDP packet : Not ready" << std::endl;
+				break;
+			case sf::Socket::Partial:
+				std::cout << "Error receiving UDP packet : Partial" << std::endl;
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
+				break;
+			case sf::Socket::Error:
+				std::cout << "Error receiving UDP packet : Error" << std::endl;
+				break;
+			default:
+				std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
+				break;
+			}
+		}
+
+
+	}
+}
+
+void Server::activateClientThread(std::shared_ptr<Client> client)
+{
+	client->m_selector.add(*client->cSocket);
+	client->cThread = std::make_shared<std::thread>(&Server::receiveMessage, this, client);
 }
 
 bool Server::isAlive() const

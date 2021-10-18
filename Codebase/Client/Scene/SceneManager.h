@@ -1,5 +1,6 @@
 #pragma once
 #include "Scene.h"
+#include "IOHandler.h"
 
 /*
  Acts as an interface for a scene.
@@ -15,6 +16,14 @@ private:
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
 	bool m_cameraMode = false;
+
+	bool m_synchedCaveCreated = false;
+
+	void gameModeUpdate(IO* io, float dt);
+
+	void updateEnemies(double dt);
+	void updateBombs(double dt);
+	void updateNetworkTerrainDamage();
 
 public:
 

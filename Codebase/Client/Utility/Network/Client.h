@@ -1,9 +1,25 @@
 #pragma once
 #include "Timer.h"
+#include "NetworkUtility.h"
 
 #define CLIENT_TICK_RATE 60.0
 
 class Client {
+public:
+	//Struct that holds info about lobbies
+	struct LobbyInfo
+	{
+		int lobbyID;
+		size_t nrOfPlayers;
+	};
+
+	//Enum for what the client is connecting to
+	enum ConnectTo
+	{
+		Nothing,
+		Server,
+		Lobby
+	};
 private:
 	static Client m_this;
 
@@ -11,6 +27,12 @@ private:
 
 	//Private stuff
 	sf::TcpSocket m_socket;
+	std::thread* m_receivePacketThread = nullptr;
+	
+	sf::UdpSocket m_udpSocket;
+	std::thread* m_udpReceiverThread = nullptr;
+
+	sf::SocketSelector m_selector;
 
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
@@ -25,8 +47,10 @@ private:
 	double m_pingTime = 0.0;
 	double m_bombTimer = 0.0;
 
+	bool m_gameOver = false;
+
 	//What lobby are we in?
-	uint8_t m_lobbyId = UINT8_MAX;
+	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
 	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
@@ -35,20 +59,14 @@ private:
 	//chat window text
 	std::string m_chatText;
 
-	//Thread that receives packages
-	std::thread* m_receivePacketThread = nullptr;
-
-	//Struct that holds info about lobbies
-	struct lobbyInfo
-	{
-		int lobbyID;
-		size_t nrOfPlayers;
-	};
-
 	//Vector of lobbies currently on the server
-	std::vector<lobbyInfo> m_lobbys;
+	std::vector<LobbyInfo> m_lobbys;
 
 	bool m_runThread = false;
+	bool m_runUdpThread = false;
+
+	//What are we connecting to
+	ConnectTo m_connectingTo = ConnectTo::Nothing;
 
 	//Handle the incoming package
 	void handlePackages();
@@ -56,18 +74,16 @@ private:
 	//Receive something from the server
 	void receivePackage();
 	void receivePackageForMultithreaded();
+	void receiveUdpMessage();
 
 	//Start receiving packages
 	void startReceivingThread();
 
-	//Send cam position to the server
-	void UpdatePosition();
-
 	//Helper function for sending a CSM to the server
 	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
 
-	//Helper function for sending a command string to the server
-	void sendCommand(std::string s);
+	//Collects and sends a struct of client information to the server with UDP
+	void sendClientInfoToServer();
 
 	//Attempt connection to the server
 	bool attemptConnection();
@@ -99,10 +115,16 @@ private:
 	ClientToServerMessage m_csm;
 
 	std::vector<Enemy> m_enemies;
-	std::vector<float3> m_explosions;
+	std::vector<ExplosionData> m_explosions;
+	std::vector<ExplosionData> m_explosionsToSend;
 	std::vector<BombMovement> m_bombs;
+	std::vector<DamageEvent> m_playerDamage;
+	std::vector<ReadySet> m_readySet;
 
 	float3 m_playerColor;
+	int m_playerHealth = -1;
+	int m_playerScore = -1;
+	float m_gameTimeRemaining = -1;
 
 public:
 	//Public stuff
@@ -113,15 +135,41 @@ public:
 
 	void tick();
 
+	//Helper function for sending a command string to the server
+	void sendCommand(std::string s);
+
 	//Imgui stuff
 	void imguiProperties();
 
 	bool getNetworkAcitve() const;
 	void setNetworkActive(bool b);
 
+	void dealDamageToPlayer(int id, int dmg);
+	void addScore(int score);
+
+	void clearCSM();
+
+	//Add an explosion that will be sent to the server in the next Tick
+	void addExplosion(ExplosionData exp);
+
+	//Add a bomb that will be sent to the server in the next Tick
+	void addBomb(BombMovement bomb);
+
 	//Gets
 	std::vector<Enemy>* getEnemies();
+	std::vector<LobbyInfo>* getLobbies();
 	uint32_t getSeed() const;
-	std::vector<float3>* getExplosionPositions();
+	uint8_t getLobbyId() const;
+	bool isConnected() const;
+	ConnectTo getConnectTo() const;
+	void setConnectTo(const ConnectTo newConnection);
+	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	int getId() const;
+	std::string getName() const;
+	int GetMyHealth() const;
+	int GetMyScore() const;
+	float3 GetMyColor() const;
+	float GetGameTimeRemaining() const;
+	std::vector<ReadySet>* getReadySet();
 };

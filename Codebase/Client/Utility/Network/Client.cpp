@@ -3,8 +3,44 @@
 #include "ErrorLogger.h"
 #include "Graphics.h"
 #include "Controls.h"
+#include "Events.h"
 
 Client Client::m_this;
+
+Client::Client()
+{
+	m_clientId = NULL;
+	m_name = readNameFromFile();
+	m_connected = false;
+	m_runThread = false;
+	m_chatText.clear();
+	m_chatText.append("Client initialised\n");
+	m_nextTick = m_timer.getTimePassed();
+
+	m_ticktime = 1.0 / CLIENT_TICK_RATE;
+
+	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
+	m_playerColor = float3(0.8f, 0.8f, 0.8f);
+}
+
+Client::~Client()
+{
+	m_runThread = false;
+	m_runUdpThread = false;
+
+	m_socket.disconnect();
+	m_connected = false;
+	if (m_receivePacketThread != nullptr)
+	{
+		m_receivePacketThread->join();
+		delete m_receivePacketThread;
+	}
+	if (m_udpReceiverThread != nullptr)
+	{
+		m_udpReceiverThread->join();
+		delete m_udpReceiverThread;
+	}
+}
 
 Client* Client::getInstance()
 {
@@ -17,98 +53,26 @@ void Client::handlePackages()
 	for (size_t foo = 0; foo < nrOfPackets; foo++)
 	{
 		sf::Packet incomingPacket = receivedPackets.front();
-		//std::string incString;
+
 		SnapShot ss;
 		incomingPacket >> ss;
 
 		if (ss.ping)
 		{
 			sendCommand("/retPing");
-
-			if (ss.playerData.size() > 0)
-			{
-				m_playersInfoString.clear();
-				for (int i = 0; i < ss.playerData.size(); i++)
-				{
-					if (ss.playerData.at(i).playerId == m_clientId)
-					{
-						m_pingTime = ss.playerData.at(i).pingTime;
-					}
-
-					std::string tempString = ss.playerData.at(i).playerName;
-					if (tempString == "Player")
-					{
-						tempString.append(" ");
-						tempString.append(std::to_string(ss.playerData.at(i).playerId));
-					}
-					tempString.append(" (");
-					tempString.append(std::to_string(ss.playerData.at(i).pingTime));
-					tempString.append("ms)");
-					m_playersInfoString.push_back(tempString);
-				}
-			}
 		}
 
 		gameTimeLimit = ss.gameTimeLimit;
-
-		if (ss.playerData.size() > 0)
-		{
-			for (int i = 0; i < ss.playerData.size(); i++)
-			{
-				//print positions of all players
-				//ErrorLogger::logFloat3("Player " + std::to_string(ss.playerData.at(i).playerId) + " position: ", ss.playerData.at(i).positions);
-
-				if (ss.playerData.at(i).playerId != m_clientId)
-				{
-					bool exists = false;
-					for (int j = 0; j < m_enemies.size(); j++)
-					{
-						if (ss.playerData.at(i).playerId == m_enemies.at(j).id)
-						{
-							m_enemies.at(j).pos = ss.playerData.at(i).positions;
-							m_enemies.at(j).dir = ss.playerData.at(i).directions;
-							m_enemies.at(j).rot = ss.playerData.at(i).rotation;
-							m_enemies.at(j).color = ss.playerData.at(i).color;
-							exists = true;
-							break;
-						}
-					}
-
-					if (!exists)
-					{
-						Enemy e;
-						e.id = ss.playerData.at(i).playerId;
-						e.pos = ss.playerData.at(i).positions;
-						e.rot = ss.playerData.at(i).rotation;
-						e.dir = ss.playerData.at(i).directions;
-						e.color = ss.playerData.at(i).color;
-						m_enemies.push_back(e);
-					}
-				}
-			}
-
-			for (int i = 0; i < m_enemies.size(); i++)
-			{
-				bool exists = false;
-				for (int j = 0; j < ss.playerData.size(); j++)
-				{
-					if (m_enemies.at(i).id == ss.playerData.at(j).playerId)
-						exists = true;
-				}
-
-				if (!exists)
-					m_enemies.erase(m_enemies.begin() + i);
-			}
-		}
 
 		if (ss.explosionData.size() > 0)
 		{
 			for (int i = 0; i < ss.explosionData.size(); i++)
 			{
-				float3 explosionPosition = ss.explosionData.at(i).pos;
-				float explosionRadius = ss.explosionData.at(i).radius;
+				ExplosionData explosion;
+				explosion.pos = ss.explosionData.at(i).pos;
+				explosion.radius = ss.explosionData.at(i).radius;
 
-				m_explosions.push_back(explosionPosition);
+				m_explosions.push_back(explosion);
 
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
@@ -119,6 +83,7 @@ void Client::handlePackages()
 			for (int i = 0; i < ss.bombData.size(); i++)
 			{
 				BombMovement bm;
+				bm.bombId = ss.bombData.at(i).bombId;
 				bm.positions = ss.bombData.at(i).positions;
 				bm.directions = ss.bombData.at(i).directions;
 				bm.color = ss.bombData.at(i).color;
@@ -128,21 +93,26 @@ void Client::handlePackages()
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
-
-
-		//Handle the incoming package
+		if (ss.readyData.size() > 0)
+		{
+			m_readySet.clear();
+			for (size_t i = 0; i < ss.readyData.size(); i++)
+			{
+				m_readySet.push_back(ss.readyData.at(i));
+			}
+		}
 
 		//Updating lobbylist or client ID
-		if (ss.chatMessage.substr(0, 11) == "Client ID: ") 
+		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
 			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
 
 			//Update lobby list
 			size_t currentPos = ss.chatMessage.find('\n') + 1;
-			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ") 
+			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ")
 			{
 				currentPos += 6;
-				lobbyInfo newLobby;
+				LobbyInfo newLobby;
 				newLobby.lobbyID = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
 
 
@@ -156,7 +126,7 @@ void Client::handlePackages()
 
 				//Do we already have this lobby?
 				bool foundLobby = false;
-				for (size_t i = 0; i < m_lobbys.size(); i++) 
+				for (size_t i = 0; i < m_lobbys.size(); i++)
 				{
 					if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
 					{
@@ -169,12 +139,13 @@ void Client::handlePackages()
 				}
 
 				//We didnt have this lobby, add it to the list
-				if(!foundLobby) 
+				if (!foundLobby)
 				{
 					m_lobbys.push_back(newLobby);
 				}
 			}
 		}
+		//Join a lobby
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
@@ -188,6 +159,11 @@ void Client::handlePackages()
 		else if (ss.chatMessage.size() > 0)
 		{
 			m_chatText.append(ss.chatMessage);
+		}
+
+		if (ss.gameOver)
+		{
+			m_gameOver = true;
 		}
 
 		receivedPackets.pop_front();
@@ -233,20 +209,146 @@ void Client::receivePackageForMultithreaded()
 	}
 }
 
-void Client::startReceivingThread()
+void Client::receiveUdpMessage()
 {
-	m_runThread = true;
-	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+	//Only used while in a lobby
+	while (m_runUdpThread)
+	{
+		if (m_selector.wait(sf::seconds(0.1f)))
+		{
+			//Receive the packet
+			sf::Packet incomingPacket;
+			std::vector<PlayerData> playerData;
+
+			sf::IpAddress sender;
+			unsigned short port;
+			sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
+
+			switch (status)
+			{
+			case sf::Socket::Done:
+				//std::cout << "Received packet!" << std::endl;
+				int temp;
+				incomingPacket >> temp;
+				incomingPacket >> playerData;
+
+				if (playerData.size() > 0)
+				{
+					//Create info string for lobby list
+					m_playersInfoString.clear();
+					for (int i = 0; i < playerData.size(); i++)
+					{
+						if (playerData.at(i).playerId == m_clientId)
+						{
+							m_pingTime = playerData.at(i).pingTime;
+						}
+
+						std::string tempString = playerData.at(i).playerName;
+						if (tempString == "Player")
+						{
+							tempString.append(" ");
+							tempString.append(std::to_string(playerData.at(i).playerId));
+						}
+						tempString.append(" (");
+						tempString.append(std::to_string(playerData.at(i).pingTime));
+						tempString.append("ms)");
+						tempString.append(", HP: ");
+						tempString.append(std::to_string(playerData.at(i).health));
+						tempString.append(", Score: ");
+						tempString.append(std::to_string(playerData.at(i).score));
+						m_playersInfoString.push_back(tempString);
+					}
+
+
+					//Update or create enemy players
+					for (int i = 0; i < playerData.size(); i++)
+					{
+						if (playerData.at(i).playerId != m_clientId)
+						{
+							bool exists = false;
+							for (int j = 0; j < m_enemies.size(); j++)
+							{
+								if (playerData.at(i).playerId == m_enemies.at(j).id)
+								{
+									m_enemies.at(j).pos = playerData.at(i).positions;
+									m_enemies.at(j).health = playerData.at(i).health;
+									m_enemies.at(j).score = playerData.at(i).score;
+									m_enemies.at(j).dir = playerData.at(i).directions;
+									m_enemies.at(j).rot = playerData.at(i).rotation;
+									m_enemies.at(j).color = playerData.at(i).color;
+									exists = true;
+									break;
+								}
+							}
+
+							if (!exists)
+							{
+								Enemy e;
+								e.id = playerData.at(i).playerId;
+								e.pos = playerData.at(i).positions;
+								e.health = playerData.at(i).health;
+								e.score = playerData.at(i).score;
+								e.rot = playerData.at(i).rotation;
+								e.dir = playerData.at(i).directions;
+								e.color = playerData.at(i).color;
+								m_enemies.push_back(e);
+							}
+						}
+						else
+						{
+							m_playerHealth = playerData.at(i).health;
+							m_playerScore = playerData.at(i).score;
+						}
+					}
+
+					//Remove players not in lobby
+					for (int i = 0; i < m_enemies.size(); i++)
+					{
+						bool exists = false;
+						for (int j = 0; j < playerData.size(); j++)
+						{
+							if (m_enemies.at(i).id == playerData.at(j).playerId)
+								exists = true;
+						}
+
+						if (!exists)
+							m_enemies.erase(m_enemies.begin() + i);
+					}
+				}
+
+				break;
+			case sf::Socket::NotReady:
+				std::cout << "Error receiving UDP packet : Not ready" << std::endl;
+				break;
+			case sf::Socket::Partial:
+				std::cout << "Error receiving UDP packet : Partial" << std::endl;
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
+				break;
+			case sf::Socket::Error:
+				std::cout << "Error receiving UDP packet : Error" << std::endl;
+				break;
+			default:
+				std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
+				break;
+			}
+		}
+	}
 }
 
-void Client::UpdatePosition()
+void Client::startReceivingThread()
 {
-	if (m_lobbyId != UINT8_MAX)
-	{
-		m_csm.transformChange = true;
-		m_csm.position = Graphics::getInstance()->getCamera(0).getPosition();
-		m_csm.rotation = Graphics::getInstance()->getCamera(0).getRotation();
-	}
+	//Start regular receiver thread
+	m_runThread = true;
+	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+
+	//Start UDP receiver thread
+	m_udpSocket.setBlocking(true);
+	m_udpSocket.bind(m_udpSocket.AnyPort);
+	m_selector.add(m_udpSocket);
+	m_runUdpThread = true;
+	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 }
 
 sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
@@ -267,6 +369,29 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
 	return status;
 }
 
+void Client::sendClientInfoToServer()
+{
+	ClientInformation clientInfo;
+	clientInfo.lobbyIndex = m_lobbyId;
+	clientInfo.clientId = m_clientId;
+	clientInfo.color = m_playerColor;
+
+	if (m_lobbyId != UINT8_MAX)
+	{
+		clientInfo.position = Graphics::getInstance()->getCamera(0).getPosition();
+		clientInfo.rotation = Graphics::getInstance()->getCamera(0).getRotation();
+	}
+	else
+	{
+		clientInfo.position = float3(0, 0, 0);
+		clientInfo.rotation = float3(0, 0, 0);
+	}
+
+	sf::Packet packet;
+	packet << clientInfo;
+	m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
+}
+
 void Client::sendCommand(std::string s)
 {
 	ChatMessage cm;
@@ -277,8 +402,7 @@ void Client::sendCommand(std::string s)
 	csm.chatMessage = cm;
 	csm.iLobby = m_lobbyId;
 	csm.clientId = m_clientId;
-	csm.transformChange = false;
-	csm.terrainChange = false;
+	csm.scoreChange = 0;
 	sendClientToServer(csm);
 }
 
@@ -286,11 +410,13 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_socket.connect("79.138.39.73", 25565, sf::seconds(2)); //79.138.39.73  //192.168.0.14 //192.168.2.221
+	m_connectingTo = ConnectTo::Server;
+	sf::Socket::Status status = m_socket.connect(SERVER_IP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
 	{
 		connected = true;
+		m_lobbyId = UINT8_MAX;
 		m_chatText.append("Connected to server\n");
 	}
 
@@ -327,7 +453,7 @@ void Client::imguiProperties()
 		{
 			static std::string newName;
 			ImGui::InputText("Name", &newName);
-			static float3 newColor = float3(1.0f, 0.0f, 0.0f);
+			static float3 newColor = m_playerColor;
 			ImGui::ColorEdit3("Color", &newColor.x);
 
 			if (ImGui::Button("Set Name"))
@@ -383,10 +509,13 @@ void Client::imguiProperties()
 		}
 	}
 	ImGui::End();
-	
+
 	if (ImGui::Begin("Game Time"))
 	{
-		ImGui::Text("Time: %f", gameTimeLimit);
+		if(!m_gameOver)
+			ImGui::Text("Time: %f", gameTimeLimit);
+		else
+			ImGui::Text("GAME OVER");
 	}
 	ImGui::End();
 }
@@ -401,10 +530,49 @@ void Client::setNetworkActive(bool b)
 	m_networkActive = b;
 }
 
+void Client::dealDamageToPlayer(int id, int dmg)
+{
+	if (m_connected)
+	{
+		DamageEvent de;
+		de.playerId = id;
+		de.dmg = dmg;
+		m_playerDamage.push_back(de);
+	}
+}
+
+void Client::addScore(int score)
+{
+	m_csm.scoreChange += score;
+}
+
+void Client::clearCSM()
+{
+	m_csm.clientId = m_clientId;
+	m_csm.iLobby = m_lobbyId;
+
+	m_csm.chatMessage.stringMsg = "";
+	m_csm.chatMessage.timeStamp = convertNowToString();
+	m_csm.bombThrown = false;
+	m_csm.scoreChange = 0;	
+	m_csm.playerDamage.clear();
+	m_csm.scoreChange = 0;
+}
+
+void Client::addExplosion(ExplosionData exp)
+{
+	if (m_connected)
+	{
+		exp.explosionId = m_clientId;
+		m_explosionsToSend.push_back(exp);
+	}
+}
+
 void Client::resetClientInfo()
 {
 	m_runThread = false;
 	m_socket.disconnect();
+	m_runUdpThread = false;
 	m_connected = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
@@ -414,10 +582,6 @@ void Client::resetClientInfo()
 	cm.stringMsg = "";
 	cm.timeStamp = convertNowToString();
 	m_csm.chatMessage = cm;
-	m_csm.transformChange = false;
-	m_csm.terrainChange = false;
-	m_csm.position = float3(0, 0, 0);
-	m_csm.rotation = float3(0, 0, 0);
 	m_csm.clientId = m_clientId;
 	m_csm.iLobby = m_lobbyId;
 }
@@ -483,42 +647,6 @@ void Client::saveNameToFile(std::string name)
 	file.close();
 }
 
-Client::Client()
-{
-	m_clientId = NULL;
-	m_name = readNameFromFile();
-	m_connected = false;
-	m_runThread = false;
-	m_chatText.clear();
-	m_chatText.append("Client initialised\n");
-	m_nextTick = m_timer.getTimePassed();
-
-	m_ticktime = 1.0 / CLIENT_TICK_RATE;
-
-	ChatMessage cm;
-	cm.stringMsg = "";
-	cm.timeStamp = convertNowToString();
-	m_csm.chatMessage = cm;
-	m_csm.transformChange = false;
-	m_csm.terrainChange = false;
-	m_csm.position = float3(0, 0, 0);
-	m_csm.rotation = float3(0, 0, 0);
-	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
-	m_playerColor = float3(1, 0, 0);
-}
-
-Client::~Client()
-{
-	m_runThread = false;
-	m_socket.disconnect();
-	m_connected = false;
-	if (m_receivePacketThread != nullptr)
-	{
-		m_receivePacketThread->join();
-		delete m_receivePacketThread;
-	}
-}
-
 void Client::update()
 {
 	if (IO::get()->keyPressed(DirectX::Keyboard::O))
@@ -550,6 +678,13 @@ void Client::run()
 				m_receivePacketThread = nullptr;
 			}
 
+			if (m_udpReceiverThread != nullptr)
+			{
+				m_udpReceiverThread->join();
+				delete m_udpReceiverThread;
+				m_udpReceiverThread = nullptr;
+			}
+
 			//Connect to the server
 			m_connected = attemptConnection();
 
@@ -576,58 +711,58 @@ void Client::tick()
 {
 	if (m_connected)
 	{
-		//handlePackages();
 
 		if (m_timer.getTimePassed() > m_nextTick)
 		{
 			//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
 			m_nextTick += m_ticktime;
-			//std::cout << "Actual: " << m_timer.getTimePassed() << std::endl;
+
 			if (m_lobbyId == UINT8_MAX)
 			{
 				sendCommand("/getLobbyList");
 			}
 			else
 			{
+				//if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
+				//{
+				//	ExplosionData explosion;
 
-				UpdatePosition();
+				//	explosion.radius = 0.2f;
+				//	explosion.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+				//	m_explosionsToSend.push_back(explosion);
+				//	addScore(1);
+				//	//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				//}
+				//if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+				//{
+				//	m_bombTimer = 0.2;
+				//	m_csm.bombThrown = true;
+				//	m_csm.bm.bombId = m_clientId;
+				//	m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
+				//	m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
+				//	m_csm.bm.color = m_playerColor * 2.0f;
+				//	//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				//	dealDamageToPlayer(m_clientId, 5);
+				//}
 
-				m_csm.color = m_playerColor;
-
-				if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
-				{
-					m_csm.terrainChange = true;
-					m_csm.ed.radius = 0.1f;
-					m_csm.ed.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
-					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-				}
-				if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
-				{
-					m_bombTimer = 0.2;
-					m_csm.bombThrown = true;
-					m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
-					m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
-					m_csm.bm.color = m_playerColor * 2.0f;
-					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-				}
-
+				m_csm.ed = m_explosionsToSend;
+				m_csm.playerDamage = m_playerDamage;
+				
 				ClientToServerMessage temp = m_csm;
 
-				m_csm.chatMessage.stringMsg = "";
-				m_csm.chatMessage.timeStamp = convertNowToString();
-				m_csm.clientId = m_clientId;
-				m_csm.iLobby = m_lobbyId;
-				m_csm.transformChange = false;
-				m_csm.terrainChange = false;
-				m_csm.bombThrown = false;
-				m_csm.position = float3(0, 0, 0);
-				m_csm.rotation = float3(0, 0, 0);
+				clearCSM();
+				m_playerDamage.clear();
+				m_explosionsToSend.clear();
 
+				sendClientInfoToServer();
 				sendClientToServer(temp);
+
+
+
+				
 			}
 		}
 	}
-
 }
 
 std::vector<Enemy>* Client::getEnemies()
@@ -635,12 +770,37 @@ std::vector<Enemy>* Client::getEnemies()
 	return &m_enemies;
 }
 
+std::vector<Client::LobbyInfo>* Client::getLobbies()
+{
+	return &m_lobbys;
+}
+
 uint32_t Client::getSeed() const
 {
 	return m_seed;
 }
 
-std::vector<float3>* Client::getExplosionPositions()
+uint8_t Client::getLobbyId() const
+{
+	return m_lobbyId;
+}
+
+bool Client::isConnected() const
+{
+	return m_connected;
+}
+
+Client::ConnectTo Client::getConnectTo() const
+{
+	return m_connectingTo;
+}
+
+void Client::setConnectTo(const ConnectTo newConnection)
+{
+	m_connectingTo = newConnection;
+}
+
+std::vector<ExplosionData>* Client::getExplosionPositions()
 {
 	return &m_explosions;
 }
@@ -650,5 +810,46 @@ std::vector<BombMovement>* Client::getBombPositions()
 	return &m_bombs;
 }
 
-//Laptop 14
-//Desktop 25
+int Client::GetMyHealth() const
+{
+	return m_playerHealth;
+}
+
+int Client::GetMyScore() const
+{
+	return m_playerScore;
+}
+
+float3 Client::GetMyColor() const
+{
+	return m_playerColor;
+}
+
+float Client::GetGameTimeRemaining() const
+{
+	return m_gameTimeRemaining;
+}
+
+std::vector<ReadySet>* Client::getReadySet()
+{
+	return &m_readySet;
+}
+
+int Client::getId() const
+{
+	return m_clientId;
+}
+
+void Client::addBomb(BombMovement bomb)
+{
+	m_csm.bombThrown = true;
+	m_csm.bm.bombId = m_clientId;
+	m_csm.bm.directions = bomb.directions;
+	m_csm.bm.positions = bomb.positions;
+	m_csm.bm.color = m_playerColor * 2.0f;
+}
+
+std::string Client::getName() const
+{
+	return m_name;
+}

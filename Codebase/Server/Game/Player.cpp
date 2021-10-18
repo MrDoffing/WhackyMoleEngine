@@ -1,19 +1,6 @@
 #include "pch.h"
 #include "Player.h"
 
-sf::Packet Player::recieveMessage()
-{
-	sf::Packet packet;
-	sf::Socket::Status status;
-	status = m_socket->receive(packet);
-	if (status != sf::Socket::Done)
-	{
-		std::cout << "Error recieving package" << std::endl;
-		return sf::Packet();
-	}
-	return packet;
-}
-
 Player::Player()
 {
 	m_clientId = 0;
@@ -32,6 +19,35 @@ Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 Player::~Player()
 {
 
+}
+
+sf::Packet Player::recieveMessage()
+{
+	sf::Packet packet;
+	sf::Socket::Status status;
+	status = m_socket->receive(packet);
+	if (status != sf::Socket::Done)
+	{
+		std::cout << "Error recieving package" << std::endl;
+		return sf::Packet();
+	}
+	return packet;
+}
+
+void Player::takeDamage(int dmg)
+{
+	m_health -= dmg;
+}
+
+void Player::addScore(int score)
+{
+	m_score += score;
+}
+
+void Player::clear()
+{
+	m_score = 0;
+	m_health = 100;
 }
 
 void Player::setSocket(std::shared_ptr<sf::TcpSocket> s)
@@ -64,9 +80,19 @@ std::string Player::getName() const
 	return m_name;
 }
 
+std::wstring Player::getWideName() const
+{
+	std::wstring name(m_name.begin(), m_name.end());
+	return name;
+}
+
 int Player::getId() const
 {
 	return m_clientId;
+}
+bool Player::getReadyStatus() const
+{
+	return m_ready;
 }
 
 float3 Player::getPos() const
@@ -127,9 +153,35 @@ void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> 
 	}
 }
 
+void Player::setIpAndPort(sf::IpAddress ip, unsigned short port)
+{
+	m_ip = ip;
+	m_port = port;
+}
+
 double Player::getPing() const
 {
 	return m_ping;
+}
+
+int Player::getHealth() const
+{
+	return m_health;
+}
+
+int Player::getScore() const
+{
+	return m_score;
+}
+
+sf::IpAddress Player::getIp() const
+{
+	return m_ip;
+}
+
+unsigned short Player::getPort() const
+{
+	return m_port;
 }
 
 std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const

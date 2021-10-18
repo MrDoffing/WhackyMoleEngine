@@ -21,6 +21,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Bank.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.h" />
@@ -28,9 +29,12 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.h" />
@@ -38,6 +42,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.h" />
@@ -47,9 +52,11 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.h" />
@@ -85,6 +92,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Events.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\GameplayEvents.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\InputEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\TypedEvent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\UIEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\WindowEvents.h" />
@@ -97,6 +105,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\Profiler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_DX11.h" />
@@ -117,6 +126,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_rectpack.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_textedit.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_truetype.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralPlacer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\D3DServer.h" />
@@ -137,6 +147,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Bank.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.cpp" />
@@ -144,9 +155,12 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.cpp" />
@@ -154,6 +168,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.cpp" />
@@ -162,9 +177,11 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.cpp" />
@@ -256,6 +273,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralPlacer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

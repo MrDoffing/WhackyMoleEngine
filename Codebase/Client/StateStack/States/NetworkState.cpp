@@ -10,6 +10,12 @@ NetworkState::NetworkState() : StateItem("NetworkState")
 {
 }
 
+NetworkState::~NetworkState()
+{
+	Physics::get()->setActiveScene(m_sceneId);
+	Physics::get()->destroyScene(m_sceneId);
+}
+
 void NetworkState::init()
 {
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -17,12 +23,16 @@ void NetworkState::init()
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
-	m_physics.initiatePhysX();
-	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));
-	m_physics.addStaticActor(float4(1.0f, 0.0f, 0.0f, 5.0f));
-	m_physics.addStaticActor(float4(-1.0f, 0.0f, 0.0f, 5.0f));
-	m_physics.addStaticActor(float4(0.0f, 0.0f, 1.0f, 5.0f));
-	m_physics.addStaticActor(float4(0.0f, 0.0f, -1.0f, 5.0f));
+	Physics* physics = Physics::get();
+	m_sceneId = physics->createScene();
+	physics->setActiveScene(m_sceneId);
+
+	m_box = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
+	m_box->attachShape( *physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape( *physics->createPlane(float4(1.0f, 0.0f, 0.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape( *physics->createPlane(float4(-1.0f, 0.0f, 0.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape( *physics->createPlane(float4(0.0f, 0.0f, 1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape( *physics->createPlane(float4(0.0f, 0.0f, -1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
 }
 
 void NetworkState::update(double dt)
@@ -55,12 +65,13 @@ void NetworkState::update(double dt)
 		float3(10.0f),
 		float3(0.5f, 0.2f, 0.7f));
 
-	m_physics.update(dt);
+	Physics::get()->update(dt);
+	Physics::get()->updatePvdInterface();
 	for (unsigned int i = 0; i < m_dynamites.size(); i++)
 		m_dynamites[i]->update(dt);
 
 	// lock/unlock mouse
-	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
+	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE) || IO::get()->keyPressed(DirectX::Keyboard::C))
 	{
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();
@@ -118,8 +129,6 @@ void NetworkState::update(double dt)
 
 void NetworkState::draw()
 {
-	m_physics.draw();
-
 	m_light.draw();
 	for (size_t i = 0; i < m_explodingLights.size(); i++)
 	{
@@ -147,6 +156,7 @@ void NetworkState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
+	Physics::get()->setActiveScene(m_sceneId);
 }
 
 void NetworkState::pause()
@@ -177,6 +187,7 @@ void NetworkState::updateEnemies(double dt)
 
 void NetworkState::updateBombs(double dt)
 {
+	Physics* physics = Physics::get();
 	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
 	int k = 0;
 
@@ -186,9 +197,10 @@ void NetworkState::updateBombs(double dt)
 		float3 pos = bombs->at(bombs->size() - 1).positions;
 		pos.y -= 0.1f; //More natural, only for demo so... !REMOVE ME!
 		tempBomb->setPosition(pos);
-		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
+		tempBomb->activatePhysics();
 		tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.5f);
 		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
+		tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 		tempBomb->igniteFuse(30);
 
 		m_dynamites.push_back(tempBomb);
@@ -218,8 +230,18 @@ void NetworkState::updateBombs(double dt)
 			expLight.m_expLight.setRadius(5.f);
 			m_explodingLights.push_back(expLight);
 
-			m_mcUpdated = true;
-			m_mc.damageSphere(explosion.position, 1.0f, 180);
+			if ((*it)->getOwner() == Client::getInstance()->getId())
+			{
+				m_mcUpdated = true;
+				m_mc.damageSphere(explosion.position, 1.0f, 180);
+
+				//Send the explosion to the server
+				ExplosionData exp;
+				exp.pos = explosion.position;
+				exp.radius = 1.0f;
+				Client::getInstance()->addExplosion(exp);
+			}
+
 			it = m_dynamites.erase(it);
 
 			float3 explosionDir;
@@ -250,21 +272,21 @@ void NetworkState::updateBombs(double dt)
 
 void NetworkState::updateMC()
 {
-	std::vector<float3>* explosionPos = Client::getInstance()->getExplosionPositions();
+	std::vector<ExplosionData>* explosion = Client::getInstance()->getExplosionPositions();
 
 	//bool updated = false;
 	int k = 0;
-	while (explosionPos->size() > 0)
+	while (explosion->size() > 0)
 	{
 		m_mcUpdated = true;
-		m_mc.destroySphere(explosionPos->at(explosionPos->size() - 1), 0.2f);
-		explosionPos->pop_back();
+		m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
+		explosion->pop_back();
 
 		k++;
 		if (k > 50)
 		{
 			ErrorLogger::logWarning("Warning! Testing State -> updateMC(), Too many iterations from while loop! Clearing vector.");
-			explosionPos->clear();
+			explosion->clear();
 			break;
 		}
 	}

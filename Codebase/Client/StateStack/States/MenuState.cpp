@@ -6,7 +6,7 @@
 MenuState::MenuState() : StateItem("MenuState")
 {
 	// Push UI state to local state stack
-	m_stateStack.push<StartUIState>();
+	m_UIstateStack.push<StartUIState>();
 }
 
 void MenuState::init()
@@ -20,20 +20,20 @@ void MenuState::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 	// Update UI state stack
-	m_stateStack.update(dt);
-	if (m_stateStack.isEmpty()) {
+	m_UIstateStack.update(dt);
+	if (m_UIstateStack.isEmpty()) {
 		StateItem::pop_one(false);
 	}
 }
 
 void MenuState::draw()
 {
-	m_stateStack.draw();
+	m_UIstateStack.draw();
 }
 
 void MenuState::drawUI()
 {
-	m_stateStack.drawUI();
+	m_UIstateStack.drawUI();
 }
 
 void MenuState::play()

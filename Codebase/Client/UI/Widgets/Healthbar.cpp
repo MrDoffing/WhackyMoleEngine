@@ -27,6 +27,25 @@ Healthbar::Healthbar(GridPosition position, float currentHealth, float maxHealth
 	this->m_gridPosition = position;
 	this->m_bar = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 2.5f * this->m_currentScale, 2.5f * this->m_currentScale);
 
+	this->m_imageSize = 25.0f;
+	this->m_heart = Image(GridPosition(
+		this->m_bar.rect.left - this->m_imageSize,
+		this->m_bar.rect.left + this->m_imageSize,
+		this->m_bar.rect.bottom - this->m_imageSize * 2.0f,
+		this->m_bar.rect.bottom), 
+		L"Heart.png"
+	);
+	this->m_heart.changeGridPositionType(this->m_gridPosition.getGridPositionType());
+
+	this->m_brokenHeart = Image(GridPosition(
+		this->m_bar.rect.left - this->m_imageSize,
+		this->m_bar.rect.left + this->m_imageSize,
+		this->m_bar.rect.bottom - this->m_imageSize * 2.0f,
+		this->m_bar.rect.bottom),
+		L"BrokenHeart.png"
+	);
+	this->m_brokenHeart.changeGridPositionType(this->m_gridPosition.getGridPositionType());
+
 	this->m_currentHealth = currentHealth;
 	this->m_maxHealth = maxHealth;
 	this->m_currentPercentage = this->m_currentHealth / this->m_maxHealth;
@@ -51,9 +70,10 @@ Healthbar::Healthbar(GridPosition position, float currentHealth, float maxHealth
 	this->m_emptyBarColor.m_opacity = 1.0f;
 }
 
-void Healthbar::setCurrentHealth(float currentHealth)
+void Healthbar::setCurrentHealth(float currentHealth, float maxHealth)
 {
 	this->m_currentHealth = currentHealth;
+	this->m_maxHealth = maxHealth;
 	this->updateHealth();
 }
 
@@ -75,6 +95,19 @@ void Healthbar::update()
 		2.5f * this->m_currentScale
 	);
 
+	this->m_heart.changePosition(
+		this->m_bar.rect.left - this->m_imageSize,
+		this->m_bar.rect.left + this->m_imageSize,
+		this->m_bar.rect.bottom - this->m_imageSize * 2.0f,
+		this->m_bar.rect.bottom
+		);
+
+	this->m_brokenHeart.changePosition(
+		this->m_bar.rect.left - this->m_imageSize,
+		this->m_bar.rect.left + this->m_imageSize,
+		this->m_bar.rect.bottom - this->m_imageSize * 2.0f,
+		this->m_bar.rect.bottom
+	);
 }
 
 void Healthbar::render()
@@ -93,4 +126,14 @@ void Healthbar::render()
 
 	this->updateBrush(0xffffff, m_barColor.m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_bar, m_brush.Get(), 0.5f);
+
+	if (this->m_currentPercentage < 0.5f) 
+	{
+		this->m_brokenHeart.render();
+	}
+	else
+	{
+		this->m_heart.render();
+	}
+
 }

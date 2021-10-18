@@ -3,70 +3,13 @@
 #include "ErrorLogger.h"
 #include "Profiler.h"
 
-Physics::~Physics()
+Physics Physics::m_this;
+
+Physics::Physics()
 {
-	m_pvdConnector.disconnect();
+	double m_time = 0.0;
+	m_activeSceneId = -1;
 
-	m_controllerManager->release();	// also releases attached controllers. Has to be released before foundation and maybe something else.
-
-	// Placeholder stuff
-	m_placeHolderMaterial->release();
-
-
-	for (auto a : dynamicActors)
-	{
-		m_scene->removeActor(*a);
-		a->release();
-	}
-	for (auto a : staticActors)
-	{
-		m_scene->removeActor(*a);
-		a->release();
-	}
-	m_cpuDispatcher->release();
-	m_scene->release();
-	m_cooking->release();
-	m_physicsBase->release();
-	m_pvdConnector.release();
-	m_foundation->release();
-
-	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
-		delete testRenderObjects[i];
-}
-
-physx::PxScene* Physics::getScene()
-{
-	return m_scene;
-}
-
-physx::PxPhysics* Physics::getPhysics()
-{
-	return m_physicsBase;
-}
-
-void Physics::update(double dt)
-{
-	m_scene->simulate((physx::PxReal)dt);
-	m_scene->fetchResults(true);
-
-	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
-	{
-		physx::PxVec3 pos = dynamicActors[i]->getGlobalPose().p;
-		float3 renderPos = float3(pos.x, pos.y, pos.z);
-		testRenderObjects[i]->setPosition(renderPos);
-	}
-
-	m_pvdConnector.updateImGui();
-}
-
-void Physics::draw()
-{
-	for (unsigned int i = 0; i < testRenderObjects.size(); i++)
-		testRenderObjects[i]->draw();
-}
-
-void Physics::initiatePhysX()
-{
 	//Foundation
 	m_foundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_defaultAllocatorCallback, m_defaultErrorCallback);
 	if (!m_foundation)
@@ -96,95 +39,257 @@ void Physics::initiatePhysX()
 		return;
 	}
 
-	//maybe need to fix?
-	//if (!PxInitExtensions(*physicsBase, mPvd))
-	//	fatalError("PxInitExtensions failed!");
-
-	//Scene
-	physx::PxSceneDesc sceneDesc(m_physicsBase->getTolerancesScale());
-	sceneDesc.gravity = physx::PxVec3(0.0f, -9.81f, 0.0f);
-	m_cpuDispatcher = physx::PxDefaultCpuDispatcherCreate(std::thread::hardware_concurrency()); //Hur m�nga tr�dar?
-	sceneDesc.cpuDispatcher = m_cpuDispatcher;
-	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
-	m_scene = m_physicsBase->createScene(sceneDesc);
-
-	// For character controller
-	m_controllerManager = PxCreateControllerManager(*m_scene);
-	m_filterData = NULL;
-	m_filterCallback = NULL;
-	m_CCTFilterCallback = NULL;
+	m_cpuDispatcher = physx::PxDefaultCpuDispatcherCreate(std::thread::hardware_concurrency());
 
 	// Placeholder stuff
-	m_placeHolderMaterial = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
-
+	m_placeHolderMaterial = m_physicsBase->createMaterial(1.f, 1.f, 0.5f);
 }
 
-physx::PxController* Physics::createCharacterController(float3 pos, PlayerClient* ptr)
+Physics::~Physics()
 {
-	physx::PxCapsuleControllerDesc desc;
-	// fill desc here
-	desc.height = 0.3f;
-	desc.radius = 0.1f;
+	m_pvdConnector.disconnect();
 
-	//physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.0f, 0.0f, 0.0f);
-	desc.material = tempMat;
-	desc.slopeLimit = 0.8f;
-	desc.position = physx::PxExtendedVec3(pos.x, pos.y, pos.z);
-	desc.stepOffset = 0.f;
-	desc.contactOffset = 0.01f;
-	desc.reportCallback = ptr;
-	desc.behaviorCallback = ptr;
-	desc.density = 10.f;
-	desc.nonWalkableMode = physx::PxControllerNonWalkableMode::Enum::ePREVENT_CLIMBING_AND_FORCE_SLIDING;
-	//desc.nonWalkableMode = physx::PxControllerNonWalkableMode::Enum::ePREVENT_CLIMBING;
+	// Placeholder stuff
+	m_placeHolderMaterial->release();
 
-	if (desc.isValid() != true)
+	m_cooking->release();
+	m_cpuDispatcher->release();
+
+	for (unsigned int i = 0; i < m_controlManagers.size(); i++)
 	{
-		ErrorLogger::logError("Character controller description was not valid");
-		return NULL;
+		if (m_controlManagers[i] != nullptr)
+			m_controlManagers[i]->release();
 	}
 
-	m_characterController = m_controllerManager->createController(desc);
-	return m_characterController;
+	for (unsigned int i = 0; i < m_scenes.size(); i++)
+	{
+		if (m_scenes[i] != nullptr)
+			m_scenes[i]->release();
+	}
+
+	m_physicsBase->release();
+	m_pvdConnector.release();
+	m_foundation->release();
 }
 
-const physx::PxControllerFilters Physics::getControllerFilter() const
+Physics* Physics::get()
 {
-	return physx::PxControllerFilters(m_filterData, m_filterCallback, m_CCTFilterCallback);
+	return &m_this;
 }
 
-void Physics::addDynamicActor(float3 position)
+physx::PxPhysics* Physics::getPhysicsBase()
 {
-	DrawableMesh* drawableMesh = new DrawableMesh();
-	drawableMesh->load("sphere.fbx");
-	drawableMesh->setScale(0.1f);
-
-	//Actor and geometry
-	physx::PxVec3 pos(position.x, position.y, position.z);
-
-	drawableMesh->setPosition(position);
-	testRenderObjects.push_back(drawableMesh);
-
-	physx::PxRigidDynamic* actor;
-	dynamicActors.push_back(actor);
-	dynamicActors.back() = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxShape* sphereGeo = m_physicsBase->createShape(physx::PxSphereGeometry(0.1f), *tempMat, false);
-
-	dynamicActors.back()->attachShape(*sphereGeo);
-	physx::PxRigidBodyExt::updateMassAndInertia(*dynamicActors.back(), 10.0f);
-	m_scene->addActor(*dynamicActors.back());
-
+	return m_physicsBase;
 }
 
-void Physics::addStaticActor(float4 plane)
+
+
+
+
+std::shared_ptr<SceneID> Physics::createScene(float3 gravity)
 {
-	physx::PxRigidStatic* actor;
-	staticActors.push_back(actor);
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(plane.x, plane.y, plane.z, plane.w), *tempMat);
-	m_scene->addActor(*staticActors.back());
+	std::shared_ptr<SceneID> sceneId = std::make_shared<SceneID>();
+	sceneId->id = (int)m_scenes.size();
+	for (int i = 0; i < m_scenes.size(); i++)
+	{
+		if (m_scenes[i] == nullptr)
+		{
+			sceneId->id = i;
+			break;
+		}
+	}
+
+	physx::PxSceneDesc sceneDesc(m_physicsBase->getTolerancesScale());
+	sceneDesc.gravity = physx::PxVec3(gravity.x, gravity.y, gravity.z);
+	sceneDesc.cpuDispatcher = m_cpuDispatcher;
+	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
+	sceneDesc.bounceThresholdVelocity = 1.0f;
+	physx::PxScene* scene = m_physicsBase->createScene(sceneDesc);
+
+	if (scene == nullptr)
+		sceneId->id = -1;
+	else
+	{
+		int id = sceneId->id;
+		scene->userData = &id;
+
+		if (id == m_scenes.size())
+		{
+			m_scenes.push_back(scene);
+			m_controlManagers.push_back(nullptr);
+			m_sceneIds.push_back(sceneId);
+		}
+		else
+		{
+			m_scenes[id] = scene;
+			m_controlManagers[id] = (nullptr);
+			m_sceneIds[id] = sceneId;
+		}
+	}
+
+	return sceneId;
+}
+
+void Physics::setActiveScene(std::shared_ptr<SceneID> sceneId)
+{
+	int id = sceneId->getID();
+
+	if (id == -1)
+		ErrorLogger::log("Invalid ID used for setting active scene");
+	else
+		m_activeSceneId = id;
+}
+
+// This function sets the active scene to nothing, essentially deselecting the
+// currently selected scene.
+void Physics::setActiveScene()
+{
+	m_activeSceneId = -1;
+}
+
+physx::PxScene* Physics::getScene(std::shared_ptr<SceneID> sceneId)
+{
+	physx::PxScene* scene = nullptr;
+	int id = sceneId->getID();
+
+	if (id != -1)
+		scene = m_scenes[id];
+
+	return scene;
+}
+
+// Gets the currently selected scene
+physx::PxScene* Physics::getScene()
+{
+	physx::PxScene* scene = nullptr;
+
+	if (m_activeSceneId != -1)
+		scene = m_scenes[m_activeSceneId];
+
+	return scene;
+}
+
+void Physics::destroyScene(std::shared_ptr<SceneID> sceneId)
+{
+	int id = sceneId->getID();
+
+	if (id == -1)
+		ErrorLogger::log("Invalid ID used for destroying scene");
+	else
+	{
+		if (m_controlManagers[id] != nullptr)
+		{
+			m_controlManagers[id]->release();	// also releases attached controllers.
+			m_controlManagers[id] = nullptr;
+		}
+		m_scenes[id]->release();				// Scene also releases all actors in it.
+		m_scenes[id] = nullptr;
+		m_sceneIds[id]->id = -1;
+
+		if (id == m_scenes.size() - 1)
+		{
+			m_sceneIds.pop_back();
+			m_scenes.pop_back();
+			m_controlManagers.pop_back();
+		}
+
+		if (id == m_activeSceneId)
+			m_activeSceneId = -1;
+	}
+}
+
+
+
+
+
+void Physics::update(double dt)
+{
+
+	double physicsRate = 1.0 / 60.0;
+
+	if (dt > 1.0 / 30.0)
+		physicsRate = min(dt, 0.2);
+
+	if (m_activeSceneId != -1)
+	{
+		// Recomended way of doing the simulation according to the documentation because
+		// it prevents big sudden jumps and jittery movements due to small and large dt.
+		m_time += dt;
+
+		while (m_time >= physicsRate)
+		{
+			m_time -= physicsRate;
+			m_scenes[m_activeSceneId]->simulate((physx::PxReal)(physicsRate));
+			m_scenes[m_activeSceneId]->fetchResults(true);
+		}
+	}
+}
+
+void Physics::updatePvdInterface()
+{
+	m_pvdConnector.updateImGui();
+}
+
+void Physics::addActor(physx::PxActor* actor)
+{
+	if (m_activeSceneId == -1)
+		ErrorLogger::log("Can't add actor, no scene selected");
+	else
+		m_scenes[m_activeSceneId]->addActor(*actor);
+}
+
+void Physics::removeActor(physx::PxActor* actor)
+{
+	if (m_activeSceneId == -1)
+		ErrorLogger::log("Can't remove actor, no scene selected");
+	else {
+		if (actor != nullptr)
+			m_scenes[m_activeSceneId]->removeActor(*actor);
+	}
+}
+
+
+
+
+
+physx::PxShape* Physics::createSphere(float radius, float3 material)
+{
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxShape* shape = m_physicsBase->createShape(physx::PxSphereGeometry(radius), *tempMat);
+	tempMat->release();
+
+	return shape;
+}
+
+physx::PxShape* Physics::createCapsule(float radius, float halfHight, float3 material)
+{
+	physx::PxTransform relativePose(physx::PxQuat(physx::PxHalfPi, physx::PxVec3(0, 0, 1)));
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxShape* shape = m_physicsBase->createShape(physx::PxCapsuleGeometry(radius, halfHight), *tempMat);
+	shape->setLocalPose(relativePose);
+	tempMat->release();
+
+	return shape;
+}
+
+physx::PxShape* Physics::createBox(float3 halfWidths, float3 material)
+{
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxShape* shape = m_physicsBase->createShape(physx::PxBoxGeometry(halfWidths.x, halfWidths.y, halfWidths.z), *tempMat);
+	tempMat->release();
+
+	return shape;
+}
+
+physx::PxShape* Physics::createPlane(float4 localOrientation, float3 material)
+{
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxShape* shape = m_physicsBase->createShape(physx::PxPlaneGeometry(), *tempMat);
+	physx::PxTransform transform = physx::PxTransformFromPlaneEquation(physx::PxPlane(localOrientation.x, localOrientation.y, localOrientation.z, localOrientation.w));
+	shape->setLocalPose(transform);
+	tempMat->release();
+
+	return shape;
 }
 
 physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
@@ -232,16 +337,14 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 
 	Profiler::start("mesh cooking");
 	physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
-	//m_triangleMeshes.push_back(triangleMesh); //Maybe we dont need to do this
 	Profiler::stop();
 
 	//Add actor
 
 	physx::PxVec3 pos(position.x, position.y, position.z);
+
 	physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
 	meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
-
-	//dynamicActors.push_back(meshActor);
 	//physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
 
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
@@ -249,11 +352,50 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
 
 	meshActor->attachShape(*meshShape);
-	m_scene->addActor(*meshActor);
+	m_scenes[m_activeSceneId]->addActor(*meshActor);
 	//tempMat->release();
 
 	delete[]indices;
 
 	Profiler::stop();
 	return meshActor;
+}
+
+physx::PxController* Physics::createCharacterController(physx::PxUserControllerHitReport* hit, physx::PxControllerBehaviorCallback* behavior, float3 pos)
+{
+	physx::PxController* controller = nullptr;
+
+	if (m_activeSceneId != -1)
+	{
+		int id = m_activeSceneId;
+
+		if (m_controlManagers[id] == nullptr)
+			m_controlManagers[id] = PxCreateControllerManager(*m_scenes[id]);
+
+		physx::PxCapsuleControllerDesc desc;
+		// fill desc here
+		desc.height = 0.3f;
+		desc.radius = 0.1f;
+
+		physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
+		desc.material = tempMat;
+		desc.slopeLimit = 0.8f;
+		desc.position = physx::PxExtendedVec3(pos.x, pos.y, pos.z);
+		desc.stepOffset = 0.f;
+		desc.contactOffset = 0.01f;
+		desc.reportCallback = hit;
+		desc.behaviorCallback = behavior;
+		desc.density = 10.f;
+		desc.nonWalkableMode = physx::PxControllerNonWalkableMode::Enum::ePREVENT_CLIMBING_AND_FORCE_SLIDING;
+
+		if (desc.isValid() != true)
+		{
+			ErrorLogger::logError("Character controller description was not valid");
+			return NULL;
+		}
+
+		controller = m_controlManagers[id]->createController(desc);
+	}
+
+	return controller;
 }
