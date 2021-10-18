@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Dynamite.h"
 #include "Graphics.h"
+#include "Profiler.h"
+#include "Physics.h"
 
 void Dynamite::_draw(const float4x4& matrix)
 {
@@ -65,31 +67,20 @@ void Dynamite::update(double dt)
 	}
 }
 
-//void Dynamite::attachCollisionMesh(physx::PxShape& shape)
-//{
-//	m_actor->attachShape(shape);
-//	m_collisionMeshes.push_back(&shape);
-//}
-
-void Dynamite::activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics)
+void Dynamite::activatePhysics()
 {
 	m_physicsActive = true;
 
 	float3 position = getPosition();
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	m_actor = physics->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxMaterial* tempMat = physics->createMaterial(0.5f, 0.5f, 0.5f);
-	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxSphereGeometry(0.1f), *tempMat, false);
-	//m_collisionMeshes.push_back(sphereCollisionMesh);
+	m_actor = Physics::get()->getPhysicsBase()->createRigidDynamic(physx::PxTransform(pos));
+	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.1f, float3(0.5f, 0.5f, 0.5f));
 
-	
-
-	m_actor->attachShape(*sphereCollisionMesh);
+	m_actor->attachShape(*sphereCollisionShape);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
-	scene->addActor(*m_actor);
-
-	m_scene = scene;
+	Physics::get()->addActor(m_actor);
+	sphereCollisionShape->release();
 }
 
 void Dynamite::addForce(float3 force)
@@ -162,9 +153,7 @@ Dynamite::Dynamite(float blastForce, float blastRadius)
 
 Dynamite::~Dynamite()
 {
-	if (m_scene != nullptr)
-	{
-		m_scene->removeActor(*m_actor);
-	}
-	// m_actor is not being realesed from physics scene?
+	physx::PxScene* scene = Physics::get()->getScene();
+	if (scene != nullptr)
+		Physics::get()->removeActor(m_actor);
 }

@@ -42,6 +42,11 @@ PlayerClient::~PlayerClient()
 {
 }
 
+void PlayerClient::initialize()
+{
+	m_characterController = Physics::get()->createCharacterController(this, this);
+}
+
 void PlayerClient::update(double dt)
 {
 	m_pickaxe.setPosition(this->getPosition());
@@ -144,14 +149,6 @@ void PlayerClient::setId()
 	m_playerId = Client::getInstance()->getId();
 }
 
-void PlayerClient::setCharacterController(physx::PxController* controller)
-{
-	m_characterController = controller;
-	m_characterController->getActor()->setName("Player");
-	m_characterController->getActor()->userData = (void* POINTER_32)m_playerId;
-	
-
-}
 
 void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 {
@@ -177,6 +174,33 @@ void PlayerClient::setPosition(float3 position)
 {
 	Transformation::setPosition(position);
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
+}
+
+void PlayerClient::onShapeHit(const physx::PxControllerShapeHit& hit)
+{
+}
+
+void PlayerClient::onControllerHit(const physx::PxControllersHit& hit)
+{
+}
+
+void PlayerClient::onObstacleHit(const physx::PxControllerObstacleHit& hit)
+{
+}
+
+physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor)
+{
+	return physx::PxControllerBehaviorFlags();
+}
+
+physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxController& controller)
+{
+	return physx::PxControllerBehaviorFlags();
+}
+
+physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxObstacle& obstacle)
+{
+	return physx::PxControllerBehaviorFlags();
 }
 
 physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene)

@@ -2,9 +2,9 @@
 #include "DrawableMesh.h"
 #include "Client.h"
 #include "Pickaxe.h"
+#include "Physics.h"
 
-
-class PlayerClient : public DrawableMesh
+class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback
 {
 private:
 	std::string m_name;
@@ -30,6 +30,7 @@ public:
 	PlayerClient();
 	~PlayerClient();
 
+	void initialize();
 	void update(double dt);
 	std::string getName();
 	float getCurrentHealth() const;
@@ -49,9 +50,16 @@ public:
 	void addMinerals(int nrOfMinerals);
 	void setId();
 
-	void setCharacterController(physx::PxController* controller);
-	void move(float3 dir,float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
+	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
+
+	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
+	void onControllerHit(const physx::PxControllersHit& hit) override;
+	void onObstacleHit(const physx::PxControllerObstacleHit& hit) override;
+
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 	physx::PxSweepBuffer hitscanSphere(physx::PxScene* scene);
 	void startPickaxeAnimation(bool start);

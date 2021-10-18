@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SceneManager.h"
 #include "Graphics.h"
+#include "Profiler.h"
 #include "Controls.h"
 
 #include "Client.h"
@@ -8,6 +9,9 @@
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
+	IO* io = IO::get();
+	Physics* physics = Physics::get();
+
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -104,7 +108,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			m_scene.m_heldDynamite->activatePhysics();
 			m_scene.m_heldDynamite->addForce(forwardVec * 0.2f);
 			m_scene.m_heldDynamite->igniteFuse(3.0);
 			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
@@ -367,7 +371,7 @@ void SceneManager::update(double dt)
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers);
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 	}
@@ -377,7 +381,7 @@ void SceneManager::update(double dt)
 		unsigned int seed = 43110;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 	}
@@ -392,7 +396,8 @@ void SceneManager::update(double dt)
 		m_scene.m_slicer.slice(m_scene.m_mc);
 
 	Profiler::start("Update physics");
-	m_scene.m_physics.update(dt);
+	physics->update(dt);
+	physics->updatePvdInterface();
 	Profiler::stop();
 
 	if (!m_scene.m_player.isAlive()) {
@@ -530,12 +535,11 @@ void SceneManager::update(double dt)
 
 
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
-		m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
+		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 }
 
 void SceneManager::draw()
 {
-	m_scene.m_physics.draw();
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
