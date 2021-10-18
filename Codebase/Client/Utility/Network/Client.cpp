@@ -757,10 +757,6 @@ void Client::tick()
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
-
-
-
-				
 			}
 		}
 	}
@@ -818,6 +814,7 @@ float Client::getMyHealth() const
 
 void Client::setMyHealth(float health)
 {
+	dealDamageToPlayer(m_clientId, -(health - m_playerHealth));
 	m_playerHealth = health;
 }
 

@@ -54,13 +54,14 @@ void PlayerClient::update(double dt)
 
 	if (m_currentHealth != Client::getInstance()->getMyHealth())
 	{
-		if (m_currentHealth < 0.0f)
-		{
-			m_currentHealth = 0.0f;
-			m_alive = false;
-		}
 		m_currentHealth = Client::getInstance()->getMyHealth();
 		sendHealthToHUD();
+	}
+
+	if (m_currentHealth < 0.0f)
+	{
+		m_currentHealth = 0.0f;
+		m_alive = false;
 	}
 }
 
