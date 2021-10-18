@@ -5,7 +5,7 @@ class EnemyPlayer : public GameObject
 {
 private:
 	std::string m_modelName;
-	int m_id;
+	int m_serverId;
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
 	float m_scale;
@@ -20,7 +20,7 @@ public:
 	EnemyPlayer();
 	~EnemyPlayer();
 
-	void setId(int id );
+	void setServerId(int id );
 	void setActorName();
 	void setData(int id, float3 pos, float3 rot, float3 dir, float3 color);
 
@@ -30,6 +30,6 @@ public:
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
-	int getId();
+	int getServerId();
 	void setHit(bool hit);
 };

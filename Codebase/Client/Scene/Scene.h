@@ -24,7 +24,7 @@ public:
 	physx::PxRigidActor* m_ground;
 	std::shared_ptr<SceneID> m_sceneId;
 
-	std::vector<DrawableMesh> m_minerals;
+	std::vector<Mineral> m_minerals;
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
@@ -32,7 +32,7 @@ public:
 
 	std::vector<Bank> m_banks;
 	PlayerClient m_player;
-	std::vector<Mineral*> m_minerals;
+	//std::vector<Mineral*> m_minerals;
 	std::vector<MineralShard*> m_shards;
 	std::vector<EnemyPlayer> m_enemyDummies;
 

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Mineral.h"
 #include "Graphics.h"
+#include "Physics.h"
 
 Mineral::Mineral()
 {
@@ -13,10 +14,9 @@ Mineral::Mineral()
 
 Mineral::~Mineral()
 {
-	if (m_scene != nullptr)
-	{
-		m_scene->removeActor(*m_actor);
-	}
+	/*physx::PxScene* scene = Physics::get()->getScene();
+	if (scene != nullptr)
+		Physics::get()->removeActor(m_actor);*/
 }
 
 void Mineral::_draw(const float4x4& matrix)
@@ -40,19 +40,18 @@ void Mineral::update(double dt)
 
 void Mineral::initActor(physx::PxPhysics* physics, physx::PxScene* scene)
 {
-	float3 position = this->getPosition();
+	float3 position = getPosition();
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	m_actor = physics->createRigidStatic(physx::PxTransform(pos));
-	//m_actor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-	physx::PxMaterial* tempMat = physics->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxSphereGeometry(0.2f), *tempMat, false);
+	m_actor = Physics::get()->getPhysicsBase()->createRigidStatic(physx::PxTransform(pos));
+	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.2f, float3(0.5f, 0.5f, 0.5f));
 
-	m_actor->attachShape(*sphereCollisionMesh);
+	m_actor->attachShape(*sphereCollisionShape);
 	m_actor->setName("mineral");
 	m_actor->userData = this;
-	m_scene = scene;
-	scene->addActor(*m_actor);
+
+	Physics::get()->addActor(m_actor);
+	sphereCollisionShape->release();
 }
 
 void Mineral::setModel(std::string modelName)

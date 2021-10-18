@@ -62,7 +62,7 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 	physx::PxSweepBuffer hitscanSphere();
-	physx::PxSweepBuffer hitscanSphere(physx::PxScene* scene, float radius, float offset, float range);
+	physx::PxSweepBuffer hitscanSphere( float radius, float offset, float range);
 	void startPickaxeAnimation(bool start);
 	
 };

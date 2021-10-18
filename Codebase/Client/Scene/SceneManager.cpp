@@ -173,7 +173,7 @@ void SceneManager::updateEnemies(double dt)
 		enemyExists = false;
 		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(j).getId() == enemies->at(i).id)
+			if (m_scene.m_enemyDummies.at(j).getServerId() == enemies->at(i).id)
 			{
 				enemyExists = true;
 
@@ -197,7 +197,7 @@ void SceneManager::updateEnemies(double dt)
 		bool exists = false;
 		for (int j = 0; j < enemies->size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(i).getId() == enemies->at(j).id)
+			if (m_scene.m_enemyDummies.at(i).getServerId() == enemies->at(j).id)
 			{
 				exists = true;
 			}
@@ -432,11 +432,11 @@ void SceneManager::update(double dt)
 				if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
 				{
 					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-					//ErrorLogger::log(stringId + " was hit");
+					ErrorLogger::log(stringId + " was hit");
 				}
 				else
 				{
-					//ErrorLogger::log("Something was hit");
+					ErrorLogger::log("Something was hit");
 				}
 
 
@@ -455,7 +455,7 @@ void SceneManager::update(double dt)
 
 						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 						{
-							if (id == m_scene.m_enemyDummies.at(j).getId())
+							if (id == m_scene.m_enemyDummies.at(j).getServerId())
 							{
 								m_scene.m_enemyDummies.at(j).setHit(true);
 							}
@@ -465,11 +465,10 @@ void SceneManager::update(double dt)
 			}
 		}
 	}
-}
+
 
 	// mineral placment
 	int nrOfMinerals = 500;
-
 	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 
 	//Don't run marching cubes while trying to connect to the server.
@@ -512,14 +511,14 @@ void SceneManager::draw()
 	{
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 	}
-	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
-	{
-		m_scene.m_minerals.at(i)->draw();
-	}
-	for (size_t i = 0; i < m_scene.m_shards.size(); i++)
-	{
-		m_scene.m_shards.at(i)->draw();
-	}
+	//for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
+	//{
+	//	m_scene.m_minerals.at(i)->draw();
+	//}
+	//for (size_t i = 0; i < m_scene.m_shards.size(); i++)
+	//{
+	//	m_scene.m_shards.at(i)->draw();
+	//}
 
 
 	Graphics::getInstance()->debugDraw_model(

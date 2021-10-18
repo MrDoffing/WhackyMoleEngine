@@ -224,8 +224,9 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 	return sweepHit;
 }
 
-physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene, float radius, float offset, float range)
+physx::PxSweepBuffer PlayerClient::hitscanSphere( float radius, float offset, float range)
 {
+	physx::PxScene* scene = Physics::get()->getScene();
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	bool hit;
 

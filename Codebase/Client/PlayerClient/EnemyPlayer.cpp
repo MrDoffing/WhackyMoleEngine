@@ -7,7 +7,7 @@
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color)
 {
 	m_modelName = "Player.fbx";
-	m_id = id;
+	m_serverId = id;
 	this->setPosition(pos);
 	this->setRotation(rot);
 	m_dir = dir;
@@ -25,23 +25,24 @@ EnemyPlayer::EnemyPlayer()
 
 EnemyPlayer::~EnemyPlayer()
 {
-	//m_actor->release();
+	physx::PxScene* scene = Physics::get()->getScene();
+	if (scene != nullptr)
+		Physics::get()->removeActor(m_actor);
 }
 
-void EnemyPlayer::setId(int id)
+void EnemyPlayer::setServerId(int id)
 {
-	m_id = id;
+	m_serverId = id;
 }
 
 void EnemyPlayer::setActorName()
 {
-
-	m_actor->setName("An EnemyPlayer");
+	m_actor->setName("EnemyPlayer");
 }
 
 void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 color)
 {
-	m_id = id;
+	m_serverId = id;
 	this->setPosition(pos);
 	this->setRotation(rot);
 
@@ -75,7 +76,7 @@ void EnemyPlayer::initActor()
 
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
 	setActorName();
-	m_actor->userData = (void* POINTER_32)m_id;
+	m_actor->userData = (void* POINTER_32)m_serverId;
 	physics->addActor(m_actor);
 	
 }
@@ -88,6 +89,7 @@ void EnemyPlayer::update(double dt)
 		physx::PxTransform transform(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(quat.x, quat.y, quat.z, quat.w));
 		m_actor->setGlobalPose(transform);
 
+		//If hit flash color
 		if (m_hit)
 		{
 			m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now
@@ -97,7 +99,7 @@ void EnemyPlayer::update(double dt)
 			{
 				m_hit = false;
 				m_timer = 1.f;
-				//m_color = float3(0.0f, 0.f, 1.f);
+				//m_color = float3(0.0f, 0.f, 1.f); //Color is set in enemy update in scenemanager
 
 			}
 		}
@@ -113,9 +115,9 @@ void EnemyPlayer::setColor(float3 color)
 	m_color = color;
 }
 
-int EnemyPlayer::getId()
+int EnemyPlayer::getServerId()
 {
-	return m_id;
+	return m_serverId;
 }
 
 void EnemyPlayer::setHit(bool hit)

@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "MineralPlacer.h"
 #include "Graphics.h"
-#include "DrawableMesh.h"
+//#include "DrawableMesh.h"
 #include "MarchingCubeHandler.h"
 
 vec3D<float> takeAverage(vec3D<float>& map)
@@ -194,7 +194,7 @@ void MineralPlacer::addCavePoints(vec3D<float>& data, const std::vector<CaveCarv
 
 void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float3 color)
 {
-	float3 vecSizes((float)vec.size(), (float)vec[0].size(), (float)vec[0][0].size());
+	/*float3 vecSizes((float)vec.size(), (float)vec[0].size(), (float)vec[0][0].size());
 	float3 cubeDist = sizes / vecSizes;
 	float3 offset;
 	DirectX::BoundingBox box;
@@ -213,12 +213,12 @@ void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float
 					Graphics::getInstance()->debugDraw_model("cube.fbx", box.Center, float3::Zero, float3::One * 0.25f * val, color * val);
 			}
 		}
-	}
+	}*/
 }
 
-void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects, vec3D<float>& data)
+void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<Mineral>& outObjects, vec3D<float>& data)
 {
-	std::vector<DrawableMesh> objects(nrOfObjects);
+	std::vector<Mineral> objects(nrOfObjects);
 	std::vector<float3> possibleLocations;
 
 	float4x4 mcMat = mc.getMatrix();
@@ -254,8 +254,8 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	{
 		int random = rand();
 		name = objNames[random % nrOfNames];
-		DrawableMesh obj;
-		obj.load(name);
+		Mineral obj;
+		obj.setModel(name);
 		int index = rand() % possibleLocations.size();
 		float3 pos = possibleLocations[index];
 		possibleLocations.erase(possibleLocations.begin() + index);
@@ -286,7 +286,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	outObjects.insert(outObjects.end(), objects.begin(), objects.end());
 }
 
-void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects)
+void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<Mineral>& outObjects)
 {
 	float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
 	float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
@@ -304,7 +304,7 @@ void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std:
 	MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
 }
 
-void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects)
+void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<Mineral>& outObjects)
 {
 	// Random visualizer
 	int size = 50;
