@@ -19,7 +19,9 @@ public:
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
 
-	Physics m_physics;
+	physx::PxRigidActor* m_ground;
+	std::shared_ptr<SceneID> m_sceneId;
+
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;

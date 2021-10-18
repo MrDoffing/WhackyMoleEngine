@@ -335,7 +335,7 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 			{
 				if (m_mcsActor[x][y][z] != nullptr)
 				{
-					physics.getScene()->removeActor(*m_mcsActor[x][y][z]);
+					physics.removeActor(m_mcsActor[x][y][z]);
 					m_mcsActor[x][y][z] = nullptr;
 				}
 			}
@@ -409,7 +409,7 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 		int3 id = m_marchingCubeQueue[i];
 		// remove old actor
 		if (m_mcsActor[id.x][id.y][id.z] != nullptr)
-			physics.getScene()->removeActor(*m_mcsActor[id.x][id.y][id.z]);
+			physics.removeActor(m_mcsActor[id.x][id.y][id.z]);
 
 		// insert new actor
 		float4 pos = float4(0, 0, 0, 1);

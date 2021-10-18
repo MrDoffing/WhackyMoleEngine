@@ -9,10 +9,13 @@ class NetworkState : public StateItem
 private:
 	double m_timeTotal = 0;
 	Light m_light;
+	
+	physx::PxRigidActor* m_box;
+
+	std::shared_ptr<SceneID> m_sceneId;
 
 	//Physics balls
 	//DrawableMesh m_groundMarker;
-	Physics m_physics;
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 	struct explodingLight 
 	{
@@ -38,6 +41,7 @@ private:
 
 public:
 	NetworkState();
+	~NetworkState();
 
 	void init() override;
 	void update(double dt) override;
