@@ -4,14 +4,14 @@
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
-	if (obj.get()) 
+	if (obj.get())
 	{
 		obj->link(this);
 		// add to list
 		m_gameObjects.push_back(obj);
 		// add to class id list
 		int cid = (int)obj->getClassID();
-		if (cid != -1) 
+		if (cid != -1)
 		{
 			if (m_gameObjects_classIDReference.size() <= cid)
 				m_gameObjects_classIDReference.resize((size_t)cid + 1);
@@ -33,13 +33,13 @@ void Scene::removeGameObject(size_t idx)
 	std::shared_ptr<GameObject> obj = m_gameObjects[idx];
 	// remove from class reference list
 	int cid = (int)obj->getClassID();
-	if (cid != -1) 
+	if (cid != -1)
 	{
-		if (m_gameObjects_classIDReference.size() > cid) 
+		if (m_gameObjects_classIDReference.size() > cid)
 		{
-			for (size_t iClassRef = 0; iClassRef < m_gameObjects_classIDReference[cid].size(); iClassRef++)
+			for (int iClassRef = m_gameObjects_classIDReference[cid].size() - 1; iClassRef >= 0; iClassRef--)
 			{
-				if (obj == m_gameObjects_classIDReference[cid][iClassRef]) 
+				if (obj == m_gameObjects_classIDReference[cid][iClassRef])
 				{
 					m_gameObjects_classIDReference[cid].erase(m_gameObjects_classIDReference[cid].begin() + iClassRef);
 					break;
@@ -54,9 +54,9 @@ void Scene::removeGameObject(size_t idx)
 	{
 		if (obj->hasTag((Taggable::Tag)iTag))
 		{
-			for (size_t iRef = 0; iRef < m_gameObjects_tagReference[iTag].size(); iRef++)
+			for (int iRef = m_gameObjects_tagReference[iTag].size() - 1; iRef >= 0; iRef--)
 			{
-				if (obj == m_gameObjects_tagReference[iTag][iRef]) 
+				if (obj == m_gameObjects_tagReference[iTag][iRef])
 				{
 					m_gameObjects_tagReference[iTag].erase(m_gameObjects_tagReference[iTag].begin() + iRef);
 					break;
@@ -127,7 +127,7 @@ Scene::Scene()
 	Physics::get()->setActiveScene(m_sceneId);
 
 	m_ground = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
-	m_ground->attachShape( *physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_ground->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
 	physics->addActor(m_ground);
 
 	m_obj.move(float3(-1, 0, 1));
@@ -151,7 +151,7 @@ Scene::Scene()
 	//m_enemyDummies.push_back(temp);
 
 	int size = 130;
-	float scale = 20.f; 
+	float scale = 20.f;
 	int nrOfPlayers = 8;
 	unsigned int seed = rand();
 
@@ -174,7 +174,7 @@ Scene::Scene()
 		m_lights[i].setSpecularColor(color * 0.5f);
 	}
 
-	
+
 	// Set how many banks we are planning on having here,
 // For example based on amount of players.
 // For now we only create one and place it outside of the terrain for testing reasons
