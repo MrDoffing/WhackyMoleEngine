@@ -449,8 +449,6 @@ void SceneManager::update(double dt)
 		}
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
-
 	// Temporary stuff for testing. Will remove 
 		// Random visualizer
 	int size = 50;
@@ -507,6 +505,8 @@ void SceneManager::update(double dt)
 	}
 	if (showStructurePoints)
 		m_scene.m_mc.drawStructurePoints();
+
+
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
 		m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
 }
