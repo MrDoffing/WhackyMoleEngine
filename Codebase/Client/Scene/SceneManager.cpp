@@ -466,7 +466,7 @@ void SceneManager::update(double dt)
 		}
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
+	m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// mineral placment
 	int nrOfMinerals = 500;
