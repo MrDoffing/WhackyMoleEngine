@@ -18,9 +18,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
 		float3 playerMovement = float3(
-			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-			float(io->keyDown(DirectX::Keyboard::Space)),
-			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+			float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
+			float(Controls::controlDown(Controls::JUMP)),
+			float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
 		float3 forward = camera.getForward();
 		forward.y = 0;
 		forward.Normalize();
@@ -269,6 +269,8 @@ void SceneManager::updateBombs(double dt)
 				exp.pos = explosion.position;
 				exp.radius = explosion.blastRadius;
 				Client::getInstance()->addExplosion(exp);
+
+
 			}
 
 			// If player is within explosition raditus
@@ -379,6 +381,11 @@ void SceneManager::update(double dt)
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 	}
+	// For testing/display purposes
+	if (IO::keyPressed(DirectX::Keyboard::M))
+	{
+		m_scene.m_player.addMinerals(100);
+	}
 
 	m_scene.m_slicer.update(dt);
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
@@ -391,6 +398,21 @@ void SceneManager::update(double dt)
 	if (!m_scene.m_player.isAlive()) {
 		// How and where should a player spawn/respawn?
 		m_scene.m_player.respawn(float3(0, 1, 0));
+	}
+
+	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
+	{
+		// If player is within distance of a bank
+		float bankDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), m_scene.m_banks[i].getPosition());
+		if (bankDistance <= m_scene.m_banks[i].getBankRadius())
+		{
+			// And player interacts with bank, store minerals
+			if (Controls::controlPressed(Controls::ControlFunction::INTERACT) && m_scene.m_player.getMinerals() != 0)
+			{
+				m_scene.m_banks[i].storeMinerals(m_scene.m_player.getMinerals());
+				m_scene.m_player.setMinerals(0);
+			}
+		}
 	}
 
 	//Swing pixaxe
@@ -524,6 +546,12 @@ void SceneManager::draw()
 	{
 		m_scene.m_dynamites[i]->draw();
 	}
+
+	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
+	{
+		m_scene.m_banks[i].draw();
+	}
+
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{
 		m_scene.m_lights[i].draw();
@@ -549,4 +577,5 @@ void SceneManager::draw()
 
 void SceneManager::load(std::string sceneName)
 {
+
 }

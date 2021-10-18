@@ -77,6 +77,22 @@ Scene::Scene()
 	m_slicer.m_object.move(float3(0.f, 2.0f, 0.f));
 	m_slicer.m_object.rotateX(-3.14f / 2 * 1.3f);
 	m_slicer.m_object.rotateY(3.14f / 4.f);
+
+	// Set how many banks we are planning on having here,
+// For example based on amount of players.
+// For now we only create one and place it outside of the terrain for testing reasons
+	m_banks.resize(nrOfPlayers);
+	float tempPosition = 0;
+	for (size_t i = 0; i < m_banks.size(); i++)
+	{
+		// TODO: fetch a position from the marching cube algorithm
+		// TODO: verify if the position is already taken by a player or another bank
+		tempPosition -= 1;
+		m_banks[i].setPosition(float3(0, 0, tempPosition));
+		m_banks[i].setScale(1.0f);
+		m_banks[i].load("Bank.fbx");
+		m_physics.generateTriangleMeshCollider(m_banks[i].getMesh()->getVertexPositions(), m_banks[i].getPosition(), m_banks[i].getScale());
+	}
 }
 
 Scene::~Scene()
