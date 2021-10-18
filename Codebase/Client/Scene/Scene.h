@@ -15,7 +15,7 @@ public:
 	MarchingCubeHandler m_mc;
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
-	std::vector<DrawableMesh> m_objects;
+	std::vector<DrawableMesh> m_minerals;
 	Physics m_physics;
 	bool m_EnableTerrainCollision = true;
 

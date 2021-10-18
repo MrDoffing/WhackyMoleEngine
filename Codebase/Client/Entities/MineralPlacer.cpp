@@ -106,6 +106,7 @@ vec3D<float> weightedSum(std::vector<vec3D<float>> maps, float amplitudes[], int
 	return map;
 }
 
+
 vec3D<float> MineralPlacer::getRandomMap(int dataSize, float amplitudes[])
 {
 	const int nr = 6;
@@ -151,7 +152,7 @@ vec3D<float> MineralPlacer::getFiltered(vec3D<float>& low, vec3D<float>& high)
 void MineralPlacer::addCavePoints(vec3D<float>& data, const std::vector<CaveCarver::StructurePoint>& points, float mapScale, int nrOfPointsToUse)
 {
 	std::vector<int> indices;
-	int size = points.size();
+	int size = (int)points.size();
 	nrOfPointsToUse = min(nrOfPointsToUse, size);
 
 	// extract number of non-same indices
@@ -251,7 +252,8 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	objects.resize(nrOfObjects);
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
-		name = objNames[rand() % nrOfNames];
+		int random = rand();
+		name = objNames[random % nrOfNames];
 		DrawableMesh obj;
 		obj.load(name);
 		int index = rand() % possibleLocations.size();
@@ -269,18 +271,96 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 				pos = intersectPosition;
 
 				obj.lookTo(intersectNormal);
+				obj.rotateZ(random);
 			}
 		}
 		else
 		{
-			obj.lookTo(float3::Up);
+			// todo: skapa mineral meshar som ser bättre ut att vara i marken och använd dem här istället
+			obj.rotate(float3(random, random *1.5f, random * 0.9f));
 		}
 
 		obj.setPosition(pos);
-
-
-
 		objects[i] = obj;
 	}
 	outObjects.insert(outObjects.end(), objects.begin(), objects.end());
 }
+
+void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects)
+{
+	float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
+	float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
+
+	vec3D<float> vecLow;
+	vec3D<float> vecHigh;
+	vec3D<float> vecCombo;
+	int dataSize = 50;
+
+	vecLow = MineralPlacer::getRandomMap(dataSize, amplitudesLow);
+	MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 50);
+	vecHigh = MineralPlacer::getRandomMap(dataSize, amplitudesHigh);
+	vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
+
+	MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
+}
+
+void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects)
+{
+	// Random visualizer
+	int size = 50;
+	static float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
+	static float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
+	static vec3D<float> vecLow;
+	static vec3D<float> vecHigh;
+	static vec3D<float> vecCombo;
+	int nr = 6;
+	static bool checks[3] = { false, false, false };
+
+	//Another window for graphs
+	if (ImGui::Begin("Random weights"))
+	{
+		ImGui::Text("Low frequences");
+		for (size_t i = 0; i < nr; i++)
+		{
+			ImGui::SetNextItemWidth(150);
+			ImGui::SliderFloat(("WeightLow: " + std::to_string(i)).c_str(), &amplitudesLow[i], 0, 1, "%.002f s");
+		}
+		ImGui::Text("High frequences");
+
+		for (size_t i = 0; i < nr; i++)
+		{
+			ImGui::SetNextItemWidth(150);
+			ImGui::SliderFloat(("WeightHigh: " + std::to_string(i)).c_str(), &amplitudesHigh[i], 0, 1, "%.002f s");
+		}
+		ImGui::Checkbox("show low freq", &checks[0]);
+		ImGui::Checkbox("show high freq", &checks[1]);
+		ImGui::Checkbox("show spawn", &checks[2]);
+		static bool firstTime = true;
+		if (ImGui::Button("Reset seed") || firstTime)
+		{
+			vecLow = MineralPlacer::getRandomMap(size, amplitudesLow);
+			MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 50);
+			vecHigh = MineralPlacer::getRandomMap(size, amplitudesHigh);
+			vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
+			outObjects.clear();
+			MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
+			firstTime = false;
+		}
+	}
+	ImGui::End();
+	if (checks[0])
+		MineralPlacer::drawDebug(vecLow, mc.getPosition(), mc.getScale(), float3(1, 0, 0));
+	if (checks[1])
+		MineralPlacer::drawDebug(vecHigh, mc.getPosition(), mc.getScale(), float3(0, 1, 0));
+	if (checks[2])
+		MineralPlacer::drawDebug(vecCombo, mc.getPosition(), mc.getScale(), float3(0, 0, 1));
+
+	// dumb fun
+	//for (int i = 0; i < outObjects.size(); ++i)
+	//{
+	//	float rot = 0.05f * (i % 30) - 10;
+	//	outObjects[i].rotateZ(0.05f);
+	//}
+}
+
+
