@@ -187,7 +187,7 @@ void Physics::addDynamicActor(float3 position)
 {
 	DrawableMesh* drawableMesh = new DrawableMesh();
 	drawableMesh->load("sphere.fbx");
-	drawableMesh->setScale(0.1f);
+	drawableMesh->setScale(1.f);
 
 	//Actor and geometry
 	physx::PxVec3 pos(position.x, position.y, position.z);
@@ -199,11 +199,15 @@ void Physics::addDynamicActor(float3 position)
 	dynamicActors.push_back(actor);
 	dynamicActors.back() = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxShape* sphereGeo = m_physicsBase->createShape(physx::PxSphereGeometry(0.1f), *tempMat, false);
+	physx::PxShape* sphereGeo = m_physicsBase->createShape(physx::PxSphereGeometry(1.f), *tempMat, false);
 
 	dynamicActors.back()->attachShape(*sphereGeo);
 	physx::PxRigidBodyExt::updateMassAndInertia(*dynamicActors.back(), 10.0f);
+	dynamicActors.back()->setName("A dynamic actor");
+		//dynamicActors.back()->setName(std::to_string(dynamicActors.size()).c_str());
 	m_scene->addActor(*dynamicActors.back());
+
+	
 
 }
 
@@ -213,6 +217,8 @@ void Physics::addStaticActor(float4 plane)
 	staticActors.push_back(actor);
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(0.5f, 0.5f, 0.9f);
 	staticActors.back() = physx::PxCreatePlane(*m_physicsBase, physx::PxPlane(plane.x, plane.y, plane.z, plane.w), *tempMat);
+	staticActors.back()->setName("A static actor");
+	//staticActors.back()->setName(std::to_string(staticActors.size()).c_str());
 	m_scene->addActor(*staticActors.back());
 }
 
@@ -278,9 +284,10 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
 
 	meshActor->attachShape(*meshShape);
-	m_scene->addActor(*meshActor);
+	meshActor->setName("A triangle mesh");
 	//tempMat->release();
 
+	m_scene->addActor(*meshActor);
 	delete[]indices;
 
 	Profiler::stop();
