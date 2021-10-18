@@ -32,7 +32,6 @@ public:
 
 
 	std::vector<Light> m_lights;
-	DrawableMesh m_obj;
 
 	physx::PxRigidActor* m_ground;
 	std::shared_ptr<SceneID> m_sceneId;
