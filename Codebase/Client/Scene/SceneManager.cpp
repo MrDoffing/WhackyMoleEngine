@@ -158,12 +158,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	}
 }
 
-void SceneManager::cheeseSlicer()
-{
-	if (IO::keyPressed(DirectX::Keyboard::K))
-		m_scene.m_slicer.m_interValue = 0;
-}
-
 void SceneManager::updateEnemies(double dt)
 {
 	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
@@ -338,7 +332,6 @@ void SceneManager::update(double dt)
 	IO* io = IO::get();
 
 	gameModeUpdate(io, (float)dt);
-	cheeseSlicer();
 
 	m_scene.m_player.update(dt);
 	Profiler::start("Update Enemies");
