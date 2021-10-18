@@ -66,6 +66,7 @@ Scene::Scene()
 		m_lights[i].setSpecularColor(color * 0.5f);
 	}
 
+	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);
 }
 
 Scene::~Scene()

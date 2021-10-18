@@ -223,19 +223,7 @@ void SceneManager::update(double dt)
 
 	// mineral placment
 	int nrOfMinerals = 500;
-	const bool useImguiForPlacement = true;
-
-	static bool firstTime = true;
-	if (firstTime && !useImguiForPlacement)
-	{
-		firstTime = false;
-		// Should be in Scene init but is here now for easy comparison
-		MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
-	}
-	else if (useImguiForPlacement)
-	{
-		MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
-	}
+	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 }
 
 void SceneManager::draw()
