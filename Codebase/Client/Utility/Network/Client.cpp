@@ -71,6 +71,7 @@ void Client::handlePackages()
 				ExplosionData explosion;
 				explosion.pos = ss.explosionData.at(i).pos;
 				explosion.radius = ss.explosionData.at(i).radius;
+				explosion.explosionId = ss.explosionData.at(i).explosionId;
 
 				m_explosions.push_back(explosion);
 
