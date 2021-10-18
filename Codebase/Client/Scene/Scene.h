@@ -7,7 +7,7 @@
 #include "Dynamite.h"
 #include "Light.h"
 #include "PlayerClient.h"
-#include "Bank.h"
+#include "DepositStation.h"
 #include "Physics.h"
 #include "EnemyPlayer.h"
 #include "Client.h"
@@ -42,7 +42,7 @@ public:
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
 
-	std::vector<Bank> m_banks;
+	/*std::vector<Bank> m_banks;*/
 	std::vector<EnemyPlayer> m_enemyDummies;
 
 	struct ExplodingLight
