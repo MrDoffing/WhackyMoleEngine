@@ -28,7 +28,6 @@ public:
 	std::vector<Bank> m_banks;
 	PlayerClient m_player;
 	std::vector<EnemyPlayer> m_enemyDummies;
-	PlayerClient m_player;
 
 	struct ExplodingLight
 	{

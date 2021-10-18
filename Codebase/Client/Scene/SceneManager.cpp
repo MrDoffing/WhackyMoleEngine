@@ -269,6 +269,8 @@ void SceneManager::updateBombs(double dt)
 				exp.pos = explosion.position;
 				exp.radius = explosion.blastRadius;
 				Client::getInstance()->addExplosion(exp);
+
+
 			}
 
 			// If player is within explosition raditus
@@ -379,6 +381,11 @@ void SceneManager::update(double dt)
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 	}
+	// For testing/display purposes
+	if (IO::keyPressed(DirectX::Keyboard::M))
+	{
+		m_scene.m_player.addMinerals(100);
+	}
 
 	m_scene.m_slicer.update(dt);
 	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
@@ -400,7 +407,7 @@ void SceneManager::update(double dt)
 		if (bankDistance <= m_scene.m_banks[i].getBankRadius())
 		{
 			// And player interacts with bank, store minerals
-			if (Controls::controlPressed(Controls::ControlFunction::INTERACT))
+			if (Controls::controlPressed(Controls::ControlFunction::INTERACT) && m_scene.m_player.getMinerals() != 0)
 			{
 				m_scene.m_banks[i].storeMinerals(m_scene.m_player.getMinerals());
 				m_scene.m_player.setMinerals(0);
