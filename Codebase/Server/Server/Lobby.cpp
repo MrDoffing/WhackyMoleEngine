@@ -255,6 +255,10 @@ void Lobby::attemptStartGame()
 	{
 		//Start the match
 		m_inLobby = false;
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			m_lobbyPlayers->at(i)->setReadyStatus(false);
+		}
 	}
 }
 
