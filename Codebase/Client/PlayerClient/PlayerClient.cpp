@@ -3,10 +3,13 @@
 #include "PlayerClient.h"
 #include "IOHandler.h"
 #include "Graphics.h"
+#include "Controls.h"
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
 	m_pickaxe.draw();
+
+	m_grapplingHook.draw();
 }
 
 // Whenever player health gets changed we have to send out that information 
@@ -46,6 +49,8 @@ PlayerClient::~PlayerClient()
 void PlayerClient::initialize()
 {
 	m_characterController = Physics::get()->createCharacterController(this, this);
+
+	m_grapplingHook.link(SceneItem::getScene());
 }
 
 void PlayerClient::update(double dt)
@@ -58,6 +63,9 @@ void PlayerClient::update(double dt)
 			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
 			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+		float3 horizontalMovement = float3(movement.x, 0, movement.z);
+		horizontalMovement.Normalize();
+		bool jump = movement.y > 0;
 
 		float3 forward = camera.getForward();
 		forward.y = 0;
@@ -66,11 +74,12 @@ void PlayerClient::update(double dt)
 
 		if (isOnGround()) {
 			// horizontal movement
-			m_velocity += forward * movement.z * m_movementSpeed +
-				right * movement.x * m_movementSpeed;
+			m_velocity += forward * horizontalMovement.z * m_movementSpeed +
+				right * horizontalMovement.x * m_movementSpeed;
 
 			// jumping
-			m_velocity.y = Clamp<float>(movement.y, 0, 1) * 4.f;
+			if (jump)
+				m_velocity.y = m_jumpForce;
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
 		}
@@ -93,18 +102,33 @@ void PlayerClient::update(double dt)
 			}
 
 			// jumping
-			if (m_jumpTimer > 0 && movement.y > 0) {
-				m_velocity.y = 4.f;
+			if (m_jumpTimer > 0 && jump) {
 				m_jumpTimer = 0; // nullify jump timer after jump
+				m_velocity.y = m_jumpForce;
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - dt, 0, 1); // reduce jump timer when in air
 
-			// apply velocity to movement
+			// Hook Dash
+			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+			if (hookGrabbed && jump) {
+				m_grapplingHook.retractHook();
+				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
+				jumpDirection.Normalize();
+				float currForceInJumpDir = m_velocity.Dot(jumpDirection);
+				// dash if current force isnt greater than dash force
+				if (currForceInJumpDir < m_dashForce) {
+					m_velocity -= jumpDirection * currForceInJumpDir; // remove current force in direction
+					m_velocity += jumpDirection * m_dashForce; // add force in direction (dash)
+				}
+			}
+
+			// apply gravity
 			float gravity = 9.82f;
 			m_velocity.y -= gravity * (float)dt;
 
 		}
 
+		// apply velocity to movement
 		move(m_velocity * (float)dt, dt);
 		camera.setPosition(getPosition());
 
@@ -119,10 +143,18 @@ void PlayerClient::update(double dt)
 		rotation.y += (mouseMovement.x * m_rotationSpeed);
 		rotation.x += (mouseMovement.y * m_rotationSpeed);
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+		setRotation(rotation);
 		camera.setRotation(rotation);
 	}
 	m_pickaxe.setPosition(this->getPosition());
 	m_pickaxe.update(dt);
+
+	// Grappling Hook
+	m_grapplingHook.setPosition(getPosition());
+	m_grapplingHook.setRotation(getRotation());
+	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE))
+		m_grapplingHook.activate(); // use grappling hook
+	m_grapplingHook.update(dt);
 }
 
 void PlayerClient::applyForce(float3 force)
@@ -246,7 +278,8 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	// Check landing
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
-	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround)
+	bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
 		m_onGround = true;
 	else
 		m_onGround = false;

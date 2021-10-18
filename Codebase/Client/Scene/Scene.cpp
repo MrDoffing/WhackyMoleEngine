@@ -120,6 +120,8 @@ void Scene::cleanGameObjectList()
 
 Scene::Scene()
 {
+	m_player.link(this);
+
 	m_heldDynamite = nullptr;
 
 	Physics* physics = Physics::get();
@@ -192,9 +194,6 @@ Scene::Scene()
 	}
 
 	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);
-
-	m_hook.load("grapplingHook.fbx");
-	m_hook.setScale(0.03f);
 }
 
 Scene::~Scene()

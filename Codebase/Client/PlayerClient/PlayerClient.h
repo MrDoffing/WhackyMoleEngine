@@ -3,8 +3,10 @@
 #include "Client.h"
 #include "Pickaxe.h"
 #include "Physics.h"
+#include "GrapplingHook.h"
+#include "SceneItem.h"
 
-class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback
+class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
 private:
 	std::string m_name;
@@ -26,6 +28,8 @@ private:
 
 	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
 	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
+	const float m_jumpForce = 4.f;
+	const float m_dashForce = 4.f;
 
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
@@ -33,6 +37,8 @@ private:
 	const int m_linkedCameraIndex = 0;
 
 	Pickaxe m_pickaxe;
+
+	GrapplingHook m_grapplingHook;
 
 	physx::PxController* m_characterController;
 	bool m_onGround; // is the player touching the ground
@@ -68,7 +74,6 @@ public:
 	void applyForce(float3 force);
 	void setForce(float3 force);
 
-	void setCharacterController(physx::PxController* controller);
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
 

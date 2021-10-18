@@ -390,123 +390,6 @@ void SceneManager::update(double dt)
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
-	{
-		Camera& camera = Graphics::getInstance()->getActiveCamera();
-		float hookDistance = (m_scene.m_hookDest - m_scene.m_hookStart).Length();
-		float3 ropeStart = float3::Transform(float3(-0.2f, -0.2f, 0.2f), camera.getMatrix());
-
-		switch (m_scene.m_hookState)
-		{
-		case Scene::HookState::Hook_Inactive: {
-			if (IO::keyPressed(DirectX::Keyboard::Keys::E)) {
-				m_scene.m_hookStart = ropeStart;
-				m_scene.m_hookFactor = 0;
-				m_scene.m_hookState = Scene::HookState::Hook_Throw;
-
-				float rayDistance = m_scene.m_hookMaxDistance;
-				float3 intersectionPoint, intersectionNormal;
-				if (m_scene.m_mc.raycast(camera.getPosition(), camera.getForward(), rayDistance, intersectionPoint, intersectionNormal)) {
-					m_scene.m_hookGrab = true;
-					m_scene.m_hookDest = camera.getPosition() + camera.getForward() * (rayDistance - 0.2f);
-				}
-				else {
-					m_scene.m_hookGrab = false;
-					m_scene.m_hookDest = camera.getPosition() + camera.getForward() * m_scene.m_hookMaxDistance;
-				}
-				m_scene.m_hookForward = m_scene.m_hookDest - m_scene.m_hookStart;
-				m_scene.m_hookForward.Normalize();
-			}
-
-			m_scene.m_hook.setPosition(ropeStart);
-			m_scene.m_hook.lookTo(camera.getForward());
-			m_scene.m_rope.setPoints(ropeStart, ropeStart);
-
-			break;
-		}
-		case Scene::HookState::Hook_Throw: {
-			if (IO::keyUp(DirectX::Keyboard::Keys::E)) {
-				// abort
-				m_scene.m_hookState = Scene::HookState::Hook_Retract;
-			}
-			else {
-				float hookSpeed = 20;
-				m_scene.m_hookFactor = Clamp<float>(m_scene.m_hookFactor + (hookSpeed / hookDistance) * dt, 0, 1);
-				if (m_scene.m_hookFactor == 1) {
-					if (m_scene.m_hookGrab)
-						m_scene.m_hookState = Scene::HookState::Hook_Grabbed;
-					else
-						m_scene.m_hookState = Scene::HookState::Hook_Retract;
-				}
-
-				float3 hookEnd = Lerp<float3>(m_scene.m_hookStart, m_scene.m_hookDest, m_scene.m_hookFactor);
-				m_scene.m_hook.setPosition(hookEnd);
-				m_scene.m_hook.lookTo(m_scene.m_hookForward);
-				m_scene.m_rope.setPoints(ropeStart, hookEnd);
-			}
-			break;
-		}
-		case Scene::HookState::Hook_Grabbed: {
-			if (IO::keyUp(DirectX::Keyboard::Keys::E)) {
-				// release
-				m_scene.m_hookState = Scene::HookState::Hook_Retract;
-			}
-			else {
-				// throw player
-				/*float3 force = m_scene.m_hookDest - camera.getPosition();
-				force.Normalize();
-				force *= 30;
-				m_scene.m_player.applyForce(force * dt);*/
-
-				//float3 force = m_scene.m_hookDest - camera.getPosition();
-				//force.Normalize();
-				//force *= 4;
-				//m_scene.m_player.setForce(force);
-
-				float3 hookDesiredVelocity = m_scene.m_hookDest - camera.getPosition();
-				float hookLength = hookDesiredVelocity.Length();
-				hookDesiredVelocity.Normalize();
-				hookDesiredVelocity *= m_scene.m_hookMaxVelocity;
-				float3 playerVelocity = m_scene.m_player.getVelocity();
-				float3 velDiff = hookDesiredVelocity - playerVelocity;
-				//playerVelocity += velDiff * (1 - pow(0.5f, dt));
-				float sd = 1.f;
-				if (hookLength > m_scene.m_hookRopeMinLength + sd)
-					m_scene.m_player.applyForce(velDiff * (1 - pow(0.0001f, dt)));
-				else if (hookLength > m_scene.m_hookRopeMinLength)
-					m_scene.m_player.applyForce(((hookLength - m_scene.m_hookRopeMinLength) / sd) * velDiff * (1 - pow(0.0001f, dt)));
-
-				// movement
-				float3 hookEnd = Lerp<float3>(m_scene.m_hookStart, m_scene.m_hookDest, m_scene.m_hookFactor);
-				m_scene.m_hook.setPosition(hookEnd);
-				m_scene.m_hook.lookTo(m_scene.m_hookForward);
-				m_scene.m_rope.setPoints(ropeStart, hookEnd);
-			}
-			break;
-		}
-		case Scene::HookState::Hook_Retract: {
-			float hookSpeed = -20;
-			m_scene.m_hookFactor = Clamp<float>(m_scene.m_hookFactor + (hookSpeed / hookDistance) * dt, 0, 1);
-			if (m_scene.m_hookFactor == 0) {
-				m_scene.m_hookState = Scene::HookState::Hook_Inactive;
-			}
-
-			float3 hookEnd = Lerp<float3>(ropeStart, m_scene.m_hookDest, m_scene.m_hookFactor);
-			m_scene.m_hook.setPosition(hookEnd);
-			m_scene.m_hook.lookTo(m_scene.m_hookDest - ropeStart);
-			m_scene.m_rope.setPoints(ropeStart, hookEnd);
-
-			break;
-		}
-		}
-
-		if (ImGui::Begin("Grabble Stuff")) {
-			ImGui::Text("State: %i", m_scene.m_hookState);
-			ImGui::Text("Factor: %i", m_scene.m_hookFactor);
-		}
-		ImGui::End();
-
-	}
-
 	// Update all gameobjects in scene
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->update(dt);
@@ -543,10 +426,6 @@ void SceneManager::draw()
 	{
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 	}
-
-	m_scene.m_hook.draw();
-	m_scene.m_rope.draw();
-
 
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
