@@ -63,8 +63,10 @@ void Server::handlePackage(ClientToServerMessage csm)
 		if (tempStr.substr(0, 5) == "/join" && tempStr.size() > 5)
 		{
 			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size() - 6) << std::endl;
-			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
+			std::string lobbyNrStr = tempStr.substr(6, tempStr.size() - 6);
 			int iLobby = std::stoi(lobbyNrStr);
+
+			std::cout << "Sending client " << csm.clientId << " to lobby " << iLobby << std::endl;
 
 			std::shared_ptr<Client> clientPtr = getClient(csm.clientId);
 
