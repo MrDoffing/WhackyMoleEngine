@@ -1,0 +1,176 @@
+#include "pch.h"
+#include "MineralPlacer.h"
+#include "Graphics.h"
+
+vec3D<float> takeAverage(vec3D<float>& map)
+{
+	int3 sizes = getVec3DSizes(map);
+	int3 copySizes = sizes - 1;
+	vec3D<float> copy = makeVec3D<float>(copySizes, 0);
+	for (size_t x = 0; x < sizes.x; x++)
+	{
+		for (size_t y = 0; y < sizes.y; y++)
+		{
+			for (size_t z = 0; z < sizes.z; z++)
+			{
+				copy[x][y][z] = map[x][y][z] * 3 + map[x + 1][y][z] + map[x][y + 1][z] + map[x][y][z + 1] + map[x + 1][y + 1][z] + map[x + 1][y][z + 1] + map[x][y + 1][z + 1] + map[x + 1][y + 1][z + 1] * 0.5f;
+				copy[x][y][z] /= 9.5f;
+			}
+		}
+	}
+	return copy;
+}
+
+void function1(vec3D<float>& map)
+{
+	int3 sizes = getVec3DSizes(map);
+	for (size_t x = 0; x < sizes.x; x++)
+	{
+		for (size_t y = 0; y < sizes.y; y++)
+		{
+			for (size_t z = 0; z < sizes.z; z++)
+			{
+				// manipulate value
+				float val = map[x][y][z];
+				float mod = fmodf(val, 1);
+				val = val - sinf(mod * 3.14f);
+
+				map[x][y][z] = val;
+			}
+		}
+	}
+}
+
+vec3D<float> noise(float freq, int size)
+{
+	vec3D<float> map = makeVec3D<float>(size, 0);
+	float stepSize = 0.01f;
+	float phaseX = RandomFloat(0, 2 * (float)M_PI);
+	float phaseY = RandomFloat(0, 2 * (float)M_PI);
+	float phaseZ = RandomFloat(0, 2 * (float)M_PI);
+	for (size_t x = 0; x < size; x++)
+	{
+		for (size_t y = 0; y < size; y++)
+		{
+			for (size_t z = 0; z < size; z++)
+			{
+				map[x][y][z] =  sinf(2 * (float)M_PI * freq * (x ) / size + phaseX);
+				map[x][y][z] += sinf(2 * (float)M_PI * freq * (y ) / size + phaseY);
+				map[x][y][z] += sinf(2 * (float)M_PI * freq * (z) / size + phaseZ);
+				map[x][y][z] *= 0.33f;
+				map[x][y][z] = abs(map[x][y][z]);
+			}
+		}
+	}
+	return map;
+}
+
+vec3D<float> randomNoise(float freq, int size)
+{
+	vec3D<float> map = makeVec3D<float>(size, 0);
+	float stepSize = 0.01f;
+	float phase = RandomFloat(0, 2 * (float)M_PI);
+	for (size_t x = 0; x < size; x++)
+	{
+		for (size_t y = 0; y < size; y++)
+		{
+			for (size_t z = 0; z < size; z++)
+			{
+				map[x][y][z] = RandomFloat(0, 1);
+			}
+		}
+	}
+	return map;
+}
+
+vec3D<float> weightedSum(std::vector<vec3D<float>> maps, float amplitudes[], int size)
+{
+	vec3D<float> map = makeVec3D<float>(size, 0);
+	for (size_t x = 0; x < size; x++)
+	{
+		for (size_t y = 0; y < size; y++)
+		{
+			for (size_t z = 0; z < size; z++)
+			{
+				float sum = 0;
+				for (size_t i = 0; i < maps.size(); i++)
+				{
+					sum += maps[i][x][y][z] * amplitudes[i];
+				}
+				map[x][y][z] = sum;
+			}
+		}
+	}
+	return map;
+}
+
+vec3D<float> MineralPlacer::getRandomMap(int dataSize, int nrOfObjects, float amplitudes[])
+{
+	const int nr = 6;
+	float frequencies[] = { 1, 2, 4, 8, 16, 32 };
+	//float amplitudes[] = { 1.0,0.7,0.5,0.3,0.2,0.1 };
+	std::vector<vec3D<float>> maps;
+	maps.resize(nr);
+	for (size_t i = 0; i < nr; i++)
+	{
+		maps[i] = noise(frequencies[i], dataSize);
+	}
+
+	vec3D<float> map = weightedSum(maps, amplitudes, dataSize);
+
+	return map;
+}
+
+vec3D<float> MineralPlacer::getFiltered(vec3D<float>& low, vec3D<float>& high)
+{
+	int size = getVec3DSizes(low).x;
+	vec3D<float> combo = makeVec3D<float>(size, 0);
+
+	for (size_t x = 0; x < size; x++)
+	{
+		for (size_t y = 0; y < size; y++)
+		{
+			for (size_t z = 0; z < size; z++)
+			{
+				float val1 = low[x][y][z];
+				float val2 = high[x][y][z];
+				float limit = 0.5f;
+				if (val1 > limit && val2 > limit)
+					combo[x][y][z] = val1;
+				else
+					combo[x][y][z] = 0;
+			}
+		}
+	}
+
+	return combo;
+}
+
+
+void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float3 color)
+{
+	float3 vecSizes((float)vec.size(), (float)vec[0].size(), (float)vec[0][0].size());
+	float3 cubeDist = sizes / vecSizes;
+	float3 offset;
+	DirectX::BoundingBox box;
+	for (size_t x = 0; x < vecSizes.x; x++)
+	{
+		for (size_t y = 0; y < vecSizes.y; y++)
+		{
+			for (size_t z = 0; z < vecSizes.z; z++)
+			{
+				float val = vec[x][y][z];
+				offset = float3((float)x, (float)y, (float)z) * cubeDist;
+				box.Center = pos + offset;
+				box.Extents = float3(1, 1, 1) * 0.13f * val;
+				float mod = fmodf(val, 1);
+				if (val > 0.5)
+					Graphics::getInstance()->debugDraw_model("cube.fbx", box.Center, float3::Zero, float3::One * 0.25f * val, color * val);
+				//else if (val > 1 && mod > 0.8f)
+				//	Graphics::getInstance()->debugDraw_model("cube.fbx", box.Center, float3::Zero, float3::One * 0.25f * mod, float3(0, 1, 0) * mod);
+				/*else
+					Graphics::getInstance()->debugDraw_boundingBox(box, float3::Zero);*/
+			}
+		}
+	}
+}

@@ -68,6 +68,7 @@
 #include "_SimpleMath.h"
 #include <WICTextureLoader.h>
 #include <DirectXCollision.h>
+#include "SimpleTypes.h"
 /*
 	_SimpleMath.h contains following files and libraries:
 	#include "_DX11.h"
@@ -94,5 +95,4 @@
 	#include <random>
 */
 
-#include "NetworkUtility.h"
 #include "ThreadPool.h"

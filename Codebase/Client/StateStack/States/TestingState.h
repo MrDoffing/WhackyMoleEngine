@@ -13,6 +13,13 @@ private:
 	double m_timeTotal = 0;
 	Light m_light;
 
+
+	std::shared_ptr<SceneID> m_sceneId;
+
+	physx::PxRigidActor* m_ground;
+	Dynamite dynamites[4];
+
+
 	// UI
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
@@ -34,6 +41,7 @@ private:
 
 public:
 	TestingState();
+	~TestingState();
 
 	void init() override;
 	void update(double dt) override;

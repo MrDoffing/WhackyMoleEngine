@@ -33,8 +33,23 @@ public:
 
 struct ExplosionData
 {
+	int explosionId = 0;
 	float3 pos;
 	float radius = 0.1f;
+};
+
+struct ReadySet
+{
+	uint8_t playerId;
+	bool readyState;
+	std::wstring name;
+
+	ReadySet(uint8_t id = NULL, bool _readyState = false, std::wstring _name = L"Player")
+	{
+		playerId = id;
+		readyState = _readyState;
+		name = _name;
+	}
 };
 
 struct SnapShot
@@ -46,6 +61,7 @@ public:
 	std::vector<BombMovement> bombData;
 	std::vector<ExplosionData> explosionData;
 	bool gameOver = false;
+	std::vector<ReadySet> readyData;
 };
 
 struct ChatMessage
@@ -144,9 +160,19 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 
 //Operator for ExplosionData
 inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed)
-{ packet << ed.pos << ed.radius; return packet; }
+{ packet << ed.explosionId << ed.pos << ed.radius; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, ExplosionData& ed)
-{ packet >> ed.pos >> ed.radius; return packet; }
+{ packet >> ed.explosionId >> ed.pos >> ed.radius; return packet; }
+
+//Operator for ReadySet
+inline sf::Packet& operator <<(sf::Packet& packet, const ReadySet& rs)
+{
+	packet << rs.playerId << rs.readyState << rs.name; return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, ReadySet& rs)
+{
+	packet >> rs.playerId >> rs.readyState >> rs.name; return packet;
+}
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm)
@@ -185,11 +211,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
-{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.bombData << ss.explosionData << ss.gameOver; return packet; }
+{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.bombData << ss.explosionData << ss.gameOver << ss.readyData; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 {
 	int temp;
-	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.bombData >> temp >> ss.explosionData >> ss.gameOver ; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.bombData >> temp >> ss.explosionData >> ss.gameOver >> temp >> ss.readyData; return packet;
 }
 
 // ------------ Functions -----------------------

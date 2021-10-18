@@ -7,7 +7,10 @@
 #include "Dynamite.h"
 #include "Light.h"
 #include "PlayerClient.h"
+#include "Bank.h"
 #include "Physics.h"
+#include "EnemyPlayer.h"
+#include "Client.h"
 
 class Scene
 {
@@ -31,10 +34,23 @@ public:
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
 
-	Physics m_physics;
+	physx::PxRigidActor* m_ground;
+	std::shared_ptr<SceneID> m_sceneId;
+
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
+
+	std::vector<Bank> m_banks;
+	PlayerClient m_player;
+	std::vector<EnemyPlayer> m_enemyDummies;
+
+	struct ExplodingLight
+	{
+		Light m_expLight;
+		double m_expTimer = 0.1;
+	};
+	std::vector<ExplodingLight> m_explodingLights;
 
 	// super important
 	struct Slicer

@@ -38,7 +38,7 @@ class StateItem {
 private:
 	std::string m_name = "NotSet";
 protected:
-	std::shared_ptr<RequestBase> m_request;
+	std::deque<std::shared_ptr<RequestBase>> m_requests;
 
 	/* Add state to stack*/
 	template<typename STRUCT>
@@ -86,10 +86,10 @@ public:
 template<typename STRUCT>
 void StateItem::push()
 {
-	m_request = std::make_shared<Request<STRUCT>>(RequestBase::Type::PUSH, false);
+	m_requests.push_back(std::make_shared<Request<STRUCT>>(RequestBase::Type::PUSH, false));
 }
 
 template<typename STRUCT>
 void StateItem::pop_multi(bool restart) {
-	m_request = std::make_shared<Request<STRUCT>>(RequestBase::Type::POP_MULTI, restart);
+	m_requests.push_back(std::make_shared<Request<STRUCT>>(RequestBase::Type::POP_MULTI, restart));
 }
