@@ -174,6 +174,7 @@ void Client::handlePackages()
 		if (ss.gameOver)
 		{
 			m_gameOver = true;
+			resetReadySet();
 		}
 
 		m_receivedPackets.pop_front();

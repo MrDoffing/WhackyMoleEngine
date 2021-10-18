@@ -125,7 +125,10 @@ void Lobby::updateGameLogic()
 	//Not a whole lot to do here right now
 	m_chatMessages.sort(compareChatMessage);
 
-	m_game->update();
+	if (!m_inLobby)
+	{
+		m_game->update();
+	}
 }
 
 void Lobby::sendSnapShot()
@@ -167,6 +170,15 @@ void Lobby::sendSnapShot()
 			m_pingCounter++;
 		}
 
+		if (m_game->gameOver())
+		{
+			//Do stuff here!
+			ss.gameOver = true;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				m_lobbyPlayers->at(i)->setReadyStatus(false);
+			}
+		}
 		if (m_inLobby)
 		{
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
@@ -174,11 +186,6 @@ void Lobby::sendSnapShot()
 				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
 			}
 			attemptStartGame();
-		}
-		if (m_game->gameOver())
-		{
-			//Do stuff here!
-			ss.gameOver = true;
 		}
 
 		//Playerdata over UDP
