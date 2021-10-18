@@ -25,7 +25,7 @@ public:
 	void setData(int id, float3 pos, float3 rot, float3 dir, float3 color);
 
 	
-	void initActor(physx::PxPhysics* physics, physx::PxScene* scene);
+	void initActor();
 
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;

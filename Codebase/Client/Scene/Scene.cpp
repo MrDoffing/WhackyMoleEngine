@@ -88,7 +88,7 @@ Scene::Scene()
 		m_banks[i].setPosition(float3(0, 0, tempPosition));
 		m_banks[i].setScale(1.0f);
 		m_banks[i].load("Bank.fbx");
-		m_physics.generateTriangleMeshCollider(m_banks[i].getMesh()->getVertexPositions(), m_banks[i].getPosition(), m_banks[i].getScale());
+		physics->generateTriangleMeshCollider(m_banks[i].getMesh()->getVertexPositions(), m_banks[i].getPosition(), m_banks[i].getScale());
 	}
 }
 

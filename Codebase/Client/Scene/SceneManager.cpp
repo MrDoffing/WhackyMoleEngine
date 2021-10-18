@@ -9,7 +9,6 @@
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
-	IO* io = IO::get();
 	Physics* physics = Physics::get();
 
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
@@ -194,7 +193,7 @@ void SceneManager::updateEnemies(double dt)
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
-			newEnemy.initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
+			newEnemy.initActor();
 			m_scene.m_enemyDummies.push_back(newEnemy);
 		}
 	}
@@ -230,7 +229,7 @@ void SceneManager::updateBombs(double dt)
 		{
 			std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
 			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
-			tempBomb->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			tempBomb->activatePhysics();
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
@@ -340,6 +339,7 @@ void SceneManager::updateNetworkTerrainDamage()
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
+	Physics* physics = Physics::get();
 
 	gameModeUpdate(io, (float)dt);
 	cheeseSlicer();
@@ -360,7 +360,7 @@ void SceneManager::update(double dt)
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 
@@ -426,7 +426,7 @@ void SceneManager::update(double dt)
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		//ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
+		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere();
 
 		ExplosionData pickaxeDestruction;
 		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;

@@ -348,7 +348,6 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	m_scenes[m_activeSceneId]->addActor(*meshActor);
 	//tempMat->release();
 
-	m_scene->addActor(*meshActor);
 	delete[]indices;
 
 	Profiler::stop();

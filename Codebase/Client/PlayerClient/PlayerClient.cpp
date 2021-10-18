@@ -203,8 +203,10 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 	return physx::PxControllerBehaviorFlags();
 }
 
-physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene)
+physx::PxSweepBuffer PlayerClient::hitscanSphere()
 {
+	physx::PxScene* scene = Physics::get()->getScene();
+
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	bool hit;
 
