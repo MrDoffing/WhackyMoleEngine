@@ -466,15 +466,12 @@ void SceneManager::update(double dt)
 		}
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes(*physics);
-
 	// mineral placment
 	int nrOfMinerals = 500;
 
 	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 
-	
-
+	//Don't run marching cubes while trying to connect to the server.
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 }
