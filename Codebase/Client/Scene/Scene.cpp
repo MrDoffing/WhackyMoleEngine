@@ -1,17 +1,18 @@
 #include "pch.h"
 #include "Scene.h"
-#include "ThreadPool.h"
 
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
-	if (obj.get()) {
+	if (obj.get()) 
+	{
 		obj->link(this);
 		// add to list
 		m_gameObjects.push_back(obj);
 		// add to class id list
 		int cid = (int)obj->getClassID();
-		if (cid != -1) {
+		if (cid != -1) 
+		{
 			if (m_gameObjects_classIDReference.size() <= cid)
 				m_gameObjects_classIDReference.resize((size_t)cid + 1);
 			m_gameObjects_classIDReference[cid].push_back(obj);
@@ -32,11 +33,14 @@ void Scene::removeGameObject(size_t idx)
 	std::shared_ptr<GameObject> obj = m_gameObjects[idx];
 	// remove from class reference list
 	int cid = (int)obj->getClassID();
-	if (cid != -1) {
-		if (m_gameObjects_classIDReference.size() > cid) {
+	if (cid != -1) 
+	{
+		if (m_gameObjects_classIDReference.size() > cid) 
+		{
 			for (size_t iClassRef = 0; iClassRef < m_gameObjects_classIDReference[cid].size(); iClassRef++)
 			{
-				if (obj == m_gameObjects_classIDReference[cid][iClassRef]) {
+				if (obj == m_gameObjects_classIDReference[cid][iClassRef]) 
+				{
 					m_gameObjects_classIDReference[cid].erase(m_gameObjects_classIDReference[cid].begin() + iClassRef);
 					break;
 				}
@@ -52,7 +56,8 @@ void Scene::removeGameObject(size_t idx)
 		{
 			for (size_t iRef = 0; iRef < m_gameObjects_tagReference[iTag].size(); iRef++)
 			{
-				if (obj == m_gameObjects_tagReference[iTag][iRef]) {
+				if (obj == m_gameObjects_tagReference[iTag][iRef]) 
+				{
 					m_gameObjects_tagReference[iTag].erase(m_gameObjects_tagReference[iTag].begin() + iRef);
 					break;
 				}

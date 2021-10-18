@@ -191,6 +191,7 @@ void SceneManager::update(double dt)
 
 	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
 
+	// Updates all gameobjects in scene
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->update(dt);
 	m_scene.cleanGameObjectList(); // removes gameobjects marked for deletion
@@ -198,9 +199,6 @@ void SceneManager::update(double dt)
 
 void SceneManager::draw()
 {
-	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
-		m_scene.m_gameObjects[i]->draw();
-
 	m_scene.m_physics.draw();
 
 	m_scene.m_mc.draw();
@@ -216,6 +214,10 @@ void SceneManager::draw()
 	}
 
 	m_scene.m_slicer.m_object.draw();
+
+	// Draw all gameobjects in scene
+	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
+		m_scene.m_gameObjects[i]->draw();
 }
 
 void SceneManager::load(std::string sceneName)

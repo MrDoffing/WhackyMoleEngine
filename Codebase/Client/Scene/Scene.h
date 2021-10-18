@@ -12,7 +12,7 @@
 class Scene
 {
 private:
-	std::vector<std::shared_ptr<GameObject>> m_tempList; // data not used for anything. This variable is returned when calling getGameObjects() and not finding any thing.
+	std::vector<std::shared_ptr<GameObject>> m_tempList; // data not used for anything. This variable is returned when calling getGameObjects() and not finding anything.
 private:
 	/*  */
 	void removeGameObject(size_t idx);

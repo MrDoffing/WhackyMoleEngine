@@ -28,6 +28,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
@@ -119,7 +121,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_truetype.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)SceneItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\D3DServer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
@@ -129,7 +130,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Terrain.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Transform.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Taggable.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.cpp">
@@ -146,6 +146,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
@@ -264,7 +266,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)SceneItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\D3DServer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Game.cpp" />
@@ -274,6 +275,5 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Terrain.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Transform.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Taggable.cpp" />
   </ItemGroup>
 </Project>
