@@ -20,7 +20,7 @@ Client::Client()
 	m_ticktime = 1.0 / CLIENT_TICK_RATE;
 
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
-	m_playerColor = float3(1, 0, 0);
+	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 }
 
 Client::~Client()
@@ -453,7 +453,7 @@ void Client::imguiProperties()
 		{
 			static std::string newName;
 			ImGui::InputText("Name", &newName);
-			static float3 newColor = float3(1.0f, 0.0f, 0.0f);
+			static float3 newColor = m_playerColor;
 			ImGui::ColorEdit3("Color", &newColor.x);
 
 			if (ImGui::Button("Set Name"))
@@ -532,10 +532,13 @@ void Client::setNetworkActive(bool b)
 
 void Client::dealDamageToPlayer(int id, int dmg)
 {
-	DamageEvent de;
-	de.playerId = id;
-	de.dmg = dmg;
-	m_csm.playerDamage.push_back(de);
+	if (m_connected)
+	{
+		DamageEvent de;
+		de.playerId = id;
+		de.dmg = dmg;
+		m_playerDamage.push_back(de);
+	}
 }
 
 void Client::addScore(int score)
@@ -551,14 +554,18 @@ void Client::clearCSM()
 	m_csm.chatMessage.stringMsg = "";
 	m_csm.chatMessage.timeStamp = convertNowToString();
 	m_csm.bombThrown = false;
+	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
-	m_explosionsToSend.clear();
 	m_csm.scoreChange = 0;
 }
 
 void Client::addExplosion(ExplosionData exp)
 {
-	m_explosionsToSend.push_back(exp);
+	if (m_connected)
+	{
+		exp.explosionId = m_clientId;
+		m_explosionsToSend.push_back(exp);
+	}
 }
 
 void Client::resetClientInfo()
@@ -716,37 +723,43 @@ void Client::tick()
 			}
 			else
 			{
-				if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
-				{
-					ExplosionData explosion;
+				//if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
+				//{
+				//	ExplosionData explosion;
 
-					explosion.radius = 0.2f;
-					explosion.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
-					m_explosionsToSend.push_back(explosion);
-					addScore(1);
-					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-				}
-				if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
-				{
-					m_bombTimer = 0.2;
-					m_csm.bombThrown = true;
-					m_csm.bm.bombId = m_clientId;
-					m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
-					m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
-					m_csm.bm.color = m_playerColor * 2.0f;
-					//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-					dealDamageToPlayer(m_clientId, 5);
-				}
+				//	explosion.radius = 0.2f;
+				//	explosion.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
+				//	m_explosionsToSend.push_back(explosion);
+				//	addScore(1);
+				//	//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				//}
+				//if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
+				//{
+				//	m_bombTimer = 0.2;
+				//	m_csm.bombThrown = true;
+				//	m_csm.bm.bombId = m_clientId;
+				//	m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
+				//	m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
+				//	m_csm.bm.color = m_playerColor * 2.0f;
+				//	//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
+				//	dealDamageToPlayer(m_clientId, 5);
+				//}
 
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
-
+				
 				ClientToServerMessage temp = m_csm;
 
 				clearCSM();
+				m_playerDamage.clear();
+				m_explosionsToSend.clear();
 
-				sendClientToServer(temp);
 				sendClientInfoToServer();
+				sendClientToServer(temp);
+
+
+
+				
 			}
 		}
 	}
@@ -807,6 +820,11 @@ int Client::GetMyScore() const
 	return m_playerScore;
 }
 
+float3 Client::GetMyColor() const
+{
+	return m_playerColor;
+}
+
 float Client::GetGameTimeRemaining() const
 {
 	return m_gameTimeRemaining;
@@ -820,4 +838,18 @@ std::vector<ReadySet>* Client::getReadySet()
 int Client::getId() const
 {
 	return m_clientId;
+}
+
+void Client::addBomb(BombMovement bomb)
+{
+	m_csm.bombThrown = true;
+	m_csm.bm.bombId = m_clientId;
+	m_csm.bm.directions = bomb.directions;
+	m_csm.bm.positions = bomb.positions;
+	m_csm.bm.color = m_playerColor * 2.0f;
+}
+
+std::string Client::getName() const
+{
+	return m_name;
 }

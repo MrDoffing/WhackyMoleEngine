@@ -19,12 +19,12 @@ Scene::Scene()
 
 	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));	// Adding the ground
 
-	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(-5.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
-	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
+	m_physics.addDynamicActor(float3(0.5f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, 5.0f));
+	m_physics.addDynamicActor(float3(5.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, -5.0f));
 
 	m_obj.move(float3(-1, 0, 1));
 	m_obj.setScale(2.f);
@@ -41,9 +41,13 @@ Scene::Scene()
 	std::vector<float3> data = mesh->getVertexPositions();
 	m_physics.generateTriangleMeshCollider(data, m_obj.getPosition(), m_obj.getScale());
 
+	//Temp enemey
+	//EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
+	//temp.initActor(m_physics.getPhysics(), m_physics.getScene());
+	//m_enemyDummies.push_back(temp);
 
 	int size = 130;
-	float scale = 20.f;
+	float scale = 20.f; 
 	int nrOfPlayers = 8;
 	unsigned int seed = rand();
 
