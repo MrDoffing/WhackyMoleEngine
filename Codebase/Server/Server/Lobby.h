@@ -1,6 +1,8 @@
 #pragma once
 #include "Game.h"
 #include "Timer.h"
+#include "NetworkUtility.h"
+
 class Lobby
 {
 

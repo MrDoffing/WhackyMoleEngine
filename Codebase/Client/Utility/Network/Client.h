@@ -1,5 +1,6 @@
 #pragma once
 #include "Timer.h"
+#include "NetworkUtility.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -130,8 +131,6 @@ public:
 	//Public stuff
 	static Client* getInstance();
 
-	int getId() const;
-
 	void update();
 	void run();
 
@@ -154,6 +153,9 @@ public:
 	//Add an explosion that will be sent to the server in the next Tick
 	void addExplosion(ExplosionData exp);
 
+	//Add a bomb that will be sent to the server in the next Tick
+	void addBomb(BombMovement bomb);
+
 	//Gets
 	std::vector<Enemy>* getEnemies();
 	std::vector<LobbyInfo>* getLobbies();
@@ -165,8 +167,11 @@ public:
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	int getId() const;
+	std::string getName() const;
 	int GetMyHealth() const;
 	int GetMyScore() const;
+	float3 GetMyColor() const;
 	float GetGameTimeRemaining() const;
 	std::vector<ReadySet>* getReadySet();
 };

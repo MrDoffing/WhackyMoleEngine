@@ -1,6 +1,12 @@
 #include "pch.h"
 #include "Events.h"
 #include "PlayerClient.h"
+#include "Graphics.h"
+
+void PlayerClient::_draw(const float4x4& matrix)
+{
+	m_pickaxe.draw();
+}
 
 // Whenever player health gets changed we have to send out that information 
 void PlayerClient::sendHealthToHUD()
@@ -27,6 +33,9 @@ PlayerClient::PlayerClient()
 	m_currentHealth = m_maxHealth;
 	m_minerals = 0;
 	m_characterController = nullptr;
+
+	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	setId();
 }
 
 PlayerClient::~PlayerClient()
@@ -35,6 +44,8 @@ PlayerClient::~PlayerClient()
 
 void PlayerClient::update(double dt)
 {
+	m_pickaxe.setPosition(this->getPosition());
+	m_pickaxe.update(dt);
 }
 
 std::string PlayerClient::getName()
@@ -50,6 +61,11 @@ float PlayerClient::getCurrentHealth() const
 float PlayerClient::getMaxHealth() const
 {
 	return m_maxHealth;
+}
+
+int PlayerClient::getId()
+{
+	return m_playerId;
 }
 
 int PlayerClient::getMinerals()
@@ -123,9 +139,18 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 	sendMineralsToHUD();
 }
 
+void PlayerClient::setId()
+{
+	m_playerId = Client::getInstance()->getId();
+}
+
 void PlayerClient::setCharacterController(physx::PxController* controller)
 {
 	m_characterController = controller;
+	m_characterController->getActor()->setName("Player");
+	m_characterController->getActor()->userData = (void* POINTER_32)m_playerId;
+	
+
 }
 
 void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
@@ -152,4 +177,28 @@ void PlayerClient::setPosition(float3 position)
 {
 	Transformation::setPosition(position);
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
+}
+
+physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene)
+{
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	bool hit;
+
+	physx::PxSweepBuffer sweepHit;
+	physx::PxSphereGeometry sweepSphere(m_pickaxe.getRadius());
+	float3 pos = this->getPosition();
+	float3 dir = camera.getForward();
+	float offset = m_pickaxe.getOffset();
+	float3 offsetPos = pos + (dir * offset);
+	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
+	physx::PxVec3 direction(dir.x, dir.y, dir.z);
+	float range = m_pickaxe.getRange();
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+	
+	return sweepHit;
+}
+
+void PlayerClient::startPickaxeAnimation(bool start)
+{
+	m_pickaxe.startAnimation(start);
 }
