@@ -133,8 +133,8 @@ void CaveCarver::ajustPointsToTerrain(MarchingCubeHandler& mc)
 
 	float3 minDistanceToWall(1.8f);
 
-	float3 target = mc.getPosition()+ minDistanceToWall;
-	float3 targetMax = mc.getPosition() + mc.getScale() - minDistanceToWall;
+	float3 target = minDistanceToWall;
+	float3 targetMax = mc.getScale() - minDistanceToWall;
 	float3 offsetToZero = -float3(minX, minY, minZ);
 
 	// if out of bounds X | Really wish I knew a nicer way to structure this part
@@ -246,7 +246,7 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 	// finaly, carve out terrain
 	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 	{
-		mc.damageSphere(m_structurePoints[i].pos, m_structurePoints[i].radius, damage);
+		mc.damageSphere(m_structurePoints[i].pos + mc.getPosition(), m_structurePoints[i].radius, damage);
 	}
 
 	m_structurePoints.clear();

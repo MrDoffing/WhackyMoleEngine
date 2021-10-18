@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "MineralPlacer.h"
 #include "Graphics.h"
+#include "DrawableMesh.h"
+#include "MarchingCubeHandler.h"
 
 vec3D<float> takeAverage(vec3D<float>& map)
 {
@@ -54,8 +56,8 @@ vec3D<float> noise(float freq, int size)
 		{
 			for (size_t z = 0; z < size; z++)
 			{
-				map[x][y][z] =  sinf(2 * (float)M_PI * freq * (x ) / size + phaseX);
-				map[x][y][z] += sinf(2 * (float)M_PI * freq * (y ) / size + phaseY);
+				map[x][y][z] = sinf(2 * (float)M_PI * freq * (x) / size + phaseX);
+				map[x][y][z] += sinf(2 * (float)M_PI * freq * (y) / size + phaseY);
 				map[x][y][z] += sinf(2 * (float)M_PI * freq * (z) / size + phaseZ);
 				map[x][y][z] *= 0.33f;
 				map[x][y][z] = abs(map[x][y][z]);
@@ -104,7 +106,8 @@ vec3D<float> weightedSum(std::vector<vec3D<float>> maps, float amplitudes[], int
 	return map;
 }
 
-vec3D<float> MineralPlacer::getRandomMap(int dataSize, int nrOfObjects, float amplitudes[])
+
+vec3D<float> MineralPlacer::getRandomMap(int dataSize, float amplitudes[])
 {
 	const int nr = 6;
 	float frequencies[] = { 1, 2, 4, 8, 16, 32 };
@@ -146,6 +149,48 @@ vec3D<float> MineralPlacer::getFiltered(vec3D<float>& low, vec3D<float>& high)
 	return combo;
 }
 
+void MineralPlacer::addCavePoints(vec3D<float>& data, const std::vector<CaveCarver::StructurePoint>& points, float mapScale, int nrOfPointsToUse)
+{
+	std::vector<int> indices;
+	int size = (int)points.size();
+	nrOfPointsToUse = min(nrOfPointsToUse, size);
+
+	// extract number of non-same indices
+	for (size_t count = 0; count < nrOfPointsToUse;)
+	{
+		int random = rand() % size;
+		// if not in vector
+		if (std::find(indices.begin(), indices.end(), random) == indices.end())
+		{
+			indices.push_back(random);
+			++count;
+		}
+	}
+
+	// add to data. Similarly to destroySphere in MarchingCubeHandler. 
+	float invVoxelLength = data[0].size() / mapScale;
+	for (size_t i = 0; i < nrOfPointsToUse; i++)
+	{
+		// Translate to data units
+		float3 pos = points[indices[i]].pos * invVoxelLength;
+		float radius = points[indices[i]].radius * invVoxelLength;
+
+		// add points to vec3D
+		for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), size - 1); iz++)
+		{
+			for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), size - 1); iy++)
+			{
+				for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), size - 1); ix++)
+				{
+					float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+					if (length < radius)
+						data[ix][iy][iz] = 1;
+				}
+			}
+		}
+	}
+}
+
 
 void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float3 color)
 {
@@ -166,11 +211,154 @@ void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float
 				float mod = fmodf(val, 1);
 				if (val > 0.5)
 					Graphics::getInstance()->debugDraw_model("cube.fbx", box.Center, float3::Zero, float3::One * 0.25f * val, color * val);
-				//else if (val > 1 && mod > 0.8f)
-				//	Graphics::getInstance()->debugDraw_model("cube.fbx", box.Center, float3::Zero, float3::One * 0.25f * mod, float3(0, 1, 0) * mod);
-				/*else
-					Graphics::getInstance()->debugDraw_boundingBox(box, float3::Zero);*/
 			}
 		}
 	}
+}
+
+void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects, vec3D<float>& data)
+{
+	std::vector<DrawableMesh> objects(nrOfObjects);
+	std::vector<float3> possibleLocations;
+
+	float4x4 mcMat = mc.getMatrix();
+
+	// find all possible placement locations
+	float3 dataSizes((float)data.size(), (float)data[0].size(), (float)data[0][0].size());
+	float limit = 0.5f;
+	for (size_t x = 0; x < dataSizes.x; x++)
+	{
+		for (size_t y = 0; y < dataSizes.y; y++)
+		{
+			for (size_t z = 0; z < dataSizes.z; z++)
+			{
+				if (data[x][y][z] > limit)
+				{
+					float3 pos = float3((float)x, (float)y, (float)z);
+					pos = pos / dataSizes;
+					pos = float3::Transform(pos, mcMat);
+
+					possibleLocations.push_back(pos);
+				}
+			}
+		}
+	}
+	nrOfObjects = min((int)possibleLocations.size(), nrOfObjects);
+
+	// place all objects
+	std::vector<std::string> objNames({ "Mineral1.fbx", "Mineral2.fbx" });
+	int nrOfNames = (int)objNames.size();
+	std::string name;
+	objects.resize(nrOfObjects);
+	for (size_t i = 0; i < nrOfObjects; i++)
+	{
+		int random = rand();
+		name = objNames[random % nrOfNames];
+		DrawableMesh obj;
+		obj.load(name);
+		int index = rand() % possibleLocations.size();
+		float3 pos = possibleLocations[index];
+		possibleLocations.erase(possibleLocations.begin() + index);
+		if (!mc.isInGround(pos))
+		{
+			float dist = 10;
+			float3 intersectPosition, intersectNormal;
+			float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+			rayDir.Normalize();
+
+			if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+			{
+				pos = intersectPosition;
+
+				obj.lookTo(intersectNormal);
+				obj.rotateZ((float)random);
+			}
+		}
+		else
+		{
+			// todo: skapa mineral meshar som ser bättre ut att vara i marken och använd dem här istället
+			obj.rotate(float3((float)random, random *1.5f, random * 0.9f));
+		}
+
+		obj.setPosition(pos);
+		objects[i] = obj;
+	}
+	outObjects.insert(outObjects.end(), objects.begin(), objects.end());
+}
+
+void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects)
+{
+	float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
+	float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
+
+	vec3D<float> vecLow;
+	vec3D<float> vecHigh;
+	vec3D<float> vecCombo;
+	int dataSize = 50;
+
+	vecLow = MineralPlacer::getRandomMap(dataSize, amplitudesLow);
+	MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 50);
+	vecHigh = MineralPlacer::getRandomMap(dataSize, amplitudesHigh);
+	vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
+
+	MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
+}
+
+void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects)
+{
+	// Random visualizer
+	int size = 50;
+	static float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
+	static float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
+	static vec3D<float> vecLow;
+	static vec3D<float> vecHigh;
+	static vec3D<float> vecCombo;
+	int nr = 6;
+	static bool checks[3] = { false, false, false };
+
+	//Another window for graphs
+	if (ImGui::Begin("Random weights"))
+	{
+		ImGui::Text("Low frequences");
+		for (size_t i = 0; i < nr; i++)
+		{
+			ImGui::SetNextItemWidth(150);
+			ImGui::SliderFloat(("WeightLow: " + std::to_string(i)).c_str(), &amplitudesLow[i], 0, 1, "%.002f s");
+		}
+		ImGui::Text("High frequences");
+
+		for (size_t i = 0; i < nr; i++)
+		{
+			ImGui::SetNextItemWidth(150);
+			ImGui::SliderFloat(("WeightHigh: " + std::to_string(i)).c_str(), &amplitudesHigh[i], 0, 1, "%.002f s");
+		}
+		ImGui::Checkbox("show low freq", &checks[0]);
+		ImGui::Checkbox("show high freq", &checks[1]);
+		ImGui::Checkbox("show spawn", &checks[2]);
+		static bool firstTime = true;
+		if (ImGui::Button("Reset seed") || firstTime)
+		{
+			vecLow = MineralPlacer::getRandomMap(size, amplitudesLow);
+			MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 50);
+			vecHigh = MineralPlacer::getRandomMap(size, amplitudesHigh);
+			vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
+			outObjects.clear();
+			MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
+			firstTime = false;
+		}
+	}
+	ImGui::End();
+	if (checks[0])
+		MineralPlacer::drawDebug(vecLow, mc.getPosition(), mc.getScale(), float3(1, 0, 0));
+	if (checks[1])
+		MineralPlacer::drawDebug(vecHigh, mc.getPosition(), mc.getScale(), float3(0, 1, 0));
+	if (checks[2])
+		MineralPlacer::drawDebug(vecCombo, mc.getPosition(), mc.getScale(), float3(0, 0, 1));
+
+	// dumb fun
+	//for (int i = 0; i < outObjects.size(); ++i)
+	//{
+	//	float rot = 0.05f * (i % 30) - 10;
+	//	outObjects[i].rotateZ(0.05f);
+	//}
 }
