@@ -531,7 +531,7 @@ void Client::setNetworkActive(bool b)
 	m_networkActive = b;
 }
 
-void Client::dealDamageToPlayer(int id, int dmg)
+void Client::dealDamageToPlayer(int id, float dmg)
 {
 	if (m_connected)
 	{
@@ -811,22 +811,27 @@ std::vector<BombMovement>* Client::getBombPositions()
 	return &m_bombs;
 }
 
-int Client::GetMyHealth() const
+float Client::getMyHealth() const
 {
 	return m_playerHealth;
 }
 
-int Client::GetMyScore() const
+void Client::setMyHealth(float health)
+{
+	m_playerHealth = health;
+}
+
+int Client::getMyScore() const
 {
 	return m_playerScore;
 }
 
-float3 Client::GetMyColor() const
+float3 Client::getMyColor() const
 {
 	return m_playerColor;
 }
 
-float Client::GetGameTimeRemaining() const
+float Client::getGameTimeRemaining() const
 {
 	return m_gameTimeRemaining;
 }

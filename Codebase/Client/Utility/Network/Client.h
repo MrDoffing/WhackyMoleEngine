@@ -122,7 +122,7 @@ private:
 	std::vector<ReadySet> m_readySet;
 
 	float3 m_playerColor;
-	int m_playerHealth = -1;
+	float m_playerHealth = -1.0f;
 	int m_playerScore = -1;
 	float m_gameTimeRemaining = -1;
 
@@ -144,7 +144,7 @@ public:
 	bool getNetworkAcitve() const;
 	void setNetworkActive(bool b);
 
-	void dealDamageToPlayer(int id, int dmg);
+	void dealDamageToPlayer(int id, float dmg);
 	void addScore(int score);
 
 	void clearCSM();
@@ -167,9 +167,12 @@ public:
 	std::vector<BombMovement>* getBombPositions();
 	int getId() const;
 	std::string getName() const;
-	int GetMyHealth() const;
-	int GetMyScore() const;
-	float3 GetMyColor() const;
-	float GetGameTimeRemaining() const;
+	
+	float getMyHealth() const;
+	void setMyHealth(float health);
+
+	int getMyScore() const;
+	float3 getMyColor() const;
+	float getGameTimeRemaining() const;
 	std::vector<ReadySet>* getReadySet();
 };

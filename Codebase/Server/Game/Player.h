@@ -18,7 +18,7 @@ private:
 	std::shared_ptr<sf::TcpSocket> m_socket;
 	int m_clientId;
 	bool m_ready; //Used for ready check in lobby before game start.
-	int m_health = 100;
+	float m_health = 100.0f;
 	int m_score = 0;
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
@@ -45,7 +45,7 @@ public:
 	//Networking
 	sf::Packet recieveMessage();
 
-	void takeDamage(int dmg);
+	void takeDamage(float dmg);
 	void addScore(int score);
 
 	void clear();
@@ -73,7 +73,7 @@ public:
 	float3 getColor() const;
 	double getPing() const;
 
-	int getHealth() const;
+	float getHealth() const;
 	int getScore() const;
 
 	sf::IpAddress getIp() const;

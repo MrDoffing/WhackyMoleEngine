@@ -52,14 +52,14 @@ void PlayerClient::update(double dt)
 	m_pickaxe.setPosition(this->getPosition());
 	m_pickaxe.update(dt);
 
-	if (m_currentHealth != Client::getInstance()->GetMyHealth())
+	if (m_currentHealth != Client::getInstance()->getMyHealth())
 	{
 		if (m_currentHealth < 0.0f)
 		{
 			m_currentHealth = 0.0f;
 			m_alive = false;
 		}
-		m_currentHealth = m_currentHealth != Client::getInstance()->GetMyHealth();
+		m_currentHealth = Client::getInstance()->getMyHealth();
 		sendHealthToHUD();
 	}
 }
@@ -108,11 +108,12 @@ void PlayerClient::respawn(float3 position)
 
 	sendHealthToHUD();
 	sendMineralsToHUD();
+	Client::getInstance()->setMyHealth(m_currentHealth);
 }
 
 void PlayerClient::takeDamage(float damage)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), (int)damage);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
 	m_currentHealth = m_currentHealth - damage;
 
 	sendHealthToHUD();

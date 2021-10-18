@@ -34,7 +34,7 @@ sf::Packet Player::recieveMessage()
 	return packet;
 }
 
-void Player::takeDamage(int dmg)
+void Player::takeDamage(float dmg)
 {
 	m_health -= dmg;
 }
@@ -164,7 +164,7 @@ double Player::getPing() const
 	return m_ping;
 }
 
-int Player::getHealth() const
+float Player::getHealth() const
 {
 	return m_health;
 }
