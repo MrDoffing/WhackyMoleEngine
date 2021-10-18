@@ -95,6 +95,7 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
+	Client::getInstance()->resetReadySet();
 }
 
 void LobbyUIState::pause()
