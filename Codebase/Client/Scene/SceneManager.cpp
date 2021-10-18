@@ -165,12 +165,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	}
 }
 
-void SceneManager::cheeseSlicer()
-{
-	if (IO::keyPressed(DirectX::Keyboard::K))
-		m_scene.m_slicer.m_interValue = 0;
-}
-
 void SceneManager::updateEnemies(double dt)
 {
 	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
@@ -291,7 +285,6 @@ void SceneManager::update(double dt)
 	Physics* physics = Physics::get();
 
 	gameModeUpdate(io, (float)dt);
-	cheeseSlicer();
 
 	m_scene.m_player.update(dt);
 	Profiler::start("Update Enemies");
@@ -340,9 +333,6 @@ void SceneManager::update(double dt)
 		m_scene.m_player.addMinerals(100);
 	}
 
-	m_scene.m_slicer.update(dt);
-	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
-		m_scene.m_slicer.slice(m_scene.m_mc);
 
 	Profiler::start("Update physics");
 	physics->update(dt);
@@ -425,64 +415,12 @@ void SceneManager::update(double dt)
 		}
 	}
 
-	// Temporary stuff for testing. Will remove 
-		// Random visualizer
-	int size = 50;
-	static float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
-	static float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
-	static vec3D<float> vecLow = MineralPlacer::getRandomMap(size, 10, amplitudesLow);
-	static vec3D<float> vecHigh = MineralPlacer::getRandomMap(size, 10, amplitudesHigh);
-	static vec3D<float> vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
-	int nr = 6;
-	static bool checks[3] = { false, false, true };
+	// mineral placment
+	int nrOfMinerals = 500;
 
-	//Another window for graphs
-	if (ImGui::Begin("Random weights"))
-	{
-		ImGui::Text("Low frequences");
-		for (size_t i = 0; i < nr; i++)
-		{
-			ImGui::SetNextItemWidth(150);
+	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 
-			ImGui::SliderFloat(("WeightLow: " + std::to_string(i)).c_str(), &amplitudesLow[i], 0, 1, "%.002f s");
-		}
-		ImGui::Text("High frequences");
-
-		for (size_t i = 0; i < nr; i++)
-		{
-			ImGui::SetNextItemWidth(150);
-
-			ImGui::SliderFloat(("WeightHigh: " + std::to_string(i)).c_str(), &amplitudesHigh[i], 0, 1, "%.002f s");
-		}
-		ImGui::Checkbox("show low freq", &checks[0]);
-		ImGui::Checkbox("show high freq", &checks[1]);
-		ImGui::Checkbox("show spawn", &checks[2]);
-		if (ImGui::Button("Reset seed"))
-		{
-			vecLow = MineralPlacer::getRandomMap(size, 10, amplitudesLow);
-			vecHigh = MineralPlacer::getRandomMap(size, 10, amplitudesHigh);
-			vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
-
-		}
-	}
-	ImGui::End();
-	if (checks[0])
-		MineralPlacer::drawDebug(vecLow, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(1, 0, 0));
-	if (checks[1])
-		MineralPlacer::drawDebug(vecHigh, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(0, 1, 0));
-	if (checks[2])
-		MineralPlacer::drawDebug(vecCombo, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(0, 0, 1));
-	
-	// strukture point vis
-	static bool showStructurePoints = false;
-	if (ImGui::Button("show structurePoints"))
-	{
-		showStructurePoints = !showStructurePoints;
-	}
-	if (showStructurePoints)
-		m_scene.m_mc.drawStructurePoints();
-
-
+	//Don't run marching cubes while trying to connect to the server.
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
@@ -497,6 +435,10 @@ void SceneManager::draw()
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
+	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
+	{
+		m_scene.m_minerals[i].draw();
+	}
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
@@ -519,7 +461,6 @@ void SceneManager::draw()
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 	}
 
-	m_scene.m_slicer.m_object.draw();
 
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
