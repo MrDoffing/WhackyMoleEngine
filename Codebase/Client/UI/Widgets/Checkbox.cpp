@@ -172,6 +172,11 @@ void Checkbox::changeTextColor(Color baseColor)
 	this->m_textColor = baseColor;
 }
 
+void Checkbox::changeCheckedStatus(bool status)
+{
+	this->m_checked = status;
+}
+
 D2D1_RECT_F Checkbox::getPosition() const
 {
 	return m_checkBoxPosition.rect;

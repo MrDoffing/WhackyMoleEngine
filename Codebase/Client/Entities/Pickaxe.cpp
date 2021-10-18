@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Pickaxe.h"
 #include "Graphics.h"
+#include "Client.h"
 
 void Pickaxe::_draw(const float4x4& matrix)
 {
@@ -9,7 +10,7 @@ void Pickaxe::_draw(const float4x4& matrix)
 		this->getPosition(),
 		this->getRotation(),
 		this->getScale(),
-		float3(1.f, 1.f, 1.f));
+		Client::getInstance()->GetMyColor() * 2.0f);
 }
 
 Pickaxe::Pickaxe()

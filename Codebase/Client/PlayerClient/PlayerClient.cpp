@@ -30,8 +30,8 @@ PlayerClient::PlayerClient()
 	m_onGround = false;
 	m_alive = true;
 	m_maxHealth = 100.0f;
-	m_currentHealth = 100.0f;
-	m_minerals = 0;
+	m_currentHealth = m_maxHealth;
+	m_minerals = 0; // For testing purposes
 	m_characterController = nullptr;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
@@ -40,6 +40,11 @@ PlayerClient::PlayerClient()
 
 PlayerClient::~PlayerClient()
 {
+}
+
+void PlayerClient::initialize()
+{
+	m_characterController = Physics::get()->createCharacterController(this, this);
 }
 
 void PlayerClient::update(double dt)
@@ -83,10 +88,11 @@ bool PlayerClient::isAlive()
 	return m_alive;
 }
 
-void PlayerClient::respawn()
+void PlayerClient::respawn(float3 position)
 {
 	m_currentHealth = m_maxHealth;
 	m_minerals = 0;
+	setPosition(position);
 	m_alive = true;
 
 	sendHealthToHUD();
@@ -100,10 +106,6 @@ void PlayerClient::takeDamage(float damage)
 	{
 		m_currentHealth = 0.0f;
 		m_alive = false;
-
-		// For now we respawn the player immediately,
-		// this can be changed later by checking if isAlive() and then respawn.
-		respawn();
 	}
 	sendHealthToHUD();
 }
@@ -147,14 +149,6 @@ void PlayerClient::setId()
 	m_playerId = Client::getInstance()->getId();
 }
 
-void PlayerClient::setCharacterController(physx::PxController* controller)
-{
-	m_characterController = controller;
-	m_characterController->getActor()->setName("Player");
-	m_characterController->getActor()->userData = (void*)m_playerId;
-	
-
-}
 
 void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 {
@@ -182,8 +176,37 @@ void PlayerClient::setPosition(float3 position)
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
 
-physx::PxSweepBuffer PlayerClient::hitscanSphere(physx::PxScene* scene)
+void PlayerClient::onShapeHit(const physx::PxControllerShapeHit& hit)
 {
+}
+
+void PlayerClient::onControllerHit(const physx::PxControllersHit& hit)
+{
+}
+
+void PlayerClient::onObstacleHit(const physx::PxControllerObstacleHit& hit)
+{
+}
+
+physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor)
+{
+	return physx::PxControllerBehaviorFlags();
+}
+
+physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxController& controller)
+{
+	return physx::PxControllerBehaviorFlags();
+}
+
+physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxObstacle& obstacle)
+{
+	return physx::PxControllerBehaviorFlags();
+}
+
+physx::PxSweepBuffer PlayerClient::hitscanSphere()
+{
+	physx::PxScene* scene = Physics::get()->getScene();
+
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	bool hit;
 

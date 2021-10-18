@@ -2,6 +2,7 @@
 #include "EnemyPlayer.h"
 #include "Graphics.h"
 #include "Camera.h"
+#include "Physics.h"
 
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color)
 {
@@ -58,21 +59,24 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		m_color);
 }
 
-void EnemyPlayer::initActor(physx::PxPhysics* physics, physx::PxScene* scene)
+void EnemyPlayer::initActor()
 {
+	Physics* physics = Physics::get();
+	physx::PxPhysics* physicsBase = physics->getPhysicsBase();
+
 	float3 position = this->getPosition();
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	m_actor = physics->createRigidDynamic(physx::PxTransform(pos));
-	//m_actor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true);
-	physx::PxMaterial* tempMat = physics->createMaterial(0.5f, 0.5f, 0.6f);
-	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxCapsuleGeometry(0.1f, 0.15f), *tempMat, false);
+	m_actor = physicsBase->createRigidDynamic(physx::PxTransform(pos));
+	physx::PxShape* sphereCollisionMesh = physics->createCapsule(0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 
 	m_actor->attachShape(*sphereCollisionMesh);
+	sphereCollisionMesh->release();
+
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
 	setActorName();
-	m_actor->userData = (void*)m_id;
-	scene->addActor(*m_actor);
+	m_actor->userData = (void* POINTER_32)m_id;
+	physics->addActor(m_actor);
 	
 }
 

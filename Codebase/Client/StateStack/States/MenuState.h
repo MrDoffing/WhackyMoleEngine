@@ -5,7 +5,7 @@
 class MenuState : public StateItem
 {
 private:
-	StateStack m_stateStack = StateStack("UI");
+	StateStack m_UIstateStack = StateStack("UI");
 
 public:
 	MenuState();

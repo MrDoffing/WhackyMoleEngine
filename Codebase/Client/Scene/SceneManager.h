@@ -19,7 +19,6 @@ private:
 	bool m_synchedCaveCreated = false;
 
 	void gameModeUpdate(IO* io, float dt);
-	void cheeseSlicer();
 
 	void updateEnemies(double dt);
 	void updateBombs(double dt);

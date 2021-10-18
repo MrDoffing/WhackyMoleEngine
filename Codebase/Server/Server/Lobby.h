@@ -1,6 +1,8 @@
 #pragma once
 #include "Game.h"
 #include "Timer.h"
+#include "NetworkUtility.h"
+
 class Lobby
 {
 
@@ -10,6 +12,9 @@ class Lobby
 
 
 private:
+	//Are we in-game or waiting in lobby?
+	bool m_inLobby = true;
+
 	//List of connected clients. List shared with game class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
 
@@ -79,6 +84,7 @@ public:
 	int getID() const;
 	uint32_t getSeed() const;
 	size_t getNrOfPlayers() const;
+	bool inLobby() const;
 
 	//Networking
 	void receiveMessages(); //Handled on server side

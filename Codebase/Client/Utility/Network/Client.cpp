@@ -3,6 +3,7 @@
 #include "ErrorLogger.h"
 #include "Graphics.h"
 #include "Controls.h"
+#include "Events.h"
 
 Client Client::m_this;
 
@@ -19,7 +20,7 @@ Client::Client()
 	m_ticktime = 1.0 / CLIENT_TICK_RATE;
 
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
-	m_playerColor = float3(1, 0, 0);
+	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 }
 
 Client::~Client()
@@ -92,6 +93,14 @@ void Client::handlePackages()
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
+		if (ss.readyData.size() > 0)
+		{
+			m_readySet.clear();
+			for (size_t i = 0; i < ss.readyData.size(); i++)
+			{
+				m_readySet.push_back(ss.readyData.at(i));
+			}
+		}
 
 		//Updating lobbylist or client ID
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
@@ -103,7 +112,7 @@ void Client::handlePackages()
 			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ")
 			{
 				currentPos += 6;
-				lobbyInfo newLobby;
+				LobbyInfo newLobby;
 				newLobby.lobbyID = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
 
 
@@ -136,6 +145,7 @@ void Client::handlePackages()
 				}
 			}
 		}
+		//Join a lobby
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
@@ -400,11 +410,13 @@ bool Client::attemptConnection()
 {
 	m_socket.setBlocking(true);
 	bool connected = false;
+	m_connectingTo = ConnectTo::Server;
 	sf::Socket::Status status = m_socket.connect(SERVER_IP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
 	{
 		connected = true;
+		m_lobbyId = UINT8_MAX;
 		m_chatText.append("Connected to server\n");
 	}
 
@@ -441,7 +453,7 @@ void Client::imguiProperties()
 		{
 			static std::string newName;
 			ImGui::InputText("Name", &newName);
-			static float3 newColor = float3(1.0f, 0.0f, 0.0f);
+			static float3 newColor = m_playerColor;
 			ImGui::ColorEdit3("Color", &newColor.x);
 
 			if (ImGui::Button("Set Name"))
@@ -544,7 +556,6 @@ void Client::clearCSM()
 	m_csm.bombThrown = false;
 	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
-	m_explosionsToSend.clear();
 	m_csm.scoreChange = 0;
 }
 
@@ -741,6 +752,7 @@ void Client::tick()
 
 				clearCSM();
 				m_playerDamage.clear();
+				m_explosionsToSend.clear();
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
@@ -758,9 +770,34 @@ std::vector<Enemy>* Client::getEnemies()
 	return &m_enemies;
 }
 
+std::vector<Client::LobbyInfo>* Client::getLobbies()
+{
+	return &m_lobbys;
+}
+
 uint32_t Client::getSeed() const
 {
 	return m_seed;
+}
+
+uint8_t Client::getLobbyId() const
+{
+	return m_lobbyId;
+}
+
+bool Client::isConnected() const
+{
+	return m_connected;
+}
+
+Client::ConnectTo Client::getConnectTo() const
+{
+	return m_connectingTo;
+}
+
+void Client::setConnectTo(const ConnectTo newConnection)
+{
+	m_connectingTo = newConnection;
 }
 
 std::vector<ExplosionData>* Client::getExplosionPositions()
@@ -783,9 +820,19 @@ int Client::GetMyScore() const
 	return m_playerScore;
 }
 
+float3 Client::GetMyColor() const
+{
+	return m_playerColor;
+}
+
 float Client::GetGameTimeRemaining() const
 {
 	return m_gameTimeRemaining;
+}
+
+std::vector<ReadySet>* Client::getReadySet()
+{
+	return &m_readySet;
 }
 
 int Client::getId() const

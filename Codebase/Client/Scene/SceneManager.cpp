@@ -1,12 +1,16 @@
 #include "pch.h"
 #include "SceneManager.h"
 #include "Graphics.h"
+#include "Profiler.h"
 #include "Controls.h"
 
 #include "Client.h"
+#include "MineralPlacer.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
+	Physics* physics = Physics::get();
+
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -17,9 +21,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
 		float3 playerMovement = float3(
-			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-			float(io->keyDown(DirectX::Keyboard::Space)),
-			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+			float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
+			float(Controls::controlDown(Controls::JUMP)),
+			float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
 		float3 forward = camera.getForward();
 		forward.y = 0;
 		forward.Normalize();
@@ -87,8 +91,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->setColor(m_scene.m_player.getColor());
-			m_scene.m_heldDynamite->setOwner(m_scene.m_player.getId());
+			m_scene.m_heldDynamite->setColor(Client::getInstance()->GetMyColor());
+			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
 		}
 		// Cook dynamite
@@ -103,7 +107,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			m_scene.m_heldDynamite->activatePhysics();
 			m_scene.m_heldDynamite->addForce(forwardVec * 0.2f);
 			m_scene.m_heldDynamite->igniteFuse(3.0);
 			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
@@ -157,12 +161,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	}
 }
 
-void SceneManager::cheeseSlicer()
-{
-	if (IO::keyPressed(DirectX::Keyboard::K))
-		m_scene.m_slicer.m_interValue = 0;
-}
-
 void SceneManager::updateEnemies(double dt)
 {
 	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
@@ -175,7 +173,7 @@ void SceneManager::updateEnemies(double dt)
 		enemyExists = false;
 		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(j).getID() == enemies->at(i).id)
+			if (m_scene.m_enemyDummies.at(j).getId() == enemies->at(i).id)
 			{
 				enemyExists = true;
 
@@ -186,13 +184,32 @@ void SceneManager::updateEnemies(double dt)
 			}
 		}
 
-		if (!enemyExists && enemies->at(i).id != m_scene.m_player.getId())
+		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
-			newEnemy.initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
+			newEnemy.initActor();
 			m_scene.m_enemyDummies.push_back(newEnemy);
 		}
 	}
+
+	for (int i = 0; i < m_scene.m_enemyDummies.size(); i++)
+	{
+		bool exists = false;
+		for (int j = 0; j < enemies->size(); j++)
+		{
+			if (m_scene.m_enemyDummies.at(i).getId() == enemies->at(j).id)
+			{
+				exists = true;
+			}
+		}
+
+		if (!exists)
+		{
+			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
+		}
+	}
+
+
 }
 
 void SceneManager::updateBombs(double dt)
@@ -205,10 +222,8 @@ void SceneManager::updateBombs(double dt)
 		if (bombs->at(bombs->size() - 1).bombId != Client::getInstance()->getId())
 		{
 			std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
-			float3 pos = bombs->at(bombs->size() - 1).positions;
-			pos.y -= 0.1f; //More natural, only for demo so... !REMOVE ME!
-			tempBomb->setPosition(pos);
-			tempBomb->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
+			tempBomb->activatePhysics();
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
@@ -242,11 +257,6 @@ void SceneManager::updateBombs(double dt)
 			expLight.m_expLight.setRadius(5.f);
 			m_scene.m_explodingLights.push_back(expLight);
 
-			// TODO: check if player was within the explosion
-			// TODO: if yes, calculate distance to explosion and add that to player health
-			m_scene.m_player.takeDamage(5.0f);
-			m_scene.m_player.addMinerals(3);
-
 			if ((*it)->getOwner() == Client::getInstance()->getId())
 			{
 				m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
@@ -256,6 +266,17 @@ void SceneManager::updateBombs(double dt)
 				exp.pos = explosion.position;
 				exp.radius = explosion.blastRadius;
 				Client::getInstance()->addExplosion(exp);
+
+
+			}
+
+			// If player is within explosition raditus
+			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
+			if (bombDistance <= explosion.blastRadius)
+			{
+				// Player takes damage based on how close they where to the bomb
+				float damage = explosion.blastRadius - bombDistance;
+				m_scene.m_player.takeDamage(damage * 50.0f);
 			}
 
 			it = m_scene.m_dynamites.erase(it);
@@ -309,27 +330,98 @@ void SceneManager::updateNetworkTerrainDamage()
 	}
 }
 
-void SceneManager::updateShards(double dt)
+void SceneManager::update(double dt)
 {
-	for (size_t i = 0; i < m_scene.m_shards.size(); i++)
+	IO* io = IO::get();
+	Physics* physics = Physics::get();
+
+	gameModeUpdate(io, (float)dt);
+
+	m_scene.m_player.update(dt);
+	Profiler::start("Update Enemies");
+	updateEnemies(dt);
+	Profiler::stop();
+	Profiler::start("Update Bombs");
+	updateBombs(dt);
+	Profiler::stop();
+	Profiler::start("Update Explosions");
+	updateNetworkTerrainDamage();
+	Profiler::stop();
+
+	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
 	{
-		m_scene.m_shards.at(i)->update(dt);
+		int nrOfPlayers = 8;
+		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(*physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
+
+		m_synchedCaveCreated = true;
+	}
+	if (IO::keyPressed(DirectX::Keyboard::T))
+	{
+		int nrOfPlayers = 8;
+		m_scene.m_mc.generateData_testCave(nrOfPlayers);
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(*physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
+	}
+	if (IO::keyPressed(DirectX::Keyboard::Y))
+	{
+		int nrOfPlayers = 8;
+		unsigned int seed = 43110;
+		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
+		if (m_scene.m_EnableTerrainCollision)
+			m_scene.m_mc.runAllMarchingCubes(*physics);
+		else
+			m_scene.m_mc.runAllMarchingCubes();
+	}
+	// For testing/display purposes
+	if (IO::keyPressed(DirectX::Keyboard::M))
+	{
+		m_scene.m_player.addMinerals(100);
 	}
 
-}
 
-void SceneManager::onPickaxeSwing()
-{
+	Profiler::start("Update physics");
+	physics->update(dt);
+	physics->updatePvdInterface();
+	Profiler::stop();
+
+	if (!m_scene.m_player.isAlive()) {
+		// How and where should a player spawn/respawn?
+		m_scene.m_player.respawn(float3(0, 1, 0));
+	}
+
+	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
+	{
+		// If player is within distance of a bank
+		float bankDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), m_scene.m_banks[i].getPosition());
+		if (bankDistance <= m_scene.m_banks[i].getBankRadius())
+		{
+			// And player interacts with bank, store minerals
+			if (Controls::controlPressed(Controls::ControlFunction::INTERACT) && m_scene.m_player.getMinerals() != 0)
+			{
+				m_scene.m_banks[i].storeMinerals(m_scene.m_player.getMinerals());
+				m_scene.m_player.setMinerals(0);
+			}
+		}
+	}
+
+	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))
 	{
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
-		ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
+		//ErrorLogger::log("Start sweeping");
+		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere();
 
 		ExplosionData pickaxeDestruction;
-		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.2f;
-		pickaxeDestruction.radius = 0.5f;
+		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
+		pickaxeDestruction.pos += camera.getUp() * 0.15f;
+		pickaxeDestruction.radius = 0.4f;
 		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 
@@ -340,52 +432,11 @@ void SceneManager::onPickaxeSwing()
 				if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
 				{
 					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-					ErrorLogger::log(stringId + " was hit");
-
-					if (stringId.compare("mineral")== 0) //Hit a mineral, spawn a shard
-					{
-						physx::PxVec3 pos = hitInfo.getAnyHit(i).position;
-						float3 position(pos.x, pos.y, pos.z);
-
-						//Spawn a shard
-						MineralShard* temp = new MineralShard(position);
-						temp->initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
-						m_scene.m_shards.push_back(temp);
-
-
-						physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
-						if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
-						{
-							physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
-
-							//If actor has server Id. 
-							if (staticActor->userData != nullptr)
-							{
-								Mineral* temp = (Mineral*)staticActor->userData;
-
-								for (int j = 0; j < m_scene.m_minerals.size(); j++)
-								{
-									if (temp->getID() == m_scene.m_minerals.at(j)->getID())
-									{
-										m_scene.m_minerals.at(j)->takeDamage(10);
-										if (m_scene.m_minerals.at(j)->getHealth() <= 0)
-										{
-						
-											delete m_scene.m_minerals.at(j);
-											m_scene.m_minerals.erase(m_scene.m_minerals.begin()+j);
-
-											
-										}
-									}
-								}
-
-							}
-						}
-					}
+					//ErrorLogger::log(stringId + " was hit");
 				}
 				else
 				{
-					ErrorLogger::log("Something was hit");
+					//ErrorLogger::log("Something was hit");
 				}
 
 
@@ -398,8 +449,8 @@ void SceneManager::onPickaxeSwing()
 					//If actor has server Id. 
 					if (dynamicActor->userData != nullptr)
 					{
-						int id = (int)dynamicActor->userData;
-						ErrorLogger::log("Id: " + std::to_string(id));
+						int id = (int)(INT64)dynamicActor->userData;
+						//ErrorLogger::log("Id: " + std::to_string(id));
 						Client::getInstance()->dealDamageToPlayer(id, 15);
 
 						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
@@ -409,16 +460,6 @@ void SceneManager::onPickaxeSwing()
 								m_scene.m_enemyDummies.at(j).setHit(true);
 							}
 						}
-
-
-					}
-
-					//If actor is not kinematic, apply some force for visual effect of hit
-					if (dynamicActor->getRigidBodyFlags() != physx::PxRigidBodyFlag::eKINEMATIC)
-					{
-						float force = dynamicActor->getMass() * 1000.f;
-						dynamicActor->addForce(physx::PxVec3(0.f, force, 0.f));
-						 
 					}
 				}
 			}
@@ -426,116 +467,25 @@ void SceneManager::onPickaxeSwing()
 	}
 }
 
-void SceneManager::scanForShards()
-{
-	physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene(), 1.f, 0.f, 0.01f);
-	if (hitInfo.hasAnyHits())// If anything was hit
-	{
-		for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
-		{
-			if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
-			{
-				std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-				
+	// mineral placment
+	int nrOfMinerals = 500;
 
-				if (stringId.compare("shard") == 0) //Hit a shard, pick up
-				{
-					m_scene.m_player.addMinerals(1);
-					physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
-					if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
-					{
-						physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
+	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 
-						//If actor has server Id. 
-						if (dynamicActor->userData != nullptr)
-						{
-							MineralShard* temp = (MineralShard*)dynamicActor->userData;
-							
-							for (int j = 0; j < m_scene.m_shards.size(); j++)
-							{
-								if (temp->getID() == m_scene.m_shards.at(j)->getID())
-								{
-									delete m_scene.m_shards.at(j);
-									m_scene.m_shards.erase(m_scene.m_shards.begin()+j);
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-}
-
-void SceneManager::update(double dt)
-{
-	IO* io = IO::get();
-
-	gameModeUpdate(io, (float)dt);
-	cheeseSlicer();
-
-
-	m_scene.m_player.update(dt);
-	updateEnemies(dt);
-	updateBombs(dt);
-	updateNetworkTerrainDamage();
-	updateShards(dt);
-
-
-	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
-	{
-		int nrOfPlayers = 8;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
-
-		m_synchedCaveCreated = true;
-	}
-	if (IO::keyPressed(DirectX::Keyboard::T))
-	{
-		int nrOfPlayers = 8;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers);
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
-	}
-	if (IO::keyPressed(DirectX::Keyboard::Y))
-	{
-		int nrOfPlayers = 8;
-		unsigned int seed = 43110;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
-	}
-
-	m_scene.m_slicer.update(dt);
-	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
-		m_scene.m_slicer.slice(m_scene.m_mc);
-
-	Profiler::start("Update physics");
-	m_scene.m_physics.update(dt);
-	Profiler::stop();
-
-
-
-	//Swing pixaxe
-	onPickaxeSwing();
-	scanForShards();
-
-	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
+	//Don't run marching cubes while trying to connect to the server.
+	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
+		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 }
 
 void SceneManager::draw()
 {
-	m_scene.m_physics.draw();
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
+	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
+	{
+		m_scene.m_minerals[i].draw();
+	}
 
 
 	if (m_scene.m_heldDynamite != nullptr)
@@ -544,6 +494,12 @@ void SceneManager::draw()
 	{
 		m_scene.m_dynamites[i]->draw();
 	}
+
+	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
+	{
+		m_scene.m_banks[i].draw();
+	}
+
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{
 		m_scene.m_lights[i].draw();
@@ -565,7 +521,6 @@ void SceneManager::draw()
 		m_scene.m_shards.at(i)->draw();
 	}
 
-	m_scene.m_slicer.m_object.draw();
 
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
@@ -577,4 +532,5 @@ void SceneManager::draw()
 
 void SceneManager::load(std::string sceneName)
 {
+
 }

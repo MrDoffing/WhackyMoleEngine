@@ -5,7 +5,7 @@ StateItem* StateStack::CurrentState() const { return m_stack.back().get(); }
 
 void StateStack::notifyStackPush() const
 {
-	std::string msg = "State Stack("+m_title+"): ";
+	std::string msg = "State Stack(" + m_title + "): ";
 	for (size_t i = 0; i < m_stack.size(); i++) {
 		msg += m_stack[i]->getStateAsString();
 		if (i < m_stack.size() - 1)
@@ -28,8 +28,19 @@ void StateStack::notifyStackPop() const
 void StateStack::handleRequest() {
 	if (!isEmpty()) {
 		StateItem* item = CurrentState();
+		std::deque<std::shared_ptr<RequestBase>> requests;
 		std::shared_ptr<RequestBase> request = item->popRequest();
-		handleRequest(request.get());
+		while (request != nullptr)
+		{
+			requests.push_back(request);
+			request = item->popRequest();
+		}
+		size_t nrOfRequests = requests.size();
+		for (size_t i = 0; i < nrOfRequests; i++)
+		{
+			handleRequest(requests.front().get());
+			requests.pop_front();
+		}
 	}
 }
 
