@@ -111,6 +111,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			dynamite->setPosition(dynamitePos);
+			dynamite->setColor(Client::getInstance()->GetMyColor());
+			dynamite->setOwner(Client::getInstance()->getId());
 			dynamite->activatePhysics();
 			dynamite->addForce(forwardVec * 0.2f);
 			dynamite->igniteFuse(3.0);
