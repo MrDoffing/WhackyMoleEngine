@@ -95,6 +95,8 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
+	IO::get()->setMouseModeAbsolute();
+	Client::getInstance()->setNetworkActive(true);
 	Client::getInstance()->resetReadySet();
 }
 

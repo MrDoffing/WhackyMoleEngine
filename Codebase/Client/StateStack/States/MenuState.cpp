@@ -42,6 +42,7 @@ void MenuState::drawUI()
 
 void MenuState::play()
 {
+	IO::get()->setMouseModeAbsolute();
 }
 
 void MenuState::pause()
