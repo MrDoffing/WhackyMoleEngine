@@ -37,7 +37,7 @@ void Scene::removeGameObject(size_t idx)
 	{
 		if (m_gameObjects_classIDReference.size() > cid)
 		{
-			for (int iClassRef = m_gameObjects_classIDReference[cid].size() - 1; iClassRef >= 0; iClassRef--)
+			for (int iClassRef = (int)m_gameObjects_classIDReference[cid].size() - 1; iClassRef >= 0; iClassRef--)
 			{
 				if (obj == m_gameObjects_classIDReference[cid][iClassRef])
 				{
@@ -54,7 +54,7 @@ void Scene::removeGameObject(size_t idx)
 	{
 		if (obj->hasTag((Taggable::Tag)iTag))
 		{
-			for (int iRef = m_gameObjects_tagReference[iTag].size() - 1; iRef >= 0; iRef--)
+			for (int iRef = (int)m_gameObjects_tagReference[iTag].size() - 1; iRef >= 0; iRef--)
 			{
 				if (obj == m_gameObjects_tagReference[iTag][iRef])
 				{
