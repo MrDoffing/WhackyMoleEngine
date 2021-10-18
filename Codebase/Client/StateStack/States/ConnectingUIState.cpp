@@ -43,7 +43,7 @@ void ConnectingUIState::update(double dt)
 		}
 		break;
 	case Client::ConnectTo::Lobby:
-		if (Client::getInstance()->getLobbyId() != UINT8_MAX)
+		if (lobbyID != UINT8_MAX)
 		{
 			pop_one(false);
 			push<LobbyUIState>();

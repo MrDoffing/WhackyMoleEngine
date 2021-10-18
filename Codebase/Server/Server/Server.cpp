@@ -62,7 +62,7 @@ void Server::handlePackage(ClientToServerMessage csm)
 		//"Parse" the string
 		if (tempStr.substr(0, 5) == "/join" && tempStr.size() > 5)
 		{
-			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size()) << std::endl;
+			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size() - 6) << std::endl;
 			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
 			int iLobby = std::stoi(lobbyNrStr);
 
@@ -240,8 +240,8 @@ bool Server::removeClient(int idToRemove)
 			m_clients.at(i)->m_selector.remove(*m_clients.at(i)->cSocket);
 			m_clients.at(i)->m_selector.clear();
 			m_clients.at(i)->cSocket->disconnect();
-			
-			
+
+
 			//std::cout << "Before: " << m_clients.at(i).use_count() << std::endl;
 			m_clients.at(i).reset();
 			//std::cout << "After: " << m_clients.at(i).use_count() << std::endl;
@@ -308,7 +308,7 @@ void Server::run()
 	{
 		if (!m_clients.at(i)->cConnected)
 			removeClient(m_clients.at(i)->clientId);
-		
+
 	}
 
 	imguiProperties();
