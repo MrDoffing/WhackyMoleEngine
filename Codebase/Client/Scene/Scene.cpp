@@ -176,8 +176,8 @@ Scene::Scene()
 
 
 	// Set how many banks we are planning on having here,
-// For example based on amount of players.
-// For now we only create one and place it outside of the terrain for testing reasons
+	// For example based on amount of players.
+	// For now we only create one and place it outside of the terrain for testing reasons
 	m_banks.resize(nrOfPlayers);
 	float tempPosition = 0;
 	for (size_t i = 0; i < m_banks.size(); i++)
@@ -192,6 +192,9 @@ Scene::Scene()
 	}
 
 	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);
+
+	m_hook.load("grapplingHook.fbx");
+	m_hook.setScale(0.03f);
 }
 
 Scene::~Scene()

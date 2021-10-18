@@ -40,7 +40,7 @@ private:
 	void sendHealthToHUD();
 	void sendMineralsToHUD();
 	void _draw(const float4x4& matrix) override;
-public: 
+public:
 	PlayerClient();
 	~PlayerClient();
 
@@ -82,5 +82,5 @@ public:
 
 	physx::PxSweepBuffer hitscanSphere();
 	void startPickaxeAnimation(bool start);
-	
+
 };

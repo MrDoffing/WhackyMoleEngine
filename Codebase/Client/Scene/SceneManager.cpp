@@ -253,7 +253,6 @@ void SceneManager::update(double dt)
 
 	gameModeUpdate(io, (float)dt);
 
-	m_scene.m_player.update(dt);
 	Profiler::start("Update Enemies");
 	updateEnemies(dt);
 	Profiler::stop();
@@ -391,15 +390,8 @@ void SceneManager::update(double dt)
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
-	// Update all gameobjects in scene
-	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
-		m_scene.m_gameObjects[i]->update(dt);
-	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
-}
-	m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
-
-
 	{
+		Camera& camera = Graphics::getInstance()->getActiveCamera();
 		float hookDistance = (m_scene.m_hookDest - m_scene.m_hookStart).Length();
 		float3 ropeStart = float3::Transform(float3(-0.2f, -0.2f, 0.2f), camera.getMatrix());
 
@@ -514,12 +506,15 @@ void SceneManager::update(double dt)
 		ImGui::End();
 
 	}
+
+	// Update all gameobjects in scene
+	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
+		m_scene.m_gameObjects[i]->update(dt);
+	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 }
 
 void SceneManager::draw()
 {
-	m_scene.m_physics.draw();
-
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
@@ -548,6 +543,9 @@ void SceneManager::draw()
 	{
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 	}
+
+	m_scene.m_hook.draw();
+	m_scene.m_rope.draw();
 
 
 	Graphics::getInstance()->debugDraw_model(
