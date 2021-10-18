@@ -177,7 +177,7 @@ void Physics::destroyScene(std::shared_ptr<SceneID> sceneId)
 		ErrorLogger::log("Invalid ID used for destroying scene");
 	else
 	{
-		if (m_controlManagers[id] != nullptr) 
+		if (m_controlManagers[id] != nullptr)
 		{
 			m_controlManagers[id]->release();	// also releases attached controllers.
 			m_controlManagers[id] = nullptr;
@@ -204,7 +204,7 @@ void Physics::destroyScene(std::shared_ptr<SceneID> sceneId)
 
 void Physics::update(double dt)
 {
-	
+
 	double physicsRate = 1.0 / 60.0;
 
 	if (dt > 1.0 / 30.0)
@@ -234,7 +234,7 @@ void Physics::addActor(physx::PxActor* actor)
 {
 	if (m_activeSceneId == -1)
 		ErrorLogger::log("Can't add actor, no scene selected");
-	else 
+	else
 		m_scenes[m_activeSceneId]->addActor(*actor);
 }
 
@@ -242,8 +242,10 @@ void Physics::removeActor(physx::PxActor* actor)
 {
 	if (m_activeSceneId == -1)
 		ErrorLogger::log("Can't remove actor, no scene selected");
-	else
-		m_scenes[m_activeSceneId]->removeActor(*actor);
+	else {
+		if (actor != nullptr)
+			m_scenes[m_activeSceneId]->removeActor(*actor);
+	}
 }
 
 
@@ -340,7 +342,7 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	//Add actor
 
 	physx::PxVec3 pos(position.x, position.y, position.z);
-	
+
 	physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
 	meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
 	//physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);

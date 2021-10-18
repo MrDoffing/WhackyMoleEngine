@@ -16,8 +16,23 @@
 
 class Scene
 {
+private:
+	std::vector<std::shared_ptr<GameObject>> m_tempList; // data not used for anything. This variable is returned when calling getGameObjects() and not finding anything.
+private:
+	/* Removes gameobject at the specified index. Also removes all references. */
+	void removeGameObject(size_t idx);
+
 public:
+	// GameObjects
+	std::vector<std::shared_ptr<GameObject>> m_gameObjects;
+	std::vector<std::vector<std::shared_ptr<GameObject>>> m_gameObjects_classIDReference;
+	std::vector<std::shared_ptr<GameObject>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
+	// MarchingCube
 	MarchingCubeHandler m_mc;
+	// Player
+	PlayerClient m_player;
+
+
 	std::vector<Light> m_lights;
 	DrawableMesh m_obj;
 
@@ -28,10 +43,8 @@ public:
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
-	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 
 	std::vector<Bank> m_banks;
-	PlayerClient m_player;
 	//std::vector<Mineral*> m_minerals;
 	std::vector<MineralShard*> m_shards;
 	std::vector<EnemyPlayer> m_enemyDummies;
@@ -44,13 +57,60 @@ public:
 	std::vector<ExplodingLight> m_explodingLights;
 
 public:
+
+	/* Add gameobject to scene list. Links gameobject to scene. */
+	void addGameObject(std::shared_ptr<GameObject> obj);
+	template<typename TYPE>
+	/* Creates gameobject and adds it to scene list and links object to scene. Returns gameobject reference. */
+	std::shared_ptr<TYPE> createGameObject();
+
+	/* Find (linear search) and return gameobject with specified instance id */
+	std::shared_ptr<GameObject> getGameObject(InstanceID id);
+	/* Fetch all gameobjects in the scene */
+	const std::vector<std::shared_ptr<GameObject>>* getGameObjects();
+	/* Fetch gameobjects with a specific tag in the scene */
+	const std::vector<std::shared_ptr<GameObject>>* getGameObjects(Taggable::Tag tag);
+	/* Fetch gameobjects with a specific class in the scene */
+	template<typename TYPE>
+	const std::vector<std::shared_ptr<TYPE>>* getGameObjects();
+
+	/* Removes gameobject from scene. Important to call method as it deletes references as well. */
+	bool removeGameObject(std::shared_ptr<GameObject> obj);
+
+	/* Removes gameobjects marked for deletion */
+	void cleanGameObjectList();
+
 	/* Restarts game scene back to original state */
 	void reset();
 
 	void init();
 
+
 	Scene();
 	~Scene();
 
-	
+
 };
+
+template<typename TYPE>
+inline std::shared_ptr<TYPE> Scene::createGameObject()
+{
+	std::shared_ptr<TYPE> gobj = std::make_shared<TYPE>();
+	addGameObject(gobj);
+	return gobj;
+}
+
+template<typename TYPE>
+inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
+{
+	int cid = Identifier::GetClassID<TYPE>();
+	if (cid == -1) {
+		ErrorLogger::logWarning("(Scene::getGameObjects) Failed fetching gameobject list of specific type! Has Invalid ClassID!");
+		return (std::vector<std::shared_ptr<TYPE>>*)&m_tempList;
+	}
+	if (cid >= m_gameObjects_classIDReference.size()) {
+		return (std::vector<std::shared_ptr<TYPE>>*)&m_tempList;
+	}
+
+	return (std::vector<std::shared_ptr<TYPE>>*)&m_gameObjects_classIDReference[cid]; // succesful fetch
+}

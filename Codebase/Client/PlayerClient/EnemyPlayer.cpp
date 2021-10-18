@@ -4,7 +4,7 @@
 #include "Camera.h"
 #include "Physics.h"
 
-EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color)
+EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color) : GameObject(Identifier::GetClassID<EnemyPlayer>())
 {
 	m_modelName = "Player.fbx";
 	m_serverId = id;
@@ -16,7 +16,7 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 }
 
-EnemyPlayer::EnemyPlayer()
+EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
 {
 	m_modelName = "Player.fbx";
 	m_color = float3(1.f, 1.f, 1.f);

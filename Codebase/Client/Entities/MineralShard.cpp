@@ -79,3 +79,8 @@ void MineralShard::setColor(float3 color)
 {
 	m_color = color;
 }
+
+MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>())
+{
+	Taggable::attachTag(Tag::Tag_Pushable);
+}

@@ -32,11 +32,11 @@ private:
 	float m_blastForce;
 
 	//Network ID of client throwing the bomb
-	int m_owner;
+	int m_owner = 0;
 
 	//-------- PhysX stuff --------//
 	bool m_physicsActive;
-	physx::PxRigidDynamic* m_actor;
+	physx::PxRigidDynamic* m_actor = nullptr;
 	//-----------------------------//
 
 	void _draw(const float4x4& matrix) override;

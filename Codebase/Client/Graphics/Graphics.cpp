@@ -328,6 +328,7 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase
 		{
 			instances[i]->m_bound = false;
 			instances.erase(instances.begin() + i);
+			i--;
 		}
 	}
 }
@@ -339,6 +340,7 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& ins
 		{
 			instances[i]->m_bound = false;
 			instances.erase(instances.begin() + i);
+			i--;
 		}
 	}
 }
