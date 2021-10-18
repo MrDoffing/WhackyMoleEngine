@@ -49,10 +49,10 @@ Client* Client::getInstance()
 
 void Client::handlePackages()
 {
-	size_t nrOfPackets = receivedPackets.size(); //Number of packets received since last update
+	size_t nrOfPackets = m_receivedPackets.size(); //Number of packets received since last update
 	for (size_t foo = 0; foo < nrOfPackets; foo++)
 	{
-		sf::Packet incomingPacket = receivedPackets.front();
+		sf::Packet incomingPacket = m_receivedPackets.front();
 
 		SnapShot ss;
 		incomingPacket >> ss;
@@ -62,7 +62,7 @@ void Client::handlePackages()
 			sendCommand("/retPing");
 		}
 
-		gameTimeLimit = ss.gameTimeLimit;
+		m_gameTimeLimit = ss.gameTimeLimit;
 
 		if (ss.explosionData.size() > 0)
 		{
@@ -176,7 +176,7 @@ void Client::handlePackages()
 			m_gameOver = true;
 		}
 
-		receivedPackets.pop_front();
+		m_receivedPackets.pop_front();
 	}
 }
 
@@ -189,7 +189,7 @@ void Client::receivePackage()
 
 		if (status == sf::Socket::Done)
 		{
-			receivedPackets.push_back(packet);
+			m_receivedPackets.push_back(packet);
 		}
 
 		handleStatus(status);
@@ -207,7 +207,7 @@ void Client::receivePackageForMultithreaded()
 
 			if (status == sf::Socket::Done)
 			{
-				receivedPackets.push_back(packet);
+				m_receivedPackets.push_back(packet);
 			}
 			handleStatus(status);
 		}
@@ -523,7 +523,7 @@ void Client::imguiProperties()
 	if (ImGui::Begin("Game Time"))
 	{
 		if (!m_gameOver)
-			ImGui::Text("Time: %f", gameTimeLimit);
+			ImGui::Text("Time: %f", m_gameTimeLimit);
 		else
 			ImGui::Text("GAME OVER");
 	}
@@ -845,6 +845,11 @@ float Client::GetGameTimeRemaining() const
 	return m_gameTimeRemaining;
 }
 
+bool Client::getGameOver() const
+{
+	return m_gameOver;
+}
+
 std::vector<ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
@@ -862,6 +867,14 @@ void Client::addBomb(BombMovement bomb)
 	m_csm.bm.directions = bomb.directions;
 	m_csm.bm.positions = bomb.positions;
 	m_csm.bm.color = m_playerColor * 2.0f;
+}
+
+void Client::resetReadySet()
+{
+	for (size_t i = 0; i < m_readySet.size(); i++)
+	{
+		m_readySet.at(i).readyState = false;
+	}
 }
 
 std::string Client::getName() const

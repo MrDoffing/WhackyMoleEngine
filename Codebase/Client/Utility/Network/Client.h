@@ -55,7 +55,7 @@ private:
 	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
-	std::deque<sf::Packet> receivedPackets;
+	std::deque<sf::Packet> m_receivedPackets;
 
 	//chat window text
 	std::string m_chatText;
@@ -111,7 +111,7 @@ private:
 	double m_ticktime;
 
 	//Time Limit for current active game session
-	float gameTimeLimit = -1.0f;
+	float m_gameTimeLimit = -1.0f;
 
 	ClientToServerMessage m_csm;
 
@@ -156,6 +156,9 @@ public:
 	//Add a bomb that will be sent to the server in the next Tick
 	void addBomb(BombMovement bomb);
 
+	//Reset ready statuses
+	void resetReadySet();
+
 	//Gets
 	std::vector<Enemy>* getEnemies();
 	std::vector<LobbyInfo>* getLobbies();
@@ -173,5 +176,6 @@ public:
 	int GetMyScore() const;
 	float3 GetMyColor() const;
 	float GetGameTimeRemaining() const;
+	bool getGameOver() const;
 	std::vector<ReadySet>* getReadySet();
 };

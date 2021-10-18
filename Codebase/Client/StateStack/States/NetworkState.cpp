@@ -114,6 +114,11 @@ void NetworkState::update(double dt)
 		Client::getInstance()->setNetworkActive(false);
 		pop_one(false);
 	}
+	if (Client::getInstance()->getGameOver())
+	{
+		pop_one(false);
+		Client::getInstance()->resetReadySet();
+	}
 }
 
 void NetworkState::draw()
