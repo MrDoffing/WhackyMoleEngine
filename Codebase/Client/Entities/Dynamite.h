@@ -32,7 +32,7 @@ private:
 	float m_blastForce;
 
 	//Network ID of client throwing the bomb
-	int m_owner;
+	int m_owner = 0;
 
 	//-------- PhysX stuff --------//
 	bool m_physicsActive;
