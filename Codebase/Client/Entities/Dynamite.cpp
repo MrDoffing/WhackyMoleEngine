@@ -21,14 +21,38 @@ void Dynamite::explode()
 	m_detonationCountDown = 0.0;
 	m_haveExploded = true;
 
-	// TODO: check if player was within the explosion
-	// TODO: if yes, calculate distance to explosion and add that to player health
-	Scene* scene = SceneItem::getScene();
-	scene->m_player.takeDamage(5.0f);
-	scene->m_player.addMinerals(3);
-
-	scene->m_mc.damageSphere(getPosition(), m_blastRadius, 180);
 	markForDeletion(); // delete object
+
+	Scene* scene = SceneItem::getScene();
+
+	float3 explosionPosition = getPosition();
+
+	Scene::ExplodingLight expLight;
+	expLight.m_expLight.setDiffuseColor(getColor() * 2.0f);
+	expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+	expLight.m_expLight.setPosition(explosionPosition);
+	expLight.m_expLight.setRadius(5.f);
+	scene->m_explodingLights.push_back(expLight);
+
+	if (getOwner() == Client::getInstance()->getId())
+	{
+		scene->m_mc.damageSphere(explosionPosition, m_blastRadius, 180);
+
+		//Send the explosion to the server
+		ExplosionData exp;
+		exp.pos = explosionPosition;
+		exp.radius = m_blastRadius;
+		Client::getInstance()->addExplosion(exp);
+	}
+
+	// If player is within explosition raditus
+	float bombDistance = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+	if (bombDistance <= m_blastRadius)
+	{
+		// Player takes damage based on how close they where to the bomb
+		float damage = m_blastRadius - bombDistance;
+		scene->m_player.takeDamage(damage * 50.0f);
+	}
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();

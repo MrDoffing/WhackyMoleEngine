@@ -36,7 +36,7 @@ private:
 
 	//-------- PhysX stuff --------//
 	bool m_physicsActive;
-	physx::PxRigidDynamic* m_actor;
+	physx::PxRigidDynamic* m_actor = nullptr;
 	//-----------------------------//
 
 	void _draw(const float4x4& matrix) override;

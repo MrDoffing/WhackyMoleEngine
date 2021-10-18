@@ -116,7 +116,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			dynamite->igniteFuse(3.0);
 
 			// clear held dynamite
-			m_scene.m_heldDynamite = nullptr;
+			m_scene.m_heldDynamite.reset();
 
 			BombMovement bomb;
 			bomb.positions = dynamitePos;
@@ -231,15 +231,13 @@ void SceneManager::updateBombs(double dt)
 	{
 		if (bombs->at(bombs->size() - 1).bombId != Client::getInstance()->getId())
 		{
-			std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
+			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
 			tempBomb->activatePhysics();
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
 			tempBomb->igniteFuse(3.0f);
-
-			m_scene.m_dynamites.push_back(tempBomb);
 		}
 
 		bombs->pop_back();
@@ -251,59 +249,6 @@ void SceneManager::updateBombs(double dt)
 			bombs->clear();
 			break;
 		}
-	}
-
-	Explosion explosion;
-	auto it = m_scene.m_dynamites.begin();
-	while (it != m_scene.m_dynamites.end())
-	{
-		(*it)->update(dt);
-		if ((*it)->haveExploded(explosion))
-		{
-			Scene::ExplodingLight expLight;
-			expLight.m_expLight.setDiffuseColor((*it)->getColor() * 2.0f);
-			expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
-			expLight.m_expLight.setPosition(explosion.position);
-			expLight.m_expLight.setRadius(5.f);
-			m_scene.m_explodingLights.push_back(expLight);
-
-			if ((*it)->getOwner() == Client::getInstance()->getId())
-			{
-				m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
-
-				//Send the explosion to the server
-				ExplosionData exp;
-				exp.pos = explosion.position;
-				exp.radius = explosion.blastRadius;
-				Client::getInstance()->addExplosion(exp);
-
-
-			}
-
-			// If player is within explosition raditus
-			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
-			if (bombDistance <= explosion.blastRadius)
-			{
-				// Player takes damage based on how close they where to the bomb
-				float damage = explosion.blastRadius - bombDistance;
-				m_scene.m_player.takeDamage(damage * 50.0f);
-			}
-
-			it = m_scene.m_dynamites.erase(it);
-
-			float3 explosionDir;
-			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++)
-			{
-				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
-				if (explosionDir.Length() <= explosion.blastRadius)
-				{
-					explosionDir.Normalize();
-					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
-				}
-			}
-		}
-		else
-			++it;
 	}
 
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
@@ -540,6 +485,11 @@ void SceneManager::update(double dt)
 
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
+
+	// Update all gameobjects in scene
+	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
+		m_scene.m_gameObjects[i]->update(dt);
+	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 }
 
 void SceneManager::draw()
