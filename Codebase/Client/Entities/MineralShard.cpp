@@ -2,18 +2,20 @@
 #include "MineralShard.h"
 #include "Graphics.h"
 
-MineralShard::MineralShard()
+MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>())
 {
 	m_modelName = "Sphere.fbx";
 	m_color = float3(1.f, 1.f, 1.f);
+	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
-MineralShard::MineralShard(float3 pos)
+MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<MineralShard>())
 {
 	m_modelName = "Cube.fbx";
 	this->setPosition(pos);
 	this->setScale(float3(0.05f, 0.05f, 0.05f));
 	m_color = float3(0.f, 0.f, 1.f);
+	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
 MineralShard::~MineralShard()
@@ -80,7 +82,3 @@ void MineralShard::setColor(float3 color)
 	m_color = color;
 }
 
-MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>())
-{
-	Taggable::attachTag(Tag::Tag_Pushable);
-}

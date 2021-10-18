@@ -3,7 +3,7 @@
 #include "Graphics.h"
 #include "Physics.h"
 
-Mineral::Mineral()
+Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>())
 {
 	m_health = 30;
 	m_modelName = "Crystal1.fbx";
