@@ -7,7 +7,10 @@
 #include "Dynamite.h"
 #include "Light.h"
 #include "PlayerClient.h"
+#include "Bank.h"
 #include "Physics.h"
+#include "EnemyPlayer.h"
+#include "Client.h"
 
 class Scene
 {
@@ -22,8 +25,16 @@ public:
 	std::shared_ptr<Dynamite> m_heldDynamite;
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 
-
+	std::vector<Bank> m_banks;
 	PlayerClient m_player;
+	std::vector<EnemyPlayer> m_enemyDummies;
+
+	struct ExplodingLight
+	{
+		Light m_expLight;
+		double m_expTimer = 0.1;
+	};
+	std::vector<ExplodingLight> m_explodingLights;
 
 public:
 	/* Restarts game scene back to original state */

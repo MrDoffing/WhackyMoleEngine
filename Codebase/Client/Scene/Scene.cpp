@@ -19,12 +19,12 @@ Scene::Scene()
 
 	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));	// Adding the ground
 
-	m_physics.addDynamicActor(float3(-1.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(-5.0f, 20.0f, 0.0f));
 	m_physics.addDynamicActor(float3(0.0f, 10.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.01f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, 1.0f));
-	m_physics.addDynamicActor(float3(1.0f, 20.0f, 0.0f));
-	m_physics.addDynamicActor(float3(0.0f, 20.0f, -1.0f));
+	m_physics.addDynamicActor(float3(0.5f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, 5.0f));
+	m_physics.addDynamicActor(float3(5.0f, 20.0f, 0.0f));
+	m_physics.addDynamicActor(float3(0.0f, 20.0f, -5.0f));
 
 	m_obj.move(float3(-1, 0, 1));
 	m_obj.setScale(2.f);
@@ -41,9 +41,13 @@ Scene::Scene()
 	std::vector<float3> data = mesh->getVertexPositions();
 	m_physics.generateTriangleMeshCollider(data, m_obj.getPosition(), m_obj.getScale());
 
+	//Temp enemey
+	//EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
+	//temp.initActor(m_physics.getPhysics(), m_physics.getScene());
+	//m_enemyDummies.push_back(temp);
 
 	int size = 130;
-	float scale = 20.f;
+	float scale = 20.f; 
 	int nrOfPlayers = 8;
 	unsigned int seed = rand();
 
@@ -64,6 +68,23 @@ Scene::Scene()
 		color.Normalize();
 		m_lights[i].setDiffuseColor(color);
 		m_lights[i].setSpecularColor(color * 0.5f);
+	}
+
+	
+	// Set how many banks we are planning on having here,
+// For example based on amount of players.
+// For now we only create one and place it outside of the terrain for testing reasons
+	m_banks.resize(nrOfPlayers);
+	float tempPosition = 0;
+	for (size_t i = 0; i < m_banks.size(); i++)
+	{
+		// TODO: fetch a position from the marching cube algorithm
+		// TODO: verify if the position is already taken by a player or another bank
+		tempPosition -= 1;
+		m_banks[i].setPosition(float3(0, 0, tempPosition));
+		m_banks[i].setScale(1.0f);
+		m_banks[i].load("Bank.fbx");
+		m_physics.generateTriangleMeshCollider(m_banks[i].getMesh()->getVertexPositions(), m_banks[i].getPosition(), m_banks[i].getScale());
 	}
 
 	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);
