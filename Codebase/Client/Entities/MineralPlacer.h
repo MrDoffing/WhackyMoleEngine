@@ -23,3 +23,4 @@ public:
 	// Warning: clears outObjects
 	static void placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects);	
 };
+

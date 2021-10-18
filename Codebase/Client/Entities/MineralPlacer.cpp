@@ -362,5 +362,3 @@ void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObje
 	//	outObjects[i].rotateZ(0.05f);
 	//}
 }
-
-

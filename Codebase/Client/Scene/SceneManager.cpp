@@ -465,6 +465,7 @@ void SceneManager::update(double dt)
 
 	// mineral placment
 	int nrOfMinerals = 500;
+
 	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 
 	if (!(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()))
