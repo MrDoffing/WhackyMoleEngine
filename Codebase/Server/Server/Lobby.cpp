@@ -178,6 +178,8 @@ void Lobby::sendSnapShot()
 			{
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
 			}
+			m_inLobby = true;
+
 		}
 		if (m_inLobby)
 		{
@@ -262,6 +264,7 @@ void Lobby::attemptStartGame()
 	{
 		//Start the match
 		m_inLobby = false;
+		m_game->startGame();
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			m_lobbyPlayers->at(i)->setReadyStatus(false);

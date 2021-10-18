@@ -175,6 +175,7 @@ void Client::handlePackages()
 		{
 			m_gameOver = true;
 			resetReadySet();
+			m_inMatch = false;
 		}
 
 		m_receivedPackets.pop_front();
