@@ -3,6 +3,7 @@
 #include "PlayerClient.h"
 #include "Graphics.h"
 #include "Controls.h"
+#include "Scene.h"
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
@@ -52,7 +53,7 @@ void PlayerClient::update(double dt)
 {
 	m_pickaxe.setPosition(this->getPosition());
 	m_pickaxe.update(dt);
-	//onPickaxeSwing();
+	onPickaxeSwing();
 }
 
 std::string PlayerClient::getName()
@@ -249,68 +250,68 @@ void PlayerClient::startPickaxeAnimation(bool start)
 	m_pickaxe.startAnimation(start);
 }
 
-//void PlayerClient::onPickaxeSwing()
-//{
-//	//Swing pixaxe
-//	if (Controls::controlPressed(Controls::DIG))
-//	{
-//		Scene* scene = SceneItem::getScene();
-//		startPickaxeAnimation(true);
-//		destroyTerrain();
-//
-//		//ErrorLogger::log("Start sweeping");
-//		physx::PxSweepBuffer hitInfo = hitscanSphere();
-//		if (hitInfo.hasAnyHits())// If anything was hit
-//		{
-//			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
-//			{
-//				if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
-//				{
-//					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-//					ErrorLogger::log(stringId + " was hit");
-//				}
-//				else
-//				{
-//					ErrorLogger::log("Something was hit");
-//				}
-//
-//
-//				//Get the player id, set in userData in actor, also cast to dynamic actor
-//				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
-//				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
-//				{
-//					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
-//
-//					//If actor has server Id. 
-//					if (dynamicActor->userData != nullptr)
-//					{
-//						int id = (int)(INT64)dynamicActor->userData;
-//						//ErrorLogger::log("Id: " + std::to_string(id));
-//						Client::getInstance()->dealDamageToPlayer(id, 15);
-//
-//						for (int j = 0; j < scene->m_enemyDummies.size(); j++)
-//						{
-//							if (id == scene->m_enemyDummies.at(j).getServerId())
-//							{
-//								scene->m_enemyDummies.at(j).setHit(true);
-//							}
-//						}
-//					}
-//				}
-//			}
-//		}
-//	}
-//}
-//
-//void PlayerClient::destroyTerrain()
-//{
-//	Camera& camera = Graphics::getInstance()->getCamera(0);
-//	ExplosionData pickaxeDestruction;
-//	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
-//	pickaxeDestruction.pos += camera.getUp() * 0.15f;
-//	pickaxeDestruction.radius = 0.4f;
-//
-//	Scene* scene = SceneItem::getScene();
-//	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
-//	Client::getInstance()->addExplosion(pickaxeDestruction);
-//}
+void PlayerClient::onPickaxeSwing()
+{
+	//Swing pixaxe
+	if (Controls::controlPressed(Controls::DIG))
+	{
+		Scene* scene = SceneItem::getScene();
+		startPickaxeAnimation(true);
+		destroyTerrain();
+
+		//ErrorLogger::log("Start sweeping");
+		physx::PxSweepBuffer hitInfo = hitscanSphere();
+		if (hitInfo.hasAnyHits())// If anything was hit
+		{
+			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+			{
+				if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
+				{
+					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+					ErrorLogger::log(stringId + " was hit");
+				}
+				else
+				{
+					ErrorLogger::log("Something was hit");
+				}
+
+
+				//Get the player id, set in userData in actor, also cast to dynamic actor
+				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
+				{
+					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
+
+					//If actor has server Id. 
+					if (dynamicActor->userData != nullptr)
+					{
+						int id = (int)(INT64)dynamicActor->userData;
+						//ErrorLogger::log("Id: " + std::to_string(id));
+						Client::getInstance()->dealDamageToPlayer(id, 15);
+
+						for (int j = 0; j < scene->m_enemyDummies.size(); j++)
+						{
+							if (id == scene->m_enemyDummies.at(j).getServerId())
+							{
+								scene->m_enemyDummies.at(j).setHit(true);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+void PlayerClient::destroyTerrain()
+{
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	ExplosionData pickaxeDestruction;
+	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
+	pickaxeDestruction.pos += camera.getUp() * 0.15f;
+	pickaxeDestruction.radius = 0.4f;
+
+	Scene* scene = SceneItem::getScene();
+	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+	Client::getInstance()->addExplosion(pickaxeDestruction);
+}
