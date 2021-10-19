@@ -21,7 +21,6 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Bank.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.h" />
@@ -94,7 +93,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Events.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\GameplayEvents.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\InputEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\TypedEvent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\UIEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\WindowEvents.h" />
@@ -148,7 +146,6 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Bank.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.cpp" />

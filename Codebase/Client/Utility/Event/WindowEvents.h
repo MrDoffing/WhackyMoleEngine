@@ -14,10 +14,22 @@ struct DelegateResolutionEvent : TypedEvent<DelegateResolutionEvent>
 };
 
 // Events for the various window formats
-struct WinModeWindowedEvent : TypedEvent<WinModeWindowedEvent> {};
+struct WinModeWindowedEvent : TypedEvent<WinModeWindowedEvent> 
+{
 
-struct WinModeBorderlessEvent : TypedEvent<WinModeBorderlessEvent> {};
+};
 
-struct WinModeFullscreenEvent : TypedEvent<WinModeFullscreenEvent> {};
+struct WinModeBorderlessEvent : TypedEvent<WinModeBorderlessEvent> 
+{
 
-struct WinActivateAppEvent : TypedEvent<WinActivateAppEvent> {};
+};
+
+struct WinModeFullscreenEvent : TypedEvent<WinModeFullscreenEvent> 
+{
+
+};
+
+struct WinActivateAppEvent : TypedEvent<WinActivateAppEvent> 
+{
+
+};
