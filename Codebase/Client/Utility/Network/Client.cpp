@@ -108,7 +108,8 @@ void Client::handlePackages()
 			}
 			if (allReady)
 			{
-				m_inMatch = true;
+				//Start countdown
+				m_countDownStarted = true;
 			}
 		}
 
@@ -881,6 +882,24 @@ void Client::resetReadySet()
 	for (size_t i = 0; i < m_readySet.size(); i++)
 	{
 		m_readySet.at(i).readyState = false;
+	}
+}
+
+void Client::updateCountDown(double dt)
+{
+	if (m_countDownStarted)
+	{
+		m_matchStartTimer -= dt;
+		if (m_matchStartTimer <= 0.0)
+		{
+			//Start the match
+			m_inMatch = true;
+		}
+	}
+	else
+	{
+		//Reset timer
+		m_matchStartTimer = 3.0;
 	}
 }
 

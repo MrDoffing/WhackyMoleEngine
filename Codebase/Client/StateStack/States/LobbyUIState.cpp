@@ -71,6 +71,8 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->sendCommand("/unready");
 		}
 	}
+
+	Client::getInstance()->updateCountDown(dt);
 }
 
 void LobbyUIState::draw()

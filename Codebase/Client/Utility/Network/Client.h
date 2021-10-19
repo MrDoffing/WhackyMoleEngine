@@ -46,9 +46,11 @@ private:
 
 	double m_pingTime = 0.0;
 	double m_bombTimer = 0.0;
+	double m_matchStartTimer = 0.0;
 
 	bool m_gameOver = false;
 	bool m_inMatch = false;
+	bool m_countDownStarted = false;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
@@ -158,6 +160,9 @@ public:
 
 	//Reset ready statuses
 	void resetReadySet();
+
+	//Counting down to start the match
+	void updateCountDown(double);
 
 	//Gets
 	std::vector<Enemy>* getEnemies();
