@@ -113,6 +113,15 @@ void Lobby::handlePackages()
 				std::cout << "Unready Request from " << csm.clientId << std::endl;
 				getPlayer(csm.clientId)->setReadyStatus(false);
 			}
+			else if (tempStr.substr(0, 6) == "/leave")
+			{
+				//Set ready
+				std::cout << "Request to leave from " << csm.clientId << std::endl;
+				if (!removePlayer(csm.clientId))
+				{
+					std::cout << "Error removing " << csm.clientId << " from lobby " << m_id << std::endl;
+				}
+			}
 		}
 
 		if (m_csms.size() > 0)
