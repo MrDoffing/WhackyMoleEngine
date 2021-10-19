@@ -116,7 +116,12 @@ void Lobby::handlePackages()
 		}
 
 		if (m_csms.size() > 0)
+		{
+			m_receiverMutex.lock();
 			m_csms.pop_front();
+			m_receiverMutex.unlock();
+		}
+			
 	}
 }
 
