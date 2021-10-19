@@ -479,6 +479,11 @@ const std::vector<CaveCarver::StructurePoint>& MarchingCubeHandler::getStructure
 	return m_structurePoints;
 }
 
+const std::vector<float3>& MarchingCubeHandler::getPlayerSpawnPositions() const
+{
+	return m_playerSpawnPositions;
+}
+
 void MarchingCubeHandler::drawStructurePoints()
 {
 	for (auto point : m_structurePoints)
@@ -632,6 +637,7 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
 		float3 pos = playerSpawns[i] * getScale() + getPosition();
+		m_playerSpawnPositions.push_back(pos);
 		float3 dir = float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f));
 		str = ls.runSentence("K", 2);
 		cc.createStructurePoints(str, pos, dir);

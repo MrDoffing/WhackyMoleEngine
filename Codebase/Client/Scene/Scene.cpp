@@ -130,11 +130,6 @@ Scene::Scene()
 	m_ground->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
 	physics->addActor(m_ground);
 
-	m_player.initialize();
-	m_player.setPosition(float3(0, 1, -1));
-	m_player.setScale(0.25f);
-	m_player.load("sphere.fbx");
-
 	//Temp enemey
 	//EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
 	//temp.initActor(m_physics.getPhysics(), m_physics.getScene());
@@ -151,6 +146,12 @@ Scene::Scene()
 
 	if (m_EnableTerrainCollision)
 		m_mc.setTriangleMeshes(*physics); // Does work now, but tanks performance
+
+	// Create player and set position at spawn
+	m_player.initialize();
+	m_player.setPosition(m_mc.getPlayerSpawnPositions().at(0));
+	m_player.setScale(0.25f);
+	m_player.load("sphere.fbx");
 
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
@@ -171,7 +172,7 @@ Scene::Scene()
 		// TODO: fetch a position from the marching cube algorithm
 		// TODO: verify if the position is already taken by a player or another bank
 		tempPosition -= 1;
-		addGameObject(std::make_shared<DepositStation>(float3(0, 0, tempPosition)));
+		addGameObject(std::make_shared<DepositStation>(m_mc.getPlayerSpawnPositions().at(i)));
 	}
 
 	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);
