@@ -92,7 +92,8 @@ std::shared_ptr<GameObject> Scene::getGameObject(InstanceID id)
 	return std::shared_ptr<GameObject>();
 }
 
-const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects() {
+const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects() 
+{
 	return &m_gameObjects;
 }
 

@@ -3,6 +3,10 @@
 #include "Client.h"
 #include "Pickaxe.h"
 #include "Physics.h"
+#include "SceneItem.h"
+#include "Scene.h"
+
+
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
