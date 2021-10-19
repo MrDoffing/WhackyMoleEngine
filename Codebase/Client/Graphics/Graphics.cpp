@@ -686,7 +686,10 @@ void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceVi
 void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
 {
 	if (srv.Get() == nullptr)
+	{
+		ErrorLogger::log("srv was empty");
 		return; // empty view
+	}
 
 	// Bind Back buffer (exclude depth buffer)
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), NULL);
@@ -775,6 +778,12 @@ void Graphics::createShaders()
 	};
 	m_shaderCollection[PipelineStateIdentifier::State_PasteSRV].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", inputLayout_pasteSRV,
+		2);
+
+
+	// SSAO
+	m_shaderCollection[PipelineStateIdentifier::State_SSAO].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ssao.hlsl", inputLayout_pasteSRV,
 		2);
 }
 
@@ -1145,6 +1154,11 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	Profiler::stop();
 
+	/* --- SSAO STEP --- */
+	Profiler::start("SSAO step");
+	drawDeferredSSAO();
+	Profiler::stop();
+
 	// Render
 	if (m_renderingOverview != -1)
 		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]); // render one of the deferred views
@@ -1206,7 +1220,7 @@ void Graphics::createResources()
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
 	// SSAO
-	m_ssao.createConstantBuffer();
+	m_ssao.init();
 	// setup camera
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 	{
@@ -1274,9 +1288,9 @@ void Graphics::drawDeferredStepTwo()
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
 	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_ambient.bindPS(2); // ambient
-	m_ssao.bind(3);
 	// Draw
 	m_deviceContext->Draw(6, 0);
 
@@ -1307,6 +1321,50 @@ void Graphics::drawDeferredStepTwo()
 		}
 		m_lights[i]->m_draw = false; // reset
 	}
+}
+
+void Graphics::drawDeferredSSAO()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shaderCollection[PipelineStateIdentifier::State_SSAO].bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews-1] = { nullptr };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews-1; i++)
+		srvs[i] = m_deferredSRVs[i].Get();
+	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews-1, srvs);
+
+	// Bind other shader resource views
+	ID3D11ShaderResourceView* srvs_ssao[1] = { m_ssao.getTexture() };
+	m_deviceContext->PSSetShaderResources(6, 1, srvs_ssao);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_ambient.bindPS(2); // ambient
+	m_ssao.bind(3);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
 }
 
 void Graphics::createDepthStencilStates()
@@ -1385,7 +1443,7 @@ void Graphics::createTextFactory()
 std::string Graphics::toString(DeferredResource dr)
 {
 	static std::string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","WorldPosition","Refraction"
+		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO"
 	};
 	return strs[(int)dr];
 }
