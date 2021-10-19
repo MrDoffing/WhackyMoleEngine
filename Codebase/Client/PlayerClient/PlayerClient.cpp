@@ -31,7 +31,7 @@ PlayerClient::PlayerClient()
 	m_alive = true;
 	m_maxHealth = 100.0f;
 	m_currentHealth = m_maxHealth;
-	m_minerals = 0; // For testing purposes
+	m_minerals = 0;
 	m_characterController = nullptr;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());

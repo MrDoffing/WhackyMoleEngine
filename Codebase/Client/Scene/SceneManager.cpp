@@ -342,8 +342,9 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	if (!m_scene.m_player.isAlive()) {
-		// How and where should a player spawn/respawn?
-		m_scene.m_player.respawn(float3(0, 1, 0));
+		// Currently player respawns at a random cave position
+		float3 randomPosition = m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos;
+		m_scene.m_player.respawn(randomPosition);
 	}
 
 	//Swing pixaxe
