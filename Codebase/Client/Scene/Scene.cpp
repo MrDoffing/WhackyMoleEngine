@@ -165,13 +165,10 @@ Scene::Scene()
 		m_lights[i].setSpecularColor(color * 0.5f);
 	}
 
+
 	// Create and place the deposit stations
-	float tempPosition = 0;
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
-		// TODO: fetch a position from the marching cube algorithm
-		// TODO: verify if the position is already taken by a player or another bank
-		tempPosition -= 1;
 		addGameObject(std::make_shared<DepositStation>(m_mc.getPlayerSpawnPositions().at(i)));
 	}
 
