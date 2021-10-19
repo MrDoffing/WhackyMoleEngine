@@ -9,7 +9,6 @@ private:
 	bool m_pushedBeforeUpdate = false;
 
 	/* returns active state */
-	//StateItem* CurrentState() const;
 	void notifyStackPush() const;
 	void notifyStackPop() const;
 
