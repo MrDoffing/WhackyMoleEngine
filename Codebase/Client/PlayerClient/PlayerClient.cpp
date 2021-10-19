@@ -279,21 +279,21 @@ void PlayerClient::onPickaxeSwing()
 				{
 					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
 
-					//If actor has server Id. 
-					if (dynamicActor->userData != nullptr)
-					{
-						int id = (int)(INT64)dynamicActor->userData;
-						//ErrorLogger::log("Id: " + std::to_string(id));
-						Client::getInstance()->dealDamageToPlayer(id, 15);
+					////If actor has server Id. 
+					//if (dynamicActor->userData != nullptr)
+					//{
+					//	int id = (int)(INT64)dynamicActor->userData;
+					//	//ErrorLogger::log("Id: " + std::to_string(id));
+					//	Client::getInstance()->dealDamageToPlayer(id, 15);
 
-						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
-						{
-							if (id == m_scene.m_enemyDummies.at(j).getServerId())
-							{
-								m_scene.m_enemyDummies.at(j).setHit(true);
-							}
-						}
-					}
+					//	for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+					//	{
+					//		if (id == m_scene.m_enemyDummies.at(j).getServerId())
+					//		{
+					//			m_scene.m_enemyDummies.at(j).setHit(true);
+					//		}
+					//	}
+					//}
 				}
 			}
 		}
@@ -309,6 +309,6 @@ void PlayerClient::destroyTerrain()
 	pickaxeDestruction.radius = 0.4f;
 
 	Scene* scene = SceneItem::getScene();
-	m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 	Client::getInstance()->addExplosion(pickaxeDestruction);
 }
