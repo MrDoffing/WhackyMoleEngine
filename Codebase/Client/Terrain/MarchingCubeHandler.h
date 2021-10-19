@@ -37,8 +37,8 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
-	// Structure points used in carving algorithm
-	std::vector<CaveCarver::StructurePoint> m_structurePoints;
+	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
+	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
 private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
@@ -87,6 +87,8 @@ public:
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp);
 
 	const std::vector<CaveCarver::StructurePoint>& getStructurePoints() const;
+	const std::vector<float3>& getPlayerSpawnPositions() const;
+
 	void drawStructurePoints();
 
 	// Generates data. 
