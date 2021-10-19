@@ -1,6 +1,7 @@
 #pragma once
 #include "DrawableMesh.h"
 #include "PvdConnector.h"
+#include "PlayerClient.h"
 
 class SceneID
 {

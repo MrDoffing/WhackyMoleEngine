@@ -43,7 +43,8 @@ void Checkbox::createCheckObject()
 	{
 		ErrorLogger::logError("(Checkbox::createCheckObject) Failed using the 2Dfactory to create a pathGeometry!\n", check);
 	}
-	else {
+	else
+	{
 		HRESULT check = m_checkGeometry->Open(&m_sink);
 		if (FAILED(check))
 		{
@@ -52,26 +53,26 @@ void Checkbox::createCheckObject()
 		else
 		{
 			m_sink->SetFillMode(D2D1_FILL_MODE_WINDING);
-			
+
 			// Start with the most top right point
 			m_sink->BeginFigure(D2D1::Point2F(m_checkBoxPosition.rect.right + (m_checkBoxWidth * 0.45f), m_checkBoxPosition.rect.top + (m_checkBoxHeight * 0.05f)), D2D1_FIGURE_BEGIN_FILLED);
 
-			D2D1_POINT_2F points[] = 
+			D2D1_POINT_2F points[] =
 			{
 				// Add the point furthest to the top
-			   D2D1::Point2F(m_checkBoxPosition.rect.right + (m_checkBoxWidth * 0.35f), m_checkBoxPosition.rect.top - (m_checkBoxHeight * 0.05f)),
+				D2D1::Point2F(m_checkBoxPosition.rect.right + (m_checkBoxWidth * 0.35f), m_checkBoxPosition.rect.top - (m_checkBoxHeight * 0.05f)),
 
 				// Add middle top
-			   D2D1::Point2F(m_checkBoxPosition.rect.right - (m_checkBoxWidth * 0.7f), m_checkBoxPosition.rect.top + (m_checkBoxHeight * 0.7f)),
+				D2D1::Point2F(m_checkBoxPosition.rect.right - (m_checkBoxWidth * 0.7f), m_checkBoxPosition.rect.top + (m_checkBoxHeight * 0.7f)),
 
-			   // Add second left top
-			   D2D1::Point2F(m_checkBoxPosition.rect.left - (m_checkBoxWidth * 0.2f), m_checkBoxPosition.rect.bottom - (m_checkBoxHeight * 0.6f)),
+				// Add second left top
+				D2D1::Point2F(m_checkBoxPosition.rect.left - (m_checkBoxWidth * 0.2f), m_checkBoxPosition.rect.bottom - (m_checkBoxHeight * 0.6f)),
 
-			   // Add furthest left
-			   D2D1::Point2F(m_checkBoxPosition.rect.left - (m_checkBoxWidth * 0.3f), m_checkBoxPosition.rect.bottom - (m_checkBoxHeight * 0.5f)),
+				// Add furthest left
+				D2D1::Point2F(m_checkBoxPosition.rect.left - (m_checkBoxWidth * 0.3f), m_checkBoxPosition.rect.bottom - (m_checkBoxHeight * 0.5f)),
 
-			   //Add bottom
-			   D2D1::Point2F(m_checkBoxPosition.rect.right - (m_checkBoxWidth * 0.7f), m_checkBoxPosition.rect.bottom),
+				//Add bottom
+				D2D1::Point2F(m_checkBoxPosition.rect.right - (m_checkBoxWidth * 0.7f), m_checkBoxPosition.rect.bottom),
 			};
 			m_sink->AddLines(points, ARRAYSIZE(points));
 
@@ -107,7 +108,7 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 		);
 	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
-	if (this->setGradientProperties()) 
+	if (this->setGradientProperties())
 	{
 		this->createGradientBrush();
 	}
@@ -137,7 +138,7 @@ bool Checkbox::checkMouseClick()
 // Returns true if checkbox was checked
 bool Checkbox::checkIfMouseChecked()
 {
-	if (checkMouseClick() && !this->m_checked && !this->m_eventHappened) 
+	if (checkMouseClick() && !this->m_checked && !this->m_eventHappened)
 	{
 		this->m_checked = true;
 		this->m_eventHappened = true;
@@ -150,7 +151,7 @@ bool Checkbox::checkIfMouseChecked()
 // Returns true if checkbox was unchecked
 bool Checkbox::checkIfMouseUnchecked()
 {
-	if (checkMouseClick() && this->m_checked && !this->m_eventHappened) 
+	if (checkMouseClick() && this->m_checked && !this->m_eventHappened)
 	{
 		this->m_checked = false;
 		this->m_eventHappened = true;
@@ -225,7 +226,7 @@ void Checkbox::render()
 		this->updateBrush(m_checkBoxColor->getClickColor().m_color, m_checkBoxColor->getClickColor().m_opacity);
 	}
 	// Otherwise base color
-	else 
+	else
 	{
 		this->updateBrush(m_checkBoxColor->getBaseColor().m_color, m_checkBoxColor->getBaseColor().m_opacity);
 	}
@@ -233,7 +234,7 @@ void Checkbox::render()
 	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(m_checkBoxPosition, m_brush.Get(), 2.0f);
 
 	// Draw checkmark
-	if (m_checked) 
+	if (m_checked)
 	{
 		Graphics::getInstance()->get2DRenderTarget()->FillGeometry(m_checkGeometry.Get(), m_gradientBrush.Get());
 	}

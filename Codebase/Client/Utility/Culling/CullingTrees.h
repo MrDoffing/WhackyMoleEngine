@@ -1,7 +1,7 @@
 #pragma once
 #include "ErrorLogger.h"
 
-class FrustumPlanes 
+class FrustumPlanes
 {
 private:
 	static const int PlaneCount = 6; // frustum contains 6 planes
@@ -19,12 +19,12 @@ public:
 	FrustumPlanes();
 };
 
-/* 
-Container for template data. 
-Holds bounding box corresponding to element. 
+/*
+Container for template data.
+Holds bounding box corresponding to element.
 Used by BaseNode.
 */
-template <typename ElementPart> struct ElementBB 
+template <typename ElementPart> struct ElementBB
 {
 	bool m_fetched = false;
 	DirectX::BoundingBox m_boundingBox = DirectX::BoundingBox(float3(0.f), float3(0.f));
@@ -37,11 +37,11 @@ template <typename ElementPart> struct ElementBB
 	ElementBB() {}
 };
 
-/* 
+/*
 Base class for a node in a culling tree.
 Is an abstract class, use QuadNode or OctNode that defines the specific behavior.
 */
-template <typename Element> class BaseNode 
+template <typename Element> class BaseNode
 {
 protected:
 	size_t m_layerMax = 0; // 
@@ -95,14 +95,14 @@ public:
 	virtual ~BaseNode();
 };
 
-/* 
+/*
 A type of BaseNode.
 Defines a quadtree node.
 */
-template <typename Element> class QuadNode : public BaseNode<Element> 
+template <typename Element> class QuadNode : public BaseNode<Element>
 {
 private:
-	void _split() override 
+	void _split() override
 	{
 		float3 center = BaseNode<Element>::m_boundingBox.Center;
 		float3 halfExtents = BaseNode<Element>::m_boundingBox.Extents;
@@ -111,7 +111,7 @@ private:
 		size_t layer = BaseNode<Element>::m_layer + 1;
 		size_t cap = ceil((float)BaseNode<Element>::m_elements.capacity() / 4);
 
-		static const float3 edges[4] = 
+		static const float3 edges[4] =
 		{
 			float3(-1, 0, -1),
 			float3(1, 0, -1),
@@ -119,7 +119,7 @@ private:
 			float3(1, 0, 1),
 		};
 		BaseNode<Element>::m_branches.resize(4);
-		for (size_t i = 0; i < BaseNode<Element>::m_branches.size(); i++) 
+		for (size_t i = 0; i < BaseNode<Element>::m_branches.size(); i++)
 		{
 			DirectX::BoundingBox bb(center + halfExtents * edges[i], halfExtents);
 			BaseNode<Element>::m_branches[i] = std::make_shared<QuadNode>();
@@ -132,19 +132,19 @@ public:
 	QuadNode() : BaseNode<Element>() {}
 };
 
-/* 
+/*
 A type of BaseNode.
 Defines a octree node.
 */
-template <typename Element> class OctNode : public BaseNode<Element> 
+template <typename Element> class OctNode : public BaseNode<Element>
 {
 private:
-	void _split() override 
+	void _split() override
 	{
 		float3 center = BaseNode<Element>::m_boundingBox.Center;
 		float3 halfExtents = float3(BaseNode<Element>::m_boundingBox.Extents) / 2.0f;
 		size_t cap = (size_t)ceil((float)BaseNode<Element>::m_elements.capacity() / 8);
-		static const float3 edges[8] = 
+		static const float3 edges[8] =
 		{
 			float3(-1, -1, -1),
 			float3(-1, 1, -1),
@@ -156,7 +156,7 @@ private:
 			float3(1, 1, 1),
 		};
 		BaseNode<Element>::m_branches.resize(8);
-		for (size_t i = 0; i < BaseNode<Element>::m_branches.size(); i++) 
+		for (size_t i = 0; i < BaseNode<Element>::m_branches.size(); i++)
 		{
 			DirectX::BoundingBox bb(center + halfExtents * edges[i], halfExtents);
 			BaseNode<Element>::m_branches[i] = std::make_shared<OctNode>();
@@ -169,11 +169,11 @@ public:
 	OctNode() : BaseNode<Element>() {}
 };
 
-/* 
+/*
 Base class for a tree.
 Is abstract, use Quadtree or Octree to instantiate.
 */
-template <typename Element, typename Node> class CullingTree 
+template <typename Element, typename Node> class CullingTree
 {
 protected:
 	Node m_node;
@@ -187,24 +187,24 @@ public:
 	Node& getBaseNode();
 	size_t size() const;
 
-	/* 
-	Appends element to list if inside tree structure. 
+	/*
+	Appends element to list if inside tree structure.
 	May force expand tree structure if added element is outside tree.
-	Returns true if added to list, false otherwise. 
+	Returns true if added to list, false otherwise.
 	*/
 	bool add(const DirectX::BoundingBox& bb, const Element& element, bool forceExpand = true);
 	/* Removes an element equivalent to the input parameter */
 	bool remove(const Element& element);
 	/* Remove specific index from list and tree */
 	void remove(size_t idx);
-	/* 
-	Removes specific element and adds it again with a updated bounding box. 
-	May force expand tree structure if updated element is outside tree structure 
+	/*
+	Removes specific element and adds it again with a updated bounding box.
+	May force expand tree structure if updated element is outside tree structure
 	*/
 	bool updateElement(size_t idx, const DirectX::BoundingBox& bb, bool forceExpand);
 
-	/* 
-	Changes size of the tree structure. 
+	/*
+	Changes size of the tree structure.
 	Removes and adds all elements in the tree structure.
 	*/
 	void changeBoundingBox(const DirectX::BoundingBox& bb);
@@ -234,7 +234,7 @@ public:
 Quadtree structure.
 Each node splits into 4 sub-nodes on the X and Z axis.
 */
-template <typename Element> class Quadtree : public CullingTree<Element, QuadNode<Element>> 
+template <typename Element> class Quadtree : public CullingTree<Element, QuadNode<Element>>
 {
 public:
 	Quadtree() : CullingTree<Element, QuadNode<Element>>() {}
@@ -244,7 +244,7 @@ public:
 Octree structure.
 Each node splits into 8 sub-nodes on all axises.
 */
-template <typename Element> class Octree : public CullingTree<Element, OctNode<Element>> 
+template <typename Element> class Octree : public CullingTree<Element, OctNode<Element>>
 {
 public:
 	Octree() : CullingTree<Element, OctNode<Element>>() {}
@@ -256,7 +256,7 @@ inline bool BaseNode<Element>::manageCullIntersection(
 {
 	bool append = false;
 	bool cullDeeper = false;
-	switch (intersectionState) 
+	switch (intersectionState)
 	{
 	case DirectX::ContainmentType::CONTAINS:
 		append = true;
@@ -270,12 +270,12 @@ inline bool BaseNode<Element>::manageCullIntersection(
 	case DirectX::ContainmentType::DISJOINT:
 		break;
 	}
-	if (append) 
+	if (append)
 	{
 		// add all elements to the list
-		for (size_t i = 0; i < m_elements.size(); i++) 
+		for (size_t i = 0; i < m_elements.size(); i++)
 		{
-			if (!m_elements[i]->m_fetched) 
+			if (!m_elements[i]->m_fetched)
 			{
 				m_elements[i]->m_fetched = true;
 				elements.push_back(&m_elements[i]->m_element);
@@ -285,22 +285,22 @@ inline bool BaseNode<Element>::manageCullIntersection(
 	return cullDeeper;
 }
 
-template <typename Element> inline bool BaseNode<Element>::isExpanded() const 
+template <typename Element> inline bool BaseNode<Element>::isExpanded() const
 {
 	return m_branches.size() > 0;
 }
 
-template <typename Element> inline size_t BaseNode<Element>::getElementCount() const 
+template <typename Element> inline size_t BaseNode<Element>::getElementCount() const
 {
 	return m_elements.size();
 }
 
-template <typename Element> inline size_t BaseNode<Element>::getLayerMax() const 
+template <typename Element> inline size_t BaseNode<Element>::getLayerMax() const
 {
 	return m_layerMax;
 }
 
-template <typename Element> inline size_t BaseNode<Element>::getLayerIndex() const 
+template <typename Element> inline size_t BaseNode<Element>::getLayerIndex() const
 {
 	return m_layer;
 }
@@ -310,20 +310,20 @@ template <typename Element> inline size_t BaseNode<Element>::getCapacity() const
 	return m_capacity;
 }
 
-template <typename Element> inline DirectX::BoundingBox BaseNode<Element>::getBoundingBox() const 
+template <typename Element> inline DirectX::BoundingBox BaseNode<Element>::getBoundingBox() const
 {
 	return m_boundingBox;
 }
 
-template <typename Element> inline void BaseNode<Element>::split() 
+template <typename Element> inline void BaseNode<Element>::split()
 {
-	if (!isExpanded()) 
+	if (!isExpanded())
 	{
 		m_branches.clear();
 		_split();
 
 		// add existing elements to children
-		for (size_t i = 0; i < m_branches.size(); i++) 
+		for (size_t i = 0; i < m_branches.size(); i++)
 		{
 			for (size_t j = 0; j < m_elements.size(); j++)
 				m_branches[i]->add(m_elements[j]);
@@ -332,9 +332,9 @@ template <typename Element> inline void BaseNode<Element>::split()
 }
 
 template <typename Element>
-inline bool BaseNode<Element>::add(const std::shared_ptr<ElementBB<Element>>& elementBB) 
+inline bool BaseNode<Element>::add(const std::shared_ptr<ElementBB<Element>>& elementBB)
 {
-	if (m_boundingBox.Contains(elementBB->m_boundingBox) != DirectX::ContainmentType::DISJOINT) 
+	if (m_boundingBox.Contains(elementBB->m_boundingBox) != DirectX::ContainmentType::DISJOINT)
 	{
 		// split if to big
 		if (!isExpanded() && m_layer < m_layerMax && m_elements.size() >= m_capacity)
@@ -350,11 +350,12 @@ inline bool BaseNode<Element>::add(const std::shared_ptr<ElementBB<Element>>& el
 }
 
 template <typename Element>
-inline bool BaseNode<Element>::remove(const std::shared_ptr<ElementBB<Element>>& elementBB) 
+inline bool BaseNode<Element>::remove(const std::shared_ptr<ElementBB<Element>>& elementBB)
 {
-	for (size_t i = 0; i < m_elements.size(); i++) 
+	for (size_t i = 0; i < m_elements.size(); i++)
 	{
-		if (m_elements[i] == elementBB) {
+		if (m_elements[i] == elementBB)
+		{
 			// remove
 			m_elements.erase(m_elements.begin() + i);
 			// remove from children
@@ -368,11 +369,11 @@ inline bool BaseNode<Element>::remove(const std::shared_ptr<ElementBB<Element>>&
 
 template <typename Element>
 inline size_t BaseNode<Element>::cullElements(
-	const DirectX::BoundingFrustum& frustum, std::vector<Element*>& elements) 
+	const DirectX::BoundingFrustum& frustum, std::vector<Element*>& elements)
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = frustum.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements)) 
+	if (manageCullIntersection(cType, elements))
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
@@ -383,11 +384,11 @@ inline size_t BaseNode<Element>::cullElements(
 
 template <typename Element>
 inline size_t BaseNode<Element>::cullElements(
-	const FrustumPlanes& frustum, std::vector<Element*>& elements) 
+	const FrustumPlanes& frustum, std::vector<Element*>& elements)
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = frustum.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements)) 
+	if (manageCullIntersection(cType, elements))
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
@@ -401,7 +402,7 @@ inline size_t BaseNode<Element>::cullElements(const DirectX::BoundingBox& bb, st
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = bb.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements)) 
+	if (manageCullIntersection(cType, elements))
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
@@ -412,11 +413,11 @@ inline size_t BaseNode<Element>::cullElements(const DirectX::BoundingBox& bb, st
 
 template <typename Element>
 inline size_t BaseNode<Element>::cullElements(
-	const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& elements) 
+	const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& elements)
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = obb.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements)) 
+	if (manageCullIntersection(cType, elements))
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
@@ -433,7 +434,7 @@ inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direc
 	DirectX::ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, distance)
 		? DirectX::ContainmentType::INTERSECTS
 		: DirectX::ContainmentType::DISJOINT;
-	if (manageCullIntersection(cType, elements)) 
+	if (manageCullIntersection(cType, elements))
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
@@ -453,7 +454,7 @@ inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direc
 		? DirectX::ContainmentType::INTERSECTS
 		: DirectX::ContainmentType::DISJOINT;
 
-	if (manageCullIntersection(cType, elements)) 
+	if (manageCullIntersection(cType, elements))
 	{
 		// cull deeper
 		for (size_t i = 0; i < m_branches.size(); i++)
@@ -462,14 +463,14 @@ inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direc
 	return count;
 }
 
-template <typename Element> inline void BaseNode<Element>::reset() 
+template <typename Element> inline void BaseNode<Element>::reset()
 {
 	m_branches.clear();
 	m_elements.clear();
 }
 
 template <typename Element>
-inline void BaseNode<Element>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t nodeCapacity, size_t reserve) 
+inline void BaseNode<Element>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t nodeCapacity, size_t reserve)
 {
 	reset();
 	m_boundingBox = bb;
@@ -480,7 +481,8 @@ inline void BaseNode<Element>::initilize(DirectX::BoundingBox bb, size_t layerMa
 }
 
 template<typename Element>
-inline std::vector<std::shared_ptr<BaseNode<Element>>>& BaseNode<Element>::getBranches() {
+inline std::vector<std::shared_ptr<BaseNode<Element>>>& BaseNode<Element>::getBranches()
+{
 	return m_branches;
 }
 
@@ -498,7 +500,7 @@ template <typename Element> inline BaseNode<Element>::~BaseNode() {}
 template <typename Element> inline BaseNode<Element>::BaseNode() {}
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::resetFetchState() 
+inline void CullingTree<Element, Node>::resetFetchState()
 {
 	for (size_t i = 0; i < m_treeElements.size(); i++)
 		m_treeElements[i]->m_fetched = false;
@@ -510,10 +512,10 @@ template <typename Element, typename Node> inline size_t CullingTree<Element, No
 }
 
 template <typename Element, typename Node>
-inline bool CullingTree<Element, Node>::add(const DirectX::BoundingBox& bb, const Element& element, bool forceExpand) 
+inline bool CullingTree<Element, Node>::add(const DirectX::BoundingBox& bb, const Element& element, bool forceExpand)
 {
 	// expand bounding box if desired and necessary
-	if (forceExpand) 
+	if (forceExpand)
 	{
 		DirectX::BoundingBox fullBB = m_node.getBoundingBox();
 		DirectX::ContainmentType cType = fullBB.Contains(bb);
@@ -535,11 +537,11 @@ inline bool CullingTree<Element, Node>::add(const DirectX::BoundingBox& bb, cons
 }
 
 template <typename Element, typename Node>
-inline bool CullingTree<Element, Node>::remove(const Element& element) 
+inline bool CullingTree<Element, Node>::remove(const Element& element)
 {
-	for (size_t i = 0; i < m_treeElements.size(); i++) 
+	for (size_t i = 0; i < m_treeElements.size(); i++)
 	{
-		if (m_treeElements[i]->m_element == element) 
+		if (m_treeElements[i]->m_element == element)
 		{
 			remove(i);
 			return true;
@@ -549,27 +551,27 @@ inline bool CullingTree<Element, Node>::remove(const Element& element)
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::remove(size_t idx) 
+inline void CullingTree<Element, Node>::remove(size_t idx)
 {
 	m_node.remove(m_treeElements[idx]);			// remove from children
 	m_treeElements.erase(m_treeElements.begin() + idx); // remove
 }
 
 template <typename Element, typename Node>
-inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX::BoundingBox& bb, bool forceExpand) 
+inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX::BoundingBox& bb, bool forceExpand)
 {
 	DirectX::BoundingBox elementBB = m_treeElements[idx]->m_boundingBox;
 	bool equal = (float3(elementBB.Center) == bb.Center && float3(elementBB.Extents) == bb.Extents);
-	if (!equal) 
+	if (!equal)
 	{
 		m_treeElements[idx]->m_boundingBox = bb; // overwrite bounding box
 
 		// expand bounding box if desired and necessary
-		if (forceExpand) 
+		if (forceExpand)
 		{
 			DirectX::BoundingBox fullBB = m_node.getBoundingBox();
 			DirectX::ContainmentType cType = fullBB.Contains(bb);
-			if (cType != DirectX::ContainmentType::CONTAINS) 
+			if (cType != DirectX::ContainmentType::CONTAINS)
 			{
 				// expand tree area
 				DirectX::BoundingBox expandedBB;
@@ -588,18 +590,18 @@ inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX:
 		return anyHit;
 	}
 	else
-	return true; // no update required
+		return true; // no update required
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::changeBoundingBox(const DirectX::BoundingBox& bb) 
+inline void CullingTree<Element, Node>::changeBoundingBox(const DirectX::BoundingBox& bb)
 {
 	m_node.initilize(bb, m_node.getLayerMax(), m_node.getLayerIndex(), m_node.getCapacity(), m_treeElements.size());
 
-	for (size_t i = 0; i < m_treeElements.size(); i++) 
+	for (size_t i = 0; i < m_treeElements.size(); i++)
 	{
 		bool inserted = m_node.add(m_treeElements[i]);
-		if (!inserted) 
+		if (!inserted)
 		{
 			m_treeElements.erase(m_treeElements.begin() + i);
 			i--;
@@ -619,7 +621,7 @@ inline size_t CullingTree<Element, Node>::cullElements(const DirectX::BoundingFr
 
 template <typename Element, typename Node>
 inline size_t CullingTree<Element, Node>::cullElements(
-	const FrustumPlanes& frustum, std::vector<Element*>& list) 
+	const FrustumPlanes& frustum, std::vector<Element*>& list)
 {
 	list.clear();
 	list.reserve(m_treeElements.size());
@@ -661,7 +663,7 @@ inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 
 }
 
 template <typename Element, typename Node>
-inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list) 
+inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list)
 {
 	if (ray_direction.LengthSquared() == 0 || ray_distance == 0)
 		return 0; // Invalid ray
@@ -673,7 +675,7 @@ inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve) 
+inline void CullingTree<Element, Node>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve)
 {
 	clear();
 	m_treeElements.reserve(reserve);
@@ -681,33 +683,33 @@ inline void CullingTree<Element, Node>::initilize(DirectX::BoundingBox bb, size_
 }
 
 template <typename Element, typename Node>
-inline Element& CullingTree<Element, Node>::operator[](const size_t& index) 
+inline Element& CullingTree<Element, Node>::operator[](const size_t& index)
 {
 	return m_treeElements[index]->m_element;
 }
 
-template <typename Element, typename Node> inline void CullingTree<Element, Node>::reset() 
+template <typename Element, typename Node> inline void CullingTree<Element, Node>::reset()
 {
 	m_treeElements.clear();
 	m_node.initilize(m_node.getBoundingBox(), m_node.getLayerMax(), m_node.getLayerIndex(),
 		m_node.getCapacity(), 0);
 }
 
-template <typename Element, typename Node> inline void CullingTree<Element, Node>::clear() 
+template <typename Element, typename Node> inline void CullingTree<Element, Node>::clear()
 {
 	m_treeElements.clear();
 	m_node = Node();
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::reserve(size_t size) 
+inline void CullingTree<Element, Node>::reserve(size_t size)
 {
 	m_treeElements.reserve(size);
 }
 
 template <typename Element, typename Node>
 inline CullingTree<Element, Node>::CullingTree(
-	DirectX::BoundingBox bb, size_t layerMax, size_t splitThreshold) 
+	DirectX::BoundingBox bb, size_t layerMax, size_t splitThreshold)
 {
 	initilize(bb, layerMax, splitThreshold);
 }
@@ -715,7 +717,7 @@ inline CullingTree<Element, Node>::CullingTree(
 template <typename Element, typename Node> inline CullingTree<Element, Node>::~CullingTree() {}
 
 template <typename Element, typename Node>
-Node& CullingTree<Element, Node>::getBaseNode() 
+Node& CullingTree<Element, Node>::getBaseNode()
 {
 	return m_node;
 }

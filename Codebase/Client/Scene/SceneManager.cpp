@@ -14,75 +14,40 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
-		// Movement
-		float3 movement = float3(
-			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
-			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-		float3 playerMovement = float3(
-			float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
-			float(Controls::controlDown(Controls::JUMP)),
-			float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
-		float3 forward = camera.getForward();
-		forward.y = 0;
-		forward.Normalize();
-		float3 right = camera.getRight();
-		const float playerMovementSpeed = 3.f;
-
-		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
-			right * playerMovement.x * playerMovementSpeed;
-
-
-		static bool cameraMode = true;
 		if (IO::keyPressed(DirectX::Keyboard::G))
-			cameraMode = !cameraMode;
+			m_cameraMode = !m_cameraMode;
 
-		if (cameraMode)
+		if (m_cameraMode == 1)
 		{
-			// for jumping
-			static float verticalVector = 0;
-			if (playerMovement.y && m_scene.m_player.isOnGround())
-			{
-				verticalVector = 4.f;
-			}
-			else if (m_scene.m_player.isOnGround())
-			{
-				verticalVector = 0.f;
-			}
-			else
-			{
-				float gravity = 9.82f;
-				verticalVector -= gravity * (float)dt;
-			}
-			displacement.y = verticalVector;
+			float3 forward = camera.getForward();
+			forward.y = 0;
+			forward.Normalize();
+			float3 right = camera.getRight();
 
-			// all movement
-			m_scene.m_player.move(displacement * (float)dt, (float)dt);
-			camera.setPosition(m_scene.m_player.getPosition());
-		}
-		else
-		{
+			// Movement
+			float3 movement = float3(
+				float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+
 			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 
+			// Rotation (delta time should not be applied here)
+			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+			float3 rotation = camera.getRotation();
+			rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
+			rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
+			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+			camera.setRotation(rotation);
+
 			//Player movment - Player model moves after camera atm
-			float3 camPos = camera.getPosition();
-			m_scene.m_player.setPosition(float3(camPos));
+			m_scene.m_player.setPosition(camera.getPosition());
 		}
-
-
-
-		// Rotation (delta time should not be applied here)
-		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-		float3 rotation = camera.getRotation();
-		rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
-		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
-		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-		camera.setRotation(rotation);
-		//Rotate player with the camera
-		//m_scene.m_player.setRotation(rotation);
+		else
+			m_scene.m_player.update(dt);
 
 
 		// Create dynamite
@@ -288,7 +253,6 @@ void SceneManager::update(double dt)
 
 	gameModeUpdate(io, (float)dt);
 
-	m_scene.m_player.update(dt);
 	Profiler::start("Update Enemies");
 	updateEnemies(dt);
 	Profiler::stop();
@@ -442,7 +406,6 @@ void SceneManager::draw()
 	{
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 	}
-
 
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
