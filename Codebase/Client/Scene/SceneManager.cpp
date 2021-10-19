@@ -361,12 +361,14 @@ void SceneManager::update(double dt)
 		}
 	}
 
-	
-
-
-	// mineral placment
-	int nrOfMinerals = 500;
-	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
+	//Sorry Linus i broke Imgue mineral placment
+	//// mineral placment 
+	//int nrOfMinerals = 500;
+	//for (int i = 0; i < nrOfMinerals; i++)
+	//{
+	//	m_scene.m_minerals.push_back(m_scene.createGameObject<Mineral>());
+	//}
+	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 
 	//Don't run marching cubes while trying to connect to the server.
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
@@ -383,11 +385,6 @@ void SceneManager::draw()
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
-	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
-	{
-		m_scene.m_minerals[i].draw();
-	}
-
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
@@ -409,10 +406,7 @@ void SceneManager::draw()
 	{
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 	}
-	//for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
-	//{
-	//	m_scene.m_minerals.at(i)->draw();
-	//}
+
 	//for (size_t i = 0; i < m_scene.m_shards.size(); i++)
 	//{
 	//	m_scene.m_shards.at(i)->draw();

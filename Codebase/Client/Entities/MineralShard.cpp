@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MineralShard.h"
 #include "Graphics.h"
+#include "Physics.h"
 
 MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>())
 {
@@ -20,10 +21,7 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 
 MineralShard::~MineralShard()
 {
-	if (m_scene != nullptr)
-	{
-		m_scene->removeActor(*m_actor);
-	}
+	
 }
 
 void MineralShard::_draw(const float4x4& matrix)
@@ -53,23 +51,22 @@ void MineralShard::update(double dt)
 	setRotation(rot);
 }
 
-void MineralShard::initActor(physx::PxPhysics* physics, physx::PxScene* scene)
+void MineralShard::initActor()
 {
 	float3 position = this->getPosition();
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	m_actor = physics->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxMaterial* tempMat = physics->createMaterial(100.f, 100.f, 0.01f);
+	m_actor = Physics::get()->getPhysicsBase()->createRigidDynamic(physx::PxTransform(pos));
 
-	physx::PxShape* sphereCollisionMesh = physics->createShape(physx::PxBoxGeometry(0.05f/2, 0.05f / 2, 0.05f / 2), *tempMat, false);
+	physx::PxShape* boxCollisionShape = Physics::get()->createBox(float3(0.05f / 2, 0.05f / 2, 0.05f / 2), float3(0.5f, 0.5f, 0.5f));
 
-	m_actor->attachShape(*sphereCollisionMesh);
+	m_actor->attachShape(*boxCollisionShape);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
 	m_actor->setName("shard");
 	m_actor->userData = this;
 
-	scene->addActor(*m_actor);
-	m_scene = scene;
+	Physics::get()->addActor(m_actor);
+	boxCollisionShape->release();
 }
 
 void MineralShard::setModel(std::string modelName)

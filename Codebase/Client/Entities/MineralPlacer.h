@@ -1,9 +1,10 @@
 #pragma once
 #include "SimpleTypes.h"
 #include "CaveCarver.h"
-#include "Mineral.h"
+#include "Mineral.h""
 //forward declaration
 class Mineral;
+
 
 class MineralPlacer
 {
@@ -14,14 +15,14 @@ private:
 	static void addCavePoints(vec3D<float>& data, const std::vector<CaveCarver::StructurePoint>& points, float mapScale, int nrOfPointsToUse);
 	static void drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float3 color);
 
-	static void placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<Mineral>& outObjects, vec3D<float>& data);
+	static void placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects, vec3D<float>& data);
 
 public:
 	// For release. Uses constant values. This one will be used when we have the balances values done. Is called once.
-	static void placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<Mineral>& outObjects);		
+	static void placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects);
 
 	// Only for development. Values can be shifted and placement can be reseeded with imgui. Needs to be called repeatedly like an update.
 	// Warning: clears outObjects
-	static void placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<Mineral>& outObjects);	
+	static void placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects);
 };
 

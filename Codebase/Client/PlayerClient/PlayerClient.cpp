@@ -54,6 +54,7 @@ void PlayerClient::update(double dt)
 	m_pickaxe.setPosition(this->getPosition());
 	m_pickaxe.update(dt);
 	onPickaxeSwing();
+	//scanForMinerals();
 }
 
 std::string PlayerClient::getName()
@@ -269,6 +270,45 @@ void PlayerClient::onPickaxeSwing()
 				{
 					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
 					ErrorLogger::log(stringId + " was hit");
+
+					if (stringId.compare("mineral") == 0) //Hit a mineral, spawn a shard
+					{
+						physx::PxVec3 pos = hitInfo.getAnyHit(i).position;
+						float3 position(pos.x, pos.y, pos.z);
+
+						//Spawn a shard
+						MineralShard* temp = new MineralShard(position);
+						temp->initActor();
+						scene->m_shards.push_back(temp);
+
+
+						physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+						if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
+						{
+							physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
+
+							const std::vector<std::shared_ptr<Mineral>>* tempMinerals = scene->getGameObjects<Mineral>();
+							
+							if (staticActor->userData != nullptr)
+							{
+								Mineral* temp = (Mineral*)staticActor->userData; //Fetch the pointer to the mineral from userdata.
+
+								for (int j = 0; j < tempMinerals->size(); j++)
+								{
+									if (temp->getID() == tempMinerals->at(j)->getID())
+									{
+										tempMinerals->at(j)->takeDamage(10);
+										if (tempMinerals->at(j)->getHealth() <= 0)
+										{
+											tempMinerals->at(j)->markForDeletion();
+											
+										}
+									}
+								}
+
+							}
+						}
+					}
 				}
 				else
 				{
@@ -314,4 +354,46 @@ void PlayerClient::destroyTerrain()
 	Scene* scene = SceneItem::getScene();
 	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 	Client::getInstance()->addExplosion(pickaxeDestruction);
+}
+
+void PlayerClient::scanForMinerals()
+{
+	//physx::PxSweepBuffer hitInfo = hitscanSphere( 1.f, 0.f, 0.01f); //scan in a sphere around player
+	//if (hitInfo.hasAnyHits())// If anything was hit
+	//{
+	//	for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+	//	{
+	//		if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
+	//		{
+	//			std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+
+
+	//			if (stringId.compare("shard") == 0) //Hit a shard, pick up
+	//			{
+	//				addMinerals(1);
+	//				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+	//				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
+	//				{
+	//					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
+
+	//					//If actor has server Id. 
+	//					if (dynamicActor->userData != nullptr)
+	//					{
+	//						MineralShard* temp = (MineralShard*)dynamicActor->userData;
+
+	//						Scene* scene = SceneItem::getScene();
+	//						for (int j = 0; j < scene->m_shards.size(); j++)
+	//						{
+	//							if (temp->getID() == scene->m_shards.at(j)->getID())
+	//							{
+	//								delete scene->m_shards.at(j);
+	//								scene->m_shards.erase(scene->m_shards.begin() + j);
+	//							}
+	//						}
+	//					}
+	//				}
+	//			}
+	//		}
+	//	}
+	//}
 }

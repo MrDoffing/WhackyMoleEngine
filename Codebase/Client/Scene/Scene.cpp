@@ -197,7 +197,15 @@ Scene::Scene()
 		physics->generateTriangleMeshCollider(m_banks[i].getMesh()->getVertexPositions(), m_banks[i].getPosition(), m_banks[i].getScale());
 	}
 
-	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);
+	
+	int nrOfMinerals = 500;
+	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
+	for (int i = 0; i < nrOfMinerals; i++)
+	{
+		tempMinerals[i] =createGameObject<Mineral>();
+	}
+	MineralPlacer::placeMinerals(m_mc, nrOfMinerals, tempMinerals);
+
 }
 
 Scene::~Scene()

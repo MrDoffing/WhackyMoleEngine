@@ -71,5 +71,6 @@ public:
 
 	void onPickaxeSwing();
 	void destroyTerrain();
+	void scanForMinerals();
 	
 };

@@ -39,7 +39,7 @@ public:
 	physx::PxRigidActor* m_ground;
 	std::shared_ptr<SceneID> m_sceneId;
 
-	std::vector<Mineral> m_minerals;
+	
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;

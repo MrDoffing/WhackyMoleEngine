@@ -6,7 +6,7 @@
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>())
 {
 	m_health = 30;
-	//m_modelName = "Crystal1.fbx";
+	m_modelName = "Crystal1.fbx";
 	//this->setPosition(float3(0.f, 0.f, 0.f));
 	//this->setRotation(float3(0.f, 0.f, 0.f));
 	m_color = float3(1.f, 1.f, 1.f);
