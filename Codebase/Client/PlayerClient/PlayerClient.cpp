@@ -94,7 +94,7 @@ void PlayerClient::update(double dt)
 				float3 flatVelocity = m_velocity - speedInDir * desiredDirection;
 				if (speedInDir < m_desiredSpeedInAir) {
 					float speedDiff = m_desiredSpeedInAir - speedInDir;
-					float newSpeed = speedInDir + speedDiff * (1 - pow(m_inAirAcceleration, dt));
+					float newSpeed = speedInDir + speedDiff * (1 - (float)pow(m_inAirAcceleration, dt));
 					m_velocity = flatVelocity + newSpeed * desiredDirection;
 				}
 			}
@@ -104,7 +104,7 @@ void PlayerClient::update(double dt)
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
 			}
-			m_jumpTimer = Clamp<float>(m_jumpTimer - dt, 0, 1); // reduce jump timer when in air
+			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
@@ -127,7 +127,7 @@ void PlayerClient::update(double dt)
 		}
 
 		// apply velocity to movement
-		move(m_velocity * (float)dt, dt);
+		move(m_velocity * (float)dt, (float)dt);
 		camera.setPosition(getPosition());
 
 		if (isOnGround()) {

@@ -80,7 +80,7 @@ void GrapplingHook::update(double dt)
 			m_hookForward.Normalize();
 		}
 		else {
-			m_hookCooldown = Clamp<float>(m_hookCooldown - dt, 0, 1); // reduce cooldown when inactive
+			m_hookCooldown = Clamp<float>(m_hookCooldown - (float)dt, 0, 1); // reduce cooldown when inactive
 			m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
 		}
 
@@ -97,7 +97,7 @@ void GrapplingHook::update(double dt)
 			retractHook();
 		}
 		else {
-			m_hookFactor = Clamp<float>(m_hookFactor + (m_hookThrowSpeed / hookDistance) * dt, 0, 1); // update animation
+			m_hookFactor = Clamp<float>(m_hookFactor + (m_hookThrowSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 			if (m_hookFactor == 1) {
 				if (m_hookGrab)
 					m_hookState = HookState::Hook_Grabbed;
@@ -136,9 +136,9 @@ void GrapplingHook::update(double dt)
 				float3 velDiff = hookDesiredVelocity - playerVelocity;
 				float falloff = m_hookForceFalloffDistance;
 				if (hookLength > m_hookRopeMinLength + falloff)
-					player->applyForce(velDiff * (1 - pow(0.0001f, dt)));
+					player->applyForce(velDiff * (float)(1 - pow(0.0001, dt)));
 				else if (hookLength > m_hookRopeMinLength)
-					player->applyForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - pow(0.0001f, dt)));
+					player->applyForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - (float)pow(0.0001, dt)));
 			}
 
 			// transform to fit grabbed location
@@ -149,7 +149,7 @@ void GrapplingHook::update(double dt)
 		break;
 	}
 	case HookState::Hook_Retract: {
-		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * dt, 0, 1); // update animation
+		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0) {
 			m_hookState = HookState::Hook_Inactive;
 		}
