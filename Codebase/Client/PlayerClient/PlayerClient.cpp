@@ -150,12 +150,6 @@ void PlayerClient::update(double dt)
 	m_currentHealth = Client::getInstance()->getMyHealth();
 	sendHealthToHUD();
 
-	if (m_currentHealth < 0.0f)
-	{
-		m_currentHealth = 0.0f;
-		m_alive = false;
-	}
-
 	// Grappling Hook
 	m_grapplingHook.setPosition(getPosition());
 	m_grapplingHook.setRotation(getRotation());
@@ -218,8 +212,6 @@ bool PlayerClient::isAlive()
 
 void PlayerClient::respawn(float3 position)
 {
-	m_alive = true;
-
 	Client::getInstance()->addHealth(m_maxHealth - m_currentHealth);
 	m_currentHealth = m_maxHealth;
 
