@@ -50,13 +50,14 @@ void GrapplingHook::update(double dt)
 	float3 forward = float3::TransformNormal(float3(0, 0, 1), viewMatrix);
 
 	float hookDistance = (m_hookDest - m_hookStart).Length();
-	float3 ropeStart = float3::Transform(float3(-0.2f, -0.2f, 0.2f), viewMatrix);
+	float3 ropeStart = float3::Transform(m_hookLocalBasePosition, viewMatrix);
 
 	switch (m_hookState)
 	{
 	case HookState::Hook_Inactive: {
 		// Expects to be deactivated
 		if (activatedThisCall && m_hookCooldown == 0) {
+			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
 			m_hookStart = ropeStart; // set start location
 			m_hookFactor = 0; // reset animation
 			m_hookState = HookState::Hook_Throw; // change state
@@ -126,17 +127,19 @@ void GrapplingHook::update(double dt)
 		}
 		else {
 			// throw player
-			float3 hookDesiredVelocity = m_hookDest - position;
-			float hookLength = hookDesiredVelocity.Length();
-			hookDesiredVelocity.Normalize();
-			hookDesiredVelocity *= m_hookMaxVelocity;
-			float3 playerVelocity = player->getVelocity();
-			float3 velDiff = hookDesiredVelocity - playerVelocity;
-			float falloff = m_hookForceFalloffDistance;
-			if (hookLength > m_hookRopeMinLength + falloff)
-				player->applyForce(velDiff * (1 - pow(0.0001f, dt)));
-			else if (hookLength > m_hookRopeMinLength)
-				player->applyForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - pow(0.0001f, dt)));
+			if (m_applyForce) {
+				float3 hookDesiredVelocity = m_hookDest - position;
+				float hookLength = hookDesiredVelocity.Length();
+				hookDesiredVelocity.Normalize();
+				hookDesiredVelocity *= m_hookMaxVelocity;
+				float3 playerVelocity = player->getVelocity();
+				float3 velDiff = hookDesiredVelocity - playerVelocity;
+				float falloff = m_hookForceFalloffDistance;
+				if (hookLength > m_hookRopeMinLength + falloff)
+					player->applyForce(velDiff * (1 - pow(0.0001f, dt)));
+				else if (hookLength > m_hookRopeMinLength)
+					player->applyForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - pow(0.0001f, dt)));
+			}
 
 			// transform to fit grabbed location
 			m_hook.setPosition(m_hookDest);
@@ -160,6 +163,21 @@ void GrapplingHook::update(double dt)
 		break;
 	}
 	}
+}
+
+void GrapplingHook::reset()
+{
+	m_hook.setScale(m_hookBaseScale);
+	m_hookFactor = 0;
+	m_hookCooldown = 0;
+	m_hookState = Hook_Inactive;
+	m_previousActivation = false;
+	m_activated = false;
+}
+
+void GrapplingHook::usePullForce(bool state)
+{
+	m_applyForce = state;
 }
 
 GrapplingHook::GrapplingHook() {

@@ -12,6 +12,7 @@ public:
 		Hook_Retract = 3
 	};
 private:
+	const float3 m_hookLocalBasePosition = float3(-0.2f, -0.2f, 0.2f);
 	const float m_hookBaseScale = 0.03f;
 	GrapplingRope m_rope;
 	DrawableMesh m_hook;
@@ -35,6 +36,8 @@ private:
 	bool m_previousActivation = false; // previous activation state
 	bool m_activated = false; // is activated this call
 
+	bool m_applyForce = true; // should apply force to player?
+
 private:
 	void _draw(const float4x4& matrix);
 public:
@@ -53,6 +56,12 @@ public:
 	void retractHook();
 	/* Update the grappling hook behavior */
 	void update(double dt);
+
+	/* Restarts behavior to original state */
+	void reset();
+
+	/* true or false if the grappling hook should apply force to the player when grabbed */
+	void usePullForce(bool state);
 
 	GrapplingHook();
 };
