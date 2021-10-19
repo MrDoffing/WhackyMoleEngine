@@ -346,21 +346,6 @@ void SceneManager::update(double dt)
 		m_scene.m_player.respawn(float3(0, 1, 0));
 	}
 
-	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
-	{
-		// If player is within distance of a bank
-		float bankDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), m_scene.m_banks[i].getPosition());
-		if (bankDistance <= m_scene.m_banks[i].getBankRadius())
-		{
-			// And player interacts with bank, store minerals
-			if (Controls::controlPressed(Controls::ControlFunction::INTERACT) && m_scene.m_player.getMinerals() != 0)
-			{
-				m_scene.m_banks[i].storeMinerals(m_scene.m_player.getMinerals());
-				m_scene.m_player.setMinerals(0);
-			}
-		}
-	}
-
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))
 	{
@@ -435,7 +420,6 @@ void SceneManager::update(double dt)
 void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
-	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
 	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
 	{
@@ -444,11 +428,6 @@ void SceneManager::draw()
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
-
-	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
-	{
-		m_scene.m_banks[i].draw();
-	}
 
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 	{
