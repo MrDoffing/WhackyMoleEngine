@@ -54,9 +54,11 @@ void GrapplingHook::update(double dt)
 
 	switch (m_hookState)
 	{
-	case HookState::Hook_Inactive: {
+	case HookState::Hook_Inactive:
+	{
 		// Expects to be deactivated
-		if (activatedThisCall && m_hookCooldown == 0) {
+		if (activatedThisCall && m_hookCooldown == 0)
+		{
 			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
 			m_hookStart = ropeStart; // set start location
 			m_hookFactor = 0; // reset animation
@@ -65,13 +67,15 @@ void GrapplingHook::update(double dt)
 			// raycast terrain
 			float rayDistance = m_hookMaxDistance;
 			float3 intersectionPoint, intersectionNormal;
-			if (scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal)) {
+			if (scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal))
+			{
 				// terrain hit
 				m_hookGrab = true; // will grab (at end of animation cycle)
 				m_hookDest = intersectionPoint + m_hookAgainstWallOffset * intersectionNormal;
 				m_hookGrabNormal = -intersectionNormal;
 			}
-			else {
+			else
+			{
 				// terrain miss
 				m_hookGrab = false; // will not grab
 				m_hookDest = position + forward * m_hookMaxDistance;
@@ -79,7 +83,8 @@ void GrapplingHook::update(double dt)
 			m_hookForward = m_hookDest - m_hookStart;
 			m_hookForward.Normalize();
 		}
-		else {
+		else
+		{
 			m_hookCooldown = Clamp<float>(m_hookCooldown - (float)dt, 0, 1); // reduce cooldown when inactive
 			m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
 		}
@@ -91,14 +96,18 @@ void GrapplingHook::update(double dt)
 
 		break;
 	}
-	case HookState::Hook_Throw: {
+	case HookState::Hook_Throw:
+	{
 		// Expects to be activated
-		if (!activated) {
+		if (!activated)
+		{
 			retractHook();
 		}
-		else {
+		else
+		{
 			m_hookFactor = Clamp<float>(m_hookFactor + (m_hookThrowSpeed / hookDistance) * (float)dt, 0, 1); // update animation
-			if (m_hookFactor == 1) {
+			if (m_hookFactor == 1)
+			{
 				if (m_hookGrab)
 					m_hookState = HookState::Hook_Grabbed;
 				else
@@ -113,21 +122,26 @@ void GrapplingHook::update(double dt)
 			float rotAnimThreshold = 0.75f;
 			if (m_hookFactor <= rotAnimThreshold)
 				m_hook.lookTo(m_hookForward);
-			else {
+			else
+			{
 				float3 direction = Lerp<float3>(m_hookForward, m_hookGrabNormal, (m_hookFactor - rotAnimThreshold) / (1 - rotAnimThreshold));
 				m_hook.lookTo(direction);
 			}
 		}
 		break;
 	}
-	case HookState::Hook_Grabbed: {
+	case HookState::Hook_Grabbed:
+	{
 		// Expects to be activated
-		if (!activated) {
+		if (!activated)
+		{
 			retractHook();
 		}
-		else {
+		else
+		{
 			// throw player
-			if (m_applyForce) {
+			if (m_applyForce)
+			{
 				float3 hookDesiredVelocity = m_hookDest - position;
 				float hookLength = hookDesiredVelocity.Length();
 				hookDesiredVelocity.Normalize();
@@ -148,9 +162,11 @@ void GrapplingHook::update(double dt)
 		}
 		break;
 	}
-	case HookState::Hook_Retract: {
+	case HookState::Hook_Retract:
+	{
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
-		if (m_hookFactor == 0) {
+		if (m_hookFactor == 0)
+		{
 			m_hookState = HookState::Hook_Inactive;
 		}
 
@@ -180,7 +196,8 @@ void GrapplingHook::usePullForce(bool state)
 	m_applyForce = state;
 }
 
-GrapplingHook::GrapplingHook() {
+GrapplingHook::GrapplingHook()
+{
 	m_hook.load("grapplingHook.fbx");
 	m_hook.setScale(0.03f);
 }

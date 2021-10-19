@@ -46,9 +46,9 @@ public:
 	/* Returns remaining cooldown between [0, 1] (normalized) */
 	float getCooldown() const;
 
-	/* 
-	Activate grappling hook. 
-	Need to continously call method to grab terrain.  
+	/*
+	Activate grappling hook.
+	Need to continously call method to grab terrain.
 	Stop calling method when the grappling should retract.
 	*/
 	void activate();
