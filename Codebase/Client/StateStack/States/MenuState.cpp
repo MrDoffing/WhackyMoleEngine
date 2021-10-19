@@ -26,7 +26,7 @@ void MenuState::update(double dt)
 	}
 	if (Client::getInstance()->getInMatch())
 	{
-		push<NetworkState>(); //Network state? Maybe playstate in the future?
+		push<PlayState>(); //Network state? Maybe playstate in the future?
 	}
 }
 
