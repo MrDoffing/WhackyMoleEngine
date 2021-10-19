@@ -72,7 +72,7 @@ public:
 	void setId();
 
 	void applyForce(float3 force);
-	void setForce(float3 force);
+	void setVelocity(float3 force);
 
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;

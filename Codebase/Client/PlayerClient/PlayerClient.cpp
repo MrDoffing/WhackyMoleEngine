@@ -160,7 +160,7 @@ void PlayerClient::applyForce(float3 force)
 	m_velocity += force;
 }
 
-void PlayerClient::setForce(float3 force)
+void PlayerClient::setVelocity(float3 force)
 {
 	m_velocity = force;
 }
@@ -294,8 +294,6 @@ void PlayerClient::setPosition(float3 position)
 
 void PlayerClient::onShapeHit(const physx::PxControllerShapeHit& hit)
 {
-	//ErrorLogger::log("OnShapeHit");
-
 	// remove velocity force against normal
 	float3 normal = float3(hit.worldNormal.x, hit.worldNormal.y, hit.worldNormal.z);
 	m_velocity -= normal * m_velocity.Dot(normal);
@@ -307,29 +305,24 @@ void PlayerClient::onShapeHit(const physx::PxControllerShapeHit& hit)
 
 void PlayerClient::onControllerHit(const physx::PxControllersHit& hit)
 {
-	ErrorLogger::log("ControllerHit");
 }
 
 void PlayerClient::onObstacleHit(const physx::PxControllerObstacleHit& hit)
 {
-	ErrorLogger::log("ObstacleHit");
 }
 
 physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor)
 {
-	//ErrorLogger::log("Flag Shape Actor");
 	return physx::PxControllerBehaviorFlags();
 }
 
 physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxController& controller)
 {
-	//ErrorLogger::log("Flag Controller");
 	return physx::PxControllerBehaviorFlags();
 }
 
 physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxObstacle& obstacle)
 {
-	//ErrorLogger::log("Flag Obstacle");
 	return physx::PxControllerBehaviorFlags();
 }
 
