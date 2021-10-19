@@ -335,7 +335,7 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 			{
 				if (m_mcsActor[x][y][z] != nullptr)
 				{
-					physics.getScene()->removeActor(*m_mcsActor[x][y][z]);
+					physics.removeActor(m_mcsActor[x][y][z]);
 					m_mcsActor[x][y][z] = nullptr;
 				}
 			}
@@ -409,15 +409,14 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 		int3 id = m_marchingCubeQueue[i];
 		// remove old actor
 		if (m_mcsActor[id.x][id.y][id.z] != nullptr)
-			physics.getScene()->removeActor(*m_mcsActor[id.x][id.y][id.z]);
+			physics.removeActor(m_mcsActor[id.x][id.y][id.z]);
 
 		// insert new actor
-		float4 pos = float4(0, 0, 0, 1);
-		pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
-		float3 correctPos(pos.x, pos.y, pos.z);
+		float3 pos = float3(0, 0, 0);
+		pos = float3::Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
 
 		std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
-		m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
+		m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
 
 	}
 	m_marchingCubeQueue.clear();
@@ -484,7 +483,7 @@ void MarchingCubeHandler::drawStructurePoints()
 {
 	for (auto point : m_structurePoints)
 	{
-		float4x4 translation = float4x4::CreateTranslation(point.pos);
+		float4x4 translation = float4x4::CreateTranslation(point.pos + getPosition());
 		float4x4 scale = float4x4::CreateScale(point.radius);
 		float4x4 mat = scale * translation;
 
@@ -810,13 +809,10 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 				std::vector<float3> vec = m_mcs[ix][iy][iz].getVertexPositions();
 				if (vec.size() > 0)
 				{
-					float4 pos = float4(0, 0, 0, 1);
-
+					float3 pos = float3(0, 0, 0);
 					pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[ix][iy][iz].getMatrix(), this->getMatrix()));
 
-					float3 correctPos(pos.x, pos.y, pos.z);
-
-					m_mcsActor[ix][iy][iz] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[ix][iy][iz].getScale() * this->getScale());
+					m_mcsActor[ix][iy][iz] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[ix][iy][iz].getScale() * this->getScale());
 				}
 			}
 		}

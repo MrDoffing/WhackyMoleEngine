@@ -10,6 +10,12 @@ NetworkState::NetworkState() : StateItem("NetworkState")
 {
 }
 
+NetworkState::~NetworkState()
+{
+	Physics::get()->setActiveScene(m_sceneId);
+	Physics::get()->destroyScene(m_sceneId);
+}
+
 void NetworkState::init()
 {
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -17,12 +23,16 @@ void NetworkState::init()
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
-	m_physics.initiatePhysX();
-	m_physics.addStaticActor(float4(0.0f, 1.0f, 0.0f, 0.0f));
-	m_physics.addStaticActor(float4(1.0f, 0.0f, 0.0f, 5.0f));
-	m_physics.addStaticActor(float4(-1.0f, 0.0f, 0.0f, 5.0f));
-	m_physics.addStaticActor(float4(0.0f, 0.0f, 1.0f, 5.0f));
-	m_physics.addStaticActor(float4(0.0f, 0.0f, -1.0f, 5.0f));
+	Physics* physics = Physics::get();
+	m_sceneId = physics->createScene();
+	physics->setActiveScene(m_sceneId);
+
+	m_box = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
+	m_box->attachShape( *physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape( *physics->createPlane(float4(1.0f, 0.0f, 0.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape( *physics->createPlane(float4(-1.0f, 0.0f, 0.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape( *physics->createPlane(float4(0.0f, 0.0f, 1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape( *physics->createPlane(float4(0.0f, 0.0f, -1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
 }
 
 void NetworkState::update(double dt)
@@ -55,7 +65,8 @@ void NetworkState::update(double dt)
 		float3(10.0f),
 		float3(0.5f, 0.2f, 0.7f));
 
-	m_physics.update(dt);
+	Physics::get()->update(dt);
+	Physics::get()->updatePvdInterface();
 	for (unsigned int i = 0; i < m_dynamites.size(); i++)
 		m_dynamites[i]->update(dt);
 
@@ -123,8 +134,6 @@ void NetworkState::update(double dt)
 
 void NetworkState::draw()
 {
-	m_physics.draw();
-
 	m_light.draw();
 	for (size_t i = 0; i < m_explodingLights.size(); i++)
 	{
@@ -152,6 +161,7 @@ void NetworkState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
+	Physics::get()->setActiveScene(m_sceneId);
 }
 
 void NetworkState::pause()
@@ -182,6 +192,7 @@ void NetworkState::updateEnemies(double dt)
 
 void NetworkState::updateBombs(double dt)
 {
+	Physics* physics = Physics::get();
 	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
 	int k = 0;
 
@@ -191,7 +202,7 @@ void NetworkState::updateBombs(double dt)
 		float3 pos = bombs->at(bombs->size() - 1).positions;
 		pos.y -= 0.1f; //More natural, only for demo so... !REMOVE ME!
 		tempBomb->setPosition(pos);
-		tempBomb->activatePhysics(m_physics.getScene(), m_physics.getPhysics());
+		tempBomb->activatePhysics();
 		tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.5f);
 		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 		tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);

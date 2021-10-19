@@ -10,8 +10,31 @@ TestingState::TestingState() : StateItem("TestingState")
 {
 }
 
+TestingState::~TestingState()
+{
+	Physics::get()->setActiveScene(m_sceneId);
+	Physics::get()->destroyScene(m_sceneId);
+}
+
 void TestingState::init()
 {
+	Physics* physics = Physics::get();
+	m_sceneId = physics->createScene();
+	physics->setActiveScene(m_sceneId);
+
+	m_ground = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
+	m_ground->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
+	physics->addActor(m_ground);
+
+	dynamites[0].setPosition(float3(2.0f, 20.0f, 0.0f));
+	dynamites[1].setPosition(float3(1.0f, 20.0f, 0.0f));
+	dynamites[2].setPosition(float3(0.0f, 20.0f, 0.0f));
+	dynamites[3].setPosition(float3(-1.0f, 20.0f, 0.0f));
+	dynamites[0].activatePhysics();
+	dynamites[1].activatePhysics();
+	dynamites[2].activatePhysics();
+	dynamites[3].activatePhysics();
+
 	// All UI has to be constructed, this is an example for how they all get created.
 	// They can all still be fully customized afterwards using their own functions.
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -60,6 +83,13 @@ void TestingState::init()
 void TestingState::update(double dt)
 {
 	IO* io = IO::get();
+	Physics::get()->update(dt);
+	Physics::get()->updatePvdInterface();
+
+	dynamites[0].update(dt);
+	dynamites[1].update(dt);
+	dynamites[2].update(dt);
+	dynamites[3].update(dt);
 
 	m_timeTotal += dt;
 
@@ -255,6 +285,11 @@ void TestingState::update(double dt)
 
 void TestingState::draw()
 {
+	dynamites[0].draw();
+	dynamites[1].draw();
+	dynamites[2].draw();
+	dynamites[3].draw();
+
 	m_light.draw();
 
 	m_rayTestMesh.draw();
@@ -351,6 +386,7 @@ void TestingState::drawUI()
 void TestingState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	Physics::get()->setActiveScene(m_sceneId);
 }
 
 void TestingState::pause()

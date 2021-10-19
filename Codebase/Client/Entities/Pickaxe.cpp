@@ -13,7 +13,7 @@ void Pickaxe::_draw(const float4x4& matrix)
 		Client::getInstance()->GetMyColor() * 2.0f);
 }
 
-Pickaxe::Pickaxe()
+Pickaxe::Pickaxe() : GameObject(Identifier::GetClassID<Pickaxe>())
 {
 }
 

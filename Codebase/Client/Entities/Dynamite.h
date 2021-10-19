@@ -1,7 +1,7 @@
 #pragma once
 #include "GameObject.h"
 #include "DrawableMesh.h"
-#include "Profiler.h"
+
 
 struct Explosion
 {
@@ -32,16 +32,12 @@ private:
 	float m_blastForce;
 
 	//Network ID of client throwing the bomb
-	int m_owner;
+	int m_owner = 0;
 
 	//-------- PhysX stuff --------//
 	bool m_physicsActive;
-
-	physx::PxRigidDynamic* m_actor;
-	//std::vector<physx::PxShape*> m_collisionMeshes;
+	physx::PxRigidDynamic* m_actor = nullptr;
 	//-----------------------------//
-
-	physx::PxScene* m_scene = nullptr; //For removing actors - Blame Filip
 
 	void _draw(const float4x4& matrix) override;
 	void explode();
@@ -50,8 +46,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void update(double dt) override;
-	//void attachCollisionMesh(physx::PxShape& shape);
-	void activatePhysics(physx::PxScene* scene, physx::PxPhysics* physics);
+	void activatePhysics();
 	void addForce(float3 force);
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);

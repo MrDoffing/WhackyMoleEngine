@@ -1,5 +1,14 @@
 #pragma once
-class MineralShard
+#include "GameObject.h"
+
+class MineralShard : public GameObject
 {
+private:
+
+	void _draw(const float4x4& matrix) override;
+public:
+	DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	MineralShard();
 };
 

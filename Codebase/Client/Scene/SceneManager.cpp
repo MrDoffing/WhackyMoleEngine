@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SceneManager.h"
 #include "Graphics.h"
+#include "Profiler.h"
 #include "Controls.h"
 
 #include "Client.h"
@@ -8,6 +9,8 @@
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
+	Physics* physics = Physics::get();
+
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -101,15 +104,21 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		// Throw dynamite
 		if (Controls::controlReleased(Controls::THROW))
 		{
+			// create dynamite
+			std::shared_ptr<Dynamite> dynamite = m_scene.createGameObject<Dynamite>();
+
+			// set dynamite stuff
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
-			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
-			m_scene.m_heldDynamite->addForce(forwardVec * 0.2f);
-			m_scene.m_heldDynamite->igniteFuse(3.0);
-			m_scene.m_dynamites.push_back(m_scene.m_heldDynamite);
+			dynamite->setPosition(dynamitePos);
+			dynamite->setColor(Client::getInstance()->GetMyColor());
+			dynamite->setOwner(Client::getInstance()->getId());
+			dynamite->activatePhysics();
+			dynamite->addForce(forwardVec * 0.2f);
+			dynamite->igniteFuse(3.0);
 
-			m_scene.m_heldDynamite = nullptr;
+			// clear held dynamite
+			m_scene.m_heldDynamite.reset();
 
 			BombMovement bomb;
 			bomb.positions = dynamitePos;
@@ -158,12 +167,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	}
 }
 
-void SceneManager::cheeseSlicer()
-{
-	if (IO::keyPressed(DirectX::Keyboard::K))
-		m_scene.m_slicer.m_interValue = 0;
-}
-
 void SceneManager::updateEnemies(double dt)
 {
 	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
@@ -190,7 +193,7 @@ void SceneManager::updateEnemies(double dt)
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
-			newEnemy.initActor(m_scene.m_physics.getPhysics(), m_scene.m_physics.getScene());
+			newEnemy.initActor();
 			m_scene.m_enemyDummies.push_back(newEnemy);
 		}
 	}
@@ -224,15 +227,13 @@ void SceneManager::updateBombs(double dt)
 	{
 		if (bombs->at(bombs->size() - 1).bombId != Client::getInstance()->getId())
 		{
-			std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
+			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
-			tempBomb->activatePhysics(m_scene.m_physics.getScene(), m_scene.m_physics.getPhysics());
+			tempBomb->activatePhysics();
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
 			tempBomb->igniteFuse(3.0f);
-
-			m_scene.m_dynamites.push_back(tempBomb);
 		}
 
 		bombs->pop_back();
@@ -244,59 +245,6 @@ void SceneManager::updateBombs(double dt)
 			bombs->clear();
 			break;
 		}
-	}
-
-	Explosion explosion;
-	auto it = m_scene.m_dynamites.begin();
-	while (it != m_scene.m_dynamites.end())
-	{
-		(*it)->update(dt);
-		if ((*it)->haveExploded(explosion))
-		{
-			Scene::ExplodingLight expLight;
-			expLight.m_expLight.setDiffuseColor((*it)->getColor() * 2.0f);
-			expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
-			expLight.m_expLight.setPosition(explosion.position);
-			expLight.m_expLight.setRadius(5.f);
-			m_scene.m_explodingLights.push_back(expLight);
-
-			if ((*it)->getOwner() == Client::getInstance()->getId())
-			{
-				m_scene.m_mc.damageSphere(explosion.position, explosion.blastRadius, 180);
-
-				//Send the explosion to the server
-				ExplosionData exp;
-				exp.pos = explosion.position;
-				exp.radius = explosion.blastRadius;
-				Client::getInstance()->addExplosion(exp);
-
-
-			}
-
-			// If player is within explosition raditus
-			float bombDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion.position);
-			if (bombDistance <= explosion.blastRadius)
-			{
-				// Player takes damage based on how close they where to the bomb
-				float damage = explosion.blastRadius - bombDistance;
-				m_scene.m_player.takeDamage(damage * 50.0f);
-			}
-
-			it = m_scene.m_dynamites.erase(it);
-
-			float3 explosionDir;
-			for (unsigned int i = 0; i < m_scene.m_dynamites.size(); i++)
-			{
-				explosionDir = m_scene.m_dynamites[i]->getPosition() - explosion.position;
-				if (explosionDir.Length() <= explosion.blastRadius)
-				{
-					explosionDir.Normalize();
-					m_scene.m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
-				}
-			}
-		}
-		else
-			++it;
 	}
 
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
@@ -336,9 +284,9 @@ void SceneManager::updateNetworkTerrainDamage()
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
+	Physics* physics = Physics::get();
 
 	gameModeUpdate(io, (float)dt);
-	cheeseSlicer();
 
 	m_scene.m_player.update(dt);
 	Profiler::start("Update Enemies");
@@ -356,7 +304,7 @@ void SceneManager::update(double dt)
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 
@@ -367,7 +315,7 @@ void SceneManager::update(double dt)
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers);
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 	}
@@ -377,7 +325,7 @@ void SceneManager::update(double dt)
 		unsigned int seed = 43110;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
 		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(m_scene.m_physics);
+			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
 			m_scene.m_mc.runAllMarchingCubes();
 	}
@@ -387,12 +335,10 @@ void SceneManager::update(double dt)
 		m_scene.m_player.addMinerals(100);
 	}
 
-	m_scene.m_slicer.update(dt);
-	if (0 < m_scene.m_slicer.m_interValue && m_scene.m_slicer.m_interValue < 1)
-		m_scene.m_slicer.slice(m_scene.m_mc);
 
 	Profiler::start("Update physics");
-	m_scene.m_physics.update(dt);
+	physics->update(dt);
+	physics->updatePvdInterface();
 	Profiler::stop();
 
 	if (!m_scene.m_player.isAlive()) {
@@ -421,7 +367,7 @@ void SceneManager::update(double dt)
 		m_scene.m_player.startPickaxeAnimation(true);
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 		//ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere(m_scene.m_physics.getScene());
+		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere();
 
 		ExplosionData pickaxeDestruction;
 		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
@@ -471,81 +417,33 @@ void SceneManager::update(double dt)
 		}
 	}
 
-	// Temporary stuff for testing. Will remove 
-		// Random visualizer
-	int size = 50;
-	static float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
-	static float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
-	static vec3D<float> vecLow = MineralPlacer::getRandomMap(size, 10, amplitudesLow);
-	static vec3D<float> vecHigh = MineralPlacer::getRandomMap(size, 10, amplitudesHigh);
-	static vec3D<float> vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
-	int nr = 6;
-	static bool checks[3] = { false, false, true };
+	// mineral placment
+	int nrOfMinerals = 500;
 
-	//Another window for graphs
-	if (ImGui::Begin("Random weights"))
-	{
-		ImGui::Text("Low frequences");
-		for (size_t i = 0; i < nr; i++)
-		{
-			ImGui::SetNextItemWidth(150);
+	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
 
-			ImGui::SliderFloat(("WeightLow: " + std::to_string(i)).c_str(), &amplitudesLow[i], 0, 1, "%.002f s");
-		}
-		ImGui::Text("High frequences");
-
-		for (size_t i = 0; i < nr; i++)
-		{
-			ImGui::SetNextItemWidth(150);
-
-			ImGui::SliderFloat(("WeightHigh: " + std::to_string(i)).c_str(), &amplitudesHigh[i], 0, 1, "%.002f s");
-		}
-		ImGui::Checkbox("show low freq", &checks[0]);
-		ImGui::Checkbox("show high freq", &checks[1]);
-		ImGui::Checkbox("show spawn", &checks[2]);
-		if (ImGui::Button("Reset seed"))
-		{
-			vecLow = MineralPlacer::getRandomMap(size, 10, amplitudesLow);
-			vecHigh = MineralPlacer::getRandomMap(size, 10, amplitudesHigh);
-			vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
-
-		}
-	}
-	ImGui::End();
-	if (checks[0])
-		MineralPlacer::drawDebug(vecLow, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(1, 0, 0));
-	if (checks[1])
-		MineralPlacer::drawDebug(vecHigh, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(0, 1, 0));
-	if (checks[2])
-		MineralPlacer::drawDebug(vecCombo, m_scene.m_mc.getPosition(), m_scene.m_mc.getScale(), float3(0, 0, 1));
-	
-	// strukture point vis
-	static bool showStructurePoints = false;
-	if (ImGui::Button("show structurePoints"))
-	{
-		showStructurePoints = !showStructurePoints;
-	}
-	if (showStructurePoints)
-		m_scene.m_mc.drawStructurePoints();
-
-
+	//Don't run marching cubes while trying to connect to the server.
 	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
-		m_scene.m_mc.runQueuedMarchingCubes(m_scene.m_physics);
+		m_scene.m_mc.runQueuedMarchingCubes(*physics);
+
+	// Update all gameobjects in scene
+	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
+		m_scene.m_gameObjects[i]->update(dt);
+	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 }
 
 void SceneManager::draw()
 {
-	m_scene.m_physics.draw();
 	m_scene.m_mc.draw();
 	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
+	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
+	{
+		m_scene.m_minerals[i].draw();
+	}
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
-	for (size_t i = 0; i < m_scene.m_dynamites.size(); i++)
-	{
-		m_scene.m_dynamites[i]->draw();
-	}
 
 	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
 	{
@@ -565,7 +463,6 @@ void SceneManager::draw()
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 	}
 
-	m_scene.m_slicer.m_object.draw();
 
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
@@ -573,6 +470,10 @@ void SceneManager::draw()
 		float3(0.0f),
 		float3(30.0f),
 		float3(0.5f, 0.2f, 0.7f));
+
+	// Draw all gameobjects in scene
+	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
+		m_scene.m_gameObjects[i]->draw();
 }
 
 void SceneManager::load(std::string sceneName)
