@@ -169,7 +169,7 @@ public:
 	std::string getName() const;
 	
 	float getMyHealth() const;
-	void setMyHealth(float health);
+	void addHealth(float health);
 
 	int getMyScore() const;
 	float3 getMyColor() const;

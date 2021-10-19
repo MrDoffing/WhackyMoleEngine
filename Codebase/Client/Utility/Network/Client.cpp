@@ -812,7 +812,7 @@ float Client::getMyHealth() const
 	return m_playerHealth;
 }
 
-void Client::setMyHealth(float health)
+void Client::addHealth(float health)
 {
 	dealDamageToPlayer(m_clientId, -(health - m_playerHealth));
 	m_playerHealth = health;

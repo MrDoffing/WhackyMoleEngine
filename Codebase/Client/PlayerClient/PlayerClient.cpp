@@ -147,11 +147,8 @@ void PlayerClient::update(double dt)
 	m_pickaxe.setPosition(getPosition());
 	m_pickaxe.update(dt);
 
-	if (m_currentHealth != Client::getInstance()->getMyHealth())
-	{
-		m_currentHealth = Client::getInstance()->getMyHealth();
-		sendHealthToHUD();
-	}
+	m_currentHealth = Client::getInstance()->getMyHealth();
+	sendHealthToHUD();
 
 	if (m_currentHealth < 0.0f)
 	{
@@ -221,20 +218,25 @@ bool PlayerClient::isAlive()
 
 void PlayerClient::respawn(float3 position)
 {
+	m_alive = true;
+
+	Client::getInstance()->addHealth(m_maxHealth - m_currentHealth);
 	m_currentHealth = m_maxHealth;
+
+	std::cout << "respawn" << std::endl;
 	m_minerals = 0;
 	setPosition(position);
-	m_alive = true;
 
 	sendHealthToHUD();
 	sendMineralsToHUD();
-	Client::getInstance()->setMyHealth(m_currentHealth);
+	
 }
 
 void PlayerClient::takeDamage(float damage)
 {
+	std::cout << "takeDamage" << std::endl;
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
-	m_currentHealth = m_currentHealth - damage;
+	//m_currentHealth = m_currentHealth - damage;
 
 	sendHealthToHUD();
 }
@@ -246,12 +248,14 @@ void PlayerClient::setName(std::string name)
 
 void PlayerClient::setHealth(float maxHealth)
 {
+	std::cout << "setHealth" << std::endl;
 	m_maxHealth = maxHealth;
 	sendHealthToHUD();
 }
 
 void PlayerClient::addHealth(float health)
 {
+	std::cout << "addHealth" << std::endl;
 	m_currentHealth += health;
 	if (m_currentHealth > m_maxHealth)
 	{
