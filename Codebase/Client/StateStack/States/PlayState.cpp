@@ -50,9 +50,9 @@ void PlayState::update(double dt)
 {
 	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE) || IO::get()->keyPressed(DirectX::Keyboard::C))
 	{
-		if(IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();
-		else 
+		else
 			IO::get()->setMouseModeRelative();
 	}
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))

@@ -9,6 +9,7 @@
 #include "PlayerClient.h"
 #include "DepositStation.h"
 #include "Physics.h"
+#include "GrapplingRope.h"
 #include "EnemyPlayer.h"
 #include "Client.h"
 
@@ -77,7 +78,6 @@ public:
 	void reset();
 
 	void init();
-
 
 	Scene();
 	~Scene();
