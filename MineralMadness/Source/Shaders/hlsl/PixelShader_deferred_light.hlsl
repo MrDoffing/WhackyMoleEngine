@@ -31,6 +31,11 @@ cbuffer LightData : register(b2)
     Light cb_lights[LIGHT_COUNT];
 }
 
+cbuffer SSAOKernels : register(b3)
+{
+    float3 kernels[16];
+}
+
 Texture2D tex_maps[5] : register(t0);
 SamplerState smp;
 

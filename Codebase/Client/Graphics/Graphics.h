@@ -8,6 +8,7 @@
 #include "Light.h"
 #include "DebugDraw.h"
 #include "CullingTrees.h"
+#include "SSAO.h"
 
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
@@ -84,6 +85,7 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<float4> m_cbuffer_screenCoords; // xy coord top left, zw coord bottom right
 	VertexBuffer<float4> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
+	SSAO m_ssao;
 
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];

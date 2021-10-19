@@ -1205,7 +1205,8 @@ void Graphics::createResources()
 	float4 ambient = float4(1, 1, 1, 0.2f); // white, 20%
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
-
+	// SSAO
+	m_ssao.createConstantBuffer();
 	// setup camera
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 	{
@@ -1275,7 +1276,7 @@ void Graphics::drawDeferredStepTwo()
 	m_cbuffer_screenCoords.bindVS(0);
 	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_ambient.bindPS(2); // ambient
-
+	m_ssao.bind(3);
 	// Draw
 	m_deviceContext->Draw(6, 0);
 
