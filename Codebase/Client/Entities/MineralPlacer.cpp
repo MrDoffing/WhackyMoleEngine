@@ -281,6 +281,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		}
 
 		obj.setPosition(pos);
+		obj.initActor();
 		objects[i] = obj;
 	}
 	outObjects.insert(outObjects.end(), objects.begin(), objects.end());

@@ -64,5 +64,8 @@ public:
 	physx::PxSweepBuffer hitscanSphere();
 	physx::PxSweepBuffer hitscanSphere( float radius, float offset, float range);
 	void startPickaxeAnimation(bool start);
+
+	void onPickaxeSwing();
+	void destroyTerrain();
 	
 };

@@ -7,9 +7,8 @@ private:
 	int m_health;
 	std::string m_modelName;
 	float3 m_color;
+	physx::PxRigidStatic* m_actor = nullptr;
 
-	physx::PxRigidStatic* m_actor;
-	physx::PxScene* m_scene;
 	void _draw(const float4x4& matrix) override;
 public:
 	 Mineral();
@@ -18,7 +17,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
 
-	void initActor(physx::PxPhysics* physics, physx::PxScene* scene);
+	void initActor();
 	void setModel(std::string modelName);
 	void setColor(float3 color);
 	void takeDamage(int damage);
