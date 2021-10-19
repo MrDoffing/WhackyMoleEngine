@@ -7,7 +7,7 @@
 #include "Dynamite.h"
 #include "Light.h"
 #include "PlayerClient.h"
-#include "Bank.h"
+#include "DepositStation.h"
 #include "Physics.h"
 #include "EnemyPlayer.h"
 #include "Client.h"
@@ -32,7 +32,6 @@ public:
 
 
 	std::vector<Light> m_lights;
-	DrawableMesh m_obj;
 
 	physx::PxRigidActor* m_ground;
 	std::shared_ptr<SceneID> m_sceneId;
@@ -41,8 +40,6 @@ public:
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
-
-	std::vector<Bank> m_banks;
 	std::vector<EnemyPlayer> m_enemyDummies;
 
 	struct ExplodingLight

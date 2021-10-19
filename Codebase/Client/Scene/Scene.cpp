@@ -130,20 +130,10 @@ Scene::Scene()
 	m_ground->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
 	physics->addActor(m_ground);
 
-	m_obj.move(float3(-1, 0, 1));
-	m_obj.setScale(2.f);
-	m_obj.load("Mineral1.fbx");
-
 	m_player.initialize();
 	m_player.setPosition(float3(0, 1, -1));
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
-
-	//Mesh collider test
-	std::shared_ptr<Mesh> mesh;
-	mesh = m_obj.getMesh();
-	std::vector<float3> data = mesh->getVertexPositions();
-	physics->generateTriangleMeshCollider(data, m_obj.getPosition(), m_obj.getScale());
 
 	//Temp enemey
 	//EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
@@ -174,21 +164,14 @@ Scene::Scene()
 		m_lights[i].setSpecularColor(color * 0.5f);
 	}
 
-
-	// Set how many banks we are planning on having here,
-// For example based on amount of players.
-// For now we only create one and place it outside of the terrain for testing reasons
-	m_banks.resize(nrOfPlayers);
+	// Create and place the deposit stations
 	float tempPosition = 0;
-	for (size_t i = 0; i < m_banks.size(); i++)
+	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
 		// TODO: fetch a position from the marching cube algorithm
 		// TODO: verify if the position is already taken by a player or another bank
 		tempPosition -= 1;
-		m_banks[i].setPosition(float3(0, 0, tempPosition));
-		m_banks[i].setScale(1.0f);
-		m_banks[i].load("Bank.fbx");
-		physics->generateTriangleMeshCollider(m_banks[i].getMesh()->getVertexPositions(), m_banks[i].getPosition(), m_banks[i].getScale());
+		addGameObject(std::make_shared<DepositStation>(float3(0, 0, tempPosition)));
 	}
 
 	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);

@@ -11,3 +11,8 @@ struct DelegateUIScaleEvent : TypedEvent<DelegateUIScaleEvent>
 {
 	float percentage = 1.0f;
 };
+
+struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
+{
+	bool nearby = false;
+};
