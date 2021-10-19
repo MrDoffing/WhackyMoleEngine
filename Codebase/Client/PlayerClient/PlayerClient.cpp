@@ -59,13 +59,12 @@ void PlayerClient::update(double dt)
 		IO* io = IO::get();
 		Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
-		float3 movement = float3(
-			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
-			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
-		float3 horizontalMovement = float3(movement.x, 0, movement.z);
+		float3 horizontalMovement = float3(
+			float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
+			0,
+			float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
 		horizontalMovement.Normalize();
-		bool jump = movement.y > 0;
+		bool jump = Controls::controlDown(Controls::JUMP);
 
 		float3 forward = camera.getForward();
 		forward.y = 0;
@@ -86,8 +85,7 @@ void PlayerClient::update(double dt)
 		else {
 			// in air
 			// horizontal movement
-			float3 desiredVelocity = forward * movement.z + right * movement.x;
-			desiredVelocity.Normalize();
+			float3 desiredVelocity = forward * horizontalMovement.z + right * horizontalMovement.x;
 			float3 desiredDirection = desiredVelocity;
 			desiredVelocity *= m_desiredSpeedInAir;
 
@@ -104,14 +102,14 @@ void PlayerClient::update(double dt)
 			// jumping
 			if (m_jumpTimer > 0 && jump) {
 				m_jumpTimer = 0; // nullify jump timer after jump
-				m_velocity.y = m_jumpForce;
+				m_velocity.y = m_jumpForce; // set jump force
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - dt, 0, 1); // reduce jump timer when in air
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
 			if (hookGrabbed && jump) {
-				m_grapplingHook.retractHook();
+				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
 				float currForceInJumpDir = m_velocity.Dot(jumpDirection);
@@ -146,7 +144,7 @@ void PlayerClient::update(double dt)
 		setRotation(rotation);
 		camera.setRotation(rotation);
 	}
-	m_pickaxe.setPosition(this->getPosition());
+	m_pickaxe.setPosition(getPosition());
 	m_pickaxe.update(dt);
 
 	// Grappling Hook

@@ -15,6 +15,11 @@ GrapplingHook::HookState GrapplingHook::getHookState() const
 	return m_hookState;
 }
 
+float GrapplingHook::getCooldown() const
+{
+	return m_hookCooldown / m_hookMaxCooldown;
+}
+
 void GrapplingHook::activate()
 {
 	m_activated = true;
@@ -51,25 +56,34 @@ void GrapplingHook::update(double dt)
 	{
 	case HookState::Hook_Inactive: {
 		// Expects to be deactivated
-		if (activatedThisCall) {
-			m_hookStart = ropeStart;
-			m_hookFactor = 0;
-			m_hookState = HookState::Hook_Throw;
-
+		if (activatedThisCall && m_hookCooldown == 0) {
+			m_hookStart = ropeStart; // set start location
+			m_hookFactor = 0; // reset animation
+			m_hookState = HookState::Hook_Throw; // change state
+			m_hookCooldown = m_hookMaxCooldown; // apply cooldown
+			// raycast terrain
 			float rayDistance = m_hookMaxDistance;
 			float3 intersectionPoint, intersectionNormal;
 			if (scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal)) {
-				m_hookGrab = true;
-				m_hookDest = position + forward * (rayDistance - 0.2f);
+				// terrain hit
+				m_hookGrab = true; // will grab (at end of animation cycle)
+				m_hookDest = intersectionPoint + m_hookAgainstWallOffset * intersectionNormal;
+				m_hookGrabNormal = -intersectionNormal;
 			}
 			else {
-				m_hookGrab = false;
+				// terrain miss
+				m_hookGrab = false; // will not grab
 				m_hookDest = position + forward * m_hookMaxDistance;
 			}
 			m_hookForward = m_hookDest - m_hookStart;
 			m_hookForward.Normalize();
 		}
+		else {
+			m_hookCooldown = Clamp<float>(m_hookCooldown - dt, 0, 1); // reduce cooldown when inactive
+			m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
+		}
 
+		// transform to player view
 		m_hook.setPosition(ropeStart);
 		m_hook.lookTo(forward);
 		m_rope.setPoints(ropeStart, ropeStart);
@@ -82,8 +96,7 @@ void GrapplingHook::update(double dt)
 			retractHook();
 		}
 		else {
-			float hookSpeed = 20;
-			m_hookFactor = Clamp<float>(m_hookFactor + (hookSpeed / hookDistance) * dt, 0, 1);
+			m_hookFactor = Clamp<float>(m_hookFactor + (m_hookThrowSpeed / hookDistance) * dt, 0, 1); // update animation
 			if (m_hookFactor == 1) {
 				if (m_hookGrab)
 					m_hookState = HookState::Hook_Grabbed;
@@ -91,10 +104,18 @@ void GrapplingHook::update(double dt)
 					m_hookState = HookState::Hook_Retract;
 			}
 
-			float3 hookEnd = Lerp<float3>(m_hookStart, m_hookDest, m_hookFactor);
+			// transform to fit animation
+			float3 hookEnd = Lerp<float3>(m_hookStart, m_hookDest, m_hookFactor); // interpolate position by animation factor (go to target destination)
 			m_hook.setPosition(hookEnd);
-			m_hook.lookTo(m_hookForward);
 			m_rope.setPoints(ropeStart, hookEnd);
+			// animate rotation
+			float rotAnimThreshold = 0.75f;
+			if (m_hookFactor <= rotAnimThreshold)
+				m_hook.lookTo(m_hookForward);
+			else {
+				float3 direction = Lerp<float3>(m_hookForward, m_hookGrabNormal, (m_hookFactor - rotAnimThreshold) / (1 - rotAnimThreshold));
+				m_hook.lookTo(direction);
+			}
 		}
 		break;
 	}
@@ -111,29 +132,27 @@ void GrapplingHook::update(double dt)
 			hookDesiredVelocity *= m_hookMaxVelocity;
 			float3 playerVelocity = player->getVelocity();
 			float3 velDiff = hookDesiredVelocity - playerVelocity;
-			//playerVelocity += velDiff * (1 - pow(0.5f, dt));
-			float sd = 1.f;
-			if (hookLength > m_hookRopeMinLength + sd)
+			float falloff = m_hookForceFalloffDistance;
+			if (hookLength > m_hookRopeMinLength + falloff)
 				player->applyForce(velDiff * (1 - pow(0.0001f, dt)));
 			else if (hookLength > m_hookRopeMinLength)
-				player->applyForce(((hookLength - m_hookRopeMinLength) / sd) * velDiff * (1 - pow(0.0001f, dt)));
+				player->applyForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - pow(0.0001f, dt)));
 
-			// movement
-			float3 hookEnd = Lerp<float3>(m_hookStart, m_hookDest, m_hookFactor);
-			m_hook.setPosition(hookEnd);
-			m_hook.lookTo(m_hookForward);
-			m_rope.setPoints(ropeStart, hookEnd);
+			// transform to fit grabbed location
+			m_hook.setPosition(m_hookDest);
+			m_hook.lookTo(m_hookGrabNormal);
+			m_rope.setPoints(ropeStart, m_hookDest);
 		}
 		break;
 	}
 	case HookState::Hook_Retract: {
-		float hookSpeed = -20;
-		m_hookFactor = Clamp<float>(m_hookFactor + (hookSpeed / hookDistance) * dt, 0, 1);
+		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * dt, 0, 1); // update animation
 		if (m_hookFactor == 0) {
 			m_hookState = HookState::Hook_Inactive;
 		}
 
-		float3 hookEnd = Lerp<float3>(ropeStart, m_hookDest, m_hookFactor);
+		// transform to fit animation
+		float3 hookEnd = Lerp<float3>(ropeStart, m_hookDest, m_hookFactor); // interpolate position by animation factor (return to base position)
 		m_hook.setPosition(hookEnd);
 		m_hook.lookTo(m_hookDest - ropeStart);
 		m_rope.setPoints(ropeStart, hookEnd);
