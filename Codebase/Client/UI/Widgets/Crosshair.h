@@ -5,6 +5,7 @@ class Crosshair : public UIComponent
 {
 private:
 	float m_lineSize;
+	float m_lineLength;
 	float m_linePadding;
 	float m_dotSize;
 	float m_maxCircleSize;
@@ -15,8 +16,11 @@ private:
 	D2D1_ELLIPSE m_crosshairCooldownCircle;
 	D2D1_ELLIPSE m_crosshairCircle;
 
-	Color m_color;
+	Color m_circleColor;
+	Color m_lineColor;
 	bool m_canReach;
+
+	void renderLines();
 public:
 	Crosshair() noexcept;
 	virtual ~Crosshair() = default;

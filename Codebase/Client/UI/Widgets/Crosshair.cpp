@@ -1,15 +1,89 @@
 #include "pch.h"
 #include "Crosshair.h"
 
+void Crosshair::renderLines()
+{
+	// The horizontal lines
+	Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding,
+			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding,
+			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+
+	Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding,
+			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding,
+			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+
+	// The vertical lines on the left side
+	Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding,
+			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding + this->m_lineLength,
+			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+
+	Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding,
+			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding + this->m_lineLength,
+			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+
+	// The vertical lines on the right side
+	Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding,
+			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding - this->m_lineLength,
+			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+
+	Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding,
+			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding - this->m_lineLength,
+			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+}
+
 Crosshair::Crosshair() noexcept
 {
 	this->m_canReach = true;
 
-	this->m_lineSize = 2.0f;
-	this->m_linePadding = 2.0f;
-
 	this->m_dotSize = 1.5f;
-	this->m_maxCircleSize = 10.0f;
+	this->m_maxCircleSize = 8.0f;
+
+	this->m_lineSize = 1.0f;
+	this->m_lineLength = this->m_maxCircleSize * 0.5f;
+	this->m_linePadding = this->m_maxCircleSize * 0.5f;
+
 	this->m_currentCircleSize = this->m_maxCircleSize;
 	this->m_screenCenter.x = static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f;
 	this->m_screenCenter.y = static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f;
@@ -32,8 +106,11 @@ Crosshair::Crosshair() noexcept
 		this->m_maxCircleSize
 	);
 
-	m_color.m_color = 0xffffff;
-	m_color.m_opacity = 0.4f;
+	this->m_circleColor.m_color = 0xffffff;
+	this->m_circleColor.m_opacity = 0.4f;
+
+	this->m_lineColor.m_color = 0xffffff;
+	this->m_lineColor.m_opacity = 0.8f;
 }
 
 void Crosshair::showCanReachFeedback(bool reach)
@@ -50,6 +127,15 @@ void Crosshair::updateFeedback(float percentage)
 		this->m_currentCircleSize,
 		this->m_currentCircleSize
 	);
+
+	if (percentage > 0.0f)
+	{
+		this->m_lineColor.m_opacity = 0.4f;
+	}
+	else
+	{
+		this->m_lineColor.m_opacity = 0.8f;
+	}
 }
 
 void Crosshair::scale()
@@ -84,18 +170,14 @@ void Crosshair::update()
 
 void Crosshair::render()
 {
-	this->updateBrush(this->m_color.m_color, this->m_color.m_opacity);
+	this->updateBrush(this->m_circleColor.m_color, this->m_circleColor.m_opacity);
 	Graphics::getInstance()->get2DRenderTarget()->FillEllipse(this->m_crosshairDot, this->m_brush.Get());
 	Graphics::getInstance()->get2DRenderTarget()->DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
 	Graphics::getInstance()->get2DRenderTarget()->DrawEllipse(this->m_crosshairCircle, this->m_brush.Get());
 
 	if (this->m_canReach)
 	{
-		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
-			D2D1::Point2F(this->m_screenCenter.x, this->m_screenCenter.y - this->m_maxCircleSize),
-			D2D1::Point2F(this->m_screenCenter.x, this->m_screenCenter.y + this->m_maxCircleSize),
-			m_brush.Get(),
-			1.0f
-		);
+		this->updateBrush(this->m_lineColor.m_color, this->m_lineColor.m_opacity);
+		this->renderLines();
 	}
 }
