@@ -11,6 +11,8 @@ struct Explosion
 class Dynamite : public GameObject
 {
 private:
+	//float3 m_scale = float3(1.0f, 1.0f, 1.0f);
+
 	std::string m_modelName;
 	float3 m_color;
 	float3 m_flashColor;

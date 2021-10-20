@@ -29,6 +29,25 @@ void GameObject::setRotation(float3 rotation)
 	setActorRotation(rotation);
 }
 
+void GameObject::setScale(float3 scale)
+{
+	Transformation::setScale(scale);
+
+	float scaling = 0.0f;
+
+	// Actors can't handle non-uniform scaling, so the dimension with
+	// greatest scaling will be picked to ensure that the collision 
+	// mesh encompass the entire object.
+	if (scale.x > scaling)
+		scaling = scale.x;
+	if (scale.y > scaling)
+		scaling = scale.y;
+	if (scale.z > scaling)
+		scaling = scale.z;
+
+	setActorScale(scaling);
+}
+
 void GameObject::onDestruction()
 {
 }

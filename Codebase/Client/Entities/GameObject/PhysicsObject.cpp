@@ -110,6 +110,15 @@ void PhysicsObject::setActorRotation(float3 rotation)
 	m_actor->setGlobalPose(physx::PxTransform(pxQuat));
 }
 
+void PhysicsObject::setActorScale(float scale)
+{
+	float tempScale = scale;
+	scale = scale / m_scale;
+	m_scale = tempScale;
+
+	physx::PxScaleRigidActor(*m_actor, scale, false);
+}
+
 void PhysicsObject::destroyActor()
 {
 	Physics::get()->removeActor(m_actor);

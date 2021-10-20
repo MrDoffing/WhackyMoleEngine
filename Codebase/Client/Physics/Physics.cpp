@@ -332,7 +332,7 @@ physx::PxShape* Physics::createTriangulatedShape(const std::vector<float3>& vert
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
 
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
-	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial);
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial, true);
 	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
 
 	tempMat->release();

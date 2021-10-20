@@ -34,7 +34,7 @@ public:
 
 	virtual void setPosition(float3 position) override;
 	virtual void setRotation(float3 rotation) override;
-	//virtual void setScale(float3 scale) override;
+	virtual void setScale(float3 scale) override;
 
 	// Object Event Functions
 	virtual void onDestruction(); // If manually deconstructed by another system

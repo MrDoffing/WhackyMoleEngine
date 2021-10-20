@@ -12,12 +12,14 @@ private:
 	bool m_physicsActive = true;
 	physx::PxRigidActor* m_actor = nullptr;
 
+	float m_scale = 1.0f;
+
 protected:
 	void attachSphere(float3 localPos, float3 localRot, float radius, float3 material);
 	void attachCapsule(float3 localPos, float3 localRot, float radius, float halfHeight, float3 material);
 	void attachBox(float3 localPos, float3 localRot, float3 halfWidths, float3 material);
 	void attachPlane(float3 localPos, float3 localRot, float4 planeDef, float3 material);
-	//void attachConvexShape(float3 localPos, float3 localRot, std::shared_ptr<Mesh> mesh, float3 material, float3 scale);
+	//void attachConvexShape(float3 localPos, float3 localRot, std::shared_ptr<Mesh> mesh, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 	void attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 
 	virtual void createCollisionShapes();
@@ -26,7 +28,7 @@ protected:
 	float3 getActorRotation() const;
 	void setActorPosition(float3 position);
 	void setActorRotation(float3 rotation);
-	//void setActorScale();
+	void setActorScale(float scale);
 
 	void destroyActor();
 

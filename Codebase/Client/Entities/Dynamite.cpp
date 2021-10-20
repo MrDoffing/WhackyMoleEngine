@@ -84,9 +84,11 @@ void Dynamite::update(double dt)
 {
 	if (isPhysicsActive())
 	{
-		//wakeUp();
 		Transformation::setPosition(getActorPosition());
 		Transformation::setRotation(getActorRotation());
+
+		//m_scale += float3(1.0f * dt, 1.0f * dt, 1.0f * dt);
+		//setScale(m_scale);
 	}
 
 	if (m_ignited)
