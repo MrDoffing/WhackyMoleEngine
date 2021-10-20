@@ -22,8 +22,6 @@ protected:
 	//void attachConvexShape(float3 localPos, float3 localRot, std::shared_ptr<Mesh> mesh, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 	void attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 
-	virtual void createCollisionShapes();
-
 	float3 getActorPosition() const;
 	float3 getActorRotation() const;
 	void setActorPosition(float3 position);

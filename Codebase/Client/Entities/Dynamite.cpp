@@ -70,11 +70,6 @@ void Dynamite::explode()
 	}
 }
 
-void Dynamite::createCollisionShapes()
-{
-	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
-}
-
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -86,9 +81,6 @@ void Dynamite::update(double dt)
 	{
 		Transformation::setPosition(getActorPosition());
 		Transformation::setRotation(getActorRotation());
-
-		//m_scale += float3(1.0f * dt, 1.0f * dt, 1.0f * dt);
-		//setScale(m_scale);
 	}
 
 	if (m_ignited)
@@ -161,7 +153,7 @@ bool Dynamite::haveExploded(Explosion& explosion)
 
 Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
 {
-	createCollisionShapes();
+	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
 
 	m_blastForce = blastForce;

@@ -77,11 +77,6 @@ void PhysicsObject::attachTriangulatedShape(float3 localPos, float3 localRot, co
 	shape->release();
 }
 
-void PhysicsObject::createCollisionShapes()
-{
-	// Overrite this function and create collision meshes here 
-}
-
 float3 PhysicsObject::getActorPosition() const
 {
 	physx::PxTransform transform = m_actor->getGlobalPose();
