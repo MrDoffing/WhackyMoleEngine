@@ -221,6 +221,7 @@ void Lobby::sendSnapShot()
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
+				m_lobbyPlayers->at(i)->setLoaded(false);
 			}
 			m_inLobby = true;
 			m_game->resetGame();

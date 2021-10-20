@@ -912,6 +912,7 @@ void Client::resetReadySet()
 	}
 	m_matchStartTimer = 3.0;
 	m_countDownStarted = false;
+	m_inMatch = false;
 }
 
 void Client::updateCountDown(double dt)
