@@ -166,9 +166,7 @@ void Client::handlePackages()
 			m_gameOver = true;
 		}
 
-		m_workMutex.lock();
 		receivedPackets.pop_front();
-		m_workMutex.unlock();
 	}
 }
 
@@ -181,9 +179,7 @@ void Client::receivePackage()
 
 		if (status == sf::Socket::Done)
 		{
-			m_workMutex.lock();
 			receivedPackets.push_back(packet);
-			m_workMutex.unlock();
 		}
 
 		handleStatus(status);
@@ -256,8 +252,14 @@ void Client::receiveUdpMessage()
 						tempString.append(" (");
 						tempString.append(std::to_string(playerData.at(i).pingTime));
 						tempString.append("ms)");
-						tempString.append(", HP: ");
-						tempString.append(std::to_string(playerData.at(i).health));
+						if (playerData.at(i).health > 0)
+						{
+							tempString.append(", HP: ");
+							tempString.append(std::to_string(playerData.at(i).health));
+						}
+						else
+							tempString.append(", DEAD! ");
+						
 						tempString.append(", Score: ");
 						tempString.append(std::to_string(playerData.at(i).score));
 						m_playersInfoString.push_back(tempString);
