@@ -10,7 +10,7 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>())
+MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>(), PhysicsType::Dynamic)
 {
 	Taggable::attachTag(Tag::Tag_Pushable);
 }

@@ -2,22 +2,6 @@
 #include "GameObject.h"
 #include "MeshRepository.h"
 
-bool GameObject::createCollisionMesh(std::shared_ptr<Mesh> mesh)
-{
-	// todo: create collision mesh
-	return false;
-}
-
-bool GameObject::createCollisionMesh(std::string fbxName)
-{
-	std::shared_ptr<MeshResource> meshResource = MeshRepository::getInstance()->get(fbxName);
-	if (meshResource.get() == nullptr)
-		return false;
-	std::shared_ptr<Mesh> mesh = meshResource->mesh;
-	createCollisionMesh(mesh);
-	return false;
-}
-
 void GameObject::update(double dt)
 {
 }
@@ -32,11 +16,22 @@ void GameObject::markForDeletion()
 	m_markedForDeletion = true;
 }
 
+void GameObject::setPosition(float3 position)
+{
+	Transformation::setPosition(position);
+	setActorPosition(position);
+}
+
+void GameObject::setRotation(float3 rotation)
+{
+	Transformation::setRotation(rotation);
+	setActorRotation(rotation);
+}
+
 void GameObject::onDestruction()
 {
 }
 
-GameObject::GameObject(ClassID classID) : Identifier(classID)
+GameObject::GameObject(ClassID classID, PhysicsType type) : Identifier(classID), PhysicsObject(type)
 {
-	
 }

@@ -10,6 +10,6 @@ DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
     return DirectX::BoundingBox();
 }
 
-DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStation>())
+DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
 }

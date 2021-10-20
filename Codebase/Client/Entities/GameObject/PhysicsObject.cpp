@@ -1,0 +1,193 @@
+#include "pch.h"
+#include "PhysicsObject.h"
+#include "Physics.h"
+
+void PhysicsObject::attachSphere(float3 localPos, float3 localRot, float radius, float3 material)
+{
+	physx::PxShape* shape = Physics::get()->createSphere(radius, material);
+
+	float4 localQuat = ToQuaternion(localRot);
+	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
+	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
+
+	shape->setLocalPose(pxLocalTran);
+
+	m_actor->attachShape(*shape);
+	shape->release();
+}
+
+void PhysicsObject::attachCapsule(float3 localPos, float3 localRot, float radius, float halfHeight, float3 material)
+{
+	physx::PxShape* shape = Physics::get()->createCapsule(radius, halfHeight, material);
+
+	float4 localQuat = ToQuaternion(localRot);
+	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
+	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
+
+	shape->setLocalPose(pxLocalTran);
+
+	m_actor->attachShape(*shape);
+	shape->release();
+}
+
+void PhysicsObject::attachBox(float3 localPos, float3 localRot, float3 halfWidths, float3 material)
+{
+	physx::PxShape* shape = Physics::get()->createBox(halfWidths, material);
+
+	float4 localQuat = ToQuaternion(localRot);
+	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
+	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
+
+	shape->setLocalPose(pxLocalTran);
+
+	m_actor->attachShape(*shape);
+	shape->release();
+}
+
+void PhysicsObject::attachPlane(float3 localPos, float3 localRot, float4 planeDef, float3 material)
+{
+	physx::PxShape* shape = Physics::get()->createPlane(planeDef, material);
+
+	float4 localQuat = ToQuaternion(localRot);
+	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
+	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
+
+	shape->setLocalPose(pxLocalTran);
+
+	m_actor->attachShape(*shape);
+	shape->release();
+}
+
+void PhysicsObject::attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material)
+{
+	physx::PxShape* shape = Physics::get()->createTriangulatedShape(vertexData, material);
+
+	float4 localQuat = ToQuaternion(localRot);
+	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
+	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
+
+	shape->setLocalPose(pxLocalTran);
+
+	m_actor->attachShape(*shape);
+	shape->release();
+}
+
+void PhysicsObject::createCollisionShapes()
+{
+	// Overrite this function and create collision meshes here 
+}
+
+float3 PhysicsObject::getActorPosition() const
+{
+	physx::PxTransform transform = m_actor->getGlobalPose();
+	physx::PxVec3 position = transform.p;
+	return float3(position.x, position.y, position.z);
+}
+
+float3 PhysicsObject::getActorRotation() const
+{
+	physx::PxTransform transform = m_actor->getGlobalPose();
+	physx::PxQuat pxQuat = transform.q;
+	float4 quat(pxQuat.x, pxQuat.y, pxQuat.z, pxQuat.w);
+	return ToEulerAngles(quat);
+}
+
+void PhysicsObject::setActorPosition(float3 position)
+{
+	physx::PxVec3 pxPos(position.x, position.y, position.z);
+	m_actor->setGlobalPose(physx::PxTransform(pxPos));
+}
+
+void PhysicsObject::setActorRotation(float3 rotation)
+{
+	float4 quat = ToQuaternion(rotation);
+	physx::PxQuat pxQuat(quat.x, quat.y, quat.z, quat.w);
+	m_actor->setGlobalPose(physx::PxTransform(pxQuat));
+}
+
+void PhysicsObject::destroyActor()
+{
+	Physics::get()->removeActor(m_actor);
+
+	if (m_actor != nullptr && m_actor->isReleasable())
+	{
+		m_actor->release();
+		m_actor = nullptr;
+	}
+}
+
+void PhysicsObject::addForce(float3 force)
+{
+	if (m_actor->getType() == physx::PxActorType::Enum::eRIGID_DYNAMIC && m_physicsActive)
+	{
+		physx::PxVec3 pxForce(force.x, force.y, force.z);
+		static_cast<physx::PxRigidDynamic*>(m_actor)->addForce(pxForce, physx::PxForceMode::eIMPULSE);
+	}
+}
+
+void PhysicsObject::addTorque(float3 tourque)
+{
+	if (m_actor->getType() == physx::PxActorType::Enum::eRIGID_DYNAMIC && m_physicsActive)
+	{
+		physx::PxVec3 pxTourque(tourque.x, tourque.y, tourque.z);
+		static_cast<physx::PxRigidDynamic*>(m_actor)->addTorque(pxTourque, physx::PxForceMode::eIMPULSE);
+	}
+}
+
+void PhysicsObject::setMass(float mass)
+{
+	if (m_actor->getType() == physx::PxActorType::Enum::eRIGID_DYNAMIC)
+		static_cast<physx::PxRigidDynamic*>(m_actor)->setMass(mass);
+}
+
+// Function will  return a negative value if the object dosent have mass
+// or the object is static.
+float PhysicsObject::getMass() const
+{
+	float mass = -1;
+
+	if (m_actor->getType() == physx::PxActorType::Enum::eRIGID_DYNAMIC)
+		mass = static_cast<physx::PxRigidDynamic*>(m_actor)->getMass();
+
+	return mass;
+}
+
+void PhysicsObject::physicsActive(bool active)
+{
+	m_physicsActive = active;
+
+	if (active)
+		m_actor->setActorFlag(physx::PxActorFlag::Enum::eDISABLE_SIMULATION, false);
+	else
+		m_actor->setActorFlag(physx::PxActorFlag::Enum::eDISABLE_SIMULATION, true);
+}
+
+bool PhysicsObject::isPhysicsActive() const
+{
+	return m_physicsActive;
+}
+
+PhysicsObject::PhysicsObject(PhysicsType type)
+{
+	physx::PxPhysics* physicsBase = Physics::get()->getPhysicsBase();
+
+	if (type == PhysicsType::Dynamic)
+	{
+		m_actor = physicsBase->createRigidDynamic(physx::PxTransform(0.0f, 0.0f, 0.0f));
+		static_cast<physx::PxRigidDynamic*>(m_actor)->setSleepThreshold(0.1f);
+	}
+	else
+		m_actor = physicsBase->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
+
+	Physics::get()->addActor(m_actor);
+}
+
+PhysicsObject::~PhysicsObject()
+{
+	destroyActor();
+}

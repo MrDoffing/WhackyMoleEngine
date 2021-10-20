@@ -4,8 +4,10 @@
 #include "Camera.h"
 #include "Physics.h"
 
-EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color) : GameObject(Identifier::GetClassID<EnemyPlayer>())
+EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
+	physicsActive(false);
+
 	m_modelName = "Player.fbx";
 	m_id = id;
 	this->setPosition(pos);
@@ -16,8 +18,10 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 }
 
-EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
+EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
+	physicsActive(false);
+
 	m_modelName = "Player.fbx";
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;

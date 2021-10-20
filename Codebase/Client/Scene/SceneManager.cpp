@@ -90,6 +90,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		{
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
+			m_scene.m_heldDynamite->physicsActive(false);
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 			m_scene.m_heldDynamite->setColor(Client::getInstance()->GetMyColor());
 			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
@@ -113,8 +114,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			dynamite->setPosition(dynamitePos);
 			dynamite->setColor(Client::getInstance()->GetMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
-			dynamite->activatePhysics();
-			dynamite->addForce(forwardVec * 0.2f);
+			dynamite->physicsActive(true);
+			dynamite->addForce(forwardVec * 50.0f);
 			dynamite->igniteFuse(3.0);
 
 			// clear held dynamite
@@ -229,7 +230,7 @@ void SceneManager::updateBombs(double dt)
 		{
 			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
-			tempBomb->activatePhysics();
+			tempBomb->physicsActive(true);
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);

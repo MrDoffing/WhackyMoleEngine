@@ -17,8 +17,6 @@ private:
 	std::shared_ptr<SceneID> m_sceneId;
 
 	physx::PxRigidActor* m_ground;
-	Dynamite dynamites[4];
-
 
 	// UI
 	std::unique_ptr<Button> m_menuButton;

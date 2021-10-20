@@ -4,6 +4,7 @@
 #include "Profiler.h"
 #include "Physics.h"
 #include "Scene.h"
+#include "MeshRepository.h"
 
 void Dynamite::_draw(const float4x4& matrix)
 {
@@ -69,6 +70,11 @@ void Dynamite::explode()
 	}
 }
 
+void Dynamite::createCollisionShapes()
+{
+	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
+}
+
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -76,17 +82,13 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 
 void Dynamite::update(double dt)
 {
-	if (m_physicsActive)
+	if (isPhysicsActive())
 	{
-		m_actor->wakeUp();
-		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
-		physx::PxQuat physQuat = m_actor->getGlobalPose().q;
-		float3 pos = float3(physPos.x, physPos.y, physPos.z);
-		float4 quat = float4(physQuat.x, physQuat.y, physQuat.z, physQuat.w);
-		float3 rot = ToEulerAngles(quat);
-		setPosition(pos);
-		setRotation(rot);
+		//wakeUp();
+		Transformation::setPosition(getActorPosition());
+		Transformation::setRotation(getActorRotation());
 	}
+
 	if (m_ignited)
 	{
 		m_detonationCountDown -= dt;
@@ -113,28 +115,6 @@ void Dynamite::update(double dt)
 		if (m_detonationCountDown <= 0.0)
 			explode();
 	}
-}
-
-void Dynamite::activatePhysics()
-{
-	m_physicsActive = true;
-
-	float3 position = getPosition();
-	physx::PxVec3 pos(position.x, position.y, position.z);
-
-	m_actor = Physics::get()->getPhysicsBase()->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.1f, float3(0.5f, 0.5f, 0.5f));
-
-	m_actor->attachShape(*sphereCollisionShape);
-	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
-	Physics::get()->addActor(m_actor);
-	sphereCollisionShape->release();
-}
-
-void Dynamite::addForce(float3 force)
-{
-	physx::PxVec3 physForce(force.x, force.y, force.z);
-	m_actor->addForce(physForce, physx::PxForceMode::eIMPULSE);
 }
 
 void Dynamite::setColor(float3 c)
@@ -177,13 +157,15 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
-Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>())
+Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
 {
+	createCollisionShapes();
+	setMass(10.0f);
+
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
 
 	m_ignited = false;
-	m_physicsActive = false;
 	m_haveExploded = false;
 	m_flashingWarningColor = false;
 	m_detonationCountDown = 0.0;
@@ -203,7 +185,4 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 
 Dynamite::~Dynamite()
 {
-	physx::PxScene* scene = Physics::get()->getScene();
-	if (scene != nullptr)
-		Physics::get()->removeActor(m_actor);
 }
