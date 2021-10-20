@@ -32,7 +32,7 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
     m_storedMinerals = 0;
     m_stationRadius = 1.0f;
 	this->setPosition(position);
-	createCollisionMesh(m_model);
+	//createCollisionMesh(m_model);
 }
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
