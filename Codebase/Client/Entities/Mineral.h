@@ -22,4 +22,5 @@ public:
 	void setColor(float3 color);
 	void takeDamage(int damage);
 	int getHealth();
+	void spawnShard();
 };

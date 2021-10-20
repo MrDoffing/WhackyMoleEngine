@@ -45,8 +45,6 @@ public:
 	std::shared_ptr<Dynamite> m_heldDynamite;
 
 	std::vector<Bank> m_banks;
-	//std::vector<Mineral*> m_minerals;
-	std::vector<MineralShard*> m_shards;
 	std::vector<EnemyPlayer> m_enemyDummies;
 
 	struct ExplodingLight

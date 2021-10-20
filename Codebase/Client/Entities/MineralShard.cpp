@@ -5,8 +5,8 @@
 
 MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>())
 {
-	m_modelName = "Sphere.fbx";
-	m_color = float3(1.f, 1.f, 1.f);
+	m_modelName = "Cube.fbx";
+	m_color = float3(0.f, 0.f, 1.f);
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
@@ -21,7 +21,9 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 
 MineralShard::~MineralShard()
 {
-	
+	physx::PxScene* scene = Physics::get()->getScene();
+	if (scene != nullptr)
+		Physics::get()->removeActor(m_actor);
 }
 
 void MineralShard::_draw(const float4x4& matrix)
@@ -78,4 +80,6 @@ void MineralShard::setColor(float3 color)
 {
 	m_color = color;
 }
+
+
 

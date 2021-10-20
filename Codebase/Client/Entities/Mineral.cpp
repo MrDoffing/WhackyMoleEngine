@@ -2,11 +2,13 @@
 #include "Mineral.h"
 #include "Graphics.h"
 #include "Physics.h"
+#include "MineralShard.h"
+#include "Scene.h"
 
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>())
 {
 	m_health = 30;
-	m_modelName = "Crystal1.fbx";
+	m_modelName = "Mineral1.fbx";
 	//this->setPosition(float3(0.f, 0.f, 0.f));
 	//this->setRotation(float3(0.f, 0.f, 0.f));
 	m_color = float3(1.f, 1.f, 1.f);
@@ -15,9 +17,9 @@ Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>())
 
 Mineral::~Mineral()
 {
-	/*physx::PxScene* scene = Physics::get()->getScene();
+	physx::PxScene* scene = Physics::get()->getScene();
 	if (scene != nullptr && m_actor != nullptr)
-		Physics::get()->removeActor(m_actor);*/
+		Physics::get()->removeActor(m_actor);
 }
 
 void Mineral::_draw(const float4x4& matrix)
@@ -73,5 +75,14 @@ void Mineral::takeDamage(int damage)
 int Mineral::getHealth()
 {
 	return m_health;
+}
+
+void Mineral::spawnShard()
+{
+	Scene* scene = SceneItem::getScene();
+	std::shared_ptr<MineralShard> temp = scene->createGameObject<MineralShard>();
+	temp->setPosition(this->getPosition()+float3(0.f, 0.5f, 0.f));
+	temp->setScale(0.05f);
+	temp->initActor();
 }
 

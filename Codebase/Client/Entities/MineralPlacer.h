@@ -1,10 +1,8 @@
 #pragma once
 #include "SimpleTypes.h"
 #include "CaveCarver.h"
-#include "Mineral.h""
+#include "Mineral.h"
 //forward declaration
-class Mineral;
-
 
 class MineralPlacer
 {
