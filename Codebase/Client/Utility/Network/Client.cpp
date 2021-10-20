@@ -49,8 +49,7 @@ Client* Client::getInstance()
 
 void Client::handlePackages()
 {
-	size_t nrOfPackets = receivedPackets.size(); //Number of packets received since last update
-	for (size_t foo = 0; foo < nrOfPackets; foo++)
+	while (receivedPackets.size() > 0)
 	{
 		sf::Packet incomingPacket = receivedPackets.front();
 
@@ -167,7 +166,9 @@ void Client::handlePackages()
 			m_gameOver = true;
 		}
 
+		m_workMutex.lock();
 		receivedPackets.pop_front();
+		m_workMutex.unlock();
 	}
 }
 
@@ -180,7 +181,9 @@ void Client::receivePackage()
 
 		if (status == sf::Socket::Done)
 		{
+			m_workMutex.lock();
 			receivedPackets.push_back(packet);
+			m_workMutex.unlock();
 		}
 
 		handleStatus(status);

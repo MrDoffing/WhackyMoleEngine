@@ -16,7 +16,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 void PlayerClient::sendHealthToHUD()
 {
 	DelegatePlayerHealthEvent event;
-	event.currentHealth = m_currentHealth;
+	event.currentHealth = Client::getInstance()->getMyHealth();
 	event.maxHealth = m_maxHealth;
 	event.dispatch();
 }
@@ -32,9 +32,9 @@ void PlayerClient::sendMineralsToHUD()
 PlayerClient::PlayerClient()
 {
 	m_onGround = false;
-	m_alive = true;
+	m_dead = false;
 	m_maxHealth = 100.0f;
-	m_currentHealth = m_maxHealth;
+	m_respawnCooldown = 5.0f;
 	m_minerals = 0; // For testing purposes
 	m_characterController = nullptr;
 
@@ -55,7 +55,8 @@ void PlayerClient::initialize()
 
 void PlayerClient::update(double dt)
 {
-	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex) {
+	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex) 
+	{
 		IO* io = IO::get();
 		Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
@@ -147,7 +148,21 @@ void PlayerClient::update(double dt)
 	m_pickaxe.setPosition(getPosition());
 	m_pickaxe.update(dt);
 
-	m_currentHealth = Client::getInstance()->getMyHealth();
+	if (Client::getInstance()->getMyHealth() <= 0)
+	{
+		if (!m_dead)
+		{
+			m_dead = true;
+			m_respawnCooldown = 5.0f;
+		}
+
+		m_respawnCooldown -= dt;
+
+		if (m_respawnCooldown <= 0)
+		{
+			respawn(float3(0, 1, 0));
+		}
+	}
 	sendHealthToHUD();
 
 	// Grappling Hook
@@ -173,11 +188,6 @@ void PlayerClient::setVelocity(float3 force)
 std::string PlayerClient::getName()
 {
 	return m_name;
-}
-
-float PlayerClient::getCurrentHealth() const
-{
-	return m_currentHealth;
 }
 
 float PlayerClient::getMaxHealth() const
@@ -207,21 +217,17 @@ bool PlayerClient::isOnGround()
 
 bool PlayerClient::isAlive()
 {
-	return m_alive;
+	return !m_dead;
 }
 
 void PlayerClient::respawn(float3 position)
 {
-	Client::getInstance()->addHealth(m_maxHealth - m_currentHealth);
-	m_currentHealth = m_maxHealth;
-
-	std::cout << "respawn" << std::endl;
+	Client::getInstance()->addHealth(m_maxHealth);
 	m_minerals = 0;
 	setPosition(position);
 
 	sendHealthToHUD();
 	sendMineralsToHUD();
-	
 }
 
 void PlayerClient::takeDamage(float damage)
@@ -238,23 +244,9 @@ void PlayerClient::setName(std::string name)
 	m_name = name;
 }
 
-void PlayerClient::setHealth(float maxHealth)
-{
-	std::cout << "setHealth" << std::endl;
-	m_maxHealth = maxHealth;
-	sendHealthToHUD();
-}
-
 void PlayerClient::addHealth(float health)
 {
-	std::cout << "addHealth" << std::endl;
-	m_currentHealth += health;
-	if (m_currentHealth > m_maxHealth)
-	{
-		m_currentHealth = m_maxHealth;
-	}
-
-	sendHealthToHUD();
+	Client::getInstance()->addHealth(health);
 }
 
 void PlayerClient::setMinerals(int nrOfMinerals)

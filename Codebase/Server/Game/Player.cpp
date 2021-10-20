@@ -37,6 +37,15 @@ sf::Packet Player::recieveMessage()
 void Player::takeDamage(float dmg)
 {
 	m_health -= dmg;
+
+	if (m_health < 0)
+	{
+		m_health = 0;
+	}
+	else if (m_health > m_maxHealth)
+	{
+		m_health = m_maxHealth;
+	}
 }
 
 void Player::addScore(int score)

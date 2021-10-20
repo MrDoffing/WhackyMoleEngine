@@ -305,10 +305,11 @@ void SceneManager::update(double dt)
 	physics->updatePvdInterface();
 	Profiler::stop();
 
-	if (m_scene.m_player.getCurrentHealth() <= 0) {
-		// How and where should a player spawn/respawn?
+	/*
+	if (m_scene.m_player.getCurrentHealth() <= 0 && m_scene.m_player.isAlive()) 
+	{
 		m_scene.m_player.respawn(float3(0, 1, 0));
-	}
+	}*/
 
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))

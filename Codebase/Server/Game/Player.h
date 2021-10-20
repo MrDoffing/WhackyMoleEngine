@@ -18,6 +18,7 @@ private:
 	std::shared_ptr<sf::TcpSocket> m_socket;
 	int m_clientId;
 	bool m_ready; //Used for ready check in lobby before game start.
+	float m_maxHealth = 100.0f;
 	float m_health = 100.0f;
 	int m_score = 0;
 
