@@ -853,6 +853,16 @@ bool Client::getGameOver() const
 	return m_gameOver;
 }
 
+bool Client::getCountDownStarted() const
+{
+	return m_countDownStarted;
+}
+
+double Client::getCountDownTimer() const
+{
+	return m_matchStartTimer;
+}
+
 void Client::setGameOver(bool gameOver)
 {
 	m_gameOver = gameOver;
