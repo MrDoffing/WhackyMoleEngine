@@ -100,6 +100,9 @@ public:
 	void sendPing();
 	void receivePing(int clientId);
 
+	//Check if the lobby is joinable;
+	bool joinable();
+
 	//One lobby tick
 	void run();
 };

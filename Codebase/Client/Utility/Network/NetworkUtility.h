@@ -5,6 +5,7 @@
 //Simon - 192.168.2.221 or 192.168.2.253
 #define SERVER_IP "79.138.39.73"
 #define SERVER_PORT 25565
+#define	MAX_PLAYERS_LOBBY 8
 
 // ----------  Structs ----------------------
 

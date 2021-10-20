@@ -181,16 +181,20 @@ void Server::joinLobby(std::shared_ptr<Client> client, int lobbyId)
 	{
 		if (m_lobbys.at(i)->getID() == lobbyId)
 		{
-			//Transfer ownership of pointer
-			m_lobbys.at(i)->addPlayer(client->cSocket, client->cName, client->clientId);
+			//Check if lobby is joinable
+			if (m_lobbys.at(i)->joinable())
+			{
+				//Transfer ownership of pointer
+				m_lobbys.at(i)->addPlayer(client->cSocket, client->cName, client->clientId);
 
-			//Output info
-			std::cout << client->cName << " (" << client->clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
+				//Output info
+				std::cout << client->cName << " (" << client->clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
-			//Inform client of the transfer
-			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->getSeed());
-			sendString(iLobbyStr, client->clientId);
-			break;
+				//Inform client of the transfer
+				std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->getSeed());
+				sendString(iLobbyStr, client->clientId);
+				break;
+			}
 		}
 	}
 }

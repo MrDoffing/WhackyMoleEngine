@@ -498,3 +498,13 @@ void Lobby::receivePing(int clientId)
 	//Print player ping on server
 	//std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
 }
+
+bool Lobby::joinable()
+{
+	bool joinable = false;
+	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() <= MAX_PLAYERS_LOBBY)
+	{
+		joinable = true;
+	}
+	return joinable;
+}
