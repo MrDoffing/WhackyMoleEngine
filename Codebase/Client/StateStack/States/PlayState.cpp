@@ -44,6 +44,9 @@ void PlayState::init()
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, 50.0f, GRID_Y::Y16, 50.0f), L"Minerals.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X2, 100.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"0");
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X9, 200.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"[F] store minerals");
+
+	m_sceneManager.update(0.0);
+	Client::getInstance()->sendCommand("/ready");
 }
 
 void PlayState::update(double dt)

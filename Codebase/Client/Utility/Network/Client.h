@@ -121,6 +121,9 @@ private:
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
 
+	//Set readySet to all open slots
+	void clearReadySet();
+
 	float3 m_playerColor;
 	int m_playerHealth = -1;
 	int m_playerScore = -1;
