@@ -66,7 +66,6 @@ public:
 	void respawn();
 
 	void setName(std::string name = Client::getInstance()->getName());
-	void addHealth(float health);
 	void takeDamage(float damage);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);

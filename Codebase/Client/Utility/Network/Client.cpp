@@ -837,8 +837,8 @@ float Client::getMyHealth() const
 
 void Client::addHealth(float health)
 {
-	dealDamageToPlayer(m_clientId, -(health - m_playerHealth));
-	m_playerHealth = health;
+	dealDamageToPlayer(m_clientId, -health);
+	//m_playerHealth = health;
 }
 
 int Client::getMyScore() const

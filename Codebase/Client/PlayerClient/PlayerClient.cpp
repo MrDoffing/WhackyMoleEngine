@@ -279,11 +279,6 @@ void PlayerClient::setName(std::string name)
 	m_name = name;
 }
 
-void PlayerClient::addHealth(float health)
-{
-	Client::getInstance()->addHealth(health);
-}
-
 void PlayerClient::setMinerals(int nrOfMinerals)
 {
 	m_minerals = nrOfMinerals;
