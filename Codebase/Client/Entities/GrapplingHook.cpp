@@ -198,7 +198,7 @@ void GrapplingHook::usePullForce(bool state)
 
 bool GrapplingHook::getActivated()
 {
-	return m_activated;
+	return m_hookState!= HookState::Hook_Inactive;
 }
 
 GrapplingHook::GrapplingHook()

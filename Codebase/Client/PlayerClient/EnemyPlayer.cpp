@@ -135,7 +135,9 @@ void EnemyPlayer::update(double dt)
 	m_grapplingHook.setPosition(getPosition());
 	m_grapplingHook.setRotation(getRotation());
 	if (m_grappling)
+	{
 		m_grapplingHook.activate();
+	}
 	m_grapplingHook.update(dt);
 }
 
