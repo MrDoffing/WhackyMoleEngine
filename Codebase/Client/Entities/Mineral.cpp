@@ -44,14 +44,16 @@ void Mineral::update(double dt)
 void Mineral::initActor()
 {
 	float3 position = getPosition();
+	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
+	position += (up* 0.10f);
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	//float3 rotation = getRotation();
-	//float4 quat = ToQuaternion(rotation);
-	//physx::PxQuat pxquat(quat.x, quat.y, quat.z, quat.w);
-
 	m_actor = Physics::get()->getPhysicsBase()->createRigidStatic(physx::PxTransform(pos));
-	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.16f, float3(0.5f, 0.5f, 0.5f));
+	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.14f, float3(0.5f, 0.5f, 0.5f));
+	//If anyone want to try get rotation of capsule correct, be my guest ;)
+	/*float3 rotation = getRotation();
+	float4 quat = ToQuaternion(rotation);
+	physx::PxQuat pxquat(quat.x, quat.y, quat.z, quat.w);*/
 	//physx::PxShape* capsuleCollisionShape = Physics::get()->createCapsule(0.07f, 0.014f, float3(0.5f, 0.5f, 0.5f));
 	//capsuleCollisionShape->setLocalPose(physx::PxTransform(physx::PxVec3(0.f, 0.f, 0.f), pxquat));
 	
