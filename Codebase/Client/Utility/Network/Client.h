@@ -168,6 +168,9 @@ public:
 	//Counting down to start the match
 	void updateCountDown(double);
 
+	//Leave a lobby
+	void leaveLobby();
+
 	//Gets
 	std::vector<Enemy>* getEnemies();
 	std::vector<LobbyInfo>* getLobbies();

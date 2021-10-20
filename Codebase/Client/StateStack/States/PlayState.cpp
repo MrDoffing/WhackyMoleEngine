@@ -105,7 +105,8 @@ void PlayState::drawUI()
 
 void PlayState::play()
 {
-	IO::get()->setMouseModeAbsolute();
+	//IO::get()->setMouseModeAbsolute();
+	IO::get()->setMouseModeRelative();
 }
 
 void PlayState::pause()

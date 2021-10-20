@@ -933,6 +933,18 @@ void Client::updateCountDown(double dt)
 	}
 }
 
+void Client::leaveLobby()
+{
+	Client::getInstance()->sendCommand("/leave");
+	m_lobbyId = UINT8_MAX;
+	m_readySet.clear();
+	m_inMatch = false;
+	m_gameOver = false;
+	m_matchStarted = false;
+	m_countDownStarted = false;
+	m_gameTimeLimit = -1.0f;
+}
+
 std::string Client::getName() const
 {
 	return m_name;
