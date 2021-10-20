@@ -158,11 +158,19 @@ void PlayerClient::update(double dt)
 
 		m_respawnCooldown -= dt;
 
+		PlayerDeadEvent event;
+		event.dead = true;
+		event.timer = m_respawnCooldown;
+		event.dispatch();
+
 		if (m_respawnCooldown <= 0)
 		{
 			respawn(float3(0, 1, 0));
 		}
 	}
+	else
+		m_dead = false;
+
 	sendHealthToHUD();
 
 	// Grappling Hook
@@ -225,6 +233,11 @@ void PlayerClient::respawn(float3 position)
 	Client::getInstance()->addHealth(m_maxHealth);
 	m_minerals = 0;
 	setPosition(position);
+
+	PlayerDeadEvent event;
+	event.dead = false;
+	event.timer = 0;
+	event.dispatch();
 
 	sendHealthToHUD();
 	sendMineralsToHUD();
