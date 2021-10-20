@@ -36,7 +36,7 @@ void Dynamite::explode()
 
 	if (getOwner() == Client::getInstance()->getId())
 	{
-		scene->m_mc.damageSphere(explosionPosition, m_blastRadius, 180);
+		scene->m_mc.destroySphere(explosionPosition, m_blastRadius);
 
 		//Send the explosion to the server
 		ExplosionData exp;

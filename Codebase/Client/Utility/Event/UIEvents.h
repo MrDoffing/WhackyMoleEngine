@@ -16,3 +16,9 @@ struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 {
 	bool nearby = false;
 };
+
+struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
+{
+	bool dead = false;
+	float timer = 0;
+};
