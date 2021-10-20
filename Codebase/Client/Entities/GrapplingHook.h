@@ -45,6 +45,8 @@ public:
 	HookState getHookState() const;
 	/* Returns remaining cooldown between [0, 1] (normalized) */
 	float getCooldown() const;
+	/* Returns true or false depending on if hook can reach a surface */
+	bool getHookReachability() const;
 
 	/*
 	Activate grappling hook.

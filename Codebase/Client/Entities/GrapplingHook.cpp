@@ -20,6 +20,11 @@ float GrapplingHook::getCooldown() const
 	return m_hookCooldown / m_hookMaxCooldown;
 }
 
+bool GrapplingHook::getHookReachability() const
+{
+	return false;
+}
+
 void GrapplingHook::activate()
 {
 	m_activated = true;

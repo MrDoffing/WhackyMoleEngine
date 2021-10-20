@@ -8,8 +8,21 @@
 void PlayerClient::_draw(const float4x4& matrix)
 {
 	m_pickaxe.draw();
-
 	m_grapplingHook.draw();
+}
+
+void PlayerClient::sendHookReachabilityToHUD()
+{
+	GrapplingReachabilityEvent event;
+	event.reachability = m_grapplingHook.getHookReachability();
+	event.dispatch();
+}
+
+void PlayerClient::sendHookCooldownToHUD()
+{
+	GrapplingCooldownEvent event;
+	event.percentage = m_grapplingHook.getCooldown();
+	event.dispatch();
 }
 
 // Whenever player health gets changed we have to send out that information 
