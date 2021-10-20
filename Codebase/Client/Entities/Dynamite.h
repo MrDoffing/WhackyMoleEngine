@@ -56,6 +56,9 @@ public:
 	void setOwner(int id);
 	int getOwner() const;
 
+	physx::PxSweepBuffer hitscanSphere();
+	void checkForMinerals();
+	void giveMineralToPlayer();
 
 	Dynamite(float blastForce = 0.5f, float blastRadius = 1.0f);
 	~Dynamite();

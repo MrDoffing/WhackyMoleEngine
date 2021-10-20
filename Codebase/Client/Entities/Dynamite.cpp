@@ -54,6 +54,8 @@ void Dynamite::explode()
 		scene->m_player.takeDamage(damage * 50.0f);
 	}
 
+	checkForMinerals();
+
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
 	for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
@@ -127,6 +129,7 @@ void Dynamite::activatePhysics()
 
 	m_actor->attachShape(*sphereCollisionShape);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
+	m_actor->setName("Dynamite");
 	Physics::get()->addActor(m_actor);
 	sphereCollisionShape->release();
 }
@@ -177,6 +180,79 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
+physx::PxSweepBuffer Dynamite::hitscanSphere()
+{
+	physx::PxScene* scene = Physics::get()->getScene();
+
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	bool hit;
+
+	physx::PxSweepHit hitBuffer[50];
+	physx::PxSweepBuffer sweepHit(hitBuffer, 50);
+	physx::PxSphereGeometry sweepSphere(m_blastRadius);
+	float3 pos = this->getPosition();
+	float3 dir = this->getForward();
+
+	physx::PxTransform startPos(physx::PxVec3(pos.x, pos.y, pos.z));
+	physx::PxVec3 direction(dir.x, dir.y, dir.z);
+	float range = 0;
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+	return sweepHit;
+}
+
+void Dynamite::checkForMinerals()
+{
+	physx::PxSweepBuffer hitInfo = hitscanSphere();
+	if (hitInfo.hasAnyHits())// If anything was hit
+	{
+
+		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
+		{
+			if (hitInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
+			{
+				std::string stringId = hitInfo.getTouch(i).actor->getName();
+
+
+				if (stringId.compare("mineral") == 0) //Hit a mineral, spawn a shard
+				{
+					//ErrorLogger::log(stringId + " was hit");
+					physx::PxRigidActor* actor = hitInfo.getTouch(i).actor;
+					if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
+					{
+						physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
+						if (staticActor->userData != nullptr)
+						{
+							Mineral* tempMineral = (Mineral*)staticActor->userData; //Fetch the pointer to the mineral from userdata.
+							if (!tempMineral->isMarkedForDeletion())
+							{
+								giveMineralToPlayer();
+								tempMineral->takeDamage(30);
+								if (tempMineral->getHealth() <= 0)
+								{
+									tempMineral->markForDeletion();
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+}
+
+void Dynamite::giveMineralToPlayer()
+{
+
+	Scene* scene = SceneItem::getScene();
+	int id = getOwner();
+
+	if (id == scene->m_player.getId())
+	{
+		scene->m_player.addMinerals(1);
+	}
+}
+
 Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>())
 {
 	m_blastForce = blastForce;
@@ -200,6 +276,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
+
+
 
 Dynamite::~Dynamite()
 {

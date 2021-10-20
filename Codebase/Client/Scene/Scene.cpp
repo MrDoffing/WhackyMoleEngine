@@ -130,6 +130,7 @@ Scene::Scene()
 
 	m_ground = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
 	m_ground->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
+	m_ground->setName("Ground");
 	physics->addActor(m_ground);
 
 	m_obj.move(float3(-1, 0, 1));
