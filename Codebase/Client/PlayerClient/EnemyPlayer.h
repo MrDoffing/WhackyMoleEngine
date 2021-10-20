@@ -35,6 +35,7 @@ public:
 	void setGrapple(bool state);
 
 	void initActor();
+	void initialize(Scene* sc);
 
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;

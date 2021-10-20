@@ -16,8 +16,6 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
-
-	m_grapplingHook.link(SceneItem::getScene());
 	m_grapplingHook.usePullForce(false);
 }
 
@@ -29,8 +27,6 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
-
-	m_grapplingHook.link(SceneItem::getScene());
 	m_grapplingHook.usePullForce(false);
 }
 
@@ -101,9 +97,13 @@ void EnemyPlayer::initActor()
 	physics->addActor(m_actor);
 }
 
+void EnemyPlayer::initialize(Scene* sc)
+{
+	m_grapplingHook.link(sc);
+}
+
 void EnemyPlayer::update(double dt)
 {
-	m_grapplingHook.link(SceneItem::getScene());
 	//PxActor follow the dummy
 	float3 pos = this->getPosition();
 	float4 quat = ToQuaternion(this->getRotation());
