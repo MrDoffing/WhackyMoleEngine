@@ -7,12 +7,24 @@
 // input events are NOT part of UI events, they are instead grouped up in "InputEvents.h",
 // As they can apply to quite few things outside of UI, even if the UI will use them.
 
+// Setting events
 struct DelegateUIScaleEvent : TypedEvent<DelegateUIScaleEvent>
 {
 	float percentage = 1.0f;
 };
 
+// Player events
 struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 {
 	bool nearby = false;
+};
+
+struct GrapplingCooldownEvent : TypedEvent<GrapplingCooldownEvent>
+{
+	float percentage = 1.0f;
+};
+
+struct GrapplingReachabilityEvent : TypedEvent<GrapplingReachabilityEvent>
+{
+	bool reachability = false;
 };
