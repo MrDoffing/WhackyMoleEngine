@@ -16,7 +16,7 @@ public:
 	float3 positions;
 	float3 directions;
 	float3 rotation;
-	int health = 0;
+	float health = 0.0f;
 	int score = 0;
 	double pingTime = 0.0;
 	float3 color;
@@ -75,7 +75,7 @@ struct ChatMessage
 struct DamageEvent
 {
 	int playerId;
-	int dmg;
+	float dmg;
 };
 
 struct ClientToServerMessage
@@ -111,7 +111,7 @@ struct ClientInformation
 struct Enemy
 {
 	int id = 0;
-	int health;
+	float health;
 	int score;
 	float3 pos;
 	float3 rot;

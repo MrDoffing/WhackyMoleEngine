@@ -59,6 +59,9 @@ private:
 	//Send the snapshot
 	void sendSnapShot();
 
+	//Attempt to start the game if all players are ready
+	void attemptStartGame();
+
 	std::vector<ExplosionData> explosionQueue;
 	std::vector<BombMovement> bombQueue;
 

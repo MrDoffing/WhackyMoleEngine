@@ -55,7 +55,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->setColor(Client::getInstance()->GetMyColor());
+			m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
 			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
 		}
@@ -75,7 +75,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			dynamite->setPosition(dynamitePos);
-			dynamite->setColor(Client::getInstance()->GetMyColor());
+			dynamite->setColor(Client::getInstance()->getMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
 			dynamite->activatePhysics();
 			dynamite->addForce(forwardVec * 0.2f);
@@ -308,11 +308,11 @@ void SceneManager::update(double dt)
 	physics->updatePvdInterface();
 	Profiler::stop();
 
-	if (!m_scene.m_player.isAlive()) {
-		// Currently player respawns at a random cave position
-		float3 randomPosition = m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos;
-		m_scene.m_player.respawn(randomPosition);
+	if (Client::getInstance()->getMyHealth() <= 0) 
+	{
+		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
 	}
+	
 
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))

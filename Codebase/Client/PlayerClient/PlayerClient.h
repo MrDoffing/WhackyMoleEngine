@@ -10,13 +10,16 @@ class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitRepor
 {
 private:
 	std::string m_name;
-	bool m_alive;
+	bool m_dead;
+	bool m_respawned;
+	float m_respawnCooldown;
+	float3 m_respawnPoint;
 
 	float m_maxHealth;
-	float m_currentHealth;
+	//float m_currentHealth;
 
 	int m_playerId;
-	float m_health;
+	//float m_health;
 	int m_minerals;
 
 	float m_rotationSpeed = 0.0025f;
@@ -52,7 +55,6 @@ public:
 	void initialize();
 	void update(double dt);
 	std::string getName();
-	float getCurrentHealth() const;
 	float getMaxHealth() const;
 	int getMinerals();
 	float3 getVelocity() const;
@@ -60,15 +62,14 @@ public:
 	bool isOnGround();
 	bool isAlive();
 
-	void respawn(float3 position);
+	void respawn();
 
 	void setName(std::string name = Client::getInstance()->getName());
-	void setHealth(float maxHealth);
-	void addHealth(float health);
 	void takeDamage(float damage);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();
+	void setRespawnPoint(float3 p);
 
 	void applyForce(float3 force);
 	void setVelocity(float3 force);

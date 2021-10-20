@@ -9,7 +9,6 @@ private:
 	bool m_pushedBeforeUpdate = false;
 
 	/* returns active state */
-	StateItem* CurrentState() const;
 	void notifyStackPush() const;
 	void notifyStackPop() const;
 
@@ -24,6 +23,9 @@ private:
 	void handleRequest(const RequestBase* request);
 
 public:
+	/* returns active state */
+	StateItem* CurrentState() const;
+
 	/* Fetch request from active state and handle it */
 	void handleRequest();
 	/* Call update for active state */
