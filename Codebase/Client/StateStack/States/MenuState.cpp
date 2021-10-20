@@ -24,6 +24,10 @@ void MenuState::update(double dt)
 	if (m_UIstateStack.isEmpty()) {
 		StateItem::pop_one(false);
 	}
+	if (Client::getInstance()->getInMatch())
+	{
+		push<PlayState>(); //Network state? Maybe playstate in the future?
+	}
 }
 
 void MenuState::draw()
@@ -38,6 +42,11 @@ void MenuState::drawUI()
 
 void MenuState::play()
 {
+	IO::get()->setMouseModeAbsolute();
+	if (!m_UIstateStack.isEmpty())
+	{
+		m_UIstateStack.CurrentState()->play();
+	}
 }
 
 void MenuState::pause()

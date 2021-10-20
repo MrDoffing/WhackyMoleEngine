@@ -65,6 +65,12 @@ void PlayState::update(double dt)
 		pop_one(false);
 
 	m_sceneManager.update(dt);
+
+	if (Client::getInstance()->getGameOver())
+	{
+		pop_one(false);
+		Client::getInstance()->resetReadySet();
+	}
 }
 
 void PlayState::draw()
