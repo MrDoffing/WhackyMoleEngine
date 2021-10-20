@@ -189,6 +189,8 @@ void Client::handlePackages()
 			m_inMatch = false;
 		}
 
+		m_matchStarted = ss.loaded;
+
 		m_receivedPackets.pop_front();
 	}
 }
@@ -866,6 +868,11 @@ bool Client::getGameOver() const
 bool Client::getCountDownStarted() const
 {
 	return m_countDownStarted;
+}
+
+bool Client::getMatchStarted() const
+{
+	return m_matchStarted;
 }
 
 double Client::getCountDownTimer() const

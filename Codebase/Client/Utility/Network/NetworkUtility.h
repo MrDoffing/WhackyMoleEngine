@@ -61,6 +61,7 @@ public:
 	std::vector<BombMovement> bombData;
 	std::vector<ExplosionData> explosionData;
 	bool gameOver = false;
+	bool loaded = false;
 	std::vector<ReadySet> readyData;
 };
 
@@ -211,11 +212,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
-{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.bombData << ss.explosionData << ss.gameOver << ss.readyData; return packet; }
+{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.bombData << ss.explosionData << ss.gameOver << ss.readyData << ss.loaded; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 {
 	int temp;
-	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.bombData >> temp >> ss.explosionData >> ss.gameOver >> temp >> ss.readyData; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.bombData >> temp >> ss.explosionData >> ss.gameOver >> temp >> ss.readyData >> ss.loaded; return packet;
 }
 
 // ------------ Functions -----------------------

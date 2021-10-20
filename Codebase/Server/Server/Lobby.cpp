@@ -199,6 +199,8 @@ void Lobby::sendSnapShot()
 
 		ss.bombData = bombQueue;
 
+		ss.loaded = m_inGame;
+
 		//Ping clients
 		if (m_pingCounter > SERVER_TICK_RATE)
 		{

@@ -50,6 +50,7 @@ private:
 
 	bool m_gameOver = false;
 	bool m_inMatch = false;
+	bool m_matchStarted = false;
 	bool m_countDownStarted = false;
 
 	//What lobby are we in?
@@ -186,6 +187,7 @@ public:
 	float GetGameTimeRemaining() const;
 	bool getGameOver() const;
 	bool getCountDownStarted() const;
+	bool getMatchStarted() const;
 	double getCountDownTimer() const;
 	void setGameOver(bool);
 	std::vector<ReadySet>* getReadySet();
