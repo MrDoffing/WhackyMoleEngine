@@ -132,7 +132,7 @@ void EnemyPlayer::update(double dt)
 	m_pickaxe.update(dt);
 
 	// Grappling Hook
-	m_grapplingHook.setPosition(getPosition());
+	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
 	m_grapplingHook.setRotation(getRotation());
 	if (m_grappling)
 	{
