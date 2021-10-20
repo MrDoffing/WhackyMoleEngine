@@ -72,12 +72,12 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->sendCommand("/unready");
 		}
 	}
+	Client::getInstance()->updateCountDown(dt);
 	if (Client::getInstance()->getCountDownStarted())
 	{
-		m_countDown->changeText(std::to_wstring(Client::getInstance()->getCountDownTimer()));
+		m_countDown->changeText(std::to_wstring(int(Client::getInstance()->getCountDownTimer())));
 	}
 
-	Client::getInstance()->updateCountDown(dt);
 }
 
 void LobbyUIState::draw()

@@ -893,6 +893,8 @@ void Client::resetReadySet()
 	{
 		m_readySet.at(i).readyState = false;
 	}
+	m_matchStartTimer = 3.0;
+	m_countDownStarted = false;
 }
 
 void Client::updateCountDown(double dt)
