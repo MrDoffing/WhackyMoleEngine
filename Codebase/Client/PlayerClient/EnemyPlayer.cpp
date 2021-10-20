@@ -14,6 +14,8 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	m_color = color;
 	m_scale = 1.0f;
 
+	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setEnemy();
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
@@ -23,6 +25,7 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
 	m_scale = 0.5f;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setEnemy();
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -103,6 +106,7 @@ void EnemyPlayer::initActor()
 
 void EnemyPlayer::update(double dt)
 {
+	m_grapplingHook.link(SceneItem::getScene());
 	//PxActor follow the dummy
 	float3 pos = this->getPosition();
 	float4 quat = ToQuaternion(this->getRotation());
@@ -118,23 +122,21 @@ void EnemyPlayer::update(double dt)
 		{
 			m_hit = false;
 			m_timer = 1.f;
-			//m_color = float3(0.0f, 0.f, 1.f);
-
 		}
 	}
 
 	//Pickaxe
 	m_pickaxe.setPosition(getPosition());
-	m_pickaxe.startAnimation(m_digging);
+	m_pickaxe.setRotation(getRotation());
+	if (m_digging)
+		m_pickaxe.startAnimation(true);
 	m_pickaxe.update(dt);
 
 	// Grappling Hook
 	m_grapplingHook.setPosition(getPosition());
 	m_grapplingHook.setRotation(getRotation());
 	if (m_grappling)
-	{
 		m_grapplingHook.activate();
-	}
 	m_grapplingHook.update(dt);
 }
 
