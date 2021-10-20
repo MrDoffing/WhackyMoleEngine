@@ -117,6 +117,8 @@ struct Enemy
 	float3 rot;
 	float3 dir;
 	float3 color;
+	bool digging = false;
+	bool grappling = false;
 };
 
 // ------------ Operators -----------------------

@@ -37,7 +37,6 @@ private:
 	const int m_linkedCameraIndex = 0;
 
 	Pickaxe m_pickaxe;
-
 	GrapplingHook m_grapplingHook;
 
 	physx::PxController* m_characterController;

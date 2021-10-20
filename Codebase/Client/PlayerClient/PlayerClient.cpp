@@ -8,7 +8,6 @@
 void PlayerClient::_draw(const float4x4& matrix)
 {
 	m_pickaxe.draw();
-
 	m_grapplingHook.draw();
 }
 
@@ -153,7 +152,6 @@ void PlayerClient::update(double dt)
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE))
 	{
 		m_grapplingHook.activate(); // use grappling hook
-		Client::getInstance()->setGrapple(true);
 	}
 	m_grapplingHook.update(dt);
 }

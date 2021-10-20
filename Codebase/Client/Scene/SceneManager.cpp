@@ -150,7 +150,9 @@ void SceneManager::updateEnemies(double dt)
 
 				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color); //This feels stupid
+				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
+				m_scene.m_enemyDummies.at(j).setDig(enemies->at(i).digging);
+				m_scene.m_enemyDummies.at(j).setGrapple(enemies->at(i).grappling);
 				m_scene.m_enemyDummies.at(j).update(dt);
 			}
 		}
@@ -159,6 +161,7 @@ void SceneManager::updateEnemies(double dt)
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
 			newEnemy.initActor();
+			newEnemy.initialize();
 			m_scene.m_enemyDummies.push_back(newEnemy);
 		}
 	}
@@ -324,7 +327,10 @@ void SceneManager::update(double dt)
 		pickaxeDestruction.pos += camera.getUp() * 0.15f;
 		pickaxeDestruction.radius = 0.4f;
 		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		
+		//Send dig event to server
 		Client::getInstance()->addExplosion(pickaxeDestruction);
+		Client::getInstance()->setDig(true);
 
 		if (hitInfo.hasAnyHits())// If anything was hit
 		{

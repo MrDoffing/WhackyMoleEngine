@@ -144,6 +144,16 @@ void Player::setPing(double ping)
 	m_ping = ping;
 }
 
+void Player::setDig(bool state)
+{
+	m_digging = state;
+}
+
+void Player::setGrapple(bool state)
+{
+	m_grappling = state;
+}
+
 void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime)
 {
 	if (!m_waitingForPingResponse)
@@ -162,6 +172,16 @@ void Player::setIpAndPort(sf::IpAddress ip, unsigned short port)
 double Player::getPing() const
 {
 	return m_ping;
+}
+
+bool Player::getDig() const
+{
+	return m_digging;
+}
+
+bool Player::getGrapple() const
+{
+	return m_grappling;
 }
 
 int Player::getHealth() const

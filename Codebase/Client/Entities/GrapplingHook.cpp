@@ -179,6 +179,9 @@ void GrapplingHook::update(double dt)
 		break;
 	}
 	}
+
+	//Update network
+	Client::getInstance()->setGrapple(m_activated);
 }
 
 void GrapplingHook::reset()

@@ -276,6 +276,8 @@ void Client::receiveUdpMessage()
 									m_enemies.at(j).dir = playerData.at(i).directions;
 									m_enemies.at(j).rot = playerData.at(i).rotation;
 									m_enemies.at(j).color = playerData.at(i).color;
+									m_enemies.at(j).digging = playerData.at(i).dig;
+									m_enemies.at(j).grappling = playerData.at(i).grapple;
 									exists = true;
 									break;
 								}
@@ -291,6 +293,8 @@ void Client::receiveUdpMessage()
 								e.rot = playerData.at(i).rotation;
 								e.dir = playerData.at(i).directions;
 								e.color = playerData.at(i).color;
+								e.digging = playerData.at(i).dig;
+								e.grappling = playerData.at(i).grapple;
 								m_enemies.push_back(e);
 							}
 						}
