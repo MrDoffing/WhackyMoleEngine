@@ -99,11 +99,12 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 	this->m_gridPosition = position;
 	this->m_position = this->m_gridPosition.getPosition();
 
-	if (this->createBitMapFactory()) 
+	if (this->createBitMapFactory())
 	{
-		if (this->encodeBitMapFile(filePath.c_str())) 
+		if (this->encodeBitMapFile(filePath.c_str()))
 		{
-			if (this->fetchImageFrame() && this->createFormatConverter()) {
+			if (this->fetchImageFrame() && this->createFormatConverter())
+			{
 				this->createDirect2DBitMap(&m_bitmap);
 			}
 		}

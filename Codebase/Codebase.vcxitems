@@ -32,6 +32,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingHook.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingRope.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
@@ -155,6 +157,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingHook.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingRope.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
