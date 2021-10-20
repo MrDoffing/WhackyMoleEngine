@@ -111,7 +111,9 @@ void Server::handlePackages()
 		//We know that all messages here are for the server
 		handlePackage(m_receivedMessages.front());
 
+		m_receiveMutex.lock();
 		m_receivedMessages.pop_front();
+		m_receiveMutex.unlock();
 	}
 }
 

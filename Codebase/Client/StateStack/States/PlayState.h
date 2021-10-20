@@ -16,6 +16,9 @@ private:
 	std::unique_ptr<Healthbar> m_Healthbar;
 	std::unique_ptr<Button> m_testButton;
 
+	bool m_renderNearDeposit;
+	std::unique_ptr<Text> m_nearDeposit;
+
 	void onEvent(const Event* e) override;
 public:
 	PlayState();

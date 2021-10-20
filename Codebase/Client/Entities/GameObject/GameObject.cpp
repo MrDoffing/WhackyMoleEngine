@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "GameObject.h"
 #include "MeshRepository.h"
+#include "Physics.h"
 
 void GameObject::update(double dt)
 {

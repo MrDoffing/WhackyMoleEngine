@@ -21,6 +21,8 @@ class GameObject : public Identifier, public DrawableObject, public Updatable, p
 private:
 	bool m_markedForDeletion = false;
 
+
+
 	virtual void _draw(const float4x4& matrix) override = 0;
 
 protected:

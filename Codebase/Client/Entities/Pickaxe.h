@@ -7,6 +7,7 @@ struct meleeWeaponSettings
 	float offset = 0.5f;
 	float range = 1.0f;
 };
+
 struct hitAnimation
 {
 	bool play = false;

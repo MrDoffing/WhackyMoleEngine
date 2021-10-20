@@ -16,12 +16,20 @@ void PlayState::onEvent(const Event* e)
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
 		m_mineralsAmount->changeText(std::to_wstring(v->mineralAmount));
 	}
+	else if (PlayerNearDepositStationEvent::getEventID() == id)
+	{
+		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
+		m_renderNearDeposit = v->nearby;
+	}
 }
 
 PlayState::PlayState() : StateItem("PlayState")
 {
 	EventListener::attach<DelegatePlayerHealthEvent>();
 	EventListener::attach<DelegatePlayerInventoryEvent>();
+	EventListener::attach<PlayerNearDepositStationEvent>();
+
+	m_renderNearDeposit = false;
 }
 
 void PlayState::init()
@@ -35,15 +43,16 @@ void PlayState::init()
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, 300.0f, GRID_Y::Y19, 25.0f), 100.0f, 100.0f);
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, 50.0f, GRID_Y::Y16, 50.0f), L"Minerals.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X2, 100.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"0");
+	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X9, 200.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"[F] store minerals");
 }
 
 void PlayState::update(double dt)
 {
 	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE) || IO::get()->keyPressed(DirectX::Keyboard::C))
 	{
-		if(IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();
-		else 
+		else
 			IO::get()->setMouseModeRelative();
 	}
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
@@ -68,6 +77,11 @@ void PlayState::drawUI()
 	m_testButton->render();
 	m_minerals->render();
 	m_mineralsAmount->render();
+
+	if (m_renderNearDeposit)
+	{
+		m_nearDeposit->render();
+	}
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
 	{
