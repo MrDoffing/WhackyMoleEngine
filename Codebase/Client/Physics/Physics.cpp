@@ -292,7 +292,7 @@ physx::PxShape* Physics::createPlane(float4 planeDef, float3 material)
 	return shape;
 }
 
-physx::PxShape* Physics::createTriangulatedShape(const std::vector<float3>& vertexData, float3 material)
+physx::PxShape* Physics::createTriangulatedShape(const std::vector<float3>& vertexData, float3 material, float3 scale)
 {
 	if (vertexData.size() == 0)
 		return nullptr;
@@ -329,7 +329,7 @@ physx::PxShape* Physics::createTriangulatedShape(const std::vector<float3>& vert
 #endif
 
 	physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
-	physx::PxTriangleMeshGeometry meshGeo(triangleMesh/*, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z))*/);
+	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
 
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
 	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial);

@@ -62,9 +62,9 @@ void PhysicsObject::attachPlane(float3 localPos, float3 localRot, float4 planeDe
 	shape->release();
 }
 
-void PhysicsObject::attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material)
+void PhysicsObject::attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material, float3 scale)
 {
-	physx::PxShape* shape = Physics::get()->createTriangulatedShape(vertexData, material);
+	physx::PxShape* shape = Physics::get()->createTriangulatedShape(vertexData, material, scale);
 
 	float4 localQuat = ToQuaternion(localRot);
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);

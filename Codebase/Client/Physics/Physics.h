@@ -76,7 +76,7 @@ public:
 	physx::PxShape* createBox(float3 halfWidths, float3 material);
 	physx::PxShape* createPlane(float4 planeDef, float3 material);
 	//physx::PxShape* createConvexShape();
-	physx::PxShape* createTriangulatedShape(const std::vector<float3>& vertexData, float3 material);
+	physx::PxShape* createTriangulatedShape(const std::vector<float3>& vertexData, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 
 	physx::PxRigidDynamic* generateTriangleMeshCollider(const std::vector<float3> &vertexData, float3 position, float3 scale);
 	physx::PxController* createCharacterController(physx::PxUserControllerHitReport* hit, physx::PxControllerBehaviorCallback* behavior, float3 pos = float3(0, 0, 0));

@@ -17,8 +17,8 @@ protected:
 	void attachCapsule(float3 localPos, float3 localRot, float radius, float halfHeight, float3 material);
 	void attachBox(float3 localPos, float3 localRot, float3 halfWidths, float3 material);
 	void attachPlane(float3 localPos, float3 localRot, float4 planeDef, float3 material);
-	//void attachConvexShape(float3 localPos, float3 localRot, std::shared_ptr<Mesh> mesh, float3 material);
-	void attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material);
+	//void attachConvexShape(float3 localPos, float3 localRot, std::shared_ptr<Mesh> mesh, float3 material, float3 scale);
+	void attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 
 	virtual void createCollisionShapes();
 
