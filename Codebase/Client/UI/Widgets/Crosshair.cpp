@@ -31,7 +31,7 @@ void Crosshair::showCanReachFeedback(bool reach)
 	this->m_canReach = reach;
 }
 
-void Crosshair::updateFeedback(float percentage, double dt)
+void Crosshair::updateFeedback(float percentage)
 {
 	this->m_currentCircleSize = this->m_maxCircleSize * percentage;
 

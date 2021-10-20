@@ -21,6 +21,16 @@ void PlayState::onEvent(const Event* e)
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
 		m_renderNearDeposit = v->nearby;
 	}
+	else if (GrapplingCooldownEvent::getEventID() == id)
+	{
+		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
+		m_crosshair.updateFeedback(v->percentage);
+	}
+	else if (GrapplingReachabilityEvent::getEventID() == id)
+	{
+		const GrapplingReachabilityEvent* v = static_cast<const GrapplingReachabilityEvent*>(e);
+		m_crosshair.showCanReachFeedback(v->reachability);
+	}
 }
 
 PlayState::PlayState() : StateItem("PlayState")
@@ -83,15 +93,11 @@ void PlayState::drawUI()
 	m_testButton->render();
 	m_minerals->render();
 	m_mineralsAmount->render();
+	m_crosshair.render();
 
 	if (m_renderNearDeposit)
 	{
 		m_nearDeposit->render();
-	}
-
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
-	{
-		m_crosshair.render();
 	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();

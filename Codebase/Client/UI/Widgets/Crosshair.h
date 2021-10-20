@@ -19,7 +19,7 @@ public:
 	virtual ~Crosshair() = default;
 
 	void showCanReachFeedback(bool reach);
-	void updateFeedback(float percentage, double dt);
+	void updateFeedback(float percentage);
 
 	void scale() override;
 	void update() override;
