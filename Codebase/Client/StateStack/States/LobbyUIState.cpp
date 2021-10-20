@@ -2,6 +2,15 @@
 #include "LobbyUIState.h"
 #include "Client.h"
 
+void LobbyUIState::nullifyPlayerNamesAndReady()
+{
+	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
+	{
+		m_playerNames[i].m_playerName->changeText(L"Open slot");
+		m_playerNames[i].m_playerReady->changeCheckedStatus(false);
+	}
+}
+
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
 }
@@ -34,6 +43,7 @@ void LobbyUIState::update(double dt)
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 	std::vector<ReadySet>* playerReadys = Client::getInstance()->getReadySet();
+	nullifyPlayerNamesAndReady();
 	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
 		m_playerNames[i].m_playerName->changeText(playerReadys->at(i).name);

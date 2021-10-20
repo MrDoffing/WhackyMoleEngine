@@ -47,7 +47,7 @@ void Client::clearReadySet()
 	for (size_t i = 0; i < m_readySet.size(); i++)
 	{
 		m_readySet.at(i).name = L"Open slot";
-		m_readySet.at(i).playerId = i;
+		m_readySet.at(i).playerId = NULL;
 		m_readySet.at(i).readyState = false;
 	}
 }
@@ -105,8 +105,8 @@ void Client::handlePackages()
 		}
 		if (ss.readyData.size() > 0)
 		{
+			m_readySet.clear();
 			bool allReady = true;
-			clearReadySet();
 			for (size_t i = 0; i < ss.readyData.size(); i++)
 			{
 				m_readySet.push_back(ss.readyData.at(i));
