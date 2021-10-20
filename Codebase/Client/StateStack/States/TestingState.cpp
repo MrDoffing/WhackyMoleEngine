@@ -281,10 +281,18 @@ void TestingState::update(double dt)
 
 	if (m_networkButton->checkMouseClick())
 		push<NetworkState>();
+
+	if (ImGui::Begin("ParticleSystem")) {
+		m_ps.imgui_properties();
+	}
+	ImGui::End();
+	m_ps.update(dt);
 }
 
 void TestingState::draw()
 {
+	m_ps.draw();
+
 	dynamites[0].draw();
 	dynamites[1].draw();
 	dynamites[2].draw();

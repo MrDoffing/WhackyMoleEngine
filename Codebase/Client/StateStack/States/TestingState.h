@@ -7,6 +7,8 @@
 #include "CullingTrees.h"
 #include "TextureRepository.h"
 
+#include "ParticleSystem.h"
+
 class TestingState : public StateItem
 {
 private:
@@ -38,6 +40,8 @@ private:
 
 	DrawableMesh m_rayTestMesh;
 	float3 ray_pos, ray_dir = float3(0, 0, 1);
+
+	ParticleSystem m_ps;
 
 public:
 	TestingState();
