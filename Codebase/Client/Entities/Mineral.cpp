@@ -46,15 +46,21 @@ void Mineral::initActor()
 	float3 position = getPosition();
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	m_actor = Physics::get()->getPhysicsBase()->createRigidStatic(physx::PxTransform(pos));
-	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.2f, float3(0.5f, 0.5f, 0.5f));
+	//float3 rotation = getRotation();
+	//float4 quat = ToQuaternion(rotation);
+	//physx::PxQuat pxquat(quat.x, quat.y, quat.z, quat.w);
 
+	m_actor = Physics::get()->getPhysicsBase()->createRigidStatic(physx::PxTransform(pos));
+	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.16f, float3(0.5f, 0.5f, 0.5f));
+	//physx::PxShape* capsuleCollisionShape = Physics::get()->createCapsule(0.07f, 0.014f, float3(0.5f, 0.5f, 0.5f));
+	//capsuleCollisionShape->setLocalPose(physx::PxTransform(physx::PxVec3(0.f, 0.f, 0.f), pxquat));
+	
 	m_actor->attachShape(*sphereCollisionShape);
 	m_actor->setName("mineral");
 	m_actor->userData = this;
-
 	Physics::get()->addActor(m_actor);
 	sphereCollisionShape->release();
+	//capsuleCollisionShape->release();
 }
 
 void Mineral::setModel(std::string modelName)
