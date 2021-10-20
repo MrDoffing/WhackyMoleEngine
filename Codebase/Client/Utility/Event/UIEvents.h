@@ -28,3 +28,10 @@ struct GrapplingReachabilityEvent : TypedEvent<GrapplingReachabilityEvent>
 {
 	bool reachability = false;
 };
+};
+
+struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
+{
+	bool dead = false;
+	float timer = 0;
+};

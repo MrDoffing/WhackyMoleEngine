@@ -34,9 +34,18 @@ sf::Packet Player::recieveMessage()
 	return packet;
 }
 
-void Player::takeDamage(int dmg)
+void Player::takeDamage(float dmg)
 {
 	m_health -= dmg;
+
+	if (m_health < 0)
+	{
+		m_health = 0;
+	}
+	else if (m_health > m_maxHealth)
+	{
+		m_health = m_maxHealth;
+	}
 }
 
 void Player::addScore(int score)
@@ -164,7 +173,7 @@ double Player::getPing() const
 	return m_ping;
 }
 
-int Player::getHealth() const
+float Player::getHealth() const
 {
 	return m_health;
 }
