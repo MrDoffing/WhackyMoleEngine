@@ -31,6 +31,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<IDXGISwapChain> m_swapChain;
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_depthBufferSRV;
 
 	enum DeferredResource
 	{

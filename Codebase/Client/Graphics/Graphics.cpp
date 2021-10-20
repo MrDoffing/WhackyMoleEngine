@@ -104,9 +104,9 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 	DeStDesc.Height = scd.BufferDesc.Height;
 	DeStDesc.ArraySize = 1;
 	DeStDesc.MipLevels = 1;
-	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_D24_UNORM_S8_UINT;
+	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_R24G8_TYPELESS;
 	DeStDesc.Usage = D3D11_USAGE::D3D11_USAGE_DEFAULT;
-	DeStDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+	DeStDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
 	DeStDesc.CPUAccessFlags = 0;
 	DeStDesc.MiscFlags = 0;
 	DeStDesc.SampleDesc = scd.SampleDesc; // same as swapChain
@@ -118,13 +118,23 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 	// depth stencil
 	D3D11_DEPTH_STENCIL_VIEW_DESC viewDesc;
 	ZeroMemory(&viewDesc, sizeof(D3D11_DEPTH_STENCIL_VIEW_DESC));
-	viewDesc.Format = DeStDesc.Format;
+	viewDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	viewDesc.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
 	viewDesc.Flags = 0;
 	viewDesc.Texture2D.MipSlice = 0;
 	HRESULT hr2 = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.ReleaseAndGetAddressOf());
 	if (FAILED(hr2))
 		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view!", hr2);
+
+	D3D11_SHADER_RESOURCE_VIEW_DESC shaderResourceViewDesc;
+	ZeroMemory(&shaderResourceViewDesc, sizeof(D3D11_SHADER_RESOURCE_VIEW_DESC));
+	shaderResourceViewDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+	shaderResourceViewDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
+	shaderResourceViewDesc.Texture2D.MipLevels = 1;
+
+	HRESULT hr3 = m_device->CreateShaderResourceView(tex.Get(), &shaderResourceViewDesc, m_depthBufferSRV.ReleaseAndGetAddressOf());
+	if (FAILED(hr3))
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth shader resource view!", hr3);
 
 	tex.Reset();
 }
@@ -1339,10 +1349,11 @@ void Graphics::drawDeferredSSAO()
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews-1] = { nullptr };
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews-1; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
-	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews-1, srvs);
+	srvs[DeferredResource::NrOfDeferredViews - 1] = m_depthBufferSRV.Get();
+	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
 
 	// Bind other shader resource views
 	ID3D11ShaderResourceView* srvs_ssao[1] = { m_ssao.getTexture() };
@@ -1356,8 +1367,11 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
-	m_cbuffer_ambient.bindPS(2); // ambient
 	m_ssao.bind(3);
+	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf()); 
+	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf()); 
+
+	getActiveCamera().getConstantBuffer_CameraMatrices();
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicWrap() };

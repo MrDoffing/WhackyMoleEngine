@@ -2,18 +2,17 @@
 #include "SSAO.h"
 #include "Graphics.h"
 
-
-void SSAO::createKernels(float3 outKernels[], int nrKernels)
+void SSAO::createKernels(float3 outKernels[])
 {
 	float3 kernel;
-	for (size_t i = 0; i < nrKernels; i++)
+	for (size_t i = 0; i < m_nrKernels; i++)
 	{
 		kernel.x = RandomFloat(-1, 1);
 		kernel.y = RandomFloat(-1, 1);
 		kernel.z = RandomFloat(0, 1);
 		kernel.Normalize();
 
-		float scale = float(i) / float(nrKernels);
+		float scale = float(i) / float(m_nrKernels);
 		scale = Lerp(0.1f, 1.f, scale * scale);
 		kernel *= scale;
 
@@ -23,6 +22,8 @@ void SSAO::createKernels(float3 outKernels[], int nrKernels)
 
 void SSAO::init()
 {
+	m_nrKernels = 16;
+	m_radius = 0.5f;
 	createConstantBuffer();
 	createRandomTexture();
 }
@@ -31,6 +32,12 @@ void SSAO::createConstantBuffer()
 {
 	SSAOBuffer buffData;
 	createKernels(buffData.kernels);
+	int screenSizeX = Graphics::getInstance()->getScreenSize().x;
+	int screenSizeY = Graphics::getInstance()->getScreenSize().y;
+	buffData.noiseScale = float2(screenSizeX / float(4), screenSizeY / float(4));
+
+	buffData.nrKernels = m_nrKernels;
+	buffData.radius = m_radius;
 
 	m_cbuffer.init();
 	m_cbuffer.set(buffData);
@@ -55,7 +62,7 @@ void SSAO::createRandomTexture()
 	D3D11_SUBRESOURCE_DATA sd;
 	sd.pSysMem = noise;
 	sd.SysMemPitch = sizeof(float3) * 4;
-	
+
 	CreateTexture2D(tex2D, DirectX::XMINT2(4, 4),
 		DXGI_FORMAT_R32G32B32_FLOAT,
 		D3D11_USAGE_IMMUTABLE,
