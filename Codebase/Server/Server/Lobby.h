@@ -14,6 +14,7 @@ class Lobby
 private:
 	//Are we in-game or waiting in lobby?
 	bool m_inLobby = true;
+	bool m_inGame = false;
 
 	//List of connected clients. List shared with game class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;

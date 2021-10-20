@@ -46,7 +46,7 @@ void PlayState::init()
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X9, 200.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"[F] store minerals");
 
 	m_sceneManager.update(0.0);
-	Client::getInstance()->sendCommand("/ready");
+	Client::getInstance()->sendCommand("/loaded");
 }
 
 void PlayState::update(double dt)

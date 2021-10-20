@@ -18,6 +18,7 @@ private:
 	std::shared_ptr<sf::TcpSocket> m_socket;
 	int m_clientId;
 	bool m_ready; //Used for ready check in lobby before game start.
+	bool m_loaded; //Used to know if this player has loaded the map before game start
 	int m_health = 100;
 	int m_score = 0;
 
@@ -55,6 +56,7 @@ public:
 	void setName(std::string name);
 	void setId(int id);
 	void setReadyStatus(bool status);
+	void setLoaded(bool status);
 	void setPos(float3 pos);
 	void setRot(float3 rot);
 	void setColor(std::string color);
@@ -67,6 +69,7 @@ public:
 	std::wstring getWideName() const;
 	int getId() const;
 	bool getReadyStatus() const;
+	bool getLoaded() const;
 	float3 getPos() const;
 	float3 getRot() const;
 	float3 getDir() const;

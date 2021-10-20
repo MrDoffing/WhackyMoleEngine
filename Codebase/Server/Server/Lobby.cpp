@@ -109,18 +109,24 @@ void Lobby::handlePackages()
 			}
 			else if (tempStr.substr(0, 8) == "/unready")
 			{
-				//Set ready
+				//Set unready
 				std::cout << "Unready Request from " << csm.clientId << std::endl;
 				getPlayer(csm.clientId)->setReadyStatus(false);
 			}
 			else if (tempStr.substr(0, 6) == "/leave")
 			{
-				//Set ready
+				//Leave game
 				std::cout << "Request to leave from " << csm.clientId << std::endl;
 				if (!removePlayer(csm.clientId))
 				{
 					std::cout << "Error removing " << csm.clientId << " from lobby " << m_id << std::endl;
 				}
+			}
+			else if (tempStr.substr(0, 7) == "/loaded")
+			{
+				//Set loaded
+				std::cout << "Player " << getPlayer(csm.clientId)->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
+				getPlayer(csm.clientId)->setLoaded(true);
 			}
 		}
 
@@ -130,7 +136,7 @@ void Lobby::handlePackages()
 			m_csms.pop_front();
 			m_receiverMutex.unlock();
 		}
-			
+
 	}
 }
 
@@ -141,7 +147,29 @@ void Lobby::updateGameLogic()
 
 	if (!m_inLobby)
 	{
-		m_game->update();
+		if (!m_inGame)
+		{
+			bool allLoaded = true;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				if (!m_lobbyPlayers->at(i)->getLoaded())
+				{
+					allLoaded = false;
+					break;
+				}
+			}
+			if (allLoaded)
+			{
+				m_game->setWinCondition(500);
+				m_game->setTimeLimit(60);
+				m_game->startGame();
+				m_inGame = true;
+			}
+		}
+		if (m_inGame) //Dont else this as both if statements can happen
+		{
+			m_game->update();
+		}
 	}
 }
 
