@@ -7,9 +7,13 @@
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
-	m_pickaxe.draw();
+	if (!m_dead)
+	{
+		m_pickaxe.draw();
 
-	m_grapplingHook.draw();
+		m_grapplingHook.draw();
+	}
+	
 }
 
 // Whenever player health gets changed we have to send out that information 
@@ -128,7 +132,9 @@ void PlayerClient::update(double dt)
 		}
 
 		// apply velocity to movement
-		move(m_velocity * (float)dt, (float)dt);
+		if(!m_dead)
+			move(m_velocity * (float)dt, (float)dt);
+		
 		camera.setPosition(getPosition());
 
 		if (isOnGround()) {
@@ -162,6 +168,10 @@ void PlayerClient::update(double dt)
 		event.dead = true;
 		event.timer = m_respawnCooldown;
 		event.dispatch();
+
+		setPosition(float3(10, 10, -5));
+		Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
+		
 
 		if (m_respawnCooldown <= 0)
 		{
