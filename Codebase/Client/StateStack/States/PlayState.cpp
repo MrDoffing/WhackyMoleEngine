@@ -45,7 +45,7 @@ void PlayState::init()
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textDeadMessage->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
@@ -54,7 +54,7 @@ void PlayState::init()
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, 50.0f, GRID_Y::Y16, 50.0f), L"Minerals.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X2, 100.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"0");
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X9, 200.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"[F] store minerals");
-	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X9, 200.0f, 25.0f, GRID_Y::Y14), textDeadMessage, L"You are dead!");
+	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X9, 300.0f, 25.0f, GRID_Y::Y14), textDeadMessage, L"You are dead!");
 }
 
 void PlayState::update(double dt)
@@ -103,7 +103,7 @@ void PlayState::drawUI()
 	if (m_playerDead)
 	{
 		int timer = std::ceil(m_respawnCooldown);
-		std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring(timer) + L".";
+		std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring(timer);
 		m_dead->changeText(message);
 		m_dead->render();
 	}

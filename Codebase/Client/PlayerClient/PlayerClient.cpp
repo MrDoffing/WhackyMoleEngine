@@ -154,32 +154,44 @@ void PlayerClient::update(double dt)
 	m_pickaxe.setPosition(getPosition());
 	m_pickaxe.update(dt);
 
-	if (Client::getInstance()->getMyHealth() <= 0)
+	if (Client::getInstance()->getMyHealth() > 0)
 	{
-		if (!m_dead)
-		{
-			m_dead = true;
-			m_respawnCooldown = 5.0f;
-		}
+		m_respawned = false;
+		m_dead = false;
+	}
 
-		m_respawnCooldown -= (float)dt;
+	if (Client::getInstance()->getMyHealth() <= 0 && m_dead == false && m_respawned == false)
+	{
+		m_dead = true;
+		m_respawnCooldown = 5.0f;
+	}
 
-		PlayerDeadEvent event;
-		event.dead = true;
-		event.timer = m_respawnCooldown;
-		event.dispatch();
-
-		setPosition(float3(10, 10, -5));
-		Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
-		
-
+	if (m_dead)
+	{
 		if (m_respawnCooldown <= 0)
 		{
-			respawn();
+			if (!m_respawned)
+			{
+				m_respawned = true;
+				m_dead = false;
+				respawn();
+			}
+		}
+		else
+		{
+			m_respawnCooldown -= (float)dt;
+
+			PlayerDeadEvent event;
+			event.dead = true;
+			event.timer = m_respawnCooldown;
+			event.dispatch();
+
+			setPosition(float3(10, 10, -5));
+			Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
 		}
 	}
-	else
-		m_dead = false;
+
+		
 
 	sendHealthToHUD();
 

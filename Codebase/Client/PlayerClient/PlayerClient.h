@@ -11,6 +11,7 @@ class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitRepor
 private:
 	std::string m_name;
 	bool m_dead;
+	bool m_respawned;
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
 
