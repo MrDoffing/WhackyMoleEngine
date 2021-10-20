@@ -10,6 +10,7 @@ private:
 
 	D2D1_POINT_2F m_screenCenter;
 	D2D1_ELLIPSE m_crosshairDot;
+	D2D1_ELLIPSE m_crosshairCooldownCircle;
 	D2D1_ELLIPSE m_crosshairCircle;
 
 	Color m_color;

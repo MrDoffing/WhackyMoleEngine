@@ -38,6 +38,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<DelegatePlayerHealthEvent>();
 	EventListener::attach<DelegatePlayerInventoryEvent>();
 	EventListener::attach<PlayerNearDepositStationEvent>();
+	EventListener::attach<GrapplingCooldownEvent>();
+	EventListener::attach<GrapplingReachabilityEvent>();
 
 	m_renderNearDeposit = false;
 }
