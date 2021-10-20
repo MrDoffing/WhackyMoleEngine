@@ -49,7 +49,7 @@ Client* Client::getInstance()
 
 void Client::handlePackages()
 {
-	while (receivedPackets.size() > 0)
+	while (m_receivedPackets.size() > 0)
 	{
 		sf::Packet incomingPacket = m_receivedPackets.front();
 

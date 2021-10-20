@@ -12,6 +12,7 @@ private:
 	std::string m_name;
 	bool m_dead;
 	float m_respawnCooldown;
+	float3 m_respawnPoint;
 
 	float m_maxHealth;
 	//float m_currentHealth;
@@ -61,7 +62,7 @@ public:
 	bool isOnGround();
 	bool isAlive();
 
-	void respawn(float3 position);
+	void respawn();
 
 	void setName(std::string name = Client::getInstance()->getName());
 	void addHealth(float health);
@@ -69,6 +70,7 @@ public:
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();
+	void setRespawnPoint(float3 p);
 
 	void applyForce(float3 force);
 	void setVelocity(float3 force);

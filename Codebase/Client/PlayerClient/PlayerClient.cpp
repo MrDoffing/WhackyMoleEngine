@@ -156,7 +156,7 @@ void PlayerClient::update(double dt)
 			m_respawnCooldown = 5.0f;
 		}
 
-		m_respawnCooldown -= dt;
+		m_respawnCooldown -= (float)dt;
 
 		PlayerDeadEvent event;
 		event.dead = true;
@@ -165,7 +165,7 @@ void PlayerClient::update(double dt)
 
 		if (m_respawnCooldown <= 0)
 		{
-			respawn(float3(0, 1, 0));
+			respawn();
 		}
 	}
 	else
@@ -228,11 +228,11 @@ bool PlayerClient::isAlive()
 	return !m_dead;
 }
 
-void PlayerClient::respawn(float3 position)
+void PlayerClient::respawn()
 {
 	Client::getInstance()->addHealth(m_maxHealth);
 	m_minerals = 0;
-	setPosition(position);
+	setPosition(m_respawnPoint);
 
 	PlayerDeadEvent event;
 	event.dead = false;
@@ -277,6 +277,11 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 void PlayerClient::setId()
 {
 	m_playerId = Client::getInstance()->getId();
+}
+
+void PlayerClient::setRespawnPoint(float3 p)
+{
+	m_respawnPoint = p;
 }
 
 
