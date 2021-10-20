@@ -113,6 +113,15 @@ void Lobby::handlePackages()
 				std::cout << "Unready Request from " << csm.clientId << std::endl;
 				getPlayer(csm.clientId)->setReadyStatus(false);
 			}
+			else if (tempStr.substr(0, 6) == "/leave")
+			{
+				//Set ready
+				std::cout << "Request to leave from " << csm.clientId << std::endl;
+				if (!removePlayer(csm.clientId))
+				{
+					std::cout << "Error removing " << csm.clientId << " from lobby " << m_id << std::endl;
+				}
+			}
 		}
 
 		if (m_csms.size() > 0)
@@ -130,12 +139,15 @@ void Lobby::updateGameLogic()
 	//Not a whole lot to do here right now
 	m_chatMessages.sort(compareChatMessage);
 
-	m_game->update();
+	if (!m_inLobby)
+	{
+		m_game->update();
+	}
 }
 
 void Lobby::sendSnapShot()
 {
-	if (m_timer.getTimePassed() > m_nextTick)
+	if (m_timer.getTimePassed() > m_nextTick) //<---------------
 	{
 		m_nextTick += m_ticktime;
 
@@ -172,17 +184,24 @@ void Lobby::sendSnapShot()
 			m_pingCounter++;
 		}
 
+		if (m_game->gameOver())
+		{
+			//Do stuff here!
+			ss.gameOver = true;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				m_lobbyPlayers->at(i)->setReadyStatus(false);
+			}
+			m_inLobby = true;
+			m_game->resetGame();
+		}
 		if (m_inLobby)
 		{
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
 			}
-		}
-		if (m_game->gameOver())
-		{
-			//Do stuff here!
-			ss.gameOver = true;
+			attemptStartGame();
 		}
 
 		//Playerdata over UDP
@@ -238,6 +257,31 @@ void Lobby::sendSnapShot()
 			}
 			explosionQueue.clear();
 			bombQueue.clear();
+		}
+	}
+}
+
+void Lobby::attemptStartGame()
+{
+	bool allReady = false;
+
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		allReady = m_lobbyPlayers->at(i)->getReadyStatus();
+		if (!allReady) // At least one is not ready
+		{
+			break;
+		}
+	}
+
+	if (allReady)
+	{
+		//Start the match
+		m_inLobby = false;
+		m_game->startGame();
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			m_lobbyPlayers->at(i)->setReadyStatus(false);
 		}
 	}
 }
@@ -325,17 +369,13 @@ void Lobby::run()
 	handlePackages();
 
 	//Update game logic
-	if (!m_inLobby)
-	{
-		updateGameLogic();
-	}
+	updateGameLogic();
 
 	//Update the timer
 	m_timer.update();
 
 	//Send snapshot
 	sendSnapShot();
-
 }
 
 std::shared_ptr<Player> Lobby::getPlayer(std::shared_ptr<sf::TcpSocket> socket) const

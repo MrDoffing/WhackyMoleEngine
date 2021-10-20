@@ -32,6 +32,7 @@ void ConnectingUIState::update(double dt)
 	switch (m_connectionType)
 	{
 	case Client::ConnectTo::Nothing:
+		std::cout << "Connecting to nothing" << std::endl;
 		break;
 	case Client::ConnectTo::Server:
 		if (Client::getInstance()->isConnected())
@@ -42,7 +43,7 @@ void ConnectingUIState::update(double dt)
 		}
 		break;
 	case Client::ConnectTo::Lobby:
-		if (Client::getInstance()->getLobbyId() != UINT8_MAX)
+		if (lobbyID != UINT8_MAX)
 		{
 			pop_one(false);
 			push<LobbyUIState>();
@@ -50,6 +51,7 @@ void ConnectingUIState::update(double dt)
 		}
 		break;
 	default:
+		std::cout << "Connecting to default" << std::endl;
 		break;
 	}
 }

@@ -44,6 +44,8 @@ public:
 
 	void setWinCondition(int score);
 
+	void resetGame();
+
 	//Game loop
 	void update();
 
