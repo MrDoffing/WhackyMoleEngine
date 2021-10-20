@@ -70,9 +70,6 @@ void EnemyPlayer::setGrapple(bool state)
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
-	// + (camera.getUp() * -0.28f)
-	Camera& camera = Graphics::getInstance()->getCamera(0);
-
 	Graphics::getInstance()->debugDraw_model(
 		m_modelName,
 		this->getPosition() + (float3(0, -0.28f, 0)),
@@ -102,7 +99,6 @@ void EnemyPlayer::initActor()
 	setActorName();
 	m_actor->userData = (void* POINTER_32)m_id;
 	physics->addActor(m_actor);
-
 }
 
 void EnemyPlayer::update(double dt)
@@ -129,12 +125,7 @@ void EnemyPlayer::update(double dt)
 	//Pickaxe
 	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
 	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
-
 	m_pickaxe.setRotation(getRotation());
-	
-	
-
-	//m_pickaxe.setPosition(getPosition());
 	
 	if (m_digging)
 		m_pickaxe.startAnimation(true);
