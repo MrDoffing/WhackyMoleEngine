@@ -172,4 +172,7 @@ public:
 	float3 GetMyColor() const;
 	float GetGameTimeRemaining() const;
 	std::vector<ReadySet>* getReadySet();
+
+	void setDig(bool state);
+	void setGrapple(bool state);
 };

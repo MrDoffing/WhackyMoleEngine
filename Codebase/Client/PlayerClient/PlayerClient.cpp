@@ -151,7 +151,10 @@ void PlayerClient::update(double dt)
 	m_grapplingHook.setPosition(getPosition());
 	m_grapplingHook.setRotation(getRotation());
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE))
+	{
 		m_grapplingHook.activate(); // use grappling hook
+		Client::getInstance()->setGrapple(true);
+	}
 	m_grapplingHook.update(dt);
 }
 

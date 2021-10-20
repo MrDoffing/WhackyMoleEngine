@@ -557,6 +557,8 @@ void Client::clearCSM()
 	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
 	m_csm.scoreChange = 0;
+	m_csm.dig = false;
+	m_csm.grapple = false;
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -833,6 +835,16 @@ float Client::GetGameTimeRemaining() const
 std::vector<ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
+}
+
+void Client::setDig(bool state)
+{
+	m_csm.dig = state;
+}
+
+void Client::setGrapple(bool state)
+{
+	m_csm.grapple = state;
 }
 
 int Client::getId() const
