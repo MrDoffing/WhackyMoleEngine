@@ -63,6 +63,8 @@ public:
 	/* true or false if the grappling hook should apply force to the player when grabbed */
 	void usePullForce(bool state);
 
+	bool getActivated();
+
 	GrapplingHook();
 };
 

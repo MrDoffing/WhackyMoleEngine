@@ -16,6 +16,9 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
+
+	m_grapplingHook.link(SceneItem::getScene());
+	m_grapplingHook.usePullForce(false);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
@@ -26,17 +29,14 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
+
+	m_grapplingHook.link(SceneItem::getScene());
+	m_grapplingHook.usePullForce(false);
 }
 
 EnemyPlayer::~EnemyPlayer()
 {
 	//m_actor->release();
-}
-
-void EnemyPlayer::initialize()
-{
-	m_grapplingHook.link(SceneItem::getScene());
-	m_grapplingHook.usePullForce(false);
 }
 
 void EnemyPlayer::setId(int id)

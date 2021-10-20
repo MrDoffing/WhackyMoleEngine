@@ -179,9 +179,6 @@ void GrapplingHook::update(double dt)
 		break;
 	}
 	}
-
-	//Update network
-	Client::getInstance()->setGrapple(m_activated);
 }
 
 void GrapplingHook::reset()
@@ -197,6 +194,11 @@ void GrapplingHook::reset()
 void GrapplingHook::usePullForce(bool state)
 {
 	m_applyForce = state;
+}
+
+bool GrapplingHook::getActivated()
+{
+	return m_activated;
 }
 
 GrapplingHook::GrapplingHook()

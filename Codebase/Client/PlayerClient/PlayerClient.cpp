@@ -154,6 +154,9 @@ void PlayerClient::update(double dt)
 		m_grapplingHook.activate(); // use grappling hook
 	}
 	m_grapplingHook.update(dt);
+
+	//Update network
+	Client::getInstance()->setGrapple(m_grapplingHook.getActivated());
 }
 
 void PlayerClient::applyForce(float3 force)
