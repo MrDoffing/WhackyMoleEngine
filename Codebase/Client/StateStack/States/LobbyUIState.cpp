@@ -14,6 +14,7 @@ void LobbyUIState::init()
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, 100.0f, GRID_Y::Y1, 50.0f), m_buttonTextFormat, L"Lobby name"); //I want this at center of the screen
+	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X16, 100.0f, GRID_Y::Y9, 50.0f), m_buttonTextFormat, L"");
 
 	//For testing purpoise
 	for (size_t i = 0; i < 8; i++)
@@ -71,6 +72,12 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->sendCommand("/unready");
 		}
 	}
+	Client::getInstance()->updateCountDown(dt);
+	if (Client::getInstance()->getCountDownStarted())
+	{
+		m_countDown->changeText(std::to_wstring(int(Client::getInstance()->getCountDownTimer())));
+	}
+
 }
 
 void LobbyUIState::draw()
@@ -90,11 +97,20 @@ void LobbyUIState::drawUI()
 	}
 	m_readyButton->render();
 
+	if (Client::getInstance()->getCountDownStarted())
+	{
+		m_countDown->render();
+	}
+
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void LobbyUIState::play()
 {
+	IO::get()->setMouseModeAbsolute();
+	Client::getInstance()->setNetworkActive(true);
+	Client::getInstance()->resetReadySet();
+	Client::getInstance()->setGameOver(false);
 }
 
 void LobbyUIState::pause()

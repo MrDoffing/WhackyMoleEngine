@@ -42,6 +42,8 @@ DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 
 void DepositStation::update(double dt)
 {
+	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!
+
 	// Calculate distance from player to deposit
 	float depositDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), this->getPosition());
 	if (depositDistance <= m_stationRadius)

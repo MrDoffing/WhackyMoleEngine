@@ -309,6 +309,10 @@ void SceneManager::update(double dt)
 	if (m_scene.m_player.getCurrentHealth() <= 0 && m_scene.m_player.isAlive()) 
 	{
 		m_scene.m_player.respawn(float3(0, 1, 0));
+	if (!m_scene.m_player.isAlive()) {
+		// Currently player respawns at a random cave position
+		float3 randomPosition = m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos;
+		m_scene.m_player.respawn(randomPosition);
 	}
 	*/
 
