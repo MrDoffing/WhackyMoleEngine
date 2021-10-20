@@ -27,6 +27,7 @@ private:
 	const float m_hookMaxCooldown = 0.5f; // time in seconds of cooldown for using the grappling hook
 	float m_hookCooldown = 0.f; // hook cooldown timer
 	bool m_hookGrab = false; // is grabbing terrain
+	bool m_hookGrabability = false; // is able to grab terrain
 	HookState m_hookState = Hook_Inactive; // hook state (defines behavior)
 	float3 m_hookStart; // start position when throwing hook
 	float3 m_hookForward; // forward direction when throwing hook
@@ -46,7 +47,7 @@ public:
 	/* Returns remaining cooldown between [0, 1] (normalized) */
 	float getCooldown() const;
 	/* Returns true or false depending on if hook can reach a surface */
-	bool getHookReachability() const;
+	bool getHookGrabability() const;
 
 	/*
 	Activate grappling hook.

@@ -14,7 +14,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 void PlayerClient::sendHookReachabilityToHUD()
 {
 	GrapplingReachabilityEvent event;
-	event.reachability = m_grapplingHook.getHookReachability();
+	event.reachability = m_grapplingHook.getHookGrabability();
 	event.dispatch();
 }
 

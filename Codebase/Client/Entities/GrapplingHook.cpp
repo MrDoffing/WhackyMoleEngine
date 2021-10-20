@@ -20,9 +20,9 @@ float GrapplingHook::getCooldown() const
 	return m_hookCooldown / m_hookMaxCooldown;
 }
 
-bool GrapplingHook::getHookReachability() const
+bool GrapplingHook::getHookGrabability() const
 {
-	return false;
+	return m_hookGrabability;
 }
 
 void GrapplingHook::activate()
@@ -61,6 +61,11 @@ void GrapplingHook::update(double dt)
 	{
 	case HookState::Hook_Inactive:
 	{
+		// raycast terrain
+		float rayDistance = m_hookMaxDistance;
+		float3 intersectionPoint, intersectionNormal;
+		m_hookGrabability = scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+
 		// Expects to be deactivated
 		if (activatedThisCall && m_hookCooldown == 0)
 		{
@@ -69,10 +74,7 @@ void GrapplingHook::update(double dt)
 			m_hookFactor = 0; // reset animation
 			m_hookState = HookState::Hook_Throw; // change state
 			m_hookCooldown = m_hookMaxCooldown; // apply cooldown
-			// raycast terrain
-			float rayDistance = m_hookMaxDistance;
-			float3 intersectionPoint, intersectionNormal;
-			if (scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal))
+			if (m_hookGrabability)
 			{
 				// terrain hit
 				m_hookGrab = true; // will grab (at end of animation cycle)

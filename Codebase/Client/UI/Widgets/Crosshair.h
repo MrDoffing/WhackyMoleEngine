@@ -4,6 +4,8 @@
 class Crosshair : public UIComponent
 {
 private:
+	float m_lineSize;
+	float m_linePadding;
 	float m_dotSize;
 	float m_maxCircleSize;
 	float m_currentCircleSize;

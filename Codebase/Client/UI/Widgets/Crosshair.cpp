@@ -4,6 +4,10 @@
 Crosshair::Crosshair() noexcept
 {
 	this->m_canReach = true;
+
+	this->m_lineSize = 2.0f;
+	this->m_linePadding = 2.0f;
+
 	this->m_dotSize = 1.5f;
 	this->m_maxCircleSize = 10.0f;
 	this->m_currentCircleSize = this->m_maxCircleSize;
@@ -87,6 +91,11 @@ void Crosshair::render()
 
 	if (this->m_canReach)
 	{
-
+		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+			D2D1::Point2F(this->m_screenCenter.x, this->m_screenCenter.y - this->m_maxCircleSize),
+			D2D1::Point2F(this->m_screenCenter.x, this->m_screenCenter.y + this->m_maxCircleSize),
+			m_brush.Get(),
+			1.0f
+		);
 	}
 }
