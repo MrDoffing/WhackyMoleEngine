@@ -46,15 +46,18 @@ private:
 
 	double m_pingTime = 0.0;
 	double m_bombTimer = 0.0;
+	double m_matchStartTimer = 0.0;
 
 	bool m_gameOver = false;
+	bool m_inMatch = false;
+	bool m_countDownStarted = false;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
 	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
-	std::deque<sf::Packet> receivedPackets;
+	std::deque<sf::Packet> m_receivedPackets;
 
 	//chat window text
 	std::string m_chatText;
@@ -110,7 +113,7 @@ private:
 	double m_ticktime;
 
 	//Time Limit for current active game session
-	float gameTimeLimit = -1.0f;
+	float m_gameTimeLimit = -1.0f;
 
 	ClientToServerMessage m_csm;
 
@@ -155,6 +158,12 @@ public:
 	//Add a bomb that will be sent to the server in the next Tick
 	void addBomb(BombMovement bomb);
 
+	//Reset ready statuses
+	void resetReadySet();
+
+	//Counting down to start the match
+	void updateCountDown(double);
+
 	//Gets
 	std::vector<Enemy>* getEnemies();
 	std::vector<LobbyInfo>* getLobbies();
@@ -162,6 +171,7 @@ public:
 	uint8_t getLobbyId() const;
 	bool isConnected() const;
 	ConnectTo getConnectTo() const;
+	bool getInMatch() const;
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
@@ -171,5 +181,9 @@ public:
 	int GetMyScore() const;
 	float3 GetMyColor() const;
 	float GetGameTimeRemaining() const;
+	bool getGameOver() const;
+	bool getCountDownStarted() const;
+	double getCountDownTimer() const;
+	void setGameOver(bool);
 	std::vector<ReadySet>* getReadySet();
 };
