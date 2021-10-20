@@ -11,6 +11,13 @@
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
 private:
+	//Debug for sweep
+	float3 debugPos;
+	bool debugPlay = false;
+	float3 dir;
+	float delta;
+	//--------------------------
+
 	std::string m_name;
 	bool m_alive;
 

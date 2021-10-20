@@ -43,7 +43,7 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 
 void MineralShard::update(double dt)
 {
-	m_actor->wakeUp();
+	//m_actor->wakeUp();
 	physx::PxVec3 physPos = m_actor->getGlobalPose().p;
 	physx::PxQuat physQuat = m_actor->getGlobalPose().q;
 	float3 pos = float3(physPos.x, physPos.y, physPos.z);

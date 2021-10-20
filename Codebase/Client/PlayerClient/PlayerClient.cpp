@@ -8,6 +8,7 @@
 void PlayerClient::_draw(const float4x4& matrix)
 {
 	m_pickaxe.draw();
+
 }
 
 // Whenever player health gets changed we have to send out that information 
@@ -47,14 +48,48 @@ PlayerClient::~PlayerClient()
 void PlayerClient::initialize()
 {
 	m_characterController = Physics::get()->createCharacterController(this, this);
+	m_characterController->getActor()->setName("Player");
 }
 
 void PlayerClient::update(double dt)
 {
 	m_pickaxe.setPosition(this->getPosition());
 	m_pickaxe.update(dt);
-	scanForMinerals();
+	//scanForMinerals();
 	onPickaxeSwing();
+	
+	//Debug for sweep
+	//if (Controls::controlPressed(Controls::DIG))
+	//{
+	//	Camera& camera = Graphics::getInstance()->getCamera(0);
+	//	 dir = camera.getForward();
+	//	debugPlay = true;
+	//	delta = 0;
+	//	float3 pos = this->getPosition();
+	//	float offset = m_pickaxe.getOffset();
+	//	float3 offsetPos = pos + (dir * offset);
+	//	debugPos = offsetPos;
+	//	
+	//}
+
+	//if (debugPlay == true)
+	//{
+	//	float range = m_pickaxe.getRange();
+	//	float radius = m_pickaxe.getRadius();
+	//	delta += dt;
+	//	if (delta > range)
+	//	{
+	//		debugPlay = false;
+	//	}
+	//	
+	//	debugPos += (dir * dt);
+	//	Graphics::getInstance()->debugDraw_model(
+	//		"Sphere.fbx",
+	//		debugPos,
+	//		float3(0.f, 0.f, 0.f),
+	//		float3(radius, radius, radius),
+	//		float3(0.f, 0.f, 0.f));
+	//}
 	
 }
 
@@ -215,7 +250,10 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	bool hit;
 
-	physx::PxSweepBuffer sweepHit;
+
+
+	physx::PxSweepHit hitBuffer[256];
+	physx::PxSweepBuffer sweepHit(hitBuffer, 256);
 	physx::PxSphereGeometry sweepSphere(m_pickaxe.getRadius());
 	float3 pos = this->getPosition();
 	float3 dir = camera.getForward();
@@ -225,7 +263,9 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
 	float range = m_pickaxe.getRange();
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+
 	
+
 	return sweepHit;
 }
 
@@ -265,16 +305,18 @@ void PlayerClient::onPickaxeSwing()
 		physx::PxSweepBuffer hitInfo = hitscanSphere();
 		if (hitInfo.hasAnyHits())// If anything was hit
 		{
-			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+
+			for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
 			{
-				if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
+				if (hitInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
 				{
-					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-					ErrorLogger::log(stringId + " was hit");
+					std::string stringId = hitInfo.getTouch(i).actor->getName();
+					
 
 					if (stringId.compare("mineral") == 0) //Hit a mineral, spawn a shard
 					{
-						physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+						ErrorLogger::log(stringId + " was hit");
+						physx::PxRigidActor* actor = hitInfo.getTouch(i).actor;
 						if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
 						{
 							physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
@@ -283,17 +325,19 @@ void PlayerClient::onPickaxeSwing()
 								Mineral* tempMineral = (Mineral*)staticActor->userData; //Fetch the pointer to the mineral from userdata.
 								if (!tempMineral->isMarkedForDeletion())
 								{
-									tempMineral->spawnShard();
+									addMinerals(1);
+									//tempMineral->spawnShard();
 									tempMineral->takeDamage(10);
 									if (tempMineral->getHealth() <= 0)
 									{
+										
 										tempMineral->markForDeletion();
 
-										//How many shards to spawn on mineral destruction
-										for (int k = 0; k < 5; k++)
-										{
-											tempMineral->spawnShard();
-										}
+										////How many shards to spawn on mineral destruction
+										//for (int k = 0; k < 5; k++)
+										//{
+										//	tempMineral->spawnShard();
+										//}
 									}
 								}
 							}
@@ -302,7 +346,7 @@ void PlayerClient::onPickaxeSwing()
 					else if(stringId.compare("EnemyPlayer") == 0)
 					{
 						//Get the player id, set in userData in actor, also cast to dynamic actor
-						physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+						physx::PxRigidActor* actor = hitInfo.getTouch(i).actor;
 						if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
 						{
 							physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
