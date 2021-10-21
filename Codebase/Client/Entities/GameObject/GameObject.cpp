@@ -52,6 +52,6 @@ void GameObject::onDestruction()
 {
 }
 
-GameObject::GameObject(ClassID classID, PhysicsType type) : Identifier(classID), PhysicsObject(type)
+GameObject::GameObject(ClassID classID, PhysicsType type) : Identifier(classID), PhysicsObject(type, this)
 {
 }

@@ -114,6 +114,11 @@ void PhysicsObject::setActorScale(float scale)
 	physx::PxScaleRigidActor(*m_actor, scale, false);
 }
 
+void PhysicsObject::setActorName(std::string name)
+{
+	m_actor->setName(name.c_str());
+}
+
 void PhysicsObject::destroyActor()
 {
 	Physics::get()->removeActor(m_actor);
@@ -176,7 +181,7 @@ bool PhysicsObject::isPhysicsActive() const
 	return m_physicsActive;
 }
 
-PhysicsObject::PhysicsObject(PhysicsType type)
+PhysicsObject::PhysicsObject(PhysicsType type, GameObject* gameObject)
 {
 	physx::PxPhysics* physicsBase = Physics::get()->getPhysicsBase();
 
@@ -188,6 +193,7 @@ PhysicsObject::PhysicsObject(PhysicsType type)
 	else
 		m_actor = physicsBase->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
 
+	m_actor->userData = gameObject;
 	Physics::get()->addActor(m_actor);
 }
 

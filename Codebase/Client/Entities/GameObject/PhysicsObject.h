@@ -1,5 +1,7 @@
 #pragma once
 
+class GameObject;
+
 enum PhysicsType
 {
 	Dynamic,
@@ -27,6 +29,7 @@ protected:
 	void setActorPosition(float3 position);
 	void setActorRotation(float3 rotation);
 	void setActorScale(float scale);
+	void setActorName(std::string name);
 
 	void destroyActor();
 
@@ -39,7 +42,7 @@ public:
 	void physicsActive(bool active);
 	bool isPhysicsActive() const;
 
-	PhysicsObject(PhysicsType type);
+	PhysicsObject(PhysicsType type, GameObject* gameObject);
 	~PhysicsObject();
 };
 
