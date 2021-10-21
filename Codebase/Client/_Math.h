@@ -89,7 +89,7 @@ static float4 ToQuaternion(float3 euler) // yaw (Z), pitch (Y), roll (X)
 	return q;
 }
 
-static float3 vectorToEulerAngles(float3 v) {
+static float3 VectorToEulerAngles(float3 v) {
 	float3 dir = v;
 	dir.Normalize();
 

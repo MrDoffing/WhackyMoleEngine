@@ -40,6 +40,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Emitter.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Particle.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleCache.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.h" />
@@ -164,6 +167,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Emitter.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Particle.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleCache.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.cpp" />
