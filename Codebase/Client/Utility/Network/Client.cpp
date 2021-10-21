@@ -555,7 +555,7 @@ void Client::imguiProperties()
 	ImGui::End();
 }
 
-bool Client::getNetworkAcitve() const
+bool Client::getNetworkActive() const
 {
 	return m_networkActive;
 }

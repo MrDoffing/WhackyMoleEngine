@@ -148,7 +148,7 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
-	bool getNetworkAcitve() const;
+	bool getNetworkActive() const;
 	void setNetworkActive(bool b);
 
 	void dealDamageToPlayer(int id, float dmg);

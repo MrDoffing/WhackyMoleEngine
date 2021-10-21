@@ -74,21 +74,21 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
-	if (Client::getInstance()->getMatchStarted())
+	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE) || IO::get()->keyPressed(DirectX::Keyboard::C))
 	{
-		if (IO::get()->mousePressed(IO::MouseButton::MIDDLE) || IO::get()->keyPressed(DirectX::Keyboard::C))
-		{
-			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-				IO::get()->setMouseModeAbsolute();
-			else
-				IO::get()->setMouseModeRelative();
-		}
-		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
-			pop_one(false);
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+			IO::get()->setMouseModeAbsolute();
+		else
+			IO::get()->setMouseModeRelative();
+	}
+	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
+		pop_one(false);
 
-		if (m_testButton->checkMouseClick())
-			pop_one(false);
+	if (m_testButton->checkMouseClick())
+		pop_one(false);
 
+	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
+	{
 		m_sceneManager.update(dt);
 
 		if (Client::getInstance()->getGameOver())
