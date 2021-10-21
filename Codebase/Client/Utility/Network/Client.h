@@ -195,12 +195,7 @@ public:
 	double getCountDownTimer() const;
 	bool getCountDownStarted() const;
 	bool getGameOver() const;
-	float GetGameTimeRemaining() const;
-	bool getGameOver() const;
-	bool getCountDownStarted() const;
 	bool getMatchStarted() const;
-	double getCountDownTimer() const;
-	void setGameOver(bool);
 	std::vector<ReadySet>* getReadySet();
 
 	void setDig(bool state);
