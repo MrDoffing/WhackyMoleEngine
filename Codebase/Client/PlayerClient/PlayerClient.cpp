@@ -4,6 +4,7 @@
 #include "IOHandler.h"
 #include "Graphics.h"
 #include "Controls.h"
+#include "Scene.h"
 #include "AudioController.h"
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -68,6 +69,8 @@ void PlayerClient::initialize()
 	m_characterController = Physics::get()->createCharacterController(this, this);
 
 	m_grapplingHook.link(SceneItem::getScene());
+	m_characterController->getActor()->userData = nullptr;
+	m_characterController->getActor()->setName("Player");
 }
 
 void PlayerClient::update(double dt)
@@ -166,6 +169,42 @@ void PlayerClient::update(double dt)
 	}
 	m_pickaxe.setPosition(getPosition());
 	m_pickaxe.update(dt);
+	//scanForMinerals();
+	onPickaxeSwing();
+	
+	//Debug for sweep
+	//if (Controls::controlPressed(Controls::DIG))
+	//{
+	//	Camera& camera = Graphics::getInstance()->getCamera(0);
+	//	 dir = camera.getForward();
+	//	debugPlay = true;
+	//	delta = 0;
+	//	float3 pos = this->getPosition();
+	//	float offset = m_pickaxe.getOffset();
+	//	float3 offsetPos = pos + (dir * offset);
+	//	debugPos = offsetPos;
+	//	
+	//}
+
+	//if (debugPlay == true)
+	//{
+	//	float range = m_pickaxe.getRange();
+	//	float radius = m_pickaxe.getRadius();
+	//	delta += dt;
+	//	if (delta > range)
+	//	{
+	//		debugPlay = false;
+	//	}
+	//	
+	//	debugPos += (dir * dt);
+	//	Graphics::getInstance()->debugDraw_model(
+	//		"Sphere.fbx",
+	//		debugPos,
+	//		float3(0.f, 0.f, 0.f),
+	//		float3(radius, radius, radius),
+	//		float3(0.f, 0.f, 0.f));
+	//}
+	
 
 	if (Client::getInstance()->getMyHealth() > 0)
 	{
@@ -384,6 +423,28 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 	return physx::PxControllerBehaviorFlags();
 }
 
+physx::PxRaycastBuffer PlayerClient::hitscanRay()
+{
+	physx::PxScene* scene = Physics::get()->getScene();
+
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	bool hit;
+
+	physx::PxRaycastHit hitBuffer[50];
+	physx::PxRaycastBuffer raycastHit(hitBuffer, 50);
+	//physx::PxSphereGeometry sweepSphere(m_pickaxe.getRadius());
+	float3 pos = this->getPosition();
+	float3 dir = camera.getForward();
+	float offset = m_pickaxe.getOffset();
+	float3 offsetPos = pos + (dir * offset);
+	physx::PxVec3 startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
+	physx::PxVec3 direction(dir.x, dir.y, dir.z);
+	float range = m_pickaxe.getRange();
+	hit = scene->raycast(startPos, direction, range, raycastHit);
+
+	return raycastHit;
+}
+
 physx::PxSweepBuffer PlayerClient::hitscanSphere()
 {
 	physx::PxScene* scene = Physics::get()->getScene();
@@ -391,7 +452,8 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	bool hit;
 
-	physx::PxSweepBuffer sweepHit;
+	physx::PxSweepHit hitBuffer[50];
+	physx::PxSweepBuffer sweepHit(hitBuffer, 50);
 	physx::PxSphereGeometry sweepSphere(m_pickaxe.getRadius());
 	float3 pos = this->getPosition();
 	float3 dir = camera.getForward();
@@ -405,7 +467,181 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 	return sweepHit;
 }
 
+physx::PxSweepBuffer PlayerClient::hitscanSphere( float radius, float offset, float range)
+{
+	physx::PxScene* scene = Physics::get()->getScene();
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	bool hit;
+
+	physx::PxSweepBuffer sweepHit;
+	physx::PxSphereGeometry sweepSphere(radius);
+	float3 pos = this->getPosition();
+	float3 dir = camera.getForward();
+	float3 offsetPos = pos + (dir * offset);
+	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
+	physx::PxVec3 direction(dir.x, dir.y, dir.z);
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+
+	return sweepHit;
+}
+
 void PlayerClient::startPickaxeAnimation(bool start)
 {
 	m_pickaxe.startAnimation(start);
+}
+
+void PlayerClient::onPickaxeSwing()
+{
+	Client* networkClient = Client::getInstance();
+	//Swing pixaxe
+	if (Controls::controlPressed(Controls::DIG))
+	{
+		Scene* scene = SceneItem::getScene();
+		startPickaxeAnimation(true);
+		destroyTerrain();
+		
+
+		physx::PxRaycastBuffer raycastInfo = hitscanRay();
+		if (raycastInfo.hasAnyHits())// If anything was hit
+		{
+
+			for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
+			{
+				if (raycastInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
+				{
+					std::string stringId = raycastInfo.getTouch(i).actor->getName();
+
+
+					if (stringId.compare("mineral") == 0) //Hit a mineral, spawn a shard
+					{
+						//ErrorLogger::log(stringId + " was hit");
+						physx::PxRigidActor* actor = raycastInfo.getTouch(i).actor;
+						if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
+						{
+							physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
+							if (staticActor->userData != nullptr)
+							{
+								Mineral* tempMineral = (Mineral*)staticActor->userData; //Fetch the pointer to the mineral from userdata.
+								if (!tempMineral->isMarkedForDeletion())
+								{
+									addMinerals(1);
+									//tempMineral->spawnShard();
+									tempMineral->takeDamage(10);
+									if (tempMineral->getHealth() <= 0)
+									{
+
+										tempMineral->markForDeletion();
+
+										////How many shards to spawn on mineral destruction
+										//for (int k = 0; k < 5; k++)
+										//{
+										//	tempMineral->spawnShard();
+										//}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		//ErrorLogger::log("Start sweeping");
+		physx::PxSweepBuffer hitInfo = hitscanSphere();
+		if (hitInfo.hasAnyHits())// If anything was hit
+		{
+
+			for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
+			{
+				//if (hitInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
+				//{
+				//	std::string stringId = hitInfo.getTouch(i).actor->getName();
+				//	if(stringId.compare("EnemyPlayer") == 0)
+				//	{
+				 auto* actor = hitInfo.getTouch(i).actor;
+				if (actor != nullptr)
+				{
+					void* data = actor->userData;
+					//std::string name = actor->getName();
+					if (data != nullptr) //Get Name of actor for printing 
+					{
+						GameObject* temp = (GameObject*)data;
+						if (temp != nullptr)
+						{
+							if (temp->getClassID() != -1)
+							{
+								if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
+								{
+									EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
+									int id = tempEnemy->getServerId();
+									//ErrorLogger::log("Id: " + std::to_string(id));
+									Client::getInstance()->dealDamageToPlayer(id, 15);
+									tempEnemy->setHit(true);
+
+									/*for (int j = 0; j < scene->m_enemyDummies.size(); j++)
+									{
+										if (id == scene->m_enemyDummies.at(j).getServerId())
+										{
+											scene->m_enemyDummies.at(j).setHit(true);
+										}
+									}*/
+								}
+							}
+						}
+					}
+				}
+			
+				
+			}
+		}
+	}
+}
+
+void PlayerClient::destroyTerrain()
+{
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	ExplosionData pickaxeDestruction;
+	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
+	pickaxeDestruction.pos += camera.getUp() * 0.15f;
+	pickaxeDestruction.radius = 0.4f;
+
+	Scene* scene = SceneItem::getScene();
+	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+	Client::getInstance()->addExplosion(pickaxeDestruction);
+	Client::getInstance()->setDig(true);
+}
+
+void PlayerClient::scanForMinerals()
+{
+	physx::PxSweepBuffer hitInfo = hitscanSphere( 0.5f, 0.f, 0.001f); //scan in a sphere around player
+	if (hitInfo.hasAnyHits())// If anything was hit
+	{
+		for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+		{
+			if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
+			{
+				std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+				if (stringId.compare("shard") == 0) //Hit a shard, pick up
+				{
+					
+					physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+					if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
+					{
+						physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
+
+						//If actor has server Id. 
+						if (dynamicActor->userData != nullptr)
+						{
+							MineralShard* temp = (MineralShard*)dynamicActor->userData;
+							if (!temp->isMarkedForDeletion())
+							{
+								addMinerals(1);
+								temp->markForDeletion();
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 }

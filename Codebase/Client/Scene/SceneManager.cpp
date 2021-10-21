@@ -54,6 +54,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		{
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
+			m_scene.m_heldDynamite->physicsActive(false);
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 			m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
 			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
@@ -77,8 +78,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			dynamite->setPosition(dynamitePos);
 			dynamite->setColor(Client::getInstance()->getMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
-			dynamite->activatePhysics();
-			dynamite->addForce(forwardVec * 0.2f);
+			dynamite->physicsActive(true);
+			dynamite->addForce(forwardVec * 50.0f);
 			dynamite->igniteFuse(3.0);
 
 			// clear held dynamite
@@ -105,27 +106,26 @@ void SceneManager::updateEnemies(double dt)
 		enemyExists = false;
 		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(j).getId() == enemies->at(i).id)
+			if (m_scene.m_enemyDummies.at(j)->getServerId() == enemies->at(i).id)
 			{
 				enemyExists = true;
 
-				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
-				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
-				m_scene.m_enemyDummies.at(j).setDig(enemies->at(i).digging);
-				m_scene.m_enemyDummies.at(j).setGrapple(enemies->at(i).grappling);
-				m_scene.m_enemyDummies.at(j).takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
-				m_scene.m_enemyDummies.at(j).update(dt);
+				m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
+				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
+				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
+				m_scene.m_enemyDummies.at(j)->setGrapple(enemies->at(i).grappling);
+				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
+				m_scene.m_enemyDummies.at(j)->update(dt);
 			}
 		}
 
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
-			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
+			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
 			m_scene.m_enemyDummies.push_back(newEnemy);
-			m_scene.m_enemyDummies.back().initActor();
-			m_scene.m_enemyDummies.back().link(&m_scene);
-			m_scene.m_enemyDummies.back().initialize(&m_scene);
+			m_scene.m_enemyDummies.back()->link(&m_scene);
+			m_scene.m_enemyDummies.back()->initialize(&m_scene);
 		}
 	}
 
@@ -134,8 +134,10 @@ void SceneManager::updateEnemies(double dt)
 		bool exists = false;
 		for (int j = 0; j < enemies->size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(i).getId() == enemies->at(j).id)
+			if (m_scene.m_enemyDummies.at(i)->getServerId() == enemies->at(j).id)
+			{
 				exists = true;
+			}
 		}
 		if (!exists)
 			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
@@ -153,7 +155,7 @@ void SceneManager::updateBombs(double dt)
 		{
 			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
-			tempBomb->activatePhysics();
+			tempBomb->physicsActive(true);
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
@@ -220,72 +222,20 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 
 	m_scene.m_player.setPosition(m_scene.m_mc.getPlayerSpawnPositions().at(id % nrOfPlayers));
 
-	m_scene.m_minerals.clear();
-	MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
-}
+	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
+	for (size_t i = 0; i < mineral->size(); i++)
+		mineral->at(i)->markForDeletion();
 
-void SceneManager::updatePickaxe()
-{
-	Client* networkClient = Client::getInstance();
-
-	//Swing pixaxe
-	if (Controls::controlPressed(Controls::DIG))
+	int nrOfMinerals = 500;
+	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
+	for (int i = 0; i < nrOfMinerals; i++)
 	{
-		m_scene.m_player.startPickaxeAnimation(true);
-		Camera& camera = Graphics::getInstance()->getCamera(0);
-		//ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere();
-
-		ExplosionData pickaxeDestruction;
-		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
-		pickaxeDestruction.pos += camera.getUp() * 0.15f;
-		pickaxeDestruction.radius = 0.4f;
-		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
-
-		//Send dig event to server
-		networkClient->addExplosion(pickaxeDestruction);
-		networkClient->setDig(true);
-
-		if (hitInfo.hasAnyHits())// If anything was hit
-		{
-			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
-			{
-				if (hitInfo.getAnyHit(i).actor->getName())
-				{
-					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-					//ErrorLogger::log(stringId + " was hit");
-				}
-				else
-				{
-					AudioController::getInstance()->play("rock_hit");
-					//ErrorLogger::log("Something was hit");
-				}
-
-				//Get the player id, set in userData in actor, also cast to dynamic actor
-				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
-				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
-				{
-					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
-
-					//If actor has server Id. 
-					if (dynamicActor->userData != nullptr)
-					{
-						int id = (int)(INT64)dynamicActor->userData;
-						//ErrorLogger::log("Id: " + std::to_string(id));
-						networkClient->dealDamageToPlayer(id, 15);
-
-						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
-						{
-							if (id == m_scene.m_enemyDummies.at(j).getId())
-							{
-								m_scene.m_enemyDummies.at(j).setHit(true);
-							}
-						}
-					}
-				}
-			}
-		}
+		tempMinerals[i] = m_scene.createGameObject<Mineral>();
 	}
+	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
+
+	//m_scene.m_minerals.clear();
+	//MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
 }
 
 void SceneManager::update(double dt)
@@ -313,10 +263,6 @@ void SceneManager::update(double dt)
 	updateEnemies(dt);
 	updateBombs(dt);
 	updateNetworkTerrainDamage();
-	Profiler::stop();
-
-	Profiler::start("Update pickaxe");
-	updatePickaxe();
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -348,16 +294,14 @@ void SceneManager::draw()
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 
-	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
-		m_scene.m_minerals[i].draw();
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 		m_scene.m_lights[i].draw();
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-		m_scene.m_enemyDummies[i].draw();
+		m_scene.m_enemyDummies[i]->draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
-	//Floor
+
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
 		float3(8.0f, -15.0f, 8.0f),

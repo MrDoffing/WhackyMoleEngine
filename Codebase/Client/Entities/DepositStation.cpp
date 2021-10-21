@@ -4,6 +4,7 @@
 #include "Graphics.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "MeshRepository.h"
 
 void DepositStation::sendIneractUIEvent()
 {
@@ -23,7 +24,7 @@ void DepositStation::_draw(const float4x4& matrix)
 	);
 }
 
-DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClassID<DepositStation>())
+DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
 	m_withinDistance = false;
 	m_model = "Bank.fbx";
@@ -32,7 +33,8 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
     m_storedMinerals = 0;
     m_stationRadius = 1.0f;
 	this->setPosition(position);
-	createCollisionMesh(m_model);
+	
+	attachBox(float3(0.0f, 0.14f, 0.0f), float3(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
 }
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const

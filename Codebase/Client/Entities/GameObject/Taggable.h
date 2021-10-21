@@ -5,6 +5,7 @@ class Taggable
 public:
 	enum Tag {
 		Tag_Pushable,
+		Tag_Hitable,
 		NrOfTags
 	};
 private:

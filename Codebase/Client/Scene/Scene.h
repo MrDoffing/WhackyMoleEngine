@@ -12,6 +12,8 @@
 #include "GrapplingRope.h"
 #include "EnemyPlayer.h"
 #include "Client.h"
+#include "Mineral.h"
+#include "MineralShard.h"
 
 class Scene
 {
@@ -33,14 +35,14 @@ public:
 
 	std::vector<Light> m_lights;
 
-	physx::PxRigidActor* m_ground;
+	physx::PxRigidActor* m_ground = nullptr;
 	std::shared_ptr<SceneID> m_sceneId;
 
-	std::vector<DrawableMesh> m_minerals;
+	
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
-	std::vector<EnemyPlayer> m_enemyDummies;
+	std::vector<std::shared_ptr<EnemyPlayer>> m_enemyDummies;
 
 	struct ExplodingLight
 	{

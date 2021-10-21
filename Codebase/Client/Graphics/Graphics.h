@@ -8,6 +8,7 @@
 #include "Light.h"
 #include "DebugDraw.h"
 #include "CullingTrees.h"
+#include "SSAO.h"
 
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
@@ -30,6 +31,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<IDXGISwapChain> m_swapChain;
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_depthBufferSRV;
 
 	enum DeferredResource
 	{
@@ -38,7 +40,8 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Specular = 2,
 		Deferred_WorldPosition = 3,
 		Deferred_Refraction = 4,
-		NrOfDeferredViews = 5
+		Deferred_AmbientOcclusion = 5,
+		NrOfDeferredViews = 6
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
@@ -84,6 +87,7 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<float4> m_cbuffer_screenCoords; // xy coord top left, zw coord bottom right
 	VertexBuffer<float4> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
+	SSAO m_ssao;
 
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
@@ -121,6 +125,7 @@ private:
 
 	/* Helper functions for drawing */
 	void drawDeferredStepTwo();
+	void drawDeferredSSAO();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances);
