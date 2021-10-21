@@ -11,7 +11,6 @@ private:
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
 	float m_scale;
-	physx::PxRigidDynamic* m_actor = nullptr;
 	bool m_hit = false;
 	void _draw(const float4x4& matrix)override;
 	float m_timer = 1.f;
@@ -34,7 +33,7 @@ public:
 	void setDig(bool state);
 	void setGrapple(bool state);
 
-	void initActor();
+	void printActerPos();
 	void initialize(Scene* sc);
 
 	void update(double dt) override;

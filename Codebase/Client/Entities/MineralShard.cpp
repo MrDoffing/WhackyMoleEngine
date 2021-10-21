@@ -3,14 +3,14 @@
 #include "Graphics.h"
 #include "Physics.h"
 
-MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>())
+MineralShard::MineralShard() : GameObject(Identifier::GetClassID<MineralShard>(), PhysicsType::Dynamic)
 {
 	m_modelName = "Cube.fbx";
 	m_color = float3(0.f, 0.f, 1.f);
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
-MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<MineralShard>())
+MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<MineralShard>(), PhysicsType::Dynamic)
 {
 	m_modelName = "Cube.fbx";
 	this->setPosition(pos);

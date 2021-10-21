@@ -202,7 +202,7 @@ void NetworkState::updateBombs(double dt)
 		float3 pos = bombs->at(bombs->size() - 1).positions;
 		pos.y -= 0.1f; //More natural, only for demo so... !REMOVE ME!
 		tempBomb->setPosition(pos);
-		tempBomb->activatePhysics();
+		tempBomb->physicsActive(true);
 		tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.5f);
 		tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 		tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);

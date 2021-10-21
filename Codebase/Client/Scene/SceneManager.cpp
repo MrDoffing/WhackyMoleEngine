@@ -54,6 +54,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		{
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
+			m_scene.m_heldDynamite->physicsActive(false);
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 			m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
 			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
@@ -77,8 +78,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			dynamite->setPosition(dynamitePos);
 			dynamite->setColor(Client::getInstance()->getMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
-			dynamite->activatePhysics();
-			dynamite->addForce(forwardVec * 0.2f);
+			dynamite->physicsActive(true);
+			dynamite->addForce(forwardVec * 50.0f);
 			dynamite->igniteFuse(3.0);
 
 			// clear held dynamite
@@ -105,26 +106,25 @@ void SceneManager::updateEnemies(double dt)
 		enemyExists = false;
 		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(j).getServerId() == enemies->at(i).id)
+			if (m_scene.m_enemyDummies.at(j)->getServerId() == enemies->at(i).id)
 			{
 				enemyExists = true;
 
-				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
-				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
-				m_scene.m_enemyDummies.at(j).setDig(enemies->at(i).digging);
-				m_scene.m_enemyDummies.at(j).setGrapple(enemies->at(i).grappling);
-				m_scene.m_enemyDummies.at(j).update(dt);
+				m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
+				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
+				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
+				m_scene.m_enemyDummies.at(j)->setGrapple(enemies->at(i).grappling);
+				m_scene.m_enemyDummies.at(j)->update(dt);
 			}
 		}
 
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
-			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
+			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
 			m_scene.m_enemyDummies.push_back(newEnemy);
-			m_scene.m_enemyDummies.back().initActor();
-			m_scene.m_enemyDummies.back().link(&m_scene);
-			m_scene.m_enemyDummies.back().initialize(&m_scene);
+			m_scene.m_enemyDummies.back()->link(&m_scene);
+			m_scene.m_enemyDummies.back()->initialize(&m_scene);
 		}
 	}
 
@@ -133,7 +133,7 @@ void SceneManager::updateEnemies(double dt)
 		bool exists = false;
 		for (int j = 0; j < enemies->size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(i).getServerId() == enemies->at(j).id)
+			if (m_scene.m_enemyDummies.at(i)->getServerId() == enemies->at(j).id)
 			{
 				exists = true;
 			}
@@ -154,7 +154,7 @@ void SceneManager::updateBombs(double dt)
 		{
 			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
-			tempBomb->activatePhysics();
+			tempBomb->physicsActive(true);
 			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
 			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
 			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
@@ -363,7 +363,7 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 		m_scene.m_lights[i].draw();
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-		m_scene.m_enemyDummies[i].draw();
+		m_scene.m_enemyDummies[i]->draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 

@@ -4,8 +4,12 @@
 #include "Camera.h"
 #include "Physics.h"
 
-EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color) : GameObject(Identifier::GetClassID<EnemyPlayer>())
+EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
+	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	setMass(10.0f);
+	setActorName("An EnemyPlayer");
+
 	m_modelName = "Player.fbx";
 	m_serverId = id;
 	this->setPosition(pos);
@@ -19,8 +23,12 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	m_grapplingHook.usePullForce(false);
 }
 
-EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
+EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
+	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	setMass(10.0f);
+	setActorName("An EnemyPlayer");
+
 	m_modelName = "Player.fbx";
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
@@ -32,9 +40,6 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>())
 
 EnemyPlayer::~EnemyPlayer()
 {
-	physx::PxScene* scene = Physics::get()->getScene();
-	if (scene != nullptr)
-		Physics::get()->removeActor(m_actor);
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -42,17 +47,11 @@ void EnemyPlayer::setServerId(int id)
 	m_serverId = id;
 }
 
-void EnemyPlayer::setActorName()
-{
-	m_actor->setName("EnemyPlayer");
-}
-
 void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 color)
 {
 	m_serverId = id;
 	this->setPosition(pos);
 	this->setRotation(rot);
-
 }
 
 void EnemyPlayer::setDig(bool state)
@@ -78,25 +77,9 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_grapplingHook.draw();
 }
 
-void EnemyPlayer::initActor()
+void EnemyPlayer::printActerPos()
 {
-	Physics* physics = Physics::get();
-	physx::PxPhysics* physicsBase = physics->getPhysicsBase();
-
-	float3 position = this->getPosition();
-	physx::PxVec3 pos(position.x, position.y, position.z);
-
-	m_actor = physicsBase->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxShape* sphereCollisionMesh = physics->createCapsule(0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
-
-	m_actor->attachShape(*sphereCollisionMesh);
-	sphereCollisionMesh->release();
-
-	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
-	setActorName();
-	//m_actor->userData = (void* POINTER_32)m_serverId;
-	m_actor->userData = this;
-	physics->addActor(m_actor);
+	std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 }
 
 void EnemyPlayer::initialize(Scene* sc)
@@ -106,11 +89,8 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
-	//PxActor follow the dummy
-	float3 pos = this->getPosition();
-	float4 quat = ToQuaternion(this->getRotation());
-	physx::PxTransform transform(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(quat.x, quat.y, quat.z, quat.w));
-	m_actor->setGlobalPose(transform);
+
+	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 
 	if (m_hit)
 	{
@@ -141,6 +121,8 @@ void EnemyPlayer::update(double dt)
 		m_grapplingHook.activate();
 	}
 	m_grapplingHook.update(dt);
+
+	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

@@ -5,6 +5,7 @@
 #include "FbxLoader.h"
 #include "SceneItem.h"
 #include "Taggable.h"
+#include "PhysicsObject.h"
 
 /* 
 Base class for common features. 
@@ -15,15 +16,13 @@ Base class for common features.
  - Collisions Mesh
 Inherit this class for game entities.
 */
-class GameObject : public Identifier, public DrawableObject, public Updatable, public SceneItem, public Taggable
+class GameObject : public Identifier, public DrawableObject, public Updatable, public SceneItem, public Taggable, public PhysicsObject
 {
 private:
 	bool m_markedForDeletion = false;
 	virtual void _draw(const float4x4& matrix) override = 0;
 
 protected:
-	bool createCollisionMesh(std::shared_ptr<Mesh> mesh);
-	bool createCollisionMesh(std::string fbxName);
 
 public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
@@ -33,9 +32,13 @@ public:
 	bool isMarkedForDeletion() const;
 	void markForDeletion();
 
+	virtual void setPosition(float3 position) override;
+	virtual void setRotation(float3 rotation) override;
+	virtual void setScale(float3 scale) override;
+
 	// Object Event Functions
 	virtual void onDestruction(); // If manually deconstructed by another system
 		
-	GameObject(ClassID classID);
+	GameObject(ClassID classID, PhysicsType type);
 };
 
