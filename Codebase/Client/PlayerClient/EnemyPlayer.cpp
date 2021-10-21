@@ -85,10 +85,6 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
-	//PxActor follow the dummy
-	setActorPosition(getPosition());
-	setActorRotation(getRotation());
-
 	if (m_hit)
 	{
 		m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now

@@ -133,7 +133,7 @@ void SceneManager::updateEnemies(double dt)
 		bool exists = false;
 		for (int j = 0; j < enemies->size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(i).getId() == enemies->at(j).id)
+			if (m_scene.m_enemyDummies.at(i)->getId() == enemies->at(j).id)
 				exists = true;
 		}
 		if (!exists)
@@ -351,7 +351,7 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 		m_scene.m_lights[i].draw();
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-		m_scene.m_enemyDummies[i].draw();
+		m_scene.m_enemyDummies[i]->draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
