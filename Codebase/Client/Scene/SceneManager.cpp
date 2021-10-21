@@ -329,7 +329,7 @@ void SceneManager::update(double dt)
 	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);
 
 	//Don't run marching cubes while trying to connect to the server.
-	if (!(networkClient->getNetworkAcitve() && !networkClient->isConnected()))
+	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene

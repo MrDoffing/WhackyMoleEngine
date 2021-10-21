@@ -112,18 +112,24 @@ void Lobby::handlePackages()
 			}
 			else if (tempStr.substr(0, 8) == "/unready")
 			{
-				//Set ready
+				//Set unready
 				std::cout << "Unready Request from " << csm.clientId << std::endl;
 				getPlayer(csm.clientId)->setReadyStatus(false);
 			}
 			else if (tempStr.substr(0, 6) == "/leave")
 			{
-				//Set ready
+				//Leave game
 				std::cout << "Request to leave from " << csm.clientId << std::endl;
 				if (!removePlayer(csm.clientId))
 				{
 					std::cout << "Error removing " << csm.clientId << " from lobby " << m_id << std::endl;
 				}
+			}
+			else if (tempStr.substr(0, 7) == "/loaded")
+			{
+				//Set loaded
+				std::cout << "Player " << getPlayer(csm.clientId)->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
+				getPlayer(csm.clientId)->setLoaded(true);
 			}
 		}
 
@@ -133,7 +139,7 @@ void Lobby::handlePackages()
 			m_csms.pop_front();
 			m_receiverMutex.unlock();
 		}
-			
+
 	}
 }
 
@@ -144,7 +150,29 @@ void Lobby::updateGameLogic()
 
 	if (!m_inLobby)
 	{
-		m_game->update();
+		if (!m_inGame)
+		{
+			bool allLoaded = true;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				if (!m_lobbyPlayers->at(i)->getLoaded())
+				{
+					allLoaded = false;
+					break;
+				}
+			}
+			if (allLoaded)
+			{
+				m_game->setWinCondition(500);
+				m_game->setTimeLimit(60);
+				m_game->startGame();
+				m_inGame = true;
+			}
+		}
+		if (m_inGame) //Dont else this as both if statements can happen
+		{
+			m_game->update();
+		}
 	}
 }
 
@@ -174,6 +202,8 @@ void Lobby::sendSnapShot()
 
 		ss.bombData = bombQueue;
 
+		ss.loaded = m_inGame;
+
 		//Ping clients
 		if (m_pingCounter > SERVER_TICK_RATE)
 		{
@@ -194,8 +224,10 @@ void Lobby::sendSnapShot()
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
+				m_lobbyPlayers->at(i)->setLoaded(false);
 			}
 			m_inLobby = true;
+			m_inGame = false;
 			m_game->resetGame();
 		}
 		if (m_inLobby)
@@ -471,4 +503,14 @@ void Lobby::receivePing(int clientId)
 
 	//Print player ping on server
 	//std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
+}
+
+bool Lobby::joinable()
+{
+	bool joinable = false;
+	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() <= MAX_PLAYERS_LOBBY)
+	{
+		joinable = true;
+	}
+	return joinable;
 }
