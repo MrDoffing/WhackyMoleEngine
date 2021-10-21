@@ -34,7 +34,7 @@ private:
 		float3 position;
 		float3 color;
 	};
-	VertexBuffer<LineBuffer> m_cbuffer_lines;
+	VertexBuffer<LineBuffer> m_vbuffer_lines;
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_LineBatch);
 	size_t m_lineCount = 0; // current line calls this frame (resets every frame)
 public:

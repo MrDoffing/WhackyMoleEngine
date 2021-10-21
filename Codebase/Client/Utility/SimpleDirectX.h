@@ -104,7 +104,7 @@ bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV,
 * Creates Texture2D from input parameters.
 * Returns false if failed.
 */
-bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags);
+bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags, D3D11_SUBRESOURCE_DATA* initData = NULL);
 
 /* Compile vertex shader from file */
 HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, std::string filename, std::string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob);

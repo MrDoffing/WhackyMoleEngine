@@ -137,6 +137,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Terrain.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Transform.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.cpp">
@@ -289,5 +290,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Terrain.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Transform.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
   </ItemGroup>
 </Project>
