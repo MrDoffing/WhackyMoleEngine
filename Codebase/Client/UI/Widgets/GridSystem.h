@@ -129,12 +129,12 @@ private:
 	void onEvent(const Event* e) override;
 	SCREEN_CATEGORY calculateScreenCategory() const;
 public:
-	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX);
-	GridPosition(GRID_X left, float right, GRID_Y top, float bottom);
-	GridPosition(float left, GRID_X right, GRID_Y top, float bottom);
-	GridPosition(GRID_X left, float right, float top, GRID_Y bottom);
-	GridPosition(float left, GRID_X right, float top, GRID_Y bottom);
-	GridPosition(float left, float right, float top, float bottom);
+	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX);			//RELATIVE_GRID, ANY POSITION
+	GridPosition(GRID_X left, float right, GRID_Y top, float bottom);																		//POSITION_GRID, TOP_LEFT
+	GridPosition(float left, GRID_X right, GRID_Y top, float bottom);																		//POSITION_GRID, TOP_RIGHT
+	GridPosition(GRID_X left, float right, float top, GRID_Y bottom);																		//POSITION_GRID, BOTTOM_LEFT
+	GridPosition(float left, GRID_X right, float top, GRID_Y bottom);																		//POSITION_GRID, BOTTOM_RIGHT
+	GridPosition(float left, float right, float top, float bottom);																			//ABSOLUTE_GRID, NONE
 	virtual ~GridPosition() = default;
 
 	void scaleWidget(float percentage);
