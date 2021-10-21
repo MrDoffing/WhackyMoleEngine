@@ -28,8 +28,6 @@ private:
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
 
-	void updatePickaxe();
-
 public:
 
 	void update(double dt);
