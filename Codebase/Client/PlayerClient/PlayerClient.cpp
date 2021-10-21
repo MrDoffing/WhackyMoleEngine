@@ -10,10 +10,22 @@ void PlayerClient::_draw(const float4x4& matrix)
 	if (!m_dead)
 	{
 		m_pickaxe.draw();
-
 		m_grapplingHook.draw();
 	}
-	
+}
+
+void PlayerClient::sendHookReachabilityToHUD()
+{
+	GrapplingReachabilityEvent event;
+	event.reachability = m_grapplingHook.getHookGrabability();
+	event.dispatch();
+}
+
+void PlayerClient::sendHookCooldownToHUD()
+{
+	GrapplingCooldownEvent event;
+	event.percentage = m_grapplingHook.getCooldown();
+	event.dispatch();
 }
 
 // Whenever player health gets changed we have to send out that information 
@@ -39,7 +51,7 @@ PlayerClient::PlayerClient()
 	m_dead = false;
 	m_maxHealth = 100.0f;
 	m_respawnCooldown = 5.0f;
-	m_minerals = 0; // For testing purposes
+	m_minerals = 0;
 	m_characterController = nullptr;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
@@ -203,6 +215,10 @@ void PlayerClient::update(double dt)
 		m_grapplingHook.activate(); // use grappling hook
 	}
 	m_grapplingHook.update(dt);
+
+	// HUD information
+	sendHookCooldownToHUD();
+	sendHookReachabilityToHUD();
 
 	//Update network
 	Client::getInstance()->setGrapple(m_grapplingHook.getActivated());

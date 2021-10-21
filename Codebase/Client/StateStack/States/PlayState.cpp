@@ -27,6 +27,16 @@ void PlayState::onEvent(const Event* e)
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
 	}
+	else if (GrapplingCooldownEvent::getEventID() == id)
+	{
+		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
+		m_crosshair.updateFeedback(v->percentage);
+	}
+	else if (GrapplingReachabilityEvent::getEventID() == id)
+	{
+		const GrapplingReachabilityEvent* v = static_cast<const GrapplingReachabilityEvent*>(e);
+		m_crosshair.showCanReachFeedback(v->reachability);
+	}
 }
 
 PlayState::PlayState() : StateItem("PlayState")
@@ -34,6 +44,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<DelegatePlayerHealthEvent>();
 	EventListener::attach<DelegatePlayerInventoryEvent>();
 	EventListener::attach<PlayerNearDepositStationEvent>();
+	EventListener::attach<GrapplingCooldownEvent>();
+	EventListener::attach<GrapplingReachabilityEvent>();
 	EventListener::attach<PlayerDeadEvent>();
 
 	m_renderNearDeposit = false;
@@ -94,6 +106,7 @@ void PlayState::drawUI()
 	m_testButton->render();
 	m_minerals->render();
 	m_mineralsAmount->render();
+	m_crosshair.render();
 
 	if (m_renderNearDeposit)
 	{
@@ -106,11 +119,6 @@ void PlayState::drawUI()
 		std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring(timer);
 		m_dead->changeText(message);
 		m_dead->render();
-	}
-
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
-	{
-		m_crosshair.render();
 	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
