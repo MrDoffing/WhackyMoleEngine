@@ -353,6 +353,7 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 
 	meshActor->attachShape(*meshShape);
 	meshActor->setName("TriangleMesh");
+	meshActor->userData = nullptr;
 	m_scenes[m_activeSceneId]->addActor(*meshActor);
 	//tempMat->release();
 
@@ -396,6 +397,7 @@ physx::PxController* Physics::createCharacterController(physx::PxUserControllerH
 		}
 
 		controller = m_controlManagers[id]->createController(desc);
+		controller->getActor()->userData = nullptr;
 	}
 
 	return controller;

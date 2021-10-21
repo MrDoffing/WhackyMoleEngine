@@ -21,7 +21,7 @@ private:
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
 	void updateNetworkTerrainDamage();
-	void updateShards(double dt);
+
 
 public:
 

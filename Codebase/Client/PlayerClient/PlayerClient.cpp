@@ -48,6 +48,7 @@ PlayerClient::~PlayerClient()
 void PlayerClient::initialize()
 {
 	m_characterController = Physics::get()->createCharacterController(this, this);
+	m_characterController->getActor()->userData = nullptr;
 	m_characterController->getActor()->setName("Player");
 }
 
