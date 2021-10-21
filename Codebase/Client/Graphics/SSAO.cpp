@@ -31,6 +31,7 @@ void SSAO::createConstantBuffer()
 {
 	m_bufferData.nrKernels = 16;
 	m_bufferData.radius = 0.2f;
+	m_bufferData.radius2 = 3.f;
 	m_bufferData.intensityMul = 1.f;
 	m_bufferData.intensityPow = 1.f;
 	createKernels(m_bufferData.kernels);
@@ -83,7 +84,12 @@ void SSAO::updateBuffers()
 	if (ImGui::Begin("SSAO settings"))
 	{
 		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 4, "%.01f"))
+		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 2, "%.01f"))
+		{
+			changed = true;
+		}
+		ImGui::SetNextItemWidth(150);
+		if (ImGui::SliderFloat("radius2: ", &m_bufferData.radius2, 2, 5, "%.5f"))
 		{
 			changed = true;
 		}
@@ -102,6 +108,8 @@ void SSAO::updateBuffers()
 		{
 			changed = true;
 		}
+
+		ImGui::Checkbox("Enable", &m_enabled);
 	}
 	ImGui::End();
 	if (changed)
@@ -115,4 +123,3 @@ ID3D11ShaderResourceView* SSAO::getTexture()
 {
 	return m_randomTexture.Get();
 }
-
