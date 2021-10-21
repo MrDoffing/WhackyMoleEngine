@@ -1,11 +1,12 @@
 #include "pch.h"
 #include "GameObject.h"
 #include "MeshRepository.h"
+#include "Physics.h"
 
 bool GameObject::createCollisionMesh(std::shared_ptr<Mesh> mesh)
 {
-	// todo: create collision mesh
-	return false;
+	Physics::get()->generateTriangleMeshCollider(mesh->getVertexPositions(), this->getPosition(), this->getScale());
+	return true;
 }
 
 bool GameObject::createCollisionMesh(std::string fbxName)
@@ -15,7 +16,7 @@ bool GameObject::createCollisionMesh(std::string fbxName)
 		return false;
 	std::shared_ptr<Mesh> mesh = meshResource->mesh;
 	createCollisionMesh(mesh);
-	return false;
+	return true;
 }
 
 void GameObject::update(double dt)

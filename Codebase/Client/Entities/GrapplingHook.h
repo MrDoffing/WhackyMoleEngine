@@ -1,0 +1,73 @@
+#pragma once
+#include "GrapplingRope.h"
+#include "SceneItem.h"
+
+class GrapplingHook : public DrawableObject, public SceneItem
+{
+public:
+	enum HookState {
+		Hook_Inactive = 0,
+		Hook_Throw = 1,
+		Hook_Grabbed = 2,
+		Hook_Retract = 3
+	};
+private:
+	float3 m_hookLocalBasePosition = float3(-0.2f, -0.2f, 0.2f);
+	float m_hookBaseScale = 0.03f;
+	GrapplingRope m_rope;
+	DrawableMesh m_hook;
+	float m_hookFactor = 0; // animation factor [0, 1]
+	float m_hookThrowSpeed = 20; // velocity of hook when throwing
+	float m_hookRetractSpeed = -20; // velocity of hook when retracting
+	float m_hookMaxDistance = 5; // hook grab distance
+	float m_hookMaxVelocity = 7; // maximum velocity of target
+	float m_hookRopeMinLength = 0.5f; // minimum distance until no force is applied to target
+	float m_hookForceFalloffDistance = 1.f; // distance between full force and no force (used to smooth rope pull force when at minimum rope length)
+	float m_hookAgainstWallOffset = 0.1f; // distance away from grabbed terrain (hook has small offset so that it isnt inside the terrain)
+	float m_hookMaxCooldown = 0.5f; // time in seconds of cooldown for using the grappling hook
+	float m_hookCooldown = 0.f; // hook cooldown timer
+	bool m_hookGrab = false; // is grabbing terrain
+	bool m_hookGrabability = false; // is able to grab terrain
+	HookState m_hookState = Hook_Inactive; // hook state (defines behavior)
+	float3 m_hookStart; // start position when throwing hook
+	float3 m_hookForward; // forward direction when throwing hook
+	float3 m_hookGrabNormal; // hook normal when grabbing terrain
+	float3 m_hookDest; // destination for hook when throwing
+
+	bool m_previousActivation = false; // previous activation state
+	bool m_activated = false; // is activated this call
+
+	bool m_applyForce = true; // should apply force to player?
+
+private:
+	void _draw(const float4x4& matrix);
+public:
+	/* Returns current hook state (inactive, throwing, grabbed or retracting) */
+	HookState getHookState() const;
+	/* Returns remaining cooldown between [0, 1] (normalized) */
+	float getCooldown() const;
+	/* Returns true or false depending on if hook can reach a surface */
+	bool getHookGrabability() const;
+
+	/*
+	Activate grappling hook.
+	Need to continously call method to grab terrain.
+	Stop calling method when the grappling should retract.
+	*/
+	void activate();
+	/* Force hook to retract */
+	void retractHook();
+	/* Update the grappling hook behavior */
+	void update(double dt);
+
+	/* Restarts behavior to original state */
+	void reset();
+
+	/* true or false if the grappling hook should apply force to the player when grabbed */
+	void usePullForce(bool state);
+
+	bool getActivated();
+
+	GrapplingHook();
+};
+

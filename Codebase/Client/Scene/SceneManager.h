@@ -15,14 +15,21 @@ private:
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
+	bool m_cameraMode = false;
 
-	bool m_synchedCaveCreated = false;
+	bool m_syncedCaveCreated = false;
+	bool m_caveCreated = false;
 
 	void gameModeUpdate(IO* io, float dt);
 
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
 	void updateNetworkTerrainDamage();
+
+	//Generate a cave and place minerals, deposit stations and the player in it.
+	void generateCave(int nrOfPlayers, uint32_t seed, int id);
+
+	void updatePickaxe();
 
 public:
 

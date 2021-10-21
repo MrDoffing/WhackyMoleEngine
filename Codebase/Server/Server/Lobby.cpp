@@ -74,6 +74,9 @@ void Lobby::handlePackages()
 
 		m_game->distributeDamage(csm.playerDamage);
 		getPlayer(csm.clientId)->addScore(csm.scoreChange);
+		getPlayer(csm.clientId)->setDig(csm.dig);
+		getPlayer(csm.clientId)->setGrapple(csm.grapple);
+
 
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
@@ -109,14 +112,34 @@ void Lobby::handlePackages()
 			}
 			else if (tempStr.substr(0, 8) == "/unready")
 			{
-				//Set ready
+				//Set unready
 				std::cout << "Unready Request from " << csm.clientId << std::endl;
 				getPlayer(csm.clientId)->setReadyStatus(false);
+			}
+			else if (tempStr.substr(0, 6) == "/leave")
+			{
+				//Leave game
+				std::cout << "Request to leave from " << csm.clientId << std::endl;
+				if (!removePlayer(csm.clientId))
+				{
+					std::cout << "Error removing " << csm.clientId << " from lobby " << m_id << std::endl;
+				}
+			}
+			else if (tempStr.substr(0, 7) == "/loaded")
+			{
+				//Set loaded
+				std::cout << "Player " << getPlayer(csm.clientId)->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
+				getPlayer(csm.clientId)->setLoaded(true);
 			}
 		}
 
 		if (m_csms.size() > 0)
+		{
+			m_receiverMutex.lock();
 			m_csms.pop_front();
+			m_receiverMutex.unlock();
+		}
+
 	}
 }
 
@@ -125,12 +148,37 @@ void Lobby::updateGameLogic()
 	//Not a whole lot to do here right now
 	m_chatMessages.sort(compareChatMessage);
 
-	m_game->update();
+	if (!m_inLobby)
+	{
+		if (!m_inGame)
+		{
+			bool allLoaded = true;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				if (!m_lobbyPlayers->at(i)->getLoaded())
+				{
+					allLoaded = false;
+					break;
+				}
+			}
+			if (allLoaded)
+			{
+				m_game->setWinCondition(500);
+				m_game->setTimeLimit(60);
+				m_game->startGame();
+				m_inGame = true;
+			}
+		}
+		if (m_inGame) //Dont else this as both if statements can happen
+		{
+			m_game->update();
+		}
+	}
 }
 
 void Lobby::sendSnapShot()
 {
-	if (m_timer.getTimePassed() > m_nextTick)
+	if (m_timer.getTimePassed() > m_nextTick) //<---------------
 	{
 		m_nextTick += m_ticktime;
 
@@ -154,6 +202,8 @@ void Lobby::sendSnapShot()
 
 		ss.bombData = bombQueue;
 
+		ss.loaded = m_inGame;
+
 		//Ping clients
 		if (m_pingCounter > SERVER_TICK_RATE)
 		{
@@ -167,17 +217,26 @@ void Lobby::sendSnapShot()
 			m_pingCounter++;
 		}
 
+		if (m_game->gameOver())
+		{
+			//Do stuff here!
+			ss.gameOver = true;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				m_lobbyPlayers->at(i)->setReadyStatus(false);
+				m_lobbyPlayers->at(i)->setLoaded(false);
+			}
+			m_inLobby = true;
+			m_inGame = false;
+			m_game->resetGame();
+		}
 		if (m_inLobby)
 		{
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
 			}
-		}
-		if (m_game->gameOver())
-		{
-			//Do stuff here!
-			ss.gameOver = true;
+			attemptStartGame();
 		}
 
 		//Playerdata over UDP
@@ -194,6 +253,8 @@ void Lobby::sendSnapShot()
 			pd.playerName = m_lobbyPlayers->at(i)->getName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
+			pd.dig = m_lobbyPlayers->at(i)->getDig();
+			pd.grapple = m_lobbyPlayers->at(i)->getGrapple();
 			playerData.push_back(pd);
 		}
 
@@ -233,6 +294,31 @@ void Lobby::sendSnapShot()
 			}
 			explosionQueue.clear();
 			bombQueue.clear();
+		}
+	}
+}
+
+void Lobby::attemptStartGame()
+{
+	bool allReady = false;
+
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		allReady = m_lobbyPlayers->at(i)->getReadyStatus();
+		if (!allReady) // At least one is not ready
+		{
+			break;
+		}
+	}
+
+	if (allReady)
+	{
+		//Start the match
+		m_inLobby = false;
+		m_game->startGame();
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			m_lobbyPlayers->at(i)->setReadyStatus(false);
 		}
 	}
 }
@@ -320,17 +406,13 @@ void Lobby::run()
 	handlePackages();
 
 	//Update game logic
-	if (!m_inLobby)
-	{
-		updateGameLogic();
-	}
+	updateGameLogic();
 
 	//Update the timer
 	m_timer.update();
 
 	//Send snapshot
 	sendSnapShot();
-
 }
 
 std::shared_ptr<Player> Lobby::getPlayer(std::shared_ptr<sf::TcpSocket> socket) const
@@ -421,4 +503,14 @@ void Lobby::receivePing(int clientId)
 
 	//Print player ping on server
 	//std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
+}
+
+bool Lobby::joinable()
+{
+	bool joinable = false;
+	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() <= MAX_PLAYERS_LOBBY)
+	{
+		joinable = true;
+	}
+	return joinable;
 }

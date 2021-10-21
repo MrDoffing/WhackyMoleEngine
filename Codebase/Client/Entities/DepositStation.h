@@ -4,10 +4,25 @@
 class DepositStation : public GameObject
 {
 private:
+	bool m_withinDistance;
+	std::string m_model;
+	float3 m_color;
+
+	int m_storedMinerals;
+	float m_stationRadius;
+
+	void sendIneractUIEvent();
 	void _draw(const float4x4& matrix) override;
 public:
-	DirectX::BoundingBox getLocalBoundingBox() const override;
+	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f));
+	virtual ~DepositStation() = default;
 
-	DepositStation();
+	DirectX::BoundingBox getLocalBoundingBox() const override;
+	void update(double dt) override;
+
+	int getMineralAmount() const;
+
+	void storeMinerals(int amount);
+
 };
 

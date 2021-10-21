@@ -3,52 +3,80 @@
 #include "Client.h"
 #include "Pickaxe.h"
 #include "Physics.h"
+#include "GrapplingHook.h"
+#include "SceneItem.h"
 
-class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback
+class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
 private:
 	std::string m_name;
-	bool m_alive;
+	bool m_dead;
+	bool m_respawned;
+	float m_respawnCooldown;
+	float3 m_respawnPoint;
 
 	float m_maxHealth;
-	float m_currentHealth;
+	//float m_currentHealth;
 
 	int m_playerId;
-	float m_health;
+	//float m_health;
 	int m_minerals;
 
-	Pickaxe m_pickaxe;
+	float m_rotationSpeed = 0.0025f;
+	const float m_movementSpeed = 2.f; // speed of the player (units/seconds)
+	const float m_desiredSpeedInAir = m_movementSpeed; // speed in air is the same as movement speed
+	const float m_inAirAcceleration = 0.00001f; // how quickly the player reaches max velocity (0 = instantly, 1 = never)
+	const float m_slopeLimit = 0.4f; // slope angle when it is too steep (0 = wall, 1 = floor)
+	float3 m_velocity;
 
+	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
+	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
+	const float m_jumpForce = 4.f;
+	const float m_dashForce = 4.f;
+
+	bool m_collisionsOnMove = false; // any collisions in controller::move 
+	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
+
+	const int m_linkedCameraIndex = 0;
+
+	Pickaxe m_pickaxe;
+	GrapplingHook m_grapplingHook;
 
 	physx::PxController* m_characterController;
-	bool m_onGround;
+	bool m_onGround; // is the player touching the ground
 
+	// Private event functions
+	void sendHookReachabilityToHUD();
+	void sendHookCooldownToHUD();
 	void sendHealthToHUD();
 	void sendMineralsToHUD();
+
 	void _draw(const float4x4& matrix) override;
-public: 
+public:
 	PlayerClient();
 	~PlayerClient();
 
 	void initialize();
 	void update(double dt);
 	std::string getName();
-	float getCurrentHealth() const;
 	float getMaxHealth() const;
 	int getMinerals();
+	float3 getVelocity() const;
 	int getId();
 	bool isOnGround();
 	bool isAlive();
 
-	void respawn(float3 position);
+	void respawn();
 
 	void setName(std::string name = Client::getInstance()->getName());
-	void setHealth(float maxHealth);
-	void addHealth(float health);
 	void takeDamage(float damage);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();
+	void setRespawnPoint(float3 p);
+
+	void applyForce(float3 force);
+	void setVelocity(float3 force);
 
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
@@ -63,5 +91,5 @@ public:
 
 	physx::PxSweepBuffer hitscanSphere();
 	void startPickaxeAnimation(bool start);
-	
+
 };

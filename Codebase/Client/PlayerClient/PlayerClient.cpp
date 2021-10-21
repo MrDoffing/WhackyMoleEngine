@@ -1,18 +1,38 @@
 #include "pch.h"
 #include "Events.h"
 #include "PlayerClient.h"
+#include "IOHandler.h"
 #include "Graphics.h"
+#include "Controls.h"
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
-	m_pickaxe.draw();
+	if (!m_dead)
+	{
+		m_pickaxe.draw();
+		m_grapplingHook.draw();
+	}
+}
+
+void PlayerClient::sendHookReachabilityToHUD()
+{
+	GrapplingReachabilityEvent event;
+	event.reachability = m_grapplingHook.getHookGrabability();
+	event.dispatch();
+}
+
+void PlayerClient::sendHookCooldownToHUD()
+{
+	GrapplingCooldownEvent event;
+	event.percentage = m_grapplingHook.getCooldown();
+	event.dispatch();
 }
 
 // Whenever player health gets changed we have to send out that information 
 void PlayerClient::sendHealthToHUD()
 {
 	DelegatePlayerHealthEvent event;
-	event.currentHealth = m_currentHealth;
+	event.currentHealth = Client::getInstance()->getMyHealth();
 	event.maxHealth = m_maxHealth;
 	event.dispatch();
 }
@@ -28,10 +48,10 @@ void PlayerClient::sendMineralsToHUD()
 PlayerClient::PlayerClient()
 {
 	m_onGround = false;
-	m_alive = true;
+	m_dead = false;
 	m_maxHealth = 100.0f;
-	m_currentHealth = m_maxHealth;
-	m_minerals = 0; // For testing purposes
+	m_respawnCooldown = 5.0f;
+	m_minerals = 0;
 	m_characterController = nullptr;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
@@ -45,22 +65,180 @@ PlayerClient::~PlayerClient()
 void PlayerClient::initialize()
 {
 	m_characterController = Physics::get()->createCharacterController(this, this);
+
+	m_grapplingHook.link(SceneItem::getScene());
 }
 
 void PlayerClient::update(double dt)
 {
-	m_pickaxe.setPosition(this->getPosition());
+	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex) 
+	{
+		IO* io = IO::get();
+		Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
+
+		float3 horizontalMovement = float3(
+			float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
+			0,
+			float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
+		horizontalMovement.Normalize();
+		bool jump = Controls::controlDown(Controls::JUMP);
+
+		float3 forward = camera.getForward();
+		forward.y = 0;
+		forward.Normalize();
+		float3 right = camera.getRight();
+
+		if (isOnGround()) {
+			// horizontal movement
+			m_velocity += forward * horizontalMovement.z * m_movementSpeed +
+				right * horizontalMovement.x * m_movementSpeed;
+
+			// jumping
+			if (jump)
+				m_velocity.y = m_jumpForce;
+
+			m_jumpTimer = m_jumpMaxTime; // reset jump timer
+		}
+		else {
+			// in air
+			// horizontal movement
+			float3 desiredVelocity = forward * horizontalMovement.z + right * horizontalMovement.x;
+			float3 desiredDirection = desiredVelocity;
+			desiredVelocity *= m_desiredSpeedInAir;
+
+			if (desiredVelocity.Length() > 0) {
+				float speedInDir = m_velocity.Dot(desiredDirection);
+				float3 flatVelocity = m_velocity - speedInDir * desiredDirection;
+				if (speedInDir < m_desiredSpeedInAir) {
+					float speedDiff = m_desiredSpeedInAir - speedInDir;
+					float newSpeed = speedInDir + speedDiff * (1 - (float)pow(m_inAirAcceleration, dt));
+					m_velocity = flatVelocity + newSpeed * desiredDirection;
+				}
+			}
+
+			// jumping
+			if (m_jumpTimer > 0 && jump) {
+				m_jumpTimer = 0; // nullify jump timer after jump
+				m_velocity.y = m_jumpForce; // set jump force
+			}
+			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
+
+			// Hook Dash
+			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+			if (hookGrabbed && jump) {
+				m_grapplingHook.retractHook(); // force to retract hook
+				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
+				jumpDirection.Normalize();
+				float currForceInJumpDir = m_velocity.Dot(jumpDirection);
+				// dash if current force isnt greater than dash force
+				if (currForceInJumpDir < m_dashForce) {
+					m_velocity -= jumpDirection * currForceInJumpDir; // remove current force in direction
+					m_velocity += jumpDirection * m_dashForce; // add force in direction (dash)
+				}
+			}
+
+			// apply gravity
+			float gravity = 9.82f;
+			m_velocity.y -= gravity * (float)dt;
+
+		}
+
+		// apply velocity to movement
+		if(!m_dead)
+			move(m_velocity * (float)dt, (float)dt);
+		
+		camera.setPosition(getPosition());
+
+		if (isOnGround()) {
+			m_velocity.x = 0;
+			m_velocity.z = 0;
+		}
+
+		// Rotation (delta time should not be applied here)
+		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+		float3 rotation = camera.getRotation();
+		rotation.y += (mouseMovement.x * m_rotationSpeed);
+		rotation.x += (mouseMovement.y * m_rotationSpeed);
+		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+		setRotation(rotation);
+		camera.setRotation(rotation);
+	}
+	m_pickaxe.setPosition(getPosition());
 	m_pickaxe.update(dt);
+
+	if (Client::getInstance()->getMyHealth() > 0)
+	{
+		m_respawned = false;
+		m_dead = false;
+	}
+
+	if (Client::getInstance()->getMyHealth() <= 0 && m_dead == false && m_respawned == false)
+	{
+		m_dead = true;
+		m_respawnCooldown = 5.0f;
+	}
+
+	if (m_dead)
+	{
+		if (m_respawnCooldown <= 0)
+		{
+			if (!m_respawned)
+			{
+				m_respawned = true;
+				m_dead = false;
+				respawn();
+			}
+		}
+		else
+		{
+			m_respawnCooldown -= (float)dt;
+
+			PlayerDeadEvent event;
+			event.dead = true;
+			event.timer = m_respawnCooldown;
+			event.dispatch();
+
+			setPosition(float3(10, 10, -5));
+			Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
+		}
+	}
+
+		
+
+	sendHealthToHUD();
+
+	// Grappling Hook
+	m_grapplingHook.setPosition(getPosition());
+	m_grapplingHook.setRotation(getRotation());
+	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE))
+	{
+		m_grapplingHook.activate(); // use grappling hook
+	}
+	m_grapplingHook.update(dt);
+
+	// HUD information
+	sendHookCooldownToHUD();
+	sendHookReachabilityToHUD();
+
+	//Update network
+	Client::getInstance()->setGrapple(m_grapplingHook.getActivated());
+}
+
+
+
+void PlayerClient::applyForce(float3 force)
+{
+	m_velocity += force;
+}
+
+void PlayerClient::setVelocity(float3 force)
+{
+	m_velocity = force;
 }
 
 std::string PlayerClient::getName()
 {
 	return m_name;
-}
-
-float PlayerClient::getCurrentHealth() const
-{
-	return m_currentHealth;
 }
 
 float PlayerClient::getMaxHealth() const
@@ -78,6 +256,11 @@ int PlayerClient::getMinerals()
 	return m_minerals;
 }
 
+float3 PlayerClient::getVelocity() const
+{
+	return m_velocity;
+}
+
 bool PlayerClient::isOnGround()
 {
 	return m_onGround;
@@ -85,15 +268,19 @@ bool PlayerClient::isOnGround()
 
 bool PlayerClient::isAlive()
 {
-	return m_alive;
+	return !m_dead;
 }
 
-void PlayerClient::respawn(float3 position)
+void PlayerClient::respawn()
 {
-	m_currentHealth = m_maxHealth;
+	Client::getInstance()->addHealth(m_maxHealth);
 	m_minerals = 0;
-	setPosition(position);
-	m_alive = true;
+	setPosition(m_respawnPoint);
+
+	PlayerDeadEvent event;
+	event.dead = false;
+	event.timer = 0;
+	event.dispatch();
 
 	sendHealthToHUD();
 	sendMineralsToHUD();
@@ -101,35 +288,16 @@ void PlayerClient::respawn(float3 position)
 
 void PlayerClient::takeDamage(float damage)
 {
-	m_currentHealth = m_currentHealth - damage;
-	if (m_currentHealth < 0.0f)
-	{
-		m_currentHealth = 0.0f;
-		m_alive = false;
-	}
+	std::cout << "takeDamage" << std::endl;
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
+	//m_currentHealth = m_currentHealth - damage;
+
 	sendHealthToHUD();
 }
 
 void PlayerClient::setName(std::string name)
 {
 	m_name = name;
-}
-
-void PlayerClient::setHealth(float maxHealth)
-{
-	m_maxHealth = maxHealth;
-	sendHealthToHUD();
-}
-
-void PlayerClient::addHealth(float health)
-{
-	m_currentHealth += health;
-	if (m_currentHealth > m_maxHealth)
-	{
-		m_currentHealth = m_maxHealth;
-	}
-
-	sendHealthToHUD();
 }
 
 void PlayerClient::setMinerals(int nrOfMinerals)
@@ -149,22 +317,26 @@ void PlayerClient::setId()
 	m_playerId = Client::getInstance()->getId();
 }
 
+void PlayerClient::setRespawnPoint(float3 p)
+{
+	m_respawnPoint = p;
+}
+
 
 void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 {
 	physx::PxVec3 disp(dir.x, dir.y, dir.z);
-	
+
+	m_collisionsOnMove = false; // reset
 	const physx::PxU32 flags = m_characterController->move(disp, 0.0001f, dt, filter);	// filter properties is right now set to NULL. elapsedTime doesn't seem to do anything
 
-	// ex. check landing
-	if (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN)
-	{
+	// Check landing
+	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
+	bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
 		m_onGround = true;
-	}
 	else
-	{
 		m_onGround = false;
-	}
 	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
@@ -178,6 +350,13 @@ void PlayerClient::setPosition(float3 position)
 
 void PlayerClient::onShapeHit(const physx::PxControllerShapeHit& hit)
 {
+	// remove velocity force against normal
+	float3 normal = float3(hit.worldNormal.x, hit.worldNormal.y, hit.worldNormal.z);
+	m_velocity -= normal * m_velocity.Dot(normal);
+
+	// store information on collision
+	m_collisionsOnMove = true; // collided in move
+	m_latestCollisionNormal = normal;
 }
 
 void PlayerClient::onControllerHit(const physx::PxControllersHit& hit)
@@ -220,7 +399,7 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
 	float range = m_pickaxe.getRange();
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
-	
+
 	return sweepHit;
 }
 

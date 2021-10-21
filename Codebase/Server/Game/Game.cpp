@@ -90,6 +90,16 @@ void Game::setWinCondition(int score)
 	m_endCondition.scoreInBank = score;
 }
 
+void Game::resetGame()
+{
+	m_active = false;
+	m_timeLimit = 600.0f;
+	for (int i = 0; i < m_players->size(); i++)
+	{
+		m_players->at(i)->clear();
+	}
+}
+
 void Game::setTimeLimit(float t)
 {
 	m_endCondition.timeLimit = t;

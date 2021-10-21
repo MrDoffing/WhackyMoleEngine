@@ -138,6 +138,7 @@ void StartUIState::drawUI()
 
 void StartUIState::play()
 {
+	Client::getInstance()->setNetworkActive(false);
 }
 
 void StartUIState::pause()

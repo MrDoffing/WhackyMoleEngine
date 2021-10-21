@@ -42,6 +42,16 @@ Client::~Client()
 	}
 }
 
+void Client::clearReadySet()
+{
+	for (size_t i = 0; i < m_readySet.size(); i++)
+	{
+		m_readySet.at(i).name = L"Open slot";
+		m_readySet.at(i).playerId = NULL;
+		m_readySet.at(i).readyState = false;
+	}
+}
+
 Client* Client::getInstance()
 {
 	return &m_this;
@@ -49,10 +59,9 @@ Client* Client::getInstance()
 
 void Client::handlePackages()
 {
-	size_t nrOfPackets = receivedPackets.size(); //Number of packets received since last update
-	for (size_t foo = 0; foo < nrOfPackets; foo++)
+	while (m_receivedPackets.size() > 0)
 	{
-		sf::Packet incomingPacket = receivedPackets.front();
+		sf::Packet incomingPacket = m_receivedPackets.front();
 
 		SnapShot ss;
 		incomingPacket >> ss;
@@ -62,7 +71,7 @@ void Client::handlePackages()
 			sendCommand("/retPing");
 		}
 
-		gameTimeLimit = ss.gameTimeLimit;
+		m_gameTimeLimit = ss.gameTimeLimit;
 
 		if (ss.explosionData.size() > 0)
 		{
@@ -71,6 +80,7 @@ void Client::handlePackages()
 				ExplosionData explosion;
 				explosion.pos = ss.explosionData.at(i).pos;
 				explosion.radius = ss.explosionData.at(i).radius;
+				explosion.explosionId = ss.explosionData.at(i).explosionId;
 
 				m_explosions.push_back(explosion);
 
@@ -96,9 +106,20 @@ void Client::handlePackages()
 		if (ss.readyData.size() > 0)
 		{
 			m_readySet.clear();
+			bool allReady = true;
 			for (size_t i = 0; i < ss.readyData.size(); i++)
 			{
 				m_readySet.push_back(ss.readyData.at(i));
+
+				if (allReady)
+				{
+					allReady = ss.readyData.at(i).readyState;
+				}
+			}
+			if (allReady)
+			{
+				//Start countdown
+				m_countDownStarted = true;
 			}
 		}
 
@@ -164,9 +185,13 @@ void Client::handlePackages()
 		if (ss.gameOver)
 		{
 			m_gameOver = true;
+			resetReadySet();
+			m_inMatch = false;
 		}
 
-		receivedPackets.pop_front();
+		m_matchStarted = ss.loaded;
+
+		m_receivedPackets.pop_front();
 	}
 }
 
@@ -179,7 +204,7 @@ void Client::receivePackage()
 
 		if (status == sf::Socket::Done)
 		{
-			receivedPackets.push_back(packet);
+			m_receivedPackets.push_back(packet);
 		}
 
 		handleStatus(status);
@@ -197,7 +222,7 @@ void Client::receivePackageForMultithreaded()
 
 			if (status == sf::Socket::Done)
 			{
-				receivedPackets.push_back(packet);
+				m_receivedPackets.push_back(packet);
 			}
 			handleStatus(status);
 		}
@@ -252,8 +277,14 @@ void Client::receiveUdpMessage()
 						tempString.append(" (");
 						tempString.append(std::to_string(playerData.at(i).pingTime));
 						tempString.append("ms)");
-						tempString.append(", HP: ");
-						tempString.append(std::to_string(playerData.at(i).health));
+						if (playerData.at(i).health > 0)
+						{
+							tempString.append(", HP: ");
+							tempString.append(std::to_string(playerData.at(i).health));
+						}
+						else
+							tempString.append(", DEAD! ");
+						
 						tempString.append(", Score: ");
 						tempString.append(std::to_string(playerData.at(i).score));
 						m_playersInfoString.push_back(tempString);
@@ -276,6 +307,8 @@ void Client::receiveUdpMessage()
 									m_enemies.at(j).dir = playerData.at(i).directions;
 									m_enemies.at(j).rot = playerData.at(i).rotation;
 									m_enemies.at(j).color = playerData.at(i).color;
+									m_enemies.at(j).digging = playerData.at(i).dig;
+									m_enemies.at(j).grappling = playerData.at(i).grapple;
 									exists = true;
 									break;
 								}
@@ -291,6 +324,8 @@ void Client::receiveUdpMessage()
 								e.rot = playerData.at(i).rotation;
 								e.dir = playerData.at(i).directions;
 								e.color = playerData.at(i).color;
+								e.digging = playerData.at(i).dig;
+								e.grappling = playerData.at(i).grapple;
 								m_enemies.push_back(e);
 							}
 						}
@@ -512,15 +547,15 @@ void Client::imguiProperties()
 
 	if (ImGui::Begin("Game Time"))
 	{
-		if(!m_gameOver)
-			ImGui::Text("Time: %f", gameTimeLimit);
+		if (!m_gameOver)
+			ImGui::Text("Time: %f", m_gameTimeLimit);
 		else
 			ImGui::Text("GAME OVER");
 	}
 	ImGui::End();
 }
 
-bool Client::getNetworkAcitve() const
+bool Client::getNetworkActive() const
 {
 	return m_networkActive;
 }
@@ -530,7 +565,7 @@ void Client::setNetworkActive(bool b)
 	m_networkActive = b;
 }
 
-void Client::dealDamageToPlayer(int id, int dmg)
+void Client::dealDamageToPlayer(int id, float dmg)
 {
 	if (m_connected)
 	{
@@ -557,6 +592,8 @@ void Client::clearCSM()
 	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
 	m_csm.scoreChange = 0;
+	m_csm.dig = false;
+	m_csm.grapple = false;
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -649,8 +686,11 @@ void Client::saveNameToFile(std::string name)
 
 void Client::update()
 {
-	if (IO::get()->keyPressed(DirectX::Keyboard::O))
+	if (IO::get()->keyPressed(DirectX::Keyboard::O)) 
+	{
 		m_networkActive = !m_networkActive;
+		m_bruteForceNetwork = !m_bruteForceNetwork;
+	}
 
 	if (m_networkActive)
 	{
@@ -756,10 +796,6 @@ void Client::tick()
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
-
-
-
-				
 			}
 		}
 	}
@@ -795,6 +831,11 @@ Client::ConnectTo Client::getConnectTo() const
 	return m_connectingTo;
 }
 
+bool Client::getInMatch() const
+{
+	return m_inMatch;
+}
+
 void Client::setConnectTo(const ConnectTo newConnection)
 {
 	m_connectingTo = newConnection;
@@ -810,29 +851,75 @@ std::vector<BombMovement>* Client::getBombPositions()
 	return &m_bombs;
 }
 
-int Client::GetMyHealth() const
+float Client::getMyHealth() const
 {
 	return m_playerHealth;
 }
 
-int Client::GetMyScore() const
+void Client::addHealth(float health)
+{
+	dealDamageToPlayer(m_clientId, -health);
+	//m_playerHealth = health;
+}
+
+int Client::getMyScore() const
 {
 	return m_playerScore;
 }
 
-float3 Client::GetMyColor() const
+float3 Client::getMyColor() const
 {
 	return m_playerColor;
 }
 
-float Client::GetGameTimeRemaining() const
+float Client::getGameTimeRemaining() const
 {
 	return m_gameTimeRemaining;
+}
+
+bool Client::getGameOver() const
+{
+	return m_gameOver;
+}
+
+bool Client::getCountDownStarted() const
+{
+	return m_countDownStarted;
+}
+
+bool Client::getMatchStarted() const
+{
+	return m_matchStarted;
+}
+
+bool Client::getBruteForceNetwork() const
+{
+	return m_bruteForceNetwork;
+}
+
+double Client::getCountDownTimer() const
+{
+	return m_matchStartTimer;
+}
+
+void Client::setGameOver(bool gameOver)
+{
+	m_gameOver = gameOver;
 }
 
 std::vector<ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
+}
+
+void Client::setDig(bool state)
+{
+	m_csm.dig = state;
+}
+
+void Client::setGrapple(bool state)
+{
+	m_csm.grapple = state;
 }
 
 int Client::getId() const
@@ -847,6 +934,47 @@ void Client::addBomb(BombMovement bomb)
 	m_csm.bm.directions = bomb.directions;
 	m_csm.bm.positions = bomb.positions;
 	m_csm.bm.color = m_playerColor * 2.0f;
+}
+
+void Client::resetReadySet()
+{
+	for (size_t i = 0; i < m_readySet.size(); i++)
+	{
+		m_readySet.at(i).readyState = false;
+	}
+	m_matchStartTimer = 3.0;
+	m_countDownStarted = false;
+	m_inMatch = false;
+}
+
+void Client::updateCountDown(double dt)
+{
+	if (m_countDownStarted)
+	{
+		m_matchStartTimer -= dt;
+		if (m_matchStartTimer <= 0.0)
+		{
+			//Start the match
+			m_inMatch = true;
+		}
+	}
+	else
+	{
+		//Reset timer
+		m_matchStartTimer = 3.0;
+	}
+}
+
+void Client::leaveLobby()
+{
+	Client::getInstance()->sendCommand("/leave");
+	m_lobbyId = UINT8_MAX;
+	m_readySet.clear();
+	m_inMatch = false;
+	m_gameOver = false;
+	m_matchStarted = false;
+	m_countDownStarted = false;
+	m_gameTimeLimit = -1.0f;
 }
 
 std::string Client::getName() const

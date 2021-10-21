@@ -3,7 +3,6 @@
 #include "Graphics.h"
 #include "Profiler.h"
 #include "Controls.h"
-
 #include "Client.h"
 #include "MineralPlacer.h"
 
@@ -14,75 +13,40 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
-		// Movement
-		float3 movement = float3(
-			float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-			float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
-			float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-		float3 playerMovement = float3(
-			float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
-			float(Controls::controlDown(Controls::JUMP)),
-			float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
-		float3 forward = camera.getForward();
-		forward.y = 0;
-		forward.Normalize();
-		float3 right = camera.getRight();
-		const float playerMovementSpeed = 3.f;
-
-		float3 displacement = forward * playerMovement.z * playerMovementSpeed +
-			right * playerMovement.x * playerMovementSpeed;
-
-
-		static bool cameraMode = true;
 		if (IO::keyPressed(DirectX::Keyboard::G))
-			cameraMode = !cameraMode;
+			m_cameraMode = !m_cameraMode;
 
-		if (cameraMode)
+		if (m_cameraMode == 1)
 		{
-			// for jumping
-			static float verticalVector = 0;
-			if (playerMovement.y && m_scene.m_player.isOnGround())
-			{
-				verticalVector = 4.f;
-			}
-			else if (m_scene.m_player.isOnGround())
-			{
-				verticalVector = 0.f;
-			}
-			else
-			{
-				float gravity = 9.82f;
-				verticalVector -= gravity * (float)dt;
-			}
-			displacement.y = verticalVector;
+			float3 forward = camera.getForward();
+			forward.y = 0;
+			forward.Normalize();
+			float3 right = camera.getRight();
 
-			// all movement
-			m_scene.m_player.move(displacement * (float)dt, (float)dt);
-			camera.setPosition(m_scene.m_player.getPosition());
-		}
-		else
-		{
+			// Movement
+			float3 movement = float3(
+				float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+
 			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 
+			// Rotation (delta time should not be applied here)
+			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+			float3 rotation = camera.getRotation();
+			rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
+			rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
+			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+			camera.setRotation(rotation);
+
 			//Player movment - Player model moves after camera atm
-			float3 camPos = camera.getPosition();
-			m_scene.m_player.setPosition(float3(camPos));
+			m_scene.m_player.setPosition(camera.getPosition());
 		}
-
-
-
-		// Rotation (delta time should not be applied here)
-		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-		float3 rotation = camera.getRotation();
-		rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
-		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
-		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-		camera.setRotation(rotation);
-		//Rotate player with the camera
-		//m_scene.m_player.setRotation(rotation);
+		else
+			m_scene.m_player.update(dt);
 
 
 		// Create dynamite
@@ -91,7 +55,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->setColor(Client::getInstance()->GetMyColor());
+			m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
 			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
 		}
@@ -111,7 +75,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			dynamite->setPosition(dynamitePos);
-			dynamite->setColor(Client::getInstance()->GetMyColor());
+			dynamite->setColor(Client::getInstance()->getMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
 			dynamite->activatePhysics();
 			dynamite->addForce(forwardVec * 0.2f);
@@ -126,44 +90,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 			Client::getInstance()->addBomb(bomb);
 		}
-
-
-		// Death laser
-		/*if (IO::mouseDown(IO::MouseButton::RIGHT))
-		{
-			float3 laserDir = camera.getForward();
-			laserDir.Normalize();
-			float3 laserPos = camera.getPosition();
-			float radius = 0.4f;
-			for (float i = 0; i < 15; i++)
-			{
-				m_scene.m_mc.destroySphere(laserPos, radius);
-				laserPos += laserDir * 0.05f;
-			}
-		}*/
-		// Heat ray
-		//if (IO::mouseDown(IO::MouseButton::LEFT))
-		//{
-		//	float3 laserDir = camera.getForward();
-		//	laserDir.Normalize();
-		//	float3 laserPos = camera.getPosition();
-		//	float radius = 0.4f;
-		//	double b = 0.99;
-
-		//	const float meltCoolDown = 0.005f;
-		//	static float meltCoolDownTimer = 0;
-		//	meltCoolDownTimer -= (float)dt;
-		//	if (meltCoolDownTimer < 0)
-		//	{
-		//		meltCoolDownTimer += meltCoolDown;
-		//		for (double i = 0; i < 15; i++)
-		//		{
-		//			m_scene.m_mc.damageSphere(laserPos, radius, (char)2);
-		//			//m_scene.m_mc.damageSphere(laserPos, radius, (char)(dt * (30.0 + 80.0 / ((i - b) * (i - b)))));
-		//			laserPos += laserDir * 0.05f;
-		//		}
-		//	}
-		//}
 	}
 }
 
@@ -185,7 +111,9 @@ void SceneManager::updateEnemies(double dt)
 
 				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color); //This feels stupid
+				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
+				m_scene.m_enemyDummies.at(j).setDig(enemies->at(i).digging);
+				m_scene.m_enemyDummies.at(j).setGrapple(enemies->at(i).grappling);
 				m_scene.m_enemyDummies.at(j).update(dt);
 			}
 		}
@@ -193,8 +121,10 @@ void SceneManager::updateEnemies(double dt)
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
-			newEnemy.initActor();
 			m_scene.m_enemyDummies.push_back(newEnemy);
+			m_scene.m_enemyDummies.back().initActor();
+			m_scene.m_enemyDummies.back().link(&m_scene);
+			m_scene.m_enemyDummies.back().initialize(&m_scene);
 		}
 	}
 
@@ -204,18 +134,11 @@ void SceneManager::updateEnemies(double dt)
 		for (int j = 0; j < enemies->size(); j++)
 		{
 			if (m_scene.m_enemyDummies.at(i).getId() == enemies->at(j).id)
-			{
 				exists = true;
-			}
 		}
-
 		if (!exists)
-		{
 			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
-		}
 	}
-
-
 }
 
 void SceneManager::updateBombs(double dt)
@@ -252,9 +175,7 @@ void SceneManager::updateBombs(double dt)
 		m_scene.m_explodingLights.at(i).m_expTimer -= dt;
 
 		if (m_scene.m_explodingLights.at(i).m_expTimer <= 0)
-		{
 			m_scene.m_explodingLights.erase(m_scene.m_explodingLights.begin() + i);
-		}
 	}
 }
 
@@ -266,9 +187,7 @@ void SceneManager::updateNetworkTerrainDamage()
 	while (explosion->size() > 0)
 	{
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
-		{
 			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
-		}
 		explosion->pop_back();
 
 		k++;
@@ -281,85 +200,32 @@ void SceneManager::updateNetworkTerrainDamage()
 	}
 }
 
-void SceneManager::update(double dt)
+void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 {
-	IO* io = IO::get();
-	Physics* physics = Physics::get();
+	m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
+	
+	if (m_scene.m_EnableTerrainCollision)
+		m_scene.m_mc.runAllMarchingCubes(*Physics::get());
+	else
+		m_scene.m_mc.runAllMarchingCubes();
 
-	gameModeUpdate(io, (float)dt);
+	const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
+	for (size_t i = 0; i < depos->size(); i++)
+		depos->at(i)->markForDeletion();
 
-	m_scene.m_player.update(dt);
-	Profiler::start("Update Enemies");
-	updateEnemies(dt);
-	Profiler::stop();
-	Profiler::start("Update Bombs");
-	updateBombs(dt);
-	Profiler::stop();
-	Profiler::start("Update Explosions");
-	updateNetworkTerrainDamage();
-	Profiler::stop();
+	// Create and place the deposit stations
+	for (size_t i = 0; i < nrOfPlayers; i++)
+		m_scene.addGameObject(std::make_shared<DepositStation>(m_scene.m_mc.getPlayerSpawnPositions().at(i)));
 
-	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
-	{
-		int nrOfPlayers = 8;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(*physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
+	m_scene.m_player.setPosition(m_scene.m_mc.getPlayerSpawnPositions().at(id % nrOfPlayers));
 
-		m_synchedCaveCreated = true;
-	}
-	if (IO::keyPressed(DirectX::Keyboard::T))
-	{
-		int nrOfPlayers = 8;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers);
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(*physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
-	}
-	if (IO::keyPressed(DirectX::Keyboard::Y))
-	{
-		int nrOfPlayers = 8;
-		unsigned int seed = 43110;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(*physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
-	}
-	// For testing/display purposes
-	if (IO::keyPressed(DirectX::Keyboard::M))
-	{
-		m_scene.m_player.addMinerals(100);
-	}
+	m_scene.m_minerals.clear();
+	MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
+}
 
-
-	Profiler::start("Update physics");
-	physics->update(dt);
-	physics->updatePvdInterface();
-	Profiler::stop();
-
-	if (!m_scene.m_player.isAlive()) {
-		// How and where should a player spawn/respawn?
-		m_scene.m_player.respawn(float3(0, 1, 0));
-	}
-
-	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
-	{
-		// If player is within distance of a bank
-		float bankDistance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), m_scene.m_banks[i].getPosition());
-		if (bankDistance <= m_scene.m_banks[i].getBankRadius())
-		{
-			// And player interacts with bank, store minerals
-			if (Controls::controlPressed(Controls::ControlFunction::INTERACT) && m_scene.m_player.getMinerals() != 0)
-			{
-				m_scene.m_banks[i].storeMinerals(m_scene.m_player.getMinerals());
-				m_scene.m_player.setMinerals(0);
-			}
-		}
-	}
+void SceneManager::updatePickaxe()
+{
+	Client* networkClient = Client::getInstance();
 
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))
@@ -374,7 +240,10 @@ void SceneManager::update(double dt)
 		pickaxeDestruction.pos += camera.getUp() * 0.15f;
 		pickaxeDestruction.radius = 0.4f;
 		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
-		Client::getInstance()->addExplosion(pickaxeDestruction);
+
+		//Send dig event to server
+		networkClient->addExplosion(pickaxeDestruction);
+		networkClient->setDig(true);
 
 		if (hitInfo.hasAnyHits())// If anything was hit
 		{
@@ -390,7 +259,6 @@ void SceneManager::update(double dt)
 					//ErrorLogger::log("Something was hit");
 				}
 
-
 				//Get the player id, set in userData in actor, also cast to dynamic actor
 				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
 				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
@@ -402,7 +270,7 @@ void SceneManager::update(double dt)
 					{
 						int id = (int)(INT64)dynamicActor->userData;
 						//ErrorLogger::log("Id: " + std::to_string(id));
-						Client::getInstance()->dealDamageToPlayer(id, 15);
+						networkClient->dealDamageToPlayer(id, 15);
 
 						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 						{
@@ -416,14 +284,52 @@ void SceneManager::update(double dt)
 			}
 		}
 	}
+}
 
-	// mineral placment
-	int nrOfMinerals = 500;
+void SceneManager::update(double dt)
+{
+	IO* io = IO::get();
+	Physics* physics = Physics::get();
+	Client* networkClient = Client::getInstance();
 
-	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
+	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
+	{
+		generateCave(8, networkClient->getSeed(), networkClient->getId());
+		m_syncedCaveCreated = true;
+		m_caveCreated = false;
+	}
+	else if (!networkClient->getNetworkActive() && !m_caveCreated)
+	{
+		generateCave(8, rand(), 0);
+		m_caveCreated = true;
+		m_syncedCaveCreated = false;
+	}
+
+	gameModeUpdate(io, (float)dt);
+
+	Profiler::start("Update network objects");
+	updateEnemies(dt);
+	updateBombs(dt);
+	updateNetworkTerrainDamage();
+	Profiler::stop();
+
+	Profiler::start("Update pickaxe");
+	updatePickaxe();
+	Profiler::stop();
+
+	Profiler::start("Update physics");
+	physics->update(dt);
+	physics->updatePvdInterface();
+	Profiler::stop();
+
+	if (networkClient->getMyHealth() <= 0)
+		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
+
+	//ImGui mineral placement. To be removed later.
+	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);
 
 	//Don't run marching cubes while trying to connect to the server.
-	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
+	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene
@@ -435,35 +341,21 @@ void SceneManager::update(double dt)
 void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
-	m_scene.m_obj.draw();
 	m_scene.m_player.draw();
-	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
-	{
-		m_scene.m_minerals[i].draw();
-	}
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 
-	for (size_t i = 0; i < m_scene.m_banks.size(); i++)
-	{
-		m_scene.m_banks[i].draw();
-	}
-
+	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
+		m_scene.m_minerals[i].draw();
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
-	{
 		m_scene.m_lights[i].draw();
-	}
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-	{
 		m_scene.m_enemyDummies[i].draw();
-	}
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
-	{
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
-	}
 
-
+	//Floor
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
 		float3(8.0f, -15.0f, 8.0f),

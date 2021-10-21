@@ -46,15 +46,20 @@ private:
 
 	double m_pingTime = 0.0;
 	double m_bombTimer = 0.0;
+	double m_matchStartTimer = 0.0;
 
 	bool m_gameOver = false;
+	bool m_inMatch = false;
+	bool m_matchStarted = false;
+	bool m_countDownStarted = false;
+	bool m_bruteForceNetwork = false;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
 	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
-	std::deque<sf::Packet> receivedPackets;
+	std::deque<sf::Packet> m_receivedPackets;
 
 	//chat window text
 	std::string m_chatText;
@@ -110,7 +115,7 @@ private:
 	double m_ticktime;
 
 	//Time Limit for current active game session
-	float gameTimeLimit = -1.0f;
+	float m_gameTimeLimit = -1.0f;
 
 	ClientToServerMessage m_csm;
 
@@ -121,10 +126,13 @@ private:
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
 
+	//Set readySet to all open slots
+	void clearReadySet();
+
 	float3 m_playerColor;
-	int m_playerHealth = -1;
-	int m_playerScore = -1;
-	float m_gameTimeRemaining = -1;
+	float m_playerHealth = 100.0f;
+	int m_playerScore = 0;
+	float m_gameTimeRemaining = 0;
 
 public:
 	//Public stuff
@@ -141,10 +149,10 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
-	bool getNetworkAcitve() const;
+	bool getNetworkActive() const;
 	void setNetworkActive(bool b);
 
-	void dealDamageToPlayer(int id, int dmg);
+	void dealDamageToPlayer(int id, float dmg);
 	void addScore(int score);
 
 	void clearCSM();
@@ -155,6 +163,15 @@ public:
 	//Add a bomb that will be sent to the server in the next Tick
 	void addBomb(BombMovement bomb);
 
+	//Reset ready statuses
+	void resetReadySet();
+
+	//Counting down to start the match
+	void updateCountDown(double);
+
+	//Leave a lobby
+	void leaveLobby();
+
 	//Gets
 	std::vector<Enemy>* getEnemies();
 	std::vector<LobbyInfo>* getLobbies();
@@ -162,14 +179,27 @@ public:
 	uint8_t getLobbyId() const;
 	bool isConnected() const;
 	ConnectTo getConnectTo() const;
+	bool getInMatch() const;
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
 	int getId() const;
 	std::string getName() const;
-	int GetMyHealth() const;
-	int GetMyScore() const;
-	float3 GetMyColor() const;
-	float GetGameTimeRemaining() const;
+	
+	float getMyHealth() const;
+	void addHealth(float health);
+
+	int getMyScore() const;
+	float3 getMyColor() const;
+	float getGameTimeRemaining() const;
+	void setGameOver(bool);
+	double getCountDownTimer() const;
+	bool getCountDownStarted() const;
+	bool getGameOver() const;
+	bool getMatchStarted() const;
+	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
+
+	void setDig(bool state);
+	void setGrapple(bool state);
 };
