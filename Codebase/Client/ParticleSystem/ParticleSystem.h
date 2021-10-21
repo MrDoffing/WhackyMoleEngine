@@ -2,9 +2,30 @@
 #include "SimpleDirectX.h"
 #include "MeshRepository.h"
 #include "PipelineState.h"
-#include "Drawable.h"
+#include "GameObject.h"
 
 class ParticleCache;
+class Emitter;
+
+struct ParticleProperties {
+	float3 position;
+	float3 rotation;
+	float3 rotationAxis;
+	float scale, startScale;
+	float3 velocity;
+	float lifetime = 0;
+	float timeleft = 0;
+	float3 color;
+};
+struct Particle {
+	ParticleProperties properties;
+
+	std::vector<Emitter> emitters;
+
+	bool isAlive() const {
+		return properties.timeleft != 0;
+	}
+};
 
 class Emitter {
 private:
@@ -25,32 +46,22 @@ private:
 	int m_collisionBurstCount = 0;
 	float m_timeAccumulation = 0;
 	float m_distanceAccumulation = 0;
-	Transformation previousTransform;
 	ParticleCache* m_cache = nullptr;
+	std::string m_tempCacheID;
+
+	bool m_firstIteration = true;
+	ParticleProperties previousParticle;
 public:
-	void onMovement(Transformation transform, double dt);
-	void onDeath(Transformation transform);
-	void onCollision(Transformation transform);
+	void onMovement(const ParticleProperties& particle, double dt);
+	void onDeath(const ParticleProperties& particle);
+	void onCollision(const ParticleProperties& particle);
 
 	void imgui_properties();
 
-	Emitter(ParticleCache* cache);
-};
+	void read(std::ifstream& file);
+	void write(std::ofstream& file);
 
-struct Particle {
-	float3 position;
-	float3 rotation;
-	float scale;
-	float3 velocity;
-	float lifetime = 0;
-	float timeleft = 0;
-	float3 color;
-
-	std::vector<Emitter> emitters;
-
-	bool isAlive() const {
-		return timeleft != 0;
-	}
+	Emitter(ParticleCache* cache = nullptr);
 };
 
 struct ParticleDescription {
@@ -126,8 +137,12 @@ struct ParticleDescription {
 	BoxShape boxShape;
 
 	std::vector<float3> colors = { float3(1, 1, 1) };
+	bool lookToVelocity = false;
+	bool randomRotation = true;
+	float3 fixedRotation = float3(0, 0, 0);
 	float2 scaleRange = float2(0.2, 0.5f);
 	float2 lifetimeRange = float2(1, 2);
+	bool inheritVelocity = true;
 	float3 velocityDirection = float3(0, 0, 1);
 	float2 velocityAngleRange = float2(0, DirectX::XM_PI);
 	float2 velocityIntensityRange = float2(0.2f, 0.5f);
@@ -135,12 +150,23 @@ struct ParticleDescription {
 	float slowdown = 0.f;
 	std::string meshName = "cube.fbx";
 
+	bool collideWithTerrain = false;
+	bool destroyOnCollision = false;
+	float collisionBounce = 1.f;
+
+	bool mapSizeToLifetime = false;
+	float mapSize_middleFactor = 0;
+	bool mapColorToLifetime = false;
+
 	SpawnShape* getShape();
 	SpawnShape* getShape(SpawnType type);
 	void imgui_properties();
+
+	void read(std::ifstream& file);
+	void write(std::ofstream& file);
 };
 
-class ParticleCache {
+class ParticleCache : public SceneItem {
 public:
 	struct ModelInstanceBuffer {
 		float4x4 worldMatrix;
@@ -161,12 +187,11 @@ private:
 	ParticleDescription m_description;
 
 private:
-
-	void refreshParticle(size_t idx, Transformation transform);
+	void killParticle(size_t idx);
+	void refreshParticle(size_t idx, const ParticleProperties& particle);
+	void updateParticles(double dt);
 
 	void fillBuffer();
-
-	void updateParticles(double dt);
 
 public:
 	std::string getIdentifier() const;
@@ -176,25 +201,19 @@ public:
 
 	std::vector<Emitter>& getEmitters();
 
-	void emit(Transformation transform, size_t count = 1);
+	void emit(const ParticleProperties& particle, size_t count = 1);
 
 	void update(double dt);
 	void draw();
 
 	void imgui_properties();
 
-};
-
-class PSNode {
-private:
-
-	ParticleCache* cache;
-
-public:
+	void read(std::ifstream& file);
+	void write(std::ofstream& file);
 
 };
 
-class ParticleSystem : public DrawableObject
+class ParticleSystem : public GameObject
 {
 private:
 	std::vector<Emitter> m_emitters;
@@ -206,10 +225,16 @@ private:
 	void _draw(const float4x4& matrix) override;
 
 public:
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	void update(double dt);
+	void update(double dt) override;
 
 	void imgui_properties();
+
+	void loadPreset(std::string presetName);
+	void storePreset(std::string presetName);
+
+	ParticleSystem();
 
 };
 

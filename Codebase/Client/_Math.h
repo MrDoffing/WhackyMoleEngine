@@ -88,3 +88,16 @@ static float4 ToQuaternion(float3 euler) // yaw (Z), pitch (Y), roll (X)
 
 	return q;
 }
+
+static float3 vectorToEulerAngles(float3 v) {
+	float3 dir = v;
+	dir.Normalize();
+
+	float2 mapY(dir.z, dir.x);
+	float2 mapX(float2(dir.x, dir.z).Length(), dir.y);
+	mapY.Normalize();
+	mapX.Normalize();
+	float rotY = (mapY.y >= 0) ? (acos(mapY.x)) : (-acos(mapY.x));
+	float rotX = -((mapX.y >= 0) ? (acos(mapX.x)) : (-acos(mapX.x)));
+	return float3(rotX, rotY, 0);
+}

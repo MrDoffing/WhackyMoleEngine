@@ -25,6 +25,7 @@ private:
 	void updateNetworkTerrainDamage();
 
 public:
+	Scene& getScene();
 
 	void update(double dt);
 

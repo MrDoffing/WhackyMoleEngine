@@ -3,6 +3,7 @@
 #include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
+#include "ParticleSystem.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -18,6 +19,8 @@ private:
 
 	bool m_renderNearDeposit;
 	std::unique_ptr<Text> m_nearDeposit;
+
+	std::shared_ptr<ParticleSystem> m_ps;
 
 	void onEvent(const Event* e) override;
 public:

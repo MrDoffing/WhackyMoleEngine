@@ -281,6 +281,11 @@ void SceneManager::updateNetworkTerrainDamage()
 	}
 }
 
+Scene& SceneManager::getScene()
+{
+	return m_scene;
+}
+
 void SceneManager::update(double dt)
 {
 	IO* io = IO::get();
