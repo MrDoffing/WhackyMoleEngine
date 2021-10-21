@@ -92,7 +92,8 @@ std::shared_ptr<GameObject> Scene::getGameObject(InstanceID id)
 	return std::shared_ptr<GameObject>();
 }
 
-const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects() {
+const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects()
+{
 	return &m_gameObjects;
 }
 
@@ -120,6 +121,8 @@ void Scene::cleanGameObjectList()
 
 Scene::Scene()
 {
+	m_player.link(this);
+
 	m_heldDynamite = nullptr;
 
 	Physics* physics = Physics::get();
@@ -128,12 +131,9 @@ Scene::Scene()
 
 	m_ground = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
 	m_ground->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
+	m_ground->setName("Ground");
+	m_ground->userData = nullptr;
 	physics->addActor(m_ground);
-
-	m_player.initialize();
-	m_player.setPosition(float3(0, 1, -1));
-	m_player.setScale(0.25f);
-	m_player.load("sphere.fbx");
 
 	//Temp enemey
 	//EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
@@ -142,15 +142,13 @@ Scene::Scene()
 
 	int size = 130;
 	float scale = 20.f;
-	int nrOfPlayers = 8;
-	unsigned int seed = rand();
 
 	m_mc.init(size, size, size, scale);
-	m_mc.generateData_testCave(nrOfPlayers, seed);
-	m_mc.runAllMarchingCubes();
 
-	if (m_EnableTerrainCollision)
-		m_mc.setTriangleMeshes(*physics); // Does work now, but tanks performance
+	// Create player and set position at spawn
+	m_player.initialize();
+	m_player.setScale(0.25f);
+	m_player.load("sphere.fbx");
 
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
@@ -163,18 +161,6 @@ Scene::Scene()
 		m_lights[i].setDiffuseColor(color);
 		m_lights[i].setSpecularColor(color * 0.5f);
 	}
-
-	// Create and place the deposit stations
-	float tempPosition = 0;
-	for (size_t i = 0; i < nrOfPlayers; i++)
-	{
-		// TODO: fetch a position from the marching cube algorithm
-		// TODO: verify if the position is already taken by a player or another bank
-		tempPosition -= 1;
-		addGameObject(std::make_shared<DepositStation>(float3(0, 0, tempPosition)));
-	}
-
-	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);
 }
 
 Scene::~Scene()

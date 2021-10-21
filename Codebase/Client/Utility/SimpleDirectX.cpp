@@ -104,7 +104,7 @@ bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV,
 	return true;
 }
 
-bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags)
+bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags, D3D11_SUBRESOURCE_DATA* initData)
 {
 	// Texture2D
 	D3D11_TEXTURE2D_DESC descTex;
@@ -119,7 +119,7 @@ bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XM
 	descTex.MiscFlags = 0;
 	descTex.SampleDesc.Count = 1;
 	descTex.SampleDesc.Quality = 0;
-	HRESULT res = GetDevice()->CreateTexture2D(&descTex, 0, tex2D.ReleaseAndGetAddressOf());
+	HRESULT res = GetDevice()->CreateTexture2D(&descTex, initData, tex2D.ReleaseAndGetAddressOf());
 	if (FAILED(res))
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateTexture2D) Failed creating Texture2D!", res);

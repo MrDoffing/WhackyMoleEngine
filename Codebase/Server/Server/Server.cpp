@@ -62,9 +62,11 @@ void Server::handlePackage(ClientToServerMessage csm)
 		//"Parse" the string
 		if (tempStr.substr(0, 5) == "/join" && tempStr.size() > 5)
 		{
-			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size()) << std::endl;
-			std::string lobbyNrStr = tempStr.substr(6, tempStr.size());
+			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size() - 6) << std::endl;
+			std::string lobbyNrStr = tempStr.substr(6, tempStr.size() - 6);
 			int iLobby = std::stoi(lobbyNrStr);
+
+			std::cout << "Sending client " << csm.clientId << " to lobby " << iLobby << std::endl;
 
 			std::shared_ptr<Client> clientPtr = getClient(csm.clientId);
 
@@ -111,7 +113,9 @@ void Server::handlePackages()
 		//We know that all messages here are for the server
 		handlePackage(m_receivedMessages.front());
 
+		m_receiveMutex.lock();
 		m_receivedMessages.pop_front();
+		m_receiveMutex.unlock();
 	}
 }
 
@@ -177,16 +181,20 @@ void Server::joinLobby(std::shared_ptr<Client> client, int lobbyId)
 	{
 		if (m_lobbys.at(i)->getID() == lobbyId)
 		{
-			//Transfer ownership of pointer
-			m_lobbys.at(i)->addPlayer(client->cSocket, client->cName, client->clientId);
+			//Check if lobby is joinable
+			if (m_lobbys.at(i)->joinable())
+			{
+				//Transfer ownership of pointer
+				m_lobbys.at(i)->addPlayer(client->cSocket, client->cName, client->clientId);
 
-			//Output info
-			std::cout << client->cName << " (" << client->clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
+				//Output info
+				std::cout << client->cName << " (" << client->clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
-			//Inform client of the transfer
-			std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->getSeed());
-			sendString(iLobbyStr, client->clientId);
-			break;
+				//Inform client of the transfer
+				std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->getSeed());
+				sendString(iLobbyStr, client->clientId);
+				break;
+			}
 		}
 	}
 }
@@ -240,8 +248,8 @@ bool Server::removeClient(int idToRemove)
 			m_clients.at(i)->m_selector.remove(*m_clients.at(i)->cSocket);
 			m_clients.at(i)->m_selector.clear();
 			m_clients.at(i)->cSocket->disconnect();
-			
-			
+
+
 			//std::cout << "Before: " << m_clients.at(i).use_count() << std::endl;
 			m_clients.at(i).reset();
 			//std::cout << "After: " << m_clients.at(i).use_count() << std::endl;
@@ -308,7 +316,7 @@ void Server::run()
 	{
 		if (!m_clients.at(i)->cConnected)
 			removeClient(m_clients.at(i)->clientId);
-		
+
 	}
 
 	imguiProperties();

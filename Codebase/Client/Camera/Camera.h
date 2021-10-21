@@ -25,6 +25,7 @@ private:
 		float4 position, forward, up, right;
 	};
 	ConstantBuffer<CameraPropertiesBuffer> m_cbuffer_properties;
+	ConstantBuffer<ProjectionProperties> m_cbuffer_projectionProperties;
 
 private:
 	float4x4 getViewMatrix() const;
@@ -41,6 +42,8 @@ public:
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getConstantBuffer_CameraMatrices();
 	/* Get constant buffer containing camera position, forward, up and right vectors */
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getConstantBuffer_CameraProperties();
+	/* Get constant buffer containing fov, aspectRatio, near- and far plane */
+	Microsoft::WRL::ComPtr<ID3D11Buffer> getConstantBuffer_CameraProjectionProperties();
 
 	/* Setup projection properties */
 	void setProjection(float fov, float aspectRatio, float nearplane, float farplane);

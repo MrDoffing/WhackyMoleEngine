@@ -144,9 +144,12 @@ void MarchingCube::fillPipelineInstances()
 
 void MarchingCube::_draw(const float4x4& matrix)
 {
-	for (size_t i = 0; i < m_pipelineInstances.size(); i++)
+	if (m_vertexBuffer.size() > 0)
 	{
-		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstances[i]);
+		for (size_t i = 0; i < m_pipelineInstances.size(); i++)
+		{
+			Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstances[i]);
+		}
 	}
 }
 

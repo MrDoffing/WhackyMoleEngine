@@ -19,6 +19,9 @@ private:
 
 	bool m_renderNearDeposit;
 	std::unique_ptr<Text> m_nearDeposit;
+	bool m_playerDead;
+	float m_respawnCooldown;
+	std::unique_ptr<Text> m_dead;
 
 	std::shared_ptr<ParticleSystem> m_ps;
 

@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "MineralPlacer.h"
 #include "Graphics.h"
-#include "DrawableMesh.h"
+//#include "DrawableMesh.h"
 #include "MarchingCubeHandler.h"
 
 vec3D<float> takeAverage(vec3D<float>& map)
@@ -194,7 +194,7 @@ void MineralPlacer::addCavePoints(vec3D<float>& data, const std::vector<CaveCarv
 
 void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float3 color)
 {
-	float3 vecSizes((float)vec.size(), (float)vec[0].size(), (float)vec[0][0].size());
+	/*float3 vecSizes((float)vec.size(), (float)vec[0].size(), (float)vec[0][0].size());
 	float3 cubeDist = sizes / vecSizes;
 	float3 offset;
 	DirectX::BoundingBox box;
@@ -213,16 +213,16 @@ void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float
 					Graphics::getInstance()->debugDraw_model("cube.fbx", box.Center, float3::Zero, float3::One * 0.25f * val, color * val);
 			}
 		}
-	}
+	}*/
 }
 
-void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects, vec3D<float>& data)
+void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects, vec3D<float>& data)
 {
-	std::vector<DrawableMesh> objects(nrOfObjects);
+	//std::vector<Mineral> objects(nrOfObjects);
 	std::vector<float3> possibleLocations;
 
 	float4x4 mcMat = mc.getMatrix();
-
+	
 	// find all possible placement locations
 	float3 dataSizes((float)data.size(), (float)data[0].size(), (float)data[0][0].size());
 	float limit = 0.5f;
@@ -249,13 +249,13 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	std::vector<std::string> objNames({ "Mineral1.fbx", "Mineral2.fbx" });
 	int nrOfNames = (int)objNames.size();
 	std::string name;
-	objects.resize(nrOfObjects);
+	//objects.resize(nrOfObjects);
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
 		int random = rand();
 		name = objNames[random % nrOfNames];
-		DrawableMesh obj;
-		obj.load(name);
+		//Mineral obj;
+		outObjects[i]->setModel(name);
 		int index = rand() % possibleLocations.size();
 		float3 pos = possibleLocations[index];
 		possibleLocations.erase(possibleLocations.begin() + index);
@@ -270,23 +270,23 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			{
 				pos = intersectPosition;
 
-				obj.lookTo(intersectNormal);
-				obj.rotateZ((float)random);
+				outObjects[i]->lookTo(intersectNormal);
+				outObjects[i]->rotateZ((float)random);
 			}
 		}
 		else
 		{
 			// todo: skapa mineral meshar som ser bättre ut att vara i marken och använd dem här istället
-			obj.rotate(float3((float)random, random *1.5f, random * 0.9f));
+			outObjects[i]->rotate(float3((float)random, random *1.5f, random * 0.9f));
 		}
 
-		obj.setPosition(pos);
-		objects[i] = obj;
+		outObjects[i]->setPosition(pos);
+		outObjects[i]->initActor();
+		
 	}
-	outObjects.insert(outObjects.end(), objects.begin(), objects.end());
 }
 
-void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects)
+void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects)
 {
 	float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
 	float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
@@ -304,7 +304,7 @@ void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std:
 	MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
 }
 
-void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<DrawableMesh>& outObjects)
+void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects)
 {
 	// Random visualizer
 	int size = 50;
@@ -362,3 +362,18 @@ void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObje
 	//	outObjects[i].rotateZ(0.05f);
 	//}
 }
+
+
+//void placeMinerals(vector<shared_ptr<Minerals>>& minerals) {
+//	
+//	std::vector<vec3> possiblePosition = map::getMineralPositions(minerals.size());
+//	int i = 0; 
+//	foreach(mineral in minerals) {
+//		randomizeMineral(mineral);
+//		placeMineral(possiblePositions(i++));
+//	}
+//
+//
+//}
+
+

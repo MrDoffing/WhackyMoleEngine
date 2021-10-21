@@ -22,7 +22,7 @@ DirectX::BoundingFrustum Camera::getBoundingFrustum() const
 {
 	float height = tan(m_properties.m_fieldOfView / 2.f);
 	float width = height * m_properties.m_aspectRatio;
-	DirectX::BoundingFrustum bf (getPosition(), ToQuaternion(getRotation()), width, -width, height, -height, m_properties.m_nearPlane, m_properties.m_farPlane);
+	DirectX::BoundingFrustum bf(getPosition(), ToQuaternion(getRotation()), width, -width, height, -height, m_properties.m_nearPlane, m_properties.m_farPlane);
 	return bf;
 }
 
@@ -50,6 +50,11 @@ Microsoft::WRL::ComPtr<ID3D11Buffer> Camera::getConstantBuffer_CameraMatrices()
 Microsoft::WRL::ComPtr<ID3D11Buffer> Camera::getConstantBuffer_CameraProperties()
 {
 	return m_cbuffer_properties;
+}
+
+Microsoft::WRL::ComPtr<ID3D11Buffer> Camera::getConstantBuffer_CameraProjectionProperties()
+{
+	return m_cbuffer_projectionProperties;
 }
 
 void Camera::setProjection(float fov, float aspectRatio, float nearplane, float farplane)
@@ -82,12 +87,19 @@ void Camera::updateBuffers()
 	m_cbuffer_properties.up = float4(up.x, up.y, up.z, 0);
 	m_cbuffer_properties.right = float4(right.x, right.y, right.z, 0);
 	m_cbuffer_properties.updateBuffer();
+
+	m_cbuffer_projectionProperties.m_fieldOfView = m_properties.m_fieldOfView;
+	m_cbuffer_projectionProperties.m_aspectRatio = m_properties.m_aspectRatio;
+	m_cbuffer_projectionProperties.m_nearPlane = m_properties.m_nearPlane;
+	m_cbuffer_projectionProperties.m_farPlane = m_properties.m_farPlane;
+	m_cbuffer_projectionProperties.updateBuffer();
 }
 
 void Camera::init()
 {
 	m_cbuffer_matrices.init();
 	m_cbuffer_properties.init();
+	m_cbuffer_projectionProperties.init();
 }
 
 void Camera::imgui_properties()

@@ -104,9 +104,9 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 	DeStDesc.Height = scd.BufferDesc.Height;
 	DeStDesc.ArraySize = 1;
 	DeStDesc.MipLevels = 1;
-	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_D24_UNORM_S8_UINT;
+	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_R24G8_TYPELESS;
 	DeStDesc.Usage = D3D11_USAGE::D3D11_USAGE_DEFAULT;
-	DeStDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+	DeStDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
 	DeStDesc.CPUAccessFlags = 0;
 	DeStDesc.MiscFlags = 0;
 	DeStDesc.SampleDesc = scd.SampleDesc; // same as swapChain
@@ -118,13 +118,23 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 	// depth stencil
 	D3D11_DEPTH_STENCIL_VIEW_DESC viewDesc;
 	ZeroMemory(&viewDesc, sizeof(D3D11_DEPTH_STENCIL_VIEW_DESC));
-	viewDesc.Format = DeStDesc.Format;
+	viewDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	viewDesc.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
 	viewDesc.Flags = 0;
 	viewDesc.Texture2D.MipSlice = 0;
 	HRESULT hr2 = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.ReleaseAndGetAddressOf());
 	if (FAILED(hr2))
 		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view!", hr2);
+
+	D3D11_SHADER_RESOURCE_VIEW_DESC shaderResourceViewDesc;
+	ZeroMemory(&shaderResourceViewDesc, sizeof(D3D11_SHADER_RESOURCE_VIEW_DESC));
+	shaderResourceViewDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+	shaderResourceViewDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
+	shaderResourceViewDesc.Texture2D.MipLevels = 1;
+
+	HRESULT hr3 = m_device->CreateShaderResourceView(tex.Get(), &shaderResourceViewDesc, m_depthBufferSRV.ReleaseAndGetAddressOf());
+	if (FAILED(hr3))
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth shader resource view!", hr3);
 
 	tex.Reset();
 }
@@ -389,7 +399,8 @@ void Graphics::imgui_properties_settings()
 		size_t modelSum = 0;
 		for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
 			modelSum += m_debugDrawModelBatches[i]->getCapacity();
-		if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum)) {
+		if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum))
+		{
 			for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
 				ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
 			ImGui::TreePop();
@@ -686,7 +697,10 @@ void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceVi
 void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
 {
 	if (srv.Get() == nullptr)
+	{
+		ErrorLogger::log("srv was empty");
 		return; // empty view
+	}
 
 	// Bind Back buffer (exclude depth buffer)
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), NULL);
@@ -775,6 +789,12 @@ void Graphics::createShaders()
 	};
 	m_shaderCollection[PipelineStateIdentifier::State_PasteSRV].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", inputLayout_pasteSRV,
+		2);
+
+
+	// SSAO
+	m_shaderCollection[PipelineStateIdentifier::State_SSAO].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ssao.hlsl", inputLayout_pasteSRV,
 		2);
 }
 
@@ -1145,6 +1165,11 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	Profiler::stop();
 
+	/* --- SSAO STEP --- */
+	Profiler::start("SSAO step");
+	drawDeferredSSAO();
+	Profiler::stop();
+
 	// Render
 	if (m_renderingOverview != -1)
 		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]); // render one of the deferred views
@@ -1205,7 +1230,8 @@ void Graphics::createResources()
 	float4 ambient = float4(1, 1, 1, 0.2f); // white, 20%
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
-
+	// SSAO
+	m_ssao.init();
 	// setup camera
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 	{
@@ -1273,8 +1299,13 @@ void Graphics::drawDeferredStepTwo()
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
 	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_ambient.bindPS(2); // ambient
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
@@ -1306,6 +1337,56 @@ void Graphics::drawDeferredStepTwo()
 		}
 		m_lights[i]->m_draw = false; // reset
 	}
+}
+
+void Graphics::drawDeferredSSAO()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shaderCollection[PipelineStateIdentifier::State_SSAO].bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews-1; i++)
+		srvs[i] = m_deferredSRVs[i].Get();
+	srvs[DeferredResource::NrOfDeferredViews - 1] = m_depthBufferSRV.Get();
+	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+
+	// Bind other shader resource views
+	ID3D11ShaderResourceView* srvs_ssao[1] = { m_ssao.getTexture() };
+	m_deviceContext->PSSetShaderResources(6, 1, srvs_ssao);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_ssao.updateBuffers(); // upate ssao settings with imgui
+	m_ssao.bind(3);
+	
+	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf()); 
+	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf()); 
+
+	getActiveCamera().getConstantBuffer_CameraMatrices();
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
 }
 
 void Graphics::createDepthStencilStates()
@@ -1384,7 +1465,7 @@ void Graphics::createTextFactory()
 std::string Graphics::toString(DeferredResource dr)
 {
 	static std::string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","WorldPosition","Refraction"
+		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO"
 	};
 	return strs[(int)dr];
 }

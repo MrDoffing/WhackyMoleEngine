@@ -15,7 +15,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam);
 
 	if (IO::get()->handleWindowEvent(message, wParam, lParam));
-	else {
+	else
+	{
 		switch (message)
 		{
 		case WM_DESTROY:

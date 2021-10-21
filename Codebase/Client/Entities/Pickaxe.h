@@ -4,8 +4,8 @@
 struct meleeWeaponSettings
 {
 	float hitSphereRadius = 0.2f;
-	float offset = 0.5f;
-	float range = 1.0f;
+	float offset = 0.05f;
+	float range = 0.6f;
 };
 
 struct hitAnimation
@@ -23,6 +23,8 @@ private:
 	meleeWeaponSettings m_pickaxeSettings;
 	hitAnimation m_animationParameters;
 	
+	bool m_enemy = false;
+
 	void _draw(const float4x4& matrix) override;
 public:
 	Pickaxe();
@@ -43,5 +45,8 @@ public:
 	float getRadius();
 	float getOffset();
 	float getRange();
+
+	//Mark that the pickaxe belongs to an enemy
+	void setEnemy();
 
 };

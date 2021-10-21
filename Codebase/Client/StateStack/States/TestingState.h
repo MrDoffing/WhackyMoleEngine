@@ -18,8 +18,7 @@ private:
 
 	std::shared_ptr<SceneID> m_sceneId;
 
-	physx::PxRigidActor* m_ground;
-	Dynamite dynamites[4];
+	physx::PxRigidActor* m_ground = nullptr;
 
 
 	// UI
