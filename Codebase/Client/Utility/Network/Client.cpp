@@ -49,8 +49,7 @@ Client* Client::getInstance()
 
 void Client::handlePackages()
 {
-	size_t nrOfPackets = m_receivedPackets.size(); //Number of packets received since last update
-	for (size_t foo = 0; foo < nrOfPackets; foo++)
+	while (m_receivedPackets.size() > 0)
 	{
 		sf::Packet incomingPacket = m_receivedPackets.front();
 
@@ -71,6 +70,7 @@ void Client::handlePackages()
 				ExplosionData explosion;
 				explosion.pos = ss.explosionData.at(i).pos;
 				explosion.radius = ss.explosionData.at(i).radius;
+				explosion.explosionId = ss.explosionData.at(i).explosionId;
 
 				m_explosions.push_back(explosion);
 
@@ -265,8 +265,14 @@ void Client::receiveUdpMessage()
 						tempString.append(" (");
 						tempString.append(std::to_string(playerData.at(i).pingTime));
 						tempString.append("ms)");
-						tempString.append(", HP: ");
-						tempString.append(std::to_string(playerData.at(i).health));
+						if (playerData.at(i).health > 0)
+						{
+							tempString.append(", HP: ");
+							tempString.append(std::to_string(playerData.at(i).health));
+						}
+						else
+							tempString.append(", DEAD! ");
+						
 						tempString.append(", Score: ");
 						tempString.append(std::to_string(playerData.at(i).score));
 						m_playersInfoString.push_back(tempString);
@@ -543,7 +549,7 @@ void Client::setNetworkActive(bool b)
 	m_networkActive = b;
 }
 
-void Client::dealDamageToPlayer(int id, int dmg)
+void Client::dealDamageToPlayer(int id, float dmg)
 {
 	if (m_connected)
 	{
@@ -769,10 +775,6 @@ void Client::tick()
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
-
-
-
-				
 			}
 		}
 	}
@@ -828,22 +830,28 @@ std::vector<BombMovement>* Client::getBombPositions()
 	return &m_bombs;
 }
 
-int Client::GetMyHealth() const
+float Client::getMyHealth() const
 {
 	return m_playerHealth;
 }
 
-int Client::GetMyScore() const
+void Client::addHealth(float health)
+{
+	dealDamageToPlayer(m_clientId, -health);
+	//m_playerHealth = health;
+}
+
+int Client::getMyScore() const
 {
 	return m_playerScore;
 }
 
-float3 Client::GetMyColor() const
+float3 Client::getMyColor() const
 {
 	return m_playerColor;
 }
 
-float Client::GetGameTimeRemaining() const
+float Client::getGameTimeRemaining() const
 {
 	return m_gameTimeRemaining;
 }
