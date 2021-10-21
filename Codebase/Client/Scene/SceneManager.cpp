@@ -292,13 +292,13 @@ void SceneManager::update(double dt)
 	Physics* physics = Physics::get();
 	Client* networkClient = Client::getInstance();
 
-	if (networkClient->getNetworkAcitve() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
+	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
 	{
 		generateCave(8, networkClient->getSeed(), networkClient->getId());
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}
-	else if (!networkClient->getNetworkAcitve() && !m_caveCreated)
+	else if (!networkClient->getNetworkActive() && !m_caveCreated)
 	{
 		generateCave(8, rand(), 0);
 		m_caveCreated = true;
