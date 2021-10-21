@@ -28,6 +28,9 @@ cbuffer SSAOBuffer : register(b3)
     float2 cb_noiseScale;
     float cb_nrKernels;
     float cb_radius;
+    float cb_ssaoIntensityMul;    
+    float cb_ssaoIntensityPow;    
+    float2 padding;
 };
 
 Texture2D tex_maps[6] : register(t0);
@@ -88,12 +91,13 @@ float4 main(v2p ip) : SV_TARGET
         supposedSamplePos = mul(float4(supposedSamplePos, 1.f), cb_viewMatrix).xyz;
 
         // range check & accumulate:
-        rangeCheck = abs(origin.z - supposedSamplePos.z) < cb_radius ? 1.f : 0.f;
-        occlusion += (supposedSamplePos.z <= sample.z ? 1.f : 0.f);
+        rangeCheck = smoothstep(0, 1, cb_radius / abs(origin.z - supposedSamplePos.z));
+        occlusion += (supposedSamplePos.z <= sample.z ? 1.f : 0.f) * rangeCheck;
     }
     // normalize and invert occlusion
+    occlusion *= cb_ssaoIntensityMul;
     occlusion = 1.f - (occlusion / cb_nrKernels);
-    
+    occlusion = pow(occlusion, cb_ssaoIntensityPow);
     //float o = linearizeDepth(uv);
     //return float4(o,o,o, 1);
     

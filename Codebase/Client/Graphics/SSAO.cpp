@@ -31,7 +31,8 @@ void SSAO::createConstantBuffer()
 {
 	m_bufferData.nrKernels = 16;
 	m_bufferData.radius = 0.2f;
-
+	m_bufferData.intensityMul = 1.f;
+	m_bufferData.intensityPow = 1.f;
 	createKernels(m_bufferData.kernels);
 	int screenSizeX = Graphics::getInstance()->getScreenSize().x;
 	int screenSizeY = Graphics::getInstance()->getScreenSize().y;
@@ -87,12 +88,22 @@ void SSAO::updateBuffers()
 			changed = true;
 		}
 		ImGui::SetNextItemWidth(150);
+		if (ImGui::SliderFloat("intensityPow: ", &m_bufferData.intensityPow, 1, 4, "%.1f"));
+		{
+			changed = true;
+		}
+		ImGui::SetNextItemWidth(150);
+		if (ImGui::SliderFloat("intensityMul: ", &m_bufferData.intensityMul, 1, 4, "%.1f"));
+		{
+			changed = true;
+		}
+		ImGui::SetNextItemWidth(150);
 		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"));
 		{
 			changed = true;
 		}
 	}
-
+	ImGui::End();
 	if (changed)
 	{
 		m_cbuffer.set(m_bufferData);
