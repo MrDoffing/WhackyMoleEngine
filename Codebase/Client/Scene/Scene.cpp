@@ -92,7 +92,8 @@ std::shared_ptr<GameObject> Scene::getGameObject(InstanceID id)
 	return std::shared_ptr<GameObject>();
 }
 
-const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects() {
+const std::vector<std::shared_ptr<GameObject>>* Scene::getGameObjects()
+{
 	return &m_gameObjects;
 }
 
@@ -139,19 +140,11 @@ Scene::Scene()
 
 	int size = 130;
 	float scale = 20.f;
-	int nrOfPlayers = 8;
-	unsigned int seed = rand();
 
 	m_mc.init(size, size, size, scale);
-	m_mc.generateData_testCave(nrOfPlayers, seed);
-	m_mc.runAllMarchingCubes();
-
-	if (m_EnableTerrainCollision)
-		m_mc.setTriangleMeshes(*physics); // Does work now, but tanks performance
 
 	// Create player and set position at spawn
 	m_player.initialize();
-	m_player.setPosition(m_mc.getPlayerSpawnPositions().at(0));
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
@@ -166,15 +159,6 @@ Scene::Scene()
 		m_lights[i].setDiffuseColor(color);
 		m_lights[i].setSpecularColor(color * 0.5f);
 	}
-
-
-	// Create and place the deposit stations
-	for (size_t i = 0; i < nrOfPlayers; i++)
-	{
-		addGameObject(std::make_shared<DepositStation>(m_mc.getPlayerSpawnPositions().at(i)));
-	}
-
-	MineralPlacer::placeMinerals(m_mc, 500, m_minerals);
 }
 
 Scene::~Scene()

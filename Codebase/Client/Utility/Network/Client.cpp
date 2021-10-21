@@ -686,8 +686,11 @@ void Client::saveNameToFile(std::string name)
 
 void Client::update()
 {
-	if (IO::get()->keyPressed(DirectX::Keyboard::O))
+	if (IO::get()->keyPressed(DirectX::Keyboard::O)) 
+	{
 		m_networkActive = !m_networkActive;
+		m_bruteForceNetwork = !m_bruteForceNetwork;
+	}
 
 	if (m_networkActive)
 	{
@@ -887,6 +890,11 @@ bool Client::getCountDownStarted() const
 bool Client::getMatchStarted() const
 {
 	return m_matchStarted;
+}
+
+bool Client::getBruteForceNetwork() const
+{
+	return m_bruteForceNetwork;
 }
 
 double Client::getCountDownTimer() const
