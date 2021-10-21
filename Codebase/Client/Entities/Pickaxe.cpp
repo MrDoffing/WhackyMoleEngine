@@ -31,16 +31,26 @@ void Pickaxe::update(double dt)
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	float3 pos = this->getPosition();
+	float3 rotation;
 
-	pos += (camera.getUp() * -0.2f);
-	pos += (camera.getForward() * 0.09f);
-	pos += (camera.getRight() * 0.1f);
-	this->setPosition(pos);
+	if (m_enemy)
+	{
+		rotation = this->getRotation();
+	}
+	else
+	{
+		pos += (camera.getUp() * -0.2f);
+		pos += (camera.getForward() * 0.09f);
+		pos += (camera.getRight() * 0.1f);
+		this->setPosition(pos);
+
+		rotation = camera.getRotation();
+	}
 	
 	if (m_animationParameters.play == false)
 	{
 		
-		this->setRotation(float3(-5.5f, 0.f, 0.f) + camera.getRotation());
+		this->setRotation(float3(-5.5f, 0.f, 0.f) + rotation);
 
 	}
 	else //Play hit animation
@@ -67,9 +77,8 @@ void Pickaxe::update(double dt)
 			m_animationParameters.t -= (float)dt * 5.f;
 		}
 			
-		float3 currentRot = (m_animationParameters.startRot * (1 - m_animationParameters.t)) + (m_animationParameters.endRot * m_animationParameters.t) + camera.getRotation();
+		float3 currentRot = (m_animationParameters.startRot * (1 - m_animationParameters.t)) + (m_animationParameters.endRot * m_animationParameters.t) + rotation;
 		this->setRotation(currentRot);
-
 	}
 }
 
@@ -120,4 +129,9 @@ float Pickaxe::getOffset()
 float Pickaxe::getRange()
 {
 	return m_pickaxeSettings.range;
+}
+
+void Pickaxe::setEnemy()
+{
+	m_enemy = true;
 }

@@ -16,6 +16,9 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	m_color = color;
 	m_scale = 1.0f;
 
+	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setEnemy();
+	m_grapplingHook.usePullForce(false);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -25,6 +28,10 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_modelName = "Player.fbx";
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
+
+	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setEnemy();
+	m_grapplingHook.usePullForce(false);
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -51,16 +58,27 @@ void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 col
 
 }
 
+void EnemyPlayer::setDig(bool state)
+{
+	m_digging = state;
+}
+
+void EnemyPlayer::setGrapple(bool state)
+{
+	m_grappling = state;
+}
+
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
-	Camera& camera = Graphics::getInstance()->getCamera(0);
-
 	Graphics::getInstance()->debugDraw_model(
 		m_modelName,
-		this->getPosition() + (camera.getUp() * -0.28f),
+		this->getPosition() + (float3(0, -0.28f, 0)),
 		this->getRotation(),
 		float3(m_scale, m_scale, m_scale),
 		m_color);
+
+	m_pickaxe.draw();
+	m_grapplingHook.draw();
 }
 
 void EnemyPlayer::initActor()
@@ -81,30 +99,50 @@ void EnemyPlayer::initActor()
 	setActorName();
 	m_actor->userData = (void* POINTER_32)m_id;
 	physics->addActor(m_actor);
-	
+}
+
+void EnemyPlayer::initialize(Scene* sc)
+{
+	m_grapplingHook.link(sc);
 }
 
 void EnemyPlayer::update(double dt)
 {
-		//PxActor follow the dummy
-		float3 pos = this->getPosition();
-		float4 quat = ToQuaternion(this->getRotation());
-		physx::PxTransform transform(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(quat.x, quat.y, quat.z, quat.w));
-		m_actor->setGlobalPose(transform);
+	//PxActor follow the dummy
+	float3 pos = this->getPosition();
+	float4 quat = ToQuaternion(this->getRotation());
+	physx::PxTransform transform(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(quat.x, quat.y, quat.z, quat.w));
+	m_actor->setGlobalPose(transform);
 
-		if (m_hit)
+	if (m_hit)
+	{
+		m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now
+		m_timer -= (3.0f * (float)dt);
+
+		if (m_timer < 0)
 		{
-			m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now
-			m_timer -= (3.0f * (float)dt);
-
-			if (m_timer < 0)
-			{
-				m_hit = false;
-				m_timer = 1.f;
-				//m_color = float3(0.0f, 0.f, 1.f);
-
-			}
+			m_hit = false;
+			m_timer = 1.f;
 		}
+	}
+
+	//Pickaxe
+	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
+	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
+	m_pickaxe.setRotation(getRotation());
+	
+	if (m_digging)
+		m_pickaxe.startAnimation(true);
+	m_pickaxe.update(dt);
+
+	// Grappling Hook
+	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
+	m_grapplingHook.setRotation(getRotation());
+	if (m_grappling)
+	{
+		m_grapplingHook.activate();
+	}
+	m_grapplingHook.update(dt);
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

@@ -190,4 +190,7 @@ public:
 	bool getGameOver() const;
 	float GetGameTimeRemaining() const;
 	std::vector<ReadySet>* getReadySet();
+
+	void setDig(bool state);
+	void setGrapple(bool state);
 };
