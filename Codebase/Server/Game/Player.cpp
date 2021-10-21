@@ -79,6 +79,11 @@ void Player::setReadyStatus(bool status)
 	m_ready = status;
 }
 
+void Player::setLoaded(bool status)
+{
+	m_loaded = status;
+}
+
 std::shared_ptr<sf::TcpSocket> Player::getSocket() const
 {
 	return m_socket;
@@ -102,6 +107,11 @@ int Player::getId() const
 bool Player::getReadyStatus() const
 {
 	return m_ready;
+}
+
+bool Player::getLoaded() const
+{
+	return m_loaded;
 }
 
 float3 Player::getPos() const
