@@ -114,13 +114,14 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
 				m_scene.m_enemyDummies.at(j).setDig(enemies->at(i).digging);
 				m_scene.m_enemyDummies.at(j).setGrapple(enemies->at(i).grappling);
+				m_scene.m_enemyDummies.at(j).takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j).update(dt);
 			}
 		}
 
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
-			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
+			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
 			m_scene.m_enemyDummies.push_back(newEnemy);
 			m_scene.m_enemyDummies.back().initActor();
 			m_scene.m_enemyDummies.back().link(&m_scene);
@@ -252,7 +253,6 @@ void SceneManager::updatePickaxe()
 				if (hitInfo.getAnyHit(i).actor->getName())
 				{
 					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-					AudioController::getInstance()->play("dogtoy");
 					//ErrorLogger::log(stringId + " was hit");
 				}
 				else

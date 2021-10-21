@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "Pickaxe.h"
 #include "GrapplingHook.h"
+#include "AudioController.h"
 
 class EnemyPlayer : public GameObject
 {
@@ -15,6 +16,7 @@ private:
 	bool m_hit = false;
 	void _draw(const float4x4& matrix)override;
 	float m_timer = 1.f;
+	float m_health = 0.f;
 	
 	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
@@ -22,8 +24,11 @@ private:
 	bool m_digging = false;
 	bool m_grappling = false;
 
+	//Sound stuff
+	SoundID m_takeDamageSound;
+
 public: 
-	EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color);
+	EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
 	~EnemyPlayer();
 
@@ -33,6 +38,9 @@ public:
 
 	void setDig(bool state);
 	void setGrapple(bool state);
+
+	void updateHealth(float newHealth);
+	void takeDamage(float newHealth, float distanceToPlayer);
 
 	void initActor();
 	void initialize(Scene* sc);

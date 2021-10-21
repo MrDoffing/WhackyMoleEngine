@@ -168,7 +168,7 @@ void Dynamite::igniteFuse(double detonationTime)
 	m_detonationTime = detonationTime;
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
-	m_fuseSoundID = AudioController::getInstance()->play("fuse_cut");
+	m_fuseSoundID = AudioController::getInstance()->play("fuse");
 }
 
 bool Dynamite::haveExploded(Explosion& explosion)

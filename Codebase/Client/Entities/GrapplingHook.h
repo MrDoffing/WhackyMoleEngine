@@ -1,6 +1,7 @@
 #pragma once
 #include "GrapplingRope.h"
 #include "SceneItem.h"
+#include "AudioController.h"
 
 class GrapplingHook : public DrawableObject, public SceneItem
 {
@@ -38,6 +39,9 @@ private:
 	bool m_activated = false; // is activated this call
 
 	bool m_applyForce = true; // should apply force to player?
+
+	//Sound
+	SoundID m_hookHitSoundID;
 
 private:
 	void _draw(const float4x4& matrix);

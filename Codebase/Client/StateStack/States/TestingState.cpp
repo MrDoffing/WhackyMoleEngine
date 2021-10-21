@@ -387,6 +387,13 @@ void TestingState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 	Physics::get()->setActiveScene(m_sceneId);
+
+	/*AudioController::getInstance()->play("dogtoy");
+	AudioController::getInstance()->play("fuse");
+	AudioController::getInstance()->play("hook");
+	AudioController::getInstance()->play("rock_hit");
+	AudioController::getInstance()->play("small_explosion");
+	AudioController::getInstance()->play("squeak");*/
 }
 
 void TestingState::pause()

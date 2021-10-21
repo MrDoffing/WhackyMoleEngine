@@ -116,7 +116,11 @@ void GrapplingHook::update(double dt)
 			if (m_hookFactor == 1)
 			{
 				if (m_hookGrab)
+				{
 					m_hookState = HookState::Hook_Grabbed;
+					m_hookHitSoundID = AudioController::getInstance()->play("hook");
+					AudioController::getInstance()->scaleVolumeByDistance(m_hookHitSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), m_hook.getPosition()), 1.0f, 15.f); //DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+				}
 				else
 					m_hookState = HookState::Hook_Retract;
 			}
