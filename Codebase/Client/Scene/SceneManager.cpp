@@ -270,6 +270,14 @@ void SceneManager::update(double dt)
 	{
 		int nrOfPlayers = 8;
 		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
+		
+		// Create and place the deposit stations
+		for (size_t i = 0; i < nrOfPlayers; i++)
+			m_scene.addGameObject(std::make_shared<DepositStation>(m_scene.m_mc.getPlayerSpawnPositions().at(i)));
+
+		m_scene.m_player.setPosition(m_scene.m_mc.getPlayerSpawnPositions().at(Client::getInstance()->getId() % nrOfPlayers));
+		MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
+		
 		if (m_scene.m_EnableTerrainCollision)
 			m_scene.m_mc.runAllMarchingCubes(*physics);
 		else
