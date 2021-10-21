@@ -8,7 +8,7 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 {
 	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
-	setActorName("An EnemyPlayer");
+	setActorName("EnemyPlayer");
 
 	m_modelName = "Player.fbx";
 	m_serverId = id;
@@ -27,7 +27,7 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 {
 	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
-	setActorName("An EnemyPlayer");
+	setActorName("EnemyPlayer");
 
 	m_modelName = "Player.fbx";
 	m_color = float3(1.f, 1.f, 1.f);

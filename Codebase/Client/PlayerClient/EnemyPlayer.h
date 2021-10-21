@@ -27,7 +27,6 @@ public:
 	~EnemyPlayer();
 
 	void setServerId(int id );
-	void setActorName();
 	void setData(int id, float3 pos, float3 rot, float3 dir, float3 color);
 
 	void setDig(bool state);

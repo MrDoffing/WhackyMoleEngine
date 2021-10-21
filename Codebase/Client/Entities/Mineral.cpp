@@ -5,7 +5,7 @@
 #include "MineralShard.h"
 #include "Scene.h"
 
-Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>())
+Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
 {
 	m_health = 30;
 	m_modelName = "Mineral1.fbx";
@@ -90,7 +90,7 @@ void Mineral::spawnShard()
 	Scene* scene = SceneItem::getScene();
 	std::shared_ptr<MineralShard> temp = scene->createGameObject<MineralShard>();
 	temp->setPosition(this->getPosition()+float3(0.f, 0.5f, 0.f));
-	temp->setScale(0.05f);
+	temp->setScale(float3(0.05f));
 	temp->initActor();
 }
 
