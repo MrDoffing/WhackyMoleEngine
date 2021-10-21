@@ -95,14 +95,18 @@ float3 PhysicsObject::getActorRotation() const
 void PhysicsObject::setActorPosition(float3 position)
 {
 	physx::PxVec3 pxPos(position.x, position.y, position.z);
-	m_actor->setGlobalPose(physx::PxTransform(pxPos));
+	physx::PxTransform transform = m_actor->getGlobalPose();
+	transform.p = pxPos;
+	m_actor->setGlobalPose(transform);
 }
 
 void PhysicsObject::setActorRotation(float3 rotation)
 {
 	float4 quat = ToQuaternion(rotation);
 	physx::PxQuat pxQuat(quat.x, quat.y, quat.z, quat.w);
-	m_actor->setGlobalPose(physx::PxTransform(pxQuat));
+	physx::PxTransform transform = m_actor->getGlobalPose();
+	transform.q = pxQuat;
+	m_actor->setGlobalPose(physx::PxTransform(transform));
 }
 
 void PhysicsObject::setActorScale(float scale)

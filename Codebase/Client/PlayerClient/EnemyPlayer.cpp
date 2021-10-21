@@ -52,7 +52,6 @@ void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 col
 	m_id = id;
 	this->setPosition(pos);
 	this->setRotation(rot);
-
 }
 
 void EnemyPlayer::setDig(bool state)
@@ -78,6 +77,11 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_grapplingHook.draw();
 }
 
+void EnemyPlayer::printActerPos()
+{
+	std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
+}
+
 void EnemyPlayer::initialize(Scene* sc)
 {
 	m_grapplingHook.link(sc);
@@ -85,6 +89,9 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
+
+	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
+
 	if (m_hit)
 	{
 		m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now
@@ -114,6 +121,8 @@ void EnemyPlayer::update(double dt)
 		m_grapplingHook.activate();
 	}
 	m_grapplingHook.update(dt);
+
+	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

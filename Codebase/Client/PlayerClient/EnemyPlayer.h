@@ -32,6 +32,7 @@ public:
 	void setDig(bool state);
 	void setGrapple(bool state);
 
+	void printActerPos();
 	void initialize(Scene* sc);
 
 	void update(double dt) override;
