@@ -125,9 +125,9 @@ private:
 	std::vector<ReadySet> m_readySet;
 
 	float3 m_playerColor;
-	float m_playerHealth = -1.0f;
-	int m_playerScore = -1;
-	float m_gameTimeRemaining = -1;
+	float m_playerHealth = 100.0f;
+	int m_playerScore = 0;
+	float m_gameTimeRemaining = 0;
 
 public:
 	//Public stuff
