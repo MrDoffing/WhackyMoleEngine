@@ -2,17 +2,18 @@
 #include "SSAO.h"
 #include "Graphics.h"
 
-void SSAO::createKernels(float3 outKernels[])
+void SSAO::createKernels(float4 outKernels[])
 {
-	float3 kernel;
-	for (size_t i = 0; i < m_nrKernels; i++)
+	float4 kernel;
+	for (size_t i = 0; i < m_bufferData.nrKernels; i++)
 	{
 		kernel.x = RandomFloat(-1, 1);
 		kernel.y = RandomFloat(-1, 1);
 		kernel.z = RandomFloat(0, 1);
+		kernel.w = 0;
 		kernel.Normalize();
 
-		float scale = float(i) / float(m_nrKernels);
+		float scale = float(i) / float(m_bufferData.nrKernels);
 		scale = Lerp(0.1f, 1.f, scale * scale);
 		kernel *= scale;
 
@@ -21,26 +22,24 @@ void SSAO::createKernels(float3 outKernels[])
 }
 
 void SSAO::init()
-{
-	m_nrKernels = 16;
-	m_radius = 0.5f;
+{	
 	createConstantBuffer();
 	createRandomTexture();
 }
 
 void SSAO::createConstantBuffer()
 {
-	SSAOBuffer buffData;
-	createKernels(buffData.kernels);
+	m_bufferData.nrKernels = 16;
+	m_bufferData.radius = 0.2f;
+
+	createKernels(m_bufferData.kernels);
 	int screenSizeX = Graphics::getInstance()->getScreenSize().x;
 	int screenSizeY = Graphics::getInstance()->getScreenSize().y;
-	buffData.noiseScale = float2(screenSizeX / float(4), screenSizeY / float(4));
+	m_bufferData.noiseScale = float2(screenSizeX / float(4), screenSizeY / float(4));
 
-	buffData.nrKernels = m_nrKernels;
-	buffData.radius = m_radius;
 
 	m_cbuffer.init();
-	m_cbuffer.set(buffData);
+	m_cbuffer.set(m_bufferData);
 	m_cbuffer.updateBuffer();
 }
 
@@ -74,6 +73,31 @@ void SSAO::createRandomTexture()
 void SSAO::bind(int slot)
 {
 	m_cbuffer.bindPS(slot);
+}
+
+void SSAO::updateBuffers()
+{
+	bool changed = false;
+	
+	if (ImGui::Begin("SSAO settings")) 
+	{
+		ImGui::SetNextItemWidth(150);
+		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 4, "%.01f"))
+		{
+			changed = true;
+		}
+		ImGui::SetNextItemWidth(150);
+		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"));
+		{
+			changed = true;
+		}
+	}
+
+	if (changed)
+	{
+		m_cbuffer.set(m_bufferData);
+		m_cbuffer.updateBuffer();
+	}
 }
 
 ID3D11ShaderResourceView* SSAO::getTexture()

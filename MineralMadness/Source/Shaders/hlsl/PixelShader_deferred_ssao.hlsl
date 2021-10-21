@@ -24,11 +24,11 @@ cbuffer camMatrixBuffer : register(b2)
 
 cbuffer SSAOBuffer : register(b3)
 {
-    float3 cb_kernels[16];
+    float4 cb_kernels[16];
     float2 cb_noiseScale;
     float cb_nrKernels;
     float cb_radius;
-}
+};
 
 Texture2D tex_maps[6] : register(t0);
 Texture2D tex_ssao_random : register(t6);
@@ -41,48 +41,61 @@ float linearizeDepth(float2 uv)
     float z = tex_maps[5].Sample(smp, uv).x;
     return (2.0 * n) / (f + n - z * (f - n));
 }
+float linearizeDepth(float depth)
+{
+    float n = cb_nearPlane; // camera z near
+    float f = cb_farPlane; // camera z far    
+    return (2.0 * n) / (f + n - depth * (f - n));
+}
 
 float4 main(v2p ip) : SV_TARGET
 {
+    if (cb_radius == 0)
+        return float4(1, 1, 1, 1);
+    
     float2 uv = ip.uv;
+    float3 normal = tex_maps[1].Sample(smp, ip.uv).xyz;
+    normal = mul(float4(normal, 0.f), cb_viewProjMatrix).xyz;
     
-    float3 normal = tex_maps[1].Sample(smp, uv * 10).xyz;
-    normal = mul(float4(normal, 0.f), cb_viewMatrix).xyz;
-    
-    float3 origin = tex_maps[3].Sample(smp, uv).xyz; // worldPosition
+    float3 origin = tex_maps[3].Sample(smp, ip.uv).xyz; // worldPosition    //TODO: byt till view
     origin = mul(float4(origin, 1.f), cb_viewMatrix).xyz;
-    
+
     // create change of basis matrix to transform the kernel's hemisphere. (Might be wrong order, tutorial is propably in gl
-    float3 rvec = tex_ssao_random.Sample(smp, uv * cb_noiseScale).xyz * 2.f - 1.f;
+    float3 rvec = tex_ssao_random.Sample(smp, ip.uv * cb_noiseScale).xyz;
     float3 tangent = normalize(rvec - normal * dot(rvec, normal));
     float3 bitangent = cross(normal, tangent);
         
     float3x3 tbn = float3x3(tangent, bitangent, normal);
-    
     float occlusion = 0.f;
+    float3 sample;
+    float4 offset;
+    
+    float rangeCheck;
     for (int i = 0; i < cb_nrKernels; ++i)
     {
-        //get sample position
-        float3 sample = mul(cb_kernels[i], tbn);
+        // get sample
+        sample = mul(cb_kernels[i].xyz, tbn);
         sample = sample * cb_radius + origin;
         
         // project sample position to screen coord
-        float4 offset = float4(sample, 1.f);
+        offset = float4(sample, 1.f);
         offset = mul(offset, cb_projMatrix);
         offset.xy /= offset.w;
-        offset.xy = offset.xy * 0.5f + 0.5f;
+        float2 changedUV = float2(offset.x * 0.5f + 0.5f, 0.5f - (offset.y * 0.5f));
         
-        // get sample depth
-        float sampleDepth = linearizeDepth(offset.xy);
-        
-        // range check & accumulate:
-        float rangeCheck = abs(origin.z - sampleDepth) < cb_radius ? 1.f : 0.5f;
-        occlusion += (sampleDepth <= sample.z ? 1.f : 0.f) * rangeCheck;
-        
+        // get supposed sample's view pos so radius works in the range check
+        float3 supposedSamplePos = tex_maps[3].Sample(smp, changedUV).xyz; // worldPosition
+        supposedSamplePos = mul(float4(supposedSamplePos, 1.f), cb_viewMatrix).xyz;
 
+        // range check & accumulate:
+        rangeCheck = abs(origin.z - supposedSamplePos.z) < cb_radius ? 1.f : 0.f;
+        occlusion += (supposedSamplePos.z <= sample.z ? 1.f : 0.f);
     }
-        // normalize and invert occlusion
+    // normalize and invert occlusion
     occlusion = 1.f - (occlusion / cb_nrKernels);
-    occlusion = linearizeDepth(uv);
+    
+    //float o = linearizeDepth(uv);
+    //return float4(o,o,o, 1);
+    
     return float4(occlusion, occlusion, occlusion, 1.f);
 }

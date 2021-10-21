@@ -1301,6 +1301,11 @@ void Graphics::drawDeferredStepTwo()
 	m_cbuffer_screenSize.bindPS(0);
 	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_ambient.bindPS(2); // ambient
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
 	// Draw
 	m_deviceContext->Draw(6, 0);
 
@@ -1367,14 +1372,16 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
+	m_ssao.updateBuffers(); // upate ssao settings with imgui
 	m_ssao.bind(3);
+	
 	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf()); 
 	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf()); 
 
 	getActiveCamera().getConstantBuffer_CameraMatrices();
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
 	m_deviceContext->PSSetSamplers(0, 1, samplers);
 
 	// Draw
