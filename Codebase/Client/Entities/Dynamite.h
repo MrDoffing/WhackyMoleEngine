@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "AudioController.h"
 
 struct Explosion
 {
@@ -28,6 +29,10 @@ private:
 
 	float m_blastRadius;
 	float m_blastForce;
+
+	//Audio stuff
+	SoundID m_explosionSoundID;
+	SoundID m_fuseSoundID;
 
 	//Network ID of client throwing the bomb
 	int m_owner = 0;

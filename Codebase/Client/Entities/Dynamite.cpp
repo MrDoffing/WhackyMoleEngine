@@ -68,6 +68,8 @@ void Dynamite::explode()
 			dynamite->addForce(explosionDir * m_blastForce);
 		}
 	}
+	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
+	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistance, 1.0f, 20.f);
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
@@ -90,6 +92,8 @@ void Dynamite::update(double dt)
 	}
 	if (m_ignited)
 	{
+		float bombDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), getPosition());
+		AudioController::getInstance()->scaleVolumeByDistance(m_fuseSoundID, bombDistance, 1.0f, 5.f);
 		m_detonationCountDown -= dt;
 
 		if (m_flashingWarningColor)
@@ -164,6 +168,7 @@ void Dynamite::igniteFuse(double detonationTime)
 	m_detonationTime = detonationTime;
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
+	m_fuseSoundID = AudioController::getInstance()->play("fuse_cut");
 }
 
 bool Dynamite::haveExploded(Explosion& explosion)
