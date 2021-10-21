@@ -562,20 +562,21 @@ void PlayerClient::onPickaxeSwing()
 						{
 							physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
 
-							//If actor has server Id. 
 							if (dynamicActor->userData != nullptr)
 							{
-								int id = (int)(INT64)dynamicActor->userData;
+								EnemyPlayer* tempEnemy= (EnemyPlayer*)dynamicActor->userData;
+								int id = tempEnemy->getServerId();
 								//ErrorLogger::log("Id: " + std::to_string(id));
 								Client::getInstance()->dealDamageToPlayer(id, 15);
+								tempEnemy->setHit(true);
 
-								for (int j = 0; j < scene->m_enemyDummies.size(); j++)
+								/*for (int j = 0; j < scene->m_enemyDummies.size(); j++)
 								{
 									if (id == scene->m_enemyDummies.at(j).getServerId())
 									{
 										scene->m_enemyDummies.at(j).setHit(true);
 									}
-								}
+								}*/
 							}
 						}
 					}
