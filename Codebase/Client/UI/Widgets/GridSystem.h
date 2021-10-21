@@ -4,8 +4,7 @@
 //Has to always be one more than GRID_X and GRID_Y enums
 #define BLOCK_AMOUNT 21
 
-// For positioning of objects depending on screen size category,
-// May or may not be needed depending on how scaling will look.
+// For positioning and scaling of objects depending on screen size category, may or may not be needed.
 enum class SCREEN_CATEGORY
 {
 	SMALL,		// screen.x <= 720px
@@ -14,6 +13,7 @@ enum class SCREEN_CATEGORY
 };
 
 
+// How a widget should behave when the screen size changes.
 enum class GRID_MODE
 {
 	RELATIVE_GRID,		// widget will scale with the screen.
@@ -21,6 +21,7 @@ enum class GRID_MODE
 	ABSOLUTE_GRID		// widget has a locked position in pixels, and does not consider the screen size.
 };
 
+// Where the widget is positioned on the screen, this tells us how it should scale when increasing UI size.
 enum class GRID_POSITION_TYPE
 {
 	TOP_LEFT,
@@ -28,6 +29,8 @@ enum class GRID_POSITION_TYPE
 	BOTTOM_LEFT,
 	BOTTOM_RIGHT,
 	CENTER,
+	TOP,
+	BOTTOM,
 	NONE
 };
 
@@ -54,6 +57,29 @@ enum class GRID_Y
 	YNONE
 };
 
+// So to position anything in the gridsystem it is mainly important what constructor is used,
+// As each constructor is designed for different grid positions. For example, if you want something to be placed on the top-left use the top-left constructor.
+// If you where to use any other constructor the widget would then have unexpected behavoir when changing screen size and scaling UI.
+
+// When it comes to picking what GRID_X and GRID_Y coordinate they will always start at the same corner as the position type 
+// (top-left means 0.0 is in top-left, top-right means 0.0 is in top-right, and so on)
+// 
+// The only exceptions to this is top, center and bottom where the coordinate system starts in top left of each square pictured bellow.
+
+// 	_____________________________________________________________________
+//	|				|				TOP					|				|
+//	|				|___________________________________|				|	
+//	|	TOP-LEFT	|									|	TOP-RIGHT	|
+//	|				|									|				|
+//	|				|									|				|
+//	|_______________|				CENTER				|_______________|
+//	|				|									|				|
+//	|				|									|				|
+//	|				|									|				|
+//	|	BOTTOM LEFT	|___________________________________| BOTTOM-RIGHT	|
+//	|				|				BOTTOM				|				|
+//	|_______________|___________________________________|_______________|
+
 struct RelativePosition 
 {
 	GRID_X m_left;
@@ -73,8 +99,6 @@ struct AbsolutePosition
 };
 
 // This is the grid position class, it purpose is to handle all the differeant variations which exsist when it comes to positioning of UI.
-// Currently it can handle relative and absolute coordinates, including a combination of both in case you want to place objects at specisic corners of the screen.
-// For now the gridsystem is locked at 20x20 but this will be improved at a later stage.
 class GridPosition : EventListener
 {
 private:
