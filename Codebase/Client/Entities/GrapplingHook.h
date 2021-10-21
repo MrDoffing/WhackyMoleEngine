@@ -42,6 +42,7 @@ private:
 
 	//Sound
 	SoundID m_hookHitSoundID;
+	SoundID m_reelInSoundID;
 
 private:
 	void _draw(const float4x4& matrix);
