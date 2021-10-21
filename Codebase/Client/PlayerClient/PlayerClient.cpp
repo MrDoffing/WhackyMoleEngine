@@ -210,13 +210,18 @@ void PlayerClient::update(double dt)
 	// Grappling Hook
 	m_grapplingHook.setPosition(getPosition());
 	m_grapplingHook.setRotation(getRotation());
-	if (Controls::getInstance()->controlDown(Controls::GRAPPLE))
+	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE))
+	{
 		m_grapplingHook.activate(); // use grappling hook
+	}
 	m_grapplingHook.update(dt);
 
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
+
+	//Update network
+	Client::getInstance()->setGrapple(m_grapplingHook.getActivated());
 }
 
 

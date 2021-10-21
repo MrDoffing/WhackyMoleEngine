@@ -203,6 +203,11 @@ void GrapplingHook::usePullForce(bool state)
 	m_applyForce = state;
 }
 
+bool GrapplingHook::getActivated()
+{
+	return m_hookState!= HookState::Hook_Inactive;
+}
+
 GrapplingHook::GrapplingHook()
 {
 	m_hook.load("grapplingHook.fbx");
