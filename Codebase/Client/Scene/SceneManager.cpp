@@ -336,8 +336,6 @@ void SceneManager::update(double dt)
 	physics->updatePvdInterface();
 	Profiler::stop();
 
-	m_scene.m_player.update(dt);
-
 	if (networkClient->getMyHealth() <= 0)
 		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
 
