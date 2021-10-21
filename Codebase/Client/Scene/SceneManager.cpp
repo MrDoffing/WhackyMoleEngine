@@ -3,7 +3,6 @@
 #include "Graphics.h"
 #include "Profiler.h"
 #include "Controls.h"
-
 #include "Client.h"
 #include "MineralPlacer.h"
 
@@ -56,7 +55,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->setColor(Client::getInstance()->GetMyColor());
+			m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
 			m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 			//m_scene.m_testDynamite.setPosition(dynamitePos);
 		}
@@ -76,7 +75,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
 			dynamite->setPosition(dynamitePos);
-			dynamite->setColor(Client::getInstance()->GetMyColor());
+			dynamite->setColor(Client::getInstance()->getMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
 			dynamite->activatePhysics();
 			dynamite->addForce(forwardVec * 0.2f);
@@ -150,7 +149,9 @@ void SceneManager::updateEnemies(double dt)
 
 				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color); //This feels stupid
+				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
+				m_scene.m_enemyDummies.at(j).setDig(enemies->at(i).digging);
+				m_scene.m_enemyDummies.at(j).setGrapple(enemies->at(i).grappling);
 				m_scene.m_enemyDummies.at(j).update(dt);
 			}
 		}
@@ -158,8 +159,10 @@ void SceneManager::updateEnemies(double dt)
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
-			newEnemy.initActor();
 			m_scene.m_enemyDummies.push_back(newEnemy);
+			m_scene.m_enemyDummies.back().initActor();
+			m_scene.m_enemyDummies.back().link(&m_scene);
+			m_scene.m_enemyDummies.back().initialize(&m_scene);
 		}
 	}
 
@@ -305,11 +308,11 @@ void SceneManager::update(double dt)
 	physics->updatePvdInterface();
 	Profiler::stop();
 
-	if (!m_scene.m_player.isAlive()) {
-		// Currently player respawns at a random cave position
-		float3 randomPosition = m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos;
-		m_scene.m_player.respawn(randomPosition);
+	if (Client::getInstance()->getMyHealth() <= 0) 
+	{
+		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
 	}
+	
 
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))
@@ -324,7 +327,10 @@ void SceneManager::update(double dt)
 		pickaxeDestruction.pos += camera.getUp() * 0.15f;
 		pickaxeDestruction.radius = 0.4f;
 		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		
+		//Send dig event to server
 		Client::getInstance()->addExplosion(pickaxeDestruction);
+		Client::getInstance()->setDig(true);
 
 		if (hitInfo.hasAnyHits())// If anything was hit
 		{

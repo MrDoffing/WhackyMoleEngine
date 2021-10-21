@@ -34,9 +34,18 @@ sf::Packet Player::recieveMessage()
 	return packet;
 }
 
-void Player::takeDamage(int dmg)
+void Player::takeDamage(float dmg)
 {
 	m_health -= dmg;
+
+	if (m_health < 0)
+	{
+		m_health = 0;
+	}
+	else if (m_health > m_maxHealth)
+	{
+		m_health = m_maxHealth;
+	}
 }
 
 void Player::addScore(int score)
@@ -154,6 +163,16 @@ void Player::setPing(double ping)
 	m_ping = ping;
 }
 
+void Player::setDig(bool state)
+{
+	m_digging = state;
+}
+
+void Player::setGrapple(bool state)
+{
+	m_grappling = state;
+}
+
 void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime)
 {
 	if (!m_waitingForPingResponse)
@@ -174,7 +193,17 @@ double Player::getPing() const
 	return m_ping;
 }
 
-int Player::getHealth() const
+bool Player::getDig() const
+{
+	return m_digging;
+}
+
+bool Player::getGrapple() const
+{
+	return m_grappling;
+}
+
+float Player::getHealth() const
 {
 	return m_health;
 }

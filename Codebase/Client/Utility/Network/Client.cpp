@@ -59,8 +59,7 @@ Client* Client::getInstance()
 
 void Client::handlePackages()
 {
-	size_t nrOfPackets = m_receivedPackets.size(); //Number of packets received since last update
-	for (size_t foo = 0; foo < nrOfPackets; foo++)
+	while (m_receivedPackets.size() > 0)
 	{
 		sf::Packet incomingPacket = m_receivedPackets.front();
 
@@ -81,6 +80,7 @@ void Client::handlePackages()
 				ExplosionData explosion;
 				explosion.pos = ss.explosionData.at(i).pos;
 				explosion.radius = ss.explosionData.at(i).radius;
+				explosion.explosionId = ss.explosionData.at(i).explosionId;
 
 				m_explosions.push_back(explosion);
 
@@ -277,8 +277,14 @@ void Client::receiveUdpMessage()
 						tempString.append(" (");
 						tempString.append(std::to_string(playerData.at(i).pingTime));
 						tempString.append("ms)");
-						tempString.append(", HP: ");
-						tempString.append(std::to_string(playerData.at(i).health));
+						if (playerData.at(i).health > 0)
+						{
+							tempString.append(", HP: ");
+							tempString.append(std::to_string(playerData.at(i).health));
+						}
+						else
+							tempString.append(", DEAD! ");
+						
 						tempString.append(", Score: ");
 						tempString.append(std::to_string(playerData.at(i).score));
 						m_playersInfoString.push_back(tempString);
@@ -301,6 +307,8 @@ void Client::receiveUdpMessage()
 									m_enemies.at(j).dir = playerData.at(i).directions;
 									m_enemies.at(j).rot = playerData.at(i).rotation;
 									m_enemies.at(j).color = playerData.at(i).color;
+									m_enemies.at(j).digging = playerData.at(i).dig;
+									m_enemies.at(j).grappling = playerData.at(i).grapple;
 									exists = true;
 									break;
 								}
@@ -316,6 +324,8 @@ void Client::receiveUdpMessage()
 								e.rot = playerData.at(i).rotation;
 								e.dir = playerData.at(i).directions;
 								e.color = playerData.at(i).color;
+								e.digging = playerData.at(i).dig;
+								e.grappling = playerData.at(i).grapple;
 								m_enemies.push_back(e);
 							}
 						}
@@ -555,7 +565,7 @@ void Client::setNetworkActive(bool b)
 	m_networkActive = b;
 }
 
-void Client::dealDamageToPlayer(int id, int dmg)
+void Client::dealDamageToPlayer(int id, float dmg)
 {
 	if (m_connected)
 	{
@@ -582,6 +592,8 @@ void Client::clearCSM()
 	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
 	m_csm.scoreChange = 0;
+	m_csm.dig = false;
+	m_csm.grapple = false;
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -781,10 +793,6 @@ void Client::tick()
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
-
-
-
-				
 			}
 		}
 	}
@@ -840,22 +848,28 @@ std::vector<BombMovement>* Client::getBombPositions()
 	return &m_bombs;
 }
 
-int Client::GetMyHealth() const
+float Client::getMyHealth() const
 {
 	return m_playerHealth;
 }
 
-int Client::GetMyScore() const
+void Client::addHealth(float health)
+{
+	dealDamageToPlayer(m_clientId, -health);
+	//m_playerHealth = health;
+}
+
+int Client::getMyScore() const
 {
 	return m_playerScore;
 }
 
-float3 Client::GetMyColor() const
+float3 Client::getMyColor() const
 {
 	return m_playerColor;
 }
 
-float Client::GetGameTimeRemaining() const
+float Client::getGameTimeRemaining() const
 {
 	return m_gameTimeRemaining;
 }
@@ -888,6 +902,16 @@ void Client::setGameOver(bool gameOver)
 std::vector<ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
+}
+
+void Client::setDig(bool state)
+{
+	m_csm.dig = state;
+}
+
+void Client::setGrapple(bool state)
+{
+	m_csm.grapple = state;
 }
 
 int Client::getId() const

@@ -18,6 +18,9 @@ private:
 
 	bool m_renderNearDeposit;
 	std::unique_ptr<Text> m_nearDeposit;
+	bool m_playerDead;
+	float m_respawnCooldown;
+	std::unique_ptr<Text> m_dead;
 
 	void onEvent(const Event* e) override;
 public:

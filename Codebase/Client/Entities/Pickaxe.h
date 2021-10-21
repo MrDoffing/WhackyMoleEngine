@@ -23,6 +23,8 @@ private:
 	meleeWeaponSettings m_pickaxeSettings;
 	hitAnimation m_animationParameters;
 	
+	bool m_enemy = false;
+
 	void _draw(const float4x4& matrix) override;
 public:
 	Pickaxe();
@@ -43,5 +45,8 @@ public:
 	float getRadius();
 	float getOffset();
 	float getRange();
+
+	//Mark that the pickaxe belongs to an enemy
+	void setEnemy();
 
 };

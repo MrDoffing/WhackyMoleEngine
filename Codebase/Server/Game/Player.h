@@ -18,8 +18,9 @@ private:
 	std::shared_ptr<sf::TcpSocket> m_socket;
 	int m_clientId;
 	bool m_ready; //Used for ready check in lobby before game start.
-	bool m_loaded; //Used to know if this player has loaded the map before game start
-	int m_health = 100;
+	bool m_loaded = false; //Used to know if this player has loaded the map before game start
+	float m_maxHealth = 100.0f;
+	float m_health = 100.0f;
 	int m_score = 0;
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
@@ -35,6 +36,9 @@ private:
 	float3 m_dir;
 	float3 m_rot;
 
+	bool m_digging = false;
+	bool m_grappling = false;
+
 	float3 m_color = float3(1, 0, 0);
 public:
 	//Constructor
@@ -46,7 +50,7 @@ public:
 	//Networking
 	sf::Packet recieveMessage();
 
-	void takeDamage(int dmg);
+	void takeDamage(float dmg);
 	void addScore(int score);
 
 	void clear();
@@ -61,6 +65,8 @@ public:
 	void setRot(float3 rot);
 	void setColor(std::string color);
 	void setPing(double ping);
+	void setDig(bool state);
+	void setGrapple(bool state);
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
 	void setIpAndPort(sf::IpAddress ip, unsigned short port);
 
@@ -75,8 +81,10 @@ public:
 	float3 getDir() const;
 	float3 getColor() const;
 	double getPing() const;
+	bool getDig() const;
+	bool getGrapple() const;
 
-	int getHealth() const;
+	float getHealth() const;
 	int getScore() const;
 
 	sf::IpAddress getIp() const;
