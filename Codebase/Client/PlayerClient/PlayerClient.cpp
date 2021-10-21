@@ -551,32 +551,39 @@ void PlayerClient::onPickaxeSwing()
 
 			for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
 			{
-				if (hitInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
+				//if (hitInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
+				//{
+				//	std::string stringId = hitInfo.getTouch(i).actor->getName();
+				//	if(stringId.compare("EnemyPlayer") == 0)
+				//	{
+				 auto* actor = hitInfo.getTouch(i).actor;
+				if (actor != nullptr)
 				{
-					std::string stringId = hitInfo.getTouch(i).actor->getName();
-					if(stringId.compare("EnemyPlayer") == 0)
+					void* data = actor->userData;
+					//std::string name = actor->getName();
+					if (data != nullptr) //Get Name of actor for printing 
 					{
-						//Get the player id, set in userData in actor, also cast to dynamic actor
-						physx::PxRigidActor* actor = hitInfo.getTouch(i).actor;
-						if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
+						GameObject* temp = (GameObject*)data;
+						if (temp != nullptr)
 						{
-							physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
-
-							if (dynamicActor->userData != nullptr)
+							if (temp->getClassID() != -1)
 							{
-								EnemyPlayer* tempEnemy= (EnemyPlayer*)dynamicActor->userData;
-								int id = tempEnemy->getServerId();
-								//ErrorLogger::log("Id: " + std::to_string(id));
-								Client::getInstance()->dealDamageToPlayer(id, 15);
-								tempEnemy->setHit(true);
-
-								/*for (int j = 0; j < scene->m_enemyDummies.size(); j++)
+								if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 								{
-									if (id == scene->m_enemyDummies.at(j).getServerId())
+									EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
+									int id = tempEnemy->getServerId();
+									//ErrorLogger::log("Id: " + std::to_string(id));
+									Client::getInstance()->dealDamageToPlayer(id, 15);
+									tempEnemy->setHit(true);
+
+									/*for (int j = 0; j < scene->m_enemyDummies.size(); j++)
 									{
-										scene->m_enemyDummies.at(j).setHit(true);
-									}
-								}*/
+										if (id == scene->m_enemyDummies.at(j).getServerId())
+										{
+											scene->m_enemyDummies.at(j).setHit(true);
+										}
+									}*/
+								}
 							}
 						}
 					}
