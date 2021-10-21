@@ -52,6 +52,7 @@ private:
 	bool m_inMatch = false;
 	bool m_matchStarted = false;
 	bool m_countDownStarted = false;
+	bool m_bruteForceNetwork = false;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
@@ -196,6 +197,7 @@ public:
 	bool getCountDownStarted() const;
 	bool getGameOver() const;
 	bool getMatchStarted() const;
+	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
 
 	void setDig(bool state);

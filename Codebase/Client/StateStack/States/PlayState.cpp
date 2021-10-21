@@ -87,7 +87,7 @@ void PlayState::update(double dt)
 	if (m_testButton->checkMouseClick())
 		pop_one(false);
 
-	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
+	if ((Client::getInstance()->getBruteForceNetwork() || Client::getInstance()->getMatchStarted()) || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
 	{
 		m_sceneManager.update(dt);
 
