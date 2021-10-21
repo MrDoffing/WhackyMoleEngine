@@ -120,8 +120,8 @@ private:
 
 	void createGridSystem();
 
-	float calculateWidth(AbsolutePosition position);
-	float calculateHeight(AbsolutePosition position);
+	float calculateWidth();
+	float calculateHeight();
 	D2D1_RECT_F calculateRelativeGridSize();
 	D2D1_RECT_F calculatePositionGridSize();
 	D2D1_RECT_F calculateAbsoluteGridSize();
