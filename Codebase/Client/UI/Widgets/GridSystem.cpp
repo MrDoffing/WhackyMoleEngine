@@ -135,7 +135,7 @@ SCREEN_CATEGORY GridPosition::calculateScreenCategory() const
 	}
 }
 
-// widget will scale with the screen.
+// widget will scale with the screen. RELATIVE_GRID, ANY POSITION 
 GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 {
 	EventListener::attach<DelegateResolutionEvent>();
@@ -169,7 +169,7 @@ GridPosition::GridPosition(GRID_X left, GRID_X right, GRID_Y top, GRID_Y bottom)
 	this->createGridSystem();
 }
 
-// widget has a position that will readjust with the screen, but the widget size is in pixels.
+// widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, TOP_LEFT
 GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 {
 	EventListener::attach<DelegateResolutionEvent>();
@@ -203,6 +203,7 @@ GridPosition::GridPosition(GRID_X left, float right, GRID_Y top, float bottom)
 	this->createGridSystem();
 }
 
+// widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, TOP_RIGHT
 GridPosition::GridPosition(float left, GRID_X right, GRID_Y top, float bottom)
 {
 	EventListener::attach<DelegateResolutionEvent>();
@@ -236,6 +237,7 @@ GridPosition::GridPosition(float left, GRID_X right, GRID_Y top, float bottom)
 	this->createGridSystem();
 }
 
+// widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, BOTTOM_LEFT 
 GridPosition::GridPosition(GRID_X left, float right, float top, GRID_Y bottom)
 {
 	EventListener::attach<DelegateResolutionEvent>();
@@ -269,6 +271,7 @@ GridPosition::GridPosition(GRID_X left, float right, float top, GRID_Y bottom)
 	this->createGridSystem();
 }
 
+// widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, BOTTOM_RIGHT
 GridPosition::GridPosition(float left, GRID_X right, float top, GRID_Y bottom)
 {
 	EventListener::attach<DelegateResolutionEvent>();
@@ -302,7 +305,109 @@ GridPosition::GridPosition(float left, GRID_X right, float top, GRID_Y bottom)
 	this->createGridSystem();
 }
 
-// widget has a locked position in pixels, and does not consider the screen size.
+// widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, TOP
+GridPosition::GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float bottom)
+{
+	EventListener::attach<DelegateResolutionEvent>();
+
+	//Define everything related to the grid system
+	this->m_gridMode = GRID_MODE::POSITION_GRID;
+	this->m_gridBlockAmount = BLOCK_AMOUNT;
+	this->m_positionType = GRID_POSITION_TYPE::TOP;
+
+	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
+	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+	this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
+	this->m_screenSize = calculateScreenCategory();
+
+	// Save and set provided variables
+	this->m_relativePosition.m_left = xPosition;
+	this->m_relativePosition.m_right = xPosition;
+	this->m_relativePosition.m_top = yPosition;
+	this->m_relativePosition.m_bottom = yPosition;
+
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = 0.0f;
+	this->m_absolutePosition.m_bottom = bottom;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
+	this->m_originalSize = this->m_absolutePosition;
+
+	// Create grid system
+	this->createGridSystem();
+}
+
+// widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, CENTER
+GridPosition::GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float top, float bottom)
+{
+	EventListener::attach<DelegateResolutionEvent>();
+
+	//Define everything related to the grid system
+	this->m_gridMode = GRID_MODE::POSITION_GRID;
+	this->m_gridBlockAmount = BLOCK_AMOUNT;
+	this->m_positionType = GRID_POSITION_TYPE::CENTER;
+
+	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
+	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+	this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
+	this->m_screenSize = calculateScreenCategory();
+
+	// Save and set provided variables
+	this->m_relativePosition.m_left = xPosition;
+	this->m_relativePosition.m_right = xPosition;
+	this->m_relativePosition.m_top = yPosition;
+	this->m_relativePosition.m_bottom = yPosition;
+
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = top;
+	this->m_absolutePosition.m_bottom = bottom;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
+	this->m_originalSize = this->m_absolutePosition;
+
+	// Create grid system
+	this->createGridSystem();
+}
+
+// widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, BOTTOM
+GridPosition::GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float top)
+{
+	EventListener::attach<DelegateResolutionEvent>();
+
+	//Define everything related to the grid system
+	this->m_gridMode = GRID_MODE::POSITION_GRID;
+	this->m_gridBlockAmount = BLOCK_AMOUNT;
+	this->m_positionType = GRID_POSITION_TYPE::BOTTOM;
+
+	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
+	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
+	this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
+	this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
+	this->m_screenSize = calculateScreenCategory();
+
+	// Save and set provided variables
+	this->m_relativePosition.m_left = xPosition;
+	this->m_relativePosition.m_right = xPosition;
+	this->m_relativePosition.m_top = yPosition;
+	this->m_relativePosition.m_bottom = yPosition;
+
+	this->m_absolutePosition.m_left = left;
+	this->m_absolutePosition.m_right = right;
+	this->m_absolutePosition.m_top = top;
+	this->m_absolutePosition.m_bottom = 0.0f;
+	this->m_absolutePosition.m_width = calculateWidth(this->m_absolutePosition);
+	this->m_absolutePosition.m_height = calculateHeight(this->m_absolutePosition);
+	this->m_originalSize = this->m_absolutePosition;
+
+	// Create grid system
+	this->createGridSystem();
+}
+
+// widget has a locked position in pixels, and does not consider the screen size. ABSOLUTE_GRID, NONE
 GridPosition::GridPosition(float left, float right, float top, float bottom)
 {
 	EventListener::attach<DelegateResolutionEvent>();

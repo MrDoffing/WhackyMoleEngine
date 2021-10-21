@@ -134,6 +134,9 @@ public:
 	GridPosition(float left, GRID_X right, GRID_Y top, float bottom);																		//POSITION_GRID, TOP_RIGHT
 	GridPosition(GRID_X left, float right, float top, GRID_Y bottom);																		//POSITION_GRID, BOTTOM_LEFT
 	GridPosition(float left, GRID_X right, float top, GRID_Y bottom);																		//POSITION_GRID, BOTTOM_RIGHT
+	GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float bottom);												//POSITION_GRID, TOP
+	GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float top, float bottom);										//POSITION_GRID, CENTER
+	GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float top);													//POSITION_GRID, BOTTOM
 	GridPosition(float left, float right, float top, float bottom);																			//ABSOLUTE_GRID, NONE
 	virtual ~GridPosition() = default;
 
