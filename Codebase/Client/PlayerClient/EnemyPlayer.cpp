@@ -6,7 +6,9 @@
 
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	physicsActive(false);
+	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	setMass(10.0f);
+	setActorName("An EnemyPlayer");
 
 	m_modelName = "Player.fbx";
 	m_id = id;
@@ -23,7 +25,9 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	physicsActive(false);
+	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	setMass(10.0f);
+	setActorName("An EnemyPlayer");
 
 	m_modelName = "Player.fbx";
 	m_color = float3(1.f, 1.f, 1.f);
@@ -36,18 +40,11 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 
 EnemyPlayer::~EnemyPlayer()
 {
-	//m_actor->release();
 }
 
 void EnemyPlayer::setId(int id)
 {
 	m_id = id;
-}
-
-void EnemyPlayer::setActorName()
-{
-
-	m_actor->setName("An EnemyPlayer");
 }
 
 void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 color)
@@ -81,26 +78,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_grapplingHook.draw();
 }
 
-void EnemyPlayer::initActor()
-{
-	Physics* physics = Physics::get();
-	physx::PxPhysics* physicsBase = physics->getPhysicsBase();
-
-	float3 position = this->getPosition();
-	physx::PxVec3 pos(position.x, position.y, position.z);
-
-	m_actor = physicsBase->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxShape* sphereCollisionMesh = physics->createCapsule(0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
-
-	m_actor->attachShape(*sphereCollisionMesh);
-	sphereCollisionMesh->release();
-
-	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
-	setActorName();
-	m_actor->userData = (void* POINTER_32)m_id;
-	physics->addActor(m_actor);
-}
-
 void EnemyPlayer::initialize(Scene* sc)
 {
 	m_grapplingHook.link(sc);
@@ -109,10 +86,8 @@ void EnemyPlayer::initialize(Scene* sc)
 void EnemyPlayer::update(double dt)
 {
 	//PxActor follow the dummy
-	float3 pos = this->getPosition();
-	float4 quat = ToQuaternion(this->getRotation());
-	physx::PxTransform transform(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(quat.x, quat.y, quat.z, quat.w));
-	m_actor->setGlobalPose(transform);
+	setActorPosition(getPosition());
+	setActorRotation(getRotation());
 
 	if (m_hit)
 	{

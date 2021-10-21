@@ -161,7 +161,6 @@ void SceneManager::updateEnemies(double dt)
 		{
 			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
 			m_scene.m_enemyDummies.push_back(newEnemy);
-			m_scene.m_enemyDummies.back().initActor();
 			m_scene.m_enemyDummies.back().link(&m_scene);
 			m_scene.m_enemyDummies.back().initialize(&m_scene);
 		}
