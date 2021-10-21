@@ -144,25 +144,25 @@ void SceneManager::updateEnemies(double dt)
 		enemyExists = false;
 		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(j).getId() == enemies->at(i).id)
+			if (m_scene.m_enemyDummies.at(j)->getId() == enemies->at(i).id)
 			{
 				enemyExists = true;
 
-				m_scene.m_enemyDummies.at(j).setPosition(enemies->at(i).pos);
-				m_scene.m_enemyDummies.at(j).setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j).setColor(enemies->at(i).color);
-				m_scene.m_enemyDummies.at(j).setDig(enemies->at(i).digging);
-				m_scene.m_enemyDummies.at(j).setGrapple(enemies->at(i).grappling);
-				m_scene.m_enemyDummies.at(j).update(dt);
+				m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
+				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
+				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
+				m_scene.m_enemyDummies.at(j)->setGrapple(enemies->at(i).grappling);
+				m_scene.m_enemyDummies.at(j)->update(dt);
 			}
 		}
 
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
-			EnemyPlayer newEnemy(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
+			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
 			m_scene.m_enemyDummies.push_back(newEnemy);
-			m_scene.m_enemyDummies.back().link(&m_scene);
-			m_scene.m_enemyDummies.back().initialize(&m_scene);
+			m_scene.m_enemyDummies.back()->link(&m_scene);
+			m_scene.m_enemyDummies.back()->initialize(&m_scene);
 		}
 	}
 
@@ -171,7 +171,7 @@ void SceneManager::updateEnemies(double dt)
 		bool exists = false;
 		for (int j = 0; j < enemies->size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(i).getId() == enemies->at(j).id)
+			if (m_scene.m_enemyDummies.at(i)->getId() == enemies->at(j).id)
 			{
 				exists = true;
 			}
@@ -362,9 +362,9 @@ void SceneManager::update(double dt)
 
 						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 						{
-							if (id == m_scene.m_enemyDummies.at(j).getId())
+							if (id == m_scene.m_enemyDummies.at(j)->getId())
 							{
-								m_scene.m_enemyDummies.at(j).setHit(true);
+								m_scene.m_enemyDummies.at(j)->setHit(true);
 							}
 						}
 					}
@@ -406,7 +406,7 @@ void SceneManager::draw()
 	}
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 	{
-		m_scene.m_enemyDummies[i].draw();
+		m_scene.m_enemyDummies[i]->draw();
 	}
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 	{
