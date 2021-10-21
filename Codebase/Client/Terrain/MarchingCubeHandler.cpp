@@ -335,8 +335,10 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 			{
 				if (m_mcsActor[x][y][z] != nullptr)
 				{
+					m_mcsActor[x][y][z]->userData = nullptr;
 					physics.removeActor(m_mcsActor[x][y][z]);
 					m_mcsActor[x][y][z] = nullptr;
+					
 				}
 			}
 		}
@@ -409,7 +411,10 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 		int3 id = m_marchingCubeQueue[i];
 		// remove old actor
 		if (m_mcsActor[id.x][id.y][id.z] != nullptr)
+		{
+			m_mcsActor[id.x][id.y][id.z]->userData = nullptr;
 			physics.removeActor(m_mcsActor[id.x][id.y][id.z]);
+		}
 
 		// insert new actor
 		float3 pos = float3(0, 0, 0);
@@ -417,7 +422,7 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 
 		std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
 		m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
-
+		//m_mcsActor[id.x][id.y][id.z]->userData = nullptr;
 	}
 	m_marchingCubeQueue.clear();
 	Profiler::stop();
@@ -847,6 +852,7 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 					pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[ix][iy][iz].getMatrix(), this->getMatrix()));
 
 					m_mcsActor[ix][iy][iz] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[ix][iy][iz].getScale() * this->getScale());
+					m_mcsActor[ix][iy][iz]->userData = nullptr;
 				}
 			}
 		}

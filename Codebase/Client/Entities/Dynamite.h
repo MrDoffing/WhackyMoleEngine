@@ -32,11 +32,6 @@ private:
 	//Network ID of client throwing the bomb
 	int m_owner = 0;
 
-	//-------- PhysX stuff --------//
-	bool m_physicsActive;
-	physx::PxRigidDynamic* m_actor = nullptr;
-	//-----------------------------//
-
 	void _draw(const float4x4& matrix) override;
 	void explode();
 
@@ -44,8 +39,6 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void update(double dt) override;
-	void activatePhysics();
-	void addForce(float3 force);
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);
 	void setColor(float3 c);
@@ -54,8 +47,11 @@ public:
 	void setOwner(int id);
 	int getOwner() const;
 
+	physx::PxSweepBuffer hitscanSphere();
+	void checkForMinerals();
+	void giveMineralToPlayer();
 
-	Dynamite(float blastForce = 0.5f, float blastRadius = 1.0f);
+	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f);
 	~Dynamite();
 };
 
