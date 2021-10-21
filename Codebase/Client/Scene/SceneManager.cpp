@@ -339,10 +339,12 @@ void SceneManager::update(double dt)
 				if (hitInfo.getAnyHit(i).actor->getName())
 				{
 					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+					AudioController::getInstance()->play("dogtoy");
 					//ErrorLogger::log(stringId + " was hit");
 				}
 				else
 				{
+					AudioController::getInstance()->play("rock_hit");
 					//ErrorLogger::log("Something was hit");
 				}
 
