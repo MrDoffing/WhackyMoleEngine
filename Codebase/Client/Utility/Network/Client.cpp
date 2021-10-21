@@ -42,6 +42,16 @@ Client::~Client()
 	}
 }
 
+void Client::clearReadySet()
+{
+	for (size_t i = 0; i < m_readySet.size(); i++)
+	{
+		m_readySet.at(i).name = L"Open slot";
+		m_readySet.at(i).playerId = NULL;
+		m_readySet.at(i).readyState = false;
+	}
+}
+
 Client* Client::getInstance()
 {
 	return &m_this;
@@ -178,6 +188,8 @@ void Client::handlePackages()
 			resetReadySet();
 			m_inMatch = false;
 		}
+
+		m_matchStarted = ss.loaded;
 
 		m_receivedPackets.pop_front();
 	}
@@ -543,7 +555,7 @@ void Client::imguiProperties()
 	ImGui::End();
 }
 
-bool Client::getNetworkAcitve() const
+bool Client::getNetworkActive() const
 {
 	return m_networkActive;
 }
@@ -872,6 +884,11 @@ bool Client::getCountDownStarted() const
 	return m_countDownStarted;
 }
 
+bool Client::getMatchStarted() const
+{
+	return m_matchStarted;
+}
+
 double Client::getCountDownTimer() const
 {
 	return m_matchStartTimer;
@@ -919,6 +936,7 @@ void Client::resetReadySet()
 	}
 	m_matchStartTimer = 3.0;
 	m_countDownStarted = false;
+	m_inMatch = false;
 }
 
 void Client::updateCountDown(double dt)
@@ -937,6 +955,18 @@ void Client::updateCountDown(double dt)
 		//Reset timer
 		m_matchStartTimer = 3.0;
 	}
+}
+
+void Client::leaveLobby()
+{
+	Client::getInstance()->sendCommand("/leave");
+	m_lobbyId = UINT8_MAX;
+	m_readySet.clear();
+	m_inMatch = false;
+	m_gameOver = false;
+	m_matchStarted = false;
+	m_countDownStarted = false;
+	m_gameTimeLimit = -1.0f;
 }
 
 std::string Client::getName() const
