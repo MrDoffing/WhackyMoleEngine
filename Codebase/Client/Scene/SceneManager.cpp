@@ -136,6 +136,7 @@ void SceneManager::updateEnemies(double dt)
 			if (m_scene.m_enemyDummies.at(i).getServerId() == enemies->at(j).id)
 			{
 				exists = true;
+			}
 		}
 		if (!exists)
 			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
@@ -220,71 +221,83 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 
 	m_scene.m_player.setPosition(m_scene.m_mc.getPlayerSpawnPositions().at(id % nrOfPlayers));
 
-	m_scene.m_minerals.clear();
-	MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
+	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
+	for (size_t i = 0; i < mineral->size(); i++)
+		mineral->at(i)->markForDeletion();
+
+	int nrOfMinerals = 500;
+	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
+	for (int i = 0; i < nrOfMinerals; i++)
+	{
+		tempMinerals[i] = m_scene.createGameObject<Mineral>();
+	}
+	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
+
+	//m_scene.m_minerals.clear();
+	//MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
 }
 
 void SceneManager::updatePickaxe()
 {
-	Client* networkClient = Client::getInstance();
+	//Client* networkClient = Client::getInstance();
 
-	//Swing pixaxe
-	if (Controls::controlPressed(Controls::DIG))
-	{
-		m_scene.m_player.startPickaxeAnimation(true);
-		Camera& camera = Graphics::getInstance()->getCamera(0);
-		//ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere();
+	////Swing pixaxe
+	//if (Controls::controlPressed(Controls::DIG))
+	//{
+	//	m_scene.m_player.startPickaxeAnimation(true);
+	//	Camera& camera = Graphics::getInstance()->getCamera(0);
+	//	//ErrorLogger::log("Start sweeping");
+	//	physx::PxSweepBuffer hitInfo = m_scene.m_player.hitscanSphere();
 
-		ExplosionData pickaxeDestruction;
-		pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
-		pickaxeDestruction.pos += camera.getUp() * 0.15f;
-		pickaxeDestruction.radius = 0.4f;
-		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+	//	ExplosionData pickaxeDestruction;
+	//	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
+	//	pickaxeDestruction.pos += camera.getUp() * 0.15f;
+	//	pickaxeDestruction.radius = 0.4f;
+	//	m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 
-		//Send dig event to server
-		networkClient->addExplosion(pickaxeDestruction);
-		networkClient->setDig(true);
+	//	//Send dig event to server
+	//	networkClient->addExplosion(pickaxeDestruction);
+	//	networkClient->setDig(true);
 
-		if (hitInfo.hasAnyHits())// If anything was hit
-		{
-			for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
-			{
-				if (hitInfo.getAnyHit(i).actor->getName())
-				{
-					std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-					//ErrorLogger::log(stringId + " was hit");
-				}
-				else
-				{
-					//ErrorLogger::log("Something was hit");
-				}
+	//	if (hitInfo.hasAnyHits())// If anything was hit
+	//	{
+	//		for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
+	//		{
+	//			if (hitInfo.getAnyHit(i).actor->getName())
+	//			{
+	//				std::string stringId = hitInfo.getAnyHit(i).actor->getName();
+	//				//ErrorLogger::log(stringId + " was hit");
+	//			}
+	//			else
+	//			{
+	//				//ErrorLogger::log("Something was hit");
+	//			}
 
-				//Get the player id, set in userData in actor, also cast to dynamic actor
-				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
-				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
-				{
-					physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
+	//			//Get the player id, set in userData in actor, also cast to dynamic actor
+	//			physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
+	//			if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
+	//			{
+	//				physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
 
-					//If actor has server Id. 
-					if (dynamicActor->userData != nullptr)
-					{
-						int id = (int)(INT64)dynamicActor->userData;
-						//ErrorLogger::log("Id: " + std::to_string(id));
-						networkClient->dealDamageToPlayer(id, 15);
+	//				//If actor has server Id. 
+	//				if (dynamicActor->userData != nullptr)
+	//				{
+	//					int id = (int)(INT64)dynamicActor->userData;
+	//					//ErrorLogger::log("Id: " + std::to_string(id));
+	//					networkClient->dealDamageToPlayer(id, 15);
 
-						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
-						{
-							if (id == m_scene.m_enemyDummies.at(j).getId())
-							{
-								m_scene.m_enemyDummies.at(j).setHit(true);
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+	//					for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+	//					{
+	//						if (id == m_scene.m_enemyDummies.at(j).getServerId())
+	//						{
+	//							m_scene.m_enemyDummies.at(j).setHit(true);
+	//						}
+	//					}
+	//				}
+	//			}
+	//		}
+	//	}
+	//}
 }
 
 void SceneManager::update(double dt)
@@ -314,14 +327,16 @@ void SceneManager::update(double dt)
 	updateNetworkTerrainDamage();
 	Profiler::stop();
 
-	Profiler::start("Update pickaxe");
-	updatePickaxe();
-	Profiler::stop();
+	//Profiler::start("Update pickaxe");
+	//updatePickaxe();
+	//Profiler::stop();
 
 	Profiler::start("Update physics");
 	physics->update(dt);
 	physics->updatePvdInterface();
 	Profiler::stop();
+
+	m_scene.m_player.update(dt);
 
 	if (networkClient->getMyHealth() <= 0)
 		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
@@ -347,8 +362,6 @@ void SceneManager::draw()
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 
-	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
-		m_scene.m_minerals[i].draw();
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
 		m_scene.m_lights[i].draw();
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)

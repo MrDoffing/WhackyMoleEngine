@@ -161,13 +161,6 @@ Scene::Scene()
 		m_lights[i].setDiffuseColor(color);
 		m_lights[i].setSpecularColor(color * 0.5f);
 	}
-	int nrOfMinerals = 500;
-	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
-	for (int i = 0; i < nrOfMinerals; i++)
-	{
-		tempMinerals[i] = createGameObject<Mineral>();
-	}
-	MineralPlacer::placeMinerals(m_mc, nrOfMinerals, tempMinerals);
 }
 
 Scene::~Scene()

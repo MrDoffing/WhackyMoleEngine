@@ -490,12 +490,14 @@ void PlayerClient::startPickaxeAnimation(bool start)
 
 void PlayerClient::onPickaxeSwing()
 {
+	Client* networkClient = Client::getInstance();
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))
 	{
 		Scene* scene = SceneItem::getScene();
 		startPickaxeAnimation(true);
 		destroyTerrain();
+		
 
 		physx::PxRaycastBuffer raycastInfo = hitscanRay();
 		if (raycastInfo.hasAnyHits())// If anything was hit
@@ -596,6 +598,7 @@ void PlayerClient::destroyTerrain()
 	Scene* scene = SceneItem::getScene();
 	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 	Client::getInstance()->addExplosion(pickaxeDestruction);
+	Client::getInstance()->setDig(true);
 }
 
 void PlayerClient::scanForMinerals()
