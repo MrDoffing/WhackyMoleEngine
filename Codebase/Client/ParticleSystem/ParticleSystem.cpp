@@ -111,13 +111,10 @@ void ParticleSystem::update(double dt)
 		setPosition(getScene()->m_player.getPosition());
 
 	Profiler::start("ParticleSystem");
-	ParticleProperties particle;
-	particle.position = getPosition();
-	particle.velocity = float3::Transform(float3(0, 0, 1), getRotationMatrix());
-
 	Profiler::start("OnMovement");
+	ParticleProperties particle;
 	for (size_t i = 0; i < m_emitters.size(); i++)
-		m_emitters[i].onMovement(particle, dt);
+		m_emitters[i].onMovement(particle, *this, dt);
 	Profiler::stop();
 	Profiler::start("Update SubCaches");
 	for (size_t i = 0; i < m_caches.size(); i++)
@@ -139,7 +136,8 @@ void ParticleSystem::imgui_properties()
 	if (ImGui::Button("Load")) {
 		loadPreset(presetStr);
 	}
-
+	ImGui::Separator();
+	Transformation::imgui_properties();
 	ImGui::Separator();
 	ImGui::BeginChild("ParticleSystemSettings", ImVec2(250, 0));
 	{
@@ -275,7 +273,7 @@ bool ParticleSystem::storePreset(std::string presetName)
 	{
 		write(file);
 		file.close();
-		ErrorLogger::logWarning("Saved PS preset: " + path);
+		ErrorLogger::log("Saved PS preset: " + path);
 		return true;
 	}
 	else

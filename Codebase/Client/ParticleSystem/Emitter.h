@@ -1,5 +1,6 @@
 #pragma once
 #include "Particle.h"
+#include "Transformation.h"
 
 class ParticleCache;
 
@@ -27,10 +28,11 @@ private:
 
 	bool m_firstIteration = true;
 	ParticleProperties m_previousParticle;
+	Transformation m_previousTransform;
 public:
-	void onMovement(const ParticleProperties& particle, double dt);
-	void onDeath(const ParticleProperties& particle);
-	void onCollision(const ParticleProperties& particle);
+	void onMovement(const ParticleProperties& particle, const Transformation& transform, double dt);
+	void onDeath(const ParticleProperties& particle, const Transformation& transform);
+	void onCollision(const ParticleProperties& particle, const Transformation& transform);
 
 	void imgui_properties();
 

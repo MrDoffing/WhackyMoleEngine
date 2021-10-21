@@ -43,7 +43,7 @@ struct ParticleDescription {
 		}
 		void _imgui_properties() {
 			ImGui::DragFloatRange2(
-				"Radius Range", &m_radiusRange.x, &m_radiusRange.y, 0.1, 0, 10, "%.1f", "%.1f");
+				"Radius Range", &m_radiusRange.x, &m_radiusRange.y, 0.1f, 0, 10, "%.1f", "%.1f");
 		}
 		void _read(std::ifstream& file) { fileRead(file, m_radiusRange); }
 		void _write(std::ofstream& file) { fileWrite(file, m_radiusRange); }
@@ -82,7 +82,7 @@ struct ParticleDescription {
 	bool lookToVelocity = false;
 	bool randomRotation = true;
 	float3 fixedRotation = float3(0, 0, 0);
-	float2 scaleRange = float2(0.2, 0.5f);
+	float2 scaleRange = float2(0.2f, 0.5f);
 	float2 lifetimeRange = float2(1, 2);
 	bool inheritVelocity = true;
 	float3 velocityDirection = float3(0, 0, 1);
@@ -129,8 +129,9 @@ private:
 	ParticleDescription m_description;
 
 private:
+	void updateMesh();
 	void killParticle(size_t idx);
-	void refreshParticle(size_t idx, const ParticleProperties& particle);
+	void refreshParticle(size_t idx, const ParticleProperties& particle, const Transformation& transform);
 	void updateParticles(double dt);
 
 	void fillBuffer();
@@ -143,7 +144,7 @@ public:
 
 	std::vector<Emitter>& getEmitters();
 
-	void emit(const ParticleProperties& particle, size_t count = 1);
+	void emit(const ParticleProperties& particle, const Transformation& transform, size_t count = 1);
 
 	void update(double dt);
 	void draw();
@@ -154,4 +155,5 @@ public:
 	void read(std::ifstream& file);
 	void write(std::ofstream& file);
 
+	ParticleCache();
 };

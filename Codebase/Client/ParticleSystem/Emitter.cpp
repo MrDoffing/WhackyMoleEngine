@@ -3,7 +3,7 @@
 #include "ParticleCache.h"
 #include "fstreamLib.h"
 
-void Emitter::onMovement(const ParticleProperties& particle, double dt)
+void Emitter::onMovement(const ParticleProperties& particle, const Transformation& transform, double dt)
 {
 	if (m_cache != nullptr && m_emitType == Emit_Trail) {
 		if (m_firstIteration)
@@ -35,23 +35,23 @@ void Emitter::onMovement(const ParticleProperties& particle, double dt)
 				interpolatedParticle.position = Lerp<float3>(m_previousParticle.position, particle.position, f);
 				interpolatedParticle.velocity = Lerp<float3>(m_previousParticle.velocity, particle.velocity, f);
 				interpolatedParticle.color = Lerp<float3>(m_previousParticle.color, particle.color, f);
-				m_cache->emit(interpolatedParticle);
+				m_cache->emit(interpolatedParticle, transform);
 			}
 		}
 	}
 	m_previousParticle = particle;
 }
 
-void Emitter::onDeath(const ParticleProperties& particle)
+void Emitter::onDeath(const ParticleProperties& particle, const Transformation& transform)
 {
 	if (m_cache != nullptr && m_emitType == Emit_Death)
-		m_cache->emit(particle, m_deathBurstCount);
+		m_cache->emit(particle, transform, m_deathBurstCount);
 }
 
-void Emitter::onCollision(const ParticleProperties& particle)
+void Emitter::onCollision(const ParticleProperties& particle, const Transformation& transform)
 {
 	if (m_cache != nullptr && m_emitType == Emit_Collision)
-		m_cache->emit(particle, m_collisionBurstCount);
+		m_cache->emit(particle, transform, m_collisionBurstCount);
 }
 
 void Emitter::imgui_properties()

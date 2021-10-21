@@ -4,17 +4,31 @@
 #include "Graphics.h"
 #include "Profiler.h"
 
+void ParticleCache::updateMesh()
+{
+	if (m_description.meshName != "") {
+		std::shared_ptr<MeshResource> resource = MeshRepository::getInstance()->get(m_description.meshName);
+		m_mesh = nullptr;
+		if (resource.get())
+			m_mesh = resource->mesh;
+	}
+}
+
 void ParticleCache::killParticle(size_t idx)
 {
 	Particle* p = &m_particles[idx];
+	Transformation killTransform;
+	killTransform.setPosition(p->properties.position);
+	killTransform.setRotation(VectorToEulerAngles(p->properties.velocity));
+	killTransform.setScale(p->properties.scale);
 	// kill particle
 	m_activeParticles--;
 	p->properties.timeleft = 0;
 	for (size_t iEmitter = 0; iEmitter < p->emitters.size(); iEmitter++)
-		p->emitters[iEmitter].onDeath(p->properties);
+		p->emitters[iEmitter].onDeath(p->properties, killTransform);
 }
 
-void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& particle)
+void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& particle, const Transformation& transform)
 {
 	m_activeParticles++;
 	Particle* p = &m_particles[idx];
@@ -44,26 +58,28 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 		p->properties.rotation = m_description.fixedRotation;
 
 	// set position
-	Transformation transform;
-	transform.setPosition(particle.position);
-	transform.lookTo(particle.velocity);
 	float4x4 rotMatrix = transform.getRotationMatrix();
 	float3 worldSpawn = m_description.getShape()->getSpawn(); // local
-	worldSpawn = float3::Transform(worldSpawn, transform.getScalingMatrix());
-	worldSpawn = float3::Transform(worldSpawn, rotMatrix);
-	p->properties.position = transform.getPosition() + worldSpawn;
+	worldSpawn = float3::Transform(worldSpawn, transform.getScalingMatrix() * rotMatrix * transform.getTranslateMatrix());
+	p->properties.position = worldSpawn;
 
 	// set velocity
 	p->properties.velocity = (m_description.inheritVelocity ? particle.velocity : float3(0.f)); // set start vel
 	float yRot = RandomFloat(m_description.velocityAngleRange.x, m_description.velocityAngleRange.y);
 	float zRot = RandomFloat(0, DirectX::XM_2PI);
-	float3 baseDir = m_description.velocityDirection;
+	float3 baseDir = (m_description.velocityDirection.Length() == 0 ? float3(0, 0, 1) : m_description.velocityDirection);
 	baseDir.Normalize();
 	float3 forward = baseDir;
-	float3 up = forward.Cross(float3(0, 1, 0)); // left or right
-	up.Normalize();
-	up = up.Cross(forward);
-	up.Normalize();
+	float forwardDotUp = forward.Dot(float3(0, 1, 0));
+	float3 up;
+	if (abs(forwardDotUp) == 1)
+		up = float3(1, 0, 0) * forwardDotUp;
+	else {
+		up = forward.Cross(float3(0, 1, 0)); // left or right
+		up.Normalize();
+		up = up.Cross(forward);
+		up.Normalize();
+	}
 	float3 localDir = float3::Transform(baseDir, float4x4::CreateFromAxisAngle(up, yRot));
 	localDir = float3::Transform(localDir, float4x4::CreateFromAxisAngle(forward, zRot));
 	float3 dir = float3::Transform(localDir, rotMatrix);
@@ -102,10 +118,9 @@ void ParticleCache::updateParticles(double dt)
 		Particle* p = &m_particles[i];
 		if (p->isAlive()) {
 			p->properties.timeleft = max(p->properties.timeleft - (float)dt, 0);
-			bool kill = false;
 			if (!p->isAlive()) {
 				// died this update call
-				kill = true;
+				killParticle(i);
 			}
 			else {
 				// update particle
@@ -119,7 +134,7 @@ void ParticleCache::updateParticles(double dt)
 				if (m_description.mapColorToLifetime && m_description.colors.size() > 0) {
 					float colCount = (float)m_description.colors.size() - 1;
 					float f = lifetimeFactor * colCount;
-					int colIdx = (int)f;
+					size_t colIdx = (int)f;
 					float rest = f - colIdx;
 					p->properties.color = Lerp<float3>(m_description.colors[colIdx], m_description.colors[colIdx + 1], rest);
 				}
@@ -130,45 +145,57 @@ void ParticleCache::updateParticles(double dt)
 				}
 
 				// gravity
-				p->properties.velocity += m_description.gravity * dt;
+				p->properties.velocity += m_description.gravity * (float)dt;
 
 				// intersection
 				if (m_description.collideWithTerrain) {
 					float3 rayPoint = p->properties.position, rayDir = p->properties.velocity;
 					rayDir.Normalize();
-					float rayLength = p->properties.velocity.Length() * dt;
+					float rayLength = p->properties.velocity.Length() * (float)dt;
 					float3 intersectionPoint, intersectionNormal;
 					bool killP = false;
 					if (scene->m_mc.raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal)) {
 						// intersection
-						if (m_description.destroyOnCollision)
-							kill = true;
+						if (m_description.destroyOnCollision) {
+							killParticle(i);
+							continue;
+						}
+						// bounce velocity
 						p->properties.velocity = float3::Reflect(p->properties.velocity, intersectionNormal) * m_description.collisionBounce;
+						// emit collision particles
+						Transformation collisionTransform;
+						collisionTransform.setPosition(intersectionPoint);
+						collisionTransform.setRotation(VectorToEulerAngles(intersectionNormal));
+						collisionTransform.setScale(p->properties.scale);
+						for (size_t iEmitter = 0; iEmitter < p->emitters.size(); iEmitter++)
+							p->emitters[iEmitter].onCollision(p->properties, collisionTransform);
 					}
 				}
 				// movement
-				p->properties.position += p->properties.velocity * dt;
-				p->properties.velocity += (float3(0.f) - p->properties.velocity) * (1 - pow(1 - m_description.slowdown, dt));
+				p->properties.position += p->properties.velocity * (float)dt;
+				p->properties.velocity += (float3(0.f) - p->properties.velocity) * (1 - (float)pow(1 - m_description.slowdown, dt));
 
 				// update emitters
 				//for (size_t iEmitter = 0; iEmitter < p->emitters.size(); iEmitter++) {
 				//	p->emitters[iEmitter].onMovement(p->properties, dt);
 				//}
 			}
-			if (kill)
-				killParticle(i); // died this update call
 		}
 	}
 	Profiler::stop();
 	// Update Emitters
 	Profiler::start("Update Emitters");
+	Transformation transform;
 	for (size_t i = 0; i < m_particles.size(); i++)
 	{
 		Particle* p = &m_particles[i];
 		if (p->isAlive()) {
+			transform.setPosition(p->properties.position);
+			transform.setRotation(VectorToEulerAngles(p->properties.velocity));
+			transform.setScale(p->properties.scale);
 			// update emitters
 			for (size_t iEmitter = 0; iEmitter < p->emitters.size(); iEmitter++) {
-				p->emitters[iEmitter].onMovement(p->properties, dt);
+				p->emitters[iEmitter].onMovement(p->properties, transform, dt);
 			}
 		}
 	}
@@ -200,12 +227,12 @@ std::vector<Emitter>& ParticleCache::getEmitters()
 	return m_emitters;
 }
 
-void ParticleCache::emit(const ParticleProperties& particle, size_t count)
+void ParticleCache::emit(const ParticleProperties& particle, const Transformation& transform, size_t count)
 {
 	for (size_t iParticle = 0; iParticle < m_particles.size() && count > 0; iParticle++)
 	{
 		if (!m_particles[iParticle].isAlive()) {
-			refreshParticle(iParticle, particle);
+			refreshParticle(iParticle, particle, transform);
 			count--;
 		}
 	}
@@ -213,7 +240,7 @@ void ParticleCache::emit(const ParticleProperties& particle, size_t count)
 		size_t newSize = m_particles.size() + count;
 		if (m_particles.size() < newSize) {
 			m_particles.resize(newSize);
-			emit(particle, count);
+			emit(particle, transform, count);
 		}
 	}
 }
@@ -248,10 +275,7 @@ void ParticleCache::imgui_properties()
 	ImGui::Separator();
 	m_description.imgui_properties();
 	if (ImGui::Button("Reload")) {
-		std::shared_ptr<MeshResource> resource = MeshRepository::getInstance()->get(m_description.meshName);
-		m_mesh = nullptr;
-		if (resource.get())
-			m_mesh = resource->mesh;
+		updateMesh();
 	}
 }
 
@@ -273,6 +297,7 @@ void ParticleCache::read(std::ifstream& file)
 
 	fileRead(file, m_identifier);
 	m_description.read(file);
+	updateMesh();
 
 	size_t eCount;
 	fileRead(file, eCount);
@@ -289,6 +314,11 @@ void ParticleCache::write(std::ofstream& file)
 	fileWrite(file, eCount);
 	for (size_t i = 0; i < m_emitters.size(); i++)
 		m_emitters[i].write(file);
+}
+
+ParticleCache::ParticleCache()
+{
+	updateMesh();
 }
 
 ParticleCache* Emitter::getLink() const
@@ -386,7 +416,7 @@ void ParticleDescription::imgui_properties()
 		ImGui::Checkbox("Inherit Velocity", &inheritVelocity);
 		ImGui::InputFloat3("Direction", (float*)&velocityDirection);
 		float2 velAngle = velocityAngleRange * (180.f / DirectX::XM_PI);
-		if (ImGui::DragFloatRange2("Radius Range", &velAngle.x, &velAngle.y, 1, 0, 360, "Min: %.0f", "Max: %.0f")) {
+		if (ImGui::DragFloatRange2("Angle Range", &velAngle.x, &velAngle.y, 1, 0, 180, "Min: %.0f", "Max: %.0f")) {
 			velocityAngleRange = velAngle * (DirectX::XM_PI / 180.f);
 		}
 		ImGui::DragFloatRange2("Intensity Range", &velocityIntensityRange.x, &velocityIntensityRange.y, 0.1f, 0, 20, "Min: %.1f", "Max: %.1f");
