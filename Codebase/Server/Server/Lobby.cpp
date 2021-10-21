@@ -224,6 +224,7 @@ void Lobby::sendSnapShot()
 				m_lobbyPlayers->at(i)->setLoaded(false);
 			}
 			m_inLobby = true;
+			m_inGame = false;
 			m_game->resetGame();
 		}
 		if (m_inLobby)
