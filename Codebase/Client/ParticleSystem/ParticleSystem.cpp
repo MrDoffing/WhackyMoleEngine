@@ -283,6 +283,6 @@ bool ParticleSystem::storePreset(std::string presetName)
 	}
 }
 
-ParticleSystem::ParticleSystem() : GameObject(Identifier::GetClassID<ParticleSystem>())
+ParticleSystem::ParticleSystem() : GameObject(Identifier::GetClassID<ParticleSystem>(), PhysicsType::Static)
 {
 }
