@@ -97,6 +97,7 @@ float4 main(v2p ip) : SV_TARGET
     // normalize and invert occlusion
     occlusion *= cb_ssaoIntensityMul;
     occlusion = 1.f - (occlusion / cb_nrKernels);
+    occlusion = max(0, occlusion);
     occlusion = pow(occlusion, cb_ssaoIntensityPow);
     //float o = linearizeDepth(uv);
     //return float4(o,o,o, 1);

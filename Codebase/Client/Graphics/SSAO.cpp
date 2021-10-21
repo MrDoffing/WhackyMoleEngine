@@ -22,7 +22,7 @@ void SSAO::createKernels(float4 outKernels[])
 }
 
 void SSAO::init()
-{	
+{
 	createConstantBuffer();
 	createRandomTexture();
 }
@@ -46,7 +46,7 @@ void SSAO::createConstantBuffer()
 
 void SSAO::createRandomTexture()
 {
-	float3 noise[16] = { float3(0.1,0.4,0.9) };
+	float3 noise[16] = { float3(0.1f,0.4f,0.9f) };
 	for (size_t i = 0; i < 16; i++)
 	{
 		noise[i] = float3(
@@ -79,8 +79,8 @@ void SSAO::bind(int slot)
 void SSAO::updateBuffers()
 {
 	bool changed = false;
-	
-	if (ImGui::Begin("SSAO settings")) 
+
+	if (ImGui::Begin("SSAO settings"))
 	{
 		ImGui::SetNextItemWidth(150);
 		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 4, "%.01f"))
@@ -88,17 +88,17 @@ void SSAO::updateBuffers()
 			changed = true;
 		}
 		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("intensityPow: ", &m_bufferData.intensityPow, 1, 4, "%.1f"));
+		if (ImGui::SliderFloat("intensityPow: ", &m_bufferData.intensityPow, 1, 4, "%.1f"))
 		{
 			changed = true;
 		}
 		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("intensityMul: ", &m_bufferData.intensityMul, 1, 4, "%.1f"));
+		if (ImGui::SliderFloat("intensityMul: ", &m_bufferData.intensityMul, 1, 4, "%.1f"))
 		{
 			changed = true;
 		}
 		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"));
+		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"))
 		{
 			changed = true;
 		}
