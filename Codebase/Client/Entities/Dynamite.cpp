@@ -36,7 +36,7 @@ void Dynamite::explode()
 
 	if (getOwner() == Client::getInstance()->getId())
 	{
-		scene->m_mc.damageSphere(explosionPosition, m_blastRadius, 180);
+		scene->m_mc.destroySphere(explosionPosition, m_blastRadius);
 
 		//Send the explosion to the server
 		ExplosionData exp;
@@ -64,7 +64,8 @@ void Dynamite::explode()
 		if (dynamite == this || dynamite->isMarkedForDeletion())
 			continue; // skip
 		explosionDir = dynamite->getPosition() - getPosition();
-		if (explosionDir.Length() <= m_blastRadius) {
+		if (explosionDir.Length() <= m_blastRadius)
+		{
 			explosionDir.Normalize();
 			dynamite->addForce(explosionDir * m_blastForce);
 		}
@@ -93,11 +94,11 @@ void Dynamite::update(double dt)
 	{
 		m_detonationCountDown -= dt;
 
-		if (m_flashingWarningColor) 
+		if (m_flashingWarningColor)
 		{
 			m_curFlashTime += dt;
 
-			if (m_curFlashTime >= m_flashTime) 
+			if (m_curFlashTime >= m_flashTime)
 			{
 				m_currentColor = m_color;
 				m_curFlashTime = 0.0f;
@@ -273,7 +274,7 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 	m_curFlashTime = 0.0f;
 
 	m_modelName = "Bomb.fbx";
-	
+
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);

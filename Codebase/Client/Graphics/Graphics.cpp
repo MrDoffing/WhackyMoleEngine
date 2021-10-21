@@ -389,7 +389,8 @@ void Graphics::imgui_properties_settings()
 		size_t modelSum = 0;
 		for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
 			modelSum += m_debugDrawModelBatches[i]->getCapacity();
-		if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum)) {
+		if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum))
+		{
 			for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
 				ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
 			ImGui::TreePop();
@@ -776,6 +777,7 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_PasteSRV].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", inputLayout_pasteSRV,
 		2);
+
 }
 
 void Graphics::updatePipelineStates()

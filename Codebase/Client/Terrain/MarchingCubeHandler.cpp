@@ -446,6 +446,7 @@ void MarchingCubeHandler::runAllMarchingCubesSingleThread()
 	m_marchingCubeQueue.clear();
 	Profiler::stop();
 }
+
 void MarchingCubeHandler::runQueuedMarchingCubesSingleThread()
 {
 	Profiler::start("RunAllMarchingCubes_Single");
@@ -482,6 +483,11 @@ void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::s
 const std::vector<CaveCarver::StructurePoint>& MarchingCubeHandler::getStructurePoints() const
 {
 	return m_structurePoints;
+}
+
+const std::vector<float3>& MarchingCubeHandler::getPlayerSpawnPositions() const
+{
+	return m_playerSpawnPositions;
 }
 
 void MarchingCubeHandler::drawStructurePoints()
@@ -594,11 +600,16 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	float sz = getScale().z;
 
 	// define spawnpoints, in range [0,1] later multiplied with scale (placement temp until we decide something better) 	// |407|
-	float3 playerSpawns[] =																									// |2 3|
+	m_playerSpawnPositions =																									// |2 3|
 	{																														// |615|
 		{0.5f, 0.8f, 0.8f}, {0.5f, 0.8f, 0.2f}, {0.2f, 0.8f, 0.5f}, {0.8f, 0.8f, 0.5f},
 		{0.2f, 0.7f, 0.8f}, {0.8f, 0.7f, 0.2f}, {0.2f, 0.7f, 0.2f}, {0.8f, 0.7f, 0.8f}
 	};
+
+	//for (size_t i = 0; i < nrOfPlayers; i++)
+	//{
+	//	m_playerSpawnPositions.push_back(playerSpawns[i]);
+	//}
 
 
 	// initiate cave L-system
@@ -630,21 +641,44 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	
 	cc.ajustPointsToTerrain(*this);		
 	m_structurePoints = cc.getStructurePoints();	// get structure before carve deletes it
-	cc.carveData(*this);			// // carve resets structure points here so the spawnpoints later won't get scaled the same
+	cc.carveData(*this);							// carve resets structure points here so the spawnpoints later won't get scaled the same
 
 
 	// create spawn points
+	std::vector<CaveCarver::StructurePoint> playerSpawnStructurePoints;
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
-		float3 pos = playerSpawns[i] * getScale() + getPosition();
+		// Define the logic of the spawn point
+		float3 pos = m_playerSpawnPositions.at(i) * getScale() + getPosition();
 		float3 dir = float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f));
 		str = ls.runSentence("K", 2);
+
+		// Creates a all the structure points based on the provided information
 		cc.createStructurePoints(str, pos, dir);
+		m_playerSpawnPositions.at(i) = pos;
 	}
 
-	cc.ajustPointsToTerrain(*this);		
+	// Readjust points so they are within the terrain
+	cc.ajustPointsToTerrain(*this);
 	m_structurePoints.insert(m_structurePoints.end(), cc.getStructurePoints().begin(), cc.getStructurePoints().end());
+	playerSpawnStructurePoints.insert(playerSpawnStructurePoints.end(), cc.getStructurePoints().begin(), cc.getStructurePoints().end());
 	cc.carveData(*this);
+
+	for (size_t i = 0; i < nrOfPlayers; i++)
+	{
+		CaveCarver::StructurePoint nearestPoint = playerSpawnStructurePoints.at(0);
+		float distance = 999999.0f;
+		for(size_t y = 0; y < playerSpawnStructurePoints.size(); y++)
+		{
+			float currentDistance = DirectX::SimpleMath::Vector3::Distance(m_playerSpawnPositions.at(i), playerSpawnStructurePoints.at(y).pos);
+			if (currentDistance < distance) 
+			{
+				distance = currentDistance;
+				nearestPoint = playerSpawnStructurePoints.at(y);
+			}
+		}
+		m_playerSpawnPositions.at(i) = nearestPoint.pos;
+	}
 	Profiler::stop();
 }
 
