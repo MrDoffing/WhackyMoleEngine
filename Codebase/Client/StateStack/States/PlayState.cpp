@@ -9,7 +9,7 @@ void PlayState::onEvent(const Event* e)
 	if (DelegatePlayerHealthEvent::getEventID() == id)
 	{
 		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
- 		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
+		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
@@ -66,7 +66,10 @@ void PlayState::init()
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, 50.0f, GRID_Y::Y16, 50.0f), L"Minerals.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X2, 100.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"0");
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X9, 200.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"[F] store minerals");
+
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X9, 300.0f, 25.0f, GRID_Y::Y14), textDeadMessage, L"You are dead!");
+	m_sceneManager.update(0.0);
+	Client::getInstance()->sendCommand("/loaded");
 }
 
 void PlayState::update(double dt)
@@ -84,12 +87,15 @@ void PlayState::update(double dt)
 	if (m_testButton->checkMouseClick())
 		pop_one(false);
 
-	m_sceneManager.update(dt);
-
-	if (Client::getInstance()->getGameOver())
+	if ((Client::getInstance()->getBruteForceNetwork() || Client::getInstance()->getMatchStarted()) || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
 	{
-		pop_one(false);
-		Client::getInstance()->resetReadySet();
+		m_sceneManager.update(dt);
+
+		if (Client::getInstance()->getGameOver())
+		{
+			pop_one(false);
+			Client::getInstance()->resetReadySet();
+		}
 	}
 }
 
@@ -106,13 +112,16 @@ void PlayState::drawUI()
 	m_testButton->render();
 	m_minerals->render();
 	m_mineralsAmount->render();
-	m_crosshair.render();
 
 	if (m_renderNearDeposit)
 	{
 		m_nearDeposit->render();
 	}
 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+	{
+		m_crosshair.render();
+	}
 	if (m_playerDead)
 	{
 		int timer = (int)std::ceil(m_respawnCooldown);
@@ -126,7 +135,8 @@ void PlayState::drawUI()
 
 void PlayState::play()
 {
-	IO::get()->setMouseModeAbsolute();
+	//IO::get()->setMouseModeAbsolute();
+	IO::get()->setMouseModeRelative();
 }
 
 void PlayState::pause()

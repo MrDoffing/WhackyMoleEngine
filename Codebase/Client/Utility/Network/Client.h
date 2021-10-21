@@ -50,7 +50,9 @@ private:
 
 	bool m_gameOver = false;
 	bool m_inMatch = false;
+	bool m_matchStarted = false;
 	bool m_countDownStarted = false;
+	bool m_bruteForceNetwork = false;
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
@@ -124,10 +126,13 @@ private:
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
 
+	//Set readySet to all open slots
+	void clearReadySet();
+
 	float3 m_playerColor;
-	float m_playerHealth = -1.0f;
-	int m_playerScore = -1;
-	float m_gameTimeRemaining = -1;
+	float m_playerHealth = 100.0f;
+	int m_playerScore = 0;
+	float m_gameTimeRemaining = 0;
 
 public:
 	//Public stuff
@@ -144,7 +149,7 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
-	bool getNetworkAcitve() const;
+	bool getNetworkActive() const;
 	void setNetworkActive(bool b);
 
 	void dealDamageToPlayer(int id, float dmg);
@@ -163,6 +168,9 @@ public:
 
 	//Counting down to start the match
 	void updateCountDown(double);
+
+	//Leave a lobby
+	void leaveLobby();
 
 	//Gets
 	std::vector<Enemy>* getEnemies();
@@ -188,7 +196,8 @@ public:
 	double getCountDownTimer() const;
 	bool getCountDownStarted() const;
 	bool getGameOver() const;
-	float GetGameTimeRemaining() const;
+	bool getMatchStarted() const;
+	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
 
 	void setDig(bool state);
