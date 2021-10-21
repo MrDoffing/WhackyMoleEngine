@@ -129,7 +129,7 @@ void StartUIState::drawUI()
 	m_dropDownExample->render();
 	m_textX->render();
 	m_textY->render();
-	//m_textY->renderGridSystem();
+	m_textY->renderGridSystem();
 
 	m_crosshair.render();
 
