@@ -356,7 +356,7 @@ GridPosition::GridPosition(float left, GRID_X right, float top, GRID_Y bottom)
 }
 
 // widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, TOP
-GridPosition::GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float bottom)
+GridPosition::GridPosition(float left, float right, float bottom, GRID_X xPosition, GRID_Y yPosition)
 {
 	EventListener::attach<DelegateResolutionEvent>();
 
