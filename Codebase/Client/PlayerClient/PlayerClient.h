@@ -46,8 +46,12 @@ private:
 	physx::PxController* m_characterController;
 	bool m_onGround; // is the player touching the ground
 
+	// Private event functions
+	void sendHookReachabilityToHUD();
+	void sendHookCooldownToHUD();
 	void sendHealthToHUD();
 	void sendMineralsToHUD();
+
 	void _draw(const float4x4& matrix) override;
 public:
 	PlayerClient();
