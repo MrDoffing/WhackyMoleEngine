@@ -4,6 +4,7 @@
 #include "IOHandler.h"
 #include "Graphics.h"
 #include "Controls.h"
+#include "AudioController.h"
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
@@ -291,6 +292,7 @@ void PlayerClient::takeDamage(float damage)
 	std::cout << "takeDamage" << std::endl;
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
 	//m_currentHealth = m_currentHealth - damage;
+	AudioController::getInstance()->play("dogtoy");
 
 	sendHealthToHUD();
 }
