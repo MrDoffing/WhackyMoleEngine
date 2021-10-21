@@ -31,7 +31,6 @@ public:
 	// Player
 	PlayerClient m_player;
 
-
 	std::vector<Light> m_lights;
 
 	physx::PxRigidActor* m_ground;
@@ -81,8 +80,6 @@ public:
 
 	Scene();
 	~Scene();
-
-
 };
 
 template<typename TYPE>

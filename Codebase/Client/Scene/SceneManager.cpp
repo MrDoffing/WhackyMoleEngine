@@ -91,44 +91,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 			Client::getInstance()->addBomb(bomb);
 		}
-
-
-		// Death laser
-		/*if (IO::mouseDown(IO::MouseButton::RIGHT))
-		{
-			float3 laserDir = camera.getForward();
-			laserDir.Normalize();
-			float3 laserPos = camera.getPosition();
-			float radius = 0.4f;
-			for (float i = 0; i < 15; i++)
-			{
-				m_scene.m_mc.destroySphere(laserPos, radius);
-				laserPos += laserDir * 0.05f;
-			}
-		}*/
-		// Heat ray
-		//if (IO::mouseDown(IO::MouseButton::LEFT))
-		//{
-		//	float3 laserDir = camera.getForward();
-		//	laserDir.Normalize();
-		//	float3 laserPos = camera.getPosition();
-		//	float radius = 0.4f;
-		//	double b = 0.99;
-
-		//	const float meltCoolDown = 0.005f;
-		//	static float meltCoolDownTimer = 0;
-		//	meltCoolDownTimer -= (float)dt;
-		//	if (meltCoolDownTimer < 0)
-		//	{
-		//		meltCoolDownTimer += meltCoolDown;
-		//		for (double i = 0; i < 15; i++)
-		//		{
-		//			m_scene.m_mc.damageSphere(laserPos, radius, (char)2);
-		//			//m_scene.m_mc.damageSphere(laserPos, radius, (char)(dt * (30.0 + 80.0 / ((i - b) * (i - b)))));
-		//			laserPos += laserDir * 0.05f;
-		//		}
-		//	}
-		//}
 	}
 }
 
@@ -171,19 +133,12 @@ void SceneManager::updateEnemies(double dt)
 		bool exists = false;
 		for (int j = 0; j < enemies->size(); j++)
 		{
-			if (m_scene.m_enemyDummies.at(i)->getId() == enemies->at(j).id)
-			{
+			if (m_scene.m_enemyDummies.at(i).getId() == enemies->at(j).id)
 				exists = true;
-			}
 		}
-
 		if (!exists)
-		{
 			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
-		}
 	}
-
-
 }
 
 void SceneManager::updateBombs(double dt)
@@ -220,9 +175,7 @@ void SceneManager::updateBombs(double dt)
 		m_scene.m_explodingLights.at(i).m_expTimer -= dt;
 
 		if (m_scene.m_explodingLights.at(i).m_expTimer <= 0)
-		{
 			m_scene.m_explodingLights.erase(m_scene.m_explodingLights.begin() + i);
-		}
 	}
 }
 
@@ -234,9 +187,7 @@ void SceneManager::updateNetworkTerrainDamage()
 	while (explosion->size() > 0)
 	{
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
-		{
 			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
-		}
 		explosion->pop_back();
 
 		k++;
@@ -249,70 +200,32 @@ void SceneManager::updateNetworkTerrainDamage()
 	}
 }
 
-void SceneManager::update(double dt)
+void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 {
-	IO* io = IO::get();
-	Physics* physics = Physics::get();
-
-	gameModeUpdate(io, (float)dt);
-
-	Profiler::start("Update Enemies");
-	updateEnemies(dt);
-	Profiler::stop();
-	Profiler::start("Update Bombs");
-	updateBombs(dt);
-	Profiler::stop();
-	Profiler::start("Update Explosions");
-	updateNetworkTerrainDamage();
-	Profiler::stop();
-
-	if (!m_synchedCaveCreated && Client::getInstance()->getSeed() != NULL)
-	{
-		int nrOfPlayers = 8;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers, Client::getInstance()->getSeed());
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(*physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
-
-		m_synchedCaveCreated = true;
-	}
-	if (IO::keyPressed(DirectX::Keyboard::T))
-	{
-		int nrOfPlayers = 8;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers);
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(*physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
-	}
-	if (IO::keyPressed(DirectX::Keyboard::Y))
-	{
-		int nrOfPlayers = 8;
-		unsigned int seed = 43110;
-		m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
-		if (m_scene.m_EnableTerrainCollision)
-			m_scene.m_mc.runAllMarchingCubes(*physics);
-		else
-			m_scene.m_mc.runAllMarchingCubes();
-	}
-	// For testing/display purposes
-	if (IO::keyPressed(DirectX::Keyboard::M))
-	{
-		m_scene.m_player.addMinerals(100);
-	}
-
-
-	Profiler::start("Update physics");
-	physics->update(dt);
-	physics->updatePvdInterface();
-	Profiler::stop();
-
-	if (Client::getInstance()->getMyHealth() <= 0) 
-	{
-		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
-	}
+	m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
 	
+	if (m_scene.m_EnableTerrainCollision)
+		m_scene.m_mc.runAllMarchingCubes(*Physics::get());
+	else
+		m_scene.m_mc.runAllMarchingCubes();
+
+	const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
+	for (size_t i = 0; i < depos->size(); i++)
+		depos->at(i)->markForDeletion();
+
+	// Create and place the deposit stations
+	for (size_t i = 0; i < nrOfPlayers; i++)
+		m_scene.addGameObject(std::make_shared<DepositStation>(m_scene.m_mc.getPlayerSpawnPositions().at(i)));
+
+	m_scene.m_player.setPosition(m_scene.m_mc.getPlayerSpawnPositions().at(id % nrOfPlayers));
+
+	m_scene.m_minerals.clear();
+	MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
+}
+
+void SceneManager::updatePickaxe()
+{
+	Client* networkClient = Client::getInstance();
 
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG))
@@ -327,10 +240,10 @@ void SceneManager::update(double dt)
 		pickaxeDestruction.pos += camera.getUp() * 0.15f;
 		pickaxeDestruction.radius = 0.4f;
 		m_scene.m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
-		
+
 		//Send dig event to server
-		Client::getInstance()->addExplosion(pickaxeDestruction);
-		Client::getInstance()->setDig(true);
+		networkClient->addExplosion(pickaxeDestruction);
+		networkClient->setDig(true);
 
 		if (hitInfo.hasAnyHits())// If anything was hit
 		{
@@ -346,7 +259,6 @@ void SceneManager::update(double dt)
 					//ErrorLogger::log("Something was hit");
 				}
 
-
 				//Get the player id, set in userData in actor, also cast to dynamic actor
 				physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
 				if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
@@ -358,7 +270,7 @@ void SceneManager::update(double dt)
 					{
 						int id = (int)(INT64)dynamicActor->userData;
 						//ErrorLogger::log("Id: " + std::to_string(id));
-						Client::getInstance()->dealDamageToPlayer(id, 15);
+						networkClient->dealDamageToPlayer(id, 15);
 
 						for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
 						{
@@ -372,14 +284,52 @@ void SceneManager::update(double dt)
 			}
 		}
 	}
+}
 
-	// mineral placment
-	int nrOfMinerals = 500;
+void SceneManager::update(double dt)
+{
+	IO* io = IO::get();
+	Physics* physics = Physics::get();
+	Client* networkClient = Client::getInstance();
 
-	MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, nrOfMinerals, m_scene.m_minerals);
+	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
+	{
+		generateCave(8, networkClient->getSeed(), networkClient->getId());
+		m_syncedCaveCreated = true;
+		m_caveCreated = false;
+	}
+	else if (!networkClient->getNetworkActive() && !m_caveCreated)
+	{
+		generateCave(8, rand(), 0);
+		m_caveCreated = true;
+		m_syncedCaveCreated = false;
+	}
+
+	gameModeUpdate(io, (float)dt);
+
+	Profiler::start("Update network objects");
+	updateEnemies(dt);
+	updateBombs(dt);
+	updateNetworkTerrainDamage();
+	Profiler::stop();
+
+	Profiler::start("Update pickaxe");
+	updatePickaxe();
+	Profiler::stop();
+
+	Profiler::start("Update physics");
+	physics->update(dt);
+	physics->updatePvdInterface();
+	Profiler::stop();
+
+	if (networkClient->getMyHealth() <= 0)
+		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
+
+	//ImGui mineral placement. To be removed later.
+	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);
 
 	//Don't run marching cubes while trying to connect to the server.
-	if( !(Client::getInstance()->getNetworkAcitve() && !Client::getInstance()->isConnected()) )
+	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene
@@ -392,27 +342,20 @@ void SceneManager::draw()
 {
 	m_scene.m_mc.draw();
 	m_scene.m_player.draw();
-	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
-	{
-		m_scene.m_minerals[i].draw();
-	}
 
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 
+	for (size_t i = 0; i < m_scene.m_minerals.size(); i++)
+		m_scene.m_minerals[i].draw();
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
-	{
 		m_scene.m_lights[i].draw();
-	}
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-	{
-		m_scene.m_enemyDummies[i]->draw();
-	}
+		m_scene.m_enemyDummies[i].draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
-	{
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
-	}
 
+	//Floor
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
 		float3(8.0f, -15.0f, 8.0f),
