@@ -335,7 +335,7 @@ void PlayerClient::onPickaxeSwing()
 
 					if (stringId.compare("mineral") == 0) //Hit a mineral, spawn a shard
 					{
-						ErrorLogger::log(stringId + " was hit");
+						//ErrorLogger::log(stringId + " was hit");
 						physx::PxRigidActor* actor = raycastInfo.getTouch(i).actor;
 						if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
 						{
@@ -377,38 +377,6 @@ void PlayerClient::onPickaxeSwing()
 				if (hitInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
 				{
 					std::string stringId = hitInfo.getTouch(i).actor->getName();
-					
-
-		//			if (stringId.compare("mineral") == 0) //Hit a mineral, spawn a shard
-		//			{
-		//				ErrorLogger::log(stringId + " was hit");
-		//				physx::PxRigidActor* actor = hitInfo.getTouch(i).actor;
-		//				if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
-		//				{
-		//					physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
-		//					if (staticActor->userData != nullptr)
-		//					{
-		//						Mineral* tempMineral = (Mineral*)staticActor->userData; //Fetch the pointer to the mineral from userdata.
-		//						if (!tempMineral->isMarkedForDeletion())
-		//						{
-		//							addMinerals(1);
-		//							//tempMineral->spawnShard();
-		//							tempMineral->takeDamage(10);
-		//							if (tempMineral->getHealth() <= 0)
-		//							{
-		//								
-		//								tempMineral->markForDeletion();
-
-		//								////How many shards to spawn on mineral destruction
-		//								//for (int k = 0; k < 5; k++)
-		//								//{
-		//								//	tempMineral->spawnShard();
-		//								//}
-		//							}
-		//						}
-		//					}
-		//				}
-		//			}
 					if(stringId.compare("EnemyPlayer") == 0)
 					{
 						//Get the player id, set in userData in actor, also cast to dynamic actor

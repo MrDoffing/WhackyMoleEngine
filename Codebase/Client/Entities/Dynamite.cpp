@@ -130,7 +130,7 @@ void Dynamite::activatePhysics()
 	m_actor->attachShape(*sphereCollisionShape);
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
 	m_actor->setName("Dynamite");
-	m_actor->userData = this;
+	m_actor->userData = nullptr;
 	Physics::get()->addActor(m_actor);
 	sphereCollisionShape->release();
 }
@@ -208,56 +208,36 @@ void Dynamite::checkForMinerals()
 	{
 		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
 		{
-			if (hitInfo.getTouch(i).actor != nullptr)
+			auto* actor = hitInfo.getTouch(i).actor;
+			if (actor != nullptr)
 			{
-				if (hitInfo.getTouch(i).actor->userData != nullptr) //Get Name of actor for printing 
+				void* data = actor->userData;
+				std::string name = actor->getName();
+				if (data != nullptr) //Get Name of actor for printing 
 				{
-					GameObject* temp = (GameObject*)hitInfo.getTouch(i).actor->userData;
-
-					if (temp->getClassID() != -1)
+					GameObject* temp = (GameObject*)data;
+					if (temp != nullptr)
 					{
-						if (temp->getClassID() == Identifier::GetClassID<Mineral>())
+						if (temp->getClassID() != -1)
 						{
-							Mineral* tempMineral = (Mineral*)hitInfo.getTouch(i).actor->userData; //Fetch the pointer to the mineral from userdata.
-
-							if (!tempMineral->isMarkedForDeletion())
+							if (temp->getClassID() == Identifier::GetClassID<Mineral>())
 							{
-								giveMineralToPlayer();
-								tempMineral->takeDamage(40);
-								if (tempMineral->getHealth() <= 0)
+								Mineral* tempMineral = (Mineral*)data; //Fetch the pointer to the mineral from userdata.
+
+								if (!tempMineral->isMarkedForDeletion())
 								{
-									tempMineral->markForDeletion();
-									return;
+									giveMineralToPlayer();
+									tempMineral->takeDamage(40);
+									if (tempMineral->getHealth() <= 0)
+									{
+										tempMineral->markForDeletion();
+										return;
+									}
 								}
 							}
 						}
 					}
-				
-					//std::string stringId = hitInfo.getTouch(i).actor->getName();
-
-
-					//if (stringId.compare("mineral") == 0) //Hit a mineral, spawn a shard
-					//{
-						//ErrorLogger::log(stringId + " was hit");
-						//physx::PxRigidActor* actor = hitInfo.getTouch(i).actor;
-						//if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
-						//{
-						//	physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
-						//	if (staticActor->userData != nullptr)
-						//	{
-						//		Mineral* tempMineral = (Mineral*)staticActor->userData; //Fetch the pointer to the mineral from userdata.
-						//		if (!tempMineral->isMarkedForDeletion())
-						//		{
-						//			giveMineralToPlayer();
-						//			tempMineral->takeDamage(30);
-						//			if (tempMineral->getHealth() <= 0)
-						//			{
-						//				tempMineral->markForDeletion();
-						//			}
-						//		}
-						//	}
-						//}
-					//}
+					
 				}
 			}
 		}

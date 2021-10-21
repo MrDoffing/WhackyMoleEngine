@@ -76,8 +76,8 @@ void EnemyPlayer::initActor()
 
 	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
 	setActorName();
-	//m_actor->userData = (void* POINTER_32)m_serverId;
-	m_actor->userData = this;
+	m_actor->userData = (void* POINTER_32)m_serverId;
+	//m_actor->userData = this;
 	physics->addActor(m_actor);
 	
 }
