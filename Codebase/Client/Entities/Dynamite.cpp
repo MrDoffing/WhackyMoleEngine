@@ -184,7 +184,7 @@ void Dynamite::checkForMinerals()
 			if (actor != nullptr)
 			{
 				void* data = actor->userData;
-				std::string name = actor->getName();
+				//std::string name = actor->getName();
 				if (data != nullptr) //Get Name of actor for printing 
 				{
 					GameObject* temp = (GameObject*)data;
