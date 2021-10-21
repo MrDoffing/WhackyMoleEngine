@@ -82,10 +82,8 @@ enum class GRID_Y
 
 struct RelativePosition 
 {
-	GRID_X m_left;
-	GRID_X m_right;
-	GRID_Y m_top;
-	GRID_Y m_bottom;
+	GRID_X m_x;
+	GRID_Y m_y;
 };
 
 struct AbsolutePosition 
@@ -102,11 +100,17 @@ struct AbsolutePosition
 class GridSystem : EventListener
 {
 private:
+	SCREEN_CATEGORY m_screenSize;
+	float m_windowWidth;
+	float m_windowHeight;
+
 	void onEvent(const Event* e) override;
 	SCREEN_CATEGORY calculateScreenCategory() const;
 public:
-	GridSystem();
+	GridSystem(GRID_POSITION_TYPE positionType = GRID_POSITION_TYPE::NONE);
 	virtual ~GridSystem() = default;
+
+	AbsolutePosition getPosition(RelativePosition position, GRID_POSITION_TYPE positionType);
 };
 
 // This is the class every widget will need to use to be positioned correctly on the screen.
@@ -116,16 +120,21 @@ class GridPosition
 {
 private:
 	GridSystem m_gridSystem;
-	//GRID_POSITION_TYPE m_positionType;
+	GRID_POSITION_TYPE m_positionType;
 	RelativePosition m_relativePosition;
 	AbsolutePosition m_absolutePosition;
+	AbsolutePosition m_originalPosition;
 public:
-	GridPosition();
+	GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_POSITION_TYPE positionType);
 	virtual ~GridPosition() = default;
+
+	void scaleWidget(float percentage);
 
 	AbsolutePosition getAbsolutePosition();
 	RelativePosition getRelativePosition();
 };
+
+
 // This is the grid position class, it purpose is to handle all the differeant variations which exsist when it comes to positioning of UI.
 //class GridPosition : EventListener
 //{
@@ -137,14 +146,7 @@ public:
 //	float m_xUnitSize = 25.0f;
 //	float m_yUnitSize = 25.0f;
 //
-//	SCREEN_CATEGORY m_screenSize;
-//	float m_windowWidth;
-//	float m_windowHeight;
 //
-//	GRID_POSITION_TYPE m_positionType;
-//	RelativePosition m_relativePosition;
-//	AbsolutePosition m_absolutePosition;
-//	AbsolutePosition m_originalSize;
 //
 //	void createGridSystem();
 //
