@@ -2,7 +2,7 @@
 #include "Events.h"
 
 //Has to always be one more than GRID_X and GRID_Y enums
-#define BLOCK_AMOUNT 21
+#define BLOCK_AMOUNT 21.0f
 
 // For positioning and scaling of objects depending on screen size category, may or may not be needed.
 enum class SCREEN_CATEGORY
@@ -42,7 +42,7 @@ enum class GRID_X
 	X11, X12, X13, X14, X15,
 	X16, X17, X18, X19, X20,
 	XMAX,
-	XNONE
+	XNONE	// For when we do not use the grid
 };
 
 
@@ -54,7 +54,7 @@ enum class GRID_Y
 	Y11, Y12, Y13, Y14, Y15,
 	Y16, Y17, Y18, Y19, Y20,
 	YMAX,
-	YNONE
+	YNONE	// For when we do not use the grid
 };
 
 // So to position anything in the gridsystem it is mainly important what constructor is used,
@@ -96,7 +96,7 @@ struct AbsolutePosition
 	float m_height;
 };
 
-// To hell with it, I'm just remaking all of it
+// This is the gridsystem class, it's purpose is to manage where an grid position object would be on the screen no matter the screen size
 class GridSystem : EventListener
 {
 private:
@@ -105,9 +105,13 @@ private:
 	float m_windowWidth;
 	float m_windowHeight;
 	float m_gridSize;
+	float m_gridBlockSize;
 
 	D2D1_POINT_2F m_origo;
 	void onEvent(const Event* e) override;
+	float calculateYPosition(GRID_Y y) const;
+	float calculateXPosition(GRID_X x) const;
+	float calculateGridBlockSize() const;
 	D2D1_POINT_2F calculateOrigo() const;
 	SCREEN_CATEGORY calculateScreenCategory() const;
 public:
@@ -115,12 +119,11 @@ public:
 	virtual ~GridSystem() = default;
 
 	void changeGridSystemType(GRID_POSITION_TYPE gridSystemType);
-	AbsolutePosition getPosition(RelativePosition position, GRID_POSITION_TYPE positionType);
+	AbsolutePosition getPosition(RelativePosition position, float width, float height);
 };
 
-// This is the class every widget will need to use to be positioned correctly on the screen.
-// Since it communcicates with Gridsystem it will manage what to do when screen or UI size changes.
 
+// This is the class every widget will need to use to be positioned correctly on the screen.
 class GridPosition
 {
 private:
@@ -146,9 +149,17 @@ public:
 	AbsolutePosition getAbsolutePosition();
 	RelativePosition getRelativePosition();
 	GRID_POSITION_TYPE getGridPositionType();
-	
+	D2D1_RECT_F getPosition();
+
 	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 };
+
+//TODO:
+// Impliment calculate x and y
+// make so we actually use the grid system to get the position
+// figure out how we should handle scale
+// figure out how we should handle screen change
+// figure out how we should handle when an object has none
 
 
 // This is the grid position class, it purpose is to handle all the differeant variations which exsist when it comes to positioning of UI.
@@ -162,12 +173,6 @@ public:
 //	float m_xUnitSize = 25.0f;
 //	float m_yUnitSize = 25.0f;
 //
-//
-//
-//	void createGridSystem();
-//
-//	float calculateWidth();
-//	float calculateHeight();
 //	D2D1_RECT_F calculateRelativeGridSize();
 //	D2D1_RECT_F calculatePositionGridSize();
 //	D2D1_RECT_F calculateAbsoluteGridSize();
@@ -175,18 +180,6 @@ public:
 //	void onEvent(const Event* e) override;
 //	SCREEN_CATEGORY calculateScreenCategory() const;
 //public:
-//	GridPosition(GRID_X left = GRID_X::XMIN, GRID_X right = GRID_X::XMAX, GRID_Y top = GRID_Y::YMIN, GRID_Y bottom = GRID_Y::YMAX);			//RELATIVE_GRID, ANY POSITION
-//	GridPosition(GRID_X left, float right, GRID_Y top, float bottom);																		//POSITION_GRID, TOP_LEFT
-//	GridPosition(float left, GRID_X right, GRID_Y top, float bottom);																		//POSITION_GRID, TOP_RIGHT
-//	GridPosition(GRID_X left, float right, float top, GRID_Y bottom);																		//POSITION_GRID, BOTTOM_LEFT
-//	GridPosition(float left, GRID_X right, float top, GRID_Y bottom);																		//POSITION_GRID, BOTTOM_RIGHT
-//	GridPosition(float left, float right, float bottom, GRID_X xPosition, GRID_Y yPosition);												//POSITION_GRID, TOP
-//	GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float top, float bottom);										//POSITION_GRID, CENTER
-//	GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float top);													//POSITION_GRID, BOTTOM
-//	GridPosition(float left, float right, float top, float bottom);																			//ABSOLUTE_GRID, NONE
-//	virtual ~GridPosition() = default;
-//
-//	void scaleWidget(float percentage);
 //
 //	AbsolutePosition getOriginalSize();
 //	AbsolutePosition getAbsolute();

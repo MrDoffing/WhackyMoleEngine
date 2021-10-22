@@ -132,40 +132,6 @@
 
 
 //
-//// widget has a position that will readjust with the screen, but the widget size is in pixels. POSITION_GRID, CENTER
-//GridPosition::GridPosition(GRID_X xPosition, GRID_Y yPosition, float left, float right, float top, float bottom)
-//{
-//	EventListener::attach<DelegateResolutionEvent>();
-//
-//	//Define everything related to the grid system
-//	this->m_gridMode = GRID_MODE::POSITION_GRID;
-//	this->m_gridBlockAmount = BLOCK_AMOUNT;
-//	this->m_positionType = GRID_POSITION_TYPE::CENTER;
-//
-//	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
-//	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
-//	//this->m_xUnitSize = this->m_windowWidth / this->m_gridBlockAmount;
-//	//this->m_yUnitSize = this->m_windowHeight / this->m_gridBlockAmount;
-//	this->m_screenSize = calculateScreenCategory();
-//
-//	// Save and set provided variables
-//	this->m_relativePosition.m_left = xPosition;
-//	this->m_relativePosition.m_right = xPosition;
-//	this->m_relativePosition.m_top = yPosition;
-//	this->m_relativePosition.m_bottom = yPosition;
-//
-//	this->m_absolutePosition.m_left = left;
-//	this->m_absolutePosition.m_right = right;
-//	this->m_absolutePosition.m_top = top;
-//	this->m_absolutePosition.m_bottom = bottom;
-//	this->m_absolutePosition.m_width = calculateWidth();
-//	this->m_absolutePosition.m_height = calculateHeight();
-//	this->m_originalSize = this->m_absolutePosition;
-//
-//	// Create grid system
-//	this->createGridSystem();
-//}
-//
 //void GridPosition::changeAbsolutePosition(float left, float right, float top, float bottom)
 //{
 //	this->m_absolutePosition.m_left = left;
@@ -345,6 +311,16 @@ GRID_POSITION_TYPE GridPosition::getGridPositionType()
 	return this->m_positionType;
 }
 
+D2D1_RECT_F GridPosition::getPosition()
+{
+	return D2D1::Rect(
+		m_absolutePosition.m_left,
+		m_absolutePosition.m_top,
+		m_absolutePosition.m_right,
+		m_absolutePosition.m_bottom
+	);
+}
+
 void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
 {
 	this->m_positionType = positionType;
@@ -362,6 +338,21 @@ void GridSystem::onEvent(const Event* e)
 		this->m_screenSize = calculateScreenCategory();
 		this->m_origo = calculateOrigo();
 	}
+}
+
+float GridSystem::calculateYPosition(GRID_Y y) const
+{
+	return 0.0f;
+}
+
+float GridSystem::calculateXPosition(GRID_X x) const
+{
+	return 0.0f;
+}
+
+float GridSystem::calculateGridBlockSize() const
+{
+	return this->m_gridSize / BLOCK_AMOUNT;
 }
 
 D2D1_POINT_2F GridSystem::calculateOrigo() const
@@ -406,10 +397,14 @@ SCREEN_CATEGORY GridSystem::calculateScreenCategory() const
 
 GridSystem::GridSystem(GRID_POSITION_TYPE positionType)
 {
+	this->m_gridSystemType = positionType;
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
 	this->m_screenSize = calculateScreenCategory();
 	this->m_origo = calculateOrigo();
+
+	this->m_gridSize = 500.0f;
+	this->m_gridBlockSize = this->calculateGridBlockSize();
 }
 
 void GridSystem::changeGridSystemType(GRID_POSITION_TYPE gridSystemType)
@@ -417,13 +412,60 @@ void GridSystem::changeGridSystemType(GRID_POSITION_TYPE gridSystemType)
 	this->m_gridSystemType = gridSystemType;
 }
 
-AbsolutePosition GridSystem::getPosition(RelativePosition position, GRID_POSITION_TYPE positionType)
+AbsolutePosition GridSystem::getPosition(RelativePosition position, float width, float height)
 {
 	AbsolutePosition newPosition;
-	//Find out where 0.0 is based on the position type
-	//Fetch the square size
-	// Use the relative position togeheter width the previous information to figure out where x and y would be
-	this->m_origo;
-	// Use the result of x and y togehter with the position type to create the result
+	float x = this->calculateXPosition(position.m_x);
+	float y = this->calculateYPosition(position.m_y);
+
+	switch (this->m_gridSystemType)
+	{
+	case GRID_POSITION_TYPE::TOP_LEFT:
+		newPosition.m_left = x;
+		newPosition.m_top = y;
+		newPosition.m_right = newPosition.m_left + width;
+		newPosition.m_bottom = newPosition.m_top + height;
+		break;
+	case GRID_POSITION_TYPE::TOP_RIGHT:
+		newPosition.m_right = x;
+		newPosition.m_top = y;
+		newPosition.m_left = newPosition.m_right - width;
+		newPosition.m_bottom = newPosition.m_top + height;
+		break;
+	case GRID_POSITION_TYPE::BOTTOM_LEFT:
+		newPosition.m_left = x;
+		newPosition.m_bottom = y;
+		newPosition.m_right = newPosition.m_left + width;
+		newPosition.m_top = newPosition.m_bottom - height;
+		break;
+	case GRID_POSITION_TYPE::BOTTOM_RIGHT:
+		newPosition.m_right = x;
+		newPosition.m_bottom = y;
+		newPosition.m_left = newPosition.m_right - width;
+		newPosition.m_top = newPosition.m_bottom - height;
+		break;
+	case GRID_POSITION_TYPE::CENTER:
+		newPosition.m_top = y - (height * 0.5f);
+		newPosition.m_bottom = y + (height * 0.5f);
+		newPosition.m_left = x - (width * 0.5f);
+		newPosition.m_right = x + (width * 0.5f);
+		break;
+	case GRID_POSITION_TYPE::TOP:
+		newPosition.m_top = y;
+		newPosition.m_bottom = newPosition.m_top + height;
+		newPosition.m_left = x - (width * 0.5f);
+		newPosition.m_right = x + (width * 0.5f);
+		break;
+	case GRID_POSITION_TYPE::BOTTOM:
+		newPosition.m_bottom = y;
+		newPosition.m_top = newPosition.m_bottom - height;
+		newPosition.m_left = x - (width * 0.5f);
+		newPosition.m_right = x + (width * 0.5f);
+		break;
+	case GRID_POSITION_TYPE::NONE:
+		break;
+	default:
+		break;
+	}
 	return newPosition;
 }
