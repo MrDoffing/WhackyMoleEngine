@@ -38,7 +38,6 @@ public:
 	void setGrapple(bool state);
 
 	void printActerPos();
-	void updateHealth(float newHealth);
 	void takeDamage(float newHealth, float distanceToPlayer);
 
 	void initActor(); //Is this supposed to be removed?

@@ -65,15 +65,6 @@ void EnemyPlayer::setGrapple(bool state)
 	m_grappling = state;
 }
 
-void EnemyPlayer::updateHealth(float newHealth)
-{
-	if (newHealth < m_health)
-	{
-		m_takeDamageSound = AudioController::getInstance()->play("squek");
-	}
-	m_health = newHealth;
-}
-
 void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 {
 	if (newHealth < m_health)
