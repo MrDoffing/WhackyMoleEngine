@@ -100,16 +100,21 @@ struct AbsolutePosition
 class GridSystem : EventListener
 {
 private:
+	GRID_POSITION_TYPE m_gridSystemType;
 	SCREEN_CATEGORY m_screenSize;
 	float m_windowWidth;
 	float m_windowHeight;
 
+	D2D1_POINT_2F m_origo;
+
 	void onEvent(const Event* e) override;
+	D2D1_POINT_2F calculateOrigo() const;
 	SCREEN_CATEGORY calculateScreenCategory() const;
 public:
 	GridSystem(GRID_POSITION_TYPE positionType = GRID_POSITION_TYPE::NONE);
 	virtual ~GridSystem() = default;
 
+	void changeGridSystemType(GRID_POSITION_TYPE gridSystemType);
 	AbsolutePosition getPosition(RelativePosition position, GRID_POSITION_TYPE positionType);
 };
 
@@ -124,6 +129,14 @@ private:
 	RelativePosition m_relativePosition;
 	AbsolutePosition m_absolutePosition;
 	AbsolutePosition m_originalPosition;
+
+	bool checkIfPercentageChange() const;
+	bool checkIfLeftSideShouldScale() const;
+	bool checkIfRightSideShouldScale() const;
+	bool checkIfTopSideShouldScale() const;
+	bool checkIfBottomSideShouldScale() const;
+	float calculateWidth(AbsolutePosition position);
+	float calculateHeight(AbsolutePosition position);
 public:
 	GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_POSITION_TYPE positionType);
 	virtual ~GridPosition() = default;
