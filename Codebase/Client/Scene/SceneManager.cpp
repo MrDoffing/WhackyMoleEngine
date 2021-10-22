@@ -115,13 +115,14 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
 				m_scene.m_enemyDummies.at(j)->setGrapple(enemies->at(i).grappling);
+				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
 			}
 		}
 
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getId())
 		{
-			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color);
+			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
 			m_scene.m_enemyDummies.push_back(newEnemy);
 			m_scene.m_enemyDummies.back()->link(&m_scene);
 			m_scene.m_enemyDummies.back()->initialize(&m_scene);

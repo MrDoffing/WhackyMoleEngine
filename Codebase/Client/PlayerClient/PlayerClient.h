@@ -52,6 +52,10 @@ private:
 	physx::PxController* m_characterController;
 	bool m_onGround; // is the player touching the ground
 
+	//Sound stuff
+	SoundID m_takeDamageSound;
+	SoundID m_digSound;
+
 	// Private event functions
 	void sendHookReachabilityToHUD();
 	void sendHookCooldownToHUD();

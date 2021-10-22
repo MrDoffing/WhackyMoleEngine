@@ -38,6 +38,7 @@ void GrapplingHook::retractHook()
 
 void GrapplingHook::update(double dt)
 {
+	AudioController* AO = AudioController::getInstance();
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
@@ -116,9 +117,17 @@ void GrapplingHook::update(double dt)
 			if (m_hookFactor == 1)
 			{
 				if (m_hookGrab)
+				{
 					m_hookState = HookState::Hook_Grabbed;
+					m_hookHitSoundID = AO->play("hook");
+					AO->scaleVolumeByDistance(m_hookHitSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), m_hook.getPosition()), 1.0f, 10.f); //DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+					m_reelInSoundID = AO->play("reel", AudioController::Effect, true);
+					AO->fadeIn(m_reelInSoundID, 0.238f);
+				}
 				else
+				{
 					m_hookState = HookState::Hook_Retract;
+				}
 			}
 
 			// transform to fit animation
@@ -146,6 +155,10 @@ void GrapplingHook::update(double dt)
 		}
 		else
 		{
+			//Pitch sound for reeling in the hook
+			AO->scaleVolumeByDistance(m_reelInSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), this->getPosition()), 1.0, 15.f);
+			float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0, 1, -1, 1);
+			AO->setPitch(m_reelInSoundID, pitch);
 			// throw player
 			if (m_applyForce)
 			{
@@ -171,6 +184,7 @@ void GrapplingHook::update(double dt)
 	}
 	case HookState::Hook_Retract:
 	{
+		AudioController::getInstance()->stop(m_reelInSoundID);
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
 		{
@@ -205,7 +219,7 @@ void GrapplingHook::usePullForce(bool state)
 
 bool GrapplingHook::getActivated()
 {
-	return m_hookState!= HookState::Hook_Inactive;
+	return m_hookState != HookState::Hook_Inactive;
 }
 
 GrapplingHook::GrapplingHook()

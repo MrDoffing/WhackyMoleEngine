@@ -4,7 +4,7 @@
 #include "Camera.h"
 #include "Physics.h"
 
-EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
 	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
@@ -17,6 +17,7 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	m_dir = dir;
 	m_color = color;
 	m_scale = 1.0f;
+	m_health = health;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
@@ -62,6 +63,18 @@ void EnemyPlayer::setDig(bool state)
 void EnemyPlayer::setGrapple(bool state)
 {
 	m_grappling = state;
+}
+
+void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
+{
+	if (newHealth < m_health)
+	{
+		//Damage taken
+		AudioController* AO = AudioController::getInstance();
+		m_takeDamageSound = AO->play("squeak");
+		AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 15.f);
+	}
+	m_health = newHealth;
 }
 
 void EnemyPlayer::_draw(const float4x4& matrix)
@@ -119,6 +132,7 @@ void EnemyPlayer::update(double dt)
 	if (m_grappling)
 	{
 		m_grapplingHook.activate();
+
 	}
 	m_grapplingHook.update(dt);
 

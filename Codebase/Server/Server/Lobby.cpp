@@ -10,7 +10,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 
 	//Call these functions somewhere else in the future
 	m_game->setWinCondition(500);
-	m_game->setTimeLimit(60);
+	m_game->setTimeLimit(600);
 	m_game->startGame();
 
 	//Lobby info
