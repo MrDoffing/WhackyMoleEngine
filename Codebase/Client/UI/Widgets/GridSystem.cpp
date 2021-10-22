@@ -366,29 +366,26 @@ void GridSystem::onEvent(const Event* e)
 
 D2D1_POINT_2F GridSystem::calculateOrigo() const
 {
-	switch (m_gridSystemType)
-	{
-	case GRID_POSITION_TYPE::TOP_LEFT:
-		break;
-	case GRID_POSITION_TYPE::TOP_RIGHT:
-		break;
-	case GRID_POSITION_TYPE::BOTTOM_LEFT:
-		break;
-	case GRID_POSITION_TYPE::BOTTOM_RIGHT:
-		break;
-	case GRID_POSITION_TYPE::CENTER:
-		break;
-	case GRID_POSITION_TYPE::TOP:
-		break;
-	case GRID_POSITION_TYPE::BOTTOM:
-		break;
-	case GRID_POSITION_TYPE::NONE:
-		break;
-	default:
-		break;
-	}
-
-	return D2D1_POINT_2F();
+	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP_LEFT || this->m_gridSystemType == GRID_POSITION_TYPE::NONE)
+		return D2D1::Point2F(0.0f, 0.0f);
+	
+	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP_RIGHT)
+		return D2D1::Point2F(this->m_windowHeight, 0.0f);
+	
+	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_LEFT)
+		return D2D1::Point2F(0.0f, this->m_windowWidth);
+	
+	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
+		return D2D1::Point2F(this->m_windowHeight, this->m_windowWidth);
+	
+	if (this->m_gridSystemType == GRID_POSITION_TYPE::CENTER)
+		return D2D1::Point2F((this->m_windowHeight * 0.5f) - (this->m_gridSize * 0.5f), (this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f));
+	
+	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP)
+		return D2D1::Point2F((this->m_windowHeight * 0.5f) - (this->m_gridSize * 0.5f), 0.0f);
+	
+	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM)
+		return D2D1::Point2F(0.0f, (this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f));
 }
 
 SCREEN_CATEGORY GridSystem::calculateScreenCategory() const
@@ -426,7 +423,7 @@ AbsolutePosition GridSystem::getPosition(RelativePosition position, GRID_POSITIO
 	//Find out where 0.0 is based on the position type
 	//Fetch the square size
 	// Use the relative position togeheter width the previous information to figure out where x and y would be
-
+	this->m_origo;
 	// Use the result of x and y togehter with the position type to create the result
 	return newPosition;
 }

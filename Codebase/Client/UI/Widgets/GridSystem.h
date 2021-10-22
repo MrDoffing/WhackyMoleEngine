@@ -104,9 +104,9 @@ private:
 	SCREEN_CATEGORY m_screenSize;
 	float m_windowWidth;
 	float m_windowHeight;
+	float m_gridSize;
 
 	D2D1_POINT_2F m_origo;
-
 	void onEvent(const Event* e) override;
 	D2D1_POINT_2F calculateOrigo() const;
 	SCREEN_CATEGORY calculateScreenCategory() const;
