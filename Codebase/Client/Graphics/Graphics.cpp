@@ -242,15 +242,73 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 {
 	DXGI_SWAP_CHAIN_DESC scd;
 	swapChain->GetDesc(&scd);
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+
+	DeferredResource resource;
+	// Albedo
+	resource = DeferredResource::Deferred_Albedo;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// Normal
+	resource = DeferredResource::Deferred_Normal;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R16G16B16A16_SNORM,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// Specular
+	resource = DeferredResource::Deferred_Specular;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R8G8B8A8_UNORM,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// WorldPosition
+	resource = DeferredResource::Deferred_WorldPosition;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
 			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[i], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[i], tex2D);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// Refraction
+	resource = DeferredResource::Deferred_Refraction;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R32_FLOAT,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// AmbientOcclusion
+	resource = DeferredResource::Deferred_AmbientOcclusion;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R8_UNORM,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
 	}
 }
 
@@ -819,7 +877,6 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -845,7 +902,6 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -871,7 +927,6 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -1356,7 +1411,7 @@ void Graphics::drawDeferredSSAO()
 
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews-1; i++)
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews - 1; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
 	srvs[DeferredResource::NrOfDeferredViews - 1] = m_depthBufferSRV.Get();
 	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
@@ -1375,9 +1430,9 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.bindVS(0);
 	m_ssao.updateBuffers(); // upate ssao settings with imgui
 	m_ssao.bind(3);
-	
-	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf()); 
-	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf()); 
+
+	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
+	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	getActiveCamera().getConstantBuffer_CameraMatrices();
 

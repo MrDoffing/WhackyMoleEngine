@@ -51,7 +51,7 @@ float linearizeDepth(float depth)
     return (2.0 * n) / (f + n - depth * (f - n));
 }
 
-float4 main(v2p ip) : SV_TARGET
+float main(v2p ip) : SV_TARGET
 {
     if (cb_radius == 0)
         return float4(1, 1, 1, 1);
@@ -102,5 +102,5 @@ float4 main(v2p ip) : SV_TARGET
     //float o = linearizeDepth(uv);
     //return float4(o,o,o, 1);
     
-    return float4(occlusion, occlusion, occlusion, 1.f);
+    return occlusion;
 }

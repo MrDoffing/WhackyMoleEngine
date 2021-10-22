@@ -29,13 +29,8 @@ float4 main(v2p ip) : SV_TARGET
 
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
-    float3 normal = normalize(tex_maps[1].Sample(smp, uv).xyz);
-    float4 specular = tex_maps[2].Sample(smp, uv);
-    float3 specularReflection = specular.xyz;
-    float specularIntensity = specular.w;
-    float3 wpos = tex_maps[3].Sample(smp, uv).xyz;
-    float4 refraction = tex_maps[4].Sample(smp, uv);
     float ssaoFactor = tex_maps[5].Sample(smp, uv).x;
+    
 	// ambient
     float3 ambientColor = cb_ambient.xyz;
     float ambientFactor = cb_ambient.w;
