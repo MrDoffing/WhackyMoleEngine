@@ -15,7 +15,7 @@ private:
 	static AudioController m_this;
 	SoundID m_idBank = 0;
 
-	const std::string m_pre_path = "assets/sounds/";
+	const std::string m_pre_path = "Assets/Sounds/";
 	const std::string m_fileEnding = ".wav";
 
 	std::unique_ptr<DirectX::AudioEngine> m_audioEngine;
