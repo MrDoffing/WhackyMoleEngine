@@ -120,7 +120,7 @@ void GrapplingHook::update(double dt)
 				{
 					m_hookState = HookState::Hook_Grabbed;
 					m_hookHitSoundID = AO->play("hook");
-					AO->scaleVolumeByDistance(m_hookHitSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), m_hook.getPosition()), 1.0f, 15.f); //DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+					AO->scaleVolumeByDistance(m_hookHitSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), m_hook.getPosition()), 1.0f, 10.f); //DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
 					m_reelInSoundID = AO->play("reel", AudioController::Effect, true);
 					AO->fadeIn(m_reelInSoundID, 0.238f);
 				}

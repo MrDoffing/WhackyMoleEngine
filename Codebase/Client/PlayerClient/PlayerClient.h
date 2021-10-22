@@ -54,6 +54,7 @@ private:
 
 	//Sound stuff
 	SoundID m_takeDamageSound;
+	SoundID m_digSound;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
