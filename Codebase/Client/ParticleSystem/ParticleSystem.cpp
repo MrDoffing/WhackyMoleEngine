@@ -95,8 +95,10 @@ void ParticleSystem::write(std::ofstream& file)
 
 void ParticleSystem::_draw(const float4x4& matrix)
 {
+	Profiler::start("ParticleSystem");
 	for (size_t i = 0; i < m_caches.size(); i++)
 		m_caches[i]->draw();
+	Profiler::stop();
 }
 
 DirectX::BoundingBox ParticleSystem::getLocalBoundingBox() const

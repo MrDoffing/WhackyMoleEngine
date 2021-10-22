@@ -110,17 +110,16 @@ struct ParticleDescription {
 
 class ParticleCache : public SceneItem {
 public:
-	struct ModelInstanceBuffer {
+	struct ParticleInstanceBuffer {
 		float4x4 worldMatrix;
-		float4x4 invTraWorldMatrix;
 		float3 color;
 	};
 private:
 	std::string m_identifier = "NoName";
 
-	std::shared_ptr<PipelineInstancingInstance> m_pipelineInstance = std::make_shared<PipelineInstancingInstance>(PipelineStateIdentifier::State_ModelInstancing);
+	std::shared_ptr<PipelineInstancingInstance> m_pipelineInstance = std::make_shared<PipelineInstancingInstance>(PipelineStateIdentifier::State_Particles);
 	std::vector<Particle> m_particles;
-	VertexBuffer<ModelInstanceBuffer> m_vbuffer_particles;
+	VertexBuffer<ParticleInstanceBuffer> m_vbuffer_particles;
 	size_t m_activeParticles = 0;
 
 	std::vector<Emitter> m_emitters;

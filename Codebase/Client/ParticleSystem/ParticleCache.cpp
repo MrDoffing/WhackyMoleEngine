@@ -3,6 +3,7 @@
 #include "Scene.h"
 #include "Graphics.h"
 #include "Profiler.h"
+#include "ThreadPool.h"
 
 void ParticleCache::updateMesh()
 {
@@ -28,6 +29,7 @@ void ParticleCache::killParticle(size_t idx)
 		p->emitters[iEmitter].onDeath(p->properties, killTransform);
 }
 
+#include "IOHandler.h"
 void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& particle, const Transformation& transform)
 {
 	m_activeParticles++;
@@ -91,21 +93,44 @@ void ParticleCache::fillBuffer()
 {
 	if (m_vbuffer_particles.size() < m_activeParticles)
 		m_vbuffer_particles.resize(m_activeParticles);
-
-	float4x4 matrix;
-	size_t idx = 0;
-	for (size_t i = 0; i < m_particles.size() && idx < m_activeParticles; i++)
+	// identify all active particles
+	size_t step = 0;
+	std::vector<int> indices;
+	indices.resize(m_activeParticles);
+	for (size_t i = 0; i < m_particles.size() && step < m_activeParticles; i++)
+		if (m_particles[i].isAlive())
+			indices[step++] = i;
+	// Multi thread particle matrices
+	int threads = ThreadPool::getInstance()->nrOfWorkerThreads();
+	int perThread = indices.size() / threads; // thread work
+	int rest = indices.size() % threads; // main thread work
+	// threads
+	for (size_t iThread = 0; iThread < threads; iThread++)
 	{
-		Particle* p = &m_particles[i];
-		if (p->isAlive()) {
-			matrix = float4x4::CreateScale(p->properties.scale) * float4x4::CreateRotationZ(p->properties.rotation.z) * float4x4::CreateRotationX(p->properties.rotation.x) *
-				float4x4::CreateRotationY(p->properties.rotation.y) * float4x4::CreateTranslation(p->properties.position);
-			m_vbuffer_particles[idx].worldMatrix = matrix.Transpose();
-			m_vbuffer_particles[idx].invTraWorldMatrix = matrix.Invert(); // double transpose
-			m_vbuffer_particles[idx].color = p->properties.color;
-			idx++;
-		}
+		ThreadPool::getInstance()->queue([this, indices, perThread, iThread] {
+			float4x4 matrix;
+			int offset = iThread * perThread;
+			for (size_t i = 0; i < perThread; i++)
+			{
+				Particle* p = &m_particles[indices[offset + i]];
+				matrix = float4x4::CreateScale(p->properties.scale) * float4x4::CreateFromYawPitchRoll(p->properties.rotation.x, p->properties.rotation.y, p->properties.rotation.z) * float4x4::CreateTranslation(p->properties.position);
+				m_vbuffer_particles[offset + i].worldMatrix = matrix.Transpose();
+				m_vbuffer_particles[offset + i].color = p->properties.color;
+			}
+			});
 	}
+	// main thread
+	float4x4 matrix;
+	for (size_t i = 0; i < rest; i++)
+	{
+		int idx = threads * perThread + i;
+		Particle* p = &m_particles[indices[idx]];
+		matrix = float4x4::CreateScale(p->properties.scale) * float4x4::CreateFromYawPitchRoll(p->properties.rotation.x, p->properties.rotation.y, p->properties.rotation.z) * float4x4::CreateTranslation(p->properties.position);
+		m_vbuffer_particles[idx].worldMatrix = matrix.Transpose();
+		m_vbuffer_particles[idx].color = p->properties.color;
+	}
+	ThreadPool::getInstance()->WaitForAll();
+	// fill buffer
 	m_vbuffer_particles.updateBuffer();
 }
 
@@ -189,7 +214,7 @@ void ParticleCache::updateParticles(double dt)
 	for (size_t i = 0; i < m_particles.size(); i++)
 	{
 		Particle* p = &m_particles[i];
-		if (p->isAlive()) {
+		if (p->isAlive() && p->emitters.size() > 0) {
 			transform.setPosition(p->properties.position);
 			transform.setRotation(VectorToEulerAngles(p->properties.velocity));
 			transform.setScale(p->properties.scale);
@@ -319,6 +344,7 @@ void ParticleCache::write(std::ofstream& file)
 ParticleCache::ParticleCache()
 {
 	updateMesh();
+	m_vbuffer_particles.init(D3D11_USAGE_DYNAMIC);
 }
 
 ParticleCache* Emitter::getLink() const
