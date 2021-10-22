@@ -6,7 +6,7 @@ struct ParticleProperties {
 	float3 position;
 	float3 rotation;
 	float3 rotationAxis;
-	float scale, startScale;
+	float scale = 0, startScale = 0;
 	float3 velocity;
 	float lifetime = 0;
 	float timeleft = 0;

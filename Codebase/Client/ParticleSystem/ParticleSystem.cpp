@@ -47,7 +47,7 @@ void ParticleSystem::deleteCache(size_t idx)
 	// delete cache
 	m_caches.erase(m_caches.begin() + idx);
 	// fix selection
-	m_selectedCache = (m_caches.size() == 0 ? -1 : Clamp<int>(m_selectedCache, 0, m_caches.size() - 1));
+	m_selectedCache = (m_caches.size() == 0 ? -1 : Clamp<int>(m_selectedCache, 0, (int)m_caches.size() - 1));
 }
 
 void ParticleSystem::read(std::ifstream& file)
@@ -127,7 +127,7 @@ void ParticleSystem::imgui_properties()
 {
 	static std::string presetStr;
 	ImGui::SetNextItemWidth(150);
-	if (ImGui::InputText("Preset", &presetStr));
+	ImGui::InputText("Preset", &presetStr);
 	ImGui::SameLine();
 	if (ImGui::Button("Save")) {
 		storePreset(presetStr);
@@ -176,7 +176,7 @@ void ParticleSystem::imgui_properties()
 			for (size_t iCache = 0; iCache < m_caches.size(); iCache++)
 			{
 				ParticleCache* cache = m_caches[iCache].get();
-				ImGui::PushID(iCache);
+				ImGui::PushID((int)iCache);
 				ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick;
 				if (cache->getEmitters().size() == 0)
 					flags |= ImGuiTreeNodeFlags_Leaf;
@@ -185,7 +185,7 @@ void ParticleSystem::imgui_properties()
 					flags |= ImGuiTreeNodeFlags_Selected;
 				bool nodeOpen = ImGui::TreeNodeEx((void*)cache, flags, cache->getIdentifier().c_str());
 				if (ImGui::IsItemClicked())
-					m_selectedCache = iCache;
+					m_selectedCache = (int)iCache;
 				if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_None))
 				{
 					ImGui::SetDragDropPayload("CacheReference", &cache, sizeof(cache));

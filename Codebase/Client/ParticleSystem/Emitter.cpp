@@ -16,15 +16,15 @@ void Emitter::onMovement(const ParticleProperties& particle, const Transformatio
 			case Emitter::Trail_Constant:
 				if (m_emitsPerSecond == 0)
 					break; // skip
-				m_timeAccumulation += dt;
-				emits = floor(m_timeAccumulation * m_emitsPerSecond);
+				m_timeAccumulation += (float)dt;
+				emits = (int)floor(m_timeAccumulation * m_emitsPerSecond);
 				m_timeAccumulation -= (float)emits / m_emitsPerSecond;
 				break;
 			case Emitter::Trail_Distance:
 				if (m_emitsPerUnit == 0)
 					break; // skip
 				m_distanceAccumulation += (particle.position - m_previousParticle.position).Length();
-				emits = floor(m_distanceAccumulation * m_emitsPerUnit);
+				emits = (int)floor(m_distanceAccumulation * m_emitsPerUnit);
 				m_distanceAccumulation -= (float)emits / m_emitsPerUnit;
 				break;
 			}
