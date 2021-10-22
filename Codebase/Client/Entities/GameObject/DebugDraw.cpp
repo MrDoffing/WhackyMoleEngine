@@ -84,36 +84,36 @@ bool DebugDrawModelBatch::operator==(const std::string& str) const
 
 size_t DebugDrawLineBatch::getCapacity() const
 {
-	return m_cbuffer_lines.size() / 2;
+	return m_vbuffer_lines.size() / 2;
 }
 
 void DebugDrawLineBatch::add(float3 startPosition, float3 endPosition, float3 color)
 {
 	// check capacity and increase if necessary
-	size_t capacity = m_cbuffer_lines.size() / 2;
+	size_t capacity = m_vbuffer_lines.size() / 2;
 	if (m_lineCount >= capacity)
-		m_cbuffer_lines.resize((capacity + 1) * 2);
+		m_vbuffer_lines.resize((capacity + 1) * 2);
 	// set instance
 	size_t idx = m_lineCount * 2;
-	m_cbuffer_lines[idx + 0].position = startPosition;
-	m_cbuffer_lines[idx + 0].color = color;
-	m_cbuffer_lines[idx + 1].position = endPosition;
-	m_cbuffer_lines[idx + 1].color = color;
+	m_vbuffer_lines[idx + 0].position = startPosition;
+	m_vbuffer_lines[idx + 0].color = color;
+	m_vbuffer_lines[idx + 1].position = endPosition;
+	m_vbuffer_lines[idx + 1].color = color;
 	m_lineCount++;
 }
 
 void DebugDrawLineBatch::draw()
 {
 	// shrink to fit
-	if (m_cbuffer_lines.size() != m_lineCount * 2)
-		m_cbuffer_lines.resize(m_lineCount * 2);
+	if (m_vbuffer_lines.size() != m_lineCount * 2)
+		m_vbuffer_lines.resize(m_lineCount * 2);
 
 	// update resource
-	m_cbuffer_lines.updateBuffer();
+	m_vbuffer_lines.updateBuffer();
 
 	// fill draw instance
 	m_pipeInstance->m_vbufferResources.clear();
-	m_pipeInstance->setVertexBuffer(0, m_cbuffer_lines);
+	m_pipeInstance->setVertexBuffer(0, m_vbuffer_lines);
 	m_pipeInstance->setVertexDrawCall((UINT)m_lineCount * 2, 0);
 	// Push draw instance
 	Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipeInstance);

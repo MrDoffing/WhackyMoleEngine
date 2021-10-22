@@ -67,6 +67,7 @@ enum PipelineStateIdentifier
 	State_MarchingCubes,
 	State_LineBatch,
 	State_PasteSRV,
+	State_SSAO,
 	NrOfStates
 };
 

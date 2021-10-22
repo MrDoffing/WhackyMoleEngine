@@ -20,7 +20,7 @@ cbuffer AmbientBuffer : register(b2)
     float4 cb_ambient; // xyz color, w factor
 }
 
-Texture2D tex_maps[5] : register(t0);
+Texture2D tex_maps[6] : register(t0);
 SamplerState smp;
 
 float4 main(v2p ip) : SV_TARGET
@@ -35,12 +35,14 @@ float4 main(v2p ip) : SV_TARGET
     float specularIntensity = specular.w;
     float3 wpos = tex_maps[3].Sample(smp, uv).xyz;
     float4 refraction = tex_maps[4].Sample(smp, uv);
-
+    float ssaoFactor = tex_maps[5].Sample(smp, uv).x;
 	// ambient
     float3 ambientColor = cb_ambient.xyz;
     float ambientFactor = cb_ambient.w;
+    ambientColor *= ssaoFactor;
 
 	// lighting (ambient)
     float3 col = albedo * ambientColor * ambientFactor; // ambient
+    
     return float4(col, 1.0f);
 }

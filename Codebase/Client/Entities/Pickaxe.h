@@ -4,8 +4,8 @@
 struct meleeWeaponSettings
 {
 	float hitSphereRadius = 0.2f;
-	float offset = 0.5f;
-	float range = 1.0f;
+	float offset = 0.05f;
+	float range = 0.6f;
 };
 
 struct hitAnimation

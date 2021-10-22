@@ -26,7 +26,7 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	importStatus = fbxImporter->Import(scene);
 	if (importStatus == false)
 	{
-		ErrorLogger::log("Error: " + name + " import failed");
+		ErrorLogger::log("Error: " + filepath + " fbx import failed");
 		return false;
 	}
 
