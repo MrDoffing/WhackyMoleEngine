@@ -87,6 +87,8 @@ void GrapplingHook::update(double dt)
 				// terrain miss
 				m_hookGrab = false; // will not grab
 				m_hookDest = position + forward * m_hookMaxDistance;
+				m_hookGrabNormal = m_hookDest - m_hookStart;
+				m_hookGrabNormal.Normalize();
 			}
 			m_hookForward = m_hookDest - m_hookStart;
 			m_hookForward.Normalize();
