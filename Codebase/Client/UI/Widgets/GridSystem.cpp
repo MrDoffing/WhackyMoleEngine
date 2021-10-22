@@ -209,64 +209,6 @@
 //}
 //
 //
-//
-//void GridPosition::scaleWidget(float percentage)
-//{
-//	float left = m_absolutePosition.m_left;
-//	float right = m_absolutePosition.m_right;
-//	float top = m_absolutePosition.m_top;
-//	float bottom = m_absolutePosition.m_bottom;
-//
-//	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT)
-//	{
-//		right = left + this->m_originalSize.m_width * percentage;
-//		bottom = top + this->m_originalSize.m_height * percentage;
-//	}
-//	else if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT)
-//	{
-//		bottom = top + this->m_originalSize.m_height * percentage;
-//		left = right - this->m_originalSize.m_width * percentage;
-//	}
-//	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT)
-//	{
-//		right = left + this->m_originalSize.m_width * percentage;
-//		top = bottom - this->m_originalSize.m_height * percentage;
-//	}
-//	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
-//	{
-//		top = bottom - this->m_originalSize.m_height * percentage;
-//		left = right - this->m_originalSize.m_width * percentage;
-//	}
-//	else if (this->m_positionType == GRID_POSITION_TYPE::TOP)
-//	{
-//		float multiplier = percentage * 0.5f;
-//		bottom = top + this->m_originalSize.m_height * percentage;
-//		right = left + this->m_originalSize.m_width * multiplier;
-//		left = right - this->m_originalSize.m_width * multiplier;
-//	}
-//	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM)
-//	{
-//		float multiplier = percentage * 0.5f;
-//		right = left + this->m_originalSize.m_width * multiplier;
-//		top = bottom - this->m_originalSize.m_height * percentage;
-//		left = right - this->m_originalSize.m_width * multiplier;
-//	}
-//	else if (this->m_positionType == GRID_POSITION_TYPE::CENTER || this->m_positionType == GRID_POSITION_TYPE::NONE)
-//	{
-//		float multiplier = percentage * 0.5f;
-//		left = right - this->m_originalSize.m_width * multiplier;
-//		right = left + this->m_originalSize.m_width * multiplier;
-//		top = bottom - this->m_originalSize.m_height * multiplier;
-//		bottom = top + this->m_originalSize.m_height * multiplier;
-//	}
-//	this->m_absolutePosition.m_left = left;
-//	this->m_absolutePosition.m_right = right;
-//	this->m_absolutePosition.m_top = top;
-//	this->m_absolutePosition.m_bottom = bottom;
-//	this->m_absolutePosition.m_width = calculateWidth();
-//	this->m_absolutePosition.m_height = calculateHeight();
-//}
-//
 //AbsolutePosition GridPosition::getOriginalSize()
 //{
 //	return m_originalSize;
@@ -311,33 +253,6 @@
 //{
 //	return this->m_positionType;
 //}
-//
-//// Function used to fetch the position of an object
-//D2D1_RECT_F GridPosition::getPosition()
-//{
-//	if (this->m_gridMode == GRID_MODE::POSITION_GRID)
-//	{
-//		return calculatePositionGridSize();
-//	}
-//	else if (this->m_gridMode == GRID_MODE::RELATIVE_GRID)
-//	{
-//		return calculateRelativeGridSize();
-//	}
-//	else 
-//	{
-//		return calculateAbsoluteGridSize();
-//	}
-//}
-//
-//float GridPosition::getXUnitSize()
-//{
-//	return this->m_xUnitSize;
-//}
-//
-//float GridPosition::getYUnitSize()
-//{
-//	return this->m_yUnitSize;
-//}
 
 GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_POSITION_TYPE positionType)
 {
@@ -360,7 +275,59 @@ GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_P
 
 void GridPosition::scaleWidget(float percentage)
 {
-
+	float left = m_absolutePosition.m_left;
+	//	float right = m_absolutePosition.m_right;
+	//	float top = m_absolutePosition.m_top;
+	//	float bottom = m_absolutePosition.m_bottom;
+	//
+	//	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT)
+	//	{
+	//		right = left + this->m_originalSize.m_width * percentage;
+	//		bottom = top + this->m_originalSize.m_height * percentage;
+	//	}
+	//	else if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT)
+	//	{
+	//		bottom = top + this->m_originalSize.m_height * percentage;
+	//		left = right - this->m_originalSize.m_width * percentage;
+	//	}
+	//	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT)
+	//	{
+	//		right = left + this->m_originalSize.m_width * percentage;
+	//		top = bottom - this->m_originalSize.m_height * percentage;
+	//	}
+	//	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
+	//	{
+	//		top = bottom - this->m_originalSize.m_height * percentage;
+	//		left = right - this->m_originalSize.m_width * percentage;
+	//	}
+	//	else if (this->m_positionType == GRID_POSITION_TYPE::TOP)
+	//	{
+	//		float multiplier = percentage * 0.5f;
+	//		bottom = top + this->m_originalSize.m_height * percentage;
+	//		right = left + this->m_originalSize.m_width * multiplier;
+	//		left = right - this->m_originalSize.m_width * multiplier;
+	//	}
+	//	else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM)
+	//	{
+	//		float multiplier = percentage * 0.5f;
+	//		right = left + this->m_originalSize.m_width * multiplier;
+	//		top = bottom - this->m_originalSize.m_height * percentage;
+	//		left = right - this->m_originalSize.m_width * multiplier;
+	//	}
+	//	else if (this->m_positionType == GRID_POSITION_TYPE::CENTER || this->m_positionType == GRID_POSITION_TYPE::NONE)
+	//	{
+	//		float multiplier = percentage * 0.5f;
+	//		left = right - this->m_originalSize.m_width * multiplier;
+	//		right = left + this->m_originalSize.m_width * multiplier;
+	//		top = bottom - this->m_originalSize.m_height * multiplier;
+	//		bottom = top + this->m_originalSize.m_height * multiplier;
+	//	}
+	//	this->m_absolutePosition.m_left = left;
+	//	this->m_absolutePosition.m_right = right;
+	//	this->m_absolutePosition.m_top = top;
+	//	this->m_absolutePosition.m_bottom = bottom;
+	//	this->m_absolutePosition.m_width = calculateWidth();
+	//	this->m_absolutePosition.m_height = calculateHeight();
 }
 
 AbsolutePosition GridPosition::getAbsolutePosition()
@@ -371,6 +338,16 @@ AbsolutePosition GridPosition::getAbsolutePosition()
 RelativePosition GridPosition::getRelativePosition()
 {
 	return this->m_relativePosition;
+}
+
+GRID_POSITION_TYPE GridPosition::getGridPositionType()
+{
+	return this->m_positionType;
+}
+
+void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
+{
+	this->m_positionType = positionType;
 }
 
 void GridSystem::onEvent(const Event* e)
@@ -406,6 +383,7 @@ GridSystem::GridSystem(GRID_POSITION_TYPE positionType)
 {
 	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
 	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
+	this->m_screenSize = calculateScreenCategory();
 }
 
 AbsolutePosition GridSystem::getPosition(RelativePosition position, GRID_POSITION_TYPE positionType)

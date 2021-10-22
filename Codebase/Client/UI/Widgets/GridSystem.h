@@ -132,6 +132,9 @@ public:
 
 	AbsolutePosition getAbsolutePosition();
 	RelativePosition getRelativePosition();
+	GRID_POSITION_TYPE getGridPositionType();
+	
+	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 };
 
 
