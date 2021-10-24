@@ -63,7 +63,7 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
     {
         float3 reflectedLight = reflect(-toLight, normal);
         specularFactor = saturate(dot(reflectedLight, toCam)); // Falloff
-        specularFactor = pow(specularFactor, specularReflectionAndIntensity.w*256); // Clamp
+        specularFactor = pow(specularFactor, specularReflectionAndIntensity.w * 256); // Clamp
     }
     
     // lighting (diffuse and specular)
@@ -76,7 +76,9 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
 
 float4 main(v2p ip) : SV_TARGET
 {
-    float2 uv = ip.uv;
+    //return float4(1, 0, 0, 1);
+    
+    float2 uv = ip.hPos.xy / cb_size.xy;
 
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;

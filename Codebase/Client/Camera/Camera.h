@@ -28,12 +28,13 @@ private:
 	ConstantBuffer<ProjectionProperties> m_cbuffer_projectionProperties;
 
 private:
+
+public:
 	float4x4 getViewMatrix() const;
 	float4x4 getProjectionMatrix() const;
 	/* Returns view matrix multiplied with the projection matrix */
 	float4x4 getPerspectiveMatrix() const;
 
-public:
 	DirectX::BoundingFrustum getBoundingFrustum() const;
 	/* Interpolates frustum edges by the screen coordinate and returns the resulting normalized vector. Parameter 'screenCoord' shall be normalized between [0, 1]. */
 	float3 getPickingVector(float2 screenCoords) const;

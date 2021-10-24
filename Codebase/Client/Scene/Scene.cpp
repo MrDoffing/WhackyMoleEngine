@@ -155,7 +155,7 @@ Scene::Scene()
 	{
 		float maxBound = scale * 0.9f;
 		m_lights[i].setPosition(float3(RandomFloat(-1, maxBound), RandomFloat(-0.5f, maxBound), RandomFloat(-1, maxBound)));
-		m_lights[i].setRadius(RandomFloat(5, 10));
+		m_lights[i].setRadius(RandomFloat(2,5));// 5, 10
 		float3 color = float3(RandomFloat(), RandomFloat(), RandomFloat());
 		color.Normalize();
 		m_lights[i].setDiffuseColor(color);

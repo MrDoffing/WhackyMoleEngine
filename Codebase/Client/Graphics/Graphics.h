@@ -10,6 +10,8 @@
 #include "CullingTrees.h"
 #include "SSAO.h"
 
+#include "TextureRepository.h"
+
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
 
@@ -61,6 +63,10 @@ private: // --- PRIVATE VARIABLES ---
 	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
 	std::vector<std::shared_ptr<DrawableLight>> m_lights;
 	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
+	std::vector<std::vector<float4>> m_lightRectPasses;
+	const int m_lightRectWidth = 16;
+	const int m_lightRectHeight = 9;
+	std::shared_ptr<TextureResource> m_texRes;
 
 	// Quick Model Rendering Data
 	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_debugDrawModelBatches;
@@ -263,7 +269,7 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, float4x4 world
 	bob.Transform(bob, worldMatrix);
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, float3(1.f));
 
-	for (size_t i = 0; i < node->getBranches().size(); i++) 
+	for (size_t i = 0; i < node->getBranches().size(); i++)
 	{
 		BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 		debugDraw_cullingTree(childNode, worldMatrix);
@@ -294,9 +300,9 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX:
 	bob.Extents = float3(bob.Extents) * 0.99f;
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, color);
 
-	if (ctype == DirectX::INTERSECTS) 
+	if (ctype == DirectX::INTERSECTS)
 	{
-		for (size_t i = 0; i < node->getBranches().size(); i++) 
+		for (size_t i = 0; i < node->getBranches().size(); i++)
 		{
 			BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 			debugDraw_cullingTree(childNode, bf, worldMatrix);
@@ -318,9 +324,9 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, float3 rayPosi
 	bob.Extents = float3(bob.Extents) * 0.99f;
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, color);
 
-	if (intersection) 
+	if (intersection)
 	{
-		for (size_t i = 0; i < node->getBranches().size(); i++) 
+		for (size_t i = 0; i < node->getBranches().size(); i++)
 		{
 			BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 			debugDraw_cullingTree(childNode, rayPosition, rayDirection, worldMatrix);
