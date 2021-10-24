@@ -240,11 +240,11 @@ void Physics::addActor(physx::PxActor* actor)
 
 void Physics::removeActor(physx::PxActor* actor)
 {
-	if (m_activeSceneId == -1)
-		ErrorLogger::log("Can't remove actor, no scene selected");
-	else {
-		if (actor != nullptr)
-			m_scenes[m_activeSceneId]->removeActor(*actor);
+	if (actor != nullptr)
+	{
+		physx::PxScene* scene = actor->getScene();
+		if (scene != nullptr)
+			scene->removeActor(*actor);
 	}
 }
 
@@ -281,15 +281,64 @@ physx::PxShape* Physics::createBox(float3 halfWidths, float3 material)
 	return shape;
 }
 
-physx::PxShape* Physics::createPlane(float4 localOrientation, float3 material)
+physx::PxShape* Physics::createPlane(float4 planeDef, float3 material)
 {
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxPlaneGeometry(), *tempMat);
-	physx::PxTransform transform = physx::PxTransformFromPlaneEquation(physx::PxPlane(localOrientation.x, localOrientation.y, localOrientation.z, localOrientation.w));
+	physx::PxTransform transform = physx::PxTransformFromPlaneEquation(physx::PxPlane(planeDef.x, planeDef.y, planeDef.z, planeDef.w));
 	shape->setLocalPose(transform);
 	tempMat->release();
 
 	return shape;
+}
+
+physx::PxShape* Physics::createTriangulatedShape(const std::vector<float3>& vertexData, float3 material, float3 scale)
+{
+	if (vertexData.size() == 0)
+		return nullptr;
+
+	physx::PxU32 numVertices = (physx::PxU32)vertexData.size();
+	physx::PxU32 numTriangles = (physx::PxU32)(vertexData.size() / 3);
+	physx::PxU32* indices = new physx::PxU32[numVertices];
+	for (int i = 0; i < (int)numVertices; i++)
+	{
+		indices[i] = i;
+	}
+
+	//Triangle mesh desc - Vertices
+	physx::PxTriangleMeshDesc meshDesc;
+	meshDesc.points.count = numVertices;
+	meshDesc.points.stride = sizeof(physx::PxVec3);
+	meshDesc.points.data = vertexData.data();
+
+	//indices
+	meshDesc.triangles.count = numTriangles;
+	meshDesc.triangles.stride = 3 * sizeof(physx::PxU32);
+	meshDesc.triangles.data = indices;
+
+	//Real time cooking
+	physx::PxTolerancesScale toleranceScale;
+	physx::PxCookingParams params(toleranceScale);
+	params.midphaseDesc = physx::PxMeshMidPhase::eBVH34;
+	m_cooking->setParams(params);
+
+#ifdef _DEBUG
+	// mesh should be validated before cooked without the mesh cleaning
+	bool res = m_cooking->validateTriangleMesh(meshDesc);
+	PX_ASSERT(res);
+#endif
+
+	physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
+	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
+
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial, true);
+	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
+
+	tempMat->release();
+	delete[] indices;
+
+	return meshShape;
 }
 
 physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
@@ -352,6 +401,8 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
 
 	meshActor->attachShape(*meshShape);
+	meshActor->setName("TriangleMesh");
+	meshActor->userData = nullptr;
 	m_scenes[m_activeSceneId]->addActor(*meshActor);
 	//tempMat->release();
 
@@ -395,6 +446,7 @@ physx::PxController* Physics::createCharacterController(physx::PxUserControllerH
 		}
 
 		controller = m_controlManagers[id]->createController(desc);
+		controller->getActor()->userData = nullptr;
 	}
 
 	return controller;

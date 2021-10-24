@@ -54,6 +54,8 @@ void Dynamite::explode()
 		scene->m_player.takeDamage(damage * 50.0f);
 	}
 
+	checkForMinerals();
+
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
 	for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
@@ -68,6 +70,8 @@ void Dynamite::explode()
 			dynamite->addForce(explosionDir * m_blastForce);
 		}
 	}
+	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
+	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistance, 1.0f, 20.f);
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
@@ -77,19 +81,16 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 
 void Dynamite::update(double dt)
 {
-	if (m_physicsActive)
+	if (isPhysicsActive())
 	{
-		m_actor->wakeUp();
-		physx::PxVec3 physPos = m_actor->getGlobalPose().p;
-		physx::PxQuat physQuat = m_actor->getGlobalPose().q;
-		float3 pos = float3(physPos.x, physPos.y, physPos.z);
-		float4 quat = float4(physQuat.x, physQuat.y, physQuat.z, physQuat.w);
-		float3 rot = ToEulerAngles(quat);
-		setPosition(pos);
-		setRotation(rot);
+		Transformation::setPosition(getActorPosition());
+		Transformation::setRotation(getActorRotation());
 	}
+
 	if (m_ignited)
 	{
+		float bombDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), getPosition());
+		AudioController::getInstance()->scaleVolumeByDistance(m_fuseSoundID, bombDistance, 1.0f, 5.f);
 		m_detonationCountDown -= dt;
 
 		if (m_flashingWarningColor)
@@ -114,28 +115,6 @@ void Dynamite::update(double dt)
 		if (m_detonationCountDown <= 0.0)
 			explode();
 	}
-}
-
-void Dynamite::activatePhysics()
-{
-	m_physicsActive = true;
-
-	float3 position = getPosition();
-	physx::PxVec3 pos(position.x, position.y, position.z);
-
-	m_actor = Physics::get()->getPhysicsBase()->createRigidDynamic(physx::PxTransform(pos));
-	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.1f, float3(0.5f, 0.5f, 0.5f));
-
-	m_actor->attachShape(*sphereCollisionShape);
-	physx::PxRigidBodyExt::updateMassAndInertia(*m_actor, 10.0f);
-	Physics::get()->addActor(m_actor);
-	sphereCollisionShape->release();
-}
-
-void Dynamite::addForce(float3 force)
-{
-	physx::PxVec3 physForce(force.x, force.y, force.z);
-	m_actor->addForce(physForce, physx::PxForceMode::eIMPULSE);
 }
 
 void Dynamite::setColor(float3 c)
@@ -164,6 +143,7 @@ void Dynamite::igniteFuse(double detonationTime)
 	m_detonationTime = detonationTime;
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
+	m_fuseSoundID = AudioController::getInstance()->play("fuse");
 }
 
 bool Dynamite::haveExploded(Explosion& explosion)
@@ -178,13 +158,91 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
-Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>())
+physx::PxSweepBuffer Dynamite::hitscanSphere()
 {
+	physx::PxScene* scene = Physics::get()->getScene();
+
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	bool hit;
+
+	physx::PxSweepHit hitBuffer[50];
+	physx::PxSweepBuffer sweepHit(hitBuffer, 50);
+	physx::PxSphereGeometry sweepSphere(m_blastRadius);
+	float3 pos = this->getPosition();
+	float3 dir = this->getForward();
+
+	physx::PxTransform startPos(physx::PxVec3(pos.x, pos.y, pos.z));
+	physx::PxVec3 direction(dir.x, dir.y, dir.z);
+	float range = 0;
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+	return sweepHit;
+}
+
+void Dynamite::checkForMinerals()
+{
+	physx::PxSweepBuffer hitInfo = hitscanSphere();
+	if (hitInfo.hasAnyHits())// If anything was hit
+	{
+		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
+		{
+			auto* actor = hitInfo.getTouch(i).actor;
+			if (actor != nullptr)
+			{
+				void* data = actor->userData;
+				//std::string name = actor->getName();
+				if (data != nullptr) //Get Name of actor for printing 
+				{
+					GameObject* temp = (GameObject*)data;
+					if (temp != nullptr)
+					{
+						if (temp->getClassID() != -1)
+						{
+							if (temp->getClassID() == Identifier::GetClassID<Mineral>())
+							{
+								Mineral* tempMineral = (Mineral*)data; //Fetch the pointer to the mineral from userdata.
+
+								if (!tempMineral->isMarkedForDeletion())
+								{
+									giveMineralToPlayer();
+									tempMineral->takeDamage(40);
+									if (tempMineral->getHealth() <= 0)
+									{
+										tempMineral->markForDeletion();
+										return;
+									}
+								}
+							}
+						}
+					}
+					
+				}
+			}
+		}
+	}
+
+}
+
+void Dynamite::giveMineralToPlayer()
+{
+
+	Scene* scene = SceneItem::getScene();
+	int id = getOwner();
+
+	if (id == scene->m_player.getId())
+	{
+		scene->m_player.addMinerals(1);
+	}
+}
+
+Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
+{
+	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
+	setMass(10.0f);
+
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
 
 	m_ignited = false;
-	m_physicsActive = false;
 	m_haveExploded = false;
 	m_flashingWarningColor = false;
 	m_detonationCountDown = 0.0;
@@ -202,9 +260,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
+
+
 Dynamite::~Dynamite()
 {
-	physx::PxScene* scene = Physics::get()->getScene();
-	if (scene != nullptr)
-		Physics::get()->removeActor(m_actor);
 }

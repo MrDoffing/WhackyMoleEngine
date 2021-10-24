@@ -9,6 +9,13 @@
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
 private:
+	//Debug for sweep
+	float3 debugPos;
+	bool debugPlay = false;
+	float3 dir;
+	float delta;
+	//--------------------------
+
 	std::string m_name;
 	bool m_dead;
 	bool m_respawned;
@@ -44,6 +51,10 @@ private:
 
 	physx::PxController* m_characterController;
 	bool m_onGround; // is the player touching the ground
+
+	//Sound stuff
+	SoundID m_takeDamageSound;
+	SoundID m_digSound;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
@@ -89,7 +100,13 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
+	physx::PxRaycastBuffer hitscanRay();
 	physx::PxSweepBuffer hitscanSphere();
+	physx::PxSweepBuffer hitscanSphere( float radius, float offset, float range);
 	void startPickaxeAnimation(bool start);
 
+	void onPickaxeSwing();
+	void destroyTerrain();
+	void scanForMinerals();
+	
 };
