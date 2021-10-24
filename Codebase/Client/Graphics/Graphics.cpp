@@ -3,6 +3,7 @@
 #include "Events.h"
 #include "ErrorLogger.h"
 #include "Profiler.h"
+#include "IOHandler.h"
 
 Graphics Graphics::m_this;
 
@@ -1382,69 +1383,88 @@ void Graphics::drawDeferredStepTwo()
 	m_deviceContext->Draw(6, 0);
 
 	/* --- LIGHTS --- */
+	if (!IO::keyDown(DirectX::Keyboard::Keys::P)) {
+		// Bind BlendState
+		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
 
-	// Bind BlendState
-	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+		// Bind Shader
+		m_shader_deferredLight.bindShadersAndLayout();
 
-	// Bind Shader
-	m_shader_deferredLight.bindShadersAndLayout();
+		// Bind Light
+		m_cbuffer_light.bindPS(2);
 
-	// Bind Light
-	m_cbuffer_light.bindPS(2);
+		Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
+		float4x4 viewMat = getActiveCamera().getViewMatrix();
+		float4x4 projectionMat = getActiveCamera().getProjectionMatrix();
+		float2 frustumSize;
+		frustumSize.y = tan(camProp.m_fieldOfView / 2.f);
+		frustumSize.x = frustumSize.y * camProp.m_aspectRatio;
 
-	Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
-	float4x4 viewMat = getActiveCamera().getViewMatrix();
-	float4x4 projectionMat = getActiveCamera().getProjectionMatrix();
-	float2 frustumSize;
-	frustumSize.y = tan(camProp.m_fieldOfView / 2.f);
-	frustumSize.x = frustumSize.y * camProp.m_aspectRatio;
-
-	std::vector<float4> lightRects;
-	lightRects.resize(m_lights.size());
-	for (size_t i = 0; i < m_lights.size(); i++)
-	{
-		float3 pos = m_lights[i]->m_data.m_position;
-		float r = m_lights[i]->m_data.m_radius;
-		float3 vpos = float3::Transform(pos, viewMat);
-		float3 toLight = vpos;
-		toLight.Normalize();
-		float3 right = -toLight.Cross(float3(0, 1, 0));
-		float3 up = toLight.Cross(right);
-		float3 p1 = vpos - (right + up) * r;
-		float3 p2 = vpos + (right + up) * r;
-		float4 hp1 = float4::Transform(float4(p1.x, p1.y, p1.z, 1), projectionMat);
-		hp1 /= hp1.w;
-		float4 hp2 = float4::Transform(float4(p2.x, p2.y, p2.z, 1), projectionMat);
-		hp2 /= hp2.w;
-		float4 hpos = float4::Transform(float4(vpos.x, vpos.y, vpos.z, 1), projectionMat);
-		hpos /= hpos.w;
-		float2 uvPos1 = float2(Map(hp1.x, -1, 1, 0, 1), 1 - Map(hp1.y, -1, 1, 0, 1));
-		float2 uvPos2 = float2(Map(hp2.x, -1, 1, 0, 1), 1 - Map(hp2.y, -1, 1, 0, 1));
-		float4 lightUVRect = float4(uvPos1.x, uvPos1.y, uvPos2.x, uvPos2.y);
-		lightRects[i] = lightUVRect;
-
-		debugDraw_srv(m_texRes->m_texture.getSRV(), uvPos1, uvPos2);
-	}
-
-	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
-	{
-		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		Profiler::start("Analyse");
+		std::vector<float4> lightRects;
+		lightRects.reserve(m_lights.size());
+		for (size_t i = 0; i < m_lights.size(); i++)
 		{
-			float4 uvRect = m_lightRectPasses[x][y];
-			m_cbuffer_screenCoords.set(uvRect);
-			m_cbuffer_screenCoords.updateBuffer();
 
-			m_cbuffer_light.m_lightCount = 0; // reset lightBatch
-
-			for (size_t i = 0; i < lightRects.size(); i++)
+			float3 pos = m_lights[i]->m_data.m_position;
+			float r = m_lights[i]->m_data.m_radius;
+			float3 vpos = float3::Transform(pos, viewMat);
+			DirectX::BoundingBox bb(vpos, float3(1.f) * r);
+			float3 corners[DirectX::BoundingBox::CORNER_COUNT];
+			bb.GetCorners(corners);
+			float2 uvMin, uvMax;
+			bool first = true;
+			bool anyFront = false;
+			for (size_t i = 0; i < DirectX::BoundingBox::CORNER_COUNT; i++)
 			{
-				float4 lightUVRect = lightRects[i];
-				// check intersection
-				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y) {
-					// draw light
-					m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
-					m_cbuffer_light.m_lightCount++;
+				if (corners[i].z > camProp.m_nearPlane)
+					anyFront = true;
+				corners[i].z = max(corners[i].z, camProp.m_nearPlane * 1.1f);
+				float4 hpos = float4::Transform(float4(corners[i].x, corners[i].y, corners[i].z, 1), projectionMat);
+				hpos /= hpos.w;
+				if (hpos.z <= 0)
+					continue;
+				float2 uv = float2(Map(hpos.x, -1, 1, 0, 1), 1 - Map(hpos.y, -1, 1, 0, 1));
+				if (first) {
+					first = false;
+					uvMin = uv;
+					uvMax = uv;
+				}
+				else {
+					uvMin.x = min(uvMin.x, uv.x);
+					uvMin.y = min(uvMin.y, uv.y);
+					uvMax.x = max(uvMax.x, uv.x);
+					uvMax.y = max(uvMax.y, uv.y);
+				}
+			}
+			float4 lightUVRect = float4(uvMin.x, uvMin.y, uvMax.x, uvMax.y);
+			if (anyFront) {
+				lightRects.push_back(lightUVRect);
+				if (IO::keyDown(DirectX::Keyboard::Keys::I))
+					debugDraw_srv(m_texRes->m_texture.getSRV(), uvMin, uvMax);
+			}
+		}
+		Profiler::stop();
+		Profiler::start("LightPass");
+		for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+		{
+			for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+			{
+				float4 uvRect = m_lightRectPasses[x][y];
+				m_cbuffer_screenCoords.set(uvRect);
+				m_cbuffer_screenCoords.updateBuffer();
 
+				m_cbuffer_light.m_lightCount = 0; // reset lightBatch
+
+				for (size_t i = 0; i < lightRects.size(); i++)
+				{
+					float4 lightUVRect = lightRects[i];
+					// check intersection
+					if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y) {
+						// draw light
+						m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
+						m_cbuffer_light.m_lightCount++;
+					}
 					// if batch is full or if last light
 					if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1)
 					{
@@ -1459,40 +1479,42 @@ void Graphics::drawDeferredStepTwo()
 				}
 			}
 		}
+		Profiler::stop();
+		// reset
+		for (size_t i = 0; i < m_lights.size(); i++)
+			m_lights[i]->m_draw = false;
 	}
-	// reset
-	for (size_t i = 0; i < m_lights.size(); i++)
-		m_lights[i]->m_draw = false;
+	else {
+		//-------------------------------------------
 
-	//-------------------------------------------
-	/*
-	// Bind BlendState
-	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	// Bind Shader
-	m_shader_deferredLight.bindShadersAndLayout();
-	// Bind Light
-	m_cbuffer_light.bindPS(2);
-	m_cbuffer_light.m_lightCount = 0; // reset lightBatch
-	for (size_t i = 0; i < m_lights.size(); i++)
-	{
-		// draw light
-		m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
-		m_cbuffer_light.m_lightCount++;
-
-		// if batch is full or if last light
-		if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1)
+		// Bind BlendState
+		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+		// Bind Shader
+		m_shader_deferredLight.bindShadersAndLayout();
+		// Bind Light
+		m_cbuffer_light.bindPS(2);
+		m_cbuffer_light.m_lightCount = 0; // reset lightBatch
+		for (size_t i = 0; i < m_lights.size(); i++)
 		{
-			// update lightbatch buffer
-			m_cbuffer_light.updateBuffer();
-			// Draw
-			m_deviceContext->Draw(6, 0);
+			// draw light
+			m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
+			m_cbuffer_light.m_lightCount++;
 
-			// reset light batch
-			m_cbuffer_light.m_lightCount = 0;
+			// if batch is full or if last light
+			if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1)
+			{
+				// update lightbatch buffer
+				m_cbuffer_light.updateBuffer();
+				// Draw
+				m_deviceContext->Draw(6, 0);
+
+				// reset light batch
+				m_cbuffer_light.m_lightCount = 0;
+			}
+			m_lights[i]->m_draw = false; // reset
 		}
-		m_lights[i]->m_draw = false; // reset
 	}
-	*/
+
 }
 
 void Graphics::drawDeferredSSAO()

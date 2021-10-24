@@ -74,7 +74,7 @@ void TestingState::init()
 
 	m_terrainLights.resize(1);
 	m_terrainLights[0].setPosition(float3(0.5f) * 10 + m_mc.getPosition());
-	m_terrainLights[0].setRadius(1.f);
+	m_terrainLights[0].setRadius(3);
 }
 
 void TestingState::update(double dt)
@@ -285,7 +285,7 @@ void TestingState::draw()
 	for (size_t i = 0; i < m_terrainLights.size(); i++)
 	{
 		m_terrainLights[i].draw();
-		Graphics::getInstance()->debugDraw_model("sphere.fbx", m_terrainLights[i].getPosition(), float3(), float3(1.f) * m_terrainLights[i].getRadius(), m_terrainLights[i].getDiffuseColor());
+		//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_terrainLights[i].getPosition(), float3(), float3(1.f) * m_terrainLights[i].getRadius(), m_terrainLights[i].getDiffuseColor());
 	}
 
 	Graphics::getInstance()->debugDraw_model("sphere.fbx", ray_pos, float3(), float3(0.1f), float3(1, 0, 0));
