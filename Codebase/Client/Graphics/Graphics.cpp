@@ -1355,11 +1355,11 @@ void Graphics::drawDeferredSSAO()
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews-1; i++)
-		srvs[i] = m_deferredSRVs[i].Get();
-	srvs[DeferredResource::NrOfDeferredViews - 1] = m_depthBufferSRV.Get();
-	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+	ID3D11ShaderResourceView* srvs[3] = { nullptr };
+	srvs[0] = m_deferredSRVs[Deferred_Normal].Get();
+	srvs[1] = m_deferredSRVs[Deferred_WorldPosition].Get();
+	srvs[2] = m_depthBufferSRV.Get();
+	m_deviceContext->PSSetShaderResources(0, 3, srvs);
 
 	// Bind other shader resource views
 	ID3D11ShaderResourceView* srvs_ssao[1] = { m_ssao.getTexture() };
@@ -1375,9 +1375,9 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.bindVS(0);
 	m_ssao.updateBuffers(); // upate ssao settings with imgui
 	m_ssao.bind(3);
-	
-	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf()); 
-	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf()); 
+
+	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
+	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	getActiveCamera().getConstantBuffer_CameraMatrices();
 
