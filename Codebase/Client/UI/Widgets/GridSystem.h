@@ -143,7 +143,7 @@ private:
 	float calculateHeight(AbsolutePosition position);
 	void onEvent(const Event* e) override;
 public:
-	GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_POSITION_TYPE positionType);
+	GridPosition(GRID_X x = GRID_X::XNONE, GRID_Y y = GRID_Y::YNONE, float width = 300.0f, float height = 300.0f, GRID_POSITION_TYPE positionType = GRID_POSITION_TYPE::NONE);
 	virtual ~GridPosition() = default;
 
 	void scaleWidget(float percentage);
@@ -158,7 +158,5 @@ public:
 };
 
 //TODO:
-// // figure out how we should handle screen change
 // figure out how we should handle when an object has none
-// Impliment calculate x and y
 // make so we actually use the grid system to get the position

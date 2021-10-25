@@ -347,8 +347,13 @@ GRID_POSITION_TYPE GridPosition::getGridPositionType()
 //DONE
 D2D1_RECT_F GridPosition::getPosition()
 {
-	this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
+	if (this->m_willAdjust) 
+	{
+		// Fetch so the position in the grid is correct
+		this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
+	}
 
+	// Return position in a format Direct2D supports
 	return D2D1::Rect(
 		this->m_currentPosition.m_left,
 		this->m_currentPosition.m_top,
@@ -357,8 +362,11 @@ D2D1_RECT_F GridPosition::getPosition()
 	);
 }
 
+// This function is normally used when you manually want to have control of the position
+// For example when a widget is within a widget
 void GridPosition::changeCurrentPosition(float left, float right, float top, float bottom)
 {
+	this->m_willAdjust = false;
 	this->m_currentPosition.m_left = left;
 	this->m_currentPosition.m_right = right;
 	this->m_currentPosition.m_top = top;
@@ -378,6 +386,8 @@ void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
 	this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_originalPosition.m_width, this->m_originalPosition.m_height);
 	this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
 }
+
+//--------------------------------------------------------------------------------------
 
 float GridSystem::calculateYPosition(GRID_Y y) const
 {
@@ -418,22 +428,22 @@ D2D1_POINT_2F GridSystem::calculateOrigo() const
 		return D2D1::Point2F(0.0f, 0.0f);
 	
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP_RIGHT)
-		return D2D1::Point2F(this->m_windowHeight, 0.0f);
+		return D2D1::Point2F(this->m_windowWidth, 0.0f);
 	
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_LEFT)
-		return D2D1::Point2F(0.0f, this->m_windowWidth);
+		return D2D1::Point2F(0.0f, this->m_windowHeight);
 	
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
-		return D2D1::Point2F(this->m_windowHeight, this->m_windowWidth);
+		return D2D1::Point2F(this->m_windowWidth, this->m_windowHeight);
 	
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::CENTER)
-		return D2D1::Point2F((this->m_windowHeight * 0.5f) - (this->m_gridSize * 0.5f), (this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f));
+		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), (this->m_windowHeight * 0.5f) - (this->m_gridSize * 0.5f));
 	
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP)
-		return D2D1::Point2F((this->m_windowHeight * 0.5f) - (this->m_gridSize * 0.5f), 0.0f);
+		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), 0.0f);
 	
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM)
-		return D2D1::Point2F(0.0f, (this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f));
+		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), this->m_windowHeight);
 }
 
 SCREEN_CATEGORY GridSystem::calculateScreenCategory() const
