@@ -13,9 +13,9 @@ void ConnectingUIState::init()
 
 	m_buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 
-	m_cancelButton = std::make_shared<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat, L"Cancel", 10.0f);
+	m_cancelButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), m_buttonTextFormat, L"Cancel", 10.0f);
 
-	m_connectingText = std::make_shared<Text>(GridPosition(GRID_X::X10, 150.0f, 50.0f, GRID_Y::Y10), m_buttonTextFormat, L"Connecting . . . ");
+	m_connectingText = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_buttonTextFormat, L"Connecting . . . ");
 }
 
 void ConnectingUIState::update(double dt)

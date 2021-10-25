@@ -102,7 +102,7 @@ void Button::changeGridPositionType(GRID_POSITION_TYPE positionType)
 
 void Button::changeButtonPosition(float left, float right, float top, float bottom, float roundness)
 {
-	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
+	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
 
 	this->changeTextPosition(
@@ -158,7 +158,7 @@ std::wstring Button::getText() const
 
 AbsolutePosition Button::getPosition()
 {
-	return this->m_gridPosition.getAbsolute();
+	return this->m_gridPosition.getCurrentPosition();
 }
 
 void Button::scale()

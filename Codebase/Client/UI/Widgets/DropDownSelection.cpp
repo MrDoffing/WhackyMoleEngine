@@ -155,20 +155,20 @@ void DropDownSelection::update()
 {
 	this->m_gridPosition.getPosition();
 	this->m_selectedDropDownOption->changeButtonPosition(
-		this->m_gridPosition.getAbsolute().m_left,
-		this->m_gridPosition.getAbsolute().m_right,
-		this->m_gridPosition.getAbsolute().m_top,
-		this->m_gridPosition.getAbsolute().m_bottom,
+		this->m_gridPosition.getCurrentPosition().m_left,
+		this->m_gridPosition.getCurrentPosition().m_right,
+		this->m_gridPosition.getCurrentPosition().m_top,
+		this->m_gridPosition.getCurrentPosition().m_bottom,
 		5.0f * this->m_currentScale
 	);
 
 	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().m_bottom - this->m_selectedDropDownOption->getPosition().m_top;
 
 	m_dropDownOptions[0]->changeButtonPosition(
-		this->m_gridPosition.getAbsolute().m_left,
-		this->m_gridPosition.getAbsolute().m_right,
-		this->m_gridPosition.getAbsolute().m_bottom,
-		this->m_gridPosition.getAbsolute().m_bottom + this->m_optionWidth,
+		this->m_gridPosition.getCurrentPosition().m_left,
+		this->m_gridPosition.getCurrentPosition().m_right,
+		this->m_gridPosition.getCurrentPosition().m_bottom,
+		this->m_gridPosition.getCurrentPosition().m_bottom + this->m_optionWidth,
 		0.0f
 	);
 
@@ -184,10 +184,10 @@ void DropDownSelection::update()
 	}
 
 	this->m_text->changePosition(
-		this->m_gridPosition.getAbsolute().m_left - this->m_currentTextDistance,
-		this->m_gridPosition.getAbsolute().m_left - (10.0f * this->m_currentScale),
-		this->m_gridPosition.getAbsolute().m_top,
-		this->m_gridPosition.getAbsolute().m_bottom);
+		this->m_gridPosition.getCurrentPosition().m_left - this->m_currentTextDistance,
+		this->m_gridPosition.getCurrentPosition().m_left - (10.0f * this->m_currentScale),
+		this->m_gridPosition.getCurrentPosition().m_top,
+		this->m_gridPosition.getCurrentPosition().m_bottom);
 }
 
 void DropDownSelection::render()
