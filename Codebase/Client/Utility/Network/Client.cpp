@@ -596,13 +596,10 @@ void Client::clearCSM()
 	m_csm.scoreChange = 0;
 	m_csm.dig = false;
 
-	if (m_csm.gd.stopGrapple)
-	{
-		m_csm.gd.startGrapple = false;
-		m_csm.gd.grapplePos = float3(0.0f);
-		m_csm.gd.grappleDir = float3(0.0f);
-	}
 	m_csm.gd.stopGrapple = false;
+	m_csm.gd.startGrapple = false;
+	m_csm.gd.grapplePos = float3(0.0f);
+	m_csm.gd.grappleDir = float3(0.0f);
 }
 
 void Client::addExplosion(ExplosionData exp)

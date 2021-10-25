@@ -82,8 +82,9 @@ void GrapplingHook::update(double dt)
 			}
 			else
 			{
-				//If not an enemy, send activated event to server
-				Client::getInstance()->startGrapple(true, position, forward);
+				//If not an enemy, set start postitions for sending event to server
+				m_startPos = position;
+				m_startDir = forward;
 			}
 
 			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
@@ -111,9 +112,6 @@ void GrapplingHook::update(double dt)
 		}
 		else
 		{
-			if (!m_enemy)
-				Client::getInstance()->stopGrapple(true);
-
 			m_hookCooldown = Clamp<float>(m_hookCooldown - (float)dt, 0, 1); // reduce cooldown when inactive
 			m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
 		}
@@ -205,9 +203,6 @@ void GrapplingHook::update(double dt)
 	}
 	case HookState::Hook_Retract:
 	{
-		if (!m_enemy)
-			Client::getInstance()->stopGrapple(true);
-
 		AudioController::getInstance()->stop(m_reelInSoundID);
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
@@ -223,6 +218,14 @@ void GrapplingHook::update(double dt)
 
 		break;
 	}
+	}
+
+	if (!m_enemy)
+	{
+		if (m_hookState != HookState::Hook_Inactive)
+			Client::getInstance()->startGrapple(true, m_startPos, m_startPos);
+		else
+			Client::getInstance()->stopGrapple(true);
 	}
 }
 
