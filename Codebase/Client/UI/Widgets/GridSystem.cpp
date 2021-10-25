@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "GridSystem.h"
 
-//DONE
 bool GridPosition::checkIfPercentageChange() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::CENTER || 
@@ -14,7 +13,6 @@ bool GridPosition::checkIfPercentageChange() const
 	return false;
 }
 
-//DONE
 bool GridPosition::checkIfLeftSideShouldScale() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT || 
@@ -29,7 +27,6 @@ bool GridPosition::checkIfLeftSideShouldScale() const
 	return false;
 }
 
-//DONE
 bool GridPosition::checkIfRightSideShouldScale() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT || 
@@ -44,7 +41,6 @@ bool GridPosition::checkIfRightSideShouldScale() const
 	return false;
 }
 
-//DONE
 bool GridPosition::checkIfTopSideShouldScale() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT || 
@@ -57,7 +53,6 @@ bool GridPosition::checkIfTopSideShouldScale() const
 	return false;
 }
 
-//DONE
 bool GridPosition::checkIfBottomSideShouldScale() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT || 
@@ -70,7 +65,6 @@ bool GridPosition::checkIfBottomSideShouldScale() const
 	return false;
 }
 
-//DONE
 float GridPosition::calculateWidth(AbsolutePosition position)
 {
 	float width = position.m_right - position.m_left;
@@ -81,7 +75,6 @@ float GridPosition::calculateWidth(AbsolutePosition position)
 	return width;
 }
 
-//DONE
 float GridPosition::calculateHeight(AbsolutePosition position)
 {
 	float height = position.m_bottom - position.m_top;
@@ -92,27 +85,25 @@ float GridPosition::calculateHeight(AbsolutePosition position)
 	return height;
 }
 
-//DONE
 void GridPosition::onEvent(const Event* e)
 {
 	EventID id = e->getID();
 	// This event should only be sent out whenever a change has been made
 	if (DelegateResolutionEvent::getEventID() == id)
 	{
-		if (this->m_willAdjust) 
-		{
-			const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
-			this->m_gridSystem.updateGridSystem(static_cast<float>(v->clientWidth), static_cast<float>(v->clientHeight));
+		const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
+		this->m_gridSystem.updateGridSystem(static_cast<float>(v->clientWidth), static_cast<float>(v->clientHeight));
 
-			this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_originalPosition.m_width, this->m_originalPosition.m_height);
-			this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
-		}
+		this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_originalPosition.m_width, this->m_originalPosition.m_height);
+		this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
 	}
 }
 
 // Default constructor that should be used whenever a new widget object has to be created in a state
 GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_POSITION_TYPE positionType)
 {
+	EventListener::attach<DelegateResolutionEvent>();
+
 	// will the object readjust to the screen size
 	this->m_willAdjust = true;
 	if (x == GRID_X::XNONE || y == GRID_Y::YNONE || positionType == GRID_POSITION_TYPE::NONE)
@@ -136,6 +127,8 @@ GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_P
 // Special constructor for when a widget is created within a widget as we do not want it to readjust without it's parent element
 GridPosition::GridPosition(float left, float right, float top, float bottom)
 {
+	EventListener::attach<DelegateResolutionEvent>();
+
 	// Set so we do not use the grid at all
 	this->m_willAdjust = false;
 	this->m_relativePosition.m_x = GRID_X::XNONE;
@@ -158,14 +151,13 @@ void GridPosition::scaleWidget(float percentage)
 {
 	AbsolutePosition newPosition = this->m_currentPosition;
 	float multiplier = percentage;
-	float secondMultiplier = percentage;
 
 	if (this->m_willAdjust) 
 	{
 		//Depending on what type we might need to readjust the scale to make sure it does not scale twice as big as other widgets
 		if (this->checkIfPercentageChange())
 		{
-			multiplier = percentage * 0.5f;
+			multiplier = percentage;
 		}
 
 		// Once we have the multiplier we can scale the widget based on it position type
@@ -186,7 +178,7 @@ void GridPosition::scaleWidget(float percentage)
 
 		if (this->checkIfTopSideShouldScale())
 		{
-			newPosition.m_top = m_currentPosition.m_bottom - this->m_originalPosition.m_width * multiplier;
+			newPosition.m_top = m_currentPosition.m_bottom - this->m_originalPosition.m_height * multiplier;
 		}
 
 		// Special case scaling as they need the original percentage for these
@@ -239,6 +231,11 @@ D2D1_RECT_F GridPosition::getPosition()
 	);
 }
 
+void GridPosition::setAdjustable(bool adjustable)
+{
+	this->m_willAdjust = adjustable;
+}
+
 // This function is normally used when you manually want to have control of the position
 // For example when a widget is within a widget
 void GridPosition::changeCurrentPosition(float left, float right, float top, float bottom)
@@ -252,7 +249,6 @@ void GridPosition::changeCurrentPosition(float left, float right, float top, flo
 	this->m_currentPosition.m_height = calculateHeight(this->m_currentPosition);;
 }
 
-//DONE
 void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
 {
 	// create a new grid system
@@ -399,10 +395,10 @@ AbsolutePosition GridSystem::getPosition(RelativePosition position, float width,
 		newPosition.m_top = newPosition.m_bottom - height;
 		break;
 	case GRID_POSITION_TYPE::CENTER:
-		newPosition.m_top = y - (height * 0.5f);
-		newPosition.m_bottom = y + (height * 0.5f);
 		newPosition.m_left = x - (width * 0.5f);
 		newPosition.m_right = x + (width * 0.5f);
+		newPosition.m_top = y - (height * 0.5f);
+		newPosition.m_bottom = y + (height * 0.5f);
 		break;
 	case GRID_POSITION_TYPE::TOP:
 		newPosition.m_top = y;

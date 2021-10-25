@@ -130,11 +130,6 @@ void Text::changeFormat(std::shared_ptr<TextFormat> textFormat)
 	this->m_format = this->m_textFormat->GetFormat();
 }
 
-void Text::changeGridPositionType(GRID_POSITION_TYPE positionType)
-{
-	this->m_gridPosition.changeGridPositionType(positionType);
-}
-
 std::wstring Text::getText() const
 {
 	return m_text;

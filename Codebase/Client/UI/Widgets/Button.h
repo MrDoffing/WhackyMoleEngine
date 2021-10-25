@@ -39,7 +39,6 @@ public:
 	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
-	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 	void changeButtonPosition(float left, float right, float top, float bottom, float roundness);
 	void changeTextPosition(float left, float right, float top, float bottom);
 	void changeTextFormat(std::shared_ptr<TextFormat> format);

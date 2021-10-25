@@ -154,11 +154,7 @@ public:
 	GRID_POSITION_TYPE getGridPositionType();
 	D2D1_RECT_F getPosition();
 
+	void setAdjustable(bool adjustable);
 	void changeCurrentPosition(float left, float right, float top, float bottom);
 	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 };
-
-//TODO:
-// - look into if the button is able to move with the screen
-// - comment code
-// - create pull request

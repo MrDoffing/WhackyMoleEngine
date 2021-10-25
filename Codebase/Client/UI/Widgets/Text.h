@@ -56,7 +56,6 @@ public:
 	void changePosition(float left, float right, float top, float bottom);
 	void changeColor(UINT32 hexColor, float opacity);
 	void changeFormat(std::shared_ptr<TextFormat> textFormat);
-	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
