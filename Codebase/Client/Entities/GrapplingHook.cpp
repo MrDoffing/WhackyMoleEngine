@@ -87,6 +87,8 @@ void GrapplingHook::update(double dt)
 				// terrain miss
 				m_hookGrab = false; // will not grab
 				m_hookDest = position + forward * m_hookMaxDistance;
+				m_hookGrabNormal = m_hookDest - m_hookStart;
+				m_hookGrabNormal.Normalize();
 			}
 			m_hookForward = m_hookDest - m_hookStart;
 			m_hookForward.Normalize();
@@ -170,9 +172,9 @@ void GrapplingHook::update(double dt)
 				float3 velDiff = hookDesiredVelocity - playerVelocity;
 				float falloff = m_hookForceFalloffDistance;
 				if (hookLength > m_hookRopeMinLength + falloff)
-					player->applyForce(velDiff * (float)(1 - pow(0.0001, dt)));
+					player->applyForce(velDiff * (float)(1 - pow(m_pullAcceleration, dt))); // full force
 				else if (hookLength > m_hookRopeMinLength)
-					player->applyForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - (float)pow(0.0001, dt)));
+					player->applyForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - (float)pow(m_pullAcceleration, dt))); // smooth force
 			}
 
 			// transform to fit grabbed location
