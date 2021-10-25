@@ -301,6 +301,8 @@ void Client::receiveUdpMessage()
 							{
 								if (playerData.at(i).playerId == m_enemies.at(j).id)
 								{
+									exists = true;
+
 									m_enemies.at(j).pos = playerData.at(i).positions;
 									m_enemies.at(j).health = playerData.at(i).health;
 									m_enemies.at(j).score = playerData.at(i).score;

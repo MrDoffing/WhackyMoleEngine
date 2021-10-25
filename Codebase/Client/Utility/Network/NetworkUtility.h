@@ -3,7 +3,7 @@
 //Albin - 79.138.39.73
 //Filip - 192.168.0.14 or 188.148.27.120
 //Simon - 85.24.169.68 or 192.168.2.221/192.168.2.253/192.168.2.214 for private testing
-#define SERVER_IP "85.24.169.68"
+#define SERVER_IP "192.168.2.214"
 #define SERVER_PORT 25565
 #define	MAX_PLAYERS_LOBBY 8
 
