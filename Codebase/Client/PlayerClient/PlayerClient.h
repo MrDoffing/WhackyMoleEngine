@@ -9,13 +9,6 @@
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
 private:
-	//Debug for sweep
-	float3 debugPos;
-	bool debugPlay = false;
-	float3 dir;
-	float delta;
-	//--------------------------
-
 	std::string m_name;
 	bool m_dead;
 	bool m_respawned;
@@ -63,6 +56,19 @@ private:
 	void sendMineralsToHUD();
 
 	void _draw(const float4x4& matrix) override;
+
+	physx::PxRaycastBuffer hitscanRay();
+	physx::PxSweepBuffer hitscanSphere();
+	physx::PxSweepBuffer hitscanSphere(float radius, float offset, float range);
+
+	//Pickaxe swing functions
+	void startPickaxeAnimation(bool start);
+	void onPickaxeSwing();
+	void pickaxeDestroyTerrain();
+	void scanForMinerals(); //Not in use
+	void raycastForMineral();
+	void sweepForEnemyPlayers();
+
 public:
 	PlayerClient();
 	~PlayerClient();
@@ -100,13 +106,4 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
-	physx::PxRaycastBuffer hitscanRay();
-	physx::PxSweepBuffer hitscanSphere();
-	physx::PxSweepBuffer hitscanSphere( float radius, float offset, float range);
-	void startPickaxeAnimation(bool start);
-
-	void onPickaxeSwing();
-	void destroyTerrain();
-	void scanForMinerals();
-	
 };

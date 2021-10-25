@@ -5,7 +5,7 @@
 
 float4x4 Camera::getViewMatrix() const
 {
-	return XMMatrixLookToLH(getPosition(), getForward(), float3(0, 1, 0));
+	return XMMatrixLookToLH(getPosition() + m_shake, getForward(), float3(0, 1, 0));
 }
 
 float4x4 Camera::getProjectionMatrix() const
@@ -22,7 +22,7 @@ DirectX::BoundingFrustum Camera::getBoundingFrustum() const
 {
 	float height = tan(m_properties.m_fieldOfView / 2.f);
 	float width = height * m_properties.m_aspectRatio;
-	DirectX::BoundingFrustum bf(getPosition(), ToQuaternion(getRotation()), width, -width, height, -height, m_properties.m_nearPlane, m_properties.m_farPlane);
+	DirectX::BoundingFrustum bf(getPosition() + m_shake, ToQuaternion(getRotation()), width, -width, height, -height, m_properties.m_nearPlane, m_properties.m_farPlane);
 	return bf;
 }
 
@@ -93,6 +93,31 @@ void Camera::updateBuffers()
 	m_cbuffer_projectionProperties.m_nearPlane = m_properties.m_nearPlane;
 	m_cbuffer_projectionProperties.m_farPlane = m_properties.m_farPlane;
 	m_cbuffer_projectionProperties.updateBuffer();
+}
+
+void Camera::shake(float intensity, float duration)
+{
+	m_shakeIntensity = intensity;
+	m_shakeDuration = duration;
+	m_shakeFade = 1;
+}
+
+void Camera::updateShake(double dt)
+{
+	if (m_shakeDuration > 0)
+	{
+		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+
+		m_shakeDuration -= (float)dt;
+		m_shakeFade = m_shakeDuration * 0.9f;
+	}
+}
+
+void Camera::update(double dt)
+{
+	updateShake(dt);
+	updateBuffers();
 }
 
 void Camera::init()
