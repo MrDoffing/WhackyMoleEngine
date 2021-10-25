@@ -65,7 +65,11 @@ void GrapplingHook::update(double dt)
 		// raycast terrain
 		float rayDistance = m_hookMaxDistance;
 		float3 intersectionPoint, intersectionNormal;
-		m_hookGrabability = scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+
+		if (!m_enemy)
+			m_hookGrabability = scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+		else
+			m_hookGrabability = scene->m_mc.raycast(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
 
 		// Expects to be deactivated
 		if (activatedThisCall && m_hookCooldown == 0)
@@ -75,7 +79,6 @@ void GrapplingHook::update(double dt)
 				//If grapplinghook belongs to enemy, use network values for start position
 				position = m_startPos;
 				forward = m_startDir;
-				m_hookGrabability = scene->m_mc.raycast(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
 			}
 			else
 			{
@@ -108,6 +111,9 @@ void GrapplingHook::update(double dt)
 		}
 		else
 		{
+			if (!m_enemy)
+				Client::getInstance()->stopGrapple(true);
+
 			m_hookCooldown = Clamp<float>(m_hookCooldown - (float)dt, 0, 1); // reduce cooldown when inactive
 			m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
 		}
