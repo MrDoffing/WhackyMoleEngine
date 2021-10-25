@@ -34,9 +34,6 @@ void GrapplingHook::retractHook()
 {
 	// release
 	m_hookState = HookState::Hook_Retract;
-
-	if (!m_enemy)
-		Client::getInstance()->stopGrapple(true);
 }
 
 void GrapplingHook::update(double dt)
@@ -202,6 +199,9 @@ void GrapplingHook::update(double dt)
 	}
 	case HookState::Hook_Retract:
 	{
+		if (!m_enemy)
+			Client::getInstance()->stopGrapple(true);
+
 		AudioController::getInstance()->stop(m_reelInSoundID);
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
