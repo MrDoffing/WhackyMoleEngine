@@ -791,12 +791,14 @@ void Client::tick()
 
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
+				m_csm.despositToBank = m_depositToBank;
 				
 				ClientToServerMessage temp = m_csm;
 
 				clearCSM();
 				m_playerDamage.clear();
 				m_explosionsToSend.clear();
+				m_depositToBank = false;
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
@@ -868,7 +870,7 @@ void Client::addHealth(float health)
 
 void Client::depositMinerals()
 {
-	m_csm.despositToBank = true;
+	m_depositToBank = true;
 }
 
 int Client::getMyScoreInventory() const

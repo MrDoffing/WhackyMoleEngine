@@ -60,7 +60,7 @@ void DepositStation::update(double dt)
 		// If player presses interact and has minerals, store minerals
 		if (Controls::controlPressed(Controls::INTERACT))
 		{
-			if (SceneItem::getScene()->m_player.getMinerals() > 0)
+			if (Client::getInstance()->getMyScoreInventory() > 0)
 			{
 				//this->storeMinerals(SceneItem::getScene()->m_player.getMinerals()); //Kan vara kul att ha kvar i framtiden
 				//SceneItem::getScene()->m_player.setMinerals(0);

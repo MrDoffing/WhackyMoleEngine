@@ -246,6 +246,7 @@ void PlayerClient::update(double dt)
 
 
 	sendHealthToHUD();
+	sendMineralsToHUD();
 
 	// Grappling Hook
 	m_grapplingHook.setPosition(getPosition());
@@ -328,7 +329,7 @@ void PlayerClient::respawn()
 
 void PlayerClient::takeDamage(float damage)
 {
-	std::cout << "takeDamage" << std::endl;
+	//std::cout << "takeDamage" << std::endl;
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
 	//m_currentHealth = m_currentHealth - damage;
 	m_takeDamageSound = AudioController::getInstance()->play("squeak");
