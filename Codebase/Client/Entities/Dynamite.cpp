@@ -62,7 +62,8 @@ void Dynamite::explode()
 		 bombDistance = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
 		if (bombDistance <= m_blastRadius)
 		{
-			giveMineralToPlayer();
+			
+			//giveMineralToPlayer();
 			minerals->at(m)->takeDamage(40);
 			if (minerals->at(m)->getHealth() <= 0)
 			{
@@ -244,9 +245,10 @@ void Dynamite::giveMineralToPlayer()
 	Scene* scene = SceneItem::getScene();
 	int id = getOwner();
 
-	if (id == scene->m_player.getId())
+	if (id == Client::getInstance()->getId())
 	{
-		scene->m_player.addMinerals(1);
+		Client::getInstance()->addScore(1);
+		//scene->m_player.addMinerals(1);
 	}
 }
 
