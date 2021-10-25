@@ -1389,21 +1389,24 @@ void Graphics::drawDeferredSSAO()
 	// Draw
 	m_deviceContext->Draw(6, 0);
 
-	// blurr image	
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
-	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::GaussianBlur_5x5);
-	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
-	static float blurFactor = 1.f;
-	if (ImGui::Begin("SSAO settings"))
-	{
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("blurFactor: ", &blurFactor, -10, 10, "%.01f");
-	}
-	ImGui::End();
-	m_bpostProcess->SetGaussianParameter(blurFactor);
-	m_bpostProcess->Process(m_deviceContext.Get());
-	m_bpostProcess->SetBloomBlurParameters(true, 4, 4);
+	// blur image	
 
+	// setup variables
+	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::GaussianBlur_5x5);
+	m_bpostProcess->SetGaussianParameter(1.f);
+
+	// blur three times to remove artifacts
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	m_bpostProcess->Process(m_deviceContext.Get());
 }
 
 void Graphics::createDepthStencilStates()
