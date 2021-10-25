@@ -571,6 +571,7 @@ void Graphics::initilize(HWND handle)
 
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
+	m_dualpostProcess = std::make_unique<DirectX::DualPostProcess>(getDevice());
 
 	createTextFactory();
 	createResources();
@@ -1189,7 +1190,9 @@ void Graphics::drawPipelineStates()
 		Profiler::stop();
 
 		/* --- POST PROCESSING --- */
-		// ...
+		// Bloom
+		Profiler::start("Bloom");
+		Profiler::stop();
 	}
 }
 
@@ -1240,6 +1243,11 @@ void Graphics::createResources()
 	}
 
 	m_debugDrawSRVs.init();
+}
+
+void Graphics::createBloomResources()
+{
+	
 }
 
 std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
@@ -1356,7 +1364,7 @@ void Graphics::drawDeferredSSAO()
 
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews-1; i++)
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews - 1; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
 	srvs[DeferredResource::NrOfDeferredViews - 1] = m_depthBufferSRV.Get();
 	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
@@ -1375,9 +1383,9 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.bindVS(0);
 	m_ssao.updateBuffers(); // upate ssao settings with imgui
 	m_ssao.bind(3);
-	
-	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf()); 
-	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf()); 
+
+	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
+	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	getActiveCamera().getConstantBuffer_CameraMatrices();
 
@@ -1387,6 +1395,62 @@ void Graphics::drawDeferredSSAO()
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
+}
+
+void Graphics::drawDeferredBloom()
+{
+	//Extract bright spots from screen
+	float bloomExtractParameter = 0.f;
+	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomExtract);
+	m_bpostProcess->SetBloomExtractParameter(bloomExtractParameter);
+
+	m_deviceContext->OMSetRenderTargets(1, m_BloomExtractRTV.GetAddressOf(), nullptr);
+
+	m_bpostProcess->SetSourceTexture(nullptr /*Should be the current SRV*/);
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	//Blur the new image
+	float blurSize = 4.f;
+	float blurBrightness = 1.f;
+	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomBlur);
+	m_bpostProcess->SetBloomBlurParameters(true, blurSize, bloomExtractParameter); //Set some variables here
+
+	m_deviceContext->OMSetRenderTargets(1, m_BloomBlurRTV.GetAddressOf(), nullptr);
+
+	m_bpostProcess->SetSourceTexture(m_BloomExtractSRV.Get());
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	//Blur the image again, potentially vertically this time
+	m_bpostProcess->SetBloomBlurParameters(false, blurSize, bloomExtractParameter);
+
+	ID3D11ShaderResourceView* nullsrv[] = { nullptr, nullptr };
+	m_deviceContext->PSSetShaderResources(0, 2, nullsrv);
+
+	m_deviceContext->OMSetRenderTargets(1, m_BloomExtractRTV.GetAddressOf(), nullptr);
+
+	m_bpostProcess->SetSourceTexture(m_BloomBlurSRV.Get());
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	//Apply to backbuffer
+	float bloomEffect = 1.25f;
+	float base = 1.f;
+	float bloomSaturation = 1.f;
+	float baseSaturation = 1.f;
+
+	m_dualpostProcess->SetEffect(DirectX::DualPostProcess::BloomCombine);
+	m_dualpostProcess->SetBloomCombineParameters(bloomEffect, base, bloomSaturation, baseSaturation);
+
+	m_deviceContext->OMSetRenderTargets(1, nullptr /*RenderTarget*/, nullptr);
+
+	m_dualpostProcess->SetSourceTexture(nullptr /*The current SRV*/);
+	m_dualpostProcess->SetSourceTexture2(m_BloomExtractSRV.Get());
+	m_dualpostProcess->Process(m_deviceContext.Get());
+
+	//Todo:
+	// -	Refactor everything to write a SRV instead
+	//		- Remember to resize that SRV
+	// - Initialise DualPostProcess and bloom srvs
+	// - Call the draw function
 }
 
 void Graphics::createDepthStencilStates()

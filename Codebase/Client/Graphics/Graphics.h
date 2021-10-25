@@ -51,6 +51,7 @@ private: // --- PRIVATE VARIABLES ---
 	// Basic resources and Post-Processing
 	std::unique_ptr<DirectX::CommonStates> m_commonStates;
 	std::unique_ptr<DirectX::BasicPostProcess> m_bpostProcess;
+	std::unique_ptr<DirectX::DualPostProcess> m_dualpostProcess;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthDefaultAndStencilWrite;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead;
 
@@ -89,6 +90,12 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_pasteSRV;
 	SSAO m_ssao;
 
+	//Bloom effect resources
+	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_BloomExtractRTV;
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_BloomExtractSRV;
+	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_BloomBlurRTV;
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_BloomBlurSRV;
+
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
 	int m_activeCamera = 0;
@@ -115,6 +122,7 @@ private:
 	void create2DFactory();
 	void createTextFactory();
 	void createResources();
+	void createBloomResources();
 
 	std::wstring GetFontFilePath(std::wstring fontFile);
 	void fetchFont(std::wstring fontFile);
@@ -126,6 +134,7 @@ private:
 	/* Helper functions for drawing */
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
+	void drawDeferredBloom();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances);
