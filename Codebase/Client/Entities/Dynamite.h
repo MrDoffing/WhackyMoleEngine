@@ -39,6 +39,7 @@ private:
 
 	void _draw(const float4x4& matrix) override;
 	void explode();
+	void giveMineralToPlayer();
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
@@ -51,10 +52,6 @@ public:
 
 	void setOwner(int id);
 	int getOwner() const;
-
-	physx::PxSweepBuffer hitscanSphere();
-	void checkForMinerals();
-	void giveMineralToPlayer();
 
 	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f);
 	~Dynamite();

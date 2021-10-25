@@ -61,6 +61,7 @@ private:
 	physx::PxSweepBuffer hitscanSphere();
 	physx::PxSweepBuffer hitscanSphere(float radius, float offset, float range);
 
+	//Pickaxe swing functions
 	void startPickaxeAnimation(bool start);
 	void onPickaxeSwing();
 	void pickaxeDestroyTerrain();
@@ -104,6 +105,5 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
-
 
 };
