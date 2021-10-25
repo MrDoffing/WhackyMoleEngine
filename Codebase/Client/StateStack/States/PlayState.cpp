@@ -14,7 +14,7 @@ void PlayState::onEvent(const Event* e)
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
-		m_mineralsAmount->changeText(std::to_wstring(v->mineralAmount));
+		m_mineralsAmount->changeText(std::to_wstring(v->mineralInventory) + L" (" + std::to_wstring(v->mineralBank) + L")");
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{

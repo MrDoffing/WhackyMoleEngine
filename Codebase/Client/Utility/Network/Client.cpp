@@ -866,6 +866,11 @@ void Client::addHealth(float health)
 	//m_playerHealth = health;
 }
 
+void Client::depositMinerals()
+{
+	m_csm.despositToBank = true;
+}
+
 int Client::getMyScoreInventory() const
 {
 	return m_playerScoreInventory;

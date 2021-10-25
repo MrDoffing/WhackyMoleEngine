@@ -189,6 +189,7 @@ public:
 	
 	float getMyHealth() const;
 	void addHealth(float health);
+	void depositMinerals();
 
 	int getMyScoreInventory() const;
 	int getMyScoreBank () const;

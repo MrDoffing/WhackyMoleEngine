@@ -62,8 +62,9 @@ void DepositStation::update(double dt)
 		{
 			if (SceneItem::getScene()->m_player.getMinerals() > 0)
 			{
-				this->storeMinerals(SceneItem::getScene()->m_player.getMinerals());
-				SceneItem::getScene()->m_player.setMinerals(0);
+				//this->storeMinerals(SceneItem::getScene()->m_player.getMinerals()); //Kan vara kul att ha kvar i framtiden
+				//SceneItem::getScene()->m_player.setMinerals(0);
+				Client::getInstance()->depositMinerals();
 			}
 			else
 			{

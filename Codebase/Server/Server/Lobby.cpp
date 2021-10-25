@@ -74,6 +74,8 @@ void Lobby::handlePackages()
 
 		m_game->distributeDamage(csm.playerDamage);
 		getPlayer(csm.clientId)->addScoreToInventory(csm.scoreChange);
+		if (csm.despositToBank)
+			getPlayer(csm.clientId)->addScoreToBank();
 		getPlayer(csm.clientId)->setDig(csm.dig);
 		getPlayer(csm.clientId)->setGrapple(csm.grapple);
 
