@@ -1286,11 +1286,10 @@ void Graphics::drawDeferredStepTwo()
 	m_shader_deferredAmbient.bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[6] = { nullptr };
-	for (size_t i = 0; i < 5; i++)
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViewsToRender] = { nullptr };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViewsToRender; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
-	srvs[5] = m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get();
-	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViewsToRender, srvs);
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
@@ -1485,7 +1484,7 @@ void Graphics::createTextFactory()
 std::string Graphics::toString(DeferredResource dr)
 {
 	static std::string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO", "SSAO_blurred"
+		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO_blurred", "SSAO_blurred_minus_1"
 	};
 	return strs[(int)dr];
 }
