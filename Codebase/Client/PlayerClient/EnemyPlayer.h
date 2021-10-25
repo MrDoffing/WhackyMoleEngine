@@ -37,10 +37,8 @@ public:
 	void setDig(bool state);
 	void setGrapple(bool state);
 
-	void printActerPos();
 	void takeDamage(float newHealth, float distanceToPlayer);
 
-	void initActor(); //Is this supposed to be removed?
 	void initialize(Scene* sc);
 
 	void update(double dt) override;
