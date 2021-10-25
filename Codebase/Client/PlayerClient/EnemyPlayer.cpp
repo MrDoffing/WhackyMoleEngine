@@ -150,7 +150,7 @@ void EnemyPlayer::update(double dt)
 	}
 
 	if (m_grappling)
-	{
+	{	
 		m_grapplingHook.activate();
 	}
 	m_grapplingHook.update(dt);

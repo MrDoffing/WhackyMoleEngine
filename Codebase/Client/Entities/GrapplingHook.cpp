@@ -34,9 +34,6 @@ void GrapplingHook::retractHook()
 {
 	// release
 	m_hookState = HookState::Hook_Retract;
-
-	if (!m_enemy)
-		Client::getInstance()->stopGrapple(true);
 }
 
 void GrapplingHook::update(double dt)
@@ -233,7 +230,7 @@ void GrapplingHook::usePullForce(bool state)
 
 void GrapplingHook::setEnemy(bool enemy)
 {
-	m_enemy = false;
+	m_enemy = enemy;
 }
 
 void GrapplingHook::setStartData(float3 pos, float3 dir)
@@ -249,7 +246,7 @@ bool GrapplingHook::getActivated()
 
 bool GrapplingHook::getStopped()
 {
-	return m_hookState == HookState::Hook_Inactive;
+	return m_hookState == HookState::Hook_Retract;
 }
 
 GrapplingHook::GrapplingHook()
