@@ -54,7 +54,24 @@ void Dynamite::explode()
 		scene->m_player.takeDamage(damage * 50.0f);
 	}
 
-	checkForMinerals();
+	Profiler::start("Check Minerals and bomb");
+	//Check if any minerals are within blast radius
+	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+	for (int m = 0; m < minerals->size(); m++)
+	{
+		 bombDistance = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
+		if (bombDistance <= m_blastRadius)
+		{
+			giveMineralToPlayer();
+			minerals->at(m)->takeDamage(40);
+			if (minerals->at(m)->getHealth() <= 0)
+			{
+				minerals->at(m)->markForDeletion();
+			}
+		}
+	}
+	Profiler::stop();
+	
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
@@ -174,47 +191,47 @@ physx::PxSweepBuffer Dynamite::hitscanSphere()
 	physx::PxTransform startPos(physx::PxVec3(pos.x, pos.y, pos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
 	float range = 0;
-	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit, physx::PxHitFlags(physx::PxHitFlag::ePOSITION));
 	return sweepHit;
 }
 
-void Dynamite::checkForMinerals()
+void Dynamite::checkForMinerals() //Not in use, buggy
 {
 	physx::PxSweepBuffer hitInfo = hitscanSphere();
 	if (hitInfo.hasAnyHits())// If anything was hit
 	{
 		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
 		{
-			auto* actor = hitInfo.getTouch(i).actor;
-			if (actor != nullptr)
-			{
-				void* data = actor->userData;
-				//std::string name = actor->getName();
-				if (data != nullptr) //Get Name of actor for printing 
+			if(hitInfo.getTouch(i).flags & physx::PxHitFlag::ePOSITION)
+			{ 
+				auto* actor = hitInfo.getTouch(i).actor;
+				if (actor != nullptr)
 				{
-					GameObject* temp = (GameObject*)data;
-					if (temp != nullptr)
+					void* data = actor->userData;
+					//std::string name = actor->getName();
+					if (data != nullptr) //Get Name of actor for printing 
 					{
-						if (temp->getClassID() != -1)
-						{
-							if (temp->getClassID() == Identifier::GetClassID<Mineral>())
+						GameObject* temp = reinterpret_cast<GameObject*>(data);
+						
+							if (temp->getClassID() != -1)
 							{
-								Mineral* tempMineral = (Mineral*)data; //Fetch the pointer to the mineral from userdata.
-
-								if (!tempMineral->isMarkedForDeletion())
+								if (temp->getClassID() == Identifier::GetClassID<Mineral>())
 								{
-									giveMineralToPlayer();
-									tempMineral->takeDamage(40);
-									if (tempMineral->getHealth() <= 0)
+									Mineral* tempMineral = (Mineral*)data; //Fetch the pointer to the mineral from userdata.
+
+									if (!tempMineral->isMarkedForDeletion())
 									{
-										tempMineral->markForDeletion();
-										return;
+										giveMineralToPlayer();
+										tempMineral->takeDamage(40);
+										if (tempMineral->getHealth() <= 0)
+										{
+											tempMineral->markForDeletion();
+											//return;
+										}
 									}
 								}
 							}
-						}
 					}
-					
 				}
 			}
 		}
@@ -224,7 +241,6 @@ void Dynamite::checkForMinerals()
 
 void Dynamite::giveMineralToPlayer()
 {
-
 	Scene* scene = SceneItem::getScene();
 	int id = getOwner();
 
