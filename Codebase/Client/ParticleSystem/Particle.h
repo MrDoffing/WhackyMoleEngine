@@ -1,7 +1,9 @@
 #pragma once
+#include "Light.h"
 
 class Emitter;
 
+/* Current state of a particle */
 struct ParticleProperties {
 	float3 position;
 	float3 rotation;
@@ -13,13 +15,16 @@ struct ParticleProperties {
 	float3 color;
 };
 
+/* Contains particle properties, emitters and light info to support particle system behavior */
 struct Particle {
-	ParticleProperties properties;
+	ParticleProperties m_properties; // particle state
 
-	std::vector<Emitter> emitters;
+	std::shared_ptr<DrawableLight> m_light; // light info
+
+	std::vector<Emitter> m_emitters; // list of emitters to generate new particles
 
 	bool isAlive() const {
-		return properties.timeleft != 0;
+		return m_properties.timeleft != 0;
 	}
 };
 

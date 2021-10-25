@@ -6,6 +6,7 @@
 #include "MeshRepository.h"
 #include "fstreamLib.h"
 
+/* Description for particle behavior */
 struct ParticleDescription {
 	class SpawnShape {
 	private:
@@ -100,6 +101,14 @@ struct ParticleDescription {
 	float mapSize_middleFactor = 0;
 	bool mapColorToLifetime = false;
 
+	bool useOrbiting = false;
+	float3 orbitOrigin;
+	float orbitAcceleration = 1;
+	float despawnOrbitDistance = 0;
+
+	bool useLights = false;
+	float lightScale = 5.f;
+
 	SpawnShape* getShape();
 	SpawnShape* getShape(SpawnType type);
 	void imgui_properties();
@@ -108,6 +117,7 @@ struct ParticleDescription {
 	void write(std::ofstream& file);
 };
 
+/* Particle container. Holds data for particles and updates them based on a particle description. Cannot emit particles, use emitters to emit. */
 class ParticleCache : public SceneItem {
 public:
 	struct ParticleInstanceBuffer {
@@ -115,34 +125,49 @@ public:
 		float3 color;
 	};
 private:
-	std::string m_identifier = "NoName";
+	std::string m_identifier = "NoName"; // identifer (used to link emitters, important to be unique)
 
 	std::shared_ptr<PipelineInstancingInstance> m_pipelineInstance = std::make_shared<PipelineInstancingInstance>(PipelineStateIdentifier::State_Particles);
-	std::vector<Particle> m_particles;
-	VertexBuffer<ParticleInstanceBuffer> m_vbuffer_particles;
-	size_t m_activeParticles = 0;
+	std::vector<Particle> m_particles; // particle data
+	VertexBuffer<ParticleInstanceBuffer> m_vbuffer_particles; // rendering buffer (instancing)
+	size_t m_activeParticles = 0; // number of alive particles
 
-	std::vector<Emitter> m_emitters;
+	std::vector<Emitter> m_emitters; // template emitter list (particles will get these emitters when created)
 
-	std::shared_ptr<Mesh> m_mesh;
-	ParticleDescription m_description;
+	std::shared_ptr<Mesh> m_mesh; // mesh used for the particles
+	ParticleDescription m_description; // particle behavior description
 
 private:
-	void updateMesh();
+	/* deactivate particle and update particles emitters (onDeath) */
 	void killParticle(size_t idx);
+	/* activate particle with new data based on description */
 	void refreshParticle(size_t idx, const ParticleProperties& particle, const Transformation& transform);
 	void updateParticles(double dt);
 
+	/* fill vertex buffer with particle data */
 	void fillBuffer();
 
 public:
 	std::string getIdentifier() const;
 	void setIdentifier(std::string identifier);
+	/* Returns number of particles that is alive (timeAlive > 0)*/
 	size_t getActiveParticles() const;
+	/* Returns particle list capacity (need to reallocate data if exceeded) */
 	size_t getParticleCapacity() const;
+	/* Get particle description reference (need to call reloadMeshFromDescription if meshName is changed) */
+	ParticleDescription& getDescription();
+	/* Updates mesh reference from description */
+	void reloadMeshFromDescription();
 
 	std::vector<Emitter>& getEmitters();
+	/* Remove emitter and sync all particles emitters to be the same */
+	void removeEmitter(size_t idx);
 
+	/* 
+	Spawn particles based on particle and a transform.
+	Spawned particles may inherit data from particle data.
+	Spawned particles will be oriented based on the transform parameter.
+	*/
 	void emit(const ParticleProperties& particle, const Transformation& transform, size_t count = 1);
 
 	void update(double dt);

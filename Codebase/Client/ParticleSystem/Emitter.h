@@ -4,6 +4,7 @@
 
 class ParticleCache;
 
+/* Handles generating particles for a ParticleCache class */
 class Emitter {
 private:
 	enum TrailEmitType {

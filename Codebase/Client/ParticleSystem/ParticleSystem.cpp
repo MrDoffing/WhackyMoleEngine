@@ -39,7 +39,7 @@ void ParticleSystem::deleteCache(size_t idx)
 				continue; // skip itself
 			if (emitters[iEmitter].getLink() == cachePtr) {
 				// remove reference
-				emitters.erase(emitters.begin()+iEmitter);
+				m_caches[iCache]->removeEmitter(iEmitter);
 				iEmitter--;
 			}
 		}
@@ -99,6 +99,16 @@ void ParticleSystem::_draw(const float4x4& matrix)
 	for (size_t i = 0; i < m_caches.size(); i++)
 		m_caches[i]->draw();
 	Profiler::stop();
+}
+
+std::shared_ptr<ParticleCache> ParticleSystem::getCache(std::string identifier)
+{
+	for (size_t i = 0; i < m_caches.size(); i++)
+	{
+		if (m_caches[i]->getIdentifier() == identifier)
+			return m_caches[i];
+	}
+	return std::shared_ptr<ParticleCache>();
 }
 
 DirectX::BoundingBox ParticleSystem::getLocalBoundingBox() const
@@ -213,7 +223,7 @@ void ParticleSystem::imgui_properties()
 						ImGui::SameLine();
 						std::string smBtnStr = "Del##" + std::to_string(iEmitter);
 						if (ImGui::SmallButton(smBtnStr.c_str())) {
-							emitters.erase(emitters.begin() + iEmitter);
+							cache->removeEmitter(iEmitter);
 							iEmitter--;
 						}
 						if (emitterOpen) {
