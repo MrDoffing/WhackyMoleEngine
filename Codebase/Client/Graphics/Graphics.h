@@ -10,8 +10,6 @@
 #include "CullingTrees.h"
 #include "SSAO.h"
 
-#include "TextureRepository.h"
-
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
 

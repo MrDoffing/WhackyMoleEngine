@@ -1339,11 +1339,15 @@ void Graphics::pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstan
 
 void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
 {
-	light->m_draw = true;
-	if (!light->m_bound)
-	{
-		light->m_bound = true;
-		m_lights.push_back(light);
+	DirectX::BoundingFrustum bf = getActiveCamera().getBoundingFrustum();
+	DirectX::BoundingSphere bs(light->m_data.m_position, light->m_data.m_radius);
+	if (bf.Contains(bs)) { // check if in frustum
+		light->m_draw = true;
+		if (!light->m_bound)
+		{
+			light->m_bound = true;
+			m_lights.push_back(light);
+		}
 	}
 }
 

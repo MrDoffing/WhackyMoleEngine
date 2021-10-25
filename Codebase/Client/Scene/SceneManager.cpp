@@ -294,13 +294,9 @@ void SceneManager::draw()
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 
-	DirectX::BoundingFrustum bf = Graphics::getInstance()->getActiveCamera().getBoundingFrustum();
 	for (size_t i = 0; i < m_scene.m_lights.size(); i++) {
-		DirectX::BoundingSphere bs(m_scene.m_lights[i].getPosition(), m_scene.m_lights[i].getRadius());
-		if (bf.Contains(bs)) {
-			m_scene.m_lights[i].draw();
-			//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_scene.m_lights[i].getPosition(), float3(), float3(1.f)*m_scene.m_lights[i].getRadius(), m_scene.m_lights[i].getDiffuseColor());
-		}
+		m_scene.m_lights[i].draw();
+		//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_scene.m_lights[i].getPosition(), float3(), float3(1.f)*m_scene.m_lights[i].getRadius(), m_scene.m_lights[i].getDiffuseColor());
 	}
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 		m_scene.m_enemyDummies[i]->draw();
