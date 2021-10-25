@@ -1286,9 +1286,10 @@ void Graphics::drawDeferredStepTwo()
 	m_shader_deferredAmbient.bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+	ID3D11ShaderResourceView* srvs[6] = { nullptr };
+	for (size_t i = 0; i < 5; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
+	srvs[5] = m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get();
 	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
 
 	// Bind Vertex Data
@@ -1356,7 +1357,7 @@ void Graphics::drawDeferredSSAO()
 
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews-1; i++)
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews - 1; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
 	srvs[DeferredResource::NrOfDeferredViews - 1] = m_depthBufferSRV.Get();
 	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
@@ -1375,9 +1376,9 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.bindVS(0);
 	m_ssao.updateBuffers(); // upate ssao settings with imgui
 	m_ssao.bind(3);
-	
-	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf()); 
-	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf()); 
+
+	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
+	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	getActiveCamera().getConstantBuffer_CameraMatrices();
 
@@ -1387,6 +1388,22 @@ void Graphics::drawDeferredSSAO()
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
+
+	// blurr image	
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::GaussianBlur_5x5);
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
+	static float blurFactor = 1.f;
+	if (ImGui::Begin("SSAO settings"))
+	{
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("blurFactor: ", &blurFactor, -10, 10, "%.01f");
+	}
+	ImGui::End();
+	m_bpostProcess->SetGaussianParameter(blurFactor);
+	m_bpostProcess->Process(m_deviceContext.Get());
+	m_bpostProcess->SetBloomBlurParameters(true, 4, 4);
+
 }
 
 void Graphics::createDepthStencilStates()
@@ -1465,7 +1482,7 @@ void Graphics::createTextFactory()
 std::string Graphics::toString(DeferredResource dr)
 {
 	static std::string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO"
+		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO", "SSAO_blurred"
 	};
 	return strs[(int)dr];
 }
