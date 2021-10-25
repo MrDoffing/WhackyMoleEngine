@@ -207,25 +207,21 @@ void GridPosition::scaleWidget(float percentage)
 	}
 }
 
-//DONE
 AbsolutePosition GridPosition::getCurrentPosition()
 {
 	return this->m_currentPosition;
 }
 
-//DONE
 RelativePosition GridPosition::getRelativePosition()
 {
 	return this->m_relativePosition;
 }
 
-//DONE
 GRID_POSITION_TYPE GridPosition::getGridPositionType()
 {
 	return this->m_positionType;
 }
 
-//DONE
 D2D1_RECT_F GridPosition::getPosition()
 {
 	if (this->m_willAdjust) 
@@ -373,6 +369,8 @@ AbsolutePosition GridSystem::getPosition(RelativePosition position, float width,
 	AbsolutePosition newPosition;
 	float x = this->calculateXPosition(position.m_x);
 	float y = this->calculateYPosition(position.m_y);
+	newPosition.m_width = width;
+	newPosition.m_height = height;
 
 	switch (this->m_gridSystemType)
 	{

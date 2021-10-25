@@ -7,8 +7,10 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_scalable = true;
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
+
 	this->m_gridPosition = position;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
+
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
 
@@ -234,4 +236,5 @@ void Button::render()
 		this->m_textShadow.render();
 	}
 	this->m_text.render();
+	this->m_text.renderTextBox();
 }

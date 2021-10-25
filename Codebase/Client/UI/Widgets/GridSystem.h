@@ -143,8 +143,8 @@ private:
 	float calculateHeight(AbsolutePosition position);
 	void onEvent(const Event* e) override;
 public:
-	GridPosition(GRID_X x = GRID_X::XNONE, GRID_Y y = GRID_Y::YNONE, float width = 300.0f, float height = 300.0f, GRID_POSITION_TYPE positionType = GRID_POSITION_TYPE::NONE);
-	GridPosition(float left, float right, float top, float bottom);
+	GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_POSITION_TYPE positionType);
+	GridPosition(float left = 0.0f, float right = 300.0f, float top = 0.0f, float bottom = 300.0f);
 	virtual ~GridPosition() = default;
 
 	void scaleWidget(float percentage);
@@ -159,8 +159,6 @@ public:
 };
 
 //TODO:
-// - solve all compiler errors
-// - look how it currently works
-// - cry for help
+// - look into if the button is able to move with the screen
 // - comment code
 // - create pull request
