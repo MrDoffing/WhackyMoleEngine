@@ -77,6 +77,7 @@ public:
 	void usePullForce(bool state);
 
 	bool getActivated();
+	bool getStopped();
 
 	GrapplingHook();
 };

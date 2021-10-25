@@ -224,6 +224,11 @@ bool GrapplingHook::getActivated()
 	return m_hookState != HookState::Hook_Inactive;
 }
 
+bool GrapplingHook::getStopped()
+{
+	return m_hookState = HookState::Hook_Inactive;
+}
+
 GrapplingHook::GrapplingHook()
 {
 	m_hook.load("grapplingHook.fbx");
