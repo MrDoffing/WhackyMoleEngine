@@ -21,7 +21,7 @@ template <typename TYPE> static TYPE Clamp(TYPE v, TYPE v_min, TYPE v_max)
 	return (v > v_max ? v_max : (v < v_min ? v_min : v));
 }
 
-/* Lerp between two values. Parameters require addition, subtraction and multiplication operators! */
+/* Lerp between two values. Parameters require addition and multiplication operators! */
 template <typename VARTYPE> static VARTYPE Lerp(VARTYPE t1, VARTYPE t2, float mix)
 {
 	return t1 * (1 - mix) + t2 * mix;
