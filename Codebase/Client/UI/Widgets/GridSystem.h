@@ -144,6 +144,7 @@ private:
 	void onEvent(const Event* e) override;
 public:
 	GridPosition(GRID_X x = GRID_X::XNONE, GRID_Y y = GRID_Y::YNONE, float width = 300.0f, float height = 300.0f, GRID_POSITION_TYPE positionType = GRID_POSITION_TYPE::NONE);
+	GridPosition(float left = 0.0f, float right = 300.0f, float top = 0.0f, float bottom = 300.0f);
 	virtual ~GridPosition() = default;
 
 	void scaleWidget(float percentage);
@@ -158,5 +159,8 @@ public:
 };
 
 //TODO:
-// figure out how we should handle when an object has none
-// make so we actually use the grid system to get the position
+// - solve all compiler errors
+// - look how it currently works
+// - cry for help
+// - comment code
+// - create pull request
