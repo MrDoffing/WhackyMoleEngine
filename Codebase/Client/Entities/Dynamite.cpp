@@ -169,7 +169,7 @@ void Dynamite::update(double dt)
 			explode();
 
 		// fuse updating
-		double lerpFactor = 1 - m_detonationCountDown / m_detonationTime;
+		float lerpFactor = 1.f - (float)m_detonationCountDown / (float)m_detonationTime;
 		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
 		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
 	}
