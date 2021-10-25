@@ -258,9 +258,6 @@ void PlayerClient::update(double dt)
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
-
-	//Update network
-	Client::getInstance()->stopGrapple(m_grapplingHook.getStopped());
 }
 
 

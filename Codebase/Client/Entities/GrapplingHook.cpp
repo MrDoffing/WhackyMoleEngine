@@ -34,6 +34,9 @@ void GrapplingHook::retractHook()
 {
 	// release
 	m_hookState = HookState::Hook_Retract;
+
+	if (!m_enemy)
+		Client::getInstance()->stopGrapple(true);
 }
 
 void GrapplingHook::update(double dt)
