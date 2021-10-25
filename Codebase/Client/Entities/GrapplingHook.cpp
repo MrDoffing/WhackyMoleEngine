@@ -223,7 +223,7 @@ void GrapplingHook::update(double dt)
 	if (!m_enemy)
 	{
 		if (m_hookState != HookState::Hook_Inactive)
-			Client::getInstance()->startGrapple(true, m_startPos, m_startPos);
+			Client::getInstance()->startGrapple(true, m_startPos, m_startDir);
 		else
 			Client::getInstance()->stopGrapple(true);
 	}
