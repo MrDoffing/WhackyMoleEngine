@@ -577,6 +577,17 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
 	}
 	// AmbientOcclusion
+	resource = DeferredResource::Deferred_AmbientOcclusionBlurred;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R8_UNORM,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// AmbientOcclusion
 	resource = DeferredResource::Deferred_AmbientOcclusion;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
@@ -978,7 +989,8 @@ void Graphics::clearRenderingResources(float4 color)
 	// clear deferred views
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
-		m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
+		if (m_deferredRTVs[i].Get() != nullptr)
+			m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
 }
 
 int comparePipelineInstance(const void* a, const void* b)
@@ -1675,8 +1687,6 @@ void Graphics::drawDeferredSSAO()
 
 	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
 	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
-
-	getActiveCamera().getConstantBuffer_CameraMatrices();
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
