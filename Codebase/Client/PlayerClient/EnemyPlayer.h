@@ -3,6 +3,7 @@
 #include "Pickaxe.h"
 #include "GrapplingHook.h"
 #include "AudioController.h"
+#include "NetworkUtility.h"
 
 class EnemyPlayer : public GameObject
 {
@@ -21,9 +22,8 @@ private:
 	GrapplingHook m_grapplingHook;
 
 	bool m_digging = false;
-	bool m_startGrappling = false;
-	bool m_stopGrappling = false;
 	bool m_grappling = false;
+	GrappleData m_grapplingData;
 
 	//Sound stuff
 	SoundID m_takeDamageSound;
@@ -37,7 +37,7 @@ public:
 	void setData(int id, float3 pos, float3 rot, float3 dir, float3 color);
 
 	void setDig(bool state);
-	void startGrapple(bool state);
+	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 
 	void printActerPos();

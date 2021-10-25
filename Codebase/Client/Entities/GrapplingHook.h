@@ -45,6 +45,11 @@ private:
 
 	bool m_applyForce = true; // should apply force to player?
 
+	//Only used for enemy grappling hooks
+	bool m_enemy = false;
+	float3 m_startPos = float3(0.0f);
+	float3 m_startDir = float3(0.0f);
+
 	//Sound
 	SoundID m_hookHitSoundID;
 	SoundID m_reelInSoundID;
@@ -75,6 +80,11 @@ public:
 
 	/* true or false if the grappling hook should apply force to the player when grabbed */
 	void usePullForce(bool state);
+
+	void setEnemy(bool enemy);
+	
+	//Only used for enemy hooks to help with network delay
+	void setStartData(float3 pos, float3 dir);
 
 	bool getActivated();
 	bool getStopped();

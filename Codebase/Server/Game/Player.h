@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include "Transform.h"
+#include "NetworkUtility.h"
 
 /*
 Takes input from the client and move the character serverside.
@@ -37,8 +38,7 @@ private:
 	float3 m_rot;
 
 	bool m_digging = false;
-	bool m_startGrappling = false;
-	bool m_stopGrappling = false;
+	GrappleData m_grapplingData;
 
 	float3 m_color = float3(1, 0, 0);
 public:
@@ -67,7 +67,7 @@ public:
 	void setColor(std::string color);
 	void setPing(double ping);
 	void setDig(bool state);
-	void startGrapple(bool state);
+	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
 	void setIpAndPort(sf::IpAddress ip, unsigned short port);
@@ -84,8 +84,7 @@ public:
 	float3 getColor() const;
 	double getPing() const;
 	bool getDig() const;
-	bool getStartGrapple() const;
-	bool getStopGrapple() const;
+	GrappleData getGrappleData() const;
 
 	float getHealth() const;
 	int getScore() const;

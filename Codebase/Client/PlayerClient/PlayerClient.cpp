@@ -260,7 +260,6 @@ void PlayerClient::update(double dt)
 	sendHookReachabilityToHUD();
 
 	//Update network
-	Client::getInstance()->startGrapple(m_grapplingHook.getActivated());
 	Client::getInstance()->stopGrapple(m_grapplingHook.getStopped());
 }
 

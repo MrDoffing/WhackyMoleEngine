@@ -75,8 +75,8 @@ void Lobby::handlePackages()
 		m_game->distributeDamage(csm.playerDamage);
 		getPlayer(csm.clientId)->addScore(csm.scoreChange);
 		getPlayer(csm.clientId)->setDig(csm.dig);
-		getPlayer(csm.clientId)->startGrapple(csm.startGrapple);
-		getPlayer(csm.clientId)->stopGrapple(csm.stopGrapple);
+		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
+		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
 
 		//Check for commands in chat window
@@ -255,8 +255,7 @@ void Lobby::sendSnapShot()
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.dig = m_lobbyPlayers->at(i)->getDig();
-			pd.startGrapple = m_lobbyPlayers->at(i)->getStartGrapple();
-			pd.stopGrapple = m_lobbyPlayers->at(i)->getStopGrapple();
+			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
 			playerData.push_back(pd);
 		}
 

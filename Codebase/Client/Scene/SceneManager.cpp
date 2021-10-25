@@ -114,8 +114,8 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
-				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).startGrappling);
-				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).stopGrappling);
+				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
+				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.startGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
 			}

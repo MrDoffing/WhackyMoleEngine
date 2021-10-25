@@ -168,14 +168,17 @@ void Player::setDig(bool state)
 	m_digging = state;
 }
 
-void Player::startGrapple(bool state)
+void Player::startGrapple(bool state, float3 pos, float3 dir)
 {
-	m_startGrappling = state;
+	m_grapplingData.startGrapple = state;
+	m_grapplingData.grapplePos = pos;
+	m_grapplingData.grappleDir = dir;
+	
 }
 
 void Player::stopGrapple(bool state)
 {
-	m_stopGrappling = state;
+	m_grapplingData.stopGrapple = state;
 }
 
 void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime)
@@ -203,14 +206,9 @@ bool Player::getDig() const
 	return m_digging;
 }
 
-bool Player::getStartGrapple() const
+GrappleData Player::getGrappleData() const
 {
-	return m_startGrappling;
-}
-
-bool Player::getStopGrapple() const
-{
-	return m_stopGrappling;
+	return m_grapplingData;
 }
 
 float Player::getHealth() const
