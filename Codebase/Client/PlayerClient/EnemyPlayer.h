@@ -21,7 +21,8 @@ private:
 	GrapplingHook m_grapplingHook;
 
 	bool m_digging = false;
-	bool m_grappling = false;
+	bool m_startGrappling = false;
+	bool m_stopGrappling = false;
 
 	//Sound stuff
 	SoundID m_takeDamageSound;
@@ -35,7 +36,8 @@ public:
 	void setData(int id, float3 pos, float3 rot, float3 dir, float3 color);
 
 	void setDig(bool state);
-	void setGrapple(bool state);
+	void startGrapple(bool state);
+	void stopGrapple(bool state);
 
 	void printActerPos();
 	void takeDamage(float newHealth, float distanceToPlayer);

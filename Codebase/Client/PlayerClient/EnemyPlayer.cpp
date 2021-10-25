@@ -60,9 +60,14 @@ void EnemyPlayer::setDig(bool state)
 	m_digging = state;
 }
 
-void EnemyPlayer::setGrapple(bool state)
+void EnemyPlayer::startGrapple(bool state)
 {
-	m_grappling = state;
+	m_startGrappling = state;
+}
+
+void EnemyPlayer::stopGrapple(bool state)
+{
+	m_stopGrappling = state;
 }
 
 void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
@@ -129,14 +134,14 @@ void EnemyPlayer::update(double dt)
 	// Grappling Hook
 	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
 	m_grapplingHook.setRotation(getRotation());
-	if (m_grappling)
+	/*if (m_grappling)
 	{
 		m_grapplingHook.activate();
 	}
-	else
+	else if (m_grapplingHook.getActivated())
 	{
 		std::cout << "Enemy " << m_serverId << " stopped grappling\n";
-	}
+	}*/
 	m_grapplingHook.update(dt);
 
 	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;

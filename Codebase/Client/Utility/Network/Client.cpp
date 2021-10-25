@@ -308,7 +308,8 @@ void Client::receiveUdpMessage()
 									m_enemies.at(j).rot = playerData.at(i).rotation;
 									m_enemies.at(j).color = playerData.at(i).color;
 									m_enemies.at(j).digging = playerData.at(i).dig;
-									m_enemies.at(j).grappling = playerData.at(i).grapple;
+									m_enemies.at(j).startGrappling = playerData.at(i).startGrapple;
+									m_enemies.at(j).stopGrappling = playerData.at(i).stopGrapple;
 									exists = true;
 									break;
 								}
@@ -325,7 +326,8 @@ void Client::receiveUdpMessage()
 								e.dir = playerData.at(i).directions;
 								e.color = playerData.at(i).color;
 								e.digging = playerData.at(i).dig;
-								e.grappling = playerData.at(i).grapple;
+								e.startGrappling = playerData.at(i).startGrapple;
+								e.stopGrappling = playerData.at(i).stopGrapple;
 								m_enemies.push_back(e);
 							}
 						}
@@ -593,7 +595,8 @@ void Client::clearCSM()
 	m_csm.playerDamage.clear();
 	m_csm.scoreChange = 0;
 	m_csm.dig = false;
-	m_csm.grapple = false;
+	m_csm.startGrapple = false;
+	m_csm.stopGrapple = false;
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -917,9 +920,14 @@ void Client::setDig(bool state)
 	m_csm.dig = state;
 }
 
-void Client::setGrapple(bool state)
+void Client::startGrapple(bool state)
 {
-	m_csm.grapple = state;
+	m_csm.startGrapple = state;
+}
+
+void Client::stopGrapple(bool state)
+{
+	m_csm.stopGrapple = state;
 }
 
 int Client::getId() const

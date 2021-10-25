@@ -201,5 +201,6 @@ public:
 	std::vector<ReadySet>* getReadySet();
 
 	void setDig(bool state);
-	void setGrapple(bool state);
+	void startGrapple(bool state);
+	void stopGrapple(bool state);
 };
