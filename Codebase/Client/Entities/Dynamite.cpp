@@ -5,6 +5,36 @@
 #include "Physics.h"
 #include "Scene.h"
 
+Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
+{
+	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
+	setMass(10.0f);
+
+	m_blastForce = blastForce;
+	m_blastRadius = blastRadius;
+
+	m_ignited = false;
+	m_haveExploded = false;
+	m_flashingWarningColor = false;
+	m_detonationCountDown = 0.0;
+	m_detonationTime = 0.0;
+	m_flashPoint = 0.5f;
+	m_flashTime = 0.15f;
+	m_curFlashTime = 0.0f;
+
+	m_modelName = "Bomb.fbx";
+
+	m_color = float3(1);
+	m_currentColor = m_color;
+	m_flashColor = float3(1.0f, 0.25f, 0.25f);
+
+	Taggable::attachTag(Tag::Tag_Pushable);
+}
+
+Dynamite::~Dynamite()
+{
+}
+
 void Dynamite::_draw(const float4x4& matrix)
 {
 	Graphics::getInstance()->debugDraw_model(
@@ -52,9 +82,27 @@ void Dynamite::explode()
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistance;
 		scene->m_player.takeDamage(damage * 50.0f);
+		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 
-	checkForMinerals();
+	Profiler::start("Check Minerals and bomb");
+	//Check if any minerals are within blast radius
+	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+	for (int m = 0; m < minerals->size(); m++)
+	{
+		 bombDistance = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
+		if (bombDistance <= m_blastRadius)
+		{
+			giveMineralToPlayer();
+			minerals->at(m)->takeDamage(40);
+			if (minerals->at(m)->getHealth() <= 0)
+			{
+				minerals->at(m)->markForDeletion();
+			}
+		}
+	}
+	Profiler::stop();
+	
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
@@ -158,110 +206,15 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
-physx::PxSweepBuffer Dynamite::hitscanSphere()
-{
-	physx::PxScene* scene = Physics::get()->getScene();
-
-	Camera& camera = Graphics::getInstance()->getCamera(0);
-	bool hit;
-
-	physx::PxSweepHit hitBuffer[50];
-	physx::PxSweepBuffer sweepHit(hitBuffer, 50);
-	physx::PxSphereGeometry sweepSphere(m_blastRadius);
-	float3 pos = this->getPosition();
-	float3 dir = this->getForward();
-
-	physx::PxTransform startPos(physx::PxVec3(pos.x, pos.y, pos.z));
-	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	float range = 0;
-	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
-	return sweepHit;
-}
-
-void Dynamite::checkForMinerals()
-{
-	physx::PxSweepBuffer hitInfo = hitscanSphere();
-	if (hitInfo.hasAnyHits())// If anything was hit
-	{
-		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
-		{
-			auto* actor = hitInfo.getTouch(i).actor;
-			if (actor != nullptr)
-			{
-				void* data = actor->userData;
-				//std::string name = actor->getName();
-				if (data != nullptr) //Get Name of actor for printing 
-				{
-					GameObject* temp = (GameObject*)data;
-					if (temp != nullptr)
-					{
-						if (temp->getClassID() != -1)
-						{
-							if (temp->getClassID() == Identifier::GetClassID<Mineral>())
-							{
-								Mineral* tempMineral = (Mineral*)data; //Fetch the pointer to the mineral from userdata.
-
-								if (!tempMineral->isMarkedForDeletion())
-								{
-									giveMineralToPlayer();
-									tempMineral->takeDamage(40);
-									if (tempMineral->getHealth() <= 0)
-									{
-										tempMineral->markForDeletion();
-										return;
-									}
-								}
-							}
-						}
-					}
-					
-				}
-			}
-		}
-	}
-
-}
-
 void Dynamite::giveMineralToPlayer()
 {
-
 	Scene* scene = SceneItem::getScene();
 	int id = getOwner();
 
-	if (id == scene->m_player.getId())
+	if (id == Client::getInstance()->getId())
 	{
-		scene->m_player.addMinerals(1);
+		Client::getInstance()->addScore(1);
 	}
 }
 
-Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
-{
-	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
-	setMass(10.0f);
 
-	m_blastForce = blastForce;
-	m_blastRadius = blastRadius;
-
-	m_ignited = false;
-	m_haveExploded = false;
-	m_flashingWarningColor = false;
-	m_detonationCountDown = 0.0;
-	m_detonationTime = 0.0;
-	m_flashPoint = 0.5f;
-	m_flashTime = 0.15f;
-	m_curFlashTime = 0.0f;
-
-	m_modelName = "Bomb.fbx";
-
-	m_color = float3(1);
-	m_currentColor = m_color;
-	m_flashColor = float3(1.0f, 0.25f, 0.25f);
-
-	Taggable::attachTag(Tag::Tag_Pushable);
-}
-
-
-
-Dynamite::~Dynamite()
-{
-}
