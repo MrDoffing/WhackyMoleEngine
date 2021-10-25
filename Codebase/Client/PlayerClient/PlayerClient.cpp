@@ -532,21 +532,25 @@ void PlayerClient::raycastForMineral()
 	{
 		for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
 		{
-			void* data = raycastInfo.getTouch(i).actor->userData;
-			if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
+			physx::PxActor* actor = raycastInfo.getTouch(i).actor;
+			if (actor != nullptr)
 			{
-				GameObject* temp = reinterpret_cast<GameObject*>(data);
-				if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
+				void* data = actor->userData;
+				if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
 				{
-					Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
-
-					if (!tempMineral->isMarkedForDeletion())
+					GameObject* temp = reinterpret_cast<GameObject*>(data);
+					if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
 					{
-						addMinerals(1);
-						tempMineral->takeDamage(10);
-						if (tempMineral->getHealth() <= 0)
+						Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
+
+						if (!tempMineral->isMarkedForDeletion())
 						{
-							tempMineral->markForDeletion();
+							addMinerals(1);
+							tempMineral->takeDamage(10);
+							if (tempMineral->getHealth() <= 0)
+							{
+								tempMineral->markForDeletion();
+							}
 						}
 					}
 				}
