@@ -931,8 +931,7 @@ void Client::startGrapple(bool state, float3 pos, float3 dir)
 
 void Client::stopGrapple(bool state)
 {
-	if (!m_csm.gd.startGrapple)
-		m_csm.gd.stopGrapple = state;
+	m_csm.gd.stopGrapple = state;
 }
 
 int Client::getId() const
