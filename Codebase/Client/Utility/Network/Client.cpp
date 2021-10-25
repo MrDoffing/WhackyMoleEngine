@@ -285,8 +285,10 @@ void Client::receiveUdpMessage()
 						else
 							tempString.append(", DEAD! ");
 						
-						tempString.append(", Score: ");
-						tempString.append(std::to_string(playerData.at(i).score));
+						tempString.append(", Score Inv: ");
+						tempString.append(std::to_string(playerData.at(i).scoreInventory));
+						tempString.append(", Score Bank: ");
+						tempString.append(std::to_string(playerData.at(i).scoreBank));
 						m_playersInfoString.push_back(tempString);
 					}
 
@@ -303,7 +305,8 @@ void Client::receiveUdpMessage()
 								{
 									m_enemies.at(j).pos = playerData.at(i).positions;
 									m_enemies.at(j).health = playerData.at(i).health;
-									m_enemies.at(j).score = playerData.at(i).score;
+									m_enemies.at(j).scoreInventory = playerData.at(i).scoreInventory;
+									m_enemies.at(j).scoreBank = playerData.at(i).scoreBank;
 									m_enemies.at(j).dir = playerData.at(i).directions;
 									m_enemies.at(j).rot = playerData.at(i).rotation;
 									m_enemies.at(j).color = playerData.at(i).color;
@@ -320,7 +323,8 @@ void Client::receiveUdpMessage()
 								e.id = playerData.at(i).playerId;
 								e.pos = playerData.at(i).positions;
 								e.health = playerData.at(i).health;
-								e.score = playerData.at(i).score;
+								e.scoreInventory = playerData.at(i).scoreInventory;
+								e.scoreBank = playerData.at(i).scoreBank;
 								e.rot = playerData.at(i).rotation;
 								e.dir = playerData.at(i).directions;
 								e.color = playerData.at(i).color;
@@ -332,7 +336,8 @@ void Client::receiveUdpMessage()
 						else
 						{
 							m_playerHealth = playerData.at(i).health;
-							m_playerScore = playerData.at(i).score;
+							m_playerScoreInventory = playerData.at(i).scoreInventory;
+							m_playerScoreBank = playerData.at(i).scoreBank;
 						}
 					}
 
@@ -437,7 +442,6 @@ void Client::sendCommand(std::string s)
 	csm.chatMessage = cm;
 	csm.iLobby = m_lobbyId;
 	csm.clientId = m_clientId;
-	csm.scoreChange = 0;
 	sendClientToServer(csm);
 }
 
@@ -589,9 +593,9 @@ void Client::clearCSM()
 	m_csm.chatMessage.stringMsg = "";
 	m_csm.chatMessage.timeStamp = convertNowToString();
 	m_csm.bombThrown = false;
-	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
 	m_csm.scoreChange = 0;
+	m_csm.despositToBank = false;
 	m_csm.dig = false;
 	m_csm.grapple = false;
 }
@@ -862,9 +866,14 @@ void Client::addHealth(float health)
 	//m_playerHealth = health;
 }
 
-int Client::getMyScore() const
+int Client::getMyScoreInventory() const
 {
-	return m_playerScore;
+	return m_playerScoreInventory;
+}
+
+int Client::getMyScoreBank() const
+{
+	return m_playerScoreBank;
 }
 
 float3 Client::getMyColor() const

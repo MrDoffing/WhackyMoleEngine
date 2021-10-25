@@ -48,14 +48,25 @@ void Player::takeDamage(float dmg)
 	}
 }
 
-void Player::addScore(int score)
+void Player::addScoreToInventory(int score)
 {
-	m_score += score;
+	m_scoreInventory += score;
+
+	if (m_scoreInventory < 0)
+	{
+		m_scoreInventory = 0;
+	}
+}
+
+void Player::addScoreToBank()
+{
+	m_scoreBank += m_scoreInventory;
+	m_scoreInventory = 0;
 }
 
 void Player::clear()
 {
-	m_score = 0;
+	m_scoreInventory = 0;
 	m_health = 100;
 }
 
@@ -208,9 +219,19 @@ float Player::getHealth() const
 	return m_health;
 }
 
-int Player::getScore() const
+int Player::getScoreInInventory() const
 {
-	return m_score;
+	return m_scoreInventory;
+}
+
+int Player::getScoreInBank() const
+{
+	return m_scoreBank;
+}
+
+int Player::getScoreTotal() const
+{
+	return m_scoreInventory + m_scoreBank;
 }
 
 sf::IpAddress Player::getIp() const

@@ -131,7 +131,8 @@ private:
 
 	float3 m_playerColor;
 	float m_playerHealth = 100.0f;
-	int m_playerScore = 0;
+	int m_playerScoreInventory = 0;
+	int m_playerScoreBank = 0;
 	float m_gameTimeRemaining = 0;
 
 public:
@@ -189,7 +190,8 @@ public:
 	float getMyHealth() const;
 	void addHealth(float health);
 
-	int getMyScore() const;
+	int getMyScoreInventory() const;
+	int getMyScoreBank () const;
 	float3 getMyColor() const;
 	float getGameTimeRemaining() const;
 	void setGameOver(bool);

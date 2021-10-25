@@ -42,7 +42,8 @@ void PlayerClient::sendHealthToHUD()
 void PlayerClient::sendMineralsToHUD()
 {
 	DelegatePlayerInventoryEvent event;
-	event.mineralAmount = m_minerals;
+	event.mineralInventory = Client::getInstance()->getMyScoreInventory();
+	event.mineralBank = Client::getInstance()->getMyScoreBank();
 	event.dispatch();
 }
 
@@ -348,7 +349,8 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	m_minerals = m_minerals + nrOfMinerals;
+	//m_minerals = m_minerals + nrOfMinerals;
+	Client::getInstance()->addScore(1);
 	sendMineralsToHUD();
 }
 

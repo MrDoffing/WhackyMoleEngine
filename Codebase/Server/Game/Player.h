@@ -21,7 +21,8 @@ private:
 	bool m_loaded = false; //Used to know if this player has loaded the map before game start
 	float m_maxHealth = 100.0f;
 	float m_health = 100.0f;
-	int m_score = 0;
+	int m_scoreInventory = 0;
+	int m_scoreBank = 0;
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_ping = 0.0;
@@ -51,7 +52,8 @@ public:
 	sf::Packet recieveMessage();
 
 	void takeDamage(float dmg);
-	void addScore(int score);
+	void addScoreToInventory(int score);
+	void addScoreToBank();
 
 	void clear();
 
@@ -85,7 +87,9 @@ public:
 	bool getGrapple() const;
 
 	float getHealth() const;
-	int getScore() const;
+	int getScoreInInventory() const;
+	int getScoreInBank() const;
+	int getScoreTotal() const;
 
 	sf::IpAddress getIp() const;
 	unsigned short getPort() const;
