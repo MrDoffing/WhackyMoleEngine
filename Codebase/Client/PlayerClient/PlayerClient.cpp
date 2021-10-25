@@ -221,8 +221,6 @@ void PlayerClient::update(double dt)
 	}
 	m_grapplingHook.update(dt);
 
-	Client::getInstance()->stopGrapple(m_grapplingHook.getStopped());
-
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();

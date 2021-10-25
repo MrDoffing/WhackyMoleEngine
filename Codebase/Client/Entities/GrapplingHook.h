@@ -81,13 +81,11 @@ public:
 	/* true or false if the grappling hook should apply force to the player when grabbed */
 	void usePullForce(bool state);
 
-	void setEnemy(bool enemy);
+	//Set that the hook belongs to an enemy
+	void setEnemy();
 	
 	//Only used for enemy hooks to help with network delay
 	void setStartData(float3 pos, float3 dir);
-
-	bool getActivated();
-	bool getStopped();
 
 	GrapplingHook();
 };
