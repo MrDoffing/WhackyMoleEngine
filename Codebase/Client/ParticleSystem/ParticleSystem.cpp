@@ -4,6 +4,35 @@
 #include "Scene.h"
 
 
+bool ParticleSystem::cacheNameExists(std::string name) const
+{
+	for (size_t i = 0; i < m_caches.size(); i++)
+	{
+		if (m_caches[i]->getIdentifier() == name) {
+			return true;
+		}
+	}
+	return false;
+}
+
+std::string ParticleSystem::makeCacheNameUnique(std::string name) const
+{
+	if (!cacheNameExists(name))
+		return name; // name doesnt exists
+	// add index until name doesnt exists
+	std::string formattedName = "";
+	size_t tests = 1;
+	while (formattedName == "")
+	{
+		std::string testName = name + "[" + std::to_string(tests++) + "]";
+		if (!cacheNameExists(testName)) {
+			formattedName = testName;
+			break;
+		}
+	}
+	return formattedName;
+}
+
 std::string ParticleSystem::presetNameToPath(std::string presetName)
 {
 	return "Assets/ParticleSystemPresets/" + presetName + ".psd";
@@ -11,10 +40,13 @@ std::string ParticleSystem::presetNameToPath(std::string presetName)
 
 std::shared_ptr<ParticleCache> ParticleSystem::createCache()
 {
+	// create cache
 	m_caches.push_back(std::make_shared<ParticleCache>());
-	std::string name = "PS[" + std::to_string(m_cacheIDCounter++) + "]";
-	m_caches.back()->setIdentifier(name);
+	// set identifier
+	m_caches.back()->setIdentifier(makeCacheNameUnique("Cache"));
+	// link to scene
 	m_caches.back()->link(SceneItem::getScene());
+	// return created cache
 	return m_caches.back();
 }
 
@@ -25,7 +57,7 @@ void ParticleSystem::deleteCache(size_t idx)
 	for (size_t i = 0; i < m_emitters.size(); i++)
 	{
 		if (m_emitters[i].getLink() == cachePtr) {
-			m_emitters.erase(m_emitters.begin()+i);
+			m_emitters.erase(m_emitters.begin() + i);
 			i--;
 		}
 	}
@@ -83,10 +115,12 @@ void ParticleSystem::read(std::ifstream& file)
 
 void ParticleSystem::write(std::ofstream& file)
 {
+	// emitters
 	size_t eCount = m_emitters.size();
 	fileWrite(file, eCount);
 	for (size_t i = 0; i < m_emitters.size(); i++)
 		m_emitters[i].write(file);
+	// caches
 	size_t cCount = m_caches.size();
 	fileWrite(file, cCount);
 	for (size_t i = 0; i < m_caches.size(); i++)
@@ -95,20 +129,19 @@ void ParticleSystem::write(std::ofstream& file)
 
 void ParticleSystem::_draw(const float4x4& matrix)
 {
-	Profiler::start("ParticleSystem");
 	for (size_t i = 0; i < m_caches.size(); i++)
 		m_caches[i]->draw();
-	Profiler::stop();
 }
 
 std::shared_ptr<ParticleCache> ParticleSystem::getCache(std::string identifier)
 {
+	// find cache
 	for (size_t i = 0; i < m_caches.size(); i++)
 	{
 		if (m_caches[i]->getIdentifier() == identifier)
 			return m_caches[i];
 	}
-	return std::shared_ptr<ParticleCache>();
+	return std::shared_ptr<ParticleCache>(); // didnt find cache
 }
 
 DirectX::BoundingBox ParticleSystem::getLocalBoundingBox() const
@@ -116,23 +149,24 @@ DirectX::BoundingBox ParticleSystem::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-#include "IOHandler.h"
 void ParticleSystem::update(double dt)
 {
-	if (IO::keyPressed(DirectX::Keyboard::Keys::P))
-		setPosition(getScene()->m_player.getPosition());
-
 	Profiler::start("ParticleSystem");
-	Profiler::start("OnMovement");
+	// calculate velocity
+	float3 velocity = (getPosition() - m_previousPosition) / (float)dt;
+	m_previousPosition = getPosition();
+
+	// update emitters
 	ParticleProperties particle;
+	particle.position = getPosition();
+	particle.velocity = velocity;
 	for (size_t i = 0; i < m_emitters.size(); i++)
 		m_emitters[i].onMovement(particle, *this, dt);
-	Profiler::stop();
-	Profiler::start("Update SubCaches");
+	// update caches
 	for (size_t i = 0; i < m_caches.size(); i++)
 		m_caches[i]->update(dt);
 	Profiler::stop();
-	Profiler::stop();
+
 }
 
 void ParticleSystem::imgui_properties()
@@ -253,7 +287,6 @@ void ParticleSystem::clear()
 	m_selectedCache = -1;
 	m_caches.clear();
 	m_emitters.clear();
-	m_cacheIDCounter = 0;
 	m_loadedPreset = "";
 }
 

@@ -5,18 +5,20 @@
 #include "Profiler.h"
 #include "ThreadPool.h"
 
-void ParticleCache::killParticle(size_t idx)
+void ParticleCache::killParticle(Particle& particle)
 {
-	Particle* p = &m_particles[idx];
 	Transformation killTransform;
-	killTransform.setPosition(p->m_properties.position);
-	killTransform.setRotation(VectorToEulerAngles(p->m_properties.velocity));
-	killTransform.setScale(p->m_properties.scale);
+	killTransform.setPosition(particle.m_properties.position);
+	killTransform.setRotation(VectorToEulerAngles(particle.m_properties.velocity));
+	killTransform.setScale(particle.m_properties.scale);
 	// kill particle
+	m_mlock.lock();
 	m_activeParticles--;
-	p->m_properties.timeleft = 0;
-	for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++)
-		p->m_emitters[iEmitter].onDeath(p->m_properties, killTransform);
+	m_mlock.unlock();
+	particle.m_properties.timeleft = 0;
+	// update emitter
+	for (size_t iEmitter = 0; iEmitter < particle.m_emitters.size(); iEmitter++)
+		particle.m_emitters[iEmitter].onDeath(particle.m_properties, killTransform); // emit death particles
 }
 
 #include "IOHandler.h"
@@ -24,6 +26,8 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 {
 	m_activeParticles++;
 	Particle* p = &m_particles[idx];
+
+	// set emitters
 	p->m_emitters = m_emitters;
 
 	// set lifetime
@@ -41,8 +45,9 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 
 	// rotation
 	if (m_description.randomRotation) {
+		// random point in box
 		float3 rpoint = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-		rpoint.Normalize();
+		rpoint.Normalize(); // normalize to generate random normalized vector
 		p->m_properties.rotation = VectorToEulerAngles(rpoint);
 		p->m_properties.rotation.z = RandomFloat(0, DirectX::XM_2PI);
 	}
@@ -51,12 +56,13 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 
 	// set position
 	float4x4 rotMatrix = transform.getRotationMatrix();
-	float3 worldSpawn = m_description.getShape()->getSpawn(); // local
-	worldSpawn = float3::Transform(worldSpawn, transform.getScalingMatrix() * rotMatrix * transform.getTranslateMatrix());
+	float3 worldSpawn = m_description.getShape()->getSpawn(); // local spawn location
+	worldSpawn = float3::Transform(worldSpawn, transform.getScalingMatrix() * rotMatrix * transform.getTranslateMatrix()); // transform local to world position
 	p->m_properties.position = worldSpawn;
 
 	// set velocity
-	p->m_properties.velocity = (m_description.inheritVelocity ? particle.velocity : float3(0.f)); // set start vel
+	p->m_properties.velocity = (m_description.inheritVelocity ? particle.velocity : float3(0.f)); // start base velocity
+	// calculate throw velocity
 	float yRot = RandomFloat(m_description.velocityAngleRange.x, m_description.velocityAngleRange.y);
 	float zRot = RandomFloat(0, DirectX::XM_2PI);
 	float3 baseDir = (m_description.velocityDirection.Length() == 0 ? float3(0, 0, 1) : m_description.velocityDirection);
@@ -91,6 +97,104 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 	else {
 		if (p->m_light.get())
 			p->m_light.reset(); // delete light
+	}
+}
+
+void ParticleCache::updateParticle(Particle* p, double dt)
+{
+	Scene* scene = SceneItem::getScene();
+
+	if (p->isAlive()) {
+		p->m_properties.timeleft = max(p->m_properties.timeleft - (float)dt, 0);
+		if (!p->isAlive()) {
+			// died this update call
+			killParticle(*p);
+		}
+		else {
+			// update particle
+			float lifetimeFactor = 1 - (p->m_properties.timeleft / p->m_properties.lifetime); // 0 = begin, 1 = end
+			if (m_description.mapSizeToLifetime) {
+				float middle = m_description.mapSize_middleFactor;
+				float factor = (lifetimeFactor < middle ? lifetimeFactor / middle
+					: (1 - lifetimeFactor) / (1 - middle));
+				p->m_properties.scale = p->m_properties.startScale * factor;
+			}
+			if (m_description.mapColorToLifetime && m_description.colors.size() > 0) {
+				float colCount = (float)m_description.colors.size() - 1;
+				float f = lifetimeFactor * colCount;
+				size_t colIdx = (int)f;
+				float rest = f - colIdx;
+				p->m_properties.color = Lerp<float3>(m_description.colors[colIdx], m_description.colors[colIdx + 1], rest);
+			}
+
+			// Rotation
+			if (m_description.lookToVelocity) {
+				p->m_properties.rotation = VectorToEulerAngles(p->m_properties.velocity);
+			}
+
+			// gravity
+			p->m_properties.velocity += m_description.gravity * (float)dt;
+
+			// Orbit
+			if (m_description.useOrbiting) {
+				float3 orbitDir = m_description.orbitOrigin - p->m_properties.position;
+				orbitDir.Normalize();
+				p->m_properties.velocity += orbitDir * m_description.orbitAcceleration * (float)dt;
+			}
+
+			// intersection
+			if (m_description.collideWithTerrain) {
+				float3 rayPoint = p->m_properties.position, rayDir = p->m_properties.velocity;
+				rayDir.Normalize();
+				float rayLength = p->m_properties.velocity.Length() * (float)dt;
+				float3 intersectionPoint, intersectionNormal;
+				bool killP = false;
+				if (scene->m_mc.raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal)) {
+					// intersection
+					if (m_description.destroyOnCollision) {
+						killParticle(*p);
+						return;
+					}
+					// bounce velocity
+					p->m_properties.velocity = float3::Reflect(p->m_properties.velocity, intersectionNormal) * m_description.collisionBounce;
+					// emit collision particles
+					Transformation collisionTransform;
+					collisionTransform.setPosition(intersectionPoint);
+					collisionTransform.setRotation(VectorToEulerAngles(intersectionNormal));
+					collisionTransform.setScale(p->m_properties.scale);
+					for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++)
+						p->m_emitters[iEmitter].onCollision(p->m_properties, collisionTransform);
+				}
+			}
+			// movement
+			p->m_properties.position += p->m_properties.velocity * (float)dt;
+			p->m_properties.velocity += (float3(0.f) - p->m_properties.velocity) * (1 - (float)pow(1 - m_description.slowdown, dt));
+
+			// orbit despawning
+			if (m_description.despawnOrbitDistance != 0) {
+				if ((m_description.orbitOrigin - p->m_properties.position).Length() < m_description.despawnOrbitDistance)
+					killParticle(*p);
+			}
+
+			// lights
+			if (m_description.useLights && p->m_light.get()) {
+				p->m_light->m_data.m_diffuseColor = float4(p->m_properties.color);
+				p->m_light->m_data.m_position = p->m_properties.position;
+				p->m_light->m_data.m_radius = p->m_properties.scale * m_description.lightScale;
+			}
+
+			// update emitters
+			if (p->m_emitters.size() > 0) {
+				Transformation transform;
+				transform.setPosition(p->m_properties.position);
+				transform.setRotation(VectorToEulerAngles(p->m_properties.velocity));
+				transform.setScale(p->m_properties.scale);
+				// update emitters
+				for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++) {
+					p->m_emitters[iEmitter].onMovement(p->m_properties, transform, dt);
+				}
+			}
+		}
 	}
 }
 
@@ -143,114 +247,27 @@ void ParticleCache::fillBuffer()
 void ParticleCache::updateParticles(double dt)
 {
 	Scene* scene = SceneItem::getScene();
-	Profiler::start("Update Particles");
-	for (size_t i = 0; i < m_particles.size(); i++)
+
+	int threads = ThreadPool::getInstance()->nrOfWorkerThreads();
+	int perThread = (int)m_particles.size() / threads;
+	int rest = (int)m_particles.size() % threads;
+
+	// threads
+	for (size_t iThread = 0; iThread < threads; iThread++)
 	{
-		Particle* p = &m_particles[i];
-		if (p->isAlive()) {
-			p->m_properties.timeleft = max(p->m_properties.timeleft - (float)dt, 0);
-			if (!p->isAlive()) {
-				// died this update call
-				killParticle(i);
+		ThreadPool::getInstance()->queue([this, iThread, perThread, dt] {
+			for (int iParticle = 0; iParticle < perThread; iParticle++)
+			{
+				updateParticle(&m_particles[iThread * perThread + iParticle], dt);
 			}
-			else {
-				// update particle
-				float lifetimeFactor = 1 - (p->m_properties.timeleft / p->m_properties.lifetime); // 0 = begin, 1 = end
-				if (m_description.mapSizeToLifetime) {
-					float middle = m_description.mapSize_middleFactor;
-					float factor = (lifetimeFactor < middle ? lifetimeFactor / middle
-						: (1 - lifetimeFactor) / (1 - middle));
-					p->m_properties.scale = p->m_properties.startScale * factor;
-				}
-				if (m_description.mapColorToLifetime && m_description.colors.size() > 0) {
-					float colCount = (float)m_description.colors.size() - 1;
-					float f = lifetimeFactor * colCount;
-					size_t colIdx = (int)f;
-					float rest = f - colIdx;
-					p->m_properties.color = Lerp<float3>(m_description.colors[colIdx], m_description.colors[colIdx + 1], rest);
-				}
-
-				// Rotation
-				if (m_description.lookToVelocity) {
-					p->m_properties.rotation = VectorToEulerAngles(p->m_properties.velocity);
-				}
-
-				// gravity
-				p->m_properties.velocity += m_description.gravity * (float)dt;
-
-				// Orbit
-				if (m_description.useOrbiting) {
-					float3 orbitDir = m_description.orbitOrigin - p->m_properties.position;
-					orbitDir.Normalize();
-					p->m_properties.velocity += orbitDir * m_description.orbitAcceleration * (float)dt;
-				}
-
-				// intersection
-				if (m_description.collideWithTerrain) {
-					float3 rayPoint = p->m_properties.position, rayDir = p->m_properties.velocity;
-					rayDir.Normalize();
-					float rayLength = p->m_properties.velocity.Length() * (float)dt;
-					float3 intersectionPoint, intersectionNormal;
-					bool killP = false;
-					if (scene->m_mc.raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal)) {
-						// intersection
-						if (m_description.destroyOnCollision) {
-							killParticle(i);
-							continue;
-						}
-						// bounce velocity
-						p->m_properties.velocity = float3::Reflect(p->m_properties.velocity, intersectionNormal) * m_description.collisionBounce;
-						// emit collision particles
-						Transformation collisionTransform;
-						collisionTransform.setPosition(intersectionPoint);
-						collisionTransform.setRotation(VectorToEulerAngles(intersectionNormal));
-						collisionTransform.setScale(p->m_properties.scale);
-						for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++)
-							p->m_emitters[iEmitter].onCollision(p->m_properties, collisionTransform);
-					}
-				}
-				// movement
-				p->m_properties.position += p->m_properties.velocity * (float)dt;
-				p->m_properties.velocity += (float3(0.f) - p->m_properties.velocity) * (1 - (float)pow(1 - m_description.slowdown, dt));
-
-				// orbit despawning
-				if (m_description.despawnOrbitDistance != 0) {
-					if ((m_description.orbitOrigin - p->m_properties.position).Length() < m_description.despawnOrbitDistance)
-						killParticle(i);
-				}
-
-				// lights
-				if (m_description.useLights && p->m_light.get()) {
-					p->m_light->m_data.m_diffuseColor = float4(p->m_properties.color);
-					p->m_light->m_data.m_position = p->m_properties.position;
-					p->m_light->m_data.m_radius = p->m_properties.scale * m_description.lightScale;
-				}
-
-				// update emitters
-				//for (size_t iEmitter = 0; iEmitter < p->emitters.size(); iEmitter++) {
-				//	p->emitters[iEmitter].onMovement(p->properties, dt);
-				//}
-			}
-		}
+			});
 	}
-	Profiler::stop();
-	// Update Emitters
-	Profiler::start("Update Emitters");
-	Transformation transform;
-	for (size_t i = 0; i < m_particles.size(); i++)
+	// main thread
+	for (int iParticle = 0; iParticle < rest; iParticle++)
 	{
-		Particle* p = &m_particles[i];
-		if (p->isAlive() && p->m_emitters.size() > 0) {
-			transform.setPosition(p->m_properties.position);
-			transform.setRotation(VectorToEulerAngles(p->m_properties.velocity));
-			transform.setScale(p->m_properties.scale);
-			// update emitters
-			for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++) {
-				p->m_emitters[iEmitter].onMovement(p->m_properties, transform, dt);
-			}
-		}
+		updateParticle(&m_particles[perThread * threads + iParticle], dt);
 	}
-	Profiler::stop();
+	ThreadPool::getInstance()->WaitForAll();
 }
 
 std::string ParticleCache::getIdentifier() const
@@ -309,6 +326,8 @@ void ParticleCache::removeEmitter(size_t idx)
 
 void ParticleCache::emit(const ParticleProperties& particle, const Transformation& transform, size_t count)
 {
+	m_mlock.lock(); // lock so that threads dont collide
+	// find and refresh particles
 	for (size_t iParticle = 0; iParticle < m_particles.size() && count > 0; iParticle++)
 	{
 		if (!m_particles[iParticle].isAlive()) {
@@ -316,13 +335,19 @@ void ParticleCache::emit(const ParticleProperties& particle, const Transformatio
 			count--;
 		}
 	}
-	if (count > 0) {
-		size_t newSize = m_particles.size() + count;
-		if (m_particles.size() < newSize) {
-			m_particles.resize(newSize);
-			emit(particle, transform, count);
+	if (count > 0) { // couldn't emit all particles
+		// resize particle list
+		m_particles.resize(m_particles.size() + count);
+		// emit particles again
+		for (size_t iParticle = 0; iParticle < m_particles.size() && count > 0; iParticle++)
+		{
+			if (!m_particles[iParticle].isAlive()) {
+				refreshParticle(iParticle, particle, transform);
+				count--;
+			}
 		}
 	}
+	m_mlock.unlock();
 }
 
 void ParticleCache::update(double dt)

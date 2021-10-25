@@ -29,17 +29,22 @@ void Emitter::onMovement(const ParticleProperties& particle, const Transformatio
 				break;
 			}
 			ParticleProperties interpolatedParticle;
+			Transformation interpolatedTransform;
 			for (size_t i = 0; i < emits; i++)
 			{
 				float f = (float)i / emits;
 				interpolatedParticle.position = Lerp<float3>(m_previousParticle.position, particle.position, f);
 				interpolatedParticle.velocity = Lerp<float3>(m_previousParticle.velocity, particle.velocity, f);
 				interpolatedParticle.color = Lerp<float3>(m_previousParticle.color, particle.color, f);
-				m_cache->emit(interpolatedParticle, transform);
+				interpolatedTransform.setPosition(Lerp<float3>(m_previousTransform.getPosition(), transform.getPosition(), f));
+				interpolatedTransform.setRotation(Lerp<float3>(m_previousTransform.getRotation(), transform.getRotation(), f));
+				interpolatedTransform.setScale(Lerp<float3>(m_previousTransform.getScale(), transform.getScale(), f));
+				m_cache->emit(interpolatedParticle, interpolatedTransform);
 			}
 		}
 	}
 	m_previousParticle = particle;
+	m_previousTransform = transform;
 }
 
 void Emitter::onDeath(const ParticleProperties& particle, const Transformation& transform)

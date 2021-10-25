@@ -137,11 +137,14 @@ private:
 	std::shared_ptr<Mesh> m_mesh; // mesh used for the particles
 	ParticleDescription m_description; // particle behavior description
 
+	std::mutex m_mlock;
+
 private:
 	/* deactivate particle and update particles emitters (onDeath) */
-	void killParticle(size_t idx);
+	void killParticle(Particle& particle);
 	/* activate particle with new data based on description */
 	void refreshParticle(size_t idx, const ParticleProperties& particle, const Transformation& transform);
+	void updateParticle(Particle* p, double dt);
 	void updateParticles(double dt);
 
 	/* fill vertex buffer with particle data */

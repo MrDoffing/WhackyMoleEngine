@@ -14,9 +14,15 @@ private:
 
 	int m_selectedCache = -1; // index of selected cache (imgui variable)
 	std::vector<std::shared_ptr<ParticleCache>> m_caches;
-	int m_cacheIDCounter = 0; // count number of created caches (used to create unique names)
+
+	float3 m_previousPosition;
 
 private:
+	/* Returns true if name already exists in cache list */
+	bool cacheNameExists(std::string name) const;
+	/* Returns unique cache name based on parameter (adds index at end of string) */
+	std::string makeCacheNameUnique(std::string name) const;
+
 	/* Convert preset name to complete path */
 	static std::string presetNameToPath(std::string presetName);
 	/* Create new cache. Will set unique name and link to scene. */

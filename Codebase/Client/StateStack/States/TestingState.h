@@ -7,8 +7,6 @@
 #include "CullingTrees.h"
 #include "TextureRepository.h"
 
-#include "ParticleSystem.h"
-
 class TestingState : public StateItem
 {
 private:
@@ -25,6 +23,7 @@ private:
 	std::unique_ptr<Button> m_menuButton;
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_networkButton;
+	std::unique_ptr<Button> m_psButton;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 2.f;

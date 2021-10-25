@@ -47,9 +47,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<GrapplingCooldownEvent>();
 	EventListener::attach<GrapplingReachabilityEvent>();
 	EventListener::attach<PlayerDeadEvent>();
-
-	m_renderNearDeposit = false;
-	m_playerDead = false;
 }
 
 void PlayState::init()
@@ -66,8 +63,6 @@ void PlayState::init()
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, 50.0f, GRID_Y::Y16, 50.0f), L"Minerals.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X2, 100.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"0");
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X9, 200.0f, 25.0f, GRID_Y::Y17), textBodyFormat, L"[F] store minerals");
-
-	m_ps = m_sceneManager.getScene().createGameObject<ParticleSystem>();
 
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X9, 300.0f, 25.0f, GRID_Y::Y14), textDeadMessage, L"You are dead!");
 	m_sceneManager.update(0.0);
@@ -99,11 +94,6 @@ void PlayState::update(double dt)
 			Client::getInstance()->resetReadySet();
 		}
 	}
-
-	if (ImGui::Begin("PS Desc")) {
-		m_ps->imgui_properties();
-	}
-	ImGui::End();
 }
 
 void PlayState::draw()

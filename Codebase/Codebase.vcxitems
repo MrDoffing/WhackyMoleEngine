@@ -66,6 +66,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ParticleCreationState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SettingsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\StartUIState.h" />
@@ -197,6 +198,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ParticleCreationState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SettingsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\StartUIState.cpp" />
