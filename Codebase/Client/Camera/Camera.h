@@ -28,8 +28,8 @@ private:
 	ConstantBuffer<ProjectionProperties> m_cbuffer_projectionProperties;
 
 	// Camera shake variables
-	float m_shakeDuration	= 0;
-	float m_shakeIntensity	= 0;
+	float m_shakeDuration = 0;
+	float m_shakeIntensity = 0;
 	float m_shakeFade		= 0;
 	float3 m_shake = float3(0,0,0);
 
@@ -65,7 +65,7 @@ public:
 	void updateShake(double dt);
 
 	/* Single call to initialise a camera shake */
-	void shake(float intensity, float duration);
+	void shake(float magnitude, float duration);
 	
 
 	/* Initilizes buffer resources */

@@ -106,8 +106,8 @@ void Camera::updateShake(double dt)
 {
 	if (m_shakeDuration > 0)
 	{
-		m_shake.x = sin(m_shakeDuration * 83) * m_shakeFade * m_shakeIntensity;
-		m_shake.y = sin(m_shakeDuration * 71) * m_shakeFade * m_shakeIntensity;
+		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
 
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
