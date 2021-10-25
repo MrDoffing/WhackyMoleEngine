@@ -40,8 +40,10 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Specular = 2,
 		Deferred_WorldPosition = 3,
 		Deferred_Refraction = 4,
-		Deferred_AmbientOcclusion = 5,
-		NrOfDeferredViews = 6
+		Deferred_AmbientOcclusionBlurred = 5,
+		Deferred_AmbientOcclusion = 6,
+		NrOfDeferredViews = 7,
+		NrOfDeferredViewsToRender = 6
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
