@@ -226,7 +226,7 @@ bool GrapplingHook::getActivated()
 
 bool GrapplingHook::getStopped()
 {
-	return m_hookState = HookState::Hook_Inactive;
+	return m_hookState == HookState::Hook_Inactive;
 }
 
 GrapplingHook::GrapplingHook()
