@@ -23,6 +23,7 @@ private:
 	bool m_digging = false;
 	bool m_startGrappling = false;
 	bool m_stopGrappling = false;
+	bool m_grappling = false;
 
 	//Sound stuff
 	SoundID m_takeDamageSound;

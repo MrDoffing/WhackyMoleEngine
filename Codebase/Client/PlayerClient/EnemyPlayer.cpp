@@ -134,10 +134,14 @@ void EnemyPlayer::update(double dt)
 	// Grappling Hook
 	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
 	m_grapplingHook.setRotation(getRotation());
+
 	if (m_startGrappling)
+		m_grappling = true;
+	if (m_stopGrappling)
+		m_grappling = false;
+
+	if (m_grappling)
 		m_grapplingHook.activate();
-	else if (m_stopGrappling)
-		m_grapplingHook.reset();
 	m_grapplingHook.update(dt);
 
 	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
