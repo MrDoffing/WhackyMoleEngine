@@ -27,6 +27,12 @@ private:
 	ConstantBuffer<CameraPropertiesBuffer> m_cbuffer_properties;
 	ConstantBuffer<ProjectionProperties> m_cbuffer_projectionProperties;
 
+	// Camera shake variables
+	float m_shakeDuration = 0;
+	float m_shakeIntensity = 0;
+	float m_shakeFade		= 0;
+	float3 m_shake = float3(0,0,0);
+
 private:
 	float4x4 getViewMatrix() const;
 	float4x4 getProjectionMatrix() const;
@@ -49,8 +55,19 @@ public:
 	void setProjection(float fov, float aspectRatio, float nearplane, float farplane);
 	ProjectionProperties& projectionProperties();
 
+	/* Update */
+	void update(double dt);
+
 	/* Update all cameras buffers */
 	void updateBuffers();
+
+	/* Update camera shaking */
+	void updateShake(double dt);
+
+	/* Single call to initialise a camera shake */
+	void shake(float magnitude, float duration);
+	
+
 	/* Initilizes buffer resources */
 	void init();
 

@@ -177,8 +177,8 @@ void Graphics::updateResources(double dt)
 	m_shader_deferredLight.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
 
-	// update active camera buffer
-	m_cameras[m_activeCamera].updateBuffers();
+	// update active camera
+	m_cameras[m_activeCamera].update(dt);
 
 	// Recreate pipeline states if necessary
 	if (m_updatePipelineStates)
