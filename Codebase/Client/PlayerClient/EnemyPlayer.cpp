@@ -132,7 +132,10 @@ void EnemyPlayer::update(double dt)
 	if (m_grappling)
 	{
 		m_grapplingHook.activate();
-
+	}
+	else
+	{
+		std::cout << "Enemy " << m_serverId << " stopped grappling\n";
 	}
 	m_grapplingHook.update(dt);
 
