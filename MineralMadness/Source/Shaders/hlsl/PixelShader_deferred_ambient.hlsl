@@ -20,7 +20,8 @@ cbuffer AmbientBuffer : register(b2)
     float4 cb_ambient; // xyz color, w factor
 }
 
-Texture2D tex_maps[6] : register(t0);
+Texture2D tex_albedo : register(t0);
+Texture2D tex_ao : register(t1);
 SamplerState smp;
 
 float4 main(v2p ip) : SV_TARGET
@@ -28,8 +29,8 @@ float4 main(v2p ip) : SV_TARGET
     float2 uv = ip.uv;
 
 	// deferred maps
-    float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
-    float ssaoFactor = tex_maps[5].Sample(smp, uv).x;
+    float3 albedo = tex_albedo.Sample(smp, uv).xyz;
+    float ssaoFactor = tex_ao.Sample(smp, uv).x;
     
 	// ambient
     float3 ambientColor = cb_ambient.xyz;

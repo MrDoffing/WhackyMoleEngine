@@ -20,5 +20,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_ModelInstancing.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_ModelInstancing.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ssao.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteColor.hlsl" />
   </ItemGroup>
 </Project>

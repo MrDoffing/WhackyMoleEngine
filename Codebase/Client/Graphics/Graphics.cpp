@@ -160,6 +160,281 @@ void Graphics::freeImGui()
 	ImPlot::DestroyContext();
 }
 
+void Graphics::drawDeferredAmbient()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_deferredAmbient.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	m_deviceContext->PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Albedo].GetAddressOf());
+	m_deviceContext->PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
+	m_cbuffer_ambient.bindPS(2); // ambient
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
+}
+
+void Graphics::drawDeferredLights()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_deferredLight.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+		srvs[i] = m_deferredSRVs[i].Get();
+	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
+	m_cbuffer_light.bindPS(2); // light
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw light passes
+	Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
+	float4x4 viewMat = getActiveCamera().getViewMatrix();
+	float4x4 projectionMat = getActiveCamera().getProjectionMatrix();
+	float2 frustumSize;
+	frustumSize.y = tan(camProp.m_fieldOfView / 2.f);
+	frustumSize.x = frustumSize.y * camProp.m_aspectRatio;
+
+	Profiler::start("Calc Lights UVRect");
+	std::vector<float4> lightRects;
+	lightRects.reserve(m_lights.size());
+	for (size_t i = 0; i < m_lights.size(); i++)
+	{
+		// calc sphere corners
+		float3 pos = m_lights[i]->m_data.m_position;
+		float r = m_lights[i]->m_data.m_radius;
+		float3 vpos = float3::Transform(pos, viewMat);
+		DirectX::BoundingBox bb(vpos, float3(1.f) * r);
+		float3 corners[DirectX::BoundingBox::CORNER_COUNT];
+		bb.GetCorners(corners);
+		// transform corners to uv coords and get min and max coords
+		float2 uvMin, uvMax;
+		bool first = true;
+		bool anyFront = false;
+		for (size_t i = 0; i < DirectX::BoundingBox::CORNER_COUNT; i++)
+		{
+			if (corners[i].z > camProp.m_nearPlane)
+				anyFront = true;
+			corners[i].z = max(corners[i].z, camProp.m_nearPlane * 1.1f);
+			float4 hpos = float4::Transform(float4(corners[i].x, corners[i].y, corners[i].z, 1), projectionMat);
+			hpos /= hpos.w;
+			if (hpos.z <= 0)
+				continue;
+			float2 uv = float2(Map(hpos.x, -1, 1, 0, 1), 1 - Map(hpos.y, -1, 1, 0, 1));
+			if (first) {
+				first = false;
+				uvMin = uv;
+				uvMax = uv;
+			}
+			else {
+				uvMin.x = min(uvMin.x, uv.x);
+				uvMin.y = min(uvMin.y, uv.y);
+				uvMax.x = max(uvMax.x, uv.x);
+				uvMax.y = max(uvMax.y, uv.y);
+			}
+		}
+		// set light UVRect
+		float4 lightUVRect = float4(uvMin.x, uvMin.y, uvMax.x, uvMax.y);
+		if (anyFront) {
+			lightRects.push_back(lightUVRect);
+		}
+	}
+	Profiler::stop();
+	Profiler::start("LightPasses");
+	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+	{
+		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		{
+			float4 uvRect = m_lightRectPasses[x][y];
+			m_cbuffer_screenCoords.set(uvRect);
+			m_cbuffer_screenCoords.updateBuffer();
+
+			m_cbuffer_light.m_lightCount = 0; // reset lightBatch
+
+			for (size_t i = 0; i < lightRects.size(); i++)
+			{
+				float4 lightUVRect = lightRects[i];
+				// check intersection
+				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y) {
+					// draw light
+					m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
+					m_cbuffer_light.m_lightCount++;
+				}
+				// if batch is full or if last light
+				if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1)
+				{
+					// update lightbatch buffer
+					m_cbuffer_light.updateBuffer();
+					// Draw
+					m_deviceContext->Draw(6, 0);
+
+					// reset light batch
+					m_cbuffer_light.m_lightCount = 0;
+				}
+			}
+		}
+	}
+	Profiler::stop();
+	// reset
+	for (size_t i = 0; i < m_lights.size(); i++)
+		m_lights[i]->m_draw = false;
+}
+
+void Graphics::drawDeferredLightHeatmap()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_pasteColor.bindShadersAndLayout();
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_color.bindPS(0);
+
+	// setup camera variables
+	Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
+	float4x4 viewMat = getActiveCamera().getViewMatrix();
+	float4x4 projectionMat = getActiveCamera().getProjectionMatrix();
+	float2 frustumSize;
+	frustumSize.y = tan(camProp.m_fieldOfView / 2.f);
+	frustumSize.x = frustumSize.y * camProp.m_aspectRatio;
+
+	// calc light UVRect
+	std::vector<float4> lightRects;
+	lightRects.reserve(m_lights.size());
+	for (size_t i = 0; i < m_lights.size(); i++)
+	{
+		// calc sphere corners
+		float3 pos = m_lights[i]->m_data.m_position;
+		float r = m_lights[i]->m_data.m_radius;
+		float3 vpos = float3::Transform(pos, viewMat);
+		DirectX::BoundingBox bb(vpos, float3(1.f) * r);
+		float3 corners[DirectX::BoundingBox::CORNER_COUNT];
+		bb.GetCorners(corners);
+		// transform corners to uv coords and get min and max coords
+		float2 uvMin, uvMax;
+		bool first = true;
+		bool anyFront = false;
+		for (size_t i = 0; i < DirectX::BoundingBox::CORNER_COUNT; i++)
+		{
+			if (corners[i].z > camProp.m_nearPlane)
+				anyFront = true;
+			corners[i].z = max(corners[i].z, camProp.m_nearPlane * 1.1f);
+			float4 hpos = float4::Transform(float4(corners[i].x, corners[i].y, corners[i].z, 1), projectionMat);
+			hpos /= hpos.w;
+			if (hpos.z <= 0)
+				continue;
+			float2 uv = float2(Map(hpos.x, -1, 1, 0, 1), 1 - Map(hpos.y, -1, 1, 0, 1));
+			if (first) {
+				first = false;
+				uvMin = uv;
+				uvMax = uv;
+			}
+			else {
+				uvMin.x = min(uvMin.x, uv.x);
+				uvMin.y = min(uvMin.y, uv.y);
+				uvMax.x = max(uvMax.x, uv.x);
+				uvMax.y = max(uvMax.y, uv.y);
+			}
+		}
+		// set light UVRect
+		float4 lightUVRect = float4(uvMin.x, uvMin.y, uvMax.x, uvMax.y);
+		if (anyFront) {
+			lightRects.push_back(lightUVRect);
+		}
+	}
+	// draw heatmap
+	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+	{
+		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		{
+			float4 uvRect = m_lightRectPasses[x][y];
+			m_cbuffer_screenCoords.set(uvRect);
+			m_cbuffer_screenCoords.updateBuffer();
+
+			size_t count = 0;
+			for (size_t i = 0; i < lightRects.size(); i++)
+			{
+				float4 lightUVRect = lightRects[i];
+				// check intersection
+				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y) {
+					// increment
+					count++;
+				}
+			}
+			float factor = (float)count / lightRects.size();
+			m_cbuffer_color.set(float4(factor, 0, 0, 1));
+			m_cbuffer_color.updateBuffer();
+
+			// Draw
+			m_deviceContext->Draw(6, 0);
+		}
+	}
+}
+
 void Graphics::bindBackAndDepthBuffer()
 {
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
@@ -177,6 +452,7 @@ void Graphics::updateResources(double dt)
 	m_shader_deferredAmbient.updateResources(dt);
 	m_shader_deferredLight.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
+	m_shader_pasteColor.updateResources(dt);
 
 	// update active camera buffer
 	m_cameras[m_activeCamera].updateBuffers();
@@ -454,6 +730,7 @@ void Graphics::imgui_properties_settings()
 	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::Checkbox("VSync", &m_vsync);
+		ImGui::Checkbox("Light Heatmap (Debug)", &m_drawLightHeatmap);
 		ImGui::Separator();
 		size_t modelSum = 0;
 		for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
@@ -1259,6 +1536,9 @@ void Graphics::createResources()
 	m_shader_pasteSRV.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", inputLayout_pasteSRV,
 		2);
+	m_shader_pasteColor.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_pasteColor.hlsl", inputLayout_pasteSRV,
+		2);
 	m_shader_deferredAmbient.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ambient.hlsl", inputLayout_pasteSRV,
 		2);
@@ -1280,6 +1560,8 @@ void Graphics::createResources()
 	m_cbuffer_screenSize.x = (float)getClientSize().x;
 	m_cbuffer_screenSize.y = (float)getClientSize().y;
 	m_cbuffer_screenSize.updateBuffer();
+	// Cbuffer color
+	m_cbuffer_color.init();
 	// light
 	m_cbuffer_light.updateBuffer();
 	// ambient
@@ -1311,7 +1593,6 @@ void Graphics::createResources()
 				(y + 1) * lightRectSize.y);
 		}
 	}
-	m_texRes = TextureRepository::getInstance()->get("doge.png");
 }
 
 std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
@@ -1342,179 +1623,13 @@ void Graphics::removeFont(std::wstring fontFile)
 
 void Graphics::drawDeferredStepTwo()
 {
-	/* --- AMBIENT --- */
-
-	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
-
-	// Bind States
-	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
-
-	// Bind Shader
-	m_shader_deferredAmbient.bindShadersAndLayout();
-
-	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
-		srvs[i] = m_deferredSRVs[i].Get();
-	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
-
-	// Bind Vertex Data
-	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-	// Bind Constant Buffers
-	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
-	m_cbuffer_screenCoords.updateBuffer();
-	m_cbuffer_screenCoords.bindVS(0);
-	m_cbuffer_screenSize.bindPS(0);
-	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
-	m_cbuffer_ambient.bindPS(2); // ambient
-
-	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
-	m_deviceContext->PSSetSamplers(0, 1, samplers);
-
-	// Draw
-	m_deviceContext->Draw(6, 0);
-
-	/* --- LIGHTS --- */
-	if (!IO::keyDown(DirectX::Keyboard::Keys::P)) {
-		// Bind BlendState
-		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-
-		// Bind Shader
-		m_shader_deferredLight.bindShadersAndLayout();
-
-		// Bind Light
-		m_cbuffer_light.bindPS(2);
-
-		Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
-		float4x4 viewMat = getActiveCamera().getViewMatrix();
-		float4x4 projectionMat = getActiveCamera().getProjectionMatrix();
-		float2 frustumSize;
-		frustumSize.y = tan(camProp.m_fieldOfView / 2.f);
-		frustumSize.x = frustumSize.y * camProp.m_aspectRatio;
-
-		Profiler::start("Analyse");
-		std::vector<float4> lightRects;
-		lightRects.reserve(m_lights.size());
-		for (size_t i = 0; i < m_lights.size(); i++)
-		{
-
-			float3 pos = m_lights[i]->m_data.m_position;
-			float r = m_lights[i]->m_data.m_radius;
-			float3 vpos = float3::Transform(pos, viewMat);
-			DirectX::BoundingBox bb(vpos, float3(1.f) * r);
-			float3 corners[DirectX::BoundingBox::CORNER_COUNT];
-			bb.GetCorners(corners);
-			float2 uvMin, uvMax;
-			bool first = true;
-			bool anyFront = false;
-			for (size_t i = 0; i < DirectX::BoundingBox::CORNER_COUNT; i++)
-			{
-				if (corners[i].z > camProp.m_nearPlane)
-					anyFront = true;
-				corners[i].z = max(corners[i].z, camProp.m_nearPlane * 1.1f);
-				float4 hpos = float4::Transform(float4(corners[i].x, corners[i].y, corners[i].z, 1), projectionMat);
-				hpos /= hpos.w;
-				if (hpos.z <= 0)
-					continue;
-				float2 uv = float2(Map(hpos.x, -1, 1, 0, 1), 1 - Map(hpos.y, -1, 1, 0, 1));
-				if (first) {
-					first = false;
-					uvMin = uv;
-					uvMax = uv;
-				}
-				else {
-					uvMin.x = min(uvMin.x, uv.x);
-					uvMin.y = min(uvMin.y, uv.y);
-					uvMax.x = max(uvMax.x, uv.x);
-					uvMax.y = max(uvMax.y, uv.y);
-				}
-			}
-			float4 lightUVRect = float4(uvMin.x, uvMin.y, uvMax.x, uvMax.y);
-			if (anyFront) {
-				lightRects.push_back(lightUVRect);
-				if (IO::keyDown(DirectX::Keyboard::Keys::I))
-					debugDraw_srv(m_texRes->m_texture.getSRV(), uvMin, uvMax);
-			}
-		}
-		Profiler::stop();
-		Profiler::start("LightPass");
-		for (size_t x = 0; x < m_lightRectPasses.size(); x++)
-		{
-			for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
-			{
-				float4 uvRect = m_lightRectPasses[x][y];
-				m_cbuffer_screenCoords.set(uvRect);
-				m_cbuffer_screenCoords.updateBuffer();
-
-				m_cbuffer_light.m_lightCount = 0; // reset lightBatch
-
-				for (size_t i = 0; i < lightRects.size(); i++)
-				{
-					float4 lightUVRect = lightRects[i];
-					// check intersection
-					if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y) {
-						// draw light
-						m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
-						m_cbuffer_light.m_lightCount++;
-					}
-					// if batch is full or if last light
-					if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1)
-					{
-						// update lightbatch buffer
-						m_cbuffer_light.updateBuffer();
-						// Draw
-						m_deviceContext->Draw(6, 0);
-
-						// reset light batch
-						m_cbuffer_light.m_lightCount = 0;
-					}
-				}
-			}
-		}
-		Profiler::stop();
-		// reset
-		for (size_t i = 0; i < m_lights.size(); i++)
-			m_lights[i]->m_draw = false;
-	}
-	else {
-		//-------------------------------------------
-
-		// Bind BlendState
-		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-		// Bind Shader
-		m_shader_deferredLight.bindShadersAndLayout();
-		// Bind Light
-		m_cbuffer_light.bindPS(2);
-		m_cbuffer_light.m_lightCount = 0; // reset lightBatch
-		for (size_t i = 0; i < m_lights.size(); i++)
-		{
-			// draw light
-			m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
-			m_cbuffer_light.m_lightCount++;
-
-			// if batch is full or if last light
-			if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1)
-			{
-				// update lightbatch buffer
-				m_cbuffer_light.updateBuffer();
-				// Draw
-				m_deviceContext->Draw(6, 0);
-
-				// reset light batch
-				m_cbuffer_light.m_lightCount = 0;
-			}
-			m_lights[i]->m_draw = false; // reset
-		}
-	}
-
+	// Ambient
+	drawDeferredAmbient();
+	// Light Heatmap (debug)
+	if (m_drawLightHeatmap)
+		drawDeferredLightHeatmap();
+	// Lights
+	drawDeferredLights();
 }
 
 void Graphics::drawDeferredSSAO()

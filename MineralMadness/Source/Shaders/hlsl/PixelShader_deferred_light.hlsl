@@ -76,8 +76,6 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
 
 float4 main(v2p ip) : SV_TARGET
 {
-    //return float4(1, 0, 0, 1);
-    
     float2 uv = ip.hPos.xy / cb_size.xy;
 
 	// deferred maps
