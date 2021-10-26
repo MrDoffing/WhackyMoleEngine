@@ -99,14 +99,14 @@ float4 main(v2p ip) : SV_TARGET
         float cookieFactor = 1.f;
         if (cb_light.useTexture)
         {
-            float3 viewPos = mul(float4(wpos, 1), cb_light.viewMat); // view position
+            float3 viewPos = mul(float4(wpos, 1), cb_light.viewMat).xyz; // view position
             float2 cookieUV = viewPos.xy / viewPos.z; // normalize view position (depth = 1)
             cookieUV /= tan(cb_light.angle); // map [-radius, radius] -> [-1, 1]
             cookieUV = cookieUV * 0.5f + 0.5f; // map [-1, 1] -> [0, 1]
             cookieFactor = tex_cookie.Sample(smp, cookieUV).x;
         }
                 
-        float falloffFactor = 1 - pow(angle / cb_light.angle, cb_light.falloffPower); // smooth light
+        float falloffFactor = 1 - pow(abs(angle / cb_light.angle), cb_light.falloffPower); // smooth light
         float3 col = lighting(cb_light, wpos, albedo, normal, specular, toCam) * falloffFactor * cookieFactor;
         return float4(col, 1);
     }
