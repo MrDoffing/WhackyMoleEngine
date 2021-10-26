@@ -801,13 +801,10 @@ void Graphics::imgui_properties_settings()
 	if (ImGui::Begin("Bloom Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.01f");
+		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f", 1.0f);
 
 		ImGui::SetNextItemWidth(150);
 		ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom blur brightness: ", &m_bloomBlurBrightness, 0, 10, "%.01f");
 
 		ImGui::SetNextItemWidth(150);
 		ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
@@ -875,6 +872,7 @@ void Graphics::resize(UINT width, UINT height)
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
 	create2DRenderTarget(m_swapChain.Get());
+	createBloomResources(m_swapChain.Get());
 
 	// mark pipeline states to be updated
 	m_updatePipelineStates = true;
@@ -1843,53 +1841,40 @@ void Graphics::drawDeferredBloom()
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
 
-	drawViewOnRenderTarget(m_bloomSRV[0]); //Remove me
-
-	//Blur the new image
+	//Blur the new image, horisontally
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomBlur);
-	m_bpostProcess->SetBloomBlurParameters(true, m_bloomBlurSize, m_bloomExtractParameter); //Set some variables here
+	m_bpostProcess->SetBloomBlurParameters(true, m_bloomBlurSize, m_bloomExtractParameter);
 
 	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[1].GetAddressOf(), nullptr);
 
 	m_bpostProcess->SetSourceTexture(m_bloomSRV[0].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
 
-	drawViewOnRenderTarget(m_bloomSRV[1]); //Remove me
-
 	//Blur the image again, vertically this time
 	m_bpostProcess->SetBloomBlurParameters(false, m_bloomBlurSize, m_bloomExtractParameter);
 
 	ID3D11ShaderResourceView* nullsrv[] = { nullptr, nullptr };
-	m_deviceContext->PSSetShaderResources(0, 2, nullsrv);
+	m_deviceContext->PSSetShaderResources(0, 2, nullsrv); //No idea why this is needed
 
 	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
 
 	m_bpostProcess->SetSourceTexture(m_bloomSRV[1].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
 
-	drawViewOnRenderTarget(m_bloomSRV[0]);
-
 	//Apply to backbuffer
 	m_dualpostProcess->SetEffect(DirectX::DualPostProcess::BloomCombine);
-	m_dualpostProcess->SetBloomCombineParameters(m_bloomEffect, m_blooomBase, m_bloomSaturation, m_baseSaturation);
+	m_dualpostProcess->SetBloomCombineParameters(m_bloomEffect, 1.f, m_bloomSaturation, 1.f);
 
 	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
 
 	m_dualpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
 	m_dualpostProcess->SetSourceTexture2(m_bloomSRV[0].Get());
 
-	std::function<void()> setBlendState = [this]() {
-		float blendFactor[4] = { 0 };
-		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-		//m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-		//m_deviceContext->RSSetState(m_commonStates->CullNone());
-	};
-
-	m_dualpostProcess->Process(m_deviceContext.Get(), setBlendState);
+	m_dualpostProcess->Process(m_deviceContext.Get(), m_setBlendStateFunction);
 
 	//Todo:
 	// [X]	Refactor everything to write a SRV instead
-	//		[] Remember to resize that SRV when window is resized - Automatically
+	//		[] Remember to resize that SRV when window is resized
 	// [X] Initialise DualPostProcess and bloom srvs
 	// [X] Call the draw function
 }

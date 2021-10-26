@@ -106,11 +106,12 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
 	float m_bloomExtractParameter = 0.25f;
 	float m_bloomBlurSize = 4.f;
-	float m_bloomBlurBrightness = 1.f;
 	float m_bloomEffect = 1.25f;
-	float m_blooomBase = 1.f;
 	float m_bloomSaturation = 1.f;
-	float m_baseSaturation = 1.f;
+	std::function<void()> m_setBlendStateFunction = [this]() {
+		float blendFactor[4] = { 0 };
+		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	};
 
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
