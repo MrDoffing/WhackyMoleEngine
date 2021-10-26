@@ -804,16 +804,16 @@ void Graphics::imgui_properties_settings()
 		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.01f");
 
 		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 0, 10, "%1.0f");
+		ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
 
 		ImGui::SetNextItemWidth(150);
 		ImGui::SliderFloat("Bloom blur brightness: ", &m_bloomBlurBrightness, 0, 10, "%.01f");
 
 		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 5, "%.01f");
+		ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
 
 		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 2, "%.01f");
+		ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
 
 	}
 	ImGui::End();
@@ -1877,7 +1877,15 @@ void Graphics::drawDeferredBloom()
 
 	m_dualpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
 	m_dualpostProcess->SetSourceTexture2(m_bloomSRV[0].Get());
-	m_dualpostProcess->Process(m_deviceContext.Get());
+
+	std::function<void()> setBlendState = [this]() {
+		float blendFactor[4] = { 0 };
+		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+		//m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+		//m_deviceContext->RSSetState(m_commonStates->CullNone());
+	};
+
+	m_dualpostProcess->Process(m_deviceContext.Get(), setBlendState);
 
 	//Todo:
 	// [X]	Refactor everything to write a SRV instead
@@ -1965,6 +1973,14 @@ std::string Graphics::toString(DeferredResource dr)
 		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO_blurred", "SSAO_blurred_minus_1"
 	};
 	return strs[(int)dr];
+}
+
+void Graphics::setBlendStateAdditive()
+{
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	//m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	//m_deviceContext->RSSetState(m_commonStates->CullNone());
 }
 
 Camera& Graphics::getCamera(size_t idx)
