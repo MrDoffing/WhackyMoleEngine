@@ -1,10 +1,11 @@
 #include "pch.h"
-#include "GridSystem.h"
+#include "GridPosition.h"
+
 
 bool GridPosition::checkIfPercentageChange() const
 {
-	if (this->m_positionType == GRID_POSITION_TYPE::CENTER || 
-		this->m_positionType == GRID_POSITION_TYPE::TOP || 
+	if (this->m_positionType == GRID_POSITION_TYPE::CENTER ||
+		this->m_positionType == GRID_POSITION_TYPE::TOP ||
 		this->m_positionType == GRID_POSITION_TYPE::BOTTOM ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
@@ -15,8 +16,8 @@ bool GridPosition::checkIfPercentageChange() const
 
 bool GridPosition::checkIfLeftSideShouldScale() const
 {
-	if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT || 
-		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT || 
+	if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT ||
+		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		return true;
@@ -26,8 +27,8 @@ bool GridPosition::checkIfLeftSideShouldScale() const
 
 bool GridPosition::checkIfRightSideShouldScale() const
 {
-	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT || 
-		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT || 
+	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT ||
+		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		return true;
@@ -37,8 +38,8 @@ bool GridPosition::checkIfRightSideShouldScale() const
 
 bool GridPosition::checkIfTopSideShouldScale() const
 {
-	if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT || 
-		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT || 
+	if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT ||
+		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		return true;
@@ -48,8 +49,8 @@ bool GridPosition::checkIfTopSideShouldScale() const
 
 bool GridPosition::checkIfBottomSideShouldScale() const
 {
-	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT || 
-		this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT || 
+	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT ||
+		this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		return true;
@@ -149,7 +150,7 @@ void GridPosition::scaleWidget(float percentage)
 		m_currentPosition.m_top + this->m_currentPosition.m_height * 0.5f
 	);
 
-	if (this->m_willAdjust) 
+	if (this->m_willAdjust)
 	{
 		//Depending on what type we might need to readjust the scale to make sure it does not scale twice as big as other widgets
 		if (this->checkIfPercentageChange())
@@ -223,7 +224,7 @@ GRID_POSITION_TYPE GridPosition::getGridPositionType()
 
 D2D1_RECT_F GridPosition::getPosition()
 {
-	if (this->m_willAdjust) 
+	if (this->m_willAdjust)
 	{
 		// Fetch so the position in the grid is correct
 		this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
@@ -253,7 +254,7 @@ void GridPosition::changeCurrentPosition(float left, float right, float top, flo
 	this->m_currentPosition.m_top = top;
 	this->m_currentPosition.m_bottom = bottom;
 	this->m_currentPosition.m_width = calculateWidth(this->m_currentPosition);
-	this->m_currentPosition.m_height = calculateHeight(this->m_currentPosition);;
+	this->m_currentPosition.m_height = calculateHeight(this->m_currentPosition);
 }
 
 void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
@@ -267,162 +268,27 @@ void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
 	this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
 }
 
-//--------------------------------------------------------------------------------------
+//class CenterPosition : public GridPosition
+//{
+//private:
+//public:
+//};
 
-float GridSystem::calculateYPosition(GRID_Y y) const
-{
-	// Do we need to impliment a special case for NONE?
-	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_LEFT ||
-		this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT ||
-		this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM)
-	{
-		return this->m_origo.y - (static_cast<float>(y) * this->m_gridBlockSize);
-	}
-	else
-	{
-		return this->m_origo.y + (static_cast<float>(y) * this->m_gridBlockSize);
-	}
-}
-
-float GridSystem::calculateXPosition(GRID_X x) const
-{
-	if(this->m_gridSystemType == GRID_POSITION_TYPE::TOP_RIGHT ||
-	   this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
-	{
-		return this->m_origo.x - (static_cast<float>(x) * this->m_gridBlockSize);
-	}
-	else
-	{
-		return this->m_origo.x + (static_cast<float>(x) * this->m_gridBlockSize);
-	}
-}
-
-float GridSystem::calculateGridBlockSize() const
-{
-	return this->m_gridSize / BLOCK_AMOUNT;
-}
-
-D2D1_POINT_2F GridSystem::calculateOrigo() const
-{
-	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP_RIGHT)
-		return D2D1::Point2F(this->m_windowWidth, 0.0f);
-	
-	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_LEFT)
-		return D2D1::Point2F(0.0f, this->m_windowHeight);
-	
-	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
-		return D2D1::Point2F(this->m_windowWidth, this->m_windowHeight);
-	
-	else if (this->m_gridSystemType == GRID_POSITION_TYPE::CENTER)
-		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), (this->m_windowHeight * 0.5f) - (this->m_gridSize * 0.5f));
-	
-	else if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP)
-		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), 0.0f);
-	
-	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM)
-		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), this->m_windowHeight);
-	
-	else
-		return D2D1::Point2F(0.0f, 0.0f);
-}
-
-SCREEN_CATEGORY GridSystem::calculateScreenCategory() const
-{
-	if (this->m_windowWidth < 720.0f)
-	{
-		return SCREEN_CATEGORY::SMALL;
-	}
-	else if (this->m_windowWidth > 2560.0f)
-	{
-		return SCREEN_CATEGORY::LARGE;
-	}
-	else
-	{
-		return SCREEN_CATEGORY::MEDIUM;
-	}
-}
-
-GridSystem::GridSystem(GRID_POSITION_TYPE positionType)
-{
-	this->m_gridSystemType = positionType;
-	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
-	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
-	this->m_screenSize = calculateScreenCategory();
-	this->m_origo = calculateOrigo();
-
-	this->m_gridSize = 500.0f;
-	this->m_gridBlockSize = this->calculateGridBlockSize();
-}
-
-void GridSystem::updateGridSystem(float windowWidth, float windowHeight)
-{
-	this->m_windowWidth = windowWidth;
-	this->m_windowHeight = windowHeight;
-	this->m_screenSize = calculateScreenCategory();
-	this->m_origo = calculateOrigo();
-}
-
-void GridSystem::changeGridSystemType(GRID_POSITION_TYPE gridSystemType)
-{
-	this->m_gridSystemType = gridSystemType;
-}
-
-AbsolutePosition GridSystem::getPosition(RelativePosition position, float width, float height)
-{
-	AbsolutePosition newPosition;
-	float x = this->calculateXPosition(position.m_x);
-	float y = this->calculateYPosition(position.m_y);
-	newPosition.m_width = width;
-	newPosition.m_height = height;
-
-	switch (this->m_gridSystemType)
-	{
-	case GRID_POSITION_TYPE::TOP_LEFT:
-		newPosition.m_left = x;
-		newPosition.m_top = y;
-		newPosition.m_right = newPosition.m_left + width;
-		newPosition.m_bottom = newPosition.m_top + height;
-		break;
-	case GRID_POSITION_TYPE::TOP_RIGHT:
-		newPosition.m_right = x;
-		newPosition.m_top = y;
-		newPosition.m_left = newPosition.m_right - width;
-		newPosition.m_bottom = newPosition.m_top + height;
-		break;
-	case GRID_POSITION_TYPE::BOTTOM_LEFT:
-		newPosition.m_left = x;
-		newPosition.m_bottom = y;
-		newPosition.m_right = newPosition.m_left + width;
-		newPosition.m_top = newPosition.m_bottom - height;
-		break;
-	case GRID_POSITION_TYPE::BOTTOM_RIGHT:
-		newPosition.m_right = x;
-		newPosition.m_bottom = y;
-		newPosition.m_left = newPosition.m_right - width;
-		newPosition.m_top = newPosition.m_bottom - height;
-		break;
-	case GRID_POSITION_TYPE::CENTER:
-		newPosition.m_left = x - (width * 0.5f);
-		newPosition.m_right = x + (width * 0.5f);
-		newPosition.m_top = y - (height * 0.5f);
-		newPosition.m_bottom = y + (height * 0.5f);
-		break;
-	case GRID_POSITION_TYPE::TOP:
-		newPosition.m_top = y;
-		newPosition.m_bottom = newPosition.m_top + height;
-		newPosition.m_left = x - (width * 0.5f);
-		newPosition.m_right = x + (width * 0.5f);
-		break;
-	case GRID_POSITION_TYPE::BOTTOM:
-		newPosition.m_bottom = y;
-		newPosition.m_top = newPosition.m_bottom - height;
-		newPosition.m_left = x - (width * 0.5f);
-		newPosition.m_right = x + (width * 0.5f);
-		break;
-	case GRID_POSITION_TYPE::NONE:
-		break;
-	default:
-		break;
-	}
-	return newPosition;
-}
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------
+//
+//TopLeft::TopLeft(GRID_X x, GRID_Y y, float width, float height) : GridPosition::GridPosition(x, y, width, height, GRID_POSITION_TYPE::TOP_LEFT)
+//{
+//
+//}
+//
+//void TopLeft::scaleWidget(float percentage)
+//{
+//	AbsolutePosition newPosition = this->m_currentPosition;
+//	newPosition.m_bottom = this->m_currentPosition.m_top + this->m_originalPosition.m_height * percentage;
+//	newPosition.m_right = this->m_currentPosition.m_left + this->m_originalPosition.m_width * percentage;
+//}
+//
+//D2D1_RECT_F TopLeft::getPosition()
+//{
+//	return D2D1_RECT_F();
+//}

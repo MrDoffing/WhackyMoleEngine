@@ -22,5 +22,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ssao.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Particles.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteColor.hlsl" />
   </ItemGroup>
 </Project>

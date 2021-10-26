@@ -6,7 +6,15 @@
 class StartUIState : public StateItem
 {
 private:
-	Crosshair m_crosshair;
+	//std::unique_ptr<Image> m_topLeft;
+	//std::unique_ptr<Image> m_top;
+	//std::unique_ptr<Image> m_topRight;
+	//std::unique_ptr<Image> m_center;
+	//std::unique_ptr<Image> m_bottomLeft;
+	//std::unique_ptr<Image> m_bottom;
+	//std::unique_ptr<Image> m_bottomRight;
+
+
 	std::unique_ptr<Image> m_doge;
 	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Button> m_playButton;

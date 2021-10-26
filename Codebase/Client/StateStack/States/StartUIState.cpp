@@ -6,7 +6,13 @@
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
-	
+	//m_topLeft = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Doge.png");
+	//m_top = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 100.0f, GRID_POSITION_TYPE::TOP), L"Doge.png");
+	//m_topRight = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 100.0f, GRID_POSITION_TYPE::TOP_RIGHT), L"Doge.png");
+	//m_center = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 100.0f, GRID_POSITION_TYPE::CENTER), L"Doge.png");
+	//m_bottomLeft = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Doge.png");
+	//m_bottom = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM), L"Doge.png");
+	//m_bottomRight = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"Doge.png");
 }
 
 void StartUIState::init()
@@ -22,6 +28,9 @@ void StartUIState::init()
 	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
 	dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+
+
+
 
 	// Create checkbox
 	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X1, GRID_Y::Y1, 25.0f, 25.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"Checkbox 1", 150.0f);
@@ -120,6 +129,14 @@ void StartUIState::drawUI()
 	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
+	//m_topLeft->render();
+	//m_top->render();
+	//m_topRight->render();
+	//m_center->render();
+	//m_bottomLeft->render();
+	//m_bottom->render();
+	//m_bottomRight->render();
+
 	m_doge->render();
 	m_checkbox1->render();
 	m_checkbox2->render();
@@ -131,8 +148,6 @@ void StartUIState::drawUI()
 	m_textY->render();
 	m_textX->renderTextBox();
 	m_textY->renderTextBox();
-
-	m_crosshair.render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
