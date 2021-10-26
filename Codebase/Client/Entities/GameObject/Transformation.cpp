@@ -47,7 +47,6 @@ float4x4 Transformation::getRotationMatrix() const
 {
 	return float4x4::CreateRotationZ(m_rotation.z) * float4x4::CreateRotationX(m_rotation.x) *
 		   float4x4::CreateRotationY(m_rotation.y);
-	;
 }
 
 float3 Transformation::getForward() const

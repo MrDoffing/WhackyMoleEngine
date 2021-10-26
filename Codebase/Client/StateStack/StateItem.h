@@ -11,7 +11,8 @@ public:
 	virtual std::shared_ptr<StateItem> createState() const = 0;
 	virtual bool checkState(std::shared_ptr<StateItem> state) const = 0;
 
-	RequestBase(RequestBase::Type type = Type::NONE, bool restart = false) {
+	RequestBase(RequestBase::Type type = Type::NONE, bool restart = false)
+	{
 		m_type = type;
 		m_restart = restart;
 	}
@@ -22,12 +23,14 @@ template<typename STRUCT>
 class Request : public RequestBase {
 public:
 	/* Create template class (Assumes template inherits from StateItem) */
-	std::shared_ptr<StateItem> createState() const override {
+	std::shared_ptr<StateItem> createState() const override
+	{
 		// If this compile error occurs, then the state stack probably tries to push/pop an invalid template class that doesnt inherit from Stateitem!
 		return std::make_shared<STRUCT>();
 	}
 	/* Checks if StateItem parameter can be cast to the requests template class */
-	bool checkState(std::shared_ptr<StateItem> state) const override {
+	bool checkState(std::shared_ptr<StateItem> state) const override
+	{
 		return dynamic_cast<STRUCT*>(state.get()) != nullptr;
 	}
 	Request(RequestBase::Type type = RequestBase::Type::NONE, bool restart = false) : RequestBase(type, restart) {}
@@ -90,6 +93,7 @@ void StateItem::push()
 }
 
 template<typename STRUCT>
-void StateItem::pop_multi(bool restart) {
+void StateItem::pop_multi(bool restart)
+{
 	m_requests.push_back(std::make_shared<Request<STRUCT>>(RequestBase::Type::POP_MULTI, restart));
 }

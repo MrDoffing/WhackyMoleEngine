@@ -50,9 +50,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 
 		// Create dynamite
+		
 		if (Controls::controlPressed(Controls::THROW))
 		{
-			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+			float3 dynamitePos = calcDynamitePos();
 			m_scene.m_heldDynamite = std::make_shared<Dynamite>();
 			m_scene.m_heldDynamite->physicsActive(false);
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
@@ -63,7 +64,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		// Cook dynamite
 		else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
 		{
-			float3 dynamitePos = camera.getPosition() + camera.getForward() / 2.f;
+			float3 dynamitePos = calcDynamitePos();
+
 			m_scene.m_heldDynamite->setPosition(dynamitePos);
 		}
 		// Throw dynamite
@@ -74,7 +76,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 			// set dynamite stuff
 			float3 forwardVec = camera.getForward();
-			float3 dynamitePos = camera.getPosition() + forwardVec / 2.f;
+			float3 dynamitePos = calcDynamitePos();
+
 			dynamite->setPosition(dynamitePos);
 			dynamite->setColor(Client::getInstance()->getMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
@@ -114,7 +117,8 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
-				m_scene.m_enemyDummies.at(j)->setGrapple(enemies->at(i).grappling);
+				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
+				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
 			}
@@ -203,6 +207,11 @@ void SceneManager::updateNetworkTerrainDamage()
 	}
 }
 
+Scene& SceneManager::getScene()
+{
+	return m_scene;
+}
+
 void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 {
 	m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
@@ -236,6 +245,27 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 
 	//m_scene.m_minerals.clear();
 	//MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
+}
+
+float3 SceneManager::calcDynamitePos()
+{
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+
+	float3 dynamitePos;
+	float3 intersectionPoint;
+	float3 intersectionNormal;
+	float dynamiteHoldRange = 0.501f;
+	float dist = dynamiteHoldRange;
+	m_scene.m_mc.raycast(camera.getPosition(), camera.getForward(), dist, intersectionPoint, intersectionNormal);
+	if (dist <= dynamiteHoldRange)
+	{
+		dynamitePos = camera.getPosition() + camera.getForward() * (dist - 0.1f);
+	}
+	else
+	{
+		dynamitePos = camera.getPosition() + camera.getForward() * (dynamiteHoldRange-0.01f);
+	}
+	return dynamitePos;
 }
 
 void SceneManager::update(double dt)
