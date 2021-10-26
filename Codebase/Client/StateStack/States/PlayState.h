@@ -3,6 +3,7 @@
 #include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
+#include "ParticleSystem.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -16,10 +17,10 @@ private:
 	std::unique_ptr<Healthbar> m_Healthbar;
 	std::unique_ptr<Button> m_testButton;
 
-	bool m_renderNearDeposit;
+	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
-	bool m_playerDead;
-	float m_respawnCooldown;
+	bool m_playerDead = false;
+	float m_respawnCooldown = 0;
 	std::unique_ptr<Text> m_dead;
 
 	void onEvent(const Event* e) override;

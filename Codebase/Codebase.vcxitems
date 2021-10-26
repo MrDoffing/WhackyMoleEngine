@@ -43,6 +43,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Emitter.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Particle.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleCache.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.h" />
@@ -62,6 +66,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ParticleCreationState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SettingsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\StartUIState.h" />
@@ -171,6 +176,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Emitter.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Particle.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleCache.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.cpp" />
@@ -189,6 +198,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\MenuState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\NetworkState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ParticleCreationState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SettingsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\StartUIState.cpp" />

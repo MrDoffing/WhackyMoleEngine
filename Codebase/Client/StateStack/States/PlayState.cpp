@@ -47,9 +47,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<GrapplingCooldownEvent>();
 	EventListener::attach<GrapplingReachabilityEvent>();
 	EventListener::attach<PlayerDeadEvent>();
-
-	m_renderNearDeposit = false;
-	m_playerDead = false;
 }
 
 void PlayState::init()

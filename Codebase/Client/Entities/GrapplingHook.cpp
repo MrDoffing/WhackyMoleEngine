@@ -65,11 +65,28 @@ void GrapplingHook::update(double dt)
 		// raycast terrain
 		float rayDistance = m_hookMaxDistance;
 		float3 intersectionPoint, intersectionNormal;
-		m_hookGrabability = scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+
+		if (!m_enemy)
+			m_hookGrabability = scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+		else
+			m_hookGrabability = scene->m_mc.raycast(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
 
 		// Expects to be deactivated
 		if (activatedThisCall && m_hookCooldown == 0)
 		{
+			if (m_enemy)
+			{
+				//If grapplinghook belongs to enemy, use network values for start position
+				position = m_startPos;
+				forward = m_startDir;
+			}
+			else
+			{
+				//If not an enemy, set start postitions for sending event to server
+				m_startPos = position;
+				m_startDir = forward;
+			}
+
 			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
 			m_hookStart = ropeStart; // set start location
 			m_hookFactor = 0; // reset animation
@@ -202,6 +219,14 @@ void GrapplingHook::update(double dt)
 		break;
 	}
 	}
+
+	if (!m_enemy)
+	{
+		if (m_hookState != HookState::Hook_Inactive)
+			Client::getInstance()->startGrapple(true, m_startPos, m_startDir);
+		else
+			Client::getInstance()->stopGrapple(true);
+	}
 }
 
 void GrapplingHook::reset()
@@ -219,9 +244,16 @@ void GrapplingHook::usePullForce(bool state)
 	m_applyForce = state;
 }
 
-bool GrapplingHook::getActivated()
+void GrapplingHook::setEnemy()
 {
-	return m_hookState != HookState::Hook_Inactive;
+	m_enemy = true;
+	usePullForce(false);
+}
+
+void GrapplingHook::setStartData(float3 pos, float3 dir)
+{
+	m_startPos = pos;
+	m_startDir = dir;
 }
 
 GrapplingHook::GrapplingHook()
