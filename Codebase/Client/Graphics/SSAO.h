@@ -12,15 +12,17 @@ private:
 		float2 noiseScale;
 		float nrKernels;
 		float radius;
+		float radius2;
 		float intensityMul;
 		float intensityPow;
-		float2 padding;
+		float padding;
 	};
 	SSAOBuffer m_bufferData;
 	ConstantBuffer<SSAOBuffer> m_cbuffer;
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_randomTexture;
 
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
+	bool m_enabled = true;
 private:
 	void createKernels(float4 outKernels[]); // Creates the kernels/sampling points 
 	
@@ -34,6 +36,7 @@ public:
 	void updateBuffers();
 	ID3D11ShaderResourceView* getTexture();
 
+	bool isEnabled() const;
 };
 
 //todo: imgui inställningar för nrKernels och radius
