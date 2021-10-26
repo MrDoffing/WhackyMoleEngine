@@ -23,6 +23,7 @@ static bool CreateVertexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D
 	buffDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 	buffDesc.Usage = usage;
 	buffDesc.ByteWidth = (UINT)(sizeof(STRUCT) * count);
+	buffDesc.CPUAccessFlags = (usage == D3D11_USAGE_DYNAMIC ? D3D10_CPU_ACCESS_FLAG::D3D10_CPU_ACCESS_WRITE : 0);
 
 	D3D11_SUBRESOURCE_DATA buffData;
 	buffData.pSysMem = data;
@@ -70,7 +71,8 @@ static bool CreateIndexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D1
 * Returns false if failed.
 */
 template <typename STRUCT>
-static bool CreateConstantBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D11_USAGE usage = D3D11_USAGE_DEFAULT, STRUCT* data = NULL) {
+static bool CreateConstantBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D11_USAGE usage = D3D11_USAGE_DEFAULT, STRUCT* data = NULL)
+{
 	buffer.Reset();
 	D3D11_BUFFER_DESC buffDesc;
 	memset(&buffDesc, 0, sizeof(buffDesc));
@@ -370,7 +372,19 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer()
 	else if (m_bufferElementCapacity != 0)
 	{
 		s_DCMutex.lock();
-		GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<STRUCT>::data(), 0, 0);
+		if (m_buffUsage == D3D11_USAGE_DYNAMIC)
+		{
+			D3D11_MAPPED_SUBRESOURCE mappedResource;
+			HRESULT hr = GetDeviceContext()->Map(Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+			if (FAILED(hr))
+				ErrorLogger::logError("(VertexBuffer:updateBuffer) Failed mapping buffer resource!", hr);
+			memcpy(mappedResource.pData, std::vector<STRUCT>::data(), sizeof(STRUCT) * m_bufferElementCapacity);
+			GetDeviceContext()->Unmap(Get(), 0);
+		}
+		else
+		{
+			GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<STRUCT>::data(), 0, 0);
+		}
 		s_DCMutex.unlock();
 	}
 }

@@ -164,19 +164,22 @@ bool ShaderSet::updateRepositories(double dt)
 
 Microsoft::WRL::ComPtr<ID3D11InputLayout> ShaderSet::getInputLayout() { return m_vertexLayout; }
 
-Microsoft::WRL::ComPtr<ID3D11VertexShader> ShaderSet::getVertexShader() {
+Microsoft::WRL::ComPtr<ID3D11VertexShader> ShaderSet::getVertexShader() 
+{
 	if (m_vertexReference.get())
 		return m_vertexReference->m_vertexShader;
 	return Microsoft::WRL::ComPtr<ID3D11VertexShader>();
 }
 
-Microsoft::WRL::ComPtr<ID3D11GeometryShader> ShaderSet::getGeometryShader() {
+Microsoft::WRL::ComPtr<ID3D11GeometryShader> ShaderSet::getGeometryShader() 
+{
 	if (m_geometryReference.get())
 		return m_geometryReference->m_geometryShader;
 	return Microsoft::WRL::ComPtr<ID3D11GeometryShader>();
 }
 
-Microsoft::WRL::ComPtr<ID3D11PixelShader> ShaderSet::getPixelShader() {
+Microsoft::WRL::ComPtr<ID3D11PixelShader> ShaderSet::getPixelShader() 
+{
 	if (m_pixelReference.get())
 		return m_pixelReference->m_pixelShader;
 	return Microsoft::WRL::ComPtr<ID3D11PixelShader>();

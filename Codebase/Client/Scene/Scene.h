@@ -96,11 +96,13 @@ template<typename TYPE>
 inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
 {
 	int cid = Identifier::GetClassID<TYPE>();
-	if (cid == -1) {
+	if (cid == -1)
+	{
 		ErrorLogger::logWarning("(Scene::getGameObjects) Failed fetching gameobject list of specific type! Has Invalid ClassID!");
 		return (std::vector<std::shared_ptr<TYPE>>*)&m_tempList;
 	}
-	if (cid >= m_gameObjects_classIDReference.size()) {
+	if (cid >= m_gameObjects_classIDReference.size())
+	{
 		return (std::vector<std::shared_ptr<TYPE>>*)&m_tempList;
 	}
 

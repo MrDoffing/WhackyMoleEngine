@@ -206,6 +206,11 @@ void SceneManager::updateNetworkTerrainDamage()
 	}
 }
 
+Scene& SceneManager::getScene()
+{
+	return m_scene;
+}
+
 void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 {
 	m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);

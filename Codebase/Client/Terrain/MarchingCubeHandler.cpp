@@ -778,7 +778,8 @@ void MarchingCubeHandler::benchMark()
 	auto add = [&str, &sep](LONGLONG time) {str.append(std::to_string(time) + sep); };
 
 	//auto add = [&str, &tab](int time) {str.append(std::to_string(time) + tab); };
-	auto newLine = [&str]() {
+	auto newLine = [&str]()
+	{
 		str.append("\n");
 		std::cout << str;
 		str = "";

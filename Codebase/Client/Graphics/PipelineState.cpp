@@ -313,7 +313,8 @@ void PipelineInstanceBase::bind(PipelineInstanceBase& previousState)
 	// Vertex Buffers
 	for (size_t i = 0; i < m_vbufferResources.size(); i++)
 	{
-		if (!previousState.m_vbufferResources.exists(m_vbufferResources[i])) {
+		if (!previousState.m_vbufferResources.exists(m_vbufferResources[i])) 
+		{
 			deviceContext->IASetVertexBuffers(m_vbufferResources[i].slot, 1,
 				m_vbufferResources[i].resource.vbuffer.GetAddressOf(), &m_vbufferResources[i].resource.stride,
 				&m_vbufferResources[i].resource.offset);
