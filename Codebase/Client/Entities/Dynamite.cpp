@@ -81,11 +81,11 @@ void Dynamite::explode()
 	}
 
 	// If player is within explosition raditus
-	float bombDistance = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
-	if (bombDistance <= m_blastRadius)
+	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
-		float damage = m_blastRadius - bombDistance;
+		float damage = m_blastRadius - bombDistanceToPlayer;
 		scene->m_player.takeDamage(damage * 50.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
@@ -95,8 +95,8 @@ void Dynamite::explode()
 	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
 	for (int m = 0; m < minerals->size(); m++)
 	{
-		bombDistance = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
-		if (bombDistance <= m_blastRadius)
+		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
+		if (bombDistanceToMineral <= m_blastRadius)
 		{
 			giveMineralToPlayer();
 			minerals->at(m)->takeDamage(40);
@@ -124,7 +124,7 @@ void Dynamite::explode()
 		}
 	}
 	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
-	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistance, 1.0f, 20.f);
+	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
