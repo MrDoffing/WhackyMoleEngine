@@ -6,7 +6,7 @@
 
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
@@ -26,7 +26,7 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
@@ -90,11 +90,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_grapplingHook.draw();
 }
 
-void EnemyPlayer::printActerPos()
-{
-	std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
-}
-
 void EnemyPlayer::initialize(Scene* sc)
 {
 	m_grapplingHook.link(sc);
@@ -102,8 +97,6 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
-
-	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 
 	if (m_hit)
 	{
