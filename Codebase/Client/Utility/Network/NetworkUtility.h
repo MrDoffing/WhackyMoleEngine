@@ -3,7 +3,7 @@
 //Albin - 79.138.39.73
 //Filip - 192.168.0.14 or 188.148.27.120
 //Simon - 85.24.169.68 or 192.168.2.221/192.168.2.253/192.168.2.214 for private testing
-#define SERVER_IP "79.138.39.73"
+#define SERVER_IP "192.168.2.214"
 #define SERVER_PORT 25565
 #define	MAX_PLAYERS_LOBBY 8
 
@@ -52,8 +52,9 @@ struct ExplosionData
 
 struct MineralDamageEvent
 {
-	int mineralId;
-	int dmg;
+	int playerId = 0;
+	int mineralId = 0;
+	int dmg = 0;
 };
 
 struct ReadySet
@@ -220,9 +221,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, DamageEvent& de)
 
 //Operator for mineralDamage
 inline sf::Packet& operator <<(sf::Packet& packet, const MineralDamageEvent& mde)
-{ packet << mde.mineralId << mde.dmg; return packet; }
+{ packet << mde.playerId << mde.mineralId << mde.dmg; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, MineralDamageEvent& mde)
-{ packet >> mde.mineralId >> mde.dmg; return packet; }
+{ packet >> mde.playerId >> mde.mineralId >> mde.dmg; return packet; }
 
 //Operator for grappleData
 inline sf::Packet& operator <<(sf::Packet& packet, const GrappleData& gd)

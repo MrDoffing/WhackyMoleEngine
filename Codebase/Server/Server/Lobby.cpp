@@ -86,6 +86,7 @@ void Lobby::handlePackages()
 			//m_game->damageMineral(csm.mineralDamage.at(i).mineralId, csm.mineralDamage.at(i).dmg);
 
 			MineralDamageEvent mde;
+			mde.playerId = csm.mineralDamage.at(i).playerId;
 			mde.mineralId = csm.mineralDamage.at(i).mineralId;
 			mde.dmg = csm.mineralDamage.at(i).dmg;
 			m_mineralEventQueue.push_back(mde);

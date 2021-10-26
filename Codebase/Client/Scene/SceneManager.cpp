@@ -50,7 +50,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 
 		// Create dynamite
-		
+
 		if (Controls::controlPressed(Controls::THROW))
 		{
 			float3 dynamitePos = calcDynamitePos();
@@ -211,15 +211,18 @@ void SceneManager::updateNetworkMinerals()
 {
 	std::vector<MineralDamageEvent>* mineralEvents = Client::getInstance()->getMineralEvents();
 	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
-	
-		
-	for (int i = 0; i < minerals->size(); i++)
+
+	if (mineralEvents->size() > 0)
 	{
-		for (int j = 0; j < mineralEvents->size(); j++)
+		for (int i = 0; i < minerals->size(); i++)
 		{
-			if (minerals->at(i)->getNetworkId() == mineralEvents->at(j).mineralId)
+			for (int j = 0; j < mineralEvents->size(); j++)
 			{
-				minerals->at(i)->takeDamage(mineralEvents->at(j).dmg, true);
+				if (minerals->at(i)->getNetworkId() == mineralEvents->at(j).mineralId
+					&& mineralEvents->at(j).playerId != Client::getInstance()->getId())
+				{
+					minerals->at(i)->takeDamage(mineralEvents->at(j).dmg, true);
+				}
 			}
 		}
 	}
@@ -281,7 +284,7 @@ float3 SceneManager::calcDynamitePos()
 	}
 	else
 	{
-		dynamitePos = camera.getPosition() + camera.getForward() * (dynamiteHoldRange-0.01f);
+		dynamitePos = camera.getPosition() + camera.getForward() * (dynamiteHoldRange - 0.01f);
 	}
 	return dynamitePos;
 }

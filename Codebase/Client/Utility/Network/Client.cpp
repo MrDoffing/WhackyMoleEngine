@@ -109,6 +109,7 @@ void Client::handlePackages()
 			for (int i = 0; i < ss.mineralData.size(); i++)
 			{
 				MineralDamageEvent mde;
+				mde.playerId = ss.mineralData.at(i).playerId;
 				mde.mineralId = ss.mineralData.at(i).mineralId;
 				mde.dmg = ss.mineralData.at(i).dmg;
 
@@ -600,6 +601,7 @@ void Client::dealDamageToMineral(int id, int dmg)
 	if (m_connected)
 	{
 		MineralDamageEvent mde;
+		mde.playerId = m_clientId;
 		mde.mineralId = id;
 		mde.dmg = dmg;
 		m_mineralDamage.push_back(mde);
