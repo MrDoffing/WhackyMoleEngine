@@ -146,12 +146,6 @@ Scene::Scene()
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
-	std::shared_ptr <MineralDrop> drop = std::make_shared<MineralDrop>(m_player.getPosition()+ (m_player.getUp() * 0.5f), 10);
-	//std::sharde_ptr<MineralDrop> drop(m_player.getPosition(), 10);
-	addGameObject(drop);
-
-	//createGameObject<MineralDrop>(m_player.getPosition(), 10);
-
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)
 	{

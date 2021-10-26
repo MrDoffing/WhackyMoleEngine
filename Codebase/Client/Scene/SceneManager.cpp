@@ -300,8 +300,7 @@ void SceneManager::update(double dt)
 	physics->updatePvdInterface();
 	Profiler::stop();
 
-	if (networkClient->getMyHealth() <= 0)
-		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
+	
 
 	//ImGui mineral placement. To be removed later.
 	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);

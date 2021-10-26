@@ -68,6 +68,7 @@ private:
 	void scanForMinerals(); //Not in use
 	void raycastForMineral();
 	void sweepForEnemyPlayers();
+	void dropMinerals();
 
 public:
 	PlayerClient();
