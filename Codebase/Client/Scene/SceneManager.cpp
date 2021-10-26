@@ -242,16 +242,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		tempMinerals[i] = m_scene.createGameObject<Mineral>();
 	}
 	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
-	
-	m_scene.m_lights.resize(tempMinerals.size());
-	for (size_t i = 0; i < tempMinerals.size(); i++)
-	{
-			m_scene.m_lights[i].setPosition(tempMinerals[i]->getPosition() + tempMinerals[i]->getForward()*0.28f);
-			m_scene.m_lights[i].setRadius(RandomFloat(2, 4));
-			float3 color = tempMinerals[i]->getColor();
-			m_scene.m_lights[i].setDiffuseColor(color);
-			m_scene.m_lights[i].setSpecularColor(color * 0.5f);	
-	}
+
 	//m_scene.m_minerals.clear();
 	//MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
 }
@@ -337,6 +328,15 @@ void SceneManager::draw()
 		m_scene.m_lights[i].draw();
 		//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_scene.m_lights[i].getPosition(), float3(), float3(1.f)*m_scene.m_lights[i].getRadius(), m_scene.m_lights[i].getDiffuseColor());
 	}
+	// light held in minerals
+	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
+	
+	for (size_t i = 0, nrMinerals = minerals->size(); i < nrMinerals; i++)
+	{
+		minerals->at(i)->getLight().draw();
+	}
+
+
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 		m_scene.m_enemyDummies[i]->draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)

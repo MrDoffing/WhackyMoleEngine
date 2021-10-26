@@ -250,7 +250,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	std::vector<float3> colors;	// Minerals take a random color form here. Fill with suitable colors
 	for (size_t i = 1; i < 8; i++)
 	{
-		colors.push_back(float3(i & 1 ? 1 : 0, i & 2 ? 1 : 0, i & 4 ? 1 : 0));
+		colors.push_back(float3(i & 1 ? 1.f : 0.f, i & 2 ? 1.f : 0.f, i & 4 ? 1.f : 0.f));
 	}
 
 	int nrOfNames = (int)objNames.size();
@@ -290,7 +290,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 
 		outObjects[i]->setPosition(pos);
 		outObjects[i]->initActor();
-
+		outObjects[i]->initLight();
 	}
 }
 
