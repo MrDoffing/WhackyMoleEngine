@@ -38,9 +38,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\DirectionalLight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PointLight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Emitter.h" />
@@ -171,9 +172,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\DirectionalLight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PointLight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Emitter.cpp" />

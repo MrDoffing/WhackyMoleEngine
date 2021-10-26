@@ -1,5 +1,5 @@
 #pragma once
-#include "Light.h"
+#include "PointLight.h"
 
 class Emitter;
 
@@ -19,7 +19,7 @@ struct ParticleProperties {
 struct Particle {
 	ParticleProperties m_properties; // particle state
 
-	std::shared_ptr<DrawableLight> m_light; // light info
+	std::shared_ptr<DrawablePointLight> m_light; // light info
 
 	std::vector<Emitter> m_emitters; // list of emitters to generate new particles
 

@@ -274,7 +274,7 @@ void TestingState::update(double dt)
 
 void TestingState::draw()
 {
-	//m_light.draw();
+	m_light.draw();
 
 	m_rayTestMesh.draw();
 

@@ -16,19 +16,21 @@ cbuffer CameraProperties : register(b1)
     float4 cb_cam_right;
 }
 
-#define LIGHT_COUNT 32
-struct Light
+struct DirectionalLight
 {
     float3 position;
     float radius;
-    float4 diffuseColor;
-    float4 specularColor;
+    float3 direction;
+    float angle;
+    float3 diffuseColor;
+    float falloffPower;
+    float3 specularColor;
+    int useTexture;
+    float4x4 viewMat;
 };
 cbuffer LightData : register(b2)
 {
-    int cb_light_count;
-    int3 cb_padding;
-    Light cb_lights[LIGHT_COUNT];
+    DirectionalLight cb_light;
 }
 
 cbuffer SSAOKernels : register(b3)
@@ -37,11 +39,12 @@ cbuffer SSAOKernels : register(b3)
 }
 
 Texture2D tex_maps[5] : register(t0);
+Texture2D tex_cookie : register(t10);
 SamplerState smp;
 
 #define HalfPI 1.570796327f
 
-float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
+float3 lighting(DirectionalLight light, float3 wpos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
 {
     float3 toLight = light.position - wpos;
     float toLightDistance = length(toLight);
@@ -77,20 +80,35 @@ float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 s
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
-
+    
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
     float3 normal = tex_maps[1].Sample(smp, uv).xyz;
     float4 specular = tex_maps[2].Sample(smp, uv);
     float3 wpos = tex_maps[3].Sample(smp, uv).xyz;
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
-
-    float3 toCam = normalize(cb_cam_position.xyz - wpos.xyz);
     
-    float3 col = float3(0, 0, 0);
-    for (int i = 0; i < cb_light_count; i++)
+    float3 toCam = normalize(cb_cam_position.xyz - wpos.xyz);
+
+    float3 toLight = cb_light.position - wpos;
+    float distanceToLight = length(toLight);
+    toLight /= distanceToLight;
+    float angle = acos(dot(-toLight, cb_light.direction));
+    if (distanceToLight < cb_light.radius && angle < cb_light.angle) // skip light calculation if outside bounding sphere or if angle is greater than threshold
     {
-        col += lighting(cb_lights[i], wpos, albedo, normal, specular, toCam);
+        float cookieFactor = 1.f;
+        if (cb_light.useTexture)
+        {
+            float3 viewPos = mul(float4(wpos, 1), cb_light.viewMat); // view position
+            float2 cookieUV = viewPos.xy / viewPos.z; // normalize view position (depth = 1)
+            cookieUV /= tan(cb_light.angle); // map [-radius, radius] -> [-1, 1]
+            cookieUV = cookieUV * 0.5f + 0.5f; // map [-1, 1] -> [0, 1]
+            cookieFactor = tex_cookie.Sample(smp, cookieUV).x;
+        }
+                
+        float falloffFactor = 1 - pow(angle / cb_light.angle, cb_light.falloffPower); // smooth light
+        float3 col = lighting(cb_light, wpos, albedo, normal, specular, toCam) * falloffFactor * cookieFactor;
+        return float4(col, 1);
     }
-    return float4(col, 1.0f);
+    return float4(0, 0, 0, 1);
 }
