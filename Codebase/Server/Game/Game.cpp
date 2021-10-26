@@ -46,7 +46,7 @@ bool Game::gameOver()
 	{
 		for (int i = 0; i < m_players->size(); i++)
 		{
-			if (m_players->at(i)->getScore() >= m_endCondition.scoreInBank)
+			if (m_players->at(i)->getScoreInBank() >= m_endCondition.scoreInBank)
 			{
 				result = true;
 			}

@@ -11,5 +11,6 @@ struct DelegatePlayerHealthEvent : TypedEvent<DelegatePlayerHealthEvent>
 
 struct DelegatePlayerInventoryEvent : TypedEvent<DelegatePlayerInventoryEvent>
 {
-	int mineralAmount = 0;
+	int mineralInventory = 0;
+	int mineralBank = 0;
 };
