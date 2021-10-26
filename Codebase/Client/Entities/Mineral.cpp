@@ -93,7 +93,7 @@ int Mineral::getNetworkId() const
 	return m_networkId;
 }
 
-void Mineral::takeDamage(int damage, bool networkDamage = false)
+void Mineral::takeDamage(int damage, bool networkDamage)
 {
 	m_health -= damage;
 	shake();
