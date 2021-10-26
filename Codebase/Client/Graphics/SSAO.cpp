@@ -21,10 +21,29 @@ void SSAO::createKernels(float4 outKernels[])
 	}
 }
 
+void SSAO::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	// This event should only be sent out whenever a change has been made
+	if (DelegateResolutionEvent::getEventID() == id)
+	{
+		const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
+		UINT w = v->clientWidth;
+		UINT h = v->clientHeight;
+
+		int screenSizeX = Graphics::getInstance()->getScreenSize().x;
+		int screenSizeY = Graphics::getInstance()->getScreenSize().y;
+		m_bufferData.noiseScale = float2(screenSizeX / float(4), screenSizeY / float(4));
+
+		m_cbuffer.set(m_bufferData);
+		m_cbuffer.updateBuffer();
+	}
+}
 void SSAO::init()
 {
 	createConstantBuffer();
 	createRandomTexture();
+	EventListener::attach<DelegateResolutionEvent>();
 }
 
 void SSAO::createConstantBuffer()
@@ -112,6 +131,7 @@ void SSAO::updateBuffers()
 		ImGui::Checkbox("Enable", &m_enabled);
 	}
 	ImGui::End();
+	
 	if (changed)
 	{
 		m_cbuffer.set(m_bufferData);

@@ -1,11 +1,12 @@
 #pragma once
 #include "SimpleDirectX.h"
+#include "Events.h"
 class PipelineInstance;
 
-class SSAO
+class SSAO : public EventListener
 {
 private:
-	struct SSAOBuffer
+	struct SSAOBuffer 
 	{
 		float4 kernels[16];
 		float2 noiseScale;
@@ -24,6 +25,9 @@ private:
 	bool m_enabled = true;
 private:
 	void createKernels(float4 outKernels[]); // Creates the kernels/sampling points 
+	
+protected:
+	void onEvent(const Event* e) override;
 public:
 	void init();
 	void createConstantBuffer();
