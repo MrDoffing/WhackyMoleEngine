@@ -1245,9 +1245,20 @@ void Graphics::createResources()
 	m_debugDrawSRVs.init();
 }
 
-void Graphics::createBloomResources()
+void Graphics::createBloomResources(IDXGISwapChain* swapChain)
 {
-	
+	DXGI_SWAP_CHAIN_DESC scd;
+	swapChain->GetDesc(&scd);
+	for (size_t i = 0; i < 2; i++)
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width / 2, scd.BufferDesc.Height / 2), //Half size for memory saving
+			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_BloomSRV[i], tex2D);
+		CreateRenderTargetView(m_BloomRTV[i], tex2D);
+	}
 }
 
 std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
@@ -1423,7 +1434,7 @@ void Graphics::drawDeferredBloom()
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomExtract);
 	m_bpostProcess->SetBloomExtractParameter(bloomExtractParameter);
 
-	m_deviceContext->OMSetRenderTargets(1, m_BloomExtractRTV.GetAddressOf(), nullptr);
+	m_deviceContext->OMSetRenderTargets(1, m_BloomRTV[0].GetAddressOf(), nullptr);
 
 	m_bpostProcess->SetSourceTexture(nullptr /*Should be the current SRV*/);
 	m_bpostProcess->Process(m_deviceContext.Get());
@@ -1434,9 +1445,9 @@ void Graphics::drawDeferredBloom()
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomBlur);
 	m_bpostProcess->SetBloomBlurParameters(true, blurSize, bloomExtractParameter); //Set some variables here
 
-	m_deviceContext->OMSetRenderTargets(1, m_BloomBlurRTV.GetAddressOf(), nullptr);
+	m_deviceContext->OMSetRenderTargets(1, m_BloomRTV[1].GetAddressOf(), nullptr);
 
-	m_bpostProcess->SetSourceTexture(m_BloomExtractSRV.Get());
+	m_bpostProcess->SetSourceTexture(m_BloomSRV[0].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
 
 	//Blur the image again, potentially vertically this time
@@ -1445,9 +1456,9 @@ void Graphics::drawDeferredBloom()
 	ID3D11ShaderResourceView* nullsrv[] = { nullptr, nullptr };
 	m_deviceContext->PSSetShaderResources(0, 2, nullsrv);
 
-	m_deviceContext->OMSetRenderTargets(1, m_BloomExtractRTV.GetAddressOf(), nullptr);
+	m_deviceContext->OMSetRenderTargets(1, m_BloomRTV[0].GetAddressOf(), nullptr);
 
-	m_bpostProcess->SetSourceTexture(m_BloomBlurSRV.Get());
+	m_bpostProcess->SetSourceTexture(m_BloomSRV[1].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
 
 	//Apply to backbuffer
@@ -1462,7 +1473,7 @@ void Graphics::drawDeferredBloom()
 	m_deviceContext->OMSetRenderTargets(1, nullptr /*RenderTarget*/, nullptr);
 
 	m_dualpostProcess->SetSourceTexture(nullptr /*The current SRV*/);
-	m_dualpostProcess->SetSourceTexture2(m_BloomExtractSRV.Get());
+	m_dualpostProcess->SetSourceTexture2(m_BloomSRV[0].Get());
 	m_dualpostProcess->Process(m_deviceContext.Get());
 
 	//Todo:

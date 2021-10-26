@@ -92,11 +92,9 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_pasteSRV;
 	SSAO m_ssao;
 
-	//Bloom effect resources
-	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_BloomExtractRTV;
-	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_BloomExtractSRV;
-	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_BloomBlurRTV;
-	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_BloomBlurSRV;
+	//Bloom effect resources, move to own class? Feels overkill
+	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_BloomRTV[2];
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_BloomSRV[2];
 
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
@@ -124,7 +122,7 @@ private:
 	void create2DFactory();
 	void createTextFactory();
 	void createResources();
-	void createBloomResources();
+	void createBloomResources(IDXGISwapChain* swapChain);
 
 	std::wstring GetFontFilePath(std::wstring fontFile);
 	void fetchFont(std::wstring fontFile);
@@ -274,7 +272,7 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, float4x4 world
 	bob.Transform(bob, worldMatrix);
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, float3(1.f));
 
-	for (size_t i = 0; i < node->getBranches().size(); i++) 
+	for (size_t i = 0; i < node->getBranches().size(); i++)
 	{
 		BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 		debugDraw_cullingTree(childNode, worldMatrix);
@@ -305,9 +303,9 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, const DirectX:
 	bob.Extents = float3(bob.Extents) * 0.99f;
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, color);
 
-	if (ctype == DirectX::INTERSECTS) 
+	if (ctype == DirectX::INTERSECTS)
 	{
-		for (size_t i = 0; i < node->getBranches().size(); i++) 
+		for (size_t i = 0; i < node->getBranches().size(); i++)
 		{
 			BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 			debugDraw_cullingTree(childNode, bf, worldMatrix);
@@ -329,9 +327,9 @@ inline void Graphics::debugDraw_cullingTree(BaseNode<TYPE>* node, float3 rayPosi
 	bob.Extents = float3(bob.Extents) * 0.99f;
 	Graphics::getInstance()->debugDraw_boundingOrientedBox(bob, color);
 
-	if (intersection) 
+	if (intersection)
 	{
-		for (size_t i = 0; i < node->getBranches().size(); i++) 
+		for (size_t i = 0; i < node->getBranches().size(); i++)
 		{
 			BaseNode<TYPE>* childNode = node->getBranches()[i].get();
 			debugDraw_cullingTree(childNode, rayPosition, rayDirection, worldMatrix);
