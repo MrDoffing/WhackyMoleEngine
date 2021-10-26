@@ -178,6 +178,7 @@ void PlayerClient::update(double dt)
 	m_pickaxe.update(dt);
 	//scanForMinerals();
 	onPickaxeSwing();
+	
 
 	if (Client::getInstance()->getMyHealth() > 0)
 	{
@@ -187,12 +188,12 @@ void PlayerClient::update(double dt)
 
 	if (Client::getInstance()->getMyHealth() <= 0 && m_dead == false && m_respawned == false)
 	{
+		dropMinerals();
 		Scene* scene = SceneItem::getScene();
 		m_dead = true;
 		m_respawnCooldown = 5.0f;
-		dropMinerals();
 		setRespawnPoint(scene->m_mc.getStructurePoints().at(rand() % scene->m_mc.getStructurePoints().size()).pos);
-
+		
 	}
 
 	if (m_dead)
@@ -597,7 +598,9 @@ void PlayerClient::sweepForEnemyPlayers()
 void PlayerClient::dropMinerals()
 {
 	Scene* scene = SceneItem::getScene();
-	std::shared_ptr <MineralDrop> drop = std::make_shared<MineralDrop>(this->getPosition() + (this->getUp() * 0.5f), m_minerals);
+	float3 pos = this->getPosition();
+	std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(pos, m_minerals);
+
 	scene->addGameObject(drop);
 	m_minerals = 0;
 

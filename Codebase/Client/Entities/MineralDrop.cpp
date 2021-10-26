@@ -7,9 +7,8 @@ MineralDrop::MineralDrop(float3 pos, int minerals) : GameObject(Identifier::GetC
 {
 	m_minerals = minerals;
 	this->setPosition(pos);
-	attachBox(pos, float3(), float3(0.5, 0.5, 0.5), float3(0.5f, 0.5f, 0.5f));
+	attachBox(this->getPosition(), this->getRotation(), float3(0.5, 0.5, 0.5), float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
-
 }
 
 MineralDrop::~MineralDrop()
