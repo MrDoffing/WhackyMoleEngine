@@ -227,7 +227,7 @@ void AudioController::setPitch(SoundID id, float value)
 {
 	int index = findID(id);
 	if (index != -1)
-		m_playlist[index].instance->SetPitch(value);
+		m_playlist[index].instance->SetPitch(Clamp<float>(value, -1, 1));
 }
 
 void AudioController::setPan(SoundID id, float value)
