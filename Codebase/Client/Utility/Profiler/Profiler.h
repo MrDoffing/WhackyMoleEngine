@@ -145,7 +145,8 @@ private:
 		int m_maxSize;
 		int m_offset;
 		ImVector<ImVec2> m_data;
-		ScrollingBuffer(int max_size = 1000) {
+		ScrollingBuffer(int max_size = 1000)
+		{
 			m_maxSize = max_size;
 			m_offset = 0;
 			m_data.reserve(m_maxSize);

@@ -6,6 +6,23 @@
 #include "Controls.h"
 #include "Scene.h"
 
+PlayerClient::PlayerClient()
+{
+	m_onGround = false;
+	m_dead = false;
+	m_maxHealth = 100.0f;
+	m_respawnCooldown = 5.0f;
+	m_minerals = 0;
+	m_characterController = nullptr;
+
+	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	setId();
+}
+
+PlayerClient::~PlayerClient()
+{
+}
+
 void PlayerClient::_draw(const float4x4& matrix)
 {
 	if (!m_dead)
@@ -46,23 +63,6 @@ void PlayerClient::sendMineralsToHUD()
 	event.dispatch();
 }
 
-PlayerClient::PlayerClient()
-{
-	m_onGround = false;
-	m_dead = false;
-	m_maxHealth = 100.0f;
-	m_respawnCooldown = 5.0f;
-	m_minerals = 0;
-	m_characterController = nullptr;
-
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
-	setId();
-}
-
-PlayerClient::~PlayerClient()
-{
-}
-
 void PlayerClient::initialize()
 {
 	m_characterController = Physics::get()->createCharacterController(this, this);
@@ -91,7 +91,8 @@ void PlayerClient::update(double dt)
 		forward.Normalize();
 		float3 right = camera.getRight();
 
-		if (isOnGround()) {
+		if (isOnGround())
+		{
 			// horizontal movement
 			m_velocity += forward * horizontalMovement.z * m_movementSpeed +
 				right * horizontalMovement.x * m_movementSpeed;
@@ -109,10 +110,12 @@ void PlayerClient::update(double dt)
 			float3 desiredDirection = desiredVelocity;
 			desiredVelocity *= m_desiredSpeedInAir;
 
-			if (desiredVelocity.Length() > 0) {
+			if (desiredVelocity.Length() > 0)
+			{
 				float speedInDir = m_velocity.Dot(desiredDirection);
 				float3 flatVelocity = m_velocity - speedInDir * desiredDirection;
-				if (speedInDir < m_desiredSpeedInAir) {
+				if (speedInDir < m_desiredSpeedInAir)
+				{
 					float speedDiff = m_desiredSpeedInAir - speedInDir;
 					float newSpeed = speedInDir + speedDiff * (1 - (float)pow(m_inAirAcceleration, dt));
 					m_velocity = flatVelocity + newSpeed * desiredDirection;
@@ -120,7 +123,8 @@ void PlayerClient::update(double dt)
 			}
 
 			// jumping
-			if (m_jumpTimer > 0 && jump) {
+			if (m_jumpTimer > 0 && jump)
+			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
 			}
@@ -128,13 +132,15 @@ void PlayerClient::update(double dt)
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
-			if (hookGrabbed && jump) {
+			if (hookGrabbed && jump)
+			{
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
 				float currForceInJumpDir = m_velocity.Dot(jumpDirection);
 				// dash if current force isnt greater than dash force
-				if (currForceInJumpDir < m_dashForce) {
+				if (currForceInJumpDir < m_dashForce)
+				{
 					m_velocity -= jumpDirection * currForceInJumpDir; // remove current force in direction
 					m_velocity += jumpDirection * m_dashForce; // add force in direction (dash)
 				}
@@ -152,7 +158,8 @@ void PlayerClient::update(double dt)
 
 		camera.setPosition(getPosition());
 
-		if (isOnGround()) {
+		if (isOnGround())
+		{
 			m_velocity.x = 0;
 			m_velocity.z = 0;
 		}
@@ -170,40 +177,6 @@ void PlayerClient::update(double dt)
 	m_pickaxe.update(dt);
 	//scanForMinerals();
 	onPickaxeSwing();
-
-	//Debug for sweep
-	//if (Controls::controlPressed(Controls::DIG))
-	//{
-	//	Camera& camera = Graphics::getInstance()->getCamera(0);
-	//	 dir = camera.getForward();
-	//	debugPlay = true;
-	//	delta = 0;
-	//	float3 pos = this->getPosition();
-	//	float offset = m_pickaxe.getOffset();
-	//	float3 offsetPos = pos + (dir * offset);
-	//	debugPos = offsetPos;
-	//	
-	//}
-
-	//if (debugPlay == true)
-	//{
-	//	float range = m_pickaxe.getRange();
-	//	float radius = m_pickaxe.getRadius();
-	//	delta += dt;
-	//	if (delta > range)
-	//	{
-	//		debugPlay = false;
-	//	}
-	//	
-	//	debugPos += (dir * dt);
-	//	Graphics::getInstance()->debugDraw_model(
-	//		"Sphere.fbx",
-	//		debugPos,
-	//		float3(0.f, 0.f, 0.f),
-	//		float3(radius, radius, radius),
-	//		float3(0.f, 0.f, 0.f));
-	//}
-
 
 	if (Client::getInstance()->getMyHealth() > 0)
 	{
@@ -258,9 +231,6 @@ void PlayerClient::update(double dt)
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
-
-	//Update network
-	Client::getInstance()->setGrapple(m_grapplingHook.getActivated());
 }
 
 
@@ -431,7 +401,6 @@ physx::PxRaycastBuffer PlayerClient::hitscanRay()
 
 	physx::PxRaycastHit hitBuffer[50];
 	physx::PxRaycastBuffer raycastHit(hitBuffer, 50);
-	//physx::PxSphereGeometry sweepSphere(m_pickaxe.getRadius());
 	float3 pos = this->getPosition();
 	float3 dir = camera.getForward();
 	float offset = m_pickaxe.getOffset();
@@ -497,106 +466,18 @@ void PlayerClient::onPickaxeSwing()
 	{
 		Scene* scene = SceneItem::getScene();
 		startPickaxeAnimation(true);
-		destroyTerrain();
+		pickaxeDestroyTerrain();
 
 		m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
 
-		physx::PxRaycastBuffer raycastInfo = hitscanRay();
-		if (raycastInfo.hasAnyHits())// If anything was hit
-		{
+		//Do a raycast to identiy if minerals was hit
+		raycastForMineral();
 
-			for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
-			{
-				if (raycastInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
-				{
-					std::string stringId = raycastInfo.getTouch(i).actor->getName();
-
-					if (stringId.compare("mineral") == 0) //Hit a mineral, spawn a shard
-					{
-						//ErrorLogger::log(stringId + " was hit");
-						physx::PxRigidActor* actor = raycastInfo.getTouch(i).actor;
-						if (actor->getType() == physx::PxActorType::eRIGID_STATIC)
-						{
-							physx::PxRigidStatic* staticActor = (physx::PxRigidStatic*)actor;
-							if (staticActor->userData != nullptr)
-							{
-								Mineral* tempMineral = (Mineral*)staticActor->userData; //Fetch the pointer to the mineral from userdata.
-								if (!tempMineral->isMarkedForDeletion())
-								{
-									addMinerals(1);
-									//tempMineral->spawnShard();
-									tempMineral->takeDamage(10);
-									if (tempMineral->getHealth() <= 0)
-									{
-
-										tempMineral->markForDeletion();
-
-										////How many shards to spawn on mineral destruction
-										//for (int k = 0; k < 5; k++)
-										//{
-										//	tempMineral->spawnShard();
-										//}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-
-		//ErrorLogger::log("Start sweeping");
-		physx::PxSweepBuffer hitInfo = hitscanSphere();
-		if (hitInfo.hasAnyHits())// If anything was hit
-		{
-
-			for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
-			{
-				//if (hitInfo.getTouch(i).actor->getName()) //Get Name of actor for printing 
-				//{
-				//	std::string stringId = hitInfo.getTouch(i).actor->getName();
-				//	if(stringId.compare("EnemyPlayer") == 0)
-				//	{
-				auto* actor = hitInfo.getTouch(i).actor;
-				if (actor != nullptr)
-				{
-					void* data = actor->userData;
-					//std::string name = actor->getName();
-					if (data != nullptr) //Get Name of actor for printing 
-					{
-						GameObject* temp = (GameObject*)data;
-						if (temp != nullptr)
-						{
-							if (temp->getClassID() != -1)
-							{
-								if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
-								{
-									EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-									int id = tempEnemy->getServerId();
-									//ErrorLogger::log("Id: " + std::to_string(id));
-									Client::getInstance()->dealDamageToPlayer(id, 15);
-									tempEnemy->setHit(true);
-
-									/*for (int j = 0; j < scene->m_enemyDummies.size(); j++)
-									{
-										if (id == scene->m_enemyDummies.at(j).getServerId())
-										{
-											scene->m_enemyDummies.at(j).setHit(true);
-										}
-									}*/
-								}
-							}
-						}
-					}
-				}
-
-
-			}
-		}
-	}
+		//Do a sweep for enemy hit detection
+		sweepForEnemyPlayers();	}
 }
 
-void PlayerClient::destroyTerrain()
+void PlayerClient::pickaxeDestroyTerrain()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	ExplosionData pickaxeDestruction;
@@ -638,6 +519,63 @@ void PlayerClient::scanForMinerals()
 								temp->markForDeletion();
 							}
 						}
+					}
+				}
+			}
+		}
+	}
+}
+
+void PlayerClient::raycastForMineral()
+{
+	physx::PxRaycastBuffer raycastInfo = hitscanRay();
+	if (raycastInfo.hasAnyHits())// If anything was hit
+	{
+		for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
+		{
+			void* data = raycastInfo.getTouch(i).actor->userData;
+			if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
+			{
+				GameObject* temp = reinterpret_cast<GameObject*>(data);
+				if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
+				{
+					Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
+
+					if (!tempMineral->isMarkedForDeletion())
+					{
+						addMinerals(1);
+						tempMineral->takeDamage(10);
+						if (tempMineral->getHealth() <= 0)
+						{
+							tempMineral->markForDeletion();
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+void PlayerClient::sweepForEnemyPlayers()
+{
+	physx::PxSweepBuffer hitInfo = hitscanSphere();
+	if (hitInfo.hasAnyHits())// If anything was hit
+	{
+		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
+		{
+			auto* actor = hitInfo.getTouch(i).actor; //Maybe we can skip this check and only check if userdata is nullptr
+			if (actor != nullptr)
+			{
+				void* data = actor->userData;
+				if (data != nullptr) // If nullptr, actor is not a gameObjet
+				{
+					GameObject* temp = reinterpret_cast<GameObject*>(data);
+					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
+					{
+						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
+						int id = tempEnemy->getServerId();
+						Client::getInstance()->dealDamageToPlayer(id, 15);
+						tempEnemy->setHit(true);
 					}
 				}
 			}
