@@ -39,6 +39,10 @@ void SSAO::onEvent(const Event* e)
 		m_cbuffer.updateBuffer();
 	}
 }
+bool SSAO::isEnabled() const
+{
+	return m_enabled;
+}
 void SSAO::init()
 {
 	createConstantBuffer();

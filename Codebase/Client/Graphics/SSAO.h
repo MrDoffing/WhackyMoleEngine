@@ -35,6 +35,8 @@ public:
 	void bind(int slot);
 	void updateBuffers();
 	ID3D11ShaderResourceView* getTexture();
+
+	bool isEnabled() const;
 };
 
 //todo: imgui inställningar för nrKernels och radius

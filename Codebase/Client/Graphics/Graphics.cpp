@@ -1341,6 +1341,15 @@ void Graphics::drawDeferredStepTwo()
 
 void Graphics::drawDeferredSSAO()
 {
+	m_ssao.updateBuffers(); // update ssao settings with imgui
+
+	if (!m_ssao.isEnabled())
+	{
+		float white[] = { 1, 1, 1, 1 };
+		m_deviceContext.Get()->ClearRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get(), white);
+		return;
+	}
+
 	// Bind BackBuffer, DepthBuffer and viewport
 	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
 	m_deviceContext->RSSetViewports(1, &m_viewport);
@@ -1373,7 +1382,6 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
-	m_ssao.updateBuffers(); // upate ssao settings with imgui
 	m_ssao.bind(3);
 
 	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
