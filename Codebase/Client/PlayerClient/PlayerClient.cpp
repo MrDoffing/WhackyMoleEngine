@@ -59,7 +59,8 @@ void PlayerClient::sendHealthToHUD()
 void PlayerClient::sendMineralsToHUD()
 {
 	DelegatePlayerInventoryEvent event;
-	event.mineralAmount = m_minerals;
+	event.mineralInventory = Client::getInstance()->getMyScoreInventory();
+	event.mineralBank = Client::getInstance()->getMyScoreBank();
 	event.dispatch();
 }
 
@@ -91,7 +92,8 @@ void PlayerClient::update(double dt)
 		forward.Normalize();
 		float3 right = camera.getRight();
 
-		if (isOnGround()) {
+		if (isOnGround())
+		{
 			// horizontal movement
 			m_velocity += forward * horizontalMovement.z * m_movementSpeed +
 				right * horizontalMovement.x * m_movementSpeed;
@@ -109,10 +111,12 @@ void PlayerClient::update(double dt)
 			float3 desiredDirection = desiredVelocity;
 			desiredVelocity *= m_desiredSpeedInAir;
 
-			if (desiredVelocity.Length() > 0) {
+			if (desiredVelocity.Length() > 0)
+			{
 				float speedInDir = m_velocity.Dot(desiredDirection);
 				float3 flatVelocity = m_velocity - speedInDir * desiredDirection;
-				if (speedInDir < m_desiredSpeedInAir) {
+				if (speedInDir < m_desiredSpeedInAir)
+				{
 					float speedDiff = m_desiredSpeedInAir - speedInDir;
 					float newSpeed = speedInDir + speedDiff * (1 - (float)pow(m_inAirAcceleration, dt));
 					m_velocity = flatVelocity + newSpeed * desiredDirection;
@@ -120,7 +124,8 @@ void PlayerClient::update(double dt)
 			}
 
 			// jumping
-			if (m_jumpTimer > 0 && jump) {
+			if (m_jumpTimer > 0 && jump)
+			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
 			}
@@ -128,13 +133,15 @@ void PlayerClient::update(double dt)
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
-			if (hookGrabbed && jump) {
+			if (hookGrabbed && jump)
+			{
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
 				float currForceInJumpDir = m_velocity.Dot(jumpDirection);
 				// dash if current force isnt greater than dash force
-				if (currForceInJumpDir < m_dashForce) {
+				if (currForceInJumpDir < m_dashForce)
+				{
 					m_velocity -= jumpDirection * currForceInJumpDir; // remove current force in direction
 					m_velocity += jumpDirection * m_dashForce; // add force in direction (dash)
 				}
@@ -152,7 +159,8 @@ void PlayerClient::update(double dt)
 
 		camera.setPosition(getPosition());
 
-		if (isOnGround()) {
+		if (isOnGround())
+		{
 			m_velocity.x = 0;
 			m_velocity.z = 0;
 		}
@@ -211,6 +219,7 @@ void PlayerClient::update(double dt)
 
 
 	sendHealthToHUD();
+	sendMineralsToHUD();
 
 	// Grappling Hook
 	m_grapplingHook.setPosition(getPosition());
@@ -224,9 +233,6 @@ void PlayerClient::update(double dt)
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
-
-	//Update network
-	Client::getInstance()->setGrapple(m_grapplingHook.getActivated());
 }
 
 
@@ -293,7 +299,7 @@ void PlayerClient::respawn()
 
 void PlayerClient::takeDamage(float damage)
 {
-	std::cout << "takeDamage" << std::endl;
+	//std::cout << "takeDamage" << std::endl;
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
 	//m_currentHealth = m_currentHealth - damage;
 	m_takeDamageSound = AudioController::getInstance()->play("squeak");
@@ -314,7 +320,8 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	m_minerals = m_minerals + nrOfMinerals;
+	//m_minerals = m_minerals + nrOfMinerals;
+	Client::getInstance()->addScore(1);
 	sendMineralsToHUD();
 }
 
@@ -529,21 +536,25 @@ void PlayerClient::raycastForMineral()
 	{
 		for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
 		{
-			void* data = raycastInfo.getTouch(i).actor->userData;
-			if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
+			physx::PxActor* actor = raycastInfo.getTouch(i).actor;
+			if (actor != nullptr)
 			{
-				GameObject* temp = reinterpret_cast<GameObject*>(data);
-				if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
+				void* data = actor->userData;
+				if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
 				{
-					Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
-
-					if (!tempMineral->isMarkedForDeletion())
+					GameObject* temp = reinterpret_cast<GameObject*>(data);
+					if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
 					{
-						addMinerals(1);
-						tempMineral->takeDamage(10);
-						if (tempMineral->getHealth() <= 0)
+						Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
+
+						if (!tempMineral->isMarkedForDeletion())
 						{
-							tempMineral->markForDeletion();
+							addMinerals(1);
+							tempMineral->takeDamage(10);
+							if (tempMineral->getHealth() <= 0)
+							{
+								tempMineral->markForDeletion();
+							}
 						}
 					}
 				}

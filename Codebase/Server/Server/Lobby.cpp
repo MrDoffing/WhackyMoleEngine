@@ -73,9 +73,12 @@ void Lobby::handlePackages()
 		}
 
 		m_game->distributeDamage(csm.playerDamage);
-		getPlayer(csm.clientId)->addScore(csm.scoreChange);
+		getPlayer(csm.clientId)->addScoreToInventory(csm.scoreChange);
+		if (csm.despositToBank)
+			getPlayer(csm.clientId)->addScoreToBank();
 		getPlayer(csm.clientId)->setDig(csm.dig);
-		getPlayer(csm.clientId)->setGrapple(csm.grapple);
+		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
+		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
 
 		//Check for commands in chat window
@@ -247,14 +250,15 @@ void Lobby::sendSnapShot()
 			pd.playerId = m_lobbyPlayers->at(i)->getId();
 			pd.positions = m_lobbyPlayers->at(i)->getPos();
 			pd.health = m_lobbyPlayers->at(i)->getHealth();
-			pd.score = m_lobbyPlayers->at(i)->getScore();
+			pd.scoreInventory = m_lobbyPlayers->at(i)->getScoreInInventory();
+			pd.scoreBank = m_lobbyPlayers->at(i)->getScoreInBank();
 			pd.directions = m_lobbyPlayers->at(i)->getDir();
 			pd.rotation = m_lobbyPlayers->at(i)->getRot();
 			pd.playerName = m_lobbyPlayers->at(i)->getName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.dig = m_lobbyPlayers->at(i)->getDig();
-			pd.grapple = m_lobbyPlayers->at(i)->getGrapple();
+			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
 			playerData.push_back(pd);
 		}
 

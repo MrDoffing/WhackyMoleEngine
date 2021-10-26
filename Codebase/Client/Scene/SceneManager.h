@@ -29,6 +29,7 @@ private:
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
 	float3 calcDynamitePos();
 public:
+	Scene& getScene();
 
 	void update(double dt);
 	void draw();

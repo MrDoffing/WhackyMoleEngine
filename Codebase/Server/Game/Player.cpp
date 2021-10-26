@@ -48,14 +48,25 @@ void Player::takeDamage(float dmg)
 	}
 }
 
-void Player::addScore(int score)
+void Player::addScoreToInventory(int score)
 {
-	m_score += score;
+	m_scoreInventory += score;
+
+	if (m_scoreInventory < 0)
+	{
+		m_scoreInventory = 0;
+	}
+}
+
+void Player::addScoreToBank()
+{
+	m_scoreBank += m_scoreInventory;
+	m_scoreInventory = 0;
 }
 
 void Player::clear()
 {
-	m_score = 0;
+	m_scoreInventory = 0;
 	m_health = 100;
 }
 
@@ -168,9 +179,17 @@ void Player::setDig(bool state)
 	m_digging = state;
 }
 
-void Player::setGrapple(bool state)
+void Player::startGrapple(bool state, float3 pos, float3 dir)
 {
-	m_grappling = state;
+	m_grapplingData.startGrapple = state;
+	m_grapplingData.grapplePos = pos;
+	m_grapplingData.grappleDir = dir;
+	
+}
+
+void Player::stopGrapple(bool state)
+{
+	m_grapplingData.stopGrapple = state;
 }
 
 void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime)
@@ -198,9 +217,9 @@ bool Player::getDig() const
 	return m_digging;
 }
 
-bool Player::getGrapple() const
+GrappleData Player::getGrappleData() const
 {
-	return m_grappling;
+	return m_grapplingData;
 }
 
 float Player::getHealth() const
@@ -208,9 +227,19 @@ float Player::getHealth() const
 	return m_health;
 }
 
-int Player::getScore() const
+int Player::getScoreInInventory() const
 {
-	return m_score;
+	return m_scoreInventory;
+}
+
+int Player::getScoreInBank() const
+{
+	return m_scoreBank;
+}
+
+int Player::getScoreTotal() const
+{
+	return m_scoreInventory + m_scoreBank;
 }
 
 sf::IpAddress Player::getIp() const

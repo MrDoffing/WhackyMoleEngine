@@ -285,8 +285,10 @@ void Client::receiveUdpMessage()
 						else
 							tempString.append(", DEAD! ");
 						
-						tempString.append(", Score: ");
-						tempString.append(std::to_string(playerData.at(i).score));
+						tempString.append(", Score Inv: ");
+						tempString.append(std::to_string(playerData.at(i).scoreInventory));
+						tempString.append(", Score Bank: ");
+						tempString.append(std::to_string(playerData.at(i).scoreBank));
 						m_playersInfoString.push_back(tempString);
 					}
 
@@ -301,15 +303,18 @@ void Client::receiveUdpMessage()
 							{
 								if (playerData.at(i).playerId == m_enemies.at(j).id)
 								{
+									exists = true;
+
 									m_enemies.at(j).pos = playerData.at(i).positions;
 									m_enemies.at(j).health = playerData.at(i).health;
-									m_enemies.at(j).score = playerData.at(i).score;
+									m_enemies.at(j).scoreInventory = playerData.at(i).scoreInventory;
+									m_enemies.at(j).scoreBank = playerData.at(i).scoreBank;
 									m_enemies.at(j).dir = playerData.at(i).directions;
 									m_enemies.at(j).rot = playerData.at(i).rotation;
 									m_enemies.at(j).color = playerData.at(i).color;
 									m_enemies.at(j).digging = playerData.at(i).dig;
-									m_enemies.at(j).grappling = playerData.at(i).grapple;
-									exists = true;
+									m_enemies.at(j).gd = playerData.at(i).gd;
+					
 									break;
 								}
 							}
@@ -320,19 +325,21 @@ void Client::receiveUdpMessage()
 								e.id = playerData.at(i).playerId;
 								e.pos = playerData.at(i).positions;
 								e.health = playerData.at(i).health;
-								e.score = playerData.at(i).score;
+								e.scoreInventory = playerData.at(i).scoreInventory;
+								e.scoreBank = playerData.at(i).scoreBank;
 								e.rot = playerData.at(i).rotation;
 								e.dir = playerData.at(i).directions;
 								e.color = playerData.at(i).color;
 								e.digging = playerData.at(i).dig;
-								e.grappling = playerData.at(i).grapple;
+								e.gd = playerData.at(i).gd;
 								m_enemies.push_back(e);
 							}
 						}
 						else
 						{
 							m_playerHealth = playerData.at(i).health;
-							m_playerScore = playerData.at(i).score;
+							m_playerScoreInventory = playerData.at(i).scoreInventory;
+							m_playerScoreBank = playerData.at(i).scoreBank;
 						}
 					}
 
@@ -437,7 +444,6 @@ void Client::sendCommand(std::string s)
 	csm.chatMessage = cm;
 	csm.iLobby = m_lobbyId;
 	csm.clientId = m_clientId;
-	csm.scoreChange = 0;
 	sendClientToServer(csm);
 }
 
@@ -589,11 +595,15 @@ void Client::clearCSM()
 	m_csm.chatMessage.stringMsg = "";
 	m_csm.chatMessage.timeStamp = convertNowToString();
 	m_csm.bombThrown = false;
-	m_csm.scoreChange = 0;	
 	m_csm.playerDamage.clear();
 	m_csm.scoreChange = 0;
+	m_csm.despositToBank = false;
 	m_csm.dig = false;
-	m_csm.grapple = false;
+
+	m_csm.gd.stopGrapple = false;
+	m_csm.gd.startGrapple = false;
+	m_csm.gd.grapplePos = float3(0.0f);
+	m_csm.gd.grappleDir = float3(0.0f);
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -787,12 +797,14 @@ void Client::tick()
 
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
+				m_csm.despositToBank = m_depositToBank;
 				
 				ClientToServerMessage temp = m_csm;
 
 				clearCSM();
 				m_playerDamage.clear();
 				m_explosionsToSend.clear();
+				m_depositToBank = false;
 
 				sendClientInfoToServer();
 				sendClientToServer(temp);
@@ -862,9 +874,19 @@ void Client::addHealth(float health)
 	//m_playerHealth = health;
 }
 
-int Client::getMyScore() const
+void Client::depositMinerals()
 {
-	return m_playerScore;
+	m_depositToBank = true;
+}
+
+int Client::getMyScoreInventory() const
+{
+	return m_playerScoreInventory;
+}
+
+int Client::getMyScoreBank() const
+{
+	return m_playerScoreBank;
 }
 
 float3 Client::getMyColor() const
@@ -917,9 +939,16 @@ void Client::setDig(bool state)
 	m_csm.dig = state;
 }
 
-void Client::setGrapple(bool state)
+void Client::startGrapple(bool state, float3 pos, float3 dir)
 {
-	m_csm.grapple = state;
+	m_csm.gd.startGrapple = state;
+	m_csm.gd.grapplePos = pos;
+	m_csm.gd.grappleDir = dir;
+}
+
+void Client::stopGrapple(bool state)
+{
+	m_csm.gd.stopGrapple = state;
 }
 
 int Client::getId() const

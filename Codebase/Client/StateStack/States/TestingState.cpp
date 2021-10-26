@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "TestingState.h"
+#include "ParticleCreationState.h"
 #include "Graphics.h"
 #include "IOHandler.h"
 #include "Profiler.h"
@@ -34,6 +35,7 @@ void TestingState::init()
 	m_menuButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"UI", 10.0f));
 	m_playButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X4, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Play", 10.0f));
 	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X7, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Network", 10.0f));
+	m_psButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X10, 300.0f, GRID_Y::Y19, 50.0f), textFormat, L"Particle Creation", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
@@ -65,12 +67,9 @@ void TestingState::init()
 	m_mc.runAllMarchingCubes();
 	m_mc.move(float3(-10 - 3, 0, 6));
 
-	m_terrainLights.resize(10);
-	for (size_t i = 0; i < m_terrainLights.size(); i++)
-	{
-		m_terrainLights[i].setPosition(float3(RandomFloat(), RandomFloat(), RandomFloat()) * 10 + m_mc.getPosition());
-		m_terrainLights[i].setRadius(4.f);
-	}
+	m_terrainLights.resize(1);
+	m_terrainLights[0].setPosition(float3(0.5f) * 10 + m_mc.getPosition());
+	m_terrainLights[0].setRadius(3);
 }
 
 void TestingState::update(double dt)
@@ -220,11 +219,11 @@ void TestingState::update(double dt)
 	{
 		Camera& camera = Graphics::getInstance()->getActiveCamera();
 		float3 rayPoint = camera.getPosition(), rayDirection;
-		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE) 
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 		{
 			rayDirection = camera.getForward();
 		}
-		else 
+		else
 		{
 			DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 			DirectX::XMINT2 mousePos = IO::getMouseCoordinates();
@@ -235,7 +234,7 @@ void TestingState::update(double dt)
 		float distance = rayDistance;
 		float3 intersectionPoint, intersectionNormal;
 		Profiler::start("Model Ray Cast Test");
-		if (m_rayTestMesh.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) 
+		if (m_rayTestMesh.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal))
 		{
 			ray_pos = intersectionPoint;
 			ray_dir = intersectionNormal;
@@ -243,14 +242,14 @@ void TestingState::update(double dt)
 		Profiler::stop();
 		static MarchingCubeHandler::CubeRayCastInfo rayInfo;
 		Profiler::start("MC Raycast Test");
-		if (m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal)) 
+		if (m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal))
 		{
 			ray_pos = intersectionPoint;
 			ray_dir = intersectionNormal;
 		}
 		Profiler::stop();
 		rayInfo = m_mc.getRayCastInfo();
-		if (ImGui::Begin("Marching Cube Ray Cast Info")) 
+		if (ImGui::Begin("Marching Cube Ray Cast Info"))
 		{
 			ImGui::InputFloat("Ray Distance", &rayDistance);
 			ImGui::Text("Culled Cubes: %i/%i", rayInfo.culledCubes, rayInfo.totalCubes);
@@ -269,19 +268,21 @@ void TestingState::update(double dt)
 
 	if (m_networkButton->checkMouseClick())
 		push<NetworkState>();
+	if (m_psButton->checkMouseClick())
+		push<ParticleCreationState>();
 }
 
 void TestingState::draw()
 {
-	m_light.draw();
+	//m_light.draw();
 
 	m_rayTestMesh.draw();
 
 	m_mc.draw();
-	for (size_t i = 0; i < m_terrainLights.size(); i++) 
+	for (size_t i = 0; i < m_terrainLights.size(); i++)
 	{
 		m_terrainLights[i].draw();
-		Graphics::getInstance()->debugDraw_model("sphere.fbx", m_terrainLights[i].getPosition(), float3(), float3(0.1f), float3(1.f));
+		//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_terrainLights[i].getPosition(), float3(), float3(1.f) * m_terrainLights[i].getRadius(), m_terrainLights[i].getDiffuseColor());
 	}
 
 	Graphics::getInstance()->debugDraw_model("sphere.fbx", ray_pos, float3(), float3(0.1f), float3(1, 0, 0));
@@ -323,7 +324,7 @@ void TestingState::draw()
 	size_t octree_tests = m_octree.cullElements(bf, objs);
 	Profiler::stop();
 	Profiler::start("Draw culled objects");
-	for (size_t i = 0; i < objs.size(); i++) 
+	for (size_t i = 0; i < objs.size(); i++)
 		objs[i]->draw();
 	Profiler::stop();
 
@@ -362,6 +363,7 @@ void TestingState::drawUI()
 	m_menuButton->render();
 	m_playButton->render();
 	m_networkButton->render();
+	m_psButton->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }

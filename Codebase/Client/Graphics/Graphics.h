@@ -63,8 +63,18 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
 	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
 	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+
+	// Deferred Rendering shaders
+	ShaderSet m_shader_deferredAmbient;
+	ShaderSet m_shader_deferredLight;
+
+	// Light rendering
 	std::vector<std::shared_ptr<DrawableLight>> m_lights;
 	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
+	std::vector<std::vector<float4>> m_lightRectPasses;
+	const int m_lightRectWidth = 16;
+	const int m_lightRectHeight = 9;
+	bool m_drawLightHeatmap = false;
 
 	// Quick Model Rendering Data
 	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_debugDrawModelBatches;
@@ -74,10 +84,6 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Debug Draw SRV
 	DebugDrawSRVs m_debugDrawSRVs;
-
-	// Deferred Rendering
-	ShaderSet m_shader_deferredAmbient;
-	ShaderSet m_shader_deferredLight;
 
 	// Direct2D Resources
 	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
@@ -89,8 +95,10 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<float4> m_cbuffer_screenSize;
 	ConstantBuffer<float4> m_cbuffer_ambient;
 	ConstantBuffer<float4> m_cbuffer_screenCoords; // xy coord top left, zw coord bottom right
+	ConstantBuffer<float4> m_cbuffer_color;
 	VertexBuffer<float4> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
+	ShaderSet m_shader_pasteColor;
 	SSAO m_ssao;
 
 	//Bloom effect resources, move to own class? Feels overkill
@@ -140,6 +148,9 @@ private:
 	void freeImGui();
 
 	/* Helper functions for drawing */
+	void drawDeferredAmbient();
+	void drawDeferredLights();
+	void drawDeferredLightHeatmap();
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
 	void drawDeferredBloom();

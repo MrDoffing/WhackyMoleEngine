@@ -80,12 +80,14 @@ inline bool ResourceRepository<STRUCT>::update(double dt)
 	bool anyUpdates = false;
 
 	m_timer += dt;
-	if (m_timer > m_timeReset) {
+	if (m_timer > m_timeReset)
+	{
 		m_timer -= m_timeReset;
 		// check age and read if old
 		for (size_t i = 0; i < m_resources.size(); i++) 
 		{
-			if (m_resources[i]->readIfOld()) {
+			if (m_resources[i]->readIfOld())
+			{
 				ErrorLogger::log("Updated Resource: " + m_resources[i]->getPath());
 				anyUpdates = true;
 			}

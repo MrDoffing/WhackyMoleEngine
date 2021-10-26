@@ -14,7 +14,7 @@ void PlayState::onEvent(const Event* e)
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
-		m_mineralsAmount->changeText(std::to_wstring(v->mineralAmount));
+		m_mineralsAmount->changeText(std::to_wstring(v->mineralInventory) + L" (" + std::to_wstring(v->mineralBank) + L")");
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -47,9 +47,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<GrapplingCooldownEvent>();
 	EventListener::attach<GrapplingReachabilityEvent>();
 	EventListener::attach<PlayerDeadEvent>();
-
-	m_renderNearDeposit = false;
-	m_playerDead = false;
 }
 
 void PlayState::init()

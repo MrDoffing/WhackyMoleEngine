@@ -179,6 +179,7 @@ protected:
 	Node m_node;
 
 	std::vector<std::shared_ptr<ElementBB<Element>>> m_treeElements;
+	std::mutex m_threadLock; // cullElement methods are thread safe
 
 	/* Clears fetching memory */
 	void resetFetchState();
@@ -612,10 +613,12 @@ inline void CullingTree<Element, Node>::changeBoundingBox(const DirectX::Boundin
 template <typename Element, typename Node>
 inline size_t CullingTree<Element, Node>::cullElements(const DirectX::BoundingFrustum& frustum, std::vector<Element*>& list)
 {
+	m_threadLock.lock();
 	list.clear();
 	list.reserve(m_treeElements.size());
 	size_t count = m_node.cullElements(frustum, list);
 	resetFetchState();
+	m_threadLock.unlock();
 	return count;
 }
 
@@ -623,30 +626,36 @@ template <typename Element, typename Node>
 inline size_t CullingTree<Element, Node>::cullElements(
 	const FrustumPlanes& frustum, std::vector<Element*>& list)
 {
+	m_threadLock.lock();
 	list.clear();
 	list.reserve(m_treeElements.size());
 	size_t count = m_node.cullElements(frustum, list);
 	resetFetchState();
+	m_threadLock.unlock();
 	return count;
 }
 
 template <typename Element, typename Node>
 inline size_t CullingTree<Element, Node>::cullElements(const DirectX::BoundingBox& bb, std::vector<Element*>& list)
 {
+	m_threadLock.lock();
 	list.clear();
 	list.reserve(m_treeElements.size());
 	size_t count = m_node.cullElements(bb, list);
 	resetFetchState();
+	m_threadLock.unlock();
 	return count;
 }
 
 template <typename Element, typename Node>
 inline size_t CullingTree<Element, Node>::cullElements(const DirectX::BoundingOrientedBox& obb, std::vector<Element*>& list)
 {
+	m_threadLock.lock();
 	list.clear();
 	list.reserve(m_treeElements.size());
 	size_t count = m_node.cullElements(obb, list);
 	resetFetchState();
+	m_threadLock.unlock();
 	return count;
 }
 
@@ -655,10 +664,12 @@ inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 
 {
 	if (ray_direction.LengthSquared() == 0)
 		return 0;
+	m_threadLock.lock();
 	list.clear();
 	list.reserve(m_treeElements.size());
 	size_t count = m_node.cullElements(ray_point, ray_direction, list);
 	resetFetchState();
+	m_threadLock.unlock();
 	return count;
 }
 
@@ -667,10 +678,12 @@ inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 
 {
 	if (ray_direction.LengthSquared() == 0 || ray_distance == 0)
 		return 0; // Invalid ray
+	m_threadLock.lock();
 	list.clear();
 	list.reserve(m_treeElements.size());
 	size_t count = m_node.cullElements(ray_point, ray_direction, ray_distance, list);
 	resetFetchState();
+	m_threadLock.unlock();
 	return count;
 }
 

@@ -117,7 +117,8 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
-				m_scene.m_enemyDummies.at(j)->setGrapple(enemies->at(i).grappling);
+				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
+				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
 			}
@@ -204,6 +205,11 @@ void SceneManager::updateNetworkTerrainDamage()
 			break;
 		}
 	}
+}
+
+Scene& SceneManager::getScene()
+{
+	return m_scene;
 }
 
 void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
@@ -318,8 +324,10 @@ void SceneManager::draw()
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 
-	for (size_t i = 0; i < m_scene.m_lights.size(); i++)
+	for (size_t i = 0; i < m_scene.m_lights.size(); i++) {
 		m_scene.m_lights[i].draw();
+		//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_scene.m_lights[i].getPosition(), float3(), float3(1.f)*m_scene.m_lights[i].getRadius(), m_scene.m_lights[i].getDiffuseColor());
+	}
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 		m_scene.m_enemyDummies[i]->draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)

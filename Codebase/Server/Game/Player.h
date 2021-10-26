@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include "Transform.h"
+#include "NetworkUtility.h"
 
 /*
 Takes input from the client and move the character serverside.
@@ -21,7 +22,8 @@ private:
 	bool m_loaded = false; //Used to know if this player has loaded the map before game start
 	float m_maxHealth = 100.0f;
 	float m_health = 100.0f;
-	int m_score = 0;
+	int m_scoreInventory = 0;
+	int m_scoreBank = 0;
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_ping = 0.0;
@@ -37,7 +39,7 @@ private:
 	float3 m_rot;
 
 	bool m_digging = false;
-	bool m_grappling = false;
+	GrappleData m_grapplingData;
 
 	float3 m_color = float3(1, 0, 0);
 public:
@@ -51,7 +53,8 @@ public:
 	sf::Packet recieveMessage();
 
 	void takeDamage(float dmg);
-	void addScore(int score);
+	void addScoreToInventory(int score);
+	void addScoreToBank();
 
 	void clear();
 
@@ -66,7 +69,8 @@ public:
 	void setColor(std::string color);
 	void setPing(double ping);
 	void setDig(bool state);
-	void setGrapple(bool state);
+	void startGrapple(bool state, float3 pos, float3 dir);
+	void stopGrapple(bool state);
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
 	void setIpAndPort(sf::IpAddress ip, unsigned short port);
 
@@ -82,10 +86,12 @@ public:
 	float3 getColor() const;
 	double getPing() const;
 	bool getDig() const;
-	bool getGrapple() const;
+	GrappleData getGrappleData() const;
 
 	float getHealth() const;
-	int getScore() const;
+	int getScoreInInventory() const;
+	int getScoreInBank() const;
+	int getScoreTotal() const;
 
 	sf::IpAddress getIp() const;
 	unsigned short getPort() const;
