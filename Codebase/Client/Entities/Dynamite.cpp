@@ -23,6 +23,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 	m_curFlashTime = 0.0f;
 
 	m_modelName = "Bomb.fbx";
+	m_fuse.load("Bomb_fuse.fbx");
+	m_fuse.setPosition(m_fuseOffset);
 
 	m_color = float3(1);
 	m_currentColor = m_color;
@@ -43,6 +45,9 @@ void Dynamite::_draw(const float4x4& matrix)
 		this->getRotation(),
 		this->getScale(),
 		m_currentColor);
+
+	m_fuse.draw(getMatrix());
+	
 }
 
 void Dynamite::explode()
@@ -76,11 +81,11 @@ void Dynamite::explode()
 	}
 
 	// If player is within explosition raditus
-	float bombDistance = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
-	if (bombDistance <= m_blastRadius)
+	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
-		float damage = m_blastRadius - bombDistance;
+		float damage = m_blastRadius - bombDistanceToPlayer;
 		scene->m_player.takeDamage(damage * 50.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
@@ -90,8 +95,8 @@ void Dynamite::explode()
 	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
 	for (int m = 0; m < minerals->size(); m++)
 	{
-		 bombDistance = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
-		if (bombDistance <= m_blastRadius)
+		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
+		if (bombDistanceToMineral <= m_blastRadius)
 		{
 			giveMineralToPlayer();
 			minerals->at(m)->takeDamage(40);
@@ -102,7 +107,7 @@ void Dynamite::explode()
 		}
 	}
 	Profiler::stop();
-	
+
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
@@ -119,7 +124,7 @@ void Dynamite::explode()
 		}
 	}
 	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
-	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistance, 1.0f, 20.f);
+	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
@@ -162,6 +167,11 @@ void Dynamite::update(double dt)
 
 		if (m_detonationCountDown <= 0.0)
 			explode();
+
+		// fuse updating
+		float lerpFactor = 1.f - (float)m_detonationCountDown / (float)m_detonationTime;
+		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
+		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
 	}
 }
 

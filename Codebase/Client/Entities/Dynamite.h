@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "DrawableMesh.h"
 #include "AudioController.h"
 
 struct Explosion
@@ -29,6 +30,12 @@ private:
 
 	float m_blastRadius;
 	float m_blastForce;
+
+	// fuse
+	DrawableMesh m_fuse;
+	const float3 m_fuseOffset = float3(0, 0.135f, 0);
+	const float3 m_fuseOffset2 = float3(0, 0.028f, 0);
+	const float3 m_fuseRotOffset = float3(0, 0, 54.5f/180.f*float(M_PI));
 
 	//Audio stuff
 	SoundID m_explosionSoundID;

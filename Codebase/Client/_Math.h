@@ -44,7 +44,8 @@ static int Mod(int v, int mod)
 }
 
 // Taken from: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
-static float3 ToEulerAngles(float4 q) {
+static float3 ToEulerAngles(float4 q)
+{
 	float3 angles;
 
 	double qw = q.w, qx = q.x, qy = q.y, qz = q.z;
@@ -87,4 +88,18 @@ static float4 ToQuaternion(float3 euler) // yaw (Z), pitch (Y), roll (X)
 	q.z = (float)(cr * cp * sy - sr * sp * cy);
 
 	return q;
+}
+
+static float3 VectorToEulerAngles(float3 v)
+{
+	float3 dir = v;
+	dir.Normalize();
+
+	float2 mapY(dir.z, dir.x);
+	float2 mapX(float2(dir.x, dir.z).Length(), dir.y);
+	mapY.Normalize();
+	mapX.Normalize();
+	float rotY = (mapY.y >= 0) ? (acos(mapY.x)) : (-acos(mapY.x));
+	float rotX = -((mapX.y >= 0) ? (acos(mapX.x)) : (-acos(mapX.x)));
+	return float3(rotX, rotY, 0);
 }

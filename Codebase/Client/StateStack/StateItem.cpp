@@ -25,10 +25,12 @@ std::shared_ptr<RequestBase> StateItem::popRequest()
 		return std::shared_ptr<RequestBase>();
 }
 
-void StateItem::pop_one(bool restart) {
+void StateItem::pop_one(bool restart)
+{
 	m_requests.push_back(std::make_shared<Request<EmptyStateItem>>(RequestBase::Type::POP_ONE, restart));
 }
 
-std::string StateItem::getStateAsString() const {
+std::string StateItem::getStateAsString() const
+{
 	return m_name;
 }

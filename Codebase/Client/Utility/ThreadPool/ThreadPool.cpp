@@ -9,12 +9,14 @@ ThreadPool::ThreadPool()
 	if (nrOfThreads == 0)
 		exit(-1);
 	m_workerThreads.reserve((size_t)nrOfThreads);
-	for (size_t i = 0; i < nrOfThreads; i++) {
+	for (size_t i = 0; i < nrOfThreads; i++)
+	{
 		m_workerThreads.emplace_back(&ThreadPool::ThreadLoop, this);
 	}
 }
 
-ThreadPool::~ThreadPool() {
+ThreadPool::~ThreadPool()
+{
 	WaitForAll();
 	m_close = true;
 	m_workQueue.clear();
@@ -25,16 +27,19 @@ ThreadPool::~ThreadPool() {
 	}
 }
 
-ThreadPool::ThreadPool(const unsigned int nrOfWorkerThreads) {
+ThreadPool::ThreadPool(const unsigned int nrOfWorkerThreads)
+{
 	m_workerThreads.reserve((size_t)nrOfWorkerThreads);
-	for (size_t i = 0; i < nrOfWorkerThreads; i++) {
+	for (size_t i = 0; i < nrOfWorkerThreads; i++)
+	{
 		m_workerThreads.emplace_back(&ThreadPool::ThreadLoop, this);
 	}
 }
 
 int ThreadPool::nrOfWorkItems() const { return (int)m_workQueue.size(); }
 
-void ThreadPool::WaitForAll() {
+void ThreadPool::WaitForAll()
+{
 	while (!m_workQueue.empty() || m_nrOfWorkingThreads > 0)
 	{
 		Sleep(0); //Yield processing time
@@ -43,9 +48,11 @@ void ThreadPool::WaitForAll() {
 
 int ThreadPool::nrOfWorkerThreads() const { return (int)m_workerThreads.size(); }
 
-void ThreadPool::ThreadLoop() {
+void ThreadPool::ThreadLoop()
+{
 	std::packaged_task<void()> work;
-	while (true) {
+	while (true)
+	{
 		{
 			// Lock
 			std::unique_lock<std::mutex> lock(m_queueMutex);
@@ -55,7 +62,8 @@ void ThreadPool::ThreadLoop() {
 			m_nrOfWorkingThreads++;
 
 			// Exit?
-			if (m_close) {
+			if (m_close)
+			{
 				m_nrOfWorkingThreads--;
 				break;
 			}
@@ -66,7 +74,8 @@ void ThreadPool::ThreadLoop() {
 		}
 
 		// Do the work
-		if (work.valid()) {
+		if (work.valid())
+		{
 			work();
 		}
 		m_nrOfWorkingThreads--;

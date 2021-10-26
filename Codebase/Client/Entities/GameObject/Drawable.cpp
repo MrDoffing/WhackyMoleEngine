@@ -93,23 +93,3 @@ void DrawableObject::updateMatrixBuffer(const float4x4& matrix)
 	m_cbuffer_matrix.matInvTraWorld = matrix.Invert(); // double transposes negates each other
 	m_cbuffer_matrix.updateBuffer();
 }
-
-// void Drawable::push() {
-//
-//}
-//
-// void Drawable::pushDraw() { push(); }
-//
-//
-// void DrawableObject::draw() { _draw(m_drawMatrix); }
-//
-//
-// void DrawableObject::pushDraw(const float4x4& matrix) {
-//	m_drawMatrix = XMMatrixMultiply(getMatrix(), matrix);
-//	Drawable::push();
-//}
-//
-// void DrawableObject::pushDraw() {
-//	m_drawMatrix = getMatrix();
-//	Drawable::push();
-//}

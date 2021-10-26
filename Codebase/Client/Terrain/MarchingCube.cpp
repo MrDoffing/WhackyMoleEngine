@@ -282,15 +282,18 @@ bool MarchingCube::raycast(float3 rayPosition, float3 rayDirection, float& dista
 	for (size_t i = 0; i < triangles.size(); i++)
 	{
 		float triDistance = lrayDistance;
-		if (DirectX::TriangleTests::Intersects(lrayPos, lrayDir, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triDistance)) {
-			if (triDistance <= lrayDistance && (tmin == -1 || triDistance < tmin)) {
+		if (DirectX::TriangleTests::Intersects(lrayPos, lrayDir, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triDistance))
+		{
+			if (triDistance <= lrayDistance && (tmin == -1 || triDistance < tmin))
+			{
 				tmin = triDistance;
 				triIdx = i;
 			}
 		}
 	}
 	// calculate result
-	if (tmin != -1) {
+	if (tmin != -1)
+	{
 		//hit
 		float3 lPoint = lrayPos + lrayDir * tmin; // position
 		float3 lNormal = triangles[triIdx]->calcFlatNormal(); // normal

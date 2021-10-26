@@ -263,10 +263,8 @@ physx::PxShape* Physics::createSphere(float radius, float3 material)
 
 physx::PxShape* Physics::createCapsule(float radius, float halfHight, float3 material)
 {
-	physx::PxTransform relativePose(physx::PxQuat(physx::PxHalfPi, physx::PxVec3(0, 0, 1)));
 	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxCapsuleGeometry(radius, halfHight), *tempMat);
-	shape->setLocalPose(relativePose);
 	tempMat->release();
 
 	return shape;

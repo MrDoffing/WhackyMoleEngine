@@ -6,7 +6,7 @@
 
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
@@ -21,12 +21,12 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
-	m_grapplingHook.usePullForce(false);
+	m_grapplingHook.setEnemy();
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	attachCapsule(float3(), float3(), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
@@ -36,7 +36,7 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
-	m_grapplingHook.usePullForce(false);
+	m_grapplingHook.setEnemy();
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -60,9 +60,16 @@ void EnemyPlayer::setDig(bool state)
 	m_digging = state;
 }
 
-void EnemyPlayer::setGrapple(bool state)
+void EnemyPlayer::startGrapple(bool state, float3 pos, float3 dir)
 {
-	m_grappling = state;
+	m_grapplingData.startGrapple = state;
+	m_grapplingData.grapplePos = pos;
+	m_grapplingData.grappleDir = dir;
+}
+
+void EnemyPlayer::stopGrapple(bool state)
+{
+	m_grapplingData.stopGrapple = state;
 }
 
 void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
@@ -90,11 +97,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_grapplingHook.draw();
 }
 
-void EnemyPlayer::printActerPos()
-{
-	std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
-}
-
 void EnemyPlayer::initialize(Scene* sc)
 {
 	m_grapplingHook.link(sc);
@@ -102,8 +104,6 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
-
-	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 
 	if (m_hit)
 	{
@@ -129,10 +129,20 @@ void EnemyPlayer::update(double dt)
 	// Grappling Hook
 	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
 	m_grapplingHook.setRotation(getRotation());
-	if (m_grappling)
-	{
-		m_grapplingHook.activate();
 
+	if (m_grapplingData.startGrapple)
+	{
+		m_grappling = true;
+		m_grapplingHook.setStartData(m_grapplingData.grapplePos, m_grapplingData.grappleDir);
+	}
+	if (m_grapplingData.stopGrapple)
+	{
+		m_grappling = false;
+	}
+
+	if (m_grappling)
+	{	
+		m_grapplingHook.activate();
 	}
 	m_grapplingHook.update(dt);
 

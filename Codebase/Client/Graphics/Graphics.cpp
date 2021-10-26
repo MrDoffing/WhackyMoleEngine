@@ -796,6 +796,24 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ssao.hlsl", inputLayout_pasteSRV,
 		2);
+
+	// Particles
+	D3D11_INPUT_ELEMENT_DESC inputLayout_particles[] = {
+		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+		{"WORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, 0 , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"WORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"WORLD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"WORLD", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 }
+	};
+	m_shaderCollection[PipelineStateIdentifier::State_Particles].createShaders(
+		"VertexShader_Particles.hlsl", "", "PixelShader_Particles.hlsl", inputLayout_particles,
+		10);
 }
 
 void Graphics::updatePipelineStates()
@@ -928,6 +946,32 @@ void Graphics::updatePipelineStates()
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
 		// ...
+	}
+
+	// Particles State
+	id = PipelineStateIdentifier::State_Particles;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 }
 
@@ -1341,6 +1385,15 @@ void Graphics::drawDeferredStepTwo()
 
 void Graphics::drawDeferredSSAO()
 {
+	m_ssao.updateBuffers(); // update ssao settings with imgui
+
+	if (!m_ssao.isEnabled())
+	{
+		float white[] = { 1, 1, 1, 1 };
+		m_deviceContext.Get()->ClearRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get(), white);
+		return;
+	}
+
 	// Bind BackBuffer, DepthBuffer and viewport
 	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
 	m_deviceContext->RSSetViewports(1, &m_viewport);
@@ -1355,11 +1408,11 @@ void Graphics::drawDeferredSSAO()
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews - 1; i++)
-		srvs[i] = m_deferredSRVs[i].Get();
-	srvs[DeferredResource::NrOfDeferredViews - 1] = m_depthBufferSRV.Get();
-	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+	ID3D11ShaderResourceView* srvs[3] = { nullptr };
+	srvs[0] = m_deferredSRVs[Deferred_Normal].Get();
+	srvs[1] = m_deferredSRVs[Deferred_WorldPosition].Get();
+	srvs[2] = m_depthBufferSRV.Get();
+	m_deviceContext->PSSetShaderResources(0, 3, srvs);
 
 	// Bind other shader resource views
 	ID3D11ShaderResourceView* srvs_ssao[1] = { m_ssao.getTexture() };
@@ -1373,7 +1426,6 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
-	m_ssao.updateBuffers(); // upate ssao settings with imgui
 	m_ssao.bind(3);
 
 	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());

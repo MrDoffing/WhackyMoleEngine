@@ -21,7 +21,8 @@ void MenuState::update(double dt)
 		pop_one(false);
 	// Update UI state stack
 	m_UIstateStack.update(dt);
-	if (m_UIstateStack.isEmpty()) {
+	if (m_UIstateStack.isEmpty())
+	{
 		StateItem::pop_one(false);
 	}
 	if (Client::getInstance()->getInMatch())
