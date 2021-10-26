@@ -7,6 +7,9 @@ Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList)
 	m_active = false;
 	m_players = playerList;
 	m_timeLimit = 600.0f;
+
+	for (int i = 0; i < 8 * NR_OF_MINERALS_PER_PLAYER; i++)
+		m_minerals.push_back(30);
 }
 
 Game::~Game()
@@ -25,9 +28,9 @@ void Game::startGame()
 		m_players->at(i)->clear();
 	}
 
-	m_minerals.resize(m_players->size() * NR_OF_MINERALS_PER_PLAYER);
+	/*m_minerals.resize(m_players->size() * NR_OF_MINERALS_PER_PLAYER);
 	for (int i = 0; i < m_minerals.size(); i++)
-		m_minerals.at(i) = 30;
+		m_minerals.at(i) = 30;*/
 }
 
 void Game::update()
