@@ -124,6 +124,7 @@ private:
 	std::vector<ExplosionData> m_explosionsToSend;
 	std::vector<BombMovement> m_bombs;
 	std::vector<DamageEvent> m_playerDamage;
+	std::vector<MineralDamageEvent> m_mineralDamage;
 	std::vector<ReadySet> m_readySet;
 
 	//Set readySet to all open slots
@@ -155,6 +156,7 @@ public:
 	void setNetworkActive(bool b);
 
 	void dealDamageToPlayer(int id, float dmg);
+	void dealDamageToMineral(int id, int dmg);
 	void addScore(int score);
 
 	void clearCSM();

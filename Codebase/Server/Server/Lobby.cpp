@@ -80,6 +80,8 @@ void Lobby::handlePackages()
 		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
 		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
+		for (int i = 0; i < csm.mineralDamage.size(); i++)
+			m_game->damageMineral(csm.mineralDamage.at(i).mineralId, csm.mineralDamage.at(i).dmg);
 
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")

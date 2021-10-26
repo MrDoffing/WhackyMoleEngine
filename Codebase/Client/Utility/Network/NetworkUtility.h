@@ -89,6 +89,12 @@ struct DamageEvent
 	float dmg;
 };
 
+struct MineralDamageEvent
+{
+	int mineralId;
+	int dmg;
+};
+
 struct ClientToServerMessage
 {
 	//Header
@@ -103,6 +109,7 @@ struct ClientToServerMessage
 	BombMovement bm;
 
 	std::vector<DamageEvent> playerDamage;
+	std::vector<MineralDamageEvent> mineralDamage;
 	int scoreChange = 0;
 	bool despositToBank = false;
 
@@ -206,14 +213,17 @@ inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
 
 //Operator for playerDamage
 inline sf::Packet& operator <<(sf::Packet& packet, const DamageEvent& de)
-{
-	packet << de.playerId << de.dmg; return packet;
-}
+{ packet << de.playerId << de.dmg; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, DamageEvent& de)
-{
-	packet >> de.playerId >> de.dmg; return packet;
-}
+{ packet >> de.playerId >> de.dmg; return packet; }
 
+//Operator for mineralDamage
+inline sf::Packet& operator <<(sf::Packet& packet, const MineralDamageEvent& mde)
+{ packet << mde.mineralId << mde.dmg; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, MineralDamageEvent& mde)
+{ packet >> mde.mineralId >> mde.dmg; return packet; }
+
+//Operator for grappleData
 inline sf::Packet& operator <<(sf::Packet& packet, const GrappleData& gd)
 { return packet << gd.startGrapple << gd.stopGrapple << gd.grapplePos << gd.grappleDir; }
 
@@ -222,11 +232,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, GrappleData& gd)
 
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage << csm.scoreChange << csm.despositToBank << csm.dig << csm.gd; }
+{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage << csm.mineralDamage << csm.scoreChange << csm.despositToBank << csm.dig << csm.gd; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
 { 
 	int temp;
-	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd;
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >> csm.playerDamage >> temp >> csm.mineralDamage >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd;
 }
 
 //Operator for PlayerData

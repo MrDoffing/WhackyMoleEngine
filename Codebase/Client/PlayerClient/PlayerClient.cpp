@@ -216,8 +216,6 @@ void PlayerClient::update(double dt)
 		}
 	}
 
-
-
 	sendHealthToHUD();
 	sendMineralsToHUD();
 
@@ -234,8 +232,6 @@ void PlayerClient::update(double dt)
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
 }
-
-
 
 void PlayerClient::applyForce(float3 force)
 {
@@ -321,7 +317,7 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
 	//m_minerals = m_minerals + nrOfMinerals;
-	Client::getInstance()->addScore(1);
+	Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 

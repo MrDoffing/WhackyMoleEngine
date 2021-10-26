@@ -108,7 +108,6 @@ void Dynamite::explode()
 	}
 	Profiler::stop();
 
-
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
 	for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)

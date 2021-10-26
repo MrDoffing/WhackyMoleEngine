@@ -1,6 +1,8 @@
 #pragma once
 #include "GameObject.h"
 
+#define NR_OF_MINERALS_PER_PLAYER 80
+
 class Mineral : public GameObject
 {
 private:
@@ -16,6 +18,10 @@ private:
 	float m_shakeIntensity = 0;
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
+
+	//Network sync
+	int m_networkId = 0;
+
 public:
 	 Mineral();
 	~Mineral();
@@ -26,6 +32,7 @@ public:
 	void initActor();
 	void setModel(std::string modelName);
 	void setColor(float3 color);
+	void setNetworkId(int id);
 	void takeDamage(int damage);
 	int getHealth();
 	void spawnShard();

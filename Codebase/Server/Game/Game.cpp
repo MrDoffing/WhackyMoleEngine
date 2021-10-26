@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Game.h"
+#include "Mineral.h"
 
 Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList)
 {
@@ -23,6 +24,10 @@ void Game::startGame()
 	{
 		m_players->at(i)->clear();
 	}
+
+	m_minerals.resize(m_players->size() * NR_OF_MINERALS_PER_PLAYER);
+	for (int i = 0; i < m_minerals.size(); i++)
+		m_minerals.at(i) = 30;
 }
 
 void Game::update()
@@ -68,6 +73,12 @@ void Game::distributeDamage(std::vector<DamageEvent> events)
 			}
 		}
 	}
+}
+
+void Game::damageMineral(int id, int damage)
+{
+	m_minerals.at(id) -= damage;
+	std::cout << "Dealt " << damage << " to mineral " << id << "\n";
 }
 
 bool Game::isActive() const

@@ -235,16 +235,14 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (size_t i = 0; i < mineral->size(); i++)
 		mineral->at(i)->markForDeletion();
 
-	int nrOfMinerals = 500;
+	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
 		tempMinerals[i] = m_scene.createGameObject<Mineral>();
+		tempMinerals[i]->setNetworkId(i);
 	}
 	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
-
-	//m_scene.m_minerals.clear();
-	//MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
 }
 
 float3 SceneManager::calcDynamitePos()

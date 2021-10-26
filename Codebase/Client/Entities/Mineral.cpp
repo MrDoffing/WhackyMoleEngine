@@ -29,7 +29,7 @@ void Mineral::_draw(const float4x4& matrix)
 		this->getPosition() + m_shake,
 		this->getRotation(),
 		this->getScale(),
-		m_color);
+		m_color * float(m_health) / 30.0f);
 }
 
 DirectX::BoundingBox Mineral::getLocalBoundingBox() const
@@ -53,7 +53,7 @@ void Mineral::initActor()
 {
 	float3 position = getPosition();
 	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
-	position += (up* 0.10f);
+	position += (up * 0.10f);
 	physx::PxVec3 pos(position.x, position.y, position.z);
 
 	m_actor = Physics::get()->getPhysicsBase()->createRigidStatic(physx::PxTransform(pos));
@@ -64,7 +64,7 @@ void Mineral::initActor()
 	physx::PxQuat pxquat(quat.x, quat.y, quat.z, quat.w);*/
 	//physx::PxShape* capsuleCollisionShape = Physics::get()->createCapsule(0.07f, 0.014f, float3(0.5f, 0.5f, 0.5f));
 	//capsuleCollisionShape->setLocalPose(physx::PxTransform(physx::PxVec3(0.f, 0.f, 0.f), pxquat));
-	
+
 	m_actor->attachShape(*sphereCollisionShape);
 	m_actor->setName("mineral");
 	m_actor->userData = this;
@@ -83,10 +83,16 @@ void Mineral::setColor(float3 color)
 	m_color = color;
 }
 
+void Mineral::setNetworkId(int id)
+{
+	m_networkId = id;
+}
+
 void Mineral::takeDamage(int damage)
 {
 	m_health -= damage;
 	shake();
+	Client::getInstance()->dealDamageToMineral(m_networkId, damage);
 }
 
 int Mineral::getHealth()
@@ -98,7 +104,7 @@ void Mineral::spawnShard()
 {
 	Scene* scene = SceneItem::getScene();
 	std::shared_ptr<MineralShard> temp = scene->createGameObject<MineralShard>();
-	temp->setPosition(this->getPosition()+float3(0.f, 0.5f, 0.f));
+	temp->setPosition(this->getPosition() + float3(0.f, 0.5f, 0.f));
 	temp->setScale(float3(0.05f));
 	temp->initActor();
 }
