@@ -135,11 +135,7 @@ Scene::Scene()
 	m_ground->userData = nullptr;
 	physics->addActor(m_ground);
 
-	//Temp enemey
-	//EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
-	//temp.initActor(m_physics.getPhysics(), m_physics.getScene());
-	//m_enemyDummies.push_back(temp);
-
+	
 	int size = 130;
 	float scale = 20.f;
 
@@ -149,6 +145,12 @@ Scene::Scene()
 	m_player.initialize();
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
+
+	std::shared_ptr <MineralDrop> drop = std::make_shared<MineralDrop>(m_player.getPosition()+ (m_player.getUp() * 0.5f), 10);
+	//std::sharde_ptr<MineralDrop> drop(m_player.getPosition(), 10);
+	addGameObject(drop);
+
+	//createGameObject<MineralDrop>(m_player.getPosition(), 10);
 
 	m_lights.resize(100);
 	for (size_t i = 0; i < m_lights.size(); i++)

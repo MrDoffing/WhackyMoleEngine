@@ -1,0 +1,18 @@
+#pragma once
+#include "GameObject.h"
+
+class MineralDrop: public GameObject
+{
+private:
+	int m_minerals = 0; 
+	
+	virtual void _draw(const float4x4& matrix) override;
+public:
+	MineralDrop(float3 pos, int minerals);
+	~MineralDrop();
+	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	int getMinerals();
+	void setMinerals(int nr);
+	void addMinerals(int nr);
+};
