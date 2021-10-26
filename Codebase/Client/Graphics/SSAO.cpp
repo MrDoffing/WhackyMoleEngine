@@ -53,7 +53,7 @@ void SSAO::init()
 void SSAO::createConstantBuffer()
 {
 	m_bufferData.nrKernels = 16;
-	m_bufferData.radius = 0.2f;
+	m_bufferData.radius = 0.3f;
 	m_bufferData.radius2 = 3.f;
 	m_bufferData.intensityMul = 1.f;
 	m_bufferData.intensityPow = 1.f;
