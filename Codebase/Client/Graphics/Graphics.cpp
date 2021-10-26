@@ -1615,6 +1615,11 @@ void Graphics::drawPipelineStates()
 		drawDeferredStepTwo();
 		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]); //Remove me
 		Profiler::stop();
+		// Bloom
+		Profiler::start("Bloom");
+		drawDeferredBloom();
+		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
+		Profiler::stop();
 		// Bind and Call (Post Deferred)
 		Profiler::start("Draw Post");
 		drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
@@ -1625,11 +1630,6 @@ void Graphics::drawPipelineStates()
 		Profiler::stop();
 
 		/* --- POST PROCESSING --- */
-		// Bloom
-		Profiler::start("Bloom");
-		drawDeferredBloom();
-		Profiler::stop();
-		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
 	}
 }
 
