@@ -26,6 +26,7 @@ public:
 	void initActor();
 	void setModel(std::string modelName);
 	void setColor(float3 color);
+	float3 getColor() const;
 	void takeDamage(int damage);
 	int getHealth();
 	void spawnShard();

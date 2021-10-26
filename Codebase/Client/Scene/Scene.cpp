@@ -150,17 +150,17 @@ Scene::Scene()
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
-	m_lights.resize(500);
-	for (size_t i = 0; i < m_lights.size(); i++)
-	{
-		float maxBound = scale * 0.9f;
-		m_lights[i].setPosition(float3(RandomFloat(-1, maxBound), RandomFloat(-0.5f, maxBound), RandomFloat(-1, maxBound)));
-		m_lights[i].setRadius(RandomFloat(2, 4));
-		float3 color = float3(RandomFloat(), RandomFloat(), RandomFloat());
-		color.Normalize();
-		m_lights[i].setDiffuseColor(color);
-		m_lights[i].setSpecularColor(color * 0.5f);
-	}
+	//m_lights.resize(500);
+	//for (size_t i = 0; i < m_lights.size(); i++)
+	//{
+	//	float maxBound = scale * 0.9f;
+	//	m_lights[i].setPosition(float3(RandomFloat(-1, maxBound), RandomFloat(-0.5f, maxBound), RandomFloat(-1, maxBound)));
+	//	m_lights[i].setRadius(RandomFloat(2, 4));
+	//	float3 color = float3(RandomFloat(), RandomFloat(), RandomFloat());
+	//	color.Normalize();
+	//	m_lights[i].setDiffuseColor(color);
+	//	m_lights[i].setSpecularColor(color * 0.5f);
+	//}
 }
 
 Scene::~Scene()

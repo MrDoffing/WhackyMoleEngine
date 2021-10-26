@@ -83,6 +83,11 @@ void Mineral::setColor(float3 color)
 	m_color = color;
 }
 
+float3 Mineral::getColor() const
+{
+	return m_color;
+}
+
 void Mineral::takeDamage(int damage)
 {
 	m_health -= damage;

@@ -242,7 +242,16 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		tempMinerals[i] = m_scene.createGameObject<Mineral>();
 	}
 	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
-
+	
+	m_scene.m_lights.resize(tempMinerals.size());
+	for (size_t i = 0; i < tempMinerals.size(); i++)
+	{
+			m_scene.m_lights[i].setPosition(tempMinerals[i]->getPosition() + tempMinerals[i]->getForward()*0.28f);
+			m_scene.m_lights[i].setRadius(RandomFloat(2, 4));
+			float3 color = tempMinerals[i]->getColor();
+			m_scene.m_lights[i].setDiffuseColor(color);
+			m_scene.m_lights[i].setSpecularColor(color * 0.5f);	
+	}
 	//m_scene.m_minerals.clear();
 	//MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
 }
