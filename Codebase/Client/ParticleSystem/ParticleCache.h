@@ -18,16 +18,19 @@ struct ParticleDescription {
 
 	public:
 		virtual std::string getName() const { return "Point"; }
-		void read(std::ifstream& file) {
+		void read(std::ifstream& file) 
+		{
 			fileRead(file, m_offset);
 			_read(file);
 		}
-		void write(std::ofstream& file) {
+		void write(std::ofstream& file) 
+		{
 			fileWrite(file, m_offset);
 			_write(file);
 		}
 		float3 getSpawn() const { return _getSpawn() + m_offset; }
-		void imgui_properties() {
+		void imgui_properties() 
+		{
 			ImGui::InputFloat3("Offset", (float*)&m_offset);
 			_imgui_properties();
 		}
@@ -35,14 +38,16 @@ struct ParticleDescription {
 	class SphereShape : public SpawnShape {
 		float2 m_radiusRange = float2(0, 1);
 		std::string getName() const override { return "Sphere"; }
-		float3 _getSpawn() const {
+		float3 _getSpawn() const 
+		{
 			float radius = RandomFloat(m_radiusRange.x, m_radiusRange.y);
 			float3 spawn = float3(RandomFloat(-1.f, 1.f), RandomFloat(-1.f, 1.f), RandomFloat(-1.f, 1.f));
 			spawn.Normalize();
 			spawn *= radius;
 			return spawn;
 		}
-		void _imgui_properties() {
+		void _imgui_properties() 
+		{
 			ImGui::DragFloatRange2(
 				"Radius Range", &m_radiusRange.x, &m_radiusRange.y, 0.1f, 0, 10, "%.1f", "%.1f");
 		}
@@ -52,20 +57,24 @@ struct ParticleDescription {
 	class BoxShape : public SpawnShape {
 		float3 m_pointStart = float3(-1.f), m_pointEnd = float3(1.f);
 		std::string getName() const override { return "Box"; }
-		float3 _getSpawn() const {
+		float3 _getSpawn() const 
+		{
 			return float3(RandomFloat(m_pointStart.x, m_pointEnd.x),
 				RandomFloat(m_pointStart.y, m_pointEnd.y),
 				RandomFloat(m_pointStart.z, m_pointEnd.z));
 		}
-		void _imgui_properties() {
+		void _imgui_properties() 
+		{
 			ImGui::InputFloat3("Start Point", (float*)&m_pointStart);
 			ImGui::InputFloat3("End Point", (float*)&m_pointEnd);
 		}
-		void _read(std::ifstream& file) {
+		void _read(std::ifstream& file) 
+		{
 			fileRead(file, m_pointStart);
 			fileRead(file, m_pointEnd);
 		}
-		void _write(std::ofstream& file) {
+		void _write(std::ofstream& file) 
+		{
 			fileWrite(file, m_pointStart);
 			fileWrite(file, m_pointEnd);
 		}

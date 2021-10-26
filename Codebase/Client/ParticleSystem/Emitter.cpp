@@ -5,7 +5,8 @@
 
 void Emitter::onMovement(const ParticleProperties& particle, const Transformation& transform, double dt)
 {
-	if (m_cache != nullptr && m_emitType == Emit_Trail) {
+	if (m_cache != nullptr && m_emitType == Emit_Trail) 
+	{
 		if (m_firstIteration)
 			m_firstIteration = false; // next iteration will not be skipped
 		else
@@ -67,13 +68,13 @@ void Emitter::imgui_properties()
 		ImGui::Text("Cache: %s", m_cache->getIdentifier().c_str());
 	static std::string EmitTypeStr[EmitType::NrOfTypes] = { "Trail", "Death", "Collision" };
 	ImGui::SetNextItemWidth(100);
-	if (ImGui::BeginCombo("EmitType", EmitTypeStr[m_emitType].c_str())) {
+	if (ImGui::BeginCombo("EmitType", EmitTypeStr[m_emitType].c_str())) 
+	{
 		for (size_t i = 0; i < EmitType::NrOfTypes; i++)
 		{
 			bool selected = (m_emitType == i);
-			if (ImGui::Selectable(EmitTypeStr[i].c_str(), selected)) {
+			if (ImGui::Selectable(EmitTypeStr[i].c_str(), selected))
 				m_emitType = (EmitType)i;
-			}
 		}
 		ImGui::EndCombo();
 	}
@@ -83,13 +84,13 @@ void Emitter::imgui_properties()
 	case Emitter::Emit_Trail: {
 		ImGui::SetNextItemWidth(100);
 		static std::string TrailEmitTypeStr[TrailEmitType::NrOfTrailTypes] = { "Constant", "Distance" };
-		if (ImGui::BeginCombo("TrailType", TrailEmitTypeStr[m_trailType].c_str())) {
+		if (ImGui::BeginCombo("TrailType", TrailEmitTypeStr[m_trailType].c_str())) 
+		{
 			for (size_t i = 0; i < TrailEmitType::NrOfTrailTypes; i++)
 			{
 				bool selected = (m_trailType == i);
-				if (ImGui::Selectable(TrailEmitTypeStr[i].c_str(), selected)) {
+				if (ImGui::Selectable(TrailEmitTypeStr[i].c_str(), selected))
 					m_trailType = (TrailEmitType)i;
-				}
 			}
 			ImGui::EndCombo();
 		}
@@ -161,7 +162,8 @@ void Emitter::link(const std::vector<std::shared_ptr<ParticleCache>>& caches)
 {
 	for (size_t i = 0; i < caches.size(); i++)
 	{
-		if (caches[i]->getIdentifier() == m_tempCacheID) {
+		if (caches[i]->getIdentifier() == m_tempCacheID)
+		{
 			m_cache = caches[i].get();
 			break;
 		}

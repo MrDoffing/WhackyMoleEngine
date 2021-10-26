@@ -44,7 +44,8 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 	p->m_properties.startScale = p->m_properties.scale;
 
 	// rotation
-	if (m_description.randomRotation) {
+	if (m_description.randomRotation) 
+	{
 		// random point in box
 		float3 rpoint = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
 		rpoint.Normalize(); // normalize to generate random normalized vector
@@ -104,22 +105,27 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 {
 	Scene* scene = SceneItem::getScene();
 
-	if (p->isAlive()) {
+	if (p->isAlive()) 
+	{
 		p->m_properties.timeleft = max(p->m_properties.timeleft - (float)dt, 0);
-		if (!p->isAlive()) {
+		if (!p->isAlive()) 
+		{
 			// died this update call
 			killParticle(*p);
 		}
-		else {
+		else 
+		{
 			// update particle
 			float lifetimeFactor = 1 - (p->m_properties.timeleft / p->m_properties.lifetime); // 0 = begin, 1 = end
-			if (m_description.mapSizeToLifetime) {
+			if (m_description.mapSizeToLifetime) 
+			{
 				float middle = m_description.mapSize_middleFactor;
 				float factor = (lifetimeFactor < middle ? lifetimeFactor / middle
 					: (1 - lifetimeFactor) / (1 - middle));
 				p->m_properties.scale = p->m_properties.startScale * factor;
 			}
-			if (m_description.mapColorToLifetime && m_description.colors.size() > 0) {
+			if (m_description.mapColorToLifetime && m_description.colors.size() > 0) 
+			{
 				float colCount = (float)m_description.colors.size() - 1;
 				float f = lifetimeFactor * colCount;
 				size_t colIdx = (int)f;
@@ -128,7 +134,8 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			}
 
 			// Rotation
-			if (m_description.lookToVelocity) {
+			if (m_description.lookToVelocity) 
+			{
 				p->m_properties.rotation = VectorToEulerAngles(p->m_properties.velocity);
 			}
 
@@ -136,22 +143,26 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			p->m_properties.velocity += m_description.gravity * (float)dt;
 
 			// Orbit
-			if (m_description.useOrbiting) {
+			if (m_description.useOrbiting) 
+			{
 				float3 orbitDir = m_description.orbitOrigin - p->m_properties.position;
 				orbitDir.Normalize();
 				p->m_properties.velocity += orbitDir * m_description.orbitAcceleration * (float)dt;
 			}
 
 			// intersection
-			if (m_description.collideWithTerrain) {
+			if (m_description.collideWithTerrain) 
+			{
 				float3 rayPoint = p->m_properties.position, rayDir = p->m_properties.velocity;
 				rayDir.Normalize();
 				float rayLength = p->m_properties.velocity.Length() * (float)dt;
 				float3 intersectionPoint, intersectionNormal;
 				bool killP = false;
-				if (scene->m_mc.raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal)) {
+				if (scene->m_mc.raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal)) 
+				{
 					// intersection
-					if (m_description.destroyOnCollision) {
+					if (m_description.destroyOnCollision) 
+					{
 						killParticle(*p);
 						return;
 					}
@@ -171,26 +182,30 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			p->m_properties.velocity += (float3(0.f) - p->m_properties.velocity) * (1 - (float)pow(1 - m_description.slowdown, dt));
 
 			// orbit despawning
-			if (m_description.despawnOrbitDistance != 0) {
+			if (m_description.despawnOrbitDistance != 0) 
+			{
 				if ((m_description.orbitOrigin - p->m_properties.position).Length() < m_description.despawnOrbitDistance)
 					killParticle(*p);
 			}
 
 			// lights
-			if (m_description.useLights && p->m_light.get()) {
+			if (m_description.useLights && p->m_light.get()) 
+			{
 				p->m_light->m_data.m_diffuseColor = float4(p->m_properties.color);
 				p->m_light->m_data.m_position = p->m_properties.position;
 				p->m_light->m_data.m_radius = p->m_properties.scale * m_description.lightScale;
 			}
 
 			// update emitters
-			if (p->m_emitters.size() > 0) {
+			if (p->m_emitters.size() > 0) 
+			{
 				Transformation transform;
 				transform.setPosition(p->m_properties.position);
 				transform.setRotation(VectorToEulerAngles(p->m_properties.velocity));
 				transform.setScale(p->m_properties.scale);
 				// update emitters
-				for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++) {
+				for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++) 
+				{
 					p->m_emitters[iEmitter].onMovement(p->m_properties, transform, dt);
 				}
 			}
@@ -297,7 +312,8 @@ ParticleDescription& ParticleCache::getDescription()
 
 void ParticleCache::reloadMeshFromDescription()
 {
-	if (m_description.meshName != "") {
+	if (m_description.meshName != "") 
+	{
 		std::shared_ptr<MeshResource> resource = MeshRepository::getInstance()->get(m_description.meshName);
 		m_mesh = nullptr;
 		if (resource.get())
@@ -330,18 +346,21 @@ void ParticleCache::emit(const ParticleProperties& particle, const Transformatio
 	// find and refresh particles
 	for (size_t iParticle = 0; iParticle < m_particles.size() && count > 0; iParticle++)
 	{
-		if (!m_particles[iParticle].isAlive()) {
+		if (!m_particles[iParticle].isAlive()) 
+		{
 			refreshParticle(iParticle, particle, transform);
 			count--;
 		}
 	}
-	if (count > 0) { // couldn't emit all particles
+	if (count > 0) // couldn't emit all particles
+	{
 		// resize particle list
 		m_particles.resize(m_particles.size() + count);
 		// emit particles again
 		for (size_t iParticle = 0; iParticle < m_particles.size() && count > 0; iParticle++)
 		{
-			if (!m_particles[iParticle].isAlive()) {
+			if (!m_particles[iParticle].isAlive()) 
+			{
 				refreshParticle(iParticle, particle, transform);
 				count--;
 			}
@@ -357,7 +376,8 @@ void ParticleCache::update(double dt)
 
 void ParticleCache::draw()
 {
-	if (m_mesh.get()) {
+	if (m_mesh.get()) 
+	{
 		fillBuffer();
 
 		// Fill draw instance
@@ -368,7 +388,8 @@ void ParticleCache::draw()
 		// Push draw instance
 		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
 	}
-	if (m_description.useLights) {
+	if (m_description.useLights) 
+	{
 		for (size_t i = 0; i < m_particles.size(); i++)
 		{
 			if (m_particles[i].isAlive() && m_particles[i].m_light.get())
@@ -386,7 +407,8 @@ void ParticleCache::imgui_properties()
 	ImGui::Text("ParticleBuffer: %i/%i", m_vbuffer_particles.size(), m_vbuffer_particles.getBufferElementCapacity());
 	ImGui::Separator();
 	m_description.imgui_properties();
-	if (ImGui::Button("Reload")) {
+	if (ImGui::Button("Reload")) 
+	{
 		reloadMeshFromDescription();
 	}
 }
@@ -465,32 +487,36 @@ void ParticleDescription::imgui_properties()
 	ImGui::InputText("Mesh", &meshName);
 	// spawn stuff
 	ImGui::SetNextItemWidth(75);
-	if (ImGui::BeginCombo("##SpawnType", getShape()->getName().c_str())) {
+	if (ImGui::BeginCombo("##SpawnType", getShape()->getName().c_str())) 
+	{
 		for (size_t i = 0; i < 3; i++)
 		{
 			bool selected = (spawnType == i);
-			if (ImGui::Selectable(getShape((SpawnType)i)->getName().c_str(), &selected)) {
+			if (ImGui::Selectable(getShape((SpawnType)i)->getName().c_str(), &selected))
 				spawnType = (SpawnType)i;
-			}
 		}
 		ImGui::EndCombo();
 	}
 	ImGui::SameLine();
-	if (ImGui::TreeNode("Spawn Type")) {
+	if (ImGui::TreeNode("Spawn Type")) 
+	{
 		getShape()->imgui_properties();
 		ImGui::TreePop();
 	}
 	// color
-	if (ImGui::TreeNode("Coloring")) {
+	if (ImGui::TreeNode("Coloring")) 
+	{
 		ImGui::Checkbox("Map Colors to Lifetime", &mapColorToLifetime);
-		if (ImGui::TreeNode("Colors")) {
+		if (ImGui::TreeNode("Colors")) 
+		{
 			for (size_t i = 0; i < colors.size(); i++)
 			{
 				std::string colStr = "Color[" + std::to_string(i) + "]";
 				ImGui::ColorEdit3(colStr.c_str(), (float*)&colors[i]);
 				ImGui::SameLine();
 				std::string btnStr = "Del##" + std::to_string(i);
-				if (ImGui::Button(btnStr.c_str())) {
+				if (ImGui::Button(btnStr.c_str())) 
+				{
 					colors.erase(colors.begin() + i);
 					i--;
 				}
@@ -502,34 +528,40 @@ void ParticleDescription::imgui_properties()
 		ImGui::TreePop();
 	}
 	// Rotation
-	if (ImGui::TreeNode("Rotation")) {
+	if (ImGui::TreeNode("Rotation")) 
+	{
 		ImGui::Checkbox("Look To Velocity", &lookToVelocity);
 		ImGui::Checkbox("Random Rotation", &randomRotation);
 		ImGui::InputFloat3("Rotation", (float*)&fixedRotation);
 		ImGui::TreePop();
 	}
 	// Scale
-	if (ImGui::TreeNode("Scaling")) {
+	if (ImGui::TreeNode("Scaling")) 
+	{
 		ImGui::DragFloatRange2("Scale Range", &scaleRange.x, &scaleRange.y, 0.01f, 0, 10, "Min: %.2f", "Max: %.2f");
 		ImGui::Checkbox("##MapSizetoLifetime", &mapSizeToLifetime);
 		ImGui::SameLine();
-		if (ImGui::TreeNode("Map Scale to Lifetime")) {
+		if (ImGui::TreeNode("Map Scale to Lifetime")) 
+		{
 			ImGui::SliderFloat("Transition Edge", &mapSize_middleFactor, 0, 1);
 			ImGui::TreePop();
 		}
 		ImGui::TreePop();
 	}
 	// Lifetime
-	if (ImGui::TreeNode("Lifetime")) {
+	if (ImGui::TreeNode("Lifetime")) 
+	{
 		ImGui::DragFloatRange2("Lifetime Range", &lifetimeRange.x, &lifetimeRange.y, 0.1f, 0, 10, "Min: %.1f", "Max: %.1f");
 		ImGui::TreePop();
 	}
 	// velocity stuff
-	if (ImGui::TreeNode("Velocity")) {
+	if (ImGui::TreeNode("Velocity")) 
+	{
 		ImGui::Checkbox("Inherit Velocity", &inheritVelocity);
 		ImGui::InputFloat3("Direction", (float*)&velocityDirection);
 		float2 velAngle = velocityAngleRange * (180.f / DirectX::XM_PI);
-		if (ImGui::DragFloatRange2("Angle Range", &velAngle.x, &velAngle.y, 1, 0, 180, "Min: %.0f", "Max: %.0f")) {
+		if (ImGui::DragFloatRange2("Angle Range", &velAngle.x, &velAngle.y, 1, 0, 180, "Min: %.0f", "Max: %.0f")) 
+		{
 			velocityAngleRange = velAngle * (DirectX::XM_PI / 180.f);
 		}
 		ImGui::DragFloatRange2("Intensity Range", &velocityIntensityRange.x, &velocityIntensityRange.y, 0.1f, 0, 20, "Min: %.1f", "Max: %.1f");
@@ -540,7 +572,8 @@ void ParticleDescription::imgui_properties()
 	// collision
 	ImGui::Checkbox("##collidewithterrain", &collideWithTerrain);
 	ImGui::SameLine();
-	if (ImGui::TreeNode("Collision")) {
+	if (ImGui::TreeNode("Collision")) 
+	{
 		ImGui::Checkbox("Destroy On Collision", &destroyOnCollision);
 		ImGui::SliderFloat("Bounce", &collisionBounce, 0, 1);
 		ImGui::TreePop();
@@ -548,7 +581,8 @@ void ParticleDescription::imgui_properties()
 	//Orbiting
 	ImGui::Checkbox("##useOrbit", &useOrbiting);
 	ImGui::SameLine();
-	if (ImGui::TreeNode("Orbit")) {
+	if (ImGui::TreeNode("Orbit")) 
+	{
 		ImGui::InputFloat3("Origin", (float*)&orbitOrigin);
 		ImGui::SliderFloat("Acceleration", &orbitAcceleration, 0, 10);
 		ImGui::SliderFloat("Despawn Distance", &despawnOrbitDistance, 0, 3);
@@ -557,7 +591,8 @@ void ParticleDescription::imgui_properties()
 	// Lights
 	ImGui::Checkbox("##useLights", &useLights);
 	ImGui::SameLine();
-	if (ImGui::TreeNode("Light")) {
+	if (ImGui::TreeNode("Light")) 
+	{
 		ImGui::SliderFloat("Scale", &lightScale, 0, 10);
 		ImGui::TreePop();
 	}

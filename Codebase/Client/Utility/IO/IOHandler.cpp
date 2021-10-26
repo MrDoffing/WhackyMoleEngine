@@ -319,12 +319,14 @@ IO::IO()
 	m_mouseCoordinates = DirectX::XMINT2();
 }
 
-bool IO::imguiBlockMouse() {
+bool IO::imguiBlockMouse()
+{
 	if (!Graphics::getInstance()->IsImGuiInitilized())
 		return false;
 	return ImGui::GetIO().WantCaptureMouse;
 }
-bool IO::imguiBlockKeyboard() {
+bool IO::imguiBlockKeyboard()
+{
 	if (!Graphics::getInstance()->IsImGuiInitilized())
 		return false;
 	return ImGui::GetIO().WantCaptureKeyboard;

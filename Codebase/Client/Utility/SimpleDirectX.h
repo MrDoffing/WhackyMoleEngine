@@ -71,7 +71,8 @@ static bool CreateIndexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D1
 * Returns false if failed.
 */
 template <typename STRUCT>
-static bool CreateConstantBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D11_USAGE usage = D3D11_USAGE_DEFAULT, STRUCT* data = NULL) {
+static bool CreateConstantBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D11_USAGE usage = D3D11_USAGE_DEFAULT, STRUCT* data = NULL)
+{
 	buffer.Reset();
 	D3D11_BUFFER_DESC buffDesc;
 	memset(&buffDesc, 0, sizeof(buffDesc));

@@ -72,10 +72,7 @@ namespace SimpleFilesystem
 			do {
 				std::wstring ws(data.cFileName);
 				std::string str;
-				std::transform(ws.begin(), ws.end(), std::back_inserter(str), [](wchar_t c) {
-					return (char)c;
-					}
-				);
+				std::transform(ws.begin(), ws.end(), std::back_inserter(str), [](wchar_t c) { return (char)c; });
 
 				v.push_back(str);
 			} while (FindNextFile(hFind, &data) != 0);

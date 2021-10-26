@@ -6,7 +6,8 @@ StateItem* StateStack::CurrentState() const { return m_stack.back().get(); }
 void StateStack::notifyStackPush() const
 {
 	std::string msg = "State Stack(" + m_title + "): ";
-	for (size_t i = 0; i < m_stack.size(); i++) {
+	for (size_t i = 0; i < m_stack.size(); i++)
+	{
 		msg += m_stack[i]->getStateAsString();
 		if (i < m_stack.size() - 1)
 			msg += " -> ";
@@ -17,7 +18,8 @@ void StateStack::notifyStackPush() const
 void StateStack::notifyStackPop() const
 {
 	std::string msg = "State Stack: ";
-	for (size_t i = 0; i < m_stack.size(); i++) {
+	for (size_t i = 0; i < m_stack.size(); i++)
+	{
 		msg += m_stack[i]->getStateAsString();
 		if (i < m_stack.size() - 1)
 			msg += " -> ";
@@ -25,8 +27,10 @@ void StateStack::notifyStackPop() const
 	std::cout << msg << " (Popped)" << std::endl;
 }
 
-void StateStack::handleRequest() {
-	if (!isEmpty()) {
+void StateStack::handleRequest()
+{
+	if (!isEmpty())
+	{
 		StateItem* item = CurrentState();
 		std::deque<std::shared_ptr<RequestBase>> requests;
 		std::shared_ptr<RequestBase> request = item->popRequest();
@@ -68,9 +72,12 @@ void StateStack::handleRequest(const RequestBase* request)
 	}
 }
 
-void StateStack::update(double dt) {
-	if (!isEmpty()) {
-		if (m_pushedBeforeUpdate) {
+void StateStack::update(double dt)
+{
+	if (!isEmpty())
+	{
+		if (m_pushedBeforeUpdate)
+		{
 			dt = 0; // remove dt accumulation from loading
 			m_pushedBeforeUpdate = false;
 		}
@@ -79,12 +86,14 @@ void StateStack::update(double dt) {
 	handleRequest();
 }
 
-void StateStack::draw() {
+void StateStack::draw()
+{
 	if (!isEmpty())
 		CurrentState()->draw();
 }
 
-void StateStack::drawUI() {
+void StateStack::drawUI()
+{
 	if (!isEmpty())
 		CurrentState()->drawUI();
 }
@@ -100,7 +109,8 @@ void StateStack::push(const RequestBase* request)
 	// Create Item
 	std::shared_ptr<StateItem> item = request->createState();
 	// Handle Stack
-	if (item.get() != nullptr) {
+	if (item.get() != nullptr)
+	{
 		//pause
 		if (m_stack.size() > 0)
 			m_stack.back()->pause();
@@ -117,10 +127,12 @@ void StateStack::push(const RequestBase* request)
 	}
 }
 
-void StateStack::pop_multi(const RequestBase* request) {
+void StateStack::pop_multi(const RequestBase* request)
+{
 	while (m_stack.size() > 0 && !request->checkState(m_stack.back()))
 		m_stack.pop_back();
-	if (m_stack.size() > 0) {
+	if (m_stack.size() > 0)
+	{
 		m_stack.back()->play();
 		if (request->m_restart)
 			m_stack.back()->restart();
@@ -128,12 +140,15 @@ void StateStack::pop_multi(const RequestBase* request) {
 	notifyStackPop();
 }
 
-void StateStack::pop_one(const RequestBase* request) {
+void StateStack::pop_one(const RequestBase* request)
+{
 	if (m_stack.size() > 0)
 		m_stack.pop_back();
-	if (m_stack.size() > 0) {
+	if (m_stack.size() > 0)
+	{
 		m_stack.back()->play();
-		if (request->m_restart) {
+		if (request->m_restart)
+		{
 			m_stack.back()->restart();
 		}
 	}

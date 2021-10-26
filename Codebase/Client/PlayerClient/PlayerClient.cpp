@@ -91,7 +91,8 @@ void PlayerClient::update(double dt)
 		forward.Normalize();
 		float3 right = camera.getRight();
 
-		if (isOnGround()) {
+		if (isOnGround())
+		{
 			// horizontal movement
 			m_velocity += forward * horizontalMovement.z * m_movementSpeed +
 				right * horizontalMovement.x * m_movementSpeed;
@@ -109,10 +110,12 @@ void PlayerClient::update(double dt)
 			float3 desiredDirection = desiredVelocity;
 			desiredVelocity *= m_desiredSpeedInAir;
 
-			if (desiredVelocity.Length() > 0) {
+			if (desiredVelocity.Length() > 0)
+			{
 				float speedInDir = m_velocity.Dot(desiredDirection);
 				float3 flatVelocity = m_velocity - speedInDir * desiredDirection;
-				if (speedInDir < m_desiredSpeedInAir) {
+				if (speedInDir < m_desiredSpeedInAir)
+				{
 					float speedDiff = m_desiredSpeedInAir - speedInDir;
 					float newSpeed = speedInDir + speedDiff * (1 - (float)pow(m_inAirAcceleration, dt));
 					m_velocity = flatVelocity + newSpeed * desiredDirection;
@@ -120,7 +123,8 @@ void PlayerClient::update(double dt)
 			}
 
 			// jumping
-			if (m_jumpTimer > 0 && jump) {
+			if (m_jumpTimer > 0 && jump)
+			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
 			}
@@ -128,13 +132,15 @@ void PlayerClient::update(double dt)
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
-			if (hookGrabbed && jump) {
+			if (hookGrabbed && jump)
+			{
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
 				float currForceInJumpDir = m_velocity.Dot(jumpDirection);
 				// dash if current force isnt greater than dash force
-				if (currForceInJumpDir < m_dashForce) {
+				if (currForceInJumpDir < m_dashForce)
+				{
 					m_velocity -= jumpDirection * currForceInJumpDir; // remove current force in direction
 					m_velocity += jumpDirection * m_dashForce; // add force in direction (dash)
 				}
@@ -152,7 +158,8 @@ void PlayerClient::update(double dt)
 		
 		camera.setPosition(getPosition());
 
-		if (isOnGround()) {
+		if (isOnGround())
+		{
 			m_velocity.x = 0;
 			m_velocity.z = 0;
 		}

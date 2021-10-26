@@ -22,8 +22,10 @@ void ParticleCreationState::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 
-	if (ImGui::Begin("PS Desc")) {
-		if (ImGui::Button("Move To Player")) {
+	if (ImGui::Begin("PS Desc"))
+	{
+		if (ImGui::Button("Move To Player"))
+		{
 			m_ps->setPosition(m_sceneManager.getScene().m_player.getPosition());
 			m_ps->setRotation(m_sceneManager.getScene().m_player.getRotation());
 		}

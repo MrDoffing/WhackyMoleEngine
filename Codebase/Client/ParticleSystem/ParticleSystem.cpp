@@ -8,9 +8,8 @@ bool ParticleSystem::cacheNameExists(std::string name) const
 {
 	for (size_t i = 0; i < m_caches.size(); i++)
 	{
-		if (m_caches[i]->getIdentifier() == name) {
+		if (m_caches[i]->getIdentifier() == name)
 			return true;
-		}
 	}
 	return false;
 }
@@ -25,7 +24,8 @@ std::string ParticleSystem::makeCacheNameUnique(std::string name) const
 	while (formattedName == "")
 	{
 		std::string testName = name + "[" + std::to_string(tests++) + "]";
-		if (!cacheNameExists(testName)) {
+		if (!cacheNameExists(testName))
+		{
 			formattedName = testName;
 			break;
 		}
@@ -56,7 +56,8 @@ void ParticleSystem::deleteCache(size_t idx)
 	// delete source emitters referencing deleted cache
 	for (size_t i = 0; i < m_emitters.size(); i++)
 	{
-		if (m_emitters[i].getLink() == cachePtr) {
+		if (m_emitters[i].getLink() == cachePtr)
+		{
 			m_emitters.erase(m_emitters.begin() + i);
 			i--;
 		}
@@ -69,7 +70,8 @@ void ParticleSystem::deleteCache(size_t idx)
 		{
 			if (m_caches[iCache].get() == cachePtr)
 				continue; // skip itself
-			if (emitters[iEmitter].getLink() == cachePtr) {
+			if (emitters[iEmitter].getLink() == cachePtr)
+			{
 				// remove reference
 				m_caches[iCache]->removeEmitter(iEmitter);
 				iEmitter--;
@@ -96,7 +98,8 @@ void ParticleSystem::read(std::ifstream& file)
 	size_t cCount;
 	fileRead(file, cCount);
 	m_caches.reserve(cCount);
-	for (size_t i = 0; i < cCount; i++) {
+	for (size_t i = 0; i < cCount; i++)
+	{
 		std::shared_ptr<ParticleCache> cache = createCache();
 		cache->read(file);
 	}
@@ -175,11 +178,13 @@ void ParticleSystem::imgui_properties()
 	ImGui::SetNextItemWidth(150);
 	ImGui::InputText("Preset", &presetStr);
 	ImGui::SameLine();
-	if (ImGui::Button("Save")) {
+	if (ImGui::Button("Save"))
+	{
 		storePreset(presetStr);
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Load")) {
+	if (ImGui::Button("Load"))
+	{
 		loadPreset(presetStr);
 	}
 	ImGui::Separator();
@@ -192,33 +197,41 @@ void ParticleSystem::imgui_properties()
 		{
 			bool open = true;
 			std::string treeStr = "Emitter[" + std::to_string(i) + "]";
-			if (ImGui::CollapsingHeader(treeStr.c_str(), &open)) {
+			if (ImGui::CollapsingHeader(treeStr.c_str(), &open))
+			{
 				ImGui::Indent(15);
 				m_emitters[i].imgui_properties();
 				ImGui::Unindent(15);
 			}
-			if (!open) {
+			if (!open)
+			{
 				m_emitters.erase(m_emitters.begin() + i);
 				i--;
 			}
 		}
 		ImGui::Separator();
 		// PS Chaches
-		if (ImGui::Button("Create Cache", ImVec2(120, 20))) {
+		if (ImGui::Button("Create Cache", ImVec2(120, 20)))
+		{
 			createCache();
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Delete", ImVec2(60, 20))) {
-			if (m_selectedCache != -1) {
+		if (ImGui::Button("Delete", ImVec2(60, 20)))
+		{
+			if (m_selectedCache != -1)
+			{
 				deleteCache(m_selectedCache);
 			}
 		}
-		if (ImGui::Button("Create Emitter", ImVec2(120, 20))) {
-			if (m_selectedCache != -1) {
+		if (ImGui::Button("Create Emitter", ImVec2(120, 20)))
+		{
+			if (m_selectedCache != -1)
+			{
 				m_emitters.push_back(Emitter(m_caches[m_selectedCache].get()));
 			}
 		}
-		if (ImGui::BeginChild("Caches", ImVec2(0, 0), true)) {
+		if (ImGui::BeginChild("Caches", ImVec2(0, 0), true))
+		{
 			for (size_t iCache = 0; iCache < m_caches.size(); iCache++)
 			{
 				ParticleCache* cache = m_caches[iCache].get();
@@ -248,7 +261,8 @@ void ParticleSystem::imgui_properties()
 					}
 					ImGui::EndDragDropTarget();
 				}
-				if (nodeOpen) {
+				if (nodeOpen)
+				{
 					std::vector<Emitter>& emitters = cache->getEmitters();
 					for (size_t iEmitter = 0; iEmitter < cache->getEmitters().size(); iEmitter++)
 					{
@@ -256,11 +270,13 @@ void ParticleSystem::imgui_properties()
 						bool emitterOpen = ImGui::TreeNode(eStr.c_str());
 						ImGui::SameLine();
 						std::string smBtnStr = "Del##" + std::to_string(iEmitter);
-						if (ImGui::SmallButton(smBtnStr.c_str())) {
+						if (ImGui::SmallButton(smBtnStr.c_str()))
+						{
 							cache->removeEmitter(iEmitter);
 							iEmitter--;
 						}
-						if (emitterOpen) {
+						if (emitterOpen)
+						{
 							if (emitters.size() > 0)
 								emitters[iEmitter].imgui_properties();
 							ImGui::TreePop();
@@ -276,7 +292,8 @@ void ParticleSystem::imgui_properties()
 	ImGui::EndChild();
 	ImGui::SameLine();
 	ImGui::BeginGroup();
-	if (m_selectedCache != -1) {
+	if (m_selectedCache != -1)
+	{
 		m_caches[m_selectedCache]->imgui_properties();
 	}
 	ImGui::EndGroup();
