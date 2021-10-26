@@ -37,7 +37,6 @@ public:
 	void setDig(bool state);
 	void setGrapple(bool state);
 
-	void printActerPos();
 	void takeDamage(float newHealth, float distanceToPlayer);
 
 	void initialize(Scene* sc);
