@@ -73,7 +73,9 @@ void Lobby::handlePackages()
 		}
 
 		m_game->distributeDamage(csm.playerDamage);
-		getPlayer(csm.clientId)->addScore(csm.scoreChange);
+		getPlayer(csm.clientId)->addScoreToInventory(csm.scoreChange);
+		if (csm.despositToBank)
+			getPlayer(csm.clientId)->addScoreToBank();
 		getPlayer(csm.clientId)->setDig(csm.dig);
 		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
 		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
@@ -248,7 +250,8 @@ void Lobby::sendSnapShot()
 			pd.playerId = m_lobbyPlayers->at(i)->getId();
 			pd.positions = m_lobbyPlayers->at(i)->getPos();
 			pd.health = m_lobbyPlayers->at(i)->getHealth();
-			pd.score = m_lobbyPlayers->at(i)->getScore();
+			pd.scoreInventory = m_lobbyPlayers->at(i)->getScoreInInventory();
+			pd.scoreBank = m_lobbyPlayers->at(i)->getScoreInBank();
 			pd.directions = m_lobbyPlayers->at(i)->getDir();
 			pd.rotation = m_lobbyPlayers->at(i)->getRot();
 			pd.playerName = m_lobbyPlayers->at(i)->getName();

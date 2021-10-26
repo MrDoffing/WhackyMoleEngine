@@ -10,6 +10,12 @@ private:
 	physx::PxRigidStatic* m_actor = nullptr;
 
 	void _draw(const float4x4& matrix) override;
+
+	// Mineral shake variables
+	float m_shakeDuration = 0;
+	float m_shakeIntensity = 0;
+	float m_shakeFade = 0;
+	float3 m_shake = float3(0, 0, 0);
 public:
 	 Mineral();
 	~Mineral();
@@ -23,4 +29,6 @@ public:
 	void takeDamage(int damage);
 	int getHealth();
 	void spawnShard();
+
+	void shake();
 };
