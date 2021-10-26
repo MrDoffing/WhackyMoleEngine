@@ -26,7 +26,7 @@ void Mineral::_draw(const float4x4& matrix)
 {
 	Graphics::getInstance()->debugDraw_model(
 		m_modelName,
-		this->getPosition(),
+		this->getPosition() + m_shake,
 		this->getRotation(),
 		this->getScale(),
 		m_color);
@@ -39,6 +39,14 @@ DirectX::BoundingBox Mineral::getLocalBoundingBox() const
 
 void Mineral::update(double dt)
 {
+	if (m_shakeDuration > 0)
+	{
+		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+
+		m_shakeDuration -= (float)dt;
+		m_shakeFade = m_shakeDuration * 0.9f;
+	}
 }
 
 void Mineral::initActor()
@@ -78,6 +86,7 @@ void Mineral::setColor(float3 color)
 void Mineral::takeDamage(int damage)
 {
 	m_health -= damage;
+	shake();
 }
 
 int Mineral::getHealth()
@@ -92,5 +101,12 @@ void Mineral::spawnShard()
 	temp->setPosition(this->getPosition()+float3(0.f, 0.5f, 0.f));
 	temp->setScale(float3(0.05f));
 	temp->initActor();
+}
+
+void Mineral::shake()
+{
+	m_shakeIntensity = 0.15f;
+	m_shakeDuration = 0.2f;
+	m_shakeFade = 1;
 }
 

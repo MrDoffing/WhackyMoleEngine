@@ -25,7 +25,8 @@ public:
 	float3 directions;
 	float3 rotation;
 	float health = 0.0f;
-	int score = 0;
+	int scoreInventory = 0;
+	int scoreBank = 0;
 	double pingTime = 0.0;
 	float3 color;
 	bool dig = false;
@@ -102,7 +103,8 @@ struct ClientToServerMessage
 	BombMovement bm;
 
 	std::vector<DamageEvent> playerDamage;
-	int scoreChange;
+	int scoreChange = 0;
+	bool despositToBank = false;
 
 	bool dig = false;
 	GrappleData gd;
@@ -122,7 +124,8 @@ struct Enemy
 {
 	int id = 0;
 	float health;
-	int score;
+	int scoreInventory;
+	int scoreBank;
 	float3 pos;
 	float3 rot;
 	float3 dir;
@@ -219,18 +222,18 @@ inline sf::Packet& operator >>(sf::Packet& packet, GrappleData& gd)
 
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage << csm.scoreChange << csm.dig << csm.gd; }
+{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage << csm.scoreChange << csm.despositToBank << csm.dig << csm.gd; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
 { 
 	int temp;
-	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> csm.scoreChange >> csm.dig >> csm.gd;
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd;
 }
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd) 
-{ packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.score << pd.pingTime << pd.color << pd.dig << pd.gd; return packet; }
+{ packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.dig << pd.gd; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd) 
-{ packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.score >> pd.pingTime >> pd.color >> pd.dig >> pd.gd; return packet; }
+{ packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.dig >> pd.gd; return packet; }
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
