@@ -175,7 +175,6 @@ private:
 	/* Transform deferred stage enum to string */
 	std::string toString(DeferredResource dr);
 
-	void setBlendStateAdditive();
 private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
 	friend class D3DGame; // D3DGame class may use private functions

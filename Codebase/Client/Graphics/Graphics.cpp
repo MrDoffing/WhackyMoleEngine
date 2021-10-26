@@ -1871,12 +1871,6 @@ void Graphics::drawDeferredBloom()
 	m_dualpostProcess->SetSourceTexture2(m_bloomSRV[0].Get());
 
 	m_dualpostProcess->Process(m_deviceContext.Get(), m_setBlendStateFunction);
-
-	//Todo:
-	// [X]	Refactor everything to write a SRV instead
-	//		[] Remember to resize that SRV when window is resized
-	// [X] Initialise DualPostProcess and bloom srvs
-	// [X] Call the draw function
 }
 
 void Graphics::createDepthStencilStates()
@@ -1958,14 +1952,6 @@ std::string Graphics::toString(DeferredResource dr)
 		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO_blurred", "SSAO_blurred_minus_1"
 	};
 	return strs[(int)dr];
-}
-
-void Graphics::setBlendStateAdditive()
-{
-	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	//m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	//m_deviceContext->RSSetState(m_commonStates->CullNone());
 }
 
 Camera& Graphics::getCamera(size_t idx)
