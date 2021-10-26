@@ -17,9 +17,6 @@ bool GridPosition::checkIfLeftSideShouldScale() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT || 
 		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT || 
-		this->m_positionType == GRID_POSITION_TYPE::TOP ||
-		this->m_positionType == GRID_POSITION_TYPE::BOTTOM ||
-		this->m_positionType == GRID_POSITION_TYPE::CENTER ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		return true;
@@ -31,9 +28,6 @@ bool GridPosition::checkIfRightSideShouldScale() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT || 
 		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT || 
-		this->m_positionType == GRID_POSITION_TYPE::TOP ||
-		this->m_positionType == GRID_POSITION_TYPE::BOTTOM ||
-		this->m_positionType == GRID_POSITION_TYPE::CENTER ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		return true;
@@ -45,7 +39,6 @@ bool GridPosition::checkIfTopSideShouldScale() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM_RIGHT || 
 		this->m_positionType == GRID_POSITION_TYPE::BOTTOM_LEFT || 
-		this->m_positionType == GRID_POSITION_TYPE::CENTER ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		return true;
@@ -57,7 +50,6 @@ bool GridPosition::checkIfBottomSideShouldScale() const
 {
 	if (this->m_positionType == GRID_POSITION_TYPE::TOP_LEFT || 
 		this->m_positionType == GRID_POSITION_TYPE::TOP_RIGHT || 
-		this->m_positionType == GRID_POSITION_TYPE::CENTER ||
 		this->m_positionType == GRID_POSITION_TYPE::NONE)
 	{
 		return true;
@@ -152,44 +144,59 @@ void GridPosition::scaleWidget(float percentage)
 	AbsolutePosition newPosition = this->m_currentPosition;
 	float multiplier = percentage;
 
+	D2D1_POINT_2F center = D2D1::Point2F(
+		m_currentPosition.m_left - this->m_currentPosition.m_width * 0.5f,
+		m_currentPosition.m_top + this->m_currentPosition.m_height * 0.5f
+	);
+
 	if (this->m_willAdjust) 
 	{
 		//Depending on what type we might need to readjust the scale to make sure it does not scale twice as big as other widgets
 		if (this->checkIfPercentageChange())
 		{
-			multiplier = percentage;
+			multiplier = percentage * 0.5f;
 		}
 
 		// Once we have the multiplier we can scale the widget based on it position type
 		if (this->checkIfRightSideShouldScale())
 		{
-			newPosition.m_right = m_currentPosition.m_left + this->m_originalPosition.m_width * multiplier;
+			newPosition.m_right = this->m_currentPosition.m_left + this->m_originalPosition.m_width * multiplier;
 		}
 
 		if (this->checkIfBottomSideShouldScale())
 		{
-			newPosition.m_bottom = m_currentPosition.m_top + this->m_originalPosition.m_height * multiplier;
+			newPosition.m_bottom = this->m_currentPosition.m_top + this->m_originalPosition.m_height * multiplier;
 		}
 
 		if (this->checkIfLeftSideShouldScale())
 		{
-			newPosition.m_left = m_currentPosition.m_right - this->m_originalPosition.m_width * multiplier;
+			newPosition.m_left = this->m_currentPosition.m_right - this->m_originalPosition.m_width * multiplier;
 		}
 
 		if (this->checkIfTopSideShouldScale())
 		{
-			newPosition.m_top = m_currentPosition.m_bottom - this->m_originalPosition.m_height * multiplier;
+			newPosition.m_top = this->m_currentPosition.m_bottom - this->m_originalPosition.m_height * multiplier;
 		}
 
 		// Special case scaling as they need the original percentage for these
 		if (this->m_positionType == GRID_POSITION_TYPE::TOP)
 		{
+			newPosition.m_right = center.x + this->m_originalPosition.m_width * multiplier;
+			newPosition.m_left = center.x - this->m_originalPosition.m_width * multiplier;
 			newPosition.m_bottom = m_currentPosition.m_top + this->m_originalPosition.m_height * percentage;
 		}
-
-		if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM)
+		else if (this->m_positionType == GRID_POSITION_TYPE::BOTTOM)
 		{
+			newPosition.m_right = center.x + this->m_originalPosition.m_width * multiplier;
+			newPosition.m_left = center.x - this->m_originalPosition.m_width * multiplier;
 			newPosition.m_top = m_currentPosition.m_bottom - this->m_originalPosition.m_width * percentage;
+		}
+		else if (this->m_positionType == GRID_POSITION_TYPE::CENTER)
+		{
+			newPosition.m_right = center.x + this->m_originalPosition.m_width * multiplier;
+			newPosition.m_left = center.x - this->m_originalPosition.m_width * multiplier;
+			newPosition.m_top = center.y - this->m_originalPosition.m_height * multiplier;
+			newPosition.m_bottom = center.y + this->m_originalPosition.m_height * multiplier;
 		}
 
 		// Calculate the new size of it and set it as the current position
@@ -297,26 +304,26 @@ float GridSystem::calculateGridBlockSize() const
 
 D2D1_POINT_2F GridSystem::calculateOrigo() const
 {
-	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP_LEFT || this->m_gridSystemType == GRID_POSITION_TYPE::NONE)
-		return D2D1::Point2F(0.0f, 0.0f);
-	
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP_RIGHT)
 		return D2D1::Point2F(this->m_windowWidth, 0.0f);
 	
-	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_LEFT)
+	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_LEFT)
 		return D2D1::Point2F(0.0f, this->m_windowHeight);
 	
-	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
+	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
 		return D2D1::Point2F(this->m_windowWidth, this->m_windowHeight);
 	
-	if (this->m_gridSystemType == GRID_POSITION_TYPE::CENTER)
+	else if (this->m_gridSystemType == GRID_POSITION_TYPE::CENTER)
 		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), (this->m_windowHeight * 0.5f) - (this->m_gridSize * 0.5f));
 	
-	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP)
+	else if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP)
 		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), 0.0f);
 	
-	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM)
+	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM)
 		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), this->m_windowHeight);
+	
+	else
+		return D2D1::Point2F(0.0f, 0.0f);
 }
 
 SCREEN_CATEGORY GridSystem::calculateScreenCategory() const
