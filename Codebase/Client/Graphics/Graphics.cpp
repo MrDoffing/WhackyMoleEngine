@@ -177,7 +177,7 @@ void Graphics::drawDeferredAmbient()
 
 	// Bind Deferred Views
 	m_deviceContext->PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Albedo].GetAddressOf());
-	m_deviceContext->PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf());
+	m_deviceContext->PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf());
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
