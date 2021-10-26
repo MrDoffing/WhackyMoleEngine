@@ -177,8 +177,8 @@ void Graphics::updateResources(double dt)
 	m_shader_deferredLight.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
 
-	// update active camera buffer
-	m_cameras[m_activeCamera].updateBuffers();
+	// update active camera
+	m_cameras[m_activeCamera].update(dt);
 
 	// Recreate pipeline states if necessary
 	if (m_updatePipelineStates)
@@ -1294,10 +1294,10 @@ void Graphics::drawDeferredStepTwo()
 	m_shader_deferredAmbient.bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViewsToRender] = { nullptr };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViewsToRender; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
-	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViewsToRender, srvs);
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
@@ -1395,6 +1395,25 @@ void Graphics::drawDeferredSSAO()
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
+
+	// blur image	
+
+	// setup variables
+	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::GaussianBlur_5x5);
+	m_bpostProcess->SetGaussianParameter(1.f);
+
+	// blur three times to remove artifacts
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	m_bpostProcess->Process(m_deviceContext.Get());
 }
 
 void Graphics::drawDeferredBloom()
@@ -1529,7 +1548,7 @@ void Graphics::createTextFactory()
 std::string Graphics::toString(DeferredResource dr)
 {
 	static std::string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO"
+		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO_blurred", "SSAO_blurred_minus_1"
 	};
 	return strs[(int)dr];
 }
