@@ -531,41 +531,68 @@ void PlayerClient::scanForMinerals()
 
 void PlayerClient::raycastForMineral()
 {
-	physx::PxRaycastBuffer raycastInfo = hitscanRay();
-	if (raycastInfo.hasAnyHits())// If anything was hit
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	float3 pos = camera.getPosition();
+	float3 dir = camera.getForward();
+	float distance = 2;
+	float3 intersectionPos;
+	float3 intersectionNorm;
+
+	bool hit = raycast(pos, dir, distance, intersectionPos, intersectionNorm);
+	if (hit)
 	{
-		for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
+		Scene* scene = SceneItem::getScene();
+		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+		for (int m = 0; m < minerals->size(); m++)
 		{
-			if (raycastInfo.getTouch(i).flags & physx::PxHitFlag::ePOSITION)
+			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), intersectionPos);
+			if (bombDistanceToMineral <= 0.5)
 			{
-
-				physx::PxActor* actor = raycastInfo.getTouch(i).actor;
-				if (actor != nullptr)
+				addMinerals(1);
+				minerals->at(m)->takeDamage(10);
+				if (minerals->at(m)->getHealth() <= 0)
 				{
-					void* data = actor->userData;
-
-					if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
-					{
-						GameObject* temp = reinterpret_cast<GameObject*>(data);
-						if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
-						{
-							Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
-
-							if (!tempMineral->isMarkedForDeletion())
-							{
-								addMinerals(1);
-								tempMineral->takeDamage(10);
-								if (tempMineral->getHealth() <= 0)
-								{
-									tempMineral->markForDeletion();
-								}
-							}
-						}
-					}
+					minerals->at(m)->markForDeletion();
 				}
 			}
 		}
 	}
+
+	//physx::PxRaycastBuffer raycastInfo = hitscanRay();
+	//if (raycastInfo.hasAnyHits())// If anything was hit
+	//{
+	//	for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
+	//	{
+	//		if (raycastInfo.getTouch(i).flags & physx::PxHitFlag::ePOSITION)
+	//		{
+
+	//			physx::PxActor* actor = raycastInfo.getTouch(i).actor;
+	//			if (actor != nullptr)
+	//			{
+	//				void* data = actor->userData;
+
+	//				if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
+	//				{
+	//					GameObject* temp = reinterpret_cast<GameObject*>(data);
+	//					if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
+	//					{
+	//						Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
+
+	//						if (!tempMineral->isMarkedForDeletion())
+	//						{
+	//							addMinerals(1);
+	//							tempMineral->takeDamage(10);
+	//							if (tempMineral->getHealth() <= 0)
+	//							{
+	//								tempMineral->markForDeletion();
+	//							}
+	//						}
+	//					}
+	//				}
+	//			}
+	//		}
+	//	}
+	//}
 }
 
 void PlayerClient::sweepForEnemyPlayers()
