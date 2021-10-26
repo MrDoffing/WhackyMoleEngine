@@ -124,8 +124,11 @@ private:
 	std::vector<ExplosionData> m_explosionsToSend;
 	std::vector<BombMovement> m_bombs;
 	std::vector<DamageEvent> m_playerDamage;
-	std::vector<MineralDamageEvent> m_mineralDamage;
 	std::vector<ReadySet> m_readySet;
+	
+	std::vector<MineralDamageEvent> m_mineralDamage;
+	std::vector<MineralDamageEvent> m_receivedMineralDamage;
+	
 
 	//Set readySet to all open slots
 	void clearReadySet();
@@ -187,6 +190,7 @@ public:
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	std::vector<MineralDamageEvent>* getMineralEvents();
 	int getId() const;
 	std::string getName() const;
 	

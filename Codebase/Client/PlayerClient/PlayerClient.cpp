@@ -547,10 +547,6 @@ void PlayerClient::raycastForMineral()
 						{
 							addMinerals(1);
 							tempMineral->takeDamage(10);
-							if (tempMineral->getHealth() <= 0)
-							{
-								tempMineral->markForDeletion();
-							}
 						}
 					}
 				}

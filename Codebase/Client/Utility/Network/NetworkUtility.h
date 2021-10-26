@@ -50,6 +50,12 @@ struct ExplosionData
 	float radius = 0.1f;
 };
 
+struct MineralDamageEvent
+{
+	int mineralId;
+	int dmg;
+};
+
 struct ReadySet
 {
 	uint8_t playerId;
@@ -72,6 +78,7 @@ public:
 	float gameTimeLimit = 0.0f;
 	std::vector<BombMovement> bombData;
 	std::vector<ExplosionData> explosionData;
+	std::vector<MineralDamageEvent> mineralData;
 	bool gameOver = false;
 	bool loaded = false;
 	std::vector<ReadySet> readyData;
@@ -87,12 +94,6 @@ struct DamageEvent
 {
 	int playerId;
 	float dmg;
-};
-
-struct MineralDamageEvent
-{
-	int mineralId;
-	int dmg;
 };
 
 struct ClientToServerMessage
@@ -247,11 +248,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
-{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.bombData << ss.explosionData << ss.gameOver << ss.readyData << ss.loaded; return packet; }
+{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.bombData << ss.explosionData << ss.mineralData << ss.gameOver << ss.loaded << ss.readyData; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 {
 	int temp;
-	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.bombData >> temp >> ss.explosionData >> ss.gameOver >> temp >> ss.readyData >> ss.loaded; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.bombData >> temp >> ss.explosionData >> temp >> ss.mineralData >> ss.gameOver >> ss.loaded >> temp >> ss.readyData; return packet;
 }
 
 // ------------ Functions -----------------------

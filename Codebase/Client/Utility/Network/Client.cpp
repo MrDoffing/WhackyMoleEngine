@@ -103,6 +103,19 @@ void Client::handlePackages()
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
+
+		if (ss.mineralData.size() > 0)
+		{
+			for (int i = 0; i < ss.mineralData.size(); i++)
+			{
+				MineralDamageEvent mde;
+				mde.mineralId = ss.mineralData.at(i).mineralId;
+				mde.dmg = ss.mineralData.at(i).dmg;
+
+				m_receivedMineralDamage.push_back(mde);
+			}
+		}
+
 		if (ss.readyData.size() > 0)
 		{
 			m_readySet.clear();
@@ -875,6 +888,11 @@ std::vector<ExplosionData>* Client::getExplosionPositions()
 std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
+}
+
+std::vector<MineralDamageEvent>* Client::getMineralEvents()
+{
+	return &m_receivedMineralDamage;
 }
 
 float Client::getMyHealth() const

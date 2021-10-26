@@ -207,6 +207,26 @@ void SceneManager::updateNetworkTerrainDamage()
 	}
 }
 
+void SceneManager::updateNetworkMinerals()
+{
+	std::vector<MineralDamageEvent>* mineralEvents = Client::getInstance()->getMineralEvents();
+	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
+	
+		
+	for (int i = 0; i < minerals->size(); i++)
+	{
+		for (int j = 0; j < mineralEvents->size(); j++)
+		{
+			if (minerals->at(i)->getNetworkId() == mineralEvents->at(j).mineralId)
+			{
+				minerals->at(i)->takeDamage(mineralEvents->at(j).dmg);
+			}
+		}
+	}
+
+	mineralEvents->clear();
+}
+
 Scene& SceneManager::getScene()
 {
 	return m_scene;
@@ -291,6 +311,7 @@ void SceneManager::update(double dt)
 	updateEnemies(dt);
 	updateBombs(dt);
 	updateNetworkTerrainDamage();
+	updateNetworkMinerals();
 	Profiler::stop();
 
 	Profiler::start("Update physics");

@@ -32,7 +32,10 @@ public:
 	void initActor();
 	void setModel(std::string modelName);
 	void setColor(float3 color);
+	
 	void setNetworkId(int id);
+	int getNetworkId() const;
+	
 	void takeDamage(int damage);
 	int getHealth();
 	void spawnShard();

@@ -88,11 +88,19 @@ void Mineral::setNetworkId(int id)
 	m_networkId = id;
 }
 
+int Mineral::getNetworkId() const
+{
+	return m_networkId;
+}
+
 void Mineral::takeDamage(int damage)
 {
 	m_health -= damage;
 	shake();
 	Client::getInstance()->dealDamageToMineral(m_networkId, damage);
+
+	if (m_health <= 0)
+		this->markForDeletion();
 }
 
 int Mineral::getHealth()
