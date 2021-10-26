@@ -219,7 +219,7 @@ void SceneManager::updateNetworkMinerals()
 		{
 			if (minerals->at(i)->getNetworkId() == mineralEvents->at(j).mineralId)
 			{
-				minerals->at(i)->takeDamage(mineralEvents->at(j).dmg);
+				minerals->at(i)->takeDamage(mineralEvents->at(j).dmg, true);
 			}
 		}
 	}

@@ -36,7 +36,7 @@ public:
 	void setNetworkId(int id);
 	int getNetworkId() const;
 	
-	void takeDamage(int damage);
+	void takeDamage(int damage, bool networkDamage = false);
 	int getHealth();
 	void spawnShard();
 
