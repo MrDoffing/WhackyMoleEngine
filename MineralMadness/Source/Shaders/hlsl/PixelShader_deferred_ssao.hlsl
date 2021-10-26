@@ -117,7 +117,7 @@ float old_getOcclusion(float radius, float3 origin, float3x3 tbn)
 float main(v2p ip) : SV_TARGET
 {
     if (cb_radius == 0)
-        return float4(1, 1, 1, 1);
+        return 1.f;
     float2 uv = ip.uv;
     float3 normal = tex_maps[0].Sample(smp, ip.uv).xyz;
     normal = mul(float4(normal, 0.f), cb_viewProjMatrix).xyz;
@@ -142,7 +142,7 @@ float main(v2p ip) : SV_TARGET
     occlusion = max(0, occlusion);
     occlusion = pow(occlusion, cb_ssaoIntensityPow);
     //float o = linearizeDepth(uv);
-    //return float4(o, o, o, 1);
+    //return o;
        
     return occlusion;
 }
