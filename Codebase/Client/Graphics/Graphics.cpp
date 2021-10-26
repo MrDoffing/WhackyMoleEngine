@@ -58,6 +58,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
 	create2DRenderTarget(m_swapChain.Get());
+	createBloomResources(m_swapChain.Get());
 
 	createDepthStencilStates();
 
@@ -439,6 +440,31 @@ void Graphics::imgui_properties_settings()
 
 	}
 	ImGui::End();
+	if (ImGui::Begin("Bloom Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0, 1, "%.01f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 0, 10, "%1.0f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom blur brightness: ", &m_bloomBlurBrightness, 0, 2, "%.01f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 5, "%.01f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom base: ", &m_blooomBase, 0, 2, "%.01f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 2, "%.01f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom base saturation: ", &m_baseSaturation, 0, 2, "%.01f");
+
+	}
+	ImGui::End();
 }
 
 void Graphics::imgui_properties_cameras()
@@ -643,7 +669,20 @@ void Graphics::clearRenderingResources(float4 color)
 	// clear deferred views
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
-		m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
+	{
+		if ((DeferredResource)i == DeferredResource::Deferred_Summarise)
+		{
+			m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearColor);
+		}
+		else
+		{
+			m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
+		}
+	}
+	for (size_t i = 0; i < 2; i++)
+	{
+		m_deviceContext->ClearRenderTargetView(m_bloomRTV[i].Get(), clearDeferred);
+	}
 }
 
 int comparePipelineInstance(const void* a, const void* b)
@@ -1192,8 +1231,10 @@ void Graphics::drawPipelineStates()
 		/* --- POST PROCESSING --- */
 		// Bloom
 		Profiler::start("Bloom");
+		drawDeferredBloom();
 		Profiler::stop();
 	}
+	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
 }
 
 void Graphics::createResources()
@@ -1252,12 +1293,12 @@ void Graphics::createBloomResources(IDXGISwapChain* swapChain)
 	for (size_t i = 0; i < 2; i++)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width / 2, scd.BufferDesc.Height / 2), //Half size for memory saving
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
 			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_BloomSRV[i], tex2D);
-		CreateRenderTargetView(m_BloomRTV[i], tex2D);
+		CreateShaderResourceView(m_bloomSRV[i], tex2D);
+		CreateRenderTargetView(m_bloomRTV[i], tex2D);
 	}
 }
 
@@ -1292,7 +1333,7 @@ void Graphics::drawDeferredStepTwo()
 	/* --- AMBIENT --- */
 
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
 	m_deviceContext->RSSetViewports(1, &m_viewport);
 
 	// Bind States
@@ -1430,57 +1471,49 @@ void Graphics::drawDeferredSSAO()
 void Graphics::drawDeferredBloom()
 {
 	//Extract bright spots from screen
-	float bloomExtractParameter = 0.f;
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomExtract);
-	m_bpostProcess->SetBloomExtractParameter(bloomExtractParameter);
+	m_bpostProcess->SetBloomExtractParameter(m_bloomExtractParameter);
 
-	m_deviceContext->OMSetRenderTargets(1, m_BloomRTV[0].GetAddressOf(), nullptr);
+	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
 
-	m_bpostProcess->SetSourceTexture(nullptr /*Should be the current SRV*/);
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
 
 	//Blur the new image
-	float blurSize = 4.f;
-	float blurBrightness = 1.f;
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomBlur);
-	m_bpostProcess->SetBloomBlurParameters(true, blurSize, bloomExtractParameter); //Set some variables here
+	m_bpostProcess->SetBloomBlurParameters(true, m_bloomBlurSize, m_bloomExtractParameter); //Set some variables here
 
-	m_deviceContext->OMSetRenderTargets(1, m_BloomRTV[1].GetAddressOf(), nullptr);
+	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[1].GetAddressOf(), nullptr);
 
-	m_bpostProcess->SetSourceTexture(m_BloomSRV[0].Get());
+	m_bpostProcess->SetSourceTexture(m_bloomSRV[0].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
 
-	//Blur the image again, potentially vertically this time
-	m_bpostProcess->SetBloomBlurParameters(false, blurSize, bloomExtractParameter);
+	//Blur the image again, vertically this time
+	m_bpostProcess->SetBloomBlurParameters(false, m_bloomBlurSize, m_bloomExtractParameter);
 
 	ID3D11ShaderResourceView* nullsrv[] = { nullptr, nullptr };
 	m_deviceContext->PSSetShaderResources(0, 2, nullsrv);
 
-	m_deviceContext->OMSetRenderTargets(1, m_BloomRTV[0].GetAddressOf(), nullptr);
+	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
 
-	m_bpostProcess->SetSourceTexture(m_BloomSRV[1].Get());
+	m_bpostProcess->SetSourceTexture(m_bloomSRV[1].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
 
 	//Apply to backbuffer
-	float bloomEffect = 1.25f;
-	float base = 1.f;
-	float bloomSaturation = 1.f;
-	float baseSaturation = 1.f;
-
 	m_dualpostProcess->SetEffect(DirectX::DualPostProcess::BloomCombine);
-	m_dualpostProcess->SetBloomCombineParameters(bloomEffect, base, bloomSaturation, baseSaturation);
+	m_dualpostProcess->SetBloomCombineParameters(m_bloomEffect, m_blooomBase, m_bloomSaturation, m_baseSaturation);
 
-	m_deviceContext->OMSetRenderTargets(1, nullptr /*RenderTarget*/, nullptr);
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
 
-	m_dualpostProcess->SetSourceTexture(nullptr /*The current SRV*/);
-	m_dualpostProcess->SetSourceTexture2(m_BloomSRV[0].Get());
+	m_dualpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
+	m_dualpostProcess->SetSourceTexture2(m_bloomSRV[0].Get());
 	m_dualpostProcess->Process(m_deviceContext.Get());
 
 	//Todo:
-	// -	Refactor everything to write a SRV instead
-	//		- Remember to resize that SRV
-	// - Initialise DualPostProcess and bloom srvs
-	// - Call the draw function
+	// [X]	Refactor everything to write a SRV instead
+	//		[] Remember to resize that SRV when window is resized - Automatically
+	// [X] Initialise DualPostProcess and bloom srvs
+	// [X] Call the draw function
 }
 
 void Graphics::createDepthStencilStates()

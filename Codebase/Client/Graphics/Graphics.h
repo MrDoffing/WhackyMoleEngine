@@ -42,7 +42,8 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Refraction = 4,
 		Deferred_AmbientOcclusionBlurred = 5,
 		Deferred_AmbientOcclusion = 6,
-		NrOfDeferredViews = 7,
+		Deferred_Summarise = 7,
+		NrOfDeferredViews = 8,
 		NrOfDeferredViewsToRender = 6
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
@@ -93,8 +94,15 @@ private: // --- PRIVATE VARIABLES ---
 	SSAO m_ssao;
 
 	//Bloom effect resources, move to own class? Feels overkill
-	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_BloomRTV[2];
-	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_BloomSRV[2];
+	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
+	float m_bloomExtractParameter = 0.25f;
+	float m_bloomBlurSize = 4.f;
+	float m_bloomBlurBrightness = 1.f;
+	float m_bloomEffect = 1.25f;
+	float m_blooomBase = 1.f;
+	float m_bloomSaturation = 1.f;
+	float m_baseSaturation = 1.f;
 
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
