@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "Light.h"
 
 class Mineral : public GameObject
 {
@@ -16,6 +17,8 @@ private:
 	float m_shakeIntensity = 0;
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
+
+	Light m_light;
 public:
 	 Mineral();
 	~Mineral();
@@ -26,6 +29,9 @@ public:
 	void initActor();
 	void setModel(std::string modelName);
 	void setColor(float3 color);
+	void initLight();
+	Light& getLight();
+	float3 getColor() const;
 	void takeDamage(int damage);
 	int getHealth();
 	void spawnShard();
