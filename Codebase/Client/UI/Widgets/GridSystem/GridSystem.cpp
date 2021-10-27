@@ -3,7 +3,6 @@
 
 float GridSystem::calculateYPosition(GRID_Y y) const
 {
-	// Do we need to impliment a special case for NONE?
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_LEFT ||
 		this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT ||
 		this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM)
@@ -31,28 +30,30 @@ float GridSystem::calculateXPosition(GRID_X x) const
 
 float GridSystem::calculateGridBlockSize() const
 {
-	return this->m_gridSize / BLOCK_AMOUNT;
+	return GRID_SIZE / BLOCK_AMOUNT;
 }
 
 D2D1_POINT_2F GridSystem::calculateOrigo() const
 {
+
 	if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP_RIGHT)
-		return D2D1::Point2F(this->m_windowWidth, 0.0f);
-	
+		return D2D1::Point2F(static_cast<float>(Graphics::getInstance()->getScreenSize().x), 0.0f);
+
 	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_LEFT)
-		return D2D1::Point2F(0.0f, this->m_windowHeight);
-	
+		return D2D1::Point2F(0.0f, static_cast<float>(Graphics::getInstance()->getScreenSize().y));
+
 	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM_RIGHT)
-		return D2D1::Point2F(this->m_windowWidth, this->m_windowHeight);
-	
+		return D2D1::Point2F(static_cast<float>(Graphics::getInstance()->getScreenSize().x), static_cast<float>(Graphics::getInstance()->getScreenSize().y));
+
 	else if (this->m_gridSystemType == GRID_POSITION_TYPE::CENTER)
-		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), (this->m_windowHeight * 0.5f) - (this->m_gridSize * 0.5f));
-	
+	{
+		return D2D1::Point2F((static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f) - (GRID_SIZE * 0.5f), (static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f) - (GRID_SIZE * 0.5f));
+	}
 	else if (this->m_gridSystemType == GRID_POSITION_TYPE::TOP)
-		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), 0.0f);
+		return D2D1::Point2F((static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f) - (GRID_SIZE * 0.5f), 0.0f);
 	
 	else if (this->m_gridSystemType == GRID_POSITION_TYPE::BOTTOM)
-		return D2D1::Point2F((this->m_windowWidth * 0.5f) - (this->m_gridSize * 0.5f), this->m_windowHeight);
+		return D2D1::Point2F((static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f) - (GRID_SIZE * 0.5f), static_cast<float>(Graphics::getInstance()->getScreenSize().y));
 	
 	else
 		return D2D1::Point2F(0.0f, 0.0f);
@@ -60,11 +61,11 @@ D2D1_POINT_2F GridSystem::calculateOrigo() const
 
 SCREEN_CATEGORY GridSystem::calculateScreenCategory() const
 {
-	if (this->m_windowWidth < 720.0f)
+	if (static_cast<float>(Graphics::getInstance()->getScreenSize().x) < 720.0f)
 	{
 		return SCREEN_CATEGORY::SMALL;
 	}
-	else if (this->m_windowWidth > 2560.0f)
+	else if (static_cast<float>(Graphics::getInstance()->getScreenSize().x) > 2560.0f)
 	{
 		return SCREEN_CATEGORY::LARGE;
 	}
@@ -77,19 +78,13 @@ SCREEN_CATEGORY GridSystem::calculateScreenCategory() const
 GridSystem::GridSystem(GRID_POSITION_TYPE positionType)
 {
 	this->m_gridSystemType = positionType;
-	this->m_windowWidth = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
-	this->m_windowHeight = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
 	this->m_screenSize = calculateScreenCategory();
 	this->m_origo = calculateOrigo();
-
-	this->m_gridSize = 500.0f;
 	this->m_gridBlockSize = this->calculateGridBlockSize();
 }
 
-void GridSystem::updateGridSystem(float windowWidth, float windowHeight)
+void GridSystem::updateGridSystem()
 {
-	this->m_windowWidth = windowWidth;
-	this->m_windowHeight = windowHeight;
 	this->m_screenSize = calculateScreenCategory();
 	this->m_origo = calculateOrigo();
 }
@@ -153,10 +148,6 @@ AbsolutePosition GridSystem::getPosition(RelativePosition gridPosition, Absolute
 		break;
 	case GRID_POSITION_TYPE::NONE:
 		newPosition = currentPosition;
-		//newPosition.m_left = 300.0f;
-		//newPosition.m_top = 300.0f;
-		//newPosition.m_right = 350.0f;
-		//newPosition.m_bottom = 350.0f;
 		break;
 	default:
 		break;

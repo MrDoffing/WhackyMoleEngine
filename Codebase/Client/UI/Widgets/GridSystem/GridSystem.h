@@ -3,6 +3,7 @@
 
 //Has to always be one more than GRID_X and GRID_Y enums
 #define BLOCK_AMOUNT 21.0f
+#define GRID_SIZE 500.0f
 
 // For positioning and scaling of objects depending on screen size category, may or may not be needed.
 enum class SCREEN_CATEGORY
@@ -93,9 +94,6 @@ class GridSystem
 private:
 	GRID_POSITION_TYPE m_gridSystemType;
 	SCREEN_CATEGORY m_screenSize;
-	float m_windowWidth;
-	float m_windowHeight;
-	float m_gridSize;
 	float m_gridBlockSize;
 
 	D2D1_POINT_2F m_origo;
@@ -108,7 +106,7 @@ public:
 	GridSystem(GRID_POSITION_TYPE positionType = GRID_POSITION_TYPE::NONE);
 	virtual ~GridSystem() = default;
 
-	void updateGridSystem(float windowWidth, float windowHeight);
+	void updateGridSystem();
 	void changeGridSystemType(GRID_POSITION_TYPE gridSystemType);
 	AbsolutePosition getPosition(RelativePosition gridPosition, AbsolutePosition currentPosition, float width, float height);
 };

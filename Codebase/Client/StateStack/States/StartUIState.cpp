@@ -33,11 +33,11 @@ void StartUIState::init()
 
 
 	// Create checkbox
-	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X1, GRID_Y::Y1, 25.0f, 25.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"Checkbox 1", 150.0f);
-	m_checkbox2 = std::make_unique<Checkbox>(GridPosition(GRID_X::X1, GRID_Y::Y4, 25.0f, 25.0f, GRID_POSITION_TYPE::BOTTOM), titleTextFormat, L"Checkbox 2", 150.0f);
+	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y1, 25.0f, 25.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"Checkbox 1", 150.0f);
+	m_checkbox2 = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y4, 25.0f, 25.0f, GRID_POSITION_TYPE::BOTTOM), titleTextFormat, L"Checkbox 2", 150.0f);
 
 	// Create image
-	m_doge = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 300.0f, GRID_POSITION_TYPE::CENTER), L"Doge.png");
+	m_doge = std::make_unique<Image>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 300.0f, GRID_POSITION_TYPE::CENTER), L"Doge.png");
 
 	// Create button
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonTextFormat, L"BACK", 10.0f);

@@ -84,8 +84,7 @@ void GridPosition::onEvent(const Event* e)
 	// This event should only be sent out whenever a change has been made
 	if (DelegateResolutionEvent::getEventID() == id)
 	{
-		const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
-		this->m_gridSystem.updateGridSystem(static_cast<float>(v->clientWidth), static_cast<float>(v->clientHeight));
+		this->m_gridSystem.updateGridSystem();
 
 		this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, this->m_originalPosition.m_width, this->m_originalPosition.m_height);
 		this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);

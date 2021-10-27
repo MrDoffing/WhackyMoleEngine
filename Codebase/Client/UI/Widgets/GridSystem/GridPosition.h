@@ -37,14 +37,3 @@ public:
 	D2D1_RECT_F changeCurrentPosition(float left, float right, float top, float bottom);
 	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 };
-
-//class TopLeft : public GridPosition 
-//{
-//private: 
-//public:
-//	TopLeft(GRID_X x, GRID_Y y, float width, float height);
-//	virtual ~TopLeft() = default;
-//
-//	void scaleWidget(float percentage) override;
-//	D2D1_RECT_F getPosition() override;
-//};
