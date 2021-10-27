@@ -34,7 +34,8 @@ void PlayerClient::_draw(const float4x4& matrix)
 	}
 	
 	m_headlamp.draw();
-	if (ImGui::Begin("Headlamp"))
+	/* ImGui window to test headlamp properties (DEBUG) */
+	/*if (ImGui::Begin("Headlamp"))
 	{
 		float angle = m_headlamp.getAngle();
 		if (ImGui::SliderAngle("Angle", &angle, 0, 90))
@@ -48,7 +49,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 		if (ImGui::SliderFloat("Radius", &radius, 0, 10))
 			m_headlamp.setRadius(radius);
 	}
-	ImGui::End();
+	ImGui::End();*/
 }
 
 void PlayerClient::sendHookReachabilityToHUD()
