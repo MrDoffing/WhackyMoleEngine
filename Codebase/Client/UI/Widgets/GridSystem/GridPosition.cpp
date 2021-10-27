@@ -87,8 +87,8 @@ void GridPosition::onEvent(const Event* e)
 		const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
 		this->m_gridSystem.updateGridSystem(static_cast<float>(v->clientWidth), static_cast<float>(v->clientHeight));
 
-		this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_originalPosition.m_width, this->m_originalPosition.m_height);
-		this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
+		this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, this->m_originalPosition.m_width, this->m_originalPosition.m_height);
+		this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
 	}
 }
 
@@ -113,7 +113,7 @@ GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_P
 	this->m_gridSystem = GridSystem(this->m_positionType);
 
 	// Fetch position data
-	this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, width, height);
+	this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, width, height);
 	this->m_currentPosition = this->m_originalPosition;
 }
 
@@ -227,7 +227,7 @@ D2D1_RECT_F GridPosition::getPosition()
 	if (this->m_willAdjust)
 	{
 		// Fetch so the position in the grid is correct
-		this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
+		this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
 	}
 
 	// Return position in a format Direct2D supports
@@ -246,7 +246,7 @@ void GridPosition::setAdjustable(bool adjustable)
 
 // This function is normally used when you manually want to have control of the position
 // For example when a widget is within a widget
-void GridPosition::changeCurrentPosition(float left, float right, float top, float bottom)
+D2D1_RECT_F GridPosition::changeCurrentPosition(float left, float right, float top, float bottom)
 {
 	this->m_willAdjust = false;
 	this->m_currentPosition.m_left = left;
@@ -255,6 +255,13 @@ void GridPosition::changeCurrentPosition(float left, float right, float top, flo
 	this->m_currentPosition.m_bottom = bottom;
 	this->m_currentPosition.m_width = calculateWidth(this->m_currentPosition);
 	this->m_currentPosition.m_height = calculateHeight(this->m_currentPosition);
+
+	return D2D1::Rect(
+		this->m_currentPosition.m_left,
+		this->m_currentPosition.m_top,
+		this->m_currentPosition.m_right,
+		this->m_currentPosition.m_bottom
+	);
 }
 
 void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
@@ -264,31 +271,6 @@ void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
 	this->m_gridSystem = GridSystem(this->m_positionType);
 
 	// update position
-	this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_originalPosition.m_width, this->m_originalPosition.m_height);
-	this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
+	this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, this->m_originalPosition.m_width, this->m_originalPosition.m_height);
+	this->m_currentPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, this->m_currentPosition.m_width, this->m_currentPosition.m_height);
 }
-
-//class CenterPosition : public GridPosition
-//{
-//private:
-//public:
-//};
-
-//-----------------------------------------------------------------------------------------------------------------------------------------------------------
-//
-//TopLeft::TopLeft(GRID_X x, GRID_Y y, float width, float height) : GridPosition::GridPosition(x, y, width, height, GRID_POSITION_TYPE::TOP_LEFT)
-//{
-//
-//}
-//
-//void TopLeft::scaleWidget(float percentage)
-//{
-//	AbsolutePosition newPosition = this->m_currentPosition;
-//	newPosition.m_bottom = this->m_currentPosition.m_top + this->m_originalPosition.m_height * percentage;
-//	newPosition.m_right = this->m_currentPosition.m_left + this->m_originalPosition.m_width * percentage;
-//}
-//
-//D2D1_RECT_F TopLeft::getPosition()
-//{
-//	return D2D1_RECT_F();
-//}

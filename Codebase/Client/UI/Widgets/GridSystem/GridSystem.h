@@ -12,15 +12,6 @@ enum class SCREEN_CATEGORY
 	LARGE		// screen.x => 2560px
 };
 
-
-// How a widget should behave when the screen size changes.
-enum class GRID_MODE
-{
-	RELATIVE_GRID,		// widget will scale with the screen.
-	POSITION_GRID,		// widget has a position that will readjust with the screen, but the widget size is in pixels.
-	ABSOLUTE_GRID		// widget has a locked position in pixels, and does not consider the screen size.
-};
-
 // Where the widget is positioned on the screen, this tells us how it should scale when increasing UI size.
 enum class GRID_POSITION_TYPE
 {
@@ -119,5 +110,5 @@ public:
 
 	void updateGridSystem(float windowWidth, float windowHeight);
 	void changeGridSystemType(GRID_POSITION_TYPE gridSystemType);
-	AbsolutePosition getPosition(RelativePosition position, float width, float height);
+	AbsolutePosition getPosition(RelativePosition gridPosition, AbsolutePosition currentPosition, float width, float height);
 };

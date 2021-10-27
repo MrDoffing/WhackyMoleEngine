@@ -99,11 +99,11 @@ void GridSystem::changeGridSystemType(GRID_POSITION_TYPE gridSystemType)
 	this->m_gridSystemType = gridSystemType;
 }
 
-AbsolutePosition GridSystem::getPosition(RelativePosition position, float width, float height)
+AbsolutePosition GridSystem::getPosition(RelativePosition gridPosition, AbsolutePosition currentPosition, float width, float height)
 {
 	AbsolutePosition newPosition;
-	float x = this->calculateXPosition(position.m_x);
-	float y = this->calculateYPosition(position.m_y);
+	float x = this->calculateXPosition(gridPosition.m_x);
+	float y = this->calculateYPosition(gridPosition.m_y);
 	newPosition.m_width = width;
 	newPosition.m_height = height;
 
@@ -152,6 +152,11 @@ AbsolutePosition GridSystem::getPosition(RelativePosition position, float width,
 		newPosition.m_right = x + (width * 0.5f);
 		break;
 	case GRID_POSITION_TYPE::NONE:
+		newPosition = currentPosition;
+		//newPosition.m_left = 300.0f;
+		//newPosition.m_top = 300.0f;
+		//newPosition.m_right = 350.0f;
+		//newPosition.m_bottom = 350.0f;
 		break;
 	default:
 		break;

@@ -34,7 +34,7 @@ public:
 	GRID_POSITION_TYPE getGridPositionType();
 
 	void setAdjustable(bool adjustable);
-	void changeCurrentPosition(float left, float right, float top, float bottom);
+	D2D1_RECT_F changeCurrentPosition(float left, float right, float top, float bottom);
 	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 };
 
