@@ -10,8 +10,6 @@ Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::
 	m_health = 30;
 	m_modelName = "Mineral1.fbx";
 	m_mesh.load(m_modelName);
-	//this->setPosition(float3(0.f, 0.f, 0.f));
-	//this->setRotation(float3(0.f, 0.f, 0.f));
 	m_color = float3(1.f, 1.f, 1.f);
 	Taggable::attachTag(Tag::Tag_Hitable);
 }
@@ -25,17 +23,9 @@ Mineral::~Mineral()
 
 void Mineral::_draw(const float4x4& matrix)
 {
-	
-	/*Graphics::getInstance()->debugDraw_model(
-		m_modelName,
-		this->getPosition() + m_shake,
-		this->getRotation(),
-		this->getScale(),
-		m_color);*/
-	m_mesh.setPosition(this->getPosition());
+	m_mesh.setPosition(this->getPosition() + m_shake);
 	m_mesh.setRotation(this->getRotation());
 	m_mesh.draw();
-	
 }
 
 DirectX::BoundingBox Mineral::getLocalBoundingBox() const
@@ -124,6 +114,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 {
 	m_health -= damage;
 	shake();
+	this->setColor(m_color * float(m_health) / 30.0f);
 
 	if (!networkDamage)
 		Client::getInstance()->dealDamageToMineral(m_networkId, damage);
