@@ -1,33 +1,45 @@
 #include "pch.h"
-#include "Light.h"
+#include "PointLight.h"
 #include "Graphics.h"
 
-void Light::setPosition(float3 position)
+PointLight::PointLight()
+{
+}
+
+PointLight::PointLight(float3 position, float radius, float3 diffuseColor, float3 specularColor)
+{
+	setPosition(position);
+	setRadius(radius);
+	setDiffuseColor(diffuseColor);
+	setSpecularColor(specularColor);
+}
+
+void PointLight::setPosition(float3 position)
 {
 	m_light->m_data.m_position = position;
 }
 
-float3 Light::getPosition() const
+float3 PointLight::getPosition() const
 {
 	return m_light->m_data.m_position;
 }
 
-void Light::setRadius(float radius)
+void PointLight::setRadius(float radius)
 {
 	m_light->m_data.m_radius = radius;
 }
 
-float Light::getRadius() const
+float PointLight::getRadius() const
 {
 	return m_light->m_data.m_radius;
 }
 
-void Light::setDiffuseColor(float3 color)
+void PointLight::setDiffuseColor(float3 color)
 {
 	m_light->m_data.m_diffuseColor = float4(color.x, color.y, color.z, 1);
 }
 
-float3 Light::getDiffuseColor() const
+float3 PointLight::getDiffuseColor() const
 {
 	float3 color = float3(
 		m_light->m_data.m_diffuseColor.x,
@@ -36,12 +48,12 @@ float3 Light::getDiffuseColor() const
 	return color;
 }
 
-void Light::setSpecularColor(float3 color)
+void PointLight::setSpecularColor(float3 color)
 {
 	m_light->m_data.m_specularColor = float4(color.x, color.y, color.z, 1);
 }
 
-float3 Light::getSpecularColor() const
+float3 PointLight::getSpecularColor() const
 {
 	float3 color = float3(
 		m_light->m_data.m_specularColor.x,
@@ -50,7 +62,7 @@ float3 Light::getSpecularColor() const
 	return color;
 }
 
-void Light::draw()
+void PointLight::draw()
 {
 	Graphics::getInstance()->pushLight(m_light);
 }

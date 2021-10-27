@@ -17,6 +17,8 @@ PlayerClient::PlayerClient()
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	setId();
+
+	m_headlamp.setLightCookie(m_headlampLightCookie);
 }
 
 PlayerClient::~PlayerClient()
@@ -30,6 +32,24 @@ void PlayerClient::_draw(const float4x4& matrix)
 		m_pickaxe.draw();
 		m_grapplingHook.draw();
 	}
+	
+	m_headlamp.draw();
+	/* ImGui window to test headlamp properties (DEBUG) */
+	/*if (ImGui::Begin("Headlamp"))
+	{
+		float angle = m_headlamp.getAngle();
+		if (ImGui::SliderAngle("Angle", &angle, 0, 90))
+			m_headlamp.setAngle(angle);
+
+		float falloff = m_headlamp.getFalloffPower();
+		if (ImGui::SliderFloat("Falloff", &falloff, 0, 10))
+			m_headlamp.setFalloffPower(falloff);
+
+		float radius = m_headlamp.getRadius();
+		if (ImGui::SliderFloat("Radius", &radius, 0, 10))
+			m_headlamp.setRadius(radius);
+	}
+	ImGui::End();*/
 }
 
 void PlayerClient::sendHookReachabilityToHUD()
@@ -231,6 +251,10 @@ void PlayerClient::update(double dt)
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
+
+	// Headlamp
+	m_headlamp.setPosition(getPosition());
+	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
 }
 
 void PlayerClient::applyForce(float3 force)

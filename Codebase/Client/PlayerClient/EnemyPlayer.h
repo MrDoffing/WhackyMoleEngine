@@ -4,6 +4,7 @@
 #include "GrapplingHook.h"
 #include "AudioController.h"
 #include "NetworkUtility.h"
+#include "Spotlight.h"
 
 class EnemyPlayer : public GameObject
 {
@@ -14,10 +15,9 @@ private:
 	float3 m_color;
 	float m_scale;
 	bool m_hit = false;
-	void _draw(const float4x4& matrix)override;
 	float m_timer = 1.f;
 	float m_health = 0.f;
-	
+
 	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
@@ -28,12 +28,18 @@ private:
 	//Sound stuff
 	SoundID m_takeDamageSound;
 
-public: 
+	// Headlamp
+	const std::string m_headlampLightCookie = "lightCookie.jpg";
+	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+
+	void _draw(const float4x4& matrix)override;
+
+public:
 	EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
 	~EnemyPlayer();
 
-	void setServerId(int id );
+	void setServerId(int id);
 	void setData(int id, float3 pos, float3 rot, float3 dir, float3 color);
 
 	void setDig(bool state);

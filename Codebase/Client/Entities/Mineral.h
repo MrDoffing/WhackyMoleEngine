@@ -1,6 +1,6 @@
 #pragma once
 #include "GameObject.h"
-#include "Light.h"
+#include "PointLight.h"
 
 #define NR_OF_MINERALS_PER_PLAYER 80
 
@@ -20,11 +20,11 @@ private:
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
 
+	PointLight m_light;
+
 	//Network sync
 	int m_networkId = 0;
 
-
-	Light m_light;
 public:
 	 Mineral();
 	~Mineral();
@@ -41,7 +41,7 @@ public:
 	
 	void takeDamage(int damage, bool networkDamage = false);
 	void initLight();
-	Light& getLight();
+	PointLight& getLight();
 	float3 getColor() const;
 
 	int getHealth();
