@@ -42,6 +42,8 @@ private:
 	GrappleData m_grapplingData;
 
 	float3 m_color = float3(1, 0, 0);
+
+	std::shared_ptr<std::vector<BombData>> m_bombs;
 public:
 	//Constructor
 	Player();
@@ -97,4 +99,7 @@ public:
 	unsigned short getPort() const;
 
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
+
+	std::shared_ptr<std::vector<BombData>> getBombs() const;
+	void handleBombs(std::vector<BombData> bd);
 };

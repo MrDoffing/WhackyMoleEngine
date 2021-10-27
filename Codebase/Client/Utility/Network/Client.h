@@ -1,6 +1,7 @@
 #pragma once
 #include "Timer.h"
 #include "NetworkUtility.h"
+#include "Dynamite.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -130,6 +131,9 @@ private:
 	std::vector<MineralDamageEvent> m_receivedMineralDamage;
 	
 
+	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
+	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
+
 	//Set readySet to all open slots
 	void clearReadySet();
 
@@ -170,6 +174,8 @@ public:
 	//Add a bomb that will be sent to the server in the next Tick
 	void addBomb(BombMovement bomb);
 
+	void addToClientDynamites(std::shared_ptr<Dynamite> d);
+
 	//Reset ready statuses
 	void resetReadySet();
 
@@ -190,6 +196,7 @@ public:
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	std::shared_ptr<std::deque<BombData>> getEnemyBombData();
 	std::vector<MineralDamageEvent>* getMineralEvents();
 	int getId() const;
 	std::string getName() const;
