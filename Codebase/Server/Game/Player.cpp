@@ -6,6 +6,7 @@ Player::Player()
 	m_clientId = 0;
 	m_name = "NO NAME";
 	m_ready = false;
+	m_bombs = std::make_shared<std::vector<BombData>>();
 }
 
 Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
@@ -14,6 +15,7 @@ Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 	m_name = name;
 	m_clientId = id;
 	m_ready = false;
+	m_bombs = std::make_shared<std::vector<BombData>>();
 }
 
 Player::~Player()
