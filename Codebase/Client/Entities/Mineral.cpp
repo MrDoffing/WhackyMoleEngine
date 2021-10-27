@@ -9,6 +9,7 @@ Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::
 {
 	m_health = 30;
 	m_modelName = "Mineral1.fbx";
+	m_mesh.load(m_modelName);
 	//this->setPosition(float3(0.f, 0.f, 0.f));
 	//this->setRotation(float3(0.f, 0.f, 0.f));
 	m_color = float3(1.f, 1.f, 1.f);
@@ -24,17 +25,21 @@ Mineral::~Mineral()
 
 void Mineral::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(
+	
+	/*Graphics::getInstance()->debugDraw_model(
 		m_modelName,
 		this->getPosition() + m_shake,
 		this->getRotation(),
 		this->getScale(),
-		m_color);
+		m_color);*/
+	m_mesh.setPosition(  this->getPosition());
+	m_mesh.draw();
+	
 }
 
 DirectX::BoundingBox Mineral::getLocalBoundingBox() const
 {
-	return DirectX::BoundingBox();
+	return m_mesh.getLocalBoundingBox();
 }
 
 void Mineral::update(double dt)
@@ -76,11 +81,13 @@ void Mineral::initActor()
 void Mineral::setModel(std::string modelName)
 {
 	m_modelName = modelName;
+	m_mesh.load(m_modelName);
 }
 
 void Mineral::setColor(float3 color)
 {
 	m_color = color;
+	m_mesh.setColor(m_color);
 }
 
 void Mineral::initLight()
@@ -120,6 +127,11 @@ void Mineral::spawnShard()
 	temp->setPosition(this->getPosition()+float3(0.f, 0.5f, 0.f));
 	temp->setScale(float3(0.05f));
 	temp->initActor();
+}
+
+bool Mineral::mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	return m_mesh.raycast(rayPosition,  rayDirection, distance,  intersectionPosition, intersectionNormal);
 }
 
 void Mineral::shake()
