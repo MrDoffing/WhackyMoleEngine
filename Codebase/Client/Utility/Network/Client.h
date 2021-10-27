@@ -126,6 +126,10 @@ private:
 	std::vector<BombMovement> m_bombs;
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
+	
+	std::vector<MineralDamageEvent> m_mineralDamage;
+	std::vector<MineralDamageEvent> m_receivedMineralDamage;
+	
 
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
 	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
@@ -159,6 +163,7 @@ public:
 	void setNetworkActive(bool b);
 
 	void dealDamageToPlayer(int id, float dmg);
+	void dealDamageToMineral(int id, int dmg);
 	void addScore(int score);
 
 	void clearCSM();
@@ -192,6 +197,7 @@ public:
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
 	std::shared_ptr<std::deque<BombData>> getEnemyBombData();
+	std::vector<MineralDamageEvent>* getMineralEvents();
 	int getId() const;
 	std::string getName() const;
 	

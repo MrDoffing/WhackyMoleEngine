@@ -47,7 +47,7 @@ private:
 
 	void _draw(const float4x4& matrix) override;
 	void explode();
-	void giveMineralToPlayer();
+	void giveMineralToPlayer(int amount);
 
 public:
 	void InitPhysics();
