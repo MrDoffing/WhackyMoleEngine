@@ -22,6 +22,8 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
+
+	m_headlamp.setLightCookie(m_headlampLightCookie);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -95,6 +97,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 
 	m_pickaxe.draw();
 	m_grapplingHook.draw();
+	m_headlamp.draw();
 }
 
 void EnemyPlayer::initialize(Scene* sc)
@@ -121,7 +124,7 @@ void EnemyPlayer::update(double dt)
 	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
 	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
 	m_pickaxe.setRotation(getRotation());
-	
+
 	if (m_digging)
 		m_pickaxe.startAnimation(true);
 	m_pickaxe.update(dt);
@@ -141,10 +144,14 @@ void EnemyPlayer::update(double dt)
 	}
 
 	if (m_grappling)
-	{	
+	{
 		m_grapplingHook.activate();
 	}
 	m_grapplingHook.update(dt);
+
+	// Headlamp
+	m_headlamp.setPosition(getPosition());
+	m_headlamp.setDirection(getForward());
 
 	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 }
