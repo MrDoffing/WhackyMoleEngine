@@ -155,7 +155,6 @@ void SceneManager::updateEnemies(double dt)
 
 void SceneManager::updateBombs(double dt)
 {
-	
 	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
 
 	while (enemyBombs->size() > 0)
@@ -188,36 +187,7 @@ void SceneManager::updateBombs(double dt)
 			m_activeEnemyDynamites.push_back(tempBomb);
 		}
 	}
-	
-	
 
-	/*std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
-	int k = 0;
-
-	while (bombs->size() > 0)
-	{
-		if (bombs->at(bombs->size() - 1).bombId != Client::getInstance()->getId())
-		{
-			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
-			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
-			tempBomb->physicsActive(true);
-			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
-			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
-			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
-			tempBomb->igniteFuse(3.0f);
-		}
-
-		bombs->pop_back();
-
-		k++;
-		if (k > 50)
-		{
-			ErrorLogger::logWarning("Warning! Testing State -> updateBombs(), Too many iterations from while loop! Clearing vector.");
-			bombs->clear();
-			break;
-		}
-	}
-	*/
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 	{
 		m_scene.m_explodingLights.at(i).m_expTimer -= dt;
