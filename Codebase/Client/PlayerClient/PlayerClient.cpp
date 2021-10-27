@@ -91,6 +91,9 @@ void PlayerClient::initialize()
 	m_grapplingHook.link(SceneItem::getScene());
 	m_characterController->getActor()->userData = nullptr;
 	m_characterController->getActor()->setName("Player");
+
+	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+	m_diggingParticles->loadPreset("digging");
 }
 
 void PlayerClient::update(double dt)
@@ -500,26 +503,28 @@ void PlayerClient::onPickaxeSwing()
 		sweepForEnemyPlayers();	}
 }
 
+
+// Right now we just call a destruction sphere whenever the player swings, no matter if it hit someting or not
+// This function should propably be redone a bit to only run whenever the player hits something
 void PlayerClient::pickaxeDestroyTerrain()
 {
 	Scene* scene = SceneItem::getScene();
-	std::shared_ptr<ParticleSystem> diggingParticles = scene->createGameObject<ParticleSystem>();
-
 	Camera& camera = Graphics::getInstance()->getCamera(0);
+
+	// Set destruction data
 	ExplosionData pickaxeDestruction;
 	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
 	pickaxeDestruction.pos += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
-	// Set particle emiter to a value
-	// move to digging position
-	// Set emiter to 0
-	diggingParticles->setPosition(pickaxeDestruction.pos);
+	// Place and start digging particles
+	m_diggingParticles->setPosition(pickaxeDestruction.pos);
+	m_diggingParticles->burst();
+
+	// Destroy the terrain
 	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 	Client::getInstance()->addExplosion(pickaxeDestruction);
 	Client::getInstance()->setDig(true);
-	diggingParticles->loadPreset("digging");
-	diggingParticles->burst();
 }
 
 void PlayerClient::scanForMinerals()

@@ -34,7 +34,6 @@ public:
 
 	// Player
 	PlayerClient m_player;
-	std::shared_ptr<ParticleSystem> m_diggingParticles;
 
 	std::vector<PointLight> m_lights;
 

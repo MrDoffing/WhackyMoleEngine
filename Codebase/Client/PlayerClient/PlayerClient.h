@@ -27,6 +27,9 @@ private:
 	// Camera
 	const int m_linkedCameraIndex = 0;
 
+	// Particles
+	std::shared_ptr<ParticleSystem> m_diggingParticles;
+
 	// Tools
 	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
