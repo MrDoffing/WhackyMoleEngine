@@ -226,15 +226,15 @@ void ParticleCache::fillBuffer()
 		if (m_particles[i].isAlive())
 			indices[step++] = i;
 	// Multi thread particle matrices
-	int threads = ThreadPool::getInstance()->nrOfWorkerThreads();
-	int perThread = (int)indices.size() / threads; // thread work
-	int rest = indices.size() % threads; // main thread work
+	size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
+	size_t perThread = (int)indices.size() / threads; // thread work
+	size_t rest = indices.size() % threads; // main thread work
 	// threads
-	for (int iThread = 0; iThread < threads; iThread++)
+	for (size_t iThread = 0; iThread < threads; iThread++)
 	{
 		ThreadPool::getInstance()->queue([this, indices, perThread, iThread] {
 			float4x4 matrix;
-			int offset = iThread * perThread;
+			size_t offset = iThread * perThread;
 			for (size_t i = 0; i < perThread; i++)
 			{
 				Particle* p = &m_particles[indices[offset + i]];
@@ -248,7 +248,7 @@ void ParticleCache::fillBuffer()
 	float4x4 matrix;
 	for (int i = 0; i < rest; i++)
 	{
-		int idx = threads * perThread + i;
+		size_t idx = threads * perThread + i;
 		Particle* p = &m_particles[indices[idx]];
 		matrix = float4x4::CreateScale(p->m_properties.scale) * float4x4::CreateFromYawPitchRoll(p->m_properties.rotation.y, p->m_properties.rotation.x, p->m_properties.rotation.z) * float4x4::CreateTranslation(p->m_properties.position);
 		m_vbuffer_particles[idx].worldMatrix = matrix.Transpose();
@@ -263,9 +263,9 @@ void ParticleCache::updateParticles(double dt)
 {
 	Scene* scene = SceneItem::getScene();
 
-	int threads = ThreadPool::getInstance()->nrOfWorkerThreads();
-	int perThread = (int)m_particles.size() / threads;
-	int rest = (int)m_particles.size() % threads;
+	size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
+	size_t perThread = (int)m_particles.size() / threads;
+	size_t rest = (int)m_particles.size() % threads;
 
 	// threads
 	for (size_t iThread = 0; iThread < threads; iThread++)
@@ -278,7 +278,7 @@ void ParticleCache::updateParticles(double dt)
 			});
 	}
 	// main thread
-	for (int iParticle = 0; iParticle < rest; iParticle++)
+	for (size_t iParticle = 0; iParticle < rest; iParticle++)
 	{
 		updateParticle(&m_particles[perThread * threads + iParticle], dt);
 	}

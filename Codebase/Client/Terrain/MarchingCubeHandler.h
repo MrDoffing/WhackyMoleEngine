@@ -9,13 +9,13 @@ class Physics;
 
 struct ScanningProperties {
 	float3 origin;
-	float padding;
-	float4 colorFront = float4(0, 0, 1, 1);
-	float4 colorSide = float4(0, 1, 0, 1);
-	float radiusMax;
-	float radiusMid;
-	float radiusMin;
-	float transparency;
+	float padding = 0;
+	float4 colorFront = float4(0, 0, 0.2f, 1);
+	float4 colorSide = float4(0, 0.2f, 0, 1);
+	float radiusMax = 0;
+	float radiusMid = 0;
+	float radiusMin = 0;
+	float transparency = 0;
 };
 
 // Creates and handles the marching cubes and the terrain data
@@ -52,12 +52,11 @@ private:
 	// Scanner
 	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
 	float m_scannerTimer = 0;
-	float m_scannerTime = 4.f;
-	float m_scannerForwardFalloffDistance = 0.25f;
-	float m_scannerBackwardFalloffDistance = 5;
-	float m_scannerMaxDistance = 7;
-	float m_scannerTransparencyFalloffThreshold = 0.5;
-	float m_scannerAnimationPower = 4;
+	float m_scannerAnimationLength = 4.f; // how long the animation takes (in seconds)
+	float m_scannerForwardFalloffDistance = 0.25f; // additional distance to fade hologram edge
+	float m_scannerMaxDistance = 7; // scanner range
+	float m_scannerTransparencyFalloffThreshold = 0.5f; // threshold on animation when the hologram should start to fade
+	float m_scannerAnimationPower = 4; // scanner speed
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
@@ -68,8 +67,6 @@ private:
 	//float sampleTerrain(float x, float y, float z) const;// idea: interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);
-
-
 
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);

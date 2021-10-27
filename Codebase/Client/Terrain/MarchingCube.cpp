@@ -153,9 +153,6 @@ void MarchingCube::_draw(const float4x4& matrix)
 	{
 		// terrain
 		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance_terrain);
-
-		// scanner
-		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance_scanning);
 	}
 }
 
@@ -320,4 +317,13 @@ bool MarchingCube::raycast(float3 rayPosition, float3 rayDirection, float& dista
 	}
 	else
 		return false; // miss
+}
+
+void MarchingCube::drawScanner()
+{
+	if (m_vertexBuffer.size() > 0)
+	{
+		// scanner
+		Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipelineInstance_scanning);
+	}
 }

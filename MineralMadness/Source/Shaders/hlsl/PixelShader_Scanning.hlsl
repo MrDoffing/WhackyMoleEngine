@@ -12,6 +12,13 @@ cbuffer CameraProperties : register(b0)
     float4 cb_cam_up;
     float4 cb_cam_right;
 }
+cbuffer ProjectionProperties : register(b4)
+{
+    float cb_fieldOfView;
+    float cb_aspectRatio;
+    float cb_nearPlane;
+    float cb_farPlane;
+};
 
 cbuffer ScanningProperties : register(b1)
 {
@@ -23,6 +30,13 @@ cbuffer ScanningProperties : register(b1)
     float cb_radiusMid;
     float cb_radiusMin;
     float cb_transparency;
+}
+
+float linearizeDepth(float depth)
+{
+    float n = cb_nearPlane; // camera z near
+    float f = cb_farPlane; // camera z far    
+    return (f * n) / (f + depth * (n - f));
 }
 
 float4 main(v2p ip) : SV_TARGET
@@ -40,9 +54,7 @@ float4 main(v2p ip) : SV_TARGET
     else if (distanceToOrigin < rmid) // between rmin and rmid
         distanceFactor = saturate((distanceToOrigin - rmin) / (rmid - rmin));
     else if (distanceToOrigin < rmax) // between rmid and rmax
-        //distanceFactor = 1 - saturate((distanceToCam - rmid) / (rmax - rmid));
-        distanceFactor = 1;
-   
+        distanceFactor = 1 - saturate((distanceToOrigin - rmid) / (rmax - rmid));
     
     float diffuse = saturate(dot(ip.normal, toOrigin));
     float3 color = cb_colorFront.rgb * diffuse + cb_colorSide.rgb * (1 - diffuse);

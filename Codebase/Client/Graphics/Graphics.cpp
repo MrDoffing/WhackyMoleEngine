@@ -1210,12 +1210,9 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_backbufferRTV);
 		// Depth View
-		//state->setDepthStencilView(m_depthBufferDSV);
+		// ...
 		// Viewport
 		state->setViewport(m_viewport);
 		// States
@@ -1569,20 +1566,14 @@ void Graphics::drawPipelineStates()
 	/* --- FIRST DEFERRED STEP --- */
 	Profiler::start("Deferred 1st Step");
 	// Bind and Call (Shadow & Opaque)
-	Profiler::start("Draw Shadow");
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]);
-	Profiler::stop();
-	Profiler::start("Draw Opaque");
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]);
-	Profiler::stop();
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]); // Shadow
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]); // Opaque
 
 	// Middle step Prost-Processing
 	// ...
 
 	// Bind and Call (Alpha)
-	Profiler::start("Draw Alpha");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
-	Profiler::stop();
 	Profiler::stop();
 
 	/* --- SSAO STEP --- */
