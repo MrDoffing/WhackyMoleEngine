@@ -222,7 +222,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	std::vector<float3> possibleLocations;
 
 	float4x4 mcMat = mc.getMatrix();
-	
+
 	// find all possible placement locations
 	float3 dataSizes((float)data.size(), (float)data[0].size(), (float)data[0][0].size());
 	float limit = 0.5f;
@@ -247,6 +247,12 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 
 	// place all objects
 	std::vector<std::string> objNames({ "Mineral1.fbx", "Mineral2.fbx" });
+	std::vector<float3> colors;	// Minerals take a random color form here. Fill with suitable colors
+	for (size_t i = 1; i < 8; i++)
+	{
+		colors.push_back(float3(i & 1 ? 1.f : 0.f, i & 2 ? 1.f : 0.f, i & 4 ? 1.f : 0.f));
+	}
+
 	int nrOfNames = (int)objNames.size();
 	std::string name;
 	//objects.resize(nrOfObjects);
@@ -256,8 +262,10 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		name = objNames[random % nrOfNames];
 		//Mineral obj;
 		outObjects[i]->setModel(name);
-		int index = rand() % possibleLocations.size();
+		int index = random % possibleLocations.size();
+		int colorIndex = random % colors.size();
 		float3 pos = possibleLocations[index];
+		outObjects[i]->setColor(colors[colorIndex]);
 		possibleLocations.erase(possibleLocations.begin() + index);
 		if (!mc.isInGround(pos))
 		{
@@ -277,12 +285,12 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		else
 		{
 			// todo: skapa mineral meshar som ser bättre ut att vara i marken och använd dem här istället
-			outObjects[i]->rotate(float3((float)random, random *1.5f, random * 0.9f));
+			outObjects[i]->rotate(float3((float)random, random * 1.5f, random * 0.9f));
 		}
 
 		outObjects[i]->setPosition(pos);
 		outObjects[i]->initActor();
-		
+		outObjects[i]->initLight();
 	}
 }
 
