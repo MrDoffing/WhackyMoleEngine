@@ -66,7 +66,7 @@ private: // --- PRIVATE VARIABLES ---
 	// Deferred Rendering shaders
 	ShaderSet m_shader_deferredAmbient;
 	ShaderSet m_shader_deferredPointLight;
-	ShaderSet m_shader_deferredDirectionalLight;
+	ShaderSet m_shader_deferredSpotlight;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;

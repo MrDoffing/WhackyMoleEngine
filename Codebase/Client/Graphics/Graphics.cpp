@@ -266,7 +266,8 @@ void Graphics::drawDeferredPointLights()
 			{
 				float4 lightUVRect = lightRects[i];
 				// check intersection
-				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y) {
+				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y)
+				{
 					// draw light
 					m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_pointLights[i]->m_data;
 					m_cbuffer_light.m_lightCount++;
@@ -304,7 +305,7 @@ void Graphics::drawDeferredSpotlights()
 	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
-	m_shader_deferredDirectionalLight.bindShadersAndLayout();
+	m_shader_deferredSpotlight.bindShadersAndLayout();
 
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
@@ -430,7 +431,7 @@ void Graphics::updateResources(double dt)
 			m_updatePipelineStates = true;
 	m_shader_deferredAmbient.updateResources(dt);
 	m_shader_deferredPointLight.updateResources(dt);
-	m_shader_deferredDirectionalLight.updateResources(dt);
+	m_shader_deferredSpotlight.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
 	m_shader_pasteColor.updateResources(dt);
 
@@ -1393,7 +1394,8 @@ void Graphics::pushLight(std::shared_ptr<DrawablePointLight> light)
 {
 	DirectX::BoundingFrustum bf = getActiveCamera().getBoundingFrustum();
 	DirectX::BoundingSphere bs(light->m_data.m_position, light->m_data.m_radius);
-	if (bf.Contains(bs)) { // check if in frustum
+	if (bf.Contains(bs)) // check if in frustum
+	{
 		light->m_draw = true;
 		if (!light->m_bound)
 		{
@@ -1407,7 +1409,8 @@ void Graphics::pushLight(std::shared_ptr<DrawableSpotlight> light)
 {
 	DirectX::BoundingFrustum bf = getActiveCamera().getBoundingFrustum();
 	DirectX::BoundingSphere bs(light->m_data.m_position, light->m_data.m_radius);
-	if (bf.Contains(bs)) { // check if in frustum
+	if (bf.Contains(bs)) // check if in frustum
+	{
 		light->m_draw = true;
 		if (!light->m_bound)
 		{
@@ -1616,7 +1619,7 @@ void Graphics::createResources()
 	m_shader_deferredPointLight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_pointLight.hlsl", inputLayout_pasteSRV,
 		2);
-	m_shader_deferredDirectionalLight.createShaders(
+	m_shader_deferredSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_directionalLight.hlsl", inputLayout_pasteSRV,
 		2);
 

@@ -10,7 +10,8 @@ struct PointLightBufferData {
 	float4 m_diffuseColor = float4(1.f);
 	float4 m_specularColor = float4(0.5f);
 
-	float4 calcScreenUVRect(float4x4 viewMat, float4x4 projectionMat, float nearPlane) {
+	float4 calcScreenUVRect(float4x4 viewMat, float4x4 projectionMat, float nearPlane) 
+	{
 		// calc sphere corners
 		float3 pos = m_position;
 		float r = m_radius;
@@ -29,12 +30,14 @@ struct PointLightBufferData {
 			if (hpos.z <= 0)
 				continue;
 			float2 uv = float2(Map(hpos.x, -1, 1, 0, 1), 1 - Map(hpos.y, -1, 1, 0, 1));
-			if (first) {
+			if (first) 
+			{
 				first = false;
 				uvMin = uv;
 				uvMax = uv;
 			}
-			else {
+			else 
+			{
 				uvMin.x = min(uvMin.x, uv.x);
 				uvMin.y = min(uvMin.y, uv.y);
 				uvMax.x = max(uvMax.x, uv.x);
