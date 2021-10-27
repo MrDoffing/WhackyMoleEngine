@@ -102,7 +102,6 @@ float3 Mineral::getColor() const
 	return m_color;
 }
 
-void Mineral::takeDamage(int damage)
 void Mineral::setNetworkId(int id)
 {
 	m_networkId = id;
