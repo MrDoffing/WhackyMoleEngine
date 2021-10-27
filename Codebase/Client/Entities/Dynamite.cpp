@@ -98,16 +98,11 @@ void Dynamite::explode()
 		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
 		if (bombDistanceToMineral <= m_blastRadius)
 		{
-			giveMineralToPlayer();
+			giveMineralToPlayer(3);
 			minerals->at(m)->takeDamage(40);
-			if (minerals->at(m)->getHealth() <= 0)
-			{
-				minerals->at(m)->markForDeletion();
-			}
 		}
 	}
 	Profiler::stop();
-
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
@@ -216,14 +211,14 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
-void Dynamite::giveMineralToPlayer()
+void Dynamite::giveMineralToPlayer(int amount)
 {
 	Scene* scene = SceneItem::getScene();
 	int id = getOwner();
 
 	if (id == Client::getInstance()->getId())
 	{
-		Client::getInstance()->addScore(1);
+		Client::getInstance()->addScore(amount);
 	}
 }
 

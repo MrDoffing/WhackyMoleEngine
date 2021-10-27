@@ -236,8 +236,6 @@ void PlayerClient::update(double dt)
 		}
 	}
 
-
-
 	sendHealthToHUD();
 	sendMineralsToHUD();
 
@@ -258,8 +256,6 @@ void PlayerClient::update(double dt)
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
 }
-
-
 
 void PlayerClient::applyForce(float3 force)
 {
@@ -345,7 +341,7 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
 	//m_minerals = m_minerals + nrOfMinerals;
-	Client::getInstance()->addScore(1);
+	Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -563,34 +559,23 @@ void PlayerClient::scanForMinerals()
 
 void PlayerClient::raycastForMineral()
 {
-	physx::PxRaycastBuffer raycastInfo = hitscanRay();
-	if (raycastInfo.hasAnyHits())// If anything was hit
-	{
-		for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
-		{
-			physx::PxActor* actor = raycastInfo.getTouch(i).actor;
-			if (actor != nullptr)
-			{
-				void* data = actor->userData;
-				if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
-				{
-					GameObject* temp = reinterpret_cast<GameObject*>(data);
-					if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
-					{
-						Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	float3 pos = camera.getPosition();
+	float3 dir = camera.getForward();
+	
+	float distance = 0.5f;
+	float3 intersectionPos;
+	float3 intersectionNorm;
 
-						if (!tempMineral->isMarkedForDeletion())
-						{
-							addMinerals(1);
-							tempMineral->takeDamage(10);
-							if (tempMineral->getHealth() <= 0)
-							{
-								tempMineral->markForDeletion();
-							}
-						}
-					}
-				}
-			}
+	Scene* scene = SceneItem::getScene();
+	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+	for (int m = 0; m < minerals->size(); m++)
+	{
+		bool hit = minerals->at(m)->mineralRaycast(pos, dir, distance, intersectionPos, intersectionNorm);
+		if (hit)
+		{
+			addMinerals(1);
+			minerals->at(m)->takeDamage(10);
 		}
 	}
 }
