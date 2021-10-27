@@ -6,15 +6,10 @@
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
-	
-}
-
-void StartUIState::init()
-{
 	// All UI has to be constructed, this is an example for how they all get created.
 	// They can all still be fully customized afterwards using their own functions.
-
-	//// Create the most common formats we will use
+	
+	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -23,31 +18,35 @@ void StartUIState::init()
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
 	dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
+	// Create checkbox
+	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y1, 25.0f, 25.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"Checkbox 1", 150.0f);
+	m_checkbox2 = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y4, 25.0f, 25.0f, GRID_POSITION_TYPE::BOTTOM), titleTextFormat, L"Checkbox 2", 150.0f);
+
 	// Create image
-	m_doge = std::make_unique<Image>(GridPosition(300.0f, GRID_X::X14, GRID_Y::Y3, 300.0f), L"Doge.png");
+	m_doge = std::make_unique<Image>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 300.0f, GRID_POSITION_TYPE::CENTER), L"Doge.png");
 
 	// Create button
-	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), buttonTextFormat, L"BACK", 10.0f);
-	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y18), buttonTextFormat, L"PLAY", 10.0f);
-
-	// Create checkbox
-	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y3, 25.0f), titleTextFormat, L"Checkbox 1", 150.0f);
-	m_checkbox2 = std::make_unique<Checkbox>(GridPosition(GRID_X::X3, 25.0f, GRID_Y::Y5, 25.0f), titleTextFormat, L"Checkbox 2", 150.0f);
+	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonTextFormat, L"BACK", 10.0f);
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y4, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonTextFormat, L"PLAY", 10.0f);
 
 	// Create slider
-	m_sliderExample = std::make_unique<Slider>(GridPosition(300.0f, GRID_X::X20, 25.0f, GRID_Y::Y20), titleTextFormat, textBodyFormat, L"Scale UI", 50.0f, 200.0f, 100.0f, 150.0f);
-	
+	m_sliderExample = std::make_unique<Slider>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 25.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), titleTextFormat, textBodyFormat, L"Scale UI", 50.0f, 200.0f, 100.0f, 150.0f);
+
 	// Create dropDown
-	m_dropDownExample = std::make_unique<DropDownSelection>(GridPosition(300.0f, GRID_X::X20, GRID_Y::Y1, 30.0f), titleTextFormat, dropDownBodyFormat, L"DROP DOWN", L"100x200", 150.0f);
+	m_dropDownExample = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), titleTextFormat, dropDownBodyFormat, L"DROP DOWN", L"100x200", 150.0f);
 	m_dropDownExample->addDropDownOption(L"Hello there", dropDownBodyFormat);
 	m_dropDownExample->addDropDownOption(L"300x600", dropDownBodyFormat);
 	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", dropDownBodyFormat);
 	m_dropDownExample->addDropDownOption(L"500x100", dropDownBodyFormat);
 	m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", dropDownBodyFormat);
 
-	 //Create basic text object
-	m_textX = std::make_unique<Text>(GridPosition(GRID_X::X1, 100.0f, GRID_Y::Y1, 50.0f), buttonTextFormat, L"");
-	m_textY = std::make_unique<Text>(GridPosition(GRID_X::X3, 100.0f, GRID_Y::Y1, 50.0f), buttonTextFormat, L"");
+	//Create basic text object
+	m_textX = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonTextFormat, L"");
+	m_textY = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 100.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonTextFormat, L"");
+}
+
+void StartUIState::init()
+{
 }
 
 void StartUIState::update(double dt)
@@ -129,9 +128,8 @@ void StartUIState::drawUI()
 	m_dropDownExample->render();
 	m_textX->render();
 	m_textY->render();
-	//m_textY->renderGridSystem();
-
-	m_crosshair.render();
+	m_textX->renderTextBox();
+	m_textY->renderTextBox();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }

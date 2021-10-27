@@ -24,10 +24,15 @@ private:
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
 	void updateNetworkTerrainDamage();
+	void updateNetworkMinerals();
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
 	float3 calcDynamitePos();
+
+	int m_dynamiteCounter = 0;
+
+	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
 public:
 	Scene& getScene();
 

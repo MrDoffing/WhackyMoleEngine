@@ -1,11 +1,15 @@
 #include "pch.h"
 #include "Game.h"
+#include "Mineral.h"
 
 Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList)
 {
 	m_active = false;
 	m_players = playerList;
 	m_timeLimit = 600.0f;
+
+	for (int i = 0; i < 8 * NR_OF_MINERALS_PER_PLAYER; i++)
+		m_minerals.push_back(30);
 }
 
 Game::~Game()
@@ -68,6 +72,12 @@ void Game::distributeDamage(std::vector<DamageEvent> events)
 			}
 		}
 	}
+}
+
+void Game::damageMineral(int id, int damage)
+{
+	m_minerals.at(id) -= damage;
+	std::cout << "Dealt " << damage << " to mineral " << id << "\n";
 }
 
 bool Game::isActive() const

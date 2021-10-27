@@ -9,7 +9,7 @@
   <ItemGroup>
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_quad.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ambient.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_light.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_pointLight.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_lines.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCube.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Model.hlsl" />
@@ -23,6 +23,6 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteColor.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_Scanning.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_directionalLight.hlsl" />
   </ItemGroup>
 </Project>

@@ -38,9 +38,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Spotlight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PointLight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Emitter.h" />
@@ -87,7 +88,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridPosition.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.h" />
@@ -171,9 +173,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Spotlight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Light.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PointLight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\PipelineState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\ShaderSet.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\Emitter.cpp" />
@@ -219,7 +222,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridPosition.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.cpp" />

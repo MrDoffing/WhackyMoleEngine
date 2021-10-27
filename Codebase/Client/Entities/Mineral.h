@@ -1,12 +1,16 @@
 #pragma once
 #include "GameObject.h"
-#include "Light.h"
+#include "PointLight.h"
+#include "DrawableMesh.h"
+
+#define NR_OF_MINERALS_PER_PLAYER 80
 
 class Mineral : public GameObject
 {
 private:
 	int m_health;
 	std::string m_modelName;
+	DrawableMesh m_mesh;
 	float3 m_color;
 	physx::PxRigidStatic* m_actor = nullptr;
 
@@ -18,7 +22,11 @@ private:
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
 
-	Light m_light;
+	PointLight m_light;
+
+	//Network sync
+	int m_networkId = 0;
+
 public:
 	 Mineral();
 	~Mineral();
@@ -29,12 +37,19 @@ public:
 	void initActor();
 	void setModel(std::string modelName);
 	void setColor(float3 color);
+	
+	void setNetworkId(int id);
+	int getNetworkId() const;
+	
+	void takeDamage(int damage, bool networkDamage = false);
 	void initLight();
-	Light& getLight();
+	PointLight& getLight();
 	float3 getColor() const;
-	void takeDamage(int damage);
+
 	int getHealth();
 	void spawnShard();
+
+	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 	void shake();
 };

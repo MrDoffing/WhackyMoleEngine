@@ -59,6 +59,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
 	create2DRenderTarget(m_swapChain.Get());
+	createBloomResources(m_swapChain.Get());
 
 	createDepthStencilStates();
 
@@ -163,7 +164,7 @@ void Graphics::freeImGui()
 void Graphics::drawDeferredAmbient()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
 	m_deviceContext->RSSetViewports(1, &m_viewport);
 
 	// Bind States
@@ -199,10 +200,10 @@ void Graphics::drawDeferredAmbient()
 	m_deviceContext->Draw(6, 0);
 }
 
-void Graphics::drawDeferredLights()
+void Graphics::drawDeferredPointLights()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
 	m_deviceContext->RSSetViewports(1, &m_viewport);
 
 	// Bind States
@@ -212,7 +213,7 @@ void Graphics::drawDeferredLights()
 	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
-	m_shader_deferredLight.bindShadersAndLayout();
+	m_shader_deferredPointLight.bindShadersAndLayout();
 
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
@@ -240,53 +241,15 @@ void Graphics::drawDeferredLights()
 	Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
 	float4x4 viewMat = getActiveCamera().getViewMatrix();
 	float4x4 projectionMat = getActiveCamera().getProjectionMatrix();
-	float2 frustumSize;
-	frustumSize.y = tan(camProp.m_fieldOfView / 2.f);
-	frustumSize.x = frustumSize.y * camProp.m_aspectRatio;
 
 	Profiler::start("Calc Lights UVRect");
 	std::vector<float4> lightRects;
-	lightRects.reserve(m_lights.size());
-	for (size_t i = 0; i < m_lights.size(); i++)
+	lightRects.reserve(m_pointLights.size());
+	for (size_t i = 0; i < m_pointLights.size(); i++)
 	{
-		// calc sphere corners
-		float3 pos = m_lights[i]->m_data.m_position;
-		float r = m_lights[i]->m_data.m_radius;
-		float3 vpos = float3::Transform(pos, viewMat);
-		DirectX::BoundingBox bb(vpos, float3(1.f) * r);
-		float3 corners[DirectX::BoundingBox::CORNER_COUNT];
-		bb.GetCorners(corners);
-		// transform corners to uv coords and get min and max coords
-		float2 uvMin, uvMax;
-		bool first = true;
-		bool anyFront = false;
-		for (size_t i = 0; i < DirectX::BoundingBox::CORNER_COUNT; i++)
-		{
-			if (corners[i].z > camProp.m_nearPlane)
-				anyFront = true;
-			corners[i].z = max(corners[i].z, camProp.m_nearPlane * 1.1f);
-			float4 hpos = float4::Transform(float4(corners[i].x, corners[i].y, corners[i].z, 1), projectionMat);
-			hpos /= hpos.w;
-			if (hpos.z <= 0)
-				continue;
-			float2 uv = float2(Map(hpos.x, -1, 1, 0, 1), 1 - Map(hpos.y, -1, 1, 0, 1));
-			if (first) {
-				first = false;
-				uvMin = uv;
-				uvMax = uv;
-			}
-			else {
-				uvMin.x = min(uvMin.x, uv.x);
-				uvMin.y = min(uvMin.y, uv.y);
-				uvMax.x = max(uvMax.x, uv.x);
-				uvMax.y = max(uvMax.y, uv.y);
-			}
-		}
 		// set light UVRect
-		float4 lightUVRect = float4(uvMin.x, uvMin.y, uvMax.x, uvMax.y);
-		if (anyFront) {
-			lightRects.push_back(lightUVRect);
-		}
+		float4 lightUVRect = m_pointLights[i]->m_data.calcScreenUVRect(viewMat, projectionMat, camProp.m_nearPlane);
+		lightRects.push_back(lightUVRect);
 	}
 	Profiler::stop();
 	Profiler::start("LightPasses");
@@ -304,13 +267,14 @@ void Graphics::drawDeferredLights()
 			{
 				float4 lightUVRect = lightRects[i];
 				// check intersection
-				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y) {
+				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y)
+				{
 					// draw light
-					m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_lights[i]->m_data;
+					m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_pointLights[i]->m_data;
 					m_cbuffer_light.m_lightCount++;
 				}
 				// if batch is full or if last light
-				if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_lights.size() - 1)
+				if (m_cbuffer_light.m_lightCount == LIGHTBATCH_COUNT || i == m_pointLights.size() - 1)
 				{
 					// update lightbatch buffer
 					m_cbuffer_light.updateBuffer();
@@ -325,14 +289,69 @@ void Graphics::drawDeferredLights()
 	}
 	Profiler::stop();
 	// reset
-	for (size_t i = 0; i < m_lights.size(); i++)
-		m_lights[i]->m_draw = false;
+	for (size_t i = 0; i < m_pointLights.size(); i++)
+		m_pointLights[i]->m_draw = false;
 }
 
-void Graphics::drawDeferredLightHeatmap()
+void Graphics::drawDeferredSpotlights()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_deferredSpotlight.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+		srvs[i] = m_deferredSRVs[i].Get();
+	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
+	m_cbuffer_spotlight.bindPS(2); // light
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw directional lights
+	for (size_t i = 0; i < m_spotlights.size(); i++)
+	{
+		m_deviceContext->PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
+		m_spotlights[i]->m_data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
+			m_spotlights[i]->m_data.m_position,
+			m_spotlights[i]->m_data.m_direction,
+			float3(0, 1, 0))).Transpose();
+		m_cbuffer_spotlight.set(m_spotlights[i]->m_data);
+		m_cbuffer_spotlight.updateBuffer();
+		// Draw
+		m_deviceContext->Draw(6, 0);
+	}
+	// reset
+	for (size_t i = 0; i < m_spotlights.size(); i++)
+		m_spotlights[i]->m_draw = false;
+}
+
+void Graphics::drawDeferredPointLightHeatmap()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
 	m_deviceContext->RSSetViewports(1, &m_viewport);
 
 	// Bind States
@@ -358,53 +377,15 @@ void Graphics::drawDeferredLightHeatmap()
 	Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
 	float4x4 viewMat = getActiveCamera().getViewMatrix();
 	float4x4 projectionMat = getActiveCamera().getProjectionMatrix();
-	float2 frustumSize;
-	frustumSize.y = tan(camProp.m_fieldOfView / 2.f);
-	frustumSize.x = frustumSize.y * camProp.m_aspectRatio;
 
 	// calc light UVRect
 	std::vector<float4> lightRects;
-	lightRects.reserve(m_lights.size());
-	for (size_t i = 0; i < m_lights.size(); i++)
+	lightRects.reserve(m_pointLights.size());
+	for (size_t i = 0; i < m_pointLights.size(); i++)
 	{
-		// calc sphere corners
-		float3 pos = m_lights[i]->m_data.m_position;
-		float r = m_lights[i]->m_data.m_radius;
-		float3 vpos = float3::Transform(pos, viewMat);
-		DirectX::BoundingBox bb(vpos, float3(1.f) * r);
-		float3 corners[DirectX::BoundingBox::CORNER_COUNT];
-		bb.GetCorners(corners);
-		// transform corners to uv coords and get min and max coords
-		float2 uvMin, uvMax;
-		bool first = true;
-		bool anyFront = false;
-		for (size_t i = 0; i < DirectX::BoundingBox::CORNER_COUNT; i++)
-		{
-			if (corners[i].z > camProp.m_nearPlane)
-				anyFront = true;
-			corners[i].z = max(corners[i].z, camProp.m_nearPlane * 1.1f);
-			float4 hpos = float4::Transform(float4(corners[i].x, corners[i].y, corners[i].z, 1), projectionMat);
-			hpos /= hpos.w;
-			if (hpos.z <= 0)
-				continue;
-			float2 uv = float2(Map(hpos.x, -1, 1, 0, 1), 1 - Map(hpos.y, -1, 1, 0, 1));
-			if (first) {
-				first = false;
-				uvMin = uv;
-				uvMax = uv;
-			}
-			else {
-				uvMin.x = min(uvMin.x, uv.x);
-				uvMin.y = min(uvMin.y, uv.y);
-				uvMax.x = max(uvMax.x, uv.x);
-				uvMax.y = max(uvMax.y, uv.y);
-			}
-		}
 		// set light UVRect
-		float4 lightUVRect = float4(uvMin.x, uvMin.y, uvMax.x, uvMax.y);
-		if (anyFront) {
-			lightRects.push_back(lightUVRect);
-		}
+		float4 lightUVRect = m_pointLights[i]->m_data.calcScreenUVRect(viewMat, projectionMat, camProp.m_nearPlane);
+		lightRects.push_back(lightUVRect);
 	}
 	// draw heatmap
 	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
@@ -450,7 +431,8 @@ void Graphics::updateResources(double dt)
 		if (m_shaderCollection->updateResources(dt))
 			m_updatePipelineStates = true;
 	m_shader_deferredAmbient.updateResources(dt);
-	m_shader_deferredLight.updateResources(dt);
+	m_shader_deferredPointLight.updateResources(dt);
+	m_shader_deferredSpotlight.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
 	m_shader_pasteColor.updateResources(dt);
 
@@ -598,6 +580,17 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
 		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
 	}
+	// Summary
+	resource = DeferredResource::Deferred_Summarise;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
 }
 
 void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
@@ -688,7 +681,19 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase
 		}
 	}
 }
-void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances)
+void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances)
+{
+	for (size_t i = 0; i < instances.size(); i++)
+	{
+		if (!instances[i]->m_draw)
+		{
+			instances[i]->m_bound = false;
+			instances.erase(instances.begin() + i);
+			i--;
+		}
+	}
+}
+void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances)
 {
 	for (size_t i = 0; i < instances.size(); i++)
 	{
@@ -754,7 +759,11 @@ void Graphics::imgui_properties_settings()
 		}
 		ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
 		ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
-		ImGui::Text(("Lights: " + std::to_string(m_lights.size())).c_str());
+		if (ImGui::TreeNode(("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str())) {
+			ImGui::Text(("Point Lights: " + std::to_string(m_pointLights.size())).c_str());
+			ImGui::Text(("Directional Lights: " + std::to_string(m_spotlights.size())).c_str());
+			ImGui::TreePop();
+		}
 		for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
 		{
 			std::string instStr = "";
@@ -783,6 +792,24 @@ void Graphics::imgui_properties_settings()
 			m_cbuffer_ambient.set(ambient);
 			m_cbuffer_ambient.updateBuffer();
 		}
+
+	}
+	ImGui::End();
+	if (ImGui::Begin("Bloom Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::Checkbox("Bloom", &m_bloomEnabled);
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
+
+		ImGui::SetNextItemWidth(150);
+		ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
 
 	}
 	ImGui::End();
@@ -844,6 +871,7 @@ void Graphics::resize(UINT width, UINT height)
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
 	create2DRenderTarget(m_swapChain.Get());
+	createBloomResources(m_swapChain.Get());
 
 	// mark pipeline states to be updated
 	m_updatePipelineStates = true;
@@ -918,6 +946,7 @@ void Graphics::initilize(HWND handle)
 
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
+	m_dualpostProcess = std::make_unique<DirectX::DualPostProcess>(getDevice());
 
 	createTextFactory();
 	createResources();
@@ -989,8 +1018,20 @@ void Graphics::clearRenderingResources(float4 color)
 	// clear deferred views
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
-		if (m_deferredRTVs[i].Get() != nullptr)
+	{
+		if ((DeferredResource)i == DeferredResource::Deferred_Summarise)
+		{
+			m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearColor);
+		}
+		else if (m_deferredRTVs[i].Get() != nullptr)
+		{
 			m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
+		}
+	}
+	for (size_t i = 0; i < 2; i++)
+	{
+		m_deviceContext->ClearRenderTargetView(m_bloomRTV[i].Get(), clearDeferred);
+	}
 }
 
 int comparePipelineInstance(const void* a, const void* b)
@@ -1003,6 +1044,7 @@ int comparePipelineInstance(const void* a, const void* b)
 		return 1; // greater
 	return 0; // Equivalent
 }
+
 void Graphics::sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
 {
 	qsort(instances.data(),
@@ -1374,6 +1416,7 @@ void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase>
 		m_pipelineInstances[RenderingSection::ShadowRendering].push_back(instance);
 	}
 }
+
 void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance)
 {
 	instance->m_draw = true;
@@ -1383,6 +1426,7 @@ void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase>
 		m_pipelineInstances[RenderingSection::OpaqueRendering].push_back(instance);
 	}
 }
+
 void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera)
 {
 	// Overwrite sort factor
@@ -1417,16 +1461,32 @@ void Graphics::pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstan
 	}
 }
 
-void Graphics::pushLight(std::shared_ptr<DrawableLight> light)
+void Graphics::pushLight(std::shared_ptr<DrawablePointLight> light)
 {
 	DirectX::BoundingFrustum bf = getActiveCamera().getBoundingFrustum();
 	DirectX::BoundingSphere bs(light->m_data.m_position, light->m_data.m_radius);
-	if (bf.Contains(bs)) { // check if in frustum
+	if (bf.Contains(bs)) // check if in frustum
+	{
 		light->m_draw = true;
 		if (!light->m_bound)
 		{
 			light->m_bound = true;
-			m_lights.push_back(light);
+			m_pointLights.push_back(light);
+		}
+	}
+}
+
+void Graphics::pushLight(std::shared_ptr<DrawableSpotlight> light)
+{
+	DirectX::BoundingFrustum bf = getActiveCamera().getBoundingFrustum();
+	DirectX::BoundingSphere bs(light->m_data.m_position, light->m_data.m_radius);
+	if (bf.Contains(bs)) // check if in frustum
+	{
+		light->m_draw = true;
+		if (!light->m_bound)
+		{
+			light->m_bound = true;
+			m_spotlights.push_back(light);
 		}
 	}
 }
@@ -1554,7 +1614,8 @@ void Graphics::drawPipelineStates()
 	Profiler::start("Remove Instances");
 	for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
 		filterRenderable(m_pipelineInstances[i]);
-	filterRenderable(m_lights);
+	filterRenderable(m_pointLights);
+	filterRenderable(m_spotlights);
 	Profiler::stop();
 
 	// Sort instances
@@ -1589,6 +1650,15 @@ void Graphics::drawPipelineStates()
 		/* --- SECONDS DEFERRED STEP --- */
 		Profiler::start("Deferred 2nd Step");
 		drawDeferredStepTwo();
+		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]); //Remove me
+		Profiler::stop();
+		// Bloom
+		Profiler::start("Bloom");
+		if (m_bloomEnabled)
+		{
+			drawDeferredBloom();
+			drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
+		}
 		Profiler::stop();
 		// Bind and Call (Post Deferred)
 		Profiler::start("Draw Post");
@@ -1600,7 +1670,6 @@ void Graphics::drawPipelineStates()
 		Profiler::stop();
 
 		/* --- POST PROCESSING --- */
-		// ...
 	}
 }
 
@@ -1620,8 +1689,11 @@ void Graphics::createResources()
 	m_shader_deferredAmbient.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ambient.hlsl", inputLayout_pasteSRV,
 		2);
-	m_shader_deferredLight.createShaders(
-		"VertexShader_quad.hlsl", "", "PixelShader_deferred_light.hlsl", inputLayout_pasteSRV,
+	m_shader_deferredPointLight.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_pointLight.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_deferredSpotlight.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_directionalLight.hlsl", inputLayout_pasteSRV,
 		2);
 
 	// Quad Vertex Buffer
@@ -1673,6 +1745,22 @@ void Graphics::createResources()
 	}
 }
 
+void Graphics::createBloomResources(IDXGISwapChain* swapChain)
+{
+	DXGI_SWAP_CHAIN_DESC scd;
+	swapChain->GetDesc(&scd);
+	for (size_t i = 0; i < 2; i++)
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_bloomSRV[i], tex2D);
+		CreateRenderTargetView(m_bloomRTV[i], tex2D);
+	}
+}
+
 std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
 {
 	std::wstring FilePath;
@@ -1705,9 +1793,10 @@ void Graphics::drawDeferredStepTwo()
 	drawDeferredAmbient();
 	// Light Heatmap (debug)
 	if (m_drawLightHeatmap)
-		drawDeferredLightHeatmap();
+		drawDeferredPointLightHeatmap();
 	// Lights
-	drawDeferredLights();
+	drawDeferredPointLights();
+	drawDeferredSpotlights();
 }
 
 void Graphics::drawDeferredSSAO()
@@ -1783,6 +1872,49 @@ void Graphics::drawDeferredSSAO()
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
 	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
 	m_bpostProcess->Process(m_deviceContext.Get());
+}
+
+void Graphics::drawDeferredBloom()
+{
+	//Extract bright spots from screen
+	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomExtract);
+	m_bpostProcess->SetBloomExtractParameter(m_bloomExtractParameter);
+
+	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
+
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	//Blur the new image, horisontally
+	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomBlur);
+	m_bpostProcess->SetBloomBlurParameters(true, m_bloomBlurSize, m_bloomExtractParameter);
+
+	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[1].GetAddressOf(), nullptr);
+
+	m_bpostProcess->SetSourceTexture(m_bloomSRV[0].Get());
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	//Blur the image again, vertically this time
+	m_bpostProcess->SetBloomBlurParameters(false, m_bloomBlurSize, m_bloomExtractParameter);
+
+	ID3D11ShaderResourceView* nullsrv[] = { nullptr, nullptr };
+	m_deviceContext->PSSetShaderResources(0, 2, nullsrv); //No idea why this is needed
+
+	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
+
+	m_bpostProcess->SetSourceTexture(m_bloomSRV[1].Get());
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	//Apply to backbuffer
+	m_dualpostProcess->SetEffect(DirectX::DualPostProcess::BloomCombine);
+	m_dualpostProcess->SetBloomCombineParameters(m_bloomEffect, 1.f, m_bloomSaturation, 1.f);
+
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
+
+	m_dualpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
+	m_dualpostProcess->SetSourceTexture2(m_bloomSRV[0].Get());
+
+	m_dualpostProcess->Process(m_deviceContext.Get(), m_setBlendStateFunction);
 }
 
 void Graphics::createDepthStencilStates()

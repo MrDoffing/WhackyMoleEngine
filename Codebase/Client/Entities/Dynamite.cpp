@@ -5,11 +5,18 @@
 #include "Physics.h"
 #include "Scene.h"
 
+void Dynamite::setDynamiteId(int id)
+{
+	m_dynamiteId = id;
+}
+
+int Dynamite::getDynamiteId()
+{
+	return m_dynamiteId;
+}
+
 Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
 {
-	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
-	setMass(10.0f);
-
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
 
@@ -35,6 +42,12 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 
 Dynamite::~Dynamite()
 {
+}
+
+void Dynamite::InitPhysics()
+{
+	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
+	setMass(10.0f);
 }
 
 void Dynamite::_draw(const float4x4& matrix)
@@ -69,7 +82,7 @@ void Dynamite::explode()
 	expLight.m_expLight.setRadius(5.f);
 	scene->m_explodingLights.push_back(expLight);
 
-	if (getOwner() == Client::getInstance()->getId())
+	if (m_owner == Client::getInstance()->getId())
 	{
 		scene->m_mc.destroySphere(explosionPosition, m_blastRadius);
 
@@ -90,31 +103,29 @@ void Dynamite::explode()
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 
-	Profiler::start("Check Minerals and bomb");
 	//Check if any minerals are within blast radius
-	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
-	for (int m = 0; m < minerals->size(); m++)
+	if (m_owner == Client::getInstance()->getId())
 	{
-		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
-		if (bombDistanceToMineral <= m_blastRadius)
+		Profiler::start("Check Minerals and bomb");
+		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+		for (int m = 0; m < minerals->size(); m++)
 		{
-			giveMineralToPlayer();
-			minerals->at(m)->takeDamage(40);
-			if (minerals->at(m)->getHealth() <= 0)
-			{
-				minerals->at(m)->markForDeletion();
-			}
+			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
+		    if (bombDistanceToMineral <= m_blastRadius)
+		    {
+			    giveMineralToPlayer(3);
+			    minerals->at(m)->takeDamage(40);
+            }
 		}
+		Profiler::stop();
 	}
-	Profiler::stop();
-
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
 	for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
 	{
 		Dynamite* dynamite = dynamites->at(iDyn).get();
-		if (dynamite == this || dynamite->isMarkedForDeletion())
+		if (dynamite == this || dynamite->isMarkedForDeletion() || dynamite->getOwner() != m_owner)
 			continue; // skip
 		explosionDir = dynamite->getPosition() - getPosition();
 		if (explosionDir.Length() <= m_blastRadius)
@@ -134,10 +145,13 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 
 void Dynamite::update(double dt)
 {
-	if (isPhysicsActive())
+	if (m_owner == Client::getInstance()->getId())
 	{
-		Transformation::setPosition(getActorPosition());
-		Transformation::setRotation(getActorRotation());
+		if (isPhysicsActive())
+		{
+			Transformation::setPosition(getActorPosition());
+			Transformation::setRotation(getActorRotation());
+		}
 	}
 
 	if (m_ignited)
@@ -216,14 +230,19 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
-void Dynamite::giveMineralToPlayer()
+bool Dynamite::haveExploded() const
+{
+	return m_haveExploded;
+}
+
+void Dynamite::giveMineralToPlayer(int amount)
 {
 	Scene* scene = SceneItem::getScene();
 	int id = getOwner();
 
 	if (id == Client::getInstance()->getId())
 	{
-		Client::getInstance()->addScore(1);
+		Client::getInstance()->addScore(amount);
 	}
 }
 

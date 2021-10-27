@@ -17,6 +17,8 @@ PlayerClient::PlayerClient()
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	setId();
+
+	m_headlamp.setLightCookie(m_headlampLightCookie);
 }
 
 PlayerClient::~PlayerClient()
@@ -30,6 +32,24 @@ void PlayerClient::_draw(const float4x4& matrix)
 		m_pickaxe.draw();
 		m_grapplingHook.draw();
 	}
+	
+	m_headlamp.draw();
+	/* ImGui window to test headlamp properties (DEBUG) */
+	/*if (ImGui::Begin("Headlamp"))
+	{
+		float angle = m_headlamp.getAngle();
+		if (ImGui::SliderAngle("Angle", &angle, 0, 90))
+			m_headlamp.setAngle(angle);
+
+		float falloff = m_headlamp.getFalloffPower();
+		if (ImGui::SliderFloat("Falloff", &falloff, 0, 10))
+			m_headlamp.setFalloffPower(falloff);
+
+		float radius = m_headlamp.getRadius();
+		if (ImGui::SliderFloat("Radius", &radius, 0, 10))
+			m_headlamp.setRadius(radius);
+	}
+	ImGui::End();*/
 }
 
 void PlayerClient::sendHookReachabilityToHUD()
@@ -71,6 +91,9 @@ void PlayerClient::initialize()
 	m_grapplingHook.link(SceneItem::getScene());
 	m_characterController->getActor()->userData = nullptr;
 	m_characterController->getActor()->setName("Player");
+
+	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+	m_diggingParticles->loadPreset("digging");
 }
 
 void PlayerClient::update(double dt)
@@ -216,8 +239,6 @@ void PlayerClient::update(double dt)
 		}
 	}
 
-
-
 	sendHealthToHUD();
 	sendMineralsToHUD();
 
@@ -233,9 +254,11 @@ void PlayerClient::update(double dt)
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
+
+	// Headlamp
+	m_headlamp.setPosition(getPosition());
+	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
 }
-
-
 
 void PlayerClient::applyForce(float3 force)
 {
@@ -321,7 +344,7 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
 	//m_minerals = m_minerals + nrOfMinerals;
-	Client::getInstance()->addScore(1);
+	Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -471,8 +494,6 @@ void PlayerClient::onPickaxeSwing()
 		startPickaxeAnimation(true);
 		pickaxeDestroyTerrain();
 
-		m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
-
 		//Do a raycast to identiy if minerals was hit
 		raycastForMineral();
 
@@ -480,18 +501,39 @@ void PlayerClient::onPickaxeSwing()
 		sweepForEnemyPlayers();	}
 }
 
+
+// Right now we just call a destruction sphere whenever the player swings, no matter if it hit someting or not
+// This function should propably be redone a bit to only run whenever the player hits something
 void PlayerClient::pickaxeDestroyTerrain()
 {
-	Camera& camera = Graphics::getInstance()->getCamera(0);
+	Scene* scene = SceneItem::getScene();
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+
+	//// Set destruction data
 	ExplosionData pickaxeDestruction;
 	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
 	pickaxeDestruction.pos += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
-	Scene* scene = SceneItem::getScene();
-	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
-	Client::getInstance()->addExplosion(pickaxeDestruction);
-	Client::getInstance()->setDig(true);
+	// If player is hitting the terrain
+	float3 rayPoint = camera.getPosition();
+	float3 rayDirection = camera.getForward();
+	float rayDistance = pickaxeDestruction.radius * 2.0f;
+	float3 intersectionPoint, intersectionNormal;
+
+	if (scene->m_mc.raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
+	{
+		// Place and start digging particles
+		m_digSound = AudioController::getInstance()->play("rock_hit");
+		m_diggingParticles->setPosition(intersectionPoint);
+		m_diggingParticles->setRotation(intersectionNormal);
+		m_diggingParticles->burst();
+		
+		// Destroy the terrain
+		scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		Client::getInstance()->addExplosion(pickaxeDestruction);
+		Client::getInstance()->setDig(true);
+	}
 }
 
 void PlayerClient::scanForMinerals()
@@ -531,34 +573,23 @@ void PlayerClient::scanForMinerals()
 
 void PlayerClient::raycastForMineral()
 {
-	physx::PxRaycastBuffer raycastInfo = hitscanRay();
-	if (raycastInfo.hasAnyHits())// If anything was hit
-	{
-		for (unsigned int i = 0; i < raycastInfo.getNbTouches(); i++) //Go through all the hits
-		{
-			physx::PxActor* actor = raycastInfo.getTouch(i).actor;
-			if (actor != nullptr)
-			{
-				void* data = actor->userData;
-				if (data != nullptr) // If userdata is nullptr, actor is not attatched to a gameObject
-				{
-					GameObject* temp = reinterpret_cast<GameObject*>(data);
-					if (temp->getClassID() == Identifier::GetClassID<Mineral>()) //Chek if it is a mineral
-					{
-						Mineral* tempMineral = reinterpret_cast<Mineral*>(data); //Fetch the mineral pointer
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+	float3 pos = camera.getPosition();
+	float3 dir = camera.getForward();
+	
+	float distance = 0.5f;
+	float3 intersectionPos;
+	float3 intersectionNorm;
 
-						if (!tempMineral->isMarkedForDeletion())
-						{
-							addMinerals(1);
-							tempMineral->takeDamage(10);
-							if (tempMineral->getHealth() <= 0)
-							{
-								tempMineral->markForDeletion();
-							}
-						}
-					}
-				}
-			}
+	Scene* scene = SceneItem::getScene();
+	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+	for (int m = 0; m < minerals->size(); m++)
+	{
+		bool hit = minerals->at(m)->mineralRaycast(pos, dir, distance, intersectionPos, intersectionNorm);
+		if (hit)
+		{
+			addMinerals(1);
+			minerals->at(m)->takeDamage(10);
 		}
 	}
 }

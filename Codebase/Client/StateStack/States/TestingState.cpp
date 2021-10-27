@@ -32,10 +32,10 @@ void TestingState::init()
 	// All UI has to be constructed, this is an example for how they all get created.
 	// They can all still be fully customized afterwards using their own functions.
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_menuButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"UI", 10.0f));
-	m_playButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X4, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Play", 10.0f));
-	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X7, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Network", 10.0f));
-	m_psButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X10, 300.0f, GRID_Y::Y19, 50.0f), textFormat, L"Particle Creation", 10.0f));
+	m_menuButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y10, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"UI", 10.0f));
+	m_playButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y4, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Play", 10.0f));
+	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y7, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Network", 10.0f));
+	m_psButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Particle Creation", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
@@ -276,7 +276,7 @@ void TestingState::update(double dt)
 
 void TestingState::draw()
 {
-	//m_light.draw();
+	m_light.draw();
 
 	m_rayTestMesh.draw();
 
