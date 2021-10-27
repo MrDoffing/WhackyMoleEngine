@@ -494,8 +494,6 @@ void PlayerClient::onPickaxeSwing()
 		startPickaxeAnimation(true);
 		pickaxeDestroyTerrain();
 
-		m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
-
 		//Do a raycast to identiy if minerals was hit
 		raycastForMineral();
 
@@ -509,22 +507,33 @@ void PlayerClient::onPickaxeSwing()
 void PlayerClient::pickaxeDestroyTerrain()
 {
 	Scene* scene = SceneItem::getScene();
-	Camera& camera = Graphics::getInstance()->getCamera(0);
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
-	// Set destruction data
+	//// Set destruction data
 	ExplosionData pickaxeDestruction;
 	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
 	pickaxeDestruction.pos += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
-	// Place and start digging particles
-	m_diggingParticles->setPosition(pickaxeDestruction.pos);
-	m_diggingParticles->burst();
+	// If player is hitting the terrain
+	float3 rayPoint = camera.getPosition();
+	float3 rayDirection = camera.getForward();
+	float rayDistance = pickaxeDestruction.radius * 2.0f;
+	float3 intersectionPoint, intersectionNormal;
 
-	// Destroy the terrain
-	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
-	Client::getInstance()->addExplosion(pickaxeDestruction);
-	Client::getInstance()->setDig(true);
+	if (scene->m_mc.raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
+	{
+		// Place and start digging particles
+		m_digSound = AudioController::getInstance()->play("rock_hit");
+		m_diggingParticles->setPosition(intersectionPoint);
+		m_diggingParticles->setRotation(intersectionNormal);
+		m_diggingParticles->burst();
+		
+		// Destroy the terrain
+		scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		Client::getInstance()->addExplosion(pickaxeDestruction);
+		Client::getInstance()->setDig(true);
+	}
 }
 
 void PlayerClient::scanForMinerals()
