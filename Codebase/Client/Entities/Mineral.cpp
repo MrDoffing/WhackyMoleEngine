@@ -83,6 +83,26 @@ void Mineral::setColor(float3 color)
 	m_color = color;
 }
 
+void Mineral::initLight()
+{
+	m_light.setPosition(getPosition() + getForward() * 0.28f);
+	m_light.setRadius(RandomFloat(2, 4));
+	float3 color = getColor();
+	m_light.setDiffuseColor(color);
+	m_light.setSpecularColor(color * 0.5f);
+}
+
+Light& Mineral::getLight()
+{
+	return m_light;
+}
+
+float3 Mineral::getColor() const
+{
+	return m_color;
+}
+
+void Mineral::takeDamage(int damage)
 void Mineral::setNetworkId(int id)
 {
 	m_networkId = id;

@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "Light.h"
 
 #define NR_OF_MINERALS_PER_PLAYER 80
 
@@ -22,6 +23,8 @@ private:
 	//Network sync
 	int m_networkId = 0;
 
+
+	Light m_light;
 public:
 	 Mineral();
 	~Mineral();
@@ -37,6 +40,10 @@ public:
 	int getNetworkId() const;
 	
 	void takeDamage(int damage, bool networkDamage = false);
+	void initLight();
+	Light& getLight();
+	float3 getColor() const;
+
 	int getHealth();
 	void spawnShard();
 
