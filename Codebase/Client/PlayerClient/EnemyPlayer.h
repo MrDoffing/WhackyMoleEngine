@@ -4,7 +4,7 @@
 #include "GrapplingHook.h"
 #include "AudioController.h"
 #include "NetworkUtility.h"
-#include "DirectionalLight.h"
+#include "Spotlight.h"
 
 class EnemyPlayer : public GameObject
 {
@@ -30,7 +30,7 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	DirectionalLight m_headlamp = DirectionalLight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 
 	void _draw(const float4x4& matrix)override;
 

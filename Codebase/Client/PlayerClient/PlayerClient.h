@@ -5,7 +5,7 @@
 #include "Physics.h"
 #include "GrapplingHook.h"
 #include "SceneItem.h"
-#include "DirectionalLight.h"
+#include "Spotlight.h"
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
@@ -32,7 +32,7 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	DirectionalLight m_headlamp = DirectionalLight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 
 	// Physics
 	physx::PxController* m_characterController;

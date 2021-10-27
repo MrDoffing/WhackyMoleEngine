@@ -2,7 +2,7 @@
 #include "PipelineState.h"
 
 /* Buffer light struct used in the deferred step two shader */
-struct DirectionalLightBufferData {
+struct SpotlightBufferData {
 	float3 m_position;
 	float m_radius = 0;
 	float3 m_direction = float3(0, 0, 1);
@@ -15,23 +15,23 @@ struct DirectionalLightBufferData {
 };
 
 /* Lights draw request which the rendering system use to dynamicly add or remove lights frame from frame */
-class DrawableDirectionalLight : public RenderBase {
+class DrawableSpotlight : public RenderBase {
 public:
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv_lightCookie;
-	DirectionalLightBufferData m_data;
+	SpotlightBufferData m_data;
 };
 
 /*
 Handles light data and draw request to rendering system.
 This is the preferred class to use when creating lights.
 */
-class DirectionalLight
+class Spotlight
 {
 private:
-	std::shared_ptr<DrawableDirectionalLight> m_light = std::make_shared<DrawableDirectionalLight>();
+	std::shared_ptr<DrawableSpotlight> m_light = std::make_shared<DrawableSpotlight>();
 public:
-	DirectionalLight();
-	DirectionalLight(float3 position, float3 direction, float radius, float angle, float falloffPower, float3 diffuseColor, float3 specularColor);
+	Spotlight();
+	Spotlight(float3 position, float3 direction, float radius, float angle, float falloffPower, float3 diffuseColor, float3 specularColor);
 
 	void setPosition(float3 position);
 	float3 getPosition() const;

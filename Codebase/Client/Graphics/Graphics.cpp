@@ -291,7 +291,7 @@ void Graphics::drawDeferredPointLights()
 		m_pointLights[i]->m_draw = false;
 }
 
-void Graphics::drawDeferredDirectionalLights()
+void Graphics::drawDeferredSpotlights()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
@@ -322,28 +322,28 @@ void Graphics::drawDeferredDirectionalLights()
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
 	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
-	m_cbuffer_directionalLight.bindPS(2); // light
+	m_cbuffer_spotlight.bindPS(2); // light
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
 	m_deviceContext->PSSetSamplers(0, 1, samplers);
 
 	// Draw directional lights
-	for (size_t i = 0; i < m_directionalLights.size(); i++)
+	for (size_t i = 0; i < m_spotlights.size(); i++)
 	{
-		m_deviceContext->PSSetShaderResources(10, 1, m_directionalLights[i]->m_srv_lightCookie.GetAddressOf());
-		m_directionalLights[i]->m_data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
-			m_directionalLights[i]->m_data.m_position, 
-			m_directionalLights[i]->m_data.m_direction, 
+		m_deviceContext->PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
+		m_spotlights[i]->m_data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
+			m_spotlights[i]->m_data.m_position,
+			m_spotlights[i]->m_data.m_direction,
 			float3(0, 1, 0))).Transpose();
-		m_cbuffer_directionalLight.set(m_directionalLights[i]->m_data);
-		m_cbuffer_directionalLight.updateBuffer();
+		m_cbuffer_spotlight.set(m_spotlights[i]->m_data);
+		m_cbuffer_spotlight.updateBuffer();
 		// Draw
 		m_deviceContext->Draw(6, 0);
 	}
 	// reset
-	for (size_t i = 0; i < m_directionalLights.size(); i++)
-		m_directionalLights[i]->m_draw = false;
+	for (size_t i = 0; i < m_spotlights.size(); i++)
+		m_spotlights[i]->m_draw = false;
 }
 
 void Graphics::drawDeferredPointLightHeatmap()
@@ -680,7 +680,7 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>
 		}
 	}
 }
-void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableDirectionalLight>>& instances)
+void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances)
 {
 	for (size_t i = 0; i < instances.size(); i++)
 	{
@@ -746,9 +746,9 @@ void Graphics::imgui_properties_settings()
 		}
 		ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
 		ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
-		if (ImGui::TreeNode(("Lights: " + std::to_string(m_pointLights.size() + m_directionalLights.size())).c_str())) {
+		if (ImGui::TreeNode(("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str())) {
 			ImGui::Text(("Point Lights: " + std::to_string(m_pointLights.size())).c_str());
-			ImGui::Text(("Directional Lights: " + std::to_string(m_directionalLights.size())).c_str());
+			ImGui::Text(("Directional Lights: " + std::to_string(m_spotlights.size())).c_str());
 			ImGui::TreePop();
 		}
 		for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
@@ -1403,7 +1403,7 @@ void Graphics::pushLight(std::shared_ptr<DrawablePointLight> light)
 	}
 }
 
-void Graphics::pushLight(std::shared_ptr<DrawableDirectionalLight> light)
+void Graphics::pushLight(std::shared_ptr<DrawableSpotlight> light)
 {
 	DirectX::BoundingFrustum bf = getActiveCamera().getBoundingFrustum();
 	DirectX::BoundingSphere bs(light->m_data.m_position, light->m_data.m_radius);
@@ -1412,7 +1412,7 @@ void Graphics::pushLight(std::shared_ptr<DrawableDirectionalLight> light)
 		if (!light->m_bound)
 		{
 			light->m_bound = true;
-			m_directionalLights.push_back(light);
+			m_spotlights.push_back(light);
 		}
 	}
 }
@@ -1541,7 +1541,7 @@ void Graphics::drawPipelineStates()
 	for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
 		filterRenderable(m_pipelineInstances[i]);
 	filterRenderable(m_pointLights);
-	filterRenderable(m_directionalLights);
+	filterRenderable(m_spotlights);
 	Profiler::stop();
 
 	// Sort instances
@@ -1704,7 +1704,7 @@ void Graphics::drawDeferredStepTwo()
 		drawDeferredPointLightHeatmap();
 	// Lights
 	drawDeferredPointLights();
-	drawDeferredDirectionalLights();
+	drawDeferredSpotlights();
 }
 
 void Graphics::drawDeferredSSAO()

@@ -1,13 +1,13 @@
 #include "pch.h"
-#include "DirectionalLight.h"
+#include "Spotlight.h"
 #include "Graphics.h"
 #include "TextureRepository.h"
 
-DirectionalLight::DirectionalLight()
+Spotlight::Spotlight()
 {
 }
 
-DirectionalLight::DirectionalLight(float3 position, float3 direction, float radius, float angle, float falloffPower, float3 diffuseColor, float3 specularColor)
+Spotlight::Spotlight(float3 position, float3 direction, float radius, float angle, float falloffPower, float3 diffuseColor, float3 specularColor)
 {
 	setPosition(position);
 	setDirection(direction);
@@ -18,63 +18,63 @@ DirectionalLight::DirectionalLight(float3 position, float3 direction, float radi
 	setSpecularColor(specularColor);
 }
 
-void DirectionalLight::setPosition(float3 position)
+void Spotlight::setPosition(float3 position)
 {
 	m_light->m_data.m_position = position;
 }
 
-float3 DirectionalLight::getPosition() const
+float3 Spotlight::getPosition() const
 {
 	return m_light->m_data.m_position;
 }
 
-void DirectionalLight::setRadius(float radius)
+void Spotlight::setRadius(float radius)
 {
 	m_light->m_data.m_radius = radius;
 }
 
-float DirectionalLight::getRadius() const
+float Spotlight::getRadius() const
 {
 	return m_light->m_data.m_radius;
 }
 
-void DirectionalLight::setDirection(float3 direction)
+void Spotlight::setDirection(float3 direction)
 {
 	direction.Normalize();
 	m_light->m_data.m_direction = direction;
 }
 
-float3 DirectionalLight::getDirection() const
+float3 Spotlight::getDirection() const
 {
 	return m_light->m_data.m_direction;
 }
 
-void DirectionalLight::setAngle(float angle)
+void Spotlight::setAngle(float angle)
 {
 	m_light->m_data.m_angle = angle;
 }
 
-float DirectionalLight::getAngle() const
+float Spotlight::getAngle() const
 {
 	return m_light->m_data.m_angle;
 }
 
-void DirectionalLight::setFalloffPower(float power)
+void Spotlight::setFalloffPower(float power)
 {
 	m_light->m_data.m_falloffPower = power;
 }
 
-float DirectionalLight::getFalloffPower() const
+float Spotlight::getFalloffPower() const
 {
 	return m_light->m_data.m_falloffPower;
 }
 
-void DirectionalLight::setDiffuseColor(float3 color)
+void Spotlight::setDiffuseColor(float3 color)
 {
 	m_light->m_data.m_diffuseColor = color;
 }
 
-float3 DirectionalLight::getDiffuseColor() const
+float3 Spotlight::getDiffuseColor() const
 {
 	float3 color = float3(
 		m_light->m_data.m_diffuseColor.x,
@@ -83,12 +83,12 @@ float3 DirectionalLight::getDiffuseColor() const
 	return color;
 }
 
-void DirectionalLight::setSpecularColor(float3 color)
+void Spotlight::setSpecularColor(float3 color)
 {
 	m_light->m_data.m_specularColor = color;
 }
 
-float3 DirectionalLight::getSpecularColor() const
+float3 Spotlight::getSpecularColor() const
 {
 	float3 color = float3(
 		m_light->m_data.m_specularColor.x,
@@ -97,7 +97,7 @@ float3 DirectionalLight::getSpecularColor() const
 	return color;
 }
 
-void DirectionalLight::setLightCookie(std::string textureName)
+void Spotlight::setLightCookie(std::string textureName)
 {
 	std::shared_ptr<TextureResource> resource = TextureRepository::getInstance()->get(textureName);
 	if (resource.get()) 
@@ -107,7 +107,7 @@ void DirectionalLight::setLightCookie(std::string textureName)
 	}
 }
 
-void DirectionalLight::draw()
+void Spotlight::draw()
 {
 	Graphics::getInstance()->pushLight(m_light);
 }
