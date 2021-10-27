@@ -29,7 +29,6 @@ private:
 
 	// Tools
 	Pickaxe m_pickaxe;
-	std::shared_ptr<ParticleSystem> m_groundParticles;
 	GrapplingHook m_grapplingHook;
 
 	// Headlamp

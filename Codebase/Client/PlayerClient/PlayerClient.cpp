@@ -512,14 +512,12 @@ void PlayerClient::pickaxeDestroyTerrain()
 	pickaxeDestruction.pos += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
-	//m_digSound = AudioController::getInstance()->play("rock_hit");
-	//m_groundParticles->loadPreset("digging");
-	//m_groundParticles->setPosition(pickaxeDestruction.pos);
-	// Use pickaxeDestruction.pos and play particle system here
-	//m_ps->setPosition(m_sceneManager.getScene().m_player.getPosition());
-	//m_ps->setRotation(m_sceneManager.getScene().m_player.getRotation());
-
 	Scene* scene = SceneItem::getScene();
+	// Set particle emiter to a value
+	// move to digging position
+	// Set emiter to 0
+	scene->m_diggingParticles->setPosition(pickaxeDestruction.pos);
+
 	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 	Client::getInstance()->addExplosion(pickaxeDestruction);
 	Client::getInstance()->setDig(true);

@@ -28,10 +28,13 @@ public:
 	std::vector<std::shared_ptr<GameObject>> m_gameObjects;
 	std::vector<std::vector<std::shared_ptr<GameObject>>> m_gameObjects_classIDReference;
 	std::vector<std::shared_ptr<GameObject>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
+
 	// MarchingCube
 	MarchingCubeHandler m_mc;
+
 	// Player
 	PlayerClient m_player;
+	std::shared_ptr<ParticleSystem> m_diggingParticles;
 
 	std::vector<PointLight> m_lights;
 
