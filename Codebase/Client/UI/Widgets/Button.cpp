@@ -226,6 +226,5 @@ void Button::render()
 	{
 		this->m_textShadow.render();
 	}
-	this->m_text.render();
-	this->m_text.renderTextBox();
+	this->m_text.render();we
 }
