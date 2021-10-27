@@ -506,21 +506,24 @@ void PlayerClient::onPickaxeSwing()
 
 void PlayerClient::pickaxeDestroyTerrain()
 {
+	Scene* scene = SceneItem::getScene();
+	std::shared_ptr<ParticleSystem> diggingParticles = scene->createGameObject<ParticleSystem>();
+
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	ExplosionData pickaxeDestruction;
 	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
 	pickaxeDestruction.pos += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
-	Scene* scene = SceneItem::getScene();
 	// Set particle emiter to a value
 	// move to digging position
 	// Set emiter to 0
-	scene->m_diggingParticles->setPosition(pickaxeDestruction.pos);
-
+	diggingParticles->setPosition(pickaxeDestruction.pos);
 	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
 	Client::getInstance()->addExplosion(pickaxeDestruction);
 	Client::getInstance()->setDig(true);
+	diggingParticles->loadPreset("digging");
+	diggingParticles->burst();
 }
 
 void PlayerClient::scanForMinerals()
