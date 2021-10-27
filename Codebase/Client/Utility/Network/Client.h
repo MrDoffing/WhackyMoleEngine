@@ -1,6 +1,7 @@
 #pragma once
 #include "Timer.h"
 #include "NetworkUtility.h"
+#include "Dynamite.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -126,6 +127,8 @@ private:
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
 
+	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
+
 	//Set readySet to all open slots
 	void clearReadySet();
 
@@ -164,6 +167,8 @@ public:
 
 	//Add a bomb that will be sent to the server in the next Tick
 	void addBomb(BombMovement bomb);
+
+	void addToClientDynamites(std::shared_ptr<Dynamite> d);
 
 	//Reset ready statuses
 	void resetReadySet();

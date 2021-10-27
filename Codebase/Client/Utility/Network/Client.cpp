@@ -604,6 +604,8 @@ void Client::clearCSM()
 	m_csm.gd.startGrapple = false;
 	m_csm.gd.grapplePos = float3(0.0f);
 	m_csm.gd.grappleDir = float3(0.0f);
+
+	m_csm.bd.clear();
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -798,6 +800,16 @@ void Client::tick()
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
 				m_csm.despositToBank = m_depositToBank;
+
+				for (int i = 0; i < m_clientDynamites.size(); i++)
+				{
+					BombData bd;
+					bd.bombId = m_clientDynamites.at(i)->getDynamiteId();
+					bd.ownerId = m_clientDynamites.at(i)->getOwner();
+					bd.position = m_clientDynamites.at(i)->getPosition();
+					bd.rotation = m_clientDynamites.at(i)->getRotation();
+					m_csm.bd.push_back(bd);
+				}
 				
 				ClientToServerMessage temp = m_csm;
 
@@ -963,6 +975,11 @@ void Client::addBomb(BombMovement bomb)
 	m_csm.bm.directions = bomb.directions;
 	m_csm.bm.positions = bomb.positions;
 	m_csm.bm.color = m_playerColor * 2.0f;
+}
+
+void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
+{
+	m_clientDynamites.push_back(d);
 }
 
 void Client::resetReadySet()

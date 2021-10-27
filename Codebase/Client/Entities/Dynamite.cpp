@@ -5,6 +5,16 @@
 #include "Physics.h"
 #include "Scene.h"
 
+void Dynamite::setDynamiteId(int id)
+{
+	m_dynamiteId = id;
+}
+
+int Dynamite::getDynamiteId()
+{
+	return m_dynamiteId;
+}
+
 Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
 {
 	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));

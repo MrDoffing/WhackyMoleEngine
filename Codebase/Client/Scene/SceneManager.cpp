@@ -81,6 +81,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			dynamite->setPosition(dynamitePos);
 			dynamite->setColor(Client::getInstance()->getMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
+			dynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getId()) + std::to_string(m_dynamiteCounter++)));
 			dynamite->physicsActive(true);
 			dynamite->addForce(forwardVec * 50.0f);
 			dynamite->igniteFuse(3.0);
@@ -88,11 +89,13 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// clear held dynamite
 			m_scene.m_heldDynamite.reset();
 
-			BombMovement bomb;
-			bomb.positions = dynamitePos;
-			bomb.directions = forwardVec;
+			//BombMovement bomb;
+			//bomb.positions = dynamitePos;
+			//bomb.directions = forwardVec;
 
-			Client::getInstance()->addBomb(bomb);
+			//Client::getInstance()->addBomb(bomb);
+
+			Client::getInstance()->addToClientDynamites(dynamite);
 		}
 	}
 }

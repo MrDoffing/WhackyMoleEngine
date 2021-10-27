@@ -43,6 +43,7 @@ private:
 
 	//Network ID of client throwing the bomb
 	int m_owner = 0;
+	int m_dynamiteId = 0;
 
 	void _draw(const float4x4& matrix) override;
 	void explode();
@@ -59,6 +60,9 @@ public:
 
 	void setOwner(int id);
 	int getOwner() const;
+
+	void setDynamiteId(int id);
+	int getDynamiteId();
 
 	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f);
 	~Dynamite();
