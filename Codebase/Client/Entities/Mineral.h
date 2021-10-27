@@ -3,6 +3,8 @@
 #include "PointLight.h"
 #include "DrawableMesh.h"
 
+#define NR_OF_MINERALS_PER_PLAYER 80
+
 class Mineral : public GameObject
 {
 private:
@@ -21,6 +23,10 @@ private:
 	float3 m_shake = float3(0, 0, 0);
 
 	PointLight m_light;
+
+	//Network sync
+	int m_networkId = 0;
+
 public:
 	 Mineral();
 	~Mineral();
@@ -31,10 +37,15 @@ public:
 	void initActor();
 	void setModel(std::string modelName);
 	void setColor(float3 color);
+	
+	void setNetworkId(int id);
+	int getNetworkId() const;
+	
+	void takeDamage(int damage, bool networkDamage = false);
 	void initLight();
 	PointLight& getLight();
 	float3 getColor() const;
-	void takeDamage(int damage);
+
 	int getHealth();
 	void spawnShard();
 

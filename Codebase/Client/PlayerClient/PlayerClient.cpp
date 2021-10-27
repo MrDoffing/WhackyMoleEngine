@@ -236,8 +236,6 @@ void PlayerClient::update(double dt)
 		}
 	}
 
-
-
 	sendHealthToHUD();
 	sendMineralsToHUD();
 
@@ -258,8 +256,6 @@ void PlayerClient::update(double dt)
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
 }
-
-
 
 void PlayerClient::applyForce(float3 force)
 {
@@ -345,7 +341,7 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
 	//m_minerals = m_minerals + nrOfMinerals;
-	Client::getInstance()->addScore(1);
+	Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -572,10 +568,6 @@ void PlayerClient::raycastForMineral()
 		{
 			addMinerals(1);
 			minerals->at(m)->takeDamage(10);
-			if (minerals->at(m)->getHealth() <= 0)
-			{
-				minerals->at(m)->markForDeletion();
-			}
 		}
 	}
 }
