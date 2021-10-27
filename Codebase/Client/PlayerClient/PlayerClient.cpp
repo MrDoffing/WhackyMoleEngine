@@ -547,7 +547,7 @@ void PlayerClient::raycastForMineral()
 		if (hit)
 		{
 			addMinerals(1);
-			minerals->at(m)->takeDamage(10);
+			minerals->at(m)->takeDamage(40);
 			if (minerals->at(m)->getHealth() <= 0)
 			{
 				minerals->at(m)->markForDeletion();

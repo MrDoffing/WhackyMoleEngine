@@ -32,7 +32,8 @@ void Mineral::_draw(const float4x4& matrix)
 		this->getRotation(),
 		this->getScale(),
 		m_color);*/
-	m_mesh.setPosition(  this->getPosition());
+	m_mesh.setPosition(this->getPosition());
+	m_mesh.setRotation(this->getRotation());
 	m_mesh.draw();
 	
 }
