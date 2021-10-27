@@ -534,30 +534,53 @@ void PlayerClient::raycastForMineral()
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	float3 pos = camera.getPosition();
 	float3 dir = camera.getForward();
-	float distance = 2;
-	float3 intersectionPos;
-	float3 intersectionNorm;
-
-	bool hit = raycast(pos, dir, distance, intersectionPos, intersectionNorm);
-	if (hit)
+	
+	//Still potato but also works
+	float offset = 0.3f;
+	float checkRadius = 0.14f;
+	float mineralModelOffset = 0.1f;
+	float3 castPos = pos + (dir * offset);
+	Scene* scene = SceneItem::getScene();
+	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+	for (int m = 0; m < minerals->size(); m++)
 	{
-		Scene* scene = SceneItem::getScene();
-		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
-		for (int m = 0; m < minerals->size(); m++)
+		float distanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition() + (minerals->at(m)->getForward()* mineralModelOffset), castPos);
+		if (distanceToMineral <=checkRadius)
 		{
-			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), intersectionPos);
-			if (bombDistanceToMineral <= 0.5)
+			addMinerals(1);
+			minerals->at(m)->takeDamage(10);
+			if (minerals->at(m)->getHealth() <= 0)
 			{
-				addMinerals(1);
-				minerals->at(m)->takeDamage(10);
-				if (minerals->at(m)->getHealth() <= 0)
-				{
-					minerals->at(m)->markForDeletion();
-				}
+				minerals->at(m)->markForDeletion();
 			}
 		}
 	}
 
+	//Works but is wrong
+	//float distance = 2;
+	//float3 intersectionPos;
+	//float3 intersectionNorm;
+	//bool hit = raycast(pos, dir, distance, intersectionPos, intersectionNorm);
+	//if (hit)
+	//{
+	//	Scene* scene = SceneItem::getScene();
+	//	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+	//	for (int m = 0; m < minerals->size(); m++)
+	//	{
+	//		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), intersectionPos);
+	//		if (bombDistanceToMineral <= 0.5)
+	//		{
+	//			addMinerals(1);
+	//			minerals->at(m)->takeDamage(10);
+	//			if (minerals->at(m)->getHealth() <= 0)
+	//			{
+	//				minerals->at(m)->markForDeletion();
+	//			}
+	//		}
+	//	}
+	//}
+
+	//Crashes, screw physx
 	//physx::PxRaycastBuffer raycastInfo = hitscanRay();
 	//if (raycastInfo.hasAnyHits())// If anything was hit
 	//{
