@@ -80,6 +80,8 @@ void Lobby::handlePackages()
 		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
 		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
+		getPlayer(csm.clientId)->handleBombs(csm.bd);
+        
 		for (int i = 0; i < csm.mineralDamage.size(); i++)
 		{
 			//Not used for now. Might be useful if we want to save a copy of minerals on server.
@@ -270,6 +272,12 @@ void Lobby::sendSnapShot()
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.dig = m_lobbyPlayers->at(i)->getDig();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
+
+			std::cout << m_lobbyPlayers->at(i)->getBombs()->size() << std::endl;
+			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
+			pd.bd = bd;
+				
+
 			playerData.push_back(pd);
 		}
 
