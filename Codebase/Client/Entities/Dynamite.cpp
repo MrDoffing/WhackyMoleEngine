@@ -52,7 +52,15 @@ void Dynamite::InitPhysics()
 	setMass(10.0f);
 }
 
-void Dynamite::setSmoke()
+void Dynamite::setFuseParticles()
+{
+}
+
+void Dynamite::setExplosionParticles()
+{
+}
+
+void Dynamite::setSmokeParticles()
 {
 	if (m_smokeParticles == nullptr) 
 	{
@@ -149,7 +157,7 @@ void Dynamite::explode()
 	}
 	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
 	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
-	setSmoke();
+	setSmokeParticles();
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const

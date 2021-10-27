@@ -51,7 +51,9 @@ private:
 	int m_owner = 0;
 	int m_dynamiteId = 0;
 
-	void setSmoke();
+	void setFuseParticles();
+	void setExplosionParticles();
+	void setSmokeParticles();
 	void _draw(const float4x4& matrix) override;
 	void explode();
 	void giveMineralToPlayer(int amount);
