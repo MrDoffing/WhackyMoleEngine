@@ -51,7 +51,9 @@ private:
 
 	// Scanner
 	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
-	float m_scannerTimer = 0;
+	float m_scannerAnimationTimer = 1.f; // keeps track of animation
+	float m_scannerCooldownTimer = 0; // keeps track of cooldown
+	float m_scannerCooldown = 0.f; // time until scanner can be activated again (after animation is finished)
 	float m_scannerAnimationLength = 4.f; // how long the animation takes (in seconds)
 	float m_scannerForwardFalloffDistance = 0.25f; // additional distance to fade hologram edge
 	float m_scannerMaxDistance = 7; // scanner range
@@ -140,5 +142,11 @@ public:
 
 	// Update all collision meshes
 	void setTriangleMeshes(Physics& physics);
+
+	/* 
+	Get scanners cooldown between [0, 1]. 0 = ready to use.
+	Returns -1 if scanner is active.
+	*/
+	float getScannerCooldown() const;
 };
 

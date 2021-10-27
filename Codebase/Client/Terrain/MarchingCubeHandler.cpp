@@ -68,7 +68,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	for (size_t i = 0; i < cubes.size(); i++)
 		(*cubes[i])->draw(matrix);
 	// draw scanner
-	bool scannerActive = (m_scannerTimer < 1);
+	bool scannerActive = (m_scannerAnimationTimer < 1);
 	if (scannerActive) {
 		for (size_t i = 0; i < cubes.size(); i++)
 			(*cubes[i])->drawScanner();
@@ -118,20 +118,35 @@ void MarchingCubeHandler::update(double dt)
 	}
 	ImGui::End();*/
 
-	// Scanner Activation
-	if (Controls::controlPressed(Controls::ControlFunction::SCAN) && isLinked() && m_scannerTimer == 1.f) {
-		m_scannerTimer = 0; // reset timer
-		m_cbuffer_scannerProperties.origin = getScene()->m_player.getPosition(); // set scan origin
+	bool scannerActive = (m_scannerAnimationTimer < 1.f);
+	if (scannerActive)
+	{
+		// Active
+		// Scanner Animation
+		m_scannerAnimationTimer = Clamp<float>(m_scannerAnimationTimer + (float)dt / m_scannerAnimationLength, 0, 1); // update timer
+		float scanAnimation = 1 - pow(1 - sin(m_scannerAnimationTimer * DirectX::XM_PI / 2.f), m_scannerAnimationPower);
+		m_cbuffer_scannerProperties.radiusMid = scanAnimation * m_scannerMaxDistance;
+		m_cbuffer_scannerProperties.radiusMax = m_cbuffer_scannerProperties.radiusMid + m_scannerForwardFalloffDistance;
+		m_cbuffer_scannerProperties.radiusMin = 0;
+		m_cbuffer_scannerProperties.transparency = 1 - Clamp<float>((m_scannerAnimationTimer - m_scannerTransparencyFalloffThreshold) / (1 - m_scannerTransparencyFalloffThreshold), 0, 1);
+		m_cbuffer_scannerProperties.updateBuffer();
 	}
-
-	// Scanner Animation
-	m_scannerTimer = Clamp<float>(m_scannerTimer + (float)dt / m_scannerAnimationLength, 0, 1); // update timer
-	float scanAnimation = 1 - pow(1 - sin(m_scannerTimer * DirectX::XM_PI / 2.f), m_scannerAnimationPower);
-	m_cbuffer_scannerProperties.radiusMid = scanAnimation * m_scannerMaxDistance;
-	m_cbuffer_scannerProperties.radiusMax = m_cbuffer_scannerProperties.radiusMid + m_scannerForwardFalloffDistance;
-	m_cbuffer_scannerProperties.radiusMin = 0;
-	m_cbuffer_scannerProperties.transparency = 1 - Clamp<float>((m_scannerTimer - m_scannerTransparencyFalloffThreshold) / (1 - m_scannerTransparencyFalloffThreshold), 0, 1);
-	m_cbuffer_scannerProperties.updateBuffer();
+	else {
+		// Inactive
+		// Scanner Activation
+		bool scanReady = (m_scannerCooldownTimer == 0);
+		if (scanReady)
+		{
+			if (Controls::controlPressed(Controls::ControlFunction::SCAN) && isLinked()) {
+				// Activated
+				m_scannerAnimationTimer = 0; // reset animation
+				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
+				m_cbuffer_scannerProperties.origin = getScene()->m_player.getPosition(); // set scan origin
+			}
+		}
+		else
+			m_scannerCooldownTimer = max(m_scannerCooldownTimer - (float)dt, 0); // Scanner Cooldown
+	}
 }
 
 void MarchingCubeHandler::initOctree()
@@ -903,6 +918,14 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 		}
 	}
 	Profiler::stop();
+}
+
+float MarchingCubeHandler::getScannerCooldown() const
+{
+	if (m_scannerAnimationTimer < 1.f)
+		return -1; // active
+	else
+		return m_scannerCooldownTimer / m_scannerCooldown; // normalized cooldown
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const
