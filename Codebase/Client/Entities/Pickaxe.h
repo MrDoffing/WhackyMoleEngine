@@ -37,10 +37,10 @@ public:
 	void startAnimation(bool start);
 
 	//Utility functions for weapon settings with default values
-	void setPickaxeSettings(float hitSphereRadius = 0.2f, float offset = 0.5f, float range = 1.0f);
-	void setPickaxeRadius(float hitSphereRadius = 0.2f);
-	void setPickaxeoffset(float offset = 0.5f);
-	void setPickaxeRange(float range = 1.0f);
+	void setPickaxeSettings(float hitSphereRadius, float offset, float range);
+	void setPickaxeRadius(float hitSphereRadius);
+	void setPickaxeoffset(float offset);
+	void setPickaxeRange(float range);
 
 	float getRadius();
 	float getOffset();

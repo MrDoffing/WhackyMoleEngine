@@ -1,6 +1,7 @@
 #pragma once
 #include "GameObject.h"
 #include "PointLight.h"
+#include "DrawableMesh.h"
 
 #define NR_OF_MINERALS_PER_PLAYER 80
 
@@ -9,6 +10,7 @@ class Mineral : public GameObject
 private:
 	int m_health;
 	std::string m_modelName;
+	DrawableMesh m_mesh;
 	float3 m_color;
 	physx::PxRigidStatic* m_actor = nullptr;
 
@@ -46,6 +48,8 @@ public:
 
 	int getHealth();
 	void spawnShard();
+
+	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 	void shake();
 };

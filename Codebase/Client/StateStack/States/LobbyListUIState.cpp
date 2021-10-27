@@ -5,15 +5,16 @@
 
 LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 {
-}
-
-void LobbyListUIState::init()
-{
 	// Create the most common formats we will use
 	m_buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 
 	//Create drawables
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, 150.0f, 50.0f, GRID_Y::Y20), m_buttonTextFormat, L"BACK", 10.0f);
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), m_buttonTextFormat, L"BACK", 10.0f);
+}
+
+void LobbyListUIState::init()
+{
+
 }
 
 void LobbyListUIState::update(double dt)
