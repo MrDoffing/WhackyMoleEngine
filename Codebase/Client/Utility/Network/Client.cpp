@@ -298,6 +298,12 @@ void Client::receiveUdpMessage()
 					{
 						if (playerData.at(i).playerId != m_clientId)
 						{
+							for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
+							{
+								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex));
+								std::cout << m_bombDataStream->size() << std::endl;
+							}
+
 							bool exists = false;
 							for (int j = 0; j < m_enemies.size(); j++)
 							{

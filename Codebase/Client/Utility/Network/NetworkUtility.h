@@ -1,6 +1,6 @@
 #pragma once
 
-//Albin - 79.138.39.73
+//Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
 //Simon - 85.24.169.68 or 192.168.2.221/192.168.2.253/192.168.2.214 for private testing
 #define SERVER_IP "79.138.39.73"
@@ -266,7 +266,8 @@ inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)
 }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 {
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.dig >> pd.gd >> pd.bd; return packet;
+	int temp;
+	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.dig >> pd.gd >> temp >>pd.bd; return packet;
 }
 
 //Operator for SnapShot

@@ -262,11 +262,9 @@ void Lobby::sendSnapShot()
 			pd.dig = m_lobbyPlayers->at(i)->getDig();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
 
-			if (m_lobbyPlayers->at(i)->getBombs()->size() > 0)
-			{
-				std::cout << m_lobbyPlayers->at(i)->getBombs()->size() << std::endl;
-				pd.bd = *m_lobbyPlayers->at(i)->getBombs();
-			}
+			std::cout << m_lobbyPlayers->at(i)->getBombs()->size() << std::endl;
+			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
+			pd.bd = bd;
 				
 
 			playerData.push_back(pd);

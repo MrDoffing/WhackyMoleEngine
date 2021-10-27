@@ -128,6 +128,7 @@ private:
 	std::vector<ReadySet> m_readySet;
 
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
+	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
 
 	//Set readySet to all open slots
 	void clearReadySet();
