@@ -16,9 +16,6 @@ Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::
 
 Mineral::~Mineral()
 {
-	physx::PxScene* scene = Physics::get()->getScene();
-	if (scene != nullptr && m_actor != nullptr)
-		Physics::get()->removeActor(m_actor);
 }
 
 void Mineral::_draw(const float4x4& matrix)
@@ -45,28 +42,16 @@ void Mineral::update(double dt)
 	}
 }
 
-void Mineral::initActor()
+// Temporary function to set hitbox to correct place untile Euler to Quaternian convertion is fixed.
+// If Mineral rotation or position is changed after hitbox is created it will most likly be wrong.
+void Mineral::setHitbox()
 {
 	float3 position = getPosition();
 	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
 	position += (up * 0.10f);
-	physx::PxVec3 pos(position.x, position.y, position.z);
 
-	m_actor = Physics::get()->getPhysicsBase()->createRigidStatic(physx::PxTransform(pos));
-	physx::PxShape* sphereCollisionShape = Physics::get()->createSphere(0.14f, float3(0.5f, 0.5f, 0.5f));
-	//If anyone want to try get rotation of capsule correct, be my guest ;)
-	/*float3 rotation = getRotation();
-	float4 quat = ToQuaternion(rotation);
-	physx::PxQuat pxquat(quat.x, quat.y, quat.z, quat.w);*/
-	//physx::PxShape* capsuleCollisionShape = Physics::get()->createCapsule(0.07f, 0.014f, float3(0.5f, 0.5f, 0.5f));
-	//capsuleCollisionShape->setLocalPose(physx::PxTransform(physx::PxVec3(0.f, 0.f, 0.f), pxquat));
-
-	m_actor->attachShape(*sphereCollisionShape);
-	m_actor->setName("mineral");
-	m_actor->userData = this;
-	Physics::get()->addActor(m_actor);
-	sphereCollisionShape->release();
-	//capsuleCollisionShape->release();
+	attachSphere(float3(), float3(), 0.14f, float3(0.5f, 0.5f, 0.5f));
+	setActorPosition(position);
 }
 
 void Mineral::setModel(std::string modelName)
@@ -134,7 +119,6 @@ void Mineral::spawnShard()
 	std::shared_ptr<MineralShard> temp = scene->createGameObject<MineralShard>();
 	temp->setPosition(this->getPosition() + float3(0.f, 0.5f, 0.f));
 	temp->setScale(float3(0.05f));
-	temp->initActor();
 }
 
 bool Mineral::mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)

@@ -31,6 +31,7 @@ protected:
 	void setActorScale(float scale);
 	void setActorName(std::string name);
 
+	physx::PxRigidActor* getActor() const;
 	void destroyActor();
 
 public:
