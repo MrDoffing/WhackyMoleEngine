@@ -20,6 +20,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
 
+	m_smokeParticles = nullptr;
+
 	m_ignited = false;
 	m_haveExploded = false;
 	m_flashingWarningColor = false;
@@ -48,6 +50,17 @@ void Dynamite::InitPhysics()
 {
 	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
+}
+
+void Dynamite::setSmoke()
+{
+	if (m_smokeParticles == nullptr) 
+	{
+		m_smokeParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+		m_smokeParticles->loadPreset("bombSmoke");
+	}
+	m_smokeParticles->setPosition(getPosition());
+	m_smokeParticles->burst();
 }
 
 void Dynamite::_draw(const float4x4& matrix)
@@ -136,6 +149,7 @@ void Dynamite::explode()
 	}
 	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
 	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
+	setSmoke();
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const

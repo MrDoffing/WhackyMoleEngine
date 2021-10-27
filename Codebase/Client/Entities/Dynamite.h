@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
+#include "ParticleSystem.h"
 
 struct Explosion
 {
@@ -31,6 +32,11 @@ private:
 	float m_blastRadius;
 	float m_blastForce;
 
+	// Particles
+	//std::shared_ptr<ParticleSystem> m_fuseParticles;
+	//std::shared_ptr<ParticleSystem> m_explosionParticles;
+	std::shared_ptr<ParticleSystem> m_smokeParticles;
+
 	// fuse
 	DrawableMesh m_fuse;
 	const float3 m_fuseOffset = float3(0, 0.135f, 0);
@@ -45,6 +51,7 @@ private:
 	int m_owner = 0;
 	int m_dynamiteId = 0;
 
+	void setSmoke();
 	void _draw(const float4x4& matrix) override;
 	void explode();
 	void giveMineralToPlayer(int amount);
