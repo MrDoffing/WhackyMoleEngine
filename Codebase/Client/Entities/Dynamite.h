@@ -55,6 +55,7 @@ public:
 	void update(double dt) override;
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);
+	bool haveExploded() const;
 	void setColor(float3 c);
 	float3 getColor() const;
 

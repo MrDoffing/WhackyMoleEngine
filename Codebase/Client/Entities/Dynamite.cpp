@@ -226,6 +226,12 @@ bool Dynamite::haveExploded(Explosion& explosion)
 	return m_haveExploded;
 }
 
+bool Dynamite::haveExploded() const
+{
+	return m_haveExploded;
+
+}
+
 void Dynamite::giveMineralToPlayer()
 {
 	Scene* scene = SceneItem::getScene();

@@ -808,6 +808,11 @@ void Client::tick()
 					bd.ownerId = m_clientDynamites.at(i)->getOwner();
 					bd.position = m_clientDynamites.at(i)->getPosition();
 					bd.rotation = m_clientDynamites.at(i)->getRotation();
+					bd.exploded = m_clientDynamites.at(i)->haveExploded();
+
+					if (m_clientDynamites.at(i)->haveExploded())
+						m_clientDynamites.erase(m_clientDynamites.begin() + i);
+
 					m_csm.bd.push_back(bd);
 				}
 				

@@ -283,10 +283,17 @@ void Player::handleBombs(std::vector<BombData> bd)
 
 		if (index != -1)
 		{
-			m_bombs->at(index).bombId = element.bombId;
-			m_bombs->at(index).ownerId = element.ownerId;
-			m_bombs->at(index).position = element.position;
-			m_bombs->at(index).rotation = element.rotation;
+			if (element.exploded)
+			{
+				m_bombs->erase(m_bombs->begin() + index);
+			}
+			else
+			{
+				m_bombs->at(index).bombId = element.bombId;
+				m_bombs->at(index).ownerId = element.ownerId;
+				m_bombs->at(index).position = element.position;
+				m_bombs->at(index).rotation = element.rotation;
+			}
 		}
 		else
 		{

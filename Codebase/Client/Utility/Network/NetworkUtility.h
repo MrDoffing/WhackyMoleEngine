@@ -22,6 +22,7 @@ struct BombData
 	int ownerId = -1;
 	float3 position = float3(0, 0, 0);
 	float3 rotation = float3(0, 0, 0);
+	bool exploded = false;
 };
 
 struct PlayerData
@@ -206,8 +207,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, ReadySet& rs)
 }
 
 //Operator for BombData
-inline sf::Packet& operator <<(sf::Packet& packet, const BombData& bd)	{ packet << bd.bombId << bd.ownerId << bd.position << bd.rotation; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, BombData& bd)		{ packet >> bd.bombId >> bd.ownerId >> bd.position >> bd.rotation; return packet; }
+inline sf::Packet& operator <<(sf::Packet& packet, const BombData& bd)	{ packet << bd.bombId << bd.ownerId << bd.position << bd.rotation << bd.exploded; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, BombData& bd)		{ packet >> bd.bombId >> bd.ownerId >> bd.position >> bd.rotation >> bd.exploded; return packet; }
 
 //Operator for BombMovement
 inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm)
@@ -241,7 +242,7 @@ inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& 
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
 { 
 	int temp;
-	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> csm.bd;
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> temp >> csm.bd;
 }
 
 //Operator for PlayerData
