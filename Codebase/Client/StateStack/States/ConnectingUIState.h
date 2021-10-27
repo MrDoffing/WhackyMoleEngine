@@ -9,9 +9,6 @@
 class ConnectingUIState : public StateItem
 {
 private:
-	// Formats
-	std::shared_ptr<TextFormat> m_buttonTextFormat;
-
 	// Drawables
 	std::shared_ptr<Button> m_cancelButton;
 	std::shared_ptr<Text> m_connectingText;
