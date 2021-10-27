@@ -43,7 +43,8 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Refraction = 4,
 		Deferred_AmbientOcclusionBlurred = 5,
 		Deferred_AmbientOcclusion = 6,
-		NrOfDeferredViews = 7,
+		Deferred_Summarise = 7,
+		NrOfDeferredViews = 8,
 		NrOfDeferredViewsToRender = 6
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
@@ -54,6 +55,7 @@ private: // --- PRIVATE VARIABLES ---
 	// Basic resources and Post-Processing
 	std::unique_ptr<DirectX::CommonStates> m_commonStates;
 	std::unique_ptr<DirectX::BasicPostProcess> m_bpostProcess;
+	std::unique_ptr<DirectX::DualPostProcess> m_dualpostProcess;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthDefaultAndStencilWrite;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead;
 
@@ -103,6 +105,19 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_pasteColor;
 	SSAO m_ssao;
 
+	//Bloom effect resources, move to own class? Feels overkill
+	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
+	float m_bloomExtractParameter = 0.5f;
+	float m_bloomBlurSize = 4.f;
+	float m_bloomEffect = 2.5f;
+	float m_bloomSaturation = 5.f;
+	std::function<void()> m_setBlendStateFunction = [this]() {
+		float blendFactor[4] = { 0 };
+		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	};
+	bool m_bloomEnabled = true;
+
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
 	int m_activeCamera = 0;
@@ -129,6 +144,7 @@ private:
 	void create2DFactory();
 	void createTextFactory();
 	void createResources();
+	void createBloomResources(IDXGISwapChain* swapChain);
 
 	std::wstring GetFontFilePath(std::wstring fontFile);
 	void fetchFont(std::wstring fontFile);
@@ -144,6 +160,7 @@ private:
 	void drawDeferredPointLightHeatmap();
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
+	void drawDeferredBloom();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
@@ -164,6 +181,7 @@ private:
 
 	/* Transform deferred stage enum to string */
 	std::string toString(DeferredResource dr);
+
 private: /* --- PRIVATE FUNCTIONS --- */
 	/* Private External Functions (not used by owner) */
 	friend class D3DGame; // D3DGame class may use private functions
