@@ -256,7 +256,7 @@ void PlayerClient::update(double dt)
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
-	//checkForMineralDrop();
+	checkForMineralDrop();
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
 }
@@ -607,9 +607,10 @@ void PlayerClient::dropMinerals()
 {
 	Scene* scene = SceneItem::getScene();
 	float3 pos = this->getPosition();
-	std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(pos, m_minerals);
+	std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(pos, Client::getInstance()->getMyScoreInventory());
 	scene->addGameObject(drop);
-	m_minerals = 0;
+	
+	Client::getInstance()->addScore(-Client::getInstance()->getMyScoreInventory());
 
 }
 
@@ -622,7 +623,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1)
 		{
-			m_minerals += mineraldrop->at(m)->getMinerals();
+			Client::getInstance()->addScore(mineraldrop->at(m)->getMinerals());
 			mineraldrop->at(m)->markForDeletion();
 		}
 	}
