@@ -103,6 +103,20 @@ void Client::handlePackages()
 				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 			}
 		}
+
+		if (ss.mineralData.size() > 0)
+		{
+			for (int i = 0; i < ss.mineralData.size(); i++)
+			{
+				MineralDamageEvent mde;
+				mde.playerId = ss.mineralData.at(i).playerId;
+				mde.mineralId = ss.mineralData.at(i).mineralId;
+				mde.dmg = ss.mineralData.at(i).dmg;
+
+				m_receivedMineralDamage.push_back(mde);
+			}
+		}
+
 		if (ss.readyData.size() > 0)
 		{
 			m_readySet.clear();
@@ -582,6 +596,18 @@ void Client::dealDamageToPlayer(int id, float dmg)
 	}
 }
 
+void Client::dealDamageToMineral(int id, int dmg)
+{
+	if (m_connected)
+	{
+		MineralDamageEvent mde;
+		mde.playerId = m_clientId;
+		mde.mineralId = id;
+		mde.dmg = dmg;
+		m_mineralDamage.push_back(mde);
+	}
+}
+
 void Client::addScore(int score)
 {
 	m_csm.scoreChange += score;
@@ -596,6 +622,7 @@ void Client::clearCSM()
 	m_csm.chatMessage.timeStamp = convertNowToString();
 	m_csm.bombThrown = false;
 	m_csm.playerDamage.clear();
+	m_csm.mineralDamage.clear();
 	m_csm.scoreChange = 0;
 	m_csm.despositToBank = false;
 	m_csm.dig = false;
@@ -797,12 +824,14 @@ void Client::tick()
 
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
+				m_csm.mineralDamage = m_mineralDamage;
 				m_csm.despositToBank = m_depositToBank;
 				
 				ClientToServerMessage temp = m_csm;
 
 				clearCSM();
 				m_playerDamage.clear();
+				m_mineralDamage.clear();
 				m_explosionsToSend.clear();
 				m_depositToBank = false;
 
@@ -861,6 +890,11 @@ std::vector<ExplosionData>* Client::getExplosionPositions()
 std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
+}
+
+std::vector<MineralDamageEvent>* Client::getMineralEvents()
+{
+	return &m_receivedMineralDamage;
 }
 
 float Client::getMyHealth() const
