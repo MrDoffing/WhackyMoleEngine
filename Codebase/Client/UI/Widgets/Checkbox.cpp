@@ -106,7 +106,6 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 		format,
 		text
 		);
-	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
 	if (this->setGradientProperties())
 	{

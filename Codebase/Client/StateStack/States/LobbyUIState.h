@@ -11,9 +11,6 @@ private:
 		std::shared_ptr<Checkbox> m_playerReady;
 	};
 
-	// Formats
-	std::shared_ptr<TextFormat> m_buttonTextFormat;
-
 	// Drawables
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_lobbyName;

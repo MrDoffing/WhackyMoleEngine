@@ -3,7 +3,7 @@
 #include "ErrorLogger.h"
 #include "graphics.h"
 #include "IOHandler.h"
-#include "GridSystem.h"
+#include "GridPosition.h"
 
 // This is the starting class for all widgets used for the UI.
 // It's purpose is the be the commmon ground between all widgets, preventing code repetition.
