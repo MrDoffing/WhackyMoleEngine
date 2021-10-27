@@ -296,7 +296,7 @@ void Graphics::drawDeferredPointLights()
 void Graphics::drawDeferredSpotlights()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
 	m_deviceContext->RSSetViewports(1, &m_viewport);
 
 	// Bind States
