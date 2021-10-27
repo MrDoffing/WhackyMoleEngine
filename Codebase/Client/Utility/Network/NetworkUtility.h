@@ -266,7 +266,7 @@ inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& 
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
 { 
 	int temp;
-	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> temp >> csm.mineralDamage>> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> csm.bd;
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> temp >> csm.mineralDamage>> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> temp >> csm.bd;
 }
 
 //Operator for PlayerData

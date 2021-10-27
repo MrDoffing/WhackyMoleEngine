@@ -268,6 +268,7 @@ void Player::handleBombs(std::vector<BombData> bd)
 {
 	for (int i = 0; i < bd.size(); i++)
 	{
+		std::cout << "!";
 		BombData element = bd.at(i);
 
 		int index = -1;
