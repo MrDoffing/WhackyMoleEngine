@@ -47,10 +47,10 @@ UIComponent::UIComponent() noexcept
 // Helper function to render the grid system for widget positioning.
 void UIComponent::renderGridSystem()
 {
-	float width = static_cast<float>(Graphics::getInstance()->getScreenSize().x);
-	float height = static_cast<float>(Graphics::getInstance()->getScreenSize().y);
+	float width = 500.0f;	//BLOCK_AMOUNT * m_gridPosition.getXUnitSize();
+	float height = 500.0f; //BLOCK_AMOUNT* m_gridPosition.getYUnitSize();
 	this->updateBrush(0x63c4cc, 0.5f);
-	for (float x = 0; x < width; x += m_gridPosition.getXUnitSize())
+	for (float x = 0; x < width; x += 25.0f)
 	{
 		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
 			D2D1::Point2F(x, 0.0f),
@@ -60,7 +60,7 @@ void UIComponent::renderGridSystem()
 		);
 	}
 
-	for (float y = 0; y < height; y += m_gridPosition.getYUnitSize())
+	for (float y = 0; y < height; y += 25.0f)
 	{
 		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
 			D2D1::Point2F(0.0f, y),

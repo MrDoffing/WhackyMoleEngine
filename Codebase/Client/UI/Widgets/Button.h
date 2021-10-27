@@ -30,8 +30,7 @@ private:
 	WidgetColor m_textColor;
 	WidgetColor m_textShadowColor;
 public:
-	Button(GridPosition position = GridPosition(0.f, 0.f, 0.f, 0.f), std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
-	//Button(GridPosition position = GridPosition(0.f, 0.f, 0.f, 0.f), IDWriteTextFormat* format = nullptr, std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
+	Button(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
 	virtual ~Button() = default;
 
 	bool checkMouseHover();
@@ -40,7 +39,6 @@ public:
 	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextColor(Color baseColor, Color hoverColor, Color clickColor);
 	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
-	void changeGridPositionType(GRID_POSITION_TYPE positionType);
 	void changeButtonPosition(float left, float right, float top, float bottom, float roundness);
 	void changeTextPosition(float left, float right, float top, float bottom);
 	void changeTextFormat(std::shared_ptr<TextFormat> format);

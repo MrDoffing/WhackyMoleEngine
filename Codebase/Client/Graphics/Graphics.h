@@ -5,7 +5,8 @@
 #include "SimpleDirectX.h"
 #include "Camera.h"
 #include "ResourceRepository.h"
-#include "Light.h"
+#include "PointLight.h"
+#include "Spotlight.h"
 #include "DebugDraw.h"
 #include "CullingTrees.h"
 #include "SSAO.h"
@@ -66,11 +67,14 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Deferred Rendering shaders
 	ShaderSet m_shader_deferredAmbient;
-	ShaderSet m_shader_deferredLight;
+	ShaderSet m_shader_deferredPointLight;
+	ShaderSet m_shader_deferredSpotlight;
 
 	// Light rendering
-	std::vector<std::shared_ptr<DrawableLight>> m_lights;
-	ConstantBuffer<LightBufferBatch> m_cbuffer_light;
+	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
+	ConstantBuffer<PointLightBufferBatch> m_cbuffer_light;
+	std::vector<std::shared_ptr<DrawableSpotlight>> m_spotlights;
+	ConstantBuffer<SpotlightBufferData> m_cbuffer_spotlight;
 	std::vector<std::vector<float4>> m_lightRectPasses;
 	const int m_lightRectWidth = 16;
 	const int m_lightRectHeight = 9;
@@ -151,14 +155,16 @@ private:
 
 	/* Helper functions for drawing */
 	void drawDeferredAmbient();
-	void drawDeferredLights();
-	void drawDeferredLightHeatmap();
+	void drawDeferredPointLights();
+	void drawDeferredSpotlights();
+	void drawDeferredPointLightHeatmap();
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
 	void drawDeferredBloom();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
-	void filterRenderable(std::vector<std::shared_ptr<DrawableLight>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances);
 	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
@@ -256,7 +262,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	/* Push draw instance to late rendering. */
 	void pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstanceBase> instance);
 	/* Push light instance to rendering system */
-	void pushLight(std::shared_ptr<DrawableLight> light);
+	void pushLight(std::shared_ptr<DrawablePointLight> light);
+	void pushLight(std::shared_ptr<DrawableSpotlight> light);
 
 	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
 	bool debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color);

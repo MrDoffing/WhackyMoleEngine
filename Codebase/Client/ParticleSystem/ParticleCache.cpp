@@ -89,7 +89,7 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 	if (m_description.useLights)
 	{
 		if (p->m_light.get() == nullptr)
-			p->m_light = std::make_shared<DrawableLight>(); // create light
+			p->m_light = std::make_shared<DrawablePointLight>(); // create light
 		// set light parameters
 		p->m_light->m_data.m_diffuseColor = float4(p->m_properties.color);
 		p->m_light->m_data.m_position = p->m_properties.position;
