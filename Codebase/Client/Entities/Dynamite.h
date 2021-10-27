@@ -50,6 +50,8 @@ private:
 	void giveMineralToPlayer();
 
 public:
+	void InitPhysics();
+
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void update(double dt) override;

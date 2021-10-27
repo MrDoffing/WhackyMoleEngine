@@ -17,12 +17,6 @@ int Dynamite::getDynamiteId()
 
 Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
 {
-	if (m_owner == Client::getInstance()->getId())
-	{
-		attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
-		setMass(10.0f);
-	}
-	
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
 
@@ -48,6 +42,12 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 
 Dynamite::~Dynamite()
 {
+}
+
+void Dynamite::InitPhysics()
+{
+	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
+	setMass(10.0f);
 }
 
 void Dynamite::_draw(const float4x4& matrix)

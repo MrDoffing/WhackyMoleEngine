@@ -74,6 +74,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// create dynamite
 			std::shared_ptr<Dynamite> dynamite = m_scene.createGameObject<Dynamite>();
 
+			dynamite->InitPhysics();
+
 			// set dynamite stuff
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = calcDynamitePos();
