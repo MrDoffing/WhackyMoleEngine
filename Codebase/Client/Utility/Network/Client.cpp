@@ -21,6 +21,8 @@ Client::Client()
 
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
+
+	m_bombDataStream = std::make_shared<std::deque<BombData>>();
 }
 
 Client::~Client()
@@ -300,8 +302,7 @@ void Client::receiveUdpMessage()
 						{
 							for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
 							{
-								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex));
-								std::cout << m_bombDataStream->size() << std::endl;
+								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex)); //MUTEX LOCK?
 							}
 
 							bool exists = false;
@@ -884,6 +885,11 @@ std::vector<ExplosionData>* Client::getExplosionPositions()
 std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
+}
+
+std::shared_ptr<std::deque<BombData>> Client::getEnemyBombData()
+{
+	return m_bombDataStream;
 }
 
 float Client::getMyHealth() const

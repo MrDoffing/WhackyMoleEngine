@@ -30,6 +30,8 @@ private:
 	float3 calcDynamitePos();
 
 	int m_dynamiteCounter = 0;
+
+	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
 public:
 	Scene& getScene();
 

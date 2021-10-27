@@ -153,7 +153,42 @@ void SceneManager::updateEnemies(double dt)
 
 void SceneManager::updateBombs(double dt)
 {
-	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
+	
+	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
+
+	while (enemyBombs->size() > 0)
+	{
+		BombData bd = enemyBombs->front();
+		enemyBombs->pop_front();
+
+		bool exists = false;
+
+		for (int i = 0; i < m_activeEnemyDynamites.size(); i++)
+		{
+			if (bd.bombId == m_activeEnemyDynamites.at(i)->getDynamiteId())
+			{
+				exists = true;
+
+				m_activeEnemyDynamites.at(i)->setPosition(bd.position);
+				m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
+			}
+		}
+
+		if (!exists)
+		{
+			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
+			tempBomb->setPosition(bd.position);
+			tempBomb->physicsActive(true);
+			tempBomb->setOwner(bd.ownerId);
+			tempBomb->setDynamiteId(bd.bombId);
+			tempBomb->igniteFuse(3.0f);
+			m_activeEnemyDynamites.push_back(tempBomb);
+		}
+	}
+	
+	
+
+	/*std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
 	int k = 0;
 
 	while (bombs->size() > 0)
@@ -179,7 +214,7 @@ void SceneManager::updateBombs(double dt)
 			break;
 		}
 	}
-
+	*/
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 	{
 		m_scene.m_explodingLights.at(i).m_expTimer -= dt;

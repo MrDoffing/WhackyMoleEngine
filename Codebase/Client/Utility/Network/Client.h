@@ -191,6 +191,7 @@ public:
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	std::shared_ptr<std::deque<BombData>> getEnemyBombData();
 	int getId() const;
 	std::string getName() const;
 	
