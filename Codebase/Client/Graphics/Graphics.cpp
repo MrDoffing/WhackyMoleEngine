@@ -800,8 +800,10 @@ void Graphics::imgui_properties_settings()
 	ImGui::End();
 	if (ImGui::Begin("Bloom Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
+		ImGui::Checkbox("Bloom", &m_bloomEnabled);
+
 		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f", 1.0f);
+		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
 
 		ImGui::SetNextItemWidth(150);
 		ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
@@ -1045,6 +1047,7 @@ int comparePipelineInstance(const void* a, const void* b)
 		return 1; // greater
 	return 0; // Equivalent
 }
+
 void Graphics::sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances)
 {
 	qsort(instances.data(),
@@ -1392,6 +1395,7 @@ void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase>
 		m_pipelineInstances[RenderingSection::ShadowRendering].push_back(instance);
 	}
 }
+
 void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance)
 {
 	instance->m_draw = true;
@@ -1401,6 +1405,7 @@ void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase>
 		m_pipelineInstances[RenderingSection::OpaqueRendering].push_back(instance);
 	}
 }
+
 void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera)
 {
 	// Overwrite sort factor
@@ -1617,8 +1622,11 @@ void Graphics::drawPipelineStates()
 		Profiler::stop();
 		// Bloom
 		Profiler::start("Bloom");
-		drawDeferredBloom();
-		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
+		if (m_bloomEnabled)
+		{
+			drawDeferredBloom();
+			drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
+		}
 		Profiler::stop();
 		// Bind and Call (Post Deferred)
 		Profiler::start("Draw Post");

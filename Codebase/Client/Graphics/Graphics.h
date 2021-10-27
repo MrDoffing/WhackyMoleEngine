@@ -112,6 +112,7 @@ private: // --- PRIVATE VARIABLES ---
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
 	};
+	bool m_bloomEnabled = true;
 
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
