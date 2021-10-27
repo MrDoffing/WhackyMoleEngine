@@ -6,6 +6,7 @@ Player::Player()
 	m_clientId = 0;
 	m_name = "NO NAME";
 	m_ready = false;
+	m_bombs = std::make_shared<std::vector<BombData>>();
 }
 
 Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
@@ -14,6 +15,7 @@ Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 	m_name = name;
 	m_clientId = id;
 	m_ready = false;
+	m_bombs = std::make_shared<std::vector<BombData>>();
 }
 
 Player::~Player()
@@ -255,4 +257,54 @@ unsigned short Player::getPort() const
 std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const
 {
 	return m_sendTime;
+}
+
+std::shared_ptr<std::vector<BombData>> Player::getBombs() const
+{
+	return m_bombs;
+}
+
+void Player::handleBombs(std::vector<BombData> bd)
+{
+	for (int i = 0; i < bd.size(); i++)
+	{
+		std::cout << "!";
+		BombData element = bd.at(i);
+
+		int index = -1;
+
+		for (int j = 0; j < m_bombs->size(); j++)
+		{
+			if (element.bombId == m_bombs->at(j).bombId)
+			{
+				index = j;
+				break;
+			}
+		}
+
+		if (index != -1)
+		{
+			if (element.exploded)
+			{
+				m_bombs->erase(m_bombs->begin() + index);
+			}
+			else
+			{
+				m_bombs->at(index).bombId = element.bombId;
+				m_bombs->at(index).ownerId = element.ownerId;
+				m_bombs->at(index).position = element.position;
+				m_bombs->at(index).rotation = element.rotation;
+			}
+		}
+		else
+		{
+			BombData temp;
+			temp.bombId = element.bombId;
+			temp.ownerId = element.ownerId;
+			temp.position = element.position;
+			temp.rotation = element.rotation;
+
+			m_bombs->push_back(temp);
+		}
+	}
 }
