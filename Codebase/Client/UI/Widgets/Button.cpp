@@ -7,8 +7,10 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_scalable = true;
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
+
 	this->m_gridPosition = position;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
+
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
 
@@ -20,7 +22,6 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 		format,
 		text
 		);
-	this->m_text.changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
 	this->m_dropShadow = 2.0f;
 	this->m_textShadow = Text(GridPosition(
@@ -31,7 +32,6 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 		format,
 		text
 	);
-	this->m_textShadow.changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
 	this->m_buttonColor = WidgetColor(Color(0x0b8a8f, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f));
 	this->m_textColor = WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xf79617, 1.0f));
@@ -93,16 +93,9 @@ void Button::changeTextShadowColor(Color baseColor, Color hoverColor, Color clic
 	this->m_textShadowColor.setClickColor(clickColor);
 }
 
-void Button::changeGridPositionType(GRID_POSITION_TYPE positionType)
-{
-	this->m_gridPosition.changeGridPositionType(positionType);
-	this->m_text.changeGridPositionType(positionType);
-	this->m_textShadow.changeGridPositionType(positionType);
-}
-
 void Button::changeButtonPosition(float left, float right, float top, float bottom, float roundness)
 {
-	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
+	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
 
 	this->changeTextPosition(
@@ -158,7 +151,7 @@ std::wstring Button::getText() const
 
 AbsolutePosition Button::getPosition()
 {
-	return this->m_gridPosition.getAbsolute();
+	return this->m_gridPosition.getCurrentPosition();
 }
 
 void Button::scale()

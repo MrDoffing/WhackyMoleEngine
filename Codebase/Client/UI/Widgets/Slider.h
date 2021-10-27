@@ -41,9 +41,9 @@ private:
 	void updateButton();
 	void updateSliderText();
 public:
-	Slider(GridPosition position,
-		std::shared_ptr<TextFormat> descriptiveFormat,
-		std::shared_ptr<TextFormat> sliderFormat,
+	Slider(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f),
+		std::shared_ptr<TextFormat> descriptiveFormat = std::make_shared<TextFormat>(),
+		std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(),
 		std::wstring text = L"Text holder", 
 		float minValue = 0.0f, 
 		float maxValue = 100.0f,
