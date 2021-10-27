@@ -169,8 +169,9 @@ void SceneManager::updateBombs(double dt)
 		{
 			if (bd.bombId == m_activeEnemyDynamites.at(i)->getDynamiteId())
 			{
-				exists = true;
+				//TODO: if bomb exploded -> remove it from the vector. 
 
+				exists = true;
 				m_activeEnemyDynamites.at(i)->setPosition(bd.position);
 				m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
 			}
