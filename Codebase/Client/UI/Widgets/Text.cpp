@@ -114,7 +114,7 @@ void Text::changeText(std::wstring text)
 
 void Text::changePosition(float left, float right, float top, float bottom)
 {
-	this->m_gridPosition.changeAbsolutePosition(left, right, top, bottom);
+	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);
 	this->m_position = this->m_gridPosition.getPosition();
 }
 
@@ -128,11 +128,6 @@ void Text::changeFormat(std::shared_ptr<TextFormat> textFormat)
 {
 	this->m_textFormat = textFormat;
 	this->m_format = this->m_textFormat->GetFormat();
-}
-
-void Text::changeGridPositionType(GRID_POSITION_TYPE positionType)
-{
-	this->m_gridPosition.changeGridPositionType(positionType);
 }
 
 std::wstring Text::getText() const
