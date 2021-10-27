@@ -122,7 +122,6 @@ void Scene::cleanGameObjectList()
 Scene::Scene()
 {
 	m_player.link(this);
-
 	m_heldDynamite = nullptr;
 
 	Physics* physics = Physics::get();
@@ -145,7 +144,6 @@ Scene::Scene()
 
 	m_mc.init(size, size, size, scale);
 
-	// Create player and set position at spawn
 	m_player.initialize();
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
