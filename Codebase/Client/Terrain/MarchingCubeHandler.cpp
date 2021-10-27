@@ -6,6 +6,7 @@
 #include "CaveCarver.h"
 #include "Physics.h"
 #include "Graphics.h"
+#include "Scene.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -93,6 +94,38 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 	initOctree();
 }
 
+#include "Controls.h"
+void MarchingCubeHandler::update(double dt)
+{
+	if (Controls::controlPressed(Controls::ControlFunction::SCAN) && isLinked()) {
+		m_scannerTimer = 0;
+		m_cbuffer_scannerProperties.origin = getScene()->m_player.getPosition();
+	}
+
+	if (ImGui::Begin("Scanner Properties")) {
+		ImGui::PushItemWidth(100);
+		ImGui::InputFloat("Time", &m_scannerTime);
+		ImGui::InputFloat("Animation Power", &m_scannerAnimationPower);
+		ImGui::InputFloat("Forward Falloff Distance", &m_scannerForwardFalloffDistance);
+		ImGui::InputFloat("Backward Falloff Distance", &m_scannerBackwardFalloffDistance);
+		ImGui::InputFloat("Range", &m_scannerMaxDistance);
+		ImGui::SliderFloat("Transparency Falloff Threshold", &m_scannerTransparencyFalloffThreshold, 0, 1);
+		ImGui::ColorEdit3("Color Front", (float*)&m_cbuffer_scannerProperties.colorFront);
+		ImGui::ColorEdit3("Color Side", (float*)&m_cbuffer_scannerProperties.colorSide);
+		ImGui::PopItemWidth();
+	}
+	ImGui::End();
+
+	m_scannerTimer = Clamp<float>(m_scannerTimer + dt / m_scannerTime, 0, 1);
+	float scanMid = 1 - pow(1 - sin(m_scannerTimer * DirectX::XM_PI / 2.f), m_scannerAnimationPower);
+	m_cbuffer_scannerProperties.radiusMid = scanMid * m_scannerMaxDistance;
+	m_cbuffer_scannerProperties.radiusMax = m_cbuffer_scannerProperties.radiusMid + m_scannerForwardFalloffDistance;
+	//m_cbuffer_scannerProperties.radiusMin = max(m_cbuffer_scannerProperties.radiusMid - m_scannerBackwardFalloffDistance, 0);
+	m_cbuffer_scannerProperties.radiusMin = 0;
+	m_cbuffer_scannerProperties.transparency = 1 - Clamp<float>((m_scannerTimer - m_scannerTransparencyFalloffThreshold) / (1 - m_scannerTransparencyFalloffThreshold), 0, 1);
+	m_cbuffer_scannerProperties.updateBuffer();
+}
+
 void MarchingCubeHandler::initOctree()
 {
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes); // local chunk size
@@ -119,7 +152,7 @@ struct CubeIntersection {
 	float distance = 0;
 };
 /* function for sorting with qsort */
-int compareCubeIntersections(const void* a, const void* b) 
+int compareCubeIntersections(const void* a, const void* b)
 {
 	float va = (*(CubeIntersection*)a).distance;
 	float vb = (*(CubeIntersection*)b).distance;
@@ -155,9 +188,9 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	{
 		float cubeDistance = 0;
 		DirectX::BoundingBox cubeBB = (*cubes[i])->getBoundingBox();
-		if (cubeBB.Contains(lrayPos) || (cubeBB.Intersects(lrayPos, lrayDir, cubeDistance) && cubeDistance < lrayDistance)) 
+		if (cubeBB.Contains(lrayPos) || (cubeBB.Intersects(lrayPos, lrayDir, cubeDistance) && cubeDistance < lrayDistance))
 		{
-			if (cubeDistance <= lrayDistance) 
+			if (cubeDistance <= lrayDistance)
 			{
 				CubeIntersection cubeTest;
 				cubeTest.cube = *cubes[i];
@@ -183,10 +216,10 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 		MarchingCube* cube = intersectedCubes[i].cube;
 		float lrayCubeDistance = lrayDistance;
 		float3 cubeIntersectionPoint, cubeIntersectionNormal;
-		if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests)) 
+		if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests))
 		{
 			// hit
-			if (tmin == -1 || lrayCubeDistance < tmin) 
+			if (tmin == -1 || lrayCubeDistance < tmin)
 			{
 				tmin = lrayCubeDistance;
 				lPoint = cubeIntersectionPoint;
@@ -200,7 +233,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	m_rayInfo.culledTriangles = triTests;
 
 	// calculate result
-	if (tmin != -1) 
+	if (tmin != -1)
 	{
 		// position
 		intersectionPosition = float3::Transform(lPoint, mWorld);
@@ -217,6 +250,8 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 
 void MarchingCubeHandler::initCubes()
 {
+	m_cbuffer_scannerProperties.init();
+
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	int3 startDataPos;
 
@@ -241,6 +276,7 @@ void MarchingCubeHandler::initCubes()
 				m_mcs[x][y][z].move(float3((float)x, (float)y, (float)z) * worldStride);
 				m_mcs[x][y][z].setScale(worldStride);
 				m_mcs[x][y][z].setDataSizes(dataStride);
+				m_mcs[x][y][z].setScannerBuffer(m_cbuffer_scannerProperties);
 			}
 		}
 	}
@@ -338,7 +374,7 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 					m_mcsActor[x][y][z]->userData = nullptr;
 					physics.removeActor(m_mcsActor[x][y][z]);
 					m_mcsActor[x][y][z] = nullptr;
-					
+
 				}
 			}
 		}
@@ -638,8 +674,8 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 			cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
 		}
 	}
-	
-	cc.ajustPointsToTerrain(*this);		
+
+	cc.ajustPointsToTerrain(*this);
 	m_structurePoints = cc.getStructurePoints();	// get structure before carve deletes it
 	cc.carveData(*this);							// carve resets structure points here so the spawnpoints later won't get scaled the same
 
@@ -668,10 +704,10 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	{
 		CaveCarver::StructurePoint nearestPoint = playerSpawnStructurePoints.at(0);
 		float distance = 999999.0f;
-		for(size_t y = 0; y < playerSpawnStructurePoints.size(); y++)
+		for (size_t y = 0; y < playerSpawnStructurePoints.size(); y++)
 		{
 			float currentDistance = DirectX::SimpleMath::Vector3::Distance(m_playerSpawnPositions.at(i), playerSpawnStructurePoints.at(y).pos);
-			if (currentDistance < distance) 
+			if (currentDistance < distance)
 			{
 				distance = currentDistance;
 				nearestPoint = playerSpawnStructurePoints.at(y);

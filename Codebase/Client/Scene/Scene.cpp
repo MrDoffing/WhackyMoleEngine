@@ -122,6 +122,7 @@ void Scene::cleanGameObjectList()
 Scene::Scene()
 {
 	m_player.link(this);
+	m_mc.link(this);
 
 	m_heldDynamite = nullptr;
 

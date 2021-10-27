@@ -2,12 +2,24 @@
 #include "MarchingCube.h"
 #include "CullingTrees.h"
 #include "CaveCarver.h"
+#include "SceneItem.h"
 
 // forward decarations
 class Physics;
 
+struct ScanningProperties {
+	float3 origin;
+	float padding;
+	float4 colorFront = float4(0, 0, 1, 1);
+	float4 colorSide = float4(0, 1, 0, 1);
+	float radiusMax;
+	float radiusMid;
+	float radiusMin;
+	float transparency;
+};
+
 // Creates and handles the marching cubes and the terrain data
-class MarchingCubeHandler : public DrawableObject
+class MarchingCubeHandler : public DrawableObject, public SceneItem
 {
 public:
 	struct CubeRayCastInfo {
@@ -37,6 +49,16 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
+	// Scanner
+	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
+	float m_scannerTimer = 0;
+	float m_scannerTime = 4.f;
+	float m_scannerForwardFalloffDistance = 0.25f;
+	float m_scannerBackwardFalloffDistance = 5;
+	float m_scannerMaxDistance = 7;
+	float m_scannerTransparencyFalloffThreshold = 0.5;
+	float m_scannerAnimationPower = 4;
+
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
 private:
@@ -47,7 +69,7 @@ private:
 
 	float3 translateWorldToDataSpace(float3 worldPos);
 
-	
+
 
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
@@ -57,6 +79,8 @@ public:
 	~MarchingCubeHandler();
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
+
+	void update(double dt);
 
 	// Octree
 	void initOctree();
@@ -107,7 +131,7 @@ public:
 	//Should make more natural looking explosion tunnels.
 	//Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.	
 
-    // check terrain (maybe used for terrain interactions)
+	// check terrain (maybe used for terrain interactions)
 	float getTerrainValue(float3 worldPos);
 	bool isInGround(float3 worldPos);
 

@@ -95,6 +95,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			Client::getInstance()->addBomb(bomb);
 		}
 	}
+
+	m_scene.m_mc.update(dt);
 }
 
 void SceneManager::updateEnemies(double dt)
