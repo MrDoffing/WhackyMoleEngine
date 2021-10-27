@@ -100,7 +100,7 @@ void Mineral::initLight()
 	m_light.setSpecularColor(color * 0.5f);
 }
 
-Light& Mineral::getLight()
+PointLight& Mineral::getLight()
 {
 	return m_light;
 }

@@ -1,6 +1,6 @@
 #pragma once
 #include "GameObject.h"
-#include "Light.h"
+#include "PointLight.h"
 #include "DrawableMesh.h"
 
 class Mineral : public GameObject
@@ -20,7 +20,7 @@ private:
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
 
-	Light m_light;
+	PointLight m_light;
 public:
 	 Mineral();
 	~Mineral();
@@ -32,7 +32,7 @@ public:
 	void setModel(std::string modelName);
 	void setColor(float3 color);
 	void initLight();
-	Light& getLight();
+	PointLight& getLight();
 	float3 getColor() const;
 	void takeDamage(int damage);
 	int getHealth();
