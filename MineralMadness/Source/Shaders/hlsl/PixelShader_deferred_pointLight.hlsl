@@ -17,7 +17,7 @@ cbuffer CameraProperties : register(b1)
 }
 
 #define LIGHT_COUNT 32
-struct Light
+struct PointLight
 {
     float3 position;
     float radius;
@@ -28,7 +28,7 @@ cbuffer LightData : register(b2)
 {
     int cb_light_count;
     int3 cb_padding;
-    Light cb_lights[LIGHT_COUNT];
+    PointLight cb_lights[LIGHT_COUNT];
 }
 
 cbuffer SSAOKernels : register(b3)
@@ -41,7 +41,7 @@ SamplerState smp;
 
 #define HalfPI 1.570796327f
 
-float3 lighting(Light light, float3 wpos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
+float3 lighting(PointLight light, float3 wpos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
 {
     float3 toLight = light.position - wpos;
     float toLightDistance = length(toLight);
@@ -90,7 +90,9 @@ float4 main(v2p ip) : SV_TARGET
     float3 col = float3(0, 0, 0);
     for (int i = 0; i < cb_light_count; i++)
     {
-        col += lighting(cb_lights[i], wpos, albedo, normal, specular, toCam);
+        float distanceToLight = length(wpos - cb_lights[i].position); // check distance to light
+        if (distanceToLight < cb_lights[i].radius) // skip light calculation if outside bounding sphere
+            col += lighting(cb_lights[i], wpos, albedo, normal, specular, toCam);
     }
     return float4(col, 1.0f);
 }

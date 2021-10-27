@@ -25,7 +25,6 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 		0.0f)
 	);
 
-	this->m_dropDownOptions.back()->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 	this->m_dropDownOptions.back()->changeScalable(false);
 	//m_dropDownOptions.back()->changeTextPosition(
 	//	m_dropDownOptions.back()->getPosition().m_left + m_textPadding,
@@ -51,7 +50,6 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 		descriptiveFormat,
 		description
 		);
-	this->m_text->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 	this->m_renderDropDown = false;
 
 	this->m_separatorColor.m_color = 0x0eaf9b;
@@ -135,7 +133,6 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 	);
 
 	// Change text color for the recently added button/option.
-	this->m_dropDownOptions.back()->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 	this->m_dropDownOptions.back()->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 	this->m_dropDownOptions.back()->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
 	this->m_dropDownOptions.back()->displayTextDropShadow(false);
@@ -155,20 +152,20 @@ void DropDownSelection::update()
 {
 	this->m_gridPosition.getPosition();
 	this->m_selectedDropDownOption->changeButtonPosition(
-		this->m_gridPosition.getAbsolute().m_left,
-		this->m_gridPosition.getAbsolute().m_right,
-		this->m_gridPosition.getAbsolute().m_top,
-		this->m_gridPosition.getAbsolute().m_bottom,
+		this->m_gridPosition.getCurrentPosition().m_left,
+		this->m_gridPosition.getCurrentPosition().m_right,
+		this->m_gridPosition.getCurrentPosition().m_top,
+		this->m_gridPosition.getCurrentPosition().m_bottom,
 		5.0f * this->m_currentScale
 	);
 
 	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().m_bottom - this->m_selectedDropDownOption->getPosition().m_top;
 
 	m_dropDownOptions[0]->changeButtonPosition(
-		this->m_gridPosition.getAbsolute().m_left,
-		this->m_gridPosition.getAbsolute().m_right,
-		this->m_gridPosition.getAbsolute().m_bottom,
-		this->m_gridPosition.getAbsolute().m_bottom + this->m_optionWidth,
+		this->m_gridPosition.getCurrentPosition().m_left,
+		this->m_gridPosition.getCurrentPosition().m_right,
+		this->m_gridPosition.getCurrentPosition().m_bottom,
+		this->m_gridPosition.getCurrentPosition().m_bottom + this->m_optionWidth,
 		0.0f
 	);
 
@@ -184,10 +181,10 @@ void DropDownSelection::update()
 	}
 
 	this->m_text->changePosition(
-		this->m_gridPosition.getAbsolute().m_left - this->m_currentTextDistance,
-		this->m_gridPosition.getAbsolute().m_left - (10.0f * this->m_currentScale),
-		this->m_gridPosition.getAbsolute().m_top,
-		this->m_gridPosition.getAbsolute().m_bottom);
+		this->m_gridPosition.getCurrentPosition().m_left - this->m_currentTextDistance,
+		this->m_gridPosition.getCurrentPosition().m_left - (10.0f * this->m_currentScale),
+		this->m_gridPosition.getCurrentPosition().m_top,
+		this->m_gridPosition.getCurrentPosition().m_bottom);
 }
 
 void DropDownSelection::render()

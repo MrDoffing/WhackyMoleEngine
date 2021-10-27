@@ -5,7 +5,7 @@
 #include "GameObject.h"
 #include "DrawableMesh.h"
 #include "Dynamite.h"
-#include "Light.h"
+#include "PointLight.h"
 #include "PlayerClient.h"
 #include "DepositStation.h"
 #include "Physics.h"
@@ -34,7 +34,7 @@ public:
 	// Player
 	PlayerClient m_player;
 
-	std::vector<Light> m_lights;
+	std::vector<PointLight> m_lights;
 
 	physx::PxRigidActor* m_ground = nullptr;
 	std::shared_ptr<SceneID> m_sceneId;
@@ -47,7 +47,7 @@ public:
 
 	struct ExplodingLight
 	{
-		Light m_expLight;
+		PointLight m_expLight;
 		double m_expTimer = 0.1;
 	};
 	std::vector<ExplodingLight> m_explodingLights;
