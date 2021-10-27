@@ -35,9 +35,9 @@ void Slider::updateSliderText()
 	this->m_currentText->changeText(std::to_wstring((UINT)m_sliderValue));
 
 	this->m_currentText->changePosition(
-		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.05f),
-		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.05f),
-		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.07f),
+		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)
 	);
 }
@@ -123,10 +123,11 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		std::to_wstring((UINT)m_maxValue)
 		);
 
+	sliderFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 	this->m_currentText = std::make_unique<Text>(GridPosition(
-		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.05f),
-		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.05f),
-		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.07f),
+		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)),
 		sliderFormat,
 		std::to_wstring((UINT)m_sliderValue)
