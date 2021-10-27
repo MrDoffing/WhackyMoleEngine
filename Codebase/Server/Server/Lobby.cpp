@@ -80,6 +80,8 @@ void Lobby::handlePackages()
 		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
 		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
+		getPlayer(csm.clientId)->handleBombs(csm.bd);
+
 
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
@@ -259,6 +261,10 @@ void Lobby::sendSnapShot()
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.dig = m_lobbyPlayers->at(i)->getDig();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
+
+			if (m_lobbyPlayers->at(i)->getBombs()->size() > 0)
+				pd.bd = *m_lobbyPlayers->at(i)->getBombs();
+
 			playerData.push_back(pd);
 		}
 

@@ -256,3 +256,45 @@ std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() con
 {
 	return m_sendTime;
 }
+
+std::shared_ptr<std::vector<BombData>> Player::getBombs() const
+{
+	return m_bombs;
+}
+
+void Player::handleBombs(std::vector<BombData> bd)
+{
+	for (int i = 0; i < bd.size(); i++)
+	{
+		BombData element = bd.at(i);
+
+		int index = -1;
+
+		for (int j = 0; j < m_bombs->size(); j++)
+		{
+			if (element.bombId == m_bombs->at(j).bombId)
+			{
+				index = j;
+				break;
+			}
+		}
+
+		if (index != -1)
+		{
+			m_bombs->at(index).bombId = element.bombId;
+			m_bombs->at(index).ownerId = element.ownerId;
+			m_bombs->at(index).position = element.position;
+			m_bombs->at(index).rotation = element.rotation;
+		}
+		else
+		{
+			BombData temp;
+			temp.bombId = element.bombId;
+			temp.ownerId = element.ownerId;
+			temp.position = element.position;
+			temp.rotation = element.rotation;
+
+			m_bombs->push_back(temp);
+		}
+	}
+}
