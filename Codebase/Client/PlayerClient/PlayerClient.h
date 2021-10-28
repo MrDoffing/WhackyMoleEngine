@@ -77,8 +77,8 @@ private:
 	void startPickaxeAnimation(bool start);
 	void onPickaxeSwing();
 	void pickaxeDestroyTerrain();
-	void scanForMinerals(); //Not in use
-	void raycastForMineral();
+	//void scanForMinerals(); //Not in use
+	bool raycastForMineral();
 	void sweepForEnemyPlayers();
 
 public:
