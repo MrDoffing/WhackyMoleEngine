@@ -29,11 +29,11 @@ void StartUIState::update(double dt)
 	if (m_playButton->checkMouseClick())
 	{
 		// For single player
-		push<PlayState>();
+		//push<PlayState>();
 
 		// For lobby
-		//Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
-		//push<ConnectingUIState>();
+		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
+		push<ConnectingUIState>();
 	}
 
 	if (m_settingsButton->checkMouseClick())

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "LobbyUIState.h"
 #include "Client.h"
+#include "States.h"
 
 void LobbyUIState::nullifyPlayerNamesAndReady()
 {
@@ -123,6 +124,12 @@ void LobbyUIState::play()
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
 	Client::getInstance()->resetReadySet();
+
+	if (Client::getInstance()->getGameOver())
+	{
+		push<ScoreUIState>();
+	}
+
 	Client::getInstance()->setGameOver(false);
 }
 
