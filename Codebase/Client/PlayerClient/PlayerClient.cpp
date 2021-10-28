@@ -502,15 +502,11 @@ void PlayerClient::onPickaxeSwing()
 	{
 		if (!m_haveAttacked)
 		{
-			pickaxeDestroyTerrain();
-
 			//Do a raycast to identiy if minerals was hit
-			raycastForMineral();
-		//Do a raycast to identiy if minerals was hit
-		if (!raycastForMineral())
-		{
-			pickaxeDestroyTerrain();
-		}
+			if (!raycastForMineral())
+			{
+				pickaxeDestroyTerrain();
+			}
 
 			//Do a sweep for enemy hit detection
 			sweepForEnemyPlayers();
@@ -520,10 +516,6 @@ void PlayerClient::onPickaxeSwing()
 	else
 	{
 		m_haveAttacked = false;
-	}
-}
-		//Do a sweep for enemy hit detection
-		sweepForEnemyPlayers();
 	}
 }
 
