@@ -16,6 +16,9 @@ private:
 	std::vector<std::shared_ptr<ParticleCache>> m_caches;
 
 	float3 m_previousPosition;
+	float3 m_velocity;
+
+	bool m_isEmitting = true;
 
 private:
 	/* Returns true if name already exists in cache list */
@@ -39,8 +42,15 @@ public:
 	/* Returns reference to cache with specific identifier */
 	std::shared_ptr<ParticleCache> getCache(std::string identifier);
 	DirectX::BoundingBox getLocalBoundingBox() const override;
+	/* Returns number of active particles in all caches */
+	size_t getActiveParticles() const;
+
+	void setEmitingState(bool state);
+	bool isEmiting() const;
 
 	void update(double dt) override;
+
+	void burst();
 
 	void imgui_properties();
 

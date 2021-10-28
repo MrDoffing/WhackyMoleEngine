@@ -43,22 +43,29 @@ private:
 
 	//Network ID of client throwing the bomb
 	int m_owner = 0;
+	int m_dynamiteId = 0;
 
 	void _draw(const float4x4& matrix) override;
 	void explode();
-	void giveMineralToPlayer();
+	void giveMineralToPlayer(int amount);
 
 public:
+	void InitPhysics();
+
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void update(double dt) override;
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);
+	bool haveExploded() const;
 	void setColor(float3 c);
 	float3 getColor() const;
 
 	void setOwner(int id);
 	int getOwner() const;
+
+	void setDynamiteId(int id);
+	int getDynamiteId();
 
 	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f);
 	~Dynamite();
