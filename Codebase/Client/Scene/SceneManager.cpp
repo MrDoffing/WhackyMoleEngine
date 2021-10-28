@@ -170,11 +170,17 @@ void SceneManager::updateBombs(double dt)
 		{
 			if (bd.bombId == m_activeEnemyDynamites.at(i)->getDynamiteId())
 			{
-				//TODO: if bomb exploded -> remove it from the vector. 
+				if (m_activeEnemyDynamites.at(i)->haveExploded())
+				{
+					m_activeEnemyDynamites.erase(m_activeEnemyDynamites.begin() + i);
+				}
+				else
+				{
+					m_activeEnemyDynamites.at(i)->setPosition(bd.position);
+					m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
+				}
 
 				exists = true;
-				m_activeEnemyDynamites.at(i)->setPosition(bd.position);
-				m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
 			}
 		}
 
