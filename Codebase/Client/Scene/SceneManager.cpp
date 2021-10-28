@@ -363,7 +363,9 @@ void SceneManager::update(double dt)
 		m_syncedCaveCreated = false;
 	}
 
+	Profiler::start("GameMode");
 	gameModeUpdate(io, (float)dt);
+	Profiler::stop();
 
 	Profiler::start("Update network objects");
 	updateEnemies(dt);
@@ -386,14 +388,19 @@ void SceneManager::update(double dt)
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene
+	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->update(dt);
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
+	Profiler::stop();
+	m_scene.imgui_properties();
 }
 
 void SceneManager::draw()
 {
+	Profiler::start("MarchingCube");
 	m_scene.m_mc.draw();
+	Profiler::stop();
 	m_scene.m_player.draw();
 
 	if (m_scene.m_heldDynamite != nullptr)
@@ -426,8 +433,10 @@ void SceneManager::draw()
 		float3(0.5f, 0.2f, 0.7f));
 
 	// Draw all gameobjects in scene
+	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->draw();
+	Profiler::stop();
 }
 
 void SceneManager::load(std::string sceneName)
