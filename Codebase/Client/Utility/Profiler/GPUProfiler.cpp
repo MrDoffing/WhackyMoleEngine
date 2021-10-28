@@ -96,31 +96,29 @@ void GPUProfiler::start(std::string name)
 			if (m_this.m_gpuQueries.at(i).name == name)
 			{
 				found = true;
-				if (m_this.m_gpuQueries.at(i).recording) //Is this functioned being recorded?
-				{
-					if (m_this.m_gpuQueries.at(i).queries.disjointQuery.size() == m_this.m_framesToRecord)
-						m_this.m_gpuQueries.at(i).queries.disjointQuery.pop();
-					Microsoft::WRL::ComPtr<ID3D11Query> newDisjointQuery;
-					m_this.createTimestampQuery(newDisjointQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
-					m_this.m_gpuQueries.at(i).queries.disjointQuery.push(newDisjointQuery);
 
-					if (m_this.m_gpuQueries.at(i).queries.beforeQuery.size() == m_this.m_framesToRecord)
-						m_this.m_gpuQueries.at(i).queries.beforeQuery.pop();
-					Microsoft::WRL::ComPtr<ID3D11Query> newBeforeQuery;
-					m_this.createTimestampQuery(newBeforeQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
-					m_this.m_gpuQueries.at(i).queries.beforeQuery.push(newBeforeQuery);
+				if (m_this.m_gpuQueries.at(i).queries.disjointQuery.size() == m_this.m_framesToRecord)
+					m_this.m_gpuQueries.at(i).queries.disjointQuery.pop();
+				Microsoft::WRL::ComPtr<ID3D11Query> newDisjointQuery;
+				m_this.createTimestampQuery(newDisjointQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
+				m_this.m_gpuQueries.at(i).queries.disjointQuery.push(newDisjointQuery);
 
-					if (m_this.m_gpuQueries.at(i).queries.afterQuery.size() == m_this.m_framesToRecord)
-						m_this.m_gpuQueries.at(i).queries.afterQuery.pop();
-					Microsoft::WRL::ComPtr<ID3D11Query> newAfterQuery;
-					m_this.createTimestampQuery(newAfterQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
-					m_this.m_gpuQueries.at(i).queries.afterQuery.push(newAfterQuery);
+				if (m_this.m_gpuQueries.at(i).queries.beforeQuery.size() == m_this.m_framesToRecord)
+					m_this.m_gpuQueries.at(i).queries.beforeQuery.pop();
+				Microsoft::WRL::ComPtr<ID3D11Query> newBeforeQuery;
+				m_this.createTimestampQuery(newBeforeQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
+				m_this.m_gpuQueries.at(i).queries.beforeQuery.push(newBeforeQuery);
 
-					dc->Begin(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
-					dc->End(m_this.m_gpuQueries.at(i).queries.beforeQuery.back().Get());
+				if (m_this.m_gpuQueries.at(i).queries.afterQuery.size() == m_this.m_framesToRecord)
+					m_this.m_gpuQueries.at(i).queries.afterQuery.pop();
+				Microsoft::WRL::ComPtr<ID3D11Query> newAfterQuery;
+				m_this.createTimestampQuery(newAfterQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
+				m_this.m_gpuQueries.at(i).queries.afterQuery.push(newAfterQuery);
 
-					break;
-				}
+				dc->Begin(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
+				dc->End(m_this.m_gpuQueries.at(i).queries.beforeQuery.back().Get());
+
+				break;
 			}
 		}
 		if (!found)
@@ -278,18 +276,6 @@ vector<GPUProfiler::GPUTimeData> GPUProfiler::getRecording() const
 	return data;
 }
 
-float GPUProfiler::getRecordPercentage() const
-{
-	int maxFrames = 0;
-	int recordedFrames = 0;
-	for (size_t i = 0; i < m_gpuQueries.size(); i++)
-	{
-		maxFrames += m_framesToRecord;
-		recordedFrames += m_gpuQueries.at(i).framesQueried;
-	}
-	return float((float)recordedFrames / (float)maxFrames) * 100.f;
-}
-
 void GPUProfiler::imgui_profile()
 {
 	if (ImGui::Begin("GPU profiling", NULL, ImGuiWindowFlags_AlwaysAutoResize))
@@ -335,6 +321,7 @@ void GPUProfiler::imgui_profile()
 	}
 }
 
-GPUProfiler::GPUProfiler() {
-
+GPUProfiler::GPUProfiler() 
+{
+	// I said no peeking!
 }
