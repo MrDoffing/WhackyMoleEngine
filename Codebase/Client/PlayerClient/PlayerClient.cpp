@@ -502,8 +502,6 @@ void PlayerClient::onPickaxeSwing()
 		{
 			pickaxeDestroyTerrain();
 
-			m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
-
 			//Do a raycast to identiy if minerals was hit
 			raycastForMineral();
 
