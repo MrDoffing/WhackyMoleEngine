@@ -6,15 +6,12 @@
 class StartUIState : public StateItem
 {
 private:
-	std::unique_ptr<Image> m_doge;
-	std::unique_ptr<Button> m_backButton;
+	std::unique_ptr<Text> m_title;
 	std::unique_ptr<Button> m_playButton;
-	std::unique_ptr<Checkbox> m_checkbox1;
-	std::unique_ptr<Checkbox> m_checkbox2;
-	std::unique_ptr<Slider> m_sliderExample;
-	std::unique_ptr<Text> m_textX;
-	std::unique_ptr<Text> m_textY;
-	std::unique_ptr<DropDownSelection> m_dropDownExample;
+	std::unique_ptr<Button> m_settingsButton;
+	std::unique_ptr<Button> m_controlsButton;
+	std::unique_ptr<Button> m_testingStateButton;
+	std::unique_ptr<Button> m_exitButton;
 public:
 	StartUIState();
 
