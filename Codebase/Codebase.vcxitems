@@ -92,8 +92,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridPosition.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScannerIcons\Arrow.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScannerIcons\DepositIcon.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Arrow.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DepositIcon.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIComponent.h" />
@@ -230,8 +230,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridPosition.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScannerIcons\Arrow.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScannerIcons\DepositIcon.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Arrow.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DepositIcon.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIComponent.cpp" />
