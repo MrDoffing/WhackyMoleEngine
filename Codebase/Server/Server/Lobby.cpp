@@ -193,8 +193,8 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(500);
-				m_game->setTimeLimit(60);
+				m_game->setWinCondition(30);
+				m_game->setTimeLimit(180);
 				m_game->startGame();
 				m_inGame = true;
 			}
