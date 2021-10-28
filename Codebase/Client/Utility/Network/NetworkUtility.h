@@ -219,7 +219,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 //Operator for DropEvent
 inline sf::Packet& operator <<(sf::Packet& packet, const DropEvent& de)
 {
-	packet << de.active << de.remove << de.dropId << de.sourceId << de.recieverId << de.pos << de.score; return packet;
+	packet << de.active << de.remove << de.dropId << de.sourceId << de.recieverId << de.pos << de.score << de.recieverId; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, DropEvent& de)
 {

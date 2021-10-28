@@ -627,6 +627,7 @@ void Client::addScore(int score)
 void Client::createDrop(float3 pos, int score)
 {
 	m_csm.de.active = true;
+	m_csm.de.remove = false;
 	m_csm.de.dropId = std::stoi(std::to_string(m_clientId) + std::to_string(m_dropCounter++));
 	m_csm.de.sourceId = m_clientId;
 	m_csm.de.pos = pos;
