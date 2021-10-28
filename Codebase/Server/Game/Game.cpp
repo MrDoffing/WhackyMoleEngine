@@ -80,6 +80,10 @@ void Game::damageMineral(int id, int damage)
 	std::cout << "Dealt " << damage << " to mineral " << id << "\n";
 }
 
+void Game::createDrop(DropEvent de)
+{
+}
+
 bool Game::isActive() const
 {
 	return m_active;

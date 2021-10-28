@@ -629,11 +629,11 @@ void PlayerClient::dropMinerals()
 {
 	Scene* scene = SceneItem::getScene();
 	float3 pos = this->getPosition();
-	std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(pos, Client::getInstance()->getMyScoreInventory());
-	scene->addGameObject(drop);
-	
-	Client::getInstance()->addScore(-Client::getInstance()->getMyScoreInventory());
+	//std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(pos, Client::getInstance()->getMyScoreInventory());
+	//scene->addGameObject(drop);
 
+	Client::getInstance()->createDrop(pos, Client::getInstance()->getMyScoreInventory());
+	Client::getInstance()->addScore(-Client::getInstance()->getMyScoreInventory());
 }
 
 void PlayerClient::checkForMineralDrop()
@@ -645,8 +645,8 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1)
 		{
-			Client::getInstance()->addScore(mineraldrop->at(m)->getMinerals());
-			mineraldrop->at(m)->markForDeletion();
+			//Client::getInstance()->addScore(mineraldrop->at(m)->getMinerals());
+			//mineraldrop->at(m)->markForDeletion();
 		}
 	}
 }

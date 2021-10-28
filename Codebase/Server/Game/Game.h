@@ -27,6 +27,8 @@ private:
 	//List of active bombs in the game.
 	std::vector<std::shared_ptr<Bomb>> m_bombs;
 
+	std::vector<DropEvent> m_drops;
+
 	//List of health for minerals in game.
 	std::vector<int> m_minerals;
 
@@ -57,6 +59,8 @@ public:
 	void distributeDamage(std::vector<DamageEvent> events);
 
 	void damageMineral(int id, int damage);
+
+	void createDrop(DropEvent de);
 
 	//Active check
 	bool isActive() const;

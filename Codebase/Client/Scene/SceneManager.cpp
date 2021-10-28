@@ -197,6 +197,22 @@ void SceneManager::updateBombs(double dt)
 	}
 }
 
+void SceneManager::updateDrops()
+{
+	std::shared_ptr<std::deque<DropEvent>> dropEvents = Client::getInstance()->getDropEvents();
+
+	while (dropEvents->size() > 0)
+	{
+		DropEvent de = dropEvents->front();
+
+		std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, de.score);
+		m_scene.addGameObject(drop);
+
+
+		dropEvents->pop_front();
+	}
+}
+
 void SceneManager::updateNetworkTerrainDamage()
 {
 	std::vector<ExplosionData>* explosion = Client::getInstance()->getExplosionPositions();

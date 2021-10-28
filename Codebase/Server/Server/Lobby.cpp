@@ -81,6 +81,12 @@ void Lobby::handlePackages()
 		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
 		getPlayer(csm.clientId)->handleBombs(csm.bd);
+
+		if (csm.de.active)
+		{
+			m_game->createDrop(csm.de);
+			m_dropQueue.push_back(csm.de);
+		}
         
 		for (int i = 0; i < csm.mineralDamage.size(); i++)
 		{
@@ -217,6 +223,7 @@ void Lobby::sendSnapShot()
 		ss.explosionData = m_explosionQueue;
 		ss.bombData = m_bombQueue;
 		ss.mineralData = m_mineralEventQueue;
+		ss.dropEvents = m_dropQueue;
 
 		ss.loaded = m_inGame;
 
@@ -318,6 +325,7 @@ void Lobby::sendSnapShot()
 			m_explosionQueue.clear();
 			m_bombQueue.clear();
 			m_mineralEventQueue.clear();
+			m_dropQueue.clear();
 		}
 	}
 }

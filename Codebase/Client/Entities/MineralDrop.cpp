@@ -3,8 +3,10 @@
 #include "Physics.h"
 #include "Graphics.h"
 
-MineralDrop::MineralDrop(float3 pos, int minerals) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
+MineralDrop::MineralDrop(float3 pos, int minerals, int source, int id) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
 {
+	m_id = id;
+	m_dropSource = source;
 	m_minerals = minerals;
 	this->setPosition(pos);
 	attachBox(float3(),float3(), float3(0.3, 0.3, 0.3), float3(0.5f, 0.5f, 0.5f));
