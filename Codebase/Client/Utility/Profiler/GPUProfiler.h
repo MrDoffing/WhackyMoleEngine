@@ -63,12 +63,15 @@ public:
 
 	void record();
 
-	void begin(std::string name);
-	void end(std::string name);
+	static void start(std::string name);
+	static void stop(std::string name);
 	bool update();
 
 	bool isRecording() const;
+	void setRecording(bool);
 	float getRecordPercentage() const;
+
+	void imgui_profile();
 
 	struct GPUTimeData
 	{
@@ -84,5 +87,6 @@ public:
 		}
 	};
 	vector<GPUTimeData> getRecording() const;
+	std::vector<GPUTimeData> m_timeData;
 };
 
