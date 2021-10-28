@@ -1,5 +1,4 @@
 #pragma once
-using namespace std;
 
 class GPUProfiler
 {
@@ -28,13 +27,13 @@ private:
 		};
 		Queries queries;
 
-		GPUQueryQueue(std::string _name = "query") 
+		GPUQueryQueue(std::string _name = "query")
 		{
 			name = _name;
 		}
 	};
 	//A vector for querying different function / areas
-	vector<GPUQueryQueue> m_gpuQueries; 
+	std::vector<GPUQueryQueue> m_gpuQueries;
 
 	//A struct which holds the none-dx11 version of the information
 	struct GPUTimestamps
@@ -57,7 +56,7 @@ private:
 		}
 	};
 	//A vector for keeping the queried time stamps
-	vector<GPUTimestamps> m_gpuTimestamps;
+	std::vector<GPUTimestamps> m_gpuTimestamps;
 
 	//The maximum number of frames we save locally
 	const int m_framesToRecord = 1000;
@@ -112,7 +111,7 @@ public:
 		}
 	};
 	//Get the interesting information from the collected timetamps
-	vector<GPUTimeData> getRecording() const;
+	std::vector<GPUTimeData> getRecording() const;
 
 	//Hold the interesting information here
 	std::vector<GPUTimeData> m_timeData;

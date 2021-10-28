@@ -241,9 +241,9 @@ void GPUProfiler::setRecording(bool toSet)
 	m_profiling = toSet;
 }
 
-vector<GPUProfiler::GPUTimeData> GPUProfiler::getRecording() const
+std::vector<GPUProfiler::GPUTimeData> GPUProfiler::getRecording() const
 {
-	vector<GPUTimeData> data;
+	std::vector<GPUTimeData> data;
 	for (size_t i = 0; i < m_gpuTimestamps.size(); i++)
 	{
 		double low = 0;
@@ -321,7 +321,7 @@ void GPUProfiler::imgui_profile()
 	}
 }
 
-GPUProfiler::GPUProfiler() 
+GPUProfiler::GPUProfiler()
 {
 	// I said no peeking!
 }
