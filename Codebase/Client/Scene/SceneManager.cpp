@@ -73,7 +73,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float3 dynamitePos = calcDynamitePos();
 				
 				m_scene.m_heldDynamite->setPosition(dynamitePos);
-				m_scene.m_heldDynamite->update(dt);
 
 				if (m_scene.m_heldDynamite->haveExploded())
 					m_scene.m_heldDynamite.reset();
