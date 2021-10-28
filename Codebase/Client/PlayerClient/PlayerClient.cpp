@@ -490,29 +490,10 @@ void PlayerClient::startPickaxeAnimation(bool start)
 
 void PlayerClient::onPickaxeSwing()
 {
-	Client* networkClient = Client::getInstance();
 	//Swing pixaxe
 	if (Controls::controlPressed(Controls::DIG) && !m_pickaxe.isAnimationPlaying())
 	{
-		Scene* scene = SceneItem::getScene();
 		startPickaxeAnimation(true);
-
-		if (m_pickaxe.isAttacking())
-		{
-			std::cout << "Attack" << std::endl;
-
-			pickaxeDestroyTerrain();
-
-			m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
-
-			//Do a raycast to identiy if minerals was hit
-			raycastForMineral();
-		//Do a raycast to identiy if minerals was hit
-		raycastForMineral();
-
-			//Do a sweep for enemy hit detection
-			sweepForEnemyPlayers();
-		}
 	}
 
 	if (m_pickaxe.isAttacking())
