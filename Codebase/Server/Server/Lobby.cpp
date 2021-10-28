@@ -46,8 +46,6 @@ void Lobby::handlePackages()
 
 		csm = m_csms.front();
 
-		//GetPlayer(csm.clientId)->SetColor(csm.color);
-
 
 		//Check for change in terrain
 		if (csm.ed.size() > 0)
@@ -60,16 +58,6 @@ void Lobby::handlePackages()
 				ed.explosionId = csm.ed.at(i).explosionId;
 				m_explosionQueue.push_back(ed);
 			}
-		}
-
-		if (csm.bombThrown)
-		{
-			BombMovement bm;
-			bm.positions = csm.bm.positions;
-			bm.directions = csm.bm.directions;
-			bm.bombId = csm.bm.bombId;
-			bm.color = csm.bm.color;
-			m_bombQueue.push_back(bm);
 		}
 
 		m_game->distributeDamage(csm.playerDamage);
@@ -193,8 +181,8 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(500);
-				m_game->setTimeLimit(60);
+				m_game->setWinCondition(30);
+				m_game->setTimeLimit(180);
 				m_game->startGame();
 				m_inGame = true;
 			}
@@ -229,7 +217,7 @@ void Lobby::sendSnapShot()
 		ss.gameTimeLimit = m_game->getTimeRemaining();
 
 		ss.explosionData = m_explosionQueue;
-		ss.bombData = m_bombQueue;
+		//ss.bombData = m_bombQueue;
 		ss.mineralData = m_mineralEventQueue;
 		ss.dropEvents = m_dropQueue;
 
@@ -330,7 +318,6 @@ void Lobby::sendSnapShot()
 				}
 			}
 			m_explosionQueue.clear();
-			m_bombQueue.clear();
 			m_mineralEventQueue.clear();
 			m_dropQueue.clear();
 		}

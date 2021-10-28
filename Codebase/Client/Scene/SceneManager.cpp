@@ -153,11 +153,15 @@ void SceneManager::updateEnemies(double dt)
 void SceneManager::updateBombs(double dt)
 {
 	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
+	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getBombMutex();
 
 	while (enemyBombs->size() > 0)
 	{
 		BombData bd = enemyBombs->front();
+
+		bombMutex->lock();
 		enemyBombs->pop_front();
+		bombMutex->unlock();
 
 		bool exists = false;
 
@@ -165,15 +169,21 @@ void SceneManager::updateBombs(double dt)
 		{
 			if (bd.bombId == m_activeEnemyDynamites.at(i)->getDynamiteId())
 			{
-				//TODO: if bomb exploded -> remove it from the vector. 
+				if (bd.exploded)
+				{
+					m_activeEnemyDynamites.erase(m_activeEnemyDynamites.begin() + i);
+				}
+				else
+				{
+					m_activeEnemyDynamites.at(i)->setPosition(bd.position);
+					m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
+				}
 
 				exists = true;
-				m_activeEnemyDynamites.at(i)->setPosition(bd.position);
-				m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
 			}
 		}
 
-		if (!exists)
+		if (!exists && !bd.exploded)
 		{
 			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bd.position);

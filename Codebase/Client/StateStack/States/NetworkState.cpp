@@ -193,10 +193,10 @@ void NetworkState::updateEnemies(double dt)
 void NetworkState::updateBombs(double dt)
 {
 	Physics* physics = Physics::get();
-	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
+	//std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
 	int k = 0;
 
-	while (bombs->size() > 0)
+	/*while (bombs->size() > 0)
 	{
 		std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
 		float3 pos = bombs->at(bombs->size() - 1).positions;
@@ -219,7 +219,8 @@ void NetworkState::updateBombs(double dt)
 			bombs->clear();
 			break;
 		}
-	}
+	}*/
+	
 
 	Explosion explosion;
 	auto it = m_dynamites.begin();
