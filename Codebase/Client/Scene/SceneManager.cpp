@@ -297,7 +297,19 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 
 	// Create and place the deposit stations
 	for (size_t i = 0; i < nrOfPlayers; i++)
-		m_scene.addGameObject(std::make_shared<DepositStation>(m_scene.m_mc.getPlayerSpawnPositions().at(i)));
+	{
+		float3 position = m_scene.m_mc.getPlayerSpawnPositions().at(i);
+		float3 forward = float3(0.f, -1.f, 0.f);
+		float rayDistance = 10.f;
+		float3 intersectionPoint, intersectionNormal;
+	
+
+		bool groundSpotFound = m_scene.m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+		if (groundSpotFound)
+		{
+			m_scene.addGameObject(std::make_shared<DepositStation>(intersectionPoint));
+		}
+	}
 
 	m_scene.m_player.setPosition(m_scene.m_mc.getPlayerSpawnPositions().at(id % nrOfPlayers));
 
