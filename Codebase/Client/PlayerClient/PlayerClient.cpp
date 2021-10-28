@@ -10,6 +10,7 @@ PlayerClient::PlayerClient()
 {
 	m_onGround = false;
 	m_dead = false;
+	m_haveAttacked = false;
 	m_maxHealth = 100.0f;
 	m_respawnCooldown = 5.0f;
 	m_minerals = 0;
@@ -198,6 +199,26 @@ void PlayerClient::update(double dt)
 	m_pickaxe.update(dt);
 	//scanForMinerals();
 	onPickaxeSwing();
+	if (m_pickaxe.isAttacking())
+	{
+		if (!m_haveAttacked)
+		{
+			pickaxeDestroyTerrain();
+
+			m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
+
+			//Do a raycast to identiy if minerals was hit
+			raycastForMineral();
+
+			//Do a sweep for enemy hit detection
+			sweepForEnemyPlayers();
+			m_haveAttacked = true;
+		}
+	}
+	else
+	{
+		m_haveAttacked = false;
+	}
 
 	if (Client::getInstance()->getMyHealth() > 0)
 	{
@@ -489,19 +510,26 @@ void PlayerClient::onPickaxeSwing()
 {
 	Client* networkClient = Client::getInstance();
 	//Swing pixaxe
-	if (Controls::controlPressed(Controls::DIG))
+	if (Controls::controlPressed(Controls::DIG) && !m_pickaxe.isAnimationPlaying())
 	{
 		Scene* scene = SceneItem::getScene();
 		startPickaxeAnimation(true);
-		pickaxeDestroyTerrain();
 
-		m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
+		if (m_pickaxe.isAttacking())
+		{
+			std::cout << "Attack" << std::endl;
 
-		//Do a raycast to identiy if minerals was hit
-		raycastForMineral();
+			pickaxeDestroyTerrain();
 
-		//Do a sweep for enemy hit detection
-		sweepForEnemyPlayers();	}
+			m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
+
+			//Do a raycast to identiy if minerals was hit
+			raycastForMineral();
+
+			//Do a sweep for enemy hit detection
+			sweepForEnemyPlayers();
+		}
+	}
 }
 
 void PlayerClient::pickaxeDestroyTerrain()
