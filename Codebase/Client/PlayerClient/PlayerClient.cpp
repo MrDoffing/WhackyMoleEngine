@@ -91,6 +91,9 @@ void PlayerClient::initialize()
 	m_grapplingHook.link(SceneItem::getScene());
 	m_characterController->getActor()->userData = nullptr;
 	m_characterController->getActor()->setName("Player");
+
+	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+	m_diggingParticles->loadPreset("digging");
 }
 
 void PlayerClient::update(double dt)
@@ -495,8 +498,6 @@ void PlayerClient::onPickaxeSwing()
 		startPickaxeAnimation(true);
 		pickaxeDestroyTerrain();
 
-		m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
-
 		//Do a raycast to identiy if minerals was hit
 		raycastForMineral();
 
@@ -504,18 +505,39 @@ void PlayerClient::onPickaxeSwing()
 		sweepForEnemyPlayers();	}
 }
 
+
+// Right now we just call a destruction sphere whenever the player swings, no matter if it hit someting or not
+// This function should propably be redone a bit to only run whenever the player hits something
 void PlayerClient::pickaxeDestroyTerrain()
 {
-	Camera& camera = Graphics::getInstance()->getCamera(0);
+	Scene* scene = SceneItem::getScene();
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+
+	//// Set destruction data
 	ExplosionData pickaxeDestruction;
 	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
 	pickaxeDestruction.pos += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
-	Scene* scene = SceneItem::getScene();
-	scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
-	Client::getInstance()->addExplosion(pickaxeDestruction);
-	Client::getInstance()->setDig(true);
+	// If player is hitting the terrain
+	float3 rayPoint = camera.getPosition();
+	float3 rayDirection = camera.getForward();
+	float rayDistance = pickaxeDestruction.radius * 2.0f;
+	float3 intersectionPoint, intersectionNormal;
+
+	if (scene->m_mc.raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
+	{
+		// Place and start digging particles
+		m_digSound = AudioController::getInstance()->play("rock_hit");
+		m_diggingParticles->setPosition(intersectionPoint);
+		m_diggingParticles->setRotation(intersectionNormal);
+		m_diggingParticles->burst();
+		
+		// Destroy the terrain
+		scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		Client::getInstance()->addExplosion(pickaxeDestruction);
+		Client::getInstance()->setDig(true);
+	}
 }
 
 void PlayerClient::scanForMinerals()

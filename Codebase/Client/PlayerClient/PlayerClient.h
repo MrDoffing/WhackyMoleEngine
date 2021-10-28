@@ -6,6 +6,7 @@
 #include "GrapplingHook.h"
 #include "SceneItem.h"
 #include "Spotlight.h"
+#include "ParticleSystem.h"
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
@@ -25,6 +26,9 @@ private:
 
 	// Camera
 	const int m_linkedCameraIndex = 0;
+
+	// Particles
+	std::shared_ptr<ParticleSystem> m_diggingParticles;
 
 	// Tools
 	Pickaxe m_pickaxe;
