@@ -627,13 +627,14 @@ void PlayerClient::sweepForEnemyPlayers()
 
 void PlayerClient::dropMinerals()
 {
-	Scene* scene = SceneItem::getScene();
 	float3 pos = this->getPosition();
-	//std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(pos, Client::getInstance()->getMyScoreInventory());
-	//scene->addGameObject(drop);
+	int score = Client::getInstance()->getMyScoreInventory();
 
-	Client::getInstance()->createDrop(pos, Client::getInstance()->getMyScoreInventory());
-	Client::getInstance()->addScore(-Client::getInstance()->getMyScoreInventory());
+	if (score > 0)
+	{
+		Client::getInstance()->createDrop(pos, Client::getInstance()->getMyScoreInventory());
+		Client::getInstance()->addScore(-Client::getInstance()->getMyScoreInventory());
+	}
 }
 
 void PlayerClient::checkForMineralDrop()
@@ -646,8 +647,6 @@ void PlayerClient::checkForMineralDrop()
 		if (distanceToDrop <= 1)
 		{
 			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
-			//Client::getInstance()->addScore(mineraldrop->at(m)->getMinerals());
-			//mineraldrop->at(m)->markForDeletion();
 		}
 	}
 }
