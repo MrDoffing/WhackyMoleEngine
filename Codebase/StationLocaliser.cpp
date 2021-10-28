@@ -14,6 +14,38 @@ void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scal
 	Graphics::getInstance()->drawColoredRectangle(position - float2(1.f) * scale, position + float2(1.f) * scale, float4(0, 1.f, 0, alpha), true);
 }
 
+void StationLocaliser::update(double dt)
+{
+	Scene* scene = getScene();
+	if (scene == nullptr)
+		return;
+
+	float maxTime = m_timeOpaque + m_timeFade;
+	float scannerCooldown = scene->m_mc.getScannerCooldown();
+	if (!m_active) // Inactive
+	{
+		if (scannerCooldown == -1) 
+		{
+			// activate localisation
+			m_active = true;
+			m_timer = 0;
+		}
+	}
+	else // Active
+	{
+		m_timer = Clamp<float>(m_timer + dt, 0, maxTime);
+		if (m_timer < m_timeOpaque)
+			m_iconAlpha = 1.f;
+		else if (m_timer < m_timeOpaque + m_timeFade)
+			m_iconAlpha = Map(m_timer, m_timeOpaque, m_timeOpaque + m_timeFade, 1, 0);
+		else {
+			// disable localisation
+			m_active = false;
+			m_iconAlpha = 0.f;
+		}
+	}
+}
+
 void StationLocaliser::drawUI()
 {
 	Scene* scene = getScene();
@@ -22,8 +54,6 @@ void StationLocaliser::drawUI()
 
 	const std::vector<std::shared_ptr<DepositStation>>* tempStations = scene->getGameObjects<DepositStation>();
 	if (tempStations != nullptr) {
-		float scannerCooldown = 0; // TODO: set scanner cooldown (fetch from MarchingCubeHandler)
-
 		float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
 		float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
 		Camera::ProjectionProperties camProperties = Graphics::getInstance()->getActiveCamera().projectionProperties();
@@ -40,7 +70,7 @@ void StationLocaliser::drawUI()
 			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front) {
 				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-				drawStationIcon(uv, scale, 0.5f);
+				drawStationIcon(uv, scale, m_iconAlpha);
 			}
 			else
 			{
@@ -57,7 +87,7 @@ void StationLocaliser::drawUI()
 				uv.x /= camProperties.m_aspectRatio; // normalize to screen space
 				uv = float2(Map(uv.x, -1, 1, 0, 1), 1 - Map(uv.y, -1, 1, 0, 1)); // Map [-1, 1] -> [0, 1]
 
-				drawArrowIcon(uv, 0, 0.02f, 0.5f);
+				drawArrowIcon(uv, 0, 0.02f, m_iconAlpha);
 			}
 		}
 	}
