@@ -23,6 +23,7 @@ Client::Client()
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<BombData>>();
+	m_dropEvents = std::make_shared<std::deque<DropEvent>>();
 }
 
 Client::~Client()
