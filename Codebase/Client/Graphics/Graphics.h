@@ -43,8 +43,9 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Refraction = 4,
 		Deferred_AmbientOcclusionBlurred = 5,
 		Deferred_AmbientOcclusion = 6,
-		Deferred_Summarise = 7,
-		NrOfDeferredViews = 8,
+		Deferred_SmallDepth = 7,
+		Deferred_Summarise = 8,
+		NrOfDeferredViews = 9,
 		NrOfDeferredViewsToRender = 6
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
@@ -161,6 +162,7 @@ private:
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
 	void drawDeferredBloom();
+	void drawDeferredSmallDepth();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);

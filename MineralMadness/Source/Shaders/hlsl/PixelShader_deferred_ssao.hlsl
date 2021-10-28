@@ -35,7 +35,7 @@ cbuffer SSAOBuffer : register(b3)
     float padding;
 };
 
-Texture2D tex_maps[3] : register(t0); // normal=0, world=1, depth=2
+Texture2D tex_maps[4] : register(t0); // normal=0, world=1, depth=2, smallDepth=3
 Texture2D tex_ssao_random : register(t6);
 SamplerState smp : register(s0);
 
@@ -43,7 +43,7 @@ float linearizeDepth(float2 uv)
 {
     float n = cb_nearPlane; // camera z near
     float f = cb_farPlane; // camera z far
-    float z = tex_maps[2].Sample(smp, uv).x;
+    float z = tex_maps[3].Sample(smp, uv).x;
     return (f * n) / (f + z * (n - f));
 
 }
@@ -77,7 +77,7 @@ float getOcclusion(float radius, float3 origin, float3x3 tbn)
         changedUV = float2(offset.x * 0.5f + 0.5f, 0.5f - (offset.y * 0.5f));
         
         // get supposed sample's view pos so radius works in the range check
-        supposedSamplePos = tex_maps[2].Sample(smp, changedUV).x; // worldPosition
+        supposedSamplePos = tex_maps[3].Sample(smp, changedUV).x; // worldPosition
         supposedSamplePos = linearizeDepth(supposedSamplePos);
         
         // range check & accumulate:
@@ -109,12 +109,10 @@ float main(v2p ip) : SV_TARGET
     normal = mul(float4(normal, 0.f), cb_viewProjMatrix).xyz;
     
     float3 origin;
-    
     //origin = tex_maps[1].Sample(smp, uv).xyz; // worldPosition    //TODO: byt till view
     //origin = mul(float4(origin, 1.f), cb_viewMatrix).xyz;
     float depth = tex_maps[2].Sample(smp, uv).x;
     origin = ViewSpacePositionFromDepth(uv, depth);
-    
     // create change of basis matrix to transform the kernel's hemisphere. (Might be wrong order, tutorial is propably in gl
     float3 rvec = tex_ssao_random.Sample(smp, uv * cb_noiseScale).xyz;
     float3 tangent = normalize(rvec - normal * dot(rvec, normal));
@@ -123,11 +121,10 @@ float main(v2p ip) : SV_TARGET
         
     // get occlusion 
     float occlusion = 0.f;
-    float ratio = 0.5f;
     if (cb_radius > 0.f)
-        occlusion += getOcclusion(cb_radius, origin, tbn) * ratio;
+        occlusion += getOcclusion(cb_radius, origin, tbn);
     if (cb_radius2 > 0.f)
-        occlusion += getOcclusion(cb_radius2, origin, tbn) * (1-ratio); // large scale
+        occlusion += getOcclusion(cb_radius2, origin, tbn); // large scale
     
     // normalize and invert occlusion
     occlusion *= cb_ssaoIntensityMul;
