@@ -20,8 +20,7 @@ private:
 
 
 	// UI
-	std::unique_ptr<Button> m_menuButton;
-	std::unique_ptr<Button> m_playButton;
+	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Button> m_networkButton;
 	std::unique_ptr<Button> m_psButton;
 

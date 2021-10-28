@@ -13,7 +13,7 @@ void ParticleCreationState::init()
 
 void ParticleCreationState::update(double dt)
 {
-	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE) || IO::get()->keyPressed(DirectX::Keyboard::C))
+	if (IO::get()->keyPressed(DirectX::Keyboard::Escape))
 	{
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();
