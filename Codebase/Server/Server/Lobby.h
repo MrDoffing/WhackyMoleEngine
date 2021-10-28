@@ -67,6 +67,8 @@ private:
 	std::vector<BombMovement> m_bombQueue;
 	std::vector<MineralDamageEvent> m_mineralEventQueue;
 
+	std::vector<DropEvent> m_dropQueue;
+
 public:
 	//Constructor
 	Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket);
