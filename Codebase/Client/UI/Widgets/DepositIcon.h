@@ -4,6 +4,13 @@
 class DepositIcon : public UIComponent
 {
 private:
+	D2D1_POINT_2F m_centerPosition;
+	float m_rotation;
+
+	float m_currentSize;
+	float m_originalSize;
+
+	D2D1_RECT_F m_icon;
 	Color m_color;
 
 	void scale() override;

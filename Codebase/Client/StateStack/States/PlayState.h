@@ -12,6 +12,9 @@ private:
 
 	// UI
 	Crosshair m_crosshair;
+
+	Arrow m_arrow;
+
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
