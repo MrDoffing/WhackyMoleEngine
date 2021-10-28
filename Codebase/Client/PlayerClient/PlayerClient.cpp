@@ -537,7 +537,9 @@ void PlayerClient::pickaxeDestroyTerrain()
 		m_diggingParticles->burst();
 
 		// Destroy the terrain
-		scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
+		
+		pickaxeDestruction.pos = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 		Client::getInstance()->setDig(true);
 	}
