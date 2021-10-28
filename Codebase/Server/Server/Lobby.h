@@ -64,7 +64,7 @@ private:
 	void attemptStartGame();
 
 	std::vector<ExplosionData> m_explosionQueue;
-	std::vector<BombMovement> m_bombQueue;
+	//std::vector<BombMovement> m_bombQueue;
 	std::vector<MineralDamageEvent> m_mineralEventQueue;
 
 	std::vector<DropEvent> m_dropQueue;

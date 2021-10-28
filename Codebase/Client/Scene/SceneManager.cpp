@@ -170,7 +170,7 @@ void SceneManager::updateBombs(double dt)
 		{
 			if (bd.bombId == m_activeEnemyDynamites.at(i)->getDynamiteId())
 			{
-				if (m_activeEnemyDynamites.at(i)->haveExploded())
+				if (bd.exploded)
 				{
 					m_activeEnemyDynamites.erase(m_activeEnemyDynamites.begin() + i);
 				}
@@ -184,7 +184,7 @@ void SceneManager::updateBombs(double dt)
 			}
 		}
 
-		if (!exists)
+		if (!exists && !bd.exploded)
 		{
 			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bd.position);

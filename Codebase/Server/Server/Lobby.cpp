@@ -62,7 +62,7 @@ void Lobby::handlePackages()
 			}
 		}
 
-		if (csm.bombThrown)
+		/*if (csm.bombThrown)
 		{
 			BombMovement bm;
 			bm.positions = csm.bm.positions;
@@ -70,7 +70,8 @@ void Lobby::handlePackages()
 			bm.bombId = csm.bm.bombId;
 			bm.color = csm.bm.color;
 			m_bombQueue.push_back(bm);
-		}
+		}*/
+		
 
 		m_game->distributeDamage(csm.playerDamage);
 		getPlayer(csm.clientId)->addScoreToInventory(csm.scoreChange);
@@ -229,7 +230,7 @@ void Lobby::sendSnapShot()
 		ss.gameTimeLimit = m_game->getTimeRemaining();
 
 		ss.explosionData = m_explosionQueue;
-		ss.bombData = m_bombQueue;
+		//ss.bombData = m_bombQueue;
 		ss.mineralData = m_mineralEventQueue;
 		ss.dropEvents = m_dropQueue;
 
@@ -330,7 +331,7 @@ void Lobby::sendSnapShot()
 				}
 			}
 			m_explosionQueue.clear();
-			m_bombQueue.clear();
+			//m_bombQueue.clear();
 			m_mineralEventQueue.clear();
 			m_dropQueue.clear();
 		}
