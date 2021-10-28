@@ -205,11 +205,27 @@ void SceneManager::updateDrops()
 	{
 		DropEvent de = dropEvents->front();
 
-		std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, de.score);
-		drop->setId(de.dropId);
-		drop->setSource(de.sourceId);
+		if (!de.remove)
+		{
+			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, de.score);
+			drop->setId(de.dropId);
+			drop->setSource(de.sourceId);
 
-		m_scene.addGameObject(drop);
+			m_scene.addGameObject(drop);
+		}
+		else
+		{
+			const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = m_scene.getGameObjects<MineralDrop>();
+
+			for (int i = 0; i < mineraldrop->size(); i++)
+			{
+				if (mineraldrop->at(i)->getDropId() == de.dropId)
+				{
+					mineraldrop->at(i)->markForDeletion();
+					break;
+				}
+			}
+		}
 
 		dropEvents->pop_front();
 	}

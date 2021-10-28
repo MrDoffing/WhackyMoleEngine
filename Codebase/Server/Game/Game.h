@@ -61,6 +61,7 @@ public:
 	void damageMineral(int id, int damage);
 
 	void createDrop(DropEvent de);
+	void removeDrop(DropEvent de);
 
 	//Active check
 	bool isActive() const;

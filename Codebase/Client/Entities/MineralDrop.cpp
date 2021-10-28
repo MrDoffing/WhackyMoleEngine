@@ -54,3 +54,8 @@ void MineralDrop::setId(int id)
 {
 	m_id = id;
 }
+
+int MineralDrop::getDropId()
+{
+	return m_id;
+}

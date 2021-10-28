@@ -18,4 +18,5 @@ public:
 	void addMinerals(int nr);
 	void setSource(int s);
 	void setId(int id);
+	int getDropId();
 };

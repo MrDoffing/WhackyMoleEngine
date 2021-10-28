@@ -170,6 +170,7 @@ public:
 	void addScore(int score);
 
 	void createDrop(float3 pos, int score);
+	void removeDrop(int id);
 
 	void clearCSM();
 

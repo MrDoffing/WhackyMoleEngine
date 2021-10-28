@@ -82,6 +82,21 @@ void Game::damageMineral(int id, int damage)
 
 void Game::createDrop(DropEvent de)
 {
+	m_drops.push_back(de);
+}
+
+void Game::removeDrop(DropEvent de)
+{
+	for (int i = 0; i < m_drops.size(); i++)
+	{
+		if (m_drops.at(i).dropId == de.dropId)
+		{
+			m_players->at(de.recieverId)->addScoreToInventory(de.score);
+
+			m_drops.erase(m_drops.begin() + i);
+			break;
+		}
+	}
 }
 
 bool Game::isActive() const

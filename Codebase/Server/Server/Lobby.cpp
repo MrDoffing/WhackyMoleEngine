@@ -84,7 +84,15 @@ void Lobby::handlePackages()
 
 		if (csm.de.active)
 		{
-			m_game->createDrop(csm.de);
+			if (!csm.de.remove)
+			{
+				m_game->createDrop(csm.de);
+			}
+			else
+			{
+				m_game->removeDrop(csm.de);
+			}
+
 			m_dropQueue.push_back(csm.de);
 		}
         

@@ -115,6 +115,7 @@ void Client::handlePackages()
 		{
 			DropEvent de;
 			de.active = ss.dropEvents.at(i).active;
+			de.remove = ss.dropEvents.at(i).remove;
 			de.dropId = ss.dropEvents.at(i).dropId;
 			de.sourceId = ss.dropEvents.at(i).sourceId;
 			de.pos = ss.dropEvents.at(i).pos;
@@ -632,6 +633,14 @@ void Client::createDrop(float3 pos, int score)
 	m_csm.de.score = score;
 }
 
+void Client::removeDrop(int id)
+{
+	m_csm.de.active = true;
+	m_csm.de.remove = true;
+	m_csm.de.dropId = id;
+	m_csm.de.recieverId = m_clientId;
+}
+
 void Client::clearCSM()
 {
 	m_csm.clientId = m_clientId;
@@ -643,6 +652,7 @@ void Client::clearCSM()
 	m_csm.playerDamage.clear();
 	m_csm.mineralDamage.clear();
 	m_csm.de.active = false;
+	m_csm.de.remove = false;
 	m_csm.scoreChange = 0;
 	m_csm.despositToBank = false;
 	m_csm.dig = false;

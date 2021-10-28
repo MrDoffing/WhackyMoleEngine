@@ -645,6 +645,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1)
 		{
+			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
 			//Client::getInstance()->addScore(mineraldrop->at(m)->getMinerals());
 			//mineraldrop->at(m)->markForDeletion();
 		}

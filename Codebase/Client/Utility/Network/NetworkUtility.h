@@ -28,8 +28,10 @@ struct BombData
 struct DropEvent
 {
 	bool active = false;
+	bool remove = true;
 	int dropId;
 	int sourceId;
+	int recieverId;
 	float3 pos;
 	int score;
 };
@@ -217,11 +219,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 //Operator for DropEvent
 inline sf::Packet& operator <<(sf::Packet& packet, const DropEvent& de)
 {
-	packet << de.active << de.dropId << de.sourceId << de.pos << de.score; return packet;
+	packet << de.active << de.remove << de.dropId << de.sourceId << de.recieverId << de.pos << de.score; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, DropEvent& de)
 {
-	packet >> de.active >> de.dropId >> de.sourceId >> de.pos >> de.score; return packet;
+	packet >> de.active >> de.remove >> de.dropId >> de.sourceId >> de.pos >> de.score >> de.recieverId; return packet;
 }
 
 //Operator for ExplosionData
