@@ -2,12 +2,24 @@
 #include "MarchingCube.h"
 #include "CullingTrees.h"
 #include "CaveCarver.h"
+#include "SceneItem.h"
 
 // forward decarations
 class Physics;
 
+struct ScanningProperties {
+	float3 origin;
+	float padding = 0;
+	float4 colorFront = float4(0, 0, 0.2f, 1);
+	float4 colorSide = float4(0, 0.2f, 0, 1);
+	float radiusMax = 0;
+	float radiusMid = 0;
+	float radiusMin = 0;
+	float transparency = 0;
+};
+
 // Creates and handles the marching cubes and the terrain data
-class MarchingCubeHandler : public DrawableObject
+class MarchingCubeHandler : public DrawableObject, public SceneItem
 {
 public:
 	struct CubeRayCastInfo {
@@ -37,6 +49,17 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
+	// Scanner
+	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
+	float m_scannerAnimationTimer = 1.f; // keeps track of animation
+	float m_scannerCooldownTimer = 0; // keeps track of cooldown
+	float m_scannerCooldown = 0.f; // time until scanner can be activated again (after animation is finished)
+	float m_scannerAnimationLength = 4.f; // how long the animation takes (in seconds)
+	float m_scannerForwardFalloffDistance = 0.25f; // additional distance to fade hologram edge
+	float m_scannerMaxDistance = 7; // scanner range
+	float m_scannerTransparencyFalloffThreshold = 0.5f; // threshold on animation when the hologram should start to fade
+	float m_scannerAnimationPower = 4; // scanner speed
+
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
 private:
@@ -47,8 +70,6 @@ private:
 
 	float3 translateWorldToDataSpace(float3 worldPos);
 
-	
-
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
 	virtual void _drawShadow(const float4x4& matrix) {};
@@ -57,6 +78,8 @@ public:
 	~MarchingCubeHandler();
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
+
+	void update(double dt);
 
 	// Octree
 	void initOctree();
@@ -107,7 +130,7 @@ public:
 	//Should make more natural looking explosion tunnels.
 	//Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.	
 
-    // check terrain (maybe used for terrain interactions)
+	// check terrain (maybe used for terrain interactions)
 	float getTerrainValue(float3 worldPos);
 	bool isInGround(float3 worldPos);
 
@@ -121,5 +144,11 @@ public:
 
 	// Update all collision meshes
 	void setTriangleMeshes(Physics& physics);
+
+	/* 
+	Get scanners cooldown between [0, 1]. 0 = ready to use.
+	Returns -1 if scanner is active.
+	*/
+	float getScannerCooldown() const;
 };
 
