@@ -201,6 +201,7 @@ void PlayerClient::update(double dt)
 	m_pickaxe.update(dt);
 	//scanForMinerals();
 	onPickaxeSwing();
+	
 
 	if (Client::getInstance()->getMyHealth() > 0)
 	{
@@ -210,8 +211,12 @@ void PlayerClient::update(double dt)
 
 	if (Client::getInstance()->getMyHealth() <= 0 && m_dead == false && m_respawned == false)
 	{
+		dropMinerals();
+		Scene* scene = SceneItem::getScene();
 		m_dead = true;
 		m_respawnCooldown = 5.0f;
+		setRespawnPoint(scene->m_mc.getStructurePoints().at(rand() % scene->m_mc.getStructurePoints().size()).pos);
+		
 	}
 
 	if (m_dead)
@@ -254,8 +259,7 @@ void PlayerClient::update(double dt)
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookReachabilityToHUD();
-
-	// Headlamp
+	checkForMineralDrop();
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
 }
@@ -617,6 +621,32 @@ void PlayerClient::sweepForEnemyPlayers()
 					}
 				}
 			}
+		}
+	}
+}
+
+void PlayerClient::dropMinerals()
+{
+	float3 pos = this->getPosition();
+	int score = Client::getInstance()->getMyScoreInventory();
+
+	if (score > 0)
+	{
+		Client::getInstance()->createDrop(pos, Client::getInstance()->getMyScoreInventory());
+		Client::getInstance()->addScore(-Client::getInstance()->getMyScoreInventory());
+	}
+}
+
+void PlayerClient::checkForMineralDrop()
+{
+	Scene* scene = SceneItem::getScene();
+	const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = scene->getGameObjects<MineralDrop>();
+	for (int m = 0; m < mineraldrop->size(); m++)
+	{
+		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
+		if (distanceToDrop <= 1)
+		{
+			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
 		}
 	}
 }

@@ -6,6 +6,7 @@
 #include "CaveCarver.h"
 #include "Physics.h"
 #include "Graphics.h"
+#include "Scene.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -66,6 +67,12 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	// draw chunks
 	for (size_t i = 0; i < cubes.size(); i++)
 		(*cubes[i])->draw(matrix);
+	// draw scanner
+	bool scannerActive = (m_scannerAnimationTimer < 1);
+	if (scannerActive) {
+		for (size_t i = 0; i < cubes.size(); i++)
+			(*cubes[i])->drawScanner();
+	}
 }
 
 MarchingCubeHandler::MarchingCubeHandler()
@@ -93,6 +100,55 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 	initOctree();
 }
 
+#include "Controls.h"
+void MarchingCubeHandler::update(double dt)
+{
+
+	// Scanner imgui properties
+	/*if (ImGui::Begin("Scanner Properties")) {
+		ImGui::PushItemWidth(100);
+		ImGui::InputFloat("Time", &m_scannerAnimationLength);
+		ImGui::InputFloat("Animation Power", &m_scannerAnimationPower);
+		ImGui::InputFloat("Forward Falloff Distance", &m_scannerForwardFalloffDistance);
+		ImGui::InputFloat("Range", &m_scannerMaxDistance);
+		ImGui::SliderFloat("Transparency Falloff Threshold", &m_scannerTransparencyFalloffThreshold, 0, 1);
+		ImGui::ColorEdit3("Color Front", (float*)&m_cbuffer_scannerProperties.colorFront);
+		ImGui::ColorEdit3("Color Side", (float*)&m_cbuffer_scannerProperties.colorSide);
+		ImGui::PopItemWidth();
+	}
+	ImGui::End();*/
+
+	bool scannerActive = (m_scannerAnimationTimer < 1.f);
+	if (scannerActive)
+	{
+		// Active
+		// Scanner Animation
+		m_scannerAnimationTimer = Clamp<float>(m_scannerAnimationTimer + (float)dt / m_scannerAnimationLength, 0, 1); // update timer
+		float scanAnimation = 1 - pow(1 - sin(m_scannerAnimationTimer * DirectX::XM_PI / 2.f), m_scannerAnimationPower);
+		m_cbuffer_scannerProperties.radiusMid = scanAnimation * m_scannerMaxDistance;
+		m_cbuffer_scannerProperties.radiusMax = m_cbuffer_scannerProperties.radiusMid + m_scannerForwardFalloffDistance;
+		m_cbuffer_scannerProperties.radiusMin = 0;
+		m_cbuffer_scannerProperties.transparency = 1 - Clamp<float>((m_scannerAnimationTimer - m_scannerTransparencyFalloffThreshold) / (1 - m_scannerTransparencyFalloffThreshold), 0, 1);
+		m_cbuffer_scannerProperties.updateBuffer();
+	}
+	else {
+		// Inactive
+		// Scanner Activation
+		bool scanReady = (m_scannerCooldownTimer == 0);
+		if (scanReady)
+		{
+			if (Controls::controlPressed(Controls::ControlFunction::SCAN) && isLinked()) {
+				// Activated
+				m_scannerAnimationTimer = 0; // reset animation
+				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
+				m_cbuffer_scannerProperties.origin = getScene()->m_player.getPosition(); // set scan origin
+			}
+		}
+		else
+			m_scannerCooldownTimer = max(m_scannerCooldownTimer - (float)dt, 0); // Scanner Cooldown
+	}
+}
+
 void MarchingCubeHandler::initOctree()
 {
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes); // local chunk size
@@ -115,7 +171,7 @@ void MarchingCubeHandler::initOctree()
 }
 
 struct CubeIntersection {
-	MarchingCube* cube;
+	MarchingCube* cube = nullptr;
 	float distance = 0;
 };
 /* function for sorting with qsort */
@@ -217,6 +273,8 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 
 void MarchingCubeHandler::initCubes()
 {
+	m_cbuffer_scannerProperties.init();
+
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	int3 startDataPos;
 
@@ -241,6 +299,7 @@ void MarchingCubeHandler::initCubes()
 				m_mcs[x][y][z].move(float3((float)x, (float)y, (float)z) * worldStride);
 				m_mcs[x][y][z].setScale(worldStride);
 				m_mcs[x][y][z].setDataSizes(dataStride);
+				m_mcs[x][y][z].setScannerBuffer(m_cbuffer_scannerProperties);
 			}
 		}
 	}
@@ -882,6 +941,14 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 		}
 	}
 	Profiler::stop();
+}
+
+float MarchingCubeHandler::getScannerCooldown() const
+{
+	if (m_scannerAnimationTimer < 1.f)
+		return -1; // active
+	else
+		return m_scannerCooldownTimer / m_scannerCooldown; // normalized cooldown
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const
