@@ -7,6 +7,7 @@
 #include "Client.h"
 #include "ThreadPool.h"
 #include "Profiler.h"
+#include "GPUProfiler.h"
 #include "MeshRepository.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -91,9 +92,8 @@ int D3DGame::run()
 
 	m_timer.reset();
 
-	//m_stateStack.push<PlayState>();
-	//m_stateStack.push<MenuState>();
-	m_stateStack.push<TestingState>();
+
+	m_stateStack.push<MenuState>();
 
 	while (msg.message != WM_QUIT)
 	{
@@ -113,6 +113,7 @@ int D3DGame::run()
 			AudioController::getInstance()->update(dt);
 			IO::get()->update();
 			Profiler::getInstance()->update(dt);
+			GPUProfiler::getInstance()->update();
 			MeshRepository::getInstance()->update(dt);
 
 			/* -- Update -- */
@@ -135,6 +136,7 @@ int D3DGame::run()
 			Graphics::getInstance()->imgui_properties_settings();
 			Graphics::getInstance()->imgui_properties_cameras();
 			Profiler::getInstance()->imgui_profile();
+			GPUProfiler::getInstance()->imgui_profile();
 			Profiler::stop();
 			Profiler::stop();
 

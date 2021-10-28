@@ -201,6 +201,15 @@ void Dynamite::update(double dt)
 		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
 		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
 	}
+
+	//Remove particle system when it is done
+	if (m_explosionParticles != nullptr)
+	{
+		if (m_explosionParticles->getActiveParticles() == 0) 
+		{
+			SceneItem::getScene()->removeGameObject(m_explosionParticles);
+		}
+	}
 }
 
 void Dynamite::setColor(float3 c)
