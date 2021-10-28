@@ -23,6 +23,7 @@ Client::Client()
 
 	m_bombDataStream = std::make_shared<std::deque<BombData>>();
 	m_dropEvents = std::make_shared<std::deque<DropEvent>>();
+	m_bombMutex = std::make_shared<std::mutex>();
 }
 
 Client::~Client()
@@ -1001,8 +1002,17 @@ int Client::getId() const
 
 void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 {
-	if(m_connected)
+	if (m_connected)
+	{
+		m_bombMutex->lock();
 		m_clientDynamites.push_back(d);
+		m_bombMutex->unlock();
+	}
+}
+
+std::shared_ptr<std::mutex> Client::getBombMutex()
+{
+	return m_bombMutex;
 }
 
 void Client::resetReadySet()

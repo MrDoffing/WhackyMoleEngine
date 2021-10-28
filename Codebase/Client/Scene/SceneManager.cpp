@@ -154,11 +154,15 @@ void SceneManager::updateEnemies(double dt)
 void SceneManager::updateBombs(double dt)
 {
 	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
+	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getBombMutex();
 
 	while (enemyBombs->size() > 0)
 	{
 		BombData bd = enemyBombs->front();
+
+		bombMutex->lock();
 		enemyBombs->pop_front();
+		bombMutex->unlock();
 
 		bool exists = false;
 

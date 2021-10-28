@@ -40,6 +40,9 @@ private:
 
 	//Only one thread should work with network at any given time
 	std::mutex m_workMutex;
+	
+	//Mutex for reading bomb stream
+	std::shared_ptr<std::mutex> m_bombMutex;
 
 	//Client ID and name
 	int m_clientId = NULL;
@@ -180,6 +183,8 @@ public:
 	//void addBomb(BombMovement bomb);
 
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
+
+	std::shared_ptr<std::mutex> getBombMutex();
 
 	//Reset ready statuses
 	void resetReadySet();
