@@ -78,6 +78,8 @@ void TestingState::update(double dt)
 	Physics::get()->update(dt);
 	Physics::get()->updatePvdInterface();
 
+	m_mc.update(dt);
+
 	m_timeTotal += dt;
 
 	{
