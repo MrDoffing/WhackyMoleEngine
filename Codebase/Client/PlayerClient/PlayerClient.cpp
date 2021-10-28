@@ -199,26 +199,6 @@ void PlayerClient::update(double dt)
 	m_pickaxe.update(dt);
 	//scanForMinerals();
 	onPickaxeSwing();
-	if (m_pickaxe.isAttacking())
-	{
-		if (!m_haveAttacked)
-		{
-			pickaxeDestroyTerrain();
-
-			m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
-
-			//Do a raycast to identiy if minerals was hit
-			raycastForMineral();
-
-			//Do a sweep for enemy hit detection
-			sweepForEnemyPlayers();
-			m_haveAttacked = true;
-		}
-	}
-	else
-	{
-		m_haveAttacked = false;
-	}
 
 	if (Client::getInstance()->getMyHealth() > 0)
 	{
@@ -529,6 +509,27 @@ void PlayerClient::onPickaxeSwing()
 			//Do a sweep for enemy hit detection
 			sweepForEnemyPlayers();
 		}
+	}
+
+	if (m_pickaxe.isAttacking())
+	{
+		if (!m_haveAttacked)
+		{
+			pickaxeDestroyTerrain();
+
+			m_digSound = AudioController::getInstance()->play("rock_hit"); //REFACTOR ME; PUT ME WHERE I SHOULD BE
+
+			//Do a raycast to identiy if minerals was hit
+			raycastForMineral();
+
+			//Do a sweep for enemy hit detection
+			sweepForEnemyPlayers();
+			m_haveAttacked = true;
+		}
+	}
+	else
+	{
+		m_haveAttacked = false;
 	}
 }
 
