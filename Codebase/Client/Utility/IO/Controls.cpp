@@ -22,7 +22,7 @@ Controls::Controls()
 	m_bindings[ControlFunction::LEFT].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::RIGHT].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::JUMP].m_mouseButton = IO::MouseButton(-1);
-	m_bindings[ControlFunction::GRAPPLE].m_mouseButton = IO::MouseButton::BUTTON1;
+	m_bindings[ControlFunction::GRAPPLE].m_mouseButton = IO::MouseButton::MIDDLE;
 	m_bindings[ControlFunction::THROW].m_mouseButton = IO::MouseButton::RIGHT;
 	m_bindings[ControlFunction::DIG].m_mouseButton = IO::MouseButton::LEFT;
 	m_bindings[ControlFunction::SCAN].m_mouseButton = IO::MouseButton(-1);
