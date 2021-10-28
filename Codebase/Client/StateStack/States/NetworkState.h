@@ -1,6 +1,6 @@
 #pragma once
 #include "StateItem.h"
-#include "Light.h"
+#include "PointLight.h"
 #include "MarchingCubeHandler.h"
 #include "_UIWidgets.h"
 
@@ -8,7 +8,7 @@ class NetworkState : public StateItem
 {
 private:
 	double m_timeTotal = 0;
-	Light m_light;
+	PointLight m_light;
 	
 	physx::PxRigidActor* m_box;
 
@@ -19,7 +19,7 @@ private:
 	std::vector<std::shared_ptr<Dynamite>> m_dynamites;
 	struct explodingLight 
 	{
-		Light m_expLight;
+		PointLight m_expLight;
 		double m_expTimer = 0.1;
 	};
 	std::vector<explodingLight> m_explodingLights;

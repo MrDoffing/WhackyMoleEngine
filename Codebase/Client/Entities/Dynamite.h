@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
+#include "ParticleSystem.h"
 
 struct Explosion
 {
@@ -31,6 +32,9 @@ private:
 	float m_blastRadius;
 	float m_blastForce;
 
+	// Particles
+	std::shared_ptr<ParticleSystem> m_explosionParticles;
+
 	// fuse
 	DrawableMesh m_fuse;
 	const float3 m_fuseOffset = float3(0, 0.135f, 0);
@@ -43,22 +47,30 @@ private:
 
 	//Network ID of client throwing the bomb
 	int m_owner = 0;
+	int m_dynamiteId = 0;
 
+	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
 	void explode();
-	void giveMineralToPlayer();
+	void giveMineralToPlayer(int amount);
 
 public:
+	void InitPhysics();
+
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void update(double dt) override;
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);
+	bool haveExploded() const;
 	void setColor(float3 c);
 	float3 getColor() const;
 
 	void setOwner(int id);
 	int getOwner() const;
+
+	void setDynamiteId(int id);
+	int getDynamiteId();
 
 	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f);
 	~Dynamite();

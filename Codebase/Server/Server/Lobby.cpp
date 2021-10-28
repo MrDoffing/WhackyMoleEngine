@@ -46,8 +46,6 @@ void Lobby::handlePackages()
 
 		csm = m_csms.front();
 
-		//GetPlayer(csm.clientId)->SetColor(csm.color);
-
 
 		//Check for change in terrain
 		if (csm.ed.size() > 0)
@@ -58,18 +56,8 @@ void Lobby::handlePackages()
 				ed.pos = csm.ed.at(i).pos;
 				ed.radius = csm.ed.at(i).radius;
 				ed.explosionId = csm.ed.at(i).explosionId;
-				explosionQueue.push_back(ed);
+				m_explosionQueue.push_back(ed);
 			}
-		}
-
-		if (csm.bombThrown)
-		{
-			BombMovement bm;
-			bm.positions = csm.bm.positions;
-			bm.directions = csm.bm.directions;
-			bm.bombId = csm.bm.bombId;
-			bm.color = csm.bm.color;
-			bombQueue.push_back(bm);
 		}
 
 		m_game->distributeDamage(csm.playerDamage);
@@ -80,6 +68,33 @@ void Lobby::handlePackages()
 		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
 		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
+		getPlayer(csm.clientId)->handleBombs(csm.bd);
+
+		if (csm.de.active)
+		{
+			if (!csm.de.remove)
+			{
+				m_game->createDrop(csm.de);
+			}
+			else
+			{
+				m_game->removeDrop(csm.de);
+			}
+
+			m_dropQueue.push_back(csm.de);
+		}
+        
+		for (int i = 0; i < csm.mineralDamage.size(); i++)
+		{
+			//Not used for now. Might be useful if we want to save a copy of minerals on server.
+			//m_game->damageMineral(csm.mineralDamage.at(i).mineralId, csm.mineralDamage.at(i).dmg);
+
+			MineralDamageEvent mde;
+			mde.playerId = csm.mineralDamage.at(i).playerId;
+			mde.mineralId = csm.mineralDamage.at(i).mineralId;
+			mde.dmg = csm.mineralDamage.at(i).dmg;
+			m_mineralEventQueue.push_back(mde);
+		}
 
 		//Check for commands in chat window
 		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
@@ -166,8 +181,8 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(500);
-				m_game->setTimeLimit(60);
+				m_game->setWinCondition(30);
+				m_game->setTimeLimit(180);
 				m_game->startGame();
 				m_inGame = true;
 			}
@@ -201,9 +216,10 @@ void Lobby::sendSnapShot()
 		ss.chatMessage = chatString;
 		ss.gameTimeLimit = m_game->getTimeRemaining();
 
-		ss.explosionData = explosionQueue;
-
-		ss.bombData = bombQueue;
+		ss.explosionData = m_explosionQueue;
+		//ss.bombData = m_bombQueue;
+		ss.mineralData = m_mineralEventQueue;
+		ss.dropEvents = m_dropQueue;
 
 		ss.loaded = m_inGame;
 
@@ -259,6 +275,11 @@ void Lobby::sendSnapShot()
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.dig = m_lobbyPlayers->at(i)->getDig();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
+
+			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
+			pd.bd = bd;
+				
+
 			playerData.push_back(pd);
 		}
 
@@ -296,8 +317,9 @@ void Lobby::sendSnapShot()
 					break;
 				}
 			}
-			explosionQueue.clear();
-			bombQueue.clear();
+			m_explosionQueue.clear();
+			m_mineralEventQueue.clear();
+			m_dropQueue.clear();
 		}
 	}
 }

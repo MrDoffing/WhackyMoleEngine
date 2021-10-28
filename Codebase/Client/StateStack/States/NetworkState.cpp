@@ -19,7 +19,7 @@ NetworkState::~NetworkState()
 void NetworkState::init()
 {
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Back", 10.0f));
+	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Back", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
@@ -193,10 +193,10 @@ void NetworkState::updateEnemies(double dt)
 void NetworkState::updateBombs(double dt)
 {
 	Physics* physics = Physics::get();
-	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
+	//std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
 	int k = 0;
 
-	while (bombs->size() > 0)
+	/*while (bombs->size() > 0)
 	{
 		std::shared_ptr<Dynamite> tempBomb = std::make_shared<Dynamite>();
 		float3 pos = bombs->at(bombs->size() - 1).positions;
@@ -219,7 +219,8 @@ void NetworkState::updateBombs(double dt)
 			bombs->clear();
 			break;
 		}
-	}
+	}*/
+	
 
 	Explosion explosion;
 	auto it = m_dynamites.begin();

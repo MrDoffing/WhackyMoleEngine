@@ -152,24 +152,56 @@ DirectX::BoundingBox ParticleSystem::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
+size_t ParticleSystem::getActiveParticles() const
+{
+	size_t count = 0;
+	for (size_t i = 0; i < m_caches.size(); i++)
+		count += m_caches[i]->getActiveParticles();
+	return count;
+}
+
+void ParticleSystem::setEmitingState(bool state)
+{
+	m_isEmitting = state;
+}
+
+bool ParticleSystem::isEmiting() const
+{
+	return m_isEmitting;
+}
+
 void ParticleSystem::update(double dt)
 {
 	Profiler::start("ParticleSystem");
 	// calculate velocity
-	float3 velocity = (getPosition() - m_previousPosition) / (float)dt;
+	m_velocity = (getPosition() - m_previousPosition) / (float)dt;
 	m_previousPosition = getPosition();
 
 	// update emitters
-	ParticleProperties particle;
-	particle.position = getPosition();
-	particle.velocity = velocity;
-	for (size_t i = 0; i < m_emitters.size(); i++)
-		m_emitters[i].onMovement(particle, *this, dt);
+	if (m_isEmitting) {
+		ParticleProperties particle;
+		particle.position = getPosition();
+		particle.velocity = m_velocity;
+		for (size_t i = 0; i < m_emitters.size(); i++)
+			m_emitters[i].onMovement(particle, *this, dt);
+	}
 	// update caches
 	for (size_t i = 0; i < m_caches.size(); i++)
 		m_caches[i]->update(dt);
 	Profiler::stop();
 
+}
+
+void ParticleSystem::burst()
+{
+	// burst emitters
+	if (m_isEmitting) {
+		ParticleProperties particle;
+		particle.position = getPosition();
+		particle.velocity = m_velocity;
+		for (size_t i = 0; i < m_emitters.size(); i++)
+			m_emitters[i].onDeath(particle, *this);
+	}
 }
 
 void ParticleSystem::imgui_properties()
@@ -192,6 +224,9 @@ void ParticleSystem::imgui_properties()
 	ImGui::Separator();
 	ImGui::BeginChild("ParticleSystemSettings", ImVec2(250, 0));
 	{
+		if (ImGui::Button("Burst")) {
+			burst();
+		}
 		// Source Emitters
 		for (size_t i = 0; i < m_emitters.size(); i++)
 		{
@@ -199,9 +234,11 @@ void ParticleSystem::imgui_properties()
 			std::string treeStr = "Emitter[" + std::to_string(i) + "]";
 			if (ImGui::CollapsingHeader(treeStr.c_str(), &open))
 			{
+				ImGui::BeginChild(("##"+std::to_string(i)).c_str(), ImVec2(0,80), true);
 				ImGui::Indent(15);
 				m_emitters[i].imgui_properties();
 				ImGui::Unindent(15);
+				ImGui::EndChild();
 			}
 			if (!open)
 			{

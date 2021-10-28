@@ -35,9 +35,9 @@ void Slider::updateSliderText()
 	this->m_currentText->changeText(std::to_wstring((UINT)m_sliderValue));
 
 	this->m_currentText->changePosition(
-		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.05f),
-		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.05f),
-		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.07f),
+		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)
 	);
 }
@@ -91,7 +91,6 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 			10.0f,
 			2.5f * this->m_currentScale
 		);
-	this->m_sliderButton->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 	this->m_sliderButton->changeScalable(false);
 
 	this->m_textDistance = textDistanceToSlider;
@@ -103,7 +102,6 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		this->m_sliderBox.rect.bottom),
 		descriptiveFormat,
 		text);
-	this->m_descriptiveText->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
 	sliderFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_LEADING);
 	this->m_minText = std::make_unique<Text>(GridPosition(
@@ -114,7 +112,6 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		sliderFormat,
 		std::to_wstring((UINT)m_minValue)
 		);
-	this->m_minText->changeGridPositionType(GRID_POSITION_TYPE::TOP_LEFT);
 
 	sliderFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_TRAILING);
 	this->m_maxText = std::make_unique<Text>(GridPosition(
@@ -125,17 +122,16 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		sliderFormat,
 		std::to_wstring((UINT)m_maxValue)
 		);
-	this->m_maxText->changeGridPositionType(GRID_POSITION_TYPE::TOP_RIGHT);
 
+	sliderFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 	this->m_currentText = std::make_unique<Text>(GridPosition(
-		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.05f),
-		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.05f),
-		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.07f),
+		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)),
 		sliderFormat,
 		std::to_wstring((UINT)m_sliderValue)
 		);
-	this->m_currentText->changeGridPositionType(this->m_gridPosition.getGridPositionType());
 
 	this->m_sliderButton->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f));
 	this->m_sliderColor.m_color = 0xffffff;

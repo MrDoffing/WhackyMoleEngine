@@ -63,8 +63,10 @@ private:
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
 
-	std::vector<ExplosionData> explosionQueue;
-	std::vector<BombMovement> bombQueue;
+	std::vector<ExplosionData> m_explosionQueue;
+	std::vector<MineralDamageEvent> m_mineralEventQueue;
+
+	std::vector<DropEvent> m_dropQueue;
 
 public:
 	//Constructor

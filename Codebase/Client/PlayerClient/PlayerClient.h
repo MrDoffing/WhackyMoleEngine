@@ -5,6 +5,8 @@
 #include "Physics.h"
 #include "GrapplingHook.h"
 #include "SceneItem.h"
+#include "Spotlight.h"
+#include "ParticleSystem.h"
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
@@ -22,6 +24,24 @@ private:
 	//float m_health;
 	int m_minerals;
 
+	// Camera
+	const int m_linkedCameraIndex = 0;
+
+	// Particles
+	std::shared_ptr<ParticleSystem> m_diggingParticles;
+
+	// Tools
+	Pickaxe m_pickaxe;
+	GrapplingHook m_grapplingHook;
+
+	// Headlamp
+	const std::string m_headlampLightCookie = "lightCookie.jpg";
+	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+
+	// Physics
+	physx::PxController* m_characterController;
+	bool m_onGround; // is the player touching the ground
+
 	float m_rotationSpeed = 0.0025f;
 	const float m_movementSpeed = 2.f; // speed of the player (units/seconds)
 	const float m_desiredSpeedInAir = m_movementSpeed; // speed in air is the same as movement speed
@@ -36,14 +56,6 @@ private:
 
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
-
-	const int m_linkedCameraIndex = 0;
-
-	Pickaxe m_pickaxe;
-	GrapplingHook m_grapplingHook;
-
-	physx::PxController* m_characterController;
-	bool m_onGround; // is the player touching the ground
 
 	//Sound stuff
 	SoundID m_takeDamageSound;
@@ -68,6 +80,8 @@ private:
 	void scanForMinerals(); //Not in use
 	void raycastForMineral();
 	void sweepForEnemyPlayers();
+	void dropMinerals();
+	void checkForMineralDrop();
 
 public:
 	PlayerClient();

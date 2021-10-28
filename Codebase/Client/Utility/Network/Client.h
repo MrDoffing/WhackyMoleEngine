@@ -1,6 +1,7 @@
 #pragma once
 #include "Timer.h"
 #include "NetworkUtility.h"
+#include "Dynamite.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -39,6 +40,9 @@ private:
 
 	//Only one thread should work with network at any given time
 	std::mutex m_workMutex;
+	
+	//Mutex for reading bomb stream
+	std::shared_ptr<std::mutex> m_bombMutex;
 
 	//Client ID and name
 	int m_clientId = NULL;
@@ -122,9 +126,17 @@ private:
 	std::vector<Enemy> m_enemies;
 	std::vector<ExplosionData> m_explosions;
 	std::vector<ExplosionData> m_explosionsToSend;
-	std::vector<BombMovement> m_bombs;
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
+	
+	std::vector<MineralDamageEvent> m_mineralDamage;
+	std::vector<MineralDamageEvent> m_receivedMineralDamage;
+	
+
+	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
+	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
+
+	std::shared_ptr<std::deque<DropEvent>> m_dropEvents;
 
 	//Set readySet to all open slots
 	void clearReadySet();
@@ -135,6 +147,7 @@ private:
 	int m_playerScoreBank = 0;
 	float m_gameTimeRemaining = 0;
 	bool m_depositToBank = false;
+	int m_dropCounter = 0;
 
 public:
 	//Public stuff
@@ -155,7 +168,11 @@ public:
 	void setNetworkActive(bool b);
 
 	void dealDamageToPlayer(int id, float dmg);
+	void dealDamageToMineral(int id, int dmg);
 	void addScore(int score);
+
+	void createDrop(float3 pos, int score);
+	void removeDrop(int id);
 
 	void clearCSM();
 
@@ -163,7 +180,11 @@ public:
 	void addExplosion(ExplosionData exp);
 
 	//Add a bomb that will be sent to the server in the next Tick
-	void addBomb(BombMovement bomb);
+	//void addBomb(BombMovement bomb);
+
+	void addToClientDynamites(std::shared_ptr<Dynamite> d);
+
+	std::shared_ptr<std::mutex> getBombMutex();
 
 	//Reset ready statuses
 	void resetReadySet();
@@ -184,9 +205,11 @@ public:
 	bool getInMatch() const;
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
-	std::vector<BombMovement>* getBombPositions();
+	std::shared_ptr<std::deque<BombData>> getEnemyBombData();
+	std::vector<MineralDamageEvent>* getMineralEvents();
 	int getId() const;
 	std::string getName() const;
+	std::shared_ptr<std::deque<DropEvent>> getDropEvents() const;
 	
 	float getMyHealth() const;
 	void addHealth(float health);

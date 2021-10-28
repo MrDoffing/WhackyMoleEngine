@@ -9,6 +9,10 @@
 
 TestingState::TestingState() : StateItem("TestingState")
 {
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y7, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Main menu", 10.0f));
+	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y4, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Network", 10.0f));
+	m_psButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Particle Creation", 10.0f));
 }
 
 TestingState::~TestingState()
@@ -28,14 +32,6 @@ void TestingState::init()
 	m_ground->setName("Ground");
 	m_ground->userData = nullptr;
 	physics->addActor(m_ground);
-
-	// All UI has to be constructed, this is an example for how they all get created.
-	// They can all still be fully customized afterwards using their own functions.
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_menuButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"UI", 10.0f));
-	m_playButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X4, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Play", 10.0f));
-	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X7, 150.0f, GRID_Y::Y19, 50.0f), textFormat, L"Network", 10.0f));
-	m_psButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X10, 300.0f, GRID_Y::Y19, 50.0f), textFormat, L"Particle Creation", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
@@ -77,6 +73,8 @@ void TestingState::update(double dt)
 	IO* io = IO::get();
 	Physics::get()->update(dt);
 	Physics::get()->updatePvdInterface();
+
+	m_mc.update(dt);
 
 	m_timeTotal += dt;
 
@@ -260,21 +258,19 @@ void TestingState::update(double dt)
 		ImGui::End();
 	}
 
-	if (m_menuButton->checkMouseClick())
-		push<MenuState>();
-
-	if (m_playButton->checkMouseClick())
-		push<PlayState>();
+	if (m_backButton->checkMouseClick())
+		pop_one(false);
 
 	if (m_networkButton->checkMouseClick())
 		push<NetworkState>();
+
 	if (m_psButton->checkMouseClick())
 		push<ParticleCreationState>();
 }
 
 void TestingState::draw()
 {
-	//m_light.draw();
+	m_light.draw();
 
 	m_rayTestMesh.draw();
 
@@ -360,8 +356,7 @@ void TestingState::drawUI()
 	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	m_menuButton->render();
-	m_playButton->render();
+	m_backButton->render();
 	m_networkButton->render();
 	m_psButton->render();
 

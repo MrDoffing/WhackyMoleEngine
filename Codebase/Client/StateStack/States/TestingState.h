@@ -1,7 +1,7 @@
 #pragma once
 #include "StateItem.h"
 #include "DrawableMesh.h"
-#include "Light.h"
+#include "PointLight.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
 #include "CullingTrees.h"
@@ -11,7 +11,7 @@ class TestingState : public StateItem
 {
 private:
 	double m_timeTotal = 0;
-	Light m_light;
+	PointLight m_light;
 
 
 	std::shared_ptr<SceneID> m_sceneId;
@@ -20,8 +20,7 @@ private:
 
 
 	// UI
-	std::unique_ptr<Button> m_menuButton;
-	std::unique_ptr<Button> m_playButton;
+	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Button> m_networkButton;
 	std::unique_ptr<Button> m_psButton;
 
@@ -34,7 +33,7 @@ private:
 	std::shared_ptr<TextureResource> m_texture_doge;
 
 	MarchingCubeHandler m_mc;
-	std::vector<Light> m_terrainLights;
+	std::vector<PointLight> m_terrainLights;
 
 	DrawableMesh m_rayTestMesh;
 	float3 ray_pos, ray_dir = float3(0, 0, 1);
