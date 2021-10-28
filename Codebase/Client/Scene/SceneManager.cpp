@@ -182,7 +182,7 @@ void SceneManager::updateBombs(double dt)
 		{
 			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bd.position);
-			tempBomb->physicsActive(true);
+			tempBomb->physicsActive(false);
 			tempBomb->setOwner(bd.ownerId);
 			tempBomb->setDynamiteId(bd.bombId);
 			tempBomb->igniteFuse(3.0f);
@@ -196,6 +196,40 @@ void SceneManager::updateBombs(double dt)
 
 		if (m_scene.m_explodingLights.at(i).m_expTimer <= 0)
 			m_scene.m_explodingLights.erase(m_scene.m_explodingLights.begin() + i);
+	}
+}
+
+void SceneManager::updateDrops()
+{
+	std::shared_ptr<std::deque<DropEvent>> dropEvents = Client::getInstance()->getDropEvents();
+
+	while (dropEvents->size() > 0)
+	{
+		DropEvent de = dropEvents->front();
+
+		if (!de.remove)
+		{
+			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, de.score);
+			drop->setId(de.dropId);
+			drop->setSource(de.sourceId);
+
+			m_scene.addGameObject(drop);
+		}
+		else
+		{
+			const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = m_scene.getGameObjects<MineralDrop>();
+
+			for (int i = 0; i < mineraldrop->size(); i++)
+			{
+				if (mineraldrop->at(i)->getDropId() == de.dropId)
+				{
+					mineraldrop->at(i)->markForDeletion();
+					break;
+				}
+			}
+		}
+
+		dropEvents->pop_front();
 	}
 }
 
@@ -326,6 +360,7 @@ void SceneManager::update(double dt)
 	Profiler::start("Update network objects");
 	updateEnemies(dt);
 	updateBombs(dt);
+	updateDrops();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
 	Profiler::stop();
@@ -335,8 +370,7 @@ void SceneManager::update(double dt)
 	physics->updatePvdInterface();
 	Profiler::stop();
 
-	if (networkClient->getMyHealth() <= 0)
-		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
+	
 
 	//ImGui mineral placement. To be removed later.
 	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);

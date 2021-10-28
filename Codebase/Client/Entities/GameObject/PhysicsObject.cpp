@@ -123,6 +123,11 @@ void PhysicsObject::setActorName(std::string name)
 	m_actor->setName(name.c_str());
 }
 
+physx::PxRigidActor* PhysicsObject::getActor() const
+{
+	return m_actor;
+}
+
 void PhysicsObject::destroyActor()
 {
 	Physics::get()->removeActor(m_actor);

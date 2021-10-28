@@ -136,11 +136,7 @@ Scene::Scene()
 	m_ground->userData = nullptr;
 	physics->addActor(m_ground);
 
-	//Temp enemey
-	//EnemyPlayer temp(15, float3(2.f, 1.0f, 0.f), float3(0.0f, 0.0f, 0.0f), float3(0.f, 0.f, 0.f), float3(0.f, 0.f, 1.f));
-	//temp.initActor(m_physics.getPhysics(), m_physics.getScene());
-	//m_enemyDummies.push_back(temp);
-
+	
 	int size = 130;
 	float scale = 20.f;
 

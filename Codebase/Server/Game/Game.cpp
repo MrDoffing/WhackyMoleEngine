@@ -80,6 +80,29 @@ void Game::damageMineral(int id, int damage)
 	std::cout << "Dealt " << damage << " to mineral " << id << "\n";
 }
 
+void Game::createDrop(DropEvent de)
+{
+	m_drops.push_back(de);
+}
+
+void Game::removeDrop(DropEvent de)
+{
+	for (int i = 0; i < m_drops.size(); i++)
+	{
+		if (m_drops.at(i).dropId == de.dropId)
+		{
+			for (int j = 0; j < m_players->size(); j++)
+			{
+				if(m_players->at(j)->getId() == de.recieverId)
+					m_players->at(j)->addScoreToInventory(m_drops.at(i).score);
+			}
+
+			m_drops.erase(m_drops.begin() + i);
+			break;
+		}
+	}
+}
+
 bool Game::isActive() const
 {
 	return m_active;

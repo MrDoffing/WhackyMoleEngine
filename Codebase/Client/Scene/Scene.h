@@ -14,6 +14,7 @@
 #include "Client.h"
 #include "Mineral.h"
 #include "MineralShard.h"
+#include "MineralDrop.h"
 
 class Scene
 {

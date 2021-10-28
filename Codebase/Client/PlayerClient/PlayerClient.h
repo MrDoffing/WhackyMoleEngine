@@ -79,6 +79,8 @@ private:
 	void pickaxeDestroyTerrain();
 	bool raycastForMineral();
 	void sweepForEnemyPlayers();
+	void dropMinerals();
+	void checkForMineralDrop();
 
 public:
 	PlayerClient();
