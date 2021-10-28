@@ -29,11 +29,11 @@ struct DropEvent
 {
 	bool active = false;
 	bool remove = false;
-	int dropId;
-	int sourceId;
-	int recieverId;
-	float3 pos;
-	int score;
+	int dropId = 0;
+	int sourceId = 0;
+	int recieverId = 0;
+	float3 pos = float3(0, 0, 0);
+	int score = 0;
 };
 
 struct PlayerData

@@ -6,8 +6,10 @@
 MineralDrop::MineralDrop(float3 pos, int minerals) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
 {
 	m_minerals = minerals;
+	m_id = NULL;
+	m_dropSource = NULL;
 	this->setPosition(pos);
-	attachBox(float3(),float3(), float3(0.3, 0.3, 0.3), float3(0.5f, 0.5f, 0.5f));
+	attachBox(float3(),float3(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
 }
 
@@ -21,7 +23,7 @@ void MineralDrop::_draw(const float4x4& matrix)
 		"Cube.fbx",
 		this->getPosition(),
 		this->getRotation(),
-		float3(0.3, 0.3, 0.3),
+		float3(0.3f, 0.3f, 0.3f),
 		float3(0.f, 1.f, 0.f));
 }
 

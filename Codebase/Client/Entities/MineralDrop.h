@@ -6,8 +6,8 @@ class MineralDrop: public GameObject
 private:
 	int m_minerals = 0; 
 	virtual void _draw(const float4x4& matrix) override;
-	int m_id;
-	int m_dropSource;
+	int m_id = NULL;
+	int m_dropSource = NULL;
 public:
 	MineralDrop(float3 pos, int minerals);
 	~MineralDrop();
