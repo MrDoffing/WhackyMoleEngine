@@ -549,7 +549,7 @@ bool PlayerClient::raycastForMineral()
 	float3 pos = camera.getPosition();
 	float3 dir = camera.getForward();
 
-	float distance = 0.5f;
+	float distance = 0.84f;
 	float3 intersectionPos;
 	float3 intersectionNorm;
 
