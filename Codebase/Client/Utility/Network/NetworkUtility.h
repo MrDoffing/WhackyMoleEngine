@@ -28,7 +28,7 @@ struct BombData
 struct DropEvent
 {
 	bool active = false;
-	bool remove = true;
+	bool remove = false;
 	int dropId;
 	int sourceId;
 	int recieverId;
