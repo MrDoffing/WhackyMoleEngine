@@ -234,9 +234,11 @@ void ParticleSystem::imgui_properties()
 			std::string treeStr = "Emitter[" + std::to_string(i) + "]";
 			if (ImGui::CollapsingHeader(treeStr.c_str(), &open))
 			{
+				ImGui::BeginChild(("##"+std::to_string(i)).c_str(), ImVec2(0,80), true);
 				ImGui::Indent(15);
 				m_emitters[i].imgui_properties();
 				ImGui::Unindent(15);
+				ImGui::EndChild();
 			}
 			if (!open)
 			{

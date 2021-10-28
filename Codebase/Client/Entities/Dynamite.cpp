@@ -20,6 +20,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
 
+	m_explosionParticles = nullptr;
+
 	m_ignited = false;
 	m_haveExploded = false;
 	m_flashingWarningColor = false;
@@ -48,6 +50,17 @@ void Dynamite::InitPhysics()
 {
 	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
+}
+
+void Dynamite::setExplosionParticles()
+{
+	if (m_explosionParticles == nullptr) 
+	{
+		m_explosionParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+		m_explosionParticles->loadPreset("explosionV2");
+	}
+	m_explosionParticles->setPosition(getPosition());
+	m_explosionParticles->burst();
 }
 
 void Dynamite::_draw(const float4x4& matrix)
@@ -99,7 +112,7 @@ void Dynamite::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistanceToPlayer;
-		scene->m_player.takeDamage(damage * 300.0f);
+		scene->m_player.takeDamage(damage * 100.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 
@@ -134,8 +147,11 @@ void Dynamite::explode()
 			dynamite->addForce(explosionDir * m_blastForce);
 		}
 	}
+
+	AudioController::getInstance()->stop(m_fuseSoundID);
 	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
 	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
+	setExplosionParticles();
 }
 
 DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
@@ -186,6 +202,15 @@ void Dynamite::update(double dt)
 		float lerpFactor = 1.f - (float)m_detonationCountDown / (float)m_detonationTime;
 		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
 		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
+	}
+
+	//Remove particle system when it is done
+	if (m_explosionParticles != nullptr)
+	{
+		if (m_explosionParticles->getActiveParticles() == 0) 
+		{
+			SceneItem::getScene()->removeGameObject(m_explosionParticles);
+		}
 	}
 }
 

@@ -3,6 +3,7 @@
 #include "Events.h"
 #include "ErrorLogger.h"
 #include "Profiler.h"
+#include "GPUProfiler.h"
 #include "IOHandler.h"
 
 Graphics Graphics::m_this;
@@ -1638,9 +1639,11 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 
 	/* --- SSAO STEP --- */
+	GPUProfiler::start("SSAO");
 	Profiler::start("SSAO step");
 	drawDeferredSSAO();
 	Profiler::stop();
+	GPUProfiler::stop("SSAO");
 
 	// Render
 	if (m_renderingOverview != -1)
@@ -1653,6 +1656,7 @@ void Graphics::drawPipelineStates()
 		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]); //Remove me
 		Profiler::stop();
 		// Bloom
+		GPUProfiler::start("Bloom");
 		Profiler::start("Bloom");
 		if (m_bloomEnabled)
 		{
@@ -1660,6 +1664,7 @@ void Graphics::drawPipelineStates()
 			drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
 		}
 		Profiler::stop();
+		GPUProfiler::stop("Bloom");
 		// Bind and Call (Post Deferred)
 		Profiler::start("Draw Post");
 		drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);

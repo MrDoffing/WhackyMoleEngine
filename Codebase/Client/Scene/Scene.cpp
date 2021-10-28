@@ -136,6 +136,9 @@ Scene::Scene()
 	m_ground->userData = nullptr;
 	physics->addActor(m_ground);
 
+	//Load bomb mesh
+	MeshRepository::getInstance()->get("Bomb.fbx");
+	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
 	
 	int size = 130;
 	float scale = 20.f;
