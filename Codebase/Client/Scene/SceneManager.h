@@ -26,6 +26,7 @@ private:
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
+	void updateDrops();
 	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();
 

@@ -1170,6 +1170,10 @@ void Graphics::createShaders()
 		"VertexShader_MarchingCube.hlsl", "", "PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
 		2);
 
+	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubeScanning].createShaders(
+		"VertexShader_MarchingCube.hlsl", "", "PixelShader_Scanning.hlsl", inputLayout_MarchingCubes,
+		2);
+
 	// Model Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Model[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -1278,15 +1282,34 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
+	// MarchingCube Scanning
+	id = PipelineStateIdentifier::State_MarchingCubeScanning;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		// ...
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_commonStates->DepthNone();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
 	// Model State
 	id = PipelineStateIdentifier::State_Model;
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_backbufferRTV);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -1348,6 +1371,7 @@ void Graphics::updatePipelineStates()
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(0, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Fragment);
 	}
 
 	// Paste SRV State
@@ -1638,20 +1662,14 @@ void Graphics::drawPipelineStates()
 	/* --- FIRST DEFERRED STEP --- */
 	Profiler::start("Deferred 1st Step");
 	// Bind and Call (Shadow & Opaque)
-	Profiler::start("Draw Shadow");
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]);
-	Profiler::stop();
-	Profiler::start("Draw Opaque");
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]);
-	Profiler::stop();
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]); // Shadow
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]); // Opaque
 
 	// Middle step Prost-Processing
 	// ...
 
 	// Bind and Call (Alpha)
-	Profiler::start("Draw Alpha");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
-	Profiler::stop();
 	Profiler::stop();
 
 	/* --- SSAO STEP --- */

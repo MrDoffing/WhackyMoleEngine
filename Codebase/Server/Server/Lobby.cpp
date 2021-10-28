@@ -81,6 +81,20 @@ void Lobby::handlePackages()
 		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
 		getPlayer(csm.clientId)->handleBombs(csm.bd);
+
+		if (csm.de.active)
+		{
+			if (!csm.de.remove)
+			{
+				m_game->createDrop(csm.de);
+			}
+			else
+			{
+				m_game->removeDrop(csm.de);
+			}
+
+			m_dropQueue.push_back(csm.de);
+		}
         
 		for (int i = 0; i < csm.mineralDamage.size(); i++)
 		{
@@ -179,8 +193,8 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(500);
-				m_game->setTimeLimit(60);
+				m_game->setWinCondition(30);
+				m_game->setTimeLimit(180);
 				m_game->startGame();
 				m_inGame = true;
 			}
@@ -217,6 +231,7 @@ void Lobby::sendSnapShot()
 		ss.explosionData = m_explosionQueue;
 		ss.bombData = m_bombQueue;
 		ss.mineralData = m_mineralEventQueue;
+		ss.dropEvents = m_dropQueue;
 
 		ss.loaded = m_inGame;
 
@@ -273,7 +288,6 @@ void Lobby::sendSnapShot()
 			pd.dig = m_lobbyPlayers->at(i)->getDig();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
 
-			std::cout << m_lobbyPlayers->at(i)->getBombs()->size() << std::endl;
 			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
 			pd.bd = bd;
 				
@@ -318,6 +332,7 @@ void Lobby::sendSnapShot()
 			m_explosionQueue.clear();
 			m_bombQueue.clear();
 			m_mineralEventQueue.clear();
+			m_dropQueue.clear();
 		}
 	}
 }
