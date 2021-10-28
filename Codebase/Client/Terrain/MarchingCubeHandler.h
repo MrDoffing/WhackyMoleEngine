@@ -113,6 +113,8 @@ public:
 
 	// Benchmark progress
 	static void benchMark();
+	float getTriangleMeshSize();
+	float getTerrainDataSize();
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
