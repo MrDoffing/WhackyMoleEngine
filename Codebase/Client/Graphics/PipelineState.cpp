@@ -191,7 +191,7 @@ void PipelineState::bind(PipelineState& previousState)
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
-	if (m_renderTargetViews != previousState.m_renderTargetViews)
+	if (m_renderTargetViews != previousState.m_renderTargetViews || m_depthStencilView.Get() != previousState.m_depthStencilView.Get())
 	{
 		UINT renderTargetCount = (UINT)min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
 		ID3D11RenderTargetView* rtvs[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT] = { nullptr };

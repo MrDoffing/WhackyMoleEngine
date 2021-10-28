@@ -65,6 +65,7 @@ enum PipelineStateIdentifier
 	State_Model,
 	State_ModelInstancing,
 	State_MarchingCubes,
+	State_MarchingCubeScanning,
 	State_LineBatch,
 	State_PasteSRV,
 	State_SSAO,
