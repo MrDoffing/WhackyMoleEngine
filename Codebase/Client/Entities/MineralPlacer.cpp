@@ -246,10 +246,11 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	nrOfObjects = min((int)possibleLocations.size(), nrOfObjects);
 
 	// place all objects
-	std::vector<std::string> objNames({ "Mineral1.fbx", "Mineral2.fbx", 
+	std::vector<std::string> objNames({ 
 		"Mineral_type0_0.fbx","Mineral_type0_1.fbx",
 		"Mineral_type1_0.fbx","Mineral_type1_1.fbx",
 		"Mineral_type2_0.fbx","Mineral_type2_1.fbx",		
+		"Mineral_type3_0.fbx","Mineral_type3_1.fbx",		
 		});
 	std::vector<float3> colors;	// Minerals take a random color form here. Fill with suitable colors
 	for (size_t i = 1; i < 8; i++)
