@@ -530,7 +530,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		// Place and start digging particles
 		m_digSound = AudioController::getInstance()->play("rock_hit");
 		m_diggingParticles->setPosition(intersectionPoint);
-		m_diggingParticles->setRotation(intersectionNormal);
+		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
 		
 		// Destroy the terrain
