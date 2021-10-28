@@ -74,6 +74,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// create dynamite
 			std::shared_ptr<Dynamite> dynamite = m_scene.createGameObject<Dynamite>();
 
+			// give this dynamite physics parameters
 			dynamite->InitPhysics();
 
 			// set dynamite stuff
@@ -91,12 +92,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// clear held dynamite
 			m_scene.m_heldDynamite.reset();
 
-			//BombMovement bomb;
-			//bomb.positions = dynamitePos;
-			//bomb.directions = forwardVec;
-
-			//Client::getInstance()->addBomb(bomb);
-
+			// add the new dynamite to the vector in Client.
 			Client::getInstance()->addToClientDynamites(dynamite);
 		}
 	}

@@ -55,16 +55,6 @@ public:
 	std::vector<BombData> bd;
 };
 
-/*struct BombMovement
-{
-public:
-	int bombId = 0;
-	float3 positions;
-	float3 directions;
-	float3 color;
-};*/
-
-
 struct ExplosionData
 {
 	int explosionId = 0;
@@ -99,7 +89,6 @@ public:
 	bool ping = false;
 	std::string chatMessage;
 	float gameTimeLimit = 0.0f;
-	//std::vector<BombMovement> bombData;
 	std::vector<ExplosionData> explosionData;
 	std::vector<MineralDamageEvent> mineralData;
 	std::vector<DropEvent> dropEvents;
@@ -129,9 +118,6 @@ struct ClientToServerMessage
 	ChatMessage chatMessage;
 
 	std::vector<ExplosionData> ed;
-
-	//bool bombThrown = false;
-	//BombMovement bm;
 
 	std::vector<DamageEvent> playerDamage;
 	std::vector<MineralDamageEvent> mineralDamage;
@@ -250,17 +236,6 @@ inline sf::Packet& operator >>(sf::Packet& packet, ReadySet& rs)
 //Operator for BombData
 inline sf::Packet& operator <<(sf::Packet& packet, const BombData& bd)	{ packet << bd.bombId << bd.ownerId << bd.position << bd.rotation << bd.exploded; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, BombData& bd)		{ packet >> bd.bombId >> bd.ownerId >> bd.position >> bd.rotation >> bd.exploded; return packet; }
-
-/*//Operator for BombMovement
-inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm)
-{
-	packet << bm.bombId << bm.positions << bm.directions << bm.color; return packet;
-}
-inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
-{
-	packet >> bm.bombId >> bm.positions >> bm.directions >> bm.color; return packet;
-}*/
-
 
 //Operator for playerDamage
 inline sf::Packet& operator <<(sf::Packet& packet, const DamageEvent& de)

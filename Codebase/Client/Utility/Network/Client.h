@@ -123,7 +123,6 @@ private:
 	std::vector<Enemy> m_enemies;
 	std::vector<ExplosionData> m_explosions;
 	std::vector<ExplosionData> m_explosionsToSend;
-	//std::vector<BombMovement> m_bombs;
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
 	
@@ -201,7 +200,6 @@ public:
 	bool getInMatch() const;
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
-	//std::vector<BombMovement>* getBombPositions();
 	std::shared_ptr<std::deque<BombData>> getEnemyBombData();
 	std::vector<MineralDamageEvent>* getMineralEvents();
 	int getId() const;
