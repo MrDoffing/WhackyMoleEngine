@@ -497,6 +497,7 @@ void PlayerClient::onPickaxeSwing()
 	{
 		Scene* scene = SceneItem::getScene();
 		startPickaxeAnimation(true);
+		Client::getInstance()->setDig(true);
 
 		//Do a raycast to identiy if minerals was hit
 		if (!raycastForMineral())
@@ -541,7 +542,6 @@ void PlayerClient::pickaxeDestroyTerrain()
 		
 		pickaxeDestruction.pos = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
-		Client::getInstance()->setDig(true);
 	}
 }
 
