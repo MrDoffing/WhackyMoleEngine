@@ -1,6 +1,7 @@
 #pragma once
 #include "Timer.h"
 #include "NetworkUtility.h"
+#include "Dynamite.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -125,6 +126,15 @@ private:
 	std::vector<BombMovement> m_bombs;
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
+	
+	std::vector<MineralDamageEvent> m_mineralDamage;
+	std::vector<MineralDamageEvent> m_receivedMineralDamage;
+	
+
+	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
+	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
+
+	std::shared_ptr<std::deque<DropEvent>> m_dropEvents;
 
 	//Set readySet to all open slots
 	void clearReadySet();
@@ -135,6 +145,7 @@ private:
 	int m_playerScoreBank = 0;
 	float m_gameTimeRemaining = 0;
 	bool m_depositToBank = false;
+	int m_dropCounter = 0;
 
 public:
 	//Public stuff
@@ -155,7 +166,11 @@ public:
 	void setNetworkActive(bool b);
 
 	void dealDamageToPlayer(int id, float dmg);
+	void dealDamageToMineral(int id, int dmg);
 	void addScore(int score);
+
+	void createDrop(float3 pos, int score);
+	void removeDrop(int id);
 
 	void clearCSM();
 
@@ -164,6 +179,8 @@ public:
 
 	//Add a bomb that will be sent to the server in the next Tick
 	void addBomb(BombMovement bomb);
+
+	void addToClientDynamites(std::shared_ptr<Dynamite> d);
 
 	//Reset ready statuses
 	void resetReadySet();
@@ -185,8 +202,11 @@ public:
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
 	std::vector<BombMovement>* getBombPositions();
+	std::shared_ptr<std::deque<BombData>> getEnemyBombData();
+	std::vector<MineralDamageEvent>* getMineralEvents();
 	int getId() const;
 	std::string getName() const;
+	std::shared_ptr<std::deque<DropEvent>> getDropEvents() const;
 	
 	float getMyHealth() const;
 	void addHealth(float health);

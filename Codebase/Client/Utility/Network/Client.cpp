@@ -21,6 +21,9 @@ Client::Client()
 
 	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
+
+	m_bombDataStream = std::make_shared<std::deque<BombData>>();
+	m_dropEvents = std::make_shared<std::deque<DropEvent>>();
 }
 
 Client::~Client()
@@ -73,36 +76,53 @@ void Client::handlePackages()
 
 		m_gameTimeLimit = ss.gameTimeLimit;
 
-		if (ss.explosionData.size() > 0)
+		for (int i = 0; i < ss.explosionData.size(); i++)
 		{
-			for (int i = 0; i < ss.explosionData.size(); i++)
-			{
-				ExplosionData explosion;
-				explosion.pos = ss.explosionData.at(i).pos;
-				explosion.radius = ss.explosionData.at(i).radius;
-				explosion.explosionId = ss.explosionData.at(i).explosionId;
+			ExplosionData explosion;
+			explosion.pos = ss.explosionData.at(i).pos;
+			explosion.radius = ss.explosionData.at(i).radius;
+			explosion.explosionId = ss.explosionData.at(i).explosionId;
 
-				m_explosions.push_back(explosion);
+			m_explosions.push_back(explosion);
 
-				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
-			}
+			//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 		}
 
-		if (ss.bombData.size() > 0)
+		for (int i = 0; i < ss.bombData.size(); i++)
 		{
-			for (int i = 0; i < ss.bombData.size(); i++)
-			{
-				BombMovement bm;
-				bm.bombId = ss.bombData.at(i).bombId;
-				bm.positions = ss.bombData.at(i).positions;
-				bm.directions = ss.bombData.at(i).directions;
-				bm.color = ss.bombData.at(i).color;
+			BombMovement bm;
+			bm.bombId = ss.bombData.at(i).bombId;
+			bm.positions = ss.bombData.at(i).positions;
+			bm.directions = ss.bombData.at(i).directions;
+			bm.color = ss.bombData.at(i).color;
 
-				m_bombs.push_back(bm);
+			m_bombs.push_back(bm);
 
-				//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
-			}
+			//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 		}
+
+		for (int i = 0; i < ss.mineralData.size(); i++)
+		{
+			MineralDamageEvent mde;
+			mde.playerId = ss.mineralData.at(i).playerId;
+			mde.mineralId = ss.mineralData.at(i).mineralId;
+			mde.dmg = ss.mineralData.at(i).dmg;
+
+			m_receivedMineralDamage.push_back(mde);
+		}
+
+		for (int i = 0; i < ss.dropEvents.size(); i++)
+		{
+			DropEvent de;
+			de.active = ss.dropEvents.at(i).active;
+			de.remove = ss.dropEvents.at(i).remove;
+			de.dropId = ss.dropEvents.at(i).dropId;
+			de.sourceId = ss.dropEvents.at(i).sourceId;
+			de.pos = ss.dropEvents.at(i).pos;
+			de.score = ss.dropEvents.at(i).score;
+			m_dropEvents->push_back(de);
+		}
+
 		if (ss.readyData.size() > 0)
 		{
 			m_readySet.clear();
@@ -298,6 +318,11 @@ void Client::receiveUdpMessage()
 					{
 						if (playerData.at(i).playerId != m_clientId)
 						{
+							for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
+							{
+								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex)); //MUTEX LOCK?
+							}
+
 							bool exists = false;
 							for (int j = 0; j < m_enemies.size(); j++)
 							{
@@ -582,9 +607,39 @@ void Client::dealDamageToPlayer(int id, float dmg)
 	}
 }
 
+void Client::dealDamageToMineral(int id, int dmg)
+{
+	if (m_connected)
+	{
+		MineralDamageEvent mde;
+		mde.playerId = m_clientId;
+		mde.mineralId = id;
+		mde.dmg = dmg;
+		m_mineralDamage.push_back(mde);
+	}
+}
+
 void Client::addScore(int score)
 {
 	m_csm.scoreChange += score;
+}
+
+void Client::createDrop(float3 pos, int score)
+{
+	m_csm.de.active = true;
+	m_csm.de.remove = false;
+	m_csm.de.dropId = std::stoi(std::to_string(m_clientId) + std::to_string(m_dropCounter++));
+	m_csm.de.sourceId = m_clientId;
+	m_csm.de.pos = pos;
+	m_csm.de.score = score;
+}
+
+void Client::removeDrop(int id)
+{
+	m_csm.de.active = true;
+	m_csm.de.remove = true;
+	m_csm.de.dropId = id;
+	m_csm.de.recieverId = m_clientId;
 }
 
 void Client::clearCSM()
@@ -596,6 +651,9 @@ void Client::clearCSM()
 	m_csm.chatMessage.timeStamp = convertNowToString();
 	m_csm.bombThrown = false;
 	m_csm.playerDamage.clear();
+	m_csm.mineralDamage.clear();
+	m_csm.de.active = false;
+	m_csm.de.remove = false;
 	m_csm.scoreChange = 0;
 	m_csm.despositToBank = false;
 	m_csm.dig = false;
@@ -604,6 +662,8 @@ void Client::clearCSM()
 	m_csm.gd.startGrapple = false;
 	m_csm.gd.grapplePos = float3(0.0f);
 	m_csm.gd.grappleDir = float3(0.0f);
+
+	m_csm.bd.clear();
 }
 
 void Client::addExplosion(ExplosionData exp)
@@ -797,12 +857,29 @@ void Client::tick()
 
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
+				m_csm.mineralDamage = m_mineralDamage;
 				m_csm.despositToBank = m_depositToBank;
+
+				for (int i = 0; i < m_clientDynamites.size(); i++)
+				{
+					BombData bd;
+					bd.bombId = m_clientDynamites.at(i)->getDynamiteId();
+					bd.ownerId = m_clientDynamites.at(i)->getOwner();
+					bd.position = m_clientDynamites.at(i)->getPosition();
+					bd.rotation = m_clientDynamites.at(i)->getRotation();
+					bd.exploded = m_clientDynamites.at(i)->haveExploded();
+
+					if (m_clientDynamites.at(i)->haveExploded())
+						m_clientDynamites.erase(m_clientDynamites.begin() + i);
+
+					m_csm.bd.push_back(bd);
+				}
 				
 				ClientToServerMessage temp = m_csm;
 
 				clearCSM();
 				m_playerDamage.clear();
+				m_mineralDamage.clear();
 				m_explosionsToSend.clear();
 				m_depositToBank = false;
 
@@ -861,6 +938,16 @@ std::vector<ExplosionData>* Client::getExplosionPositions()
 std::vector<BombMovement>* Client::getBombPositions()
 {
 	return &m_bombs;
+}
+
+std::vector<MineralDamageEvent>* Client::getMineralEvents()
+{
+	return &m_receivedMineralDamage;
+}
+
+std::shared_ptr<std::deque<BombData>> Client::getEnemyBombData()
+{
+	return m_bombDataStream;
 }
 
 float Client::getMyHealth() const
@@ -965,6 +1052,12 @@ void Client::addBomb(BombMovement bomb)
 	m_csm.bm.color = m_playerColor * 2.0f;
 }
 
+void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
+{
+	if(m_connected)
+		m_clientDynamites.push_back(d);
+}
+
 void Client::resetReadySet()
 {
 	for (size_t i = 0; i < m_readySet.size(); i++)
@@ -1009,4 +1102,9 @@ void Client::leaveLobby()
 std::string Client::getName() const
 {
 	return m_name;
+}
+
+std::shared_ptr<std::deque<DropEvent>> Client::getDropEvents() const
+{
+	return m_dropEvents;
 }

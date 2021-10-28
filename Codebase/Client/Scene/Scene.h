@@ -14,6 +14,7 @@
 #include "Client.h"
 #include "Mineral.h"
 #include "MineralShard.h"
+#include "MineralDrop.h"
 
 class Scene
 {
@@ -28,8 +29,10 @@ public:
 	std::vector<std::shared_ptr<GameObject>> m_gameObjects;
 	std::vector<std::vector<std::shared_ptr<GameObject>>> m_gameObjects_classIDReference;
 	std::vector<std::shared_ptr<GameObject>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
+
 	// MarchingCube
 	MarchingCubeHandler m_mc;
+
 	// Player
 	PlayerClient m_player;
 

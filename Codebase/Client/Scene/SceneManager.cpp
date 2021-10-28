@@ -50,7 +50,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 
 		// Create dynamite
-		
+
 		if (Controls::controlPressed(Controls::THROW))
 		{
 			float3 dynamitePos = calcDynamitePos();
@@ -74,6 +74,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// create dynamite
 			std::shared_ptr<Dynamite> dynamite = m_scene.createGameObject<Dynamite>();
 
+			dynamite->InitPhysics();
+
 			// set dynamite stuff
 			float3 forwardVec = camera.getForward();
 			float3 dynamitePos = calcDynamitePos();
@@ -81,6 +83,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			dynamite->setPosition(dynamitePos);
 			dynamite->setColor(Client::getInstance()->getMyColor());
 			dynamite->setOwner(Client::getInstance()->getId());
+			dynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getId()) + std::to_string(m_dynamiteCounter++)));
 			dynamite->physicsActive(true);
 			dynamite->addForce(forwardVec * 50.0f);
 			dynamite->igniteFuse(3.0);
@@ -88,13 +91,17 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// clear held dynamite
 			m_scene.m_heldDynamite.reset();
 
-			BombMovement bomb;
-			bomb.positions = dynamitePos;
-			bomb.directions = forwardVec;
+			//BombMovement bomb;
+			//bomb.positions = dynamitePos;
+			//bomb.directions = forwardVec;
 
-			Client::getInstance()->addBomb(bomb);
+			//Client::getInstance()->addBomb(bomb);
+
+			Client::getInstance()->addToClientDynamites(dynamite);
 		}
 	}
+
+	m_scene.m_mc.update(dt);
 }
 
 void SceneManager::updateEnemies(double dt)
@@ -150,30 +157,36 @@ void SceneManager::updateEnemies(double dt)
 
 void SceneManager::updateBombs(double dt)
 {
-	std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
-	int k = 0;
+	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
 
-	while (bombs->size() > 0)
+	while (enemyBombs->size() > 0)
 	{
-		if (bombs->at(bombs->size() - 1).bombId != Client::getInstance()->getId())
+		BombData bd = enemyBombs->front();
+		enemyBombs->pop_front();
+
+		bool exists = false;
+
+		for (int i = 0; i < m_activeEnemyDynamites.size(); i++)
 		{
-			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
-			tempBomb->setPosition(bombs->at(bombs->size() - 1).positions);
-			tempBomb->physicsActive(true);
-			tempBomb->setColor(bombs->at(bombs->size() - 1).color);
-			tempBomb->setOwner(bombs->at(bombs->size() - 1).bombId);
-			tempBomb->addForce(bombs->at(bombs->size() - 1).directions * 0.2f);
-			tempBomb->igniteFuse(3.0f);
+			if (bd.bombId == m_activeEnemyDynamites.at(i)->getDynamiteId())
+			{
+				//TODO: if bomb exploded -> remove it from the vector. 
+
+				exists = true;
+				m_activeEnemyDynamites.at(i)->setPosition(bd.position);
+				m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
+			}
 		}
 
-		bombs->pop_back();
-
-		k++;
-		if (k > 50)
+		if (!exists)
 		{
-			ErrorLogger::logWarning("Warning! Testing State -> updateBombs(), Too many iterations from while loop! Clearing vector.");
-			bombs->clear();
-			break;
+			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
+			tempBomb->setPosition(bd.position);
+			tempBomb->physicsActive(false);
+			tempBomb->setOwner(bd.ownerId);
+			tempBomb->setDynamiteId(bd.bombId);
+			tempBomb->igniteFuse(3.0f);
+			m_activeEnemyDynamites.push_back(tempBomb);
 		}
 	}
 
@@ -183,6 +196,40 @@ void SceneManager::updateBombs(double dt)
 
 		if (m_scene.m_explodingLights.at(i).m_expTimer <= 0)
 			m_scene.m_explodingLights.erase(m_scene.m_explodingLights.begin() + i);
+	}
+}
+
+void SceneManager::updateDrops()
+{
+	std::shared_ptr<std::deque<DropEvent>> dropEvents = Client::getInstance()->getDropEvents();
+
+	while (dropEvents->size() > 0)
+	{
+		DropEvent de = dropEvents->front();
+
+		if (!de.remove)
+		{
+			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, de.score);
+			drop->setId(de.dropId);
+			drop->setSource(de.sourceId);
+
+			m_scene.addGameObject(drop);
+		}
+		else
+		{
+			const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = m_scene.getGameObjects<MineralDrop>();
+
+			for (int i = 0; i < mineraldrop->size(); i++)
+			{
+				if (mineraldrop->at(i)->getDropId() == de.dropId)
+				{
+					mineraldrop->at(i)->markForDeletion();
+					break;
+				}
+			}
+		}
+
+		dropEvents->pop_front();
 	}
 }
 
@@ -205,6 +252,29 @@ void SceneManager::updateNetworkTerrainDamage()
 			break;
 		}
 	}
+}
+
+void SceneManager::updateNetworkMinerals()
+{
+	std::vector<MineralDamageEvent>* mineralEvents = Client::getInstance()->getMineralEvents();
+	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
+
+	if (mineralEvents->size() > 0)
+	{
+		for (int i = 0; i < minerals->size(); i++)
+		{
+			for (int j = 0; j < mineralEvents->size(); j++)
+			{
+				if (minerals->at(i)->getNetworkId() == mineralEvents->at(j).mineralId
+					&& mineralEvents->at(j).playerId != Client::getInstance()->getId())
+				{
+					minerals->at(i)->takeDamage(mineralEvents->at(j).dmg, true);
+				}
+			}
+		}
+	}
+
+	mineralEvents->clear();
 }
 
 Scene& SceneManager::getScene()
@@ -235,16 +305,14 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (size_t i = 0; i < mineral->size(); i++)
 		mineral->at(i)->markForDeletion();
 
-	int nrOfMinerals = 500;
+	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
 		tempMinerals[i] = m_scene.createGameObject<Mineral>();
+		tempMinerals[i]->setNetworkId(i);
 	}
 	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
-
-	//m_scene.m_minerals.clear();
-	//MineralPlacer::placeMinerals(m_scene.m_mc, 500, m_scene.m_minerals);
 }
 
 float3 SceneManager::calcDynamitePos()
@@ -263,7 +331,7 @@ float3 SceneManager::calcDynamitePos()
 	}
 	else
 	{
-		dynamitePos = camera.getPosition() + camera.getForward() * (dynamiteHoldRange-0.01f);
+		dynamitePos = camera.getPosition() + camera.getForward() * (dynamiteHoldRange - 0.01f);
 	}
 	return dynamitePos;
 }
@@ -292,7 +360,9 @@ void SceneManager::update(double dt)
 	Profiler::start("Update network objects");
 	updateEnemies(dt);
 	updateBombs(dt);
+	updateDrops();
 	updateNetworkTerrainDamage();
+	updateNetworkMinerals();
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -300,8 +370,7 @@ void SceneManager::update(double dt)
 	physics->updatePvdInterface();
 	Profiler::stop();
 
-	if (networkClient->getMyHealth() <= 0)
-		m_scene.m_player.setRespawnPoint(m_scene.m_mc.getStructurePoints().at(rand() % m_scene.m_mc.getStructurePoints().size()).pos);
+	
 
 	//ImGui mineral placement. To be removed later.
 	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);

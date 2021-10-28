@@ -3,11 +3,11 @@
 #include "PipelineState.h"
 #include "CullingTrees.h"
 #include "SimpleTypes.h"
+
 #define TERRAINDATATYPE unsigned char
 #define STR_VALUE(X) #X						// A lot of hoops to print out the terraintype macro
 #define TERRAINTYPE_NAME(X) STR_VALUE(X)
 #define TERRAINDATATYPESTR TERRAINTYPE_NAME(TERRAINDATATYPE)
-
 
 class MarchingCube : public DrawableObject
 {
@@ -38,7 +38,9 @@ private:
 	float m_destroyValue;		// Set value to this after when destroyed
 
 	// Graphics
-	std::vector<std::shared_ptr< PipelineInstance>> m_pipelineInstances;
+	std::shared_ptr< PipelineInstance> m_pipelineInstance_terrain;
+	std::shared_ptr< PipelineInstance> m_pipelineInstance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubeScanning);
+
 	VertexBuffer<VertexData> m_vertexBuffer;
 
 	Octree<Triangle> m_octreeMesh;
@@ -74,6 +76,7 @@ public:
 	static void setNrCubes(int nr);
 	void setDataSizes(int x, int y, int z);
 	void setDataSizes(int3 sizes);
+	void setScannerBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer> buffer);
 
 	std::vector<float3> getVertexPositions();
 	std::vector<VertexData>& getVertexData();
@@ -87,6 +90,9 @@ public:
 	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
 	*/
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, size_t& tests);
+
+	/* Push scanner rendering instance to rendering system */
+	void drawScanner();
 };
 
 // TODO: Rewrite singleMarchingCube to use float coordinates + scale as input. 
