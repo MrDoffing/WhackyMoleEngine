@@ -112,7 +112,7 @@ void Dynamite::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistanceToPlayer;
-		scene->m_player.takeDamage(damage * 300.0f);
+		scene->m_player.takeDamage(damage * 100.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 
@@ -147,6 +147,8 @@ void Dynamite::explode()
 			dynamite->addForce(explosionDir * m_blastForce);
 		}
 	}
+
+	AudioController::getInstance()->stop(m_fuseSoundID);
 	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
 	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
 	setExplosionParticles();

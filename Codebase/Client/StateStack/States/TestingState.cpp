@@ -175,7 +175,7 @@ void TestingState::update(double dt)
 	}
 
 	// lock/unlock mouse
-	if (IO::get()->mousePressed(IO::MouseButton::MIDDLE))
+	if (IO::get()->keyPressed(DirectX::Keyboard::Escape))
 	{
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();

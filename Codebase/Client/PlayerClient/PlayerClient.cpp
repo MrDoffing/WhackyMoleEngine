@@ -32,7 +32,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 		m_pickaxe.draw();
 		m_grapplingHook.draw();
 	}
-	
+
 	m_headlamp.draw();
 	/* ImGui window to test headlamp properties (DEBUG) */
 	/*if (ImGui::Begin("Headlamp"))
@@ -127,7 +127,8 @@ void PlayerClient::update(double dt)
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
 		}
-		else {
+		else
+		{
 			// in air
 			// horizontal movement
 			float3 desiredVelocity = forward * horizontalMovement.z + right * horizontalMovement.x;
@@ -496,15 +497,18 @@ void PlayerClient::onPickaxeSwing()
 	{
 		Scene* scene = SceneItem::getScene();
 		startPickaxeAnimation(true);
-		pickaxeDestroyTerrain();
+		Client::getInstance()->setDig(true);
 
 		//Do a raycast to identiy if minerals was hit
-		raycastForMineral();
+		if (!raycastForMineral())
+		{
+			pickaxeDestroyTerrain();
+		}
 
 		//Do a sweep for enemy hit detection
-		sweepForEnemyPlayers();	}
+		sweepForEnemyPlayers();
+	}
 }
-
 
 // Right now we just call a destruction sphere whenever the player swings, no matter if it hit someting or not
 // This function should propably be redone a bit to only run whenever the player hits something
@@ -532,58 +536,26 @@ void PlayerClient::pickaxeDestroyTerrain()
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
-		
+
 		// Destroy the terrain
-		scene->m_mc.destroySphere(pickaxeDestruction.pos, pickaxeDestruction.radius);
+		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
+		
+		pickaxeDestruction.pos = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
-		Client::getInstance()->setDig(true);
 	}
 }
 
-void PlayerClient::scanForMinerals()
-{
-	physx::PxSweepBuffer hitInfo = hitscanSphere(0.5f, 0.f, 0.001f); //scan in a sphere around player
-	if (hitInfo.hasAnyHits())// If anything was hit
-	{
-		for (unsigned int i = 0; i < hitInfo.getNbAnyHits(); i++) //Go through all the hits
-		{
-			if (hitInfo.getAnyHit(i).actor->getName()) //Get Name of actor for printing 
-			{
-				std::string stringId = hitInfo.getAnyHit(i).actor->getName();
-				if (stringId.compare("shard") == 0) //Hit a shard, pick up
-				{
-
-					physx::PxRigidActor* actor = hitInfo.getAnyHit(i).actor;
-					if (actor->getType() == physx::PxActorType::eRIGID_DYNAMIC)
-					{
-						physx::PxRigidDynamic* dynamicActor = (physx::PxRigidDynamic*)actor;
-
-						//If actor has server Id. 
-						if (dynamicActor->userData != nullptr)
-						{
-							MineralShard* temp = (MineralShard*)dynamicActor->userData;
-							if (!temp->isMarkedForDeletion())
-							{
-								addMinerals(1);
-								temp->markForDeletion();
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-}
-
-void PlayerClient::raycastForMineral()
+bool PlayerClient::raycastForMineral()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	float3 pos = camera.getPosition();
 	float3 dir = camera.getForward();
-	
-	float distance = 0.5f;
+
+	float distance = 0.84f;
 	float3 intersectionPos;
 	float3 intersectionNorm;
+
+	bool mineralHit = false;
 
 	Scene* scene = SceneItem::getScene();
 	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
@@ -592,10 +564,13 @@ void PlayerClient::raycastForMineral()
 		bool hit = minerals->at(m)->mineralRaycast(pos, dir, distance, intersectionPos, intersectionNorm);
 		if (hit)
 		{
+			mineralHit = true;
 			addMinerals(1);
 			minerals->at(m)->takeDamage(10);
 		}
 	}
+
+	return mineralHit;
 }
 
 void PlayerClient::sweepForEnemyPlayers()
@@ -646,6 +621,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1)
 		{
+			AudioController::getInstance()->play("mineral_pickup");
 			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
 		}
 	}
