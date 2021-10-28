@@ -33,9 +33,7 @@ private:
 	float m_blastForce;
 
 	// Particles
-	//std::shared_ptr<ParticleSystem> m_fuseParticles;
-	//std::shared_ptr<ParticleSystem> m_explosionParticles;
-	std::shared_ptr<ParticleSystem> m_smokeParticles;
+	std::shared_ptr<ParticleSystem> m_explosionParticles;
 
 	// fuse
 	DrawableMesh m_fuse;
@@ -51,9 +49,7 @@ private:
 	int m_owner = 0;
 	int m_dynamiteId = 0;
 
-	void setFuseParticles();
 	void setExplosionParticles();
-	void setSmokeParticles();
 	void _draw(const float4x4& matrix) override;
 	void explode();
 	void giveMineralToPlayer(int amount);
