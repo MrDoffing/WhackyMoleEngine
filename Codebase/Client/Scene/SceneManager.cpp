@@ -100,6 +100,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			Client::getInstance()->addToClientDynamites(dynamite);
 		}
 	}
+
+	m_scene.m_mc.update(dt);
 }
 
 void SceneManager::updateEnemies(double dt)
