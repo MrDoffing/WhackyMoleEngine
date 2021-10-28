@@ -12,7 +12,6 @@ private:
 	std::string m_modelName;
 	DrawableMesh m_mesh;
 	float3 m_color;
-	physx::PxRigidStatic* m_actor = nullptr;
 
 	void _draw(const float4x4& matrix) override;
 
@@ -34,7 +33,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
 
-	void initActor();
+	void setHitbox();
 	void setModel(std::string modelName);
 	void setColor(float3 color);
 	
