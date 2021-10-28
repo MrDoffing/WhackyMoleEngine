@@ -19,11 +19,11 @@ Client::Client()
 
 	m_ticktime = 1.0 / CLIENT_TICK_RATE;
 
-	//m_playerColor = float3(float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f, float(rand() % 1000) / 1000.f);
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<BombData>>();
 	m_dropEvents = std::make_shared<std::deque<DropEvent>>();
+	m_bombMutex = std::make_shared<std::mutex>();
 }
 
 Client::~Client()
@@ -84,21 +84,6 @@ void Client::handlePackages()
 			explosion.explosionId = ss.explosionData.at(i).explosionId;
 
 			m_explosions.push_back(explosion);
-
-			//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
-		}
-
-		for (int i = 0; i < ss.bombData.size(); i++)
-		{
-			BombMovement bm;
-			bm.bombId = ss.bombData.at(i).bombId;
-			bm.positions = ss.bombData.at(i).positions;
-			bm.directions = ss.bombData.at(i).directions;
-			bm.color = ss.bombData.at(i).color;
-
-			m_bombs.push_back(bm);
-
-			//std::cout << "Explosion recieved! : (" << explosionPosition.x << ", " << explosionPosition.y << ", " << explosionPosition.z << ")." << std::endl;
 		}
 
 		for (int i = 0; i < ss.mineralData.size(); i++)
@@ -649,7 +634,6 @@ void Client::clearCSM()
 
 	m_csm.chatMessage.stringMsg = "";
 	m_csm.chatMessage.timeStamp = convertNowToString();
-	m_csm.bombThrown = false;
 	m_csm.playerDamage.clear();
 	m_csm.mineralDamage.clear();
 	m_csm.de.active = false;
@@ -833,28 +817,6 @@ void Client::tick()
 			}
 			else
 			{
-				//if (Controls::getInstance()->controlDown(Controls::ControlFunction::DIG))
-				//{
-				//	ExplosionData explosion;
-
-				//	explosion.radius = 0.2f;
-				//	explosion.pos = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.1f;
-				//	m_explosionsToSend.push_back(explosion);
-				//	addScore(1);
-				//	//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-				//}
-				//if (m_bombTimer <= 0.0 && Controls::getInstance()->controlDown(Controls::ControlFunction::THROW))
-				//{
-				//	m_bombTimer = 0.2;
-				//	m_csm.bombThrown = true;
-				//	m_csm.bm.bombId = m_clientId;
-				//	m_csm.bm.directions = Graphics::getInstance()->getCamera(0).getForward();
-				//	m_csm.bm.positions = Graphics::getInstance()->getCamera(0).getPosition() + Graphics::getInstance()->getCamera(0).getForward() * 0.5f;
-				//	m_csm.bm.color = m_playerColor * 2.0f;
-				//	//std::cout << "Explosion sent! : (" << m_csm.ed.pos.x << ", " << m_csm.ed.pos.y << ", " << m_csm.ed.pos.z << ")." << std::endl;
-				//	dealDamageToPlayer(m_clientId, 5);
-				//}
-
 				m_csm.ed = m_explosionsToSend;
 				m_csm.playerDamage = m_playerDamage;
 				m_csm.mineralDamage = m_mineralDamage;
@@ -935,10 +897,6 @@ std::vector<ExplosionData>* Client::getExplosionPositions()
 	return &m_explosions;
 }
 
-std::vector<BombMovement>* Client::getBombPositions()
-{
-	return &m_bombs;
-}
 
 std::vector<MineralDamageEvent>* Client::getMineralEvents()
 {
@@ -958,7 +916,6 @@ float Client::getMyHealth() const
 void Client::addHealth(float health)
 {
 	dealDamageToPlayer(m_clientId, -health);
-	//m_playerHealth = health;
 }
 
 void Client::depositMinerals()
@@ -1043,19 +1000,19 @@ int Client::getId() const
 	return m_clientId;
 }
 
-void Client::addBomb(BombMovement bomb)
-{
-	m_csm.bombThrown = true;
-	m_csm.bm.bombId = m_clientId;
-	m_csm.bm.directions = bomb.directions;
-	m_csm.bm.positions = bomb.positions;
-	m_csm.bm.color = m_playerColor * 2.0f;
-}
-
 void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 {
-	if(m_connected)
+	if (m_connected)
+	{
+		m_bombMutex->lock();
 		m_clientDynamites.push_back(d);
+		m_bombMutex->unlock();
+	}
+}
+
+std::shared_ptr<std::mutex> Client::getBombMutex()
+{
+	return m_bombMutex;
 }
 
 void Client::resetReadySet()
