@@ -9,11 +9,13 @@ private:
 	int m_id;
 	int m_dropSource;
 public:
-	MineralDrop(float3 pos, int minerals, int source, int id);
+	MineralDrop(float3 pos, int minerals);
 	~MineralDrop();
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	int getMinerals();
 	void setMinerals(int nr);
 	void addMinerals(int nr);
+	void setSource(int s);
+	void setId(int id);
 };

@@ -206,8 +206,10 @@ void SceneManager::updateDrops()
 		DropEvent de = dropEvents->front();
 
 		std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, de.score);
-		m_scene.addGameObject(drop);
+		drop->setId(de.dropId);
+		drop->setSource(de.sourceId);
 
+		m_scene.addGameObject(drop);
 
 		dropEvents->pop_front();
 	}
