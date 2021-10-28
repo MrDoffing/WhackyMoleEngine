@@ -105,7 +105,8 @@ void SceneManager::updateEnemies(double dt)
 	bool enemyExists = false;
 	for (int i = 0; i < enemies->size(); i++)
 	{
-		enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
+		//Removed for now. Might be refined and readded later.
+		//enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
 
 		enemyExists = false;
 		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
