@@ -1,8 +1,4 @@
 #pragma once
-#include <d3d11.h>
-#include <vector>
-#include <string>
-
 using namespace std;
 
 class GPUProfiler
@@ -10,38 +6,83 @@ class GPUProfiler
 private:
 	static GPUProfiler m_this;
 
-	vector<ID3D11Query*> m_queries_disjoint;
-	vector<ID3D11Query*> m_queries_before;
-	vector<ID3D11Query*> m_queries_after;
+	//Are we currently profiling?
+	bool m_profiling = false;
 
-	vector<D3D11_QUERY_DATA_TIMESTAMP_DISJOINT> m_data_timestamp_disjoint;
-	vector<UINT64> m_data_timestamp_before;
-	vector<UINT64> m_data_timestamp_after;
+	//New stuff
+	struct GPUQueryQueue
+	{
+		std::string name;
+		int framesQueried = 0;
+		bool recording = true; //Are we making new queries?
+
+		struct Queries
+		{
+		//Queue for querying multiple frames
+			std::queue<Microsoft::WRL::ComPtr<ID3D11Query>> disjointQuery;
+			std::queue<Microsoft::WRL::ComPtr<ID3D11Query>> beforeQuery;
+			std::queue<Microsoft::WRL::ComPtr<ID3D11Query>> afterQuery;
+		};
+		Queries queries;
+
+		GPUQueryQueue(std::string _name = "query") 
+		{
+			name = _name;
+		}
+	};
+	vector<GPUQueryQueue> m_gpuQueries; //A vector for querying different areas
+
+	struct GPUTimestamps
+	{
+		std::string name;
+
+		struct TimeStamps
+		{
+			std::vector<D3D11_QUERY_DATA_TIMESTAMP_DISJOINT> dataTimestampDisjoint;
+			std::vector<UINT64> before;
+			std::vector<UINT64> after;
+		};
+		TimeStamps timestamps;
+
+		GPUTimestamps(std::string _name = "timestamp")
+		{
+			name = _name;
+		}
+	};
+	vector<GPUTimestamps> m_gpuTimestamps;
 
 	const int m_framesToRecord = 1000;
-	int m_framesQueried = 0;
-	bool m_recording = false;
-	bool m_collecting = false;
-	bool m_gathering = false;
 
 	void createTimestampQuery(ID3D11Query** queryBuffer, D3D11_QUERY queryType);
+
+	double divideAndConquerSummary(std::vector<double> vectorToSummarise) const;
 
 	GPUProfiler();
 public:
 	static GPUProfiler* getInstance();
 
-	bool init();
-
 	void record();
 
-	void begin();
-	void end();
-
+	void begin(std::string name);
+	void end(std::string name);
 	bool update();
 
 	bool isRecording() const;
-	vector<double> getRecording() const;
 	float getRecordPercentage() const;
 
+	struct GPUTimeData
+	{
+		std::string name;
+		double high, low, average;
+
+		GPUTimeData(std::string _name = "name", double _high = 0, double _low = 0, double _average = 0)
+		{
+			name = _name;
+			high = _high;
+			low = _low;
+			average = _average;
+		}
+	};
+	vector<GPUTimeData> getRecording() const;
 };
 
