@@ -94,7 +94,7 @@ void Game::removeDrop(DropEvent de)
 			for (int j = 0; j < m_players->size(); j++)
 			{
 				if(m_players->at(j)->getId() == de.recieverId)
-					m_players->at(de.recieverId)->addScoreToInventory(de.score);
+					m_players->at(j)->addScoreToInventory(de.score);
 			}
 
 			m_drops.erase(m_drops.begin() + i);
