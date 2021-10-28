@@ -182,7 +182,7 @@ void SceneManager::updateBombs(double dt)
 		{
 			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
 			tempBomb->setPosition(bd.position);
-			tempBomb->physicsActive(true);
+			tempBomb->physicsActive(false);
 			tempBomb->setOwner(bd.ownerId);
 			tempBomb->setDynamiteId(bd.bombId);
 			tempBomb->igniteFuse(3.0f);

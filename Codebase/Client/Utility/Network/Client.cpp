@@ -1030,7 +1030,8 @@ void Client::addBomb(BombMovement bomb)
 
 void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 {
-	m_clientDynamites.push_back(d);
+	if(m_connected)
+		m_clientDynamites.push_back(d);
 }
 
 void Client::resetReadySet()
