@@ -57,7 +57,7 @@ void Dynamite::setExplosionParticles()
 	if (m_explosionParticles == nullptr) 
 	{
 		m_explosionParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
-		m_explosionParticles->loadPreset("explosion");
+		m_explosionParticles->loadPreset("explosionV2");
 	}
 	m_explosionParticles->setPosition(getPosition());
 	m_explosionParticles->burst();
