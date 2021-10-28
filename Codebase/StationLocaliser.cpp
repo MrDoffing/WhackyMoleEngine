@@ -6,12 +6,23 @@
 
 void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha)
 {
-	Graphics::getInstance()->drawColoredRectangle(position - float2(1.f) * scale, position + float2(1.f) * scale, float4(1.f, 0, 0, alpha), true);
+	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
+	position *= float2(clientSize.x, clientSize.y);
+	m_stationIcon.setPosition(position.x, position.y);
+	m_stationIcon.setScale(scale);
+	m_stationIcon.setOpacity(alpha);
+	m_stationIcon.render();
 }
 
 void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scale, float alpha)
 {
-	Graphics::getInstance()->drawColoredRectangle(position - float2(1.f) * scale, position + float2(1.f) * scale, float4(0, 1.f, 0, alpha), true);
+	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
+	position *= float2(clientSize.x, clientSize.y);
+	m_arrow.setPosition(position.x, position.y);
+	m_arrow.setRotation(-rotation * (180 / DirectX::XM_PI) - 45);
+	m_arrow.setScale(scale);
+	m_arrow.setOpacity(alpha);
+	m_arrow.render();
 }
 
 void StationLocaliser::update(double dt)
@@ -20,25 +31,27 @@ void StationLocaliser::update(double dt)
 	if (scene == nullptr)
 		return;
 
-	float maxTime = m_timeOpaque + m_timeFade;
 	float scannerCooldown = scene->m_mc.getScannerCooldown();
 	if (!m_active) // Inactive
 	{
-		if (scannerCooldown == -1) 
+		if (scannerCooldown == -1) // activate localiser when scanner is activated
 		{
 			// activate localisation
 			m_active = true;
-			m_timer = 0;
+			m_timer = 0; // reset timer
 		}
 	}
 	else // Active
 	{
-		m_timer = Clamp<float>(m_timer + dt, 0, maxTime);
-		if (m_timer < m_timeOpaque)
-			m_iconAlpha = 1.f;
-		else if (m_timer < m_timeOpaque + m_timeFade)
-			m_iconAlpha = Map(m_timer, m_timeOpaque, m_timeOpaque + m_timeFade, 1, 0);
-		else {
+		float timestamp1 = m_timeOpaque; // first animation threshold
+		float timestamp2 = m_timeOpaque + m_timeFade; // time when animation end
+		m_timer = Clamp<float>(m_timer + dt, 0, timestamp2);
+		if (m_timer < timestamp1)
+			m_iconAlpha = m_baseAlpha;
+		else if (m_timer < timestamp2)
+			m_iconAlpha = Map(m_timer, timestamp1, timestamp2, 1, 0) * m_baseAlpha;
+		else 
+		{
 			// disable localisation
 			m_active = false;
 			m_iconAlpha = 0.f;
@@ -53,7 +66,8 @@ void StationLocaliser::drawUI()
 		return;
 
 	const std::vector<std::shared_ptr<DepositStation>>* tempStations = scene->getGameObjects<DepositStation>();
-	if (tempStations != nullptr) {
+	if (tempStations != nullptr) 
+	{
 		float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
 		float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
 		Camera::ProjectionProperties camProperties = Graphics::getInstance()->getActiveCamera().projectionProperties();
@@ -62,12 +76,14 @@ void StationLocaliser::drawUI()
 		{
 			float3 wPos = stations[i]->getPosition();
 			float distance = (scene->m_player.getPosition() - wPos).Length();
-			float scaleFactor = min(1.f / distance, 1);
+			float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
+			scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 
 			float4 hPos = float4::Transform(float4(wPos.x, wPos.y, wPos.z, 1), perspectiveMat);
 			bool front = (hPos.z > 0);
 			hPos /= hPos.w;
-			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front) {
+			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front) 
+			{
 				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 				drawStationIcon(uv, scale, m_iconAlpha);
@@ -87,7 +103,8 @@ void StationLocaliser::drawUI()
 				uv.x /= camProperties.m_aspectRatio; // normalize to screen space
 				uv = float2(Map(uv.x, -1, 1, 0, 1), 1 - Map(uv.y, -1, 1, 0, 1)); // Map [-1, 1] -> [0, 1]
 
-				drawArrowIcon(uv, 0, 0.02f, m_iconAlpha);
+				float scale = Lerp(m_arrowIcon_scaleRange.x, m_arrowIcon_scaleRange.y, scaleFactor);
+				drawArrowIcon(uv, angle, scale, m_iconAlpha);
 			}
 		}
 	}

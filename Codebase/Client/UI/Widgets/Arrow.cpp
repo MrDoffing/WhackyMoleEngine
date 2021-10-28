@@ -33,7 +33,7 @@ Arrow::Arrow() noexcept
 
 void Arrow::setOpacity(float alpha)
 {
-	this->m_color.m_opacity = 0.5f;
+	this->m_color.m_opacity = alpha;
 }
 
 // Set the center position of the arrow in pixels

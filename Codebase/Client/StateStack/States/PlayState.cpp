@@ -117,8 +117,6 @@ void PlayState::drawUI()
 	m_minerals->render();
 	m_mineralsAmount->render();
 
-	m_arrow.render();
-
 	if (m_renderNearDeposit)
 	{
 		m_nearDeposit->render();

@@ -26,7 +26,7 @@ DepositIcon::DepositIcon() noexcept
 
 void DepositIcon::setOpacity(float alpha)
 {
-	this->m_color.m_opacity = 0.5f;
+	this->m_color.m_opacity = alpha;
 }
 
 void DepositIcon::setPosition(float x, float y)
