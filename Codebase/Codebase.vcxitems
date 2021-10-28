@@ -61,6 +61,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.h" />
@@ -196,6 +197,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.cpp" />
