@@ -119,7 +119,7 @@ struct CubeIntersection {
 	float distance = 0;
 };
 /* function for sorting with qsort */
-int compareCubeIntersections(const void* a, const void* b) 
+int compareCubeIntersections(const void* a, const void* b)
 {
 	float va = (*(CubeIntersection*)a).distance;
 	float vb = (*(CubeIntersection*)b).distance;
@@ -155,9 +155,9 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	{
 		float cubeDistance = 0;
 		DirectX::BoundingBox cubeBB = (*cubes[i])->getBoundingBox();
-		if (cubeBB.Contains(lrayPos) || (cubeBB.Intersects(lrayPos, lrayDir, cubeDistance) && cubeDistance < lrayDistance)) 
+		if (cubeBB.Contains(lrayPos) || (cubeBB.Intersects(lrayPos, lrayDir, cubeDistance) && cubeDistance < lrayDistance))
 		{
-			if (cubeDistance <= lrayDistance) 
+			if (cubeDistance <= lrayDistance)
 			{
 				CubeIntersection cubeTest;
 				cubeTest.cube = *cubes[i];
@@ -183,10 +183,10 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 		MarchingCube* cube = intersectedCubes[i].cube;
 		float lrayCubeDistance = lrayDistance;
 		float3 cubeIntersectionPoint, cubeIntersectionNormal;
-		if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests)) 
+		if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests))
 		{
 			// hit
-			if (tmin == -1 || lrayCubeDistance < tmin) 
+			if (tmin == -1 || lrayCubeDistance < tmin)
 			{
 				tmin = lrayCubeDistance;
 				lPoint = cubeIntersectionPoint;
@@ -200,7 +200,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	m_rayInfo.culledTriangles = triTests;
 
 	// calculate result
-	if (tmin != -1) 
+	if (tmin != -1)
 	{
 		// position
 		intersectionPosition = float3::Transform(lPoint, mWorld);
@@ -338,7 +338,7 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 					m_mcsActor[x][y][z]->userData = nullptr;
 					physics.removeActor(m_mcsActor[x][y][z]);
 					m_mcsActor[x][y][z] = nullptr;
-					
+
 				}
 			}
 		}
@@ -427,6 +427,8 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 	m_marchingCubeQueue.clear();
 	Profiler::stop();
 	Profiler::stop();
+	//if (size > 0)
+	//	std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
 // Old singlethread variants
@@ -638,8 +640,8 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 			cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
 		}
 	}
-	
-	cc.ajustPointsToTerrain(*this);		
+
+	cc.ajustPointsToTerrain(*this);
 	m_structurePoints = cc.getStructurePoints();	// get structure before carve deletes it
 	cc.carveData(*this);							// carve resets structure points here so the spawnpoints later won't get scaled the same
 
@@ -668,10 +670,10 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	{
 		CaveCarver::StructurePoint nearestPoint = playerSpawnStructurePoints.at(0);
 		float distance = 999999.0f;
-		for(size_t y = 0; y < playerSpawnStructurePoints.size(); y++)
+		for (size_t y = 0; y < playerSpawnStructurePoints.size(); y++)
 		{
 			float currentDistance = DirectX::SimpleMath::Vector3::Distance(m_playerSpawnPositions.at(i), playerSpawnStructurePoints.at(y).pos);
-			if (currentDistance < distance) 
+			if (currentDistance < distance)
 			{
 				distance = currentDistance;
 				nearestPoint = playerSpawnStructurePoints.at(y);
@@ -834,6 +836,27 @@ void MarchingCubeHandler::benchMark()
 	}
 
 	std::cout << str;
+}
+
+float MarchingCubeHandler::getTriangleMeshSize()
+{
+	float size = 0;
+	for (int iz = 0; iz < s_nrCubes; iz++)
+	{
+		for (int iy = 0; iy < s_nrCubes; iy++)
+		{
+			for (int ix = 0; ix < s_nrCubes; ix++)
+			{
+				size += m_mcs[ix][iy][iz].getVertexData().size();
+			}
+		}
+	}
+	return size * sizeof(float3) * 2;
+}
+
+float MarchingCubeHandler::getTerrainDataSize()
+{
+	return (float)m_totalSize * sizeof(TERRAINDATATYPE);
 }
 
 void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
