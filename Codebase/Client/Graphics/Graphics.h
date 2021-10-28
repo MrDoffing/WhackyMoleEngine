@@ -108,10 +108,10 @@ private: // --- PRIVATE VARIABLES ---
 	//Bloom effect resources, move to own class? Feels overkill
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
-	float m_bloomExtractParameter = 0.5f;
-	float m_bloomBlurSize = 4.f;
-	float m_bloomEffect = 2.5f;
-	float m_bloomSaturation = 5.f;
+	float m_bloomExtractParameter = 0.2f;
+	float m_bloomBlurSize = 2.0f;
+	float m_bloomEffect = 0.2f;
+	float m_bloomSaturation = 6.2f;
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
