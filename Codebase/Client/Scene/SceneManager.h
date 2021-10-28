@@ -1,6 +1,7 @@
 #pragma once
 #include "Scene.h"
 #include "IOHandler.h"
+#include "StationLocaliser.h"
 
 /*
  Acts as an interface for a scene.
@@ -11,6 +12,8 @@ class SceneManager
 {
 private:
 	Scene m_scene;
+
+	StationLocaliser m_stationLocaliser;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
@@ -38,9 +41,11 @@ public:
 
 	void update(double dt);
 	void draw();
+	void drawUI();
 
 	/* Loads scene from given name */
 	void load(std::string sceneName);
 
+	SceneManager();
 };
 

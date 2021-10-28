@@ -388,7 +388,17 @@ void SceneManager::draw()
 		m_scene.m_gameObjects[i]->draw();
 }
 
+void SceneManager::drawUI()
+{
+	m_stationLocaliser.drawUI();
+}
+
 void SceneManager::load(std::string sceneName)
 {
 
+}
+
+SceneManager::SceneManager()
+{
+	m_stationLocaliser.link(&m_scene);
 }
