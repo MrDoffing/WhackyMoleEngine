@@ -106,6 +106,13 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 
 	if (m_health <= 0)
 		this->markForDeletion();
+
+	if (m_health < 10)
+		AudioController::getInstance()->play("mineral_hit_3");
+	else if (m_health < 20)
+		AudioController::getInstance()->play("mineral_hit_2");
+	else
+		AudioController::getInstance()->play("mineral_hit_1");
 }
 
 int Mineral::getHealth()

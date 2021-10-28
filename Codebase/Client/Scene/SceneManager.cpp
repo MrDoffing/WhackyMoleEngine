@@ -246,7 +246,10 @@ void SceneManager::updateNetworkTerrainDamage()
 	while (explosion->size() > 0)
 	{
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
+		{
 			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
+			AudioController::getInstance()->play("rock_hit");
+		}
 		explosion->pop_back();
 
 		k++;

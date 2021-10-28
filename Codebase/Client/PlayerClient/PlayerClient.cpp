@@ -567,13 +567,6 @@ bool PlayerClient::raycastForMineral()
 			mineralHit = true;
 			addMinerals(1);
 			minerals->at(m)->takeDamage(10);
-
-			if (minerals->at(m)->getHealth() < 10)
-				AudioController::getInstance()->play("mineral_hit_3");
-			else if (minerals->at(m)->getHealth() < 20)
-				AudioController::getInstance()->play("mineral_hit_2");
-			else
-				AudioController::getInstance()->play("mineral_hit_1");
 		}
 	}
 
