@@ -57,7 +57,6 @@ void Pickaxe::update(double dt)
 		rotation = camera.getRotation();
 	}
 	
-	//if (m_animationParameters.play == false)
 	if (m_swingAnimation.playing == false)
 	{
 		this->setRotation(float3(-5.5f, 0.f, 0.f) + rotation);
@@ -67,7 +66,6 @@ void Pickaxe::update(double dt)
 
 		if(m_swingAnimation.t >= 1)
 		{
-			//m_swingAnimation.rewind = true;
 			m_nodeIndex++;
 			if (m_nodeIndex >= m_swingAnimation.nodes.size())
 			{
@@ -84,29 +82,10 @@ void Pickaxe::update(double dt)
 
 			m_swingAnimation.t = 0.0;
 		}
-		/*else if (m_swingAnimation.t < 0)
-		{
-			m_swingAnimation.playing = false;
-			m_swingAnimation.rewind = false;
-			m_swingAnimation.t = 0;
-		}*/
-		
-		if (m_swingAnimation.rewind == false)
-		{
-			m_swingAnimation.t += (float)dt * m_currentNode.speed;
-		}
-		/*else
-		{
-			m_swingAnimation.t -= (float)dt * 5.f;
-		}*/
-		
-		//Scene* scene = SceneItem::getScene();
-		
 
-		float3 currentRot = (m_currentNode.rotation * (1 - m_swingAnimation.t)) + (m_nextNode.rotation * m_swingAnimation.t) + rotation;
-		//float3 currentPos = (m_currentNode.position * (1 - m_swingAnimation.time)) + (m_nextNode.position * m_swingAnimation.time)*getForward() + position;
+		m_swingAnimation.t += (float)dt * m_currentNode.speed;
+		float3 currentRot = Lerp<float3>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t) + rotation;
 		this->setRotation(currentRot);
-		//this->setPosition(currentPos);
 	}
 }
 
@@ -119,7 +98,6 @@ void Pickaxe::setTransform(float3 pos, float3 rot, float3 scale)
 
 void Pickaxe::startAnimation(bool start)
 {
-	//m_animationParameters.play = start;
 	m_swingAnimation.playing = start;
 }
 

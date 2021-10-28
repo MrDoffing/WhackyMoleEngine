@@ -8,16 +8,6 @@ struct meleeWeaponSettings
 	float range = 0.6f;
 };
 
-//struct hitAnimation
-//{
-//	bool play = false;
-//	bool rewind = false;
-//	float t = 0;
-//	float3 startRot = float3(-5.5f, 0.f, 0.f);
-//	float3 endRot = float3(-4.5f, 0.f, 0.f);
-//};
-
-// --------------- Test Animation ---------------
 struct AnimationNode
 {
 	//float3 position;
@@ -28,25 +18,17 @@ struct AnimationNode
 struct Animation
 {
 	bool playing = false;
-	bool rewind = false;
 	float t = 0.0f;
 	std::vector<AnimationNode> nodes;
 };
-// ----------------------------------------------
 
 class Pickaxe : public GameObject
 {
 private:
 	meleeWeaponSettings m_pickaxeSettings;
-	//hitAnimation m_animationParameters;
-	
-
-	// --------------- Test Animation ---------------
 	Animation m_swingAnimation;
 	AnimationNode m_currentNode, m_nextNode;
 	unsigned int m_nodeIndex;
-	// ----------------------------------------------
-
 
 	bool m_enemy = false;
 
