@@ -15,10 +15,10 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 
 	//Create option object
 	m_dropDownOptions.push_back(std::make_unique<Button>(GridPosition(
-			m_selectedDropDownOption->getPosition().m_left,
-			m_selectedDropDownOption->getPosition().m_right,
-			m_selectedDropDownOption->getPosition().m_bottom,
-			m_selectedDropDownOption->getPosition().m_bottom + this->m_optionWidth),
+		m_selectedDropDownOption->getPosition().m_left,
+		m_selectedDropDownOption->getPosition().m_right,
+		m_selectedDropDownOption->getPosition().m_bottom,
+		m_selectedDropDownOption->getPosition().m_bottom + this->m_optionWidth),
 		dropDownFormat,
 		SelectedDropDown,
 		m_textPadding,
@@ -35,7 +35,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 
 	// Change text color for the recently added button/option.
 	this->m_dropDownOptions.back()->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
-	this->m_dropDownOptions.back()->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_dropDownOptions.back()->changeButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
 	this->m_dropDownOptions.back()->displayTextDropShadow(false);
 	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
 
@@ -52,7 +52,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 		);
 	this->m_renderDropDown = false;
 
-	this->m_separatorColor.m_color = 0x0eaf9b;
+	this->m_separatorColor.m_color = 0xfbb954;
 	this->m_separatorColor.m_opacity = 1.0;
 }
 
@@ -89,7 +89,7 @@ bool DropDownSelection::checkMouseClick()
 				return true;
 			}
 		}
-		if (!clickedAny && IO::get()->mouseReleased(IO::MouseButton::LEFT)) 
+		if (!clickedAny && IO::get()->mouseReleased(IO::MouseButton::LEFT))
 		{
 			m_renderDropDown = false;
 		}
@@ -135,7 +135,7 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 
 	// Change text color for the recently added button/option.
 	this->m_dropDownOptions.back()->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
-	this->m_selectedDropDownOption->changeButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
+	this->m_dropDownOptions.back()->changeButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
 	this->m_dropDownOptions.back()->displayTextDropShadow(false);
 	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
 	this->m_dropDownOptions.back()->changeScalable(false);
