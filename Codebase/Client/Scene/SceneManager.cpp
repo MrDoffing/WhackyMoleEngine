@@ -14,8 +14,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 
+#if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G))
 			m_cameraMode = !m_cameraMode;
+#endif
 
 		if (m_cameraMode == 1)
 		{
@@ -399,7 +401,10 @@ void SceneManager::update(double dt)
 		m_scene.m_gameObjects[i]->update(dt);
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 	Profiler::stop();
+
+#if DEV_MODE
 	m_scene.imgui_properties();
+#endif
 }
 
 void SceneManager::draw()

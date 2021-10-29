@@ -227,7 +227,9 @@ void Physics::update(double dt)
 
 void Physics::updatePvdInterface()
 {
+#if DEV_MODE
 	m_pvdConnector.updateImGui();
+#endif
 }
 
 void Physics::addActor(physx::PxActor* actor)

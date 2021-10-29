@@ -20,7 +20,7 @@ ErrorLogger::~ErrorLogger()
 
 void ErrorLogger::initilize()
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE) 
 	{
 		AllocConsole();
 		freopen_s(m_this.m_filePtr.get(), "CONOUT$", "w", stdout);
@@ -30,7 +30,7 @@ void ErrorLogger::initilize()
 
 void ErrorLogger::closeConsole() 
 { 
-	if (m_filePtr.get() != nullptr && ERRORLOGGING_ENABLED)
+	if (m_filePtr.get() != nullptr && DEV_MODE)
 		fclose(*m_filePtr);
 }
 
@@ -57,7 +57,7 @@ void ErrorLogger::messageBox(HRESULT res, std::wstring message)
 
 void ErrorLogger::logWarning(std::string message, HRESULT res) 
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE)
 	{
 		_com_error error(res);
 		std::wstring resMessage = error.ErrorMessage();
@@ -72,7 +72,7 @@ void ErrorLogger::logWarning(std::string message, HRESULT res)
 
 void ErrorLogger::logWarning(std::string message) 
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE)
 	{
 		HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(console, 6); // 6 = Yellow
@@ -83,7 +83,7 @@ void ErrorLogger::logWarning(std::string message)
 
 void ErrorLogger::logError(std::string message, HRESULT res) 
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE)
 	{
 		_com_error error(res);
 		std::wstring resMessage = error.ErrorMessage();
@@ -98,7 +98,7 @@ void ErrorLogger::logError(std::string message, HRESULT res)
 
 void ErrorLogger::logError(std::string message) 
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE)
 	{
 		HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(console, 4); // 4 = Red
@@ -109,19 +109,19 @@ void ErrorLogger::logError(std::string message)
 
 void ErrorLogger::log(std::string message) 
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE)
 		std::cout << message + "\n";
 }
 
 void ErrorLogger::logFloat2(std::string description, float2 f2) 
 {
-	if (ERRORLOGGING_ENABLED)
+	if (DEV_MODE)
 		std::cout << description + " : " + std::to_string(f2.x) + ", " + std::to_string(f2.y) + "\n";
 }
 
 void ErrorLogger::logFloat3(std::string description, float3 f3) 
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE)
 	{
 		std::cout << description + " : " + std::to_string(f3.x) + ", " + std::to_string(f3.y) +
 						 ", " + std::to_string(f3.z) + "\n";
@@ -130,7 +130,7 @@ void ErrorLogger::logFloat3(std::string description, float3 f3)
 
 void ErrorLogger::logFloat4(std::string description, float4 f4) 
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE)
 	{
 		std::cout << description + " : " + std::to_string(f4.x) + ", " + std::to_string(f4.y) +
 						 ", " + std::to_string(f4.z) + ", " + std::to_string(f4.w) + "\n";
@@ -139,6 +139,6 @@ void ErrorLogger::logFloat4(std::string description, float4 f4)
 
 void ErrorLogger::logInt2(std::string description, DirectX::XMINT2 i2) 
 {
-	if (ERRORLOGGING_ENABLED) 
+	if (DEV_MODE)
 		std::cout << description + " : " + std::to_string(i2.x) + ", " + std::to_string(i2.y) + "\n";
 }
