@@ -69,6 +69,7 @@ enum PipelineStateIdentifier
 	State_LineBatch,
 	State_PasteSRV,
 	State_SSAO,
+	State_CopyDepth,
 	State_Particles,
 	NrOfStates
 };

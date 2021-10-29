@@ -78,6 +78,7 @@ void Camera::updateBuffers()
 	m_cbuffer_matrices.matView = view.Transpose();
 	m_cbuffer_matrices.matProjection = projection.Transpose();
 	m_cbuffer_matrices.matViewProjection = (view * projection).Transpose();
+	m_cbuffer_matrices.matInverseProjection = projection.Invert().Transpose();
 	m_cbuffer_matrices.updateBuffer();
 
 	// properties buffer

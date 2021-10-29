@@ -44,6 +44,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 
 Dynamite::~Dynamite()
 {
+	if (m_explosionParticles.get() != nullptr)
+		m_explosionParticles->markForDeletion();
 }
 
 void Dynamite::InitPhysics()
@@ -112,7 +114,7 @@ void Dynamite::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistanceToPlayer;
-		scene->m_player.takeDamage(damage * 300.0f);
+		scene->m_player.takeDamage(damage * 100.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 
@@ -147,6 +149,8 @@ void Dynamite::explode()
 			dynamite->addForce(explosionDir * m_blastForce);
 		}
 	}
+
+	AudioController::getInstance()->stop(m_fuseSoundID);
 	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
 	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
 	setExplosionParticles();
@@ -200,15 +204,6 @@ void Dynamite::update(double dt)
 		float lerpFactor = 1.f - (float)m_detonationCountDown / (float)m_detonationTime;
 		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
 		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
-	}
-
-	//Remove particle system when it is done
-	if (m_explosionParticles != nullptr)
-	{
-		if (m_explosionParticles->getActiveParticles() == 0) 
-		{
-			SceneItem::getScene()->removeGameObject(m_explosionParticles);
-		}
 	}
 }
 

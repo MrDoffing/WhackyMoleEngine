@@ -83,6 +83,8 @@ public:
 
 	void init();
 
+	void imgui_properties();
+
 	Scene();
 	~Scene();
 };
