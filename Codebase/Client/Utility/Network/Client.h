@@ -21,6 +21,14 @@ public:
 		Server,
 		Lobby
 	};
+
+	//Struct for passing to the scoreUIState
+	struct PlayerScores
+	{
+		std::wstring playerName  = L"";
+		int bankedScore = 0;
+		int inventoryScore = 0; //Tie breaker
+	};
 private:
 	static Client m_this;
 
@@ -101,6 +109,9 @@ private:
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
 
+	//Reset score board
+	void resetScoreBoard();
+
 	//Handle a set status, so we dont have to write the same code on 50 different places
 	void handleStatus(sf::Socket::Status);
 
@@ -138,6 +149,8 @@ private:
 	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
 
 	std::shared_ptr<std::deque<DropEvent>> m_dropEvents;
+
+	PlayerScores m_scoreBoard[8]; //Static mohahaha no one can stop me now!
 
 	//Set readySet to all open slots
 	void clearReadySet();
@@ -227,6 +240,7 @@ public:
 	bool getMatchStarted() const;
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
+	Client::PlayerScores* getScoreBoard();
 
 	bool getPostMatch() const;
 	void setPostMatch(bool);

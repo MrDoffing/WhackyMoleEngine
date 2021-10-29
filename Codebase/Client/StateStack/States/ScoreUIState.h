@@ -1,6 +1,7 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "Client.h"
 
 class ScoreUIState : public StateItem
 {
@@ -9,12 +10,15 @@ private:
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_title;
 
-	struct PlayerScores
+	std::shared_ptr<Text> m_playerInfo[8];
+
+	struct ScoreBoard
 	{
-		Text playerName;
-		Text playerScore;
+		std::shared_ptr<Text> playerName;
+		std::shared_ptr<Text> bankScore;
+		std::shared_ptr<Text> inventoryScore;
 	};
-	std::vector<PlayerScores> m_playerBoard;
+	std::vector<ScoreBoard> m_playerBoard;
 
 public:
 	ScoreUIState();
