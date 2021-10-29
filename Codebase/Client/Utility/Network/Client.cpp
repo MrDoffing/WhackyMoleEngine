@@ -125,7 +125,7 @@ void Client::handlePackages()
 			{
 				//Start countdown
 				m_countDownStarted = true;
-				//resetScoreBoard();
+				resetScoreBoard();
 			}
 		}
 
@@ -206,6 +206,7 @@ void Client::handlePackages()
 			{
 				m_scoreBoard[i] = ss.scoreBoard.at(i);
 			}
+			
 		}
 
 		m_matchStarted = ss.loaded;

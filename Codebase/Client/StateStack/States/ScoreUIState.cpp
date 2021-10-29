@@ -42,9 +42,9 @@ void ScoreUIState::update(double dt)
 
 	for (size_t i = 0; i < 8; i++)
 	{
-		m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores->playerName));
-		m_playerBoard.at(i).bankScore->changeText(std::to_wstring(playerScores->bankedScore));
-		m_playerBoard.at(i).inventoryScore->changeText(std::to_wstring(playerScores->inventoryScore));
+		m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
+		m_playerBoard.at(i).bankScore->changeText(std::to_wstring(playerScores[i].bankedScore));
+		m_playerBoard.at(i).inventoryScore->changeText(std::to_wstring(playerScores[i].inventoryScore));
 	}
 
 	if (m_backButton->checkMouseClick())
