@@ -42,7 +42,7 @@ bool Game::gameOver()
 {
 	bool result = false;
 
-	if (m_timeLimit <= 0)
+	if (m_timeLimit <= 0.0)
 	{
 		result = true;
 	}

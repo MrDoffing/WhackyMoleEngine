@@ -103,7 +103,9 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	if (m_soundNames.size() > 0) {
 		int nrOfSounds = m_soundNames.size();
 		int soundIdx = Clamp<int>((1 - previousHealthFactor) * nrOfSounds, 0, nrOfSounds - 1);
-		AudioController::getInstance()->play(m_soundNames[soundIdx]);
+		m_mineralSound = AudioController::getInstance()->play(m_soundNames[soundIdx]);
+		float distance = DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), getPosition());
+		AudioController::getInstance()->scaleVolumeByDistance(m_mineralSound, distance, 1.0f, 20.f);
 	}
 
 	m_health -= damage;

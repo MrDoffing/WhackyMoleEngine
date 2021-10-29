@@ -34,3 +34,8 @@ struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
 	bool dead = false;
 	float timer = 0;
 };
+
+struct GameTimeEvent : TypedEvent<GameTimeEvent>
+{
+	float timeLeft;
+};

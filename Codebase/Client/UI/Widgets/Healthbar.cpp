@@ -41,14 +41,14 @@ Healthbar::Healthbar(GridPosition position, float currentHealth, float maxHealth
 		2.5f * this->m_currentScale
 	);
 
-	this->m_healthColor.m_color = 0xb33831;
+	this->m_healthColor.m_color = 0xae2334;
 	this->m_healthColor.m_opacity = 1.0f;
 
-	this->m_barColor.m_color = 0xc7dcd0;
+	this->m_barColor.m_color = 0xffffff;
 	this->m_barColor.m_opacity = 1.0f;
 
-	this->m_emptyBarColor.m_color = 0x9babb2;
-	this->m_emptyBarColor.m_opacity = 1.0f;
+	this->m_emptyBarColor.m_color = 0x3e3546;
+	this->m_emptyBarColor.m_opacity = 0.5f;
 }
 
 void Healthbar::setCurrentHealth(float currentHealth, float maxHealth)

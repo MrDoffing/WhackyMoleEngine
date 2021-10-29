@@ -24,6 +24,8 @@ public:
 private:
 	static Client m_this;
 
+	sf::IpAddress m_serverIP = "79.138.39.73";
+
 	bool m_networkActive = false;
 
 	//Private stuff
@@ -54,6 +56,7 @@ private:
 
 	bool m_gameOver = false;
 	bool m_inMatch = false;
+	bool m_postMatch = false;
 	bool m_matchStarted = false;
 	bool m_countDownStarted = false;
 	bool m_bruteForceNetwork = false;
@@ -131,7 +134,6 @@ private:
 	
 	std::vector<MineralDamageEvent> m_mineralDamage;
 	std::vector<MineralDamageEvent> m_receivedMineralDamage;
-	
 
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
 	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
@@ -145,7 +147,7 @@ private:
 	float m_playerHealth = 100.0f;
 	int m_playerScoreInventory = 0;
 	int m_playerScoreBank = 0;
-	float m_gameTimeRemaining = 0;
+	//float m_gameTimeRemaining = 0;
 	bool m_depositToBank = false;
 	int m_dropCounter = 0;
 
@@ -155,8 +157,9 @@ public:
 
 	void update();
 	void run();
-
 	void tick();
+
+	void setServerIP(std::string ip);
 
 	//Helper function for sending a command string to the server
 	void sendCommand(std::string s);
@@ -226,6 +229,9 @@ public:
 	bool getMatchStarted() const;
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
+
+	bool getPostMatch() const;
+	void setPostMatch(bool);
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);

@@ -636,17 +636,20 @@ void MarchingCubeHandler::generateData_fill()
 
 	// comment out in final release. Draws a boundry around the cube
 
+	/*
 	for (float iz = 0; iz < m_sizeZ; iz++)
 	{
 		for (float iy = 0; iy < m_sizeY; iy++)
 		{
 			for (float ix = 0; ix < m_sizeX; ix++)
 			{
-				if (((ix * iy /** iz*/ < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
-			}
+				//if (((ix * iy < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
+				//setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
+				}
 		}
 	}
+	*/
+	
 }
 
 void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int seed)
@@ -796,6 +799,44 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 			{
 				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
 				if (length < radius)
+				{
+					float falloff = (radius - length * 0.4f) / radius;
+					float v = getTerrainPixel(ix, iy, iz);
+
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)min(255, v + strength * falloff));
+				}
+				if (length < radius + 2)
+				{
+					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
+					// This find will run unnecessarely often. Should look into alternative methods
+					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
+					if (std::find(m_marchingCubeQueue.begin(), m_marchingCubeQueue.end(), id) == m_marchingCubeQueue.end())
+						m_marchingCubeQueue.push_back(id);
+				}
+			}
+		}
+	}
+	Profiler::stop();
+}
+
+void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height, TERRAINDATATYPE strength)
+{
+	Profiler::start("damageCylinder");
+	pos = translateWorldToDataSpace(pos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	radius = radius / voxelLength;
+	height = height / voxelLength;
+	//raise destruction
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y-1)); iy < (int)min(ceilf(pos.y + height+1), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, pos.y, (float)iz)).Length();
+				if (length < radius && (pos.y <= iy && iy < pos.y+height+1))
 				{
 					float falloff = (radius - length * 0.4f) / radius;
 					float v = getTerrainPixel(ix, iy, iz);

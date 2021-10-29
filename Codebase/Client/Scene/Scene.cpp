@@ -112,7 +112,7 @@ void Scene::init()
 
 void Scene::imgui_properties()
 {
-	if (ImGui::Begin("Scene", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
+	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
 	{
 		ImGui::Text("GameObjects: %i", m_gameObjects.size());
 		if (ImGui::TreeNode("ClassID References")) 
@@ -150,12 +150,6 @@ Scene::Scene()
 	Physics* physics = Physics::get();
 	m_sceneId = Physics::get()->createScene();
 	Physics::get()->setActiveScene(m_sceneId);
-
-	m_ground = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
-	m_ground->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
-	m_ground->setName("Ground");
-	m_ground->userData = nullptr;
-	physics->addActor(m_ground);
 
 	//Load meshes
 	MeshRepository::getInstance()->get("Bomb.fbx");

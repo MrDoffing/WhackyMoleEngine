@@ -39,6 +39,9 @@ public:
 		PAUSE
 	};
 
+	static DirectX::Keyboard::Keys getKeyboardBinding(ControlFunction function);
+	static IO::MouseButton getMouseBinding(ControlFunction function);
+
 	// Returns true once when button is pressed
 	static bool controlPressed(ControlFunction function);
 	// Returns true once when button is released
