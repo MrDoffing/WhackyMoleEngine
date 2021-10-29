@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "PointLight.h"
 #include "DrawableMesh.h"
+#include "AudioController.h"
 
 #define NR_OF_MINERALS_PER_PLAYER 80
 
@@ -25,6 +26,9 @@ private:
 
 	//Network sync
 	int m_networkId = 0;
+
+	//Audio stuff
+	SoundID m_mineralSound;
 
 public:
 	 Mineral();
