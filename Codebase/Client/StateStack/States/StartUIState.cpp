@@ -41,19 +41,16 @@ void StartUIState::update(double dt)
 	if (m_settingsButton->checkMouseClick())
 	{
 		push<SettingsUIState>();
-		//pop_one(false);
 	}
 
 	if (m_controlsButton->checkMouseClick())
 	{
-		push<SettingsUIState>();
-		//pop_one(false);
+		push<ControlsUIState>();
 	}
 
 	if (m_testingStateButton->checkMouseClick())
 	{
 		push<TestingState>();
-		//pop_one(false);
 	}
 
 	if (m_exitButton->checkMouseClick())

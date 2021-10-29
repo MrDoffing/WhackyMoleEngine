@@ -14,6 +14,7 @@ private:
 	std::unique_ptr<Text> m_howToPlay;
 
 	std::unique_ptr<Text> m_controlsTitle;
+	std::unique_ptr<Text> m_controls;
 
 	std::unique_ptr<Button> m_backButton;
 public:
