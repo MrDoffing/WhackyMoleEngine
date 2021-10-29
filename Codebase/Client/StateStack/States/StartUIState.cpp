@@ -9,8 +9,6 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
 	m_serverList.push_back(ServerItem(L"Filip", "188.148.27.120"));
 	m_serverList.push_back(ServerItem(L"Simon", "85.24.169.68"));
-	m_serverList.push_back(ServerItem(L"Simon lokal 1", "192.168.2.214"));
-	m_serverList.push_back(ServerItem(L"Simon lokal 2", "192.168.2.253"));
 
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
