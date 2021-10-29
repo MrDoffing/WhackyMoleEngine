@@ -21,20 +21,20 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 	int inventoryGrid = 15;
 
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(GRID_X::X5, GRID_Y::Y2, 150.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"SCORE BOARD");
+	m_title = std::make_shared<Text>(GridPosition(GRID_X::X5, GRID_Y::Y2, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"SCORE BOARD");
 
-	m_nameText = std::make_shared<Text>(GridPosition((GRID_X)nameGrid, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"NAME");
-	m_bankText = std::make_shared<Text>(GridPosition((GRID_X)scoreGrid, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"SCORE");
-	m_inventoryText = std::make_shared<Text>(GridPosition((GRID_X)inventoryGrid, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"INVENTORY");
+	m_nameText = std::make_shared<Text>(GridPosition((GRID_X)nameGrid, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"NAME");
+	m_bankText = std::make_shared<Text>(GridPosition((GRID_X)scoreGrid, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"SCORE");
+	m_inventoryText = std::make_shared<Text>(GridPosition((GRID_X)inventoryGrid, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"INVENTORY");
 
 	m_playerBoard.reserve(8);
 	for (size_t i = 0; i < 8; i++)
 	{
 		int offset = 6 + (2 * (int)i);
 		m_playerBoard.push_back(ScoreBoard());
-		m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition((GRID_X)nameGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"");
-		m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition((GRID_X)scoreGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"");
-		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)inventoryGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"");
+		m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition((GRID_X)nameGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+		m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition((GRID_X)scoreGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)inventoryGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
 	}
 }
 
