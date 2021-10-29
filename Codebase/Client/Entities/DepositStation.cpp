@@ -32,8 +32,8 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
 
     m_storedMinerals = 0;
     m_stationRadius = 1.0f;
-	this->setPosition(position);
 	
+	this->setPosition(position);
 	attachBox(float3(0.0f, 0.14f, 0.0f), float3(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
 }
 

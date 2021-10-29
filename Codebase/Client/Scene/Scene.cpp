@@ -112,7 +112,7 @@ void Scene::init()
 
 void Scene::imgui_properties()
 {
-	if (ImGui::Begin("Scene", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
+	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
 	{
 		ImGui::Text("GameObjects: %i", m_gameObjects.size());
 		if (ImGui::TreeNode("ClassID References")) 
@@ -157,9 +157,10 @@ Scene::Scene()
 	m_ground->userData = nullptr;
 	physics->addActor(m_ground);
 
-	//Load bomb mesh
+	//Load meshes
 	MeshRepository::getInstance()->get("Bomb.fbx");
 	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
+	MeshRepository::getInstance()->get("Particle1.fbx");
 	
 	int size = 130;
 	float scale = 20.f;

@@ -6,6 +6,10 @@
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
+	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
+	m_serverList.push_back(ServerItem(L"Filip", "188.148.27.120"));
+	m_serverList.push_back(ServerItem(L"Simon", "85.24.169.68"));
+
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 120.0f);
@@ -13,11 +17,21 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Mineral Madness");
 
 	// Create buttons
-	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
+	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
 	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"CONTROLS", 10.0f);
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"TESTING STATE", 10.0f);
 	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
+
+	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
+	dropDownTitleFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
+	dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+
+	m_serverListDropDown = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), dropDownTitleFormat, dropDownBodyFormat, L"Server:", m_serverList.at(0).m_name, 150.0f);
+	for (int i = 1; i < m_serverList.size(); i++)
+		m_serverListDropDown->addDropDownOption(m_serverList.at(i).m_name, dropDownBodyFormat);
 }
 
 void StartUIState::init()
@@ -30,12 +44,15 @@ void StartUIState::update(double dt)
 
 	if (m_playButton->checkMouseClick())
 	{
+		// For lobby
+		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
+		push<ConnectingUIState>();
+	}
+
+	if (m_sandboxButton->checkMouseClick())
+	{
 		// For single player
 		push<PlayState>();
-
-		// For lobby
-		//Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
-		//push<ConnectingUIState>();
 	}
 
 	if (m_settingsButton->checkMouseClick())
@@ -57,6 +74,15 @@ void StartUIState::update(double dt)
 	{
 		pop_one(false);
 	}
+	
+	if (m_serverListDropDown->checkMouseClick())
+	{
+		for (int i = 0; i < m_serverList.size(); i++)
+		{
+			if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
+				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+		}
+	}
 }
 
 void StartUIState::draw()
@@ -72,10 +98,12 @@ void StartUIState::drawUI()
 
 	m_title->render();
 	m_playButton->render();
+	m_sandboxButton->render();
 	m_settingsButton->render();
 	m_controlsButton->render();
 	m_testingStateButton->render();
 	m_exitButton->render();
+	m_serverListDropDown->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }

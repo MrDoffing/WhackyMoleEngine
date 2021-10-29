@@ -10,6 +10,7 @@ PlayerClient::PlayerClient()
 {
 	m_onGround = false;
 	m_dead = false;
+	m_haveAttacked = false;
 	m_maxHealth = 100.0f;
 	m_respawnCooldown = 5.0f;
 	m_minerals = 0;
@@ -202,7 +203,6 @@ void PlayerClient::update(double dt)
 	m_pickaxe.update(dt);
 	//scanForMinerals();
 	onPickaxeSwing();
-	
 
 	if (Client::getInstance()->getMyHealth() > 0)
 	{
@@ -491,22 +491,31 @@ void PlayerClient::startPickaxeAnimation(bool start)
 
 void PlayerClient::onPickaxeSwing()
 {
-	Client* networkClient = Client::getInstance();
 	//Swing pixaxe
-	if (Controls::controlPressed(Controls::DIG))
+	if (Controls::controlPressed(Controls::DIG) && !m_pickaxe.isAnimationPlaying())
 	{
-		Scene* scene = SceneItem::getScene();
 		startPickaxeAnimation(true);
 		Client::getInstance()->setDig(true);
+	}
 
-		//Do a raycast to identiy if minerals was hit
-		if (!raycastForMineral())
+	if (m_pickaxe.isAttacking())
+	{
+		if (!m_haveAttacked)
 		{
-			pickaxeDestroyTerrain();
-		}
+			//Do a raycast to identiy if minerals was hit
+			if (!raycastForMineral())
+			{
+				pickaxeDestroyTerrain();
+			}
 
-		//Do a sweep for enemy hit detection
-		sweepForEnemyPlayers();
+			//Do a sweep for enemy hit detection
+			sweepForEnemyPlayers();
+			m_haveAttacked = true;
+		}
+	}
+	else
+	{
+		m_haveAttacked = false;
 	}
 }
 
