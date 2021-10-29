@@ -7,7 +7,7 @@
 void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha)
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
-	position *= float2(clientSize.x, clientSize.y);
+	position *= float2((float)clientSize.x, (float)clientSize.y);
 	m_stationIcon.setPosition(position.x, position.y);
 	m_stationIcon.setScale(scale);
 	m_stationIcon.setOpacity(alpha);
@@ -17,7 +17,7 @@ void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha
 void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scale, float alpha)
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
-	position *= float2(clientSize.x, clientSize.y);
+	position *= float2((float)clientSize.x, (float)clientSize.y);
 	m_arrow.setPosition(position.x, position.y);
 	m_arrow.setRotation(-rotation * (180 / DirectX::XM_PI) - 45);
 	m_arrow.setScale(scale);
@@ -43,13 +43,16 @@ void StationLocaliser::update(double dt)
 	}
 	else // Active
 	{
-		float timestamp1 = m_timeOpaque; // first animation threshold
-		float timestamp2 = m_timeOpaque + m_timeFade; // time when animation end
-		m_timer = Clamp<float>(m_timer + dt, 0, timestamp2);
+		float timestamp1 = m_timeStartFade; // first animation threshold
+		float timestamp2 = timestamp1 + m_timeVisible; // second animation threshold
+		float timestamp3 = timestamp2 + m_timeEndFade; // time when animation end
+		m_timer = Clamp<float>(m_timer + (float)dt, 0, timestamp3);
 		if (m_timer < timestamp1)
-			m_iconAlpha = m_baseAlpha;
-		else if (m_timer < timestamp2)
-			m_iconAlpha = Map(m_timer, timestamp1, timestamp2, 1, 0) * m_baseAlpha;
+			m_iconAlpha = Map(m_timer, 0, timestamp1, 0, 1) * m_baseAlpha; // fade in
+		else if(m_timer < timestamp2)
+			m_iconAlpha = m_baseAlpha; // full opaque
+		else if (m_timer < timestamp3)
+			m_iconAlpha = Map(m_timer, timestamp2, timestamp3, 1, 0) * m_baseAlpha; // fade out
 		else 
 		{
 			// disable localisation
