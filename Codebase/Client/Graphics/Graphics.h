@@ -299,6 +299,9 @@ public: // --- PUBLIC FUNCTIONS ---
 	void setBloomEnabled(bool state);
 	bool getBloomEnabled() const;
 
+	void setSSAOquality(std::wstring setting);
+	std::wstring getSSAOquality() const;
+
 	~Graphics();
 };
 

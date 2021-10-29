@@ -53,10 +53,11 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_bloomBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y11, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Bloom", 150.0f);
 	m_bloomBox->changeCheckedStatus(Graphics::getInstance()->getBloomEnabled());
 
-	//Create list of SSAO options
+	//Create list of SSAO options and set current option
 	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X10, GRID_Y::Y13, 100.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"HIGH", 150.0f);
 	m_ssaoList->addDropDownOption(L"LOW", dropDownBodyFormat);
 	m_ssaoList->addDropDownOption(L"OFF", dropDownBodyFormat);
+	m_ssaoList->setSelectedOption(Graphics::getInstance()->getSSAOquality());
 
 	//Create list of display modes
 	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X10, GRID_Y::Y15, 150.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Borderless", 150.0f);
@@ -136,7 +137,7 @@ void SettingsUIState::update(double dt)
 
 	if (m_ssaoList->checkMouseClick())
 	{
-
+		Graphics::getInstance()->setSSAOquality(m_ssaoList->getSelectedTextOption());
 	}
 
 	if (m_screenModeList->checkMouseClick())
