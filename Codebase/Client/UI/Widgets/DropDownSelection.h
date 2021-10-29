@@ -9,6 +9,7 @@ private:
 	std::unique_ptr<Button> m_selectedDropDownOption;
 	std::vector<std::unique_ptr<Button>> m_dropDownOptions;
 	std::unique_ptr<Text> m_text;
+	std::wstring m_selectedTextOption;
 	float m_textDistance;
 	float m_currentTextDistance;
 	float m_optionWidth;
@@ -34,6 +35,8 @@ public:
 
 	void setSelectedOption(std::wstring text);
 	void addDropDownOption(std::wstring text, std::shared_ptr<TextFormat> format);
+
+	std::wstring getSelectedTextOption();
 
 	void scale() override;
 	void update() override;
