@@ -10,7 +10,7 @@ void DepositStation::initSpotLights()
 {
 	for (size_t i = 0; i < 2; i++)
 	{
-		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.11f, 0.555f, 0.f), getMatrix());
+		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
 		float3 dir = float3::TransformNormal(float3(powf(-1, (float)i), 1.f, 0.f), getRotationMatrix());
 
 		m_spotLight[i] = Spotlight(pos, dir, 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
