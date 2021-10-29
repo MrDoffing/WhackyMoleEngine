@@ -248,6 +248,7 @@ void Lobby::sendSnapShot()
 			m_inLobby = true;
 			m_inGame = false;
 			m_game->resetGame();
+			//Update lobby seed here probably!
 		}
 		if (m_inLobby)
 		{

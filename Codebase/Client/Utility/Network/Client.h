@@ -54,6 +54,7 @@ private:
 
 	bool m_gameOver = false;
 	bool m_inMatch = false;
+	bool m_postMatch = false;
 	bool m_matchStarted = false;
 	bool m_countDownStarted = false;
 	bool m_bruteForceNetwork = false;
@@ -226,6 +227,9 @@ public:
 	bool getMatchStarted() const;
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
+
+	bool getPostMatch() const;
+	void setPostMatch(bool);
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
