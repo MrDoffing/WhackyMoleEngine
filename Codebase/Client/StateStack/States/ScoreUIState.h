@@ -10,8 +10,6 @@ private:
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_title;
 
-	std::shared_ptr<Text> m_playerInfo[8];
-
 	struct ScoreBoard
 	{
 		std::shared_ptr<Text> playerName;

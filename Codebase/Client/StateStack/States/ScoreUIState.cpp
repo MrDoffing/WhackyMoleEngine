@@ -65,11 +65,6 @@ void ScoreUIState::drawUI()
 	m_backButton->render();
 	m_title->render();
 
-	for (size_t i = 0; i < 8; i++)
-	{
-		m_playerInfo[i]->render();
-	}
-
 	for (size_t i = 0; i < m_playerBoard.size(); i++)
 	{
 		m_playerBoard.at(i).playerName->render();
@@ -83,11 +78,6 @@ void ScoreUIState::drawUI()
 void ScoreUIState::play()
 {
 	Client::getInstance()->setGameOver(false);
-
-	for (size_t i = 0; i < 8; i++)
-	{
-		m_playerInfo[i]->changeText(L"");
-	}
 }
 
 void ScoreUIState::pause()
