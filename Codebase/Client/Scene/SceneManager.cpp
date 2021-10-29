@@ -422,6 +422,10 @@ void SceneManager::update(double dt)
 	physics->updatePvdInterface();
 	Profiler::stop();
 
+	GameTimeEvent event;
+	event.timeLeft = Client::getInstance()->getGameTimeRemaining();
+	event.dispatch();
+
 	//ImGui mineral placement. To be removed later.
 	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);
 
