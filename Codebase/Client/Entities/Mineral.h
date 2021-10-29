@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "PointLight.h"
 #include "DrawableMesh.h"
+#include "AudioController.h"
 
 #define NR_OF_MINERALS_PER_PLAYER 80
 
@@ -12,6 +13,7 @@ private:
 	float m_health = m_maxHealth;
 	DrawableMesh m_mesh;
 	std::vector<std::string> m_meshFrameNames;
+	std::string m_particleMeshName;
 	float3 m_color = float3(1.f);
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
 
@@ -28,6 +30,9 @@ private:
 	//Network sync
 	int m_networkId = 0;
 
+	//Audio stuff
+	SoundID m_mineralSound = -1;
+
 public:
 	Mineral();
 	~Mineral();
@@ -37,6 +42,7 @@ public:
 
 	void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);
+	void setParticleMesh(std::string meshName);
 	void setColor(float3 color);
 
 	void setNetworkId(int id);
@@ -47,7 +53,7 @@ public:
 	PointLight& getLight();
 	float3 getColor() const;
 
-	int getHealth();
+	float getHealth();
 	void spawnShard();
 
 	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);

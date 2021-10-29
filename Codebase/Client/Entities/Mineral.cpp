@@ -62,6 +62,11 @@ void Mineral::setColor(float3 color)
 	m_mesh.setColor(m_color);
 }
 
+void Mineral::setParticleMesh(std::string meshName)
+{
+	m_particleMeshName = meshName;
+}
+
 void Mineral::initLight()
 {
 	m_light.setPosition(getPosition() + getForward() * 0.28f);
@@ -96,9 +101,11 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	float previousHealthFactor = (float)m_health / m_maxHealth;
 	// sound
 	if (m_soundNames.size() > 0) {
-		int nrOfSounds = m_soundNames.size();
-		int soundIdx = Clamp<int>((1 - previousHealthFactor) * nrOfSounds, 0, nrOfSounds - 1);
-		AudioController::getInstance()->play(m_soundNames[soundIdx]);
+		int nrOfSounds = (int)m_soundNames.size();
+		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
+		m_mineralSound = AudioController::getInstance()->play(m_soundNames[soundIdx]);
+		float distance = DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), getPosition());
+		AudioController::getInstance()->scaleVolumeByDistance(m_mineralSound, distance, 1.0f, 20.f);
 	}
 
 	m_health -= damage;
@@ -107,8 +114,8 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	float healthFactor = (float)m_health / m_maxHealth;
 	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
 	if (m_meshFrameNames.size() > 0) {
-		int nrOfFrames = m_meshFrameNames.size();
-		int meshIdx = Clamp<int>((1 - healthFactor) * nrOfFrames, 0, nrOfFrames - 1);
+		int nrOfFrames = (int)m_meshFrameNames.size();
+		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
 		m_mesh.load(m_meshFrameNames[meshIdx]);
 	}
 
@@ -124,6 +131,8 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		std::shared_ptr<ParticleCache> cache = destructionParticles->getCache("Cache");
 		if (cache.get()) {
 			cache->getDescription().colors[0] = m_color; // overwrite particle color
+			cache->getDescription().meshName = m_particleMeshName;
+			cache->reloadMeshFromDescription();
 			cache->getDescription().meshShape.load(m_mesh.getMeshName());
 			cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
 		}
@@ -133,9 +142,26 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		destructionParticles->burst();
 		destructionParticles->markForDeletion(); // remove when done
 	}
+	else // on hit
+	{
+		std::shared_ptr<ParticleSystem> hitParticles = getScene()->createGameObject<ParticleSystem>();
+		hitParticles->loadPreset("mineralHit");
+		std::shared_ptr<ParticleCache> cache = hitParticles->getCache("Cache");
+		if (cache.get()) {
+			cache->getDescription().colors[0] = m_color; // overwrite particle color
+			cache->getDescription().meshName = m_particleMeshName;
+			cache->reloadMeshFromDescription();
+			cache->getDescription().meshShape.load(m_mesh.getMeshName());
+		}
+		hitParticles->setPosition(getPosition());
+		hitParticles->setRotation(getRotation());
+		hitParticles->setScale(getScale());
+		hitParticles->burst();
+		hitParticles->markForDeletion(); // remove when done
+	}
 }
 
-int Mineral::getHealth()
+float Mineral::getHealth()
 {
 	return m_health;
 }

@@ -112,7 +112,7 @@ void Scene::init()
 
 void Scene::imgui_properties()
 {
-	if (ImGui::Begin("Scene", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
+	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
 	{
 		ImGui::Text("GameObjects: %i", m_gameObjects.size());
 		if (ImGui::TreeNode("ClassID References")) 
@@ -151,12 +151,6 @@ Scene::Scene()
 	m_sceneId = Physics::get()->createScene();
 	Physics::get()->setActiveScene(m_sceneId);
 
-	m_ground = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
-	m_ground->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
-	m_ground->setName("Ground");
-	m_ground->userData = nullptr;
-	physics->addActor(m_ground);
-
 	//Load meshes
 	MeshRepository::getInstance()->get("Bomb.fbx");
 	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
@@ -170,6 +164,16 @@ Scene::Scene()
 	for (size_t iSet = 0; iSet < mineralSets.size(); iSet++)
 		for (size_t iMineral = 0; iMineral < mineralSets[iSet].size(); iMineral++)
 			MeshRepository::getInstance()->get(mineralSets[iSet][iMineral]);
+	std::vector<std::string> mineralParticles = {
+		"Mineral_type0_particle.fbx",
+		"Mineral_type1_particle.fbx" ,
+		"Mineral_type2_particle.fbx" ,
+		"Mineral_type3_particle.fbx"
+	};
+	for (size_t i = 0; i < mineralParticles.size(); i++)
+		MeshRepository::getInstance()->get(mineralParticles[i]);
+	MeshRepository::getInstance()->get("Mineral1.fbx");
+	MeshRepository::getInstance()->get("Mineral2.fbx");
 	
 	int size = 130;
 	float scale = 20.f;

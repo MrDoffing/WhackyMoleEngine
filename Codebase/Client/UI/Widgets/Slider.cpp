@@ -133,11 +133,11 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		std::to_wstring((UINT)m_sliderValue)
 		);
 
-	this->m_sliderButton->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_sliderButton->changeButtonColor(Color(0x6b3e75, 1.0f), Color(0x6b3e75, 1.0f), Color(0x6b3e75, 1.0f));
 	this->m_sliderColor.m_color = 0xffffff;
 	this->m_sliderColor.m_opacity = 1.0f;
 
-	this->m_filledColor.m_color = 0x91db69;
+	this->m_filledColor.m_color = 0xfbb954;
 	this->m_filledColor.m_opacity = 1.0;
 }
 

@@ -6,6 +6,53 @@
 #include "Scene.h"
 #include "MeshRepository.h"
 
+void DepositStation::initSpotLights()
+{
+	for (size_t i = 0; i < 2; i++)
+	{
+		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
+		float3 dir = float3::TransformNormal(float3(powf(-1, (float)i), 1.f, 0.f), getRotationMatrix());
+
+		m_spotLight[i] = Spotlight(pos, dir, 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+		m_spotLight[i].setLightCookie("mine-wagon.png");
+
+		m_spotLightMesh[i].setPosition(pos);
+		m_spotLightMesh[i].load("BankSpotlight.fbx");
+	}
+	updateSpotlightAnimationDirections();
+}
+
+void DepositStation::updateSpotlightAnimationDirections()
+{
+	float x[] = { RandomFloat(0.1f,1.f), RandomFloat(-1.f,-0.1f) };
+	for (size_t i = 0; i < 2; i++)
+	{
+		m_animationDirStart[i] = m_spotLight[i].getDirection();
+
+		float3 direction = float3(x[i], RandomFloat(-0.2f, 0.8f), RandomFloat(-0.7f, 0.7f));
+		direction = float3::TransformNormal(direction, getRotationMatrix());
+		m_animationDirEnd[i] = direction;
+	}
+}
+
+void DepositStation::updateSpotlights(double dt)
+{
+	m_animationTime += (float)dt;
+	const float phaseTime = 2.f;
+	if (m_animationTime > phaseTime)
+	{
+		m_animationTime -= phaseTime;
+		updateSpotlightAnimationDirections();
+	}
+	float inter = m_animationTime / phaseTime;
+	for (size_t i = 0; i < 2; i++)
+	{
+		float3 dir = Lerp(m_animationDirStart[i], m_animationDirEnd[i], inter);
+		m_spotLight[i].setDirection(dir);
+		m_spotLightMesh[i].lookTo(dir);
+	}
+}
+
 void DepositStation::sendIneractUIEvent()
 {
 	PlayerNearDepositStationEvent event;
@@ -22,6 +69,12 @@ void DepositStation::_draw(const float4x4& matrix)
 		this->getScale(),
 		m_color
 	);
+
+	for (size_t i = 0; i < 2; i++)
+	{
+		m_spotLight[i].draw();
+		m_spotLightMesh[i].draw();
+	}
 }
 
 DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
@@ -30,16 +83,17 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
 	m_model = "Bank.fbx";
 	m_color = float3(0.49f, 0.44f, 0.54f);
 
-    m_storedMinerals = 0;
-    m_stationRadius = 1.0f;
+	m_storedMinerals = 0;
+	m_stationRadius = 1.0f;
+	m_animationTime = 0.f;
 	this->setPosition(position);
-	
+	initSpotLights();
 	attachBox(float3(0.0f, 0.14f, 0.0f), float3(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
 }
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 {
-    return DirectX::BoundingBox();
+	return DirectX::BoundingBox();
 }
 
 void DepositStation::update(double dt)
@@ -51,7 +105,7 @@ void DepositStation::update(double dt)
 	if (depositDistance <= m_stationRadius)
 	{
 		// If player is within range send out UI event
-		if (!m_withinDistance) 
+		if (!m_withinDistance)
 		{
 			m_withinDistance = true;
 			this->sendIneractUIEvent();
@@ -82,14 +136,17 @@ void DepositStation::update(double dt)
 			sendIneractUIEvent();
 		}
 	}
+
+	// Update animation
+	updateSpotlights(dt);
 }
 
 int DepositStation::getMineralAmount() const
 {
-    return m_storedMinerals;
+	return m_storedMinerals;
 }
 
 void DepositStation::storeMinerals(int amount)
 {
-    m_storedMinerals = m_storedMinerals + amount;
+	m_storedMinerals = m_storedMinerals + amount;
 }
