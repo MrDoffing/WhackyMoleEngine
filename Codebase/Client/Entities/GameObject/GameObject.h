@@ -25,6 +25,7 @@ private:
 protected:
 
 public:
+	virtual ~GameObject() {};
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 
 	virtual void update(double dt) override;

@@ -28,6 +28,11 @@ void PlayState::onEvent(const Event* e)
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
 	}
+	else if (GameTimeEvent::getEventID() == id)
+	{
+		const GameTimeEvent* v = static_cast<const GameTimeEvent*>(e);
+		m_timeLimit = v->timeLeft;
+	}
 	else if (GrapplingCooldownEvent::getEventID() == id)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
@@ -48,15 +53,18 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<GrapplingCooldownEvent>();
 	EventListener::attach<GrapplingReachabilityEvent>();
 	EventListener::attach<PlayerDeadEvent>();
+	EventListener::attach<GameTimeEvent>();
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textMineralFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	textMineralFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textTimeLimit->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	m_testButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textFormat, L"Back", 10.0f);
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), 100.0f, 100.0f);
@@ -67,6 +75,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");
 
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
+
+	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
 }
 
 void PlayState::init()
@@ -132,10 +142,13 @@ void PlayState::drawUI()
 	if (m_playerDead)
 	{
 		int timer = (int)std::ceil(m_respawnCooldown);
-		std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring(timer);
+		std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring(std::ceil(timer));
 		m_dead->changeText(message);
 		m_dead->render();
 	}
+
+	m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
+	m_timeLimitText->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }

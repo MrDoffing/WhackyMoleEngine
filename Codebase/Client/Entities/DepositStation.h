@@ -1,5 +1,7 @@
 #pragma once
 #include "GameObject.h"
+#include "SpotLight.h"
+#include "DrawableMesh.h"
 
 class DepositStation : public GameObject
 {
@@ -11,6 +13,15 @@ private:
 	int m_storedMinerals;
 	float m_stationRadius;
 
+	DrawableMesh m_spotLightMesh[2];
+	Spotlight m_spotLight[2]; 
+	float3 m_animationDirEnd[2];
+	float3 m_animationDirStart[2];
+	float m_animationTime;
+
+	void initSpotLights();
+	void updateSpotlightAnimationDirections();
+	void updateSpotlights(double dt);
 	void sendIneractUIEvent();
 	void _draw(const float4x4& matrix) override;
 public:

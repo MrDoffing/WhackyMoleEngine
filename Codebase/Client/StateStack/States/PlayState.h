@@ -24,6 +24,9 @@ private:
 	float m_respawnCooldown = 0;
 	std::unique_ptr<Text> m_dead;
 
+	float m_timeLimit;
+	std::unique_ptr<Text> m_timeLimitText;
+
 	void onEvent(const Event* e) override;
 public:
 	PlayState();

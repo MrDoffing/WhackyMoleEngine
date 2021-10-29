@@ -41,10 +41,14 @@ private:
 
 	int m_dynamiteCounter = 0;
 
+	physx::PxRigidActor* m_ground = nullptr;
+
 	//Audio stuff
 	SoundID m_digSoundID;
 
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
+
+	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
 public:
 	Scene& getScene();
 
