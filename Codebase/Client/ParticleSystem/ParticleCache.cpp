@@ -376,24 +376,27 @@ void ParticleCache::update(double dt)
 
 void ParticleCache::draw()
 {
-	if (m_mesh.get())
+	if (m_activeParticles > 0) 
 	{
-		fillBuffer();
-
-		// Fill draw instance
-		m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
-		m_pipelineInstance->setVertexBuffer(2, m_vbuffer_particles);
-		m_pipelineInstance->m_instanceCount = (UINT)m_activeParticles;
-		m_pipelineInstance->m_startInstanceLocation = 0;
-		// Push draw instance
-		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
-	}
-	if (m_description.useLights)
-	{
-		for (size_t i = 0; i < m_particles.size(); i++)
+		if (m_mesh.get())
 		{
-			if (m_particles[i].isAlive() && m_particles[i].m_light.get())
-				Graphics::getInstance()->pushLight(m_particles[i].m_light);
+			fillBuffer();
+
+			// Fill draw instance
+			m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
+			m_pipelineInstance->setVertexBuffer(2, m_vbuffer_particles);
+			m_pipelineInstance->m_instanceCount = (UINT)m_activeParticles;
+			m_pipelineInstance->m_startInstanceLocation = 0;
+			// Push draw instance
+			Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
+		}
+		if (m_description.useLights)
+		{
+			for (size_t i = 0; i < m_particles.size(); i++)
+			{
+				if (m_particles[i].isAlive() && m_particles[i].m_light.get())
+					Graphics::getInstance()->pushLight(m_particles[i].m_light);
+			}
 		}
 	}
 }
