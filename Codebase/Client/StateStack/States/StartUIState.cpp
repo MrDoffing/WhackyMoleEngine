@@ -34,6 +34,9 @@ void StartUIState::update(double dt)
 		// For lobby
 		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
 		push<ConnectingUIState>();
+
+		//For testing, remove before merging with Master, or blame Filipo
+		//push<ScoreUIState>();
 	}
 
 	if (m_settingsButton->checkMouseClick())

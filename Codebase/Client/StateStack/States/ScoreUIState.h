@@ -7,6 +7,15 @@ class ScoreUIState : public StateItem
 private:
 	// Drawables
 	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<Text> m_title;
+
+	struct PlayerScores
+	{
+		Text playerName;
+		Text playerScore;
+	};
+	std::vector<PlayerScores> m_playerBoard;
+
 public:
 	ScoreUIState();
 

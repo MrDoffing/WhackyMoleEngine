@@ -125,7 +125,7 @@ void LobbyUIState::play()
 	Client::getInstance()->setNetworkActive(true);
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->getGameOver())
+	if (Client::getInstance()->getPostMatch())
 	{
 		push<ScoreUIState>();
 	}
