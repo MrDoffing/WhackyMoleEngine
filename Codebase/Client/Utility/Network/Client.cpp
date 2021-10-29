@@ -446,7 +446,7 @@ void Client::sendClientInfoToServer()
 
 	sf::Packet packet;
 	packet << clientInfo;
-	m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
+	m_udpSocket.send(packet, m_serverIP, SERVER_PORT);
 }
 
 void Client::sendCommand(std::string s)
@@ -467,7 +467,7 @@ bool Client::attemptConnection()
 	m_socket.setBlocking(true);
 	bool connected = false;
 	m_connectingTo = ConnectTo::Server;
-	sf::Socket::Status status = m_socket.connect(SERVER_IP, SERVER_PORT, sf::seconds(2));
+	sf::Socket::Status status = m_socket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
 	{
@@ -862,6 +862,14 @@ void Client::tick()
 			}
 		}
 	}
+}
+
+void Client::setServerIP(std::string ip)
+{
+	m_socket.disconnect();
+	resetClientInfo();
+	m_connected = false;
+	m_serverIP = ip;
 }
 
 std::vector<Enemy>* Client::getEnemies()
