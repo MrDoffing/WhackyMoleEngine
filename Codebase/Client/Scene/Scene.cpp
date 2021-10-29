@@ -178,6 +178,8 @@ Scene::Scene()
 	};
 	for (size_t i = 0; i < mineralParticles.size(); i++)
 		MeshRepository::getInstance()->get(mineralParticles[i]);
+	MeshRepository::getInstance()->get("Mineral1.fbx");
+	MeshRepository::getInstance()->get("Mineral2.fbx");
 	
 	int size = 130;
 	float scale = 20.f;
