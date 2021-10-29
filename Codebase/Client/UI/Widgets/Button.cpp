@@ -33,7 +33,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 		text
 	);
 
-	this->m_buttonColor = WidgetColor(Color(0x0b8a8f, 0.0f), Color(0x0b8a8f, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_buttonColor = WidgetColor(Color(0x6b3e75, 0.0f), Color(0x6b3e75, 1.0f), Color(0x45293f, 1.0f));
 	this->m_textColor = WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xf79617, 1.0f));
 	this->m_textShadowColor = WidgetColor(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 }
