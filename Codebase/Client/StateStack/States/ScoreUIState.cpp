@@ -23,6 +23,7 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 	for (size_t i = 0; i < 8; i++)
 	{
 		int offset = 2 + (2 * (int)i);
+		m_playerBoard.push_back(ScoreBoard());
 		m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition(GRID_X::X5, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"");
 		m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition(GRID_X::X8, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"");
 		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition(GRID_X::X11, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"");
