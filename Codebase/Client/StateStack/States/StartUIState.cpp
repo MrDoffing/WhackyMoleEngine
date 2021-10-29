@@ -21,7 +21,9 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
 	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"CONTROLS", 10.0f);
+#if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"TESTING STATE", 10.0f);
+#endif
 	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
@@ -65,10 +67,12 @@ void StartUIState::update(double dt)
 		push<ControlsUIState>();
 	}
 
+#if DEV_MODE
 	if (m_testingStateButton->checkMouseClick())
 	{
 		push<TestingState>();
 	}
+#endif
 
 	if (m_exitButton->checkMouseClick())
 	{
@@ -101,7 +105,9 @@ void StartUIState::drawUI()
 	m_sandboxButton->render();
 	m_settingsButton->render();
 	m_controlsButton->render();
+#if DEV_MODE
 	m_testingStateButton->render();
+#endif
 	m_exitButton->render();
 	m_serverListDropDown->render();
 

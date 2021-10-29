@@ -1,7 +1,5 @@
 #pragma once
 
-#define ERRORLOGGING_ENABLED true
-
 class ErrorLogger 
 {
 public:

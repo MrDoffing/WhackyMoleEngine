@@ -1,5 +1,4 @@
 #include "pch.h"
-#include "pch.h"
 #include "PlayState.h"
 #include "IOHandler.h"
 #include "Profiler.h"
@@ -33,6 +32,11 @@ void PlayState::onEvent(const Event* e)
 		const GameTimeEvent* v = static_cast<const GameTimeEvent*>(e);
 		m_timeLimit = v->timeLeft;
 	}
+	else if (FPSEvent::getEventID() == id)
+	{
+		const FPSEvent* v = static_cast<const FPSEvent*>(e);
+		m_fps = (float)v->fps;
+	}
 	else if (GrapplingCooldownEvent::getEventID() == id)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
@@ -54,6 +58,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<GrapplingReachabilityEvent>();
 	EventListener::attach<PlayerDeadEvent>();
 	EventListener::attach<GameTimeEvent>();
+	EventListener::attach<FPSEvent>();
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -61,10 +66,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	textMineralFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textTimeLimit->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textFPS->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	m_testButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textFormat, L"Back", 10.0f);
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), 100.0f, 100.0f);
@@ -77,6 +84,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
 
 	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
+
+	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 }
 
 void PlayState::init()
@@ -147,6 +156,9 @@ void PlayState::drawUI()
 
 	m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
 	m_timeLimitText->render();
+
+	m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
+	m_fpsText->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }

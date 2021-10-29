@@ -14,8 +14,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 
+#if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G))
 			m_cameraMode = !m_cameraMode;
+#endif
 
 		if (m_cameraMode == 1)
 		{
@@ -426,6 +428,18 @@ void SceneManager::update(double dt)
 	event.timeLeft = Client::getInstance()->getGameTimeRemaining();
 	event.dispatch();
 
+	m_fpsTimer.update();
+	m_frameCounter++;
+	if (m_fpsTimer.getTimePassed() >= 1.0f)
+	{
+		m_fpsTimer.reset();
+		FPSEvent fpsEvent;
+		fpsEvent.fps = (int)m_frameCounter;
+		fpsEvent.dispatch();
+		m_frameCounter = 0;
+	}
+	
+
 	//ImGui mineral placement. To be removed later.
 	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);
 
@@ -439,7 +453,10 @@ void SceneManager::update(double dt)
 		m_scene.m_gameObjects[i]->update(dt);
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 	Profiler::stop();
+
+#if DEV_MODE
 	m_scene.imgui_properties();
+#endif
 }
 
 void SceneManager::draw()
