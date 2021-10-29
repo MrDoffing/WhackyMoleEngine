@@ -123,12 +123,8 @@ public:
 
 	// Destroy terrain in a sphere. Radius unit is in data cells
 	void destroySphere(float3 worldPos, float radius);
-
-	//idea:
 	void damageSphere(float3 worldPos, float radius, TERRAINDATATYPE strength);
-	//where the bomb will not just destroy an even sphere but based on how damaged the terrain is.
-	//Should make more natural looking explosion tunnels.
-	//Moreover we could add falloff so the explosion damages the terrain closer to the explosion's centre.	
+	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, TERRAINDATATYPE strength = 180);
 
 	// check terrain (maybe used for terrain interactions)
 	float getTerrainValue(float3 worldPos);

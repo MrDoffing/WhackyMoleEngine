@@ -32,6 +32,8 @@ public:
 private:
 	static Client m_this;
 
+	sf::IpAddress m_serverIP = "79.138.39.73";
+
 	bool m_networkActive = false;
 
 	//Private stuff
@@ -143,7 +145,6 @@ private:
 	
 	std::vector<MineralDamageEvent> m_mineralDamage;
 	std::vector<MineralDamageEvent> m_receivedMineralDamage;
-	
 
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
 	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
@@ -169,8 +170,9 @@ public:
 
 	void update();
 	void run();
-
 	void tick();
+
+	void setServerIP(std::string ip);
 
 	//Helper function for sending a command string to the server
 	void sendCommand(std::string s);
