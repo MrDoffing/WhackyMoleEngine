@@ -346,6 +346,9 @@ float3 SceneManager::calcDynamitePos()
 
 void SceneManager::update(double dt)
 {
+	if ((Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected()))
+		return;
+
 	IO* io = IO::get();
 	Physics* physics = Physics::get();
 	Client* networkClient = Client::getInstance();
