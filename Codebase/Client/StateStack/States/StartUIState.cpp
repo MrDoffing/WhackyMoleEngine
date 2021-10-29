@@ -13,7 +13,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Mineral Madness");
 
 	// Create buttons
-	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
+	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
 	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"CONTROLS", 10.0f);
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"TESTING STATE", 10.0f);
@@ -30,12 +31,15 @@ void StartUIState::update(double dt)
 
 	if (m_playButton->checkMouseClick())
 	{
+		// For lobby
+		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
+		push<ConnectingUIState>();
+	}
+
+	if (m_sandboxButton->checkMouseClick())
+	{
 		// For single player
 		push<PlayState>();
-
-		// For lobby
-		//Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
-		//push<ConnectingUIState>();
 	}
 
 	if (m_settingsButton->checkMouseClick())
@@ -75,6 +79,7 @@ void StartUIState::drawUI()
 
 	m_title->render();
 	m_playButton->render();
+	m_sandboxButton->render();
 	m_settingsButton->render();
 	m_controlsButton->render();
 	m_testingStateButton->render();

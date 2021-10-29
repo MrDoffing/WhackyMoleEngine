@@ -8,6 +8,7 @@ class StartUIState : public StateItem
 private:
 	std::unique_ptr<Text> m_title;
 	std::unique_ptr<Button> m_playButton;
+	std::unique_ptr<Button> m_sandboxButton;
 	std::unique_ptr<Button> m_settingsButton;
 	std::unique_ptr<Button> m_controlsButton;
 	std::unique_ptr<Button> m_testingStateButton;
