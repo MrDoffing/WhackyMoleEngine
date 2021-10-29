@@ -18,7 +18,7 @@ private:
 
 	// Constant Buffers
 	struct CameraMatricesBuffer {
-		float4x4 matView, matProjection, matViewProjection;
+		float4x4 matView, matProjection, matViewProjection, matInverseProjection;
 	};
 	ConstantBuffer<CameraMatricesBuffer> m_cbuffer_matrices;
 	struct CameraPropertiesBuffer {

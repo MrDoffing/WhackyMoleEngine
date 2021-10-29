@@ -26,6 +26,8 @@ void StartUIState::init()
 
 void StartUIState::update(double dt)
 {
+	m_background->changePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
 	if (m_playButton->checkMouseClick())
 	{
 		// For single player
@@ -69,6 +71,7 @@ void StartUIState::drawUI()
 {
 	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	m_background->render();
 
 	m_title->render();
 	m_playButton->render();
@@ -82,11 +85,13 @@ void StartUIState::drawUI()
 
 void StartUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	Client::getInstance()->setNetworkActive(false);
 }
 
 void StartUIState::pause()
 {
+	m_background.reset();
 }
 
 void StartUIState::restart()

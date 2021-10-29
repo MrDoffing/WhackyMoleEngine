@@ -2,6 +2,7 @@
 #include "pch.h"
 #include "PlayState.h"
 #include "IOHandler.h"
+#include "Profiler.h"
 
 void PlayState::onEvent(const Event* e)
 {
@@ -91,7 +92,9 @@ void PlayState::update(double dt)
 
 	if ((Client::getInstance()->getBruteForceNetwork() || Client::getInstance()->getMatchStarted()) || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
 	{
+		Profiler::start("SceneManager");
 		m_sceneManager.update(dt);
+		Profiler::stop();
 
 		if (Client::getInstance()->getGameOver())
 		{

@@ -44,6 +44,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 
 Dynamite::~Dynamite()
 {
+	if (m_explosionParticles.get() != nullptr)
+		m_explosionParticles->markForDeletion();
 }
 
 void Dynamite::InitPhysics()
@@ -202,15 +204,6 @@ void Dynamite::update(double dt)
 		float lerpFactor = 1.f - (float)m_detonationCountDown / (float)m_detonationTime;
 		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
 		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
-	}
-
-	//Remove particle system when it is done
-	if (m_explosionParticles != nullptr)
-	{
-		if (m_explosionParticles->getActiveParticles() == 0) 
-		{
-			SceneItem::getScene()->removeGameObject(m_explosionParticles);
-		}
 	}
 }
 
