@@ -19,8 +19,15 @@ Pickaxe::Pickaxe() : GameObject(Identifier::GetClassID<Pickaxe>(), PhysicsType::
 
 	m_nodeIndex = 0;
 	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 3.0f });
+
+	// This animation have a bug, looks difference when looking up or down 
 	m_swingAnimation.nodes.push_back({ float3(-7.0f, -0.5f, 0.f), 7.0f });
 	m_swingAnimation.nodes.push_back({ float3(-4.0f, -0.5f, 0.f), 5.0f });
+
+	// This animation does not have this bug but is a bit more boring
+	//m_swingAnimation.nodes.push_back({ float3(-7.0f, 0.f, 0.f), 7.0f });
+	//m_swingAnimation.nodes.push_back({ float3(-4.0f, 0.f, 0.f), 5.0f });
+
 	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 1.0f });
 
 	m_currentNode = m_swingAnimation.nodes[0];
@@ -84,7 +91,7 @@ void Pickaxe::update(double dt)
 		}
 
 		m_swingAnimation.t += (float)dt * m_currentNode.speed;
-		float3 currentRot = Lerp<float3>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t) + rotation;
+		float3 currentRot = Lerp<float3>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t) + rotation;	// Lerp movement between two animation nodes
 		this->setRotation(currentRot);
 	}
 }
