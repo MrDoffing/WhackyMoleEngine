@@ -575,15 +575,6 @@ void Client::imguiProperties()
 		}
 	}
 	ImGui::End();
-
-	if (ImGui::Begin("Game Time"))
-	{
-		if (!m_gameOver)
-			ImGui::Text("Time: %f", m_gameTimeLimit);
-		else
-			ImGui::Text("GAME OVER");
-	}
-	ImGui::End();
 }
 
 bool Client::getNetworkActive() const
@@ -974,7 +965,7 @@ float3 Client::getMyColor() const
 
 float Client::getGameTimeRemaining() const
 {
-	return m_gameTimeRemaining;
+	return m_gameTimeLimit;
 }
 
 bool Client::getGameOver() const
