@@ -39,3 +39,8 @@ struct GameTimeEvent : TypedEvent<GameTimeEvent>
 {
 	float timeLeft;
 };
+
+struct FPSEvent : TypedEvent<FPSEvent>
+{
+	int fps;
+};

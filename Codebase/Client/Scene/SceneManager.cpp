@@ -426,6 +426,18 @@ void SceneManager::update(double dt)
 	event.timeLeft = Client::getInstance()->getGameTimeRemaining();
 	event.dispatch();
 
+	m_fpsTimer.update();
+	m_frameCounter++;
+	if (m_fpsTimer.getTimePassed() >= 1.0f)
+	{
+		m_fpsTimer.reset();
+		FPSEvent fpsEvent;
+		fpsEvent.fps = m_frameCounter;
+		fpsEvent.dispatch();
+		m_frameCounter = 0;
+	}
+	
+
 	//ImGui mineral placement. To be removed later.
 	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);
 
