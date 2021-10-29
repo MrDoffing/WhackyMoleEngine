@@ -736,19 +736,25 @@ void Client::saveNameToFile(std::string name)
 
 void Client::update()
 {
+#if DEV_MODE
 	if (IO::get()->keyPressed(DirectX::Keyboard::O))
 	{
 		IO::get()->setMouseModeAbsolute();
 		m_networkActive = !m_networkActive;
 		m_bruteForceNetwork = !m_bruteForceNetwork;
 	}
+#endif
 
 	if (m_networkActive)
 	{
 		ThreadPool::getInstance()->queue([this] {
 			this->run();
 			});
+
+#if DEV_MODE
 		imguiProperties();
+#endif
+
 	}
 }
 
