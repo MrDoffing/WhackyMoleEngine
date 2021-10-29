@@ -8,7 +8,6 @@
 
 void DepositStation::initSpotLights()
 {
-
 	for (size_t i = 0; i < 2; i++)
 	{
 		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.11f, 0.555f, 0.f), getMatrix());
@@ -20,11 +19,12 @@ void DepositStation::initSpotLights()
 		m_spotLightMesh[i].setPosition(pos);
 		m_spotLightMesh[i].load("BankSpotlight.fbx");
 	}
+	updateSpotlightAnimationDirections();
 }
 
 void DepositStation::updateSpotlightAnimationDirections()
 {
-	float x[] = { RandomFloat(0,1), RandomFloat(-1,0) };
+	float x[] = { RandomFloat(0.1f,1.f), RandomFloat(-1.f,-0.1f) };
 	for (size_t i = 0; i < 2; i++)
 	{
 		m_animationDirStart[i] = m_spotLight[i].getDirection();
