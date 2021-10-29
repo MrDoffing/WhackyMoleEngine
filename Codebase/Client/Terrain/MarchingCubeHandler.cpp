@@ -139,6 +139,7 @@ void MarchingCubeHandler::update(double dt)
 		{
 			if (Controls::controlPressed(Controls::ControlFunction::SCAN) && isLinked()) {
 				// Activated
+				AudioController::getInstance()->play("scan");
 				m_scannerAnimationTimer = 0; // reset animation
 				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
 				m_cbuffer_scannerProperties.origin = getScene()->m_player.getPosition(); // set scan origin

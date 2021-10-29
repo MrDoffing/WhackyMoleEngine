@@ -3,7 +3,6 @@
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
 //Simon - 85.24.169.68 or 192.168.2.221/192.168.2.253/192.168.2.214 for private testing
-#define SERVER_IP "79.138.39.73" 
 #define SERVER_PORT 25565
 #define	MAX_PLAYERS_LOBBY 8
 
@@ -55,15 +54,6 @@ public:
 	std::vector<BombData> bd;
 };
 
-struct BombMovement
-{
-public:
-	int bombId = 0;
-	float3 positions;
-	float3 directions;
-	float3 color;
-};
-
 struct ExplosionData
 {
 	int explosionId = 0;
@@ -98,7 +88,6 @@ public:
 	bool ping = false;
 	std::string chatMessage;
 	float gameTimeLimit = 0.0f;
-	std::vector<BombMovement> bombData;
 	std::vector<ExplosionData> explosionData;
 	std::vector<MineralDamageEvent> mineralData;
 	std::vector<DropEvent> dropEvents;
@@ -128,9 +117,6 @@ struct ClientToServerMessage
 	ChatMessage chatMessage;
 
 	std::vector<ExplosionData> ed;
-
-	bool bombThrown = false;
-	BombMovement bm;
 
 	std::vector<DamageEvent> playerDamage;
 	std::vector<MineralDamageEvent> mineralDamage;
@@ -250,16 +236,6 @@ inline sf::Packet& operator >>(sf::Packet& packet, ReadySet& rs)
 inline sf::Packet& operator <<(sf::Packet& packet, const BombData& bd)	{ packet << bd.bombId << bd.ownerId << bd.position << bd.rotation << bd.exploded; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, BombData& bd)		{ packet >> bd.bombId >> bd.ownerId >> bd.position >> bd.rotation >> bd.exploded; return packet; }
 
-//Operator for BombMovement
-inline sf::Packet& operator <<(sf::Packet& packet, const BombMovement& bm)
-{
-	packet << bm.bombId << bm.positions << bm.directions << bm.color; return packet;
-}
-inline sf::Packet& operator >>(sf::Packet& packet, BombMovement& bm)
-{
-	packet >> bm.bombId >> bm.positions >> bm.directions >> bm.color; return packet;
-}
-
 //Operator for playerDamage
 inline sf::Packet& operator <<(sf::Packet& packet, const DamageEvent& de)
 { packet << de.playerId << de.dmg; return packet; }
@@ -285,11 +261,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, GrappleData& gd)
 
 //Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm) 
-{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.ed << csm.bombThrown << csm.bm << csm.playerDamage << csm.mineralDamage << csm.de << csm.scoreChange << csm.despositToBank << csm.dig << csm.gd << csm.bd; }
+{ return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.ed << csm.playerDamage << csm.mineralDamage << csm.de << csm.scoreChange << csm.despositToBank << csm.dig << csm.gd << csm.bd; }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
 { 
 	int temp;
-	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> csm.bombThrown >> csm.bm >> temp >>csm.playerDamage >> temp >> csm.mineralDamage >> csm.de >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> temp >> csm.bd;
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> temp >>csm.playerDamage >> temp >> csm.mineralDamage >> csm.de >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> temp >> csm.bd;
 }
 
 //Operator for PlayerData
@@ -305,11 +281,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
-{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.bombData << ss.explosionData << ss.mineralData << ss.dropEvents << ss.gameOver << ss.loaded << ss.readyData; return packet; }
+{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.explosionData << ss.mineralData << ss.dropEvents << ss.gameOver << ss.loaded << ss.readyData; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 {
 	int temp;
-	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.bombData >> temp >> ss.explosionData >> temp >> ss.mineralData >> temp >> ss.dropEvents >> ss.gameOver >> ss.loaded >> temp >> ss.readyData; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.explosionData >> temp >> ss.mineralData >> temp >> ss.dropEvents >> ss.gameOver >> ss.loaded >> temp >> ss.readyData; return packet;
 }
 
 // ------------ Functions -----------------------

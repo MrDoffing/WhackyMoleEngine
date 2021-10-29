@@ -68,6 +68,7 @@ void Player::addScoreToBank()
 
 void Player::clear()
 {
+	m_scoreBank = 0;
 	m_scoreInventory = 0;
 	m_health = 100;
 }
@@ -268,7 +269,6 @@ void Player::handleBombs(std::vector<BombData> bd)
 {
 	for (int i = 0; i < bd.size(); i++)
 	{
-		std::cout << "!";
 		BombData element = bd.at(i);
 
 		int index = -1;
@@ -284,7 +284,7 @@ void Player::handleBombs(std::vector<BombData> bd)
 
 		if (index != -1)
 		{
-			if (element.exploded)
+			if (m_bombs->at(index).exploded)
 			{
 				m_bombs->erase(m_bombs->begin() + index);
 			}
@@ -294,6 +294,7 @@ void Player::handleBombs(std::vector<BombData> bd)
 				m_bombs->at(index).ownerId = element.ownerId;
 				m_bombs->at(index).position = element.position;
 				m_bombs->at(index).rotation = element.rotation;
+				m_bombs->at(index).exploded = element.exploded;
 			}
 		}
 		else
@@ -303,6 +304,7 @@ void Player::handleBombs(std::vector<BombData> bd)
 			temp.ownerId = element.ownerId;
 			temp.position = element.position;
 			temp.rotation = element.rotation;
+			temp.exploded = element.exploded;
 
 			m_bombs->push_back(temp);
 		}

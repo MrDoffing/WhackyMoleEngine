@@ -24,6 +24,8 @@ public:
 private:
 	static Client m_this;
 
+	sf::IpAddress m_serverIP = "79.138.39.73";
+
 	bool m_networkActive = false;
 
 	//Private stuff
@@ -40,6 +42,9 @@ private:
 
 	//Only one thread should work with network at any given time
 	std::mutex m_workMutex;
+	
+	//Mutex for reading bomb stream
+	std::shared_ptr<std::mutex> m_bombMutex;
 
 	//Client ID and name
 	int m_clientId = NULL;
@@ -51,6 +56,7 @@ private:
 
 	bool m_gameOver = false;
 	bool m_inMatch = false;
+	bool m_postMatch = false;
 	bool m_matchStarted = false;
 	bool m_countDownStarted = false;
 	bool m_bruteForceNetwork = false;
@@ -123,13 +129,11 @@ private:
 	std::vector<Enemy> m_enemies;
 	std::vector<ExplosionData> m_explosions;
 	std::vector<ExplosionData> m_explosionsToSend;
-	std::vector<BombMovement> m_bombs;
 	std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
 	
 	std::vector<MineralDamageEvent> m_mineralDamage;
 	std::vector<MineralDamageEvent> m_receivedMineralDamage;
-	
 
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
 	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
@@ -153,8 +157,9 @@ public:
 
 	void update();
 	void run();
-
 	void tick();
+
+	void setServerIP(std::string ip);
 
 	//Helper function for sending a command string to the server
 	void sendCommand(std::string s);
@@ -178,9 +183,11 @@ public:
 	void addExplosion(ExplosionData exp);
 
 	//Add a bomb that will be sent to the server in the next Tick
-	void addBomb(BombMovement bomb);
+	//void addBomb(BombMovement bomb);
 
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
+
+	std::shared_ptr<std::mutex> getBombMutex();
 
 	//Reset ready statuses
 	void resetReadySet();
@@ -201,7 +208,6 @@ public:
 	bool getInMatch() const;
 	void setConnectTo(const ConnectTo newConnection);
 	std::vector<ExplosionData>* getExplosionPositions();
-	std::vector<BombMovement>* getBombPositions();
 	std::shared_ptr<std::deque<BombData>> getEnemyBombData();
 	std::vector<MineralDamageEvent>* getMineralEvents();
 	int getId() const;
@@ -223,6 +229,9 @@ public:
 	bool getMatchStarted() const;
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
+
+	bool getPostMatch() const;
+	void setPostMatch(bool);
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);

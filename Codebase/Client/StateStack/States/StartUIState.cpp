@@ -6,43 +6,32 @@
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
-	// All UI has to be constructed, this is an example for how they all get created.
-	// They can all still be fully customized afterwards using their own functions.
-	
+	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
+	m_serverList.push_back(ServerItem(L"Filip", "188.148.27.120"));
+	m_serverList.push_back(ServerItem(L"Simon", "85.24.169.68"));
+
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Blogger Sans", 16.0f);
-	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
-	dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 120.0f);
 
-	// Create checkbox
-	m_checkbox1 = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y1, 25.0f, 25.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"Checkbox 1", 150.0f);
-	m_checkbox2 = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y4, 25.0f, 25.0f, GRID_POSITION_TYPE::BOTTOM), titleTextFormat, L"Checkbox 2", 150.0f);
+	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Mineral Madness");
 
-	// Create image
-	m_doge = std::make_unique<Image>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 300.0f, GRID_POSITION_TYPE::CENTER), L"Doge.png");
+	// Create buttons
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
+	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
+	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
+	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"CONTROLS", 10.0f);
+	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"TESTING STATE", 10.0f);
+	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
 
-	// Create button
-	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonTextFormat, L"BACK", 10.0f);
-	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y4, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonTextFormat, L"PLAY", 10.0f);
+	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
+	dropDownTitleFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
+	dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	// Create slider
-	m_sliderExample = std::make_unique<Slider>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 25.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), titleTextFormat, textBodyFormat, L"Scale UI", 50.0f, 200.0f, 100.0f, 150.0f);
-
-	// Create dropDown
-	m_dropDownExample = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), titleTextFormat, dropDownBodyFormat, L"DROP DOWN", L"100x200", 150.0f);
-	m_dropDownExample->addDropDownOption(L"Hello there", dropDownBodyFormat);
-	m_dropDownExample->addDropDownOption(L"300x600", dropDownBodyFormat);
-	m_dropDownExample->addDropDownOption(L"Look at me, I am an option", dropDownBodyFormat);
-	m_dropDownExample->addDropDownOption(L"500x100", dropDownBodyFormat);
-	m_dropDownExample->addDropDownOption(L"I can be whatever you want me to be", dropDownBodyFormat);
-
-	//Create basic text object
-	m_textX = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 100.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonTextFormat, L"");
-	m_textY = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 100.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonTextFormat, L"");
+	m_serverListDropDown = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), dropDownTitleFormat, dropDownBodyFormat, L"Server:", m_serverList.at(0).m_name, 150.0f);
+	for (int i = 1; i < m_serverList.size(); i++)
+		m_serverListDropDown->addDropDownOption(m_serverList.at(i).m_name, dropDownBodyFormat);
 }
 
 void StartUIState::init()
@@ -51,96 +40,86 @@ void StartUIState::init()
 
 void StartUIState::update(double dt)
 {
-	m_textX->changeText(std::to_wstring(IO::get()->getMouseCoordinates().x));
-	m_textY->changeText(std::to_wstring(IO::get()->getMouseCoordinates().y));
+	m_background->changePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
-	if (m_backButton->checkMouseClick())
-	{
-		// Button was clicked!
-		// Do an event here (in this case pop)
-		pop_one(false);
-	}
-	
 	if (m_playButton->checkMouseClick())
 	{
-		// Button was clicked!
-		// Do an event here
+		// For lobby
 		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
 		push<ConnectingUIState>();
 	}
 
-	if (m_sliderExample->checkMouseHold()) 
+	if (m_sandboxButton->checkMouseClick())
 	{
-		// Player released the slider and made a decision
-		// fetch slider value and send event
-		DelegateUIScaleEvent event;
-		event.percentage = ((float)m_sliderExample->getSliderValue()/100.0f);
-		event.dispatch();
+		// For single player
+		push<PlayState>();
 	}
 
-	if (m_dropDownExample->checkMouseClick())
+	if (m_settingsButton->checkMouseClick())
 	{
-		// Player clicked on one of the drop down options
-		// Fetch current selected values and send event
+		push<SettingsUIState>();
+		//pop_one(false);
 	}
 
-	if (m_checkbox1->checkIfMouseChecked()) 
+	if (m_controlsButton->checkMouseClick())
 	{
-		// Player checked the checkbox!
-		// What happens now?
+		push<SettingsUIState>();
+		//pop_one(false);
 	}
 
-	if (m_checkbox1->checkIfMouseUnchecked()) 
+	if (m_testingStateButton->checkMouseClick())
 	{
-		// Player unchecked the checkbox!
-		// What happens now?
+		push<TestingState>();
+		//pop_one(false);
 	}
 
-	if (m_checkbox2->checkIfMouseChecked()) 
+	if (m_exitButton->checkMouseClick())
 	{
-		// Player checked the checkbox!
-		// What happens now?
+		pop_one(false);
 	}
-
-	if (m_checkbox2->checkIfMouseUnchecked()) 
+	
+	if (m_serverListDropDown->checkMouseClick())
 	{
-		// Player unchecked the checkbox!
-		// What happens now?
+		for (int i = 0; i < m_serverList.size(); i++)
+		{
+			if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
+				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+		}
 	}
-
 }
 
 void StartUIState::draw()
 {
+
 }
 
 void StartUIState::drawUI()
 {
 	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	m_background->render();
 
-	m_doge->render();
-	m_checkbox1->render();
-	m_checkbox2->render();
-	m_backButton->render();
+	m_title->render();
 	m_playButton->render();
-	m_sliderExample->render();
-	m_dropDownExample->render();
-	m_textX->render();
-	m_textY->render();
-	m_textX->renderTextBox();
-	m_textY->renderTextBox();
+	m_sandboxButton->render();
+	m_settingsButton->render();
+	m_controlsButton->render();
+	m_testingStateButton->render();
+	m_exitButton->render();
+	m_serverListDropDown->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void StartUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	Client::getInstance()->setNetworkActive(false);
 }
 
 void StartUIState::pause()
 {
+	m_background.reset();
 }
 
 void StartUIState::restart()

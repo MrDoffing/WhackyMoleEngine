@@ -17,6 +17,11 @@ private:
 	float m_cameraRotationSpeed = 0.0025f;
 	bool m_cameraMode = false;
 
+	//Bomb cooldown
+	float m_bombCoolDown = 0.5f;
+	float m_bombTimer = 0.0f;
+
+	//Cave creation
 	bool m_syncedCaveCreated = false;
 	bool m_caveCreated = false;
 
@@ -32,6 +37,9 @@ private:
 	float3 calcDynamitePos();
 
 	int m_dynamiteCounter = 0;
+
+	//Audio stuff
+	SoundID m_digSoundID;
 
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
 public:

@@ -20,6 +20,8 @@ private:
 
 	bool m_isEmitting = true;
 
+	bool m_localMarkForDeletion = false;
+
 private:
 	/* Returns true if name already exists in cache list */
 	bool cacheNameExists(std::string name) const;
@@ -60,6 +62,8 @@ public:
 	bool loadPreset(std::string presetName);
 	/* Stores particle system structure to file */
 	bool storePreset(std::string presetName);
+
+	void markForDeletion() override;
 
 	ParticleSystem();
 };

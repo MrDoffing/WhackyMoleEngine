@@ -190,6 +190,8 @@ void ParticleSystem::update(double dt)
 		m_caches[i]->update(dt);
 	Profiler::stop();
 
+	if (m_localMarkForDeletion && getActiveParticles() == 0)
+		GameObject::markForDeletion();
 }
 
 void ParticleSystem::burst()
@@ -380,6 +382,11 @@ bool ParticleSystem::storePreset(std::string presetName)
 		ErrorLogger::logWarning("(ParticleSystem::storePreset) Failed saving particle system preset: " + path);
 		return false;
 	}
+}
+
+void ParticleSystem::markForDeletion()
+{
+	m_localMarkForDeletion = true;
 }
 
 ParticleSystem::ParticleSystem() : GameObject(Identifier::GetClassID<ParticleSystem>(), PhysicsType::Static)
