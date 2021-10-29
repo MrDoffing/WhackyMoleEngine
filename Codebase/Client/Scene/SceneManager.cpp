@@ -307,7 +307,8 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		bool groundSpotFound = m_scene.m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
 		if (groundSpotFound)
 		{
-			m_scene.addGameObject(std::make_shared<DepositStation>(intersectionPoint));
+			m_scene.addGameObject(std::make_shared<DepositStation>(intersectionPoint - float3(0, 0.09f, 0)));
+			m_scene.m_mc.damageCylinder(intersectionPoint - float3(0, 0.1f, 0), 1, 1);
 		}
 	}
 
