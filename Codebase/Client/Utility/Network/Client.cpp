@@ -190,10 +190,12 @@ void Client::handlePackages()
 		if (ss.gameOver)
 		{
 			if (!m_gameOver)
+			{
 				m_postMatch = true;
+				resetReadySet();
+			}
 
 			m_gameOver = true;
-			resetReadySet();
 			m_inMatch = false;
 		}
 
