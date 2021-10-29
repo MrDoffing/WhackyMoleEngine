@@ -108,11 +108,14 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		this->markForDeletion();
 
 	if (m_health < 10)
-		AudioController::getInstance()->play("mineral_hit_3");
+		m_mineralSound = AudioController::getInstance()->play("mineral_hit_3");
 	else if (m_health < 20)
-		AudioController::getInstance()->play("mineral_hit_2");
+		m_mineralSound = AudioController::getInstance()->play("mineral_hit_2");
 	else
-		AudioController::getInstance()->play("mineral_hit_1");
+		m_mineralSound = AudioController::getInstance()->play("mineral_hit_1");
+
+	float distance = DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), getPosition());
+	AudioController::getInstance()->scaleVolumeByDistance(m_mineralSound, distance, 1.0f, 20.f);
 }
 
 int Mineral::getHealth()

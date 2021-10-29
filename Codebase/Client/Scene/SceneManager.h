@@ -41,6 +41,9 @@ private:
 
 	int m_dynamiteCounter = 0;
 
+	//Audio stuff
+	SoundID m_digSoundID;
+
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
 public:
 	Scene& getScene();

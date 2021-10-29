@@ -317,8 +317,8 @@ void GPUProfiler::imgui_profile()
 				setRecording(false);
 			}
 		}
-		ImGui::End();
 	}
+	ImGui::End();
 }
 
 GPUProfiler::GPUProfiler()

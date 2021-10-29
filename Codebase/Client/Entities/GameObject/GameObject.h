@@ -29,8 +29,8 @@ public:
 
 	virtual void update(double dt) override;
 
-	bool isMarkedForDeletion() const;
-	void markForDeletion();
+	virtual bool isMarkedForDeletion() const;
+	virtual void markForDeletion();
 
 	virtual void setPosition(float3 position) override;
 	virtual void setRotation(float3 rotation) override;

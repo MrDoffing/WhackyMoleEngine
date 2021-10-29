@@ -6,6 +6,8 @@
 #include "GPUProfiler.h"
 #include "IOHandler.h"
 
+#define SMALLDEPTHSIZE 4
+
 Graphics Graphics::m_this;
 
 void Graphics::pushDebugModelListToCallStack()
@@ -587,6 +589,17 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// Small depth
+	resource = DeferredResource::Deferred_SmallDepth;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width / SMALLDEPTHSIZE, scd.BufferDesc.Height / SMALLDEPTHSIZE),
+			DXGI_FORMAT_R32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -1227,6 +1240,11 @@ void Graphics::createShaders()
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ssao.hlsl", inputLayout_pasteSRV,
 		2);
 
+	// Copy texture
+	m_shaderCollection[PipelineStateIdentifier::State_CopyDepth].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_copyDepth.hlsl", inputLayout_pasteSRV,
+		2);
+
 	// Particles
 	D3D11_INPUT_ELEMENT_DESC inputLayout_particles[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -1674,6 +1692,9 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 
 	/* --- SSAO STEP --- */
+	GPUProfiler::start("SmallDepth");
+	drawDeferredSmallDepth();
+	GPUProfiler::stop("SmallDepth");
 	GPUProfiler::start("SSAO");
 	Profiler::start("SSAO step");
 	drawDeferredSSAO();
@@ -1864,11 +1885,12 @@ void Graphics::drawDeferredSSAO()
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[3] = { nullptr };
+	ID3D11ShaderResourceView* srvs[4] = { nullptr };
 	srvs[0] = m_deferredSRVs[Deferred_Normal].Get();
 	srvs[1] = m_deferredSRVs[Deferred_WorldPosition].Get();
 	srvs[2] = m_depthBufferSRV.Get();
-	m_deviceContext->PSSetShaderResources(0, 3, srvs);
+	srvs[3] = m_deferredSRVs[Deferred_SmallDepth].Get();
+	m_deviceContext->PSSetShaderResources(0, 4, srvs);
 
 	// Bind other shader resource views
 	ID3D11ShaderResourceView* srvs_ssao[1] = { m_ssao.getTexture() };
@@ -1912,6 +1934,48 @@ void Graphics::drawDeferredSSAO()
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
 	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
 	m_bpostProcess->Process(m_deviceContext.Get());
+}
+
+void Graphics::drawDeferredSmallDepth()
+{
+	D3D11_VIEWPORT tempView;
+	tempView = m_viewport;
+	tempView.Height = tempView.Height / SMALLDEPTHSIZE;
+	tempView.Width = tempView.Width / SMALLDEPTHSIZE;
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[Deferred_SmallDepth].GetAddressOf(), NULL);
+	m_deviceContext->RSSetViewports(1, &tempView);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shaderCollection[PipelineStateIdentifier::State_CopyDepth].bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[1] = { nullptr };
+	srvs[0] = m_depthBufferSRV.Get();
+	m_deviceContext->PSSetShaderResources(0, 1, srvs);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
 }
 
 void Graphics::drawDeferredBloom()

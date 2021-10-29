@@ -110,6 +110,27 @@ void Scene::init()
 {
 }
 
+void Scene::imgui_properties()
+{
+	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
+	{
+		ImGui::Text("GameObjects: %i", m_gameObjects.size());
+		if (ImGui::TreeNode("ClassID References")) 
+		{
+			for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++) 
+				ImGui::Text("Ref[%i]: %i", i, m_gameObjects_classIDReference[i].size());
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("Tag References")) 
+		{
+			for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
+				ImGui::Text("Ref[%i]: %i", i, m_gameObjects_tagReference[i].size());
+			ImGui::TreePop();
+		}
+	}
+	ImGui::End();
+}
+
 void Scene::cleanGameObjectList()
 {
 	for (int iObj = (int)m_gameObjects.size() - 1; iObj >= 0; iObj--)
@@ -136,9 +157,10 @@ Scene::Scene()
 	m_ground->userData = nullptr;
 	physics->addActor(m_ground);
 
-	//Load bomb mesh
+	//Load meshes
 	MeshRepository::getInstance()->get("Bomb.fbx");
 	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
+	MeshRepository::getInstance()->get("Particle1.fbx");
 	
 	int size = 130;
 	float scale = 20.f;

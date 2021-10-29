@@ -68,6 +68,7 @@ void Player::addScoreToBank()
 
 void Player::clear()
 {
+	m_scoreBank = 0;
 	m_scoreInventory = 0;
 	m_health = 100;
 }

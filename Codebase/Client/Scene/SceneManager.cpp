@@ -248,7 +248,10 @@ void SceneManager::updateNetworkTerrainDamage()
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
 		{
 			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
-			AudioController::getInstance()->play("rock_hit");
+
+			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).pos);
+			m_digSoundID = AudioController::getInstance()->play("rock_hit");
+			AudioController::getInstance()->scaleVolumeByDistance(m_digSoundID, distance, 1.0f, 20.f);
 		}
 		explosion->pop_back();
 
@@ -305,7 +308,23 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 
 	// Create and place the deposit stations
 	for (size_t i = 0; i < nrOfPlayers; i++)
-		m_scene.addGameObject(std::make_shared<DepositStation>(m_scene.m_mc.getPlayerSpawnPositions().at(i)));
+	{
+		float3 position = m_scene.m_mc.getPlayerSpawnPositions().at(i) + float3(0.5f, 0.0f, 0.0f);
+		float3 forward = float3(0.f, -1.f, 0.f);
+		float rayDistance = 10.f;
+		float3 intersectionPoint, intersectionNormal;
+	
+		bool groundSpotFound = m_scene.m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+		if (groundSpotFound)
+		{
+			m_scene.addGameObject(std::make_shared<DepositStation>(intersectionPoint - float3(0, 0.09f, 0)));
+			m_scene.m_mc.damageCylinder(intersectionPoint - float3(0, 0.1f, 0), 1, 1);
+		}
+		else
+		{
+			ErrorLogger::logWarning("Could not place deposit station");
+		}
+	}
 
 	m_scene.m_player.setPosition(m_scene.m_mc.getPlayerSpawnPositions().at(id % nrOfPlayers));
 
@@ -346,6 +365,9 @@ float3 SceneManager::calcDynamitePos()
 
 void SceneManager::update(double dt)
 {
+	if ((Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected()))
+		return;
+
 	IO* io = IO::get();
 	Physics* physics = Physics::get();
 	Client* networkClient = Client::getInstance();
@@ -363,7 +385,9 @@ void SceneManager::update(double dt)
 		m_syncedCaveCreated = false;
 	}
 
+	Profiler::start("GameMode");
 	gameModeUpdate(io, (float)dt);
+	Profiler::stop();
 
 	Profiler::start("Update network objects");
 	updateEnemies(dt);
@@ -386,16 +410,21 @@ void SceneManager::update(double dt)
 		m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene
+	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->update(dt);
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 
 	m_stationLocaliser.update(dt);
+	Profiler::stop();
+	m_scene.imgui_properties();
 }
 
 void SceneManager::draw()
 {
+	Profiler::start("MarchingCube");
 	m_scene.m_mc.draw();
+	Profiler::stop();
 	m_scene.m_player.draw();
 
 	if (m_scene.m_heldDynamite != nullptr)
@@ -428,8 +457,10 @@ void SceneManager::draw()
 		float3(0.5f, 0.2f, 0.7f));
 
 	// Draw all gameobjects in scene
+	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->draw();
+	Profiler::stop();
 }
 
 void SceneManager::drawUI()
