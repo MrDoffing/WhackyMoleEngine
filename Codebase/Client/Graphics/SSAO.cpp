@@ -104,6 +104,7 @@ void SSAO::updateBuffers()
 {
 	bool changed = false;
 
+#if DEV_MODE
 	if (ImGui::Begin("SSAO settings"))
 	{
 		ImGui::SetNextItemWidth(150);
@@ -135,7 +136,8 @@ void SSAO::updateBuffers()
 		ImGui::Checkbox("Enable", &m_enabled);
 	}
 	ImGui::End();
-	
+#endif
+
 	if (changed)
 	{
 		m_cbuffer.set(m_bufferData);

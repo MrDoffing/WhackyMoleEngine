@@ -1827,9 +1827,7 @@ void Graphics::drawDeferredStepTwo()
 
 void Graphics::drawDeferredSSAO()
 {
-#if DEV_MODE
 	m_ssao.updateBuffers(); // update ssao settings with imgui
-#endif
 
 	if (!m_ssao.isEnabled())
 	{
