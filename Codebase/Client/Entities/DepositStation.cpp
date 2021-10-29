@@ -6,6 +6,20 @@
 #include "Scene.h"
 #include "MeshRepository.h"
 
+void DepositStation::initSpotLights()
+{
+	float3 offsetPos[] = { float3(-0.11f, 0.555f, 0.f) ,float3(0.11f, 0.555f, 0.f) };
+	float3 offsetDir[] = { float3(-1.f,1.f,0.f), float3(1.f,1.f,0.f) };
+
+	for (size_t i = 0; i < 2; i++)
+	{
+		float3 pos = float3::Transform(offsetPos[i], getMatrix());
+		float3 dir = float3::TransformNormal(offsetDir[i], getRotationMatrix());
+
+		m_spotLight[i] = Spotlight(pos, dir, 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+	}
+}
+
 void DepositStation::sendIneractUIEvent()
 {
 	PlayerNearDepositStationEvent event;
@@ -22,6 +36,8 @@ void DepositStation::_draw(const float4x4& matrix)
 		this->getScale(),
 		m_color
 	);
+	m_spotLight[0].draw();
+	m_spotLight[1].draw();
 }
 
 DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
@@ -30,16 +46,16 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
 	m_model = "Bank.fbx";
 	m_color = float3(0.49f, 0.44f, 0.54f);
 
-    m_storedMinerals = 0;
-    m_stationRadius = 1.0f;
+	m_storedMinerals = 0;
+	m_stationRadius = 1.0f;
 	this->setPosition(position);
-	
+	initSpotLights();
 	attachBox(float3(0.0f, 0.14f, 0.0f), float3(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
 }
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 {
-    return DirectX::BoundingBox();
+	return DirectX::BoundingBox();
 }
 
 void DepositStation::update(double dt)
@@ -51,7 +67,7 @@ void DepositStation::update(double dt)
 	if (depositDistance <= m_stationRadius)
 	{
 		// If player is within range send out UI event
-		if (!m_withinDistance) 
+		if (!m_withinDistance)
 		{
 			m_withinDistance = true;
 			this->sendIneractUIEvent();
@@ -86,10 +102,10 @@ void DepositStation::update(double dt)
 
 int DepositStation::getMineralAmount() const
 {
-    return m_storedMinerals;
+	return m_storedMinerals;
 }
 
 void DepositStation::storeMinerals(int amount)
 {
-    m_storedMinerals = m_storedMinerals + amount;
+	m_storedMinerals = m_storedMinerals + amount;
 }
