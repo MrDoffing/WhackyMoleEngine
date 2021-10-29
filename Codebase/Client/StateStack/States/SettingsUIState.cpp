@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "SettingsUIState.h"
+#include "AudioController.h"
 
 SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 {
@@ -13,9 +14,12 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"BACK", 10.0f);
 
-	m_masterVolumeSlider = std::make_unique<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y2, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Master Volume", 0.0f, 100.0f, 75.0f, 200.0f);
-	m_musicVolumeSlider = std::make_unique<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y4, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Music Volume", 0.0f, 100.0f, 75.0f, 200.0f);
-	m_effectVolumeSlider = std::make_unique<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y6, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Effects Volume", 0.0f, 100.0f, 75.0f, 200.0f);
+	float currentMasterVolume = AudioController::getInstance()->getMasterVolume() * 100.0f;
+	float currentMusicVolume = AudioController::getInstance()->getMusicVolume() * 100.0f;
+	float currentEffectVolume = AudioController::getInstance()->getEffectsVolume() * 100.0f;
+	m_masterVolumeSlider = std::make_unique<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y2, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Master Volume", 0.0f, 100.0f, currentMasterVolume, 200.0f);
+	m_musicVolumeSlider = std::make_unique<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y4, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Music Volume", 0.0f, 100.0f, currentMusicVolume, 200.0f);
+	m_effectVolumeSlider = std::make_unique<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y6, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Effects Volume", 0.0f, 100.0f, currentEffectVolume, 200.0f);
 
 	m_vsyncBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y9, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"V-sync", 150.0f);
 	m_bloomBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y11, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Bloom", 150.0f);
@@ -47,15 +51,15 @@ void SettingsUIState::update(double dt)
 
 	if (m_masterVolumeSlider->checkMouseHold())
 	{
-
+		AudioController::getInstance()->setMasterVolume(m_masterVolumeSlider->getSliderValue() / 100.0f);
 	}
 	if (m_musicVolumeSlider->checkMouseHold())
 	{
-
+		AudioController::getInstance()->setMusicVolume(m_musicVolumeSlider->getSliderValue() / 100.0f);
 	}
 	if (m_effectVolumeSlider->checkMouseHold())
 	{
-
+		AudioController::getInstance()->setEffectsVolume(m_effectVolumeSlider->getSliderValue() / 100.0f);
 	}
 
 	if (m_ssaoList->checkMouseClick())
