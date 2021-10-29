@@ -36,7 +36,7 @@ void PlayState::onEvent(const Event* e)
 	else if (FPSEvent::getEventID() == id)
 	{
 		const FPSEvent* v = static_cast<const FPSEvent*>(e);
-		m_fps = v->fps;
+		m_fps = (float)v->fps;
 	}
 	else if (GrapplingCooldownEvent::getEventID() == id)
 	{

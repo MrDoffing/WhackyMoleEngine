@@ -432,7 +432,7 @@ void SceneManager::update(double dt)
 	{
 		m_fpsTimer.reset();
 		FPSEvent fpsEvent;
-		fpsEvent.fps = m_frameCounter;
+		fpsEvent.fps = (int)m_frameCounter;
 		fpsEvent.dispatch();
 		m_frameCounter = 0;
 	}
