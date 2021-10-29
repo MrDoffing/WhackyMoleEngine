@@ -14,6 +14,7 @@ private:
 	std::string m_name;
 	bool m_dead;
 	bool m_respawned;
+	bool m_haveAttacked;
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
 

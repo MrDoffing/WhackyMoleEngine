@@ -8,21 +8,28 @@ struct meleeWeaponSettings
 	float range = 0.6f;
 };
 
-struct hitAnimation
+struct AnimationNode
 {
-	bool play = false;
-	bool rewind = false;
-	float t = 0;
-	float3 startRot = float3(-5.5f, 0.f, 0.f);
-	float3 endRot = float3(-4.5f, 0.f, 0.f);
+	//float3 position;
+	float3 rotation;
+	float speed = 1.0f;
+};
+
+struct Animation
+{
+	bool playing = false;
+	float t = 0.0f;
+	std::vector<AnimationNode> nodes;
 };
 
 class Pickaxe : public GameObject
 {
 private:
 	meleeWeaponSettings m_pickaxeSettings;
-	hitAnimation m_animationParameters;
-	
+	Animation m_swingAnimation;
+	AnimationNode m_currentNode, m_nextNode;
+	unsigned int m_nodeIndex;
+
 	bool m_enemy = false;
 
 	void _draw(const float4x4& matrix) override;
@@ -35,6 +42,8 @@ public:
 
 	void setTransform(float3 pos, float3 rot, float3 scale);
 	void startAnimation(bool start);
+	bool isAnimationPlaying() const;
+	bool isAttacking() const;
 
 	//Utility functions for weapon settings with default values
 	void setPickaxeSettings(float hitSphereRadius, float offset, float range);
