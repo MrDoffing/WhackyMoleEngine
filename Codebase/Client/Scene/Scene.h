@@ -38,7 +38,7 @@ public:
 
 	std::vector<PointLight> m_lights;
 
-	physx::PxRigidActor* m_ground = nullptr;
+	//physx::PxRigidActor* m_ground = nullptr;
 	std::shared_ptr<SceneID> m_sceneId;
 
 	
