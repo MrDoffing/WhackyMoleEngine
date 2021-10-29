@@ -145,8 +145,8 @@ int D3DGame::run()
 			Profiler::getInstance()->imgui_profile();
 			GPUProfiler::getInstance()->imgui_profile();
 			Profiler::stop();
-			Profiler::stop();
 #endif
+			Profiler::stop();
 
 			//Update network client
 			Client::getInstance()->update();
@@ -176,8 +176,8 @@ int D3DGame::run()
 			// imgui Render Draw data
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 			Profiler::stop();
-			Profiler::stop();
 #endif
+			Profiler::stop();
 
 			/* -- PRESENT -- */
 			Profiler::start("Present");
