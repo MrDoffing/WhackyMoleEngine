@@ -83,6 +83,7 @@ bool DropDownSelection::checkMouseClick()
 			if (m_dropDownOptions[i].get()->checkMouseClick())
 			{
 				setSelectedOption(m_dropDownOptions[i].get()->getText());
+				m_selectedTextOption = m_dropDownOptions[i].get()->getText();
 				m_renderDropDown = false;
 				clickedAny = true;
 				return true;
@@ -93,13 +94,13 @@ bool DropDownSelection::checkMouseClick()
 			m_renderDropDown = false;
 		}
 	}
+
 	return false;
 }
 
 void DropDownSelection::changeSelectedColor(Color baseColor, Color hoverColor, Color clickColor)
 {
 	m_selectedDropDownOption->changeButtonColor(baseColor, hoverColor, clickColor);
-
 }
 
 void DropDownSelection::changeOptionColor(Color baseColor, Color hoverColor, Color clickColor)
@@ -138,6 +139,11 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 	this->m_dropDownOptions.back()->displayTextDropShadow(false);
 	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
 	this->m_dropDownOptions.back()->changeScalable(false);
+}
+
+std::wstring DropDownSelection::getSelectedTextOption()
+{
+	return m_selectedTextOption;
 }
 
 void DropDownSelection::scale()

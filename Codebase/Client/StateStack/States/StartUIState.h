@@ -6,7 +6,20 @@
 class StartUIState : public StateItem
 {
 private:
+	struct ServerItem
+	{
+		std::wstring m_name;
+		std::string m_ip;
+
+		ServerItem(std::wstring name, std::string ip)
+		{
+			m_name = name;
+			m_ip = ip;
+		}
+	};
+
 	std::unique_ptr<Text> m_title;
+
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_settingsButton;
 	std::unique_ptr<Button> m_controlsButton;
@@ -14,6 +27,9 @@ private:
 	std::unique_ptr<Button> m_exitButton;
 
 	std::unique_ptr<Image> m_background;
+	
+	std::unique_ptr<DropDownSelection> m_serverListDropDown;
+	std::vector<ServerItem> m_serverList;
 public:
 	StartUIState();
 
