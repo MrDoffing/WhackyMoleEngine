@@ -31,7 +31,7 @@ private:
 	int m_networkId = 0;
 
 	//Audio stuff
-	SoundID m_mineralSound;
+	SoundID m_mineralSound = -1;
 
 public:
 	Mineral();
@@ -53,7 +53,7 @@ public:
 	PointLight& getLight();
 	float3 getColor() const;
 
-	int getHealth();
+	float getHealth();
 	void spawnShard();
 
 	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);

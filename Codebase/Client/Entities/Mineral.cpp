@@ -101,8 +101,8 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	float previousHealthFactor = (float)m_health / m_maxHealth;
 	// sound
 	if (m_soundNames.size() > 0) {
-		int nrOfSounds = m_soundNames.size();
-		int soundIdx = Clamp<int>((1 - previousHealthFactor) * nrOfSounds, 0, nrOfSounds - 1);
+		int nrOfSounds = (int)m_soundNames.size();
+		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 		m_mineralSound = AudioController::getInstance()->play(m_soundNames[soundIdx]);
 		float distance = DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), getPosition());
 		AudioController::getInstance()->scaleVolumeByDistance(m_mineralSound, distance, 1.0f, 20.f);
@@ -114,8 +114,8 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	float healthFactor = (float)m_health / m_maxHealth;
 	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
 	if (m_meshFrameNames.size() > 0) {
-		int nrOfFrames = m_meshFrameNames.size();
-		int meshIdx = Clamp<int>((1 - healthFactor) * nrOfFrames, 0, nrOfFrames - 1);
+		int nrOfFrames = (int)m_meshFrameNames.size();
+		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
 		m_mesh.load(m_meshFrameNames[meshIdx]);
 	}
 
@@ -161,7 +161,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	}
 }
 
-int Mineral::getHealth()
+float Mineral::getHealth()
 {
 	return m_health;
 }
