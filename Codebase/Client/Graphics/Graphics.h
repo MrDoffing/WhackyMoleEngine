@@ -200,8 +200,6 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	* 'width' and 'height' parameters sets screen size but may be overrided by method.
 	*/
 	void setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height);
-	/* Returns current screen mode */
-	ScreenMode getScreenMode() const;
 	/* Sets swapchains fullscreen state */
 	void setFullscreen(bool state);
 	/* Returns swapchains fullscreen state */
@@ -237,6 +235,9 @@ public: // --- PUBLIC FUNCTIONS ---
 	static ID2D1Factory* get2Dfactory();
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
+
+	/* Returns current screen mode */
+	ScreenMode getScreenMode() const;
 
 	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' specifies maximum number of cameras. */
 	Camera& getCamera(size_t idx);
