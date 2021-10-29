@@ -112,7 +112,7 @@ void Scene::init()
 
 void Scene::imgui_properties()
 {
-	if (ImGui::Begin("Scene", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
+	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
 	{
 		ImGui::Text("GameObjects: %i", m_gameObjects.size());
 		if (ImGui::TreeNode("ClassID References")) 
