@@ -125,7 +125,7 @@ void Client::handlePackages()
 			{
 				//Start countdown
 				m_countDownStarted = true;
-				resetScoreBoard();
+				//resetScoreBoard();
 			}
 		}
 
