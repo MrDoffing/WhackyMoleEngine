@@ -8,10 +8,12 @@
 class Mineral : public GameObject
 {
 private:
-	int m_health;
-	std::string m_modelName;
+	const float m_maxHealth = 30;
+	float m_health = m_maxHealth;
 	DrawableMesh m_mesh;
-	float3 m_color;
+	std::vector<std::string> m_meshFrameNames;
+	float3 m_color = float3(1.f);
+	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
 
 	void _draw(const float4x4& matrix) override;
 
@@ -27,19 +29,19 @@ private:
 	int m_networkId = 0;
 
 public:
-	 Mineral();
+	Mineral();
 	~Mineral();
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
 
 	void setHitbox();
-	void setModel(std::string modelName);
+	void setModelDestructionSteps(std::vector<std::string> meshNames);
 	void setColor(float3 color);
-	
+
 	void setNetworkId(int id);
 	int getNetworkId() const;
-	
+
 	void takeDamage(int damage, bool networkDamage = false);
 	void initLight();
 	PointLight& getLight();

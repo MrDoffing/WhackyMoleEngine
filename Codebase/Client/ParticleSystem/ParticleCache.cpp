@@ -192,6 +192,7 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			if (m_description.useLights && p->m_light.get())
 			{
 				p->m_light->m_data.m_diffuseColor = float4(p->m_properties.color);
+				p->m_light->m_data.m_specularColor = float4(p->m_properties.color);
 				p->m_light->m_data.m_position = p->m_properties.position;
 				p->m_light->m_data.m_radius = p->m_properties.scale * m_description.lightScale;
 			}
@@ -479,6 +480,8 @@ ParticleDescription::SpawnShape* ParticleDescription::getShape(SpawnType type)
 		return &sphereShape;
 	case ParticleDescription::SpawnType_Box:
 		return &boxShape;
+	case ParticleDescription::SpawnType_Mesh:
+		return &meshShape;
 	default:
 		return nullptr;
 	}
@@ -492,7 +495,7 @@ void ParticleDescription::imgui_properties()
 	ImGui::SetNextItemWidth(75);
 	if (ImGui::BeginCombo("##SpawnType", getShape()->getName().c_str()))
 	{
-		for (size_t i = 0; i < 3; i++)
+		for (size_t i = 0; i < 4; i++)
 		{
 			bool selected = (spawnType == i);
 			if (ImGui::Selectable(getShape((SpawnType)i)->getName().c_str(), &selected))
@@ -608,6 +611,7 @@ void ParticleDescription::read(std::ifstream& file)
 	pointShape.read(file);
 	sphereShape.read(file);
 	boxShape.read(file);
+	meshShape.read(file);
 	fileRead(file, colors);
 	fileRead(file, lookToVelocity);
 	fileRead(file, randomRotation);
@@ -643,6 +647,7 @@ void ParticleDescription::write(std::ofstream& file)
 	pointShape.write(file);
 	sphereShape.write(file);
 	boxShape.write(file);
+	meshShape.write(file);
 	fileWrite(file, colors);
 	fileWrite(file, lookToVelocity);
 	fileWrite(file, randomRotation);

@@ -161,6 +161,15 @@ Scene::Scene()
 	MeshRepository::getInstance()->get("Bomb.fbx");
 	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
 	MeshRepository::getInstance()->get("Particle1.fbx");
+	std::vector<std::vector<std::string>> mineralSets = {
+		{"Mineral_type0_0.fbx","Mineral_type0_1.fbx", "Mineral_type0_2.fbx"},
+		{"Mineral_type1_0.fbx","Mineral_type1_1.fbx", "Mineral_type1_2.fbx"},
+		{"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
+		{"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
+	};
+	for (size_t iSet = 0; iSet < mineralSets.size(); iSet++)
+		for (size_t iMineral = 0; iMineral < mineralSets[iSet].size(); iMineral++)
+			MeshRepository::getInstance()->get(mineralSets[iSet][iMineral]);
 	
 	int size = 130;
 	float scale = 20.f;

@@ -7,10 +7,6 @@
 
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
 {
-	m_health = 30;
-	m_modelName = "Mineral1.fbx";
-	m_mesh.load(m_modelName);
-	m_color = float3(1.f, 1.f, 1.f);
 	Taggable::attachTag(Tag::Tag_Hitable);
 }
 
@@ -54,10 +50,10 @@ void Mineral::setHitbox()
 	setActorPosition(position);
 }
 
-void Mineral::setModel(std::string modelName)
+void Mineral::setModelDestructionSteps(std::vector<std::string> meshNames)
 {
-	m_modelName = modelName;
-	m_mesh.load(m_modelName);
+	m_meshFrameNames = meshNames;
+	m_mesh.load(m_meshFrameNames[0]);
 }
 
 void Mineral::setColor(float3 color)
@@ -97,22 +93,46 @@ int Mineral::getNetworkId() const
 
 void Mineral::takeDamage(int damage, bool networkDamage)
 {
+	float previousHealthFactor = (float)m_health / m_maxHealth;
+	// sound
+	if (m_soundNames.size() > 0) {
+		int nrOfSounds = m_soundNames.size();
+		int soundIdx = Clamp<int>((1 - previousHealthFactor) * nrOfSounds, 0, nrOfSounds - 1);
+		AudioController::getInstance()->play(m_soundNames[soundIdx]);
+	}
+
 	m_health -= damage;
 	shake();
-	this->setColor(m_color * float(m_health) / 30.0f);
+
+	float healthFactor = (float)m_health / m_maxHealth;
+	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
+	if (m_meshFrameNames.size() > 0) {
+		int nrOfFrames = m_meshFrameNames.size();
+		int meshIdx = Clamp<int>((1 - healthFactor) * nrOfFrames, 0, nrOfFrames - 1);
+		m_mesh.load(m_meshFrameNames[meshIdx]);
+	}
 
 	if (!networkDamage)
 		Client::getInstance()->dealDamageToMineral(m_networkId, damage);
 
-	if (m_health <= 0)
+	if (m_health <= 0) // on death
+	{
 		this->markForDeletion();
 
-	if (m_health < 10)
-		AudioController::getInstance()->play("mineral_hit_3");
-	else if (m_health < 20)
-		AudioController::getInstance()->play("mineral_hit_2");
-	else
-		AudioController::getInstance()->play("mineral_hit_1");
+		std::shared_ptr<ParticleSystem> destructionParticles = getScene()->createGameObject<ParticleSystem>();
+		destructionParticles->loadPreset("mineralDestruction");
+		std::shared_ptr<ParticleCache> cache = destructionParticles->getCache("Cache");
+		if (cache.get()) {
+			cache->getDescription().colors[0] = m_color; // overwrite particle color
+			cache->getDescription().meshShape.load(m_mesh.getMeshName());
+			cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
+		}
+		destructionParticles->setPosition(getPosition());
+		destructionParticles->setRotation(getRotation());
+		destructionParticles->setScale(getScale());
+		destructionParticles->burst();
+		destructionParticles->markForDeletion(); // remove when done
+	}
 }
 
 int Mineral::getHealth()
@@ -130,7 +150,7 @@ void Mineral::spawnShard()
 
 bool Mineral::mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	return m_mesh.raycast(rayPosition,  rayDirection, distance,  intersectionPosition, intersectionNormal);
+	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }
 
 void Mineral::shake()
