@@ -252,7 +252,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		{"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
 		{"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
 	};
-	std::vector<std::string> m_mineralParticles = { 
+	std::vector<std::string> mineralParticles = { 
 		"Mineral_type0_particle.fbx",
 		"Mineral_type1_particle.fbx" ,
 		"Mineral_type2_particle.fbx" ,
@@ -271,7 +271,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	{
 		int random = rand();
 		outObjects[i]->setModelDestructionSteps(mineralSets[random % nrOfSets]);
-		outObjects[i]->setParticleMesh(m_mineralParticles[random % nrOfSets]);
+		outObjects[i]->setParticleMesh(mineralParticles[random % nrOfSets]);
 		int index = random % possibleLocations.size();
 		int colorIndex = random % colors.size();
 		float3 pos = possibleLocations[index];

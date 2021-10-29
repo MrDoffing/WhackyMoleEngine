@@ -170,6 +170,14 @@ Scene::Scene()
 	for (size_t iSet = 0; iSet < mineralSets.size(); iSet++)
 		for (size_t iMineral = 0; iMineral < mineralSets[iSet].size(); iMineral++)
 			MeshRepository::getInstance()->get(mineralSets[iSet][iMineral]);
+	std::vector<std::string> mineralParticles = {
+		"Mineral_type0_particle.fbx",
+		"Mineral_type1_particle.fbx" ,
+		"Mineral_type2_particle.fbx" ,
+		"Mineral_type3_particle.fbx"
+	};
+	for (size_t i = 0; i < mineralParticles.size(); i++)
+		MeshRepository::getInstance()->get(mineralParticles[i]);
 	
 	int size = 130;
 	float scale = 20.f;
