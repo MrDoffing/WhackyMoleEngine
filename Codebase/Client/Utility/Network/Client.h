@@ -147,7 +147,7 @@ private:
 	float m_playerHealth = 100.0f;
 	int m_playerScoreInventory = 0;
 	int m_playerScoreBank = 0;
-	float m_gameTimeRemaining = 0;
+	//float m_gameTimeRemaining = 0;
 	bool m_depositToBank = false;
 	int m_dropCounter = 0;
 
