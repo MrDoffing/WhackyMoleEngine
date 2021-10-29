@@ -299,7 +299,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		}
 
 		outObjects[i]->setPosition(pos);
-		outObjects[i]->setScale(float3(1.f) * 1.5f);
+		outObjects[i]->setScale(float3(1.f));
 		outObjects[i]->setHitbox();
 		outObjects[i]->initLight();
 	}
