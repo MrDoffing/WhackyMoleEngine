@@ -24,5 +24,7 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteColor.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_directionalLight.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_Scanning.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_copyDepth.hlsl" />
   </ItemGroup>
 </Project>

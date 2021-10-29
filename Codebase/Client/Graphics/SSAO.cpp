@@ -112,7 +112,7 @@ void SSAO::updateBuffers()
 			changed = true;
 		}
 		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("radius2: ", &m_bufferData.radius2, 2, 5, "%.5f"))
+		if (ImGui::SliderFloat("radius2: ", &m_bufferData.radius2, 0, 5, "%.1f"))
 		{
 			changed = true;
 		}
