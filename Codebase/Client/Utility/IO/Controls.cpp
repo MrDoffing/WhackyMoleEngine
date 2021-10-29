@@ -39,6 +39,16 @@ Controls* Controls::getInstance()
 	return &m_this;
 }
 
+DirectX::Keyboard::Keys Controls::getKeyboardBinding(ControlFunction function)
+{
+	return m_this.m_bindings[function].m_keyboardKey;
+}
+
+IO::MouseButton Controls::getMouseBinding(ControlFunction function)
+{
+	return m_this.m_bindings[function].m_mouseButton;
+}
+
 bool Controls::controlPressed(ControlFunction function)
 {
 	IO* in = IO::get();
