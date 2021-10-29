@@ -1137,6 +1137,26 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 
 }
 
+void Graphics::setVsyncEnabled(bool state)
+{
+	m_vsync = state;
+}
+
+bool Graphics::getVsyncEnabled() const
+{
+	return m_vsync;
+}
+
+void Graphics::setBloomEnabled(bool state)
+{
+	m_bloomEnabled = state;
+}
+
+bool Graphics::getBloomEnabled() const
+{
+	return m_bloomEnabled;
+}
+
 void Graphics::createShaders()
 {
 	// MarchingCubes Material

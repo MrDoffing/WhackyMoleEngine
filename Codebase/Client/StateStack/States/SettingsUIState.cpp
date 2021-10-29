@@ -22,7 +22,9 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_effectVolumeSlider = std::make_unique<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y6, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Effects Volume", 0.0f, 100.0f, currentEffectVolume, 200.0f);
 
 	m_vsyncBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y9, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"V-sync", 150.0f);
+	m_vsyncBox->changeCheckedStatus(Graphics::getInstance()->getVsyncEnabled());
 	m_bloomBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y11, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Bloom", 150.0f);
+	m_bloomBox->changeCheckedStatus(Graphics::getInstance()->getBloomEnabled());
 
 	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X10, GRID_Y::Y13, 100.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"HIGH", 150.0f);
 	m_ssaoList->addDropDownOption(L"LOW", dropDownBodyFormat);
@@ -62,29 +64,28 @@ void SettingsUIState::update(double dt)
 		AudioController::getInstance()->setEffectsVolume(m_effectVolumeSlider->getSliderValue() / 100.0f);
 	}
 
-	if (m_ssaoList->checkMouseClick())
-	{
-
-	}
-
 	if (m_bloomBox->checkIfMouseChecked())
 	{
-
+		Graphics::getInstance()->setBloomEnabled(true);
 	}
 	if (m_bloomBox->checkIfMouseUnchecked())
 	{
-
+		Graphics::getInstance()->setBloomEnabled(false);
 	}
 
 	if (m_vsyncBox->checkIfMouseChecked())
 	{
-
+		Graphics::getInstance()->setVsyncEnabled(true);
 	}
 	if (m_vsyncBox->checkIfMouseUnchecked())
 	{
-
+		Graphics::getInstance()->setVsyncEnabled(false);
 	}
 
+	if (m_ssaoList->checkMouseClick())
+	{
+
+	}
 	if (m_screenModeList->checkMouseClick())
 	{
 

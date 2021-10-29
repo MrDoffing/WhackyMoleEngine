@@ -292,6 +292,12 @@ public: // --- PUBLIC FUNCTIONS ---
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 
+	void setVsyncEnabled(bool state);
+	bool getVsyncEnabled() const;
+
+	void setBloomEnabled(bool state);
+	bool getBloomEnabled() const;
+
 	~Graphics();
 };
 
