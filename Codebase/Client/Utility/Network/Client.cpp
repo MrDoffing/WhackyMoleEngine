@@ -189,8 +189,13 @@ void Client::handlePackages()
 
 		if (ss.gameOver)
 		{
+			if (!m_gameOver)
+			{
+				m_postMatch = true;
+				resetReadySet();
+			}
+
 			m_gameOver = true;
-			resetReadySet();
 			m_inMatch = false;
 		}
 
@@ -289,7 +294,7 @@ void Client::receiveUdpMessage()
 						}
 						else
 							tempString.append(", DEAD! ");
-						
+
 						tempString.append(", Score Inv: ");
 						tempString.append(std::to_string(playerData.at(i).scoreInventory));
 						tempString.append(", Score Bank: ");
@@ -324,7 +329,7 @@ void Client::receiveUdpMessage()
 									m_enemies.at(j).color = playerData.at(i).color;
 									m_enemies.at(j).digging = playerData.at(i).dig;
 									m_enemies.at(j).gd = playerData.at(i).gd;
-					
+
 									break;
 								}
 							}
@@ -441,7 +446,7 @@ void Client::sendClientInfoToServer()
 
 	sf::Packet packet;
 	packet << clientInfo;
-	m_udpSocket.send(packet, SERVER_IP, SERVER_PORT);
+	m_udpSocket.send(packet, m_serverIP, SERVER_PORT);
 }
 
 void Client::sendCommand(std::string s)
@@ -462,7 +467,7 @@ bool Client::attemptConnection()
 	m_socket.setBlocking(true);
 	bool connected = false;
 	m_connectingTo = ConnectTo::Server;
-	sf::Socket::Status status = m_socket.connect(SERVER_IP, SERVER_PORT, sf::seconds(2));
+	sf::Socket::Status status = m_socket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
 	{
@@ -740,7 +745,7 @@ void Client::saveNameToFile(std::string name)
 
 void Client::update()
 {
-	if (IO::get()->keyPressed(DirectX::Keyboard::O)) 
+	if (IO::get()->keyPressed(DirectX::Keyboard::O))
 	{
 		IO::get()->setMouseModeAbsolute();
 		m_networkActive = !m_networkActive;
@@ -837,7 +842,7 @@ void Client::tick()
 
 					m_csm.bd.push_back(bd);
 				}
-				
+
 				ClientToServerMessage temp = m_csm;
 
 				clearCSM();
@@ -851,6 +856,14 @@ void Client::tick()
 			}
 		}
 	}
+}
+
+void Client::setServerIP(std::string ip)
+{
+	m_socket.disconnect();
+	resetClientInfo();
+	m_connected = false;
+	m_serverIP = ip;
 }
 
 std::vector<Enemy>* Client::getEnemies()
@@ -977,6 +990,16 @@ void Client::setGameOver(bool gameOver)
 std::vector<ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
+}
+
+bool Client::getPostMatch() const
+{
+	return m_postMatch;
+}
+
+void Client::setPostMatch(bool value)
+{
+	m_postMatch = value;
 }
 
 void Client::setDig(bool state)
