@@ -115,4 +115,6 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
+	m_stationIcon = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"DepositIcon.png");
+	m_arrow = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"Arrow.png");
 }

@@ -21,8 +21,8 @@ private:
 	float m_iconAlpha = 0.f; // tracks icons alpha
 
 	// Icons
-	Arrow m_arrow;
-	DepositIcon m_stationIcon;
+	Image m_arrow;
+	Image m_stationIcon;
 
 private:
 
