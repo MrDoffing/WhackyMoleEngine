@@ -6,7 +6,7 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 	this->m_gridPosition = position;
 	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(this->m_gridPosition, dropDownFormat, SelectedDropDown, 5.0f * this->m_currentScale));
 	this->m_selectedDropDownOption->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
-	this->m_selectedDropDownOption->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_selectedDropDownOption->changeButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
 	this->m_selectedDropDownOption->displayTextDropShadow(false);
 	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().m_bottom - this->m_selectedDropDownOption->getPosition().m_top;
 
@@ -135,7 +135,7 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 
 	// Change text color for the recently added button/option.
 	this->m_dropDownOptions.back()->changeTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
-	this->m_dropDownOptions.back()->changeButtonColor(Color(0x0b8a8f, 1.0f), Color(0x0eaf9b, 1.0f), Color(0x0b5e65, 1.0f));
+	this->m_selectedDropDownOption->changeButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
 	this->m_dropDownOptions.back()->displayTextDropShadow(false);
 	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
 	this->m_dropDownOptions.back()->changeScalable(false);
