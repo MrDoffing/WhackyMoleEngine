@@ -4,11 +4,11 @@
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
-	std::wstring instructions = L"1. Use your bomb or pickaxe to collect the most minerals and become the number one mole digger! Minerals can exist both inside the caves and in the terrain.\n\n"
-		L"2. To navigate the cave easier, your contractor has provided you with a grappling hook and a terrain scanner. As they strongly believe in efficiency.\n\n"
-		L"3. But watch out! You are not the only hired mole digger in the cave, be carful so they do not steal your minerals.\n\n"
-		L"4. To keep your minerals safe store them in one of the various carts placed out on the map, the other moles have short arms and will not be able to reach inside it.\n\n"
-		L"5. If you encounter another mole try to scare them with your bombs to make them drop thier minerals, if a mole is to close you can also use your pickaxe.\n\n"
+	std::wstring instructions = L"1. Use your bombs or pickaxe to collect the most minerals and become the number one mole digger! Minerals can exist both inside the caves and in the terrain.\n\n"
+		L"2. To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
+		L"3. But watch out! You are not the only hired mole digger in the cave, be careful so they do not steal your minerals.\n\n"
+		L"4. To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
+		L"5. If you encounter another mole, try to scare them with your bombs to make them drop their minerals. If a mole is too close you can also use your pickaxe.\n\n"
 		L"6. Let the best mineral collector win!\n";
 	
 	// At the moment there is no easy way to translate enum to string, so currently we do not fetch the data from controller.
@@ -19,7 +19,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"Left: [A]\n\n"
 		L"Right: [D]\n\n"
 		L"Jump: [Space]\n\n"
-		L"Grapple: [Middle Mouse Button]\n\n"
+		L"Grapple: [Middle Mouse Button] or [E]\n\n"
 		L"Throw bomb: [Right Mouse Button]\n\n"
 		L"Dig: [Left Mouse Button]\n\n"
 		L"Scan: [Q]\n\n"
