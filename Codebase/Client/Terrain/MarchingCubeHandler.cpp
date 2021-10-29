@@ -636,17 +636,20 @@ void MarchingCubeHandler::generateData_fill()
 
 	// comment out in final release. Draws a boundry around the cube
 
+	/*
 	for (float iz = 0; iz < m_sizeZ; iz++)
 	{
 		for (float iy = 0; iy < m_sizeY; iy++)
 		{
 			for (float ix = 0; ix < m_sizeX; ix++)
 			{
-				if (((ix * iy /** iz*/ < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
-			}
+				//if (((ix * iy < 20) || (ix == m_sizeX - 2) || (iy == m_sizeY - 2) || (iz == m_sizeZ - 2)) && sin(ix + iy + iz) < 0)
+				//setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
+				}
 		}
 	}
+	*/
+	
 }
 
 void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int seed)

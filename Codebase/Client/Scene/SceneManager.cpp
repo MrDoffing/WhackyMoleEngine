@@ -340,6 +340,26 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		tempMinerals[i]->setNetworkId(i);
 	}
 	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
+
+	/* borders */
+	float3 scale = m_scene.m_mc.getScale();
+	Physics* physics = Physics::get();
+	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(0.0f, 1.0f, 0.0f, 0.0f));
+	createPhysicsPlane(physx::PxTransform(0.0f, scale.y- 0.5f, 0.0f), float4(0.0f, -1.0f, 0.0f, 0.0f));
+	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(1.0f, 0.0f, 0.0f, 0.0f));
+	createPhysicsPlane(physx::PxTransform(scale.x- 0.5f, 0.0f, 0.0f), float4(-1.0f, 0.0f, 0.0f, 0.0f));
+	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(0.0f, 0.0f, 1.0f, 0.0f));
+	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, scale.z- 0.5f), float4(0.0f, 0.0f, -1.0f, 0.0f));
+}
+
+void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
+{
+	Physics* physics = Physics::get();
+	m_ground = physics->getPhysicsBase()->createRigidStatic(pos);
+	m_ground->attachShape(*physics->createPlane(normal, float3(0.5f, 0.5f, 0.9f)));
+	m_ground->setName("Ground");
+	m_ground->userData = nullptr;
+	physics->addActor(m_ground);
 }
 
 float3 SceneManager::calcDynamitePos()
@@ -446,13 +466,27 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
+	
+	/*--Borders--*/
+	
+	float3 borderColor = float3(0.18f, 0.15f, 0.15f);
+	float3 scale = m_scene.m_mc.getScale();
+	// y BOX
+	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * -0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
+	//-y BOX
+	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 1.5f- 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
+	// x BOX
+	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * -0.5f, scale.y * 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
+	//-x BOX
+	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 1.5f- 0.5f, scale.y * 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
+	// z BOX
+	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 0.5f, scale.z * -0.5f), float3(0.0f), scale, borderColor);
+	//-z BOX
+	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 0.5f, scale.z * 1.5f-0.5f), float3(0.0f), scale, borderColor);
+	//*/
+	
 
-	Graphics::getInstance()->debugDraw_model(
-		"cube.fbx",
-		float3(8.0f, -15.0f, 8.0f),
-		float3(0.0f),
-		float3(30.0f),
-		float3(0.5f, 0.2f, 0.7f));
+
 
 	// Draw all gameobjects in scene
 	Profiler::start("GameObjects");
