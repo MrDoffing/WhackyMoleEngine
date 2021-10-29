@@ -248,7 +248,10 @@ void SceneManager::updateNetworkTerrainDamage()
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
 		{
 			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
-			AudioController::getInstance()->play("rock_hit");
+
+			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).pos);
+			m_digSoundID = AudioController::getInstance()->play("rock_hit");
+			AudioController::getInstance()->scaleVolumeByDistance(m_digSoundID, distance, 1.0f, 20.f);
 		}
 		explosion->pop_back();
 
