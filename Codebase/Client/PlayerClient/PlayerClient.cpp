@@ -576,16 +576,6 @@ bool PlayerClient::raycastForMineral()
 			mineralHit = true;
 			addMinerals(1);
 			minerals->at(m)->takeDamage(11);
-
-			std::shared_ptr<ParticleSystem> hitParticles = getScene()->createGameObject<ParticleSystem>();
-			hitParticles->loadPreset("mineralHit");
-			std::shared_ptr<ParticleCache> cache = hitParticles->getCache("Cache");
-			if (cache.get())
-				cache->getDescription().colors[0] = minerals->at(m)->getColor(); // overwrite particle color
-			hitParticles->setPosition(intersectionPos);
-			hitParticles->lookTo(intersectionNorm);
-			hitParticles->burst();
-			hitParticles->markForDeletion(); // remove when done
 		}
 	}
 

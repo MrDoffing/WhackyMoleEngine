@@ -62,6 +62,11 @@ void Mineral::setColor(float3 color)
 	m_mesh.setColor(m_color);
 }
 
+void Mineral::setParticleMesh(std::string meshName)
+{
+	m_particleMeshName = meshName;
+}
+
 void Mineral::initLight()
 {
 	m_light.setPosition(getPosition() + getForward() * 0.28f);
@@ -124,6 +129,8 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		std::shared_ptr<ParticleCache> cache = destructionParticles->getCache("Cache");
 		if (cache.get()) {
 			cache->getDescription().colors[0] = m_color; // overwrite particle color
+			cache->getDescription().meshName = m_particleMeshName;
+			cache->reloadMeshFromDescription();
 			cache->getDescription().meshShape.load(m_mesh.getMeshName());
 			cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
 		}
@@ -132,6 +139,23 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		destructionParticles->setScale(getScale());
 		destructionParticles->burst();
 		destructionParticles->markForDeletion(); // remove when done
+	}
+	else // on hit
+	{
+		std::shared_ptr<ParticleSystem> hitParticles = getScene()->createGameObject<ParticleSystem>();
+		hitParticles->loadPreset("mineralHit");
+		std::shared_ptr<ParticleCache> cache = hitParticles->getCache("Cache");
+		if (cache.get()) {
+			cache->getDescription().colors[0] = m_color; // overwrite particle color
+			cache->getDescription().meshName = m_particleMeshName;
+			cache->reloadMeshFromDescription();
+			cache->getDescription().meshShape.load(m_mesh.getMeshName());
+		}
+		hitParticles->setPosition(getPosition());
+		hitParticles->setRotation(getRotation());
+		hitParticles->setScale(getScale());
+		hitParticles->burst();
+		hitParticles->markForDeletion(); // remove when done
 	}
 }
 

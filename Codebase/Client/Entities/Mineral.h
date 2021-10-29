@@ -12,6 +12,7 @@ private:
 	float m_health = m_maxHealth;
 	DrawableMesh m_mesh;
 	std::vector<std::string> m_meshFrameNames;
+	std::string m_particleMeshName;
 	float3 m_color = float3(1.f);
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
 
@@ -37,6 +38,7 @@ public:
 
 	void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);
+	void setParticleMesh(std::string meshName);
 	void setColor(float3 color);
 
 	void setNetworkId(int id);
