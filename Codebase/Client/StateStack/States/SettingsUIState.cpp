@@ -54,15 +54,15 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_bloomBox->changeCheckedStatus(Graphics::getInstance()->getBloomEnabled());
 
 	//Create list of SSAO options and set current option
-	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X10, GRID_Y::Y13, 100.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"HIGH", 150.0f);
+	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X10, GRID_Y::Y13, 100.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"OFF", 150.0f);
 	m_ssaoList->addDropDownOption(L"LOW", dropDownBodyFormat);
-	m_ssaoList->addDropDownOption(L"OFF", dropDownBodyFormat);
+	m_ssaoList->addDropDownOption(L"HIGH", dropDownBodyFormat);
 	m_ssaoList->setSelectedOption(Graphics::getInstance()->getSSAOquality());
 
 	//Create list of display modes
-	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X10, GRID_Y::Y15, 150.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Borderless", 150.0f);
+	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X10, GRID_Y::Y15, 150.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 150.0f);
+	m_screenModeList->addDropDownOption(L"Borderless", dropDownBodyFormat);
 	m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
-	m_screenModeList->addDropDownOption(L"Windowed", dropDownBodyFormat);
 
 	//Get current display mode
 	if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Windowed)
