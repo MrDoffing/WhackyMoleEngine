@@ -747,6 +747,7 @@ void Client::update()
 {
 	if (IO::get()->keyPressed(DirectX::Keyboard::O))
 	{
+		IO::get()->setMouseModeAbsolute();
 		m_networkActive = !m_networkActive;
 		m_bruteForceNetwork = !m_bruteForceNetwork;
 	}
