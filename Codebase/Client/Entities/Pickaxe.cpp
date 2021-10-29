@@ -20,7 +20,7 @@ Pickaxe::Pickaxe() : GameObject(Identifier::GetClassID<Pickaxe>(), PhysicsType::
 	m_nodeIndex = 0;
 	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 3.0f });
 
-	// This animation have a bug, looks difference when looking up or down 
+	// This animation have a bug, looks differente when looking up or down 
 	m_swingAnimation.nodes.push_back({ float3(-7.0f, -0.5f, 0.f), 7.0f });
 	m_swingAnimation.nodes.push_back({ float3(-4.0f, -0.5f, 0.f), 5.0f });
 
