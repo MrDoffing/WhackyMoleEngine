@@ -158,7 +158,7 @@ void PlayState::drawUI()
 	m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
 	m_timeLimitText->render();
 
-	m_fpsText->changeText(L"FPS: " + std::to_wstring(m_fps));
+	m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 	m_fpsText->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
