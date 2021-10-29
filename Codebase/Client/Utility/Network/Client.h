@@ -22,13 +22,6 @@ public:
 		Lobby
 	};
 
-	//Struct for passing to the scoreUIState
-	struct PlayerScores
-	{
-		std::wstring playerName  = L"";
-		int bankedScore = 0;
-		int inventoryScore = 0; //Tie breaker
-	};
 private:
 	static Client m_this;
 
@@ -151,7 +144,7 @@ private:
 
 	std::shared_ptr<std::deque<DropEvent>> m_dropEvents;
 
-	PlayerScores m_scoreBoard[8]; //Static mohahaha no one can stop me now!
+	ScoreBoardEntry m_scoreBoard[MAX_PLAYERS_LOBBY]; //Static mohahaha no one can stop me now!
 
 	//Set readySet to all open slots
 	void clearReadySet();
@@ -242,7 +235,7 @@ public:
 	bool getMatchStarted() const;
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
-	Client::PlayerScores* getScoreBoard();
+	ScoreBoardEntry* getScoreBoard();
 
 	bool getPostMatch() const;
 	void setPostMatch(bool);

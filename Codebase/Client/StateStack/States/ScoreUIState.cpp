@@ -3,8 +3,8 @@
 
 int playerScoreComparison(const void* A, const void* B)
 {
-	Client::PlayerScores* PSA = (Client::PlayerScores*)A;
-	Client::PlayerScores* PSB = (Client::PlayerScores*)B;
+	ScoreBoardEntry* PSA = (ScoreBoardEntry*)A;
+	ScoreBoardEntry* PSB = (ScoreBoardEntry*)B;
 	int comparison = PSB->bankedScore - PSA->bankedScore;
 	if (comparison == 0) {
 		comparison = PSB->inventoryScore - PSA->inventoryScore;
@@ -36,13 +36,13 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
-	Client::PlayerScores* playerScores = Client::getInstance()->getScoreBoard();
+	ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();
 
-	qsort(playerScores, 8, sizeof(Client::PlayerScores), playerScoreComparison);
+	qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ScoreBoardEntry), playerScoreComparison);
 
 	for (size_t i = 0; i < 8; i++)
 	{
-		m_playerBoard.at(i).playerName->changeText(playerScores->playerName);
+		m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores->playerName));
 		m_playerBoard.at(i).bankScore->changeText(std::to_wstring(playerScores->bankedScore));
 		m_playerBoard.at(i).inventoryScore->changeText(std::to_wstring(playerScores->inventoryScore));
 	}

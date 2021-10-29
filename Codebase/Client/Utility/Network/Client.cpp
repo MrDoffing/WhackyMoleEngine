@@ -200,6 +200,14 @@ void Client::handlePackages()
 			m_inMatch = false;
 		}
 
+		if (!ss.scoreBoard.empty())
+		{
+			for (size_t i = 0; i < ss.scoreBoard.size(); i++)
+			{
+				m_scoreBoard[i] = ss.scoreBoard.at(i);
+			}
+		}
+
 		m_matchStarted = ss.loaded;
 
 		m_receivedPackets.pop_front();
@@ -274,13 +282,6 @@ void Client::receiveUdpMessage()
 					m_playersInfoString.clear();
 					for (int i = 0; i < playerData.size(); i++)
 					{
-						if (playerData.at(i).scoreBank != 0 && playerData.at(i).scoreInventory != 0)
-						{
-							m_scoreBoard[i].playerName = std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerData.at(i).playerName);
-							m_scoreBoard[i].inventoryScore = playerData.at(i).scoreInventory;
-							m_scoreBoard[i].bankedScore = playerData.at(i).scoreBank;
-						}
-
 						if (playerData.at(i).playerId == m_clientId)
 						{
 							m_pingTime = playerData.at(i).pingTime;
@@ -694,7 +695,7 @@ void Client::resetScoreBoard()
 {
 	for (size_t i = 0; i < 8; i++)
 	{
-		m_scoreBoard[i].playerName = L"";
+		m_scoreBoard[i].playerName = "";
 		m_scoreBoard[i].bankedScore = 0;
 		m_scoreBoard[i].inventoryScore = 0;
 	}
@@ -1010,7 +1011,7 @@ std::vector<ReadySet>* Client::getReadySet()
 	return &m_readySet;
 }
 
-Client::PlayerScores* Client::getScoreBoard()
+ScoreBoardEntry* Client::getScoreBoard()
 {
 	return m_scoreBoard;
 }
