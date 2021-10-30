@@ -55,8 +55,8 @@ public:
 
 	/* Add gameobject to scene list. Links gameobject to scene. */
 	void addGameObject(std::shared_ptr<GameObject> obj);
-	template<typename TYPE>
 	/* Creates gameobject and adds it to scene list and links object to scene. Returns gameobject reference. */
+	template<typename TYPE>
 	std::shared_ptr<TYPE> createGameObject();
 
 	/* Find (linear search) and return gameobject with specified instance id */

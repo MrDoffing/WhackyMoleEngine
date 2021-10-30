@@ -78,7 +78,6 @@ float4 main(v2p ip) : SV_TARGET
     float3 vpos = tex_maps[3].Sample(smp, uv).xyz; // view space
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
 
-    //float3 toCam = normalize(cb_cam_position.xyz - wpos.xyz);
     float3 toCam = normalize(-vpos.xyz);
     
     float3 col = float3(0, 0, 0);
