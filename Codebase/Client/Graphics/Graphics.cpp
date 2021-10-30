@@ -1728,7 +1728,7 @@ void Graphics::createResources()
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_pointLight.hlsl", inputLayout_pasteSRV,
 		2);
 	m_shader_deferredSpotlight.createShaders(
-		"VertexShader_quad.hlsl", "", "PixelShader_deferred_directionalLight.hlsl", inputLayout_pasteSRV,
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlight.hlsl", inputLayout_pasteSRV,
 		2);
 
 	// Quad Vertex Buffer
