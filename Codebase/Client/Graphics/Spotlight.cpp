@@ -119,7 +119,8 @@ void Spotlight::drawDebugLines(float3 color)
 	float angle = m_light->m_data.m_angle;
 
 	float3 right = float3(1, 0, 0), up = float3(0, 0, 1);
-	if (abs(dir.Dot(float3(0, 1, 0))) != 1.f) {
+	if (abs(dir.Dot(float3(0, 1, 0))) != 1.f)
+	{
 		right = dir.Cross(float3(0, 1, 0));
 		right.Normalize();
 		up = right.Cross(dir);

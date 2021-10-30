@@ -84,12 +84,18 @@ public:
 	// Octree
 	void initOctree();
 	/*
-	Raycast against terrain mesh.
+	Raycast against terrain mesh (good for long distance, use short raycast for short distances).
 	Returns true if ray collided with any triangles.
 	Parameter 'distance' defines the ray length and will also be overwritten by the rays collision distance.
 	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
 	*/
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+	/*
+	Raycast against terrain mesh (Optimized for short distances).
+	Returns true if ray collided with any triangles.
+	Parameter 'distance' defines the ray length and will also be overwritten by the rays collision distance.
+	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
+	*/
 	bool shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	/* Returns information on latest raycast call */
 	CubeRayCastInfo getRayCastInfo() const;

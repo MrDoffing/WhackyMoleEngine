@@ -26,7 +26,8 @@ struct SpotlightBufferData {
 		corners.reserve(cornerCount);
 		corners.push_back(vpos);
 		float3 right = float3(1, 0, 0), up = float3(0, 0, 1);
-		if (abs(vnormal.Dot(float3(0, 1, 0))) != 1.f) {
+		if (abs(vnormal.Dot(float3(0, 1, 0))) != 1.f)
+		{
 			right = vnormal.Cross(float3(0, 1, 0));
 			right.Normalize();
 			up = right.Cross(vnormal);

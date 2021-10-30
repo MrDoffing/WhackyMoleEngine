@@ -2280,7 +2280,7 @@ void Graphics::createTextFactory()
 std::string Graphics::toString(DeferredResource dr)
 {
 	static std::string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","WorldPosition","Refraction","SSAO_blurred", "SSAO_blurred_minus_1"
+		"Albedo","Normal","Specular","ViewPosition","Refraction","SSAO_blurred", "SSAO_blurred_minus_1", "SmallDepth", "Summarise"
 	};
 	return strs[(int)dr];
 }

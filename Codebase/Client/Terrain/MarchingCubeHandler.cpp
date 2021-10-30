@@ -66,7 +66,8 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	m_octree.cullElements(fp, cubes);
 	// draw chunks
 	bool scannerActive = (m_scannerAnimationTimer < 1);
-	for (size_t i = 0; i < cubes.size(); i++) {
+	for (size_t i = 0; i < cubes.size(); i++) 
+	{
 		(*cubes[i])->setScannerState(scannerActive);
 		(*cubes[i])->draw(matrix);
 	}
@@ -287,13 +288,14 @@ bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, 
 	float3 cubeSize = float3(1.f) / s_nrCubes;
 	float3 cube1IdxF = lrayPos / cubeSize;
 	float3 cube2IdxF = lrayPosDest / cubeSize;
-	int3 cube1Idx(cube1IdxF.x, cube1IdxF.y, cube1IdxF.z);
-	int3 cube2Idx(cube2IdxF.x, cube2IdxF.y, cube2IdxF.z);
+	int3 cube1Idx((int)cube1IdxF.x, (int)cube1IdxF.y, (int)cube1IdxF.z);
+	int3 cube2Idx((int)cube2IdxF.x, (int)cube2IdxF.y, (int)cube2IdxF.z);
 	int3 cubeMinIdx(min(cube1Idx.x, cube2Idx.x), min(cube1Idx.y, cube2Idx.y), min(cube1Idx.z, cube2Idx.z));
 	int3 cubeMaxIdx(max(cube1Idx.x, cube2Idx.x), max(cube1Idx.y, cube2Idx.y), max(cube1Idx.z, cube2Idx.z));
 	cubeMinIdx = int3(Clamp(cubeMinIdx.x, 0, s_nrCubes - 1), Clamp(cubeMinIdx.y, 0, s_nrCubes - 1), Clamp(cubeMinIdx.z, 0, s_nrCubes - 1));
 	cubeMaxIdx = int3(Clamp(cubeMaxIdx.x, 0, s_nrCubes - 1), Clamp(cubeMaxIdx.y, 0, s_nrCubes - 1), Clamp(cubeMaxIdx.z, 0, s_nrCubes - 1));
 
+	// Ray cast chunks
 	size_t triTests = 0;
 	float tmin = -1;
 	float3 lPoint, lNormal;
