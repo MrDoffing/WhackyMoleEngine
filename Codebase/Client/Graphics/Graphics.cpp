@@ -362,7 +362,8 @@ void Graphics::drawDeferredSpotlights()
 		m_cbuffer_spotlights.m_lightCount = 0;
 		for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
 		{
-			if (m_spotlights[iLight]->m_srv_lightCookie.Get() == textures[iTexture].Get()) {
+			if (m_spotlights[iLight]->m_srv_lightCookie.Get() == textures[iTexture].Get()) 
+			{
 				// Transform to view space
 				SpotlightBufferData data = m_spotlights[iLight]->m_data;
 				data.m_position = float3::Transform(data.m_position, viewMat);
@@ -394,7 +395,8 @@ void Graphics::drawDeferredSpotlights()
 	m_cbuffer_spotlights.m_lightCount = 0;
 	for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
 	{
-		if (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr) {
+		if (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr) 
+		{
 			// Transform to view space
 			SpotlightBufferData data = m_spotlights[iLight]->m_data;
 			data.m_position = float3::Transform(data.m_position, viewMat);
