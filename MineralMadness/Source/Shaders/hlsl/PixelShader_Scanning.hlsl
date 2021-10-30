@@ -1,8 +1,8 @@
 struct v2p
 {
     float4 hPos : SV_Position;
-    float4 wPos : VIEW_POSITION;
-    float3 normal : NORMAL;
+    float4 vPos : VIEW_POSITION;
+    float3 vNormal : NORMAL;
 };
 
 cbuffer CameraProperties : register(b0)
@@ -32,16 +32,9 @@ cbuffer ScanningProperties : register(b1)
     float cb_transparency;
 }
 
-float linearizeDepth(float depth)
-{
-    float n = cb_nearPlane; // camera z near
-    float f = cb_farPlane; // camera z far    
-    return (f * n) / (f + depth * (n - f));
-}
-
 float4 main(v2p ip) : SV_TARGET
 {
-    float3 toOrigin = cb_origin.xyz - ip.wPos.xyz;
+    float3 toOrigin = cb_origin.xyz - ip.vPos.xyz;
     float distanceToOrigin = length(toOrigin);
     toOrigin /= distanceToOrigin;
     
@@ -56,7 +49,7 @@ float4 main(v2p ip) : SV_TARGET
     else if (distanceToOrigin < rmax) // between rmid and rmax
         distanceFactor = 1 - saturate((distanceToOrigin - rmid) / (rmax - rmid));
     
-    float diffuse = saturate(dot(ip.normal, toOrigin));
+    float diffuse = saturate(dot(ip.vNormal, toOrigin));
     float3 color = cb_colorFront.rgb * diffuse + cb_colorSide.rgb * (1 - diffuse);
     color *= distanceFactor * cb_transparency;
     

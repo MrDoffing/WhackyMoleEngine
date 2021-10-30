@@ -8,13 +8,6 @@ cbuffer ClientSize : register(b0)
 {
     float4 cb_size;
 };
-cbuffer CameraProperties : register(b1)
-{
-    float4 cb_cam_position;
-    float4 cb_cam_forward;
-    float4 cb_cam_up;
-    float4 cb_cam_right;
-}
 
 struct DirectionalLight
 {
@@ -44,9 +37,9 @@ SamplerState smp;
 
 #define HalfPI 1.570796327f
 
-float3 lighting(DirectionalLight light, float3 wpos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
+float3 lighting(DirectionalLight light, float3 pos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
 {
-    float3 toLight = light.position - wpos;
+    float3 toLight = light.position - pos;
     float toLightDistance = length(toLight);
     toLight /= toLightDistance; // normalize
 
@@ -80,17 +73,16 @@ float3 lighting(DirectionalLight light, float3 wpos, float3 albedo, float3 norma
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
-    
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
-    float3 normal = tex_maps[1].Sample(smp, uv).xyz;
+    float3 vnormal = tex_maps[1].Sample(smp, uv).xyz;
     float4 specular = tex_maps[2].Sample(smp, uv);
-    float3 wpos = tex_maps[3].Sample(smp, uv).xyz;
+    float3 vpos = tex_maps[3].Sample(smp, uv).xyz;
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
     
-    float3 toCam = normalize(cb_cam_position.xyz - wpos.xyz);
+    float3 toCam = normalize(-vpos.xyz);
 
-    float3 toLight = cb_light.position - wpos;
+    float3 toLight = cb_light.position - vpos;
     float distanceToLight = length(toLight);
     toLight /= distanceToLight;
     float angle = acos(dot(-toLight, cb_light.direction));
@@ -99,15 +91,15 @@ float4 main(v2p ip) : SV_TARGET
         float cookieFactor = 1.f;
         if (cb_light.useTexture)
         {
-            float3 viewPos = mul(float4(wpos, 1), cb_light.viewMat).xyz; // view position
-            float2 cookieUV = viewPos.xy / viewPos.z; // normalize view position (depth = 1)
+            float3 lightViewPos = mul(float4(vpos, 1), cb_light.viewMat).xyz; // view position
+            float2 cookieUV = lightViewPos.xy / lightViewPos.z; // normalize view position (depth = 1)
             cookieUV /= tan(cb_light.angle); // map [-radius, radius] -> [-1, 1]
             cookieUV = cookieUV * 0.5f + 0.5f; // map [-1, 1] -> [0, 1]
             cookieFactor = tex_cookie.Sample(smp, cookieUV).x;
         }
                 
         float falloffFactor = 1 - pow(abs(angle / cb_light.angle), cb_light.falloffPower); // smooth light
-        float3 col = lighting(cb_light, wpos, albedo, normal, specular, toCam) * falloffFactor * cookieFactor;
+        float3 col = lighting(cb_light, vpos, albedo, vnormal, specular, toCam) * falloffFactor * cookieFactor;
         return float4(col, 1);
     }
     return float4(0, 0, 0, 1);

@@ -142,7 +142,8 @@ void MarchingCubeHandler::update(double dt)
 				AudioController::getInstance()->play("scan");
 				m_scannerAnimationTimer = 0; // reset animation
 				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
-				m_cbuffer_scannerProperties.origin = getScene()->m_player.getPosition(); // set scan origin
+				float3 vpos = float3::Transform(getScene()->m_player.getPosition(), Graphics::getInstance()->getActiveCamera().getViewMatrix());
+				m_cbuffer_scannerProperties.origin = vpos; // set scan origin
 			}
 		}
 		else

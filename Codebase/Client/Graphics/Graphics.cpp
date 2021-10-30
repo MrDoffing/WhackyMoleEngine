@@ -233,7 +233,6 @@ void Graphics::drawDeferredPointLights()
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
-	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_light.bindPS(2); // light
 
 	// Set Sampler
@@ -272,8 +271,11 @@ void Graphics::drawDeferredPointLights()
 				// check intersection
 				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y)
 				{
+					// Transform light to view space
+					PointLightBufferData data = m_pointLights[i]->m_data;
+					data.m_position = float3::Transform(data.m_position, viewMat);
 					// draw light
-					m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = m_pointLights[i]->m_data;
+					m_cbuffer_light.m_lights[m_cbuffer_light.m_lightCount] = data;
 					m_cbuffer_light.m_lightCount++;
 				}
 				// if batch is full or if last light
@@ -326,7 +328,6 @@ void Graphics::drawDeferredSpotlights()
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
-	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_spotlight.bindPS(2); // light
 
 	// Set Sampler
@@ -334,14 +335,22 @@ void Graphics::drawDeferredSpotlights()
 	m_deviceContext->PSSetSamplers(0, 1, samplers);
 
 	// Draw directional lights
+	float4x4 viewMat = getActiveCamera().getViewMatrix();
+	float4x4 invTraViewMat = viewMat.Invert().Transpose();
 	for (size_t i = 0; i < m_spotlights.size(); i++)
 	{
-		m_deviceContext->PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
-		m_spotlights[i]->m_data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
-			m_spotlights[i]->m_data.m_position,
-			m_spotlights[i]->m_data.m_direction,
+		// Transform to view space
+		SpotlightBufferData data = m_spotlights[i]->m_data;
+		data.m_position = float3::Transform(data.m_position, viewMat);
+		data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
+		data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
+			data.m_position,
+			data.m_direction,
 			float3(0, 1, 0))).Transpose();
-		m_cbuffer_spotlight.set(m_spotlights[i]->m_data);
+
+		// Set buffers
+		m_deviceContext->PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
+		m_cbuffer_spotlight.set(data);
 		m_cbuffer_spotlight.updateBuffer();
 		// Draw
 		m_deviceContext->Draw(6, 0);
@@ -539,12 +548,12 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
 		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
 	}
-	// WorldPosition
-	resource = DeferredResource::Deferred_WorldPosition;
+	// ViewPosition
+	resource = DeferredResource::Deferred_ViewPosition;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
-			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -1249,7 +1258,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -1318,7 +1327,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -1386,7 +1395,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -1852,7 +1861,7 @@ void Graphics::drawDeferredSSAO()
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[4] = { nullptr };
 	srvs[0] = m_deferredSRVs[Deferred_Normal].Get();
-	srvs[1] = m_deferredSRVs[Deferred_WorldPosition].Get();
+	srvs[1] = m_deferredSRVs[Deferred_ViewPosition].Get();
 	srvs[2] = m_depthBufferSRV.Get();
 	srvs[3] = m_deferredSRVs[Deferred_SmallDepth].Get();
 	m_deviceContext->PSSetShaderResources(0, 4, srvs);

@@ -39,7 +39,7 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
 		Deferred_Specular = 2,
-		Deferred_WorldPosition = 3,
+		Deferred_ViewPosition = 3,
 		Deferred_Refraction = 4,
 		Deferred_AmbientOcclusionBlurred = 5,
 		Deferred_AmbientOcclusion = 6,
