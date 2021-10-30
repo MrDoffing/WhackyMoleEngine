@@ -328,36 +328,98 @@ void Graphics::drawDeferredSpotlights()
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
-	m_cbuffer_spotlight.bindPS(2); // light
+	m_cbuffer_spotlights.bindPS(2); // light
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
 	m_deviceContext->PSSetSamplers(0, 1, samplers);
 
 	// Draw directional lights
+	std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> textures;
+	for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
+	{
+		// find
+		bool found = false;
+		for (size_t iTexture = 0; iTexture < textures.size(); iTexture++)
+		{
+			if (m_spotlights[iLight]->m_srv_lightCookie.Get() == textures[iTexture].Get()) {
+				// found
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+			textures.push_back(m_spotlights[iLight]->m_srv_lightCookie);
+	}
+
+	// draw batches
 	float4x4 viewMat = getActiveCamera().getViewMatrix();
 	float4x4 invTraViewMat = viewMat.Invert().Transpose();
-	for (size_t i = 0; i < m_spotlights.size(); i++)
+	m_cbuffer_spotlights.m_lightCount = 0;
+	for (size_t iTexture = 0; iTexture < textures.size(); iTexture++)
 	{
-		// Transform to view space
-		SpotlightBufferData data = m_spotlights[i]->m_data;
-		data.m_position = float3::Transform(data.m_position, viewMat);
-		data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
-		data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
-			data.m_position,
-			data.m_direction,
-			float3(0, 1, 0))).Transpose();
+		// bind texture
+		m_deviceContext->PSSetShaderResources(10, 1, textures[iTexture].GetAddressOf());
+		// draw batch
+		for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
+		{
+			if (m_spotlights[iLight]->m_srv_lightCookie.Get() == textures[iTexture].Get()) {
+				// Transform to view space
+				SpotlightBufferData data = m_spotlights[iLight]->m_data;
+				data.m_position = float3::Transform(data.m_position, viewMat);
+				data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
+				data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
+					data.m_position,
+					data.m_direction,
+					float3(0, 1, 0))).Transpose();
 
-		// Set buffers
-		m_deviceContext->PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
-		m_cbuffer_spotlight.set(data);
-		m_cbuffer_spotlight.updateBuffer();
-		// Draw
-		m_deviceContext->Draw(6, 0);
+				// Set buffers
+				m_cbuffer_spotlights.m_lights[m_cbuffer_spotlights.m_lightCount] = data;
+				m_cbuffer_spotlights.m_lightCount++;
+			}
+			// draw if batch is full or if last light
+			if (m_cbuffer_spotlights.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
+			{
+				// update lightbatch buffer
+				m_cbuffer_spotlights.updateBuffer();
+				// Draw
+				m_deviceContext->Draw(6, 0);
+
+				// reset light batch
+				m_cbuffer_spotlights.m_lightCount = 0;
+			}
+		}
 	}
+
 	// reset
 	for (size_t i = 0; i < m_spotlights.size(); i++)
 		m_spotlights[i]->m_draw = false;
+
+
+	//float4x4 viewMat = getActiveCamera().getViewMatrix();
+	//float4x4 invTraViewMat = viewMat.Invert().Transpose();
+	//for (size_t i = 0; i < m_spotlights.size(); i++)
+	//{
+	//	// Transform to view space
+	//	SpotlightBufferData data = m_spotlights[i]->m_data;
+	//	data.m_position = float3::Transform(data.m_position, viewMat);
+	//	data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
+	//	data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
+	//		data.m_position,
+	//		data.m_direction,
+	//		float3(0, 1, 0))).Transpose();
+
+	//	// Set buffers
+	//	m_deviceContext->PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
+	//	m_cbuffer_spotlight.set(data);
+	//	m_cbuffer_spotlight.updateBuffer();
+	//	// Draw
+	//	m_deviceContext->Draw(6, 0);
+	//}
+
+	//// reset
+	//for (size_t i = 0; i < m_spotlights.size(); i++)
+	//	m_spotlights[i]->m_draw = false;
 }
 
 void Graphics::drawDeferredPointLightHeatmap()

@@ -75,7 +75,7 @@ private: // --- PRIVATE VARIABLES ---
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
 	ConstantBuffer<PointLightBufferBatch> m_cbuffer_light;
 	std::vector<std::shared_ptr<DrawableSpotlight>> m_spotlights;
-	ConstantBuffer<SpotlightBufferData> m_cbuffer_spotlight;
+	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlights;
 	std::vector<std::vector<float4>> m_lightRectPasses;
 	const int m_lightRectWidth = 16;
 	const int m_lightRectHeight = 9;

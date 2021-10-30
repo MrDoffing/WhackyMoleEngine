@@ -1,6 +1,7 @@
 #pragma once
 #include "PipelineState.h"
 
+
 /* Buffer light struct used in the deferred step two shader */
 struct SpotlightBufferData {
 	float3 m_position;
@@ -12,6 +13,18 @@ struct SpotlightBufferData {
 	float3 m_specularColor = float3(0.5f);
 	int useTexture = false;
 	float4x4 viewMat;
+};
+
+#define SPOTLIGHTBATCH_COUNT 32
+/*
+Light struct compressed into fixed array size.
+Used in the deferred step two for spotligt rendering.
+Optimizes draw calls for lights.
+*/
+struct SpotlightBufferBatch {
+	int m_lightCount = 0;
+	float3 m_padding; // padding for constant buffer (not used by anything)
+	SpotlightBufferData m_lights[SPOTLIGHTBATCH_COUNT];
 };
 
 /* Lights draw request which the rendering system use to dynamicly add or remove lights frame from frame */
