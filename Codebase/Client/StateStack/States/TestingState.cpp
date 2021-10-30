@@ -271,6 +271,8 @@ void TestingState::update(double dt)
 void TestingState::draw()
 {
 	m_light.draw();
+	m_spotlight.draw();
+	m_spotlight.drawDebugLines(float3(0, 0, 1));
 
 	m_rayTestMesh.draw();
 

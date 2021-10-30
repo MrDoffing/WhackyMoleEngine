@@ -81,6 +81,7 @@ private: // --- PRIVATE VARIABLES ---
 	const int m_lightRectWidth = 16;
 	const int m_lightRectHeight = 9;
 	bool m_drawLightHeatmap = false;
+	bool m_drawSpotlightHeatmap = false;
 
 	// Quick Model Rendering Data
 	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_debugDrawModelBatches;
@@ -160,6 +161,7 @@ private:
 	void drawDeferredPointLights();
 	void drawDeferredSpotlights();
 	void drawDeferredPointLightHeatmap();
+	void drawDeferredSpotlightHeatmap();
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
 	void drawDeferredBloom();

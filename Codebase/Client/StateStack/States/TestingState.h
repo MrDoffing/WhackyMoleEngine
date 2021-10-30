@@ -7,6 +7,8 @@
 #include "CullingTrees.h"
 #include "TextureRepository.h"
 
+#include "Spotlight.h"
+
 class TestingState : public StateItem
 {
 private:
@@ -37,6 +39,8 @@ private:
 
 	DrawableMesh m_rayTestMesh;
 	float3 ray_pos, ray_dir = float3(0, 0, 1);
+
+	Spotlight m_spotlight = Spotlight(float3(5, 5, 5), float3(0, 0, 1), 10, DirectX::XM_PI / 5, 1, float3(1.f), float3(1.f));
 
 public:
 	TestingState();

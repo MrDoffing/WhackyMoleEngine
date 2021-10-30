@@ -13,6 +13,60 @@ struct SpotlightBufferData {
 	float3 m_specularColor = float3(0.5f);
 	float padding = 0;
 	float4x4 viewMat;
+
+	float4 calcScreenUVRect(float4x4 viewMat, float4x4 projectionMat, float nearPlane)
+	{
+		// calc cone corners
+		float3 pos = m_position;
+		float r = m_radius;
+		float3 vpos = float3::Transform(pos, viewMat);
+		float3 vnormal = float3::TransformNormal(m_direction, viewMat);
+		const size_t cornerCount = 5;
+		std::vector<float3> corners;
+		corners.reserve(cornerCount);
+		corners.push_back(vpos);
+		float3 right = float3(1, 0, 0), up = float3(0, 0, 1);
+		if (abs(vnormal.Dot(float3(0, 1, 0))) != 1.f) {
+			right = vnormal.Cross(float3(0, 1, 0));
+			right.Normalize();
+			up = right.Cross(vnormal);
+			up.Normalize();
+		}
+		float width = tan(m_angle) * r;
+		corners.push_back(vpos + vnormal * r + (right + up) * width);
+		corners.push_back(vpos + vnormal * r + (-right + up) * width);
+		corners.push_back(vpos + vnormal * r + (right - up) * width);
+		corners.push_back(vpos + vnormal * r + (-right - up) * width);
+
+		// transform corners to uv coords and get min and max coords
+		float2 uvMin, uvMax;
+		bool first = true;
+		for (size_t i = 0; i < cornerCount; i++)
+		{
+			corners[i].z = max(corners[i].z, nearPlane * 1.1f);
+			float4 hpos = float4::Transform(float4(corners[i].x, corners[i].y, corners[i].z, 1), projectionMat);
+			hpos /= hpos.w;
+			if (hpos.z <= 0)
+				continue;
+			float2 uv = float2(Map(hpos.x, -1, 1, 0, 1), 1 - Map(hpos.y, -1, 1, 0, 1));
+			if (first)
+			{
+				first = false;
+				uvMin = uv;
+				uvMax = uv;
+			}
+			else
+			{
+				uvMin.x = min(uvMin.x, uv.x);
+				uvMin.y = min(uvMin.y, uv.y);
+				uvMax.x = max(uvMax.x, uv.x);
+				uvMax.y = max(uvMax.y, uv.y);
+			}
+		}
+		// set light UVRect
+		float4 lightUVRect = float4(uvMin.x, uvMin.y, uvMax.x, uvMax.y);
+		return float4(uvMin.x, uvMin.y, uvMax.x, uvMax.y);
+	}
 };
 
 #define SPOTLIGHTBATCH_COUNT 32
@@ -70,5 +124,7 @@ public:
 	void setLightCookie(std::string textureName);
 
 	void draw();
+
+	void drawDebugLines(float3 color);
 };
 
