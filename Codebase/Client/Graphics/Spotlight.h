@@ -11,7 +11,7 @@ struct SpotlightBufferData {
 	float3 m_diffuseColor = float3(1.f);
 	float m_falloffPower = 1; // default linear
 	float3 m_specularColor = float3(0.5f);
-	int useTexture = false;
+	float padding = 0;
 	float4x4 viewMat;
 };
 

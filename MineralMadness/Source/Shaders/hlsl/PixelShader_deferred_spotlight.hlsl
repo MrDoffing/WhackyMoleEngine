@@ -35,8 +35,7 @@ cbuffer SSAOKernels : register(b3)
 }
 
 Texture2D tex_maps[5] : register(t0);
-Texture2D tex_cookie : register(t10);
-SamplerState smp;
+SamplerState smp : register(s0);
 
 #define HalfPI 1.570796327f
 
@@ -82,7 +81,7 @@ float4 main(v2p ip) : SV_TARGET
     float4 specular = tex_maps[2].Sample(smp, uv);
     float3 vpos = tex_maps[3].Sample(smp, uv).xyz;
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
-    
+
     float3 toCam = normalize(-vpos.xyz);
 
     float3 col = float3(0, 0, 0);
@@ -95,18 +94,8 @@ float4 main(v2p ip) : SV_TARGET
         float angle = acos(dot(-toLight, light.direction));
         if (distanceToLight < light.radius && angle < light.angle) // skip light calculation if outside bounding sphere or if angle is greater than threshold
         {
-            float cookieFactor = 1.f;
-            if (light.useTexture)
-            {
-                float3 lightViewPos = mul(float4(vpos, 1), light.viewMat).xyz; // view position
-                float2 cookieUV = lightViewPos.xy / lightViewPos.z; // normalize view position (depth = 1)
-                cookieUV /= tan(light.angle); // map [-radius, radius] -> [-1, 1]
-                cookieUV = cookieUV * 0.5f + 0.5f; // map [-1, 1] -> [0, 1]
-                cookieFactor = tex_cookie.Sample(smp, cookieUV).x;
-            }
-                
             float falloffFactor = 1 - pow(abs(angle / light.angle), light.falloffPower); // smooth light
-            col += lighting(light, vpos, albedo, vnormal, specular, toCam) * falloffFactor * cookieFactor;
+            col += lighting(light, vpos, albedo, vnormal, specular, toCam) * falloffFactor;
         }
     }
 

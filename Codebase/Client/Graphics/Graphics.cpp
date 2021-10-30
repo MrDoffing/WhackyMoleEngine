@@ -310,9 +310,6 @@ void Graphics::drawDeferredSpotlights()
 	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
 	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
 
-	// Bind Shader
-	m_shader_deferredSpotlight.bindShadersAndLayout();
-
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
@@ -334,33 +331,35 @@ void Graphics::drawDeferredSpotlights()
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
 	m_deviceContext->PSSetSamplers(0, 1, samplers);
 
-	// Draw directional lights
+	// Collect texture cookies
 	std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> textures;
 	for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
 	{
-		// find
-		bool found = false;
-		for (size_t iTexture = 0; iTexture < textures.size(); iTexture++)
-		{
-			if (m_spotlights[iLight]->m_srv_lightCookie.Get() == textures[iTexture].Get()) {
-				// found
-				found = true;
-				break;
+		if (m_spotlights[iLight]->m_srv_lightCookie.Get() != nullptr) {
+			// find
+			bool found = false;
+			for (size_t iTexture = 0; iTexture < textures.size(); iTexture++)
+			{
+				if (m_spotlights[iLight]->m_srv_lightCookie.Get() == textures[iTexture].Get()) {
+					// found
+					found = true;
+					break;
+				}
 			}
+			if (!found)
+				textures.push_back(m_spotlights[iLight]->m_srv_lightCookie);
 		}
-		if (!found)
-			textures.push_back(m_spotlights[iLight]->m_srv_lightCookie);
 	}
-
-	// draw batches
+	// Draw spotlights with cookies
+	m_shader_deferredCookieSpotlight.bindShadersAndLayout(); // bind cookie spotlight shader
 	float4x4 viewMat = getActiveCamera().getViewMatrix();
 	float4x4 invTraViewMat = viewMat.Invert().Transpose();
-	m_cbuffer_spotlights.m_lightCount = 0;
 	for (size_t iTexture = 0; iTexture < textures.size(); iTexture++)
 	{
 		// bind texture
 		m_deviceContext->PSSetShaderResources(10, 1, textures[iTexture].GetAddressOf());
 		// draw batch
+		m_cbuffer_spotlights.m_lightCount = 0;
 		for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
 		{
 			if (m_spotlights[iLight]->m_srv_lightCookie.Get() == textures[iTexture].Get()) {
@@ -390,6 +389,34 @@ void Graphics::drawDeferredSpotlights()
 			}
 		}
 	}
+	// Draw spotlights
+	m_shader_deferredSpotlight.bindShadersAndLayout(); // bind spotlight shader
+	m_cbuffer_spotlights.m_lightCount = 0;
+	for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
+	{
+		if (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr) {
+			// Transform to view space
+			SpotlightBufferData data = m_spotlights[iLight]->m_data;
+			data.m_position = float3::Transform(data.m_position, viewMat);
+			data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
+
+			// Set buffers
+			m_cbuffer_spotlights.m_lights[m_cbuffer_spotlights.m_lightCount] = data;
+			m_cbuffer_spotlights.m_lightCount++;
+		}
+		// draw if batch is full or if last light
+		if (m_cbuffer_spotlights.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
+		{
+			// update lightbatch buffer
+			m_cbuffer_spotlights.updateBuffer();
+			// Draw
+			m_deviceContext->Draw(6, 0);
+
+			// reset light batch
+			m_cbuffer_spotlights.m_lightCount = 0;
+		}
+	}
+
 
 	// reset
 	for (size_t i = 0; i < m_spotlights.size(); i++)
@@ -507,6 +534,7 @@ void Graphics::updateResources(double dt)
 	m_shader_deferredAmbient.updateResources(dt);
 	m_shader_deferredPointLight.updateResources(dt);
 	m_shader_deferredSpotlight.updateResources(dt);
+	m_shader_deferredCookieSpotlight.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
 	m_shader_pasteColor.updateResources(dt);
 
@@ -1718,8 +1746,9 @@ void Graphics::drawPipelineStates()
 	Profiler::start("Deferred 1st Step");
 	// Bind and Call (Shadow & Opaque)
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]); // Shadow
+	GPUProfiler::start("Opaque Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]); // Opaque
-
+	GPUProfiler::stop("Opaque Rendering");
 	// Middle step Prost-Processing
 	// ...
 
@@ -1791,6 +1820,9 @@ void Graphics::createResources()
 		2);
 	m_shader_deferredSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlight.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_deferredCookieSpotlight.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlightWithCookie.hlsl", inputLayout_pasteSRV,
 		2);
 
 	// Quad Vertex Buffer
@@ -1887,13 +1919,19 @@ void Graphics::removeFont(std::wstring fontFile)
 void Graphics::drawDeferredStepTwo()
 {
 	// Ambient
+	GPUProfiler::start("Ambient");
 	drawDeferredAmbient();
+	GPUProfiler::stop("Ambient");
 	// Light Heatmap (debug)
 	if (m_drawLightHeatmap)
 		drawDeferredPointLightHeatmap();
 	// Lights
+	GPUProfiler::start("PointLights");
 	drawDeferredPointLights();
+	GPUProfiler::stop("PointLights");
+	GPUProfiler::start("Spotlights");
 	drawDeferredSpotlights();
+	GPUProfiler::stop("Spotlights");
 }
 
 void Graphics::drawDeferredSSAO()

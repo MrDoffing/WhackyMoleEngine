@@ -100,11 +100,8 @@ float3 Spotlight::getSpecularColor() const
 void Spotlight::setLightCookie(std::string textureName)
 {
 	std::shared_ptr<TextureResource> resource = TextureRepository::getInstance()->get(textureName);
-	if (resource.get()) 
-	{
+	if (resource.get())
 		m_light->m_srv_lightCookie = resource->m_texture.getSRV();
-		m_light->m_data.useTexture = true;
-	}
 }
 
 void Spotlight::draw()
