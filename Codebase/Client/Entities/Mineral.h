@@ -17,7 +17,6 @@ private:
 	float3 m_color = float3(1.f);
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
 
-	void _draw(const float4x4& matrix) override;
 
 	// Mineral shake variables
 	float m_shakeDuration = 0;
@@ -33,6 +32,8 @@ private:
 	//Audio stuff
 	SoundID m_mineralSound = -1;
 
+private:
+	void _draw(const float4x4& matrix) override;
 public:
 	Mineral();
 	~Mineral();
@@ -50,7 +51,6 @@ public:
 
 	void takeDamage(int damage, bool networkDamage = false);
 	void initLight();
-	PointLight& getLight();
 	float3 getColor() const;
 
 	float getHealth();

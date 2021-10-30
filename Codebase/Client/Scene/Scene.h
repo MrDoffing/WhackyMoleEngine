@@ -36,8 +36,6 @@ public:
 	// Player
 	PlayerClient m_player;
 
-	std::vector<PointLight> m_lights;
-
 	std::shared_ptr<SceneID> m_sceneId;
 
 	

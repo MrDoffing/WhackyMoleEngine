@@ -43,8 +43,9 @@ float4 main(v2p ip) : SV_TARGET
     float rmax = cb_radiusMax;
     float distanceFactor = 0;
     if (distanceToOrigin < rmin || distanceToOrigin > rmax)
-        distanceFactor = 0;
-    else if (distanceToOrigin < rmid) // between rmin and rmid
+        clip(-1); // ignore fragment
+    else
+    if (distanceToOrigin < rmid) // between rmin and rmid
         distanceFactor = saturate((distanceToOrigin - rmin) / (rmid - rmin));
     else if (distanceToOrigin < rmax) // between rmid and rmax
         distanceFactor = 1 - saturate((distanceToOrigin - rmid) / (rmax - rmid));
