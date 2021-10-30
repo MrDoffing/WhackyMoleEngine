@@ -17,8 +17,6 @@ private:
 
 	virtual void _draw(const float4x4& matrix) = 0;
 	virtual void _drawShadow(const float4x4& matrix);
-	void drawAndUpdateBuffer(const float4x4& matrix);
-	void drawShadowAndUpdateBuffer(const float4x4& matrix);
 
 protected:
 	DrawableObject();

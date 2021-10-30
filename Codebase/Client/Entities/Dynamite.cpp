@@ -74,10 +74,10 @@ void Dynamite::_draw(const float4x4& matrix)
 {
 	Graphics::getInstance()->debugDraw_model(
 		m_modelName,
-		getMatrix(),
+		matrix,
 		m_currentColor);
 
-	m_fuse.draw(getMatrix());
+	m_fuse.draw(matrix);
 
 	if (m_fuseParticles.get())
 		m_fuseParticles->draw();

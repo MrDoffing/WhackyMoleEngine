@@ -65,13 +65,10 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	std::vector<MarchingCube**> cubes;
 	m_octree.cullElements(fp, cubes);
 	// draw chunks
-	for (size_t i = 0; i < cubes.size(); i++)
-		(*cubes[i])->draw(matrix);
-	// draw scanner
 	bool scannerActive = (m_scannerAnimationTimer < 1);
-	if (scannerActive) {
-		for (size_t i = 0; i < cubes.size(); i++)
-			(*cubes[i])->drawScanner();
+	for (size_t i = 0; i < cubes.size(); i++) {
+		(*cubes[i])->setScannerState(scannerActive);
+		(*cubes[i])->draw(matrix);
 	}
 }
 
