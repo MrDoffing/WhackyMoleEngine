@@ -42,10 +42,13 @@ private:
 	static DirectX::BoundingBox calcBoundingBox(const std::vector<Mesh::Vertex>& points);
 	static void fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices);
 
+	static float3 RandomPointOnTriangle(float3 p1, float3 p2, float3 p3);
+
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const;
 	std::vector<float3> getVertexPositions();
 	Octree<Triangle>& getMeshOctree();
+	bool getRandomPointOnMesh(float3& position, float3& normal) const;
 
 	/* Calculates and sets boundingbox from vertex data */
 	void setupBoundingBox();

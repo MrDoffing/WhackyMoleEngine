@@ -16,6 +16,7 @@ public:
 	void setColor(float3 color);
 	float3 getColor() const;
 	std::shared_ptr<Mesh> getMesh() const;
+	std::string getMeshName() const;
 
 	/*
 	Raycast against model in world space.
