@@ -82,9 +82,6 @@ private:
 
 	void activateClientThread(std::shared_ptr<Client> client);
 
-	//Helper function for sending a String to the server
-	//sf::Socket::Status sendString(std::string str, const unsigned int iClient);
-
 	//Helper function to remove a client with a specific clientId
 	bool removeClient(int idToRemove);
 

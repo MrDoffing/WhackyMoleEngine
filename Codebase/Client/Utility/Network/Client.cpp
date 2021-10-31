@@ -175,7 +175,6 @@ void Client::handlePackages()
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
-			//m_seed = std::stoi(ss.chatMessage.substr(ss.chatMessage.find("Seed: ") + 6, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 
