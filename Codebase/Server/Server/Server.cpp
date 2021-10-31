@@ -191,15 +191,17 @@ void Server::joinLobby(std::shared_ptr<Client> client, int lobbyId)
 				std::cout << client->cName << " (" << client->clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
 				//Inform client of the transfer
-				std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId) + "\nSeed: " + std::to_string(m_lobbys.at(i)->getSeed());
-				sendString(iLobbyStr, client->clientId);
+				std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);// +"\n";// Seed: " + std::to_string(m_lobbys.at(i)->getSeed());
+
+				sendString(iLobbyStr, getClient(client->clientId)->cSocket);
 				break;
 			}
 		}
 	}
 }
 
-sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
+/*
+* sf::Socket::Status Server::sendString(std::string str, const unsigned int iClient)
 {
 	SnapShot ss;
 	sf::Packet packet;
@@ -224,6 +226,8 @@ sf::Socket::Status Server::sendString(std::string str, const unsigned int iClien
 	}
 	return status;
 }
+*/
+
 
 bool Server::removeClient(int idToRemove)
 {
