@@ -18,18 +18,18 @@ struct ParticleDescription {
 
 	public:
 		virtual std::string getName() const { return "Point"; }
-		void read(std::ifstream& file) 
+		void read(std::ifstream& file)
 		{
 			fileRead(file, m_offset);
 			_read(file);
 		}
-		void write(std::ofstream& file) 
+		void write(std::ofstream& file)
 		{
 			fileWrite(file, m_offset);
 			_write(file);
 		}
 		float3 getSpawn() const { return _getSpawn() + m_offset; }
-		void imgui_properties() 
+		void imgui_properties()
 		{
 			ImGui::InputFloat3("Offset", (float*)&m_offset);
 			_imgui_properties();
@@ -38,7 +38,7 @@ struct ParticleDescription {
 	class SphereShape : public SpawnShape {
 		float2 m_radiusRange = float2(0, 1);
 		std::string getName() const override { return "Sphere"; }
-		float3 _getSpawn() const 
+		float3 _getSpawn() const
 		{
 			float radius = RandomFloat(m_radiusRange.x, m_radiusRange.y);
 			float3 spawn = float3(RandomFloat(-1.f, 1.f), RandomFloat(-1.f, 1.f), RandomFloat(-1.f, 1.f));
@@ -46,7 +46,7 @@ struct ParticleDescription {
 			spawn *= radius;
 			return spawn;
 		}
-		void _imgui_properties() 
+		void _imgui_properties()
 		{
 			ImGui::DragFloatRange2(
 				"Radius Range", &m_radiusRange.x, &m_radiusRange.y, 0.1f, 0, 10, "%.1f", "%.1f");
@@ -57,36 +57,79 @@ struct ParticleDescription {
 	class BoxShape : public SpawnShape {
 		float3 m_pointStart = float3(-1.f), m_pointEnd = float3(1.f);
 		std::string getName() const override { return "Box"; }
-		float3 _getSpawn() const 
+		float3 _getSpawn() const
 		{
 			return float3(RandomFloat(m_pointStart.x, m_pointEnd.x),
 				RandomFloat(m_pointStart.y, m_pointEnd.y),
 				RandomFloat(m_pointStart.z, m_pointEnd.z));
 		}
-		void _imgui_properties() 
+		void _imgui_properties()
 		{
 			ImGui::InputFloat3("Start Point", (float*)&m_pointStart);
 			ImGui::InputFloat3("End Point", (float*)&m_pointEnd);
 		}
-		void _read(std::ifstream& file) 
+		void _read(std::ifstream& file)
 		{
 			fileRead(file, m_pointStart);
 			fileRead(file, m_pointEnd);
 		}
-		void _write(std::ofstream& file) 
+		void _write(std::ofstream& file)
 		{
 			fileWrite(file, m_pointStart);
 			fileWrite(file, m_pointEnd);
 		}
 	};
+	class MeshShape : public SpawnShape {
+	private:
+		std::string m_tempName = "";
+		std::string m_loadedMeshName = "";
+		std::shared_ptr<Mesh> m_mesh;
+	public:
+		void load(std::string mesh) {
+			if (mesh != "") {
+				std::shared_ptr<MeshResource> resource = MeshRepository::getInstance()->get(mesh);
+				if (resource.get()) {
+					m_loadedMeshName = m_tempName;
+					m_mesh = resource->mesh;
+				}
+			}
+		}
+	private:
+		std::string getName() const override { return "Mesh"; }
+		float3 _getSpawn() const
+		{
+			float3 position, normal;
+			if (m_mesh.get())
+				if (!m_mesh->getRandomPointOnMesh(position, normal))
+					position = float3(0.f); // if failed to fetch position
+			return position;
+		}
+		void _imgui_properties()
+		{
+			ImGui::Text("Mesh Loaded: %s", m_loadedMeshName.c_str());
+			if (ImGui::InputText("Mesh Name", &m_tempName, ImGuiInputTextFlags_EnterReturnsTrue))
+				load(m_tempName);
+		}
+		void _read(std::ifstream& file)
+		{
+			fileRead(file, m_tempName);
+			load(m_tempName);
+		}
+		void _write(std::ofstream& file)
+		{
+			fileWrite(file, m_loadedMeshName);
+		}
+	};
 	enum SpawnType {
 		SpawnType_Point,
 		SpawnType_Sphere,
-		SpawnType_Box
+		SpawnType_Box,
+		SpawnType_Mesh
 	} spawnType = SpawnType_Point;
 	SpawnShape pointShape;
 	SphereShape sphereShape;
 	BoxShape boxShape;
+	MeshShape meshShape;
 
 	std::vector<float3> colors = { float3(1, 1, 1) };
 	bool lookToVelocity = false;
@@ -175,7 +218,7 @@ public:
 	/* Remove emitter and sync all particles emitters to be the same */
 	void removeEmitter(size_t idx);
 
-	/* 
+	/*
 	Spawn particles based on particle and a transform.
 	Spawned particles may inherit data from particle data.
 	Spawned particles will be oriented based on the transform parameter.

@@ -5,7 +5,8 @@
 
 void DrawableMesh::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(m_fbxName, matrix, m_color);
+	if (m_fbxName != "")
+		Graphics::getInstance()->debugDraw_model(m_fbxName, matrix, m_color);
 }
 
 DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
@@ -35,9 +36,14 @@ std::shared_ptr<Mesh> DrawableMesh::getMesh() const
 	return m_mesh;
 }
 
+std::string DrawableMesh::getMeshName() const
+{
+	return m_fbxName;
+}
+
 bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	if (m_mesh.get()) 
+	if (m_mesh.get())
 	{
 		// Get matrices
 		float4x4 mWorld = getMatrix();
@@ -51,7 +57,7 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 		lrayDir /= lrayDistance;
 		// local raycast
 		float3 lIntersectionPosition, lIntersectionNormal;
-		if (m_mesh->raycast(lrayPos, lrayDir, lrayDistance, lIntersectionPosition, lIntersectionNormal)) 
+		if (m_mesh->raycast(lrayPos, lrayDir, lrayDistance, lIntersectionPosition, lIntersectionNormal))
 		{
 			// position
 			intersectionPosition = float3::Transform(lIntersectionPosition, mWorld);

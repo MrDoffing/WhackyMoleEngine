@@ -575,7 +575,7 @@ bool PlayerClient::raycastForMineral()
 		{
 			mineralHit = true;
 			addMinerals(1);
-			minerals->at(m)->takeDamage(10);
+			minerals->at(m)->takeDamage(11);
 		}
 	}
 
