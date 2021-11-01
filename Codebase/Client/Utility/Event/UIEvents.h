@@ -32,10 +32,15 @@ struct GrapplingReachabilityEvent : TypedEvent<GrapplingReachabilityEvent>
 struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
 {
 	bool dead = false;
-	float timer = 0;
+	float timer = 0.0f;
 };
 
 struct GameTimeEvent : TypedEvent<GameTimeEvent>
 {
-	float timeLeft;
+	float timeLeft = 0.0f;
+};
+
+struct FPSEvent : TypedEvent<FPSEvent>
+{
+	int fps = 0;
 };

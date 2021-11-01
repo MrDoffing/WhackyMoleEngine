@@ -127,6 +127,8 @@ void Lobby::handlePackages()
 				//Set ready
 				std::cout << "Ready Request from " << csm.clientId << std::endl;
 				getPlayer(csm.clientId)->setReadyStatus(true);
+
+				sendString("Seed: " + std::to_string(m_seed), getPlayer(csm.clientId)->getSocket());
 			}
 			else if (tempStr.substr(0, 8) == "/unready")
 			{
@@ -181,8 +183,8 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(30);
-				m_game->setTimeLimit(180);
+				m_game->setWinCondition(100);
+				m_game->setTimeLimit(600);
 				m_game->startGame();
 				m_inGame = true;
 			}
@@ -240,6 +242,18 @@ void Lobby::sendSnapShot()
 		{
 			//Do stuff here!
 			ss.gameOver = true;
+
+			std::vector<ScoreBoardEntry> tempScoreBoard;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				ScoreBoardEntry tempEntry;
+				tempEntry.playerName = m_lobbyPlayers->at(i)->getName();
+				tempEntry.bankedScore = m_lobbyPlayers->at(i)->getScoreInBank();
+				tempEntry.inventoryScore = m_lobbyPlayers->at(i)->getScoreInInventory();
+				tempScoreBoard.push_back(tempEntry);
+			}
+			ss.scoreBoard = tempScoreBoard;
+
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
@@ -248,7 +262,7 @@ void Lobby::sendSnapShot()
 			m_inLobby = true;
 			m_inGame = false;
 			m_game->resetGame();
-			//Update lobby seed here probably!
+			m_seed = rand();
 		}
 		if (m_inLobby)
 		{

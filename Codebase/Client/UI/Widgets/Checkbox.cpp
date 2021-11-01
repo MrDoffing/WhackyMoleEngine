@@ -114,6 +114,7 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 	this->createCheckObject();
 
 	this->m_checked = false;
+	this->m_hovering = false;
 	this->m_checkBoxColor = std::unique_ptr<WidgetColor>(new WidgetColor(Color(0xc7dcd0, 1.0f), Color(0xffffff, 1.0f), Color(0xc7dcd0, 1.0f)));
 	this->m_textColor.m_color = 0xffffff;
 	this->m_textColor.m_opacity = 1.0f;
@@ -137,6 +138,8 @@ bool Checkbox::checkMouseClick()
 // Returns true if checkbox was checked
 bool Checkbox::checkIfMouseChecked()
 {
+	m_hovering = checkMouseHover();
+
 	if (checkMouseClick() && !this->m_checked && !this->m_eventHappened)
 	{
 		this->m_checked = true;
@@ -150,6 +153,8 @@ bool Checkbox::checkIfMouseChecked()
 // Returns true if checkbox was unchecked
 bool Checkbox::checkIfMouseUnchecked()
 {
+	m_hovering = checkMouseHover();
+
 	if (checkMouseClick() && this->m_checked && !this->m_eventHappened)
 	{
 		this->m_checked = false;
@@ -215,7 +220,7 @@ void Checkbox::render()
 	checkMouseClick();
 
 	//If it has been clicked on
-	if (checkMouseHover())
+	if (m_hovering)
 	{
 		this->updateBrush(m_checkBoxColor->getHoverColor().m_color, m_checkBoxColor->getHoverColor().m_opacity);
 	}

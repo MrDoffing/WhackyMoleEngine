@@ -3,6 +3,9 @@
 // This is the pch file, everything that does not get edited often goes here.
 // Therefore most libraries will be put here, currently it is sorted in alphabetical order.
 
+// Development mode, if true ImGui, ErrorLogger, TestingState and god mode will be enabled
+#define DEV_MODE true
+
 #include <atomic>
 #include <Audio.h>
 #include <chrono>

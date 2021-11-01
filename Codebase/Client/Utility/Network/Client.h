@@ -21,6 +21,7 @@ public:
 		Server,
 		Lobby
 	};
+
 private:
 	static Client m_this;
 
@@ -44,7 +45,8 @@ private:
 	std::mutex m_workMutex;
 	
 	//Mutex for reading bomb stream
-	std::shared_ptr<std::mutex> m_bombMutex;
+	std::shared_ptr<std::mutex> m_enemyBombMutex;
+	std::shared_ptr<std::mutex> m_clientBombMutex;
 
 	//Client ID and name
 	int m_clientId = NULL;
@@ -67,6 +69,7 @@ private:
 
 	//Recieved packets
 	std::deque<sf::Packet> m_receivedPackets;
+	std::mutex m_receivedPacketsMutex;
 
 	//chat window text
 	std::string m_chatText;
@@ -100,8 +103,9 @@ private:
 	//Attempt connection to the server
 	bool attemptConnection();
 
-	//Reset player info, when getting disconnected and reconnecting
-	void resetClientInfo();
+
+	//Reset score board
+	void resetScoreBoard();
 
 	//Handle a set status, so we dont have to write the same code on 50 different places
 	void handleStatus(sf::Socket::Status);
@@ -140,6 +144,8 @@ private:
 
 	std::shared_ptr<std::deque<DropEvent>> m_dropEvents;
 
+	ScoreBoardEntry m_scoreBoard[MAX_PLAYERS_LOBBY]; //Static mohahaha no one can stop me now!
+
 	//Set readySet to all open slots
 	void clearReadySet();
 
@@ -167,6 +173,8 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
+	//Reset player info, when getting disconnected and reconnecting
+	void resetClientInfo();
 	bool getNetworkActive() const;
 	void setNetworkActive(bool b);
 
@@ -187,7 +195,7 @@ public:
 
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
 
-	std::shared_ptr<std::mutex> getBombMutex();
+	std::shared_ptr<std::mutex> getEnemyBombMutex();
 
 	//Reset ready statuses
 	void resetReadySet();
@@ -229,6 +237,7 @@ public:
 	bool getMatchStarted() const;
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
+	ScoreBoardEntry* getScoreBoard();
 
 	bool getPostMatch() const;
 	void setPostMatch(bool);

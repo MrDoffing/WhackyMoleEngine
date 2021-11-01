@@ -12,6 +12,7 @@ private:
 
 	// UI
 	Crosshair m_crosshair;
+
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
@@ -25,6 +26,9 @@ private:
 
 	float m_timeLimit;
 	std::unique_ptr<Text> m_timeLimitText;
+
+	float m_fps;
+	std::unique_ptr<Text> m_fpsText;
 
 	void onEvent(const Event* e) override;
 public:

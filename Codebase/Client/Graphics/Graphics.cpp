@@ -1343,6 +1343,102 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 
 }
 
+void Graphics::setVsyncEnabled(bool state)
+{
+	m_vsync = state;
+}
+
+bool Graphics::getVsyncEnabled() const
+{
+	return m_vsync;
+}
+
+void Graphics::setBloomEnabled(bool state)
+{
+	m_bloomEnabled = state;
+}
+
+bool Graphics::getBloomEnabled() const
+{
+	return m_bloomEnabled;
+}
+
+void Graphics::setSSAOquality(std::wstring setting)
+{
+	if (setting == L"OFF")
+	{
+		m_ssao.setEnabled(false);
+		m_ssao.setRadius(0.0f);
+		m_ssao.setRadius2(0.0f);
+	}
+	else if (setting == L"LOW")
+	{
+		m_ssao.setEnabled(true);
+		m_ssao.setRadius(0.3f);
+		m_ssao.setRadius2(0.0f);
+	}
+	else if (setting == L"HIGH")
+	{
+		m_ssao.setEnabled(true);
+		m_ssao.setRadius(0.3f);
+		m_ssao.setRadius2(3.0f);
+	}
+}
+
+std::wstring Graphics::getSSAOquality() const
+{
+	std::wstring setting = L"";
+	if (!m_ssao.isEnabled())
+	{
+		setting = L"OFF";
+	}
+	else if (m_ssao.getRadius2Setting() < 3.0)
+	{
+		setting = L"LOW";
+	}
+	else
+	{
+		setting = L"HIGH";
+	}
+
+	return setting;
+}
+
+void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive)
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	if (additive)
+		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	else
+		m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_pasteColor.bindShadersAndLayout();
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(uvBegin.x, uvBegin.y, uvEnd.x, uvEnd.y));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_color.set(color);
+	m_cbuffer_color.updateBuffer();
+	m_cbuffer_color.bindPS(0);
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
+
+}
+
 void Graphics::createShaders()
 {
 	// MarchingCubes Material

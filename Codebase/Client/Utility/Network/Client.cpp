@@ -23,7 +23,8 @@ Client::Client()
 
 	m_bombDataStream = std::make_shared<std::deque<BombData>>();
 	m_dropEvents = std::make_shared<std::deque<DropEvent>>();
-	m_bombMutex = std::make_shared<std::mutex>();
+	m_enemyBombMutex = std::make_shared<std::mutex>();
+	m_clientBombMutex = std::make_shared<std::mutex>();
 }
 
 Client::~Client()
@@ -64,8 +65,9 @@ void Client::handlePackages()
 {
 	while (m_receivedPackets.size() > 0)
 	{
+		m_receivedPacketsMutex.lock();
 		sf::Packet incomingPacket = m_receivedPackets.front();
-
+		m_receivedPacketsMutex.unlock();
 		SnapShot ss;
 		incomingPacket >> ss;
 
@@ -125,6 +127,7 @@ void Client::handlePackages()
 			{
 				//Start countdown
 				m_countDownStarted = true;
+				resetScoreBoard();
 			}
 		}
 
@@ -175,12 +178,16 @@ void Client::handlePackages()
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
-			m_seed = std::stoi(ss.chatMessage.substr(ss.chatMessage.find("Seed: ") + 6, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 
 			std::string tempCommand = "/setName " + m_name;
 			sendCommand(tempCommand);
+		}
+		else if (ss.chatMessage.substr(0, 6) == "Seed: ")
+		{
+			m_seed = std::stoi(ss.chatMessage.substr(ss.chatMessage.find("Seed: ") + 6, ss.chatMessage.size()));
+			std::cout << "Recieved string: " + ss.chatMessage + ". Seed put to: " + std::to_string(m_seed) << std::endl;
 		}
 		else if (ss.chatMessage.size() > 0)
 		{
@@ -199,9 +206,19 @@ void Client::handlePackages()
 			m_inMatch = false;
 		}
 
-		m_matchStarted = ss.loaded;
+		if (!ss.scoreBoard.empty())
+		{
+			for (size_t i = 0; i < ss.scoreBoard.size(); i++)
+			{
+				m_scoreBoard[i] = ss.scoreBoard.at(i);
+			}
+			
+		}
 
+		m_matchStarted = ss.loaded;
+		m_receivedPacketsMutex.lock();
 		m_receivedPackets.pop_front();
+		m_receivedPacketsMutex.unlock();
 	}
 }
 
@@ -214,7 +231,9 @@ void Client::receivePackage()
 
 		if (status == sf::Socket::Done)
 		{
+			m_receivedPacketsMutex.lock();
 			m_receivedPackets.push_back(packet);
+			m_receivedPacketsMutex.unlock();
 		}
 
 		handleStatus(status);
@@ -232,7 +251,9 @@ void Client::receivePackageForMultithreaded()
 
 			if (status == sf::Socket::Done)
 			{
+				m_receivedPacketsMutex.lock();
 				m_receivedPackets.push_back(packet);
+				m_receivedPacketsMutex.unlock();
 			}
 			handleStatus(status);
 		}
@@ -310,7 +331,9 @@ void Client::receiveUdpMessage()
 						{
 							for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
 							{
+								m_enemyBombMutex->lock();
 								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex)); //MUTEX LOCK?
+								m_enemyBombMutex->unlock();
 							}
 
 							bool exists = false;
@@ -399,6 +422,8 @@ void Client::startReceivingThread()
 	//Start regular receiver thread
 	m_runThread = true;
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+
+	std::cout << "TCP receiver thread ID :" << std::hex << m_receivePacketThread->get_id() << std::endl;
 
 	//Start UDP receiver thread
 	m_udpSocket.setBlocking(true);
@@ -673,6 +698,16 @@ void Client::resetClientInfo()
 	m_csm.iLobby = m_lobbyId;
 }
 
+void Client::resetScoreBoard()
+{
+	for (size_t i = 0; i < 8; i++)
+	{
+		m_scoreBoard[i].playerName = "";
+		m_scoreBoard[i].bankedScore = 0;
+		m_scoreBoard[i].inventoryScore = 0;
+	}
+}
+
 void Client::handleStatus(sf::Socket::Status _status)
 {
 	switch (_status)
@@ -736,19 +771,25 @@ void Client::saveNameToFile(std::string name)
 
 void Client::update()
 {
+#if DEV_MODE
 	if (IO::get()->keyPressed(DirectX::Keyboard::O))
 	{
 		IO::get()->setMouseModeAbsolute();
 		m_networkActive = !m_networkActive;
 		m_bruteForceNetwork = !m_bruteForceNetwork;
 	}
+#endif
 
 	if (m_networkActive)
 	{
 		ThreadPool::getInstance()->queue([this] {
 			this->run();
 			});
+
+#if DEV_MODE
 		imguiProperties();
+#endif
+
 	}
 }
 
@@ -764,6 +805,7 @@ void Client::run()
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
+				std::cout << "Destroying the TCP receiver thread because we arent connected" << std::endl;
 				m_receivePacketThread->join();
 				delete m_receivePacketThread;
 				m_receivePacketThread = nullptr;
@@ -829,7 +871,11 @@ void Client::tick()
 					bd.exploded = m_clientDynamites.at(i)->haveExploded();
 
 					if (m_clientDynamites.at(i)->haveExploded())
+					{
+						m_clientBombMutex->lock();
 						m_clientDynamites.erase(m_clientDynamites.begin() + i);
+						m_clientBombMutex->unlock();
+					}
 
 					m_csm.bd.push_back(bd);
 				}
@@ -983,6 +1029,11 @@ std::vector<ReadySet>* Client::getReadySet()
 	return &m_readySet;
 }
 
+ScoreBoardEntry* Client::getScoreBoard()
+{
+	return m_scoreBoard;
+}
+
 bool Client::getPostMatch() const
 {
 	return m_postMatch;
@@ -1019,15 +1070,15 @@ void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 {
 	if (m_connected)
 	{
-		m_bombMutex->lock();
+		m_clientBombMutex->lock();
 		m_clientDynamites.push_back(d);
-		m_bombMutex->unlock();
+		m_clientBombMutex->unlock();
 	}
 }
 
-std::shared_ptr<std::mutex> Client::getBombMutex()
+std::shared_ptr<std::mutex> Client::getEnemyBombMutex()
 {
-	return m_bombMutex;
+	return m_enemyBombMutex;
 }
 
 void Client::resetReadySet()

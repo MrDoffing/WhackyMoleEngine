@@ -108,16 +108,31 @@ void AudioController::setMasterVolume(float value)
 	updatePlaylistVolumes();
 }
 
+float AudioController::getMasterVolume() const
+{
+	return m_masterVolume;
+}
+
 void AudioController::setMusicVolume(float value)
 {
 	m_musicVolume = value;
 	updatePlaylistVolumes();
 }
 
+float AudioController::getMusicVolume() const
+{
+	return m_musicVolume;
+}
+
 void AudioController::setEffectsVolume(float value)
 {
 	m_effectsVolume = value;
 	updatePlaylistVolumes();
+}
+
+float AudioController::getEffectsVolume() const
+{
+	return m_effectsVolume;
 }
 
 void AudioController::update(double dt)

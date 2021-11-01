@@ -14,8 +14,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 
+#if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G))
 			m_cameraMode = !m_cameraMode;
+#endif
 
 		if (m_cameraMode == 1)
 		{
@@ -63,7 +65,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
 				m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 				m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getId()) + std::to_string(m_dynamiteCounter++)));
-				m_scene.m_heldDynamite->igniteFuse(3.0);
+				m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
 
 				Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
 			}
@@ -153,7 +155,7 @@ void SceneManager::updateEnemies(double dt)
 void SceneManager::updateBombs(double dt)
 {
 	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
-	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getBombMutex();
+	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getEnemyBombMutex();
 
 	while (enemyBombs->size() > 0)
 	{
@@ -426,6 +428,18 @@ void SceneManager::update(double dt)
 	event.timeLeft = Client::getInstance()->getGameTimeRemaining();
 	event.dispatch();
 
+	m_fpsTimer.update();
+	m_frameCounter++;
+	if (m_fpsTimer.getTimePassed() >= 1.0f)
+	{
+		m_fpsTimer.reset();
+		FPSEvent fpsEvent;
+		fpsEvent.fps = (int)m_frameCounter;
+		fpsEvent.dispatch();
+		m_frameCounter = 0;
+	}
+	
+
 	//ImGui mineral placement. To be removed later.
 	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);
 
@@ -438,8 +452,13 @@ void SceneManager::update(double dt)
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->update(dt);
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
+
+	m_stationLocaliser.update(dt);
 	Profiler::stop();
+
+#if DEV_MODE
 	m_scene.imgui_properties();
+#endif
 }
 
 void SceneManager::draw()
@@ -487,7 +506,17 @@ void SceneManager::draw()
 	Profiler::stop();
 }
 
+void SceneManager::drawUI()
+{
+	m_stationLocaliser.drawUI();
+}
+
 void SceneManager::load(std::string sceneName)
 {
 
+}
+
+SceneManager::SceneManager()
+{
+	m_stationLocaliser.link(&m_scene);
 }

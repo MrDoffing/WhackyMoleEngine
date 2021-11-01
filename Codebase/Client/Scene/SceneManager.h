@@ -1,6 +1,7 @@
 #pragma once
 #include "Scene.h"
 #include "IOHandler.h"
+#include "StationLocaliser.h"
 
 /*
  Acts as an interface for a scene.
@@ -12,13 +13,16 @@ class SceneManager
 private:
 	Scene m_scene;
 
+	StationLocaliser m_stationLocaliser;
+
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
 	bool m_cameraMode = false;
 
 	//Bomb cooldown
-	float m_bombCoolDown = 0.5f;
+	float m_bombCoolDown = 1.0f;
+	double m_bombFuseTime = 1.5;
 	float m_bombTimer = 0.0f;
 
 	//Cave creation
@@ -43,6 +47,10 @@ private:
 	//Audio stuff
 	SoundID m_digSoundID;
 
+	//FPS Timer
+	Timer m_fpsTimer;
+	float m_frameCounter = 0;
+
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
@@ -51,9 +59,11 @@ public:
 
 	void update(double dt);
 	void draw();
+	void drawUI();
 
 	/* Loads scene from given name */
 	void load(std::string sceneName);
 
+	SceneManager();
 };
 
