@@ -127,6 +127,8 @@ void Lobby::handlePackages()
 				//Set ready
 				std::cout << "Ready Request from " << csm.clientId << std::endl;
 				getPlayer(csm.clientId)->setReadyStatus(true);
+
+				sendString("Seed: " + std::to_string(m_seed), getPlayer(csm.clientId)->getSocket());
 			}
 			else if (tempStr.substr(0, 8) == "/unready")
 			{
@@ -260,7 +262,7 @@ void Lobby::sendSnapShot()
 			m_inLobby = true;
 			m_inGame = false;
 			m_game->resetGame();
-			//Update lobby seed here probably!
+			m_seed = rand();
 		}
 		if (m_inLobby)
 		{

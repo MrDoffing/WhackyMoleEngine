@@ -68,6 +68,7 @@ private:
 
 	//Recieved packets
 	std::deque<sf::Packet> m_receivedPackets;
+	std::mutex m_receivedPacketsMutex;
 
 	//chat window text
 	std::string m_chatText;
@@ -101,8 +102,6 @@ private:
 	//Attempt connection to the server
 	bool attemptConnection();
 
-	//Reset player info, when getting disconnected and reconnecting
-	void resetClientInfo();
 
 	//Reset score board
 	void resetScoreBoard();
@@ -173,6 +172,8 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
+	//Reset player info, when getting disconnected and reconnecting
+	void resetClientInfo();
 	bool getNetworkActive() const;
 	void setNetworkActive(bool b);
 

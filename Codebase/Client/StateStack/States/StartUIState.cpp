@@ -118,6 +118,7 @@ void StartUIState::play()
 {
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	Client::getInstance()->setNetworkActive(false);
+	Client::getInstance()->resetClientInfo();
 }
 
 void StartUIState::pause()

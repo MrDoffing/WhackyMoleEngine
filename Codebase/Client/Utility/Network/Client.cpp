@@ -64,8 +64,9 @@ void Client::handlePackages()
 {
 	while (m_receivedPackets.size() > 0)
 	{
+		m_receivedPacketsMutex.lock();
 		sf::Packet incomingPacket = m_receivedPackets.front();
-
+		m_receivedPacketsMutex.unlock();
 		SnapShot ss;
 		incomingPacket >> ss;
 
@@ -176,12 +177,16 @@ void Client::handlePackages()
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
-			m_seed = std::stoi(ss.chatMessage.substr(ss.chatMessage.find("Seed: ") + 6, ss.chatMessage.size()));
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 
 			std::string tempCommand = "/setName " + m_name;
 			sendCommand(tempCommand);
+		}
+		else if (ss.chatMessage.substr(0, 6) == "Seed: ")
+		{
+			m_seed = std::stoi(ss.chatMessage.substr(ss.chatMessage.find("Seed: ") + 6, ss.chatMessage.size()));
+			std::cout << "Recieved string: " + ss.chatMessage + ". Seed put to: " + std::to_string(m_seed) << std::endl;
 		}
 		else if (ss.chatMessage.size() > 0)
 		{
@@ -210,8 +215,9 @@ void Client::handlePackages()
 		}
 
 		m_matchStarted = ss.loaded;
-
+		m_receivedPacketsMutex.lock();
 		m_receivedPackets.pop_front();
+		m_receivedPacketsMutex.unlock();
 	}
 }
 
@@ -224,7 +230,9 @@ void Client::receivePackage()
 
 		if (status == sf::Socket::Done)
 		{
+			m_receivedPacketsMutex.lock();
 			m_receivedPackets.push_back(packet);
+			m_receivedPacketsMutex.unlock();
 		}
 
 		handleStatus(status);
@@ -242,7 +250,9 @@ void Client::receivePackageForMultithreaded()
 
 			if (status == sf::Socket::Done)
 			{
+				m_receivedPacketsMutex.lock();
 				m_receivedPackets.push_back(packet);
+				m_receivedPacketsMutex.unlock();
 			}
 			handleStatus(status);
 		}
@@ -409,6 +419,8 @@ void Client::startReceivingThread()
 	//Start regular receiver thread
 	m_runThread = true;
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+
+	std::cout << "TCP receiver thread ID :" << std::hex << m_receivePacketThread->get_id() << std::endl;
 
 	//Start UDP receiver thread
 	m_udpSocket.setBlocking(true);
@@ -790,6 +802,7 @@ void Client::run()
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
+				std::cout << "Destroying the TCP receiver thread because we arent connected" << std::endl;
 				m_receivePacketThread->join();
 				delete m_receivePacketThread;
 				m_receivePacketThread = nullptr;

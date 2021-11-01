@@ -369,3 +369,29 @@ inline bool compareChatMessage(const ChatMessage cm_1, const ChatMessage cm_2)
 		return false;
 	}
 }
+
+inline sf::Socket::Status sendString(std::string str, std::shared_ptr<sf::TcpSocket> socket)
+{
+	std::cout << "Send string called! String: " + str << std::endl;
+	SnapShot ss;
+	sf::Packet packet;
+	sf::Socket::Status status = sf::Socket::Status::Error;
+
+	if (socket != nullptr)
+	{
+		ss.chatMessage = str.c_str();
+		packet << ss;
+
+		status = socket->send(packet);
+	}
+	else
+	{
+		std::cout << "Error finding client in NetworkUtility::sendString()" << std::endl;
+	}
+
+	if (status != sf::Socket::Status::Done)
+	{
+		std::cout << "Failed sending packet." << std::endl;
+	}
+	return status;
+}
