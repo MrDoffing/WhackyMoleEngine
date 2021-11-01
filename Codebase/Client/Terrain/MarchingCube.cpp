@@ -172,6 +172,7 @@ MarchingCube::MarchingCube()
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
 	m_startDataPos = int3(0, 0, 0);
+	m_actor = nullptr;
 }
 
 MarchingCube::~MarchingCube()
