@@ -45,7 +45,8 @@ private:
 	std::mutex m_workMutex;
 	
 	//Mutex for reading bomb stream
-	std::shared_ptr<std::mutex> m_bombMutex;
+	std::shared_ptr<std::mutex> m_enemyBombMutex;
+	std::shared_ptr<std::mutex> m_clientBombMutex;
 
 	//Client ID and name
 	int m_clientId = NULL;
@@ -194,7 +195,7 @@ public:
 
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
 
-	std::shared_ptr<std::mutex> getBombMutex();
+	std::shared_ptr<std::mutex> getEnemyBombMutex();
 
 	//Reset ready statuses
 	void resetReadySet();

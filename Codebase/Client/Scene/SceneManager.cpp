@@ -155,7 +155,7 @@ void SceneManager::updateEnemies(double dt)
 void SceneManager::updateBombs(double dt)
 {
 	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
-	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getBombMutex();
+	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getEnemyBombMutex();
 
 	while (enemyBombs->size() > 0)
 	{

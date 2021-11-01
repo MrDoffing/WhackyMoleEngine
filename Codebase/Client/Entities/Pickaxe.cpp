@@ -31,6 +31,7 @@ Pickaxe::Pickaxe() : GameObject(Identifier::GetClassID<Pickaxe>(), PhysicsType::
 	m_currentNode = m_swingAnimation.nodes[0];
 	m_nextNode = m_swingAnimation.nodes[1];
 
+	m_swingAnimation.speed = 2.0f;
 }
 
 Pickaxe::~Pickaxe()
@@ -88,7 +89,7 @@ void Pickaxe::update(double dt)
 			m_swingAnimation.t = 0.0;
 		}
 
-		m_swingAnimation.t += (float)dt * m_currentNode.speed;
+		m_swingAnimation.t += (float)dt * m_currentNode.speed * m_swingAnimation.speed;
 		float3 currentRot = Lerp<float3>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t) + rotation;	// Lerp movement between two animation nodes
 		this->setRotation(currentRot);
 	}

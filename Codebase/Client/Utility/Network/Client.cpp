@@ -23,7 +23,8 @@ Client::Client()
 
 	m_bombDataStream = std::make_shared<std::deque<BombData>>();
 	m_dropEvents = std::make_shared<std::deque<DropEvent>>();
-	m_bombMutex = std::make_shared<std::mutex>();
+	m_enemyBombMutex = std::make_shared<std::mutex>();
+	m_clientBombMutex = std::make_shared<std::mutex>();
 }
 
 Client::~Client()
@@ -330,7 +331,9 @@ void Client::receiveUdpMessage()
 						{
 							for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
 							{
+								m_enemyBombMutex->lock();
 								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex)); //MUTEX LOCK?
+								m_enemyBombMutex->unlock();
 							}
 
 							bool exists = false;
@@ -868,7 +871,11 @@ void Client::tick()
 					bd.exploded = m_clientDynamites.at(i)->haveExploded();
 
 					if (m_clientDynamites.at(i)->haveExploded())
+					{
+						m_clientBombMutex->lock();
 						m_clientDynamites.erase(m_clientDynamites.begin() + i);
+						m_clientBombMutex->unlock();
+					}
 
 					m_csm.bd.push_back(bd);
 				}
@@ -1063,15 +1070,15 @@ void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 {
 	if (m_connected)
 	{
-		m_bombMutex->lock();
+		m_clientBombMutex->lock();
 		m_clientDynamites.push_back(d);
-		m_bombMutex->unlock();
+		m_clientBombMutex->unlock();
 	}
 }
 
-std::shared_ptr<std::mutex> Client::getBombMutex()
+std::shared_ptr<std::mutex> Client::getEnemyBombMutex()
 {
-	return m_bombMutex;
+	return m_enemyBombMutex;
 }
 
 void Client::resetReadySet()
