@@ -196,7 +196,7 @@ void SceneManager::updateBombs(double dt)
 			tempBomb->physicsActive(false);
 			tempBomb->setOwner(bd.ownerId);
 			tempBomb->setDynamiteId(bd.bombId);
-			tempBomb->igniteFuse(3.0f);
+			tempBomb->igniteFuse(m_bombFuseTime);
 			m_activeEnemyDynamites.push_back(tempBomb);
 		}
 	}

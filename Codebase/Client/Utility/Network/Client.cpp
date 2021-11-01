@@ -636,20 +636,24 @@ void Client::addScore(int score)
 
 void Client::createDrop(float3 pos, int score)
 {
-	m_csm.de.active = true;
-	m_csm.de.remove = false;
-	m_csm.de.dropId = std::stoi(std::to_string(m_clientId) + std::to_string(m_dropCounter++));
-	m_csm.de.sourceId = m_clientId;
-	m_csm.de.pos = pos;
-	m_csm.de.score = score;
+	DropEvent de;
+	de.active = true;
+	de.remove = false;
+	de.dropId = std::stoi(std::to_string(m_clientId) + std::to_string(m_dropCounter++));
+	de.sourceId = m_clientId;
+	de.pos = pos;
+	de.score = score;
+	m_csm.de.push_back(de);
 }
 
 void Client::removeDrop(int id)
 {
-	m_csm.de.active = true;
-	m_csm.de.remove = true;
-	m_csm.de.dropId = id;
-	m_csm.de.recieverId = m_clientId;
+	DropEvent de;
+	de.active = true;
+	de.remove = true;
+	de.dropId = id;
+	de.recieverId = m_clientId;
+	m_csm.de.push_back(de);
 }
 
 void Client::clearCSM()
@@ -661,8 +665,7 @@ void Client::clearCSM()
 	m_csm.chatMessage.timeStamp = convertNowToString();
 	m_csm.playerDamage.clear();
 	m_csm.mineralDamage.clear();
-	m_csm.de.active = false;
-	m_csm.de.remove = false;
+	m_csm.de.clear();
 	m_csm.scoreChange = 0;
 	m_csm.despositToBank = false;
 	m_csm.dig = false;
