@@ -104,6 +104,19 @@ void Mesh::addMatertial(const Mesh::Material& newMaterial)
 	m_materialsVertexBuffer.push_back(newMaterial);
 }
 
+void Mesh::setupFromData()
+{
+	// shrink capacity to be equal list size
+	m_vertexBuffer.shrink_to_fit();
+	m_materialsVertexBuffer.shrink_to_fit();
+	updateBuffers();
+
+	// create bounding box
+	setupBoundingBox();
+	// setup triangle octree
+	setupTriangleOctree();
+}
+
 void Mesh::clear()
 {
 	m_vertexBuffer.clear();
@@ -117,7 +130,7 @@ void Mesh::fillPipelineInstance(PipelineInstance& instance)
 	instance.m_vbufferResources.clear();
 	instance.setVertexBuffer(0, m_vertexBuffer);
 	instance.setVertexBuffer(1, m_materialsVertexBuffer);
-	instance.setVertexDrawCall((UINT)m_vertexBuffer.size());
+	instance.setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 }
 
 void Mesh::fillPipelineInstance(PipelineInstancingInstance& instance)
@@ -125,7 +138,7 @@ void Mesh::fillPipelineInstance(PipelineInstancingInstance& instance)
 	instance.m_vbufferResources.clear();
 	instance.setVertexBuffer(0, m_vertexBuffer);
 	instance.setVertexBuffer(1, m_materialsVertexBuffer);
-	instance.m_vertexCountPerInstance = (UINT)m_vertexBuffer.size();
+	instance.m_vertexCountPerInstance = (UINT)m_vertexBuffer.getBufferElementCapacity();
 	instance.m_startVertexLocation = 0;
 }
 

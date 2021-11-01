@@ -44,22 +44,24 @@ private:
 
 	static float3 RandomPointOnTriangle(float3 p1, float3 p2, float3 p3);
 
+	/* Calculates and sets boundingbox from vertex data */
+	void setupBoundingBox();
+	/* initilize octree with vertex data */
+	void setupTriangleOctree();
+
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const;
 	std::vector<float3> getVertexPositions();
 	Octree<Triangle>& getMeshOctree();
 	bool getRandomPointOnMesh(float3& position, float3& normal) const;
 
-	/* Calculates and sets boundingbox from vertex data */
-	void setupBoundingBox();
-	/* initilize octree with vertex data */
-	void setupTriangleOctree();
 
 	/* Appends vertex data point to vertex list */
 	void addVertex(const Vertex& vert);
 	/* Appends material data point to material vertex list */
 	void addMatertial(const Mesh::Material& material);
-
+	/* Initilizes mesh structure from vertex data */
+	void setupFromData();
 
 	/* Fills pipeline instance with mesh buffers */
 	void fillPipelineInstance(PipelineInstance& instance);
