@@ -50,7 +50,6 @@ private:
 
 	//Mutex for sending and recieving packets
 	std::mutex m_udpSocketMutex;
-	std::mutex m_tcpSocketMutex;
 
 	//Client ID and name
 	int m_clientId = NULL;

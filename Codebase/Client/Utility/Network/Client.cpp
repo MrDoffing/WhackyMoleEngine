@@ -247,9 +247,7 @@ void Client::receivePackageForMultithreaded()
 	{
 		if (m_connected)
 		{
-			m_tcpSocketMutex.lock();
 			sf::Socket::Status status = m_tcpSocket.receive(packet);
-			m_tcpSocketMutex.unlock();
 
 			if (status == sf::Socket::Done)
 			{
@@ -272,7 +270,7 @@ void Client::receiveUdpMessage()
 	//Only used while in a lobby
 	while (m_runUdpThread)
 	{
-		if (m_selector.wait(sf::seconds(0.1f)))
+		if (m_selector.wait(sf::seconds(0.001f)))
 		{
 			//Receive the packet
 			sf::Packet incomingPacket;
@@ -448,9 +446,7 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
 
 	packet << msg;
 
-	m_tcpSocketMutex.lock();
 	status = m_tcpSocket.send(packet);
-	m_tcpSocketMutex.unlock();
 
 	handleStatus(status);
 
