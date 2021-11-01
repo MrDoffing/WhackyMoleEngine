@@ -134,10 +134,17 @@ void PlayState::drawUI()
 
 	m_sceneManager.drawUI();
 
-	m_Healthbar->render();
+	if (Client::getInstance()->isConnected())
+	{
+		m_Healthbar->render();
+		m_minerals->render();
+		m_mineralsAmount->render();
+
+		m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
+		m_timeLimitText->render();
+	}
+
 	m_testButton->render();
-	m_minerals->render();
-	m_mineralsAmount->render();
 
 	if (m_renderNearDeposit)
 	{
@@ -155,9 +162,6 @@ void PlayState::drawUI()
 		m_dead->changeText(message);
 		m_dead->render();
 	}
-
-	m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
-	m_timeLimitText->render();
 
 	m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 	m_fpsText->render();

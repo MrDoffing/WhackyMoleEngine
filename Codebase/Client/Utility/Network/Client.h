@@ -30,7 +30,7 @@ private:
 	bool m_networkActive = false;
 
 	//Private stuff
-	sf::TcpSocket m_socket;
+	sf::TcpSocket m_tcpSocket;
 	std::thread* m_receivePacketThread = nullptr;
 	
 	sf::UdpSocket m_udpSocket;
@@ -47,6 +47,9 @@ private:
 	//Mutex for reading bomb stream
 	std::shared_ptr<std::mutex> m_enemyBombMutex;
 	std::shared_ptr<std::mutex> m_clientBombMutex;
+
+	//Mutex for sending and recieving packets
+	std::mutex m_udpSocketMutex;
 
 	//Client ID and name
 	int m_clientId = NULL;
