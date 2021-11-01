@@ -246,27 +246,32 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	nrOfObjects = min((int)possibleLocations.size(), nrOfObjects);
 
 	// place all objects
-	std::vector<std::string> objNames({ 
-		"Mineral_type0_0.fbx","Mineral_type0_1.fbx",
-		"Mineral_type1_0.fbx","Mineral_type1_1.fbx",
-		"Mineral_type2_0.fbx","Mineral_type2_1.fbx",		
-		"Mineral_type3_0.fbx","Mineral_type3_1.fbx",		
-		});
+	std::vector<std::vector<std::string>> mineralSets = {
+		{"Mineral_type0_0.fbx","Mineral_type0_1.fbx", "Mineral_type0_2.fbx"},
+		{"Mineral_type1_0.fbx","Mineral_type1_1.fbx", "Mineral_type1_2.fbx"},
+		{"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
+		{"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
+	};
+	std::vector<std::string> mineralParticles = { 
+		"Mineral_type0_particle.fbx",
+		"Mineral_type1_particle.fbx" ,
+		"Mineral_type2_particle.fbx" ,
+		"Mineral_type3_particle.fbx" 
+	};
 	std::vector<float3> colors;	// Minerals take a random color form here. Fill with suitable colors
 	for (size_t i = 1; i < 8; i++)
 	{
 		colors.push_back(float3(i & 1 ? 1.f : 0.f, i & 2 ? 1.f : 0.f, i & 4 ? 1.f : 0.f));
 	}
 
-	int nrOfNames = (int)objNames.size();
+	int nrOfSets = (int)mineralSets.size();
 	std::string name;
 	//objects.resize(nrOfObjects);
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
 		int random = rand();
-		name = objNames[random % nrOfNames];
-		//Mineral obj;
-		outObjects[i]->setModel(name);
+		outObjects[i]->setModelDestructionSteps(mineralSets[random % nrOfSets]);
+		outObjects[i]->setParticleMesh(mineralParticles[random % nrOfSets]);
 		int index = random % possibleLocations.size();
 		int colorIndex = random % colors.size();
 		float3 pos = possibleLocations[index];
@@ -294,6 +299,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		}
 
 		outObjects[i]->setPosition(pos);
+		outObjects[i]->setScale(float3(1.f));
 		outObjects[i]->setHitbox();
 		outObjects[i]->initLight();
 	}

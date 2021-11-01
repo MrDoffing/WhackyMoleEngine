@@ -27,6 +27,9 @@ private:
 	float m_timeLimit;
 	std::unique_ptr<Text> m_timeLimitText;
 
+	float m_fps;
+	std::unique_ptr<Text> m_fpsText;
+
 	void onEvent(const Event* e) override;
 public:
 	PlayState();

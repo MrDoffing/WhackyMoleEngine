@@ -226,6 +226,7 @@ public:
 	void reserve(size_t size);
 
 	Element& operator[](const size_t& index);
+	const Element& operator[](const size_t& index) const;
 
 	CullingTree(DirectX::BoundingBox bb = DirectX::BoundingBox(), size_t layerMax = 1, size_t splitThreshold = 2);
 	virtual ~CullingTree();
@@ -697,6 +698,12 @@ inline void CullingTree<Element, Node>::initilize(DirectX::BoundingBox bb, size_
 
 template <typename Element, typename Node>
 inline Element& CullingTree<Element, Node>::operator[](const size_t& index)
+{
+	return m_treeElements[index]->m_element;
+}
+
+template <typename Element, typename Node>
+inline const Element& CullingTree<Element, Node>::operator[](const size_t& index) const
 {
 	return m_treeElements[index]->m_element;
 }

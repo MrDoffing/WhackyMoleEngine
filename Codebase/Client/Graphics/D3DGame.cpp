@@ -112,24 +112,31 @@ int D3DGame::run()
 
 			AudioController::getInstance()->update(dt);
 			IO::get()->update();
+
+#if DEV_MODE
 			Profiler::getInstance()->update(dt);
 			GPUProfiler::getInstance()->update();
+#endif
+
 			MeshRepository::getInstance()->update(dt);
 
 			/* -- Update -- */
 			Profiler::start("Update");
+#if DEV_MODE
 			// start imgui frame
 			Profiler::start("Start ImGui frame");
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
 			Profiler::stop();
+#endif
 
 			// update active state
 			Profiler::start("Update state");
 			m_stateStack.update(dt);
 			Profiler::stop();
 
+#if DEV_MODE
 			// update imgui
 			Profiler::start("Update imGui");
 			imgui_properties();
@@ -138,6 +145,7 @@ int D3DGame::run()
 			Profiler::getInstance()->imgui_profile();
 			GPUProfiler::getInstance()->imgui_profile();
 			Profiler::stop();
+#endif
 			Profiler::stop();
 
 			//Update network client
@@ -159,6 +167,7 @@ int D3DGame::run()
 			m_stateStack.drawUI(); // draw 2d
 			Profiler::stop();
 
+#if DEV_MODE
 			/* -- Draw ImGui -- */
 			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
@@ -167,6 +176,7 @@ int D3DGame::run()
 			// imgui Render Draw data
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 			Profiler::stop();
+#endif
 			Profiler::stop();
 
 			/* -- PRESENT -- */

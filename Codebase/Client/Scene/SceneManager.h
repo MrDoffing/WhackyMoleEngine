@@ -46,6 +46,10 @@ private:
 	//Audio stuff
 	SoundID m_digSoundID;
 
+	//FPS Timer
+	Timer m_fpsTimer;
+	float m_frameCounter = 0;
+
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);

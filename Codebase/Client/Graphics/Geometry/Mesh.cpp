@@ -66,6 +66,19 @@ void Mesh::fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices)
 	}
 }
 
+float3 Mesh::RandomPointOnTriangle(float3 p1, float3 p2, float3 p3)
+{
+	// uniformly distributed point in triangle
+	float v1 = RandomFloat(0, 1);
+	float v2 = RandomFloat(0, 1);
+	if (v1 + v2 > 1) {
+		// flip
+		v1 = 1 - v1;
+		v2 = 1 - v2;
+	}
+	return p1 + (p2 - p1) * v1 + (p3 - p1) * v2;
+}
+
 DirectX::BoundingBox Mesh::getLocalBoundingBox() const
 {
 	return m_boundingBox;
@@ -167,4 +180,17 @@ std::vector<float3> Mesh::getVertexPositions()
 Octree<Mesh::Triangle>& Mesh::getMeshOctree()
 {
 	return m_collisionMesh;
+}
+
+bool Mesh::getRandomPointOnMesh(float3& position, float3& normal) const
+{
+	if (m_collisionMesh.size() == 0)
+		return false;
+
+	int r = rand() % m_collisionMesh.size();
+	Triangle tri = m_collisionMesh[r];
+	position = RandomPointOnTriangle(tri.points[0].position, tri.points[1].position, tri.points[2].position);
+	normal = tri.calcFlatNormal();
+
+	return true;
 }
