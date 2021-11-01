@@ -100,8 +100,6 @@ private:
 	//Attempt connection to the server
 	bool attemptConnection();
 
-	//Reset player info, when getting disconnected and reconnecting
-	void resetClientInfo();
 
 	//Handle a set status, so we dont have to write the same code on 50 different places
 	void handleStatus(sf::Socket::Status);
@@ -167,6 +165,8 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
+	//Reset player info, when getting disconnected and reconnecting
+	void resetClientInfo();
 	bool getNetworkActive() const;
 	void setNetworkActive(bool b);
 
