@@ -21,7 +21,8 @@ private:
 	bool m_cameraMode = false;
 
 	//Bomb cooldown
-	float m_bombCoolDown = 0.5f;
+	float m_bombCoolDown = 1.0f;
+	double m_bombFuseTime = 1.5;
 	float m_bombTimer = 0.0f;
 
 	//Cave creation
