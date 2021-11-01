@@ -34,7 +34,6 @@ private:
 	static const int s_nrCubes = 16;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 
-	vec3D<physx::PxRigidDynamic*> m_mcsActor;
 	std::vector<int3> m_marchingCubeQueue;
 
 	Octree<MarchingCube*> m_octree; // contains references to marching cube chunks
@@ -106,12 +105,10 @@ public:
 	// Mech creating
 	void runAllMarchingCubes(Physics& physics);
 	void runQueuedMarchingCubes(Physics& physics);
-	void runAllMarchingCubes(); // doesn't update collide terrain
-	void runQueuedMarchingCubes(); // doesn't update collide terrain
-
-	void runAllMarchingCubesSingleThread();
-	void runQueuedMarchingCubesSingleThread();
-
+	// without physics
+	void runAllMarchingCubes();
+	void runQueuedMarchingCubes();
+	
 	// data reading
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[]);
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp);
@@ -137,16 +134,11 @@ public:
 	float getTerrainValue(float3 worldPos);
 	bool isInGround(float3 worldPos);
 
-	// Benchmark progress
-	static void benchMark();
 	float getTriangleMeshSize();
 	float getTerrainDataSize();
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
-
-	// Update all collision meshes
-	void setTriangleMeshes(Physics& physics);
 
 	/* 
 	Get scanners cooldown between [0, 1]. 0 = ready to use.

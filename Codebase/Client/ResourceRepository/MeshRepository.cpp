@@ -5,12 +5,7 @@ MeshRepository MeshRepository::m_this;
 
 bool MeshResource::_read(std::string path)
 {
-	if (FbxLoader::load(*mesh.get(), path))
-	{
-		mesh->updateBuffers();
-		return true;
-	}
-	return false;
+	return FbxLoader::load(*mesh.get(), path);
 }
 
 MeshRepository* MeshRepository::getInstance()

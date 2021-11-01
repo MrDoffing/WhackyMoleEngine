@@ -24,6 +24,8 @@ private:
 	/* Removes gameobject at the specified index. Also removes all references. */
 	void removeGameObject(size_t idx);
 
+	void preloadMeshes();
+
 public:
 	// GameObjects
 	std::vector<std::shared_ptr<GameObject>> m_gameObjects;
