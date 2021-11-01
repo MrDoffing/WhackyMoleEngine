@@ -131,6 +131,7 @@ void PlayState::update(double dt)
 		}
 		if (m_pauseMenu.backButtonPressed())
 		{
+			Client::getInstance()->resetClientInfo();
 			pop_one(false);
 		}
 	}
