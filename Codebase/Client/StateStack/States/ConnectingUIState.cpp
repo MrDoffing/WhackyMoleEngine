@@ -19,6 +19,8 @@ void ConnectingUIState::init()
 
 void ConnectingUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
 	m_timer += dt;
 	uint8_t lobbyID = Client::getInstance()->getLobbyId();
 	m_connectionType = Client::getInstance()->getConnectTo();
@@ -63,6 +65,7 @@ void ConnectingUIState::draw()
 void ConnectingUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	m_background->render();
 
 	m_cancelButton->render();
 	m_connectingText->render();
@@ -72,6 +75,7 @@ void ConnectingUIState::drawUI()
 
 void ConnectingUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
 	m_connectionType = Client::ConnectTo::Nothing;
@@ -79,6 +83,7 @@ void ConnectingUIState::play()
 
 void ConnectingUIState::pause()
 {
+	m_background.reset();
 }
 
 void ConnectingUIState::restart()

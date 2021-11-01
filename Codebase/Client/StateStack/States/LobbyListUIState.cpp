@@ -19,6 +19,7 @@ void LobbyListUIState::init()
 
 void LobbyListUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
 
 	for (size_t i = 0; i < lobbyInfo->size(); i++)
@@ -91,6 +92,7 @@ void LobbyListUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
+	m_background->render();
 	m_backButton->render();
 
 	for (size_t i = 0; i < m_lobbies.size(); i++)
@@ -105,12 +107,14 @@ void LobbyListUIState::drawUI()
 
 void LobbyListUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
 }
 
 void LobbyListUIState::pause()
 {
+	m_background.reset();
 }
 
 void LobbyListUIState::restart()
