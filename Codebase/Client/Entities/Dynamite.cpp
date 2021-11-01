@@ -136,7 +136,7 @@ void Dynamite::explode()
 			if (bombDistanceToMineral <= m_blastRadius)
 			{
 				//giveMineralToPlayer(3);
-				int nrMinerals = ceil(minerals->at(m)->getHealth()/10);
+				int nrMinerals = (int)ceil(minerals->at(m)->getHealth()/10.0f);
 				Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
 				minerals->at(m)->takeDamage(40);
 			}
