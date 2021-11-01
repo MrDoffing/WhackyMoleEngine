@@ -97,6 +97,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IconText.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\PlainSquare.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIComponent.h" />
@@ -238,6 +239,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IconText.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\PlainSquare.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIComponent.cpp" />

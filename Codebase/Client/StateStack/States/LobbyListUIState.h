@@ -10,6 +10,7 @@ private:
 
 	// Drawables
 	std::shared_ptr<Button> m_backButton;
+	std::unique_ptr<Image> m_background;
 
 	struct LobbyInfo
 	{

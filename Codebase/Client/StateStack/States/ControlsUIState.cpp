@@ -27,9 +27,6 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"Pause: [Esc]\n\n";
 
 	// UI
-	std::shared_ptr<TextFormat> largeTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 120.0f);
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), largeTitleTextFormat, L"Controls");
-
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_howToPlayTitle = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"How to play");
 	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X18, GRID_Y::Y1, 300.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Controls");
@@ -49,6 +46,8 @@ void ControlsUIState::init()
 
 void ControlsUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
 	if (m_backButton->checkMouseClick())
 	{
 		pop_one(false);
@@ -63,7 +62,8 @@ void ControlsUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	//m_title->render();
+	m_background->render();
+
 	m_howToPlayTitle->render();
 	m_controlsTitle->render();
 	m_howToPlay->render();
@@ -75,10 +75,12 @@ void ControlsUIState::drawUI()
 
 void ControlsUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void ControlsUIState::pause()
 {
+	m_background.reset();
 }
 
 void ControlsUIState::restart()

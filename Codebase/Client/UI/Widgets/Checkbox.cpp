@@ -165,6 +165,11 @@ bool Checkbox::checkIfMouseUnchecked()
 	return false;
 }
 
+void Checkbox::changeText(std::wstring text)
+{
+	this->m_text->changeText(text);
+}
+
 void Checkbox::changeCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor)
 {
 	this->m_checkBoxColor->setBaseColor(baseColor);

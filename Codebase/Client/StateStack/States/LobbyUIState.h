@@ -7,9 +7,10 @@ class LobbyUIState : public StateItem
 private:
 	struct LobbyPlayer
 	{
-		std::shared_ptr<Text> m_playerName;
 		std::shared_ptr<Checkbox> m_playerReady;
 	};
+
+	std::unique_ptr<Image> m_background;
 
 	// Drawables
 	std::shared_ptr<Button> m_backButton;

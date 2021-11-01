@@ -23,7 +23,7 @@ struct Animation
 	std::vector<AnimationNode> nodes;
 };
 
-class Pickaxe : public GameObject
+class Pickaxe : public DrawableObject, public SceneItem
 {
 private:
 	meleeWeaponSettings m_pickaxeSettings;
@@ -39,7 +39,7 @@ public:
 	~Pickaxe();
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
-	void update(double dt) override;
+	void update(double dt);
 
 	void setTransform(float3 pos, float3 rot, float3 scale);
 	void startAnimation(bool start);
