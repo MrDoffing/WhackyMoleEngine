@@ -69,6 +69,8 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
+		std::cout << ss.chatMessage << std::endl;
+
 		if (ss.ping)
 		{
 			sendCommand("/retPing");
