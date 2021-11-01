@@ -64,9 +64,7 @@ void DepositStation::_draw(const float4x4& matrix)
 {
 	Graphics::getInstance()->debugDraw_model(
 		m_model,
-		this->getPosition(),
-		this->getRotation(),
-		this->getScale(),
+		matrix,
 		m_color
 	);
 

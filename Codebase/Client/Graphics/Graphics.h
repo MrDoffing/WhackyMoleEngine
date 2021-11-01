@@ -39,7 +39,7 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
 		Deferred_Specular = 2,
-		Deferred_WorldPosition = 3,
+		Deferred_ViewPosition = 3,
 		Deferred_Refraction = 4,
 		Deferred_AmbientOcclusionBlurred = 5,
 		Deferred_AmbientOcclusion = 6,
@@ -70,16 +70,18 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredAmbient;
 	ShaderSet m_shader_deferredPointLight;
 	ShaderSet m_shader_deferredSpotlight;
+	ShaderSet m_shader_deferredCookieSpotlight;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
 	ConstantBuffer<PointLightBufferBatch> m_cbuffer_light;
 	std::vector<std::shared_ptr<DrawableSpotlight>> m_spotlights;
-	ConstantBuffer<SpotlightBufferData> m_cbuffer_spotlight;
+	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlights;
 	std::vector<std::vector<float4>> m_lightRectPasses;
 	const int m_lightRectWidth = 16;
 	const int m_lightRectHeight = 9;
 	bool m_drawLightHeatmap = false;
+	bool m_drawSpotlightHeatmap = false;
 
 	// Quick Model Rendering Data
 	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_debugDrawModelBatches;
@@ -159,6 +161,7 @@ private:
 	void drawDeferredPointLights();
 	void drawDeferredSpotlights();
 	void drawDeferredPointLightHeatmap();
+	void drawDeferredSpotlightHeatmap();
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
 	void drawDeferredBloom();

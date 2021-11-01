@@ -61,11 +61,12 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
 				m_scene.m_heldDynamite->InitPhysics();
 				m_scene.m_heldDynamite->physicsActive(false);
+				m_scene.m_heldDynamite->setRotation(camera.getRotation());
 				m_scene.m_heldDynamite->setPosition(dynamitePos);
 				m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
 				m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 				m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getId()) + std::to_string(m_dynamiteCounter++)));
-				m_scene.m_heldDynamite->igniteFuse(3.0);
+				m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
 
 				Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
 			}
@@ -74,6 +75,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			{
 				float3 dynamitePos = calcDynamitePos();
 				
+				m_scene.m_heldDynamite->setRotation(camera.getRotation());
 				m_scene.m_heldDynamite->setPosition(dynamitePos);
 
 				if (m_scene.m_heldDynamite->haveExploded())
@@ -85,11 +87,13 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				m_bombTimer = 0.0f;
 
 				float3 dynamitePos = calcDynamitePos();
-				float3 forwardVec = camera.getForward();
+				float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
 
 				m_scene.m_heldDynamite->physicsActive(true);
+				m_scene.m_heldDynamite->setRotation(camera.getRotation());
 				m_scene.m_heldDynamite->setPosition(dynamitePos);
-				m_scene.m_heldDynamite->addForce(forwardVec * 50.0f);
+				
+				m_scene.m_heldDynamite->addForce(throwVec * 50.0f);
 
 				// clear held dynamite
 				m_scene.m_heldDynamite = nullptr;
@@ -155,7 +159,7 @@ void SceneManager::updateEnemies(double dt)
 void SceneManager::updateBombs(double dt)
 {
 	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
-	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getBombMutex();
+	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getEnemyBombMutex();
 
 	while (enemyBombs->size() > 0)
 	{
@@ -368,19 +372,19 @@ float3 SceneManager::calcDynamitePos()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 
-	float3 dynamitePos;
+	float3 dynamitePos = camera.getPosition() + camera.getUp() * -0.15f;
 	float3 intersectionPoint;
 	float3 intersectionNormal;
-	float dynamiteHoldRange = 0.501f;
+	float dynamiteHoldRange = 0.401f;
 	float dist = dynamiteHoldRange;
-	m_scene.m_mc.raycast(camera.getPosition(), camera.getForward(), dist, intersectionPoint, intersectionNormal);
+	m_scene.m_mc.raycast(dynamitePos, camera.getForward(), dist, intersectionPoint, intersectionNormal);
 	if (dist <= dynamiteHoldRange)
 	{
-		dynamitePos = camera.getPosition() + camera.getForward() * (dist - 0.1f);
+		dynamitePos += camera.getForward() * (dist - 0.1f);
 	}
 	else
 	{
-		dynamitePos = camera.getPosition() + camera.getForward() * (dynamiteHoldRange - 0.01f);
+		dynamitePos += camera.getForward() * (dynamiteHoldRange - 0.01f);
 	}
 	return dynamitePos;
 }
@@ -438,10 +442,6 @@ void SceneManager::update(double dt)
 		fpsEvent.dispatch();
 		m_frameCounter = 0;
 	}
-	
-
-	//ImGui mineral placement. To be removed later.
-	//MineralPlacer::placeMineralsWithImgui(m_scene.m_mc, 500, m_scene.m_minerals);
 
 	//Don't run marching cubes while trying to connect to the server.
 	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
@@ -471,24 +471,10 @@ void SceneManager::draw()
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 
-	for (size_t i = 0; i < m_scene.m_lights.size(); i++) {
-		m_scene.m_lights[i].draw();
-		//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_scene.m_lights[i].getPosition(), float3(), float3(1.f)*m_scene.m_lights[i].getRadius(), m_scene.m_lights[i].getDiffuseColor());
-	}
-	// light held in minerals
-	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
-	
-	for (size_t i = 0, nrMinerals = minerals->size(); i < nrMinerals; i++)
-	{
-		minerals->at(i)->getLight().draw();
-	}
-
-
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 		m_scene.m_enemyDummies[i]->draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
-
 	
 	/*--Borders--*/
 	
@@ -507,9 +493,6 @@ void SceneManager::draw()
 	//-z BOX
 	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 0.5f, scale.z * 1.5f-0.5f), float3(0.0f), scale, borderColor);
 	//*/
-	
-
-
 
 	// Draw all gameobjects in scene
 	Profiler::start("GameObjects");

@@ -19,6 +19,8 @@ void Mineral::_draw(const float4x4& matrix)
 	m_mesh.setPosition(this->getPosition() + m_shake);
 	m_mesh.setRotation(this->getRotation());
 	m_mesh.draw();
+
+	m_light.draw();
 }
 
 DirectX::BoundingBox Mineral::getLocalBoundingBox() const
@@ -74,11 +76,6 @@ void Mineral::initLight()
 	float3 color = getColor();
 	m_light.setDiffuseColor(color);
 	m_light.setSpecularColor(color * 0.5f);
-}
-
-PointLight& Mineral::getLight()
-{
-	return m_light;
 }
 
 float3 Mineral::getColor() const

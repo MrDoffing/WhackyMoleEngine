@@ -85,10 +85,13 @@ struct ParticleDescription {
 		std::string m_loadedMeshName = "";
 		std::shared_ptr<Mesh> m_mesh;
 	public:
-		void load(std::string mesh) {
-			if (mesh != "") {
+		void load(std::string mesh) 
+		{
+			if (mesh != "") 
+			{
 				std::shared_ptr<MeshResource> resource = MeshRepository::getInstance()->get(mesh);
-				if (resource.get()) {
+				if (resource.get()) 
+				{
 					m_loadedMeshName = m_tempName;
 					m_mesh = resource->mesh;
 				}

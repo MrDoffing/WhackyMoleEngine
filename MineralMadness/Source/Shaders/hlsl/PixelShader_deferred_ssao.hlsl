@@ -35,18 +35,10 @@ cbuffer SSAOBuffer : register(b3)
     float padding;
 };
 
-Texture2D tex_maps[4] : register(t0); // normal=0, world=1, depth=2, smallDepth=3
+Texture2D tex_maps[4] : register(t0); // normal=0, view=1, depth=2, smallDepth=3
 Texture2D tex_ssao_random : register(t6);
 SamplerState smp : register(s0);
 
-float linearizeDepth(float2 uv)
-{
-    float n = cb_nearPlane; // camera z near
-    float f = cb_farPlane; // camera z far
-    float z = tex_maps[3].Sample(smp, uv).x;
-    return (f * n) / (f + z * (n - f));
-
-}
 float linearizeDepth(float depth)
 {
     float n = cb_nearPlane; // camera z near
@@ -87,38 +79,18 @@ float getOcclusion(float radius, float3 origin, float3x3 tbn)
     return occlusion;
 }
 
-
-float3 ViewSpacePositionFromDepth(float2 uv, float z)
-{
-    // Get x/w amd y/w from the viewort position
-    float x = uv.x * 2 - 1;
-    float y = (1 - uv.y) * 2 - 1;
-    float4 projectedPos = float4(x, y, z, 1.0f);
-    
-    // Transform by the inverseprojection matrix
-    float4 positionVS = mul(projectedPos, cb_invProjMatrix);
-    
-    // Divide by w to get the view-space position
-    return positionVS.xyz / positionVS.w;
-}
-
 float main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.uv;
     float3 normal = tex_maps[0].Sample(smp, uv).xyz;
-    normal = mul(float4(normal, 0.f), cb_viewProjMatrix).xyz;
+    float3 origin = tex_maps[1].Sample(smp, uv).xyz;
     
-    float3 origin;
-    //origin = tex_maps[1].Sample(smp, uv).xyz; // worldPosition    //TODO: byt till view
-    //origin = mul(float4(origin, 1.f), cb_viewMatrix).xyz;
-    float depth = tex_maps[2].Sample(smp, uv).x;
-    origin = ViewSpacePositionFromDepth(uv, depth);
     // create change of basis matrix to transform the kernel's hemisphere. (Might be wrong order, tutorial is propably in gl
     float3 rvec = tex_ssao_random.Sample(smp, uv * cb_noiseScale).xyz;
     float3 tangent = normalize(rvec - normal * dot(rvec, normal));
     float3 bitangent = cross(normal, tangent);
     float3x3 tbn = float3x3(tangent, bitangent, normal);
-        
+    
     // get occlusion 
     float occlusion = 0.f;
     if (cb_radius > 0.f)
@@ -133,6 +105,6 @@ float main(v2p ip) : SV_TARGET
     occlusion = pow(occlusion, cb_ssaoIntensityPow);
     //float o = linearizeDepth(uv);
     //return o;
-       
+    
     return occlusion;
 }

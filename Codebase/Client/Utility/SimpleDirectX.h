@@ -79,6 +79,7 @@ static bool CreateConstantBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D
 	buffDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 	buffDesc.Usage = usage;
 	buffDesc.ByteWidth = (UINT)sizeof(STRUCT);
+	buffDesc.CPUAccessFlags = (usage == D3D11_USAGE_DYNAMIC ? D3D10_CPU_ACCESS_FLAG::D3D10_CPU_ACCESS_WRITE : 0);
 
 	D3D11_SUBRESOURCE_DATA buffData;
 	buffData.pSysMem = data;
@@ -267,7 +268,7 @@ template <typename STRUCT> inline bool ConstantBuffer<STRUCT>::createBuffer()
 	Microsoft::WRL::ComPtr<ID3D11Buffer>::Reset();
 
 	STRUCT* data = this;
-	bool success = CreateConstantBuffer<STRUCT>(*this, D3D11_USAGE_DEFAULT, data);
+	bool success = CreateConstantBuffer<STRUCT>(*this, D3D11_USAGE_DYNAMIC, data);
 	return success;
 }
 
@@ -285,7 +286,16 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 	{
 		STRUCT* data = this;
 		s_DCMutex.lock();
-		GetDeviceContext()->UpdateSubresource(Get(), 0, 0, data, 0, 0);
+		
+		D3D11_MAPPED_SUBRESOURCE mappedResource;
+		HRESULT hr = GetDeviceContext()->Map(Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+		if (FAILED(hr))
+			ErrorLogger::logError("(ConstantBuffer:updateBuffer) Failed mapping buffer resource!", hr);
+		memcpy(mappedResource.pData, data, sizeof(STRUCT));
+		GetDeviceContext()->Unmap(Get(), 0);
+
+		//GetDeviceContext()->UpdateSubresource(Get(), 0, 0, data, 0, 0);
+
 		s_DCMutex.unlock();
 	}
 }

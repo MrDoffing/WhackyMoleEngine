@@ -9,6 +9,7 @@
 #include "Profiler.h"
 #include "GPUProfiler.h"
 #include "MeshRepository.h"
+#include "GPUProfiler.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -153,6 +154,7 @@ int D3DGame::run()
 			Client::getInstance()->update();
 
 			/* -- Draw -- */
+			GPUProfiler::start("Game Loop");
 			Profiler::start("Draw");
 			Profiler::start("Draw 3D");
 			Graphics::getInstance()->newFrame(); // clear resources
@@ -179,6 +181,7 @@ int D3DGame::run()
 			Profiler::stop();
 #endif
 			Profiler::stop();
+			GPUProfiler::stop("Game Loop");
 
 			/* -- PRESENT -- */
 			Profiler::start("Present");

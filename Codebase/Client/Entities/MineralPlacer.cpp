@@ -243,7 +243,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			}
 		}
 	}
-	nrOfObjects = min((int)possibleLocations.size(), nrOfObjects);
+	int mineralPlacements = min((int)possibleLocations.size(), nrOfObjects);
 
 	// place all objects
 	std::vector<std::vector<std::string>> mineralSets = {
@@ -254,8 +254,8 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	};
 	std::vector<std::string> mineralParticles = { 
 		"Mineral_type0_particle.fbx",
-		"Mineral_type1_particle.fbx" ,
-		"Mineral_type2_particle.fbx" ,
+		"Mineral_type1_particle.fbx",
+		"Mineral_type2_particle.fbx",
 		"Mineral_type3_particle.fbx" 
 	};
 	std::vector<float3> colors;	// Minerals take a random color form here. Fill with suitable colors
@@ -269,39 +269,46 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	//objects.resize(nrOfObjects);
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
-		int random = rand();
-		outObjects[i]->setModelDestructionSteps(mineralSets[random % nrOfSets]);
-		outObjects[i]->setParticleMesh(mineralParticles[random % nrOfSets]);
-		int index = random % possibleLocations.size();
-		int colorIndex = random % colors.size();
-		float3 pos = possibleLocations[index];
-		outObjects[i]->setColor(colors[colorIndex]);
-		possibleLocations.erase(possibleLocations.begin() + index);
-		if (!mc.isInGround(pos))
+		if (i < mineralPlacements) 
 		{
-			float dist = 10;
-			float3 intersectPosition, intersectNormal;
-			float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-			rayDir.Normalize();
-
-			if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+			int random = rand();
+			outObjects[i]->setModelDestructionSteps(mineralSets[random % nrOfSets]);
+			outObjects[i]->setParticleMesh(mineralParticles[random % nrOfSets]);
+			int index = random % possibleLocations.size();
+			int colorIndex = random % colors.size();
+			float3 pos = possibleLocations[index];
+			outObjects[i]->setColor(colors[colorIndex]);
+			possibleLocations.erase(possibleLocations.begin() + index);
+			if (!mc.isInGround(pos))
 			{
-				pos = intersectPosition;
+				float dist = 10;
+				float3 intersectPosition, intersectNormal;
+				float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+				rayDir.Normalize();
 
-				outObjects[i]->lookTo(intersectNormal);
-				outObjects[i]->rotateZ((float)random);
+				if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+				{
+					pos = intersectPosition;
+
+					outObjects[i]->lookTo(intersectNormal);
+					outObjects[i]->rotateZ((float)random);
+				}
 			}
-		}
-		else
-		{
-			// todo: skapa mineral meshar som ser bättre ut att vara i marken och använd dem här istället
-			outObjects[i]->rotate(float3((float)random, random * 1.5f, random * 0.9f));
-		}
+			else
+			{
+				// todo: skapa mineral meshar som ser bättre ut att vara i marken och använd dem här istället
+				outObjects[i]->rotate(float3((float)random, random * 1.5f, random * 0.9f));
+			}
 
-		outObjects[i]->setPosition(pos);
-		outObjects[i]->setScale(float3(1.f));
-		outObjects[i]->setHitbox();
-		outObjects[i]->initLight();
+			outObjects[i]->setPosition(pos);
+			outObjects[i]->setScale(float3(1.f));
+			outObjects[i]->setHitbox();
+			outObjects[i]->initLight();
+		}
+		else 
+		{
+			outObjects[i]->markForDeletion();
+		}
 	}
 }
 

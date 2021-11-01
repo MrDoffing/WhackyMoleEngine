@@ -33,9 +33,7 @@ void MineralShard::_draw(const float4x4& matrix)
 {
 	Graphics::getInstance()->debugDraw_model(
 		m_modelName,
-		this->getPosition(),
-		this->getRotation(),
-		this->getScale(),
+		matrix,
 		m_color);
 }
 

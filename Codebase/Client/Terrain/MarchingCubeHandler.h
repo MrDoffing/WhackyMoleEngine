@@ -54,10 +54,10 @@ private:
 	float m_scannerAnimationTimer = 1.f; // keeps track of animation
 	float m_scannerCooldownTimer = 0; // keeps track of cooldown
 	float m_scannerCooldown = 0.f; // time until scanner can be activated again (after animation is finished)
-	float m_scannerAnimationLength = 4.f; // how long the animation takes (in seconds)
+	float m_scannerAnimationLength = 1.5f; // how long the animation takes (in seconds)
 	float m_scannerForwardFalloffDistance = 0.25f; // additional distance to fade hologram edge
 	float m_scannerMaxDistance = 7; // scanner range
-	float m_scannerTransparencyFalloffThreshold = 0.5f; // threshold on animation when the hologram should start to fade
+	float m_scannerTransparencyFalloffThreshold = 0.7f; // threshold on animation when the hologram should start to fade
 	float m_scannerAnimationPower = 4; // scanner speed
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
@@ -84,12 +84,19 @@ public:
 	// Octree
 	void initOctree();
 	/*
-	Raycast against terrain mesh.
+	Raycast against terrain mesh (good for long distance, use short raycast for short distances).
 	Returns true if ray collided with any triangles.
 	Parameter 'distance' defines the ray length and will also be overwritten by the rays collision distance.
 	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
 	*/
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+	/*
+	Raycast against terrain mesh (Optimized for short distances).
+	Returns true if ray collided with any triangles.
+	Parameter 'distance' defines the ray length and will also be overwritten by the rays collision distance.
+	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
+	*/
+	bool shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	/* Returns information on latest raycast call */
 	CubeRayCastInfo getRayCastInfo() const;
 

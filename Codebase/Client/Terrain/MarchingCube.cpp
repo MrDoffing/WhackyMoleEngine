@@ -149,10 +149,14 @@ void MarchingCube::fillPipelineInstances()
 
 void MarchingCube::_draw(const float4x4& matrix)
 {
+	DrawableObject::updateMatrixBuffer(matrix);
 	if (m_vertexBuffer.size() > 0)
 	{
 		// terrain
 		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance_terrain);
+		// Scanner
+		if (m_drawScanner)
+			Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipelineInstance_scanning);
 	}
 }
 
@@ -245,6 +249,11 @@ void MarchingCube::setScannerBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer> buffer)
 	m_pipelineInstance_scanning->setConstantBuffer(1, buffer, PipelineStage::Stage_Fragment);
 }
 
+void MarchingCube::setScannerState(bool state)
+{
+	m_drawScanner = state;
+}
+
 std::vector<float3> MarchingCube::getVertexPositions()
 {
 	std::vector<float3> vec;
@@ -317,13 +326,4 @@ bool MarchingCube::raycast(float3 rayPosition, float3 rayDirection, float& dista
 	}
 	else
 		return false; // miss
-}
-
-void MarchingCube::drawScanner()
-{
-	if (m_vertexBuffer.size() > 0)
-	{
-		// scanner
-		Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipelineInstance_scanning);
-	}
 }

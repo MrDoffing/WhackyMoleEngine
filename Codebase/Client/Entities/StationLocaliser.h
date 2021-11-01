@@ -8,12 +8,12 @@ private:
 	// Localiser Settings
 	const float m_edgeOffset = 0.15f; // arrows offset to the edge
 	const float2 m_scaleDistanceRange = float2(1, 15); // distance units to scale from min to max for icons
-	const float2 m_stationIcon_scaleRange = float2(1, 2.5f); // min max scale for station icons
+	const float2 m_stationIcon_scaleRange = float2(1, 5.f); // min max scale for station icons
 	const float2 m_arrowIcon_scaleRange = float2(0.5f, 1.4f); // min max scale for arrow icons
 	const float m_baseAlpha = 0.35f; // maximum alpha value in animation
-	const float m_timeStartFade = 0.5f; // fade in time in seconds
-	const float m_timeVisible = 3.f; // visible time in seconds
-	const float m_timeEndFade = 1.f; // fade out time in seconds
+	const float m_timeStartFade = 0.2f; // fade in time in seconds
+	const float m_timeVisible = 1.f; // visible time in seconds
+	const float m_timeEndFade = 0.3f; // fade out time in seconds
 
 	// Animation Variables
 	bool m_active = false;

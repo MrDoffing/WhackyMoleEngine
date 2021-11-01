@@ -44,7 +44,7 @@ private:
 	bool m_onGround; // is the player touching the ground
 
 	float m_rotationSpeed = 0.0025f;
-	const float m_movementSpeed = 2.f; // speed of the player (units/seconds)
+	const float m_movementSpeed = 1.6f; // speed of the player (units/seconds)
 	const float m_desiredSpeedInAir = m_movementSpeed; // speed in air is the same as movement speed
 	const float m_inAirAcceleration = 0.00001f; // how quickly the player reaches max velocity (0 = instantly, 1 = never)
 	const float m_slopeLimit = 0.4f; // slope angle when it is too steep (0 = wall, 1 = floor)

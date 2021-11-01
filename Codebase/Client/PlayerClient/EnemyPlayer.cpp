@@ -133,7 +133,10 @@ void EnemyPlayer::update(double dt)
 	m_pickaxe.setRotation(getRotation());
 
 	if (m_digging)
+	{
 		m_pickaxe.startAnimation(true);
+	}
+		
 	m_pickaxe.update(dt);
 
 	// Grappling Hook

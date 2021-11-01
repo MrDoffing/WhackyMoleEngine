@@ -21,9 +21,9 @@ struct PerInstance
 struct v2p
 {
     float4 hPos : SV_Position;
-    float4 wPos : VIEW_POSITION;
+    float4 vPos : VIEW_POSITION;
     float2 uv : TEXCOORD;
-    float3 normal : NORMAL;
+    float3 vNormal : NORMAL;
     float4 color : DIFFUSE;
     float4 specular : SPECULAR;
 };
@@ -38,11 +38,13 @@ cbuffer camBuffer : register(b1)
 v2p main(Vertex ip, Material mc, PerInstance instanceData)
 {
     v2p output;
-    output.wPos = mul(float4(ip.pos, 1), instanceData.worldMatrix);
-    output.hPos = mul(output.wPos, cb_viewProjMatrix);
+    output.vPos = mul(float4(ip.pos, 1), instanceData.worldMatrix); // view space
+    output.vPos = mul(output.vPos, cb_viewMatrix); // view space
+    output.hPos = mul(output.vPos, cb_projMatrix); // homogenous space
     output.uv = ip.uv;
-    output.normal = mul(float4(ip.norm, 0), instanceData.invTraWorldMatrix).xyz;
-    output.normal = normalize(output.normal);
+    output.vNormal = mul(float4(ip.norm, 0), instanceData.invTraWorldMatrix).xyz; // world space
+    output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
+    output.vNormal = normalize(output.vNormal.xyz);
     output.color = mc.color * float4(instanceData.color, 1);
     output.specular = mc.specular;
 

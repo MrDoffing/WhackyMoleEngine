@@ -93,6 +93,7 @@ void ScoreUIState::drawUI()
 void ScoreUIState::play()
 {
 	Client::getInstance()->setGameOver(false);
+	AudioController::getInstance()->flush();
 }
 
 void ScoreUIState::pause()

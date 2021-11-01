@@ -14,9 +14,9 @@ struct materialColor
 struct v2p
 {
     float4 hPos : SV_Position;
-    float4 wPos : VIEW_POSITION;
+    float4 vPos : VIEW_POSITION;
     float2 uv : TEXCOORD;
-    float3 normal : NORMAL;
+    float3 vNormal : NORMAL;
     float4 color : DIFFUSE;
     float4 specular : SPECULAR;
 };
@@ -37,11 +37,13 @@ cbuffer camBuffer : register(b1)
 v2p main(input ip, materialColor mc)
 {
     v2p output;
-    output.wPos = mul(float4(ip.pos, 1), cb_worldMatrix);
-    output.hPos = mul(output.wPos, cb_viewProjMatrix);
+    output.vPos = mul(float4(ip.pos, 1), cb_worldMatrix); // world space
+    output.vPos = mul(output.vPos, cb_viewMatrix); // view space
+    output.hPos = mul(output.vPos, cb_projMatrix);
     output.uv = ip.uv;
-    output.normal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz;
-    output.normal = normalize(output.normal);
+    output.vNormal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz; // world space
+    output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
+    output.vNormal = normalize(output.vNormal.xyz);
     output.color = mc.color;
     output.specular = mc.specular;
 

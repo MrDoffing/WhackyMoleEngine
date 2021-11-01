@@ -100,14 +100,47 @@ float3 Spotlight::getSpecularColor() const
 void Spotlight::setLightCookie(std::string textureName)
 {
 	std::shared_ptr<TextureResource> resource = TextureRepository::getInstance()->get(textureName);
-	if (resource.get()) 
-	{
+	if (resource.get())
 		m_light->m_srv_lightCookie = resource->m_texture.getSRV();
-		m_light->m_data.useTexture = true;
-	}
 }
 
 void Spotlight::draw()
 {
 	Graphics::getInstance()->pushLight(m_light);
+}
+
+void Spotlight::drawDebugLines(float3 color)
+{
+	auto gr = Graphics::getInstance();
+
+	float3 pos = m_light->m_data.m_position;
+	float3 dir = m_light->m_data.m_direction;
+	float length = m_light->m_data.m_radius;
+	float angle = m_light->m_data.m_angle;
+
+	float3 right = float3(1, 0, 0), up = float3(0, 0, 1);
+	if (abs(dir.Dot(float3(0, 1, 0))) != 1.f)
+	{
+		right = dir.Cross(float3(0, 1, 0));
+		right.Normalize();
+		up = right.Cross(dir);
+		up.Normalize();
+	}
+	float radie = tan(angle) * length;
+
+	gr->debugDraw_line(pos, pos + dir * length - up * radie, color);
+	gr->debugDraw_line(pos, pos + dir * length + up * radie, color);
+	gr->debugDraw_line(pos, pos + dir * length - right * radie, color);
+	gr->debugDraw_line(pos, pos + dir * length + right * radie, color);
+
+	int segments = 16;
+	float f = 0;
+	float step = (1.f / segments) * DirectX::XM_2PI;
+	for (int i = 0; i < segments; i++)
+	{
+		float3 p1 = pos + dir * length + (right * cos(f) + up * sin(f)) * radie;
+		float3 p2 = pos + dir * length + (right * cos(f + step) + up * sin(f + step)) * radie;
+		gr->debugDraw_line(p1, p2, color);
+		f += step;
+	}
 }

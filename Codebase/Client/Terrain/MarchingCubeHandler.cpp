@@ -65,13 +65,11 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	std::vector<MarchingCube**> cubes;
 	m_octree.cullElements(fp, cubes);
 	// draw chunks
-	for (size_t i = 0; i < cubes.size(); i++)
-		(*cubes[i])->draw(matrix);
-	// draw scanner
 	bool scannerActive = (m_scannerAnimationTimer < 1);
-	if (scannerActive) {
-		for (size_t i = 0; i < cubes.size(); i++)
-			(*cubes[i])->drawScanner();
+	for (size_t i = 0; i < cubes.size(); i++) 
+	{
+		(*cubes[i])->setScannerState(scannerActive);
+		(*cubes[i])->draw(matrix);
 	}
 }
 
@@ -137,12 +135,13 @@ void MarchingCubeHandler::update(double dt)
 		bool scanReady = (m_scannerCooldownTimer == 0);
 		if (scanReady)
 		{
-			if (Controls::controlPressed(Controls::ControlFunction::SCAN) && isLinked()) {
+			if (Controls::controlDown(Controls::ControlFunction::SCAN) && isLinked()) {
 				// Activated
 				AudioController::getInstance()->play("scan");
 				m_scannerAnimationTimer = 0; // reset animation
 				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
-				m_cbuffer_scannerProperties.origin = getScene()->m_player.getPosition(); // set scan origin
+				float3 vpos = float3::Transform(getScene()->m_player.getPosition(), Graphics::getInstance()->getActiveCamera().getViewMatrix());
+				m_cbuffer_scannerProperties.origin = vpos; // set scan origin
 			}
 		}
 		else
@@ -255,6 +254,73 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	m_rayInfo.loopIterations = iterations;
 	m_rayInfo.totalTriangles = triTotal;
 	m_rayInfo.culledTriangles = triTests;
+
+	// calculate result
+	if (tmin != -1)
+	{
+		// position
+		intersectionPosition = float3::Transform(lPoint, mWorld);
+		// normal
+		intersectionNormal = float3::TransformNormal(lNormal, mInvTraWorld);
+		intersectionNormal.Normalize();
+		// distance
+		distance = (intersectionPosition - rayPosition).Length();
+		return true; // hit 
+	}
+	else
+		return false; // miss
+}
+
+bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	// Get matrices
+	float4x4 mWorld = getMatrix();
+	float4x4 mInvWorld = mWorld.Invert();
+	float4x4 mInvTraWorld = mInvWorld.Transpose();
+	// Transform to local space
+	float3 lrayPos = float3::Transform(rayPosition, mInvWorld);
+	float3 lrayPosDest = float3::Transform(rayPosition + rayDirection * distance, mInvWorld);
+	float3 lrayDir = lrayPosDest - lrayPos;
+	float lrayDistance = lrayDir.Length();
+	lrayDir /= lrayDistance;
+
+	// find chunks
+	float3 cubeSize = float3(1.f) / s_nrCubes;
+	float3 cube1IdxF = lrayPos / cubeSize;
+	float3 cube2IdxF = lrayPosDest / cubeSize;
+	int3 cube1Idx((int)cube1IdxF.x, (int)cube1IdxF.y, (int)cube1IdxF.z);
+	int3 cube2Idx((int)cube2IdxF.x, (int)cube2IdxF.y, (int)cube2IdxF.z);
+	int3 cubeMinIdx(min(cube1Idx.x, cube2Idx.x), min(cube1Idx.y, cube2Idx.y), min(cube1Idx.z, cube2Idx.z));
+	int3 cubeMaxIdx(max(cube1Idx.x, cube2Idx.x), max(cube1Idx.y, cube2Idx.y), max(cube1Idx.z, cube2Idx.z));
+	cubeMinIdx = int3(Clamp(cubeMinIdx.x, 0, s_nrCubes - 1), Clamp(cubeMinIdx.y, 0, s_nrCubes - 1), Clamp(cubeMinIdx.z, 0, s_nrCubes - 1));
+	cubeMaxIdx = int3(Clamp(cubeMaxIdx.x, 0, s_nrCubes - 1), Clamp(cubeMaxIdx.y, 0, s_nrCubes - 1), Clamp(cubeMaxIdx.z, 0, s_nrCubes - 1));
+
+	// Ray cast chunks
+	size_t triTests = 0;
+	float tmin = -1;
+	float3 lPoint, lNormal;
+	for (size_t x = cubeMinIdx.x; x <= cubeMaxIdx.x; x++)
+	{
+		for (size_t y = cubeMinIdx.y; y <= cubeMaxIdx.y; y++)
+		{
+			for (size_t z = cubeMinIdx.z; z <= cubeMaxIdx.z; z++)
+			{
+				MarchingCube* cube = &m_mcs[x][y][z];
+				float lrayCubeDistance = lrayDistance;
+				float3 cubeIntersectionPoint, cubeIntersectionNormal;
+				if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests))
+				{
+					// hit
+					if (tmin == -1 || lrayCubeDistance < tmin)
+					{
+						tmin = lrayCubeDistance;
+						lPoint = cubeIntersectionPoint;
+						lNormal = cubeIntersectionNormal;
+					}
+				}
+			}
+		}
+	}
 
 	// calculate result
 	if (tmin != -1)
@@ -649,7 +715,7 @@ void MarchingCubeHandler::generateData_fill()
 		}
 	}
 	*/
-	
+
 }
 
 void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int seed)
@@ -831,12 +897,12 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 	//raise destruction
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
 	{
-		for (int iy = (int)max(0, floorf(pos.y-1)); iy < (int)min(ceilf(pos.y + height+1), m_sizeY - 1); iy++)
+		for (int iy = (int)max(0, floorf(pos.y - 1)); iy < (int)min(ceilf(pos.y + height + 1), m_sizeY - 1); iy++)
 		{
 			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
 			{
 				float length = (pos - float3((float)ix, pos.y, (float)iz)).Length();
-				if (length < radius && (pos.y <= iy && iy < pos.y+height+1))
+				if (length < radius && (pos.y <= iy && iy < pos.y + height + 1))
 				{
 					float falloff = (radius - length * 0.4f) / radius;
 					float v = getTerrainPixel(ix, iy, iz);

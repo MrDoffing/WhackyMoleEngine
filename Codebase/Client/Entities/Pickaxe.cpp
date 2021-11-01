@@ -7,9 +7,7 @@ void Pickaxe::_draw(const float4x4& matrix)
 {
 	Graphics::getInstance()->debugDraw_model(
 		"Pickaxe.fbx",
-		this->getPosition(),
-		this->getRotation(),
-		this->getScale(),
+		matrix,
 		Client::getInstance()->getMyColor() * 2.0f);
 }
 
@@ -33,6 +31,7 @@ Pickaxe::Pickaxe() : GameObject(Identifier::GetClassID<Pickaxe>(), PhysicsType::
 	m_currentNode = m_swingAnimation.nodes[0];
 	m_nextNode = m_swingAnimation.nodes[1];
 
+	m_swingAnimation.speed = 2.0f;
 }
 
 Pickaxe::~Pickaxe()
@@ -90,7 +89,7 @@ void Pickaxe::update(double dt)
 			m_swingAnimation.t = 0.0;
 		}
 
-		m_swingAnimation.t += (float)dt * m_currentNode.speed;
+		m_swingAnimation.t += (float)dt * m_currentNode.speed * m_swingAnimation.speed;
 		float3 currentRot = Lerp<float3>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t) + rotation;	// Lerp movement between two animation nodes
 		this->setRotation(currentRot);
 	}
@@ -105,6 +104,12 @@ void Pickaxe::setTransform(float3 pos, float3 rot, float3 scale)
 
 void Pickaxe::startAnimation(bool start)
 {
+	this->setRotation(float3(-5.5f, 0.f, 0.f) + Graphics::getInstance()->getCamera(0).getRotation());
+	m_swingAnimation.playing = false;
+	m_nodeIndex = 0;
+	m_currentNode = m_swingAnimation.nodes[0];
+	m_nextNode = m_swingAnimation.nodes[1];
+
 	m_swingAnimation.playing = start;
 }
 

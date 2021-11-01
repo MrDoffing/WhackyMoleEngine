@@ -164,6 +164,7 @@ void AudioController::update(double dt)
 void AudioController::flush()
 {
 	m_playlist.clear();
+	m_audioEngine->Reset();
 }
 
 SoundID AudioController::play(std::string sound, AudioController::SoundType type, bool repeat)
