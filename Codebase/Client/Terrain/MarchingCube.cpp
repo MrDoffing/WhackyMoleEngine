@@ -180,6 +180,7 @@ MarchingCube::~MarchingCube()
 
 void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale)
 {
+	// clear former data
 	static std::mutex mutex;
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
 	mutex.lock();
@@ -187,15 +188,14 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 	mutex.unlock();
 	m_actor = nullptr;
 
+	// generate new data
 	for (int iz = 0; iz < m_sizeX; iz++)
 	{
 		for (int iy = 0; iy < m_sizeY; iy++)
 		{
 			for (int ix = 0; ix < m_sizeZ; ix++)
 			{
-
 				singleMarchCube(ix, iy, iz);
-
 			}
 		}
 	}
@@ -217,7 +217,7 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 	}
 	fillPipelineInstances();
 
-	//m_vertexBuffer.clear();
+	m_vertexBuffer.clear();
 }
 
 void MarchingCube::runMarchingCubes()
@@ -234,6 +234,7 @@ void MarchingCube::runMarchingCubes()
 			}
 		}
 	}
+	m_vertexBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
 
 	// fill octree
 	fillOctree(m_vertexBuffer);
@@ -243,7 +244,7 @@ void MarchingCube::runMarchingCubes()
 	//m_vertexBuffer.clear(); // May not clear vertex data yet as it is needed to create physX collision data
 	fillPipelineInstances();
 
-	//m_vertexBuffer.clear();
+	m_vertexBuffer.clear();
 }
 
 void MarchingCube::setStartDataPos(int3 pos)
