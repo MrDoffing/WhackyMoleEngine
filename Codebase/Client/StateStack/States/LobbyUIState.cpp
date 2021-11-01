@@ -23,22 +23,19 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
-	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Lobby name");
-	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X11, GRID_Y::Y11, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"");
+	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Lobby name");
+	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X11, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
 
-	//For testing purpoise
-	for (size_t i = 0; i < 8; i += 2)
+	// Place out the player checkboxes
+	for (size_t i = 0; i < 8; i = i + 2)
 	{
-		float left = 780.f / 2.f;
-		float right = left + 150.f;
-		float top = 110.f;
-		float bottom = 200.f;
-		m_playerNames[i].m_playerName = std::make_shared<Text>(GridPosition(left + (float(i % 2) * 300.f), right + (float(i % 2) * 300.f), top + float(floor(i / 2) * 100.f), bottom + float(floor(i / 2) * 100.f)), generalTextFormat, L"Open slot " + std::to_wstring(i));
-		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(left + 150.f + (float(i % 2) * 300.f), right + 30.f + (float(i % 2) * 300.f), top + float(floor(i / 2) * 100.f), bottom - 60.f + float(floor(i / 2) * 100.f)), generalTextFormat, L"", 150.0f);
-		//m_playerNames[i].m_playerName = std::make_shared<Text>(GridPosition(GRID_X::X8, GRID_Y::Y4, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i));
-		//m_playerNames[i++].m_playerName = std::make_shared<Text>(GridPosition(GRID_X::X12, GRID_Y::Y11, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i));
-		//m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X11, GRID_Y::Y4, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"", 150.0f);
-		//m_playerNames[i++].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X11, GRID_Y::Y11, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"", 150.0f);
+		float startingRow = 4;
+		GRID_Y row = static_cast<GRID_Y>(startingRow + i);
+		m_playerNames[i].m_playerName = std::make_shared<Text>(GridPosition(GRID_X::X8, row, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i));
+		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X8, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"", 150.0f);
+
+		m_playerNames[i + 1].m_playerName = std::make_shared<Text>(GridPosition(GRID_X::X12, row, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i));
+		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X12, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"", 150.0f);
 	}
 	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
 }
