@@ -125,6 +125,7 @@ void Client::handlePackages()
 			{
 				//Start countdown
 				m_countDownStarted = true;
+				resetScoreBoard();
 			}
 		}
 
@@ -197,6 +198,15 @@ void Client::handlePackages()
 
 			m_gameOver = true;
 			m_inMatch = false;
+		}
+
+		if (!ss.scoreBoard.empty())
+		{
+			for (size_t i = 0; i < ss.scoreBoard.size(); i++)
+			{
+				m_scoreBoard[i] = ss.scoreBoard.at(i);
+			}
+			
 		}
 
 		m_matchStarted = ss.loaded;
@@ -673,6 +683,16 @@ void Client::resetClientInfo()
 	m_csm.iLobby = m_lobbyId;
 }
 
+void Client::resetScoreBoard()
+{
+	for (size_t i = 0; i < 8; i++)
+	{
+		m_scoreBoard[i].playerName = "";
+		m_scoreBoard[i].bankedScore = 0;
+		m_scoreBoard[i].inventoryScore = 0;
+	}
+}
+
 void Client::handleStatus(sf::Socket::Status _status)
 {
 	switch (_status)
@@ -987,6 +1007,11 @@ void Client::setGameOver(bool gameOver)
 std::vector<ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
+}
+
+ScoreBoardEntry* Client::getScoreBoard()
+{
+	return m_scoreBoard;
 }
 
 bool Client::getPostMatch() const

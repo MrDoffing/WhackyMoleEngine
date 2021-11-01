@@ -21,6 +21,7 @@ public:
 		Server,
 		Lobby
 	};
+
 private:
 	static Client m_this;
 
@@ -103,6 +104,9 @@ private:
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
 
+	//Reset score board
+	void resetScoreBoard();
+
 	//Handle a set status, so we dont have to write the same code on 50 different places
 	void handleStatus(sf::Socket::Status);
 
@@ -139,6 +143,8 @@ private:
 	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
 
 	std::shared_ptr<std::deque<DropEvent>> m_dropEvents;
+
+	ScoreBoardEntry m_scoreBoard[MAX_PLAYERS_LOBBY]; //Static mohahaha no one can stop me now!
 
 	//Set readySet to all open slots
 	void clearReadySet();
@@ -229,6 +235,7 @@ public:
 	bool getMatchStarted() const;
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
+	ScoreBoardEntry* getScoreBoard();
 
 	bool getPostMatch() const;
 	void setPostMatch(bool);
