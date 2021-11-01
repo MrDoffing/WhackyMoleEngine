@@ -2,7 +2,7 @@
 #include "MarchingCube.h"
 #include "MarchingCubeData.h"
 #include "Graphics.h"
-
+#include "Physics.h"
 // init statics 
 int MarchingCube::s_nrCubes = 10;
 std::shared_ptr<TERRAINDATATYPE[]> MarchingCube::s_terrainData = nullptr;
@@ -178,9 +178,14 @@ MarchingCube::~MarchingCube()
 {
 }
 
-void MarchingCube::runMarchingCubes()
+void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale)
 {
+	static std::mutex mutex;
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+	mutex.lock();
+	physics.removeActor(m_actor);
+	mutex.unlock();
+	m_actor = nullptr;
 
 	for (int iz = 0; iz < m_sizeX; iz++)
 	{
@@ -195,17 +200,39 @@ void MarchingCube::runMarchingCubes()
 		}
 	}
 
-	// Set origin of mesh to center. Not fully done, will mess with translating posititons to data
-	//bool setOriginAtCenter = false;	// 
-	//if (setOriginAtCenter)
-	//{
-	//	for (size_t i = 0; i < m_vertexBuffer.size(); i++)
-	//	{
-	//		m_vertexBuffer[i].position.x -= 0.5f;
-	//		m_vertexBuffer[i].position.y -= 0.5f;
-	//		m_vertexBuffer[i].position.z -= 0.5f;
-	//	}
-	//}
+	// fill octree
+	fillOctree(m_vertexBuffer);
+
+	// setup rendering
+	m_vertexBuffer.updateBuffer();
+
+	if (m_vertexBuffer.size() > 0)
+	{
+		mutex.lock();
+		m_actor = physics.generateTriangleMeshCollider(getVertexPositions(), float3::Transform(getPosition(), matrix), getScale() * scale);
+		mutex.unlock();
+		if (m_actor != nullptr)
+			m_actor->userData = nullptr;
+	}
+	fillPipelineInstances();
+
+	//m_vertexBuffer.clear();
+}
+
+void MarchingCube::runMarchingCubes()
+{
+	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+
+	for (int iz = 0; iz < m_sizeX; iz++)
+	{
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			for (int ix = 0; ix < m_sizeZ; ix++)
+			{
+				singleMarchCube(ix, iy, iz);
+			}
+		}
+	}
 
 	// fill octree
 	fillOctree(m_vertexBuffer);
@@ -213,6 +240,8 @@ void MarchingCube::runMarchingCubes()
 	// setup rendering
 	m_vertexBuffer.updateBuffer();
 	fillPipelineInstances();
+
+	//m_vertexBuffer.clear();
 }
 
 void MarchingCube::setStartDataPos(int3 pos)
