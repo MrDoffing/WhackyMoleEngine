@@ -115,8 +115,13 @@ public:
 	static AudioController* getInstance();
 
 	void setMasterVolume(float value);
+	float getMasterVolume() const;
+
 	void setMusicVolume(float value);
+	float getMusicVolume() const;
+
 	void setEffectsVolume(float value);
+	float getEffectsVolume() const;
 
 	void update(double dt);
 

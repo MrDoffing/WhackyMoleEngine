@@ -27,6 +27,7 @@ private:
 	float m_buttonWidth;
 	float m_sliderWidth;
 	float m_sliderHeight;
+	bool m_hovering;
 
 	// Base objects
 	std::unique_ptr<Button> m_sliderButton;

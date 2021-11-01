@@ -64,6 +64,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 	this->m_range = this->m_maxValue - this->m_minValue;
 	this->m_currentPercentage = (static_cast<float>(this->m_sliderValue) - this->m_minValue) / (this->m_range);
 	this->m_gridPosition = position;
+	this->m_hovering = false;
 
 	// Prepare values for render calculations
 	this->m_sliderBox = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
@@ -153,6 +154,8 @@ bool Slider::checkMouseHover()
 // Returns true then player is done with using slider slider, otherwise returns false.
 bool Slider::checkMouseHold()
 {
+	m_hovering = checkMouseHover();
+
 	if ((IO::get()->mouseDown(IO::MouseButton::LEFT) && checkMouseHover()) || m_mouseHolding)
 	{
 		updateFilledBox();
@@ -274,7 +277,7 @@ void Slider::render()
 	this->m_minText->render();
 	this->m_maxText->render();
 
-	if (checkMouseHover() || m_mouseHolding) 
+	if (m_hovering || m_mouseHolding) 
 	{
 		this->m_currentText->render();
 	}
