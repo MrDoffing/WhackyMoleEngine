@@ -66,7 +66,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	m_octree.cullElements(fp, cubes);
 	// draw chunks
 	bool scannerActive = (m_scannerAnimationTimer < 1);
-	for (size_t i = 0; i < cubes.size(); i++) 
+	for (size_t i = 0; i < cubes.size(); i++)
 	{
 		(*cubes[i])->setScannerState(scannerActive);
 		(*cubes[i])->draw(matrix);
@@ -82,8 +82,6 @@ MarchingCubeHandler::MarchingCubeHandler()
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
-
-	m_mcsActor = makeVec3D<physx::PxRigidDynamic*>(s_nrCubes, nullptr);
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -372,103 +370,55 @@ void MarchingCubeHandler::initCubes()
 	}
 }
 
-// todo: figure out multithreading.
-// todo: GPU alternative
-void MarchingCubeHandler::runAllMarchingCubes()
+void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 {
-	Profiler::start("RunAllMarchingCubes_thread_1_loop");
+	Profiler::start("RunAllMarchingCubes");
+
+	// create mesh
 	ThreadPool* tp = ThreadPool::getInstance();
 	for (int z = 0; z < s_nrCubes; z++)
 	{
-		tp->queue([this, z] {
+		tp->queue([this, z, &physics] {
 			for (int y = 0; y < s_nrCubes; y++)
 			{
 				for (int x = 0; x < s_nrCubes; x++)
 				{
-					m_mcs[x][y][z].runMarchingCubes();
+					m_mcs[x][y][z].runMarchingCubes(physics, getMatrix(), getScale());
 				}
 			}
 			});
 	}
 	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
-	Profiler::stop();
 
-	//Profiler::start("RunAllMarchingCubes_thread_2_loop");
-	//
-	//for (int z = 0; z < s_nrCubes; z++)
-	//{
-	//	for (int y = 0; y < s_nrCubes; y++)
-	//	{
-	//		tp->queue([this, y, z] {
-	//			for (int x = 0; x < s_nrCubes; x++)
-	//			{
-	//				m_mcs[x][y][z].runMarchingCubes();
-	//			}
-	//			});
-	//	}
-	//}
-	//m_marchingCubeQueue.clear();
-	//tp->WaitForAll();
-	//Profiler::stop();
-	//
-	//Profiler::start("RunAllMarchingCubes_thread_3_loop");
-	//for (int z = 0; z < s_nrCubes; z++)
-	//{
-	//	for (int y = 0; y < s_nrCubes; y++)
-	//	{
-	//		for (int x = 0; x < s_nrCubes; x++)
-	//		{
-	//			tp->queue([this, x, y, z] {
-	//				m_mcs[x][y][z].runMarchingCubes();
-	//				});
-	//		}
-	//	}
-	//}
-	//m_marchingCubeQueue.clear();
-	//tp->WaitForAll();
-	//Profiler::stop();
+	Profiler::stop();
 }
 
-void MarchingCubeHandler::runQueuedMarchingCubes()
+void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 {
 	Profiler::start("RunQueuedMarchingCubes");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	while (!m_marchingCubeQueue.empty())
+	size_t size = m_marchingCubeQueue.size();
+	for (size_t i = 0; i < size; i++)
 	{
-		int3 id = m_marchingCubeQueue.back();
-		m_marchingCubeQueue.pop_back();
-		tp->queue([this, id] {
-
-			m_mcs[id.x][id.y][id.z].runMarchingCubes();
+		int3 id = m_marchingCubeQueue[i];
+		// update terrain mesh
+		tp->queue([this, id, &physics] {
+			m_mcs[id.x][id.y][id.z].runMarchingCubes(physics, getMatrix(), getScale());
 			});
 	}
-
 	tp->WaitForAll();
+
+	m_marchingCubeQueue.clear();
 	Profiler::stop();
+	//if (size > 0)
+	//	std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
-void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
+void MarchingCubeHandler::runAllMarchingCubes()
 {
-	Profiler::start("RunAllMarchingCubes_with_Physics");
-	// Erase all previous actors (when recreating terrain)
-	for (int z = 0; z < s_nrCubes; z++)
-	{
-		for (int y = 0; y < s_nrCubes; y++)
-		{
-			for (int x = 0; x < s_nrCubes; x++)
-			{
-				if (m_mcsActor[x][y][z] != nullptr)
-				{
-					m_mcsActor[x][y][z]->userData = nullptr;
-					physics.removeActor(m_mcsActor[x][y][z]);
-					m_mcsActor[x][y][z] = nullptr;
-
-				}
-			}
-		}
-	}
+	Profiler::start("RunAllMarchingCubes_without_physics");
 
 	// create mesh
 	ThreadPool* tp = ThreadPool::getInstance();
@@ -487,105 +437,29 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
 
-	// create collider mesh
-	setTriangleMeshes(physics);
 	Profiler::stop();
 }
 
-void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
+void MarchingCubeHandler::runQueuedMarchingCubes()
 {
 	Profiler::start("RunQueuedMarchingCubes");
-	Profiler::start("Marching cube");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	std::mutex mutex;
 	size_t size = m_marchingCubeQueue.size();
 	for (size_t i = 0; i < size; i++)
 	{
 		int3 id = m_marchingCubeQueue[i];
-		tp->queue([this, id, &physics, &mutex] {
-			//	// remove old actor
-			//if (m_mcsActor[id.x][id.y][id.z] != nullptr)
-			//{
-			//	mutex.lock();
-			//	physics.getScene()->removeActor(*m_mcsActor[id.x][id.y][id.z]);
-			//	mutex.unlock();
-			//}
-
-			// update terrain mesh
+		// update terrain mesh
+		tp->queue([this, id] {
 			m_mcs[id.x][id.y][id.z].runMarchingCubes();
-
-			// update terrain collider mesh
-			//float4 pos = float4(0, 0, 0, 1);
-			//pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
-			//float3 correctPos(pos.x, pos.y, pos.z);
-
-			//std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
-			//mutex.lock();
-			//m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
-			//mutex.unlock();
 			});
 	}
 	tp->WaitForAll();
-	Profiler::stop();
-	// todo:: multithread mesh cooking	- tried it but didn't get any observable performance boost. 
-	// Keeping it single threaded for now for readabilit and easier profiling
 
-	Profiler::start("uppdate collider mesh");
-	for (size_t i = 0; i < size; i++)
-	{
-		int3 id = m_marchingCubeQueue[i];
-		// remove old actor
-		if (m_mcsActor[id.x][id.y][id.z] != nullptr)
-		{
-			m_mcsActor[id.x][id.y][id.z]->userData = nullptr;
-			physics.removeActor(m_mcsActor[id.x][id.y][id.z]);
-		}
-
-		// insert new actor
-		float3 pos = float3(0, 0, 0);
-		pos = float3::Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
-
-		std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
-		m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
-		//m_mcsActor[id.x][id.y][id.z]->userData = nullptr;
-	}
 	m_marchingCubeQueue.clear();
-	Profiler::stop();
 	Profiler::stop();
 	//if (size > 0)
 	//	std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
-}
-
-// Old singlethread variants
-void MarchingCubeHandler::runAllMarchingCubesSingleThread()
-{
-	Profiler::start("RunAllMarchingCubes_Single");
-	for (int z = 0; z < s_nrCubes; z++)
-	{
-		for (int y = 0; y < s_nrCubes; y++)
-		{
-			for (int x = 0; x < s_nrCubes; x++)
-			{
-				m_mcs[x][y][z].runMarchingCubes();
-			}
-		}
-	}
-	m_marchingCubeQueue.clear();
-	Profiler::stop();
-}
-
-void MarchingCubeHandler::runQueuedMarchingCubesSingleThread()
-{
-	Profiler::start("RunAllMarchingCubes_Single");
-	while (!m_marchingCubeQueue.empty())
-	{
-		int3 id = m_marchingCubeQueue.back();
-		m_marchingCubeQueue.pop_back();
-
-		m_mcs[id.x][id.y][id.z].runMarchingCubes();
-	}
-	Profiler::stop();
 }
 
 void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[])
@@ -934,77 +808,6 @@ bool MarchingCubeHandler::isInGround(float3 worldPos)
 	return getTerrainValue(worldPos) < m_surfaceValue;
 }
 
-void MarchingCubeHandler::benchMark()
-{
-	std::unique_ptr<MarchingCubeHandler> mc;
-	int sizes[] = { 64, 128, 256, 512, 1024 };
-	int holes[] = { 2, 10, 20 };
-	std::string str = "DataType,nrCubes,sizes,GenerateSphere,runAll(ms),runQueued 2 holes,runQueuedSingle 2 holes,runQueued 10 holes,runQueuedSingel 10 holes,runQueued 20 holes,runQueuedSingel 20 holes\n";
-	std::string sep = ",";
-	LONGLONG time;
-
-	// anonymus functions
-	auto add = [&str, &sep](LONGLONG time) {str.append(std::to_string(time) + sep); };
-
-	//auto add = [&str, &tab](int time) {str.append(std::to_string(time) + tab); };
-	auto newLine = [&str]()
-	{
-		str.append("\n");
-		std::cout << str;
-		str = "";
-	};
-
-	for (size_t i = 0; i < 5; i++)
-	{
-		mc = std::make_unique<MarchingCubeHandler>();
-		str.append(TERRAINDATATYPESTR + sep);
-		add(s_nrCubes);
-		add(sizes[i]);
-
-		// Generate
-		Profiler::start("");
-		mc->init(sizes[i], sizes[i], sizes[i], 1.f);
-		mc->generateData_sphere();
-		time = Profiler::stop();
-		add(time);
-
-		// Run all
-		Profiler::start("");
-		mc->runAllMarchingCubes();
-		time = Profiler::stop();
-		add(time);
-
-		// Run queued
-		for (size_t iNrHoles = 0; iNrHoles < 3; iNrHoles++)
-		{
-			float3 randPos;
-
-			srand(0);
-			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
-			{
-				randPos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
-				mc->damageSphere(randPos, sizes[i] * 0.05f, 20);	// radius is in texel units. Multiply with size to scale
-			}
-			Profiler::start("");
-			mc->runQueuedMarchingCubes();
-			add(Profiler::stop());
-
-			srand(0);
-			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
-			{
-				randPos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
-				mc->damageSphere(randPos, sizes[i] * 0.05f, 20);	// radius is in texel units. Multiply with size to scale
-			}
-			Profiler::start("");
-			mc->runQueuedMarchingCubesSingleThread();
-			add(Profiler::stop());
-		}
-		newLine();
-	}
-
-	std::cout << str;
-}
-
 float MarchingCubeHandler::getTriangleMeshSize()
 {
 	float size = 0;
@@ -1014,7 +817,7 @@ float MarchingCubeHandler::getTriangleMeshSize()
 		{
 			for (int ix = 0; ix < s_nrCubes; ix++)
 			{
-				size += m_mcs[ix][iy][iz].getVertexData().size();
+				size += m_mcs[ix][iy][iz].getVertexPositions().size();
 			}
 		}
 	}
@@ -1024,33 +827,6 @@ float MarchingCubeHandler::getTriangleMeshSize()
 float MarchingCubeHandler::getTerrainDataSize()
 {
 	return (float)m_totalSize * sizeof(TERRAINDATATYPE);
-}
-
-void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
-{
-	Profiler::start("MarchingCubeHandler::setTriangleMeshes");
-	for (int iz = 0; iz < s_nrCubes; iz++)
-	{
-		for (int iy = 0; iy < s_nrCubes; iy++)
-		{
-			for (int ix = 0; ix < s_nrCubes; ix++)
-			{
-
-				std::vector<float3> vec = m_mcs[ix][iy][iz].getVertexPositions();
-				if (vec.size() > 0)
-				{
-					float3 pos = float3(0, 0, 0);
-					pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[ix][iy][iz].getMatrix(), this->getMatrix()));
-
-					m_mcsActor[ix][iy][iz] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[ix][iy][iz].getScale() * this->getScale());
-					m_mcsActor[ix][iy][iz]->userData = nullptr;
-
-					m_mcs[ix][iy][iz].clearVertexData();
-				}
-			}
-		}
-	}
-	Profiler::stop();
 }
 
 float MarchingCubeHandler::getScannerCooldown() const

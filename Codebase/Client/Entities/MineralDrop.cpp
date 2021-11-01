@@ -20,11 +20,11 @@ MineralDrop::~MineralDrop()
 void MineralDrop::_draw(const float4x4& matrix)
 {
 	Graphics::getInstance()->debugDraw_model(
-		"Cube.fbx",
+		"Bag.fbx",
 		this->getPosition(),
 		this->getRotation(),
-		float3(0.3f, 0.3f, 0.3f),
-		float3(0.f, 1.f, 0.f));
+		float3(2.5f, 2.5f, 2.5f),
+		float3(1.f, 1.f, 1.f));
 }
 
 DirectX::BoundingBox MineralDrop::getLocalBoundingBox() const
