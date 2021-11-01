@@ -270,7 +270,7 @@ void Client::receiveUdpMessage()
 	//Only used while in a lobby
 	while (m_runUdpThread)
 	{
-		if (m_selector.wait(sf::seconds(0.001f)))
+		if (m_selector.wait(sf::seconds(0.01f)))
 		{
 			//Receive the packet
 			sf::Packet incomingPacket;
