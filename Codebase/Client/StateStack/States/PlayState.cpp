@@ -132,6 +132,8 @@ void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
+	m_sceneManager.drawUI();
+
 	m_Healthbar->render();
 	m_testButton->render();
 	m_minerals->render();

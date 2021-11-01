@@ -452,6 +452,8 @@ void SceneManager::update(double dt)
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->update(dt);
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
+
+	m_stationLocaliser.update(dt);
 	Profiler::stop();
 
 #if DEV_MODE
@@ -516,7 +518,17 @@ void SceneManager::draw()
 	Profiler::stop();
 }
 
+void SceneManager::drawUI()
+{
+	m_stationLocaliser.drawUI();
+}
+
 void SceneManager::load(std::string sceneName)
 {
 
+}
+
+SceneManager::SceneManager()
+{
+	m_stationLocaliser.link(&m_scene);
 }

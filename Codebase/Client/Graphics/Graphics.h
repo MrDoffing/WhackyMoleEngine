@@ -290,8 +290,10 @@ public: // --- PUBLIC FUNCTIONS ---
 	template<typename TYPE>
 	void debugDraw_cullingTree(BaseNode<TYPE>* node, float3 rayPosition, float3 rayDirection, float4x4 worldMatrix = float4x4::Identity);
 
+
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
+	void drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive = false);
 
 	void setVsyncEnabled(bool state);
 	bool getVsyncEnabled() const;
