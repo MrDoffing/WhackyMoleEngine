@@ -9,6 +9,7 @@ MineralDrop::MineralDrop(float3 pos, int minerals) : GameObject(Identifier::GetC
 	m_id = NULL;
 	m_dropSource = NULL;
 	m_modelName = "Bag.fbx";
+	m_color = float3(1000.f,1000.f,0.f);
 	this->setPosition(pos);
 	attachBox(float3(),float3(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
@@ -25,7 +26,7 @@ void MineralDrop::_draw(const float4x4& matrix)
 		this->getPosition(),
 		this->getRotation(),
 		float3(2.f, 2.f, 2.f),
-		float3(1000.f, 1000.f, 0.f));
+		m_color);
 }
 
 DirectX::BoundingBox MineralDrop::getLocalBoundingBox() const
@@ -66,4 +67,9 @@ int MineralDrop::getDropId()
 void MineralDrop::setModelName(std::string name)
 {
 	m_modelName = name;
+}
+
+void MineralDrop::setColor(float3 color)
+{
+	m_color = color;
 }

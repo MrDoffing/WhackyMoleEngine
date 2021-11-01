@@ -4,6 +4,7 @@
 class MineralDrop: public GameObject
 {
 private:
+	float3 m_color = float3();
 	std::string m_modelName; 
 	int m_minerals = 0; 
 	virtual void _draw(const float4x4& matrix) override;
@@ -21,4 +22,5 @@ public:
 	void setId(int id);
 	int getDropId();
 	void setModelName(std::string name);
+	void setColor(float3 color);
 };
