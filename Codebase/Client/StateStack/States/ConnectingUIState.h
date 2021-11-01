@@ -13,6 +13,8 @@ private:
 	std::shared_ptr<Button> m_cancelButton;
 	std::shared_ptr<Text> m_connectingText;
 
+	std::unique_ptr<Image> m_background;
+
 	//Utility variables
 	double m_timer = 0.0;
 	Client::ConnectTo m_connectionType = Client::ConnectTo::Nothing;

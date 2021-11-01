@@ -151,6 +151,8 @@ void SettingsUIState::init()
 
 void SettingsUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
 	if (m_ssaoList->renderingDropdown())
 	{
 		if (m_ssaoList->checkMouseClick())
@@ -234,6 +236,8 @@ void SettingsUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
+	m_background->render();
+
 	m_title->render();
 	m_backButton->render();
 
@@ -254,10 +258,12 @@ void SettingsUIState::drawUI()
 
 void SettingsUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void SettingsUIState::pause()
 {
+	m_background.reset();
 }
 
 void SettingsUIState::restart()

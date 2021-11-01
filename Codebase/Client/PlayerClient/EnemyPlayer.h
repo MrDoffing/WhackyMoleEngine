@@ -5,6 +5,7 @@
 #include "AudioController.h"
 #include "NetworkUtility.h"
 #include "Spotlight.h"
+#include "ParticleSystem.h"
 
 class EnemyPlayer : public GameObject
 {
@@ -27,6 +28,9 @@ private:
 
 	//Sound stuff
 	SoundID m_takeDamageSound;
+
+	// Particles
+	std::shared_ptr<ParticleSystem> m_damageParticles;
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";

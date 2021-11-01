@@ -7,7 +7,7 @@ void LobbyUIState::nullifyPlayerNamesAndReady()
 {
 	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 	{
-		m_playerNames[i].m_playerName->changeText(L"Open slot");
+		m_playerNames[i].m_playerReady->changeText(L"Open slot");
 		m_playerNames[i].m_playerReady->changeCheckedStatus(false);
 	}
 }
@@ -16,25 +16,25 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
-	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Lobby name");
-	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X11, GRID_Y::Y11, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"");
+	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Lobby name");
+	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X11, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
 
-	//For testing purpoise
-	for (size_t i = 0; i < 8; i++)
+	// Place out the player checkboxes
+	for (size_t i = 0; i < 8; i = i + 2)
 	{
-		float left = 780.f / 2.f;
-		float right = left + 150.f;
-		float top = 110.f;
-		float bottom = 200.f;
-		m_playerNames[i].m_playerName = std::make_shared<Text>(GridPosition(left + (float(i % 2) * 300.f), right + (float(i % 2) * 300.f), top + float(floor(i / 2) * 100.f), bottom + float(floor(i / 2) * 100.f)), generalTextFormat, L"Open slot " + std::to_wstring(i));
-		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(left + 150.f + (float(i % 2) * 300.f), right + 30.f + (float(i % 2) * 300.f), top + float(floor(i / 2) * 100.f), bottom - 60.f + float(floor(i / 2) * 100.f)), generalTextFormat, L"", 150.0f);
+		float startingRow = 4;
+		GRID_Y row = static_cast<GRID_Y>(startingRow + i);
+		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X4, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 150.0f);
+		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 150.0f);
 	}
-	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), buttonFormat, L"READY", 10.0f);
+	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
 }
 
 void LobbyUIState::init()
@@ -44,13 +44,15 @@ void LobbyUIState::init()
 
 void LobbyUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 	std::vector<ReadySet>* playerReadys = Client::getInstance()->getReadySet();
 	nullifyPlayerNamesAndReady();
 	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
-		m_playerNames[i].m_playerName->changeText(playerReadys->at(i).name);
+		//m_playerNames[i].m_playerName->changeText(playerReadys->at(i).name);
+		m_playerNames[i].m_playerReady->changeText(playerReadys->at(i).name);
 		m_playerNames[i].m_playerReady->changeCheckedStatus(playerReadys->at(i).readyState);
 
 		if (playerReadys->at(i).playerId == Client::getInstance()->getId())
@@ -102,11 +104,13 @@ void LobbyUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
+	m_background->render();
+
 	m_backButton->render();
 	m_lobbyName->render();
 	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 	{
-		m_playerNames[i].m_playerName->render();
+		//m_playerNames[i].m_playerName->render();
 		m_playerNames[i].m_playerReady->render();
 	}
 	m_readyButton->render();
@@ -121,6 +125,7 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
 	Client::getInstance()->resetReadySet();
@@ -135,6 +140,7 @@ void LobbyUIState::play()
 
 void LobbyUIState::pause()
 {
+	m_background.reset();
 }
 
 void LobbyUIState::restart()
