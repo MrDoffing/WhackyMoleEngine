@@ -3,6 +3,7 @@
 #include "Graphics.h"
 #include "Camera.h"
 #include "Physics.h"
+#include "Scene.h"
 
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
@@ -82,6 +83,12 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 		AudioController* AO = AudioController::getInstance();
 		m_takeDamageSound = AO->play("squeak");
 		AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 15.f);
+
+		//Create damage particles (should work in theory)
+		m_damageParticles = getScene()->createGameObject<ParticleSystem>();
+		m_damageParticles->setPosition(this->getPosition());
+		m_damageParticles->loadPreset("playerDamage");
+		m_damageParticles->burst();
 	}
 	m_health = newHealth;
 }
