@@ -4,6 +4,7 @@
 #include "SceneManager.h"
 #include "_UIWidgets.h"
 #include "ParticleSystem.h"
+#include "PauseMenu.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -12,11 +13,11 @@ private:
 
 	// UI
 	Crosshair m_crosshair;
+	PauseMenu m_pauseMenu;
 
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
-	std::unique_ptr<Button> m_testButton;
 
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
