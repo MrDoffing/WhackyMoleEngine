@@ -69,7 +69,10 @@ void Client::handlePackages()
 		SnapShot ss;
 		incomingPacket >> ss;
 
-		std::cout << ss.chatMessage << std::endl;
+		if (ss.chatMessage.size())
+		{
+			std::cout << ss.chatMessage << std::endl;
+		}
 
 		if (ss.ping)
 		{
@@ -751,7 +754,7 @@ void Client::update()
 	{
 		ThreadPool::getInstance()->queue([this] {
 			this->run();
-			});
+});
 
 #if DEV_MODE
 		imguiProperties();
