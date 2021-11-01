@@ -11,10 +11,8 @@ void Pickaxe::_draw(const float4x4& matrix)
 		Client::getInstance()->getMyColor() * 2.0f);
 }
 
-Pickaxe::Pickaxe() : GameObject(Identifier::GetClassID<Pickaxe>(), PhysicsType::Dynamic)
+Pickaxe::Pickaxe()
 {
-	physicsActive(false);
-
 	m_nodeIndex = 0;
 	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 3.0f });
 
