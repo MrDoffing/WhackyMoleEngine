@@ -81,7 +81,7 @@ public:
 	void setScannerState(bool state);
 
 	std::vector<float3> getVertexPositions();
-	std::vector<VertexData>& getVertexData();
+	int getTriangleDataSize();
 
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty

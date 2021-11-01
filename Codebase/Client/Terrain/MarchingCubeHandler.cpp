@@ -235,7 +235,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	for (size_t i = 0; i < intersectedCubes.size(); i++)
 	{
 		iterations++;
-		triTotal += intersectedCubes[i].cube->getVertexData().size() / 3;
+		triTotal += intersectedCubes[i].cube->getTriangleDataSize() / 3;
 		MarchingCube* cube = intersectedCubes[i].cube;
 		float lrayCubeDistance = lrayDistance;
 		float3 cubeIntersectionPoint, cubeIntersectionNormal;
@@ -554,7 +554,7 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 	Profiler::stop();
 	Profiler::stop();
 	//if (size > 0)
-	//	std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
+		//std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
 // Old singlethread variants
@@ -1014,7 +1014,7 @@ float MarchingCubeHandler::getTriangleMeshSize()
 		{
 			for (int ix = 0; ix < s_nrCubes; ix++)
 			{
-				size += m_mcs[ix][iy][iz].getVertexData().size();
+				size += m_mcs[ix][iy][iz].getTriangleDataSize();
 			}
 		}
 	}
