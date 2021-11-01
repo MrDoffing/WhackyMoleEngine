@@ -32,7 +32,7 @@ Client::~Client()
 	m_runThread = false;
 	m_runUdpThread = false;
 
-	m_socket.disconnect();
+	m_tcpSocket.disconnect();
 	m_connected = false;
 	if (m_receivePacketThread != nullptr)
 	{
@@ -227,7 +227,7 @@ void Client::receivePackage()
 	sf::Packet packet;
 	if (m_connected)
 	{
-		sf::Socket::Status status = m_socket.receive(packet);
+		sf::Socket::Status status = m_tcpSocket.receive(packet);
 
 		if (status == sf::Socket::Done)
 		{
@@ -247,7 +247,9 @@ void Client::receivePackageForMultithreaded()
 	{
 		if (m_connected)
 		{
-			sf::Socket::Status status = m_socket.receive(packet);
+			m_tcpSocketMutex.lock();
+			sf::Socket::Status status = m_tcpSocket.receive(packet);
+			m_tcpSocketMutex.unlock();
 
 			if (status == sf::Socket::Done)
 			{
@@ -278,7 +280,9 @@ void Client::receiveUdpMessage()
 
 			sf::IpAddress sender;
 			unsigned short port;
+			m_udpSocketMutex.lock();
 			sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
+			m_udpSocketMutex.unlock();
 
 			switch (status)
 			{
@@ -444,7 +448,9 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
 
 	packet << msg;
 
-	status = m_socket.send(packet);
+	m_tcpSocketMutex.lock();
+	status = m_tcpSocket.send(packet);
+	m_tcpSocketMutex.unlock();
 
 	handleStatus(status);
 
@@ -471,7 +477,9 @@ void Client::sendClientInfoToServer()
 
 	sf::Packet packet;
 	packet << clientInfo;
+	m_udpSocketMutex.lock();
 	m_udpSocket.send(packet, m_serverIP, SERVER_PORT);
+	m_udpSocketMutex.unlock();
 }
 
 void Client::sendCommand(std::string s)
@@ -489,10 +497,10 @@ void Client::sendCommand(std::string s)
 
 bool Client::attemptConnection()
 {
-	m_socket.setBlocking(true);
+	m_tcpSocket.setBlocking(true);
 	bool connected = false;
 	m_connectingTo = ConnectTo::Server;
-	sf::Socket::Status status = m_socket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
+	sf::Socket::Status status = m_tcpSocket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
 	{
@@ -683,7 +691,7 @@ void Client::addExplosion(ExplosionData exp)
 void Client::resetClientInfo()
 {
 	m_runThread = false;
-	m_socket.disconnect();
+	m_tcpSocket.disconnect();
 	m_runUdpThread = false;
 	m_connected = false;
 	m_clientId = NULL;
@@ -714,13 +722,13 @@ void Client::handleStatus(sf::Socket::Status _status)
 	{
 	case sf::Socket::Done:
 		m_connected = true;
-		m_socket.setBlocking(false);
+		m_tcpSocket.setBlocking(false);
 		break;
 	case sf::Socket::NotReady:
 		break;
 	case sf::Socket::Partial:
 		m_chatText.append("Only partial connection to server\n");
-		m_socket.disconnect();
+		m_tcpSocket.disconnect();
 		break;
 	case sf::Socket::Disconnected:
 		m_chatText.append("Disconnected while connecting to server\n");
@@ -728,7 +736,7 @@ void Client::handleStatus(sf::Socket::Status _status)
 		break;
 	case sf::Socket::Error:
 		m_chatText.append("Error connecting to server\n");
-		m_socket.disconnect();
+		m_tcpSocket.disconnect();
 		break;
 	default:
 		break;
@@ -897,7 +905,7 @@ void Client::tick()
 
 void Client::setServerIP(std::string ip)
 {
-	m_socket.disconnect();
+	m_tcpSocket.disconnect();
 	resetClientInfo();
 	m_connected = false;
 	m_serverIP = ip;
