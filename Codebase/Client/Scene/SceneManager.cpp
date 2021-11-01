@@ -65,7 +65,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
 				m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
 				m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getId()) + std::to_string(m_dynamiteCounter++)));
-				m_scene.m_heldDynamite->igniteFuse(3.0);
+				m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
 
 				Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
 			}
