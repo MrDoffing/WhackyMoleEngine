@@ -94,6 +94,7 @@ int D3DGame::run()
 
 
 	m_stateStack.push<MenuState>();
+	//m_stateStack.push<LobbyUIState>();
 
 	while (msg.message != WM_QUIT)
 	{

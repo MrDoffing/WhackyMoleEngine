@@ -5,11 +5,11 @@
 ConnectingUIState::ConnectingUIState() : StateItem("ConnectingUIState")
 {
 	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 45.0f);
 	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	m_cancelButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"Cancel", 10.0f);
-	m_connectingText = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Connecting . . . ");
+	m_connectingText = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 400.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Connecting . . . ");
 }
 
 void ConnectingUIState::init()
@@ -57,17 +57,17 @@ void ConnectingUIState::update(double dt)
 
 void ConnectingUIState::draw()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	m_cancelButton->render();
-
-	m_connectingText->render();
-
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ConnectingUIState::drawUI()
 {
+	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+
+	m_cancelButton->render();
+	m_connectingText->render();
+
+	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ConnectingUIState::play()
