@@ -70,19 +70,23 @@ void Lobby::handlePackages()
 
 		getPlayer(csm.clientId)->handleBombs(csm.bd);
 
-		if (csm.de.active)
+		for (int i = 0; i < csm.de.size(); i++)
 		{
-			if (!csm.de.remove)
+			if (csm.de.at(i).active)
 			{
-				m_game->createDrop(csm.de);
-			}
-			else
-			{
-				m_game->removeDrop(csm.de);
-			}
+				if (!csm.de.at(i).remove)
+				{
+					m_game->createDrop(csm.de.at(i));
+				}
+				else
+				{
+					m_game->removeDrop(csm.de.at(i));
+				}
 
-			m_dropQueue.push_back(csm.de);
+				m_dropQueue.push_back(csm.de.at(i));
+			}
 		}
+		
         
 		for (int i = 0; i < csm.mineralDamage.size(); i++)
 		{

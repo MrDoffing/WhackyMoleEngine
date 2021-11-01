@@ -129,7 +129,7 @@ struct ClientToServerMessage
 
 	std::vector<DamageEvent> playerDamage;
 	std::vector<MineralDamageEvent> mineralDamage;
-	DropEvent de;
+	std::vector<DropEvent> de;
 	int scoreChange = 0;
 	bool despositToBank = false;
 
@@ -284,7 +284,7 @@ inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& 
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm) 
 { 
 	int temp;
-	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> temp >>csm.playerDamage >> temp >> csm.mineralDamage >> csm.de >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> temp >> csm.bd;
+	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> temp >>csm.playerDamage >> temp >> csm.mineralDamage >> temp >> csm.de >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> temp >> csm.bd;
 }
 
 //Operator for PlayerData
