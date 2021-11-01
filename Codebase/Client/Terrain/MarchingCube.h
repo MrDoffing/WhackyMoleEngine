@@ -82,6 +82,7 @@ public:
 
 	std::vector<float3> getVertexPositions();
 	std::vector<VertexData>& getVertexData();
+	void clearVertexData();
 
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty

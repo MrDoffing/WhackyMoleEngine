@@ -138,20 +138,19 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstance_terrain->setVertexBuffer(0, m_vertexBuffer);
 
 	m_pipelineInstance_terrain->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.size());
+	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 
 	// Scanner
 	m_pipelineInstance_scanning->setVertexBuffer(0, m_vertexBuffer);
 	m_pipelineInstance_scanning->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance_scanning->setVertexDrawCall((UINT)m_vertexBuffer.size());
+	m_pipelineInstance_scanning->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 	//m_pipelineInstance_scanning->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
 }
 
 void MarchingCube::_draw(const float4x4& matrix)
 {
 	DrawableObject::updateMatrixBuffer(matrix);
-	if (m_vertexBuffer.size() > 0)
-	{
+	if (m_vertexBuffer.getBufferElementCapacity() > 0) {
 		// terrain
 		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance_terrain);
 		// Scanner
@@ -194,6 +193,7 @@ void MarchingCube::runMarchingCubes()
 			}
 		}
 	}
+	m_vertexBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
 
 	// Set origin of mesh to center. Not fully done, will mess with translating posititons to data
 	//bool setOriginAtCenter = false;	// 
@@ -212,6 +212,7 @@ void MarchingCube::runMarchingCubes()
 
 	// setup rendering
 	m_vertexBuffer.updateBuffer();
+	//m_vertexBuffer.clear(); // May not clear vertex data yet as it is needed to create physX collision data
 	fillPipelineInstances();
 }
 
@@ -269,6 +270,11 @@ std::vector<float3> MarchingCube::getVertexPositions()
 std::vector<MarchingCube::VertexData>& MarchingCube::getVertexData()
 {
 	return m_vertexBuffer;
+}
+
+void MarchingCube::clearVertexData()
+{
+	m_vertexBuffer.clear();
 }
 
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const

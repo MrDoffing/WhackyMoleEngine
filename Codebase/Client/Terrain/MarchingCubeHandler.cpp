@@ -1044,6 +1044,8 @@ void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
 
 					m_mcsActor[ix][iy][iz] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[ix][iy][iz].getScale() * this->getScale());
 					m_mcsActor[ix][iy][iz]->userData = nullptr;
+
+					m_mcs[ix][iy][iz].clearVertexData();
 				}
 			}
 		}
