@@ -471,18 +471,6 @@ void SceneManager::draw()
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 
-	for (size_t i = 0; i < m_scene.m_lights.size(); i++) {
-		m_scene.m_lights[i].draw();
-		//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_scene.m_lights[i].getPosition(), float3(), float3(1.f)*m_scene.m_lights[i].getRadius(), m_scene.m_lights[i].getDiffuseColor());
-	}
-	// light held in minerals
-	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
-	
-	for (size_t i = 0, nrMinerals = minerals->size(); i < nrMinerals; i++)
-	{
-		minerals->at(i)->getLight().draw();
-	}
-
 
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 		m_scene.m_enemyDummies[i]->draw();

@@ -240,7 +240,16 @@ void TestingState::update(double dt)
 		Profiler::stop();
 		static MarchingCubeHandler::CubeRayCastInfo rayInfo;
 		Profiler::start("MC Raycast Test");
+		distance = rayDistance;
 		if (m_mc.raycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal))
+		{
+			//ray_pos = intersectionPoint;
+			//ray_dir = intersectionNormal;
+		}
+		Profiler::stop();
+		Profiler::start("MC Quick Raycast Test");
+		distance = rayDistance;
+		if (m_mc.shortRaycast(rayPoint, rayDirection, distance, intersectionPoint, intersectionNormal))
 		{
 			ray_pos = intersectionPoint;
 			ray_dir = intersectionNormal;
@@ -271,6 +280,8 @@ void TestingState::update(double dt)
 void TestingState::draw()
 {
 	m_light.draw();
+	m_spotlight.draw();
+	m_spotlight.drawDebugLines(float3(0, 0, 1));
 
 	m_rayTestMesh.draw();
 

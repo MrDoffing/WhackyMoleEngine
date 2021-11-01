@@ -8,13 +8,6 @@ cbuffer ClientSize : register(b0)
 {
     float4 cb_size;
 };
-cbuffer CameraProperties : register(b1)
-{
-    float4 cb_cam_position;
-    float4 cb_cam_forward;
-    float4 cb_cam_up;
-    float4 cb_cam_right;
-}
 
 #define LIGHT_COUNT 32
 struct PointLight
@@ -41,9 +34,9 @@ SamplerState smp;
 
 #define HalfPI 1.570796327f
 
-float3 lighting(PointLight light, float3 wpos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
+float3 lighting(PointLight light, float3 pos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
 {
-    float3 toLight = light.position - wpos;
+    float3 toLight = light.position - pos;
     float toLightDistance = length(toLight);
     toLight /= toLightDistance; // normalize
 
@@ -80,19 +73,19 @@ float4 main(v2p ip) : SV_TARGET
 
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
-    float3 normal = tex_maps[1].Sample(smp, uv).xyz;
+    float3 normal = tex_maps[1].Sample(smp, uv).xyz; // view space
     float4 specular = tex_maps[2].Sample(smp, uv);
-    float3 wpos = tex_maps[3].Sample(smp, uv).xyz;
+    float3 vpos = tex_maps[3].Sample(smp, uv).xyz; // view space
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
 
-    float3 toCam = normalize(cb_cam_position.xyz - wpos.xyz);
+    float3 toCam = normalize(-vpos.xyz);
     
     float3 col = float3(0, 0, 0);
     for (int i = 0; i < cb_light_count; i++)
     {
-        float distanceToLight = length(wpos - cb_lights[i].position); // check distance to light
+        float distanceToLight = length(vpos - cb_lights[i].position); // check distance to light
         if (distanceToLight < cb_lights[i].radius) // skip light calculation if outside bounding sphere
-            col += lighting(cb_lights[i], wpos, albedo, normal, specular, toCam);
+            col += lighting(cb_lights[i], vpos, albedo, normal, specular, toCam);
     }
     return float4(col, 1.0f);
 }

@@ -23,8 +23,9 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteColor.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_directionalLight.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Scanning.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_copyDepth.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie.hlsl" />
   </ItemGroup>
 </Project>
