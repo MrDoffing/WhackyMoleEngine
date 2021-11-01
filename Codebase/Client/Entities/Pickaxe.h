@@ -19,6 +19,7 @@ struct Animation
 {
 	bool playing = false;
 	float t = 0.0f;
+	float speed = 1.0f;
 	std::vector<AnimationNode> nodes;
 };
 

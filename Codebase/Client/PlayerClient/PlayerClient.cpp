@@ -492,7 +492,7 @@ void PlayerClient::startPickaxeAnimation(bool start)
 void PlayerClient::onPickaxeSwing()
 {
 	//Swing pixaxe
-	if (Controls::controlPressed(Controls::DIG) && !m_pickaxe.isAnimationPlaying())
+	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying())
 	{
 		startPickaxeAnimation(true);
 		Client::getInstance()->setDig(true);
