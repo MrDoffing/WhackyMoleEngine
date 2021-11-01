@@ -67,6 +67,7 @@ private:
 
 	//Recieved packets
 	std::deque<sf::Packet> m_receivedPackets;
+	std::mutex m_receivedPacketsMutex;
 
 	//chat window text
 	std::string m_chatText;
