@@ -25,6 +25,58 @@ void SettingsUIState::createResizeEvent(UINT width, UINT height)
 	resizeEvent.dispatch();
 }
 
+void SettingsUIState::updateScreenMode()
+{
+	RECT desktop;
+	HWND hDesktop;
+
+	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
+	{
+		m_windowed = false;
+
+		hDesktop = GetDesktopWindow();
+		GetWindowRect(hDesktop, &desktop);
+		createResizeEvent(desktop.right, desktop.bottom);
+
+		WinModeFullscreenEvent event;
+		event.dispatch();
+	}
+	else if (m_screenModeList->getSelectedTextOption() == L"Borderless")
+	{
+		m_windowed = false;
+
+		hDesktop = GetDesktopWindow();
+		GetWindowRect(hDesktop, &desktop);
+		m_windowWidth = desktop.right;
+		m_windowHeight = desktop.bottom;
+
+		WinModeBorderlessEvent event;
+		event.dispatch();
+	}
+	else if (m_screenModeList->getSelectedTextOption() == L"Windowed")
+	{
+		m_windowed = true;
+
+		setCurrentResolution();
+		createResizeEvent(m_windowWidth, m_windowHeight);
+
+		WinModeWindowedEvent event;
+		event.dispatch();
+	}
+}
+
+void SettingsUIState::updateResolution()
+{
+	if (m_resolutionList->getSelectedTextOption() == L"1280x720")
+		createResizeEvent(1280, 720);
+	else if (m_resolutionList->getSelectedTextOption() == L"1920x1080")
+		createResizeEvent(1920, 1080);
+	else if (m_resolutionList->getSelectedTextOption() == L"2560x1440")
+		createResizeEvent(2560, 1440);
+	else if (m_resolutionList->getSelectedTextOption() == L"3840x2160")
+		createResizeEvent(3840, 2160);
+}
+
 SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 {
 	//Create text formats
@@ -99,97 +151,78 @@ void SettingsUIState::init()
 
 void SettingsUIState::update(double dt)
 {
-	if (m_backButton->checkMouseClick())
+	if (m_ssaoList->renderingDropdown())
 	{
-		pop_one(false);
-	}
-
-	if (m_masterVolumeSlider->checkMouseHold())
-	{
-		AudioController::getInstance()->setMasterVolume(m_masterVolumeSlider->getSliderValue() / 100.0f);
-	}
-	if (m_musicVolumeSlider->checkMouseHold())
-	{
-		AudioController::getInstance()->setMusicVolume(m_musicVolumeSlider->getSliderValue() / 100.0f);
-	}
-	if (m_effectVolumeSlider->checkMouseHold())
-	{
-		AudioController::getInstance()->setEffectsVolume(m_effectVolumeSlider->getSliderValue() / 100.0f);
-	}
-
-	if (m_bloomBox->checkIfMouseChecked())
-	{
-		Graphics::getInstance()->setBloomEnabled(true);
-	}
-	if (m_bloomBox->checkIfMouseUnchecked())
-	{
-		Graphics::getInstance()->setBloomEnabled(false);
-	}
-
-	if (m_vsyncBox->checkIfMouseChecked())
-	{
-		Graphics::getInstance()->setVsyncEnabled(true);
-	}
-	if (m_vsyncBox->checkIfMouseUnchecked())
-	{
-		Graphics::getInstance()->setVsyncEnabled(false);
-	}
-
-	if (m_ssaoList->checkMouseClick())
-	{
-		Graphics::getInstance()->setSSAOquality(m_ssaoList->getSelectedTextOption());
-	}
-
-	if (m_screenModeList->checkMouseClick())
-	{
-		RECT desktop;
-		HWND hDesktop;
-
-		if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
+		if (m_ssaoList->checkMouseClick())
 		{
-			m_windowed = false;
-
-			hDesktop = GetDesktopWindow();
-			GetWindowRect(hDesktop, &desktop);
-			createResizeEvent(desktop.right, desktop.bottom);
-
-			WinModeFullscreenEvent event;
-			event.dispatch();
-		}
-		else if (m_screenModeList->getSelectedTextOption() == L"Borderless")
-		{
-			m_windowed = false;
-
-			hDesktop = GetDesktopWindow();
-			GetWindowRect(hDesktop, &desktop);
-			m_windowWidth = desktop.right;
-			m_windowHeight = desktop.bottom;
-
-			WinModeBorderlessEvent event;
-			event.dispatch();
-		}
-		else if (m_screenModeList->getSelectedTextOption() == L"Windowed")
-		{
-			m_windowed = true;
-
-			setCurrentResolution();
-			createResizeEvent(m_windowWidth, m_windowHeight);
-
-			WinModeWindowedEvent event;
-			event.dispatch();
+			Graphics::getInstance()->setSSAOquality(m_ssaoList->getSelectedTextOption());
 		}
 	}
-
-	if (m_windowed && m_resolutionList->checkMouseClick())
+	else if (m_screenModeList->renderingDropdown())
 	{
-		if (m_resolutionList->getSelectedTextOption() == L"1280x720")
-			createResizeEvent(1280, 720);
-		else if (m_resolutionList->getSelectedTextOption() == L"1920x1080")
-			createResizeEvent(1920, 1080);
-		else if (m_resolutionList->getSelectedTextOption() == L"2560x1440")
-			createResizeEvent(2560, 1440);
-		else if (m_resolutionList->getSelectedTextOption() == L"3840x2160")
-			createResizeEvent(3840, 2160);
+		if (m_screenModeList->checkMouseClick())
+		{
+			updateScreenMode();
+		}
+	}
+	else if (m_resolutionList->renderingDropdown())
+	{
+		if (m_windowed && m_resolutionList->checkMouseClick())
+		{
+			updateResolution();
+		}
+	}
+	else
+	{
+		if (m_backButton->checkMouseClick())
+		{
+			pop_one(false);
+		}
+		if (m_masterVolumeSlider->checkMouseHold())
+		{
+			AudioController::getInstance()->setMasterVolume(m_masterVolumeSlider->getSliderValue() / 100.0f);
+		}
+		if (m_musicVolumeSlider->checkMouseHold())
+		{
+			AudioController::getInstance()->setMusicVolume(m_musicVolumeSlider->getSliderValue() / 100.0f);
+		}
+		if (m_effectVolumeSlider->checkMouseHold())
+		{
+			AudioController::getInstance()->setEffectsVolume(m_effectVolumeSlider->getSliderValue() / 100.0f);
+		}
+
+		if (m_bloomBox->checkIfMouseChecked())
+		{
+			Graphics::getInstance()->setBloomEnabled(true);
+		}
+		if (m_bloomBox->checkIfMouseUnchecked())
+		{
+			Graphics::getInstance()->setBloomEnabled(false);
+		}
+
+		if (m_vsyncBox->checkIfMouseChecked())
+		{
+			Graphics::getInstance()->setVsyncEnabled(true);
+		}
+		if (m_vsyncBox->checkIfMouseUnchecked())
+		{
+			Graphics::getInstance()->setVsyncEnabled(false);
+		}
+
+		if (m_ssaoList->checkMouseClick())
+		{
+			Graphics::getInstance()->setSSAOquality(m_ssaoList->getSelectedTextOption());
+		}
+
+		if (m_screenModeList->checkMouseClick())
+		{
+			updateScreenMode();
+		}
+
+		if (m_windowed && m_resolutionList->checkMouseClick())
+		{
+			updateResolution();
+		}
 	}
 }
 

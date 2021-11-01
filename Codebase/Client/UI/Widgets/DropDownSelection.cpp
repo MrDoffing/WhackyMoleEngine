@@ -146,6 +146,11 @@ std::wstring DropDownSelection::getSelectedTextOption()
 	return m_selectedTextOption;
 }
 
+bool DropDownSelection::renderingDropdown()
+{
+	return m_renderDropDown;
+}
+
 void DropDownSelection::scale()
 {
 	this->m_gridPosition.scaleWidget(this->m_currentScale);

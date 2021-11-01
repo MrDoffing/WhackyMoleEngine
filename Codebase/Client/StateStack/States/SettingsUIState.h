@@ -23,6 +23,8 @@ private:
 
 	void setCurrentResolution();
 	void createResizeEvent(UINT width, UINT height);
+	void updateScreenMode();
+	void updateResolution();
 
 public:
 	SettingsUIState();
