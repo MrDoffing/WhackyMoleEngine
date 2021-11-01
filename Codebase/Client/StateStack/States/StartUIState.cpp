@@ -42,7 +42,7 @@ void StartUIState::init()
 
 void StartUIState::update(double dt)
 {
-	m_background->changePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (m_playButton->checkMouseClick())
 	{
@@ -118,6 +118,7 @@ void StartUIState::play()
 {
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	Client::getInstance()->setNetworkActive(false);
+	Client::getInstance()->resetClientInfo();
 }
 
 void StartUIState::pause()

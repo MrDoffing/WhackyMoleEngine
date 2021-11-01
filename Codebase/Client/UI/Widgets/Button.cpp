@@ -7,6 +7,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_scalable = true;
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
+	this->m_hovering = false;
 
 	this->m_gridPosition = position;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
@@ -49,6 +50,7 @@ bool Button::checkMouseHover()
 
 bool Button::checkMouseClick()
 {
+	m_hovering = checkMouseHover();
 	// Player clicked the button once and now released it,
 	// Player has clicked the button
 	if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && checkMouseHover() && m_clicked)
@@ -198,7 +200,7 @@ void Button::render()
 		this->m_textShadow.changeColor(m_textShadowColor.getClickColor().m_color, m_textShadowColor.getClickColor().m_opacity);
 	}
 	// If hover
-	else if (checkMouseHover())
+	else if (m_hovering)
 	{
 		this->updateBrush(m_buttonColor.getHoverColor().m_color, m_buttonColor.getHoverColor().m_opacity);
 		this->m_text.changeColor(m_textColor.getHoverColor().m_color, m_textColor.getHoverColor().m_opacity);

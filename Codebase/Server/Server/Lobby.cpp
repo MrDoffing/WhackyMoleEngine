@@ -242,6 +242,18 @@ void Lobby::sendSnapShot()
 		{
 			//Do stuff here!
 			ss.gameOver = true;
+
+			std::vector<ScoreBoardEntry> tempScoreBoard;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				ScoreBoardEntry tempEntry;
+				tempEntry.playerName = m_lobbyPlayers->at(i)->getName();
+				tempEntry.bankedScore = m_lobbyPlayers->at(i)->getScoreInBank();
+				tempEntry.inventoryScore = m_lobbyPlayers->at(i)->getScoreInInventory();
+				tempScoreBoard.push_back(tempEntry);
+			}
+			ss.scoreBoard = tempScoreBoard;
+
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				m_lobbyPlayers->at(i)->setReadyStatus(false);

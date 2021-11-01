@@ -17,6 +17,7 @@ private:
 	float m_checkBoxHeight;
 	bool m_eventHappened;
 	bool m_checked;
+	bool m_hovering;
 
 	// Checked object
 	Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> m_gradientBrush;

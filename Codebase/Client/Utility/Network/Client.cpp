@@ -64,8 +64,9 @@ void Client::handlePackages()
 {
 	while (m_receivedPackets.size() > 0)
 	{
+		m_receivedPacketsMutex.lock();
 		sf::Packet incomingPacket = m_receivedPackets.front();
-
+		m_receivedPacketsMutex.unlock();
 		SnapShot ss;
 		incomingPacket >> ss;
 
@@ -125,6 +126,7 @@ void Client::handlePackages()
 			{
 				//Start countdown
 				m_countDownStarted = true;
+				resetScoreBoard();
 			}
 		}
 
@@ -203,9 +205,19 @@ void Client::handlePackages()
 			m_inMatch = false;
 		}
 
-		m_matchStarted = ss.loaded;
+		if (!ss.scoreBoard.empty())
+		{
+			for (size_t i = 0; i < ss.scoreBoard.size(); i++)
+			{
+				m_scoreBoard[i] = ss.scoreBoard.at(i);
+			}
+			
+		}
 
+		m_matchStarted = ss.loaded;
+		m_receivedPacketsMutex.lock();
 		m_receivedPackets.pop_front();
+		m_receivedPacketsMutex.unlock();
 	}
 }
 
@@ -218,7 +230,9 @@ void Client::receivePackage()
 
 		if (status == sf::Socket::Done)
 		{
+			m_receivedPacketsMutex.lock();
 			m_receivedPackets.push_back(packet);
+			m_receivedPacketsMutex.unlock();
 		}
 
 		handleStatus(status);
@@ -236,7 +250,9 @@ void Client::receivePackageForMultithreaded()
 
 			if (status == sf::Socket::Done)
 			{
+				m_receivedPacketsMutex.lock();
 				m_receivedPackets.push_back(packet);
+				m_receivedPacketsMutex.unlock();
 			}
 			handleStatus(status);
 		}
@@ -403,6 +419,8 @@ void Client::startReceivingThread()
 	//Start regular receiver thread
 	m_runThread = true;
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+
+	std::cout << "TCP receiver thread ID :" << std::hex << m_receivePacketThread->get_id() << std::endl;
 
 	//Start UDP receiver thread
 	m_udpSocket.setBlocking(true);
@@ -677,6 +695,16 @@ void Client::resetClientInfo()
 	m_csm.iLobby = m_lobbyId;
 }
 
+void Client::resetScoreBoard()
+{
+	for (size_t i = 0; i < 8; i++)
+	{
+		m_scoreBoard[i].playerName = "";
+		m_scoreBoard[i].bankedScore = 0;
+		m_scoreBoard[i].inventoryScore = 0;
+	}
+}
+
 void Client::handleStatus(sf::Socket::Status _status)
 {
 	switch (_status)
@@ -774,6 +802,7 @@ void Client::run()
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
+				std::cout << "Destroying the TCP receiver thread because we arent connected" << std::endl;
 				m_receivePacketThread->join();
 				delete m_receivePacketThread;
 				m_receivePacketThread = nullptr;
@@ -991,6 +1020,11 @@ void Client::setGameOver(bool gameOver)
 std::vector<ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
+}
+
+ScoreBoardEntry* Client::getScoreBoard()
+{
+	return m_scoreBoard;
 }
 
 bool Client::getPostMatch() const
