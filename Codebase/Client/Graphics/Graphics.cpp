@@ -1137,6 +1137,67 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 
 }
 
+void Graphics::setVsyncEnabled(bool state)
+{
+	m_vsync = state;
+}
+
+bool Graphics::getVsyncEnabled() const
+{
+	return m_vsync;
+}
+
+void Graphics::setBloomEnabled(bool state)
+{
+	m_bloomEnabled = state;
+}
+
+bool Graphics::getBloomEnabled() const
+{
+	return m_bloomEnabled;
+}
+
+void Graphics::setSSAOquality(std::wstring setting)
+{
+	if (setting == L"OFF")
+	{
+		m_ssao.setEnabled(false);
+		m_ssao.setRadius(0.0f);
+		m_ssao.setRadius2(0.0f);
+	}
+	else if (setting == L"LOW")
+	{
+		m_ssao.setEnabled(true);
+		m_ssao.setRadius(0.3f);
+		m_ssao.setRadius2(0.0f);
+	}
+	else if (setting == L"HIGH")
+	{
+		m_ssao.setEnabled(true);
+		m_ssao.setRadius(0.3f);
+		m_ssao.setRadius2(3.0f);
+	}
+}
+
+std::wstring Graphics::getSSAOquality() const
+{
+	std::wstring setting = L"";
+	if (!m_ssao.isEnabled())
+	{
+		setting = L"OFF";
+	}
+	else if (m_ssao.getRadius2Setting() < 3.0)
+	{
+		setting = L"LOW";
+	}
+	else
+	{
+		setting = L"HIGH";
+	}
+
+	return setting;
+}
+
 void Graphics::createShaders()
 {
 	// MarchingCubes Material

@@ -24,6 +24,7 @@ private:
 	bool m_scalable;
 	bool m_renderRounded;
 	bool m_renderDropShadow;
+	bool m_hovering;
 
 	// Color for the objects
 	WidgetColor m_buttonColor;

@@ -37,6 +37,7 @@ public:
 	void addDropDownOption(std::wstring text, std::shared_ptr<TextFormat> format);
 
 	std::wstring getSelectedTextOption();
+	bool renderingDropdown();
 
 	void scale() override;
 	void update() override;

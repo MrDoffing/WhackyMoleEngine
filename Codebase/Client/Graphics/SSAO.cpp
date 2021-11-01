@@ -43,6 +43,28 @@ bool SSAO::isEnabled() const
 {
 	return m_enabled;
 }
+float SSAO::getRadiusSetting() const
+{
+	return m_bufferData.radius;
+}
+float SSAO::getRadius2Setting() const
+{
+	return m_bufferData.radius2;
+}
+void SSAO::setEnabled(bool state)
+{
+	m_enabled = state;
+}
+void SSAO::setRadius(float val)
+{
+	m_updatedBuffer = true;
+	m_bufferData.radius = val;
+}
+void SSAO::setRadius2(float val)
+{
+	m_updatedBuffer = true;
+	m_bufferData.radius2 = val;
+}
 void SSAO::init()
 {
 	createConstantBuffer();
@@ -102,7 +124,7 @@ void SSAO::bind(int slot)
 
 void SSAO::updateBuffers()
 {
-	bool changed = false;
+	m_updatedBuffer = false;
 
 #if DEV_MODE
 	if (ImGui::Begin("SSAO settings"))
@@ -110,27 +132,27 @@ void SSAO::updateBuffers()
 		ImGui::SetNextItemWidth(150);
 		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 2, "%.01f"))
 		{
-			changed = true;
+			m_updatedBuffer = true;
 		}
 		ImGui::SetNextItemWidth(150);
 		if (ImGui::SliderFloat("radius2: ", &m_bufferData.radius2, 0, 5, "%.1f"))
 		{
-			changed = true;
+			m_updatedBuffer = true;
 		}
 		ImGui::SetNextItemWidth(150);
 		if (ImGui::SliderFloat("intensityPow: ", &m_bufferData.intensityPow, 1, 4, "%.1f"))
 		{
-			changed = true;
+			m_updatedBuffer = true;
 		}
 		ImGui::SetNextItemWidth(150);
 		if (ImGui::SliderFloat("intensityMul: ", &m_bufferData.intensityMul, 1, 4, "%.1f"))
 		{
-			changed = true;
+			m_updatedBuffer = true;
 		}
 		ImGui::SetNextItemWidth(150);
 		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"))
 		{
-			changed = true;
+			m_updatedBuffer = true;
 		}
 
 		ImGui::Checkbox("Enable", &m_enabled);
@@ -138,7 +160,7 @@ void SSAO::updateBuffers()
 	ImGui::End();
 #endif
 
-	if (changed)
+	if (m_updatedBuffer)
 	{
 		m_cbuffer.set(m_bufferData);
 		m_cbuffer.updateBuffer();
