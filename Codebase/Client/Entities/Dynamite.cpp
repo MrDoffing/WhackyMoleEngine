@@ -4,6 +4,7 @@
 #include "Profiler.h"
 #include "Physics.h"
 #include "Scene.h"
+#include "MineralDrop.h"
 
 void Dynamite::setDynamiteId(int id)
 {
@@ -134,7 +135,8 @@ void Dynamite::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_blastRadius)
 			{
-				giveMineralToPlayer(3);
+				//giveMineralToPlayer(3);
+				Client::getInstance()->createDrop(minerals->at(m)->getPosition(), 3);
 				minerals->at(m)->takeDamage(40);
 			}
 		}
