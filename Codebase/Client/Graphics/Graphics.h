@@ -110,9 +110,9 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
 	float m_bloomExtractParameter = 0.2f;
-	float m_bloomBlurSize = 2.0f;
-	float m_bloomEffect = 0.2f;
-	float m_bloomSaturation = 6.2f;
+	float m_bloomBlurSize = 7.0f;
+	float m_bloomEffect = 2.0f;
+	float m_bloomSaturation = 6.0f;
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
@@ -200,8 +200,6 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	* 'width' and 'height' parameters sets screen size but may be overrided by method.
 	*/
 	void setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height);
-	/* Returns current screen mode */
-	ScreenMode getScreenMode() const;
 	/* Sets swapchains fullscreen state */
 	void setFullscreen(bool state);
 	/* Returns swapchains fullscreen state */
@@ -237,6 +235,9 @@ public: // --- PUBLIC FUNCTIONS ---
 	static ID2D1Factory* get2Dfactory();
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
+
+	/* Returns current screen mode */
+	ScreenMode getScreenMode() const;
 
 	/* Returns camera in specified slot. Keyword 'CAMERA_COUNT' specifies maximum number of cameras. */
 	Camera& getCamera(size_t idx);
@@ -289,8 +290,19 @@ public: // --- PUBLIC FUNCTIONS ---
 	template<typename TYPE>
 	void debugDraw_cullingTree(BaseNode<TYPE>* node, float3 rayPosition, float3 rayDirection, float4x4 worldMatrix = float4x4::Identity);
 
+
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
+	void drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive = false);
+
+	void setVsyncEnabled(bool state);
+	bool getVsyncEnabled() const;
+
+	void setBloomEnabled(bool state);
+	bool getBloomEnabled() const;
+
+	void setSSAOquality(std::wstring setting);
+	std::wstring getSSAOquality() const;
 
 	~Graphics();
 };

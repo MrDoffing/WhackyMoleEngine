@@ -23,6 +23,8 @@ private:
 
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	bool m_enabled = true;
+	bool m_updatedBuffer = false;
+
 private:
 	void createKernels(float4 outKernels[]); // Creates the kernels/sampling points 
 	
@@ -37,6 +39,12 @@ public:
 	ID3D11ShaderResourceView* getTexture();
 
 	bool isEnabled() const;
+	float getRadiusSetting() const;
+	float getRadius2Setting() const;
+
+	void setEnabled(bool state);
+	void setRadius(float val);
+	void setRadius2(float val);
 };
 
 //todo: imgui inställningar för nrKernels och radius
