@@ -66,11 +66,11 @@ v2p main(input ip)
         else
             output.color = lerp(cb_colorWall, cb_colorFloor, easeInCubic(inter * 2 - 1)).xyz;
             
-        //output.color = cb_colorWall;  // without interpolating
+        //output.color = cb_colorWall,xyz;  // without interpolating
     }
     else
     {
-        output.color = cb_colorCeil;
+        output.color = cb_colorCeil.xyz;
     }
     
     output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
