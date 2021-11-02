@@ -22,6 +22,8 @@ public:
 		Lobby
 	};
 
+	
+
 private:
 	static Client m_this;
 
@@ -121,7 +123,7 @@ private:
 	~Client();
 
 	//std::vector<float3> m_positions;
-	std::vector<std::string> m_playersInfoString;
+	std::vector<ScoreBoardData> m_playersInfoString;
 
 	//Client tickrate variables
 	Timer m_timer;
@@ -230,7 +232,7 @@ public:
 	int getId() const;
 	std::string getName() const;
 	std::shared_ptr<std::deque<DropEvent>> getDropEvents() const;
-	std::vector<std::string> getPlayerInfoString();
+	std::vector<ScoreBoardData> getPlayerInfoString();
 	
 	float getMyHealth() const;
 	void addHealth(float health);

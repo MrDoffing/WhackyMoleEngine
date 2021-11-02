@@ -116,11 +116,11 @@ void Lobby::handlePackages()
 			{
 				receivePing(csm.clientId);
 			}
-			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
+			/*else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
 			{
 				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
 				getPlayer(csm.clientId)->setName(tempStr.substr(9, tempStr.size()));
-			}
+			}*/
 			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
 			{
 				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
@@ -187,7 +187,7 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(100);
+				m_game->setWinCondition(6);
 				m_game->setTimeLimit(600);
 				m_game->startGame();
 				m_inGame = true;
@@ -257,6 +257,8 @@ void Lobby::sendSnapShot()
 				tempEntry.playerName = m_lobbyPlayers->at(i)->getName();
 				tempEntry.bankedScore = m_lobbyPlayers->at(i)->getScoreInBank();
 				tempEntry.inventoryScore = m_lobbyPlayers->at(i)->getScoreInInventory();
+				tempEntry.id = m_lobbyPlayers->at(i)->getId();
+				tempEntry.color = m_lobbyPlayers->at(i)->getColor();
 				tempScoreBoard.push_back(tempEntry);
 			}
 			ss.scoreBoard = tempScoreBoard;
@@ -408,6 +410,8 @@ bool Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 
 	player->setPingSendTime(std::chrono::steady_clock::now());
+	player->setName(m_nameList[id % 8]);
+	player->setColor(m_colorList[id % 8]);
 	m_lobbyPlayers->push_back(player);
 
 	return false;
