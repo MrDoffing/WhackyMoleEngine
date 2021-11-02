@@ -38,6 +38,11 @@ void PlayState::onEvent(const Event* e)
 		const FPSEvent* v = static_cast<const FPSEvent*>(e);
 		m_fps = (float)v->fps;
 	}
+	else if (NetworkProtocolEvent::getEventID() == id)
+	{
+		const NetworkProtocolEvent* v = static_cast<const NetworkProtocolEvent*>(e);
+		m_protocol = v->protocol;
+	}
 	else if (GrapplingCooldownEvent::getEventID() == id)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
@@ -66,6 +71,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<PlayerDeadEvent>();
 	EventListener::attach<GameTimeEvent>();
 	EventListener::attach<FPSEvent>();
+	EventListener::attach<NetworkProtocolEvent>();
 	EventListener::attach<DropAmountEvent>();
 
 	// UI
@@ -75,11 +81,13 @@ PlayState::PlayState() : StateItem("PlayState")
 	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	textMineralFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textTimeLimit->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textFPS->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	textNetworkProtocol->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), 100.0f, 100.0f);
 
@@ -95,8 +103,10 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 
-	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"Waiting for other players ...");
+	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Waiting for other players ...");
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+
+	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 50.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
 }
 
 void PlayState::init()
@@ -231,7 +241,7 @@ void PlayState::drawUI()
 		if (m_playerDead)
 		{
 			int timer = (int)std::ceil(m_respawnCooldown);
-			std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring(std::ceil(timer));
+			std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
 			m_dead->changeText(message);
 			m_dead->render();
 		}
@@ -243,6 +253,17 @@ void PlayState::drawUI()
 
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
+
+		std::wstring wstr = L"null";
+		if (Client::getInstance()->isConnected())
+		{
+			if (Client::getInstance()->isUsingUDP())
+				wstr = L"UDP";
+			else
+				wstr = L"TCP";
+		}
+		m_protocolText->changeText(wstr);
+		m_protocolText->render();
 	}
 	else
 	{

@@ -147,6 +147,11 @@ void MarchingCube::fillPipelineInstances()
 	//m_pipelineInstance_scanning->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
 }
 
+void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
+{
+	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Vertex);
+}
+
 void MarchingCube::_draw(const float4x4& matrix)
 {
 	DrawableObject::updateMatrixBuffer(matrix);

@@ -103,6 +103,8 @@ public:
 	std::vector<ScoreBoardEntry> scoreBoard;
 	bool loaded = false;
 	std::vector<ReadySet> readyData;
+
+	std::vector<PlayerData> playerData; //Temp TCP - delete for UDP
 };
 
 struct ChatMessage
@@ -300,11 +302,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
-{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.explosionData << ss.mineralData << ss.dropEvents << ss.gameOver << ss.scoreBoard << ss.loaded << ss.readyData; return packet; }
+{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.explosionData << ss.mineralData << ss.dropEvents << ss.gameOver << ss.scoreBoard << ss.loaded << ss.readyData << ss.playerData; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 {
 	int temp;
-	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.explosionData >> temp >> ss.mineralData >> temp >> ss.dropEvents >> ss.gameOver >> temp >> ss.scoreBoard >> ss.loaded >> temp >> ss.readyData; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.explosionData >> temp >> ss.mineralData >> temp >> ss.dropEvents >> ss.gameOver >> temp >> ss.scoreBoard >> ss.loaded >> temp >> ss.readyData >> temp >> ss.playerData; return packet;
 }
 
 // ------------ Functions -----------------------

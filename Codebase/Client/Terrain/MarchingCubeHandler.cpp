@@ -94,6 +94,18 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 	initDataTexture(sizeX, sizeY, sizeZ);
 	initCubes();
 	initOctree();
+	initTerrainColorData();
+}
+
+void MarchingCubeHandler::initTerrainColorData()
+{
+	m_terrainColorData.colorFloor = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
+	m_terrainColorData.colorWall = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
+	m_terrainColorData.colorCeil = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
+	m_terrainColorData.colorLimits = float2(0.663f, 0.461f);
+	m_cbuffer_terrainColor.set(m_terrainColorData);
+	m_cbuffer_terrainColor.updateBuffer();
+
 }
 
 #include "Controls.h"
@@ -113,6 +125,41 @@ void MarchingCubeHandler::update(double dt)
 		ImGui::PopItemWidth();
 	}
 	ImGui::End();*/
+
+	// TerrainColor properties
+	if (ImGui::Begin("Terrrain color properties"))
+	{
+		static bool changed = true;
+
+		if (ImGui::SliderFloat("dot value floor", &m_terrainColorData.colorLimits.x, -1, 1))
+			changed = true;
+		if (ImGui::SliderFloat("dot value ceiling", &m_terrainColorData.colorLimits.y, -1, 1))
+			changed = true;
+		if (ImGui::ColorEdit3("Color Floor", (float*)&m_terrainColorData.colorFloor))
+			changed = true;
+		if (ImGui::ColorEdit3("Color Walls", (float*)&m_terrainColorData.colorWall))
+			changed = true;
+		if (ImGui::ColorEdit3("Color Ceiling", (float*)&m_terrainColorData.colorCeil))
+			changed = true;
+		if (changed)
+		{
+			changed = false;
+			m_cbuffer_terrainColor.set(m_terrainColorData);
+			m_cbuffer_terrainColor.updateBuffer();
+
+			for (size_t x = 0; x < s_nrCubes; x++)
+			{
+				for (size_t y = 0; y < s_nrCubes; y++)
+				{
+					for (size_t z = 0; z < s_nrCubes; z++)
+					{
+						m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
+					}
+				}
+			}
+		}
+	}
+	ImGui::End();
 
 	bool scannerActive = (m_scannerAnimationTimer < 1.f);
 	if (scannerActive)

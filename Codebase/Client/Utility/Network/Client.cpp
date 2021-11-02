@@ -131,6 +131,12 @@ void Client::handlePackages()
 			}
 		}
 
+		//TCP streaming
+		if (ss.playerData.size() > 0 && !m_useUdp)
+		{
+			handlePlayerData(ss.playerData);
+		}
+
 		//Updating lobbylist or client ID
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
@@ -292,110 +298,9 @@ void Client::receiveUdpMessage()
 
 				if (playerData.size() > 0)
 				{
-					//Create info string for lobby list
-					m_playersInfoString.clear();
-					for (int i = 0; i < playerData.size(); i++)
-					{
-						if (playerData.at(i).playerId == m_clientId)
-						{
-							m_pingTime = playerData.at(i).pingTime;
-						}
-
-						std::string tempString = playerData.at(i).playerName;
-						if (tempString == "Player")
-						{
-							tempString.append(" ");
-							tempString.append(std::to_string(playerData.at(i).playerId));
-						}
-						if (playerData.at(i).health > 0)
-						{
-							tempString.append(" - HP: ");
-							tempString.append(std::to_string(playerData.at(i).health).substr(0, 5));
-						}
-						else
-							tempString.append(" - DEAD! ");
-
-						tempString.append(" Inv: ");
-						tempString.append(std::to_string(playerData.at(i).scoreInventory));
-						tempString.append(" Bank: ");
-						tempString.append(std::to_string(playerData.at(i).scoreBank));
-						tempString.append(" Ping: ");
-						tempString.append(std::to_string(playerData.at(i).pingTime).substr(0, 4));
-						tempString.append(" ms");
-						m_playersInfoString.push_back(tempString);
-					}
-
-
-					//Update or create enemy players
-					for (int i = 0; i < playerData.size(); i++)
-					{
-						if (playerData.at(i).playerId != m_clientId)
-						{
-							for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
-							{
-								m_enemyBombMutex->lock();
-								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex));
-								m_enemyBombMutex->unlock();
-							}
-
-							bool exists = false;
-							for (int j = 0; j < m_enemies.size(); j++)
-							{
-								if (playerData.at(i).playerId == m_enemies.at(j).id)
-								{
-									exists = true;
-
-									m_enemies.at(j).pos = playerData.at(i).positions;
-									m_enemies.at(j).health = playerData.at(i).health;
-									m_enemies.at(j).scoreInventory = playerData.at(i).scoreInventory;
-									m_enemies.at(j).scoreBank = playerData.at(i).scoreBank;
-									m_enemies.at(j).dir = playerData.at(i).directions;
-									m_enemies.at(j).rot = playerData.at(i).rotation;
-									m_enemies.at(j).color = playerData.at(i).color;
-									m_enemies.at(j).digging = playerData.at(i).dig;
-									m_enemies.at(j).gd = playerData.at(i).gd;
-
-									break;
-								}
-							}
-
-							if (!exists)
-							{
-								Enemy e;
-								e.id = playerData.at(i).playerId;
-								e.pos = playerData.at(i).positions;
-								e.health = playerData.at(i).health;
-								e.scoreInventory = playerData.at(i).scoreInventory;
-								e.scoreBank = playerData.at(i).scoreBank;
-								e.rot = playerData.at(i).rotation;
-								e.dir = playerData.at(i).directions;
-								e.color = playerData.at(i).color;
-								e.digging = playerData.at(i).dig;
-								e.gd = playerData.at(i).gd;
-								m_enemies.push_back(e);
-							}
-						}
-						else
-						{
-							m_playerHealth = playerData.at(i).health;
-							m_playerScoreInventory = playerData.at(i).scoreInventory;
-							m_playerScoreBank = playerData.at(i).scoreBank;
-						}
-					}
-
-					//Remove players not in lobby
-					for (int i = 0; i < m_enemies.size(); i++)
-					{
-						bool exists = false;
-						for (int j = 0; j < playerData.size(); j++)
-						{
-							if (m_enemies.at(i).id == playerData.at(j).playerId)
-								exists = true;
-						}
-
-						if (!exists)
-							m_enemies.erase(m_enemies.begin() + i);
-					}
+					m_useUdp = true;
+					m_udpTimer.reset();
+					handlePlayerData(playerData);
 				}
 
 				break;
@@ -418,6 +323,117 @@ void Client::receiveUdpMessage()
 		}
 	}
 	std::cout << "receiveUdpMessage() thread ended." << std::endl;
+}
+
+void Client::handlePlayerData(std::vector<PlayerData> playerData)
+{
+	//Create info string for lobby list
+	m_playersInfoString.clear();
+	for (int i = 0; i < playerData.size(); i++)
+	{
+		if (playerData.at(i).playerId == m_clientId)
+		{
+			m_pingTime = playerData.at(i).pingTime;
+		}
+
+		std::string tempString = playerData.at(i).playerName;
+		if (tempString == "Player")
+		{
+			tempString.append(" ");
+			tempString.append(std::to_string(playerData.at(i).playerId));
+		}
+		tempString.append("  (");
+		tempString.append(std::to_string((int)std::ceil(playerData.at(i).pingTime)));
+		tempString.append(" ms)");
+		/*
+		if (playerData.at(i).health > 0)
+		{
+			tempString.append(", HP: ");
+			tempString.append(std::to_string(playerData.at(i).health));
+		}
+		else
+			tempString.append(", DEAD! ");
+		*/
+
+		tempString.append("  Inventory: ");
+		tempString.append(std::to_string(playerData.at(i).scoreInventory));
+		tempString.append("   Bank: ");
+		tempString.append(std::to_string(playerData.at(i).scoreBank));
+		m_playersInfoString.push_back(tempString);
+		
+	}
+
+
+	//Update or create enemy players
+	for (int i = 0; i < playerData.size(); i++)
+	{
+		if (playerData.at(i).playerId != m_clientId)
+		{
+			for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
+			{
+				m_enemyBombMutex->lock();
+				m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex));
+				m_enemyBombMutex->unlock();
+			}
+
+			bool exists = false;
+			for (int j = 0; j < m_enemies.size(); j++)
+			{
+				if (playerData.at(i).playerId == m_enemies.at(j).id)
+				{
+					exists = true;
+
+					m_enemies.at(j).pos = playerData.at(i).positions;
+					m_enemies.at(j).health = playerData.at(i).health;
+					m_enemies.at(j).scoreInventory = playerData.at(i).scoreInventory;
+					m_enemies.at(j).scoreBank = playerData.at(i).scoreBank;
+					m_enemies.at(j).dir = playerData.at(i).directions;
+					m_enemies.at(j).rot = playerData.at(i).rotation;
+					m_enemies.at(j).color = playerData.at(i).color;
+					m_enemies.at(j).digging = playerData.at(i).dig;
+					m_enemies.at(j).gd = playerData.at(i).gd;
+
+					break;
+				}
+			}
+
+			if (!exists)
+			{
+				Enemy e;
+				e.id = playerData.at(i).playerId;
+				e.pos = playerData.at(i).positions;
+				e.health = playerData.at(i).health;
+				e.scoreInventory = playerData.at(i).scoreInventory;
+				e.scoreBank = playerData.at(i).scoreBank;
+				e.rot = playerData.at(i).rotation;
+				e.dir = playerData.at(i).directions;
+				e.color = playerData.at(i).color;
+				e.digging = playerData.at(i).dig;
+				e.gd = playerData.at(i).gd;
+				m_enemies.push_back(e);
+			}
+		}
+		else
+		{
+			m_playerHealth = playerData.at(i).health;
+			m_playerScoreInventory = playerData.at(i).scoreInventory;
+			m_playerScoreBank = playerData.at(i).scoreBank;
+		}
+	}
+
+	//Remove players not in lobby
+	for (int i = 0; i < m_enemies.size(); i++)
+	{
+		bool exists = false;
+		for (int j = 0; j < playerData.size(); j++)
+		{
+			if (m_enemies.at(i).id == playerData.at(j).playerId)
+				exists = true;
+		}
+
+		if (!exists)
+			m_enemies.erase(m_enemies.begin() + i);
+	}
 }
 
 void Client::startReceivingThread()
@@ -840,6 +856,10 @@ void Client::run()
 		}
 		if (m_connected) //Dont else this as the two if statements can happen simultaneously
 		{
+			m_udpTimer.update();
+			if (m_udpTimer.getTimePassed() > 1)
+				m_useUdp = false;
+
 			tick();
 			m_timer.update();
 
@@ -1055,6 +1075,11 @@ void Client::setPostMatch(bool value)
 	m_postMatch = value;
 }
 
+bool Client::isUsingUDP()
+{
+	return m_useUdp;
+}
+
 void Client::setDig(bool state)
 {
 	m_csm.dig = state;
@@ -1098,7 +1123,7 @@ void Client::resetReadySet()
 	{
 		m_readySet.at(i).readyState = false;
 	}
-	m_matchStartTimer = 3.0;
+	m_matchStartTimer = 4.0;
 	m_countDownStarted = false;
 	m_inMatch = false;
 }
@@ -1112,12 +1137,15 @@ void Client::updateCountDown(double dt)
 		{
 			//Start the match
 			m_inMatch = true;
+
+			m_useUdp = true;
+			m_udpTimer.reset();
 		}
 	}
 	else
 	{
 		//Reset timer
-		m_matchStartTimer = 3.0;
+		m_matchStartTimer = 4.0;
 	}
 }
 
