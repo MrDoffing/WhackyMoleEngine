@@ -277,9 +277,9 @@ void Lobby::sendSnapShot()
 			attemptStartGame();
 		}
 
+		//Temp TCP - delete for UDP
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			//Temp TCP - delete for UDP
 			PlayerData pd;
 			pd.playerId = m_lobbyPlayers->at(i)->getId();
 			pd.positions = m_lobbyPlayers->at(i)->getPos();
