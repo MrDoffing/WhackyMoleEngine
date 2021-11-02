@@ -19,6 +19,9 @@ private:
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
 
+	std::unique_ptr<Image> m_waitingImage;
+	std::unique_ptr<Text> m_waitingText;
+
 	bool m_wasPickedUp = false;
 	float m_pickUpCooldown;
 	std::unique_ptr<Text> m_dropPickup;
