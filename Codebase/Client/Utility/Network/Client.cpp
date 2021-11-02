@@ -342,9 +342,9 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			tempString.append(" ");
 			tempString.append(std::to_string(playerData.at(i).playerId));
 		}
-		tempString.append("	   (");
+		tempString.append("  (");
 		tempString.append(std::to_string((int)std::ceil(playerData.at(i).pingTime)));
-		tempString.append(" ms)\n");
+		tempString.append(" ms)");
 		/*
 		if (playerData.at(i).health > 0)
 		{
@@ -355,11 +355,12 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			tempString.append(", DEAD! ");
 		*/
 
-		tempString.append("- Inventory: ");
+		tempString.append("  Inventory: ");
 		tempString.append(std::to_string(playerData.at(i).scoreInventory));
 		tempString.append("   Bank: ");
 		tempString.append(std::to_string(playerData.at(i).scoreBank));
 		m_playersInfoString.push_back(tempString);
+		
 	}
 
 

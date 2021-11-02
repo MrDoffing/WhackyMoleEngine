@@ -241,7 +241,7 @@ void PlayState::drawUI()
 		if (m_playerDead)
 		{
 			int timer = (int)std::ceil(m_respawnCooldown);
-			std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring(std::ceil(timer));
+			std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
 			m_dead->changeText(message);
 			m_dead->render();
 		}
