@@ -161,7 +161,7 @@ void PlayState::update(double dt)
 			pop_one(false);
 		}
 	}
-	
+
 	std::vector<std::string> lobbyList = Client::getInstance()->getPlayerInfoString();
 	if (m_scoreBoard.size() > lobbyList.size())
 		m_scoreBoard.clear();
@@ -177,7 +177,7 @@ void PlayState::update(double dt)
 			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 			GRID_Y row = static_cast<GRID_Y>(4 + i);
-			
+
 			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).begin(), lobbyList.at(i).end()));
 			m_scoreBoard.push_back(newEntry);
 		}
@@ -212,17 +212,17 @@ void PlayState::drawUI()
 			m_minerals->render();
 			m_mineralsAmount->render();
 
-		m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
-		m_timeLimitText->render();
+			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
+			m_timeLimitText->render();
 
-		if (Controls::controlDown(Controls::SCOREBOARD))
-		{
-			for (int i = 0; i < m_scoreBoard.size(); i++)
+			if (Controls::controlDown(Controls::SCOREBOARD))
 			{
-				m_scoreBoard.at(i)->render();
+				for (int i = 0; i < m_scoreBoard.size(); i++)
+				{
+					m_scoreBoard.at(i)->render();
+				}
 			}
 		}
-	}
 
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 		{
@@ -241,7 +241,7 @@ void PlayState::drawUI()
 		if (m_playerDead)
 		{
 			int timer = (int)std::ceil(m_respawnCooldown);
-			std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring(std::ceil(timer));
+			std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
 			m_dead->changeText(message);
 			m_dead->render();
 		}

@@ -70,5 +70,6 @@ public:
 	float getTimePassed() const;
 	float getTimeRemaining() const;
 	void setTimeLimit(float t);
+	void setTimeRemaining(double t);
 
 };
