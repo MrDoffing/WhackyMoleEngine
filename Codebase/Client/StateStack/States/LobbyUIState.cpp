@@ -29,7 +29,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	// Place out the player checkboxes
 	for (size_t i = 0; i < 8; i = i + 2)
 	{
-		float startingRow = 4;
+		float startingRow = 2;
 		GRID_Y row = static_cast<GRID_Y>(startingRow + i);
 		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X4, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 150.0f);
 		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 150.0f);

@@ -159,7 +159,7 @@ void PlayState::update(double dt)
 		}
 		else
 		{
-			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 			GRID_Y row = static_cast<GRID_Y>(4 + i);
 			
@@ -167,8 +167,6 @@ void PlayState::update(double dt)
 			m_scoreBoard.push_back(newEntry);
 		}
 	}
-}
-
 	if (m_pickUpCooldown <= 0)
 	{
 		m_wasPickedUp = false;
