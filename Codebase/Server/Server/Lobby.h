@@ -12,6 +12,28 @@ class Lobby
 
 
 private:
+	std::string m_nameList[8] = {
+		"Peter",
+		"Jocke",
+		"Macke",
+		"Erik",
+		"David"
+		"Martin",
+		"Stefan",
+		"Betty",
+	};
+
+	std::string m_colorList[8] = {
+		"990000",
+		"009900",
+		"000099",
+		"999900",
+		"009999",
+		"990099",
+		"994400",
+		"440099"
+	};
+
 	//Are we in-game or waiting in lobby?
 	bool m_inLobby = true;
 	bool m_inGame = false;
