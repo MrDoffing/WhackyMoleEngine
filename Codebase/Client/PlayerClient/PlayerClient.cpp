@@ -158,7 +158,7 @@ void PlayerClient::update(double dt)
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
-			if (hookGrabbed && jump)
+			if (hookGrabbed && Controls::controlPressed(Controls::JUMP))
 			{
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
