@@ -143,7 +143,7 @@ void LobbyUIState::play()
 	Client::getInstance()->setNetworkActive(true);
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->getPostMatch())
+	if (Client::getInstance()->getPostMatch() && !Client::getInstance()->isScoreBoardEmpty())
 	{
 		push<ScoreUIState>();
 	}
