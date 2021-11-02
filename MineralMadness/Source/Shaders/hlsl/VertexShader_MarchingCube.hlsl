@@ -46,11 +46,22 @@ v2p main(input ip)
     // set color while normal is in worldSpace
     float angle = dot(float3(0, 1, 0), output.vNormal);
     if (angle > cb_colorLimits.x)
-        output.color = cb_colorFloor.xyz;
+    {
+        float inter = (angle - cb_colorLimits.x) / (1 - cb_colorLimits.x);
+        output.color = lerp(cb_colorWall, cb_colorFloor, inter);
+        cb_colorFloor.xyz;
+        
+    }
     else if (angle > cb_colorLimits.y)
-        output.color = cb_colorWall.xyz;
+    {
+        output.color = cb_colorWall.xyz;        
+    }
     else
+    {
+        float inter = (angle - -1) / (cb_colorLimits.x - 1);
+        output.color = lerp(cb_colorFloor, cb_colorWall, inter);
         output.color = cb_colorCeil.xyz;
+    }
     
     output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal);
