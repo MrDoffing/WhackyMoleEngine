@@ -126,7 +126,7 @@ void EnemyPlayer::update(double dt)
 
 	if (m_hit)
 	{
-		m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now
+		m_color = float3(1.0f, 0.f, 0.f); 
 		m_timer -= (3.0f * (float)dt);
 
 		if (m_timer < 0)
