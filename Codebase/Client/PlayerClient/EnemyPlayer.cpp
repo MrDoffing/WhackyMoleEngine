@@ -11,7 +11,7 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
-	m_modelName = "Player.fbx";
+	m_modelName = "PlayerNeutral.fbx";
 	m_serverId = id;
 	this->setPosition(pos);
 	this->setRotation(rot);
@@ -33,7 +33,7 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
-	m_modelName = "Player.fbx";
+	m_modelName = "PlayerNeutral.fbx";
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
 
