@@ -1167,3 +1167,8 @@ std::shared_ptr<std::deque<DropEvent>> Client::getDropEvents() const
 {
 	return m_dropEvents;
 }
+
+std::vector<std::string> Client::getPlayerInfoString()
+{
+	return m_playersInfoString;
+}
