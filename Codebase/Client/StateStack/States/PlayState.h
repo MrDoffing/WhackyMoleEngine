@@ -23,6 +23,8 @@ private:
 	float m_pickUpCooldown;
 	std::unique_ptr<Text> m_dropPickup;
 
+	std::vector<std::shared_ptr<Text>> m_scoreBoard;
+
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
 	bool m_playerDead = false;
