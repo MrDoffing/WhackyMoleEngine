@@ -26,6 +26,8 @@ private:
 	float m_pickUpCooldown;
 	std::unique_ptr<Text> m_dropPickup;
 
+	std::vector<std::shared_ptr<Text>> m_scoreBoard;
+
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
 	bool m_playerDead = false;
@@ -37,6 +39,9 @@ private:
 
 	float m_fps;
 	std::unique_ptr<Text> m_fpsText;
+
+	std::string m_protocol;
+	std::unique_ptr<Text> m_protocolText;
 
 	void onEvent(const Event* e) override;
 public:

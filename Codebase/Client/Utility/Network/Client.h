@@ -22,6 +22,8 @@ public:
 		Lobby
 	};
 
+	
+
 private:
 	static Client m_this;
 
@@ -121,12 +123,16 @@ private:
 	~Client();
 
 	//std::vector<float3> m_positions;
-	std::vector<std::string> m_playersInfoString;
+	std::vector<ScoreBoardData> m_playersInfoString;
 
 	//Client tickrate variables
 	Timer m_timer;
 	double m_nextTick = 0.0;
 	double m_ticktime;
+
+	//Timer for UDP
+	Timer m_udpTimer;
+	bool m_useUdp = true;
 
 	//Time Limit for current active game session
 	float m_gameTimeLimit = -1.0f;
@@ -176,6 +182,8 @@ public:
 	//Imgui stuff
 	void imguiProperties();
 
+	void handlePlayerData(std::vector<PlayerData> pd);
+
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
 	bool getNetworkActive() const;
@@ -224,6 +232,7 @@ public:
 	int getId() const;
 	std::string getName() const;
 	std::shared_ptr<std::deque<DropEvent>> getDropEvents() const;
+	std::vector<ScoreBoardData> getPlayerInfoString();
 	
 	float getMyHealth() const;
 	void addHealth(float health);
@@ -241,9 +250,12 @@ public:
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
 	ScoreBoardEntry* getScoreBoard();
+	bool isScoreBoardEmpty() const;
 
 	bool getPostMatch() const;
 	void setPostMatch(bool);
+
+	bool isUsingUDP();
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);

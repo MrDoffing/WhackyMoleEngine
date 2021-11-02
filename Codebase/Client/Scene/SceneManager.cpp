@@ -457,6 +457,7 @@ void SceneManager::update(double dt)
 		fpsEvent.dispatch();
 		m_frameCounter = 0;
 	}
+	
 
 	//Don't run marching cubes while trying to connect to the server.
 	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
@@ -472,7 +473,7 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 #if DEV_MODE
-	m_scene.imgui_properties();
+	//m_scene.imgui_properties();
 #endif
 }
 

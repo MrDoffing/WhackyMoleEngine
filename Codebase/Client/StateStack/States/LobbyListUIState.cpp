@@ -5,10 +5,12 @@
 
 LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 {
-	// Create the most common formats we will use
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
 	m_buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	//Create drawables
+	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Lobby list");
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonTextFormat, L"BACK", 10.0f);
 }
 
@@ -22,6 +24,7 @@ void LobbyListUIState::update(double dt)
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
 
+	// For the amount of lobbies
 	for (size_t i = 0; i < lobbyInfo->size(); i++)
 	{
 		//Do we have this lobby?
@@ -33,9 +36,7 @@ void LobbyListUIState::update(double dt)
 				//Update its contents
 				found = true;
 				m_lobbies.at(iUi)->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
-				m_lobbies.at(iUi)->m_lobbyName.changePosition(1280.f / 10.f, 150.0f, 50.0f + (i * 50.f), 200.f);
 				m_lobbies.at(iUi)->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
-				m_lobbies.at(iUi)->m_nrOfPlayers.changePosition((1280.f / 10.f) + 150.f, 150.0f, 50.0f + (i * 50.f), 200.f);
 				break;
 			}
 		}
@@ -46,19 +47,19 @@ void LobbyListUIState::update(double dt)
 			std::shared_ptr<LobbyInfo> newLobby = std::make_shared<LobbyInfo>();
 			newLobby->m_lobbyID = lobbyInfo->at(i).lobbyID;
 
-			//newLobby.m_joinButton.changeTextPosition((1280.f / 10.f) + 300.f, 150.0f, 50.0f + (i * 50.f), 200.f);
-			newLobby->m_joinButton.changeButtonPosition((1280.f / 10.f) + 300.f, (1280.f / 10.f) + 450.f, 50.0f + (i * 50.f), 100.f + (i * 50.f), 1.0f);
+			float startingRow = 4;
+			GRID_Y row = static_cast<GRID_Y>(startingRow + i*2);
+			newLobby->m_lobbyName.changeGridPosition(GridPosition(GRID_X::X6, row, 200.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_nrOfPlayers.changeGridPosition(GridPosition(GRID_X::X10, row, 100.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_joinButton.changeButtonGridPosition(GridPosition(GRID_X::X15, row, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
+
+			newLobby->m_lobbyName.changeFormat(m_generalTextFormat);
+			newLobby->m_nrOfPlayers.changeFormat(m_generalTextFormat);
 			newLobby->m_joinButton.changeTextFormat(m_buttonTextFormat);
-			newLobby->m_joinButton.changeText(L"JOIN");
-			//newLobby.m_joinButton.changeButtonColor(Color(0xFF0000, 1.0f), Color(0x00FF00, 1.0f), Color(0x0000FF, 1.0f));
 
-			newLobby->m_nrOfPlayers.changePosition((1280.f / 10.f) + 300.f, 150.0f, 50.0f + (i * 50.f), 200.f);
-			newLobby->m_nrOfPlayers.changeFormat(m_buttonTextFormat);
-			newLobby->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
-
-			newLobby->m_lobbyName.changePosition((1280.f / 10.f) + 300.f, 150.0f, 50.0f + (i * 50.f), 200.f);
-			newLobby->m_lobbyName.changeFormat(m_buttonTextFormat);
 			newLobby->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
+			newLobby->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
+			newLobby->m_joinButton.changeText(L"JOIN");
 
 			m_lobbies.push_back(newLobby);
 		}
@@ -66,11 +67,10 @@ void LobbyListUIState::update(double dt)
 
 	if (m_backButton->checkMouseClick())
 	{
-		// Button was clicked!
-		// Do an event here (in this case pop)
 		Client::getInstance()->resetClientInfo();
 		pop_one(false);
 	}
+
 	for (size_t i = 0; i < m_lobbies.size(); i++)
 	{
 		if (m_lobbies.at(i)->m_joinButton.checkMouseClick())
@@ -94,6 +94,7 @@ void LobbyListUIState::drawUI()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
 	m_background->render();
+	m_title->render();
 	m_backButton->render();
 
 	for (size_t i = 0; i < m_lobbies.size(); i++)
@@ -109,6 +110,7 @@ void LobbyListUIState::drawUI()
 void LobbyListUIState::play()
 {
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+	
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
 }

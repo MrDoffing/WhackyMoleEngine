@@ -35,6 +35,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 150.0f);
 	}
 	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
+
+	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Loading ...");
+	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 }
 
 void LobbyUIState::init()
@@ -91,6 +94,7 @@ void LobbyUIState::update(double dt)
 	Client::getInstance()->updateCountDown(dt);
 	if (Client::getInstance()->getCountDownStarted())
 	{
+		m_loadingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 		m_countDown->changeText(std::to_wstring(int(Client::getInstance()->getCountDownTimer())));
 	}
 
@@ -104,20 +108,29 @@ void LobbyUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	m_background->render();
-
-	m_backButton->render();
-	m_lobbyName->render();
-	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
+	if (Client::getInstance()->getCountDownStarted() && Client::getInstance()->getCountDownTimer() < 1.0)
 	{
-		//m_playerNames[i].m_playerName->render();
-		m_playerNames[i].m_playerReady->render();
+		m_loadingImage->render();
+		m_loadingText->render();
 	}
-	m_readyButton->render();
-
-	if (Client::getInstance()->getCountDownStarted())
+	else
 	{
-		m_countDown->render();
+		m_background->render();
+
+		m_backButton->render();
+		m_lobbyName->render();
+		for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
+		{
+			//m_playerNames[i].m_playerName->render();
+			m_playerNames[i].m_playerReady->render();
+		}
+		m_readyButton->render();
+
+		if (Client::getInstance()->getCountDownStarted())
+		{
+			m_countDown->render();
+		}
+
 	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
@@ -125,12 +138,16 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
+	if (Client::getInstance()->getLobbyId() == UINT8_MAX)
+	{
+		pop_one(false);
+	}
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->getPostMatch())
+	if (Client::getInstance()->getPostMatch() && !Client::getInstance()->isScoreBoardEmpty())
 	{
 		push<ScoreUIState>();
 	}

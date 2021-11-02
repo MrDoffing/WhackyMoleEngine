@@ -7,6 +7,13 @@
 #define	MAX_PLAYERS_LOBBY 8
 
 // ----------  Structs ----------------------
+
+struct ScoreBoardData
+{
+	std::string data;
+	float3 color;
+};
+
 struct GrappleData
 {
 	bool startGrapple = false;
@@ -88,6 +95,8 @@ struct ScoreBoardEntry
 	std::string playerName = "";
 	int bankedScore = -1;
 	int inventoryScore = -1; //Tie breaker
+	int id;
+	float3 color;
 };
 
 struct SnapShot
@@ -103,6 +112,8 @@ public:
 	std::vector<ScoreBoardEntry> scoreBoard;
 	bool loaded = false;
 	std::vector<ReadySet> readyData;
+
+	std::vector<PlayerData> playerData; //Temp TCP - delete for UDP
 };
 
 struct ChatMessage
@@ -260,11 +271,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, MineralDamageEvent& mde)
 //Operator for ScoreBoardEntry
 inline sf::Packet& operator <<(sf::Packet& packet, const ScoreBoardEntry& sbe)
 {
-	packet << sbe.playerName << sbe.bankedScore << sbe.inventoryScore; return packet;
+	packet << sbe.playerName << sbe.bankedScore << sbe.inventoryScore << sbe.id << sbe.color; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ScoreBoardEntry& sbe)
 {
-	packet >> sbe.playerName >> sbe.bankedScore >> sbe.inventoryScore; return packet;
+	packet >> sbe.playerName >> sbe.bankedScore >> sbe.inventoryScore >> sbe.id >> sbe.color; return packet;
 }
 
 //Operator for grappleData
@@ -300,11 +311,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 
 //Operator for SnapShot
 inline sf::Packet& operator <<(sf::Packet& packet, const SnapShot& ss)
-{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.explosionData << ss.mineralData << ss.dropEvents << ss.gameOver << ss.scoreBoard << ss.loaded << ss.readyData; return packet; }
+{ packet << ss.ping << ss.chatMessage << ss.gameTimeLimit << ss.explosionData << ss.mineralData << ss.dropEvents << ss.gameOver << ss.scoreBoard << ss.loaded << ss.readyData << ss.playerData; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, SnapShot& ss)
 {
 	int temp;
-	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.explosionData >> temp >> ss.mineralData >> temp >> ss.dropEvents >> ss.gameOver >> temp >> ss.scoreBoard >> ss.loaded >> temp >> ss.readyData; return packet;
+	packet >> ss.ping >> ss.chatMessage >> ss.gameTimeLimit >> temp >> ss.explosionData >> temp >> ss.mineralData >> temp >> ss.dropEvents >> ss.gameOver >> temp >> ss.scoreBoard >> ss.loaded >> temp >> ss.readyData >> temp >> ss.playerData; return packet;
 }
 
 // ------------ Functions -----------------------

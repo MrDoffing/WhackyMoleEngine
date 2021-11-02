@@ -48,6 +48,10 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
+	// Colors
+	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
+	TerrainColor m_terrainColorData;
+
 	// Scanner
 	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
 	float m_scannerAnimationTimer = 1.f; // keeps track of animation
@@ -77,7 +81,7 @@ public:
 	~MarchingCubeHandler();
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
-
+	void initTerrainColorData();
 	void update(double dt);
 
 	// Octree
@@ -108,7 +112,7 @@ public:
 	// without physics
 	void runAllMarchingCubes();
 	void runQueuedMarchingCubes();
-	
+
 	// data reading
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[]);
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp);
@@ -140,7 +144,7 @@ public:
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
 
-	/* 
+	/*
 	Get scanners cooldown between [0, 1]. 0 = ready to use.
 	Returns -1 if scanner is active.
 	*/
