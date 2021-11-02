@@ -10,7 +10,7 @@ private:
 	static vec3D<float> getRandomMap(int dataSize, float amplitudes[]);
 	static vec3D<float> getFiltered(vec3D<float>& low, vec3D<float>& high);
 
-	static void addCavePoints(vec3D<float>& data, const std::vector<CaveCarver::StructurePoint>& points, float mapScale, int nrOfPointsToUse);
+	static void addCavePoints(vec3D<float>& data, const std::vector<CaveCarver::StructurePoint>& points, float mapScale, float ratioOfPointsToUse);
 	static void drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float3 color);
 
 	static void placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects, vec3D<float>& data);

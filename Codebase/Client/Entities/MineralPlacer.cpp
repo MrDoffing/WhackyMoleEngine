@@ -149,11 +149,11 @@ vec3D<float> MineralPlacer::getFiltered(vec3D<float>& low, vec3D<float>& high)
 	return combo;
 }
 
-void MineralPlacer::addCavePoints(vec3D<float>& data, const std::vector<CaveCarver::StructurePoint>& points, float mapScale, int nrOfPointsToUse)
+void MineralPlacer::addCavePoints(vec3D<float>& data, const std::vector<CaveCarver::StructurePoint>& points, float mapScale, float ratioOfPointsToUse)
 {
 	std::vector<int> indices;
 	int size = (int)points.size();
-	nrOfPointsToUse = min(nrOfPointsToUse, size);
+	int nrOfPointsToUse = (int)(size * ratioOfPointsToUse);
 
 	// extract number of non-same indices
 	for (size_t count = 0; count < nrOfPointsToUse;)
@@ -323,7 +323,7 @@ void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std:
 	int dataSize = 50;
 
 	vecLow = MineralPlacer::getRandomMap(dataSize, amplitudesLow);
-	MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 50);
+	MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 0.8f);
 	vecHigh = MineralPlacer::getRandomMap(dataSize, amplitudesHigh);
 	vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
 

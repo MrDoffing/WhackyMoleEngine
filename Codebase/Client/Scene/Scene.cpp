@@ -139,16 +139,16 @@ void Scene::init()
 void Scene::imgui_properties()
 {
 	/*
-	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
+	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::Text("GameObjects: %i", m_gameObjects.size());
-		if (ImGui::TreeNode("ClassID References")) 
+		if (ImGui::TreeNode("ClassID References"))
 		{
-			for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++) 
+			for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++)
 				ImGui::Text("Ref[%i]: %i", i, m_gameObjects_classIDReference[i].size());
 			ImGui::TreePop();
 		}
-		if (ImGui::TreeNode("Tag References")) 
+		if (ImGui::TreeNode("Tag References"))
 		{
 			for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
 				ImGui::Text("Ref[%i]: %i", i, m_gameObjects_tagReference[i].size());
@@ -157,7 +157,7 @@ void Scene::imgui_properties()
 	}
 	ImGui::End();
 	*/
-	
+
 }
 
 void Scene::cleanGameObjectList()
@@ -182,9 +182,11 @@ Scene::Scene()
 
 	//Load meshes
 	preloadMeshes();
-	
-	int size = 130;
+
+	//float oldDensity = 130 / 20;
+	float density = 130 / 20;
 	float scale = 20.f;
+	int size = (int)density * scale;
 
 	m_mc.init(size, size, size, scale);
 
