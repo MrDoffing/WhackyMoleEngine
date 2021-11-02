@@ -250,6 +250,7 @@ public:
 	bool getBruteForceNetwork() const;
 	std::vector<ReadySet>* getReadySet();
 	ScoreBoardEntry* getScoreBoard();
+	bool isScoreBoardEmpty() const;
 
 	bool getPostMatch() const;
 	void setPostMatch(bool);

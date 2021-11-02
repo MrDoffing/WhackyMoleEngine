@@ -137,3 +137,8 @@ void Game::setTimeLimit(float t)
 {
 	m_endCondition.timeLimit = t;
 }
+
+void Game::setTimeRemaining(double t)
+{
+	m_timeLimit = t;
+}

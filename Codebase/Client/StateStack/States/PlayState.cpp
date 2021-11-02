@@ -216,17 +216,17 @@ void PlayState::drawUI()
 			m_minerals->render();
 			m_mineralsAmount->render();
 
-		m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
-		m_timeLimitText->render();
+			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
+			m_timeLimitText->render();
 
-		if (Controls::controlDown(Controls::SCOREBOARD))
-		{
-			for (int i = 0; i < m_scoreBoard.size(); i++)
+			if (Controls::controlDown(Controls::SCOREBOARD))
 			{
-				m_scoreBoard.at(i)->render();
+				for (int i = 0; i < m_scoreBoard.size(); i++)
+				{
+					m_scoreBoard.at(i)->render();
+				}
 			}
 		}
-	}
 
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 		{
