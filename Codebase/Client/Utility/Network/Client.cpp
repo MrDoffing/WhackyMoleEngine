@@ -203,7 +203,7 @@ void Client::handlePackages()
 			}
 
 			m_gameOver = true;
-			m_inMatch = false;
+			//m_inMatch = false;
 		}
 
 		if (!ss.scoreBoard.empty())
