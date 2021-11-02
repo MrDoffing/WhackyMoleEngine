@@ -11,6 +11,15 @@ class Physics;
 #define TERRAINTYPE_NAME(X) STR_VALUE(X)
 #define TERRAINDATATYPESTR TERRAINTYPE_NAME(TERRAINDATATYPE)
 
+struct TerrainColor
+{
+	float4 colorFloor;
+	float4 colorWall;
+	float4 colorCeil;
+	float2 colorLimits;
+	float2 padding;
+};
+
 class MarchingCube : public DrawableObject
 {
 	struct VertexData {
@@ -84,6 +93,8 @@ public:
 	void setDataSizes(int3 sizes);
 	void setScannerBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer> buffer);
 	void setScannerState(bool state);
+	void bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer);
+
 
 	std::vector<float3> getVertexPositions();
 	void clearVertexData();
