@@ -73,21 +73,59 @@ void PlainSquare::changePosition(float left, float right, float top, float botto
 
 void PlainSquare::changeRoundness(float roundness)
 {
-
+	this->m_roundness = roundness;
+	this->update();
 }
 
 void PlainSquare::changeColor(WidgetColor color)
 {
+	this->m_color = color;
 }
 
 void PlainSquare::changeColor(UINT32 hexColor)
 {
+	this->m_color.setBaseColor(Color(hexColor, this->m_color.getBaseColor().m_opacity));
 }
 
 void PlainSquare::changeOpacity(float alpha)
 {
+	this->m_color.setBaseColor(Color(this->m_color.getBaseColor().m_color, alpha));
 }
 
 void PlainSquare::render()
 {
+	if (this->m_renderFeedback)
+	{
+		if (this->m_clicked)
+		{
+			this->updateBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
+			Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		}
+		else if (this->m_hovering)
+		{
+			this->updateBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
+			Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		}
+		else
+		{
+			this->updateBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
+			Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		}
+	}
+	else if (this->m_renderOutlineFeedback)
+	{
+		this->updateBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
+		Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+
+		if (this->m_clicked)
+		{
+			this->updateBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
+			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get());
+		}
+		else if (this->m_hovering)
+		{
+			this->updateBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
+			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get());
+		}
+	}
 }
