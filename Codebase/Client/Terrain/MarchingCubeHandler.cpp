@@ -411,9 +411,13 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 	tp->WaitForAll();
 
 	m_marchingCubeQueue.clear();
+
 	Profiler::stop();
-	//if (size > 0)
-	//	std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
+	static bool toggle = false;
+	if (IO::keyPressed(DirectX::Keyboard::Keys::T))
+		toggle = !toggle;
+	if (size > 0 && toggle)
+		std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
 void MarchingCubeHandler::runAllMarchingCubes()
