@@ -11,13 +11,12 @@ private:
 private:
 	void _draw(const float4x4& matrix) override;
 
+	void createCollisionShape(float3 scale);
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	void setCollision();
-
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
-	ImpenetrableBox();
+	ImpenetrableBox(float3 position = float3(0.f), float3 scale = float3(1.f));
 };
 

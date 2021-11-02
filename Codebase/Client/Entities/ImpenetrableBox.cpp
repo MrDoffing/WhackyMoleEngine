@@ -10,15 +10,14 @@ void ImpenetrableBox::_draw(const float4x4& matrix)
 	m_mesh.draw();
 }
 
-DirectX::BoundingBox ImpenetrableBox::getLocalBoundingBox() const
+void ImpenetrableBox::createCollisionShape(float3 scale)
 {
-	return DirectX::BoundingBox();
+	attachBox(float3(0.f), float3(0.f), scale * 0.5f, float3(0.5f));
 }
 
-void ImpenetrableBox::setCollision()
+DirectX::BoundingBox ImpenetrableBox::getLocalBoundingBox() const
 {
-	attachBox(getPosition(), getRotation(), getScale(), float3(0.5f));
-	setMass(10.f);
+	return DirectX::BoundingBox(float3(0.f), float3(0.5f));
 }
 
 bool ImpenetrableBox::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
@@ -29,8 +28,11 @@ bool ImpenetrableBox::raycast(float3 rayPosition, float3 rayDirection, float& di
 	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }
 
-ImpenetrableBox::ImpenetrableBox() : GameObject(Identifier::GetClassID<ImpenetrableBox>(), PhysicsType::Static)
+ImpenetrableBox::ImpenetrableBox(float3 position, float3 scale) : GameObject(Identifier::GetClassID<ImpenetrableBox>(), PhysicsType::Static)
 {
+	setPosition(position);
+	setScale(scale);
+	createCollisionShape(scale);
 	m_mesh.load("cube.fbx");
 	m_mesh.setColor(m_borderColor);
 }

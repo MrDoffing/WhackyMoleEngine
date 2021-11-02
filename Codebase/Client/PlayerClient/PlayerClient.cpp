@@ -5,6 +5,7 @@
 #include "Graphics.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "ImpenetrableBox.h"
 
 PlayerClient::PlayerClient()
 {
@@ -217,7 +218,7 @@ void PlayerClient::update(double dt)
 		m_dead = true;
 		m_respawnCooldown = 5.0f;
 		setRespawnPoint(scene->m_mc.getStructurePoints().at(rand() % scene->m_mc.getStructurePoints().size()).pos);
-		
+
 	}
 
 	if (m_dead)
@@ -526,20 +527,50 @@ void PlayerClient::pickaxeDestroyTerrain()
 	Scene* scene = SceneItem::getScene();
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
-	//// Set destruction data
+	// Set destruction data
 	ExplosionData pickaxeDestruction;
 	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
 	pickaxeDestruction.pos += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
-	// If player is hitting the terrain
+	// raycast variables
 	float3 rayPoint = camera.getPosition();
 	float3 rayDirection = camera.getForward();
+	int closestType = 0;
+	float closestDistance = -1;
+
+	// raycast borders
+	float borderRayDistance = pickaxeDestruction.radius * 2.0f;
+	float3 borderIntersectionPoint, borderIntersectionNormal;
+	const std::vector<std::shared_ptr<ImpenetrableBox>>& borders = *scene->getGameObjects<ImpenetrableBox>();
+	for (size_t i = 0; i < borders.size(); i++)
+	{
+		if (borders[i]->raycast(rayPoint, rayDirection, borderRayDistance, borderIntersectionPoint, borderIntersectionNormal))
+		{
+			if (closestDistance == -1 || borderRayDistance < closestDistance)
+			{
+				closestDistance = borderRayDistance;
+				closestType = 2;
+			}
+		}
+	}
+
+	// If player is hitting the terrain
 	float rayDistance = pickaxeDestruction.radius * 2.0f;
 	float3 intersectionPoint, intersectionNormal;
-
-	if (scene->m_mc.raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
+	if (scene->m_mc.raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal) && rayDistance < borderRayDistance)
 	{
+		if (closestDistance == -1 || rayDistance < closestDistance)
+		{
+			closestDistance = rayDistance;
+			closestType = 1;
+		}
+	}
+
+	// do behavior depending on closest raycast
+	switch (closestType)
+	{
+	case 1: // terrain
 		// Place and start digging particles
 		m_digSound = AudioController::getInstance()->play("rock_hit");
 		m_diggingParticles->setPosition(intersectionPoint);
@@ -548,9 +579,15 @@ void PlayerClient::pickaxeDestroyTerrain()
 
 		// Destroy the terrain
 		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
-		
+
 		pickaxeDestruction.pos = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
+		break;
+	case 2: // border
+		m_digSound = AudioController::getInstance()->play("deposit_denied");
+		break;
+	default:
+		break;
 	}
 }
 
@@ -630,7 +667,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1)
 		{
-			AudioController::getInstance()->play("mineral_pickup");			
+			AudioController::getInstance()->play("mineral_pickup");
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();

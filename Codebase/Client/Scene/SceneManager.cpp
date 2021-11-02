@@ -358,29 +358,18 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
 
 	/* borders */
-	float3 scale = m_scene.m_mc.getScale();
-	Physics* physics = Physics::get();
-	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(0.0f, 1.0f, 0.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(0.0f, scale.y - 0.5f, 0.0f), float4(0.0f, -1.0f, 0.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(1.0f, 0.0f, 0.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(scale.x - 0.5f, 0.0f, 0.0f), float4(-1.0f, 0.0f, 0.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(0.0f, 0.0f, 1.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, scale.z - 0.5f), float4(0.0f, 0.0f, -1.0f, 0.0f));
-
 	float3 boxPositions[6] = {
 		float3(1,0,0),
 		float3(0,1,0),
-		float3(0,0,1),
+		float3(0,0,0.98f),
 		float3(-1,0,0),
 		float3(0,-1,0),
 		float3(0,0,-1),
 	};
 	for (size_t i = 0; i < 6; i++)
 	{
-		std::shared_ptr<ImpenetrableBox> box = m_scene.createGameObject<ImpenetrableBox>();
-		box->setPosition(boxPositions[i] + float3(3.f));
-		box->setScale(float3(1.f));
-		box->setCollision();
+		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] + float3(0.5f)) * m_scene.m_mc.getScale(), m_scene.m_mc.getScale());
+		m_scene.addGameObject(box);
 	}
 }
 
@@ -501,24 +490,6 @@ void SceneManager::draw()
 		m_scene.m_enemyDummies[i]->draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
-
-	/*--Borders--*/
-
-	//float3 borderColor = float3(0.18f, 0.15f, 0.15f);
-	//float3 scale = m_scene.m_mc.getScale();
-	//// y BOX
-	//Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * -0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
-	////-y BOX
-	//Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 1.5f - 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
-	//// x BOX
-	//Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * -0.5f, scale.y * 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
-	////-x BOX
-	//Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 1.5f - 0.5f, scale.y * 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
-	//// z BOX
-	//Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 0.5f, scale.z * -0.5f), float3(0.0f), scale, borderColor);
-	////-z BOX
-	//Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 0.5f, scale.z * 1.5f - 0.5f), float3(0.0f), scale, borderColor);
-	////*/
 
 	// Draw all gameobjects in scene
 	Profiler::start("GameObjects");
