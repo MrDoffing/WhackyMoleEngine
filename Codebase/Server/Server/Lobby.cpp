@@ -277,6 +277,27 @@ void Lobby::sendSnapShot()
 			attemptStartGame();
 		}
 
+		//Playerdata over TCP
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			PlayerData pd;
+			pd.playerId = m_lobbyPlayers->at(i)->getId();
+			pd.positions = m_lobbyPlayers->at(i)->getPos();
+			pd.health = m_lobbyPlayers->at(i)->getHealth();
+			pd.scoreInventory = m_lobbyPlayers->at(i)->getScoreInInventory();
+			pd.scoreBank = m_lobbyPlayers->at(i)->getScoreInBank();
+			pd.directions = m_lobbyPlayers->at(i)->getDir();
+			pd.rotation = m_lobbyPlayers->at(i)->getRot();
+			pd.playerName = m_lobbyPlayers->at(i)->getName();
+			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			pd.color = m_lobbyPlayers->at(i)->getColor();
+			pd.dig = m_lobbyPlayers->at(i)->getDig();
+			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
+			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
+			pd.bd = bd;
+			ss.playerData.push_back(pd);
+		}
+
 		//Playerdata over UDP
 		std::vector<PlayerData> playerData;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
@@ -304,6 +325,7 @@ void Lobby::sendSnapShot()
 
 		sf::Packet udpPacket;
 		udpPacket << playerData;
+		
 
 		if (packet << ss)// && chatString.size())
 		{
