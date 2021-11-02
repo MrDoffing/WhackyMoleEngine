@@ -273,26 +273,29 @@ void Lobby::sendSnapShot()
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
-
-				//Temp TCP - delete for UDP
-				PlayerData pd;
-				pd.playerId = m_lobbyPlayers->at(i)->getId();
-				pd.positions = m_lobbyPlayers->at(i)->getPos();
-				pd.health = m_lobbyPlayers->at(i)->getHealth();
-				pd.scoreInventory = m_lobbyPlayers->at(i)->getScoreInInventory();
-				pd.scoreBank = m_lobbyPlayers->at(i)->getScoreInBank();
-				pd.directions = m_lobbyPlayers->at(i)->getDir();
-				pd.rotation = m_lobbyPlayers->at(i)->getRot();
-				pd.playerName = m_lobbyPlayers->at(i)->getName();
-				pd.pingTime = m_lobbyPlayers->at(i)->getPing();
-				pd.color = m_lobbyPlayers->at(i)->getColor();
-				pd.dig = m_lobbyPlayers->at(i)->getDig();
-				pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
-				std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
-				pd.bd = bd;
-				ss.playerData.push_back(pd);
 			}
 			attemptStartGame();
+		}
+
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			//Temp TCP - delete for UDP
+			PlayerData pd;
+			pd.playerId = m_lobbyPlayers->at(i)->getId();
+			pd.positions = m_lobbyPlayers->at(i)->getPos();
+			pd.health = m_lobbyPlayers->at(i)->getHealth();
+			pd.scoreInventory = m_lobbyPlayers->at(i)->getScoreInInventory();
+			pd.scoreBank = m_lobbyPlayers->at(i)->getScoreInBank();
+			pd.directions = m_lobbyPlayers->at(i)->getDir();
+			pd.rotation = m_lobbyPlayers->at(i)->getRot();
+			pd.playerName = m_lobbyPlayers->at(i)->getName();
+			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			pd.color = m_lobbyPlayers->at(i)->getColor();
+			pd.dig = m_lobbyPlayers->at(i)->getDig();
+			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
+			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
+			pd.bd = bd;
+			ss.playerData.push_back(pd);
 		}
 
 		/*//Playerdata over UDP
