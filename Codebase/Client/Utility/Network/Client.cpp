@@ -334,7 +334,7 @@ void Client::receiveUdpMessage()
 							for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
 							{
 								m_enemyBombMutex->lock();
-								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex)); //MUTEX LOCK?
+								m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex));
 								m_enemyBombMutex->unlock();
 							}
 
@@ -417,6 +417,7 @@ void Client::receiveUdpMessage()
 			}
 		}
 	}
+	std::cout << "receiveUdpMessage() thread ended." << std::endl;
 }
 
 void Client::startReceivingThread()
@@ -425,7 +426,7 @@ void Client::startReceivingThread()
 	m_runThread = true;
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
 
-	std::cout << "TCP receiver thread ID :" << std::hex << m_receivePacketThread->get_id() << std::endl;
+	std::cout << "TCP thread ID :" << std::hex << m_receivePacketThread->get_id() << std::endl;
 
 	//Start UDP receiver thread
 	m_udpSocket.setBlocking(true);
@@ -433,6 +434,7 @@ void Client::startReceivingThread()
 	m_selector.add(m_udpSocket);
 	m_runUdpThread = true;
 	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
+	std::cout << "UDP thread ID :" << std::hex << m_udpReceiverThread->get_id() << std::endl;
 }
 
 sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
@@ -689,6 +691,7 @@ void Client::addExplosion(ExplosionData exp)
 
 void Client::resetClientInfo()
 {
+	std::cout << "resetClientInfo(): Disconnecting..." << std::endl;
 	m_runThread = false;
 	m_tcpSocket.disconnect();
 	m_runUdpThread = false;
@@ -812,7 +815,7 @@ void Client::run()
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
-				std::cout << "Destroying the TCP receiver thread because we arent connected" << std::endl;
+				std::cout << "Destroying the TCP thread because we arent connected" << std::endl;
 				m_receivePacketThread->join();
 				delete m_receivePacketThread;
 				m_receivePacketThread = nullptr;
@@ -821,6 +824,7 @@ void Client::run()
 			if (m_udpReceiverThread != nullptr)
 			{
 				m_udpReceiverThread->join();
+				std::cout << "Destroying the UDP thread because we arent connected" << std::endl;
 				delete m_udpReceiverThread;
 				m_udpReceiverThread = nullptr;
 			}
