@@ -86,8 +86,8 @@ struct ReadySet
 struct ScoreBoardEntry
 {
 	std::string playerName = "";
-	int bankedScore = 0;
-	int inventoryScore = 0; //Tie breaker
+	int bankedScore = -1;
+	int inventoryScore = -1; //Tie breaker
 };
 
 struct SnapShot
