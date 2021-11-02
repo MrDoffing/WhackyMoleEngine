@@ -123,7 +123,11 @@ public:
 	void generateData_cheese();
 	void generateData_fill();
 
-	void generateData_testCave(int nrOfPlayers = 2, unsigned int seed = rand());
+	
+	/*  @param nrOfPlayers The amount of player spawn caves to create
+		@param seed The seed to use for generating terrain
+		@param nrCaveSizes The sizes number of caves of different sizes. With index 0 representing smaller caves and bigger with each index. */
+	void generateData_testCave(int nrOfPlayers = 2, unsigned int seed = rand(), int3 nrCaveSizes=int3(10,0,0));
 
 	// Destroy terrain in a sphere. Radius unit is in data cells
 	void destroySphere(float3 worldPos, float radius);

@@ -323,7 +323,7 @@ void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std:
 	int dataSize = 50;
 
 	vecLow = MineralPlacer::getRandomMap(dataSize, amplitudesLow);
-	MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 0.8f);
+	MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 0.2f);
 	vecHigh = MineralPlacer::getRandomMap(dataSize, amplitudesHigh);
 	vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
 

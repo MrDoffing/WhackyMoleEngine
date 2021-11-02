@@ -310,7 +310,7 @@ Scene& SceneManager::getScene()
 
 void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 {
-	m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
+	m_scene.m_mc.generateData_testCave(nrOfPlayers, seed, int3(2,2,1));
 
 	if (m_scene.m_EnableTerrainCollision)
 		m_scene.m_mc.runAllMarchingCubes(*Physics::get());

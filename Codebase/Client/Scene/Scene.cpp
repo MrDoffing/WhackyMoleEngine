@@ -185,7 +185,7 @@ Scene::Scene()
 
 	//float oldDensity = 130 / 20;
 	float density = 130 / 20;
-	float scale = 20.f;
+	float scale = 30.f;
 	int size = (int)density * scale;
 
 	m_mc.init(size, size, size, scale);

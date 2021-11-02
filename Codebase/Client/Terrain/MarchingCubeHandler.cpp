@@ -596,7 +596,8 @@ void MarchingCubeHandler::generateData_fill()
 
 }
 
-void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int seed)
+
+void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int seed, int3 nrCaveSizes)
 {
 	Profiler::start("GenerateData_testCave");
 	generateData_fill();
@@ -625,28 +626,17 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	srand(seed);
 	ls.createBasicRuleSet();
 
-	int tunnelKind = 1;
-	std::vector<CaveCarver::StructurePoint> newPoints;
-	if (tunnelKind == 0)	// one huge and some smaller
-	{
-		// Create main cave
-		str = ls.runSentence("K", 4);
-		cc.createStructurePoints(str, getPosition() + float3(sx * 0.5f, sy * 0.05f, sz * 0.5f), float3(1, 0, 1));
 
-		// Create more caves
-		str = ls.runSentence("K", 3);
-		cc.createStructurePoints(str, getPosition() + float3(sx * 0.9f, sy * 0.1f, sz * 0.9f), float3(-1, 0, -1));
-	}
-	else if (tunnelKind == 1) // plenty smaller caves
+	for (size_t iSize = 0; iSize < 3; iSize++)
 	{
-		int nrOfCaves = 10;
-		for (size_t i = 0; i < nrOfCaves; i++)
+		for (size_t i = 0; i < nrCaveSizes[iSize]; i++)
 		{
-			str = ls.runSentence("K", 3);
-			float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.3f), RandomFloat(0, 1)) * getScale();;
+			str = ls.runSentence("K", 3 + iSize);
+			float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.6f), RandomFloat(0, 1)) * getScale();;
 			cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
 		}
 	}
+
 
 	cc.ajustPointsToTerrain(*this);
 	m_structurePoints = cc.getStructurePoints();	// get structure before carve deletes it

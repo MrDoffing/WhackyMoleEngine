@@ -1,6 +1,6 @@
 #pragma once
 #include "pch.h"
-
+#include "ErrorLogger.h"
 // 3D Vector; 32 bit signed integer components
 // taken from DirextXMath.h (XMINT3) to add equals operator
 // Needed for a std::find operation
@@ -14,6 +14,19 @@ struct int3
 
 	int3(const int3&) = default;
 	int3& operator=(const int3&) = default;
+	int& operator[] (int i)
+	{
+		switch (i) {
+		case 0:
+			return x;
+		case 1:
+			return y;
+		case 2:
+			return z;
+		default:
+			ErrorLogger::logError("int3 index out of bounds. Index was " + std::to_string(i));
+		}
+	}
 
 	int3 operator-(const int& o) { return int3(x - o, y - o, z - o); };
 	int3 operator+(const int& o) { return int3(x + o, y + o, z + o); };
