@@ -4,12 +4,17 @@
 void PlainSquare::scale()
 {
 	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->update();
 }
 
 void PlainSquare::update()
 {
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+
+	this->m_centerPosition = D2D1::Point2F(
+		this->m_position.rect.left + (this->m_gridPosition.getCurrentPosition().m_width * 0.5f),
+		this->m_position.rect.top + (this->m_gridPosition.getCurrentPosition().m_height * 0.5f)
+	);
 }
 
 PlainSquare::PlainSquare(GridPosition position) noexcept
@@ -18,10 +23,17 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 	this->m_hovering = false;
 	this->m_renderFeedback = false;
 	this->m_renderOutlineFeedback = false;
+	this->m_skewAxisX = 0.0f;
+	this->m_skewAxisY = 0.0f;
 	this->m_roundness = 0.0f;
 	this->m_gridPosition = position;
 
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+
+	this->m_centerPosition = D2D1::Point2F(
+		this->m_position.rect.left + (this->m_gridPosition.getCurrentPosition().m_width * 0.5f),
+		this->m_position.rect.top + (this->m_gridPosition.getCurrentPosition().m_height * 0.5f)
+	);
 }
 
 bool PlainSquare::checkMouseHover()
@@ -62,13 +74,19 @@ bool PlainSquare::checkMouseClick()
 void PlainSquare::changeGridposition(GridPosition position)
 {
 	this->m_gridPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->update();
 }
 
 void PlainSquare::changePosition(float left, float right, float top, float bottom)
 {
 	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->update();
+}
+
+void PlainSquare::changeSkewAngle(float degreeInX, float degreeInY)
+{
+	this->m_skewAxisX = degreeInX;
+	this->m_skewAxisY = degreeInY;
 }
 
 void PlainSquare::changeRoundness(float roundness)
@@ -94,6 +112,14 @@ void PlainSquare::changeOpacity(float alpha)
 
 void PlainSquare::render()
 {
+	// Set screw matrix
+	Graphics::getInstance()->get2DRenderTarget()->SetTransform(
+		D2D1::Matrix3x2F::Skew(
+			this->m_skewAxisX,
+			this->m_skewAxisY,
+			this->m_centerPosition)
+	);
+
 	if (this->m_renderFeedback)
 	{
 		if (this->m_clicked)
@@ -128,4 +154,12 @@ void PlainSquare::render()
 			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get());
 		}
 	}
+
+	// reset screw matrix for other widgets
+	Graphics::getInstance()->get2DRenderTarget()->SetTransform(
+		D2D1::Matrix3x2F::Skew(
+			0.0f,
+			0.0f,
+			this->m_centerPosition)
+	);
 }

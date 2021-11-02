@@ -8,6 +8,10 @@ private:
 	WidgetColor m_color;
 	float m_roundness;
 
+	D2D1_POINT_2F m_centerPosition;
+	float m_skewAxisY;
+	float m_skewAxisX;
+
 	bool m_renderOutlineFeedback;
 	bool m_renderFeedback;
 	bool m_clicked;
@@ -24,6 +28,7 @@ public:
 	void changeGridposition(GridPosition position);
 	void changePosition(float left, float right, float top, float bottom);
 
+	void changeSkewAngle(float degreeInX, float degreeInY);
 	void changeRoundness(float roundness);
 	void changeColor(WidgetColor color);
 	void changeColor(UINT32 hexColor);

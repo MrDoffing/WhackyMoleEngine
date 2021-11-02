@@ -7,3 +7,4 @@
 #include "UI/Widgets/Slider.h"
 #include "UI/Widgets/Crosshair.h"
 #include "UI/Widgets/Healthbar.h"
+#include "UI/Widgets/PlainSquare.h"
