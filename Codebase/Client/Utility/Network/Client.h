@@ -128,6 +128,10 @@ private:
 	double m_nextTick = 0.0;
 	double m_ticktime;
 
+	//Timer for UDP
+	Timer m_udpTimer;
+	bool m_useUdp = true;
+
 	//Time Limit for current active game session
 	float m_gameTimeLimit = -1.0f;
 
@@ -175,6 +179,8 @@ public:
 
 	//Imgui stuff
 	void imguiProperties();
+
+	void handlePlayerData(std::vector<PlayerData> pd);
 
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();

@@ -277,7 +277,7 @@ void Lobby::sendSnapShot()
 			attemptStartGame();
 		}
 
-		//Temp TCP - delete for UDP
+		//Playerdata over TCP
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			PlayerData pd;
@@ -298,7 +298,7 @@ void Lobby::sendSnapShot()
 			ss.playerData.push_back(pd);
 		}
 
-		/*//Playerdata over UDP
+		//Playerdata over UDP
 		std::vector<PlayerData> playerData;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
@@ -324,7 +324,7 @@ void Lobby::sendSnapShot()
 		}
 
 		sf::Packet udpPacket;
-		udpPacket << playerData;*/
+		udpPacket << playerData;
 		
 
 		if (packet << ss)// && chatString.size())
@@ -333,7 +333,7 @@ void Lobby::sendSnapShot()
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 
-				//m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
 
 				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
 
