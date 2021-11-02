@@ -451,6 +451,7 @@ void SceneManager::update(double dt)
 		fpsEvent.dispatch();
 		m_frameCounter = 0;
 	}
+	
 
 	//Don't run marching cubes while trying to connect to the server.
 	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))

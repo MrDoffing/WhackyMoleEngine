@@ -19,9 +19,14 @@ private:
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
 
+	std::unique_ptr<Image> m_waitingImage;
+	std::unique_ptr<Text> m_waitingText;
+
 	bool m_wasPickedUp = false;
 	float m_pickUpCooldown;
 	std::unique_ptr<Text> m_dropPickup;
+
+	std::vector<std::shared_ptr<Text>> m_scoreBoard;
 
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
@@ -34,6 +39,9 @@ private:
 
 	float m_fps;
 	std::unique_ptr<Text> m_fpsText;
+
+	std::string m_protocol;
+	std::unique_ptr<Text> m_protocolText;
 
 	void onEvent(const Event* e) override;
 public:
