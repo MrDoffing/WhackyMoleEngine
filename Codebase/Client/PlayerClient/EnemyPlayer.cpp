@@ -81,8 +81,17 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	{
 		//Damage taken
 		AudioController* AO = AudioController::getInstance();
-		m_takeDamageSound = AO->play("squeak");
-		AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 15.f);
+
+		if (newHealth <= 0.f)
+		{
+			m_deathSound = AO->play("dogtoy");
+			AO->scaleVolumeByDistance(m_deathSound, distanceToPlayer, 1.f, 20.f);
+		}
+		else
+		{
+			m_takeDamageSound = AO->play("squeak");
+			AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 20.f);
+		}
 
 		//Create damage particles (should work in theory)
 		m_damageParticles = getScene()->createGameObject<ParticleSystem>();
@@ -136,7 +145,7 @@ void EnemyPlayer::update(double dt)
 	{
 		m_pickaxe.startAnimation(true);
 	}
-		
+
 	m_pickaxe.update(dt);
 
 	// Grappling Hook
