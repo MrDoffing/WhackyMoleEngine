@@ -126,6 +126,7 @@ void MarchingCubeHandler::update(double dt)
 	}
 	ImGui::End();*/
 
+#if DEV_MODE
 	// TerrainColor properties
 	if (ImGui::Begin("Terrrain color properties"))
 	{
@@ -160,6 +161,7 @@ void MarchingCubeHandler::update(double dt)
 		}
 	}
 	ImGui::End();
+#endif
 
 	bool scannerActive = (m_scannerAnimationTimer < 1.f);
 	if (scannerActive)

@@ -258,7 +258,7 @@ void PlayState::drawUI()
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
 
-		std::wstring wstr = L"null";
+		std::wstring wstr = L"offline";
 		if (Client::getInstance()->isConnected())
 		{
 			if (Client::getInstance()->isUsingUDP())

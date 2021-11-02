@@ -47,7 +47,7 @@ struct FPSEvent : TypedEvent<FPSEvent>
 
 struct NetworkProtocolEvent : TypedEvent<NetworkProtocolEvent>
 {
-	std::string protocol = "null";
+	std::string protocol = "offline";
 };
 
 struct DropAmountEvent : TypedEvent<DropAmountEvent>
