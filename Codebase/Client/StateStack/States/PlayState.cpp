@@ -222,39 +222,23 @@ void PlayState::drawUI()
 
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
+
+		std::wstring wstr = L"null";
+		if (Client::getInstance()->isConnected())
+		{
+			if (Client::getInstance()->isUsingUDP())
+				wstr = L"UDP";
+			else
+				wstr = L"TCP";
+		}
+		m_protocolText->changeText(wstr);
+		m_protocolText->render();
 	}
 	else
 	{
 		m_waitingImage->render();
 		m_waitingText->render();
 	}
-
-	if (m_playerDead)
-	{
-		int timer = (int)std::ceil(m_respawnCooldown);
-		std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-		m_dead->changeText(message);
-		m_dead->render();
-	}
-
-	if (m_wasPickedUp) 
-	{
-		m_dropPickup->render();
-	}
-
-	m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
-	m_fpsText->render();
-
-	std::wstring wstr = L"null";
-	if (Client::getInstance()->isConnected())
-	{
-		if (Client::getInstance()->isUsingUDP())
-			wstr = L"UDP";
-		else
-			wstr = L"TCP";
-	}
-	m_protocolText->changeText(wstr);
-	m_protocolText->render();
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
