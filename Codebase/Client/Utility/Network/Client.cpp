@@ -1070,7 +1070,7 @@ bool Client::isScoreBoardEmpty() const
 	bool isEmpty = true;
 	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
 	{
-		if (m_scoreBoard[i].bankedScore > 0 && m_scoreBoard[i].inventoryScore > 0)
+		if (m_scoreBoard[i].bankedScore > 0 || m_scoreBoard[i].inventoryScore > 0)
 		{
 			isEmpty = false;
 			break;
