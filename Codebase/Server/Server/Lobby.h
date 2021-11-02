@@ -17,10 +17,10 @@ private:
 		"Jocke",
 		"Macke",
 		"Erik",
-		"David"
+		"David",
 		"Martin",
 		"Stefan",
-		"Betty",
+		"Betty"
 	};
 
 	std::string m_colorList[8] = {
