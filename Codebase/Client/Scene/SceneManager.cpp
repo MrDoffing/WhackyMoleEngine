@@ -220,7 +220,16 @@ void SceneManager::updateDrops()
 
 		if (!de.remove)
 		{
-			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, de.score);
+			float maxScale = 4;
+			float minScale = 1.5;
+			float scale = minScale + (float)(de.score * 0.1f);
+
+			if (scale > maxScale)
+			{
+				scale = maxScale;
+			}
+
+			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, scale, de.score);
 			drop->setId(de.dropId);
 			drop->setSource(de.sourceId);
 

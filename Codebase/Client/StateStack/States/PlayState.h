@@ -19,6 +19,10 @@ private:
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
 
+	bool m_wasPickedUp = false;
+	float m_pickUpCooldown;
+	std::unique_ptr<Text> m_dropPickup;
+
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
 	bool m_playerDead = false;

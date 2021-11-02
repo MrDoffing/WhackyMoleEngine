@@ -233,7 +233,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	for (size_t i = 0; i < intersectedCubes.size(); i++)
 	{
 		iterations++;
-		triTotal += intersectedCubes[i].cube->getVertexData().size() / 3;
+		triTotal += intersectedCubes[i].cube->getTriangleDataSize() / 3;
 		MarchingCube* cube = intersectedCubes[i].cube;
 		float lrayCubeDistance = lrayDistance;
 		float3 cubeIntersectionPoint, cubeIntersectionNormal;
@@ -411,9 +411,13 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 	tp->WaitForAll();
 
 	m_marchingCubeQueue.clear();
+
 	Profiler::stop();
-	//if (size > 0)
-	//	std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
+	static bool toggle = false;
+	if (IO::keyPressed(DirectX::Keyboard::Keys::T))
+		toggle = !toggle;
+	if (size > 0 && toggle)
+		std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
 void MarchingCubeHandler::runAllMarchingCubes()
@@ -459,7 +463,7 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 	m_marchingCubeQueue.clear();
 	Profiler::stop();
 	//if (size > 0)
-	//	std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
+		//std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
 void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[])
@@ -817,7 +821,7 @@ float MarchingCubeHandler::getTriangleMeshSize()
 		{
 			for (int ix = 0; ix < s_nrCubes; ix++)
 			{
-				size += m_mcs[ix][iy][iz].getVertexPositions().size();
+				size += m_mcs[ix][iy][iz].getTriangleDataSize();
 			}
 		}
 	}

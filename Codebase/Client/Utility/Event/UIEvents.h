@@ -44,3 +44,8 @@ struct FPSEvent : TypedEvent<FPSEvent>
 {
 	int fps = 0;
 };
+
+struct DropAmountEvent : TypedEvent<DropAmountEvent>
+{
+	int minerals = 0;
+};

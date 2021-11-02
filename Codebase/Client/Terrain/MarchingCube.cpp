@@ -298,9 +298,9 @@ std::vector<float3> MarchingCube::getVertexPositions()
 	return vec;
 }
 
-std::vector<MarchingCube::VertexData>& MarchingCube::getVertexData()
+int MarchingCube::getTriangleDataSize()
 {
-	return m_vertexBuffer;
+	return (int)m_vertexBuffer.getBufferElementCapacity();
 }
 
 void MarchingCube::clearVertexData()
