@@ -299,6 +299,7 @@ void Client::receiveUdpMessage()
 
 				if (playerData.size() > 0)
 				{
+					m_useUdp = true;
 					m_udpTimer.reset();
 					handlePlayerData(playerData);
 					std::cout << "Streaming from UDP" << std::endl;
