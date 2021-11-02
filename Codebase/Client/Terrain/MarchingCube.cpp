@@ -300,7 +300,7 @@ std::vector<float3> MarchingCube::getVertexPositions()
 
 int MarchingCube::getTriangleDataSize()
 {
-	return m_vertexBuffer.getBufferElementCapacity();
+	return (int)m_vertexBuffer.getBufferElementCapacity();
 }
 
 void MarchingCube::clearVertexData()
