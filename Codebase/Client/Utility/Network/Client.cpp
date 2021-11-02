@@ -131,6 +131,115 @@ void Client::handlePackages()
 			}
 		}
 
+		//Temp TCP - delete for UDP
+		if (ss.playerData.size() > 0)
+		{
+			//Create info string for lobby list
+			m_playersInfoString.clear();
+			for (int i = 0; i < ss.playerData.size(); i++)
+			{
+				if (ss.playerData.at(i).playerId == m_clientId)
+				{
+					m_pingTime = ss.playerData.at(i).pingTime;
+				}
+
+				std::string tempString = ss.playerData.at(i).playerName;
+				if (tempString == "Player")
+				{
+					tempString.append(" ");
+					tempString.append(std::to_string(ss.playerData.at(i).playerId));
+				}
+				tempString.append(" (");
+				tempString.append(std::to_string(ss.playerData.at(i).pingTime));
+				tempString.append("ms)");
+				if (ss.playerData.at(i).health > 0)
+				{
+					tempString.append(", HP: ");
+					tempString.append(std::to_string(ss.playerData.at(i).health));
+				}
+				else
+					tempString.append(", DEAD! ");
+
+				tempString.append(", Score Inv: ");
+				tempString.append(std::to_string(ss.playerData.at(i).scoreInventory));
+				tempString.append(", Score Bank: ");
+				tempString.append(std::to_string(ss.playerData.at(i).scoreBank));
+				m_playersInfoString.push_back(tempString);
+			}
+
+
+			//Update or create enemy players
+			for (int i = 0; i < ss.playerData.size(); i++)
+			{
+				if (ss.playerData.at(i).playerId != m_clientId)
+				{
+					for (int bombIndex = 0; bombIndex < ss.playerData.at(i).bd.size(); bombIndex++)
+					{
+						m_enemyBombMutex->lock();
+						m_bombDataStream->push_back(ss.playerData.at(i).bd.at(bombIndex));
+						m_enemyBombMutex->unlock();
+					}
+
+					bool exists = false;
+					for (int j = 0; j < m_enemies.size(); j++)
+					{
+						if (ss.playerData.at(i).playerId == m_enemies.at(j).id)
+						{
+							exists = true;
+
+							m_enemies.at(j).pos = ss.playerData.at(i).positions;
+							m_enemies.at(j).health = ss.playerData.at(i).health;
+							m_enemies.at(j).scoreInventory = ss.playerData.at(i).scoreInventory;
+							m_enemies.at(j).scoreBank = ss.playerData.at(i).scoreBank;
+							m_enemies.at(j).dir = ss.playerData.at(i).directions;
+							m_enemies.at(j).rot = ss.playerData.at(i).rotation;
+							m_enemies.at(j).color = ss.playerData.at(i).color;
+							m_enemies.at(j).digging = ss.playerData.at(i).dig;
+							m_enemies.at(j).gd = ss.playerData.at(i).gd;
+
+							break;
+						}
+					}
+
+					if (!exists)
+					{
+						Enemy e;
+						e.id = ss.playerData.at(i).playerId;
+						e.pos = ss.playerData.at(i).positions;
+						e.health = ss.playerData.at(i).health;
+						e.scoreInventory = ss.playerData.at(i).scoreInventory;
+						e.scoreBank = ss.playerData.at(i).scoreBank;
+						e.rot = ss.playerData.at(i).rotation;
+						e.dir = ss.playerData.at(i).directions;
+						e.color = ss.playerData.at(i).color;
+						e.digging = ss.playerData.at(i).dig;
+						e.gd = ss.playerData.at(i).gd;
+						m_enemies.push_back(e);
+					}
+				}
+				else
+				{
+					m_playerHealth = ss.playerData.at(i).health;
+					m_playerScoreInventory = ss.playerData.at(i).scoreInventory;
+					m_playerScoreBank = ss.playerData.at(i).scoreBank;
+				}
+			}
+
+			//Remove players not in lobby
+			for (int i = 0; i < m_enemies.size(); i++)
+			{
+				bool exists = false;
+				for (int j = 0; j < ss.playerData.size(); j++)
+				{
+					if (m_enemies.at(i).id == ss.playerData.at(j).playerId)
+						exists = true;
+				}
+
+				if (!exists)
+					m_enemies.erase(m_enemies.begin() + i);
+			}
+		}
+
 		//Updating lobbylist or client ID
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
