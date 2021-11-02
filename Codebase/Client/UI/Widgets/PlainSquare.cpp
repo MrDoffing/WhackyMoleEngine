@@ -16,6 +16,8 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 {
 	this->m_clicked = false;
 	this->m_hovering = false;
+	this->m_renderFeedback = false;
+	this->m_renderOutlineFeedback = false;
 	this->m_roundness = 0.0f;
 	this->m_gridPosition = position;
 
@@ -72,6 +74,10 @@ void PlainSquare::changePosition(float left, float right, float top, float botto
 void PlainSquare::changeRoundness(float roundness)
 {
 
+}
+
+void PlainSquare::changeColor(WidgetColor color)
+{
 }
 
 void PlainSquare::changeColor(UINT32 hexColor)
