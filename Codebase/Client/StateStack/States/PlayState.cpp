@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "PlayState.h"
-#include "IOHandler.h"
+#include "Controls.h"
 #include "Profiler.h"
 #include "States.h"
 
@@ -96,15 +96,18 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
-	if (IO::get()->keyPressed(DirectX::Keyboard::Escape))
+	if (Controls::controlPressed(Controls::PAUSE))
 	{
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			IO::get()->setMouseModeAbsolute();
 		else
 			IO::get()->setMouseModeRelative();
 	}
+
+#if DEV_MODE
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
+#endif
 
 	if ((Client::getInstance()->getBruteForceNetwork() || Client::getInstance()->getMatchStarted()) || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
 	{
@@ -135,6 +138,27 @@ void PlayState::update(double dt)
 			pop_one(false);
 		}
 	}
+	
+	std::vector<std::string> lobbyList = Client::getInstance()->getPlayerInfoString();
+	if (m_scoreBoard.size() > lobbyList.size())
+		m_scoreBoard.clear();
+
+	for (int i = 0; i < lobbyList.size(); i++)
+	{
+		if (i < m_scoreBoard.size())
+		{
+			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).begin(), lobbyList.at(i).end()));
+		}
+		else
+		{
+			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+			GRID_Y row = static_cast<GRID_Y>(4 + i);
+			
+			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).begin(), lobbyList.at(i).end()));
+			m_scoreBoard.push_back(newEntry);
+		}
+	}
 }
 
 void PlayState::draw()
@@ -156,6 +180,14 @@ void PlayState::drawUI()
 
 		m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
 		m_timeLimitText->render();
+
+		if (Controls::controlDown(Controls::SCOREBOARD))
+		{
+			for (int i = 0; i < m_scoreBoard.size(); i++)
+			{
+				m_scoreBoard.at(i)->render();
+			}
+		}
 	}
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)

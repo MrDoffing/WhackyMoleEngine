@@ -19,6 +19,8 @@ private:
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
 
+	std::vector<std::shared_ptr<Text>> m_scoreBoard;
+
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
 	bool m_playerDead = false;
