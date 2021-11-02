@@ -86,8 +86,8 @@ void Lobby::handlePackages()
 				m_dropQueue.push_back(csm.de.at(i));
 			}
 		}
-		
-        
+
+
 		for (int i = 0; i < csm.mineralDamage.size(); i++)
 		{
 			//Not used for now. Might be useful if we want to save a copy of minerals on server.
@@ -297,7 +297,7 @@ void Lobby::sendSnapShot()
 
 			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
 			pd.bd = bd;
-				
+
 
 			playerData.push_back(pd);
 		}
@@ -451,6 +451,9 @@ void Lobby::run()
 	handlePackages();
 
 	//Update game logic
+	if (m_lobbyPlayers->empty())
+		m_game->setTimeRemaining(0.0); //Fake game over
+
 	updateGameLogic();
 
 	//Update the timer
