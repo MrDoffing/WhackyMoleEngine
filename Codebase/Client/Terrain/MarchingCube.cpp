@@ -278,6 +278,9 @@ DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const
 
 bool MarchingCube::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, size_t& tests)
 {
+	if (rayDirection.Length() == 0 || distance == 0)
+		return false;
+
 	// Get matrices
 	float4x4 mWorld = getMatrix();
 	float4x4 mInvWorld = mWorld.Invert();

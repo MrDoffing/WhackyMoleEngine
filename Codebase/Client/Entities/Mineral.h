@@ -11,6 +11,8 @@ class Mineral : public GameObject
 private:
 	const float m_maxHealth = 30;
 	float m_health = m_maxHealth;
+	int m_mineralShardDropCount = 3;
+
 	DrawableMesh m_mesh;
 	std::vector<std::string> m_meshFrameNames;
 	std::string m_particleMeshName;
