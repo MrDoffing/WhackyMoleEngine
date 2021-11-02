@@ -49,10 +49,11 @@ private:
 	std::shared_ptr<TextFormat> m_textFormat;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 public:
-	Text(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
+	Text(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	void changeText(std::wstring text);
+	void changeGridPosition(GridPosition position);
 	void changePosition(float left, float right, float top, float bottom);
 	void changeColor(UINT32 hexColor, float opacity);
 	void changeFormat(std::shared_ptr<TextFormat> textFormat);
