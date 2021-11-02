@@ -138,12 +138,16 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
+	if (Client::getInstance()->getLobbyId() == UINT8_MAX)
+	{
+		pop_one(false);
+	}
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->setNetworkActive(true);
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->getPostMatch())
+	if (Client::getInstance()->getPostMatch() && !Client::getInstance()->isScoreBoardEmpty())
 	{
 		push<ScoreUIState>();
 	}
