@@ -3,7 +3,7 @@
 #include "Physics.h"
 #include "Graphics.h"
 
-MineralDrop::MineralDrop(float3 pos, int minerals) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
+MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
 {
 	m_minerals = minerals;
 	m_id = NULL;
@@ -11,6 +11,7 @@ MineralDrop::MineralDrop(float3 pos, int minerals) : GameObject(Identifier::GetC
 	m_modelName = "Bag.fbx";
 	m_color = float3(1000.f,1000.f,0.f);
 	this->setPosition(pos);
+	this->setScale(float3(scale, scale, scale));
 	attachBox(float3(),float3(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
 }
@@ -25,7 +26,7 @@ void MineralDrop::_draw(const float4x4& matrix)
 		m_modelName,
 		this->getPosition(),
 		this->getRotation(),
-		float3(2.f, 2.f, 2.f),
+		this->getScale(),
 		m_color);
 }
 

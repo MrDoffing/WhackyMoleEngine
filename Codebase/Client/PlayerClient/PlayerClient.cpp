@@ -158,7 +158,7 @@ void PlayerClient::update(double dt)
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
-			if (hookGrabbed && jump)
+			if (hookGrabbed && Controls::controlPressed(Controls::JUMP))
 			{
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
@@ -630,7 +630,10 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1)
 		{
-			AudioController::getInstance()->play("mineral_pickup");
+			AudioController::getInstance()->play("mineral_pickup");			
+			DropAmountEvent event;
+			event.minerals = mineraldrop->at(m)->getMinerals();
+			event.dispatch();
 			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
 		}
 	}

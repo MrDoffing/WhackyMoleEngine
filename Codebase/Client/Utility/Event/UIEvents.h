@@ -44,3 +44,13 @@ struct FPSEvent : TypedEvent<FPSEvent>
 {
 	int fps = 0;
 };
+
+struct NetworkProtocolEvent : TypedEvent<NetworkProtocolEvent>
+{
+	std::string protocol = "null";
+};
+
+struct DropAmountEvent : TypedEvent<DropAmountEvent>
+{
+	int minerals = 0;
+};

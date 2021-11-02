@@ -41,7 +41,7 @@ private:
 	bool m_digging = false;
 	GrappleData m_grapplingData;
 
-	float3 m_color = float3(1, 0, 0);
+	float3 m_color = float3(1.f, 1.f, 1.f);
 
 	std::shared_ptr<std::vector<BombData>> m_bombs;
 public:

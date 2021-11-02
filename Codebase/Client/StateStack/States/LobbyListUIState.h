@@ -7,8 +7,10 @@ class LobbyListUIState : public StateItem
 private:
 	// Formats
 	std::shared_ptr<TextFormat> m_buttonTextFormat;
+	std::shared_ptr<TextFormat> m_generalTextFormat;
 
 	// Drawables
+	std::unique_ptr<Text> m_title;
 	std::shared_ptr<Button> m_backButton;
 	std::unique_ptr<Image> m_background;
 

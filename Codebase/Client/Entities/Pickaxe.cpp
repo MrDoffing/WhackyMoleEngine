@@ -8,7 +8,7 @@ void Pickaxe::_draw(const float4x4& matrix)
 	Graphics::getInstance()->debugDraw_model(
 		"Pickaxe.fbx",
 		matrix,
-		Client::getInstance()->getMyColor() * 2.0f);
+		float3(1.f,1.f,1.f));
 }
 
 Pickaxe::Pickaxe()

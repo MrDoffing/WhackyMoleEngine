@@ -16,6 +16,7 @@ Controls::Controls()
 	m_bindings[ControlFunction::SCAN].m_keyboardKey = DirectX::Keyboard::Keys::Q;
 	m_bindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::F;
 	m_bindings[ControlFunction::PAUSE].m_keyboardKey = DirectX::Keyboard::Keys::Escape;
+	m_bindings[ControlFunction::SCOREBOARD].m_keyboardKey = DirectX::Keyboard::Keys::Tab;
 
 	m_bindings[ControlFunction::FORWARD].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::BACKWARD].m_mouseButton = IO::MouseButton(-1);
@@ -28,6 +29,7 @@ Controls::Controls()
 	m_bindings[ControlFunction::SCAN].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::INTERACT].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
+	m_bindings[ControlFunction::SCOREBOARD].m_mouseButton = IO::MouseButton(-1);
 }
 
 Controls::~Controls()

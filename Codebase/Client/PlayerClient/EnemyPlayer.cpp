@@ -11,7 +11,7 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
-	m_modelName = "Player.fbx";
+	m_modelName = "PlayerNeutral.fbx";
 	m_serverId = id;
 	this->setPosition(pos);
 	this->setRotation(rot);
@@ -33,7 +33,7 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
-	m_modelName = "Player.fbx";
+	m_modelName = "PlayerNeutral.fbx";
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
 
@@ -81,8 +81,17 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	{
 		//Damage taken
 		AudioController* AO = AudioController::getInstance();
-		m_takeDamageSound = AO->play("squeak");
-		AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 15.f);
+
+		if (newHealth <= 0.f)
+		{
+			m_deathSound = AO->play("dogtoy");
+			AO->scaleVolumeByDistance(m_deathSound, distanceToPlayer, 1.f, 20.f);
+		}
+		else
+		{
+			m_takeDamageSound = AO->play("squeak");
+			AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 20.f);
+		}
 
 		//Create damage particles (should work in theory)
 		m_damageParticles = getScene()->createGameObject<ParticleSystem>();
@@ -117,7 +126,7 @@ void EnemyPlayer::update(double dt)
 
 	if (m_hit)
 	{
-		m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now
+		m_color = float3(1.0f, 0.f, 0.f); 
 		m_timer -= (3.0f * (float)dt);
 
 		if (m_timer < 0)
@@ -136,7 +145,7 @@ void EnemyPlayer::update(double dt)
 	{
 		m_pickaxe.startAnimation(true);
 	}
-		
+
 	m_pickaxe.update(dt);
 
 	// Grappling Hook
