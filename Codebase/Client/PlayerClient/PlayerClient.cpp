@@ -630,7 +630,10 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1)
 		{
-			AudioController::getInstance()->play("mineral_pickup");
+			AudioController::getInstance()->play("mineral_pickup");			
+			DropAmountEvent event;
+			event.minerals = mineraldrop->at(m)->getMinerals();
+			event.dispatch();
 			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
 		}
 	}
