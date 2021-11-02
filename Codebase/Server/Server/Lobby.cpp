@@ -195,6 +195,9 @@ void Lobby::updateGameLogic()
 		}
 		if (m_inGame) //Dont else this as both if statements can happen
 		{
+			if (m_lobbyPlayers->empty())
+				m_game->setTimeRemaining(0.0); //Fake game over
+
 			m_game->update();
 		}
 	}
@@ -451,9 +454,6 @@ void Lobby::run()
 	handlePackages();
 
 	//Update game logic
-	if (m_lobbyPlayers->empty())
-		m_game->setTimeRemaining(0.0); //Fake game over
-
 	updateGameLogic();
 
 	//Update the timer
