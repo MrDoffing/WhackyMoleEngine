@@ -149,7 +149,6 @@ void PlayState::update(double dt)
 		{
 			Client::getInstance()->resetClientInfo();
 			pop_one(false);
-			pop_one(false); //Quick fix, patch me later
 		}
 	}
 
