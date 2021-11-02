@@ -28,6 +28,7 @@ private:
 
 	//Sound stuff
 	SoundID m_takeDamageSound;
+	SoundID m_deathSound;
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_damageParticles;
