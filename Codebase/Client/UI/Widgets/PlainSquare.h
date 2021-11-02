@@ -20,6 +20,9 @@ public:
 	bool checkMouseHover();
 	bool checkMouseClick();
 
+	void changeGridposition(GridPosition position);
+	void changePosition(float left, float right, float top, float bottom);
+
 	void changeRoundness(float roundness);
 	void changeColor(UINT32 hexColor);
 	void changeOpacity(float alpha);

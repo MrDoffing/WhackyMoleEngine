@@ -3,10 +3,13 @@
 
 void PlainSquare::scale()
 {
+	this->m_gridPosition.scaleWidget(this->m_currentScale);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
 }
 
 void PlainSquare::update()
 {
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
 }
 
 PlainSquare::PlainSquare(GridPosition position) noexcept
@@ -15,6 +18,7 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 	this->m_hovering = false;
 	this->m_roundness = 0.0f;
 	this->m_gridPosition = position;
+
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
 }
 
@@ -30,20 +34,20 @@ bool PlainSquare::checkMouseHover()
 bool PlainSquare::checkMouseClick()
 {
 	this->m_hovering = checkMouseHover();
-	// Player clicked the button once and now released it,
-	// Player has clicked the button
+	// Player clicked the square once and now released it,
+	// Player has clicked it
 	if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && checkMouseHover() && m_clicked)
 	{
 		m_clicked = false;
 		return true;
 	}
-	// Player clicked the button put released it somewhere else,
-	// Player did not push the button
+	// Player clicked the square put released it somewhere else,
+	// Player did not push it
 	else if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && !checkMouseHover())
 	{
 		m_clicked = false;
 	}
-	// Player is only holding down the button,
+	// Player is only holding down the square,
 	// That does not mean they have clicked on it
 	else if (IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover())
 	{
@@ -51,6 +55,18 @@ bool PlainSquare::checkMouseClick()
 	}
 
 	return false;
+}
+
+void PlainSquare::changeGridposition(GridPosition position)
+{
+	this->m_gridPosition = position;
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+}
+
+void PlainSquare::changePosition(float left, float right, float top, float bottom)
+{
+	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
 }
 
 void PlainSquare::changeRoundness(float roundness)
