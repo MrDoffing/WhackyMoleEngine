@@ -710,8 +710,8 @@ void Client::resetScoreBoard()
 	for (size_t i = 0; i < 8; i++)
 	{
 		m_scoreBoard[i].playerName = "";
-		m_scoreBoard[i].bankedScore = 0;
-		m_scoreBoard[i].inventoryScore = 0;
+		m_scoreBoard[i].bankedScore = -1;
+		m_scoreBoard[i].inventoryScore = -1;
 	}
 }
 
