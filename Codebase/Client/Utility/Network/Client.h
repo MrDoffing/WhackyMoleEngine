@@ -224,6 +224,7 @@ public:
 	int getId() const;
 	std::string getName() const;
 	std::shared_ptr<std::deque<DropEvent>> getDropEvents() const;
+	std::vector<std::string> getPlayerInfoString();
 	
 	float getMyHealth() const;
 	void addHealth(float health);

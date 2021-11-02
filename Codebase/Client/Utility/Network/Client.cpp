@@ -307,21 +307,21 @@ void Client::receiveUdpMessage()
 							tempString.append(" ");
 							tempString.append(std::to_string(playerData.at(i).playerId));
 						}
-						tempString.append(" (");
-						tempString.append(std::to_string(playerData.at(i).pingTime));
-						tempString.append("ms)");
 						if (playerData.at(i).health > 0)
 						{
-							tempString.append(", HP: ");
-							tempString.append(std::to_string(playerData.at(i).health));
+							tempString.append(" - HP: ");
+							tempString.append(std::to_string(playerData.at(i).health).substr(0, 5));
 						}
 						else
-							tempString.append(", DEAD! ");
+							tempString.append(" - DEAD! ");
 
-						tempString.append(", Score Inv: ");
+						tempString.append(" Inv: ");
 						tempString.append(std::to_string(playerData.at(i).scoreInventory));
-						tempString.append(", Score Bank: ");
+						tempString.append(" Bank: ");
 						tempString.append(std::to_string(playerData.at(i).scoreBank));
+						tempString.append(" Ping: ");
+						tempString.append(std::to_string(playerData.at(i).pingTime).substr(0, 4));
+						tempString.append(" ms");
 						m_playersInfoString.push_back(tempString);
 					}
 
@@ -1141,4 +1141,9 @@ std::string Client::getName() const
 std::shared_ptr<std::deque<DropEvent>> Client::getDropEvents() const
 {
 	return m_dropEvents;
+}
+
+std::vector<std::string> Client::getPlayerInfoString()
+{
+	return m_playersInfoString;
 }

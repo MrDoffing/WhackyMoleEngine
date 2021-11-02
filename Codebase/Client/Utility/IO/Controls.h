@@ -1,7 +1,7 @@
 #pragma once
 #include "IOHandler.h"
 
-#define NR_OF_CONTROL_BINDINGS 11
+#define NR_OF_CONTROL_BINDINGS 12
 
 // Use this class for user actions and remapable controls. For example "Controls::controlDown(FORWARD)" instead of "IO:keyDown(W)"
 class Controls {
@@ -36,7 +36,8 @@ public:
 		DIG,
 		SCAN,
 		INTERACT,
-		PAUSE
+		PAUSE,
+		SCOREBOARD
 	};
 
 	static DirectX::Keyboard::Keys getKeyboardBinding(ControlFunction function);
