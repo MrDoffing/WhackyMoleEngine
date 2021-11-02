@@ -42,8 +42,6 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 
 void MineralShard::update(double dt)
 {
-	//Transformation::setPosition(getActorPosition());
-	//Transformation::setRotation(getActorRotation());
 
 	Scene* scene = getScene();
 	if (scene == nullptr)
@@ -57,81 +55,118 @@ void MineralShard::update(double dt)
 
 	m_lightTimer += (float)dt;
 
-	// update velocity
-
-	// pull to player
-	const float pullDistance = 2.f;
-	const float grabDistance = 0.5f;
-	float3 toPlayer = scene->m_player.getPosition() - getPosition();
-	float distanceToPlayer = toPlayer.Length();
-	toPlayer.Normalize();
-	if (distanceToPlayer < pullDistance) // pull towards target
+	// update target
+	if (!m_targetAquired)
 	{
-		if (distanceToPlayer < grabDistance)
+		const std::vector<std::shared_ptr<EnemyPlayer>>* enemyPlayers = getScene()->getGameObjects<EnemyPlayer>();
+		for (size_t i = 0; i < enemyPlayers->size(); i++)
 		{
-			AudioController::getInstance()->play("mineral_pickup");
+			float distance = (getPosition() - enemyPlayers->at(i)->getPosition()).Length();
+			if (distance < m_pullDistance) {
+				// lock to enemy player
+				m_targetEnemyPlayer = enemyPlayers->at(i);
+				m_clientPlayerLocked = false;
+				m_targetAquired = true;
+			}
+		}
+		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
+		if (distanceToPlayer < m_pullDistance)
+		{
+			// lock to player
+			m_clientPlayerLocked = true;
+			m_targetAquired = true;
+		}
+	}
+	else
+	{
+		m_sleeping = false; // wake up
+		m_slowdown = 0.25f;
+
+		float3 targetPosition = (m_clientPlayerLocked ? scene->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
+		float3 toTarget = targetPosition - getPosition();
+		float distanceToTarget = toTarget.Length();
+		toTarget.Normalize();
+
+		if (distanceToTarget < m_grabDistance)
+		{
+			if (m_clientPlayerLocked) {
+				// player
+				AudioController::getInstance()->play("mineral_pickup"); // play pickup sound
+				// give player score
+			}
+			else {
+				// enemy player
+			}
 			markForDeletion();
 		}
 		else
-			m_velocity += toPlayer * (float)dt * 10.f;
-	}
-	else // gravity
-		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt;
-
-	m_dtAccumulation += dt;
-	if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f) {
-		// collision
-		float3 rayDir = m_velocity * (float)m_dtAccumulation;
-		float rayDistance = rayDir.Length();
-		rayDir.Normalize();
-		float3 rayPos = getPosition();
-		int tests = 10;
-		float3 intersectionPoint, intersectionNormal;
-		while (scene->m_mc.shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
 		{
-			float3 dir = m_velocity;
-			dir.Normalize();
-			float d = intersectionNormal.Dot(-dir);
+			m_useCollision = false; // shutoff collision with terrain
 
-			float u = 0.1f;
-			float3 gravityDir(0, -1, 0);
-			float frictionForce = max(intersectionPoint.Dot(-gravityDir), 0) * m_gravity * u;
-			float3 bounce = m_velocity.Dot(intersectionNormal) * intersectionNormal;
-			float3 horVel = m_velocity - bounce;
-			m_velocity -= bounce;
-			float3 horDir = horVel;
-			horDir.Normalize();
-			if (horVel.Length() < frictionForce * dt)
-				horVel *= 0;
-			else
-				horVel += -horDir * frictionForce * dt;
-
-			m_velocity = horVel + bounce * d * 0.f + intersectionNormal * 0.01f;
-
-			// bounce
-			//m_velocity = float3::Reflect(m_velocity, intersectionNormal) * m_bounceReflection;
-
-			// slide
-			//float3 bounce = m_velocity.Dot(intersectionNormal) * intersectionNormal;
-			//m_velocity -= bounce * (1.f + d * 0.5f);
-
-			rayDir = m_velocity * (float)m_dtAccumulation;
-			rayDistance = rayDir.Length();
-			rayDir.Normalize();
-
-			if (tests == 0) {
-				ErrorLogger::logWarning("(MineralShard::Update) Many Intersection tests");
-				m_velocity *= 0;
-				break;
-			}
-			else
-				tests--;
+			m_velocity += toTarget * (float)dt * 10.f;
+			//movement
+			move(m_velocity * (float)dt);
 		}
+	}
 
-		//movement
-		move(m_velocity * (float)m_dtAccumulation);
+	if (!m_targetAquired && !m_sleeping)
+		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt; // apply gravity if not locked to target
 
-		m_dtAccumulation = 0; // reset
+	if (!m_sleeping) {
+		m_dtAccumulation += dt;
+		if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f) {
+			// collision
+			if (m_useCollision) {
+				float3 rayDir = m_velocity * (float)m_dtAccumulation;
+				float rayDistance = rayDir.Length();
+				rayDir.Normalize();
+				float3 rayPos = getPosition();
+				int tests = 10;
+				float3 intersectionPoint, intersectionNormal;
+				while (scene->m_mc.shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
+				{
+					// slide with friction
+					float3 gravityDir(0, -1, 0);
+					float frictionForce = max(intersectionPoint.Dot(-gravityDir), 0) * m_gravity * m_friction;
+					float3 bounce = m_velocity.Dot(intersectionNormal) * intersectionNormal;
+					float3 horVel = m_velocity - bounce;
+					m_velocity -= bounce;
+					float3 horDir = horVel;
+					horDir.Normalize();
+					if (horVel.Length() < frictionForce * dt)
+						horVel *= 0; // friction greater than current force, stop all movement
+					else
+						horVel += -horDir * frictionForce * dt;
+
+					// update velocity
+					m_velocity = horVel + intersectionNormal * 0.01f;
+
+					// update ray
+					rayDir = m_velocity * (float)m_dtAccumulation;
+					rayDistance = rayDir.Length();
+					rayDir.Normalize();
+
+					// abort if to many iterations
+					if (tests == 0) {
+						ErrorLogger::logWarning("(MineralShard::Update) Many Intersection tests");
+						m_velocity *= 0;
+						break;
+					}
+					else
+						tests--;
+				}
+			}
+
+			//movement
+			move(m_velocity * (float)m_dtAccumulation);
+			m_velocity -= m_velocity * (1 - (float)pow(m_slowdown, dt));
+
+			m_dtAccumulation = 0; // reset
+		}
+		else {
+			// sleep
+			m_sleeping = true;
+		}
 	}
 }
 

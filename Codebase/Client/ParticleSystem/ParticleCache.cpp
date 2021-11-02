@@ -264,26 +264,32 @@ void ParticleCache::updateParticles(double dt)
 {
 	Scene* scene = SceneItem::getScene();
 
-	size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
-	size_t perThread = (int)m_particles.size() / threads;
-	size_t rest = (int)m_particles.size() % threads;
+	//size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
+	//size_t perThread = (int)m_particles.size() / threads;
+	//size_t rest = (int)m_particles.size() % threads;
 
-	// threads
-	for (size_t iThread = 0; iThread < threads; iThread++)
-	{
-		ThreadPool::getInstance()->queue([this, iThread, perThread, dt] {
-			for (int iParticle = 0; iParticle < perThread; iParticle++)
-			{
-				updateParticle(&m_particles[iThread * perThread + iParticle], dt);
-			}
-			});
-	}
+	//// threads
+	//for (size_t iThread = 0; iThread < threads; iThread++)
+	//{
+	//	ThreadPool::getInstance()->queue([this, iThread, perThread, dt] {
+	//		for (int iParticle = 0; iParticle < perThread; iParticle++)
+	//		{
+	//			updateParticle(&m_particles[iThread * perThread + iParticle], dt);
+	//		}
+	//		});
+	//}
+	//// main thread
+	//for (size_t iParticle = 0; iParticle < rest; iParticle++)
+	//{
+	//	updateParticle(&m_particles[perThread * threads + iParticle], dt);
+	//}
+	//ThreadPool::getInstance()->WaitForAll();
+
 	// main thread
-	for (size_t iParticle = 0; iParticle < rest; iParticle++)
+	for (size_t iParticle = 0; iParticle < m_particles.size(); iParticle++)
 	{
-		updateParticle(&m_particles[perThread * threads + iParticle], dt);
+		updateParticle(&m_particles[iParticle], dt);
 	}
-	ThreadPool::getInstance()->WaitForAll();
 }
 
 std::string ParticleCache::getIdentifier() const
