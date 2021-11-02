@@ -2,6 +2,7 @@
 #include "PlayState.h"
 #include "IOHandler.h"
 #include "Profiler.h"
+#include "States.h"
 
 void PlayState::onEvent(const Event* e)
 {
@@ -73,7 +74,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	textTimeLimit->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textFPS->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_testButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textFormat, L"Back", 10.0f);
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), 100.0f, 100.0f);
 
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Minerals.png");
@@ -106,9 +106,6 @@ void PlayState::update(double dt)
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 
-	if (m_testButton->checkMouseClick())
-		pop_one(false);
-
 	if ((Client::getInstance()->getBruteForceNetwork() || Client::getInstance()->getMatchStarted()) || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
 	{
 		Profiler::start("SceneManager");
@@ -119,6 +116,23 @@ void PlayState::update(double dt)
 		{
 			pop_one(false);
 			Client::getInstance()->resetReadySet();
+		}
+	}
+
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		if (m_pauseMenu.settingsButtonPressed())
+		{
+			push<SettingsUIState>();
+		}
+		if (m_pauseMenu.controlsButtonPressed())
+		{
+			push<ControlsUIState>();
+		}
+		if (m_pauseMenu.backButtonPressed())
+		{
+			Client::getInstance()->resetClientInfo();
+			pop_one(false);
 		}
 	}
 }
@@ -144,17 +158,20 @@ void PlayState::drawUI()
 		m_timeLimitText->render();
 	}
 
-	m_testButton->render();
-
-	if (m_renderNearDeposit)
-	{
-		m_nearDeposit->render();
-	}
-
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		m_crosshair.render();
+
+		if (m_renderNearDeposit)
+		{
+			m_nearDeposit->render();
+		}
 	}
+	else
+	{
+		m_pauseMenu.drawUI();
+	}
+
 	if (m_playerDead)
 	{
 		int timer = (int)std::ceil(m_respawnCooldown);
