@@ -48,6 +48,9 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
+	// Colors
+
+
 	// Scanner
 	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
 	float m_scannerAnimationTimer = 1.f; // keeps track of animation
