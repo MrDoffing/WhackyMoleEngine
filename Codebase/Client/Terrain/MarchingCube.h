@@ -4,6 +4,8 @@
 #include "CullingTrees.h"
 #include "SimpleTypes.h"
 
+class Physics;
+
 #define TERRAINDATATYPE unsigned char
 #define STR_VALUE(X) #X						// A lot of hoops to print out the terraintype macro
 #define TERRAINTYPE_NAME(X) STR_VALUE(X)
@@ -50,6 +52,9 @@ private:
 	int3 m_startDataPos;
 	static int s_nrCubes;
 
+	physx::PxRigidDynamic* m_actor;
+
+
 private:
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
 	//float sampleTerrain(float x, float y, float z) const;// interpolates values. More explensive but should get smoother diagonals
@@ -69,8 +74,8 @@ public:
 	~MarchingCube();
 
 	// mesh generation
+	void runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale);
 	void runMarchingCubes();
-
 	// handle stuff
 	void setStartDataPos(int3 pos);
 	static void setTerrainData(std::shared_ptr<TERRAINDATATYPE[]> data);
@@ -81,6 +86,7 @@ public:
 	void setScannerState(bool state);
 
 	std::vector<float3> getVertexPositions();
+	void clearVertexData();
 	int getTriangleDataSize();
 
 	// override parents

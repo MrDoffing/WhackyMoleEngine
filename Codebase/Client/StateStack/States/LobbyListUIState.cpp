@@ -68,6 +68,7 @@ void LobbyListUIState::update(double dt)
 	{
 		// Button was clicked!
 		// Do an event here (in this case pop)
+		Client::getInstance()->resetClientInfo();
 		pop_one(false);
 	}
 	for (size_t i = 0; i < m_lobbies.size(); i++)

@@ -124,8 +124,6 @@ void SSAO::bind(int slot)
 
 void SSAO::updateBuffers()
 {
-	m_updatedBuffer = false;
-
 #if DEV_MODE
 	if (ImGui::Begin("SSAO settings"))
 	{
@@ -165,6 +163,8 @@ void SSAO::updateBuffers()
 		m_cbuffer.set(m_bufferData);
 		m_cbuffer.updateBuffer();
 	}
+	
+	m_updatedBuffer = false;
 }
 
 ID3D11ShaderResourceView* SSAO::getTexture()
