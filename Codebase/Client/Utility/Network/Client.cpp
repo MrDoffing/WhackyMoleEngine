@@ -332,9 +332,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 	for (int i = 0; i < playerData.size(); i++)
 	{
 		if (playerData.at(i).playerId == m_clientId)
-		{
 			m_pingTime = playerData.at(i).pingTime;
-		}
 
 		std::string tempString = playerData.at(i).playerName;
 		if (tempString == "Player")
@@ -342,9 +340,12 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			tempString.append(" ");
 			tempString.append(std::to_string(playerData.at(i).playerId));
 		}
-		tempString.append("  (");
-		tempString.append(std::to_string((int)std::ceil(playerData.at(i).pingTime)));
-		tempString.append(" ms)");
+
+		if (playerData.at(i).playerId == m_clientId)
+			tempString.append(" (me)");
+
+		tempString.append("\n");
+		
 		/*
 		if (playerData.at(i).health > 0)
 		{
@@ -354,12 +355,18 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		else
 			tempString.append(", DEAD! ");
 		*/
-
-		tempString.append("  Inventory: ");
+		tempString.append("Inventory: ");
 		tempString.append(std::to_string(playerData.at(i).scoreInventory));
 		tempString.append("   Bank: ");
 		tempString.append(std::to_string(playerData.at(i).scoreBank));
-		m_playersInfoString.push_back(tempString);
+		tempString.append("   Ping: ");
+		tempString.append(std::to_string((int)std::ceil(playerData.at(i).pingTime)));
+		tempString.append(" ms");
+
+		ScoreBoardData sbd;
+		sbd.data = tempString;
+		sbd.color = playerData.at(i).color;
+		m_playersInfoString.push_back(sbd);
 		
 	}
 
@@ -590,7 +597,7 @@ void Client::imguiProperties()
 
 			for (int i = 0; i < m_playersInfoString.size(); i++)
 			{
-				ImGui::BulletText(m_playersInfoString.at(i).c_str());
+				ImGui::BulletText(m_playersInfoString.at(i).data.c_str());
 			}
 		}
 		else
@@ -731,6 +738,8 @@ void Client::resetScoreBoard()
 		m_scoreBoard[i].playerName = "";
 		m_scoreBoard[i].bankedScore = -1;
 		m_scoreBoard[i].inventoryScore = -1;
+		m_scoreBoard[i].id = -1;
+		m_scoreBoard[i].color = float3(0,0,0);
 	}
 }
 
@@ -1171,7 +1180,7 @@ std::shared_ptr<std::deque<DropEvent>> Client::getDropEvents() const
 	return m_dropEvents;
 }
 
-std::vector<std::string> Client::getPlayerInfoString()
+std::vector<ScoreBoardData> Client::getPlayerInfoString()
 {
 	return m_playersInfoString;
 }

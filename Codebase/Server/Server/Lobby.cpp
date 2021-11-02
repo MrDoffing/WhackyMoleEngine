@@ -187,7 +187,7 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(100);
+				m_game->setWinCondition(6);
 				m_game->setTimeLimit(600);
 				m_game->startGame();
 				m_inGame = true;
@@ -254,6 +254,8 @@ void Lobby::sendSnapShot()
 				tempEntry.playerName = m_lobbyPlayers->at(i)->getName();
 				tempEntry.bankedScore = m_lobbyPlayers->at(i)->getScoreInBank();
 				tempEntry.inventoryScore = m_lobbyPlayers->at(i)->getScoreInInventory();
+				tempEntry.id = m_lobbyPlayers->at(i)->getId();
+				tempEntry.color = m_lobbyPlayers->at(i)->getColor();
 				tempScoreBoard.push_back(tempEntry);
 			}
 			ss.scoreBoard = tempScoreBoard;

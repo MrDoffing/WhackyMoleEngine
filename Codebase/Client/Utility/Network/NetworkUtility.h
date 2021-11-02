@@ -7,6 +7,13 @@
 #define	MAX_PLAYERS_LOBBY 8
 
 // ----------  Structs ----------------------
+
+struct ScoreBoardData
+{
+	std::string data;
+	float3 color;
+};
+
 struct GrappleData
 {
 	bool startGrapple = false;
@@ -88,6 +95,8 @@ struct ScoreBoardEntry
 	std::string playerName = "";
 	int bankedScore = -1;
 	int inventoryScore = -1; //Tie breaker
+	int id;
+	float3 color;
 };
 
 struct SnapShot
@@ -262,11 +271,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, MineralDamageEvent& mde)
 //Operator for ScoreBoardEntry
 inline sf::Packet& operator <<(sf::Packet& packet, const ScoreBoardEntry& sbe)
 {
-	packet << sbe.playerName << sbe.bankedScore << sbe.inventoryScore; return packet;
+	packet << sbe.playerName << sbe.bankedScore << sbe.inventoryScore << sbe.id << sbe.color; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ScoreBoardEntry& sbe)
 {
-	packet >> sbe.playerName >> sbe.bankedScore >> sbe.inventoryScore; return packet;
+	packet >> sbe.playerName >> sbe.bankedScore >> sbe.inventoryScore >> sbe.id >> sbe.color; return packet;
 }
 
 //Operator for grappleData

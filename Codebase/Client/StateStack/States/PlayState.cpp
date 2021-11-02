@@ -162,7 +162,7 @@ void PlayState::update(double dt)
 		}
 	}
 	
-	std::vector<std::string> lobbyList = Client::getInstance()->getPlayerInfoString();
+	std::vector<ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
 	if (m_scoreBoard.size() > lobbyList.size())
 		m_scoreBoard.clear();
 
@@ -170,15 +170,19 @@ void PlayState::update(double dt)
 	{
 		if (i < m_scoreBoard.size())
 		{
-			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).begin(), lobbyList.at(i).end()));
+			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
+
+			unsigned long temp = (((int)(lobbyList.at(i).color.x*100) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y*100) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z*100) & 0xff);
+			m_scoreBoard.at(i)->changeColor(temp, 1);
 		}
 		else
 		{
 			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-			GRID_Y row = static_cast<GRID_Y>(4 + i);
 			
-			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).begin(), lobbyList.at(i).end()));
+			GRID_Y row = static_cast<GRID_Y>(4 + i*2);
+			
+			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
 		}
 	}
