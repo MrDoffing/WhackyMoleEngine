@@ -135,7 +135,6 @@ void Client::handlePackages()
 		if (ss.playerData.size() > 0 && !m_useUdp)
 		{
 			handlePlayerData(ss.playerData);
-			std::cout << "Streaming from TCP" << std::endl;
 		}
 
 		//Updating lobbylist or client ID
@@ -275,7 +274,7 @@ void Client::receivePackageForMultithreaded()
 void Client::receiveUdpMessage()
 {
 	//Only used while in a lobby
-	while (m_runUdpThread && m_useUdp)
+	while (m_runUdpThread)
 	{
 		if (m_selector.wait(sf::seconds(0.01f)))
 		{
@@ -302,7 +301,6 @@ void Client::receiveUdpMessage()
 					m_useUdp = true;
 					m_udpTimer.reset();
 					handlePlayerData(playerData);
-					std::cout << "Streaming from UDP" << std::endl;
 				}
 
 				break;
@@ -1072,6 +1070,11 @@ bool Client::getPostMatch() const
 void Client::setPostMatch(bool value)
 {
 	m_postMatch = value;
+}
+
+bool Client::isUsingUDP()
+{
+	return m_useUdp;
 }
 
 void Client::setDig(bool state)

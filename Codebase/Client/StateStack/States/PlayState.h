@@ -35,6 +35,9 @@ private:
 	float m_fps;
 	std::unique_ptr<Text> m_fpsText;
 
+	std::string m_protocol;
+	std::unique_ptr<Text> m_protocolText;
+
 	void onEvent(const Event* e) override;
 public:
 	PlayState();

@@ -251,6 +251,8 @@ public:
 	bool getPostMatch() const;
 	void setPostMatch(bool);
 
+	bool isUsingUDP();
+
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
