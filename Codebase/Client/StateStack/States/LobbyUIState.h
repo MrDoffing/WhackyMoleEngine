@@ -20,6 +20,9 @@ private:
 	void nullifyPlayerNamesAndReady();
 	std::shared_ptr<Button> m_readyButton;
 
+	std::unique_ptr<Image> m_loadingImage;
+	std::unique_ptr<Text> m_loadingText;
+
 public:
 	LobbyUIState();
 

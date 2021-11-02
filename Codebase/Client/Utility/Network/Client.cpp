@@ -1098,7 +1098,7 @@ void Client::resetReadySet()
 	{
 		m_readySet.at(i).readyState = false;
 	}
-	m_matchStartTimer = 3.0;
+	m_matchStartTimer = 4.0;
 	m_countDownStarted = false;
 	m_inMatch = false;
 }
@@ -1117,7 +1117,7 @@ void Client::updateCountDown(double dt)
 	else
 	{
 		//Reset timer
-		m_matchStartTimer = 3.0;
+		m_matchStartTimer = 4.0;
 	}
 }
 
