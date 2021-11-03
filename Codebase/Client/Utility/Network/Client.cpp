@@ -171,6 +171,8 @@ void Client::handlePackages()
 
 						m_lobbys.at(i).nrOfPlayers = newLobby.nrOfPlayers;
 
+						m_lobbys.at(i).status = newLobby.status;
+
 						break;
 					}
 				}
