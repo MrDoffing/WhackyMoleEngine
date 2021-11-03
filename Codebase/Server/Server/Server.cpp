@@ -315,8 +315,17 @@ void Server::imguiProperties()
 			lobbyName = "Lobby: " + std::to_string(m_lobbys.at(i)->getID());
 			ImGui::BulletText(lobbyName.c_str());
 			lobbyInfo = "Players: " + std::to_string(m_lobbys.at(i)->getNrOfPlayers());
+			if (!m_lobbys.at(i)->inLobby())
+				lobbyInfo.append(" - In Game");
+			else
+				lobbyInfo.append(" - In Lobby");
+			
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
+			if (ImGui::Button("Kill"))
+			{
+				m_lobbys.at(i)->endGame();
+			}
 			ImGui::Unindent(15.0f);
 		}
 		if (ImGui::Button("Create new lobby"))

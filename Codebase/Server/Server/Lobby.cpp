@@ -467,6 +467,11 @@ void Lobby::receiveMessages()
 	}*/
 }
 
+void Lobby::endGame()
+{
+	m_game->setTimeRemaining(0.0);
+}
+
 void Lobby::pushBackPacket(ClientToServerMessage csm)
 {
 	m_receiverMutex.lock();
