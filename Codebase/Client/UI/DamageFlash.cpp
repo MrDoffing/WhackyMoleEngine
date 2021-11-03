@@ -59,6 +59,7 @@ void DamageFlash::update()
 		0.0f,
 		static_cast<float>(Graphics::getInstance()->getScreenSize().x),
 		static_cast<float>(Graphics::getInstance()->getScreenSize().y));
+	this->createGradientBrush();
 }
 
 DamageFlash::DamageFlash() noexcept
