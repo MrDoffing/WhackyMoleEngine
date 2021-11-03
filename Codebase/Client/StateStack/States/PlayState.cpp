@@ -62,6 +62,7 @@ void PlayState::onEvent(const Event* e)
 	else if (RenderDamageFlash::getEventID() == id)
 	{
 		m_flashCooldown = 1.0f;
+		m_damageFlash.setOpactiy(m_flashCooldown);
 	}
 }
 
@@ -211,6 +212,7 @@ void PlayState::update(double dt)
 	else
 	{
 		m_flashCooldown -= (float)dt;
+		m_damageFlash.setOpactiy(m_flashCooldown);
 		m_renderDamageFlash = true;
 	}
 }
@@ -223,6 +225,11 @@ void PlayState::draw()
 void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+
+	if (m_renderDamageFlash)
+	{
+		m_damageFlash.render();
+	}
 
 	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
 	{
