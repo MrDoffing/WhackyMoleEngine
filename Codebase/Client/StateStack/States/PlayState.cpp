@@ -101,7 +101,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_depositStation = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y5, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"DepositStation.png");
 	m_depositStationAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y5, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
 
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textBodyFormat, L"+ 0");
+	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y3, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
 	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textBodyFormat, L"- 0");
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");
 
