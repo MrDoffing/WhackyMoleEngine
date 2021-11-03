@@ -115,8 +115,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
-
-	m_scoreBoardBackground = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y4, 250.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT));
 }
 
 void PlayState::init()

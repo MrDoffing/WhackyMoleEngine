@@ -8,6 +8,7 @@ private:
 	struct LobbyPlayer
 	{
 		std::shared_ptr<Checkbox> m_playerReady;
+		std::shared_ptr<PlainSquare> m_color;
 	};
 
 	std::unique_ptr<Image> m_background;

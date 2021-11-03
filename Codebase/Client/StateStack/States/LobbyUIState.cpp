@@ -32,7 +32,22 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		float startingRow = 4;
 		GRID_Y row = static_cast<GRID_Y>(startingRow + i);
 		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X4, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
-		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
+		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X18, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
+
+		std::shared_ptr<PlainSquare> newEntryColorLeft = std::make_unique<PlainSquare>(GridPosition(GRID_X::X6, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
+		newEntryColorLeft->changeRoundness(5.0f);
+		newEntryColorLeft->changeOpacity(1.0f);
+		newEntryColorLeft->toggleOutline(true);
+		newEntryColorLeft->changeColor(0xffffff);
+		m_playerNames[i].m_color = newEntryColorLeft;
+
+		std::shared_ptr<PlainSquare> newEntryColorRight = std::make_unique<PlainSquare>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
+		newEntryColorRight->changeRoundness(5.0f);
+		newEntryColorRight->changeOpacity(1.0f);
+		newEntryColorRight->toggleOutline(true);
+		newEntryColorRight->changeColor(true);
+		newEntryColorRight->changeColor(0xffffff);
+		m_playerNames[i + 1].m_color = newEntryColorRight;
 	}
 	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
 
@@ -57,6 +72,8 @@ void LobbyUIState::update(double dt)
 		//m_playerNames[i].m_playerName->changeText(playerReadys->at(i).name);
 		m_playerNames[i].m_playerReady->changeText(playerReadys->at(i).name);
 		m_playerNames[i].m_playerReady->changeCheckedStatus(playerReadys->at(i).readyState);
+		unsigned long temp = (((int)(playerReadys->at(i).color.x * 150) & 0xff) << 16) + (((int)(playerReadys->at(i).color.y * 150) & 0xff) << 8) + ((int)(playerReadys->at(i).color.z * 150) & 0xff);
+		m_playerNames[i].m_color->changeColor(temp);
 
 		if (playerReadys->at(i).playerId == Client::getInstance()->getId())
 		{
@@ -126,6 +143,7 @@ void LobbyUIState::drawUI()
 		{
 			//m_playerNames[i].m_playerName->render();
 			m_playerNames[i].m_playerReady->render();
+			m_playerNames[i].m_color->render();
 		}
 
 		if (Client::getInstance()->getCountDownStarted())
