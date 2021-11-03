@@ -224,15 +224,18 @@ void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	m_Healthbar->render();
-
 	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
 	{
 		m_sceneManager.drawUI();
 
 		if (Client::getInstance()->isConnected())
 		{
-			//m_Healthbar->render();
+			if (m_renderDamageFlash)
+			{
+				m_damageFlash.render();
+			}
+
+			m_Healthbar->render();
 			m_minerals->render();
 			m_mineralsAmount->render();
 
@@ -273,11 +276,6 @@ void PlayState::drawUI()
 		if (m_wasPickedUp)
 		{
 			m_dropPickup->render();
-		}
-
-		if (m_renderDamageFlash)
-		{
-			m_damageFlash.render();
 		}
 
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
