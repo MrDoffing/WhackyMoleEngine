@@ -21,10 +21,10 @@ struct SpotlightBufferData {
 		float r = m_radius;
 		float3 vpos = float3::Transform(pos, viewMat);
 		float3 vnormal = float3::TransformNormal(m_direction, viewMat);
-		const size_t cornerCount = 5;
-		std::vector<float3> corners;
-		corners.reserve(cornerCount);
-		corners.push_back(vpos);
+		const size_t coneCornerCount = 5;
+		std::vector<float3> coneCorners;
+		coneCorners.reserve(coneCornerCount);
+		coneCorners.push_back(vpos);
 		float3 right = float3(1, 0, 0), up = float3(0, 0, 1);
 		if (abs(vnormal.Dot(float3(0, 1, 0))) != 1.f)
 		{
@@ -34,15 +34,19 @@ struct SpotlightBufferData {
 			up.Normalize();
 		}
 		float width = tan(m_angle) * r;
-		corners.push_back(vpos + vnormal * r + (right + up) * width);
-		corners.push_back(vpos + vnormal * r + (-right + up) * width);
-		corners.push_back(vpos + vnormal * r + (right - up) * width);
-		corners.push_back(vpos + vnormal * r + (-right - up) * width);
+		coneCorners.push_back(vpos + vnormal * r + (right + up) * width);
+		coneCorners.push_back(vpos + vnormal * r + (-right + up) * width);
+		coneCorners.push_back(vpos + vnormal * r + (right - up) * width);
+		coneCorners.push_back(vpos + vnormal * r + (-right - up) * width);
+
+		DirectX::BoundingBox bb = calcBoundingBoxFromPoints(coneCorners);
+		float3 corners[DirectX::BoundingBox::CORNER_COUNT];
+		bb.GetCorners(corners);
 
 		// transform corners to uv coords and get min and max coords
 		float2 uvMin, uvMax;
 		bool first = true;
-		for (size_t i = 0; i < cornerCount; i++)
+		for (size_t i = 0; i < DirectX::BoundingBox::CORNER_COUNT; i++)
 		{
 			corners[i].z = max(corners[i].z, nearPlane * 1.1f);
 			float4 hpos = float4::Transform(float4(corners[i].x, corners[i].y, corners[i].z, 1), projectionMat);

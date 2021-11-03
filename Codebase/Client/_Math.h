@@ -103,3 +103,30 @@ static float3 VectorToEulerAngles(float3 v)
 	float rotX = -((mapX.y >= 0) ? (acos(mapX.x)) : (-acos(mapX.x)));
 	return float3(rotX, rotY, 0);
 }
+
+static DirectX::BoundingBox calcBoundingBoxFromPoints(const std::vector<float3>& points)
+{
+	float3 pmin, pmax;
+	for (size_t i = 0; i < points.size(); i++)
+	{
+		float3 p = points[i];
+		if (i == 0)
+		{
+			pmin = p;
+			pmax = p;
+		}
+		else
+		{
+			pmin.x = min(pmin.x, p.x);
+			pmin.y = min(pmin.y, p.y);
+			pmin.z = min(pmin.z, p.z);
+
+			pmax.x = max(pmax.x, p.x);
+			pmax.y = max(pmax.y, p.y);
+			pmax.z = max(pmax.z, p.z);
+		}
+	}
+	DirectX::BoundingBox bb;
+	DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
+	return bb;
+}
