@@ -80,12 +80,14 @@ struct ReadySet
 	uint8_t playerId;
 	bool readyState;
 	std::wstring name;
+	float3 color;
 
-	ReadySet(uint8_t id = NULL, bool _readyState = false, std::wstring _name = L"Player")
+	ReadySet(uint8_t id = NULL, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
 	{
 		playerId = id;
 		readyState = _readyState;
 		name = _name;
+		color = _color;
 	}
 };
 
@@ -245,11 +247,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, ExplosionData& ed)
 //Operator for ReadySet
 inline sf::Packet& operator <<(sf::Packet& packet, const ReadySet& rs)
 {
-	packet << rs.playerId << rs.readyState << rs.name; return packet;
+	packet << rs.playerId << rs.readyState << rs.name << rs.color; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ReadySet& rs)
 {
-	packet >> rs.playerId >> rs.readyState >> rs.name; return packet;
+	packet >> rs.playerId >> rs.readyState >> rs.name >> rs.color; return packet;
 }
 
 //Operator for BombData

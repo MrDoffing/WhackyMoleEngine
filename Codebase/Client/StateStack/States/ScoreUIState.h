@@ -16,11 +16,14 @@ private:
 
 	struct ScoreBoard
 	{
+		std::shared_ptr<PlainSquare> playerColor;
 		std::shared_ptr<Text> playerName;
 		std::shared_ptr<Text> bankScore;
 		std::shared_ptr<Text> inventoryScore;
 	};
 	std::vector<ScoreBoard> m_playerBoard;
+
+	std::unique_ptr<Image> m_background;
 
 public:
 	ScoreUIState();

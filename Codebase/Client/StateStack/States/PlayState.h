@@ -15,10 +15,13 @@ private:
 	// General UI components for the HUD
 	Crosshair m_crosshair;
 	PauseMenu m_pauseMenu;
+
+	std::unique_ptr<Image> m_depositStation;
+	std::unique_ptr<Text> m_depositStationAmount;
+
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
-	std::vector<std::shared_ptr<Text>> m_scoreBoard;
 
 	// Time limit
 	float m_timeLimit;
@@ -34,6 +37,8 @@ private:
 	std::unique_ptr<Text> m_dropPickup;
 	std::unique_ptr<Text> m_dropOnDeath;
 
+	std::vector<std::shared_ptr<Text>> m_scoreBoard;
+	std::vector<std::shared_ptr<PlainSquare>> m_scoreBoardColor;
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
 	float m_flashCooldown;

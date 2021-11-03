@@ -30,9 +30,6 @@ private:
 	SoundID m_takeDamageSound;
 	SoundID m_deathSound;
 
-	// Particles
-	std::shared_ptr<ParticleSystem> m_damageParticles;
-
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
