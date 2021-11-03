@@ -25,6 +25,7 @@ private:
 	bool m_wasPickedUp = false;
 	float m_pickUpCooldown;
 	std::unique_ptr<Text> m_dropPickup;
+	std::unique_ptr<Text> m_dropOnDeath;
 
 	std::vector<std::shared_ptr<Text>> m_scoreBoard;
 	std::unique_ptr<PlainSquare> m_scoreBoardBackground;
