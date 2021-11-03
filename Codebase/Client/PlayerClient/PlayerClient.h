@@ -11,19 +11,19 @@
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
 {
 private:
+	// Player information
 	std::string m_name;
+	int m_playerId;
+	int m_minerals;
+	float m_maxHealth;
+	float m_currentHealth;
+
+	// Player states
 	bool m_dead;
 	bool m_respawned;
 	bool m_haveAttacked;
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
-
-	float m_maxHealth;
-	//float m_currentHealth;
-
-	int m_playerId;
-	//float m_health;
-	int m_minerals;
 
 	// Camera
 	const int m_linkedCameraIndex = 0;
@@ -65,7 +65,7 @@ private:
 	// Private event functions
 	void sendHookReachabilityToHUD();
 	void sendHookCooldownToHUD();
-	void sendHealthToHUD();
+	void sendHealthFeedback();
 	void sendMineralsToHUD();
 
 	void _draw(const float4x4& matrix) override;

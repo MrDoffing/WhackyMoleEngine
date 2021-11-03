@@ -13,6 +13,7 @@ PlayerClient::PlayerClient()
 	m_dead = false;
 	m_haveAttacked = false;
 	m_maxHealth = 100.0f;
+	m_currentHealth = m_maxHealth;
 	m_respawnCooldown = 5.0f;
 	m_minerals = 0;
 	m_characterController = nullptr;
@@ -33,9 +34,8 @@ void PlayerClient::_draw(const float4x4& matrix)
 	{
 		m_pickaxe.draw();
 		m_grapplingHook.draw();
+		m_headlamp.draw();
 	}
-
-	m_headlamp.draw();
 	/* ImGui window to test headlamp properties (DEBUG) */
 	//if (ImGui::Begin("Headlamp"))
 	//{
@@ -69,10 +69,19 @@ void PlayerClient::sendHookCooldownToHUD()
 }
 
 // Whenever player health gets changed we have to send out that information 
-void PlayerClient::sendHealthToHUD()
+void PlayerClient::sendHealthFeedback()
 {
+	// If player took damage, send feedback to the user
+	if (this->m_currentHealth > Client::getInstance()->getMyHealth()) 
+	{
+		m_takeDamageSound = AudioController::getInstance()->play("squeak");
+		RenderDamageFlash event;
+		event.dispatch();
+	}
+	// Set health and send event to update the HUD
+	this->m_currentHealth = Client::getInstance()->getMyHealth();
 	DelegatePlayerHealthEvent event;
-	event.currentHealth = Client::getInstance()->getMyHealth();
+	event.currentHealth = this->m_currentHealth;
 	event.maxHealth = m_maxHealth;
 	event.dispatch();
 }
@@ -246,7 +255,7 @@ void PlayerClient::update(double dt)
 		}
 	}
 
-	sendHealthToHUD();
+	sendHealthFeedback();
 	sendMineralsToHUD();
 
 	// Grappling Hook
@@ -322,20 +331,14 @@ void PlayerClient::respawn()
 	event.timer = 0;
 	event.dispatch();
 
-	sendHealthToHUD();
+	sendHealthFeedback();
 	sendMineralsToHUD();
 }
 
 void PlayerClient::takeDamage(float damage)
 {
-	//std::cout << "takeDamage" << std::endl;
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
-	m_takeDamageSound = AudioController::getInstance()->play("squeak");
-
-	RenderDamageFlash event;
-	event.dispatch();
-
-	sendHealthToHUD();
+	sendHealthFeedback();
 }
 
 void PlayerClient::setName(std::string name)
@@ -351,7 +354,6 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	//m_minerals = m_minerals + nrOfMinerals;
 	Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
