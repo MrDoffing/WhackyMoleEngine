@@ -239,6 +239,7 @@ void PlayerClient::update(double dt)
 			PlayerDeadEvent event;
 			event.dead = true;
 			event.timer = m_respawnCooldown;
+			event.inventoryScore = m_minerals;
 			event.dispatch();
 
 			setPosition(float3(10, 10, -5));
@@ -650,7 +651,7 @@ void PlayerClient::dropMinerals()
 {
 	float3 pos = this->getPosition();
 	int score = Client::getInstance()->getMyScoreInventory();
-
+	m_minerals = Client::getInstance()->getMyScoreInventory();
 	if (score > 0)
 	{
 		Client::getInstance()->createDrop(pos, Client::getInstance()->getMyScoreInventory());
