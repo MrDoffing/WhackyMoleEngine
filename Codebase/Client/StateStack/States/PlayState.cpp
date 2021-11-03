@@ -229,11 +229,6 @@ void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	if (m_renderDamageFlash)
-	{
-		m_damageFlash.render();
-	}
-
 	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
 	{
 		m_sceneManager.drawUI();
