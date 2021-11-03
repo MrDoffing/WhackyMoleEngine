@@ -124,14 +124,13 @@ int D3DGame::run()
 
 			/* -- Update -- */
 			Profiler::start("Update");
-#if DEV_MODE
+
 			// start imgui frame
 			Profiler::start("Start ImGui frame");
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
 			Profiler::stop();
-#endif
 
 			// update active state
 			Profiler::start("Update state");
@@ -170,7 +169,6 @@ int D3DGame::run()
 			m_stateStack.drawUI(); // draw 2d
 			Profiler::stop();
 
-#if DEV_MODE
 			/* -- Draw ImGui -- */
 			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
@@ -179,7 +177,7 @@ int D3DGame::run()
 			// imgui Render Draw data
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 			Profiler::stop();
-#endif
+
 			Profiler::stop();
 			GPUProfiler::stop("Game Loop");
 

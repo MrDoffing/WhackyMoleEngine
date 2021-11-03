@@ -224,7 +224,7 @@ void Client::handlePackages()
 			{
 				m_scoreBoard[i] = ss.scoreBoard.at(i);
 			}
-			
+
 		}
 
 		m_matchStarted = ss.loaded;
@@ -347,11 +347,8 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			tempString.append(std::to_string(playerData.at(i).playerId));
 		}
 
-		if (playerData.at(i).playerId == m_clientId)
-			tempString.append(" (me)");
-
 		tempString.append("\n");
-		
+
 		/*
 		if (playerData.at(i).health > 0)
 		{
@@ -373,7 +370,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		sbd.data = tempString;
 		sbd.color = playerData.at(i).color;
 		m_playersInfoString.push_back(sbd);
-		
+
 	}
 
 
@@ -627,6 +624,24 @@ void Client::imguiProperties()
 	ImGui::End();
 }
 
+void Client::simpleImgui()
+{
+	float winPosX = Graphics::getInstance()->getScreenSize().x / 2.0f - 130.0f;
+	float winPosY = Graphics::getInstance()->getScreenSize().y / 2.0f + 80.0f;
+	ImGui::SetNextWindowPos(ImVec2(winPosX, winPosY));
+	ImGui::SetNextWindowSize(ImVec2(240.0f, 60.0f));
+
+	if (ImGui::Begin("Name Selector", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
+	{
+		static std::string newName;
+		ImGui::InputText("", &newName);
+		ImGui::SameLine();
+		if (ImGui::Button("Set Name"))
+			sendCommand("/setName " + newName.substr(0, 12));
+	}
+	ImGui::End();
+}
+
 bool Client::getNetworkActive() const
 {
 	return m_networkActive;
@@ -745,7 +760,7 @@ void Client::resetScoreBoard()
 		m_scoreBoard[i].bankedScore = -1;
 		m_scoreBoard[i].inventoryScore = -1;
 		m_scoreBoard[i].id = -1;
-		m_scoreBoard[i].color = float3(0,0,0);
+		m_scoreBoard[i].color = float3(0, 0, 0);
 	}
 }
 
@@ -1090,7 +1105,7 @@ bool Client::isScoreBoardEmpty() const
 			isEmpty = false;
 			break;
 		}
-		
+
 	}
 	return isEmpty;
 }
