@@ -86,8 +86,8 @@ void Lobby::handlePackages()
 				m_dropQueue.push_back(csm.de.at(i));
 			}
 		}
-		
-        
+
+
 		for (int i = 0; i < csm.mineralDamage.size(); i++)
 		{
 			//Not used for now. Might be useful if we want to save a copy of minerals on server.
@@ -116,11 +116,11 @@ void Lobby::handlePackages()
 			{
 				receivePing(csm.clientId);
 			}
-			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
+			/*else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
 			{
 				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
 				getPlayer(csm.clientId)->setName(tempStr.substr(9, tempStr.size()));
-			}
+			}*/
 			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
 			{
 				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
@@ -195,6 +195,9 @@ void Lobby::updateGameLogic()
 		}
 		if (m_inGame) //Dont else this as both if statements can happen
 		{
+			if (m_lobbyPlayers->empty())
+				m_game->setTimeRemaining(0.0); //Fake game over
+
 			m_game->update();
 		}
 	}
@@ -254,6 +257,8 @@ void Lobby::sendSnapShot()
 				tempEntry.playerName = m_lobbyPlayers->at(i)->getName();
 				tempEntry.bankedScore = m_lobbyPlayers->at(i)->getScoreInBank();
 				tempEntry.inventoryScore = m_lobbyPlayers->at(i)->getScoreInInventory();
+				tempEntry.id = m_lobbyPlayers->at(i)->getId();
+				tempEntry.color = m_lobbyPlayers->at(i)->getColor();
 				tempScoreBoard.push_back(tempEntry);
 			}
 			ss.scoreBoard = tempScoreBoard;
@@ -318,7 +323,7 @@ void Lobby::sendSnapShot()
 
 			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
 			pd.bd = bd;
-				
+
 
 			playerData.push_back(pd);
 		}
@@ -405,6 +410,8 @@ bool Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 
 	player->setPingSendTime(std::chrono::steady_clock::now());
+	player->setName(m_nameList[id % 8]);
+	player->setColor(m_colorList[id % 8]);
 	m_lobbyPlayers->push_back(player);
 
 	return false;
@@ -458,6 +465,11 @@ void Lobby::receiveMessages()
 			m_packets.push_back(packet);
 			});
 	}*/
+}
+
+void Lobby::endGame()
+{
+	m_game->setTimeRemaining(0.0);
 }
 
 void Lobby::pushBackPacket(ClientToServerMessage csm)

@@ -14,10 +14,16 @@ private:
 	std::shared_ptr<Button> m_backButton;
 	std::unique_ptr<Image> m_background;
 
+	
+	std::unique_ptr<Text> m_lobbyNumberDescriptor;
+	std::unique_ptr<Text> m_lobbyPlayerDescriptor;
+	std::unique_ptr<Text> m_lobbyStatusDescriptor;
+
 	struct LobbyInfo
 	{
 		int m_lobbyID = UINT8_MAX;
 		Text m_lobbyName;
+		Text m_lobbyStatus;
 		Text m_nrOfPlayers;
 		Button m_joinButton;
 	};

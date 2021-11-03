@@ -56,7 +56,7 @@ void PlayState::onEvent(const Event* e)
 	else if (DropAmountEvent::getEventID() == id)
 	{
 		const DropAmountEvent* v = static_cast<const DropAmountEvent*>(e);
-		m_dropPickup->changeText(std::to_wstring(v->minerals) + L" minerals was picked up");
+		m_dropPickup->changeText(L"+ " + std::to_wstring(v->minerals) + L" minerals");
 		m_pickUpCooldown = 1.5f;
 	}
 }
@@ -94,7 +94,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Minerals.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textMineralFormat, L"0");
 
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 400.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textBodyFormat, L" 0 minerals was picked up");
+	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 400.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textBodyFormat, L"+ 0 minerals");
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");
 
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
@@ -103,10 +103,10 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 
-	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Waiting for other players ...");
+	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Loading ...");
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
-	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 50.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
+	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
 }
 
 void PlayState::init()
@@ -162,7 +162,7 @@ void PlayState::update(double dt)
 		}
 	}
 	
-	std::vector<std::string> lobbyList = Client::getInstance()->getPlayerInfoString();
+	std::vector<ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
 	if (m_scoreBoard.size() > lobbyList.size())
 		m_scoreBoard.clear();
 
@@ -170,15 +170,19 @@ void PlayState::update(double dt)
 	{
 		if (i < m_scoreBoard.size())
 		{
-			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).begin(), lobbyList.at(i).end()));
+			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
+
+			unsigned long temp = (((int)(lobbyList.at(i).color.x*100) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y*100) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z*100) & 0xff);
+			m_scoreBoard.at(i)->changeColor(temp, 1);
 		}
 		else
 		{
 			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-			GRID_Y row = static_cast<GRID_Y>(4 + i);
 			
-			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).begin(), lobbyList.at(i).end()));
+			GRID_Y row = static_cast<GRID_Y>(4 + i*2);
+			
+			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
 		}
 	}
@@ -214,17 +218,17 @@ void PlayState::drawUI()
 			m_minerals->render();
 			m_mineralsAmount->render();
 
-		m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
-		m_timeLimitText->render();
+			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
+			m_timeLimitText->render();
 
-		if (Controls::controlDown(Controls::SCOREBOARD))
-		{
-			for (int i = 0; i < m_scoreBoard.size(); i++)
+			if (Controls::controlDown(Controls::SCOREBOARD))
 			{
-				m_scoreBoard.at(i)->render();
+				for (int i = 0; i < m_scoreBoard.size(); i++)
+				{
+					m_scoreBoard.at(i)->render();
+				}
 			}
 		}
-	}
 
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 		{
@@ -256,7 +260,7 @@ void PlayState::drawUI()
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
 
-		std::wstring wstr = L"null";
+		std::wstring wstr = L"offline";
 		if (Client::getInstance()->isConnected())
 		{
 			if (Client::getInstance()->isUsingUDP())

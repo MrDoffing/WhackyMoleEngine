@@ -267,8 +267,18 @@ std::string Server::getLobbyInfoString()
 	std::string lobbyInfo;
 	for (size_t i = 0; i < m_lobbys.size(); i++)
 	{
-		lobbyInfo.append("Lobby " + std::to_string(m_lobbys.at(i)->getID()) + '\n');
+		lobbyInfo.append("Lobby " + std::to_string(m_lobbys.at(i)->getID()) + "\n");
+
 		lobbyInfo.append("Players " + std::to_string(m_lobbys.at(i)->getNrOfPlayers()) + '\n');
+
+		if (m_lobbys.at(i)->inLobby())
+		{
+			lobbyInfo.append("In lobby\n");
+		}
+		else
+		{
+			lobbyInfo.append("In match\n");
+		}
 	}
 	return lobbyInfo;
 }
@@ -315,8 +325,17 @@ void Server::imguiProperties()
 			lobbyName = "Lobby: " + std::to_string(m_lobbys.at(i)->getID());
 			ImGui::BulletText(lobbyName.c_str());
 			lobbyInfo = "Players: " + std::to_string(m_lobbys.at(i)->getNrOfPlayers());
+			if (!m_lobbys.at(i)->inLobby())
+				lobbyInfo.append(" - In Game");
+			else
+				lobbyInfo.append(" - In Lobby");
+			
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
+			if (ImGui::Button("Kill"))
+			{
+				m_lobbys.at(i)->endGame();
+			}
 			ImGui::Unindent(15.0f);
 		}
 		if (ImGui::Button("Create new lobby"))

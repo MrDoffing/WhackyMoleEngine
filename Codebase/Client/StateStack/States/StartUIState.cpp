@@ -4,11 +4,17 @@
 #include "States.h"
 #include "Client.h"
 
+#define NOMINMAX
+#include <windows.h>
+#pragma comment(lib, "Shell32.lib")
+#include <ShellAPI.h>
+
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
 	m_serverList.push_back(ServerItem(L"Filip", "188.148.27.120"));
 	m_serverList.push_back(ServerItem(L"Simon", "85.24.169.68"));
+	m_serverList.push_back(ServerItem(L"Linus", "188.148.17.228"));
 
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -21,9 +27,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
 	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"CONTROLS", 10.0f);
-	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
+	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
+	m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 #if DEV_MODE
-	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"TESTING STATE", 10.0f);
+	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
 #endif
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
@@ -67,6 +74,11 @@ void StartUIState::update(double dt)
 		push<ControlsUIState>();
 	}
 
+	if (m_feedbackButton->checkMouseClick())
+	{
+		ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/qKCYdunsbsLkrkrp9"), NULL, NULL, 0);
+	}
+
 #if DEV_MODE
 	if (m_testingStateButton->checkMouseClick())
 	{
@@ -105,6 +117,7 @@ void StartUIState::drawUI()
 	m_sandboxButton->render();
 	m_settingsButton->render();
 	m_controlsButton->render();
+	m_feedbackButton->render();
 #if DEV_MODE
 	m_testingStateButton->render();
 #endif
