@@ -149,11 +149,27 @@ void PlayState::update(double dt)
 	{
 		if (m_pauseMenu.settingsButtonPressed())
 		{
-			push<SettingsUIState>();
+			if (Client::getInstance()->getMatchStarted())
+			{
+				if (Client::getInstance()->getGameTimeRemaining() > 1.0f)
+					push<SettingsUIState>();
+			}
+			else
+			{
+				push<SettingsUIState>();
+			}
 		}
 		if (m_pauseMenu.controlsButtonPressed())
 		{
-			push<ControlsUIState>();
+			if (Client::getInstance()->getMatchStarted())
+			{
+				if (Client::getInstance()->getGameTimeRemaining() > 1.0f)
+					push<ControlsUIState>();
+			}
+			else
+			{
+				push<ControlsUIState>();
+			}
 		}
 		if (m_pauseMenu.backButtonPressed())
 		{
