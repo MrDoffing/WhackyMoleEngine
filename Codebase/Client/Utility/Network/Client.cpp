@@ -161,6 +161,8 @@ void Client::handlePackages()
 
 				newLobby.status = ss.chatMessage.substr(currentPos, (ss.chatMessage.find('\n', currentPos) + 1) - currentPos);
 
+				currentPos = currentPos = ss.chatMessage.find('\n', currentPos) + 1;
+
 				//Do we already have this lobby?
 				bool foundLobby = false;
 				for (size_t i = 0; i < m_lobbys.size(); i++)
