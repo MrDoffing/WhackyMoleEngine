@@ -64,7 +64,7 @@ void ScoreUIState::update(double dt)
 		else
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 
-		unsigned long temp = (((int)(playerScores[i].color.x * 100) & 0xff) << 16) + (((int)(playerScores[i].color.y * 100) & 0xff) << 8) + ((int)(playerScores[i].color.z * 100) & 0xff);
+		unsigned long temp = (((int)(playerScores[i].color.x * 255) & 0xff) << 16) + (((int)(playerScores[i].color.y * 255) & 0xff) << 8) + ((int)(playerScores[i].color.z * 255) & 0xff);
 		m_playerBoard.at(i).bankScore->changeText(std::to_wstring(playerScores[i].bankedScore));
 		m_playerBoard.at(i).inventoryScore->changeText(std::to_wstring(playerScores[i].inventoryScore));
 		m_playerBoard.at(i).playerColor->changeColor(temp);

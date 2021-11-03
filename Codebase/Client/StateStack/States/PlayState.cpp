@@ -179,7 +179,7 @@ void PlayState::update(double dt)
 		if (i < m_scoreBoard.size())
 		{
 			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
-			unsigned long temp = (((int)(lobbyList.at(i).color.x * 150) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y * 150) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z * 150) & 0xff);
+			unsigned long temp = (((int)(lobbyList.at(i).color.x * 255) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y * 255) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z * 255) & 0xff);
 			m_scoreBoardColor.at(i)->changeColor(temp);
 		}
 		else
