@@ -15,7 +15,7 @@ PlayerClient::PlayerClient()
 	m_maxHealth = 100.0f;
 	m_currentHealth = m_maxHealth;
 	m_respawnCooldown = 5.0f;
-	m_minerals = 0;
+	//m_minerals = 0;
 	m_characterController = nullptr;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
@@ -239,6 +239,7 @@ void PlayerClient::update(double dt)
 				m_respawned = true;
 				m_dead = false;
 				respawn();
+				m_tempSaveMineralValue = 0;
 			}
 		}
 		else
@@ -248,6 +249,7 @@ void PlayerClient::update(double dt)
 			PlayerDeadEvent event;
 			event.dead = true;
 			event.timer = m_respawnCooldown;
+			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
 
 			setPosition(float3(10, 10, -5));
@@ -300,10 +302,10 @@ int PlayerClient::getId()
 	return m_playerId;
 }
 
-int PlayerClient::getMinerals()
-{
-	return m_minerals;
-}
+//int PlayerClient::getMinerals()
+//{
+//	return m_minerals;
+//}
 
 float3 PlayerClient::getVelocity() const
 {
@@ -323,7 +325,7 @@ bool PlayerClient::isAlive()
 void PlayerClient::respawn()
 {
 	Client::getInstance()->addHealth(m_maxHealth);
-	m_minerals = 0;
+	//m_minerals = 0;
 	setPosition(m_respawnPoint);
 
 	PlayerDeadEvent event;
@@ -348,7 +350,7 @@ void PlayerClient::setName(std::string name)
 
 void PlayerClient::setMinerals(int nrOfMinerals)
 {
-	m_minerals = nrOfMinerals;
+	//m_minerals = nrOfMinerals;
 	sendMineralsToHUD();
 }
 
@@ -654,7 +656,7 @@ void PlayerClient::dropMinerals()
 {
 	float3 pos = this->getPosition();
 	int score = Client::getInstance()->getMyScoreInventory();
-
+	m_tempSaveMineralValue = Client::getInstance()->getMyScoreInventory();
 	if (score > 0)
 	{
 		Client::getInstance()->createDrop(pos, Client::getInstance()->getMyScoreInventory());

@@ -32,6 +32,7 @@ private:
 	bool m_wasPickedUp = false;
 	float m_pickUpCooldown;
 	std::unique_ptr<Text> m_dropPickup;
+	std::unique_ptr<Text> m_dropOnDeath;
 
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
