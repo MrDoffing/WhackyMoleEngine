@@ -174,8 +174,8 @@ void PlayState::update(double dt)
 		{
 			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 
-			unsigned long temp = (((int)(lobbyList.at(i).color.x*100) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y*100) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z*100) & 0xff);
-			m_scoreBoard.at(i)->changeColor(temp, 1);
+			/*unsigned long temp = (((int)(lobbyList.at(i).color.x*150) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y*150) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z*150) & 0xff);
+			m_scoreBoard.at(i)->changeColor(temp, 1);*/
 		}
 		else
 		{
@@ -184,11 +184,12 @@ void PlayState::update(double dt)
 			
 			GRID_Y row = static_cast<GRID_Y>(4 + i*2);
 			
-			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
+			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
-			m_scoreBoardBackground->changeGridposition(GridPosition(GRID_X::X1, GRID_Y::Y4, 250.0f, 60.0f * (i + 1), GRID_POSITION_TYPE::TOP_LEFT));
+			m_scoreBoardBackground->changeGridposition(GridPosition(GRID_X::X1, GRID_Y::Y3, 300.0f, 50.0f * (i + 2), GRID_POSITION_TYPE::TOP_LEFT));
 		}
 	}
+
 	if (m_pickUpCooldown <= 0)
 	{
 		m_wasPickedUp = false;
