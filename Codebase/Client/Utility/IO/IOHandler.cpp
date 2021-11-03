@@ -289,6 +289,7 @@ void IO::setMouseModeRelative()
 	disableImguiInput();
 	m_mouseMode = DirectX::Mouse::MODE_RELATIVE;
 	m_mouse.get()->SetMode(DirectX::Mouse::MODE_RELATIVE);
+	m_mouse.get()->SetVisible(true);
 }
 
 void IO::setMouseModeAbsolute()
@@ -296,6 +297,7 @@ void IO::setMouseModeAbsolute()
 	enableImguiInput();
 	m_mouseMode = DirectX::Mouse::MODE_ABSOLUTE;
 	m_mouse.get()->SetMode(DirectX::Mouse::MODE_ABSOLUTE);
+	m_mouse.get()->SetVisible(false);
 }
 
 void IO::enableImguiInput()
