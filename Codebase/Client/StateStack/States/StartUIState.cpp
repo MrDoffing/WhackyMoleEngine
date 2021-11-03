@@ -4,6 +4,11 @@
 #include "States.h"
 #include "Client.h"
 
+#define NOMINMAX
+#include <windows.h>
+#pragma comment(lib, "Shell32.lib")
+#include <ShellAPI.h>
+
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
