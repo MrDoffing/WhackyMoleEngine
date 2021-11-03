@@ -22,7 +22,6 @@ private:
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
-	std::vector<std::shared_ptr<Text>> m_scoreBoard;
 
 	// Time limit
 	float m_timeLimit;
