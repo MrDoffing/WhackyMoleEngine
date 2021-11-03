@@ -180,9 +180,11 @@ Scene::Scene()
 
 	//Load meshes
 	preloadMeshes();
-	
-	int size = 130;
+
+	//float oldDensity = 130 / 20;
+	float density = 130 / 20;
 	float scale = 20.f;
+	int size = (int)density * (int)scale;
 
 	m_mc.init(size, size, size, scale);
 

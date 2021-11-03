@@ -63,6 +63,11 @@ void PlayState::onEvent(const Event* e)
 		m_dropPickup->changeText(L"+ " + std::to_wstring(v->minerals));
 		m_pickUpCooldown = 1.5f;
 	}
+	else if (RenderDamageFlash::getEventID() == id)
+	{
+		m_flashCooldown = 1.0f;
+		m_damageFlash.setOpactiy(m_flashCooldown);
+	}
 }
 
 PlayState::PlayState() : StateItem("PlayState")
@@ -77,6 +82,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<FPSEvent>();
 	EventListener::attach<NetworkProtocolEvent>();
 	EventListener::attach<DropAmountEvent>();
+	EventListener::attach<RenderDamageFlash>();
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -216,6 +222,7 @@ void PlayState::update(double dt)
 		}
 	}
 
+	// Should the pickup text be rendered
 	if (m_pickUpCooldown <= 0)
 	{
 		m_wasPickedUp = false;
@@ -224,6 +231,18 @@ void PlayState::update(double dt)
 	{
 		m_pickUpCooldown -= (float)dt;
 		m_wasPickedUp = true;
+	}
+
+	// Should the damage flash be rendered
+	if (m_flashCooldown <= 0)
+	{
+		m_renderDamageFlash = false;
+	}
+	else
+	{
+		m_flashCooldown -= (float)dt;
+		m_damageFlash.setOpactiy(m_flashCooldown);
+		m_renderDamageFlash = true;
 	}
 }
 
@@ -242,6 +261,11 @@ void PlayState::drawUI()
 
 		if (Client::getInstance()->isConnected())
 		{
+			if (m_renderDamageFlash)
+			{
+				m_damageFlash.render();
+			}
+
 			m_Healthbar->render();
 			m_minerals->render();
 			m_mineralsAmount->render();
