@@ -283,7 +283,8 @@ void ParticleCache::updateParticles(double dt)
 	{
 		updateParticle(&m_particles[perThread * threads + iParticle], dt);
 	}
-	ThreadPool::getInstance()->WaitForAll();
+	if (threads > 0) // wait only if any threads were initilized
+		ThreadPool::getInstance()->WaitForAll();
 }
 
 std::string ParticleCache::getIdentifier() const
@@ -377,7 +378,7 @@ void ParticleCache::update(double dt)
 
 void ParticleCache::draw()
 {
-	if (m_activeParticles > 0) 
+	if (m_activeParticles > 0)
 	{
 		if (m_mesh.get())
 		{

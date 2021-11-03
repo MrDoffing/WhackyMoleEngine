@@ -473,7 +473,7 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 #if DEV_MODE
-	//m_scene.imgui_properties();
+	m_scene.imgui_properties();
 #endif
 }
 

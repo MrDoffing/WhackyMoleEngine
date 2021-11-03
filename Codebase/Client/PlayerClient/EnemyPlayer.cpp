@@ -94,10 +94,11 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 		}
 
 		//Create damage particles (should work in theory)
-		m_damageParticles = getScene()->createGameObject<ParticleSystem>();
-		m_damageParticles->setPosition(this->getPosition());
-		m_damageParticles->loadPreset("playerDamage");
-		m_damageParticles->burst();
+		std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
+		damageParticles->setPosition(this->getPosition());
+		damageParticles->loadPreset("playerDamage");
+		damageParticles->burst();
+		damageParticles->markForDeletion();
 	}
 	m_health = newHealth;
 }
