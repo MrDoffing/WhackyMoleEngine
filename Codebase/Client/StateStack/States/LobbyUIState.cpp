@@ -129,7 +129,7 @@ void LobbyUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	if (Client::getInstance()->getCountDownStarted() && Client::getInstance()->getCountDownTimer() < 1.0)
+	if (Client::getInstance()->getCountDownStarted() && Client::getInstance()->getCountDownTimer() < 1.0 && Client::getInstance()->getInMatch())
 	{
 		m_loadingImage->render();
 		m_loadingText->render();
