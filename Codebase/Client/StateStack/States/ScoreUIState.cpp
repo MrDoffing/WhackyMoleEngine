@@ -44,6 +44,8 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
 	ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();
 
 	qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ScoreBoardEntry), playerScoreComparison);
@@ -55,8 +57,8 @@ void ScoreUIState::update(double dt)
 		else
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 
-		unsigned long temp = (((int)(playerScores[i].color.x * 100) & 0xff) << 16) + (((int)(playerScores[i].color.y * 100) & 0xff) << 8) + ((int)(playerScores[i].color.z * 100) & 0xff);
-		m_playerBoard.at(i).playerName->changeColor(temp, 1);
+		/*unsigned long temp = (((int)(playerScores[i].color.x * 100) & 0xff) << 16) + (((int)(playerScores[i].color.y * 100) & 0xff) << 8) + ((int)(playerScores[i].color.z * 100) & 0xff);
+		m_playerBoard.at(i).playerName->changeColor(temp, 1);*/
 
 		m_playerBoard.at(i).bankScore->changeText(std::to_wstring(playerScores[i].bankedScore));
 		m_playerBoard.at(i).inventoryScore->changeText(std::to_wstring(playerScores[i].inventoryScore));
@@ -76,6 +78,7 @@ void ScoreUIState::draw()
 void ScoreUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	m_background->render();
 
 	m_backButton->render();
 	m_title->render();
@@ -101,10 +104,13 @@ void ScoreUIState::play()
 {
 	Client::getInstance()->setGameOver(false);
 	AudioController::getInstance()->flush();
+
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void ScoreUIState::pause()
 {
+	m_background.reset();
 }
 
 void ScoreUIState::restart()

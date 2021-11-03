@@ -22,6 +22,8 @@ private:
 	};
 	std::vector<ScoreBoard> m_playerBoard;
 
+	std::unique_ptr<Image> m_background;
+
 public:
 	ScoreUIState();
 

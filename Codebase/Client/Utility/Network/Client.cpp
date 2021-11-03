@@ -346,25 +346,14 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			tempString.append(" ");
 			tempString.append(std::to_string(playerData.at(i).playerId));
 		}
+		tempString.append("   (");
+		tempString.append(std::to_string((int)std::ceil(playerData.at(i).pingTime)));
+		tempString.append(" ms)\n");
 
-		tempString.append("\n");
-
-		/*
-		if (playerData.at(i).health > 0)
-		{
-			tempString.append(", HP: ");
-			tempString.append(std::to_string(playerData.at(i).health));
-		}
-		else
-			tempString.append(", DEAD! ");
-		*/
 		tempString.append("Inventory: ");
 		tempString.append(std::to_string(playerData.at(i).scoreInventory));
 		tempString.append("   Bank: ");
 		tempString.append(std::to_string(playerData.at(i).scoreBank));
-		tempString.append("   Ping: ");
-		tempString.append(std::to_string((int)std::ceil(playerData.at(i).pingTime)));
-		tempString.append(" ms");
 
 		ScoreBoardData sbd;
 		sbd.data = tempString;
