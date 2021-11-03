@@ -19,16 +19,24 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	if (IO::get()->handleWindowEvent(message, wParam, lParam));
 	else
 	{
+		WinResizeEvent resizeEvent;	// Switch case didn't like declarations happening in not-last cases
 		switch (message)
 		{
 		case WM_DESTROY:
 			PostQuitMessage(0);
+			break;
+		case WM_SIZE:
+			 resizeEvent;
+			 resizeEvent.width = LOWORD(lParam);
+			 resizeEvent.height = HIWORD(lParam);
+			 resizeEvent.dispatch();
 			break;
 		case WM_ACTIVATEAPP:
 			WinActivateAppEvent event;
 			event.dispatch();
 			break;
 		}
+
 	}
 
 	return DefWindowProc(hWnd, message, wParam, lParam);
