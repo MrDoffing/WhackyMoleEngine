@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "ControlsUIState.h"
 #include "Controls.h"
+#include "Client.h"
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
@@ -47,6 +48,11 @@ void ControlsUIState::init()
 void ControlsUIState::update(double dt)
 {
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
+	if (Client::getInstance()->getMatchStarted() && Client::getInstance()->getGameTimeRemaining() <= 1.0f)
+	{
+		pop_one(false);
+	}
 
 	if (m_backButton->checkMouseClick())
 	{
