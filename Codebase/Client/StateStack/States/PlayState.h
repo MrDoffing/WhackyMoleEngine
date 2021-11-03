@@ -15,6 +15,9 @@ private:
 	Crosshair m_crosshair;
 	PauseMenu m_pauseMenu;
 
+	std::unique_ptr<Image> m_depositStation;
+	std::unique_ptr<Text> m_depositStationAmount;
+
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;

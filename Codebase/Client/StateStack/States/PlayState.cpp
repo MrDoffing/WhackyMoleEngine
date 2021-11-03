@@ -93,8 +93,11 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), 100.0f, 100.0f);
 
-	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Minerals.png");
+	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Mineral.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textMineralFormat, L"0");
+
+	m_depositStation = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y4, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"DepositStation.png");
+	m_depositStationAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textMineralFormat, L"0");
 
 	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textBodyFormat, L"+ 0");
 	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textBodyFormat, L"- 0");
@@ -223,6 +226,9 @@ void PlayState::drawUI()
 		{
 			m_minerals->render();
 			m_mineralsAmount->render();
+
+			m_depositStation->render();
+			m_depositStationAmount->render();
 
 			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
 			m_timeLimitText->render();
