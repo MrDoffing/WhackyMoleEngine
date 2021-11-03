@@ -127,11 +127,14 @@ void LobbyUIState::drawUI()
 			//m_playerNames[i].m_playerName->render();
 			m_playerNames[i].m_playerReady->render();
 		}
-		m_readyButton->render();
 
 		if (Client::getInstance()->getCountDownStarted())
 		{
 			m_countDown->render();
+		}
+		else
+		{
+			m_readyButton->render();
 		}
 
 	}
