@@ -16,6 +16,7 @@ private:
 
 	struct ScoreBoard
 	{
+		std::shared_ptr<PlainSquare> playerColor;
 		std::shared_ptr<Text> playerName;
 		std::shared_ptr<Text> bankScore;
 		std::shared_ptr<Text> inventoryScore;
