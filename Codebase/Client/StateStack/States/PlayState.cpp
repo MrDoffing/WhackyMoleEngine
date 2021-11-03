@@ -27,7 +27,7 @@ void PlayState::onEvent(const Event* e)
 		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
-		m_dropOnDeath->changeText(L"- " + std::to_wstring(v->inventoryScore) + L" minerals");
+		m_dropOnDeath->changeText(L"- " + std::to_wstring(v->inventoryScore));
 
 	}
 	else if (GameTimeEvent::getEventID() == id)
@@ -58,7 +58,7 @@ void PlayState::onEvent(const Event* e)
 	else if (DropAmountEvent::getEventID() == id)
 	{
 		const DropAmountEvent* v = static_cast<const DropAmountEvent*>(e);
-		m_dropPickup->changeText(L"+ " + std::to_wstring(v->minerals) + L" minerals");
+		m_dropPickup->changeText(L"+ " + std::to_wstring(v->minerals));
 		m_pickUpCooldown = 1.5f;
 	}
 }
@@ -96,8 +96,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Minerals.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textMineralFormat, L"0");
 
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 400.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textBodyFormat, L"+ 0 minerals");
-	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 400.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textBodyFormat, L"- 0 minerals");
+	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textBodyFormat, L"+ 0");
+	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textBodyFormat, L"- 0");
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");
 
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
