@@ -24,15 +24,15 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Lobby name");
-	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X11, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
+	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
 
 	// Place out the player checkboxes
 	for (size_t i = 0; i < 8; i = i + 2)
 	{
 		float startingRow = 4;
 		GRID_Y row = static_cast<GRID_Y>(startingRow + i);
-		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X4, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 150.0f);
-		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 150.0f);
+		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X4, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
+		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
 	}
 	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
 
@@ -97,7 +97,10 @@ void LobbyUIState::update(double dt)
 		m_loadingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 		m_countDown->changeText(std::to_wstring(int(Client::getInstance()->getCountDownTimer())));
 	}
-
+	else
+	{
+		Client::getInstance()->simpleImgui();
+	}
 }
 
 void LobbyUIState::draw()

@@ -51,7 +51,7 @@ void ScoreUIState::update(double dt)
 	for (size_t i = 0; i < 8; i++)
 	{
 		if(playerScores[i].id == Client::getInstance()->getId())
-			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName) + L" (me)");
+			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 		else
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 

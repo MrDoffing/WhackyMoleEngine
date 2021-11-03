@@ -181,6 +181,7 @@ public:
 
 	//Imgui stuff
 	void imguiProperties();
+	void simpleImgui();
 
 	void handlePlayerData(std::vector<PlayerData> pd);
 
