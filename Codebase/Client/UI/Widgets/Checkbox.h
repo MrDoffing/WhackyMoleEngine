@@ -1,5 +1,4 @@
 #pragma once
-
 #include "UIComponent.h"
 #include "Text.h"
 

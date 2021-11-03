@@ -329,8 +329,10 @@ void PlayerClient::takeDamage(float damage)
 {
 	//std::cout << "takeDamage" << std::endl;
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
-	//m_currentHealth = m_currentHealth - damage;
 	m_takeDamageSound = AudioController::getInstance()->play("squeak");
+
+	RenderDamageFlash event;
+	event.dispatch();
 
 	sendHealthToHUD();
 }
