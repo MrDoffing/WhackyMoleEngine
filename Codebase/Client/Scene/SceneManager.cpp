@@ -361,14 +361,14 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	float3 boxPositions[6] = {
 		float3(1,0,0),
 		float3(0,1,0),
-		float3(0,0,0.98f),
+		float3(0,0,1),
 		float3(-1,0,0),
 		float3(0,-1,0),
 		float3(0,0,-1),
 	};
 	for (size_t i = 0; i < 6; i++)
 	{
-		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] + float3(0.5f)) * m_scene.m_mc.getScale(), m_scene.m_mc.getScale());
+		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc.getScale(), m_scene.m_mc.getScale());
 		m_scene.addGameObject(box);
 	}
 }
@@ -457,7 +457,7 @@ void SceneManager::update(double dt)
 		fpsEvent.dispatch();
 		m_frameCounter = 0;
 	}
-	
+
 
 	//Don't run marching cubes while trying to connect to the server.
 	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
