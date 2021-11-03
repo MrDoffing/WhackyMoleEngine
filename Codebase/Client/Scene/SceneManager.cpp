@@ -5,6 +5,7 @@
 #include "Controls.h"
 #include "Client.h"
 #include "MineralPlacer.h"
+#include "ImpenetrableBox.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -74,7 +75,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
 			{
 				float3 dynamitePos = calcDynamitePos();
-				
+
 				m_scene.m_heldDynamite->setRotation(camera.getRotation());
 				m_scene.m_heldDynamite->setPosition(dynamitePos);
 
@@ -92,7 +93,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				m_scene.m_heldDynamite->physicsActive(true);
 				m_scene.m_heldDynamite->setRotation(camera.getRotation());
 				m_scene.m_heldDynamite->setPosition(dynamitePos);
-				
+
 				m_scene.m_heldDynamite->addForce(throwVec * 50.0f);
 
 				// clear held dynamite
@@ -328,7 +329,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		float3 forward = float3(0.f, -1.f, 0.f);
 		float rayDistance = 10.f;
 		float3 intersectionPoint, intersectionNormal;
-	
+
 		bool groundSpotFound = m_scene.m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
 		if (groundSpotFound)
 		{
@@ -357,14 +358,19 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
 
 	/* borders */
-	float3 scale = m_scene.m_mc.getScale();
-	Physics* physics = Physics::get();
-	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(0.0f, 1.0f, 0.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(0.0f, scale.y- 0.5f, 0.0f), float4(0.0f, -1.0f, 0.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(1.0f, 0.0f, 0.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(scale.x- 0.5f, 0.0f, 0.0f), float4(-1.0f, 0.0f, 0.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, 0.0f), float4(0.0f, 0.0f, 1.0f, 0.0f));
-	createPhysicsPlane(physx::PxTransform(0.0f, 0.0f, scale.z- 0.5f), float4(0.0f, 0.0f, -1.0f, 0.0f));
+	float3 boxPositions[6] = {
+		float3(1,0,0),
+		float3(0,1,0),
+		float3(0,0,1),
+		float3(-1,0,0),
+		float3(0,-1,0),
+		float3(0,0,-1),
+	};
+	for (size_t i = 0; i < 6; i++)
+	{
+		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc.getScale(), m_scene.m_mc.getScale());
+		m_scene.addGameObject(box);
+	}
 }
 
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
@@ -451,7 +457,7 @@ void SceneManager::update(double dt)
 		fpsEvent.dispatch();
 		m_frameCounter = 0;
 	}
-	
+
 
 	//Don't run marching cubes while trying to connect to the server.
 	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
@@ -485,24 +491,6 @@ void SceneManager::draw()
 		m_scene.m_enemyDummies[i]->draw();
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
-	
-	/*--Borders--*/
-	
-	float3 borderColor = float3(0.18f, 0.15f, 0.15f);
-	float3 scale = m_scene.m_mc.getScale();
-	// y BOX
-	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * -0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
-	//-y BOX
-	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 1.5f- 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
-	// x BOX
-	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * -0.5f, scale.y * 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
-	//-x BOX
-	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 1.5f- 0.5f, scale.y * 0.5f, scale.z * 0.5f), float3(0.0f), scale, borderColor);
-	// z BOX
-	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 0.5f, scale.z * -0.5f), float3(0.0f), scale, borderColor);
-	//-z BOX
-	Graphics::getInstance()->debugDraw_model("cube.fbx", float3(scale.x * 0.5f, scale.y * 0.5f, scale.z * 1.5f-0.5f), float3(0.0f), scale, borderColor);
-	//*/
 
 	// Draw all gameobjects in scene
 	Profiler::start("GameObjects");

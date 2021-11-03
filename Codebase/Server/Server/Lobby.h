@@ -117,6 +117,8 @@ public:
 	//Networking
 	void receiveMessages(); //Handled on server side
 
+	void endGame();
+
 	//Push packet to lobby queue
 	void pushBackPacket(ClientToServerMessage csm);
 
