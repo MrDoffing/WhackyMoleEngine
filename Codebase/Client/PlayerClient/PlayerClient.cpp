@@ -615,6 +615,11 @@ bool PlayerClient::raycastForMineral()
 			mineralHit = true;
 			addMinerals(1);
 			minerals->at(m)->takeDamage(11);
+
+			DropAmountEvent event;
+			event.minerals = 1;
+			event.dispatch();
+		
 		}
 	}
 
@@ -667,13 +672,14 @@ void PlayerClient::checkForMineralDrop()
 	for (int m = 0; m < mineraldrop->size(); m++)
 	{
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
-		if (distanceToDrop <= 1)
+		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
 			AudioController::getInstance()->play("mineral_pickup");
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();
 			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
+			mineraldrop->at(m)->markForDeletion();
 		}
 	}
 }

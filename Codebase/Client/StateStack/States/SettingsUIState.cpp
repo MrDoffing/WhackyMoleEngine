@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SettingsUIState.h"
 #include "AudioController.h"
+#include "Client.h"
 
 void SettingsUIState::setCurrentResolution()
 {
@@ -152,6 +153,11 @@ void SettingsUIState::init()
 void SettingsUIState::update(double dt)
 {
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
+	if (Client::getInstance()->getMatchStarted() && Client::getInstance()->getGameTimeRemaining() <= 1.0f)
+	{
+		pop_one(false);
+	}
 
 	if (m_ssaoList->renderingDropdown())
 	{
