@@ -14,8 +14,10 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
+		// Later on we will fetch the win condition from the server and showcase it here
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
-		m_mineralsAmount->changeText(std::to_wstring(v->mineralInventory) + L" (" + std::to_wstring(v->mineralBank) + L")");
+		m_mineralsAmount->changeText(std::to_wstring(v->mineralInventory));
+		m_depositStationAmount->changeText(std::to_wstring(v->mineralBank) + L" / " + L"100");
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -78,13 +80,13 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> textMineralFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> textIconFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 23.0f);
 	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	textMineralFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	textIconFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textTimeLimit->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -94,10 +96,10 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), 100.0f, 100.0f);
 
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Mineral.png");
-	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textMineralFormat, L"0");
+	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
 
-	m_depositStation = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y4, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"DepositStation.png");
-	m_depositStationAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textMineralFormat, L"0");
+	m_depositStation = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y5, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"DepositStation.png");
+	m_depositStationAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y5, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
 
 	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textBodyFormat, L"+ 0");
 	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y4, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textBodyFormat, L"- 0");
