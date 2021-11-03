@@ -26,6 +26,7 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 	this->m_skewAxisX = 0.0f;
 	this->m_skewAxisY = 0.0f;
 	this->m_roundness = 0.0f;
+	this->m_outlineWidth = 2.0f;
 	this->m_gridPosition = position;
 
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
@@ -34,6 +35,8 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 		this->m_position.rect.left + (this->m_gridPosition.getCurrentPosition().m_width * 0.5f),
 		this->m_position.rect.top + (this->m_gridPosition.getCurrentPosition().m_height * 0.5f)
 	);
+
+	this->m_color = WidgetColor(Color(0x905ea9, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 }
 
 bool PlainSquare::checkMouseHover()
@@ -110,6 +113,11 @@ void PlainSquare::changeOpacity(float alpha)
 	this->m_color.setBaseColor(Color(this->m_color.getBaseColor().m_color, alpha));
 }
 
+void PlainSquare::toggleOutline(bool render)
+{
+	this->m_renderOutline = render;
+}
+
 void PlainSquare::render()
 {
 	// Set screw matrix
@@ -138,20 +146,20 @@ void PlainSquare::render()
 			Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
 		}
 	}
-	else if (this->m_renderOutlineFeedback)
+	else if (this->m_renderOutlineFeedback || this->m_renderOutline)
 	{
 		this->updateBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
 		Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
 
-		if (this->m_clicked)
+		if (this->m_clicked || this->m_renderOutline)
 		{
 			this->updateBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
-			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get());
+			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
 		}
 		else if (this->m_hovering)
 		{
 			this->updateBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
-			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get());
+			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
 		}
 	}
 

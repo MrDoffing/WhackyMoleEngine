@@ -31,7 +31,7 @@ private:
 	std::unique_ptr<Text> m_dropOnDeath;
 
 	std::vector<std::shared_ptr<Text>> m_scoreBoard;
-	std::unique_ptr<PlainSquare> m_scoreBoardBackground;
+	std::vector<std::shared_ptr<PlainSquare>> m_scoreBoardColor;
 
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;

@@ -181,9 +181,8 @@ void PlayState::update(double dt)
 		if (i < m_scoreBoard.size())
 		{
 			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
-
-			/*unsigned long temp = (((int)(lobbyList.at(i).color.x*150) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y*150) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z*150) & 0xff);
-			m_scoreBoard.at(i)->changeColor(temp, 1);*/
+			unsigned long temp = (((int)(lobbyList.at(i).color.x * 150) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y * 150) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z * 150) & 0xff);
+			m_scoreBoardColor.at(i)->changeColor(temp);
 		}
 		else
 		{
@@ -192,9 +191,14 @@ void PlayState::update(double dt)
 			
 			GRID_Y row = static_cast<GRID_Y>(4 + i*2);
 			
-			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
+			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
-			m_scoreBoardBackground->changeGridposition(GridPosition(GRID_X::X1, GRID_Y::Y3, 200.0f, 50.0f * (i + 2), GRID_POSITION_TYPE::TOP_LEFT));
+
+			std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
+			newEntryColor->changeRoundness(5.0f);
+			newEntryColor->changeOpacity(1.0f);
+			newEntryColor->toggleOutline(true);
+			m_scoreBoardColor.push_back(newEntryColor);
 		}
 	}
 
@@ -237,11 +241,10 @@ void PlayState::drawUI()
 
 			if (Controls::controlDown(Controls::SCOREBOARD))
 			{
-				m_scoreBoardBackground->render();
-
 				for (int i = 0; i < m_scoreBoard.size(); i++)
 				{
 					m_scoreBoard.at(i)->render();
+					m_scoreBoardColor.at(i)->render();
 				}
 			}
 		}

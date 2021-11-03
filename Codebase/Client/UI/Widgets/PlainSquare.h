@@ -12,6 +12,8 @@ private:
 	float m_skewAxisY;
 	float m_skewAxisX;
 
+	float m_outlineWidth;
+	bool m_renderOutline;
 	bool m_renderOutlineFeedback;
 	bool m_renderFeedback;
 	bool m_clicked;
@@ -33,6 +35,7 @@ public:
 	void changeColor(WidgetColor color);
 	void changeColor(UINT32 hexColor);
 	void changeOpacity(float alpha);
+	void toggleOutline(bool render);
 
 	void render() override;
 };
