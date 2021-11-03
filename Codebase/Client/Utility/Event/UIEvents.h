@@ -54,7 +54,3 @@ struct DropAmountEvent : TypedEvent<DropAmountEvent>
 {
 	int minerals = 0;
 };
-
-struct RenderDamageFlash : TypedEvent<RenderDamageFlash>
-{
-};

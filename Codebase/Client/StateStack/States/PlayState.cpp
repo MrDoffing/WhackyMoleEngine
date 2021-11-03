@@ -59,10 +59,6 @@ void PlayState::onEvent(const Event* e)
 		m_dropPickup->changeText(std::to_wstring(v->minerals) + L" minerals was picked up");
 		m_pickUpCooldown = 1.5f;
 	}
-	else if (RenderDamageFlash::getEventID() == id)
-	{
-		m_flashCooldown = 1.0f;
-	}
 }
 
 PlayState::PlayState() : StateItem("PlayState")
@@ -77,7 +73,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<FPSEvent>();
 	EventListener::attach<NetworkProtocolEvent>();
 	EventListener::attach<DropAmountEvent>();
-	EventListener::attach<RenderDamageFlash>();
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -191,8 +186,6 @@ void PlayState::update(double dt)
 			m_scoreBoard.push_back(newEntry);
 		}
 	}
-
-	// Should the pickup text be rendered
 	if (m_pickUpCooldown <= 0)
 	{
 		m_wasPickedUp = false;
@@ -201,17 +194,6 @@ void PlayState::update(double dt)
 	{
 		m_pickUpCooldown -= (float)dt;
 		m_wasPickedUp = true;
-	}
-
-	// Should the damage flash be rendered
-	if (m_flashCooldown <= 0)
-	{
-		m_renderDamageFlash = false;
-	}
-	else
-	{
-		m_flashCooldown -= (float)dt;
-		m_renderDamageFlash = true;
 	}
 }
 
@@ -271,11 +253,6 @@ void PlayState::drawUI()
 		if (m_wasPickedUp)
 		{
 			m_dropPickup->render();
-		}
-
-		if (m_renderDamageFlash)
-		{
-			m_damageFlash.render();
 		}
 
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));

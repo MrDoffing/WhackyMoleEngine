@@ -5,51 +5,41 @@
 #include "_UIWidgets.h"
 #include "ParticleSystem.h"
 #include "PauseMenu.h"
-#include "DamageFlash.h"
 
 class PlayState : public StateItem, public EventListener
 {
 private:
 	SceneManager m_sceneManager;
 
-	// General UI components for the HUD
+	// UI
 	Crosshair m_crosshair;
 	PauseMenu m_pauseMenu;
+
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
-	std::vector<std::shared_ptr<Text>> m_scoreBoard;
 
-	// Time limit
-	float m_timeLimit;
-	std::unique_ptr<Text> m_timeLimitText;
-
-	// Loading image
 	std::unique_ptr<Image> m_waitingImage;
 	std::unique_ptr<Text> m_waitingText;
 
-	// Pop up text if mineral was picked up
 	bool m_wasPickedUp = false;
 	float m_pickUpCooldown;
 	std::unique_ptr<Text> m_dropPickup;
 
-	// Pop up color when player takes damage
-	bool m_renderDamageFlash = false;
-	float m_flashCooldown;
-	DamageFlash m_damageFlash;
+	std::vector<std::shared_ptr<Text>> m_scoreBoard;
 
-	// Pop up text if player is near deposit
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
-
-	// Pop up text when player is dead
 	bool m_playerDead = false;
 	float m_respawnCooldown = 0;
 	std::unique_ptr<Text> m_dead;
 
-	// Server information
+	float m_timeLimit;
+	std::unique_ptr<Text> m_timeLimitText;
+
 	float m_fps;
 	std::unique_ptr<Text> m_fpsText;
+
 	std::string m_protocol;
 	std::unique_ptr<Text> m_protocolText;
 
