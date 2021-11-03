@@ -21,8 +21,8 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 {
 	this->m_clicked = false;
 	this->m_hovering = false;
-	this->m_renderFeedback = false;
-	this->m_renderOutlineFeedback = false;
+	this->m_renderFeedback = true;
+	this->m_renderOutlineFeedback = true;
 	this->m_skewAxisX = 0.0f;
 	this->m_skewAxisY = 0.0f;
 	this->m_roundness = 0.0f;

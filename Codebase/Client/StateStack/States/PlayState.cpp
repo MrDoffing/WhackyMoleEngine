@@ -107,6 +107,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
+
+	m_scoreBoardBackground = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y4, 250.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT));
 }
 
 void PlayState::init()
@@ -184,6 +186,7 @@ void PlayState::update(double dt)
 			
 			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
+			m_scoreBoardBackground->changeGridposition(GridPosition(GRID_X::X1, GRID_Y::Y4, 250.0f, 60.0f * (i + 1), GRID_POSITION_TYPE::TOP_LEFT));
 		}
 	}
 	if (m_pickUpCooldown <= 0)
@@ -214,7 +217,6 @@ void PlayState::drawUI()
 
 		if (Client::getInstance()->isConnected())
 		{
-			//m_Healthbar->render();
 			m_minerals->render();
 			m_mineralsAmount->render();
 
@@ -223,6 +225,8 @@ void PlayState::drawUI()
 
 			if (Controls::controlDown(Controls::SCOREBOARD))
 			{
+				m_scoreBoardBackground->render();
+
 				for (int i = 0; i < m_scoreBoard.size(); i++)
 				{
 					m_scoreBoard.at(i)->render();

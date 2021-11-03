@@ -27,6 +27,7 @@ private:
 	std::unique_ptr<Text> m_dropPickup;
 
 	std::vector<std::shared_ptr<Text>> m_scoreBoard;
+	std::unique_ptr<PlainSquare> m_scoreBoardBackground;
 
 	bool m_renderNearDeposit = false;
 	std::unique_ptr<Text> m_nearDeposit;
