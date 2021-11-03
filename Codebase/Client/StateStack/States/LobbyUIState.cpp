@@ -9,6 +9,7 @@ void LobbyUIState::nullifyPlayerNamesAndReady()
 	{
 		m_playerNames[i].m_playerReady->changeText(L"Open slot");
 		m_playerNames[i].m_playerReady->changeCheckedStatus(false);
+		m_playerNames[i].m_color->changeColor(0xffffff);
 	}
 }
 

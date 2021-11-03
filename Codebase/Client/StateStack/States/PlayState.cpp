@@ -220,14 +220,13 @@ void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 
-	m_Healthbar->render();
-
 	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
 	{
 		m_sceneManager.drawUI();
 
 		if (Client::getInstance()->isConnected())
 		{
+			m_Healthbar->render();
 			m_minerals->render();
 			m_mineralsAmount->render();
 
