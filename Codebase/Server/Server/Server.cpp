@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Server.h"
+#include "Profiler.h"
 
 Server::Server()
 {
@@ -285,26 +286,37 @@ std::string Server::getLobbyInfoString()
 
 void Server::run()
 {
+	
 	//Accept an incoming client if any
+	Profiler::start("acceptClient");
 	acceptClient();
+	Profiler::stop();
 
 	//Handle all packages received so far
+	Profiler::start("handlePackages");
 	handlePackages();
+	Profiler::stop();
 
+	Profiler::start("lobby->run");
 	//Run updates for the lobbies, should be one thread per lobby
 	for (size_t i = 0; i < m_lobbys.size(); i++)
 	{
 		m_lobbys.at(i)->run();
 	}
+	Profiler::stop();
 
+	Profiler::start("clearing disconnected clients");
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
 		if (!m_clients.at(i)->cConnected)
 			removeClient(m_clients.at(i)->clientId);
 
 	}
+	Profiler::stop();
 
+	Profiler::start("imguiProperties");
 	imguiProperties();
+	Profiler::stop();
 
 	//Start UDP thread
 	if (!m_udpThreadStarted)

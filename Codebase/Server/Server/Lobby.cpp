@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Lobby.h"
 #include "Server.h"
+#include "Profiler.h"
 
 Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 {
@@ -35,7 +36,7 @@ void Lobby::handlePackages()
 	for (size_t i = 0; i < nrOfPackages; i++)
 	{
 		ClientToServerMessage csm;
-		std::shared_ptr<Player> player = getPlayer(csm.clientId);
+		//std::shared_ptr<Player> player = getPlayer(csm.clientId);
 
 		//Get a package
 		if (&m_csms.front() == nullptr)
@@ -62,14 +63,14 @@ void Lobby::handlePackages()
 		}
 
 		m_game->distributeDamage(csm.playerDamage);
-		player->addScoreToInventory(csm.scoreChange);
+		getPlayer(csm.clientId)->addScoreToInventory(csm.scoreChange);
 		if (csm.despositToBank)
-			player->addScoreToBank();
-		player->setDig(csm.dig);
-		player->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
-		player->stopGrapple(csm.gd.stopGrapple);
+			getPlayer(csm.clientId)->addScoreToBank();
+		getPlayer(csm.clientId)->setDig(csm.dig);
+		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
+		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
 
-		player->handleBombs(csm.bd);
+		getPlayer(csm.clientId)->handleBombs(csm.bd);
 
 		for (int i = 0; i < csm.de.size(); i++)
 		{
@@ -120,26 +121,26 @@ void Lobby::handlePackages()
 			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
 			{
 				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				player->setName(tempStr.substr(9, tempStr.size()));
+				getPlayer(csm.clientId)->setName(tempStr.substr(9, tempStr.size()));
 			}
 			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
 			{
 				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				player->setColor(tempStr.substr(10, tempStr.size()));
+				getPlayer(csm.clientId)->setColor(tempStr.substr(10, tempStr.size()));
 			}
 			else if (tempStr.substr(0, 6) == "/ready")
 			{
 				//Set ready
 				std::cout << "Ready Request from " << csm.clientId << std::endl;
-				player->setReadyStatus(true);
+				getPlayer(csm.clientId)->setReadyStatus(true);
 
-				sendString("Seed: " + std::to_string(m_seed), player->getSocket());
+				sendString("Seed: " + std::to_string(m_seed), getPlayer(csm.clientId)->getSocket());
 			}
 			else if (tempStr.substr(0, 8) == "/unready")
 			{
 				//Set unready
 				std::cout << "Unready Request from " << csm.clientId << std::endl;
-				player->setReadyStatus(false);
+				getPlayer(csm.clientId)->setReadyStatus(false);
 			}
 			else if (tempStr.substr(0, 6) == "/leave")
 			{
@@ -153,8 +154,8 @@ void Lobby::handlePackages()
 			else if (tempStr.substr(0, 7) == "/loaded")
 			{
 				//Set loaded
-				std::cout << "Player " << player->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
-				player->setLoaded(true);
+				std::cout << "Player " << getPlayer(csm.clientId)->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
+				getPlayer(csm.clientId)->setLoaded(true);
 			}
 		}
 
@@ -210,6 +211,7 @@ void Lobby::sendSnapShot()
 	{
 		m_nextTick += m_ticktime;
 
+		Profiler::start("1");
 		//"Create the snapshot"
 		std::string chatString;
 		size_t nrOfMessages = m_chatMessages.size();
@@ -219,20 +221,25 @@ void Lobby::sendSnapShot()
 			chatString.append("\n");
 			m_chatMessages.pop_front();
 		}
+		Profiler::stop();
 
+		Profiler::start("2");
 		//Send the snapshot to every player
 		sf::Packet packet;
 		SnapShot ss;
 		ss.chatMessage = chatString;
 		ss.gameTimeLimit = m_game->getTimeRemaining();
+		Profiler::stop();
 
+		Profiler::start("3");
 		ss.explosionData = m_explosionQueue;
 		//ss.bombData = m_bombQueue;
 		ss.mineralData = m_mineralEventQueue;
 		ss.dropEvents = m_dropQueue;
-
 		ss.loaded = m_inGame;
+		Profiler::stop();
 
+		Profiler::start("4");
 		//Ping clients
 		if (m_pingCounter > SERVER_TICK_RATE)
 		{
@@ -245,7 +252,9 @@ void Lobby::sendSnapShot()
 			ss.ping = false;
 			m_pingCounter++;
 		}
+		Profiler::stop();
 
+		Profiler::start("5");
 		if (m_game->gameOver())
 		{
 			//Do stuff here!
@@ -274,6 +283,9 @@ void Lobby::sendSnapShot()
 			m_game->resetGame();
 			m_seed = rand();
 		}
+		Profiler::stop();
+
+		Profiler::start("6");
 		if (m_inLobby)
 		{
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
@@ -282,7 +294,9 @@ void Lobby::sendSnapShot()
 			}
 			attemptStartGame();
 		}
+		Profiler::stop();
 
+		Profiler::start("6");
 		//Playerdata over TCP
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
@@ -303,7 +317,9 @@ void Lobby::sendSnapShot()
 			pd.bd = bd;
 			ss.playerData.push_back(pd);
 		}
+		Profiler::stop();
 
+		Profiler::start("7");
 		//Playerdata over UDP
 		std::vector<PlayerData> playerData;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
@@ -328,19 +344,23 @@ void Lobby::sendSnapShot()
 
 			playerData.push_back(pd);
 		}
-
 		sf::Packet udpPacket;
 		udpPacket << playerData;
-		
+		Profiler::stop();
 
+		Profiler::start("8");
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+		}
+		Profiler::stop();
+
+		Profiler::start("9");
 		if (packet << ss)// && chatString.size())
 		{
 			sf::Socket::Status status;
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
-
-				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
-
 				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
 
 
@@ -368,6 +388,7 @@ void Lobby::sendSnapShot()
 			m_mineralEventQueue.clear();
 			m_dropQueue.clear();
 		}
+		Profiler::stop();
 	}
 }
 
@@ -482,16 +503,22 @@ void Lobby::pushBackPacket(ClientToServerMessage csm)
 void Lobby::run()
 {
 	//Handle packages
+	Profiler::start("handlePackages");
 	handlePackages();
+	Profiler::stop();
 
 	//Update game logic
+	Profiler::start("updateGameLogic");
 	updateGameLogic();
+	Profiler::stop();
 
 	//Update the timer
 	m_timer.update();
 
 	//Send snapshot
+	Profiler::start("sendSnapShot");
 	sendSnapShot();
+	Profiler::stop();
 }
 
 std::shared_ptr<Player> Lobby::getPlayer(std::shared_ptr<sf::TcpSocket> socket) const
