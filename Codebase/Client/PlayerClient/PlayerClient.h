@@ -23,7 +23,7 @@ private:
 
 	int m_playerId;
 	//float m_health;
-	int m_tempSaveMineralValue; // Used for saving the amount of minerals in inventory for deathevent to be printed in UI
+	int m_tempSaveMineralValue= 0; // Used for saving the amount of minerals in inventory for deathevent to be printed in UI
 	//int m_minerals;
 
 	// Camera

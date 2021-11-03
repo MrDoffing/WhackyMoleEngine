@@ -230,6 +230,7 @@ void PlayerClient::update(double dt)
 				m_respawned = true;
 				m_dead = false;
 				respawn();
+				m_tempSaveMineralValue = 0;
 			}
 		}
 		else
