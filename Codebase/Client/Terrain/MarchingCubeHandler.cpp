@@ -7,6 +7,7 @@
 #include "Physics.h"
 #include "Graphics.h"
 #include "Scene.h"
+#include "Controls.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -108,10 +109,8 @@ void MarchingCubeHandler::initTerrainColorData()
 
 }
 
-#include "Controls.h"
 void MarchingCubeHandler::update(double dt)
 {
-
 	// Scanner imgui properties
 	/*if (ImGui::Begin("Scanner Properties")) {
 		ImGui::PushItemWidth(100);
@@ -126,12 +125,12 @@ void MarchingCubeHandler::update(double dt)
 	}
 	ImGui::End();*/
 
+	static bool changed = true;
+
 #if DEV_MODE
 	// TerrainColor properties
 	if (ImGui::Begin("Terrrain color properties"))
 	{
-		static bool changed = true;
-
 		if (ImGui::SliderFloat("dot value floor", &m_terrainColorData.colorLimits.x, -1, 1))
 			changed = true;
 		if (ImGui::SliderFloat("dot value ceiling", &m_terrainColorData.colorLimits.y, -1, 1))
@@ -142,26 +141,27 @@ void MarchingCubeHandler::update(double dt)
 			changed = true;
 		if (ImGui::ColorEdit3("Color Ceiling", (float*)&m_terrainColorData.colorCeil))
 			changed = true;
-		if (changed)
-		{
-			changed = false;
-			m_cbuffer_terrainColor.set(m_terrainColorData);
-			m_cbuffer_terrainColor.updateBuffer();
+	}
+	ImGui::End();
+#endif
 
-			for (size_t x = 0; x < s_nrCubes; x++)
+	if (changed)
+	{
+		changed = false;
+		m_cbuffer_terrainColor.set(m_terrainColorData);
+		m_cbuffer_terrainColor.updateBuffer();
+
+		for (size_t x = 0; x < s_nrCubes; x++)
+		{
+			for (size_t y = 0; y < s_nrCubes; y++)
 			{
-				for (size_t y = 0; y < s_nrCubes; y++)
+				for (size_t z = 0; z < s_nrCubes; z++)
 				{
-					for (size_t z = 0; z < s_nrCubes; z++)
-					{
-						m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
-					}
+					m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
 				}
 			}
 		}
 	}
-	ImGui::End();
-#endif
 
 	bool scannerActive = (m_scannerAnimationTimer < 1.f);
 	if (scannerActive)
