@@ -192,7 +192,7 @@ void PlayState::update(double dt)
 			
 			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
-			m_scoreBoardBackground->changeGridposition(GridPosition(GRID_X::X1, GRID_Y::Y3, 300.0f, 50.0f * (i + 2), GRID_POSITION_TYPE::TOP_LEFT));
+			m_scoreBoardBackground->changeGridposition(GridPosition(GRID_X::X1, GRID_Y::Y3, 200.0f, 50.0f * (i + 2), GRID_POSITION_TYPE::TOP_LEFT));
 		}
 	}
 
