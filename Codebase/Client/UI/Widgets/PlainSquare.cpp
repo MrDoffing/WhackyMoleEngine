@@ -21,12 +21,13 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 {
 	this->m_clicked = false;
 	this->m_hovering = false;
+	this->m_renderOutline = true;
 	this->m_renderFeedback = true;
 	this->m_renderOutlineFeedback = true;
 	this->m_skewAxisX = 0.0f;
 	this->m_skewAxisY = 0.0f;
 	this->m_roundness = 0.0f;
-	this->m_outlineWidth = 2.0f;
+	this->m_outlineWidth = 2.5f;
 	this->m_gridPosition = position;
 
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
@@ -144,14 +145,20 @@ void PlainSquare::render()
 		{
 			this->updateBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
 			Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+
+			if(this->m_renderOutline)
+			{
+				this->updateBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
+				Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
+			}
 		}
 	}
-	else if (this->m_renderOutlineFeedback || this->m_renderOutline)
+	else if (this->m_renderOutlineFeedback)
 	{
 		this->updateBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
 		Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
 
-		if (this->m_clicked || this->m_renderOutline)
+		if (this->m_clicked)
 		{
 			this->updateBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
 			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);

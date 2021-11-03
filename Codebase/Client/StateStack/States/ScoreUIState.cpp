@@ -18,6 +18,7 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
+	int colorGrid = 20;
 	int nameGrid = 4;
 	int scoreGrid = 10;
 	int inventoryGrid = 16;
@@ -34,9 +35,13 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 	{
 		int offset = 7 + (2 * (int)i);
 		m_playerBoard.push_back(ScoreBoard());
+		m_playerBoard.at(i).playerColor = std::make_unique<PlainSquare>(GridPosition((GRID_X)colorGrid, (GRID_Y)offset, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
 		m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition((GRID_X)nameGrid, (GRID_Y)offset, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
 		m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition((GRID_X)scoreGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
 		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)inventoryGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+		m_playerBoard.at(i).playerColor->changeRoundness(5.0f);
+		m_playerBoard.at(i).playerColor->changeOpacity(1.0f);
+		m_playerBoard.at(i).playerColor->toggleOutline(true);
 	}
 }
 
@@ -59,11 +64,10 @@ void ScoreUIState::update(double dt)
 		else
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 
-		/*unsigned long temp = (((int)(playerScores[i].color.x * 100) & 0xff) << 16) + (((int)(playerScores[i].color.y * 100) & 0xff) << 8) + ((int)(playerScores[i].color.z * 100) & 0xff);
-		m_playerBoard.at(i).playerName->changeColor(temp, 1);*/
-
+		unsigned long temp = (((int)(playerScores[i].color.x * 100) & 0xff) << 16) + (((int)(playerScores[i].color.y * 100) & 0xff) << 8) + ((int)(playerScores[i].color.z * 100) & 0xff);
 		m_playerBoard.at(i).bankScore->changeText(std::to_wstring(playerScores[i].bankedScore));
 		m_playerBoard.at(i).inventoryScore->changeText(std::to_wstring(playerScores[i].inventoryScore));
+		m_playerBoard.at(i).playerColor->changeColor(temp);
 	}
 
 	if (m_backButton->checkMouseClick())
@@ -96,6 +100,7 @@ void ScoreUIState::drawUI()
 			m_playerBoard.at(i).playerName->render();
 			m_playerBoard.at(i).bankScore->render();
 			m_playerBoard.at(i).inventoryScore->render();
+			m_playerBoard.at(i).playerColor->render();
 		}
 	}
 
