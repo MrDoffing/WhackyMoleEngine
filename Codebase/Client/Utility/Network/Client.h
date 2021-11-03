@@ -12,6 +12,7 @@ public:
 	{
 		int lobbyID;
 		size_t nrOfPlayers;
+		std::string status;
 	};
 
 	//Enum for what the client is connecting to
