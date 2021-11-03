@@ -5,7 +5,6 @@
 void PhysicsObject::attachSphere(float3 localPos, float3 localRot, float radius, float3 material)
 {
 	physx::PxShape* shape = Physics::get()->createSphere(radius, material);
-
 	float4 localQuat = ToQuaternion(localRot);
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
 	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
