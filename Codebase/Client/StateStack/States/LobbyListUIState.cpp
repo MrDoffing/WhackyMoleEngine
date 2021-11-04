@@ -81,7 +81,7 @@ void LobbyListUIState::update(double dt)
 
 	for (size_t i = 0; i < m_lobbies.size(); i++)
 	{
-		if (m_lobbies.at(i)->m_joinButton.checkMouseClick())
+		if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && lobbyInfo->at(i).status != "In match\n" && lobbyInfo->at(i).nrOfPlayers < 8)
 		{
 			//Join this lobby
 			Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
@@ -100,6 +100,7 @@ void LobbyListUIState::draw()
 void LobbyListUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
 
 	m_background->render();
 	m_title->render();
@@ -114,7 +115,10 @@ void LobbyListUIState::drawUI()
 		m_lobbies.at(i)->m_lobbyName.render();
 		m_lobbies.at(i)->m_nrOfPlayers.render();
 		m_lobbies.at(i)->m_lobbyStatus.render();
-		m_lobbies.at(i)->m_joinButton.render();
+		if (lobbyInfo->at(i).status != "In match\n" && lobbyInfo->at(i).nrOfPlayers < 8)
+		{
+			m_lobbies.at(i)->m_joinButton.render();
+		}
 	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();

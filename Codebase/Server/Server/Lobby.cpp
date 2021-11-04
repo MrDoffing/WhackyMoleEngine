@@ -615,7 +615,7 @@ void Lobby::receivePing(int clientId)
 bool Lobby::joinable()
 {
 	bool joinable = false;
-	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() <= MAX_PLAYERS_LOBBY)
+	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() < MAX_PLAYERS_LOBBY)
 	{
 		joinable = true;
 	}
