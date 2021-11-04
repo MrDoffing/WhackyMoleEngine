@@ -36,7 +36,6 @@ void Lobby::handlePackages()
 	for (size_t i = 0; i < nrOfPackages; i++)
 	{
 		ClientToServerMessage csm;
-		//std::shared_ptr<Player> player = getPlayer(csm.clientId);
 
 		//Get a package
 		if (&m_csms.front() == nullptr)
@@ -47,6 +46,8 @@ void Lobby::handlePackages()
 		}
 
 		csm = m_csms.front();
+
+		std::shared_ptr<Player> player = getPlayer(csm.clientId);
 
 
 		//Check for change in terrain
@@ -63,14 +64,14 @@ void Lobby::handlePackages()
 		}
 
 		m_game->distributeDamage(csm.playerDamage);
-		getPlayer(csm.clientId)->addScoreToInventory(csm.scoreChange);
+		player->addScoreToInventory(csm.scoreChange);
 		if (csm.despositToBank)
-			getPlayer(csm.clientId)->addScoreToBank();
-		getPlayer(csm.clientId)->setDig(csm.dig);
-		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
-		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
+			player->addScoreToBank();
+		player->setDig(csm.dig);
+		player->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
+		player->stopGrapple(csm.gd.stopGrapple);
 
-		getPlayer(csm.clientId)->handleBombs(csm.bd);
+		player->handleBombs(csm.bd);
 
 		for (int i = 0; i < csm.de.size(); i++)
 		{
@@ -121,26 +122,26 @@ void Lobby::handlePackages()
 			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
 			{
 				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				getPlayer(csm.clientId)->setName(tempStr.substr(9, tempStr.size()));
+				player->setName(tempStr.substr(9, tempStr.size()));
 			}
 			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
 			{
 				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				getPlayer(csm.clientId)->setColor(tempStr.substr(10, tempStr.size()));
+				player->setColor(tempStr.substr(10, tempStr.size()));
 			}
 			else if (tempStr.substr(0, 6) == "/ready")
 			{
 				//Set ready
 				std::cout << "Ready Request from " << csm.clientId << std::endl;
-				getPlayer(csm.clientId)->setReadyStatus(true);
+				player->setReadyStatus(true);
 
-				sendString("Seed: " + std::to_string(m_seed), getPlayer(csm.clientId)->getSocket());
+				sendString("Seed: " + std::to_string(m_seed), player->getSocket());
 			}
 			else if (tempStr.substr(0, 8) == "/unready")
 			{
 				//Set unready
 				std::cout << "Unready Request from " << csm.clientId << std::endl;
-				getPlayer(csm.clientId)->setReadyStatus(false);
+				player->setReadyStatus(false);
 			}
 			else if (tempStr.substr(0, 6) == "/leave")
 			{
@@ -154,8 +155,8 @@ void Lobby::handlePackages()
 			else if (tempStr.substr(0, 7) == "/loaded")
 			{
 				//Set loaded
-				std::cout << "Player " << getPlayer(csm.clientId)->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
-				getPlayer(csm.clientId)->setLoaded(true);
+				std::cout << "Player " << player->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
+				player->setLoaded(true);
 			}
 		}
 
