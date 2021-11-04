@@ -236,6 +236,7 @@ void AudioController::setVolume(SoundID id, float value)
 	if (index != -1)
 	{
 		m_playlist[index].volume = value;
+		m_playlist[index].instance->SetVolume(value);
 	}
 }
 

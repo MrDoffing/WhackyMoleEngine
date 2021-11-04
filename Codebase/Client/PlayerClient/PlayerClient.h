@@ -84,6 +84,9 @@ private:
 	void dropMinerals();
 	void checkForMineralDrop();
 
+	//Sound stuff
+	SoundID m_pickUpSound;
+
 public:
 	PlayerClient();
 	~PlayerClient();
