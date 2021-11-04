@@ -331,6 +331,9 @@ void PlayState::drawUI()
 	{
 		m_waitingImage->render();
 		m_waitingText->render();
+
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+			m_pauseMenu.drawUI();
 	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
