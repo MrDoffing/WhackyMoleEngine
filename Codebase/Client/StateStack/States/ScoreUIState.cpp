@@ -12,6 +12,28 @@ int playerScoreComparison(const void* A, const void* B)
 	return comparison;
 }
 
+bool ScoreUIState::checkIfSorted(ScoreBoardEntry* scoreBoard, int numberOfEntries)
+{
+	bool sorted = true;
+	for (size_t i = 0; i < numberOfEntries; i++)
+	{
+		if (scoreBoard[i].bankedScore < scoreBoard[i + 1].bankedScore)
+		{
+			sorted = false;
+			break;
+		}
+		else if (scoreBoard[i].bankedScore == scoreBoard[i + 1].bankedScore)
+		{
+			if (scoreBoard[i].inventoryScore < scoreBoard[i + 1].inventoryScore)
+			{
+				sorted = false;
+				break;
+			}
+		}
+	}
+	return sorted;
+}
+
 ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 {
 	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -55,11 +77,14 @@ void ScoreUIState::update(double dt)
 
 	ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();
 
-	qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ScoreBoardEntry), playerScoreComparison);
+	if (!checkIfSorted(playerScores, MAX_PLAYERS_LOBBY))
+	{
+		qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ScoreBoardEntry), playerScoreComparison);
+	}
 
 	for (size_t i = 0; i < 8; i++)
 	{
-		if(playerScores[i].id == Client::getInstance()->getId())
+		if (playerScores[i].id == Client::getInstance()->getId())
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 		else
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));

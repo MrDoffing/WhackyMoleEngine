@@ -25,6 +25,9 @@ private:
 
 	std::unique_ptr<Image> m_background;
 
+	//Helper function to see if scoreBoard is sorted
+	bool checkIfSorted(ScoreBoardEntry*, int numberOfEntries);
+
 public:
 	ScoreUIState();
 
