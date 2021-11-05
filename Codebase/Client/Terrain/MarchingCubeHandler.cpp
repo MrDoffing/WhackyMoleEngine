@@ -884,7 +884,7 @@ float MarchingCubeHandler::getTerrainDataSize()
 	return (float)m_totalSize * sizeof(TERRAINDATATYPE);
 }
 
-void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3> positions)
+void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& positions)
 {
 	static std::vector<int3> oldIDs;
 

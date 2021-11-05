@@ -142,7 +142,7 @@ public:
 	float getTerrainDataSize();
 
 	// Sets the physics of cubes near bombs active. 
-	void updateCubesPhysicsActive(std::vector<float3> positions);
+	void updateCubesPhysicsActive(std::vector<float3>& positions);
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };

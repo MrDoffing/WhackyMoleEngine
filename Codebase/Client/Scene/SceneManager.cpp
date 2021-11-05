@@ -438,6 +438,16 @@ void SceneManager::update(double dt)
 	updateNetworkMinerals();
 	Profiler::stop();
 
+	Profiler::start("Update terrain active physics");
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = m_scene.getGameObjects<Dynamite>();
+	std::vector<float3> dynamitePositions(dynamites->size());
+	for (size_t i = 0; i < dynamites->size(); i++)
+	{
+		dynamitePositions.push_back(dynamites->at(i)->getPosition());
+	}
+	m_scene.m_mc.updateCubesPhysicsActive(dynamitePositions);
+	Profiler::stop();
+
 	Profiler::start("Update physics");
 	physics->update(dt);
 	physics->updatePvdInterface();
