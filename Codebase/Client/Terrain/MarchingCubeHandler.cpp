@@ -42,17 +42,19 @@ TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 
 float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
 {
-	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
-	float4x4 invWorldMat = getMatrix().Invert();
-
-
-	// worldSpace [-inf, inf] to localSpace [0, 1]
-	float4 pos = float4(worldPos.x, worldPos.y, worldPos.z, 1);
-	pos = float4::Transform(pos, invWorldMat);
+	float3 pos = translateWorldToLocalSpace(worldPos);
 	// localSpace to dataSpace [0, m_sizeX/Y/Z]
-	float4 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ, 1);
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 	pos *= dataSizes;
-	return float3(pos.x, pos.y, pos.z);
+	return pos;
+}
+
+float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos)
+{
+	// translate worldPos to MarchingCubeHandler's local position. 
+	// worldSpace [-inf, inf] to localSpace [0, 1]
+	float4x4 invWorldMat = getMatrix().Invert();
+	return float3::Transform(worldPos, invWorldMat);
 }
 
 void MarchingCubeHandler::_draw(const float4x4& matrix)
@@ -880,6 +882,48 @@ float MarchingCubeHandler::getTriangleMeshSize()
 float MarchingCubeHandler::getTerrainDataSize()
 {
 	return (float)m_totalSize * sizeof(TERRAINDATATYPE);
+}
+
+void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3> positions)
+{
+	static std::vector<int3> oldIDs;
+
+	for (size_t i = 0; i < oldIDs.size(); i++)
+	{
+		int3 id = oldIDs[i];
+		m_mcs[id.x][id.y][id.z].setPhysicsActive(false);
+	}
+	oldIDs.clear();
+	//std::vector<int3> newIDs;
+	for (size_t i = 0; i < positions.size(); i++)
+	{
+		float3 pos = translateWorldToLocalSpace(positions[i]);	// Translate to local space
+		pos *= s_nrCubes;	// identify which cube the bomb is in
+		int3 id = int3((int)pos.x, (int)pos.y, (int)pos.z);
+		oldIDs.push_back(id);
+
+		// TODO: find which cubes the bomb is near and wake them as well
+		//for (size_t iElement = 0; iElement < 3; iElement++)
+		//{
+		//	float e;
+		//	switch (iElement)
+		//	{
+		//	case 0:
+		//		e = pos.x;
+		//		break;
+		//	case 1:
+		//		e = pos.y;
+		//		break;
+		//	case 2:
+		//		e = pos.z;
+		//		break;
+		//	}
+		//}
+
+		m_mcs[id.x][id.y][id.z].setPhysicsActive(true);
+
+	}
+
 }
 
 float MarchingCubeHandler::getScannerCooldown() const

@@ -221,7 +221,6 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 			m_actor->userData = nullptr;
 	}
 	fillPipelineInstances();
-
 	m_vertexBuffer.clear();
 }
 
@@ -306,6 +305,12 @@ std::vector<float3> MarchingCube::getVertexPositions()
 int MarchingCube::getTriangleDataSize()
 {
 	return (int)m_vertexBuffer.getBufferElementCapacity();
+}
+
+void MarchingCube::setPhysicsActive(bool active)
+{
+	if (m_actor != nullptr)
+		m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, !active);
 }
 
 void MarchingCube::clearVertexData()

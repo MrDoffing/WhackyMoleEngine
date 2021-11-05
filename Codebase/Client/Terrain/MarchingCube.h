@@ -99,7 +99,7 @@ public:
 	std::vector<float3> getVertexPositions();
 	void clearVertexData();
 	int getTriangleDataSize();
-
+	void setPhysicsActive(bool active); 
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty
 

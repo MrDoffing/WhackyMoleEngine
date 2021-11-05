@@ -69,9 +69,9 @@ private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
-	//float sampleTerrain(float x, float y, float z) const;// idea: interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);
+	float3 translateWorldToLocalSpace(float3 worldPos);
 
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
@@ -140,6 +140,9 @@ public:
 
 	float getTriangleMeshSize();
 	float getTerrainDataSize();
+
+	// Sets the physics of cubes near bombs active. 
+	void updateCubesPhysicsActive(std::vector<float3> positions);
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
