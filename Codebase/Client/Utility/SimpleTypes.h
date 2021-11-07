@@ -20,6 +20,11 @@ struct int3
 	int3 operator*(const int& o) { return int3(x * o, y * o, z * o); };
 	int3 operator/(const int& o) { return int3(x / o, y / o, z / o); };
 
+	int3 operator-(const int3& o) { return int3(x - o.x, y - o.y, z - o.z); };
+	int3 operator+(const int3& o) { return int3(x + o.x, y + o.y, z + o.z); };
+	int3 operator*(const int3& o) { return int3(x * o.x, y * o.y, z * o.z); };
+	int3 operator/(const int3& o) { return int3(x / o.x, y / o.y, z / o.z); };
+
 	float3 operator-(const float3& o) { return float3(x - o.x, y - o.y, z - o.z); };
 	float3 operator+(const float3& o) { return float3(x + o.x, y + o.y, z + o.z); };
 	float3 operator*(const float3& o) { return float3(x * o.x, y * o.y, z * o.z); };
