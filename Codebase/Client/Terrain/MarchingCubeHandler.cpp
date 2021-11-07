@@ -886,21 +886,15 @@ float MarchingCubeHandler::getTerrainDataSize()
 
 void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& positions)
 {
-	static std::vector<int3> oldIDs;
+	static std::list<int3> oldIDs;	// last frame's active IDs
+	std::list<int3> newIDs;			// this frame's active IDs
 
-	for (size_t i = 0; i < oldIDs.size(); i++)
-	{
-		int3 id = oldIDs[i];
-		m_mcs[id.x][id.y][id.z].setPhysicsActive(false);
-	}
-	oldIDs.clear();
-	//std::vector<int3> newIDs;
+	// Find relevant (near bomb) marchingcubes to fill newIDs and activate 
 	for (size_t i = 0; i < positions.size(); i++)
 	{
 		float3 pos = translateWorldToLocalSpace(positions[i]);	// Translate to local space
 		pos *= s_nrCubes;	// identify which cube the bomb is in
 		int3 id = int3((int)pos.x, (int)pos.y, (int)pos.z);
-		oldIDs.push_back(id);
 
 		// TODO: find which cubes the bomb is near and wake them as well
 		//for (size_t iElement = 0; iElement < 3; iElement++)
@@ -921,9 +915,23 @@ void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& position
 		//}
 
 		m_mcs[id.x][id.y][id.z].setPhysicsActive(true);
+		newIDs.push_back(id);
 
 	}
 
+	// remove all elements in newIDs from oldIDs
+	for (int3 id : newIDs)
+	{
+		oldIDs.remove(id);
+	}
+
+	// deactivate simulation on the remaining marching cubes.
+	for (int3 id : oldIDs)
+	{
+		m_mcs[id.x][id.y][id.z].setPhysicsActive(false);
+	}
+
+	oldIDs = newIDs;
 }
 
 float MarchingCubeHandler::getScannerCooldown() const

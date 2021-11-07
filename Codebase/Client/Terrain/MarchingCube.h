@@ -61,6 +61,7 @@ private:
 	int3 m_startDataPos;
 	static int s_nrCubes;
 
+	bool m_simulationActive;
 	physx::PxRigidDynamic* m_actor;
 
 

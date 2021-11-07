@@ -25,7 +25,7 @@ struct int3
 	float3 operator*(const float3& o) { return float3(x * o.x, y * o.y, z * o.z); };
 	float3 operator/(const float3& o) { return float3(x / o.x, y / o.y, z / o.z); };
 
-	bool operator==(const int3& o) { return x == o.x && y == o.y && z == o.z; };
+	bool operator==(const int3& o) const { return x == o.x && y == o.y && z == o.z; } ;
 
 	int3(int3&&) = default;
 	int3& operator=(int3&&) = default;

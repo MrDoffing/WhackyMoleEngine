@@ -177,6 +177,7 @@ MarchingCube::MarchingCube()
 	m_destroyValue = 255.f;
 	m_startDataPos = int3(0, 0, 0);
 	m_actor = nullptr;
+	m_simulationActive = false;
 }
 
 MarchingCube::~MarchingCube()
@@ -220,7 +221,7 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 		if (m_actor != nullptr)
 		{
 			m_actor->userData = nullptr;
-			setPhysicsActive(false);
+			m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, true);
 		}
 	}
 	fillPipelineInstances();
@@ -312,8 +313,12 @@ int MarchingCube::getTriangleDataSize()
 
 void MarchingCube::setPhysicsActive(bool active)
 {
-	if (m_actor != nullptr)
+	// only set flag when actor status changes, and only change status if this marhcing cube has an actor
+	if (m_actor != nullptr && active != m_simulationActive)
+	{
+		m_simulationActive = active;
 		m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, !active);
+	}
 }
 
 void MarchingCube::clearVertexData()
