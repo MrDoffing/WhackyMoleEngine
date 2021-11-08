@@ -17,10 +17,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G))
-			m_cameraMode = !m_cameraMode;
+			m_godMode = !m_godMode;
 #endif
 
-		if (m_cameraMode == 1)
+		if (m_godMode)
 		{
 			float3 forward = camera.getForward();
 			forward.y = 0;
@@ -48,9 +48,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			//Player movment - Player model moves after camera atm
 			m_scene.m_player.setPosition(camera.getPosition());
 		}
-		else
-			m_scene.m_player.update(dt);
-
 
 		// Create dynamite
 		m_bombTimer += dt;
@@ -101,6 +98,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			}
 		}
 	}
+
+	if (!m_godMode)
+		m_scene.m_player.update(dt);
 
 	m_scene.m_mc.update(dt);
 }
