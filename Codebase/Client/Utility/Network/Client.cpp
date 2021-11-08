@@ -463,6 +463,7 @@ sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
 
 	packet << msg;
 
+
 	status = m_tcpSocket.send(packet);
 
 	handleStatus(status);
@@ -678,7 +679,11 @@ void Client::createDrop(float3 pos, int score)
 	de.sourceId = m_clientId;
 	de.pos = pos;
 	de.score = score;
-	m_csm.de.push_back(de);
+	//m_csm.de.push_back(de);
+
+	//Exempel på hur vi kan göra istället för ^
+	m_tcpPacket << ClientToServer::packageType::DropEvent;
+	m_tcpPacket << de;
 }
 
 void Client::removeDrop(int id)

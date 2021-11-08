@@ -139,6 +139,7 @@ private:
 	float m_gameTimeLimit = -1.0f;
 
 	ClientToServerMessage m_csm;
+	sf::Packet m_tcpPacket;
 
 	std::vector<Enemy> m_enemies;
 	std::vector<ExplosionData> m_explosions;
