@@ -534,9 +534,9 @@ void PlayerClient::pickaxeDestroyTerrain()
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
 	// Set destruction data
-	ExplosionData pickaxeDestruction;
-	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
-	pickaxeDestruction.pos += camera.getUp() * 0.15f;
+	ClientToServer::Explosion pickaxeDestruction;
+	pickaxeDestruction.position = camera.getPosition() + camera.getForward() * 0.3f;
+	pickaxeDestruction.position += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
 	// raycast variables
@@ -586,7 +586,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		// Destroy the terrain
 		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
 
-		pickaxeDestruction.pos = intersectionPoint;
+		pickaxeDestruction.position = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 		break;
 	case 2: // border

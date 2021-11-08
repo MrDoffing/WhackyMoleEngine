@@ -102,11 +102,11 @@ void LobbyUIState::update(double dt)
 		//Send ready check to internet
 		if (m_readyButton->getText() == L"READY")
 		{
-			Client::getInstance()->sendCommand("/ready");
+			Client::getInstance()->setReady(true);
 		}
 		else
 		{
-			Client::getInstance()->sendCommand("/unready");
+			Client::getInstance()->setReady(false);
 		}
 	}
 	Client::getInstance()->updateCountDown(dt);

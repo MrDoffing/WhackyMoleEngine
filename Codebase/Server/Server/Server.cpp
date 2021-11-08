@@ -40,8 +40,12 @@ Server::~Server()
 	m_udpSocket->unbind();
 }
 
-void Server::handlePackage(ClientToServerMessage csm)
+void Server::handlePackage(sf::Packet packet)
 {
+	ClientToServer::Header header;
+
+
+	/*
 	std::string tempStr;
 	tempStr = csm.chatMessage.stringMsg;
 
@@ -104,6 +108,8 @@ void Server::handlePackage(ClientToServerMessage csm)
 		}
 		location = tempStr.find("\n", location + 1);
 	}
+	*/
+	
 }
 
 void Server::handlePackages()
@@ -426,7 +432,7 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 		//Receive the packet
 		sf::Packet incomingPacket;
 
-		ClientToServerMessage csm;
+		//ClientToServerMessage csm;
 
 		if (client->m_selector.wait(sf::seconds(0.1f)))
 		{
@@ -437,9 +443,34 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 			case sf::Socket::Done:
 				//std::cout << "Received packet!" << std::endl;
 				//Peek and push to correct lobby
-				incomingPacket >> csm;
+				//incomingPacket >> csm;
 
-				if (csm.iLobby == UINT8_MAX)
+				ClientToServer::Header header;
+				incomingPacket >> header;
+
+				if (header.lobbyId == UINT8_MAX)
+				{
+					m_receiveMutex.lock();
+					m_receivedMessages.push_back(incomingPacket); //Should be atomic and be support during MT
+					m_receiveMutex.unlock();
+				}
+				else
+				{
+					for (size_t i = 0; i < m_lobbys.size(); i++)
+					{
+						if (m_lobbys.at(i)->getID() == header.lobbyId)
+						{
+							m_lobbys.at(i)->pushBackPacket(incomingPacket);
+							break;
+						}
+					}
+				}
+
+				
+				
+
+				/*
+				* if (csm.iLobby == UINT8_MAX)
 				{
 					m_receiveMutex.lock();
 					m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
@@ -456,22 +487,24 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 						}
 					}
 				}
+				*/
+				
 				break;
 			case sf::Socket::NotReady:
-				std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
+				std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;
 				break;
 			case sf::Socket::Partial:
-				std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
+				std::cout << "Error receiving packet from " << client->clientId << "Partial" << std::endl;
 				break;
 			case sf::Socket::Disconnected:
 				std::cout << "Client " << client->clientId << " disconnected" << std::endl;
 				client->cConnected = false;
 				break;
 			case sf::Socket::Error:
-				std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
+				std::cout << "Error receiving packet from " << client->clientId << "Error" << std::endl;
 				break;
 			default:
-				std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
+				std::cout << "Error receiving packet from " << client->clientId << "Unhandled" << std::endl;
 				break;
 			}
 		}

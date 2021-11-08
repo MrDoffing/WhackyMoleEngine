@@ -126,7 +126,7 @@ PlayState::PlayState() : StateItem("PlayState")
 void PlayState::init()
 {
 	m_sceneManager.update(0.0);
-	Client::getInstance()->sendCommand("/loaded");
+	Client::getInstance()->doneLoadingMap();
 }
 
 void PlayState::update(double dt)

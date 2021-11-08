@@ -45,7 +45,7 @@ private:
 	std::shared_ptr<Game> m_game;
 
 	//Packets that are used for client-server communication.
-	std::deque<ClientToServerMessage> m_csms;
+	std::deque<sf::Packet> m_packets;
 
 	//UDP socket for sending snapshots
 	std::shared_ptr<sf::UdpSocket> m_udpSocket;
@@ -120,7 +120,7 @@ public:
 	void endGame();
 
 	//Push packet to lobby queue
-	void pushBackPacket(ClientToServerMessage csm);
+	void pushBackPacket(sf::Packet packet);
 
 	//Ping
 	void sendPing();

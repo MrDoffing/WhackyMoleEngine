@@ -6,8 +6,8 @@
 #define SERVER_PORT 25565
 #define	MAX_PLAYERS_LOBBY 8
 
-#define SF_PACK inline sf::Packet& operator << 
-#define SF_UNPACK inline sf::Packet& operator >>
+//#define SF_PACK inline sf::Packet& operator << 
+//#define SF_UNPACK inline sf::Packet& operator >>
 
 // ----------  Structs ----------------------
 
@@ -17,45 +17,47 @@ struct ClientToServer
 	{
 		//IN_SERVER
 		JoinLobby,
+		LeaveLobby,
+		GetLobbyList,
 		//IN_LOBBY
-		SetReady,
-		SetName,
-		SetColor,
+		SetReady,		//Ready check in lobby.
+		SetName,		//Sent when the player wants to change name.
+		SetColor,		//Sent when the player wants to change color.
+		Loaded,			//Sent when the player is done loading the map.
 		//IN_GAME
-		ChatMessage,
+		Chat,
 		ExplosionEvent,
-		PlayerDamageEvent,
-		DropEvent,
-		MineralDamageEvent,
-		ReturnPing,
-		ScoreChange,
-		BankDeposit,
-		PlayerBomb,
+		Damage,
+		Drop,
+		Mineral,
+		Ping,
+		Score,
+		Deposit,
+		Bomb,
 		Dig,
-		GrappleData
+		GrappleEvent
 	};
 
 	struct Header
 	{
 		uint8_t lobbyId = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
 		int clientId = 0;
-
 	};
 
-	struct ExplosionEvent
+	struct Explosion
 	{
 		int explosionId = 0;
 		float3 position;
 		float radius = 0.1f;
 	};
 
-	struct PlayerDamageEvent
+	struct PlayerDamage
 	{
-		int playerId;
+		int clientId;
 		float dmg;
 	};
 
-	struct DropEvent
+	struct PlayerDrop
 	{
 		float3 position = float3(0, 0, 0);
 		int score = 0;
@@ -66,8 +68,9 @@ struct ClientToServer
 		bool remove = false;
 	};
 
-	struct MineralDamageEvent
+	struct MineralDamage
 	{
+		int clientId;
 		int mineralId = 0;
 		int dmg = 0;
 	};
@@ -81,8 +84,9 @@ struct ClientToServer
 		bool exploded = false;
 	};
 
-	struct GrappleData
+	struct Grapple
 	{
+		int clientId;
 		bool startGrapple = false;
 		bool stopGrapple = false;
 		float3 grapplePos;
@@ -92,7 +96,7 @@ struct ClientToServer
 
 //Operator for packing vector in packets
 template<class T>
-SF_PACK(sf::Packet& Packet, const std::vector<T>& vector)
+inline sf::Packet& operator << (sf::Packet& Packet, const std::vector<T>& vector)
 {
 	Packet << vector.size();
 	for (int i = 0; i < vector.size(); i++)
@@ -103,7 +107,7 @@ SF_PACK(sf::Packet& Packet, const std::vector<T>& vector)
 }
 //Operator for unpacking vector from packets
 template<class T>
-SF_UNPACK(sf::Packet& Packet, std::vector<T>& vector)
+inline sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
 {
 	unsigned int size;
 	Packet >> size;
@@ -116,30 +120,45 @@ SF_UNPACK(sf::Packet& Packet, std::vector<T>& vector)
 	}
 	return Packet;
 }
+
+//Operator for float3
+inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
+
 //--Header
-SF_PACK(sf::Packet& packet, const ClientToServer::Header& data)
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Header& data)
 {
 	packet << data.lobbyId;
 	packet << data.clientId;
-	packet << data.type;
 	return packet;
 }
-SF_UNPACK(sf::Packet& packet, ClientToServer::Header& data)
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Header& data)
 {
 	packet >> data.lobbyId;
 	packet >> data.clientId;
-	packet >> data.type;
+	return packet;
+}
+
+//--PackageType
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::packageType& data)
+{
+	packet << static_cast<int32_t>(data);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::packageType& data)
+{
+	packet >> data;
 	return packet;
 }
 //--ExplosionData
-SF_PACK(sf::Packet& packet, const ClientToServer::ExplosionEvent& data) 
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Explosion& data)
 {
 	packet << data.explosionId;
 	packet << data.position;
 	packet << data.radius;
 	return packet;
 }
-SF_UNPACK(sf::Packet& packet, ClientToServer::ExplosionEvent& data) 
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Explosion& data)
 {
 	packet >> data.explosionId;
 	packet >> data.position;
@@ -147,20 +166,20 @@ SF_UNPACK(sf::Packet& packet, ClientToServer::ExplosionEvent& data)
 	return packet;
 }
 //--PlayerDamageEvent
-SF_PACK(sf::Packet& packet, const ClientToServer::PlayerDamageEvent& data) 
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDamage& data)
 {
-	packet << data.playerId;
+	packet << data.clientId;
 	packet << data.dmg;
 	return packet;
 }
-SF_UNPACK(sf::Packet& packet, ClientToServer::PlayerDamageEvent& data) 
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage& data)
 {
-	packet >> data.playerId;
+	packet >> data.clientId;
 	packet >> data.dmg;
 	return packet;
 }
 //--DropEvent
-SF_PACK(sf::Packet& packet, const ClientToServer::DropEvent& data) 
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDrop& data)
 {
 	packet << data.score;
 	packet << data.dropId;
@@ -170,7 +189,7 @@ SF_PACK(sf::Packet& packet, const ClientToServer::DropEvent& data)
 	packet << data.remove;
 	return packet;
 }
-SF_UNPACK(sf::Packet& packet, ClientToServer::DropEvent& data) 
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDrop& data)
 {
 	packet >> data.score;
 	packet >> data.dropId;
@@ -181,20 +200,22 @@ SF_UNPACK(sf::Packet& packet, ClientToServer::DropEvent& data)
 	return packet;
 }
 //--MineralDamageEvent
-SF_PACK(sf::Packet& packet, const ClientToServer::MineralDamageEvent& data) 
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::MineralDamage& data)
 {
+	packet << data.clientId;
 	packet << data.mineralId;
 	packet << data.dmg;
 	return packet;
 }
-SF_UNPACK(sf::Packet& packet, ClientToServer::MineralDamageEvent& data) 
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::MineralDamage& data)
 {
+	packet >> data.clientId;
 	packet >> data.mineralId;
 	packet >> data.dmg;
 	return packet;
 }
 //--PlayerBomb
-SF_PACK(sf::Packet& packet, const ClientToServer::PlayerBomb& data) 
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerBomb& data)
 {
 	packet << data.ownerId;
 	packet << data.position;
@@ -202,7 +223,7 @@ SF_PACK(sf::Packet& packet, const ClientToServer::PlayerBomb& data)
 	packet << data.exploded;
 	return packet;
 }
-SF_UNPACK(sf::Packet& packet, ClientToServer::PlayerBomb& data) 
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerBomb& data)
 {
 	packet >> data.ownerId;
 	packet >> data.position;
@@ -211,16 +232,18 @@ SF_UNPACK(sf::Packet& packet, ClientToServer::PlayerBomb& data)
 	return packet;
 }
 //--GrappleData
-SF_PACK(sf::Packet& packet, const ClientToServer::GrappleData& data) 
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Grapple& data)
 {
+	packet << data.clientId:
 	packet << data.startGrapple;
 	packet << data.stopGrapple;
 	packet << data.grapplePos;
 	packet << data.grappleDir;
 	return packet;
 }
-SF_UNPACK(sf::Packet& packet, ClientToServer::GrappleData& data) 
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Grapple& data)
 {
+	packet >> data.clientId;
 	packet >> data.startGrapple;
 	packet >> data.stopGrapple;
 	packet >> data.grapplePos;
@@ -352,7 +375,7 @@ struct DamageEvent
 	float dmg;
 };
 
-struct ClientToServerMessage
+/*struct ClientToServerMessage
 {
 	//Header
 	uint8_t iLobby = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
@@ -372,7 +395,8 @@ struct ClientToServerMessage
 	GrappleData gd;
 
 	std::vector<BombData> bd;
-};
+};*/
+
 
 struct ClientInformation
 {
@@ -400,9 +424,7 @@ struct Enemy
 
 // ------------ Operators -----------------------
 
-//Operator for float3
-inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
+
 
 //Operator for ChatMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ChatMessage& cm) { packet << cm.timeStamp << cm.stringMsg; return packet; }
@@ -492,8 +514,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, GrappleData& gd)
 {
 	return packet >> gd.startGrapple >> gd.stopGrapple >> gd.grapplePos >> gd.grappleDir;
 }
-
-//Operator for ClientToServerMessage
+/*//Operator for ClientToServerMessage
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientToServerMessage& csm)
 {
 	return packet << csm.iLobby << csm.clientId << csm.chatMessage << csm.ed << csm.playerDamage << csm.mineralDamage << csm.de << csm.scoreChange << csm.despositToBank << csm.dig << csm.gd << csm.bd;
@@ -502,7 +523,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServerMessage& csm)
 {
 	int temp;
 	return packet >> csm.iLobby >> csm.clientId >> csm.chatMessage >> temp >> csm.ed >> temp >> csm.playerDamage >> temp >> csm.mineralDamage >> temp >> csm.de >> csm.scoreChange >> csm.despositToBank >> csm.dig >> csm.gd >> temp >> csm.bd;
-}
+}*/
+
 
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)

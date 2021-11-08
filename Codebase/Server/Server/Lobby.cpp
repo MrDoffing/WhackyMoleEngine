@@ -32,21 +32,103 @@ Lobby::~Lobby()
 
 void Lobby::handlePackages()
 {
-	size_t nrOfPackages = m_csms.size(); //Because we dont want to dynamically increase the length of the loop when new packages come in
-	for (size_t i = 0; i < nrOfPackages; i++)
+	//size_t nrOfPackages = m_packets.size(); //Because we dont want to dynamically increase the length of the loop when new packages come in
+	while (m_packets.size() > 0)
 	{
-		ClientToServerMessage csm;
+		sf::Packet packet;
+		packet = m_packets.front();
 
-		//Get a package
-		if (&m_csms.front() == nullptr)
+		ClientToServer::packageType type;
+
+		while (packet >> type)
 		{
-			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue. Size of dequeue: " << m_csms.size() << std::endl;
-			m_csms.clear();
-			break;
+			if (type == ClientToServer::packageType::Chat)
+			{
+				std::cout << "CHAT";
+				std::string chatMsg;
+				packet >> chatMsg;
+			}
+			else if (type == ClientToServer::packageType::Bomb)
+			{
+				ClientToServer::PlayerBomb bomb;
+				packet >> bomb;
+			}
+			else if (type == ClientToServer::packageType::Damage)
+			{
+				ClientToServer::PlayerDamage damage;
+				packet >> damage;
+			}
+			else if (type == ClientToServer::packageType::Deposit)
+			{
+				int playerId;
+				packet >> playerId;
+			}
+			else if (type == ClientToServer::packageType::Dig)
+			{
+				bool dig;
+				packet >> dig;
+			}
+			else if (type == ClientToServer::packageType::Drop)
+			{
+				ClientToServer::PlayerDrop drop;
+				packet >> drop;
+			}
+			else if (type == ClientToServer::packageType::ExplosionEvent)
+			{
+				
+				ClientToServer::Explosion exp;
+				packet >> exp;
+				/*
+				ExplosionData ed;
+				ed.pos = exp.position;
+				ed.radius = exp.radius;
+				ed.explosionId = exp.explosionId;
+				m_explosionQueue.push_back(ed);
+				*/
+			}
+			else if (type == ClientToServer::packageType::Mineral)
+			{
+				ClientToServer::MineralDamage mineral;
+				packet >> mineral;
+			}
+			else if (type == ClientToServer::packageType::Ping)
+			{
+				float time;
+				packet >> time;
+			}
+			else if (type == ClientToServer::packageType::LeaveLobby)
+			{
+
+			}
+			else if (type == ClientToServer::packageType::Loaded)
+			{
+
+			}
+			else if (type == ClientToServer::packageType::Score)
+			{
+				int score;
+				packet >> score;
+			}
+			else if (type == ClientToServer::packageType::SetColor)
+			{
+				float3 color;
+				packet >> color;
+			}
+			else if (type == ClientToServer::packageType::SetName)
+			{
+				std::string name;
+				packet >> name;
+			}
 		}
 
-		csm = m_csms.front();
+		if (m_packets.size() > 0)
+		{
+			m_receiverMutex.lock();
+			m_packets.pop_front();
+			m_receiverMutex.unlock();
+		}
 
+		/*
 		std::shared_ptr<Player> player = getPlayer(csm.clientId);
 
 
@@ -159,13 +241,9 @@ void Lobby::handlePackages()
 				player->setLoaded(true);
 			}
 		}
+		*/
 
-		if (m_csms.size() > 0)
-		{
-			m_receiverMutex.lock();
-			m_csms.pop_front();
-			m_receiverMutex.unlock();
-		}
+		
 
 	}
 }
@@ -494,10 +572,10 @@ void Lobby::endGame()
 	m_game->setTimeRemaining(0.0);
 }
 
-void Lobby::pushBackPacket(ClientToServerMessage csm)
+void Lobby::pushBackPacket(sf::Packet packet)
 {
 	m_receiverMutex.lock();
-	m_csms.push_back(csm);
+	m_packets.push_back(packet);
 	m_receiverMutex.unlock();
 }
 

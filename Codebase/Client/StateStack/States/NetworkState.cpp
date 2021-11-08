@@ -242,8 +242,8 @@ void NetworkState::updateBombs(double dt)
 				m_mc.damageSphere(explosion.position, 1.0f, 180);
 
 				//Send the explosion to the server
-				ExplosionData exp;
-				exp.pos = explosion.position;
+				ClientToServer::Explosion exp;
+				exp.position = explosion.position;
 				exp.radius = 1.0f;
 				Client::getInstance()->addExplosion(exp);
 			}

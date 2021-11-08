@@ -101,7 +101,7 @@ private:
 	void startReceivingThread();
 
 	//Helper function for sending a CSM to the server
-	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
+	//sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
 
 	//Collects and sends a struct of client information to the server with UDP
 	void sendClientInfoToServer();
@@ -138,16 +138,16 @@ private:
 	//Time Limit for current active game session
 	float m_gameTimeLimit = -1.0f;
 
-	ClientToServerMessage m_csm;
+	//ClientToServerMessage m_csm;
 	sf::Packet m_tcpPacket;
 
 	std::vector<Enemy> m_enemies;
 	std::vector<ExplosionData> m_explosions;
-	std::vector<ExplosionData> m_explosionsToSend;
-	std::vector<DamageEvent> m_playerDamage;
+	//std::vector<ExplosionData> m_explosionsToSend;
+	//std::vector<DamageEvent> m_playerDamage;
 	std::vector<ReadySet> m_readySet;
 	
-	std::vector<MineralDamageEvent> m_mineralDamage;
+	//std::vector<MineralDamageEvent> m_mineralDamage;
 	std::vector<MineralDamageEvent> m_receivedMineralDamage;
 
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
@@ -179,7 +179,7 @@ public:
 	void setServerIP(std::string ip);
 
 	//Helper function for sending a command string to the server
-	void sendCommand(std::string s);
+	//void sendCommand(std::string s);
 
 	//Imgui stuff
 	void imguiProperties();
@@ -199,10 +199,10 @@ public:
 	void createDrop(float3 pos, int score);
 	void removeDrop(int id);
 
-	void clearCSM();
+	//void clearCSM();
 
 	//Add an explosion that will be sent to the server in the next Tick
-	void addExplosion(ExplosionData exp);
+	void addExplosion(ClientToServer::Explosion exp);
 
 	//Add a bomb that will be sent to the server in the next Tick
 	//void addBomb(BombMovement bomb);
@@ -211,12 +211,18 @@ public:
 
 	std::shared_ptr<std::mutex> getEnemyBombMutex();
 
+	void setReady(bool status);
+
+	void doneLoadingMap();
+
 	//Reset ready statuses
 	void resetReadySet();
 
 	//Counting down to start the match
 	void updateCountDown(double);
 
+	//Join a lobby
+	void joinLobby(int id);
 	//Leave a lobby
 	void leaveLobby();
 

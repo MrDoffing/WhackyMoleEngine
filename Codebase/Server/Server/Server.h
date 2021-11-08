@@ -47,7 +47,7 @@ private:
 	int nextClientId = 1;
 
 	//Vector of received packages
-	std::deque<ClientToServerMessage> m_receivedMessages;
+	std::deque<sf::Packet> m_receivedMessages;
 
 	//Thread that only works with receiving packages
 	//std::thread receiverThread;
@@ -57,7 +57,7 @@ private:
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
-	void handlePackage(ClientToServerMessage);
+	void handlePackage(sf::Packet);
 	void handlePackages();
 
 	//Create lobby
