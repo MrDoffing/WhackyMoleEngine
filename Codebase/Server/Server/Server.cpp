@@ -433,6 +433,7 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 		sf::Packet incomingPacket;
 
 		//ClientToServerMessage csm;
+		ClientToServer::Header header;
 
 		if (client->m_selector.wait(sf::seconds(0.1f)))
 		{
@@ -441,11 +442,6 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 			switch (status)
 			{
 			case sf::Socket::Done:
-				//std::cout << "Received packet!" << std::endl;
-				//Peek and push to correct lobby
-				//incomingPacket >> csm;
-
-				ClientToServer::Header header;
 				incomingPacket >> header;
 
 				if (header.lobbyId == UINT8_MAX)
@@ -465,30 +461,6 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 						}
 					}
 				}
-
-				
-				
-
-				/*
-				* if (csm.iLobby == UINT8_MAX)
-				{
-					m_receiveMutex.lock();
-					m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
-					m_receiveMutex.unlock();
-				}
-				else
-				{
-					for (size_t i = 0; i < m_lobbys.size(); i++)
-					{
-						if (m_lobbys.at(i)->getID() == csm.iLobby)
-						{
-							m_lobbys.at(i)->pushBackPacket(csm);
-							break;
-						}
-					}
-				}
-				*/
-				
 				break;
 			case sf::Socket::NotReady:
 				std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;

@@ -674,7 +674,7 @@ void Client::dealDamageToPlayer(int id, float dmg)
 	if (m_connected)
 	{
 		ClientToServer::PlayerDamage de;
-		de.playerId = id;
+		de.clientId = id;
 		de.dmg = dmg;
 		//m_playerDamage.push_back(de);
 

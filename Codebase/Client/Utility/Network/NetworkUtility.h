@@ -234,7 +234,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerBomb& d
 //--GrappleData
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Grapple& data)
 {
-	packet << data.clientId:
+	packet << data.clientId;
 	packet << data.startGrapple;
 	packet << data.stopGrapple;
 	packet << data.grapplePos;
