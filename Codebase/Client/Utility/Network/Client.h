@@ -165,7 +165,7 @@ private:
 	int m_playerScoreInventory = 0;
 	int m_playerScoreBank = 0;
 	//float m_gameTimeRemaining = 0;
-	bool m_depositToBank = false;
+	//bool m_depositToBank = false;
 	int m_dropCounter = 0;
 
 public:

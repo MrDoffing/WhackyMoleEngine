@@ -206,8 +206,6 @@ void Client::handlePackages()
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 
-			//std::string tempCommand = "/setName " + m_name;
-			//sendCommand(tempCommand);
 			m_tcpPacket << ClientToServer::packageType::SetName;
 			m_tcpPacket << m_name;
 		}
@@ -230,7 +228,6 @@ void Client::handlePackages()
 			}
 
 			m_gameOver = true;
-			//m_inMatch = false;
 		}
 
 		if (!ss.scoreBoard.empty())
@@ -467,26 +464,6 @@ void Client::startReceivingThread()
 	std::cout << "UDP thread ID :" << std::hex << m_udpReceiverThread->get_id() << std::endl;
 }
 
-/*sf::Socket::Status Client::sendClientToServer(ClientToServerMessage msg)
-{
-	sf::Packet packet;
-	sf::Socket::Status status;
-
-	std::string message = msg.chatMessage.stringMsg;
-	if (message.substr(0, 8) == "/setName" && message.size() > 8)
-		saveNameToFile(message.substr(9, message.size()));
-
-	packet << msg;
-
-
-	status = m_tcpSocket.send(packet);
-
-	handleStatus(status);
-
-	return status;
-}*/
-
-
 void Client::sendClientInfoToServer() //UDP
 {
 	ClientInformation clientInfo;
@@ -511,20 +488,6 @@ void Client::sendClientInfoToServer() //UDP
 	m_udpSocket.send(packet, m_serverIP, SERVER_PORT);
 	m_udpSocketMutex.unlock();
 }
-
-/*void Client::sendCommand(std::string s)
-{
-	ChatMessage cm;
-	cm.stringMsg = s;
-	cm.timeStamp = convertNowToString();
-
-	ClientToServerMessage csm;
-	csm.chatMessage = cm;
-	csm.iLobby = m_lobbyId;
-	csm.clientId = m_clientId;
-	sendClientToServer(csm);
-}*/
-
 
 bool Client::attemptConnection()
 {
@@ -557,11 +520,6 @@ void Client::imguiProperties()
 		ImGui::SetNextItemWidth(50);
 		if ((ImGui::Button("Send") || updated) && m_connected)
 		{
-			//ClientToServer::ChatMessage cm;
-			//cm.stringMsg = inputStr;
-			//cm.timeStamp = convertNowToString();
-			//m_csm.chatMessage = cm;
-
 			m_tcpPacket << ClientToServer::packageType::Chat;
 			m_tcpPacket << inputStr;
 
@@ -581,7 +539,6 @@ void Client::imguiProperties()
 
 			if (ImGui::Button("Set Name"))
 			{
-				//sendCommand("/setName " + newName);
 				m_tcpPacket << ClientToServer::packageType::SetName;
 				m_tcpPacket << newName;
 			}
@@ -589,26 +546,7 @@ void Client::imguiProperties()
 			ImGui::SameLine();
 			if (ImGui::Button("Set Color"))
 			{
-				/*std::string command = "/setColor ";
-
-				if (int(newColor.x * 99) < 10)
-					command.append("0" + std::to_string(int(newColor.x * 99)));
-				else
-					command.append(std::to_string(int(newColor.x * 99)));
-
-				if (int(newColor.y * 99) < 10)
-					command.append("0" + std::to_string(int(newColor.y * 99)));
-				else
-					command.append(std::to_string(int(newColor.y * 99)));
-
-				if (int(newColor.z * 99) < 10)
-					command.append("0" + std::to_string(int(newColor.z * 99)));
-				else
-					command.append(std::to_string(int(newColor.z * 99)));
-*/
-				
 				m_playerColor = newColor;
-				//sendCommand(command);
 				m_tcpPacket << ClientToServer::packageType::SetColor;
 				m_tcpPacket << newColor;
 			}
@@ -628,13 +566,7 @@ void Client::imguiProperties()
 				buttonName.append(lobbyId.c_str());
 				if (ImGui::Button(buttonName.c_str()))
 				{
-					//std::string command = "/join ";
-					//command.append(lobbyId.c_str());
-					//sendCommand(command.c_str());
-
-					
 					joinLobby(m_lobbys.at(i).lobbyID);
-					
 				}
 				ImGui::Text("Current players: %i", m_lobbys.at(i).nrOfPlayers);
 			}
@@ -657,7 +589,6 @@ void Client::simpleImgui()
 		ImGui::SameLine();
 		if (ImGui::Button("Set Name"))
 		{
-			//sendCommand("/setName " + newName.substr(0, 12));
 			m_tcpPacket << ClientToServer::packageType::SetName;
 			m_tcpPacket << newName.substr(0, 12);
 		}
@@ -682,7 +613,6 @@ void Client::dealDamageToPlayer(int id, float dmg)
 	{
 		ClientToServer::PlayerDamage de;
 		de.dmg = dmg;
-		//m_playerDamage.push_back(de);
 
 		m_tcpPacket << ClientToServer::packageType::Damage;
 		m_tcpPacket << de;
@@ -694,10 +624,9 @@ void Client::dealDamageToMineral(int id, int dmg)
 	if (m_connected)
 	{
 		ClientToServer::MineralDamage mde;
-		//mde.playerId = m_clientId;
 		mde.mineralId = id;
 		mde.dmg = dmg;
-		//m_mineralDamage.push_back(mde);
+
 		m_tcpPacket << ClientToServer::packageType::Mineral;
 		m_tcpPacket << mde;
 	}
@@ -705,8 +634,6 @@ void Client::dealDamageToMineral(int id, int dmg)
 
 void Client::addScore(int score)
 {
-	//m_csm.scoreChange += score;
-
 	m_tcpPacket << ClientToServer::packageType::Score;
 	m_tcpPacket << score;
 }
@@ -732,34 +659,10 @@ void Client::removeDrop(int id)
 	de.remove = true;
 	de.dropId = id;
 	de.recieverId = m_clientId;
-	//m_csm.de.push_back(de);
 
 	m_tcpPacket << ClientToServer::packageType::Drop;
 	m_tcpPacket << de;
 }
-
-/*void Client::clearCSM()
-{
-	m_csm.clientId = m_clientId;
-	m_csm.iLobby = m_lobbyId;
-
-	m_csm.chatMessage.stringMsg = "";
-	m_csm.chatMessage.timeStamp = convertNowToString();
-	m_csm.playerDamage.clear();
-	m_csm.mineralDamage.clear();
-	m_csm.de.clear();
-	m_csm.scoreChange = 0;
-	m_csm.despositToBank = false;
-	m_csm.dig = false;
-
-	m_csm.gd.stopGrapple = false;
-	m_csm.gd.startGrapple = false;
-	m_csm.gd.grapplePos = float3(0.0f);
-	m_csm.gd.grappleDir = float3(0.0f);
-
-	m_csm.bd.clear();
-}*/
-
 
 void Client::addExplosion(ClientToServer::Explosion exp)
 {
@@ -769,8 +672,6 @@ void Client::addExplosion(ClientToServer::Explosion exp)
 		
 		m_tcpPacket << ClientToServer::packageType::ExplosionEvent;
 		m_tcpPacket << exp;
-
-		//m_explosionsToSend.push_back(exp);
 	}
 }
 
@@ -784,13 +685,6 @@ void Client::resetClientInfo()
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
-
-	//ChatMessage cm;
-	//cm.stringMsg = "";
-	//cm.timeStamp = convertNowToString();
-	//m_csm.chatMessage = cm;
-	//m_csm.clientId = m_clientId;
-	//m_csm.iLobby = m_lobbyId;
 
 	m_tcpPacket.clear();
 }
@@ -1081,7 +975,7 @@ void Client::addHealth(float health)
 
 void Client::depositMinerals()
 {
-	m_depositToBank = true;
+	m_tcpPacket << ClientToServer::packageType::Deposit;
 }
 
 int Client::getMyScoreInventory() const
@@ -1154,7 +1048,6 @@ bool Client::isScoreBoardEmpty() const
 			isEmpty = false;
 			break;
 		}
-
 	}
 	return isEmpty;
 }
@@ -1176,17 +1069,12 @@ bool Client::isUsingUDP()
 
 void Client::setDig(bool state)
 {
-	//m_csm.dig = state;
 	m_tcpPacket << ClientToServer::packageType::Dig;
 	m_tcpPacket << state;
 }
 
 void Client::startGrapple(bool state, float3 pos, float3 dir)
 {
-	//m_csm.gd.startGrapple = state;
-	//m_csm.gd.grapplePos = pos;
-	//m_csm.gd.grappleDir = dir;
-
 	ClientToServer::Grapple gd;
 	gd.startGrapple = state;
 	gd.grapplePos = pos;
@@ -1198,7 +1086,6 @@ void Client::startGrapple(bool state, float3 pos, float3 dir)
 
 void Client::stopGrapple(bool state)
 {
-	//m_csm.gd.stopGrapple = state;
 	ClientToServer::Grapple gd;
 	gd.stopGrapple = state;
 	m_tcpPacket << ClientToServer::packageType::GrappleEvent;
@@ -1270,14 +1157,12 @@ void Client::updateCountDown(double dt)
 
 void Client::joinLobby(int id)
 {
-	std::cout << "join1\n";
 	m_tcpPacket << ClientToServer::packageType::JoinLobby;
 	m_tcpPacket << id;
 }
 
 void Client::leaveLobby()
 {
-	//Client::getInstance()->sendCommand("/leave");
 	m_tcpPacket << ClientToServer::packageType::LeaveLobby;
 	m_lobbyId = UINT8_MAX;
 	m_readySet.clear();
