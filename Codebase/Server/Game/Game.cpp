@@ -60,20 +60,6 @@ bool Game::gameOver()
 	return result;
 }
 
-void Game::distributeDamage(std::vector<DamageEvent> events)
-{
-	for (int i = 0; i < events.size(); i++)
-	{
-		for (int j = 0; j < m_players->size(); j++)
-		{
-			if (m_players->at(j)->getId() == events.at(i).playerId)
-			{
-				m_players->at(j)->takeDamage(events.at(i).dmg);
-			}
-		}
-	}
-}
-
 void Game::damageMineral(int id, int damage)
 {
 	m_minerals.at(id) -= damage;

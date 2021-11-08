@@ -25,6 +25,11 @@ Client::Client()
 	m_dropEvents = std::make_shared<std::deque<DropEvent>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
+
+	ClientToServer::Header header;
+	header.clientId = m_clientId;
+	header.lobbyId = m_lobbyId;
+	m_tcpPacket << header;
 }
 
 Client::~Client()
@@ -627,7 +632,9 @@ void Client::imguiProperties()
 					//command.append(lobbyId.c_str());
 					//sendCommand(command.c_str());
 
+					
 					joinLobby(m_lobbys.at(i).lobbyID);
+					
 				}
 				ImGui::Text("Current players: %i", m_lobbys.at(i).nrOfPlayers);
 			}
@@ -674,7 +681,6 @@ void Client::dealDamageToPlayer(int id, float dmg)
 	if (m_connected)
 	{
 		ClientToServer::PlayerDamage de;
-		de.clientId = id;
 		de.dmg = dmg;
 		//m_playerDamage.push_back(de);
 
@@ -953,63 +959,48 @@ void Client::tick()
 				//sendCommand("/getLobbyList");
 				m_tcpPacket << ClientToServer::packageType::GetLobbyList;
 			}
-			else
+
+			for (int i = 0; i < m_clientDynamites.size(); i++)
 			{
-				//m_csm.ed = m_explosionsToSend;
-				//m_csm.playerDamage = m_playerDamage;
-				//m_csm.mineralDamage = m_mineralDamage;
-				//m_csm.despositToBank = m_depositToBank;
+				//BombData bd;
+				ClientToServer::PlayerBomb bomb;
+				bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
+				bomb.ownerId = m_clientDynamites.at(i)->getOwner();
+				bomb.position = m_clientDynamites.at(i)->getPosition();
+				bomb.rotation = m_clientDynamites.at(i)->getRotation();
+				bomb.exploded = m_clientDynamites.at(i)->haveExploded();
 
-				for (int i = 0; i < m_clientDynamites.size(); i++)
+				if (m_clientDynamites.at(i)->haveExploded())
 				{
-					//BombData bd;
-					ClientToServer::PlayerBomb bomb;
-					bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
-					bomb.ownerId = m_clientDynamites.at(i)->getOwner();
-					bomb.position = m_clientDynamites.at(i)->getPosition();
-					bomb.rotation = m_clientDynamites.at(i)->getRotation();
-					bomb.exploded = m_clientDynamites.at(i)->haveExploded();
-
-					if (m_clientDynamites.at(i)->haveExploded())
-					{
-						m_clientBombMutex->lock();
-						m_clientDynamites.erase(m_clientDynamites.begin() + i);
-						m_clientBombMutex->unlock();
-					}
-
-					//m_csm.bd.push_back(bd);
-					m_tcpPacket << ClientToServer::packageType::Bomb;
-					m_tcpPacket << bomb;
-					
+					m_clientBombMutex->lock();
+					m_clientDynamites.erase(m_clientDynamites.begin() + i);
+					m_clientBombMutex->unlock();
 				}
 
-				//ClientToServerMessage temp = m_csm;
+				//m_csm.bd.push_back(bd);
+				m_tcpPacket << ClientToServer::packageType::Bomb;
+				m_tcpPacket << bomb;
 
-				//clearCSM();
-				//m_playerDamage.clear();
-				//m_mineralDamage.clear();
-				//m_explosionsToSend.clear();
-				//m_depositToBank = false;
-
-				//--UDP--
-				sendClientInfoToServer();
-
-				//--TCP--
-				sf::Socket::Status status;
-
-				sf::Packet temp = m_tcpPacket;
-
-				m_tcpPacket.clear();
-
-				ClientToServer::Header header;
-				header.clientId = m_clientId;
-				header.lobbyId = m_lobbyId;
-				m_tcpPacket << header;
-
-				status = m_tcpSocket.send(temp);
-
-				handleStatus(status);
 			}
+
+			//--UDP--
+			sendClientInfoToServer();
+
+			//--TCP--
+			sf::Socket::Status status;
+
+			sf::Packet temp = m_tcpPacket;
+
+			m_tcpPacket.clear();
+
+			ClientToServer::Header header;
+			header.clientId = m_clientId;
+			header.lobbyId = m_lobbyId;
+			m_tcpPacket << header;
+
+			status = m_tcpSocket.send(temp);
+
+			handleStatus(status);
 		}
 	}
 }
@@ -1279,6 +1270,7 @@ void Client::updateCountDown(double dt)
 
 void Client::joinLobby(int id)
 {
+	std::cout << "join1\n";
 	m_tcpPacket << ClientToServer::packageType::JoinLobby;
 	m_tcpPacket << id;
 }

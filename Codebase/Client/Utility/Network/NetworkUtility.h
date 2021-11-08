@@ -44,6 +44,12 @@ struct ClientToServer
 		int clientId = 0;
 	};
 
+	struct CSM 
+	{
+		Header header;
+		sf::Packet packet;
+	};
+
 	struct Explosion
 	{
 		int explosionId = 0;
@@ -53,7 +59,6 @@ struct ClientToServer
 
 	struct PlayerDamage
 	{
-		int clientId;
 		float dmg;
 	};
 
@@ -70,7 +75,6 @@ struct ClientToServer
 
 	struct MineralDamage
 	{
-		int clientId;
 		int mineralId = 0;
 		int dmg = 0;
 	};
@@ -86,7 +90,6 @@ struct ClientToServer
 
 	struct Grapple
 	{
-		int clientId;
 		bool startGrapple = false;
 		bool stopGrapple = false;
 		float3 grapplePos;
@@ -142,12 +145,15 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Header& data)
 //--PackageType
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::packageType& data)
 {
-	packet << static_cast<int32_t>(data);
+	int i = static_cast<int>(data);
+	packet << i;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::packageType& data)
 {
-	packet >> data;
+	int i;
+	packet >> i;
+	data = static_cast<ClientToServer::packageType>(i);
 	return packet;
 }
 //--ExplosionData
@@ -168,13 +174,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Explosion& da
 //--PlayerDamageEvent
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDamage& data)
 {
-	packet << data.clientId;
 	packet << data.dmg;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage& data)
 {
-	packet >> data.clientId;
 	packet >> data.dmg;
 	return packet;
 }
@@ -202,14 +206,12 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDrop& d
 //--MineralDamageEvent
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::MineralDamage& data)
 {
-	packet << data.clientId;
 	packet << data.mineralId;
 	packet << data.dmg;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::MineralDamage& data)
 {
-	packet >> data.clientId;
 	packet >> data.mineralId;
 	packet >> data.dmg;
 	return packet;
@@ -234,7 +236,6 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerBomb& d
 //--GrappleData
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Grapple& data)
 {
-	packet << data.clientId;
 	packet << data.startGrapple;
 	packet << data.stopGrapple;
 	packet << data.grapplePos;
@@ -243,7 +244,6 @@ inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Grappl
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Grapple& data)
 {
-	packet >> data.clientId;
 	packet >> data.startGrapple;
 	packet >> data.stopGrapple;
 	packet >> data.grapplePos;

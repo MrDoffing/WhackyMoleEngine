@@ -40,54 +40,34 @@ Server::~Server()
 	m_udpSocket->unbind();
 }
 
-void Server::handlePackage(sf::Packet packet)
+void Server::handlePackage(ClientToServer::CSM csm)
 {
-	ClientToServer::Header header;
+	ClientToServer::packageType type;
 
-
-	/*
-	std::string tempStr;
-	tempStr = csm.chatMessage.stringMsg;
-
-	size_t location = 0;
-	size_t prevLoc = 0;
-	size_t msgSize = tempStr.size();
-
-	location = tempStr.find("\n", location + 1);
-	if (location > tempStr.size())
+	if (csm.packet >> type)
 	{
-		location = tempStr.size();
-	}
-	while (location <= msgSize)
-	{
-		//Get the string
-		tempStr = csm.chatMessage.stringMsg.substr(prevLoc, location);
-		prevLoc = location;
-
-		//"Parse" the string
-		if (tempStr.substr(0, 5) == "/join" && tempStr.size() > 5)
+		if (type == ClientToServer::packageType::JoinLobby)
 		{
-			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size() - 6) << std::endl;
-			std::string lobbyNrStr = tempStr.substr(6, tempStr.size() - 6);
-			int iLobby = std::stoi(lobbyNrStr);
+			int id;
+			csm.packet >> id;
 
-			std::cout << "Sending client " << csm.clientId << " to lobby " << iLobby << std::endl;
-
-			std::shared_ptr<Client> clientPtr = getClient(csm.clientId);
+			std::cout << "Request from client: " << csm.header.clientId << " to join lobby " << id << std::endl;
+			std::shared_ptr<Client> clientPtr = getClient(csm.header.clientId);
 
 			if (clientPtr != nullptr)
 			{
-				joinLobby(clientPtr, iLobby);
+				std::cout << "Sending client " << csm.header.clientId << " to lobby " << id << std::endl;
+				joinLobby(clientPtr, id);
 			}
 			else
 			{
 				std::cout << "Error finding client in handlePackage" << std::endl;
 			}
 		}
-		else if (tempStr.substr(0, 13) == "/getLobbyList")
+		else if (type == ClientToServer::packageType::GetLobbyList)
 		{
 			std::string clientInfo = "Client ID: ";
-			clientInfo.append(std::to_string(csm.clientId) + '\n');
+			clientInfo.append(std::to_string(csm.header.clientId) + '\n');
 			clientInfo.append(getLobbyInfoString());
 
 			sf::Packet packet;
@@ -96,20 +76,17 @@ void Server::handlePackage(sf::Packet packet)
 			ss.chatMessage = clientInfo;
 			packet << ss;
 
-			std::shared_ptr<Client> client = getClient(csm.clientId);
+			std::shared_ptr<Client> client = getClient(csm.header.clientId);
 			if (client != nullptr)
 			{
 				client->cSocket->send(packet);
 			}
 		}
-		else if (tempStr != "")
+		else
 		{
-			std::cout << "Unhandled package with string: " << tempStr << std::endl;
+			std::cout << "Unhandled package!\n";
 		}
-		location = tempStr.find("\n", location + 1);
 	}
-	*/
-	
 }
 
 void Server::handlePackages()
@@ -433,7 +410,7 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 		sf::Packet incomingPacket;
 
 		//ClientToServerMessage csm;
-		ClientToServer::Header header;
+		ClientToServer::CSM csm;
 
 		if (client->m_selector.wait(sf::seconds(0.1f)))
 		{
@@ -442,21 +419,22 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 			switch (status)
 			{
 			case sf::Socket::Done:
-				incomingPacket >> header;
+				incomingPacket >> csm.header;
+				csm.packet = incomingPacket;
 
-				if (header.lobbyId == UINT8_MAX)
+				if (csm.header.lobbyId == UINT8_MAX)
 				{
 					m_receiveMutex.lock();
-					m_receivedMessages.push_back(incomingPacket); //Should be atomic and be support during MT
+					m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
 					m_receiveMutex.unlock();
 				}
 				else
 				{
 					for (size_t i = 0; i < m_lobbys.size(); i++)
 					{
-						if (m_lobbys.at(i)->getID() == header.lobbyId)
+						if (m_lobbys.at(i)->getID() == csm.header.lobbyId)
 						{
-							m_lobbys.at(i)->pushBackPacket(incomingPacket);
+							m_lobbys.at(i)->pushBackPacket(csm);
 							break;
 						}
 					}

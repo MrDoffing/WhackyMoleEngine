@@ -56,8 +56,6 @@ public:
 
 	bool gameOver();
 
-	void distributeDamage(std::vector<DamageEvent> events);
-
 	void damageMineral(int id, int damage);
 
 	void createDrop(DropEvent de);

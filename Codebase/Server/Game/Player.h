@@ -68,7 +68,7 @@ public:
 	void setLoaded(bool status);
 	void setPos(float3 pos);
 	void setRot(float3 rot);
-	void setColor(std::string color);
+	void setColor(float3 color);
 	void setPing(double ping);
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -101,5 +101,5 @@ public:
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 
 	std::shared_ptr<std::vector<BombData>> getBombs() const;
-	void handleBombs(std::vector<BombData> bd);
+	void handleBombs(ClientToServer::PlayerBomb bd);
 };

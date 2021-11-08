@@ -35,89 +35,159 @@ void Lobby::handlePackages()
 	//size_t nrOfPackages = m_packets.size(); //Because we dont want to dynamically increase the length of the loop when new packages come in
 	while (m_packets.size() > 0)
 	{
-		sf::Packet packet;
-		packet = m_packets.front();
+		ClientToServer::CSM csm;
+		csm = m_packets.front();
+		std::shared_ptr<Player> player = getPlayer(csm.header.clientId);
 
 		ClientToServer::packageType type;
 
-		while (packet >> type)
+		while (csm.packet >> type)
 		{
 			if (type == ClientToServer::packageType::Chat)
 			{
-				std::cout << "CHAT";
 				std::string chatMsg;
-				packet >> chatMsg;
+				csm.packet >> chatMsg;
+
+				if (chatMsg != "")
+				{
+					ChatMessage cm;
+					cm.stringMsg = chatMsg;
+					m_chatMessages.push_back(cm);
+				}
 			}
 			else if (type == ClientToServer::packageType::Bomb)
 			{
 				ClientToServer::PlayerBomb bomb;
-				packet >> bomb;
+				csm.packet >> bomb;
+
+				player->handleBombs(bomb);
 			}
 			else if (type == ClientToServer::packageType::Damage)
 			{
 				ClientToServer::PlayerDamage damage;
-				packet >> damage;
+				csm.packet >> damage;
+				player->takeDamage(damage.dmg);
 			}
 			else if (type == ClientToServer::packageType::Deposit)
 			{
-				int playerId;
-				packet >> playerId;
+				player->addScoreToBank();
 			}
 			else if (type == ClientToServer::packageType::Dig)
 			{
 				bool dig;
-				packet >> dig;
+				csm.packet >> dig;
+				player->setDig(dig);
 			}
 			else if (type == ClientToServer::packageType::Drop)
 			{
 				ClientToServer::PlayerDrop drop;
-				packet >> drop;
+				csm.packet >> drop;
+
+				/*if (drop.active)
+				{
+					if (!drop.remove)
+					{
+						m_game->createDrop(csm.de.at(i));
+					}
+					else
+					{
+						m_game->removeDrop(csm.de.at(i));
+					}
+
+					m_dropQueue.push_back(csm.de.at(i));
+				}*/
+				
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
 			{
 				
 				ClientToServer::Explosion exp;
-				packet >> exp;
-				/*
+				csm.packet >> exp;
+				
 				ExplosionData ed;
 				ed.pos = exp.position;
 				ed.radius = exp.radius;
 				ed.explosionId = exp.explosionId;
 				m_explosionQueue.push_back(ed);
-				*/
+				
 			}
 			else if (type == ClientToServer::packageType::Mineral)
 			{
 				ClientToServer::MineralDamage mineral;
-				packet >> mineral;
+				csm.packet >> mineral;
+
+				MineralDamageEvent mde;
+				mde.playerId = csm.header.clientId;
+				mde.mineralId = mineral.mineralId;
+				mde.dmg = mineral.dmg;
+				m_mineralEventQueue.push_back(mde);
 			}
 			else if (type == ClientToServer::packageType::Ping)
 			{
-				float time;
-				packet >> time;
-			}
-			else if (type == ClientToServer::packageType::LeaveLobby)
-			{
-
+				receivePing(csm.header.clientId);
 			}
 			else if (type == ClientToServer::packageType::Loaded)
 			{
-
+				std::cout << "Player " << player->getName() << " (" << csm.header.clientId << ") has loaded" << std::endl;
+				player->setLoaded(true);
 			}
 			else if (type == ClientToServer::packageType::Score)
 			{
 				int score;
-				packet >> score;
+				csm.packet >> score;
+				player->addScoreToInventory(score);
 			}
 			else if (type == ClientToServer::packageType::SetColor)
 			{
 				float3 color;
-				packet >> color;
+				csm.packet >> color;
+
+				std::cout << "Request to change color from client: " << csm.header.clientId << ". New color: (" << color.x << ", " << color.y << ", " << color.z  << ")." << std::endl;
+				player->setColor(color);
 			}
 			else if (type == ClientToServer::packageType::SetName)
 			{
 				std::string name;
-				packet >> name;
+				csm.packet >> name;
+				std::cout << "Request to change name from client: " << csm.header.clientId << ". New name: " << name << std::endl;
+				player->setName(name);
+			}
+			else if (type == ClientToServer::packageType::GrappleEvent)
+			{
+				ClientToServer::Grapple ge;
+				csm.packet >> ge;
+
+				player->startGrapple(ge.startGrapple, ge.grapplePos, ge.grappleDir);
+				player->stopGrapple(ge.stopGrapple);
+			}
+			else if (type == ClientToServer::packageType::SetReady)
+			{
+				bool status;
+				csm.packet >> status;
+				player->setReadyStatus(true);
+
+				if (status)
+				{
+					std::cout << "Ready Request from " << csm.header.clientId << std::endl;
+					sendString("Seed: " + std::to_string(m_seed), player->getSocket());
+				}
+				else
+				{
+					std::cout << "Unready Request from " << csm.header.clientId << std::endl;
+				}
+			}
+			else if (type == ClientToServer::packageType::LeaveLobby)
+			{
+				std::cout << "Request to leave from " << csm.header.clientId << std::endl;
+				if (!removePlayer(csm.header.clientId))
+				{
+					std::cout << "Error removing " << csm.header.clientId << " from lobby " << m_id << std::endl;
+				}
+			}
+			else
+			{
+				std::cout << "Unknown enum! Breaking loop...\n";
+				break;
 			}
 		}
 
@@ -127,124 +197,6 @@ void Lobby::handlePackages()
 			m_packets.pop_front();
 			m_receiverMutex.unlock();
 		}
-
-		/*
-		std::shared_ptr<Player> player = getPlayer(csm.clientId);
-
-
-		//Check for change in terrain
-		if (csm.ed.size() > 0)
-		{
-			for (int i = 0; i < csm.ed.size(); i++)
-			{
-				ExplosionData ed;
-				ed.pos = csm.ed.at(i).pos;
-				ed.radius = csm.ed.at(i).radius;
-				ed.explosionId = csm.ed.at(i).explosionId;
-				m_explosionQueue.push_back(ed);
-			}
-		}
-
-		m_game->distributeDamage(csm.playerDamage);
-		player->addScoreToInventory(csm.scoreChange);
-		if (csm.despositToBank)
-			player->addScoreToBank();
-		player->setDig(csm.dig);
-		player->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
-		player->stopGrapple(csm.gd.stopGrapple);
-
-		player->handleBombs(csm.bd);
-
-		for (int i = 0; i < csm.de.size(); i++)
-		{
-			if (csm.de.at(i).active)
-			{
-				if (!csm.de.at(i).remove)
-				{
-					m_game->createDrop(csm.de.at(i));
-				}
-				else
-				{
-					m_game->removeDrop(csm.de.at(i));
-				}
-
-				m_dropQueue.push_back(csm.de.at(i));
-			}
-		}
-
-
-		for (int i = 0; i < csm.mineralDamage.size(); i++)
-		{
-			//Not used for now. Might be useful if we want to save a copy of minerals on server.
-			//m_game->damageMineral(csm.mineralDamage.at(i).mineralId, csm.mineralDamage.at(i).dmg);
-
-			MineralDamageEvent mde;
-			mde.playerId = csm.mineralDamage.at(i).playerId;
-			mde.mineralId = csm.mineralDamage.at(i).mineralId;
-			mde.dmg = csm.mineralDamage.at(i).dmg;
-			m_mineralEventQueue.push_back(mde);
-		}
-
-		//Check for commands in chat window
-		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
-		{
-			//Check string content
-			if (csm.chatMessage.stringMsg != "")
-			{
-				m_chatMessages.push_back(csm.chatMessage);
-			}
-		}
-		else
-		{
-			std::string tempStr = csm.chatMessage.stringMsg;
-			if (tempStr.substr(0, 8) == "/retPing")
-			{
-				receivePing(csm.clientId);
-			}
-			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
-			{
-				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				player->setName(tempStr.substr(9, tempStr.size()));
-			}
-			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
-			{
-				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				player->setColor(tempStr.substr(10, tempStr.size()));
-			}
-			else if (tempStr.substr(0, 6) == "/ready")
-			{
-				//Set ready
-				std::cout << "Ready Request from " << csm.clientId << std::endl;
-				player->setReadyStatus(true);
-
-				sendString("Seed: " + std::to_string(m_seed), player->getSocket());
-			}
-			else if (tempStr.substr(0, 8) == "/unready")
-			{
-				//Set unready
-				std::cout << "Unready Request from " << csm.clientId << std::endl;
-				player->setReadyStatus(false);
-			}
-			else if (tempStr.substr(0, 6) == "/leave")
-			{
-				//Leave game
-				std::cout << "Request to leave from " << csm.clientId << std::endl;
-				if (!removePlayer(csm.clientId))
-				{
-					std::cout << "Error removing " << csm.clientId << " from lobby " << m_id << std::endl;
-				}
-			}
-			else if (tempStr.substr(0, 7) == "/loaded")
-			{
-				//Set loaded
-				std::cout << "Player " << player->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
-				player->setLoaded(true);
-			}
-		}
-		*/
-
-		
-
 	}
 }
 
@@ -572,10 +524,10 @@ void Lobby::endGame()
 	m_game->setTimeRemaining(0.0);
 }
 
-void Lobby::pushBackPacket(sf::Packet packet)
+void Lobby::pushBackPacket(ClientToServer::CSM csm)
 {
 	m_receiverMutex.lock();
-	m_packets.push_back(packet);
+	m_packets.push_back(csm);
 	m_receiverMutex.unlock();
 }
 

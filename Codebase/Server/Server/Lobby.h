@@ -23,15 +23,15 @@ private:
 		"Betty"
 	};
 
-	std::string m_colorList[8] = {
-		"912323",	//red = rgb(91%,23.1%,23.1%)
-		"578641",	//green = rgb(56.9%,85.9%,41.2%)
-		"106961",	//cyan = rgb(5.5%,68.6%,60.8%)
-		"977617",	//yellow = rgb(97.6%,76.1%,16.9%)
-		"984211",	//orange = rgb(98.4%,42%,11.4%)
-		"935060",	//pink = rgb(92.9%,50.2%,60%)
-		"665295",	//purple = rgb(65.9%,51.8%,95.3%)
-		"568399"	//blue = rgb(56.1%,82.7%,100%)
+	float3 m_colorList[8] = {
+		float3(91,23,23),	//red = rgb(91%,23.1%,23.1%)
+		float3(57,86,41),	//green = rgb(56.9%,85.9%,41.2%)
+		float3(10,69,61),	//cyan = rgb(5.5%,68.6%,60.8%)
+		float3(97,76,17),	//yellow = rgb(97.6%,76.1%,16.9%)
+		float3(98,42,11),	//orange = rgb(98.4%,42%,11.4%)
+		float3(93,50,60),	//pink = rgb(92.9%,50.2%,60%)
+		float3(66,52,95),	//purple = rgb(65.9%,51.8%,95.3%)
+		float3(56,83,99)	//blue = rgb(56.1%,82.7%,100%)
 	};
 
 	//Are we in-game or waiting in lobby?
@@ -45,7 +45,7 @@ private:
 	std::shared_ptr<Game> m_game;
 
 	//Packets that are used for client-server communication.
-	std::deque<sf::Packet> m_packets;
+	std::deque<ClientToServer::CSM> m_packets;
 
 	//UDP socket for sending snapshots
 	std::shared_ptr<sf::UdpSocket> m_udpSocket;
@@ -120,7 +120,7 @@ public:
 	void endGame();
 
 	//Push packet to lobby queue
-	void pushBackPacket(sf::Packet packet);
+	void pushBackPacket(ClientToServer::CSM);
 
 	//Ping
 	void sendPing();

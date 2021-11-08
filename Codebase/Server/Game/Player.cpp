@@ -154,16 +154,9 @@ void Player::setRot(float3 rot)
 	m_rot = rot;
 }
 
-void Player::setColor(std::string c)
+void Player::setColor(float3 color)
 {
-	if (c.size() == 6)
-	{
-		float r = std::stof(c.substr(0, 2)) / 100;
-		float g = std::stof(c.substr(2, 2)) / 100;
-		float b = std::stof(c.substr(4, 2)) / 100;
-
-		m_color = float3(r, g, b);
-	}
+	m_color = color;
 }
 
 float3 Player::getColor() const
@@ -265,48 +258,43 @@ std::shared_ptr<std::vector<BombData>> Player::getBombs() const
 	return m_bombs;
 }
 
-void Player::handleBombs(std::vector<BombData> bd)
+void Player::handleBombs(ClientToServer::PlayerBomb bd)
 {
-	for (int i = 0; i < bd.size(); i++)
+	int index = -1;
+
+	for (int j = 0; j < m_bombs->size(); j++)
 	{
-		BombData element = bd.at(i);
-
-		int index = -1;
-
-		for (int j = 0; j < m_bombs->size(); j++)
+		if (bd.bombId == m_bombs->at(j).bombId)
 		{
-			if (element.bombId == m_bombs->at(j).bombId)
-			{
-				index = j;
-				break;
-			}
+			index = j;
+			break;
 		}
+	}
 
-		if (index != -1)
+	if (index != -1)
+	{
+		if (m_bombs->at(index).exploded)
 		{
-			if (m_bombs->at(index).exploded)
-			{
-				m_bombs->erase(m_bombs->begin() + index);
-			}
-			else
-			{
-				m_bombs->at(index).bombId = element.bombId;
-				m_bombs->at(index).ownerId = element.ownerId;
-				m_bombs->at(index).position = element.position;
-				m_bombs->at(index).rotation = element.rotation;
-				m_bombs->at(index).exploded = element.exploded;
-			}
+			m_bombs->erase(m_bombs->begin() + index);
 		}
 		else
 		{
-			BombData temp;
-			temp.bombId = element.bombId;
-			temp.ownerId = element.ownerId;
-			temp.position = element.position;
-			temp.rotation = element.rotation;
-			temp.exploded = element.exploded;
-
-			m_bombs->push_back(temp);
+			m_bombs->at(index).bombId = bd.bombId;
+			m_bombs->at(index).ownerId = bd.ownerId;
+			m_bombs->at(index).position = bd.position;
+			m_bombs->at(index).rotation = bd.rotation;
+			m_bombs->at(index).exploded = bd.exploded;
 		}
+	}
+	else
+	{
+		BombData temp;
+		temp.bombId = bd.bombId;
+		temp.ownerId = bd.ownerId;
+		temp.position = bd.position;
+		temp.rotation = bd.rotation;
+		temp.exploded = bd.exploded;
+
+		m_bombs->push_back(temp);
 	}
 }
