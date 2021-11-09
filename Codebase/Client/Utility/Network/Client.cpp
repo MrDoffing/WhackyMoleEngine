@@ -1077,15 +1077,18 @@ void Client::setDig(bool state)
 
 void Client::startGrapple(bool state, float3 pos, float3 dir)
 {
-	m_grappleData.startGrapple = state;
+	m_grappleData.startGrapple = true;
+	m_grappleData.stopGrapple = false;
 	m_grappleData.grapplePos = pos;
 	m_grappleData.grappleDir = dir;
-
 }
 
 void Client::stopGrapple(bool state)
 {
-	m_grappleData.stopGrapple = state;
+	m_grappleData.startGrapple = false;
+	m_grappleData.stopGrapple = true;
+	m_grappleData.grapplePos = float3(0, 0, 0);
+	m_grappleData.grappleDir = float3(0, 0, 0);
 }
 
 int Client::getId() const
