@@ -154,6 +154,7 @@ void Client::handlePackages()
 		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
 		{
 			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
+			clearTcpPacket(); //Ceate new header with correct clientId.
 
 			//Update lobby list
 			size_t currentPos = ss.chatMessage.find('\n') + 1;
@@ -203,6 +204,8 @@ void Client::handlePackages()
 		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
 		{
 			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
+			clearTcpPacket(); //Ceate new header with correct lobbyId
+
 			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 			m_chatText.append(temp);
 
@@ -850,13 +853,11 @@ void Client::tick()
 
 			if (m_lobbyId == UINT8_MAX)
 			{
-				//sendCommand("/getLobbyList");
 				m_tcpPacket << ClientToServer::packageType::GetLobbyList;
 			}
 
 			for (int i = 0; i < m_clientDynamites.size(); i++)
 			{
-				//BombData bd;
 				ClientToServer::PlayerBomb bomb;
 				bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
 				bomb.ownerId = m_clientDynamites.at(i)->getOwner();
@@ -871,10 +872,8 @@ void Client::tick()
 					m_clientBombMutex->unlock();
 				}
 
-				//m_csm.bd.push_back(bd);
 				m_tcpPacket << ClientToServer::packageType::Bomb;
 				m_tcpPacket << bomb;
-
 			}
 
 			//--UDP--
@@ -885,12 +884,7 @@ void Client::tick()
 
 			sf::Packet temp = m_tcpPacket;
 
-			m_tcpPacket.clear();
-
-			ClientToServer::Header header;
-			header.clientId = m_clientId;
-			header.lobbyId = m_lobbyId;
-			m_tcpPacket << header;
+			clearTcpPacket();
 
 			status = m_tcpSocket.send(temp);
 
@@ -1186,4 +1180,13 @@ std::shared_ptr<std::deque<NetShared::PlayerDrop>> Client::getDropEvents() const
 std::vector<ScoreBoardData> Client::getPlayerInfoString()
 {
 	return m_playersInfoString;
+}
+
+void Client::clearTcpPacket()
+{
+	m_tcpPacket.clear();
+	ClientToServer::Header header;
+	header.clientId = m_clientId;
+	header.lobbyId = m_lobbyId;
+	m_tcpPacket << header;
 }

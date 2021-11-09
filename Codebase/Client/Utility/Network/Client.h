@@ -242,6 +242,8 @@ public:
 	std::string getName() const;
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> getDropEvents() const;
 	std::vector<ScoreBoardData> getPlayerInfoString();
+
+	void clearTcpPacket();
 	
 	float getMyHealth() const;
 	void addHealth(float health);
