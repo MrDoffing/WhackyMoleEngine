@@ -491,17 +491,18 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, flo
 	return sweepHit;
 }
 
-void PlayerClient::startPickaxeAnimation(bool start)
+/*void PlayerClient::startPickaxeAnimation(bool start)
 {
 	m_pickaxe.startAnimation(start);
 }
+*/
 
 void PlayerClient::onPickaxeSwing()
 {
 	//Swing pixaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying())
 	{
-		startPickaxeAnimation(true);
+		m_pickaxe.startAnimation(true);
 		Client::getInstance()->startDigAnimation();
 	}
 
