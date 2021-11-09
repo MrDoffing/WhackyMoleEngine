@@ -10,6 +10,14 @@ bool FbxLoader::load(Mesh& mesh, std::string filepath)
 	return true;
 }
 
+bool FbxLoader::loadAnimation(std::string filepath)
+{
+	if (!loadFbxAnimation("ImporterDefault", filepath))
+		return false;
+
+	return true;
+}
+
 bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string filepath)
 {
 	mesh.clear();
@@ -48,6 +56,128 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 		return false;
 	}
 	return true;
+}
+
+bool FbxLoader::loadFbxAnimation(std::string name, std::string filepath)
+{
+	//Create manager, empty scene and importer - Change to smart pointers?
+	FbxManager* fbxManager = FbxManager::Create();
+	FbxScene* scene = FbxScene::Create(fbxManager, "");
+	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
+
+	//Import the data from the fbx file and store in the scene
+	bool importStatus;
+	fbxImporter->Initialize(filepath.c_str());
+	importStatus = fbxImporter->Import(scene);
+	if (importStatus == false)
+	{
+		ErrorLogger::logWarning("Error: " + filepath + " fbx import failed");
+		return false;
+	}
+
+	//Clean up
+	fbxImporter->Destroy();
+
+	//Make sure there is no quads
+	FbxGeometryConverter geometryConverter(fbxManager);
+	geometryConverter.Triangulate(scene, true);
+
+	for (int i = 0; i < scene->GetSrcObjectCount<FbxAnimStack>(); i++)
+	{
+		FbxAnimStack* animationStack = scene->GetSrcObject<FbxAnimStack>(i);
+		//Pick out the data 
+		FbxNode* rootNode = scene->GetRootNode();
+		if (rootNode)
+		{
+			getAnimationData(rootNode, animationStack);
+		}
+		else
+		{
+			ErrorLogger::log("Error: " + name + ": Root node not found ");
+			return false;
+		}
+	}
+	return true;
+
+
+}
+void FbxLoader::getAnimationData(FbxNode* node, FbxAnimStack* animationStack)
+{
+	if (!node) //If no more children return
+	{
+		return;
+	}
+
+	int nrOfLayers = animationStack->GetMemberCount<FbxAnimLayer>();
+	for (int i = 0; i < nrOfLayers; i++)
+	{
+		FbxAnimLayer* animationLayer = animationStack->GetMember<FbxAnimLayer>(i);
+
+		FbxAnimCurve* animationCurve = NULL;
+		// Display general curves.
+		
+			animationCurve = node->LclTranslation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_X);
+			animationCurve = node->LclTranslation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Y);
+			animationCurve = node->LclTranslation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Z);
+	
+			animationCurve = node->LclRotation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_X);
+			animationCurve = node->LclRotation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Y);
+			animationCurve = node->LclRotation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Z);
+	
+			animationCurve = node->LclScaling.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_X);
+			animationCurve = node->LclScaling.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Y);
+			animationCurve = node->LclScaling.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Z);
+
+			//Do we want keys?
+			std::vector<FbxAnimCurveKey> key;
+			animationCurve = animationLayer->Weight.GetCurve(animationLayer, true); //Get weighted curve
+			int keyCount = animationCurve->KeyGetCount(); 
+			for (int i = 0; i < keyCount; i++)
+			{
+				key.push_back(animationCurve->KeyGet(i));
+			}
+			
+
+		
+		for (int modelCount = 0; modelCount < node->GetChildCount(); modelCount++) // Need to do this recusively need to divide into functions
+		{
+			
+		}
+
+
+
+
+
+	}
+
+	
+
+
+	//FbxTime time;
+	//std::vector<FbxAnimCurveKey> key;
+	//FbxAnimCurve* animationCurve;
+	//FbxAnimStack* animationStack = FbxAnimStack::Create(currentScene, "Stack001");
+	//FbxAnimLayer* animationLayer = FbxAnimLayer::Create(currentScene, "Base Layer");
+	//animationStack->AddMember(animationLayer);
+
+	//FbxAnimCurveNode* animationNode = animationLayer->CreateCurveNode(animationLayer->Weight);
+	//if (animationNode)
+	//{
+	//	int i = animationNode->GetChannelsCount();
+	//}
+
+	//animationCurve = animationLayer->Weight.GetCurve(animationLayer, true); //Get weighted curve
+	//int keyCount = animationCurve->KeyGetCount(); 
+	//for (int i = 0; i < keyCount; i++)
+	//{
+	//	key.push_back(animationCurve->KeyGet(i));
+	//}
+	//
+
+	/*animationNode->ContentReadFrom();
+	animationNode->GetCurve();*/
+		
+
 }
 
 FbxLoader::FbxLoader()
@@ -147,6 +277,8 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		getVertexData(node->GetChild(i), XMMesh);
 	}
 }
+
+
 
 //Translates a FbxVector2 to a DirectX XMFloat2 
 DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2)
