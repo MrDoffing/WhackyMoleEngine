@@ -60,7 +60,7 @@ private:
 	uint32_t m_seed = rand() /*% (UINT32_MAX)*/;
 
 	//List of chat messages sent, move to game?
-	std::list<ChatMessage> m_chatMessages;
+	std::list<std::string> m_chatMessages;
 
 	//Ping check counter
 	int m_pingCounter = 0;
@@ -85,8 +85,8 @@ private:
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
 
-	std::vector<ExplosionData> m_explosionQueue;
-	std::vector<MineralDamageEvent> m_mineralEventQueue;
+	std::vector<NetShared::Explosion> m_explosionQueue;
+	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
 
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
 

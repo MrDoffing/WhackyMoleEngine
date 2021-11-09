@@ -159,12 +159,12 @@ void SceneManager::updateEnemies(double dt)
 
 void SceneManager::updateBombs(double dt)
 {
-	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
+	std::shared_ptr<std::deque<NetShared::PlayerBomb>> enemyBombs = Client::getInstance()->getEnemyBombData();
 	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getEnemyBombMutex();
 
 	while (enemyBombs->size() > 0)
 	{
-		BombData bd = enemyBombs->front();
+		NetShared::PlayerBomb bd = enemyBombs->front();
 
 		bombMutex->lock();
 		enemyBombs->pop_front();
@@ -256,16 +256,16 @@ void SceneManager::updateDrops()
 
 void SceneManager::updateNetworkTerrainDamage()
 {
-	std::vector<ExplosionData>* explosion = Client::getInstance()->getExplosionPositions();
+	std::vector<NetShared::Explosion>* explosion = Client::getInstance()->getExplosionPositions();
 
 	int k = 0;
 	while (explosion->size() > 0)
 	{
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
 		{
-			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
+			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
-			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).pos);
+			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).position);
 			m_digSoundID = AudioController::getInstance()->play("rock_hit");
 			AudioController::getInstance()->scaleVolumeByDistance(m_digSoundID, distance, 1.0f, 20.f);
 		}
@@ -283,7 +283,7 @@ void SceneManager::updateNetworkTerrainDamage()
 
 void SceneManager::updateNetworkMinerals()
 {
-	std::vector<MineralDamageEvent>* mineralEvents = Client::getInstance()->getMineralEvents();
+	std::vector<NetShared::MineralDamage>* mineralEvents = Client::getInstance()->getMineralEvents();
 	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
 
 	if (mineralEvents->size() > 0)

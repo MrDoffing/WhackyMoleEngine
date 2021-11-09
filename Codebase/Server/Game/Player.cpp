@@ -6,7 +6,7 @@ Player::Player()
 	m_clientId = 0;
 	m_name = "NO NAME";
 	m_ready = false;
-	m_bombs = std::make_shared<std::vector<BombData>>();
+	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
 Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
@@ -15,7 +15,7 @@ Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 	m_name = name;
 	m_clientId = id;
 	m_ready = false;
-	m_bombs = std::make_shared<std::vector<BombData>>();
+	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
 Player::~Player()
@@ -253,12 +253,12 @@ std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() con
 	return m_sendTime;
 }
 
-std::shared_ptr<std::vector<BombData>> Player::getBombs() const
+std::shared_ptr<std::vector<NetShared::PlayerBomb>> Player::getBombs() const
 {
 	return m_bombs;
 }
 
-void Player::handleBombs(ClientToServer::PlayerBomb bd)
+void Player::handleBombs(NetShared::PlayerBomb bd)
 {
 	int index = -1;
 
@@ -288,7 +288,7 @@ void Player::handleBombs(ClientToServer::PlayerBomb bd)
 	}
 	else
 	{
-		BombData temp;
+		NetShared::PlayerBomb temp;
 		temp.bombId = bd.bombId;
 		temp.ownerId = bd.ownerId;
 		temp.position = bd.position;

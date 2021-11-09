@@ -534,7 +534,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
 	// Set destruction data
-	ClientToServer::Explosion pickaxeDestruction;
+	NetShared::Explosion pickaxeDestruction;
 	pickaxeDestruction.position = camera.getPosition() + camera.getForward() * 0.3f;
 	pickaxeDestruction.position += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
