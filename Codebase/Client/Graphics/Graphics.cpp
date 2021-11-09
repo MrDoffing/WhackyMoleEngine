@@ -2043,6 +2043,9 @@ void Graphics::drawPipelineStates()
 		drawDeferredFXAA();
 		GPUProfiler::stop("FXAA");
 	}
+
+	if (m_renderingOverview != -1)
+		drawViewOnRenderTarget(m_deferredSRVs[m_renderingOverview]);
 }
 
 void Graphics::createResources()
