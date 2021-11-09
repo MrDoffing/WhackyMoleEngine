@@ -104,6 +104,7 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_terrainColorData.colorWall = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
 	m_terrainColorData.colorCeil = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
 	m_terrainColorData.colorLimits = float2(0.663f, 0.461f);
+	m_cbuffer_terrainColor.init();
 	m_cbuffer_terrainColor.set(m_terrainColorData);
 	m_cbuffer_terrainColor.updateBuffer();
 

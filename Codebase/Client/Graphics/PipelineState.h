@@ -71,6 +71,7 @@ enum PipelineStateIdentifier
 	State_SSAO,
 	State_CopyDepth,
 	State_Particles,
+	State_Mineral,
 	NrOfStates
 };
 

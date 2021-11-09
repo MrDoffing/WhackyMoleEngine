@@ -9,6 +9,12 @@
 class Mineral : public GameObject
 {
 private:
+	struct ObjectBufferData
+	{
+		float4 cb_color;
+		float4 cb_padding[3];
+	};
+
 	const float m_maxHealth = 30;
 	float m_health = m_maxHealth;
 	DrawableMesh m_mesh;
@@ -26,6 +32,10 @@ private:
 
 	PointLight m_light;
 
+	// Graphics
+	std::shared_ptr<PipelineInstance> m_pipelineInstance;
+	ConstantBuffer<ObjectBufferData> m_objectBuffer;
+
 	//Network sync
 	int m_networkId = 0;
 
@@ -34,6 +44,10 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override;
+	void fillPipelineInstances();
+	void initContrantBuffer();
+	void updateContantBuffer();
+
 public:
 	Mineral();
 	~Mineral();
