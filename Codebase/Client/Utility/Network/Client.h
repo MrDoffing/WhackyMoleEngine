@@ -11,7 +11,7 @@ public:
 	struct LobbyInfo
 	{
 		int lobbyID;
-		size_t nrOfPlayers;
+		int nrOfPlayers;
 		bool inLobby;
 	};
 
