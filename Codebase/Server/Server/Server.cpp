@@ -66,31 +66,20 @@ void Server::handlePackage(ClientToServer::CSM csm)
 		}
 		else if (type == ClientToServer::packageType::GetLobbyList)
 		{
-			//New
-			//Send the lobby list, not as a string this time
-
-			//Pack the vector, in snapshot?
-			//SnapShot ss;
-			//ss.lobbyInfo = getLobbyInfo();
-
-			//std::shared_ptr<Client> client = getClient(csm.header.clientId);
-			//if (client != nullptr)
-			//{
-			//	client->cSocket->send(packet);
-			//}
-
-			//Old
-			std::string clientInfo = "Client ID: ";
+			/*std::string clientInfo = "Client ID: ";
 			clientInfo.append(std::to_string(csm.header.clientId) + '\n');
-			clientInfo.append(getLobbyInfoString());
+			clientInfo.append(getLobbyInfoString());*/
+
+			//SnapShot ss;
+			//ss.chatMessage = clientInfo;
+			//packet << ss;
 
 			sf::Packet packet;
-
-			SnapShot ss;
-			ss.chatMessage = clientInfo;
-			packet << ss;
+			packet << ServerToClient::packageType::ClientId;
+			packet << csm.header.clientId;
 
 			std::shared_ptr<Client> client = getClient(csm.header.clientId);
+
 			if (client != nullptr)
 			{
 				client->cSocket->send(packet);
@@ -188,10 +177,15 @@ void Server::joinLobby(std::shared_ptr<Client> client, int lobbyId)
 				//Output info
 				std::cout << client->cName << " (" << client->clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
-				//Inform client of the transfer
-				std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
+				sf::Packet packet;
+				packet << ServerToClient::packageType::LobbyId;
+				packet << lobbyId;
+				getClient(client->clientId)->cSocket->send(packet);
 
-				sendString(iLobbyStr, getClient(client->clientId)->cSocket);
+				//Inform client of the transfer
+				//std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
+
+				//sendString(iLobbyStr, getClient(client->clientId)->cSocket);
 				break;
 			}
 		}
@@ -364,9 +358,9 @@ void Server::acceptClient()
 			bool succeeded = false;
 			std::shared_ptr<Client> client = std::make_shared<Client>();
 
-			std::string clientInfo = "Client ID: ";
+			//std::string clientInfo = "Client ID: ";
 
-			SnapShot ss;
+			//SnapShot ss;
 			sf::Packet packet;
 			switch (acceptingStatus)
 			{
@@ -382,12 +376,13 @@ void Server::acceptClient()
 				m_clients.push_back(client);
 				//m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
 
-
 				//Send the client Id to the client, is there a better way to know who is sending it?
-				clientInfo.append(std::to_string(client->clientId) + '\n');
-				clientInfo.append(getLobbyInfoString());
-				ss.chatMessage = clientInfo;
-				packet << ss;
+				//clientInfo.append(std::to_string(client->clientId) + '\n');
+				//clientInfo.append(getLobbyInfoString());
+				//ss.chatMessage = clientInfo;
+				//packet << ss;
+				packet << ServerToClient::packageType::ClientId;
+				packet << client->clientId;
 				client->cSocket->send(packet);
 
 				//Output

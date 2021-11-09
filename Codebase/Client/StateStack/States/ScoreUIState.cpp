@@ -3,8 +3,8 @@
 
 int playerScoreComparison(const void* A, const void* B)
 {
-	ScoreBoardEntry* PSA = (ScoreBoardEntry*)A;
-	ScoreBoardEntry* PSB = (ScoreBoardEntry*)B;
+	ServerToClient::ScoreBoardEntry* PSA = (ServerToClient::ScoreBoardEntry*)A;
+	ServerToClient::ScoreBoardEntry* PSB = (ServerToClient::ScoreBoardEntry*)B;
 	int comparison = PSB->bankedScore - PSA->bankedScore;
 	if (comparison == 0) {
 		comparison = PSB->inventoryScore - PSA->inventoryScore;
@@ -12,7 +12,7 @@ int playerScoreComparison(const void* A, const void* B)
 	return comparison;
 }
 
-bool ScoreUIState::checkIfSorted(ScoreBoardEntry* scoreBoard, int numberOfEntries)
+bool ScoreUIState::checkIfSorted(ServerToClient::ScoreBoardEntry* scoreBoard, int numberOfEntries)
 {
 	bool sorted = true;
 	for (size_t i = 0; i < numberOfEntries; i++)
@@ -75,11 +75,11 @@ void ScoreUIState::update(double dt)
 {
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
-	ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();
+	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();
 
 	if (!checkIfSorted(playerScores, MAX_PLAYERS_LOBBY))
 	{
-		qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ScoreBoardEntry), playerScoreComparison);
+		qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ServerToClient::ScoreBoardEntry), playerScoreComparison);
 	}
 
 	for (size_t i = 0; i < 8; i++)

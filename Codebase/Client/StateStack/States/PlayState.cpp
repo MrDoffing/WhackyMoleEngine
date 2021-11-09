@@ -192,7 +192,7 @@ void PlayState::update(double dt)
 		}
 	}
 	
-	std::vector<ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
+	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
 	if (m_scoreBoard.size() > lobbyList.size())
 		m_scoreBoard.clear();
 

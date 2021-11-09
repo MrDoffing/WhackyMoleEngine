@@ -21,7 +21,7 @@ Client::Client()
 
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
-	m_bombDataStream = std::make_shared<std::deque<BombData>>();
+	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
@@ -73,176 +73,179 @@ void Client::handlePackages()
 		m_receivedPacketsMutex.lock();
 		sf::Packet incomingPacket = m_receivedPackets.front();
 		m_receivedPacketsMutex.unlock();
-		SnapShot ss;
-		incomingPacket >> ss;
 
-		if (ss.ping)
+		ServerToClient::packageType type;
+		while (incomingPacket >> type)
 		{
-			//sendCommand("/retPing");
-			ClientToServer::Header header;
-			header.clientId = m_clientId;
-			header.lobbyId = m_lobbyId;
-
-			sf::Packet packet;
-			packet << header;
-			packet << ClientToServer::packageType::Ping;
-			m_tcpSocket.send(packet); //Returned immediately
-		}
-
-		m_gameTimeLimit = ss.gameTimeLimit;
-
-		for (int i = 0; i < ss.explosionData.size(); i++)
-		{
-			ExplosionData explosion;
-			explosion.pos = ss.explosionData.at(i).pos;
-			explosion.radius = ss.explosionData.at(i).radius;
-			explosion.explosionId = ss.explosionData.at(i).explosionId;
-
-			m_explosions.push_back(explosion);
-		}
-
-		for (int i = 0; i < ss.mineralData.size(); i++)
-		{
-			MineralDamageEvent mde;
-			mde.playerId = ss.mineralData.at(i).playerId;
-			mde.mineralId = ss.mineralData.at(i).mineralId;
-			mde.dmg = ss.mineralData.at(i).dmg;
-
-			m_receivedMineralDamage.push_back(mde);
-		}
-
-		for (int i = 0; i < ss.dropEvents.size(); i++)
-		{
-			NetShared::PlayerDrop de;
-			de.active = ss.dropEvents.at(i).active;
-			de.remove = ss.dropEvents.at(i).remove;
-			de.dropId = ss.dropEvents.at(i).dropId;
-			de.sourceId = ss.dropEvents.at(i).sourceId;
-			de.position = ss.dropEvents.at(i).position;
-			de.score = ss.dropEvents.at(i).score;
-			m_dropEvents->push_back(de);
-		}
-
-		if (ss.readyData.size() > 0)
-		{
-			m_readySet.clear();
-			bool allReady = true;
-			for (size_t i = 0; i < ss.readyData.size(); i++)
+			if (type == ServerToClient::packageType::Ping)
 			{
-				m_readySet.push_back(ss.readyData.at(i));
+				ClientToServer::Header header;
+				header.clientId = m_clientId;
+				header.lobbyId = m_lobbyId;
 
-				if (allReady)
+				sf::Packet packet;
+				packet << header;
+				packet << ClientToServer::packageType::Ping;
+				m_tcpSocket.send(packet); //Returned immediately
+			}
+			else if (type == ServerToClient::packageType::TimeLimit)
+			{
+				float time;
+				incomingPacket >> time;
+				m_gameTimeLimit = time;
+			}
+			else if (type == ServerToClient::packageType::Explosion)
+			{
+				std::vector<NetShared::Explosion> vec;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
 				{
-					allReady = ss.readyData.at(i).readyState;
+					m_explosions.push_back(vec.at(i));
 				}
 			}
-			if (allReady)
+			else if (type == ServerToClient::packageType::Mineral)
 			{
-				//Start countdown
-				m_countDownStarted = true;
-				resetScoreBoard();
-			}
-		}
+				std::vector<NetShared::MineralDamage> vec;
+				incomingPacket >> vec;
 
-		//TCP streaming
-		if (ss.playerData.size() > 0 && !m_useUdp)
-		{
-			handlePlayerData(ss.playerData);
-		}
-
-		//Updating lobbylist or client ID
-		if (ss.chatMessage.substr(0, 11) == "Client ID: ")
-		{
-			m_clientId = std::stoi(ss.chatMessage.substr(11, ss.chatMessage.find('\n') - 11));
-			clearTcpPacket(); //Ceate new header with correct clientId.
-
-			//Update lobby list
-			size_t currentPos = ss.chatMessage.find('\n') + 1;
-			while (ss.chatMessage.substr(currentPos, 6) == "Lobby ")
-			{
-				currentPos += 6;
-				LobbyInfo newLobby;
-				newLobby.lobbyID = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
-
-
-				currentPos = ss.chatMessage.find('\n', currentPos) + 1;
-				if (ss.chatMessage.substr(currentPos, 8) == "Players ")
+				for (int i = 0; i < vec.size(); i++)
 				{
-					currentPos += 8;
-					newLobby.nrOfPlayers = std::stoi(ss.chatMessage.substr(currentPos, ss.chatMessage.find('\n', currentPos) - currentPos));
-					currentPos = ss.chatMessage.find('\n', currentPos) + 1;
+					m_receivedMineralDamage.push_back(vec.at(i));
 				}
+			}
+			else if (type == ServerToClient::packageType::Drop)
+			{
+				std::vector<NetShared::PlayerDrop> vec;
+				incomingPacket >> vec;
 
-				newLobby.status = ss.chatMessage.substr(currentPos, (ss.chatMessage.find('\n', currentPos) + 1) - currentPos);
-
-				currentPos = currentPos = ss.chatMessage.find('\n', currentPos) + 1;
-
-				//Do we already have this lobby?
-				bool foundLobby = false;
-				for (size_t i = 0; i < m_lobbys.size(); i++)
+				for (int i = 0; i < vec.size(); i++)
 				{
-					if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
+					m_dropEvents->push_back(vec.at(i));
+				}
+			}
+			else if (type == ServerToClient::packageType::ReadyData)
+			{
+				m_readySet.clear();
+				bool allReady = true;
+
+				std::vector<ServerToClient::ReadySet> vec;
+				incomingPacket >> vec;
+
+				for (size_t i = 0; i < vec.size(); i++)
+				{
+					m_readySet.push_back(vec.at(i));
+
+					if (allReady)
 					{
-						foundLobby = true;
-
-						m_lobbys.at(i).nrOfPlayers = newLobby.nrOfPlayers;
-
-						m_lobbys.at(i).status = newLobby.status;
-
-						break;
+						allReady = vec.at(i).readyState;
 					}
 				}
 
-				//We didnt have this lobby, add it to the list
-				if (!foundLobby)
+				if (allReady)
 				{
-					m_lobbys.push_back(newLobby);
+					//Start countdown
+					m_countDownStarted = true;
+					resetScoreBoard();
 				}
 			}
-		}
-		//Join a lobby
-		else if (ss.chatMessage.substr(0, 10) == "Lobby ID: ")
-		{
-			m_lobbyId = std::stoi(ss.chatMessage.substr(10, ss.chatMessage.find("\n")));
-			clearTcpPacket(); //Ceate new header with correct lobbyId
-
-			std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
-			m_chatText.append(temp);
-
-			m_tcpPacket << ClientToServer::packageType::SetName;
-			m_tcpPacket << m_name;
-		}
-		else if (ss.chatMessage.substr(0, 6) == "Seed: ")
-		{
-			m_seed = std::stoi(ss.chatMessage.substr(ss.chatMessage.find("Seed: ") + 6, ss.chatMessage.size()));
-			std::cout << "Recieved string: " + ss.chatMessage + ". Seed put to: " + std::to_string(m_seed) << std::endl;
-		}
-		else if (ss.chatMessage.size() > 0)
-		{
-			m_chatText.append(ss.chatMessage);
-		}
-
-		if (ss.gameOver)
-		{
-			if (!m_gameOver)
+			else if (type == ServerToClient::packageType::PlayerData)
 			{
-				m_postMatch = true;
-				resetReadySet();
+				std::vector<PlayerData> vec;
+				incomingPacket >> vec;
+
+				if (!m_useUdp)
+				{
+					handlePlayerData(vec);
+				}
 			}
-
-			m_gameOver = true;
-		}
-
-		if (!ss.scoreBoard.empty())
-		{
-			for (size_t i = 0; i < ss.scoreBoard.size(); i++)
+			else if (type == ServerToClient::packageType::ClientId)
 			{
-				m_scoreBoard[i] = ss.scoreBoard.at(i);
+				int id;
+				incomingPacket >> id;
+				m_clientId = id;
+				clearTcpPacket(); //Ceate new header with correct clientId.
 			}
+			else if (type == ServerToClient::packageType::LobbyList)
+			{
+				std::vector<ServerToClient::Lobby> vec;
+				incomingPacket >> vec;
 
+				for (int i = 0; i < vec.size(); i++)
+				{
+					LobbyInfo newLobby;
+					newLobby.lobbyID = vec.at(i).id;
+					newLobby.nrOfPlayers = vec.at(i).nrPlayer;
+					newLobby.status = vec.at(i).status;
+
+					//Do we already have this lobby?
+					bool foundLobby = false;
+					for (size_t i = 0; i < m_lobbys.size(); i++)
+					{
+						if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
+						{
+							foundLobby = true;
+							m_lobbys.at(i).nrOfPlayers = newLobby.nrOfPlayers;
+							m_lobbys.at(i).status = newLobby.status;
+							break;
+						}
+					}
+					//We didnt have this lobby, add it to the list
+					if (!foundLobby)
+					{
+						m_lobbys.push_back(newLobby);
+					}
+				}
+			}
+			else if (type == ServerToClient::packageType::LobbyId)
+			{
+				int id;
+				incomingPacket >> id;
+				m_lobbyId = id;
+				clearTcpPacket(); //Ceate new header with correct lobbyId
+
+				std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
+				m_chatText.append(temp);
+
+				m_tcpPacket << ClientToServer::packageType::SetName;
+				m_tcpPacket << m_name;
+			}
+			else if (type == ServerToClient::packageType::Seed)
+			{
+				int seed;
+				incomingPacket >> seed;
+				m_seed = seed;
+			}
+			else if (type == ServerToClient::packageType::Chat)
+			{
+				std::string chat;
+				incomingPacket >> chat;
+				m_chatText.append(chat);
+			}
+			else if (type == ServerToClient::packageType::GameOver)
+			{
+				if (!m_gameOver)
+				{
+					m_postMatch = true;
+					resetReadySet();
+				}
+				m_gameOver = true;
+			}
+			else if (type == ServerToClient::packageType::ScoreBoard)
+			{
+				std::vector<ServerToClient::ScoreBoardEntry> vec;
+				incomingPacket >> vec;
+				for (size_t i = 0; i < vec.size(); i++)
+				{
+					m_scoreBoard[i] = vec.at(i);
+				}
+			}
+			else if (type == ServerToClient::packageType::Loaded)
+			{
+				m_matchStarted = true;
+			}
 		}
 
-		m_matchStarted = ss.loaded;
 		m_receivedPacketsMutex.lock();
 		m_receivedPackets.pop_front();
 		m_receivedPacketsMutex.unlock();
@@ -370,7 +373,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		tempString.append("   Bank: ");
 		tempString.append(std::to_string(playerData.at(i).scoreBank));
 
-		ScoreBoardData sbd;
+		ServerToClient::ScoreBoardData sbd;
 		sbd.data = tempString;
 		sbd.color = playerData.at(i).color;
 		m_playersInfoString.push_back(sbd);
@@ -628,7 +631,8 @@ void Client::dealDamageToMineral(int id, int dmg)
 {
 	if (m_connected)
 	{
-		ClientToServer::MineralDamage mde;
+		NetShared::MineralDamage mde;
+		mde.playerId = m_clientId;
 		mde.mineralId = id;
 		mde.dmg = dmg;
 
@@ -669,7 +673,7 @@ void Client::removeDrop(int id)
 	m_tcpPacket << de;
 }
 
-void Client::addExplosion(ClientToServer::Explosion exp)
+void Client::addExplosion(NetShared::Explosion exp)
 {
 	if (m_connected)
 	{
@@ -860,7 +864,7 @@ void Client::tick()
 
 			for (int i = 0; i < m_clientDynamites.size(); i++)
 			{
-				ClientToServer::PlayerBomb bomb;
+				NetShared::PlayerBomb bomb;
 				bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
 				bomb.ownerId = m_clientDynamites.at(i)->getOwner();
 				bomb.position = m_clientDynamites.at(i)->getPosition();
@@ -943,18 +947,18 @@ void Client::setConnectTo(const ConnectTo newConnection)
 	m_connectingTo = newConnection;
 }
 
-std::vector<ExplosionData>* Client::getExplosionPositions()
+std::vector<NetShared::Explosion>* Client::getExplosionPositions()
 {
 	return &m_explosions;
 }
 
 
-std::vector<MineralDamageEvent>* Client::getMineralEvents()
+std::vector<NetShared::MineralDamage>* Client::getMineralEvents()
 {
 	return &m_receivedMineralDamage;
 }
 
-std::shared_ptr<std::deque<BombData>> Client::getEnemyBombData()
+std::shared_ptr<std::deque<NetShared::PlayerBomb>> Client::getEnemyBombData()
 {
 	return m_bombDataStream;
 }
@@ -1024,12 +1028,12 @@ void Client::setGameOver(bool gameOver)
 	m_gameOver = gameOver;
 }
 
-std::vector<ReadySet>* Client::getReadySet()
+std::vector<ServerToClient::ReadySet>* Client::getReadySet()
 {
 	return &m_readySet;
 }
 
-ScoreBoardEntry* Client::getScoreBoard()
+ServerToClient::ScoreBoardEntry* Client::getScoreBoard()
 {
 	return m_scoreBoard;
 }
@@ -1173,7 +1177,7 @@ std::shared_ptr<std::deque<NetShared::PlayerDrop>> Client::getDropEvents() const
 	return m_dropEvents;
 }
 
-std::vector<ScoreBoardData> Client::getPlayerInfoString()
+std::vector<ServerToClient::ScoreBoardData> Client::getPlayerInfoString()
 {
 	return m_playersInfoString;
 }
