@@ -502,7 +502,7 @@ void PlayerClient::onPickaxeSwing()
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying())
 	{
 		startPickaxeAnimation(true);
-		Client::getInstance()->setDig(true);
+		Client::getInstance()->startDigAnimation();
 	}
 
 	if (m_pickaxe.isAttacking())
