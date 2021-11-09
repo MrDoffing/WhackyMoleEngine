@@ -611,6 +611,7 @@ void Client::simpleImgui()
 		{
 			m_tcpPacket << ClientToServer::packageType::SetName;
 			m_tcpPacket << newName.substr(0, 12);
+			saveNameToFile(newName.substr(0, 12));
 		}
 			
 	}
