@@ -134,12 +134,12 @@ void PlayState::update(double dt)
 	m_waitingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (Controls::controlPressed(Controls::PAUSE))
-	{
-		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-			IO::get()->setMouseModeAbsolute();
-		else
-			IO::get()->setMouseModeRelative();
-	}
+		m_inPauseMenu = !m_inPauseMenu;
+
+	if (m_inPauseMenu)
+		IO::get()->setMouseModeAbsolute();
+	else
+		IO::get()->setMouseModeRelative();
 
 #if DEV_MODE
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
@@ -159,7 +159,7 @@ void PlayState::update(double dt)
 		}
 	}
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	if (m_inPauseMenu)
 	{
 		if (m_pauseMenu.settingsButtonPressed())
 		{

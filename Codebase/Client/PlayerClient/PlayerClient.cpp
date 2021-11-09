@@ -72,7 +72,7 @@ void PlayerClient::sendHookCooldownToHUD()
 void PlayerClient::sendHealthFeedback()
 {
 	// If player took damage, send feedback to the user
-	if (this->m_currentHealth > Client::getInstance()->getMyHealth()) 
+	if (this->m_currentHealth > Client::getInstance()->getMyHealth())
 	{
 		m_takeDamageSound = AudioController::getInstance()->play("squeak");
 		RenderDamageFlash event;
@@ -109,17 +109,34 @@ void PlayerClient::initialize()
 
 void PlayerClient::update(double dt)
 {
+	IO* io = IO::get();
+
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
-		IO* io = IO::get();
 		Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
-		float3 horizontalMovement = float3(
-			float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
-			0,
-			float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
-		horizontalMovement.Normalize();
-		bool jump = Controls::controlDown(Controls::JUMP);
+		float3 horizontalMovement = float3(0.0f);
+		bool jump = false;
+
+		// Only update input if mousemode is relative (i.e. not in pause menu)
+		if (io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
+		{
+			horizontalMovement = float3(
+				float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
+				0,
+				float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
+			horizontalMovement.Normalize();
+			jump = Controls::controlDown(Controls::JUMP);
+
+			// Rotation (delta time should not be applied here)
+			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+			float3 rotation = camera.getRotation();
+			rotation.y += (mouseMovement.x * m_rotationSpeed);
+			rotation.x += (mouseMovement.y * m_rotationSpeed);
+			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+			setRotation(rotation);
+			camera.setRotation(rotation);
+		}
 
 		float3 forward = camera.getForward();
 		forward.y = 0;
@@ -199,20 +216,7 @@ void PlayerClient::update(double dt)
 			m_velocity.x = 0;
 			m_velocity.z = 0;
 		}
-
-		// Rotation (delta time should not be applied here)
-		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-		float3 rotation = camera.getRotation();
-		rotation.y += (mouseMovement.x * m_rotationSpeed);
-		rotation.x += (mouseMovement.y * m_rotationSpeed);
-		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-		setRotation(rotation);
-		camera.setRotation(rotation);
 	}
-	m_pickaxe.setPosition(getPosition());
-	m_pickaxe.update(dt);
-	//scanForMinerals();
-	onPickaxeSwing();
 
 	if (Client::getInstance()->getMyHealth() > 0)
 	{
@@ -260,14 +264,21 @@ void PlayerClient::update(double dt)
 	sendHealthFeedback();
 	sendMineralsToHUD();
 
+
+	// Pickaxe
+	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.update(dt);
+	onPickaxeSwing();
+
 	// Grappling Hook
 	m_grapplingHook.setPosition(getPosition());
 	m_grapplingHook.setRotation(getRotation());
-	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE))
+	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
-		m_grapplingHook.activate(); // use grappling hook
+		m_grapplingHook.activate();
 	}
 	m_grapplingHook.update(dt);
+
 
 	// HUD information
 	sendHookCooldownToHUD();
@@ -499,7 +510,7 @@ void PlayerClient::startPickaxeAnimation(bool start)
 void PlayerClient::onPickaxeSwing()
 {
 	//Swing pixaxe
-	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying())
+	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		startPickaxeAnimation(true);
 		Client::getInstance()->setDig(true);
@@ -623,7 +634,7 @@ bool PlayerClient::raycastForMineral()
 			DropAmountEvent event;
 			event.minerals = 1;
 			event.dispatch();
-		
+
 		}
 	}
 

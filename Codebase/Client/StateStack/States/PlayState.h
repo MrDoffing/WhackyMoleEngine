@@ -15,6 +15,7 @@ private:
 	// General UI components for the HUD
 	Crosshair m_crosshair;
 	PauseMenu m_pauseMenu;
+	bool m_inPauseMenu = false;
 
 	std::unique_ptr<Image> m_depositStation;
 	std::unique_ptr<Text> m_depositStationAmount;
