@@ -680,6 +680,7 @@ void Graphics::updateResources(double dt)
 	m_shader_deferredCookieSpotlight.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
 	m_shader_pasteColor.updateResources(dt);
+	m_shader_FXAA.updateResources(dt);
 
 	// update active camera
 	m_cameras[m_activeCamera].update(dt);
@@ -753,7 +754,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
-			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -830,7 +831,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
-			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -1002,6 +1003,7 @@ void Graphics::imgui_properties_settings()
 	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		ImGui::Checkbox("VSync", &m_vsync);
+		ImGui::Checkbox("FXAA", &m_enableFXAA);
 		ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
 		ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
 		ImGui::Separator();
@@ -2007,35 +2009,35 @@ void Graphics::drawPipelineStates()
 	GPUProfiler::stop("SSAO");
 
 	// Render
-	if (m_renderingOverview != -1)
-		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]); // render one of the deferred views
-	else
-	{
 		/* --- SECONDS DEFERRED STEP --- */
-		Profiler::start("Deferred 2nd Step");
-		drawDeferredStepTwo();
-		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]); //Remove me
-		Profiler::stop();
-		// Bloom
-		GPUProfiler::start("Bloom");
-		Profiler::start("Bloom");
-		if (m_bloomEnabled)
-		{
-			drawDeferredBloom();
-			drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
-		}
-		Profiler::stop();
-		GPUProfiler::stop("Bloom");
-		// Bind and Call (Post Deferred)
-		Profiler::start("Draw Post");
-		drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
-		Profiler::stop();
-		// Bind and Call (Late)
-		Profiler::start("Draw late");
-		drawPipelineInstances(m_pipelineInstances[RenderingSection::LateRendering]);
-		Profiler::stop();
+	Profiler::start("Deferred 2nd Step");
+	drawDeferredStepTwo();
+	Profiler::stop();
 
-		/* --- POST PROCESSING --- */
+	// Bloom
+	GPUProfiler::start("Bloom");
+	Profiler::start("Bloom");
+	if (m_bloomEnabled)
+		drawDeferredBloom();
+	Profiler::stop();
+	GPUProfiler::stop("Bloom");
+	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
+
+	// Bind and Call (Post Deferred)
+	Profiler::start("Draw Post");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
+	Profiler::stop();
+	// Bind and Call (Late)
+	Profiler::start("Draw late");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::LateRendering]);
+	Profiler::stop();
+
+	/* --- POST PROCESSING --- */
+
+	if (m_enableFXAA) {
+		GPUProfiler::start("FXAA");
+		drawDeferredFXAA();
+		GPUProfiler::stop("FXAA");
 	}
 }
 
@@ -2064,6 +2066,10 @@ void Graphics::createResources()
 	m_shader_deferredCookieSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlightWithCookie.hlsl", inputLayout_pasteSRV,
 		2);
+	m_shader_FXAA.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_FXAA.hlsl", inputLayout_pasteSRV,
+		2);
+
 
 	// Quad Vertex Buffer
 	m_vbuffer_quad.resize(6);
@@ -2250,6 +2256,48 @@ void Graphics::drawDeferredSSAO()
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
 	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
 	m_bpostProcess->Process(m_deviceContext.Get());
+}
+
+void Graphics::drawDeferredFXAA()
+{
+	// copy backbuffer to 'summarise' texture
+	Microsoft::WRL::ComPtr<ID3D11Resource> dstResource, srcResource;
+	m_backbufferRTV->GetResource(srcResource.GetAddressOf());
+	m_deferredSRVs[DeferredResource::Deferred_Summarise]->GetResource(dstResource.GetAddressOf());
+	m_deviceContext->CopyResource(dstResource.Get(), srcResource.Get());
+
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_FXAA.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	m_deviceContext->PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Summarise].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicClamp() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
 }
 
 void Graphics::drawDeferredSmallDepth()

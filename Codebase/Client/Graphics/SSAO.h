@@ -10,12 +10,12 @@ private:
 	{
 		float4 kernels[16];
 		float2 noiseScale;
-		float nrKernels;
-		float radius;
-		float radius2;
-		float intensityMul;
-		float intensityPow;
-		float padding;
+		float nrKernels = 0;
+		float radius = 0;
+		float radius2 = 0;
+		float intensityMul = 0;
+		float intensityPow = 0;
+		float padding = 0;
 	};
 	SSAOBuffer m_bufferData;
 	ConstantBuffer<SSAOBuffer> m_cbuffer;

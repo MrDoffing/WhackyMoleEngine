@@ -121,6 +121,10 @@ private: // --- PRIVATE VARIABLES ---
 	};
 	bool m_bloomEnabled = true;
 
+	// FXAA resources
+	bool m_enableFXAA = true;
+	ShaderSet m_shader_FXAA;
+
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
 	int m_activeCamera = 0;
@@ -164,6 +168,7 @@ private:
 	void drawDeferredSpotlightHeatmap();
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
+	void drawDeferredFXAA();
 	void drawDeferredBloom();
 	void drawDeferredSmallDepth();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
