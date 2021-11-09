@@ -24,14 +24,14 @@ private:
 	};
 
 	float3 m_colorList[8] = {
-		float3(91,23,23),	//red = rgb(91%,23.1%,23.1%)
-		float3(57,86,41),	//green = rgb(56.9%,85.9%,41.2%)
-		float3(10,69,61),	//cyan = rgb(5.5%,68.6%,60.8%)
-		float3(97,76,17),	//yellow = rgb(97.6%,76.1%,16.9%)
-		float3(98,42,11),	//orange = rgb(98.4%,42%,11.4%)
-		float3(93,50,60),	//pink = rgb(92.9%,50.2%,60%)
-		float3(66,52,95),	//purple = rgb(65.9%,51.8%,95.3%)
-		float3(56,83,99)	//blue = rgb(56.1%,82.7%,100%)
+		float3(.91f,.23f,.23f),	//red = rgb(91%,23.1%,23.1%)
+		float3(.57f,.86f,.41f),	//green = rgb(56.9%,85.9%,41.2%)
+		float3(.10f,.69f,.61f),	//cyan = rgb(5.5%,68.6%,60.8%)
+		float3(.97f,.76f,.17f),	//yellow = rgb(97.6%,76.1%,16.9%)
+		float3(.98f,.42f,.11f),	//orange = rgb(98.4%,42%,11.4%)
+		float3(.93f,.50f,.60f),	//pink = rgb(92.9%,50.2%,60%)
+		float3(.66f,.52f,.95f),	//purple = rgb(65.9%,51.8%,95.3%)
+		float3(.56f,.83f,.99f)	//blue = rgb(56.1%,82.7%,100%)
 	};
 
 	//Are we in-game or waiting in lobby?
