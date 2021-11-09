@@ -179,11 +179,8 @@ void Client::handlePackages()
 				incomingPacket >> temp;
 				incomingPacket >> vec;
 
-				std::cout << vec.size();
-
 				for (int i = 0; i < vec.size(); i++)
 				{
-					std::cout << "for-loop\n";
 					LobbyInfo newLobby;
 					newLobby.lobbyID = vec.at(i).id;
 					newLobby.nrOfPlayers = vec.at(i).nrPlayer;
