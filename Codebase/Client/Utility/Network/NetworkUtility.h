@@ -34,8 +34,7 @@ struct ClientToServer
 		Score,
 		Deposit,
 		Bomb,
-		Dig,
-		GrappleEvent
+		Dig
 	};
 
 	struct Header
@@ -75,14 +74,6 @@ struct ClientToServer
 		float3 position = float3(0, 0, 0);
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
-	};
-
-	struct Grapple
-	{
-		bool startGrapple = false;
-		bool stopGrapple = false;
-		float3 grapplePos;
-		float3 grappleDir;
 	};
 };
 
@@ -215,6 +206,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerBomb& d
 	packet >> data.exploded;
 	return packet;
 }
+/*
 //--GrappleData
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Grapple& data)
 {
@@ -231,7 +223,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Grapple& data
 	packet >> data.grapplePos;
 	packet >> data.grappleDir;
 	return packet;
-}
+}*/
 
 //--DropEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop& data)
@@ -414,6 +406,7 @@ struct ClientInformation
 	float3 position;
 	float3 rotation;
 	float3 color;
+	GrappleData gd;
 };
 
 //Other players
@@ -442,11 +435,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, ChatMessage& fcm) { packet >>
 //Operator for ClientInformation
 inline sf::Packet& operator <<(sf::Packet& packet, const ClientInformation& ci)
 {
-	return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color;
+	return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color << ci.gd;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 {
-	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color;
+	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color >> ci.gd;
 }
 
 /*

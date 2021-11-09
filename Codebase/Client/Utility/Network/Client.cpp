@@ -473,6 +473,7 @@ void Client::sendClientInfoToServer() //UDP
 	clientInfo.lobbyIndex = m_lobbyId;
 	clientInfo.clientId = m_clientId;
 	clientInfo.color = m_playerColor;
+	clientInfo.gd = m_grappleData;
 
 	if (m_lobbyId != UINT8_MAX)
 	{
@@ -1069,21 +1070,15 @@ void Client::setDig(bool state)
 
 void Client::startGrapple(bool state, float3 pos, float3 dir)
 {
-	ClientToServer::Grapple gd;
-	gd.startGrapple = state;
-	gd.grapplePos = pos;
-	gd.grappleDir = dir;
+	m_grappleData.startGrapple = state;
+	m_grappleData.grapplePos = pos;
+	m_grappleData.grappleDir = dir;
 
-	m_tcpPacket << ClientToServer::packageType::GrappleEvent;
-	m_tcpPacket << gd;
 }
 
 void Client::stopGrapple(bool state)
 {
-	ClientToServer::Grapple gd;
-	gd.stopGrapple = state;
-	m_tcpPacket << ClientToServer::packageType::GrappleEvent;
-	m_tcpPacket << gd;
+	m_grappleData.stopGrapple = state;
 }
 
 int Client::getId() const

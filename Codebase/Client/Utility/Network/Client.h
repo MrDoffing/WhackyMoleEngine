@@ -168,6 +168,8 @@ private:
 	//bool m_depositToBank = false;
 	int m_dropCounter = 0;
 
+	GrappleData m_grappleData;
+
 public:
 	//Public stuff
 	static Client* getInstance();

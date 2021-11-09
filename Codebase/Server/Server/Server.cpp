@@ -492,6 +492,10 @@ void Server::receiveUdpMessage()
 							player->setPos(clientInfo.position);
 							player->setRot(clientInfo.rotation);
 							player->setIpAndPort(sender, port);
+
+							player->startGrapple(clientInfo.gd.startGrapple, clientInfo.gd.grapplePos, clientInfo.gd.grappleDir);
+							player->stopGrapple(clientInfo.gd.stopGrapple);
+
 							break;
 						}
 					}

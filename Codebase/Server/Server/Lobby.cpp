@@ -152,14 +152,6 @@ void Lobby::handlePackages()
 				std::cout << "Request to change name from client: " << csm.header.clientId << ". New name: " << name << std::endl;
 				player->setName(name);
 			}
-			else if (type == ClientToServer::packageType::GrappleEvent)
-			{
-				ClientToServer::Grapple ge;
-				csm.packet >> ge;
-
-				player->startGrapple(ge.startGrapple, ge.grapplePos, ge.grappleDir);
-				player->stopGrapple(ge.stopGrapple);
-			}
 			else if (type == ClientToServer::packageType::SetReady)
 			{
 				bool status;
