@@ -61,6 +61,7 @@ private:
 	int3 m_startDataPos;
 	static int s_nrCubes;
 
+	bool m_simulationActive;
 	physx::PxRigidDynamic* m_actor;
 
 
@@ -99,7 +100,7 @@ public:
 	std::vector<float3> getVertexPositions();
 	void clearVertexData();
 	int getTriangleDataSize();
-
+	void setPhysicsActive(bool active); 
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty
 
