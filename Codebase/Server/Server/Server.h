@@ -43,9 +43,6 @@ private:
 	//Vector of clients connected to server but no lobby
 	std::vector<std::shared_ptr<Client>> m_clients;
 
-	//The id of the next incoming client (Not foolproof but should hold for a while)
-	int nextClientId = 1;
-
 	//Vector of received packages
 	std::deque<ClientToServer::CSM> m_receivedMessages;
 
@@ -74,6 +71,9 @@ private:
 
 	//Accept connection
 	void acceptClient();
+
+	//Get a new client ID
+	int createNewClientID();
 
 	//Receive message and put on a stack
 	//void receiveMessages(); //Deprecated
