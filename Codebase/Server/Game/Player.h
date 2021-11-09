@@ -87,7 +87,7 @@ public:
 	float3 getDir() const;
 	float3 getColor() const;
 	double getPing() const;
-	bool getDig() const;
+	bool getDig();
 	GrappleData getGrappleData() const;
 
 	float getHealth() const;

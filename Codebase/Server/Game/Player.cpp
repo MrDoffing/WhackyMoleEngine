@@ -208,9 +208,11 @@ double Player::getPing() const
 	return m_ping;
 }
 
-bool Player::getDig() const
+bool Player::getDig()
 {
-	return m_digging;
+	bool temp = m_digging;
+	m_digging = false;
+	return temp;
 }
 
 GrappleData Player::getGrappleData() const
