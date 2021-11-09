@@ -11,7 +11,12 @@ but in this case we load in vectors! This is important as we have quite a few ic
 
 class SVGLoader : public UIComponent {
 private:
+	std::wstring getSVGFilePath(std::wstring svgFile);
+	void scale() override;
+	void update() override;
 public:
 	SVGLoader(GridPosition position = GridPosition(), std::wstring imageFile = L"Bomb.svg") noexcept;
 	virtual ~SVGLoader() = default;
+
+	void render() override;
 };
