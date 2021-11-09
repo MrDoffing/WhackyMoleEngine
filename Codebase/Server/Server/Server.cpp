@@ -76,12 +76,9 @@ void Server::handlePackage(ClientToServer::CSM csm)
 				ServerToClient::Lobby temp;
 				temp.id = m_lobbys.at(i)->getID();
 				temp.name = "Lobby";
-				temp.nrPlayer = m_lobbys.at(i)->getNrOfPlayers();
+				temp.nrPlayer = (int)m_lobbys.at(i)->getNrOfPlayers();
 				temp.nrMaxPlayer = 8;
-				if (m_lobbys.at(i)->inLobby())
-					temp.status = "In lobby";
-				else
-					temp.status = "In match";
+				temp.inLobby = m_lobbys.at(i)->inLobby();
 
 				vec.push_back(temp);
 			}

@@ -41,7 +41,14 @@ void LobbyListUIState::update(double dt)
 				found = true;
 				m_lobbies.at(iUi)->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
 				m_lobbies.at(iUi)->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
-				m_lobbies.at(iUi)->m_lobbyStatus.changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(lobbyInfo->at(i).status));
+				if (lobbyInfo->at(i).inLobby)
+				{
+					m_lobbies.at(iUi)->m_lobbyStatus.changeText(L"IN LOBBY");
+				}
+				else
+				{
+					m_lobbies.at(iUi)->m_lobbyStatus.changeText(L"IN MATCH");
+				}
 				break;
 			}
 		}
@@ -66,7 +73,14 @@ void LobbyListUIState::update(double dt)
 
 			newLobby->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
 			newLobby->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
-			newLobby->m_lobbyStatus.changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(lobbyInfo->at(i).status));
+			if (lobbyInfo->at(i).inLobby)
+			{
+				newLobby->m_lobbyStatus.changeText(L"IN LOBBY");
+			}
+			else
+			{
+				newLobby->m_lobbyStatus.changeText(L"IN MATCH");
+			}
 			newLobby->m_joinButton.changeText(L"JOIN");
 
 			m_lobbies.push_back(newLobby);
@@ -81,7 +95,7 @@ void LobbyListUIState::update(double dt)
 
 	for (size_t i = 0; i < m_lobbies.size(); i++)
 	{
-		if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && lobbyInfo->at(i).status != "In match\n" && lobbyInfo->at(i).nrOfPlayers < 8)
+		if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
 		{
 			//Join this lobby
 			Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
@@ -115,7 +129,7 @@ void LobbyListUIState::drawUI()
 		m_lobbies.at(i)->m_lobbyName.render();
 		m_lobbies.at(i)->m_nrOfPlayers.render();
 		m_lobbies.at(i)->m_lobbyStatus.render();
-		if (lobbyInfo->at(i).status != "In match\n" && lobbyInfo->at(i).nrOfPlayers < 8)
+		if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
 		{
 			m_lobbies.at(i)->m_joinButton.render();
 		}

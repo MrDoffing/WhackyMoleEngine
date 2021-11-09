@@ -132,7 +132,7 @@ struct ServerToClient
 	struct Lobby
 	{
 		std::string name;
-		std::string status;
+		bool inLobby;
 		int id;
 		int nrPlayer;
 		int nrMaxPlayer;
@@ -398,7 +398,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Lobby& data)
 {
 	packet << data.name;
-	packet << data.status;
+	packet << data.inLobby;
 	packet << data.id;
 	packet << data.nrMaxPlayer;
 	packet << data.nrMaxPlayer;
@@ -407,7 +407,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Lobby&
 inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Lobby& data)
 {
 	packet >> data.name;
-	packet >> data.status;
+	packet >> data.inLobby;
 	packet >> data.id;
 	packet >> data.nrMaxPlayer;
 	packet >> data.nrMaxPlayer;

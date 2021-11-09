@@ -187,7 +187,7 @@ void Client::handlePackages()
 					LobbyInfo newLobby;
 					newLobby.lobbyID = vec.at(i).id;
 					newLobby.nrOfPlayers = vec.at(i).nrPlayer;
-					newLobby.status = vec.at(i).status;
+					newLobby.inLobby = vec.at(i).inLobby;
 
 					//Do we already have this lobby?
 					bool foundLobby = false;
@@ -197,7 +197,7 @@ void Client::handlePackages()
 						{
 							foundLobby = true;
 							m_lobbys.at(i).nrOfPlayers = newLobby.nrOfPlayers;
-							m_lobbys.at(i).status = newLobby.status;
+							m_lobbys.at(i).inLobby = newLobby.inLobby;
 							break;
 						}
 					}
