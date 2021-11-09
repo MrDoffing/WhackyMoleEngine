@@ -399,7 +399,6 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 
 	}
 
-
 	//Update or create enemy players
 	for (int i = 0; i < playerData.size(); i++)
 	{
@@ -870,7 +869,6 @@ void Client::tick()
 {
 	if (m_connected)
 	{
-
 		if (m_timer.getTimePassed() > m_nextTick)
 		{
 			//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.

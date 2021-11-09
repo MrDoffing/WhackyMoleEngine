@@ -330,6 +330,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDamage& dat
 //--PlayerBomb
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb& data)
 {
+	packet << data.bombId;
 	packet << data.ownerId;
 	packet << data.position;
 	packet << data.rotation;
@@ -338,6 +339,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb&
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 {
+	packet >> data.bombId;
 	packet >> data.ownerId;
 	packet >> data.position;
 	packet >> data.rotation;
