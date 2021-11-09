@@ -63,7 +63,7 @@ void Lobby::handlePackages()
 			{
 				ClientToServer::PlayerDamage damage;
 				csm.packet >> damage;
-				player->takeDamage(damage.dmg);
+				getPlayer(damage.targetID)->takeDamage(damage.dmg);
 			}
 			else if (type == ClientToServer::packageType::Deposit)
 			{

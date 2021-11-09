@@ -52,6 +52,7 @@ struct ClientToServer
 	struct PlayerDamage
 	{
 		float dmg;
+		int targetID;
 	};
 
 };
@@ -302,11 +303,13 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Explosion& data)
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDamage& data)
 {
 	packet << data.dmg;
+	packet << data.targetID;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage& data)
 {
 	packet >> data.dmg;
+	packet >> data.targetID;
 	return packet;
 }
 //--MineralDamageEvent

@@ -623,6 +623,7 @@ void Client::dealDamageToPlayer(int id, float dmg)
 	{
 		ClientToServer::PlayerDamage de;
 		de.dmg = dmg;
+		de.targetID = id;
 
 		m_tcpPacket << ClientToServer::packageType::Damage;
 		m_tcpPacket << de;
