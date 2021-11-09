@@ -159,6 +159,9 @@ void PlayState::update(double dt)
 		}
 	}
 
+	if(Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+		pop_one(false);
+
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (m_pauseMenu.settingsButtonPressed())

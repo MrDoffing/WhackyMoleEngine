@@ -97,6 +97,9 @@ void LobbyUIState::update(double dt)
 		pop_one(false);
 	}
 
+	if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+		pop_one(false);
+
 	if (m_readyButton->checkMouseClick())
 	{
 		//Send ready check to internet

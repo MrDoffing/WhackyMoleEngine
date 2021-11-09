@@ -93,16 +93,22 @@ void LobbyListUIState::update(double dt)
 		pop_one(false);
 	}
 
+	if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+		pop_one(false);
+
 	for (size_t i = 0; i < m_lobbies.size(); i++)
 	{
-		if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+		if (i < lobbyInfo->size())
 		{
-			//Join this lobby
-			Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
-			Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
+			if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+			{
+				//Join this lobby
+				Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
+				Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
 
-			//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
-			push<ConnectingUIState>();
+				//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
+				push<ConnectingUIState>();
+			}
 		}
 	}
 }
@@ -129,9 +135,12 @@ void LobbyListUIState::drawUI()
 		m_lobbies.at(i)->m_lobbyName.render();
 		m_lobbies.at(i)->m_nrOfPlayers.render();
 		m_lobbies.at(i)->m_lobbyStatus.render();
-		if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+		if (i < lobbyInfo->size())
 		{
-			m_lobbies.at(i)->m_joinButton.render();
+			if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+			{
+				m_lobbies.at(i)->m_joinButton.render();
+			}
 		}
 	}
 
