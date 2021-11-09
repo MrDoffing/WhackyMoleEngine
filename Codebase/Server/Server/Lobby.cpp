@@ -581,9 +581,9 @@ uint32_t Lobby::getSeed() const
 	return m_seed;
 }
 
-size_t Lobby::getNrOfPlayers() const
+int Lobby::getNrOfPlayers() const
 {
-	return m_lobbyPlayers->size();
+	return (int)m_lobbyPlayers->size();
 }
 
 bool Lobby::inLobby() const
