@@ -1030,7 +1030,7 @@ void Graphics::imgui_properties_settings()
 		}
 		ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
 		ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
-		if (ImGui::TreeNode(("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str())) {
+		if (ImGui::TreeNode("##lights", ("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str())) {
 			ImGui::Text(("Point Lights: " + std::to_string(m_pointLights.size())).c_str());
 			ImGui::Text(("Directional Lights: " + std::to_string(m_spotlights.size())).c_str());
 			ImGui::TreePop();
