@@ -27,7 +27,7 @@ private:
 	//List of active bombs in the game.
 	std::vector<std::shared_ptr<Bomb>> m_bombs;
 
-	std::vector<DropEvent> m_drops;
+	std::vector<NetShared::PlayerDrop> m_drops;
 
 	//List of health for minerals in game.
 	std::vector<int> m_minerals;
