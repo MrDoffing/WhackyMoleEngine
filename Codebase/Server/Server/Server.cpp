@@ -277,7 +277,7 @@ std::string Server::getLobbyInfoString()
 
 void Server::run()
 {
-	
+
 	//Accept an incoming client if any
 	Profiler::start("acceptClient");
 	acceptClient();
@@ -332,7 +332,7 @@ void Server::imguiProperties()
 				lobbyInfo.append(" - In Game");
 			else
 				lobbyInfo.append(" - In Lobby");
-			
+
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
 			if (ImGui::Button("Kill"))
@@ -369,7 +369,7 @@ void Server::acceptClient()
 
 				//client.cSocket->setBlocking(false); //UGLY FIX
 
-				client->clientId = nextClientId++;
+				client->clientId = createNewClientID();
 				client->cConnected = true;
 
 				//Add the client to our list of clients
@@ -468,6 +468,27 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 			}
 		}
 	}
+}
+
+int Server::createNewClientID()
+{
+	int clientID = 0;
+	bool found = true;
+	while (found)
+	{
+		found = false;
+		clientID++;
+		for (size_t i = 0; i < m_clients.size(); i++)
+		{
+			if (m_clients.at(i)->clientId == clientID)
+			{
+				found = true;
+				break;
+			}
+			
+		}
+	}
+	return clientID;
 }
 
 void Server::receiveUdpMessage()
