@@ -236,6 +236,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Grapple& data
 //--DropEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop& data)
 {
+	packet << data.position;
 	packet << data.score;
 	packet << data.dropId;
 	packet << data.sourceId;
@@ -246,6 +247,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop&
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerDrop& data)
 {
+	packet >> data.position;
 	packet >> data.score;
 	packet >> data.dropId;
 	packet >> data.sourceId;
