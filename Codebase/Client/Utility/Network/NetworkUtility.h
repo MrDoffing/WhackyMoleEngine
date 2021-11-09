@@ -400,7 +400,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Lobby&
 	packet << data.name;
 	packet << data.inLobby;
 	packet << data.id;
-	packet << data.nrMaxPlayer;
+	packet << data.nrPlayer;
 	packet << data.nrMaxPlayer;
 	return packet;
 }
@@ -409,7 +409,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Lobby& data)
 	packet >> data.name;
 	packet >> data.inLobby;
 	packet >> data.id;
-	packet >> data.nrMaxPlayer;
+	packet >> data.nrPlayer;
 	packet >> data.nrMaxPlayer;
 	return packet;
 }

@@ -271,6 +271,7 @@ void Lobby::sendSnapShot()
 		if (m_pingCounter > SERVER_TICK_RATE)
 		{
 			m_pingCounter = 0;
+			sendPing();
 			packet << ServerToClient::packageType::Ping;
 		}
 		else
@@ -304,6 +305,7 @@ void Lobby::sendSnapShot()
 			m_seed = rand();
 
 			packet << ServerToClient::packageType::GameOver;
+			packet << ServerToClient::packageType::ScoreBoard;
 			packet << tempScoreBoard;
 		}
 
