@@ -1,5 +1,5 @@
 #pragma once
-#include "UIComponent.h"
+#include "Widgets/UIComponent.h"
 
 class Crosshair : public UIComponent
 {
