@@ -92,9 +92,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::TimeLimit)
 			{
-				float time;
-				incomingPacket >> time;
-				m_gameTimeLimit = time;
+				incomingPacket >> m_gameTimeLimit;
 			}
 			else if (type == ServerToClient::packageType::Explosion)
 			{
@@ -168,9 +166,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::ClientId)
 			{
-				int id;
-				incomingPacket >> id;
-				m_clientId = id;
+				incomingPacket >> m_clientId;
 				clearTcpPacket(); //Ceate new header with correct clientId.
 			}
 			else if (type == ServerToClient::packageType::LobbyList)
@@ -207,9 +203,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::LobbyId)
 			{
-				int id;
-				incomingPacket >> id;
-				m_lobbyId = id;
+				incomingPacket >> m_lobbyId;
 				clearTcpPacket(); //Ceate new header with correct lobbyId
 
 				std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
@@ -220,9 +214,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::Seed)
 			{
-				int seed;
-				incomingPacket >> seed;
-				m_seed = seed;
+				incomingPacket >> m_seed;
 			}
 			else if (type == ServerToClient::packageType::Chat)
 			{
