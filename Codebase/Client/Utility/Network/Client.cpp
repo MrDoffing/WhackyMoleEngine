@@ -168,6 +168,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::LobbyList)
 			{
+				std::cout << "Recieving list!\n";
 				std::vector<ServerToClient::Lobby> vec;
 				incomingPacket >> vec;
 
@@ -694,7 +695,7 @@ void Client::resetClientInfo()
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
 
-	m_tcpPacket.clear();
+	clearTcpPacket();
 }
 
 void Client::resetScoreBoard()

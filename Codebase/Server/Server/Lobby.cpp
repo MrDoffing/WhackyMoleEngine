@@ -148,7 +148,6 @@ void Lobby::handlePackages()
 				if (status)
 				{
 					std::cout << "Ready Request from " << csm.header.clientId << std::endl;
-					//sendString("Seed: " + std::to_string(m_seed), player->getSocket());
 					sf::Packet packet;
 					packet << ServerToClient::packageType::Seed;
 					packet << m_seed;
@@ -169,7 +168,7 @@ void Lobby::handlePackages()
 			}
 			else
 			{
-				std::cout << "Unknown enum! Breaking loop...\n";
+			std::cout << "Unknown enum! :" << static_cast<int>(type) << std::endl;
 				break;
 			}
 		}

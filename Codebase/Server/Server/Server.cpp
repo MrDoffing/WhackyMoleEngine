@@ -66,20 +66,27 @@ void Server::handlePackage(ClientToServer::CSM csm)
 		}
 		else if (type == ClientToServer::packageType::GetLobbyList)
 		{
-			/*std::string clientInfo = "Client ID: ";
-			clientInfo.append(std::to_string(csm.header.clientId) + '\n');
-			clientInfo.append(getLobbyInfoString());*/
-
-			//SnapShot ss;
-			//ss.chatMessage = clientInfo;
-			//packet << ss;
-
 			sf::Packet packet;
-			packet << ServerToClient::packageType::ClientId;
-			packet << csm.header.clientId;
+			packet << ServerToClient::packageType::LobbyList;
+
+			std::vector<ServerToClient::Lobby> vec;
+
+			for (int i = 0; i < m_lobbys.size(); i++)
+			{
+				ServerToClient::Lobby temp;
+				temp.id = m_lobbys.at(i)->getID();
+				temp.name = "Lobby";
+				temp.nrPlayer = m_lobbys.at(i)->getNrOfPlayers();
+				temp.nrMaxPlayer = 8;
+				if (m_lobbys.at(i)->inLobby())
+					temp.status = "In lobby";
+				else
+					temp.status = "In match";
+			}
+
+			packet << vec;
 
 			std::shared_ptr<Client> client = getClient(csm.header.clientId);
-
 			if (client != nullptr)
 			{
 				client->cSocket->send(packet);
