@@ -415,7 +415,7 @@ void SceneManager::update(double dt)
 
 	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
 	{
-		generateCave(8, networkClient->getSeed(), networkClient->getId());
+		generateCave(8, networkClient->getSeed(), networkClient->m_placeInVector);
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}

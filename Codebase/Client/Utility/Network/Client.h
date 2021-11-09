@@ -273,4 +273,7 @@ public:
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
+
+	//Public variables
+	int m_placeInVector = 0;
 };
