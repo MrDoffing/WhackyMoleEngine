@@ -93,7 +93,8 @@ private: // --- PRIVATE VARIABLES ---
 	DebugDrawSRVs m_debugDrawSRVs;
 
 	// Direct2D Resources
-	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
+	//Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
+	Microsoft::WRL::ComPtr<ID2D1DeviceContext5> m_2DrenderTarget;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
 	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
 	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;

@@ -851,23 +851,63 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 
 void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 {
-	HRESULT check = swapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
+	// NEW VERSION https://docs.microsoft.com/en-us/archive/msdn-magazine/2013/may/windows-with-c-introducing-direct2d-1-1
+	Microsoft::WRL::ComPtr<IDXGIDevice> dxdevice;
+	Microsoft::WRL::ComPtr<ID2D1DeviceContext> m_target;
+	Microsoft::WRL::ComPtr<IDXGISwapChain1> m_swapChain;
+	Microsoft::WRL::ComPtr<ID2D1Factory1> m_factory;
+
+	Microsoft::WRL::ComPtr<ID2D1Device> device;
+	HRESULT check = m_factory->CreateDevice(dxdevice.Get(), device.GetAddressOf());
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the buffer from the swapchain!\n", check);
+		ErrorLogger::logError("create 2D device\n", check);
 	}
 
-	D2D1_RENDER_TARGET_PROPERTIES props =
-		D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
-			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
-		);
-
-	check = m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_2DrenderTarget);
+	HRESULT check = device->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, m_target.GetAddressOf());
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
+		ErrorLogger::logError("create 2D device context\n", check);
 	}
+
+	Microsoft::WRL::ComPtr<IDXGISurface> surface;
+	HRESULT check = m_swapChain->GetBuffer(0, __uuidof(surface), reinterpret_cast<void**>(surface.GetAddressOf()));
+	if (FAILED(check))
+	{
+		ErrorLogger::logError(" Failed getting the buffer from the swapchain\n", check);
+	}
+
+	// Define render target properties
+	auto props = BitmapProperties1(
+		D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW,
+		PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+
+	Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
+	HRESULT check = m_target->CreateBitmapFromDxgiSurface(surface.Get(), props, bitmap.GetAddressOf());
+	m_target->SetTarget(bitmap.Get());
+
+	float dpiX, dpiY;
+	m_factory->GetDesktopDpi(&dpiX, &dpiY);
+	m_target->SetDpi(dpiX, dpiY);
+
+	// OLD VERSION
+	//HRESULT check = swapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
+	//if (FAILED(check))
+	//{
+	//	ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the buffer from the swapchain!\n", check);
+	//}
+
+	//D2D1_RENDER_TARGET_PROPERTIES props =
+	//	D2D1::RenderTargetProperties(
+	//		D2D1_RENDER_TARGET_TYPE_DEFAULT,
+	//		D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
+	//	);
+
+	//check = m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_2DrenderTarget);
+	//if (FAILED(check))
+	//{
+	//	ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
+	//}
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
