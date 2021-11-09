@@ -88,7 +88,7 @@ private:
 	std::vector<ExplosionData> m_explosionQueue;
 	std::vector<MineralDamageEvent> m_mineralEventQueue;
 
-	std::vector<DropEvent> m_dropQueue;
+	std::vector<NetShared::PlayerDrop> m_dropQueue;
 
 public:
 	//Constructor

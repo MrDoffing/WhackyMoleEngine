@@ -153,7 +153,7 @@ private:
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
 	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
 
-	std::shared_ptr<std::deque<DropEvent>> m_dropEvents;
+	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
 
 	ScoreBoardEntry m_scoreBoard[MAX_PLAYERS_LOBBY]; //Static mohahaha no one can stop me now!
 
@@ -240,7 +240,7 @@ public:
 	std::vector<MineralDamageEvent>* getMineralEvents();
 	int getId() const;
 	std::string getName() const;
-	std::shared_ptr<std::deque<DropEvent>> getDropEvents() const;
+	std::shared_ptr<std::deque<NetShared::PlayerDrop>> getDropEvents() const;
 	std::vector<ScoreBoardData> getPlayerInfoString();
 	
 	float getMyHealth() const;

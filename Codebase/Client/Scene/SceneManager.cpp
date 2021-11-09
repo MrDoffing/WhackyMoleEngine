@@ -213,11 +213,11 @@ void SceneManager::updateBombs(double dt)
 
 void SceneManager::updateDrops()
 {
-	std::shared_ptr<std::deque<DropEvent>> dropEvents = Client::getInstance()->getDropEvents();
+	std::shared_ptr<std::deque<NetShared::PlayerDrop>> dropEvents = Client::getInstance()->getDropEvents();
 
 	while (dropEvents->size() > 0)
 	{
-		DropEvent de = dropEvents->front();
+		NetShared::PlayerDrop de = dropEvents->front();
 
 		if (!de.remove)
 		{
@@ -230,7 +230,7 @@ void SceneManager::updateDrops()
 				scale = maxScale;
 			}
 
-			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, scale, de.score);
+			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.position, scale, de.score);
 			drop->setId(de.dropId);
 			drop->setSource(de.sourceId);
 

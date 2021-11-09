@@ -66,12 +66,12 @@ void Game::damageMineral(int id, int damage)
 	std::cout << "Dealt " << damage << " to mineral " << id << "\n";
 }
 
-void Game::createDrop(DropEvent de)
+void Game::createDrop(NetShared::PlayerDrop de)
 {
 	m_drops.push_back(de);
 }
 
-void Game::removeDrop(DropEvent de)
+void Game::removeDrop(NetShared::PlayerDrop de)
 {
 	for (int i = 0; i < m_drops.size(); i++)
 	{

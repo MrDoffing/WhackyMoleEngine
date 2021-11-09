@@ -80,22 +80,22 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Drop)
 			{
-				ClientToServer::PlayerDrop drop;
+				NetShared::PlayerDrop drop;
 				csm.packet >> drop;
 
-				/*if (drop.active)
+				if (drop.active)
 				{
 					if (!drop.remove)
 					{
-						m_game->createDrop(csm.de.at(i));
+						m_game->createDrop(drop);
 					}
 					else
 					{
-						m_game->removeDrop(csm.de.at(i));
+						m_game->removeDrop(drop);
 					}
 
-					m_dropQueue.push_back(csm.de.at(i));
-				}*/
+					m_dropQueue.push_back(drop);
+				}
 				
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)

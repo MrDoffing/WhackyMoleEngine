@@ -44,7 +44,7 @@ struct ClientToServer
 		int clientId = 0;
 	};
 
-	struct CSM 
+	struct CSM
 	{
 		Header header;
 		sf::Packet packet;
@@ -60,17 +60,6 @@ struct ClientToServer
 	struct PlayerDamage
 	{
 		float dmg;
-	};
-
-	struct PlayerDrop
-	{
-		float3 position = float3(0, 0, 0);
-		int score = 0;
-		int dropId = 0;
-		int sourceId = 0;
-		int recieverId = 0;
-		bool active = false;
-		bool remove = false;
 	};
 
 	struct MineralDamage
@@ -94,6 +83,20 @@ struct ClientToServer
 		bool stopGrapple = false;
 		float3 grapplePos;
 		float3 grappleDir;
+	};
+};
+
+struct NetShared
+{
+	struct PlayerDrop
+	{
+		float3 position = float3(0, 0, 0);
+		int score = 0;
+		int dropId = 0;
+		int sourceId = 0;
+		int recieverId = 0;
+		bool active = false;
+		bool remove = false;
 	};
 };
 
@@ -182,27 +185,6 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage&
 	packet >> data.dmg;
 	return packet;
 }
-//--DropEvent
-inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDrop& data)
-{
-	packet << data.score;
-	packet << data.dropId;
-	packet << data.sourceId;
-	packet << data.recieverId;
-	packet << data.active;
-	packet << data.remove;
-	return packet;
-}
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDrop& data)
-{
-	packet >> data.score;
-	packet >> data.dropId;
-	packet >> data.sourceId;
-	packet >> data.recieverId;
-	packet >> data.active;
-	packet >> data.remove;
-	return packet;
-}
 //--MineralDamageEvent
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::MineralDamage& data)
 {
@@ -251,6 +233,28 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Grapple& data
 	return packet;
 }
 
+//--DropEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop& data)
+{
+	packet << data.score;
+	packet << data.dropId;
+	packet << data.sourceId;
+	packet << data.recieverId;
+	packet << data.active;
+	packet << data.remove;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerDrop& data)
+{
+	packet >> data.score;
+	packet >> data.dropId;
+	packet >> data.sourceId;
+	packet >> data.recieverId;
+	packet >> data.active;
+	packet >> data.remove;
+	return packet;
+}
+
 //--- OLD ---
 
 struct ScoreBoardData
@@ -282,6 +286,7 @@ struct ChatMessage
 	std::string stringMsg;
 };
 
+/*
 struct DropEvent
 {
 	bool active = false;
@@ -292,6 +297,8 @@ struct DropEvent
 	float3 pos = float3(0, 0, 0);
 	int score = 0;
 };
+*/
+
 
 struct PlayerData
 {
@@ -360,7 +367,7 @@ public:
 	float gameTimeLimit = 0.0f;
 	std::vector<ExplosionData> explosionData;
 	std::vector<MineralDamageEvent> mineralData;
-	std::vector<DropEvent> dropEvents;
+	std::vector<NetShared::PlayerDrop> dropEvents;
 	bool gameOver = false;
 	std::vector<ScoreBoardEntry> scoreBoard;
 	bool loaded = false;
@@ -440,15 +447,18 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color;
 }
 
+/*
 //Operator for DropEvent
-inline sf::Packet& operator <<(sf::Packet& packet, const DropEvent& de)
+inline sf::Packet& operator <<(sf::Packet& packet, const NetShared::PlayerDrop& de)
 {
 	packet << de.active << de.remove << de.dropId << de.sourceId << de.recieverId << de.pos << de.score; return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, DropEvent& de)
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerDrop& de)
 {
 	packet >> de.active >> de.remove >> de.dropId >> de.sourceId >> de.recieverId >> de.pos >> de.score; return packet;
 }
+*/
+
 
 //Operator for ExplosionData
 inline sf::Packet& operator <<(sf::Packet& packet, const ExplosionData& ed)

@@ -22,7 +22,7 @@ Client::Client()
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<BombData>>();
-	m_dropEvents = std::make_shared<std::deque<DropEvent>>();
+	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
 
@@ -113,12 +113,12 @@ void Client::handlePackages()
 
 		for (int i = 0; i < ss.dropEvents.size(); i++)
 		{
-			DropEvent de;
+			NetShared::PlayerDrop de;
 			de.active = ss.dropEvents.at(i).active;
 			de.remove = ss.dropEvents.at(i).remove;
 			de.dropId = ss.dropEvents.at(i).dropId;
 			de.sourceId = ss.dropEvents.at(i).sourceId;
-			de.pos = ss.dropEvents.at(i).pos;
+			de.position = ss.dropEvents.at(i).position;
 			de.score = ss.dropEvents.at(i).score;
 			m_dropEvents->push_back(de);
 		}
@@ -640,7 +640,7 @@ void Client::addScore(int score)
 
 void Client::createDrop(float3 pos, int score)
 {
-	ClientToServer::PlayerDrop de;
+	NetShared::PlayerDrop de;
 	de.active = true;
 	de.remove = false;
 	de.dropId = std::stoi(std::to_string(m_clientId) + std::to_string(m_dropCounter++));
@@ -654,7 +654,7 @@ void Client::createDrop(float3 pos, int score)
 
 void Client::removeDrop(int id)
 {
-	ClientToServer::PlayerDrop de;
+	NetShared::PlayerDrop de;
 	de.active = true;
 	de.remove = true;
 	de.dropId = id;
@@ -1178,7 +1178,7 @@ std::string Client::getName() const
 	return m_name;
 }
 
-std::shared_ptr<std::deque<DropEvent>> Client::getDropEvents() const
+std::shared_ptr<std::deque<NetShared::PlayerDrop>> Client::getDropEvents() const
 {
 	return m_dropEvents;
 }
