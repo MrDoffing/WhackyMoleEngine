@@ -234,7 +234,6 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */
 	void imgui_properties_settings();
-	void imgui_properties_cameras();
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
