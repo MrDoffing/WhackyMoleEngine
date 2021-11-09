@@ -89,7 +89,10 @@ private:
 
 	uint8_t getClientVectorIndex(std::shared_ptr<Client> client) const;
 
+	//To be replaced by a function returning a struct
 	std::string getLobbyInfoString();
+	//std::vector<lobbyInfo> getLobbyListInfo();
+
 
 public:
 	//Constructor

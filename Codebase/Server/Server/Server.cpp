@@ -66,6 +66,20 @@ void Server::handlePackage(ClientToServer::CSM csm)
 		}
 		else if (type == ClientToServer::packageType::GetLobbyList)
 		{
+			//New
+			//Send the lobby list, not as a string this time
+			
+			//Pack the vector, in snapshot?
+			//SnapShot ss;
+			//ss.lobbyInfo = getLobbyInfo();
+
+			//std::shared_ptr<Client> client = getClient(csm.header.clientId);
+			//if (client != nullptr)
+			//{
+			//	client->cSocket->send(packet);
+			//}
+
+			//Old
 			std::string clientInfo = "Client ID: ";
 			clientInfo.append(std::to_string(csm.header.clientId) + '\n');
 			clientInfo.append(getLobbyInfoString());
