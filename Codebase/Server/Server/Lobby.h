@@ -111,7 +111,7 @@ public:
 	std::shared_ptr<Player> getPlayer(int id) const;
 	int getID() const;
 	uint32_t getSeed() const;
-	size_t getNrOfPlayers() const;
+	int getNrOfPlayers() const;
 	bool inLobby() const;
 
 	//Networking
