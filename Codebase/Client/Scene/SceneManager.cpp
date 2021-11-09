@@ -509,6 +509,18 @@ void SceneManager::load(std::string sceneName)
 
 }
 
+void SceneManager::generateCaveOnline()
+{
+	Client* networkClient = Client::getInstance();
+
+	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
+	{
+		generateCave(8, networkClient->getSeed(), networkClient->getId());
+		m_syncedCaveCreated = true;
+		m_caveCreated = false;
+	}
+}
+
 SceneManager::SceneManager()
 {
 	m_stationLocaliser.link(&m_scene);

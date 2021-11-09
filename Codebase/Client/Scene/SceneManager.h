@@ -64,6 +64,9 @@ public:
 	/* Loads scene from given name */
 	void load(std::string sceneName);
 
+	//Initialise cave for online purposes
+	void generateCaveOnline();
+
 	SceneManager();
 };
 
