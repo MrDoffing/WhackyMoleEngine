@@ -2038,11 +2038,10 @@ void Graphics::drawPipelineStates()
 
 	/* --- POST PROCESSING --- */
 
-	if (m_enableFXAA) {
-		GPUProfiler::start("FXAA");
+	GPUProfiler::start("FXAA");
+	if (m_enableFXAA)
 		drawDeferredFXAA();
-		GPUProfiler::stop("FXAA");
-	}
+	GPUProfiler::stop("FXAA");
 
 	if (m_renderingOverview != -1)
 		drawViewOnRenderTarget(m_deferredSRVs[m_renderingOverview]);
