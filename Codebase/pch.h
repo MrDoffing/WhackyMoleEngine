@@ -47,6 +47,11 @@
 #include <wrl.h>
 #include <WRL/client.h>
 
+// OpenAL
+#include <AL/al.h>
+#include <AL/alc.h>
+#include <AL/alext.h>
+
 // FBX
 #pragma warning( push )
 #pragma warning( disable : 26495 )

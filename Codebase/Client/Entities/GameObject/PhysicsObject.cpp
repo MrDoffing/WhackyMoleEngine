@@ -2,7 +2,7 @@
 #include "PhysicsObject.h"
 #include "Physics.h"
 
-void PhysicsObject::attachSphere(float3 localPos, float3 localRot, float radius, float3 material)
+void PhysicsObject::attachSphere(float3 localPos, float3 localRot, float radius, float3 material, bool queryShape, bool simulation)
 {
 	physx::PxShape* shape = Physics::get()->createSphere(radius, material);
 	float4 localQuat = ToQuaternion(localRot);
@@ -11,10 +11,14 @@ void PhysicsObject::attachSphere(float3 localPos, float3 localRot, float radius,
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
+	shape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, queryShape); 
+	shape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, simulation); 
 
 	m_actor->attachShape(*shape);
 	shape->release();
 }
+
+
 
 void PhysicsObject::attachCapsule(float3 localPos, float3 localRot, float radius, float halfHeight, float3 material)
 {

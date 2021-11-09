@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Scene.h"
 #include "MineralPlacer.h"
+#include "TextureRepository.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -93,6 +94,11 @@ void Scene::preloadMeshes()
 		MeshRepository::getInstance()->get(mineralParticles[i]);
 	MeshRepository::getInstance()->get("Mineral1.fbx");
 	MeshRepository::getInstance()->get("Mineral2.fbx");
+	MeshRepository::getInstance()->get("Bank.fbx");
+	MeshRepository::getInstance()->get("BankSpotlight.fbx");
+	MeshRepository::getInstance()->get("Pickaxe.fbx");
+
+	TextureRepository::getInstance()->get("mine-wagon.png");
 }
 
 bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)

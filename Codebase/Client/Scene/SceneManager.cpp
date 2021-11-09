@@ -17,10 +17,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G))
-			m_cameraMode = !m_cameraMode;
+			m_godMode = !m_godMode;
 #endif
 
-		if (m_cameraMode == 1)
+		if (m_godMode)
 		{
 			float3 forward = camera.getForward();
 			forward.y = 0;
@@ -48,9 +48,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			//Player movment - Player model moves after camera atm
 			m_scene.m_player.setPosition(camera.getPosition());
 		}
-		else
-			m_scene.m_player.update(dt);
-
 
 		// Create dynamite
 		m_bombTimer += dt;
@@ -101,6 +98,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			}
 		}
 	}
+
+	if (!m_godMode)
+		m_scene.m_player.update(dt);
 
 	m_scene.m_mc.update(dt);
 }
@@ -418,20 +418,6 @@ void SceneManager::update(double dt)
 
 	IO* io = IO::get();
 	Physics* physics = Physics::get();
-	Client* networkClient = Client::getInstance();
-
-	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
-	{
-		generateCave(8, networkClient->getSeed(), networkClient->m_placeInVector);
-		m_syncedCaveCreated = true;
-		m_caveCreated = false;
-	}
-	else if (!networkClient->getNetworkActive() && !m_caveCreated)
-	{
-		generateCave(8, rand(), 0);
-		m_caveCreated = true;
-		m_syncedCaveCreated = false;
-	}
 
 	Profiler::start("GameMode");
 	gameModeUpdate(io, (float)dt);
@@ -443,6 +429,16 @@ void SceneManager::update(double dt)
 	updateDrops();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
+	Profiler::stop();
+
+	Profiler::start("Update terrain active physics");
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = m_scene.getGameObjects<Dynamite>();
+	std::vector<float3> dynamitePositions(dynamites->size());
+	for (size_t i = 0; i < dynamites->size(); i++)
+	{
+		dynamitePositions.push_back(dynamites->at(i)->getPosition());
+	}
+	m_scene.m_mc.updateCubesPhysicsActive(dynamitePositions);
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -465,10 +461,7 @@ void SceneManager::update(double dt)
 		m_frameCounter = 0;
 	}
 
-
-	//Don't run marching cubes while trying to connect to the server.
-	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
-		m_scene.m_mc.runQueuedMarchingCubes(*physics);
+	m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene
 	Profiler::start("GameObjects");
@@ -514,6 +507,24 @@ void SceneManager::drawUI()
 void SceneManager::load(std::string sceneName)
 {
 
+}
+
+void SceneManager::createCave()
+{
+	Client* networkClient = Client::getInstance();
+
+	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
+	{
+		generateCave(8, networkClient->getSeed(), networkClient->getId()); //TODO networkClient->m_placeInVector
+		m_syncedCaveCreated = true;
+		m_caveCreated = false;
+	}
+	else if (!networkClient->getNetworkActive() && !m_caveCreated)
+	{
+		generateCave(8, rand(), 0);
+		m_caveCreated = true;
+		m_syncedCaveCreated = false;
+	}
 }
 
 SceneManager::SceneManager()
