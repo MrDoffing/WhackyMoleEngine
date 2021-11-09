@@ -125,7 +125,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 void PlayState::init()
 {
-	m_sceneManager.generateCaveOnline();
+	m_sceneManager.createCave();
 	Client::getInstance()->sendCommand("/loaded");
 }
 
