@@ -247,16 +247,21 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::Dig)
 			{
-				int id;
-				incomingPacket >> id;
-				if (id != m_clientId)
+				std::vector<int> vec;
+				incomingPacket >> temp;
+				incomingPacket >> vec;
+				for (int j = 0; j < vec.size(); j++)
 				{
-					for (int i = 0; i < m_enemies.size(); i++)
+					if (vec.at(j) != m_clientId)
 					{
-						if (m_enemies.at(i).id == id)
-							m_enemies.at(i).digging = true;
+						for (int i = 0; i < m_enemies.size(); i++)
+						{
+							if (m_enemies.at(i).id == vec.at(j))
+								m_enemies.at(i).digging = true;
+						}
 					}
 				}
+				
 			}
 		}
 
