@@ -143,7 +143,7 @@ void Lobby::handlePackages()
 			{
 				bool status;
 				csm.packet >> status;
-				player->setReadyStatus(true);
+				player->setReadyStatus(status);
 
 				if (status)
 				{
