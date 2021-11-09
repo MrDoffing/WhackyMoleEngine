@@ -92,9 +92,12 @@ void LobbyListUIState::update(double dt)
 		Client::getInstance()->resetClientInfo();
 		pop_one(false);
 	}
-
-	if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+	else if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected()) 
+	{
+		Client::getInstance()->resetClientInfo();
 		pop_one(false);
+	}
+
 
 	for (size_t i = 0; i < m_lobbies.size(); i++)
 	{
