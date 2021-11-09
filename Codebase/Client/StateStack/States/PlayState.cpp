@@ -159,7 +159,7 @@ void PlayState::update(double dt)
 		}
 	}
 
-	if(Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+	if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
 		pop_one(false);
 
 	if (m_inPauseMenu)
@@ -194,7 +194,7 @@ void PlayState::update(double dt)
 			pop_one(false);
 		}
 	}
-	
+
 	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
 	if (m_scoreBoard.size() > lobbyList.size())
 		m_scoreBoard.clear();
@@ -211,9 +211,9 @@ void PlayState::update(double dt)
 		{
 			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-			
-			GRID_Y row = static_cast<GRID_Y>(4 + i*2);
-			
+
+			GRID_Y row = static_cast<GRID_Y>(4 + i * 2);
+
 			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
 
