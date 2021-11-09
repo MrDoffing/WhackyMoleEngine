@@ -14,7 +14,7 @@ private:
 	float m_stationRadius;
 
 	double m_depositTimer = 0.0;
-	const double m_depositRate = 2.0; //Number of minerals deposited per second
+	double m_depositRate = 0.5; //Interval between deposits in seconds
 	int m_depositNumber = 0;
 	bool m_depositing = false;
 

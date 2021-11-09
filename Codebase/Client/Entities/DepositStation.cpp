@@ -126,24 +126,27 @@ void DepositStation::update(double dt)
 				this->sendInteractUIEvent();
 			}
 
-			m_depositTimer += dt * m_depositRate;
+			m_depositTimer += dt;
 
-			if (m_depositTimer >= 1.0)
+			if (m_depositTimer > m_depositRate)
 			{
+				m_depositTimer = 0;
 				m_depositNumber++;
 				this->sendInteractUIEvent();
+				AudioController::getInstance()->play("deposit");
 			}
 
-			if (m_depositTimer >= mineralsInventory)
+			if (m_depositNumber >= mineralsInventory)
 			{
 				m_depositTimer = 0.0;
+				m_depositNumber = 0;
 
 				if (mineralsInventory > 0)
 				{
 					//this->storeMinerals(SceneItem::getScene()->m_player.getMinerals()); //Kan vara kul att ha kvar i framtiden
 					//SceneItem::getScene()->m_player.setMinerals(0);
 					Client::getInstance()->depositMinerals(1);
-					AudioController::getInstance()->play("deposit");
+					
 				}
 			}
 		}
