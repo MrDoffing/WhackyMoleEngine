@@ -87,6 +87,7 @@ private:
 
 	std::vector<NetShared::Explosion> m_explosionQueue;
 	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
+	std::vector<int> m_playerDigAnimations;
 
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
 

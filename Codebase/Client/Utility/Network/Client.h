@@ -270,7 +270,7 @@ public:
 
 	bool isUsingUDP();
 
-	void setDig(bool state);
+	void startDigAnimation();
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 
