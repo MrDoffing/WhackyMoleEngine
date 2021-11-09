@@ -1004,6 +1004,18 @@ void Graphics::imgui_properties_settings()
 	{
 		ImGui::Checkbox("VSync", &m_vsync);
 		ImGui::Checkbox("FXAA", &m_enableFXAA);
+		ImGui::Checkbox("Bloom", &m_bloomEnabled);
+		ImGui::SameLine();
+		if (ImGui::TreeNode("##bloom")) {
+			ImGui::PushItemWidth(150);
+			ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
+			ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
+			ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
+			ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
+			ImGui::PopItemWidth();
+			ImGui::TreePop();
+		}
+		m_ssao.imgui_properties();
 		ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
 		ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
 		ImGui::Separator();
@@ -1051,24 +1063,6 @@ void Graphics::imgui_properties_settings()
 			m_cbuffer_ambient.set(ambient);
 			m_cbuffer_ambient.updateBuffer();
 		}
-
-	}
-	ImGui::End();
-	if (ImGui::Begin("Bloom Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
-	{
-		ImGui::Checkbox("Bloom", &m_bloomEnabled);
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
 
 	}
 	ImGui::End();

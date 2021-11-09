@@ -45,6 +45,8 @@ public:
 	void setEnabled(bool state);
 	void setRadius(float val);
 	void setRadius2(float val);
+
+	void imgui_properties();
 };
 
 //todo: imgui inställningar för nrKernels och radius
