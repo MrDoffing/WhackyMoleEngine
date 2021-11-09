@@ -82,6 +82,8 @@ void Server::handlePackage(ClientToServer::CSM csm)
 					temp.status = "In lobby";
 				else
 					temp.status = "In match";
+
+				vec.push_back(temp);
 			}
 
 			packet << vec;

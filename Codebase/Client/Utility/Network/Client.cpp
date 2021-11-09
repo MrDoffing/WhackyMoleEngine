@@ -74,6 +74,8 @@ void Client::handlePackages()
 		sf::Packet incomingPacket = m_receivedPackets.front();
 		m_receivedPacketsMutex.unlock();
 
+		int temp;
+
 		ServerToClient::packageType type;
 		while (incomingPacket >> type)
 		{
@@ -97,6 +99,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::Explosion)
 			{
 				std::vector<NetShared::Explosion> vec;
+				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -107,6 +110,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::Mineral)
 			{
 				std::vector<NetShared::MineralDamage> vec;
+				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -117,6 +121,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::Drop)
 			{
 				std::vector<NetShared::PlayerDrop> vec;
+				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -130,6 +135,7 @@ void Client::handlePackages()
 				bool allReady = true;
 
 				std::vector<ServerToClient::ReadySet> vec;
+				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (size_t i = 0; i < vec.size(); i++)
@@ -152,6 +158,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::PlayerData)
 			{
 				std::vector<PlayerData> vec;
+				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				if (!m_useUdp)
@@ -168,12 +175,15 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::LobbyList)
 			{
-				std::cout << "Recieving list!\n";
 				std::vector<ServerToClient::Lobby> vec;
+				incomingPacket >> temp;
 				incomingPacket >> vec;
+
+				std::cout << vec.size();
 
 				for (int i = 0; i < vec.size(); i++)
 				{
+					std::cout << "for-loop\n";
 					LobbyInfo newLobby;
 					newLobby.lobbyID = vec.at(i).id;
 					newLobby.nrOfPlayers = vec.at(i).nrPlayer;
@@ -235,6 +245,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::ScoreBoard)
 			{
 				std::vector<ServerToClient::ScoreBoardEntry> vec;
+				incomingPacket >> temp;
 				incomingPacket >> vec;
 				for (size_t i = 0; i < vec.size(); i++)
 				{
