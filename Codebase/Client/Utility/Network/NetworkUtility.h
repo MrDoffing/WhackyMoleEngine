@@ -115,7 +115,8 @@ struct ServerToClient
 		Drop,
 		Ping,
 		ReadyData,
-		PlayerData
+		PlayerData,
+		Dig
 	};
 
 	struct Header
@@ -194,7 +195,6 @@ public:
 	int scoreBank = 0;
 	double pingTime = 0.0;
 	float3 color;
-	bool dig = false;
 
 	GrappleData gd;
 	std::vector<NetShared::PlayerBomb> bd;

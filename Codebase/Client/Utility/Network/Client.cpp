@@ -245,6 +245,19 @@ void Client::handlePackages()
 			{
 				m_matchStarted = true;
 			}
+			else if (type == ServerToClient::packageType::Dig)
+			{
+				int id;
+				incomingPacket >> id;
+				if (id != m_clientId)
+				{
+					for (int i = 0; i < m_enemies.size(); i++)
+					{
+						if (m_enemies.at(i).id == id)
+							m_enemies.at(i).digging = true;
+					}
+				}
+			}
 		}
 
 		m_receivedPacketsMutex.lock();
@@ -408,7 +421,6 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 					m_enemies.at(j).dir = playerData.at(i).directions;
 					m_enemies.at(j).rot = playerData.at(i).rotation;
 					m_enemies.at(j).color = playerData.at(i).color;
-					m_enemies.at(j).digging = playerData.at(i).dig;
 					m_enemies.at(j).gd = playerData.at(i).gd;
 
 					break;
@@ -426,7 +438,6 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 				e.rot = playerData.at(i).rotation;
 				e.dir = playerData.at(i).directions;
 				e.color = playerData.at(i).color;
-				e.digging = playerData.at(i).dig;
 				e.gd = playerData.at(i).gd;
 				m_enemies.push_back(e);
 			}
@@ -1070,10 +1081,10 @@ bool Client::isUsingUDP()
 	return m_useUdp;
 }
 
-void Client::setDig(bool state)
+void Client::startDigAnimation()
 {
 	m_tcpPacket << ClientToServer::packageType::Dig;
-	m_tcpPacket << state;
+	m_tcpPacket << m_clientId;
 }
 
 void Client::startGrapple(bool state, float3 pos, float3 dir)

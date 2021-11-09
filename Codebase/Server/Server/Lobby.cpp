@@ -71,9 +71,9 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Dig)
 			{
-				bool dig;
-				csm.packet >> dig;
-				player->setDig(dig);
+				int id;
+				csm.packet >> id;
+				m_playerDigAnimations.push_back(id);
 			}
 			else if (type == ClientToServer::packageType::Drop)
 			{
@@ -250,18 +250,28 @@ void Lobby::sendSnapShot()
 		{
 			packet << ServerToClient::packageType::Explosion;
 			packet << m_explosionQueue;
+			m_explosionQueue.clear();
+		}
+
+		if (m_playerDigAnimations.size() > 0)
+		{
+			packet << ServerToClient::packageType::Dig;
+			packet << m_playerDigAnimations;
+			m_playerDigAnimations.clear();
 		}
 
 		if (m_mineralEventQueue.size() > 0)
 		{
 			packet << ServerToClient::packageType::Mineral;
 			packet << m_mineralEventQueue;
+			m_mineralEventQueue.clear();
 		}
 		
 		if (m_dropQueue.size() > 0)
 		{
 			packet << ServerToClient::packageType::Drop;
 			packet << m_dropQueue;
+			m_dropQueue.clear();
 		}
 
 		if(m_inGame)
@@ -338,7 +348,6 @@ void Lobby::sendSnapShot()
 			pd.playerName = m_lobbyPlayers->at(i)->getName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
-			pd.dig = m_lobbyPlayers->at(i)->getDig();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
 			std::vector<NetShared::PlayerBomb> bd = *m_lobbyPlayers->at(i)->getBombs();
 			pd.bd = bd;
@@ -362,7 +371,6 @@ void Lobby::sendSnapShot()
 			pd.playerName = m_lobbyPlayers->at(i)->getName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
-			pd.dig = m_lobbyPlayers->at(i)->getDig();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
 
 			std::vector<NetShared::PlayerBomb> bd = *m_lobbyPlayers->at(i)->getBombs();
@@ -404,9 +412,6 @@ void Lobby::sendSnapShot()
 				break;
 			}
 		}
-		m_explosionQueue.clear();
-		m_mineralEventQueue.clear();
-		m_dropQueue.clear();
 	}
 }
 
