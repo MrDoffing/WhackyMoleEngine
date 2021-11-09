@@ -53,10 +53,12 @@ void DepositStation::updateSpotlights(double dt)
 	}
 }
 
-void DepositStation::sendIneractUIEvent()
+void DepositStation::sendInteractUIEvent()
 {
 	PlayerNearDepositStationEvent event;
 	event.nearby = m_withinDistance;
+	event.depositing = m_depositing;
+	event.depositNumber = m_depositNumber;
 	event.dispatch();
 }
 
@@ -100,30 +102,62 @@ void DepositStation::update(double dt)
 
 	// Calculate distance from player to deposit
 	float depositDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), this->getPosition());
+	int mineralsInventory = Client::getInstance()->getMyScoreInventory();
+
 	if (depositDistance <= m_stationRadius)
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
 		{
 			m_withinDistance = true;
-			this->sendIneractUIEvent();
+			this->sendInteractUIEvent();
 		}
 
-		// If player presses interact and has minerals, store minerals
-		if (Controls::controlPressed(Controls::INTERACT))
+		if (Controls::controlDown(Controls::INTERACT))
 		{
-			if (Client::getInstance()->getMyScoreInventory() > 0)
+			if (!m_depositing && mineralsInventory > 0)
 			{
-				//this->storeMinerals(SceneItem::getScene()->m_player.getMinerals()); //Kan vara kul att ha kvar i framtiden
-				//SceneItem::getScene()->m_player.setMinerals(0);
-				Client::getInstance()->depositMinerals();
-				AudioController::getInstance()->play("deposit");
+				m_depositing = true;
+				this->sendInteractUIEvent();
 			}
-			else
+			else if (m_depositing && mineralsInventory <= 0)
 			{
-				// Player could not deposit
-				AudioController::getInstance()->play("deposit_denied");
+				m_depositing = false;
+				this->sendInteractUIEvent();
 			}
+
+			m_depositTimer += dt * m_depositRate;
+
+			if (m_depositTimer >= 1.0)
+			{
+				m_depositNumber++;
+				this->sendInteractUIEvent();
+			}
+
+			if (m_depositTimer >= mineralsInventory)
+			{
+				m_depositTimer = 0.0;
+
+				if (mineralsInventory > 0)
+				{
+					//this->storeMinerals(SceneItem::getScene()->m_player.getMinerals()); //Kan vara kul att ha kvar i framtiden
+					//SceneItem::getScene()->m_player.setMinerals(0);
+					Client::getInstance()->depositMinerals(1);
+					AudioController::getInstance()->play("deposit");
+				}
+			}
+		}
+
+		if (Controls::controlReleased(Controls::INTERACT))
+		{
+			m_depositing = false;
+			this->sendInteractUIEvent();
+		}
+
+		if (Controls::controlPressed(Controls::INTERACT) && mineralsInventory <= 0)
+		{
+			// Player could not deposit
+			AudioController::getInstance()->play("deposit_denied");
 		}
 	}
 	else
@@ -131,7 +165,8 @@ void DepositStation::update(double dt)
 		if (m_withinDistance)
 		{
 			m_withinDistance = false;
-			sendIneractUIEvent();
+			m_depositing = false;
+			sendInteractUIEvent();
 		}
 	}
 

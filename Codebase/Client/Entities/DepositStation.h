@@ -13,6 +13,11 @@ private:
 	int m_storedMinerals;
 	float m_stationRadius;
 
+	double m_depositTimer = 0.0;
+	const double m_depositRate = 2.0; //Number of minerals deposited per second
+	int m_depositNumber = 0;
+	bool m_depositing = false;
+
 	DrawableMesh m_spotLightMesh[2];
 	Spotlight m_spotLight[2]; 
 	float3 m_animationDirEnd[2];
@@ -22,7 +27,7 @@ private:
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
-	void sendIneractUIEvent();
+	void sendInteractUIEvent();
 	void _draw(const float4x4& matrix) override;
 public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f));

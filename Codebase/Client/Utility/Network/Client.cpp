@@ -1019,7 +1019,7 @@ void Client::addHealth(float health)
 	dealDamageToPlayer(m_clientId, -health);
 }
 
-void Client::depositMinerals()
+void Client::depositMinerals(int nrOfMinerals)
 {
 	m_depositToBank = true;
 }
