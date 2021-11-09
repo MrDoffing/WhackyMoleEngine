@@ -411,20 +411,6 @@ void SceneManager::update(double dt)
 
 	IO* io = IO::get();
 	Physics* physics = Physics::get();
-	Client* networkClient = Client::getInstance();
-
-	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
-	{
-		generateCave(8, networkClient->getSeed(), networkClient->getId());
-		m_syncedCaveCreated = true;
-		m_caveCreated = false;
-	}
-	else if (!networkClient->getNetworkActive() && !m_caveCreated)
-	{
-		generateCave(8, rand(), 0);
-		m_caveCreated = true;
-		m_syncedCaveCreated = false;
-	}
 
 	Profiler::start("GameMode");
 	gameModeUpdate(io, (float)dt);
@@ -468,10 +454,7 @@ void SceneManager::update(double dt)
 		m_frameCounter = 0;
 	}
 
-
-	//Don't run marching cubes while trying to connect to the server.
-	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
-		m_scene.m_mc.runQueuedMarchingCubes(*physics);
+	m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene
 	Profiler::start("GameObjects");
@@ -517,6 +500,24 @@ void SceneManager::drawUI()
 void SceneManager::load(std::string sceneName)
 {
 
+}
+
+void SceneManager::createCave()
+{
+	Client* networkClient = Client::getInstance();
+
+	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
+	{
+		generateCave(8, networkClient->getSeed(), networkClient->getId()); //TODO networkClient->m_placeInVector
+		m_syncedCaveCreated = true;
+		m_caveCreated = false;
+	}
+	else if (!networkClient->getNetworkActive() && !m_caveCreated)
+	{
+		generateCave(8, rand(), 0);
+		m_caveCreated = true;
+		m_syncedCaveCreated = false;
+	}
 }
 
 SceneManager::SceneManager()
