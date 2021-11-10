@@ -240,8 +240,6 @@ void SettingsUIState::draw()
 
 void SettingsUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-
 	m_background->render();
 
 	m_title->render();
@@ -258,8 +256,6 @@ void SettingsUIState::drawUI()
 		m_resolutionList->render();
 	m_screenModeList->render();
 	m_ssaoList->render();
-
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void SettingsUIState::play()

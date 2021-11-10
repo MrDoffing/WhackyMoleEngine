@@ -25,10 +25,10 @@ void MenuState::update(double dt)
 	{
 		StateItem::pop_one(false);
 	}
-	if (Client::getInstance()->getInMatch())
-	{
-		push<PlayState>(); //Network state? Maybe playstate in the future?
-	}
+	//if (Client::getInstance()->getInMatch())
+	//{
+	//	push<PlayState>(); //Network state? Maybe playstate in the future?
+	//}
 }
 
 void MenuState::draw()
@@ -38,7 +38,14 @@ void MenuState::draw()
 
 void MenuState::drawUI()
 {
+	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_UIstateStack.drawUI();
+
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
+	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void MenuState::play()

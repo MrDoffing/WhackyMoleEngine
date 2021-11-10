@@ -1,12 +1,13 @@
 #pragma once
 #include "StateItem.h"
 #include "StateStack.h"
+#include "_UIWidgets.h"
 
 class MenuState : public StateItem
 {
 private:
 	StateStack m_UIstateStack = StateStack("UI");
-
+	MouseIcon m_mouse;
 public:
 	MenuState();
 

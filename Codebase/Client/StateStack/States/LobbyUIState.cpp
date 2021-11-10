@@ -130,10 +130,9 @@ void LobbyUIState::draw()
 
 void LobbyUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-
 	if (Client::getInstance()->getCountDownStarted() && Client::getInstance()->getCountDownTimer() < 1.0 && !Client::getInstance()->getPostMatch())
 	{
+		IO::get()->setMouseModeRelative();
 		m_loadingImage->render();
 		m_loadingText->render();
 	}
@@ -160,8 +159,6 @@ void LobbyUIState::drawUI()
 		}
 
 	}
-
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void LobbyUIState::play()
