@@ -15,7 +15,7 @@ int playerScoreComparison(const void* A, const void* B)
 bool ScoreUIState::checkIfSorted(ServerToClient::ScoreBoardEntry* scoreBoard, int numberOfEntries)
 {
 	bool sorted = true;
-	for (size_t i = 0; i < numberOfEntries; i++)
+	for (int i = 0; i < numberOfEntries - 1; i++)
 	{
 		if (scoreBoard[i].bankedScore < scoreBoard[i + 1].bankedScore)
 		{
@@ -73,6 +73,7 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
+	IO::get()->setMouseModeAbsolute();
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();

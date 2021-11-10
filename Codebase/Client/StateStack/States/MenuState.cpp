@@ -17,8 +17,6 @@ void MenuState::init()
 
 void MenuState::update(double dt)
 {
-	IO::get()->setMouseModeAbsolute();
-
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 	// Update UI state stack

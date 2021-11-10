@@ -150,7 +150,6 @@ int D3DGame::run()
 			Profiler::start("Update imGui");
 			imgui_properties();
 			Graphics::getInstance()->imgui_properties_settings();
-			Graphics::getInstance()->imgui_properties_cameras();
 			Profiler::getInstance()->imgui_profile();
 			GPUProfiler::getInstance()->imgui_profile();
 			Profiler::stop();
