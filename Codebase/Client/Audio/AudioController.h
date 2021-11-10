@@ -15,12 +15,13 @@ private:
 	static AudioController m_this;
 	SoundID m_idBank = 0;
 
-	sf::InputSoundFile file;
-
 	const std::string m_pre_path = "Assets/Sounds/";
 	const std::string m_fileEnding = ".wav";
 
-	std::unique_ptr<DirectX::AudioEngine> m_audioEngine;
+	ALCdevice* m_audioDevice;
+	ALCcontext* m_audioContext;
+
+	//std::unique_ptr<DirectX::AudioEngine> m_audioEngine;
 
 	float m_masterVolume = 1.0f;
 	float m_musicVolume = 0.5f;
@@ -28,13 +29,15 @@ private:
 
 	struct SoundTemplate 
 	{
-		std::unique_ptr<DirectX::SoundEffect> effect;
+		//std::unique_ptr<DirectX::SoundEffect> effect;
+		ALuint buffer;
 		std::string name;
 	};
 	std::vector<SoundTemplate> m_library;
 	struct SoundInstance 
 	{
-		std::unique_ptr<DirectX::SoundEffectInstance> instance;
+		//std::unique_ptr<DirectX::SoundEffectInstance> instance;
+		ALuint source;
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
 		float volume = 1;
@@ -45,7 +48,7 @@ private:
 	{
 		SoundID id = 0;
 		bool update(double dt) 
-		{ 
+		{
 			AudioController* ac = AudioController::getInstance();
 			int index = ac->findID(id);
 			if (index != -1)
@@ -104,6 +107,7 @@ private:
 	int findID(SoundID id);
 	int findEffect(std::string sound);
 	bool load(std::string sound);
+	ALuint readFile(const std::string& path);
 
 	float getVolume(SoundType type) const;
 	void updatePlaylistVolumes();
@@ -114,6 +118,8 @@ private:
 	AudioController();
 
 public:
+	~AudioController();
+
 	static AudioController* getInstance();
 
 	void setMasterVolume(float value);
@@ -135,7 +141,7 @@ public:
 	void scaleVolumeByDistance(SoundID id, float distance, float min = 1, float max = 50);
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
-	void setPan(SoundID id, float value);
+	//void setPan(SoundID id, float value);
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
 	void stop(SoundID id);

@@ -26,24 +26,67 @@ int AudioController::findEffect(std::string sound)
 
 bool AudioController::load(std::string sound)
 {
-	if (m_audioEngine.get() != nullptr)
+	bool audioLoaded = false;
+
+	if (m_audioDevice != nullptr && alcGetCurrentContext() != nullptr)
 	{
-		m_library.resize(m_library.size() + 1);
 		std::string path = m_pre_path + sound + m_fileEnding;
-		std::wstring wstr = std::wstring(path.begin(), path.end());
-		m_library[m_library.size() - 1].effect =
-			std::make_unique<DirectX::SoundEffect>(m_audioEngine.get(), wstr.c_str());
-		m_library[m_library.size() - 1].name = sound;
-		if (m_library[m_library.size() - 1].effect.get() == nullptr)
+		ALuint buffer = readFile(path);
+
+		if (buffer == 0)
 		{
 			//failed loading
-			m_library.pop_back();
 			ErrorLogger::logError("(AudioController) failed loading sound: " + path);
-			return false;
 		}
-		return true;
+		else
+		{
+			m_library.resize(m_library.size() + 1);
+			m_library[m_library.size() - 1].buffer = buffer;
+			m_library[m_library.size() - 1].name = sound;
+			audioLoaded = true;
+		}
 	}
-	return false;
+	return audioLoaded;
+}
+
+ALuint AudioController::readFile(const std::string& path)
+{
+	
+	sf::InputSoundFile file;
+	if (!file.openFromFile(path))
+	{
+		ErrorLogger::logError("Unable to load file: " + path);
+		return 0;
+	}
+
+	std::vector<sf::Int16> soundData;
+	sf::Int16 samples[1024];
+	sf::Uint16 count = 0;
+	do
+	{
+		count = file.read(samples, 1024);
+
+		for (unsigned int i = 0; i < count; i++)
+			soundData.push_back(samples[i]);
+
+	} while (count > 0);
+
+	ALenum format;
+	if (file.getChannelCount() == 1)
+		format = AL_FORMAT_MONO16;
+	else if (file.getChannelCount() == 2)
+		format = AL_FORMAT_STEREO16;
+	else
+	{
+		ErrorLogger::logError("Unsuported sound format for file: " + path);
+		return 0;
+	}
+
+	ALuint buffer = 0;
+	alGenBuffers(1, &buffer);
+	alBufferData(buffer, format, soundData.data(), soundData.size()*sizeof(sf::Int16), file.getSampleRate());
+
+	return buffer;
 }
 
 float AudioController::getVolume(SoundType type) const
@@ -60,7 +103,8 @@ void AudioController::updatePlaylistVolumes()
 {
 	for (size_t i = 0; i < m_playlist.size(); i++)
 	{
-		m_playlist[i].instance->SetVolume(getVolume(m_playlist[i].type));
+		//m_playlist[i].instance->SetVolume(getVolume(m_playlist[i].type));
+		alSourcef(m_playlist[i].source, AL_GAIN, getVolume(m_playlist[i].type));
 	}
 }
 
@@ -68,7 +112,8 @@ void AudioController::updateInstanceVolume(SoundInstance* instance)
 {
 	if (instance)
 	{
-		instance->instance->SetVolume(getVolume(instance->type) * instance->volume);
+		//instance->instance->SetVolume(getVolume(instance->type) * instance->volume);
+		alSourcef(instance->source, AL_GAIN, getVolume(instance->type) * instance->volume);
 	}
 }
 
@@ -80,21 +125,49 @@ SoundID AudioController::genID()
 AudioController::AudioController()
 {
 
-	// Needed to be able to load textures and possibly other things.
-	HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-	if (FAILED(hr))
+	//// Needed to be able to load textures and possibly other things.
+	//HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+	//if (FAILED(hr))
+	//{
+	//	//ErrorLogger::messageBox(hr, "Failed to run CoInitalize(NULL) in AudioHandler");
+	//	ErrorLogger::logError("Failed to run CoInitalize(NULL) in AudioHandler", hr);
+	//	return;
+	//}
+
+	///*AUDIO_ENGINE_FLAGS eflags = AudioEngine_EnvironmentalReverb | AudioEngine_ReverbUseFilters;
+	//m_audioEngine = std::make_unique<AudioEngine>(eflags);
+	//m_audioEngine->SetReverb(Reverb_ConcertHall);*/
+
+	//DirectX::AUDIO_ENGINE_FLAGS eflags = DirectX::AudioEngine_Default;
+	//m_audioEngine = std::make_unique<DirectX::AudioEngine>(eflags);
+
+	m_audioDevice = alcOpenDevice(nullptr);
+	if (!m_audioContext)
 	{
-		//ErrorLogger::messageBox(hr, "Failed to run CoInitalize(NULL) in AudioHandler");
-		ErrorLogger::logError("Failed to run CoInitalize(NULL) in AudioHandler", hr);
-		return;
+		// Handle error
+		//ErrorLogger::logError("Failed to open sound device");
 	}
 
-	/*AUDIO_ENGINE_FLAGS eflags = AudioEngine_EnvironmentalReverb | AudioEngine_ReverbUseFilters;
-	m_audioEngine = std::make_unique<AudioEngine>(eflags);
-	m_audioEngine->SetReverb(Reverb_ConcertHall);*/
+	m_audioContext = alcCreateContext(m_audioDevice, nullptr);
+	if (!m_audioContext)
+	{
+		// Handle error
+		//ErrorLogger::logError("Failed to create sound context");
+	}
 
-	DirectX::AUDIO_ENGINE_FLAGS eflags = DirectX::AudioEngine_Default;
-	m_audioEngine = std::make_unique<DirectX::AudioEngine>(eflags);
+	if (!alcMakeContextCurrent(m_audioContext))
+	{
+		// Handle error
+		//ErrorLogger::logError("Failed to set sound context as current");
+	}
+
+}
+
+AudioController::~AudioController()
+{
+	alcMakeContextCurrent(nullptr);
+	alcDestroyContext(m_audioContext);
+	alcCloseDevice(m_audioDevice);
 }
 
 AudioController* AudioController::getInstance()
@@ -137,18 +210,33 @@ float AudioController::getEffectsVolume() const
 
 void AudioController::update(double dt)
 {
-	m_audioEngine->Update();
-
-	// Remove paused and stopped instances
-	for (size_t i = 0; i < m_playlist.size(); i++)
+	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		if (m_playlist[i].instance->GetState() == DirectX::SoundState::PAUSED ||
-			m_playlist[i].instance->GetState() == DirectX::SoundState::STOPPED)
+		ALfloat pitch = 0.0f;
+		alGetSourcef(m_playlist[i].source, AL_PITCH, &pitch);
+		std::cout << "Pitch out: " << pitch << std::endl;
+
+		ALenum state;
+		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
+		if (state != AL_PLAYING)
 		{
+			alDeleteSources(1, &m_playlist[i].source);
 			m_playlist.erase(m_playlist.begin() + i);
-			i--;
 		}
 	}
+
+	//m_audioEngine->Update();
+
+	//// Remove paused and stopped instances
+	//for (size_t i = 0; i < m_playlist.size(); i++)
+	//{
+	//	if (m_playlist[i].instance->GetState() == DirectX::SoundState::PAUSED ||
+	//		m_playlist[i].instance->GetState() == DirectX::SoundState::STOPPED)
+	//	{
+	//		m_playlist.erase(m_playlist.begin() + i);
+	//		i--;
+	//	}
+	//}
 
 	// Handle events
 	for (size_t i = 0; i < m_events.size(); i++)
@@ -164,7 +252,7 @@ void AudioController::update(double dt)
 void AudioController::flush()
 {
 	m_playlist.clear();
-	m_audioEngine->Reset();
+	//m_audioEngine->Reset();
 }
 
 SoundID AudioController::play(std::string sound, AudioController::SoundType type, bool repeat)
@@ -180,13 +268,22 @@ SoundID AudioController::play(std::string sound, AudioController::SoundType type
 	}
 	// create instance
 	m_playlist.push_back(SoundInstance());
-	m_playlist.back().instance = m_library[effectIndex].effect->CreateInstance();
+
+	//m_playlist.back().instance = m_library[effectIndex].effect->CreateInstance();
+	alGenSources(1, &m_playlist.back().source);
+	alSourcei(m_playlist.back().source, AL_BUFFER, m_library[effectIndex].buffer);
+
 	SoundID id = genID();
 	m_playlist.back().id = id;
 	m_playlist.back().type = type;
 	//start instance
-	m_playlist.back().instance->SetVolume(getVolume(type));
-	m_playlist.back().instance->Play(repeat);
+
+	//m_playlist.back().instance->SetVolume(getVolume(type));
+	//m_playlist.back().instance->Play(repeat);
+	alSourcef(m_playlist.back().source, AL_GAIN, getVolume(type));
+	alSourcei(m_playlist.back().source, AL_LOOPING, repeat);
+
+	alSourcePlay(m_playlist.back().source);
 
 	return id;
 }
@@ -225,8 +322,9 @@ void AudioController::scaleVolumeByDistance(SoundID id, float distance, float mi
 	{
 		float scale = 1 - Clamp<float>((distance - min) / (max - min), 0, 1);
 		m_playlist[index].volume = powf(scale, 2);
-		m_playlist[index].instance->SetVolume(
-			getVolume(m_playlist[index].type) * m_playlist[index].volume);
+		//m_playlist[index].instance->SetVolume(getVolume(m_playlist[index].type) * m_playlist[index].volume);
+
+		alSourcef(m_playlist[index].source, AL_GAIN, getVolume(m_playlist[index].type) * m_playlist[index].volume);
 	}
 }
 
@@ -236,23 +334,28 @@ void AudioController::setVolume(SoundID id, float value)
 	if (index != -1)
 	{
 		m_playlist[index].volume = value;
-		m_playlist[index].instance->SetVolume(value);
+		//m_playlist[index].instance->SetVolume(value);
+		alSourcef(m_playlist[index].source, AL_GAIN, value);
 	}
 }
 
 void AudioController::setPitch(SoundID id, float value)
 {
+	float newPitch = (1 + value);
+	std::cout << "Pitch in : " << newPitch << std::endl;
+
 	int index = findID(id);
 	if (index != -1)
-		m_playlist[index].instance->SetPitch(Clamp<float>(value, -1, 1));
+		alSourcef(m_playlist[index].source, AL_PITCH, Clamp<float>(value, 0, 2));
+		//m_playlist[index].instance->SetPitch(Clamp<float>(value, -1, 1));
 }
 
-void AudioController::setPan(SoundID id, float value)
-{
-	int index = findID(id);
-	if (index != -1)
-		m_playlist[index].instance->SetPan(value);
-}
+//void AudioController::setPan(SoundID id, float value)
+//{
+//	int index = findID(id);
+//	if (index != -1)
+//		m_playlist[index].instance->SetPan(value);
+//}
 
 void AudioController::fadeOut(SoundID id, double time)
 {
@@ -269,7 +372,8 @@ void AudioController::stop(SoundID id)
 	int index = findID(id);
 	if (index != -1)
 	{
-		m_playlist[index].instance->Stop();
+		//m_playlist[index].instance->Stop();
+		alDeleteSources(1, &m_playlist[index].source);
 		m_playlist.erase(m_playlist.begin() + index);
 	}
 }
