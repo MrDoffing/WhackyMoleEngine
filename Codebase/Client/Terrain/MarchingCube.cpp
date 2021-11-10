@@ -157,15 +157,11 @@ void MarchingCube::_draw(const float4x4& matrix)
 	DrawableObject::updateMatrixBuffer(matrix);
 	if (m_vertexBuffer.getBufferElementCapacity() > 0) {
 		// terrain
-		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance_terrain);
+		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_terrain, RenderingSection::OpaqueRendering);
 		// Scanner
 		if (m_drawScanner)
-			Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipelineInstance_scanning);
+			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_scanning, RenderingSection::PostDeferredRendering);
 	}
-}
-
-void MarchingCube::_drawShadow(const float4x4& matrix)
-{
 }
 
 MarchingCube::MarchingCube()

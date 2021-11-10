@@ -33,9 +33,8 @@ public:
 
 enum RenderingSection
 {
-	ShadowRendering,
 	OpaqueRendering,
-	AlphaRendering,
+	ViewspaceRendering,
 	PostDeferredRendering,	// deferred rendering isnt applied here
 	LateRendering,
 	NrOfRenderingSections
@@ -71,6 +70,7 @@ enum PipelineStateIdentifier
 	State_SSAO,
 	State_CopyDepth,
 	State_Particles,
+	State_ModelInViewspace,
 	NrOfStates
 };
 
