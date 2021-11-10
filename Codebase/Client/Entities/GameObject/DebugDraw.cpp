@@ -72,7 +72,7 @@ void DebugDrawModelBatch::draw()
 	m_pipeInstance_instancing->m_instanceCount = (UINT)drawCalls;
 	m_pipeInstance_instancing->m_startInstanceLocation = 0;
 	// Push draw instance
-	Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipeInstance_instancing);
+	Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_instancing, RenderingSection::OpaqueRendering);
 	// reset calls
 	drawCalls = 0;
 }
@@ -116,7 +116,7 @@ void DebugDrawLineBatch::draw()
 	m_pipeInstance->setVertexBuffer(0, m_vbuffer_lines);
 	m_pipeInstance->setVertexDrawCall((UINT)m_lineCount * 2, 0);
 	// Push draw instance
-	Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipeInstance);
+	Graphics::getInstance()->pushPipelineInstance(m_pipeInstance, RenderingSection::PostDeferredRendering);
 
 	// Reset
 	m_lineCount = 0;
@@ -176,7 +176,7 @@ void DebugDrawSRVs::draw()
 
 	// push instances
 	for (size_t i = 0; i < m_calls; i++)
-		Graphics::getInstance()->pushPipelineInstance_LateRendering(m_instances[i].m_pipeInstance);
+		Graphics::getInstance()->pushPipelineInstance(m_instances[i].m_pipeInstance, RenderingSection::LateRendering);
 
 	// Reset
 	m_calls = 0;

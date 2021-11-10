@@ -2,6 +2,7 @@
 #include "GrapplingRope.h"
 #include "SceneItem.h"
 #include "AudioController.h"
+#include "DrawableViewspaceMesh.h"
 
 class GrapplingHook : public DrawableObject, public SceneItem
 {
@@ -15,6 +16,7 @@ public:
 private:
 	GrapplingRope m_rope;
 	DrawableMesh m_hook;
+	DrawableViewspaceMesh m_viewHook;
 
 	// Grappling Hook Settings
 	float3 m_hookLocalBasePosition = float3(-0.2f, -0.2f, 0.2f);
