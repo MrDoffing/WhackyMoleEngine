@@ -53,8 +53,8 @@ private:
 	float3 m_startDir = float3(0.0f);
 
 	//Sound
-	SoundID m_hookHitSoundID;
-	SoundID m_reelInSoundID;
+	SoundID m_hookHitSoundID = -1;
+	SoundID m_reelInSoundID = -1;
 
 private:
 	void _draw(const float4x4& matrix);
