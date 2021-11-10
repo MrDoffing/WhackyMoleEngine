@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "DrawableViewspaceMesh.h"
 
 struct meleeWeaponSettings
 {
@@ -26,6 +27,7 @@ struct Animation
 class Pickaxe : public DrawableObject, public SceneItem
 {
 private:
+	DrawableViewspaceMesh m_mesh;
 	meleeWeaponSettings m_pickaxeSettings;
 	Animation m_swingAnimation;
 	AnimationNode m_currentNode, m_nextNode;

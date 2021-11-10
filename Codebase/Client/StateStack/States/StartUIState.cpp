@@ -119,8 +119,6 @@ void StartUIState::draw()
 
 void StartUIState::drawUI()
 {
-	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_background->render();
 
 	m_title->render();
@@ -137,11 +135,10 @@ void StartUIState::drawUI()
 	
 	if (m_loadSandbox)
 	{
+		IO::get()->setMouseModeRelative();
 		m_loadingImage->render();
 		m_loadingText->render();
 	}
-
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void StartUIState::play()

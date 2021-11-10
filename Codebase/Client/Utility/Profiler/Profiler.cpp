@@ -81,31 +81,6 @@ Profiler::Profiler()
 	}
 }
 
-void Profiler::imgui_profile()
-{
-	//One window for timings
-	if (ImGui::Begin("Profiler timings"))
-	{
-		std::string fps = "FPS: " + std::to_string(m_fpsSlow);
-		ImGui::BulletText(fps.c_str());
-		m_collection.imgui_profile();
-	}
-
-	ImGui::End();
-
-	//Another window for graphs
-	if (ImGui::Begin("Profiler graphs"))
-	{
-		static float shownTime = 10.0f;
-		ImGui::SliderFloat("Shown Time", &shownTime, 1, 30, "%.1f s");
-
-		plotFps(shownTime);
-		plotCpuAndGpu(shownTime);
-		plotMemory(shownTime);
-	}
-	ImGui::End();
-}
-
 void Profiler::plotMemory(float timeShown)
 {
 	//Figure out plot limits
@@ -267,6 +242,23 @@ void Profiler::update(double dt)
 	//Press R to save benchmark run to a csv file
 	if (IO::get()->keyPressed(DirectX::Keyboard::R))
 		saveBenchmark();
+}
+
+void Profiler::imgui_timings()
+{
+	std::string fps = "FPS: " + std::to_string(m_fpsSlow);
+	ImGui::BulletText(fps.c_str());
+	m_collection.imgui_profile();
+}
+
+void Profiler::imgui_graphs()
+{
+	static float shownTime = 10.0f;
+	ImGui::SliderFloat("Shown Time", &shownTime, 1, 30, "%.1f s");
+
+	plotFps(shownTime);
+	plotCpuAndGpu(shownTime);
+	plotMemory(shownTime);
 }
 
 void Profiler::updateRamUsage()

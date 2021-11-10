@@ -64,13 +64,10 @@ void ConnectingUIState::draw()
 
 void ConnectingUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_background->render();
 
 	m_cancelButton->render();
 	m_connectingText->render();
-
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ConnectingUIState::play()

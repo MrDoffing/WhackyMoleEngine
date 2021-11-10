@@ -242,8 +242,8 @@ void NetworkState::updateBombs(double dt)
 				m_mc.damageSphere(explosion.position, 1.0f, 180);
 
 				//Send the explosion to the server
-				ExplosionData exp;
-				exp.pos = explosion.position;
+				NetShared::Explosion exp;
+				exp.position = explosion.position;
 				exp.radius = 1.0f;
 				Client::getInstance()->addExplosion(exp);
 			}
@@ -278,14 +278,14 @@ void NetworkState::updateBombs(double dt)
 
 void NetworkState::updateMC()
 {
-	std::vector<ExplosionData>* explosion = Client::getInstance()->getExplosionPositions();
+	std::vector<NetShared::Explosion>* explosion = Client::getInstance()->getExplosionPositions();
 
 	//bool updated = false;
 	int k = 0;
 	while (explosion->size() > 0)
 	{
 		m_mcUpdated = true;
-		m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
+		m_mc.destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 		explosion->pop_back();
 
 		k++;

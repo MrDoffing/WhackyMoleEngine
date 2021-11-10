@@ -240,5 +240,6 @@ public:
 	static LONGLONG stop();
 
 	void update(double dt);
-	void imgui_profile();
+	void imgui_timings();
+	void imgui_graphs();
 };

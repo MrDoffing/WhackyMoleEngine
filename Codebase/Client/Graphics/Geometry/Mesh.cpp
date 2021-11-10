@@ -144,6 +144,9 @@ void Mesh::fillPipelineInstance(PipelineInstancingInstance& instance)
 
 bool Mesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+		return false;
+
 	std::vector<Triangle*> triangles;
 	m_collisionMesh.cullElements(rayPosition, rayDirection, distance, triangles);
 	float tmin = -1;

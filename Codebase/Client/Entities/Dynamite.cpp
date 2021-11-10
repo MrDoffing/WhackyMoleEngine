@@ -109,8 +109,8 @@ void Dynamite::explode()
 		scene->m_mc.destroySphere(explosionPosition, m_blastRadius);
 
 		//Send the explosion to the server
-		ExplosionData exp;
-		exp.pos = explosionPosition;
+		NetShared::Explosion exp;
+		exp.position = explosionPosition;
 		exp.radius = m_blastRadius;
 		Client::getInstance()->addExplosion(exp);
 	}

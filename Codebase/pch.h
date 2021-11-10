@@ -35,6 +35,7 @@
 #include <queue>
 #include <sstream>
 #include <string>
+#include <SFML/Audio/InputSoundFile.hpp>
 #include <SFML/Network.hpp>
 #include <thread>
 #include <time.h>

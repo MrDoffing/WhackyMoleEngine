@@ -40,69 +40,61 @@ Server::~Server()
 	m_udpSocket->unbind();
 }
 
-void Server::handlePackage(ClientToServerMessage csm)
+void Server::handlePackage(ClientToServer::CSM csm)
 {
-	std::string tempStr;
-	tempStr = csm.chatMessage.stringMsg;
+	ClientToServer::packageType type;
 
-	size_t location = 0;
-	size_t prevLoc = 0;
-	size_t msgSize = tempStr.size();
-
-	location = tempStr.find("\n", location + 1);
-	if (location > tempStr.size())
+	if (csm.packet >> type)
 	{
-		location = tempStr.size();
-	}
-	while (location <= msgSize)
-	{
-		//Get the string
-		tempStr = csm.chatMessage.stringMsg.substr(prevLoc, location);
-		prevLoc = location;
-
-		//"Parse" the string
-		if (tempStr.substr(0, 5) == "/join" && tempStr.size() > 5)
+		if (type == ClientToServer::packageType::JoinLobby)
 		{
-			std::cout << "Request from client: " << csm.clientId << " to join lobby " << tempStr.substr(6, tempStr.size() - 6) << std::endl;
-			std::string lobbyNrStr = tempStr.substr(6, tempStr.size() - 6);
-			int iLobby = std::stoi(lobbyNrStr);
+			int id;
+			csm.packet >> id;
 
-			std::cout << "Sending client " << csm.clientId << " to lobby " << iLobby << std::endl;
-
-			std::shared_ptr<Client> clientPtr = getClient(csm.clientId);
+			std::cout << "Request from client: " << csm.header.clientId << " to join lobby " << id << std::endl;
+			std::shared_ptr<Client> clientPtr = getClient(csm.header.clientId);
 
 			if (clientPtr != nullptr)
 			{
-				joinLobby(clientPtr, iLobby);
+				std::cout << "Sending client " << csm.header.clientId << " to lobby " << id << std::endl;
+				joinLobby(clientPtr, id);
 			}
 			else
 			{
 				std::cout << "Error finding client in handlePackage" << std::endl;
 			}
 		}
-		else if (tempStr.substr(0, 13) == "/getLobbyList")
+		else if (type == ClientToServer::packageType::GetLobbyList)
 		{
-			std::string clientInfo = "Client ID: ";
-			clientInfo.append(std::to_string(csm.clientId) + '\n');
-			clientInfo.append(getLobbyInfoString());
-
 			sf::Packet packet;
+			packet << ServerToClient::packageType::LobbyList;
 
-			SnapShot ss;
-			ss.chatMessage = clientInfo;
-			packet << ss;
+			std::vector<ServerToClient::Lobby> vec;
 
-			std::shared_ptr<Client> client = getClient(csm.clientId);
+			for (int i = 0; i < m_lobbys.size(); i++)
+			{
+				ServerToClient::Lobby temp;
+				temp.id = m_lobbys.at(i)->getID();
+				temp.name = "Lobby";
+				temp.nrPlayer = (int)m_lobbys.at(i)->getNrOfPlayers();
+				temp.nrMaxPlayer = 8;
+				temp.inLobby = m_lobbys.at(i)->inLobby();
+
+				vec.push_back(temp);
+			}
+
+			packet << vec;
+
+			std::shared_ptr<Client> client = getClient(csm.header.clientId);
 			if (client != nullptr)
 			{
 				client->cSocket->send(packet);
 			}
 		}
-		else if (tempStr != "")
+		else
 		{
-			std::cout << "Unhandled package with string: " << tempStr << std::endl;
+			std::cout << "Unhandled package!\n";
 		}
-		location = tempStr.find("\n", location + 1);
 	}
 }
 
@@ -191,10 +183,15 @@ void Server::joinLobby(std::shared_ptr<Client> client, int lobbyId)
 				//Output info
 				std::cout << client->cName << " (" << client->clientId << ") " << "has been transfered to lobby " << lobbyId << std::endl;
 
-				//Inform client of the transfer
-				std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
+				sf::Packet packet;
+				packet << ServerToClient::packageType::LobbyId;
+				packet << lobbyId;
+				getClient(client->clientId)->cSocket->send(packet);
 
-				sendString(iLobbyStr, getClient(client->clientId)->cSocket);
+				//Inform client of the transfer
+				//std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
+
+				//sendString(iLobbyStr, getClient(client->clientId)->cSocket);
 				break;
 			}
 		}
@@ -286,7 +283,7 @@ std::string Server::getLobbyInfoString()
 
 void Server::run()
 {
-	
+
 	//Accept an incoming client if any
 	Profiler::start("acceptClient");
 	acceptClient();
@@ -341,7 +338,7 @@ void Server::imguiProperties()
 				lobbyInfo.append(" - In Game");
 			else
 				lobbyInfo.append(" - In Lobby");
-			
+
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
 			if (ImGui::Button("Kill"))
@@ -367,9 +364,9 @@ void Server::acceptClient()
 			bool succeeded = false;
 			std::shared_ptr<Client> client = std::make_shared<Client>();
 
-			std::string clientInfo = "Client ID: ";
+			//std::string clientInfo = "Client ID: ";
 
-			SnapShot ss;
+			//SnapShot ss;
 			sf::Packet packet;
 			switch (acceptingStatus)
 			{
@@ -378,19 +375,20 @@ void Server::acceptClient()
 
 				//client.cSocket->setBlocking(false); //UGLY FIX
 
-				client->clientId = nextClientId++;
+				client->clientId = createNewClientID();
 				client->cConnected = true;
 
 				//Add the client to our list of clients
 				m_clients.push_back(client);
 				//m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
 
-
 				//Send the client Id to the client, is there a better way to know who is sending it?
-				clientInfo.append(std::to_string(client->clientId) + '\n');
-				clientInfo.append(getLobbyInfoString());
-				ss.chatMessage = clientInfo;
-				packet << ss;
+				//clientInfo.append(std::to_string(client->clientId) + '\n');
+				//clientInfo.append(getLobbyInfoString());
+				//ss.chatMessage = clientInfo;
+				//packet << ss;
+				packet << ServerToClient::packageType::ClientId;
+				packet << client->clientId;
 				client->cSocket->send(packet);
 
 				//Output
@@ -426,7 +424,8 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 		//Receive the packet
 		sf::Packet incomingPacket;
 
-		ClientToServerMessage csm;
+		//ClientToServerMessage csm;
+		ClientToServer::CSM csm;
 
 		if (client->m_selector.wait(sf::seconds(0.1f)))
 		{
@@ -435,11 +434,10 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 			switch (status)
 			{
 			case sf::Socket::Done:
-				//std::cout << "Received packet!" << std::endl;
-				//Peek and push to correct lobby
-				incomingPacket >> csm;
+				incomingPacket >> csm.header;
+				csm.packet = incomingPacket;
 
-				if (csm.iLobby == UINT8_MAX)
+				if (csm.header.lobbyId == UINT8_MAX)
 				{
 					m_receiveMutex.lock();
 					m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
@@ -449,7 +447,7 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 				{
 					for (size_t i = 0; i < m_lobbys.size(); i++)
 					{
-						if (m_lobbys.at(i)->getID() == csm.iLobby)
+						if (m_lobbys.at(i)->getID() == csm.header.lobbyId)
 						{
 							m_lobbys.at(i)->pushBackPacket(csm);
 							break;
@@ -458,24 +456,45 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 				}
 				break;
 			case sf::Socket::NotReady:
-				std::cout << "Error receiving packet from " << csm.clientId << "not ready" << std::endl;
+				std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;
 				break;
 			case sf::Socket::Partial:
-				std::cout << "Error receiving packet from " << csm.clientId << "Partial" << std::endl;
+				std::cout << "Error receiving packet from " << client->clientId << "Partial" << std::endl;
 				break;
 			case sf::Socket::Disconnected:
 				std::cout << "Client " << client->clientId << " disconnected" << std::endl;
 				client->cConnected = false;
 				break;
 			case sf::Socket::Error:
-				std::cout << "Error receiving packet from " << csm.clientId << "Error" << std::endl;
+				std::cout << "Error receiving packet from " << client->clientId << "Error" << std::endl;
 				break;
 			default:
-				std::cout << "Error receiving packet from " << csm.clientId << "Unhandled" << std::endl;
+				std::cout << "Error receiving packet from " << client->clientId << "Unhandled" << std::endl;
 				break;
 			}
 		}
 	}
+}
+
+int Server::createNewClientID()
+{
+	int clientID = 0;
+	bool found = true;
+	while (found)
+	{
+		found = false;
+		clientID++;
+		for (size_t i = 0; i < m_clients.size(); i++)
+		{
+			if (m_clients.at(i)->clientId == clientID)
+			{
+				found = true;
+				break;
+			}
+			
+		}
+	}
+	return clientID;
 }
 
 void Server::receiveUdpMessage()
@@ -509,6 +528,10 @@ void Server::receiveUdpMessage()
 							player->setPos(clientInfo.position);
 							player->setRot(clientInfo.rotation);
 							player->setIpAndPort(sender, port);
+
+							player->startGrapple(clientInfo.gd.startGrapple, clientInfo.gd.grapplePos, clientInfo.gd.grappleDir);
+							player->stopGrapple(clientInfo.gd.stopGrapple);
+
 							break;
 						}
 					}

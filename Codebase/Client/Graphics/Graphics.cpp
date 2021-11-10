@@ -709,6 +709,7 @@ void Graphics::updateResources(double dt)
 	m_shader_deferredCookieSpotlight.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
 	m_shader_pasteColor.updateResources(dt);
+	m_shader_FXAA.updateResources(dt);
 
 	// update active camera
 	m_cameras[m_activeCamera].update(dt);
@@ -782,7 +783,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
-			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -859,7 +860,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
-			DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -1067,96 +1068,97 @@ bool Graphics::IsImGuiInitilized()
 
 void Graphics::imgui_properties_settings()
 {
-	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	if (ImGui::BeginTabBar("##rendering"))
 	{
-		ImGui::Checkbox("VSync", &m_vsync);
-		ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
-		ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
-		ImGui::Separator();
-		size_t modelSum = 0;
-		for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
-			modelSum += m_debugDrawModelBatches[i]->getCapacity();
-		if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum))
+		if (ImGui::BeginTabItem("Rendering Info"))
 		{
+			size_t modelSum = 0;
 			for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
-				ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
-			ImGui::TreePop();
-		}
-		ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
-		ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
-		if (ImGui::TreeNode(("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str())) {
-			ImGui::Text(("Point Lights: " + std::to_string(m_pointLights.size())).c_str());
-			ImGui::Text(("Directional Lights: " + std::to_string(m_spotlights.size())).c_str());
-			ImGui::TreePop();
-		}
-		for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
-		{
-			std::string instStr = "";
-			instStr += "Instances(" + RenderingSectionToString((RenderingSection)i) + "): ";
-			instStr += std::to_string(m_pipelineInstances[i].size());
-			ImGui::Text(instStr.c_str());
-		}
-		std::string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
-		ImGui::SetNextItemWidth(120);
-		if (ImGui::BeginCombo("Deferred View", preview.c_str()))
-		{
-			for (size_t i = 0; i < DeferredResource::NrOfDeferredViews + 1; i++)
+				modelSum += m_debugDrawModelBatches[i]->getCapacity();
+			if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum))
 			{
-				std::string title = (i == DeferredResource::NrOfDeferredViews ? "Deferred" : toString((DeferredResource)i));
-				bool selected = (i == DeferredResource::NrOfDeferredViews ? m_renderingOverview == -1 : m_renderingOverview == i);
-				if (ImGui::MenuItem(title.c_str(), NULL, &selected, true))
-				{
-					m_renderingOverview = (i == DeferredResource::NrOfDeferredViews ? (DeferredResource)-1 : (DeferredResource)i);
-				}
-			}
-			ImGui::EndCombo();
-		}
-		float4 ambient = m_cbuffer_ambient;
-		if (ImGui::InputFloat4("Ambient (Color, Weight)", (float*)&ambient))
-		{
-			m_cbuffer_ambient.set(ambient);
-			m_cbuffer_ambient.updateBuffer();
-		}
-
-	}
-	ImGui::End();
-	if (ImGui::Begin("Bloom Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
-	{
-		ImGui::Checkbox("Bloom", &m_bloomEnabled);
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
-
-		ImGui::SetNextItemWidth(150);
-		ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
-
-	}
-	ImGui::End();
-}
-
-void Graphics::imgui_properties_cameras()
-{
-	if (ImGui::Begin("Cameras", NULL, ImGuiWindowFlags_AlwaysAutoResize))
-	{
-		for (size_t i = 0; i < CAMERA_COUNT; i++)
-		{
-			std::string id = "Camera " + std::to_string(i);
-			if (m_activeCamera == i)
-				id += " [Active]";
-			if (ImGui::TreeNode(id.c_str()))
-			{
-				m_cameras[i].imgui_properties();
+				for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
+					ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
 				ImGui::TreePop();
 			}
+			ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
+			ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
+			if (ImGui::TreeNode("##lights", ("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str()))
+			{
+				ImGui::Text(("Point Lights: " + std::to_string(m_pointLights.size())).c_str());
+				ImGui::Text(("Directional Lights: " + std::to_string(m_spotlights.size())).c_str());
+				ImGui::TreePop();
+			}
+			for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
+			{
+				std::string instStr = "";
+				instStr += "Instances(" + RenderingSectionToString((RenderingSection)i) + "): ";
+				instStr += std::to_string(m_pipelineInstances[i].size());
+				ImGui::Text(instStr.c_str());
+			}
+			std::string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
+			ImGui::SetNextItemWidth(120);
+			if (ImGui::BeginCombo("Deferred View", preview.c_str()))
+			{
+				for (size_t i = 0; i < DeferredResource::NrOfDeferredViews + 1; i++)
+				{
+					std::string title = (i == DeferredResource::NrOfDeferredViews ? "Deferred" : toString((DeferredResource)i));
+					bool selected = (i == DeferredResource::NrOfDeferredViews ? m_renderingOverview == -1 : m_renderingOverview == i);
+					if (ImGui::MenuItem(title.c_str(), NULL, &selected, true))
+					{
+						m_renderingOverview = (i == DeferredResource::NrOfDeferredViews ? (DeferredResource)-1 : (DeferredResource)i);
+					}
+				}
+				ImGui::EndCombo();
+			}
+			float4 ambient = m_cbuffer_ambient;
+			if (ImGui::InputFloat4("Ambient (Color, Weight)", (float*)&ambient))
+			{
+				m_cbuffer_ambient.set(ambient);
+				m_cbuffer_ambient.updateBuffer();
+			}
+			ImGui::EndTabItem();
 		}
+
+		if (ImGui::BeginTabItem("Post Processing"))
+		{
+			ImGui::Checkbox("VSync", &m_vsync);
+			ImGui::Checkbox("FXAA", &m_enableFXAA);
+			ImGui::Checkbox("Bloom", &m_bloomEnabled);
+			ImGui::SameLine();
+			if (ImGui::TreeNode("##bloom")) {
+				ImGui::PushItemWidth(150);
+				ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
+				ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
+				ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
+				ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
+				ImGui::PopItemWidth();
+				ImGui::TreePop();
+			}
+			m_ssao.imgui_properties();
+			ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
+			ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Cameras"))
+		{
+			for (size_t i = 0; i < CAMERA_COUNT; i++)
+			{
+				std::string id = "Camera " + std::to_string(i);
+				if (m_activeCamera == i)
+					id += " [Active]";
+				if (ImGui::TreeNode(id.c_str()))
+				{
+					m_cameras[i].imgui_properties();
+					ImGui::TreePop();
+				}
+			}
+			ImGui::EndTabItem();
+		}
+
+		ImGui::EndTabBar();
 	}
-	ImGui::End();
 }
 
 void Graphics::resize(UINT width, UINT height)
@@ -1583,6 +1585,10 @@ void Graphics::createShaders()
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
 
+	m_shaderCollection[PipelineStateIdentifier::State_ModelInViewspace].createShaders(
+		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
+		5);
+
 	// Model Instancing
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInstancing].createShaders(
 		"VertexShader_ModelInstancing.hlsl", "", "PixelShader_ModelInstancing.hlsl", inputLayout_Model,
@@ -1810,6 +1816,31 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
+
+	// Model In Viewspace state
+	id = PipelineStateIdentifier::State_ModelInViewspace;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
 }
 
 void Graphics::clearPipelineStates()
@@ -1833,27 +1864,17 @@ size_t Graphics::getActiveCameraIndex() const
 	return m_activeCamera;
 }
 
-void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance)
+void Graphics::pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, RenderingSection section)
 {
 	instance->m_draw = true;
 	if (!instance->m_bound)
 	{
 		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::ShadowRendering].push_back(instance);
+		m_pipelineInstances[section].push_back(instance);
 	}
 }
 
-void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::OpaqueRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera)
+void Graphics::pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera, RenderingSection section)
 {
 	// Overwrite sort factor
 	instance->m_sortFactor = distanceToCamera;
@@ -1863,27 +1884,7 @@ void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> 
 	if (!instance->m_bound)
 	{
 		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::AlphaRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::PostDeferredRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::LateRendering].push_back(instance);
+		m_pipelineInstances[section].push_back(instance);
 	}
 }
 
@@ -2052,22 +2053,25 @@ void Graphics::drawPipelineStates()
 
 	/* --- FIRST DEFERRED STEP --- */
 	Profiler::start("Deferred 1st Step");
-	// Bind and Call (Shadow & Opaque)
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]); // Shadow
+	// Bind and Call (Opaque)
 	GPUProfiler::start("Opaque Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]); // Opaque
 	GPUProfiler::stop("Opaque Rendering");
-	// Middle step Prost-Processing
-	// ...
 
-	// Bind and Call (Alpha)
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
-	Profiler::stop();
-
-	/* --- SSAO STEP --- */
+	// copy depth to small depth texture
 	GPUProfiler::start("SmallDepth");
 	drawDeferredSmallDepth();
 	GPUProfiler::stop("SmallDepth");
+	// clear depth
+	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+	// Bind and Call (Viewspace opaque)
+	GPUProfiler::start("Viewspace Rendering");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
+	GPUProfiler::stop("Viewspace Rendering");
+
+	Profiler::stop();
+	
+	/* --- SSAO STEP --- */
 	GPUProfiler::start("SSAO");
 	Profiler::start("SSAO step");
 	drawDeferredSSAO();
@@ -2075,36 +2079,38 @@ void Graphics::drawPipelineStates()
 	GPUProfiler::stop("SSAO");
 
 	// Render
-	if (m_renderingOverview != -1)
-		drawViewOnRenderTarget(m_deferredSRVs[(DeferredResource)m_renderingOverview]); // render one of the deferred views
-	else
-	{
 		/* --- SECONDS DEFERRED STEP --- */
-		Profiler::start("Deferred 2nd Step");
-		drawDeferredStepTwo();
-		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]); //Remove me
-		Profiler::stop();
-		// Bloom
-		GPUProfiler::start("Bloom");
-		Profiler::start("Bloom");
-		if (m_bloomEnabled)
-		{
-			drawDeferredBloom();
-			drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
-		}
-		Profiler::stop();
-		GPUProfiler::stop("Bloom");
-		// Bind and Call (Post Deferred)
-		Profiler::start("Draw Post");
-		drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
-		Profiler::stop();
-		// Bind and Call (Late)
-		Profiler::start("Draw late");
-		drawPipelineInstances(m_pipelineInstances[RenderingSection::LateRendering]);
-		Profiler::stop();
+	Profiler::start("Deferred 2nd Step");
+	drawDeferredStepTwo();
+	Profiler::stop();
 
-		/* --- POST PROCESSING --- */
-	}
+	// Bloom
+	GPUProfiler::start("Bloom");
+	Profiler::start("Bloom");
+	if (m_bloomEnabled)
+		drawDeferredBloom();
+	Profiler::stop();
+	GPUProfiler::stop("Bloom");
+	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
+
+	// Bind and Call (Post Deferred)
+	Profiler::start("Draw Post");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
+	Profiler::stop();
+	// Bind and Call (Late)
+	Profiler::start("Draw late");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::LateRendering]);
+	Profiler::stop();
+
+	/* --- POST PROCESSING --- */
+
+	GPUProfiler::start("FXAA");
+	if (m_enableFXAA)
+		drawDeferredFXAA();
+	GPUProfiler::stop("FXAA");
+
+	if (m_renderingOverview != -1)
+		drawViewOnRenderTarget(m_deferredSRVs[m_renderingOverview]);
 }
 
 void Graphics::createResources()
@@ -2132,6 +2138,10 @@ void Graphics::createResources()
 	m_shader_deferredCookieSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlightWithCookie.hlsl", inputLayout_pasteSRV,
 		2);
+	m_shader_FXAA.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_FXAA.hlsl", inputLayout_pasteSRV,
+		2);
+
 
 	// Quad Vertex Buffer
 	m_vbuffer_quad.resize(6);
@@ -2318,6 +2328,48 @@ void Graphics::drawDeferredSSAO()
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
 	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
 	m_bpostProcess->Process(m_deviceContext.Get());
+}
+
+void Graphics::drawDeferredFXAA()
+{
+	// copy backbuffer to 'summarise' texture
+	Microsoft::WRL::ComPtr<ID3D11Resource> dstResource, srcResource;
+	m_backbufferRTV->GetResource(srcResource.GetAddressOf());
+	m_deferredSRVs[DeferredResource::Deferred_Summarise]->GetResource(dstResource.GetAddressOf());
+	m_deviceContext->CopyResource(dstResource.Get(), srcResource.Get());
+
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_FXAA.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	m_deviceContext->PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Summarise].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicClamp() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	m_deviceContext->Draw(6, 0);
 }
 
 void Graphics::drawDeferredSmallDepth()

@@ -364,14 +364,9 @@ void TestingState::draw()
 
 void TestingState::drawUI()
 {
-	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-
 	m_backButton->render();
 	m_networkButton->render();
 	m_psButton->render();
-
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void TestingState::play()
