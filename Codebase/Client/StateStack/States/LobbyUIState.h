@@ -24,6 +24,13 @@ private:
 	std::unique_ptr<Image> m_loadingImage;
 	std::unique_ptr<Text> m_loadingText;
 
+	// Lobby settings
+	std::shared_ptr<Slider> m_gameTimeOption;
+	std::shared_ptr<Slider> m_pointsToWinOption;
+	std::shared_ptr<Slider> m_mineralDensityOption;
+	std::shared_ptr<Slider> m_mapSizeOption;
+	std::shared_ptr<Slider> m_lobbyNameOption;
+
 public:
 	LobbyUIState();
 

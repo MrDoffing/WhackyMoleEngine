@@ -54,6 +54,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+
+	//Options
+	m_gameTimeOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Game time");
+	m_pointsToWinOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Points To Win");
+	m_mineralDensityOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Mineral Density");
+	m_mapSizeOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Map size");
+	m_lobbyNameOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Lobby Name");
 }
 
 void LobbyUIState::init()
@@ -159,6 +166,11 @@ void LobbyUIState::drawUI()
 			m_readyButton->render();
 		}
 
+		m_gameTimeOption->render();
+		m_pointsToWinOption->render();
+		m_mineralDensityOption->render();
+		m_mapSizeOption->render();
+		m_lobbyNameOption->render();
 	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
