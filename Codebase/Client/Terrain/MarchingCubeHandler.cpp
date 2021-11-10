@@ -131,7 +131,7 @@ void MarchingCubeHandler::update(double dt)
 
 #if DEV_MODE
 	// TerrainColor properties
-	if (ImGui::Begin("Terrrain color properties"))
+	/*if (ImGui::Begin("Terrrain color properties"))
 	{
 		if (ImGui::SliderFloat("dot value floor", &m_terrainColorData.colorLimits.x, -1, 1))
 			changed = true;
@@ -144,7 +144,7 @@ void MarchingCubeHandler::update(double dt)
 		if (ImGui::ColorEdit3("Color Ceiling", (float*)&m_terrainColorData.colorCeil))
 			changed = true;
 	}
-	ImGui::End();
+	ImGui::End();*/
 #endif
 
 	if (changed)
