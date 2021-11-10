@@ -73,6 +73,7 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
+	IO::get()->setMouseModeAbsolute();
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();
