@@ -107,7 +107,16 @@ int D3DServer::run()
 
 			// update imgui
 			Profiler::start("Update imGui");
-			Profiler::getInstance()->imgui_profile();
+			if (ImGui::Begin("Profiler Graphs"))
+			{
+				Profiler::getInstance()->imgui_graphs();
+			}
+			ImGui::End();
+			if (ImGui::Begin("Profiler Timings"))
+			{
+				Profiler::getInstance()->imgui_timings();
+			}
+			ImGui::End();
 			Profiler::stop();
 			Profiler::stop();
 
