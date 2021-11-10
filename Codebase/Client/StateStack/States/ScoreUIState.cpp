@@ -15,7 +15,7 @@ int playerScoreComparison(const void* A, const void* B)
 bool ScoreUIState::checkIfSorted(ServerToClient::ScoreBoardEntry* scoreBoard, int numberOfEntries)
 {
 	bool sorted = true;
-	for (size_t i = 0; i < numberOfEntries - 1; i++)
+	for (int i = 0; i < numberOfEntries - 1; i++)
 	{
 		if (scoreBoard[i].bankedScore < scoreBoard[i + 1].bankedScore)
 		{
