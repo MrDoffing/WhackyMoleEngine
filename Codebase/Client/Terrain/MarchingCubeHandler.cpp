@@ -236,6 +236,9 @@ int compareCubeIntersections(const void* a, const void* b)
 }
 bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+		return false;
+
 	// Get matrices
 	float4x4 mWorld = getMatrix();
 	float4x4 mInvWorld = mWorld.Invert();
@@ -322,6 +325,9 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 
 bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+		return false;
+
 	// Get matrices
 	float4x4 mWorld = getMatrix();
 	float4x4 mInvWorld = mWorld.Invert();
