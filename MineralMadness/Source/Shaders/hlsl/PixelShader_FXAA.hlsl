@@ -181,7 +181,7 @@ float4 main(v2p input) : SV_TARGET
 	// If both sides have not been reached, continue to explore.
     if (!reachedBoth)
     {
-
+        [unroll]
         for (int i = 2; i < ITERATIONS; i++)
         {
 			// If needed, read luma in 1st direction, compute delta.
