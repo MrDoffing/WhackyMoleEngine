@@ -66,7 +66,7 @@ void LobbyUIState::update(double dt)
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
-	std::vector<ReadySet>* playerReadys = Client::getInstance()->getReadySet();
+	std::vector<ServerToClient::ReadySet>* playerReadys = Client::getInstance()->getReadySet();
 	nullifyPlayerNamesAndReady();
 	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
@@ -97,16 +97,19 @@ void LobbyUIState::update(double dt)
 		pop_one(false);
 	}
 
+	if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+		pop_one(false);
+
 	if (m_readyButton->checkMouseClick())
 	{
 		//Send ready check to internet
 		if (m_readyButton->getText() == L"READY")
 		{
-			Client::getInstance()->sendCommand("/ready");
+			Client::getInstance()->setReady(true);
 		}
 		else
 		{
-			Client::getInstance()->sendCommand("/unready");
+			Client::getInstance()->setReady(false);
 		}
 	}
 	Client::getInstance()->updateCountDown(dt);

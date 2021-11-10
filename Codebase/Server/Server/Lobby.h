@@ -23,15 +23,15 @@ private:
 		"Betty"
 	};
 
-	std::string m_colorList[8] = {
-		"912323",	//red = rgb(91%,23.1%,23.1%)
-		"578641",	//green = rgb(56.9%,85.9%,41.2%)
-		"106961",	//cyan = rgb(5.5%,68.6%,60.8%)
-		"977617",	//yellow = rgb(97.6%,76.1%,16.9%)
-		"984211",	//orange = rgb(98.4%,42%,11.4%)
-		"935060",	//pink = rgb(92.9%,50.2%,60%)
-		"665295",	//purple = rgb(65.9%,51.8%,95.3%)
-		"568399"	//blue = rgb(56.1%,82.7%,100%)
+	float3 m_colorList[8] = {
+		float3(.91f,.23f,.23f),	//red = rgb(91%,23.1%,23.1%)
+		float3(.57f,.86f,.41f),	//green = rgb(56.9%,85.9%,41.2%)
+		float3(.10f,.69f,.61f),	//cyan = rgb(5.5%,68.6%,60.8%)
+		float3(.97f,.76f,.17f),	//yellow = rgb(97.6%,76.1%,16.9%)
+		float3(.98f,.42f,.11f),	//orange = rgb(98.4%,42%,11.4%)
+		float3(.93f,.50f,.60f),	//pink = rgb(92.9%,50.2%,60%)
+		float3(.66f,.52f,.95f),	//purple = rgb(65.9%,51.8%,95.3%)
+		float3(.56f,.83f,.99f)	//blue = rgb(56.1%,82.7%,100%)
 	};
 
 	//Are we in-game or waiting in lobby?
@@ -45,7 +45,7 @@ private:
 	std::shared_ptr<Game> m_game;
 
 	//Packets that are used for client-server communication.
-	std::deque<ClientToServerMessage> m_csms;
+	std::deque<ClientToServer::CSM> m_packets;
 
 	//UDP socket for sending snapshots
 	std::shared_ptr<sf::UdpSocket> m_udpSocket;
@@ -60,7 +60,7 @@ private:
 	uint32_t m_seed = rand() /*% (UINT32_MAX)*/;
 
 	//List of chat messages sent, move to game?
-	std::list<ChatMessage> m_chatMessages;
+	std::list<std::string> m_chatMessages;
 
 	//Ping check counter
 	int m_pingCounter = 0;
@@ -85,10 +85,11 @@ private:
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
 
-	std::vector<ExplosionData> m_explosionQueue;
-	std::vector<MineralDamageEvent> m_mineralEventQueue;
+	std::vector<NetShared::Explosion> m_explosionQueue;
+	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
+	std::vector<int> m_playerDigAnimations;
 
-	std::vector<DropEvent> m_dropQueue;
+	std::vector<NetShared::PlayerDrop> m_dropQueue;
 
 public:
 	//Constructor
@@ -111,7 +112,7 @@ public:
 	std::shared_ptr<Player> getPlayer(int id) const;
 	int getID() const;
 	uint32_t getSeed() const;
-	size_t getNrOfPlayers() const;
+	int getNrOfPlayers() const;
 	bool inLobby() const;
 
 	//Networking
@@ -120,7 +121,7 @@ public:
 	void endGame();
 
 	//Push packet to lobby queue
-	void pushBackPacket(ClientToServerMessage csm);
+	void pushBackPacket(ClientToServer::CSM);
 
 	//Ping
 	void sendPing();

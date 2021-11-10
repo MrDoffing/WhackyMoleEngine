@@ -73,7 +73,7 @@ float4 main(v2p ip) : SV_TARGET
 
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
-    float3 normal = tex_maps[1].Sample(smp, uv).xyz; // view space
+    float3 vnormal = tex_maps[1].Sample(smp, uv).xyz; // view space
     float4 specular = tex_maps[2].Sample(smp, uv);
     float3 vpos = tex_maps[3].Sample(smp, uv).xyz; // view space
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
@@ -85,7 +85,7 @@ float4 main(v2p ip) : SV_TARGET
     {
         float distanceToLight = length(vpos - cb_lights[i].position); // check distance to light
         if (distanceToLight < cb_lights[i].radius) // skip light calculation if outside bounding sphere
-            col += lighting(cb_lights[i], vpos, albedo, normal, specular, toCam);
+            col += lighting(cb_lights[i], vpos, albedo, vnormal, specular, toCam);
     }
     return float4(col, 1.0f);
 }

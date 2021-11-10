@@ -11,8 +11,8 @@ public:
 	struct LobbyInfo
 	{
 		int lobbyID;
-		size_t nrOfPlayers;
-		std::string status;
+		int nrOfPlayers;
+		bool inLobby;
 	};
 
 	//Enum for what the client is connecting to
@@ -70,7 +70,7 @@ private:
 	bool m_bruteForceNetwork = false;
 
 	//What lobby are we in?
-	uint8_t m_lobbyId = /*UINT8_MAX*/NULL;
+	uint8_t m_lobbyId = UINT8_MAX;
 	uint32_t m_seed = NULL; //Lobby seed for random generation
 
 	//Recieved packets
@@ -101,7 +101,7 @@ private:
 	void startReceivingThread();
 
 	//Helper function for sending a CSM to the server
-	sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
+	//sf::Socket::Status sendClientToServer(ClientToServerMessage msg);
 
 	//Collects and sends a struct of client information to the server with UDP
 	void sendClientInfoToServer();
@@ -124,7 +124,7 @@ private:
 	~Client();
 
 	//std::vector<float3> m_positions;
-	std::vector<ScoreBoardData> m_playersInfoString;
+	std::vector<ServerToClient::ScoreBoardData> m_playersInfoString;
 
 	//Client tickrate variables
 	Timer m_timer;
@@ -138,23 +138,24 @@ private:
 	//Time Limit for current active game session
 	float m_gameTimeLimit = -1.0f;
 
-	ClientToServerMessage m_csm;
+	//ClientToServerMessage m_csm;
+	sf::Packet m_tcpPacket;
 
 	std::vector<Enemy> m_enemies;
-	std::vector<ExplosionData> m_explosions;
-	std::vector<ExplosionData> m_explosionsToSend;
-	std::vector<DamageEvent> m_playerDamage;
-	std::vector<ReadySet> m_readySet;
+	std::vector<NetShared::Explosion> m_explosions;
+	//std::vector<ExplosionData> m_explosionsToSend;
+	//std::vector<DamageEvent> m_playerDamage;
+	std::vector<ServerToClient::ReadySet> m_readySet;
 	
-	std::vector<MineralDamageEvent> m_mineralDamage;
-	std::vector<MineralDamageEvent> m_receivedMineralDamage;
+	//std::vector<MineralDamageEvent> m_mineralDamage;
+	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
 
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
-	std::shared_ptr<std::deque<BombData>> m_bombDataStream;
+	std::shared_ptr<std::deque<NetShared::PlayerBomb>> m_bombDataStream;
 
-	std::shared_ptr<std::deque<DropEvent>> m_dropEvents;
+	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
 
-	ScoreBoardEntry m_scoreBoard[MAX_PLAYERS_LOBBY]; //Static mohahaha no one can stop me now!
+	ServerToClient::ScoreBoardEntry m_scoreBoard[MAX_PLAYERS_LOBBY]; //Static mohahaha no one can stop me now! Can cause crashes
 
 	//Set readySet to all open slots
 	void clearReadySet();
@@ -164,8 +165,10 @@ private:
 	int m_playerScoreInventory = 0;
 	int m_playerScoreBank = 0;
 	//float m_gameTimeRemaining = 0;
-	bool m_depositToBank = false;
+	//bool m_depositToBank = false;
 	int m_dropCounter = 0;
+
+	GrappleData m_grappleData;
 
 public:
 	//Public stuff
@@ -178,7 +181,7 @@ public:
 	void setServerIP(std::string ip);
 
 	//Helper function for sending a command string to the server
-	void sendCommand(std::string s);
+	//void sendCommand(std::string s);
 
 	//Imgui stuff
 	void imguiProperties();
@@ -198,10 +201,10 @@ public:
 	void createDrop(float3 pos, int score);
 	void removeDrop(int id);
 
-	void clearCSM();
+	//void clearCSM();
 
 	//Add an explosion that will be sent to the server in the next Tick
-	void addExplosion(ExplosionData exp);
+	void addExplosion(NetShared::Explosion exp);
 
 	//Add a bomb that will be sent to the server in the next Tick
 	//void addBomb(BombMovement bomb);
@@ -210,12 +213,18 @@ public:
 
 	std::shared_ptr<std::mutex> getEnemyBombMutex();
 
+	void setReady(bool status);
+
+	void doneLoadingMap();
+
 	//Reset ready statuses
 	void resetReadySet();
 
 	//Counting down to start the match
 	void updateCountDown(double);
 
+	//Join a lobby
+	void joinLobby(int id);
 	//Leave a lobby
 	void leaveLobby();
 
@@ -228,13 +237,15 @@ public:
 	ConnectTo getConnectTo() const;
 	bool getInMatch() const;
 	void setConnectTo(const ConnectTo newConnection);
-	std::vector<ExplosionData>* getExplosionPositions();
-	std::shared_ptr<std::deque<BombData>> getEnemyBombData();
-	std::vector<MineralDamageEvent>* getMineralEvents();
+	std::vector<NetShared::Explosion>* getExplosionPositions();
+	std::shared_ptr<std::deque<NetShared::PlayerBomb>> getEnemyBombData();
+	std::vector<NetShared::MineralDamage>* getMineralEvents();
 	int getId() const;
 	std::string getName() const;
-	std::shared_ptr<std::deque<DropEvent>> getDropEvents() const;
-	std::vector<ScoreBoardData> getPlayerInfoString();
+	std::shared_ptr<std::deque<NetShared::PlayerDrop>> getDropEvents() const;
+	std::vector<ServerToClient::ScoreBoardData> getPlayerInfoString();
+
+	void clearTcpPacket();
 	
 	float getMyHealth() const;
 	void addHealth(float health);
@@ -250,8 +261,8 @@ public:
 	bool getGameOver() const;
 	bool getMatchStarted() const;
 	bool getBruteForceNetwork() const;
-	std::vector<ReadySet>* getReadySet();
-	ScoreBoardEntry* getScoreBoard();
+	std::vector<ServerToClient::ReadySet>* getReadySet();
+	ServerToClient::ScoreBoardEntry* getScoreBoard();
 	bool isScoreBoardEmpty() const;
 
 	bool getPostMatch() const;
@@ -259,7 +270,10 @@ public:
 
 	bool isUsingUDP();
 
-	void setDig(bool state);
+	void startDigAnimation();
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
+
+	//Public variables
+	int m_placeInVector = 0;
 };
