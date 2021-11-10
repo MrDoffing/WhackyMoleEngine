@@ -16,7 +16,6 @@ private:
 	ConstantBuffer<ModelMatrix> m_cbuffer_matrix;
 
 	virtual void _draw(const float4x4& matrix) = 0;
-	virtual void _drawShadow(const float4x4& matrix);
 
 protected:
 	DrawableObject();
@@ -34,8 +33,6 @@ public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const;
 	DirectX::BoundingBox getBoundingBox();
 
-	void drawShadow();
-	void drawShadow(const float4x4& matrix);
 	void draw();
 	void draw(const float4x4& matrix);
 };

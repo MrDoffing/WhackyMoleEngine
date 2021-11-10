@@ -22,6 +22,7 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DrawableViewspaceMesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.h" />
@@ -167,6 +168,7 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DrawableViewspaceMesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.cpp" />
