@@ -1521,6 +1521,10 @@ void Graphics::createShaders()
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
 
+	m_shaderCollection[PipelineStateIdentifier::State_ModelInViewspace].createShaders(
+		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
+		5);
+
 	// Model Instancing
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInstancing].createShaders(
 		"VertexShader_ModelInstancing.hlsl", "", "PixelShader_ModelInstancing.hlsl", inputLayout_Model,
@@ -1748,6 +1752,31 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
+
+	// Model In Viewspace state
+	id = PipelineStateIdentifier::State_ModelInViewspace;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
 }
 
 void Graphics::clearPipelineStates()
@@ -1771,27 +1800,17 @@ size_t Graphics::getActiveCameraIndex() const
 	return m_activeCamera;
 }
 
-void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance)
+void Graphics::pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, RenderingSection section)
 {
 	instance->m_draw = true;
 	if (!instance->m_bound)
 	{
 		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::ShadowRendering].push_back(instance);
+		m_pipelineInstances[section].push_back(instance);
 	}
 }
 
-void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::OpaqueRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera)
+void Graphics::pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera, RenderingSection section)
 {
 	// Overwrite sort factor
 	instance->m_sortFactor = distanceToCamera;
@@ -1801,27 +1820,7 @@ void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> 
 	if (!instance->m_bound)
 	{
 		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::AlphaRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::PostDeferredRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::LateRendering].push_back(instance);
+		m_pipelineInstances[section].push_back(instance);
 	}
 }
 
@@ -1990,22 +1989,25 @@ void Graphics::drawPipelineStates()
 
 	/* --- FIRST DEFERRED STEP --- */
 	Profiler::start("Deferred 1st Step");
-	// Bind and Call (Shadow & Opaque)
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]); // Shadow
+	// Bind and Call (Opaque)
 	GPUProfiler::start("Opaque Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]); // Opaque
 	GPUProfiler::stop("Opaque Rendering");
-	// Middle step Prost-Processing
-	// ...
 
-	// Bind and Call (Alpha)
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
-	Profiler::stop();
-
-	/* --- SSAO STEP --- */
+	// copy depth to small depth texture
 	GPUProfiler::start("SmallDepth");
 	drawDeferredSmallDepth();
 	GPUProfiler::stop("SmallDepth");
+	// clear depth
+	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+	// Bind and Call (Viewspace opaque)
+	GPUProfiler::start("Viewspace Rendering");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
+	GPUProfiler::stop("Viewspace Rendering");
+
+	Profiler::stop();
+	
+	/* --- SSAO STEP --- */
 	GPUProfiler::start("SSAO");
 	Profiler::start("SSAO step");
 	drawDeferredSSAO();

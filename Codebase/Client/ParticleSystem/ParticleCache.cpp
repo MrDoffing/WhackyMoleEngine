@@ -390,7 +390,7 @@ void ParticleCache::draw()
 			m_pipelineInstance->m_instanceCount = (UINT)m_activeParticles;
 			m_pipelineInstance->m_startInstanceLocation = 0;
 			// Push draw instance
-			Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
+			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, RenderingSection::OpaqueRendering);
 		}
 		if (m_description.useLights)
 		{
