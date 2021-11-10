@@ -19,6 +19,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
@@ -56,11 +58,15 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	//Options
-	m_gameTimeOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Game time");
-	m_pointsToWinOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Points To Win");
-	m_mineralDensityOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Mineral Density");
-	m_mapSizeOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Map size");
-	m_lobbyNameOption = std::make_shared<Slider>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, buttonFormat, L"Lobby Name");
+	uint8_t sliderHeight = 10;
+	m_gameTimeOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)sliderHeight, 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Game time", 1.0f, 60.f, m_standardGameTime);
+	m_pointsToWinOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 2), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Points To Win", 10.f, 1000.f, m_standardPointsToWin);
+	m_mineralDensityOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 4), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Mineral Density", 0.0f, 100.f, m_standardMineralDensity);
+	m_mapSizeOption = std::make_shared<DropDownSelection>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 6), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Map size", m_standardMapSize, 200.f);
+	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight - 9), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
+
+	m_mapSizeOption->addDropDownOption(L"Option 2: Option 1", sliderFormat);
+	m_mapSizeOption->addDropDownOption(L"Option 3: Option 2", sliderFormat);
 }
 
 void LobbyUIState::init()
@@ -129,6 +135,28 @@ void LobbyUIState::update(double dt)
 	{
 		Client::getInstance()->simpleImgui();
 	}
+
+	//Options
+	if (m_resetOption->checkMouseClick())
+	{
+		m_gameTimeOption->changeCurrentValue(m_standardGameTime);
+		m_pointsToWinOption->changeCurrentValue(m_standardPointsToWin);
+		m_mineralDensityOption->changeCurrentValue(m_standardMineralDensity);
+		m_mapSizeOption->setSelectedOption(m_standardMapSize);
+	}
+	if (m_gameTimeOption->checkMouseHold())
+	{
+		m_gameTimeOption->update();
+	}
+	if (m_pointsToWinOption->checkMouseHold())
+	{
+		m_pointsToWinOption->update();
+	}
+	if (m_mineralDensityOption->checkMouseHold())
+	{
+		m_mineralDensityOption->update();
+	}
+	m_mapSizeOption->checkMouseClick();
 }
 
 void LobbyUIState::draw()
@@ -170,7 +198,7 @@ void LobbyUIState::drawUI()
 		m_pointsToWinOption->render();
 		m_mineralDensityOption->render();
 		m_mapSizeOption->render();
-		m_lobbyNameOption->render();
+		m_resetOption->render();
 	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
