@@ -30,7 +30,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11DeviceContext> m_deviceContext;
 	Microsoft::WRL::ComPtr<IDXGIDevice> m_dxdevice;
 
-	Microsoft::WRL::ComPtr<IDXGISwapChain> m_swapChain;
+	Microsoft::WRL::ComPtr<IDXGISwapChain1> m_swapChain;
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_depthBufferSRV;
@@ -94,10 +94,13 @@ private: // --- PRIVATE VARIABLES ---
 	DebugDrawSRVs m_debugDrawSRVs;
 
 	// Direct2D Resources
-	//Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
+	Microsoft::WRL::ComPtr<ID2D1Factory7> m_2Dfactory;
+	Microsoft::WRL::ComPtr<ID2D1Device6> m_2Ddevice;
+	Microsoft::WRL::ComPtr<ID2D1DeviceContext6> m_2DdeviceContext;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
-	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
 	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
+
+	//Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
