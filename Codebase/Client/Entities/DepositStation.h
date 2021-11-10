@@ -16,6 +16,7 @@ private:
 	double m_depositTimer = 0.0;
 	double m_depositRate = 0.5; //Interval between deposits in seconds
 	int m_depositNumber = 0;
+	int m_originalInventory = 0;
 	bool m_depositing = false;
 
 	DrawableMesh m_spotLightMesh[2];

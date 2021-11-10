@@ -993,6 +993,7 @@ void Client::addHealth(float health)
 void Client::depositMinerals(int nrOfMinerals)
 {
 	m_tcpPacket << ClientToServer::packageType::Deposit;
+	m_tcpPacket << nrOfMinerals;
 }
 
 int Client::getMyScoreInventory() const
