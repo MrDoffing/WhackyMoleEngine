@@ -12,7 +12,6 @@ private:
 	struct ObjectBufferData
 	{
 		float4 cb_color;
-		float4 cb_padding[3];
 	};
 
 	const float m_maxHealth = 30;

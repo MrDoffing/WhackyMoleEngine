@@ -95,9 +95,9 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 {
 	setScale(scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
+	initTerrainColorData();
 	initCubes();
 	initOctree();
-	initTerrainColorData();
 }
 
 void MarchingCubeHandler::initTerrainColorData()
@@ -148,23 +148,23 @@ void MarchingCubeHandler::update(double dt)
 	ImGui::End();*/
 #endif
 
-	if (changed)
-	{
-		changed = false;
-		m_cbuffer_terrainColor.set(m_terrainColorData);
-		m_cbuffer_terrainColor.updateBuffer();
+	//if (changed)
+	//{
+	//	changed = false;
+	//	m_cbuffer_terrainColor.set(m_terrainColorData);
+	//	m_cbuffer_terrainColor.updateBuffer();
 
-		for (size_t x = 0; x < s_nrCubes; x++)
-		{
-			for (size_t y = 0; y < s_nrCubes; y++)
-			{
-				for (size_t z = 0; z < s_nrCubes; z++)
-				{
-					m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
-				}
-			}
-		}
-	}
+	//	for (size_t x = 0; x < s_nrCubes; x++)
+	//	{
+	//		for (size_t y = 0; y < s_nrCubes; y++)
+	//		{
+	//			for (size_t z = 0; z < s_nrCubes; z++)
+	//			{
+	//				m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
+	//			}
+	//		}
+	//	}
+	//}
 
 	bool scannerActive = (m_scannerAnimationTimer < 1.f);
 	if (scannerActive)
@@ -397,7 +397,7 @@ bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, 
 void MarchingCubeHandler::initCubes()
 {
 	m_cbuffer_scannerProperties.init();
-
+	
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	int3 startDataPos;
 
@@ -423,6 +423,8 @@ void MarchingCubeHandler::initCubes()
 				m_mcs[x][y][z].setScale(worldStride);
 				m_mcs[x][y][z].setDataSizes(dataStride);
 				m_mcs[x][y][z].setScannerBuffer(m_cbuffer_scannerProperties);
+
+				m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
 			}
 		}
 	}

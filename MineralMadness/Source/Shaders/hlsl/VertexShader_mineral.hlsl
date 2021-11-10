@@ -36,7 +36,6 @@ cbuffer ModelMatrixBuffer : register(b0)
 cbuffer objectBuffer : register(b2)
 {
     float4 cb_color;
-    float3x4 cb_padding;
 }
 
 cbuffer camBuffer : register(b1)

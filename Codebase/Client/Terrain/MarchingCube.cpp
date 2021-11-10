@@ -134,7 +134,6 @@ void MarchingCube::fillOctree(const std::vector<VertexData>& vertices)
 void MarchingCube::fillPipelineInstances()
 {
 	// Terrain
-	m_pipelineInstance_terrain = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	m_pipelineInstance_terrain->setVertexBuffer(0, m_vertexBuffer);
 
 	m_pipelineInstance_terrain->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
