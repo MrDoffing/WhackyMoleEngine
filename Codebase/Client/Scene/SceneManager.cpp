@@ -125,7 +125,14 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
-				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
+
+				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
+				if(enemies->at(i).digging)
+				{
+					m_scene.m_enemyDummies.at(j)->startDigAnimation();
+					enemies->at(i).digging = false;
+				}
+
 				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
@@ -159,12 +166,12 @@ void SceneManager::updateEnemies(double dt)
 
 void SceneManager::updateBombs(double dt)
 {
-	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
+	std::shared_ptr<std::deque<NetShared::PlayerBomb>> enemyBombs = Client::getInstance()->getEnemyBombData();
 	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getEnemyBombMutex();
 
 	while (enemyBombs->size() > 0)
 	{
-		BombData bd = enemyBombs->front();
+		NetShared::PlayerBomb bd = enemyBombs->front();
 
 		bombMutex->lock();
 		enemyBombs->pop_front();
@@ -213,11 +220,11 @@ void SceneManager::updateBombs(double dt)
 
 void SceneManager::updateDrops()
 {
-	std::shared_ptr<std::deque<DropEvent>> dropEvents = Client::getInstance()->getDropEvents();
+	std::shared_ptr<std::deque<NetShared::PlayerDrop>> dropEvents = Client::getInstance()->getDropEvents();
 
 	while (dropEvents->size() > 0)
 	{
-		DropEvent de = dropEvents->front();
+		NetShared::PlayerDrop de = dropEvents->front();
 
 		if (!de.remove)
 		{
@@ -230,7 +237,7 @@ void SceneManager::updateDrops()
 				scale = maxScale;
 			}
 
-			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, scale, de.score);
+			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.position, scale, de.score);
 			drop->setId(de.dropId);
 			drop->setSource(de.sourceId);
 
@@ -256,16 +263,16 @@ void SceneManager::updateDrops()
 
 void SceneManager::updateNetworkTerrainDamage()
 {
-	std::vector<ExplosionData>* explosion = Client::getInstance()->getExplosionPositions();
+	std::vector<NetShared::Explosion>* explosion = Client::getInstance()->getExplosionPositions();
 
 	int k = 0;
 	while (explosion->size() > 0)
 	{
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
 		{
-			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
+			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
-			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).pos);
+			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).position);
 			m_digSoundID = AudioController::getInstance()->play("rock_hit");
 			AudioController::getInstance()->scaleVolumeByDistance(m_digSoundID, distance, 1.0f, 20.f);
 		}
@@ -283,7 +290,7 @@ void SceneManager::updateNetworkTerrainDamage()
 
 void SceneManager::updateNetworkMinerals()
 {
-	std::vector<MineralDamageEvent>* mineralEvents = Client::getInstance()->getMineralEvents();
+	std::vector<NetShared::MineralDamage>* mineralEvents = Client::getInstance()->getMineralEvents();
 	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
 
 	if (mineralEvents->size() > 0)
@@ -508,7 +515,7 @@ void SceneManager::createCave()
 
 	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
 	{
-		generateCave(8, networkClient->getSeed(), networkClient->getId()); //TODO networkClient->m_placeInVector
+		generateCave(8, networkClient->getSeed(), networkClient->m_placeInVector);
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}

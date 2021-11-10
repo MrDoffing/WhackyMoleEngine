@@ -502,18 +502,19 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, flo
 	return sweepHit;
 }
 
-void PlayerClient::startPickaxeAnimation(bool start)
+/*void PlayerClient::startPickaxeAnimation(bool start)
 {
 	m_pickaxe.startAnimation(start);
 }
+*/
 
 void PlayerClient::onPickaxeSwing()
 {
 	//Swing pixaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
-		startPickaxeAnimation(true);
-		Client::getInstance()->setDig(true);
+		m_pickaxe.startAnimation(true);
+		Client::getInstance()->startDigAnimation();
 	}
 
 	if (m_pickaxe.isAttacking())
@@ -545,9 +546,9 @@ void PlayerClient::pickaxeDestroyTerrain()
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
 	// Set destruction data
-	ExplosionData pickaxeDestruction;
-	pickaxeDestruction.pos = camera.getPosition() + camera.getForward() * 0.3f;
-	pickaxeDestruction.pos += camera.getUp() * 0.15f;
+	NetShared::Explosion pickaxeDestruction;
+	pickaxeDestruction.position = camera.getPosition() + camera.getForward() * 0.3f;
+	pickaxeDestruction.position += camera.getUp() * 0.15f;
 	pickaxeDestruction.radius = 0.4f;
 
 	// raycast variables
@@ -597,7 +598,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		// Destroy the terrain
 		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
 
-		pickaxeDestruction.pos = intersectionPoint;
+		pickaxeDestruction.position = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 		break;
 	case 2: // border

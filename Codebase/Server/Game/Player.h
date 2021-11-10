@@ -43,7 +43,7 @@ private:
 
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
-	std::shared_ptr<std::vector<BombData>> m_bombs;
+	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
 public:
 	//Constructor
 	Player();
@@ -68,7 +68,7 @@ public:
 	void setLoaded(bool status);
 	void setPos(float3 pos);
 	void setRot(float3 rot);
-	void setColor(std::string color);
+	void setColor(float3 color);
 	void setPing(double ping);
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -87,7 +87,7 @@ public:
 	float3 getDir() const;
 	float3 getColor() const;
 	double getPing() const;
-	bool getDig() const;
+	bool getDig();
 	GrappleData getGrappleData() const;
 
 	float getHealth() const;
@@ -100,6 +100,6 @@ public:
 
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 
-	std::shared_ptr<std::vector<BombData>> getBombs() const;
-	void handleBombs(std::vector<BombData> bd);
+	std::shared_ptr<std::vector<NetShared::PlayerBomb>> getBombs() const;
+	void handleBombs(NetShared::PlayerBomb bd);
 };

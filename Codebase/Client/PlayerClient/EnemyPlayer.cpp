@@ -75,6 +75,11 @@ void EnemyPlayer::stopGrapple(bool state)
 	m_grapplingData.stopGrapple = state;
 }
 
+void EnemyPlayer::startDigAnimation()
+{
+	m_pickaxe.startAnimation(true);
+}
+
 void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 {
 	if (newHealth < m_health)
@@ -142,7 +147,7 @@ void EnemyPlayer::update(double dt)
 	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
 	m_pickaxe.setRotation(getRotation());
 
-	if (m_digging)
+	if (m_digging && !m_pickaxe.isAnimationPlaying())
 	{
 		m_pickaxe.startAnimation(true);
 	}

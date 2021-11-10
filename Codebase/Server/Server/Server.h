@@ -43,11 +43,8 @@ private:
 	//Vector of clients connected to server but no lobby
 	std::vector<std::shared_ptr<Client>> m_clients;
 
-	//The id of the next incoming client (Not foolproof but should hold for a while)
-	int nextClientId = 1;
-
 	//Vector of received packages
-	std::deque<ClientToServerMessage> m_receivedMessages;
+	std::deque<ClientToServer::CSM> m_receivedMessages;
 
 	//Thread that only works with receiving packages
 	//std::thread receiverThread;
@@ -57,7 +54,7 @@ private:
 
 	//Handle the incoming package
 	//void handlePackage(PacketWithIndex); //Deprecated
-	void handlePackage(ClientToServerMessage);
+	void handlePackage(ClientToServer::CSM);
 	void handlePackages();
 
 	//Create lobby
@@ -75,6 +72,9 @@ private:
 	//Accept connection
 	void acceptClient();
 
+	//Get a new client ID
+	int createNewClientID();
+
 	//Receive message and put on a stack
 	//void receiveMessages(); //Deprecated
 	void receiveMessage(std::shared_ptr<Client> client);
@@ -89,7 +89,10 @@ private:
 
 	uint8_t getClientVectorIndex(std::shared_ptr<Client> client) const;
 
+	//To be replaced by a function returning a struct
 	std::string getLobbyInfoString();
+	//std::vector<lobbyInfo> getLobbyListInfo();
+
 
 public:
 	//Constructor
