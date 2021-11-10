@@ -15,6 +15,8 @@ private:
 	static AudioController m_this;
 	SoundID m_idBank = 0;
 
+	sf::InputSoundFile file;
+
 	const std::string m_pre_path = "Assets/Sounds/";
 	const std::string m_fileEnding = ".wav";
 

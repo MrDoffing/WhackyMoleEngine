@@ -12,7 +12,7 @@ private:
 	virtual void _draw(const float4x4& matrix) override;
 
 public:
-	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
 	float3 getColor() const;
 	std::shared_ptr<Mesh> getMesh() const;

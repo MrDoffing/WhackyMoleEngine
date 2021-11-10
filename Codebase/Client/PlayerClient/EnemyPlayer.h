@@ -48,6 +48,8 @@ public:
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 
+	void startDigAnimation();
+
 	void takeDamage(float newHealth, float distanceToPlayer);
 
 	void initialize(Scene* sc);

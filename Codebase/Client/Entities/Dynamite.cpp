@@ -56,7 +56,7 @@ Dynamite::~Dynamite()
 
 void Dynamite::InitPhysics()
 {
-	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f));
+	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
 	setMass(10.0f);
 }
 
@@ -109,8 +109,8 @@ void Dynamite::explode()
 		scene->m_mc.destroySphere(explosionPosition, m_blastRadius);
 
 		//Send the explosion to the server
-		ExplosionData exp;
-		exp.pos = explosionPosition;
+		NetShared::Explosion exp;
+		exp.position = explosionPosition;
 		exp.radius = m_blastRadius;
 		Client::getInstance()->addExplosion(exp);
 	}

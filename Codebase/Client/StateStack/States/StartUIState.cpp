@@ -42,6 +42,9 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_serverListDropDown = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), dropDownTitleFormat, dropDownBodyFormat, L"Server:", m_serverList.at(0).m_name, 150.0f);
 	for (int i = 1; i < m_serverList.size(); i++)
 		m_serverListDropDown->addDropDownOption(m_serverList.at(i).m_name, dropDownBodyFormat);
+
+	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
+	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 }
 
 void StartUIState::init()
@@ -59,10 +62,17 @@ void StartUIState::update(double dt)
 		push<ConnectingUIState>();
 	}
 
-	if (m_sandboxButton->checkMouseClick())
+	if (m_loadSandbox)
 	{
 		// For single player
+		m_loadSandbox = false;
 		push<PlayState>();
+	}
+
+	if (m_sandboxButton->checkMouseClick())
+	{
+		m_loadSandbox = true;
+		m_loadingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	}
 
 	if (m_settingsButton->checkMouseClick())
@@ -124,6 +134,12 @@ void StartUIState::drawUI()
 #endif
 	m_exitButton->render();
 	m_serverListDropDown->render();
+	
+	if (m_loadSandbox)
+	{
+		m_loadingImage->render();
+		m_loadingText->render();
+	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }

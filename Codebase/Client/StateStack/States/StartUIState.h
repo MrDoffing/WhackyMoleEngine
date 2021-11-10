@@ -29,6 +29,10 @@ private:
 	std::unique_ptr<Button> m_feedbackButton;
 
 	std::unique_ptr<Image> m_background;
+
+	bool m_loadSandbox = false;
+	std::unique_ptr<Image> m_loadingImage;
+	std::unique_ptr<Text> m_loadingText;
 	
 	std::unique_ptr<DropDownSelection> m_serverListDropDown;
 	std::vector<ServerItem> m_serverList;

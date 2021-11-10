@@ -125,8 +125,8 @@ PlayState::PlayState() : StateItem("PlayState")
 
 void PlayState::init()
 {
-	m_sceneManager.update(0.0);
-	Client::getInstance()->sendCommand("/loaded");
+	m_sceneManager.createCave();
+	Client::getInstance()->doneLoadingMap();
 }
 
 void PlayState::update(double dt)
@@ -134,12 +134,12 @@ void PlayState::update(double dt)
 	m_waitingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (Controls::controlPressed(Controls::PAUSE))
-	{
-		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-			IO::get()->setMouseModeAbsolute();
-		else
-			IO::get()->setMouseModeRelative();
-	}
+		m_inPauseMenu = !m_inPauseMenu;
+
+	if (m_inPauseMenu)
+		IO::get()->setMouseModeAbsolute();
+	else
+		IO::get()->setMouseModeRelative();
 
 #if DEV_MODE
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
@@ -159,7 +159,10 @@ void PlayState::update(double dt)
 		}
 	}
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+		pop_one(false);
+
+	if (m_inPauseMenu)
 	{
 		if (m_pauseMenu.settingsButtonPressed())
 		{
@@ -191,8 +194,8 @@ void PlayState::update(double dt)
 			pop_one(false);
 		}
 	}
-	
-	std::vector<ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
+
+	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
 	if (m_scoreBoard.size() > lobbyList.size())
 		m_scoreBoard.clear();
 
@@ -208,9 +211,9 @@ void PlayState::update(double dt)
 		{
 			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-			
-			GRID_Y row = static_cast<GRID_Y>(4 + i*2);
-			
+
+			GRID_Y row = static_cast<GRID_Y>(4 + i * 2);
+
 			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
 

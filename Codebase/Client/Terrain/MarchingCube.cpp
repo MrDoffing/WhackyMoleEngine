@@ -157,15 +157,11 @@ void MarchingCube::_draw(const float4x4& matrix)
 	DrawableObject::updateMatrixBuffer(matrix);
 	if (m_vertexBuffer.getBufferElementCapacity() > 0) {
 		// terrain
-		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance_terrain);
+		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_terrain, RenderingSection::OpaqueRendering);
 		// Scanner
 		if (m_drawScanner)
-			Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipelineInstance_scanning);
+			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_scanning, RenderingSection::PostDeferredRendering);
 	}
-}
-
-void MarchingCube::_drawShadow(const float4x4& matrix)
-{
 }
 
 MarchingCube::MarchingCube()
@@ -177,6 +173,7 @@ MarchingCube::MarchingCube()
 	m_destroyValue = 255.f;
 	m_startDataPos = int3(0, 0, 0);
 	m_actor = nullptr;
+	m_simulationActive = false;
 }
 
 MarchingCube::~MarchingCube()
@@ -216,12 +213,14 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 	{
 		mutex.lock();
 		m_actor = physics.generateTriangleMeshCollider(getVertexPositions(), float3::Transform(getPosition(), matrix), getScale() * scale);
-		mutex.unlock();
 		if (m_actor != nullptr)
+		{
 			m_actor->userData = nullptr;
+			m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, true);
+		}
+		mutex.unlock();
 	}
 	fillPipelineInstances();
-
 	m_vertexBuffer.clear();
 }
 
@@ -306,6 +305,16 @@ std::vector<float3> MarchingCube::getVertexPositions()
 int MarchingCube::getTriangleDataSize()
 {
 	return (int)m_vertexBuffer.getBufferElementCapacity();
+}
+
+void MarchingCube::setPhysicsActive(bool active)
+{
+	// only set flag when actor status changes, and only change status if this marhcing cube has an actor
+	if (m_actor != nullptr && active != m_simulationActive)
+	{
+		m_simulationActive = active;
+		m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, !active);
+	}
 }
 
 void MarchingCube::clearVertexData()

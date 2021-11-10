@@ -17,10 +17,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G))
-			m_cameraMode = !m_cameraMode;
+			m_godMode = !m_godMode;
 #endif
 
-		if (m_cameraMode == 1)
+		if (m_godMode)
 		{
 			float3 forward = camera.getForward();
 			forward.y = 0;
@@ -48,9 +48,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			//Player movment - Player model moves after camera atm
 			m_scene.m_player.setPosition(camera.getPosition());
 		}
-		else
-			m_scene.m_player.update(dt);
-
 
 		// Create dynamite
 		m_bombTimer += dt;
@@ -102,6 +99,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		}
 	}
 
+	if (!m_godMode)
+		m_scene.m_player.update(dt);
+
 	m_scene.m_mc.update(dt);
 }
 
@@ -125,7 +125,14 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
-				m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
+
+				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
+				if (enemies->at(i).digging)
+				{
+					m_scene.m_enemyDummies.at(j)->startDigAnimation();
+					enemies->at(i).digging = false;
+				}
+
 				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
@@ -159,12 +166,12 @@ void SceneManager::updateEnemies(double dt)
 
 void SceneManager::updateBombs(double dt)
 {
-	std::shared_ptr<std::deque<BombData>> enemyBombs = Client::getInstance()->getEnemyBombData();
+	std::shared_ptr<std::deque<NetShared::PlayerBomb>> enemyBombs = Client::getInstance()->getEnemyBombData();
 	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->getEnemyBombMutex();
 
 	while (enemyBombs->size() > 0)
 	{
-		BombData bd = enemyBombs->front();
+		NetShared::PlayerBomb bd = enemyBombs->front();
 
 		bombMutex->lock();
 		enemyBombs->pop_front();
@@ -213,11 +220,11 @@ void SceneManager::updateBombs(double dt)
 
 void SceneManager::updateDrops()
 {
-	std::shared_ptr<std::deque<DropEvent>> dropEvents = Client::getInstance()->getDropEvents();
+	std::shared_ptr<std::deque<NetShared::PlayerDrop>> dropEvents = Client::getInstance()->getDropEvents();
 
 	while (dropEvents->size() > 0)
 	{
-		DropEvent de = dropEvents->front();
+		NetShared::PlayerDrop de = dropEvents->front();
 
 		if (!de.remove)
 		{
@@ -230,7 +237,7 @@ void SceneManager::updateDrops()
 				scale = maxScale;
 			}
 
-			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.pos, scale, de.score);
+			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.position, scale, de.score);
 			drop->setId(de.dropId);
 			drop->setSource(de.sourceId);
 
@@ -256,16 +263,16 @@ void SceneManager::updateDrops()
 
 void SceneManager::updateNetworkTerrainDamage()
 {
-	std::vector<ExplosionData>* explosion = Client::getInstance()->getExplosionPositions();
+	std::vector<NetShared::Explosion>* explosion = Client::getInstance()->getExplosionPositions();
 
 	int k = 0;
 	while (explosion->size() > 0)
 	{
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
 		{
-			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).pos, explosion->at(explosion->size() - 1).radius);
+			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
-			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).pos);
+			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).position);
 			m_digSoundID = AudioController::getInstance()->play("rock_hit");
 			AudioController::getInstance()->scaleVolumeByDistance(m_digSoundID, distance, 1.0f, 20.f);
 		}
@@ -283,7 +290,7 @@ void SceneManager::updateNetworkTerrainDamage()
 
 void SceneManager::updateNetworkMinerals()
 {
-	std::vector<MineralDamageEvent>* mineralEvents = Client::getInstance()->getMineralEvents();
+	std::vector<NetShared::MineralDamage>* mineralEvents = Client::getInstance()->getMineralEvents();
 	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
 
 	if (mineralEvents->size() > 0)
@@ -411,20 +418,6 @@ void SceneManager::update(double dt)
 
 	IO* io = IO::get();
 	Physics* physics = Physics::get();
-	Client* networkClient = Client::getInstance();
-
-	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
-	{
-		generateCave(8, networkClient->getSeed(), networkClient->getId());
-		m_syncedCaveCreated = true;
-		m_caveCreated = false;
-	}
-	else if (!networkClient->getNetworkActive() && !m_caveCreated)
-	{
-		generateCave(8, rand(), 0);
-		m_caveCreated = true;
-		m_syncedCaveCreated = false;
-	}
 
 	Profiler::start("GameMode");
 	gameModeUpdate(io, (float)dt);
@@ -436,6 +429,16 @@ void SceneManager::update(double dt)
 	updateDrops();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
+	Profiler::stop();
+
+	Profiler::start("Update terrain active physics");
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = m_scene.getGameObjects<Dynamite>();
+	std::vector<float3> dynamitePositions(dynamites->size());
+	for (size_t i = 0; i < dynamites->size(); i++)
+	{
+		dynamitePositions.push_back(dynamites->at(i)->getPosition());
+	}
+	m_scene.m_mc.updateCubesPhysicsActive(dynamitePositions);
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -458,10 +461,7 @@ void SceneManager::update(double dt)
 		m_frameCounter = 0;
 	}
 
-
-	//Don't run marching cubes while trying to connect to the server.
-	if (!(networkClient->getNetworkActive() && !networkClient->isConnected()))
-		m_scene.m_mc.runQueuedMarchingCubes(*physics);
+	m_scene.m_mc.runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene
 	Profiler::start("GameObjects");
@@ -473,7 +473,25 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 #if DEV_MODE
-	m_scene.imgui_properties();
+	static bool showSceneProperties = false;
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		if (ImGui::BeginMainMenuBar())
+		{
+			if (ImGui::BeginMenu("Scene"))
+			{
+				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
+				ImGui::EndMenu();
+			}
+			ImGui::EndMainMenuBar();
+		}
+	}
+	if (showSceneProperties)
+	{
+		if (ImGui::Begin("Scene properties", &showSceneProperties, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.imgui_properties();
+		ImGui::End();
+	}
 #endif
 }
 
@@ -507,6 +525,24 @@ void SceneManager::drawUI()
 void SceneManager::load(std::string sceneName)
 {
 
+}
+
+void SceneManager::createCave()
+{
+	Client* networkClient = Client::getInstance();
+
+	if (networkClient->getNetworkActive() && !m_syncedCaveCreated && networkClient->getSeed() != NULL)
+	{
+		generateCave(8, networkClient->getSeed(), networkClient->m_placeInVector);
+		m_syncedCaveCreated = true;
+		m_caveCreated = false;
+	}
+	else if (!networkClient->getNetworkActive() && !m_caveCreated)
+	{
+		generateCave(8, rand(), 0);
+		m_caveCreated = true;
+		m_syncedCaveCreated = false;
+	}
 }
 
 SceneManager::SceneManager()

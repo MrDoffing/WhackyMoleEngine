@@ -278,47 +278,43 @@ std::vector<GPUProfiler::GPUTimeData> GPUProfiler::getRecording() const
 
 void GPUProfiler::imgui_profile()
 {
-	if (ImGui::Begin("GPU profiling", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	Profiler::start("GPU Profiler");
+	m_timeData = getRecording();
+	Profiler::stop();
+	if (m_timeData.empty())
 	{
-		Profiler::start("GPU Profiler");
-		m_timeData = getRecording();
-		Profiler::stop();
-		if (m_timeData.empty())
+		if (ImGui::Button("Start GPU profiling"))
 		{
-			if (ImGui::Button("Start GPU profiling"))
-			{
-				record();
-			}
-		}
-		else
-		{
-			if (!m_timeData.empty())
-			{
-				for (size_t i = 0; i < m_timeData.size(); i++)
-				{
-					ImGui::Text(m_timeData.at(i).name.c_str());
-					//Indent
-					float indentation = 20.0f;
-					ImGui::Indent(indentation);
-					ImGui::Text("Low: %lf us", m_timeData.at(i).low * 100000);
-					ImGui::Text("High: %lf us", m_timeData.at(i).high * 100000);
-					ImGui::Text("Average: %lf us", m_timeData.at(i).average * 100000);
-					ImGui::Unindent(indentation);
-					ImGui::Spacing();
-					ImGui::Separator();
-				}
-			}
-			if (ImGui::Button("Restart"))
-			{
-				record();
-			}
-			if (ImGui::Button("Stop profiling"))
-			{
-				setRecording(false);
-			}
+			record();
 		}
 	}
-	ImGui::End();
+	else
+	{
+		if (!m_timeData.empty())
+		{
+			for (size_t i = 0; i < m_timeData.size(); i++)
+			{
+				ImGui::Text(m_timeData.at(i).name.c_str());
+				//Indent
+				float indentation = 20.0f;
+				ImGui::Indent(indentation);
+				ImGui::Text("Low: %lf us", m_timeData.at(i).low * 100000);
+				ImGui::Text("High: %lf us", m_timeData.at(i).high * 100000);
+				ImGui::Text("Average: %lf us", m_timeData.at(i).average * 100000);
+				ImGui::Unindent(indentation);
+				ImGui::Spacing();
+				ImGui::Separator();
+			}
+		}
+		if (ImGui::Button("Restart"))
+		{
+			record();
+		}
+		if (ImGui::Button("Stop profiling"))
+		{
+			setRecording(false);
+		}
+	}
 }
 
 GPUProfiler::GPUProfiler()

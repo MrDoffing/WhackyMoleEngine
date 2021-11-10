@@ -121,6 +121,10 @@ private: // --- PRIVATE VARIABLES ---
 	};
 	bool m_bloomEnabled = true;
 
+	// FXAA resources
+	bool m_enableFXAA = true;
+	ShaderSet m_shader_FXAA;
+
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
 	int m_activeCamera = 0;
@@ -164,6 +168,7 @@ private:
 	void drawDeferredSpotlightHeatmap();
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
+	void drawDeferredFXAA();
 	void drawDeferredBloom();
 	void drawDeferredSmallDepth();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
@@ -229,7 +234,6 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */
 	void imgui_properties_settings();
-	void imgui_properties_cameras();
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
@@ -257,16 +261,10 @@ public: // --- PUBLIC FUNCTIONS ---
 	DirectX::XMINT2 getClientSize() const;
 
 	// Rendering
-	/* Push draw instance to rendering system as shadow */
-	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance);
-	/* Push draw instance to rendering system as opaque */
-	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance);
-	/* Push draw instance to rendering system as alpha */
-	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
-	/* Push draw instance to post rendering. Will be rendered after deferred rendering. */
-	void pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanceBase> instance);
-	/* Push draw instance to late rendering. */
-	void pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstanceBase> instance);
+	/* Push draw instance to rendering system */
+	void pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, RenderingSection section);
+	/* Push draw instance to rendering system, overriding the sort value */
+	void pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera, RenderingSection section);
 	/* Push light instance to rendering system */
 	void pushLight(std::shared_ptr<DrawablePointLight> light);
 	void pushLight(std::shared_ptr<DrawableSpotlight> light);

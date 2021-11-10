@@ -37,6 +37,7 @@
 #include <queue>
 #include <sstream>
 #include <string>
+#include <SFML/Audio/InputSoundFile.hpp>
 #include <SFML/Network.hpp>
 #include <thread>
 #include <time.h>
@@ -46,6 +47,11 @@
 #include <windowsx.h>
 #include <wrl.h>
 #include <WRL/client.h>
+
+// OpenAL
+#include <AL/al.h>
+#include <AL/alc.h>
+#include <AL/alext.h>
 
 // FBX
 #pragma warning( push )
