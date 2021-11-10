@@ -130,10 +130,11 @@ void DepositStation::update(double dt)
 			}
 
 			m_depositTimer += dt;
+			m_depositRate = max(0.1, m_minDepositRate * pow(0.9, m_depositNumber));
 
 			if (m_depositing && m_depositTimer > m_depositRate)
 			{
-				m_depositTimer = 0;
+				m_depositTimer = 0.0;
 				m_depositNumber++;
 				this->sendInteractUIEvent();
 				AudioController::getInstance()->play("deposit");
@@ -145,6 +146,9 @@ void DepositStation::update(double dt)
 				m_depositTimer = 0.0;
 				m_depositNumber = 0;
 				m_originalInventory = 0;
+
+				m_depositing = false;
+				this->sendInteractUIEvent();
 			}
 		}
 
