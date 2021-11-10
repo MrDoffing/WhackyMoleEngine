@@ -5,10 +5,7 @@
 
 void Pickaxe::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(
-		"Pickaxe.fbx",
-		matrix,
-		float3(1.f,1.f,1.f));
+	m_mesh.draw(matrix);
 }
 
 Pickaxe::Pickaxe()
@@ -30,6 +27,8 @@ Pickaxe::Pickaxe()
 	m_nextNode = m_swingAnimation.nodes[1];
 
 	m_swingAnimation.speed = 2.0f;
+
+	m_mesh.load("Pickaxe.fbx");
 }
 
 Pickaxe::~Pickaxe()
