@@ -6,11 +6,6 @@
 void Pickaxe::_draw(const float4x4& matrix)
 {
 	m_mesh.draw(matrix);
-
-	//Graphics::getInstance()->debugDraw_model(
-	//	"Pickaxe.fbx",
-	//	matrix,
-	//	float3(1.f,1.f,1.f));
 }
 
 Pickaxe::Pickaxe()
