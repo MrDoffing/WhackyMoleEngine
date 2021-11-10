@@ -27,5 +27,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Scanning.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_copyDepth.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_FXAA.hlsl" />
   </ItemGroup>
 </Project>
