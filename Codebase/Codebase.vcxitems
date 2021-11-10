@@ -22,6 +22,7 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DrawableViewspaceMesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.h" />
@@ -132,7 +133,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_SimpleMath.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_UIWidgets.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Healthbar.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)DrawableViewspaceMesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -168,6 +168,7 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DrawableViewspaceMesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.cpp" />
@@ -263,7 +264,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Healthbar.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)DrawableViewspaceMesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

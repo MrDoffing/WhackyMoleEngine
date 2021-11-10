@@ -5,7 +5,8 @@
 
 void DrawableViewspaceMesh::_draw(const float4x4& matrix)
 {
-	if (m_mesh.get()) {
+	if (m_mesh.get()) 
+	{
 		DrawableObject::updateMatrixBuffer(matrix);
 
 		m_mesh->fillPipelineInstance(*m_instance.get());

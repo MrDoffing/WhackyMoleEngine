@@ -7,8 +7,8 @@
 void GrapplingHook::_draw(const float4x4& matrix)
 {
 	m_rope.draw();
-	if (m_hookState == HookState::Hook_Inactive) {
-
+	if (m_hookState == HookState::Hook_Inactive) 
+	{
 		m_viewHook.setPosition(m_hook.getPosition());
 		m_viewHook.setRotation(m_hook.getRotation());
 		m_viewHook.setScale(m_hook.getScale());
