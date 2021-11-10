@@ -68,6 +68,7 @@ private:
 
 	//Move a client to a lobby
 	void joinLobby(std::shared_ptr<Client> client, int lobbyId);
+	void spectateLobby(std::shared_ptr<Client> client, int lobbyId);
 
 	//Accept connection
 	void acceptClient();

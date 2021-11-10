@@ -900,7 +900,8 @@ void Client::tick()
 			}
 
 			//--UDP--
-			sendClientInfoToServer();
+			if(!m_spectator)
+				sendClientInfoToServer();
 
 			//--TCP--
 			sf::Socket::Status status;
@@ -1185,6 +1186,11 @@ void Client::leaveLobby()
 	m_matchStarted = false;
 	m_countDownStarted = false;
 	m_gameTimeLimit = -1.0f;
+}
+
+bool Client::isSpectator() const
+{
+	return m_spectator;
 }
 
 std::string Client::getName() const

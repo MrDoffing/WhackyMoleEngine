@@ -41,6 +41,8 @@ private:
 
 	sf::SocketSelector m_selector;
 
+	bool m_spectator = false;
+
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
 
@@ -227,6 +229,8 @@ public:
 	void joinLobby(int id);
 	//Leave a lobby
 	void leaveLobby();
+
+	bool isSpectator() const;
 
 	//Gets
 	std::vector<Enemy>* getEnemies();

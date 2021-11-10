@@ -19,6 +19,7 @@ struct ClientToServer
 		JoinLobby,
 		LeaveLobby,
 		GetLobbyList,
+		JoinAsSpectator,
 		//IN_LOBBY
 		SetReady,		//Ready check in lobby.
 		SetName,		//Sent when the player wants to change name.
@@ -101,6 +102,7 @@ struct ServerToClient
 		//IN_SERVER
 		ClientId,
 		LobbyId,
+		SpectateLobby,
 		//IN_LOBBY
 		LobbyList,
 		Seed,

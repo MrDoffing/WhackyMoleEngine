@@ -272,7 +272,7 @@ void Lobby::sendSnapShot()
 		}
 
 		if(m_inGame)
-			packet << ServerToClient::packageType::Loaded;
+			packet << ServerToClient::packageType::Loaded; // Fix so this is sent 1 time instead of streaming the whole game. Maybe pack this where the bool is set to true instead?
 
 
 		if (m_pingCounter > SERVER_TICK_RATE)
@@ -384,24 +384,40 @@ void Lobby::sendSnapShot()
 			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
 		}
 
+		for (int i = 0; i < m_spectators->size(); i++)
+		{
+			m_udpSocket->send(udpPacket, m_spectators->at(i).m_ip, m_spectators->at(i).m_port);
+		}
+
 		sf::Socket::Status status;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
-
+			
 			switch (status)
 			{
-			case sf::Socket::Done:
-				break;
-			case sf::Socket::NotReady:
-				break;
-			case sf::Socket::Partial:
-				break;
 			case sf::Socket::Disconnected:
 				std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
 				m_lobbyPlayers->at(i)->getSocket()->disconnect();
 				m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
 				std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
+				break;
+			case sf::Socket::Error:
+				break;
+			default:
+				break;
+			}
+		}
+
+		for (size_t i = 0; i < m_spectators->size(); i++)
+		{
+			status = m_spectators->at(i).m_socket->send(packet);
+
+			switch (status)
+			{
+			case sf::Socket::Disconnected:
+				m_spectators->at(i).m_socket->disconnect();
+				m_spectators->erase(m_spectators->begin() + i);
 				break;
 			case sf::Socket::Error:
 				break;
@@ -458,6 +474,16 @@ bool Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 	return false;
 }
 
+bool Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
+{
+	Spectator spec;
+	spec.m_clientId = id;
+	spec.m_socket = socket;
+	m_spectators->push_back(spec);
+
+	return false;
+}
+
 bool Lobby::removePlayer(std::shared_ptr<sf::TcpSocket> socket)
 {
 	bool result = false;
@@ -486,6 +512,24 @@ bool Lobby::removePlayer(int idToRemove)
 		if (m_lobbyPlayers->at(i)->getId() == idToRemove)
 		{
 			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+			result = true;
+			break;
+		}
+	}
+
+	return result;
+}
+
+bool Lobby::removeSpectator(int idToRemove)
+{
+	bool result = false;
+	size_t nrOfPlayers = m_spectators->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_spectators->at(i).m_clientId == idToRemove)
+		{
+			m_spectators->erase(m_spectators->begin() + i);
 			result = true;
 			break;
 		}

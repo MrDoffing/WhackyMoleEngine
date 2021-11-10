@@ -34,12 +34,21 @@ private:
 		float3(.56f,.83f,.99f)	//blue = rgb(56.1%,82.7%,100%)
 	};
 
+	struct Spectator
+	{
+		std::shared_ptr<sf::TcpSocket> m_socket;
+		int m_clientId;
+		sf::IpAddress m_ip;
+		unsigned short m_port;
+	};
+
 	//Are we in-game or waiting in lobby?
 	bool m_inLobby = true;
 	bool m_inGame = false;
 
 	//List of connected clients. List shared with game class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
+	std::shared_ptr<std::vector<Spectator>> m_spectators;
 
 	//The game instace that this lobby handles.
 	std::shared_ptr<Game> m_game;
@@ -104,8 +113,10 @@ public:
 
 	//List modifications
 	bool addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
+	bool addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id);
 	bool removePlayer(std::shared_ptr<sf::TcpSocket> socket);
 	bool removePlayer(int idToRemove);
+	bool removeSpectator(int idToRemove);
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(std::shared_ptr<sf::TcpSocket>) const;
