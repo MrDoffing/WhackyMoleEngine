@@ -28,6 +28,7 @@ private: // --- PRIVATE VARIABLES ---
 	// DirectX Resources
 	Microsoft::WRL::ComPtr<ID3D11Device> m_device;
 	Microsoft::WRL::ComPtr<ID3D11DeviceContext> m_deviceContext;
+	Microsoft::WRL::ComPtr<IDXGIDevice> m_dxdevice;
 
 	Microsoft::WRL::ComPtr<IDXGISwapChain> m_swapChain;
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
@@ -94,7 +95,6 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Direct2D Resources
 	//Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
-	Microsoft::WRL::ComPtr<ID2D1DeviceContext5> m_2DrenderTarget;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
 	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
 	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;

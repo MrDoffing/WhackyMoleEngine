@@ -18,6 +18,30 @@ void Graphics::pushDebugModelListToCallStack()
 
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
+	/*
+	ComPtr<IDXGIDevice> dxdevice;
+HR(d3device.As(&dxdevice));
+
+ComPtr<IDXGIAdapter> adapter;
+HR(dxdevice->GetAdapter(adapter.GetAddressOf()));
+
+ComPtr<IDXGIFactory2> factory;
+HR(adapter->GetParent(__uuidof(factory),
+					  reinterpret_cast<void **>(factory.GetAddressOf())));
+
+					  DXGI_SWAP_CHAIN_DESC1 props = {};
+props.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+props.SampleDesc.Count = 1;
+props.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+props.BufferCount = 2;
+
+HR(factory->CreateSwapChainForHwnd(d3device.Get(),
+								   m_hWnd,
+								   &props,
+								   nullptr,
+								   nullptr,
+								   m_swapChain.GetAddressOf()));
+	*/
 	// create a struct to hold information about the swap chain
 	DXGI_SWAP_CHAIN_DESC scd;
 
@@ -53,6 +77,11 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 		m_deviceContext.GetAddressOf());
 	if (FAILED(hr))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
+
+	// using the directx11 device to create a dxdevice needed for 2D rendering
+	hr = m_device.As(&m_dxdevice);
+	if (FAILED(hr))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the dxdevice!", hr);
 
 	// create shaders
 	createShaders();
@@ -852,43 +881,42 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 {
 	// NEW VERSION https://docs.microsoft.com/en-us/archive/msdn-magazine/2013/may/windows-with-c-introducing-direct2d-1-1
-	Microsoft::WRL::ComPtr<IDXGIDevice> dxdevice;
-	Microsoft::WRL::ComPtr<ID2D1DeviceContext> m_target;
 	Microsoft::WRL::ComPtr<IDXGISwapChain1> m_swapChain;
-	Microsoft::WRL::ComPtr<ID2D1Factory1> m_factory;
 
-	Microsoft::WRL::ComPtr<ID2D1Device> device;
-	HRESULT check = m_factory->CreateDevice(dxdevice.Get(), device.GetAddressOf());
+	Microsoft::WRL::ComPtr<ID2D1Factory7> m_factory;						//Do we have to create the factory and if so how?
+	Microsoft::WRL::ComPtr<ID2D1Device6> m_2Ddevice;						//we can get device context with the device, how do we create one?
+	Microsoft::WRL::ComPtr<ID2D1DeviceContext6> m_2DdeviceContext;			//This is the one thing we want, how do we create it? Once we have created it, how do we bind it to directx?
+	
+	Microsoft::WRL::ComPtr<IDXGISurface> surface;
+
+	Microsoft::WRL::ComPtr<ID2D1Bitmap> bitmap;
+
+	// Step 1: create the 2D device
+	HRESULT check = m_factory->CreateDevice(m_device.Get(), m_2Ddevice.GetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("create 2D device\n", check);
 	}
 
-	HRESULT check = device->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, m_target.GetAddressOf());
+	//WORKS
+	// Step 2: create the 2D device Context, this is the important one we will use for rendering
+	HRESULT check = m_2Ddevice->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, m_2DdeviceContext.GetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("create 2D device context\n", check);
 	}
 
-	Microsoft::WRL::ComPtr<IDXGISurface> surface;
-	HRESULT check = m_swapChain->GetBuffer(0, __uuidof(surface), reinterpret_cast<void**>(surface.GetAddressOf()));
-	if (FAILED(check))
-	{
-		ErrorLogger::logError(" Failed getting the buffer from the swapchain\n", check);
-	}
+	// Step 4: define render target properties
+	auto props = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
 
-	// Define render target properties
-	auto props = BitmapProperties1(
-		D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW,
-		PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+	// Step 4: create device context and set render target and properties
+	HRESULT check = m_2DdeviceContext->CreateBitmapFromDxgiSurface(surface.Get(), props, bitmap.GetAddressOf());
+	m_2DdeviceContext->SetTarget(bitmap.Get());
 
-	Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
-	HRESULT check = m_target->CreateBitmapFromDxgiSurface(surface.Get(), props, bitmap.GetAddressOf());
-	m_target->SetTarget(bitmap.Get());
-
+	// Step 5: set dpi so it matches
 	float dpiX, dpiY;
 	m_factory->GetDesktopDpi(&dpiX, &dpiY);
-	m_target->SetDpi(dpiX, dpiY);
+	m_2DdeviceContext->SetDpi(dpiX, dpiY);
 
 	// OLD VERSION
 	//HRESULT check = swapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));

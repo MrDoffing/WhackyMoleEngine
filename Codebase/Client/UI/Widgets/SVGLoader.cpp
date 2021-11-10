@@ -8,25 +8,25 @@ void SVGLoader::loadSVG(std::wstring svgFile)
     //Seriously is this the reason it requries windows 10?
 
     // Retrieve the SVG file from the app package. (what is all this and how does it work?)
-    StorageFolder^ packageFolder = Windows::ApplicationModel::Package::Current->InstalledLocation;
-    create_task(packageFolder->GetFileAsync(PATH_IMAGES)).then([=](StorageFile^ file)
-    {
-        // Open the SVG file for reading.
-        return file->OpenAsync(FileAccessMode::Read);
+    //StorageFolder^ packageFolder = Windows::ApplicationModel::Package::Current->InstalledLocation;
+    //create_task(packageFolder->GetFileAsync(PATH_IMAGES)).then([=](StorageFile^ file)
+    //{
+    //    // Open the SVG file for reading.
+    //    return file->OpenAsync(FileAccessMode::Read);
 
-    }).then([=](IRandomAccessStream^ stream)
-    {
-        // Wrap the WinRT stream with a COM stream.
-        Microsoft::WRL::ComPtr<IStream> iStream;
-        DX::ThrowIfFailed(
-            CreateStreamOverRandomAccessStream(stream, IID_PPV_ARGS(&iStream))
-        );
+    //}).then([=](IRandomAccessStream^ stream)
+    //{
+    //    // Wrap the WinRT stream with a COM stream.
+    //    Microsoft::WRL::ComPtr<IStream> iStream;
+    //    DX::ThrowIfFailed(
+    //        CreateStreamOverRandomAccessStream(stream, IID_PPV_ARGS(&iStream))
+    //    );
 
-        // Parse the file stream into an SVG document.
-        DX::ThrowIfFailed(
-            d2dContext->CreateSvgDocument(iStream.Get(), D2D1::SizeF(sc_svgSize, sc_svgSize), &m_svgDocument)
-        );
-    });
+    //    // Parse the file stream into an SVG document.
+    //    DX::ThrowIfFailed(
+    //        d2dContext->CreateSvgDocument(iStream.Get(), D2D1::SizeF(sc_svgSize, sc_svgSize), &m_svgDocument)
+    //    );
+    //});
 }
 
 // Helper function so that we can fetch the correct filepath.
