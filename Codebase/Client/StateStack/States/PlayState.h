@@ -13,6 +13,7 @@ private:
 	SceneManager m_sceneManager;
 
 	// General UI components for the HUD
+	MouseIcon m_mouse;
 	Crosshair m_crosshair;
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;

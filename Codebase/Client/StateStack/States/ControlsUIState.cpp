@@ -66,6 +66,7 @@ void ControlsUIState::draw()
 
 void ControlsUIState::drawUI()
 {
+	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_background->render();
 
 	m_howToPlayTitle->render();
@@ -73,6 +74,12 @@ void ControlsUIState::drawUI()
 	m_howToPlay->render();
 	m_backButton->render();
 	m_controls->render();
+
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
+	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ControlsUIState::play()

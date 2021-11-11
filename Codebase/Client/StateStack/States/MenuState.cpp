@@ -3,8 +3,19 @@
 #include "States.h"
 #include "IOHandler.h"
 
+void MenuState::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (StartGameEvent::getEventID() == id)
+	{
+		push<PlayState>();
+	}
+}
+
 MenuState::MenuState() : StateItem("MenuState")
 {
+	EventListener::attach<StartGameEvent>();
+
 	// Push UI state to local state stack
 	m_UIstateStack.push<StartUIState>();
 }
@@ -25,10 +36,10 @@ void MenuState::update(double dt)
 	{
 		StateItem::pop_one(false);
 	}
-	//if (Client::getInstance()->getInMatch())
-	//{
-	//	push<PlayState>(); //Network state? Maybe playstate in the future?
-	//}
+	if (Client::getInstance()->getInMatch())
+	{
+		push<PlayState>();
+	}
 }
 
 void MenuState::draw()
@@ -38,14 +49,7 @@ void MenuState::draw()
 
 void MenuState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_UIstateStack.drawUI();
-
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-	{
-		m_mouse.render();
-	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void MenuState::play()

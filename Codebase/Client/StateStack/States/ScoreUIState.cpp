@@ -109,6 +109,7 @@ void ScoreUIState::draw()
 
 void ScoreUIState::drawUI()
 {
+	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_background->render();
 
 	m_backButton->render();
@@ -128,6 +129,12 @@ void ScoreUIState::drawUI()
 			m_playerBoard.at(i).playerColor->render();
 		}
 	}
+
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
+	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ScoreUIState::play()

@@ -27,6 +27,7 @@ private:
 	std::unique_ptr<Button> m_testingStateButton;
 	std::unique_ptr<Button> m_exitButton;
 	std::unique_ptr<Button> m_feedbackButton;
+	MouseIcon m_mouse;
 
 	std::unique_ptr<Image> m_background;
 

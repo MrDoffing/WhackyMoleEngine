@@ -364,9 +364,15 @@ void TestingState::draw()
 
 void TestingState::drawUI()
 {
+	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_backButton->render();
 	m_networkButton->render();
 	m_psButton->render();
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
+	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void TestingState::play()
