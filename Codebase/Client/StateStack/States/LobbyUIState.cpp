@@ -181,6 +181,7 @@ void LobbyUIState::update(double dt)
 			m_mapSizeOption->getSliderValue(),
 			Client::getInstance()->getSeed()
 		);
+		Client::getInstance()->sendLobbySettings();
 	}
 }
 

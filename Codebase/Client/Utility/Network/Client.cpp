@@ -1101,6 +1101,24 @@ void Client::setPostMatch(bool value)
 	m_postMatch = value;
 }
 
+void Client::sendLobbySettings()
+{
+	sf::Packet packet;
+	//Send header
+	ClientToServer::Header header;
+	header.clientId = m_clientId;
+	header.lobbyId = m_lobbyId;
+	packet << header;
+
+	//Send lobbySettings
+	packet << ClientToServer::packageType::lobbySettings;
+	packet << m_lobbySettings;
+
+	sf::Socket::Status status = m_tcpSocket.send(packet);
+
+	//Handle status?
+}
+
 bool Client::isUsingUDP()
 {
 	return m_useUdp;
