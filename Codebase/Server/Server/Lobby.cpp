@@ -217,7 +217,7 @@ void Lobby::updateGameLogic()
 			if (allLoaded)
 			{
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
-				m_game->setTimeLimit(m_lobbySettings.gameTime);
+				m_game->setTimeLimit(m_lobbySettings.gameTime*60);
 				m_game->startGame();
 				m_inGame = true;
 			}
