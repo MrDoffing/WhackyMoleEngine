@@ -188,6 +188,7 @@ void LobbyUIState::update(double dt)
 	}
 	if (optionsChanged)
 	{
+		//Smooths out setting settings
 		Client::getInstance()->setLobbySettings(
 			(int)m_gameTimeOption->getSliderValue(),
 			(int)m_pointsToWinOption->getSliderValue(),

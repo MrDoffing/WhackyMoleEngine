@@ -379,11 +379,12 @@ void Lobby::sendSnapShot()
 			packet << ServerToClient::packageType::ReadyData;
 			packet << vec;
 
-			if (m_oldLobbySettings != m_lobbySettings)
+			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfPlayers != m_lobbyPlayers->size())
 			{
 				packet << ServerToClient::packageType::LobbySettings;
 				packet << m_lobbySettings;
 				m_oldLobbySettings = m_lobbySettings;
+				m_oldNumberOfPlayers = m_lobbyPlayers->size();
 			}
 
 			attemptStartGame();
