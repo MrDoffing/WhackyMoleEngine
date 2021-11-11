@@ -271,7 +271,6 @@ public:
 		float mapsize,
 		uint32_t seed);
 	NetShared::LobbySettings getLobbySettings() const;
-	void sendLobbySettings();
 
 	bool getPostMatch() const;
 	void setPostMatch(bool);
