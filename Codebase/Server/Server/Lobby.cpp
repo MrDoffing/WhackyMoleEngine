@@ -199,6 +199,7 @@ void Lobby::handlePackages()
 			{
 				float newMapSize;
 				csm.packet >> newMapSize;
+
 				if (newMapSize != -1.f)
 				{
 					m_lobbySettings.mapsize = newMapSize;
@@ -206,6 +207,7 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::SetSeed)
 			{
+				//Currently not in use
 				int newSeed;
 				csm.packet >> newSeed;
 				if (newSeed != -1)

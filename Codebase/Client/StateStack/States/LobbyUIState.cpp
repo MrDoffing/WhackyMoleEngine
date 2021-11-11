@@ -180,9 +180,9 @@ void LobbyUIState::update(double dt)
 	}
 	if (m_mapSizeOption->checkMouseHold())
 	{
-		m_mineralDensityOption->update();
+		m_mapSizeOption->update();
 
-		Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, int(m_mineralDensityOption->getSliderValue()));
+		Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, m_mapSizeOption->getSliderValue());
 
 		optionsChanged = true;
 	}
