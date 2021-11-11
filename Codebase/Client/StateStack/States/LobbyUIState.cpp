@@ -105,7 +105,7 @@ void LobbyUIState::update(double dt)
 	m_gameTimeOption->changeCurrentValue((float)incomingLobbySettings.gameTime);
 	m_pointsToWinOption->changeCurrentValue((float)incomingLobbySettings.pointsGoal);
 	m_mineralDensityOption->changeCurrentValue((float)incomingLobbySettings.mineralDensity);
-	m_mapSizeOption->changeCurrentValue((float)incomingLobbySettings.mapsize);
+	m_mapSizeOption->changeCurrentValue(incomingLobbySettings.mapsize);
 	m_seedOption->changeText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 
 	if (m_backButton->checkMouseClick())
@@ -178,7 +178,7 @@ void LobbyUIState::update(double dt)
 			(int)m_gameTimeOption->getSliderValue(),
 			(int)m_pointsToWinOption->getSliderValue(),
 			(int)m_mineralDensityOption->getSliderValue(),
-			(int)m_mapSizeOption->getSliderValue(),
+			m_mapSizeOption->getSliderValue(),
 			Client::getInstance()->getSeed()
 		);
 	}

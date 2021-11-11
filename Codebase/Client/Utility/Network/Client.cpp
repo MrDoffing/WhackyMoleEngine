@@ -1077,7 +1077,7 @@ bool Client::isScoreBoardEmpty() const
 	return isEmpty;
 }
 
-void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, int mapsize, uint32_t seed)
+void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, float mapsize, uint32_t seed)
 {
 	m_lobbySettings.gameTime = gameTime;
 	m_lobbySettings.pointsGoal = pointsGoal;
