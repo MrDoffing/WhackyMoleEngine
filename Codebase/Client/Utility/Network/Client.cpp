@@ -212,9 +212,9 @@ void Client::handlePackages()
 				m_tcpPacket << ClientToServer::packageType::SetName;
 				m_tcpPacket << m_name;
 			}
-			else if (type == ServerToClient::packageType::Seed)
+			else if (type == ServerToClient::packageType::LobbySettings)
 			{
-				incomingPacket >> m_seed;
+				incomingPacket >> m_lobbySettings;
 			}
 			else if (type == ServerToClient::packageType::Chat)
 			{
@@ -261,7 +261,7 @@ void Client::handlePackages()
 						}
 					}
 				}
-				
+
 			}
 		}
 
@@ -617,7 +617,7 @@ void Client::simpleImgui()
 			m_tcpPacket << newName.substr(0, 12);
 			saveNameToFile(newName.substr(0, 12));
 		}
-			
+
 	}
 	ImGui::End();
 }
@@ -696,7 +696,7 @@ void Client::addExplosion(NetShared::Explosion exp)
 	if (m_connected)
 	{
 		exp.explosionId = m_clientId;
-		
+
 		m_tcpPacket << ClientToServer::packageType::ExplosionEvent;
 		m_tcpPacket << exp;
 	}
@@ -879,24 +879,32 @@ void Client::tick()
 				m_tcpPacket << ClientToServer::packageType::GetLobbyList;
 			}
 
-			for (int i = 0; i < m_clientDynamites.size(); i++)
+			if (m_inMatch)
 			{
-				NetShared::PlayerBomb bomb;
-				bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
-				bomb.ownerId = m_clientDynamites.at(i)->getOwner();
-				bomb.position = m_clientDynamites.at(i)->getPosition();
-				bomb.rotation = m_clientDynamites.at(i)->getRotation();
-				bomb.exploded = m_clientDynamites.at(i)->haveExploded();
-
-				if (m_clientDynamites.at(i)->haveExploded())
+				for (int i = 0; i < m_clientDynamites.size(); i++)
 				{
-					m_clientBombMutex->lock();
-					m_clientDynamites.erase(m_clientDynamites.begin() + i);
-					m_clientBombMutex->unlock();
-				}
+					NetShared::PlayerBomb bomb;
+					bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
+					bomb.ownerId = m_clientDynamites.at(i)->getOwner();
+					bomb.position = m_clientDynamites.at(i)->getPosition();
+					bomb.rotation = m_clientDynamites.at(i)->getRotation();
+					bomb.exploded = m_clientDynamites.at(i)->haveExploded();
 
-				m_tcpPacket << ClientToServer::packageType::Bomb;
-				m_tcpPacket << bomb;
+					if (m_clientDynamites.at(i)->haveExploded())
+					{
+						m_clientBombMutex->lock();
+						m_clientDynamites.erase(m_clientDynamites.begin() + i);
+						m_clientBombMutex->unlock();
+					}
+
+					m_tcpPacket << ClientToServer::packageType::Bomb;
+					m_tcpPacket << bomb;
+				}
+			}
+			else
+			{
+				m_tcpPacket << ClientToServer::packageType::lobbySettings;
+				m_tcpPacket << m_lobbySettings;
 			}
 
 			//--UDP--
@@ -936,7 +944,7 @@ std::vector<Client::LobbyInfo>* Client::getLobbies()
 
 uint32_t Client::getSeed() const
 {
-	return m_seed;
+	return m_lobbySettings.seed;
 }
 
 uint8_t Client::getLobbyId() const
@@ -1069,9 +1077,23 @@ bool Client::isScoreBoardEmpty() const
 	return isEmpty;
 }
 
+void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, float mapsize, uint32_t seed)
+{
+	m_lobbySettings.gameTime = gameTime;
+	m_lobbySettings.pointsGoal = pointsGoal;
+	m_lobbySettings.mineralDensity = mineralDensity;
+	m_lobbySettings.mapsize = mapsize;
+	m_lobbySettings.seed = seed;
+}
+
 bool Client::getPostMatch() const
 {
 	return m_postMatch;
+}
+
+NetShared::LobbySettings Client::getLobbySettings() const
+{
+	return m_lobbySettings;
 }
 
 void Client::setPostMatch(bool value)

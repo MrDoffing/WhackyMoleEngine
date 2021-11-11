@@ -222,7 +222,6 @@ void Slider::changeCurrentValue(float value)
 
 	updateButton();
 	updateSliderText();
-	updateCurrentValue();
 }
 
 float Slider::getSliderValue() const

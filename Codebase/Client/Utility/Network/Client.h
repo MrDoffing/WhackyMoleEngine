@@ -23,7 +23,7 @@ public:
 		Lobby
 	};
 
-	
+
 
 private:
 	static Client m_this;
@@ -35,7 +35,7 @@ private:
 	//Private stuff
 	sf::TcpSocket m_tcpSocket;
 	std::thread* m_receivePacketThread = nullptr;
-	
+
 	sf::UdpSocket m_udpSocket;
 	std::thread* m_udpReceiverThread = nullptr;
 
@@ -46,7 +46,7 @@ private:
 
 	//Only one thread should work with network at any given time
 	std::mutex m_workMutex;
-	
+
 	//Mutex for reading bomb stream
 	std::shared_ptr<std::mutex> m_enemyBombMutex;
 	std::shared_ptr<std::mutex> m_clientBombMutex;
@@ -71,7 +71,7 @@ private:
 
 	//What lobby are we in?
 	uint8_t m_lobbyId = UINT8_MAX;
-	uint32_t m_seed = NULL; //Lobby seed for random generation
+	NetShared::LobbySettings m_lobbySettings;
 
 	//Recieved packets
 	std::deque<sf::Packet> m_receivedPackets;
@@ -146,7 +146,7 @@ private:
 	//std::vector<ExplosionData> m_explosionsToSend;
 	//std::vector<DamageEvent> m_playerDamage;
 	std::vector<ServerToClient::ReadySet> m_readySet;
-	
+
 	//std::vector<MineralDamageEvent> m_mineralDamage;
 	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
 
@@ -246,13 +246,13 @@ public:
 	std::vector<ServerToClient::ScoreBoardData> getPlayerInfoString();
 
 	void clearTcpPacket();
-	
+
 	float getMyHealth() const;
 	void addHealth(float health);
 	void depositMinerals();
 
 	int getMyScoreInventory() const;
-	int getMyScoreBank () const;
+	int getMyScoreBank() const;
 	float3 getMyColor() const;
 	float getGameTimeRemaining() const;
 	void setGameOver(bool);
@@ -264,6 +264,13 @@ public:
 	std::vector<ServerToClient::ReadySet>* getReadySet();
 	ServerToClient::ScoreBoardEntry* getScoreBoard();
 	bool isScoreBoardEmpty() const;
+
+	void setLobbySettings(int gameTime,
+		int pointsGoal,
+		int mineralDensity,
+		float mapsize,
+		uint32_t seed);
+	NetShared::LobbySettings getLobbySettings() const;
 
 	bool getPostMatch() const;
 	void setPostMatch(bool);

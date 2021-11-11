@@ -62,11 +62,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_gameTimeOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)sliderHeight, 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Game time", 1.0f, 60.f, m_standardGameTime);
 	m_pointsToWinOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 2), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Points To Win", 10.f, 1000.f, m_standardPointsToWin);
 	m_mineralDensityOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 4), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Mineral Density", 0.0f, 100.f, m_standardMineralDensity);
-	m_mapSizeOption = std::make_shared<DropDownSelection>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 6), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Map size", m_standardMapSize, 200.f);
+	m_mapSizeOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 6), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Map size", 10.f, 500.f, m_standardMapSize);
 	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight - 9), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
-
-	m_mapSizeOption->addDropDownOption(L"Option 2: Option 1", sliderFormat);
-	m_mapSizeOption->addDropDownOption(L"Option 3: Option 2", sliderFormat);
+	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight + 3), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Seed: :)");
 }
 
 void LobbyUIState::init()
@@ -101,6 +99,14 @@ void LobbyUIState::update(double dt)
 			}
 		}
 	}
+
+	//Get the options from the server
+	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->getLobbySettings();
+	m_gameTimeOption->changeCurrentValue((float)incomingLobbySettings.gameTime);
+	m_pointsToWinOption->changeCurrentValue((float)incomingLobbySettings.pointsGoal);
+	m_mineralDensityOption->changeCurrentValue((float)incomingLobbySettings.mineralDensity);
+	m_mapSizeOption->changeCurrentValue(incomingLobbySettings.mapsize);
+	m_seedOption->changeText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 
 	if (m_backButton->checkMouseClick())
 	{
@@ -137,26 +143,45 @@ void LobbyUIState::update(double dt)
 	}
 
 	//Options
+	bool optionsChanged = false;
 	if (m_resetOption->checkMouseClick())
 	{
 		m_gameTimeOption->changeCurrentValue(m_standardGameTime);
 		m_pointsToWinOption->changeCurrentValue(m_standardPointsToWin);
 		m_mineralDensityOption->changeCurrentValue(m_standardMineralDensity);
-		m_mapSizeOption->setSelectedOption(m_standardMapSize);
+		m_mapSizeOption->changeCurrentValue(m_standardMapSize);
+		optionsChanged = true;
 	}
 	if (m_gameTimeOption->checkMouseHold())
 	{
 		m_gameTimeOption->update();
+		optionsChanged = true;
 	}
 	if (m_pointsToWinOption->checkMouseHold())
 	{
 		m_pointsToWinOption->update();
+		optionsChanged = true;
 	}
 	if (m_mineralDensityOption->checkMouseHold())
 	{
 		m_mineralDensityOption->update();
+		optionsChanged = true;
 	}
-	m_mapSizeOption->checkMouseClick();
+	if (m_mapSizeOption->checkMouseHold())
+	{
+		m_mineralDensityOption->update();
+		optionsChanged = true;
+	}
+	if (optionsChanged)
+	{
+		Client::getInstance()->setLobbySettings(
+			(int)m_gameTimeOption->getSliderValue(),
+			(int)m_pointsToWinOption->getSliderValue(),
+			(int)m_mineralDensityOption->getSliderValue(),
+			m_mapSizeOption->getSliderValue(),
+			Client::getInstance()->getSeed()
+		);
+	}
 }
 
 void LobbyUIState::draw()
@@ -199,6 +224,7 @@ void LobbyUIState::drawUI()
 		m_mineralDensityOption->render();
 		m_mapSizeOption->render();
 		m_resetOption->render();
+		m_seedOption->render();
 	}
 
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
