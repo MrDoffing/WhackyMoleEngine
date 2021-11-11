@@ -355,7 +355,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (size_t i = 0; i < mineral->size(); i++)
 		mineral->at(i)->markForDeletion();
 
-	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
+	int nrOfMinerals = nrOfPlayers * Client::getInstance()->getLobbySettings().mineralDensity;
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
