@@ -1,13 +1,14 @@
 #pragma once
 #include "StateItem.h"
 #include "StateStack.h"
-#include "_UIWidgets.h"
+#include "Events.h"
 
-class MenuState : public StateItem
+class MenuState : public StateItem, public EventListener
 {
 private:
 	StateStack m_UIstateStack = StateStack("UI");
-	MouseIcon m_mouse;
+
+	void onEvent(const Event* e) override;
 public:
 	MenuState();
 

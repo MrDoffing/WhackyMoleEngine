@@ -64,10 +64,17 @@ void ConnectingUIState::draw()
 
 void ConnectingUIState::drawUI()
 {
+	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_background->render();
 
 	m_cancelButton->render();
 	m_connectingText->render();
+
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
+	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ConnectingUIState::play()

@@ -13,6 +13,7 @@ private:
 	std::shared_ptr<Text> m_nameText;
 	std::shared_ptr<Text> m_bankText;
 	std::shared_ptr<Text> m_inventoryText;
+	MouseIcon m_mouse;
 
 	struct ScoreBoard
 	{
