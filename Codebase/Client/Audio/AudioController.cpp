@@ -212,9 +212,9 @@ void AudioController::update(double dt)
 {
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		ALfloat pitch = 0.0f;
-		alGetSourcef(m_playlist[i].source, AL_PITCH, &pitch);
-		std::cout << "Pitch out: " << pitch << std::endl;
+		//ALfloat pitch = 0.0f;
+		//alGetSourcef(m_playlist[i].source, AL_PITCH, &pitch);
+		//std::cout << "Pitch out: " << pitch << std::endl;
 
 		ALenum state;
 		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
@@ -255,7 +255,7 @@ void AudioController::flush()
 	//m_audioEngine->Reset();
 }
 
-SoundID AudioController::play(std::string sound, AudioController::SoundType type, bool repeat)
+SoundID AudioController::play(std::string sound, bool relative, bool repeat, AudioController::SoundType type)
 {
 	int effectIndex = findEffect(sound);
 	if (effectIndex == -1)
@@ -272,6 +272,7 @@ SoundID AudioController::play(std::string sound, AudioController::SoundType type
 	//m_playlist.back().instance = m_library[effectIndex].effect->CreateInstance();
 	alGenSources(1, &m_playlist.back().source);
 	alSourcei(m_playlist.back().source, AL_BUFFER, m_library[effectIndex].buffer);
+	alSourcei(m_playlist.back().source, AL_SOURCE_RELATIVE, relative);
 
 	SoundID id = genID();
 	m_playlist.back().id = id;
@@ -315,18 +316,18 @@ SoundID AudioController::play(std::string sound, AudioController::SoundType type
 //	return id;
 //}
 
-void AudioController::scaleVolumeByDistance(SoundID id, float distance, float min, float max)
-{
-	int index = findID(id);
-	if (index != -1)
-	{
-		float scale = 1 - Clamp<float>((distance - min) / (max - min), 0, 1);
-		m_playlist[index].volume = powf(scale, 2);
-		//m_playlist[index].instance->SetVolume(getVolume(m_playlist[index].type) * m_playlist[index].volume);
-
-		alSourcef(m_playlist[index].source, AL_GAIN, getVolume(m_playlist[index].type) * m_playlist[index].volume);
-	}
-}
+//void AudioController::scaleVolumeByDistance(SoundID id, float distance, float min, float max)
+//{
+//	int index = findID(id);
+//	if (index != -1)
+//	{
+//		float scale = 1 - Clamp<float>((distance - min) / (max - min), 0, 1);
+//		m_playlist[index].volume = powf(scale, 2);
+//		//m_playlist[index].instance->SetVolume(getVolume(m_playlist[index].type) * m_playlist[index].volume);
+//
+//		alSourcef(m_playlist[index].source, AL_GAIN, getVolume(m_playlist[index].type) * m_playlist[index].volume);
+//	}
+//}
 
 void AudioController::setVolume(SoundID id, float value)
 {
@@ -342,12 +343,39 @@ void AudioController::setVolume(SoundID id, float value)
 void AudioController::setPitch(SoundID id, float value)
 {
 	float newPitch = (1 + value);
+	std::cout << "Orgnl in : " << value << std::endl;
 	std::cout << "Pitch in : " << newPitch << std::endl;
 
 	int index = findID(id);
 	if (index != -1)
-		alSourcef(m_playlist[index].source, AL_PITCH, Clamp<float>(value, 0, 2));
+	{
+		alSourcef(m_playlist[index].source, AL_PITCH, Clamp<float>(newPitch, 0.5f, 2.0f));
 		//m_playlist[index].instance->SetPitch(Clamp<float>(value, -1, 1));
+
+		float pitch = 0.0f;
+		alGetSourcef(m_playlist[index].source, AL_PITCH, &pitch);
+		std::cout << "Pitch out: " << pitch << std::endl;
+	}
+}
+
+void AudioController::setPosition(SoundID id, float3 position)
+{
+	int index = findID(id);
+	if (index != -1)
+	{
+		alSource3f(m_playlist[index].source, AL_POSITION, position.x, position.y, -position.z);
+	}
+}
+
+void AudioController::setListenerPosition(float3 position)
+{
+	alListener3f(AL_POSITION, position.x, position.y, -position.z);
+}
+
+void AudioController::setListenerOrientation(float3 up, float3 at)
+{
+	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
+	alListenerfv(AL_ORIENTATION, data);
 }
 
 //void AudioController::setPan(SoundID id, float value)

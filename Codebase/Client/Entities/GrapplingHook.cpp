@@ -87,7 +87,7 @@ void GrapplingHook::update(double dt)
 				m_startDir = forward;
 			}
 
-			m_reelInSoundID = AO->play("reel", AudioController::Effect, true);
+			m_reelInSoundID = AO->play("reel", false, true);
 			AO->fadeIn(m_reelInSoundID, 0.238f);
 
 			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
@@ -141,8 +141,9 @@ void GrapplingHook::update(double dt)
 				if (m_hookGrab)
 				{
 					m_hookState = HookState::Hook_Grabbed;
-					m_hookHitSoundID = AO->play("hook");
-					AO->scaleVolumeByDistance(m_hookHitSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), m_hook.getPosition()), 1.0f, 10.f); //DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+					m_hookHitSoundID = AO->play("hook", false);
+					AO->setPosition(m_hookHitSoundID, m_hook.getPosition());
+					//AO->scaleVolumeByDistance(m_hookHitSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), m_hook.getPosition()), 1.0f, 10.f); //DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
 				}
 				else
 				{
@@ -176,7 +177,8 @@ void GrapplingHook::update(double dt)
 		else
 		{
 			//Pitch sound for reeling in the hook
-			AO->scaleVolumeByDistance(m_reelInSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), this->getPosition()), 1.0, 15.f);
+			//AO->scaleVolumeByDistance(m_reelInSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), this->getPosition()), 1.0, 15.f);
+			AO->setPosition(m_reelInSoundID, this->getPosition());
 			float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0, 1, -1, 1);
 			AO->setPitch(m_reelInSoundID, pitch);
 			// throw player

@@ -89,13 +89,15 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 		if (newHealth <= 0.f)
 		{
-			m_deathSound = AO->play("dogtoy");
-			AO->scaleVolumeByDistance(m_deathSound, distanceToPlayer, 1.f, 20.f);
+			m_deathSound = AO->play("dogtoy", false);
+			//AO->scaleVolumeByDistance(m_deathSound, distanceToPlayer, 1.f, 20.f);
+			AO->setPosition(m_deathSound, getPosition());
 		}
 		else
 		{
-			m_takeDamageSound = AO->play("squeak");
-			AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 20.f);
+			m_takeDamageSound = AO->play("squeak", false);
+			//AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 20.f);
+			AO->setPosition(m_takeDamageSound, getPosition());
 		}
 
 		//Create damage particles (should work in theory)

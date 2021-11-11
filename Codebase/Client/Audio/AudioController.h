@@ -136,11 +136,14 @@ public:
 	/* Clears playlist */
 	void flush();
 
-	SoundID play(std::string sound, AudioController::SoundType type = SoundType::Effect, bool repeat = false);
+	SoundID play(std::string sound, bool relative = true, bool repeat = false, AudioController::SoundType type = SoundType::Effect);
 	//SoundID play3D(string sound, AudioController::SoundType type = SoundType::Effect, bool repeat = false);
-	void scaleVolumeByDistance(SoundID id, float distance, float min = 1, float max = 50);
+	//void scaleVolumeByDistance(SoundID id, float distance, float min = 1, float max = 50);
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
+	void setPosition(SoundID id, float3 position);
+	void setListenerPosition(float3 position);
+	void setListenerOrientation(float3 up, float3 at);
 	//void setPan(SoundID id, float value);
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
