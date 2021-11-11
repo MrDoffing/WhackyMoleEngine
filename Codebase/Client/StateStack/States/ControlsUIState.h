@@ -16,6 +16,7 @@ private:
 
 	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Image> m_background;
+	MouseIcon m_mouse;
 public:
 	ControlsUIState();
 

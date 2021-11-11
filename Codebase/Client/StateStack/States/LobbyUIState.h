@@ -20,6 +20,7 @@ private:
 	LobbyPlayer m_playerNames[8]; //Set a maximum number of players?
 	void nullifyPlayerNamesAndReady();
 	std::shared_ptr<Button> m_readyButton;
+	MouseIcon m_mouse;
 
 	std::unique_ptr<Image> m_loadingImage;
 	std::unique_ptr<Text> m_loadingText;

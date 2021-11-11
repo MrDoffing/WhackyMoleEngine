@@ -16,8 +16,8 @@ private:
 	std::unique_ptr<DropDownSelection> m_ssaoList;
 	std::unique_ptr<DropDownSelection> m_resolutionList;
 	std::unique_ptr<DropDownSelection> m_screenModeList;
-
 	std::unique_ptr<Image> m_background;
+	MouseIcon m_mouse;
 
 	bool m_windowed = false;
 	UINT m_windowWidth = 1280;
