@@ -127,7 +127,7 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 
 				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
-				if(enemies->at(i).digging)
+				if (enemies->at(i).digging)
 				{
 					m_scene.m_enemyDummies.at(j)->startDigAnimation();
 					enemies->at(i).digging = false;
@@ -355,7 +355,11 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (size_t i = 0; i < mineral->size(); i++)
 		mineral->at(i)->markForDeletion();
 
-	int nrOfMinerals = nrOfPlayers * Client::getInstance()->getLobbySettings().mineralDensity;
+	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
+	if (Client::getInstance()->getNetworkActive() && Client::getInstance()->isConnected())
+	{
+		nrOfMinerals = nrOfPlayers * Client::getInstance()->getLobbySettings().mineralDensity;
+	}
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
