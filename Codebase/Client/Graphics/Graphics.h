@@ -150,12 +150,12 @@ private: // --- PRIVATE VARIABLES ---
 private:
 	/* Private Internal Functions */
 	HRESULT createDirect3DContext(HWND wndHandle);
+	HRESULT createDirect2DContext();
 	HRESULT createBackBuffer(IDXGISwapChain* swapChain);
 	void createDepthBuffer(IDXGISwapChain* swapChain);
 	void createDeferredViews(IDXGISwapChain* swapChain);
 	void create2DRenderTarget(IDXGISwapChain* swapChain);
 	void createDepthStencilStates();
-	void create2DFactory();
 	void createTextFactory();
 	void createResources();
 	void createBloomResources(IDXGISwapChain* swapChain);

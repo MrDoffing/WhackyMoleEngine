@@ -24,7 +24,7 @@ void UIComponent::onEvent(const Event* e)
 	if (DelegateResolutionEvent::getEventID() == id)
 	{
 		// Update all widgets
-		/*this->update();*/
+		this->update();
 	}
 	else if (DelegateUIScaleEvent::getEventID() == id)
 	{
