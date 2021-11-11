@@ -21,7 +21,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 #if defined(DEBUG) || defined(_DEBUG)
-	/*flags |= D3D11_CREATE_DEVICE_DEBUG*/;
+	flags |= D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
 	// Create devices
@@ -42,20 +42,17 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	if (FAILED(hr1))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the dxdevice!", hr1);
 
-	Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
-	HRESULT hr2 = m_dxdevice->GetAdapter(adapter.GetAddressOf());
+
+	HRESULT hr2 = m_dxdevice->GetAdapter(m_adapter.GetAddressOf());
 	if (FAILED(hr2))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed fetching the adapter from the dxdevice!", hr2);
 
-	Microsoft::WRL::ComPtr<IDXGIFactory2> factory;
-	HRESULT hr3 = adapter->GetParent(__uuidof(factory), reinterpret_cast<void**>(factory.GetAddressOf()));
+	HRESULT hr3 = m_adapter->GetParent(__uuidof(m_factory), reinterpret_cast<void**>(m_factory.GetAddressOf()));
 	if (FAILED(hr3))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed using adapter to create a dxfactory!", hr3);
 
-	DXGI_SWAP_CHAIN_DESC1 scd = {};
-
 	// clear out the struct for use
-	//ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
+	DXGI_SWAP_CHAIN_DESC1 scd = {};
 
 	// fill the swap chain description struct
 	scd.BufferCount = 1;									// one back buffer
@@ -63,7 +60,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
 	scd.SampleDesc.Count = 1;								// how many multisamples
 
-	HRESULT hr4 = factory->CreateSwapChainForHwnd(
+	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
 		m_device.Get(),
 		wndHandle,
 		&scd,
@@ -978,14 +975,14 @@ DirectX::XMINT2 Graphics::getScreenSize() const
 		return DirectX::XMINT2();
 	}
 
-	DXGI_SWAP_CHAIN_DESC scd;
-	HRESULT hr = m_swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	HRESULT hr = m_swapChain->GetDesc1(&scd);
 	if (FAILED(hr))
 	{
 		ErrorLogger::logError("(Graphics::getScreenSize) Failed fetching screen size in swapchain!");
 		return DirectX::XMINT2();
 	}
-	return DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height);
+	return DirectX::XMINT2(scd.Width, scd.Height);
 }
 
 DirectX::XMINT2 Graphics::getWindowSize() const {
@@ -1338,20 +1335,16 @@ void Graphics::initialiseBasic(HWND handle)
 	if (FAILED(hr1))
 		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the dxdevice!", hr1);
 
-	Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
-	HRESULT hr2 = m_dxdevice->GetAdapter(adapter.GetAddressOf());
+	HRESULT hr2 = m_dxdevice->GetAdapter(m_adapter.GetAddressOf());
 	if (FAILED(hr2))
 		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed fetching the adapter from the dxdevice!", hr2);
 
-	Microsoft::WRL::ComPtr<IDXGIFactory2> factory;
-	HRESULT hr3 = adapter->GetParent(__uuidof(factory), reinterpret_cast<void**>(factory.GetAddressOf()));
+	HRESULT hr3 = m_adapter->GetParent(__uuidof(m_factory), reinterpret_cast<void**>(m_factory.GetAddressOf()));
 	if (FAILED(hr3))
 		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed using adapter to create a dxfactory!", hr3);
 
-	DXGI_SWAP_CHAIN_DESC1 scd = {};
-
 	// clear out the struct for use
-	//ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
+	DXGI_SWAP_CHAIN_DESC1 scd = {};
 
 	// fill the swap chain description struct
 	scd.BufferCount = 1;									// one back buffer
@@ -1359,7 +1352,7 @@ void Graphics::initialiseBasic(HWND handle)
 	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
 	scd.SampleDesc.Count = 1;								// how many multisamples
 
-	HRESULT hr4 = factory->CreateSwapChainForHwnd(
+	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
 		m_device.Get(),
 		handle,
 		&scd,
