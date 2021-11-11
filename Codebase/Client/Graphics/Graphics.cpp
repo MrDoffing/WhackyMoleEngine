@@ -866,6 +866,13 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 
 void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 {
+	if (m_2DdeviceContext) 
+	{
+		m_2DdeviceContext.Reset();
+	}
+	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
+	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
+
 	// NEW VERSION https://docs.microsoft.com/en-us/archive/msdn-magazine/2013/may/windows-with-c-introducing-direct2d-1-1
 	HRESULT hr2 = m_2Ddevice->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, m_2DdeviceContext.GetAddressOf());
 	if (FAILED(hr2))
@@ -873,21 +880,20 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed creating the 2DDeviceContext!", hr2);
 	}
 
-	Microsoft::WRL::ComPtr<IDXGISurface> surface;
-	HRESULT hr3 = m_swapChain->GetBuffer(0, __uuidof(surface), reinterpret_cast<void**>(surface.ReleaseAndGetAddressOf()));
+	HRESULT hr3 = m_swapChain->GetBuffer(0, __uuidof(m_2Dsurface), reinterpret_cast<void**>(m_2Dsurface.ReleaseAndGetAddressOf()));
 	if (FAILED(hr3))
 	{
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the surface of the swapchain!", hr3);
 	}
 
 	auto props = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
-	Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
-	HRESULT hr4 = m_2DdeviceContext->CreateBitmapFromDxgiSurface(surface.Get(), props, bitmap.GetAddressOf());
+	/*Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;*/
+	HRESULT hr4 = m_2DdeviceContext->CreateBitmapFromDxgiSurface(m_2Dsurface.Get(), props, m_2Dbitmap.GetAddressOf());
 	if (FAILED(hr4))
 	{
 		ErrorLogger::logError("(Graphics::create2DRenderTarget)", hr4);
 	}
-	m_2DdeviceContext->SetTarget(bitmap.Get());
+	m_2DdeviceContext->SetTarget(m_2Dbitmap.Get());
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
@@ -1121,8 +1127,10 @@ void Graphics::resize(UINT width, UINT height)
 	m_deviceContext->OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
 	m_backbufferRTV.Reset();
 	m_depthBufferDSV.Reset();
-	m_2DdeviceContext.Reset();
-	m_pSurface.Reset();
+	//m_2DdeviceContext.Reset();
+	//m_2Dsurface.Reset();
+	//m_2Dbitmap.Reset();
+	m_2DdeviceContext->SetTarget(nullptr);
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
 	clearPipelineStates();
 

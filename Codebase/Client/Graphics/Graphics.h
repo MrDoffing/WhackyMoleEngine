@@ -100,7 +100,8 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID2D1Factory7> m_2Dfactory;
 	Microsoft::WRL::ComPtr<ID2D1Device6> m_2Ddevice;
 	Microsoft::WRL::ComPtr<ID2D1DeviceContext6> m_2DdeviceContext;
-	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
+	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
+	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
 	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 
 	//Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
