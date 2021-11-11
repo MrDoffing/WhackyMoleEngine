@@ -192,6 +192,15 @@ Scene::Scene()
 	float scale = 20.f;
 	int size = (int)density * (int)scale;
 
+	if (Client::getInstance()->getNetworkActive() && Client::getInstance()->isConnected())
+	{
+		size = Client::getInstance()->getLobbySettings().mapsize;
+		if (scale > size)
+		{
+			scale = (float)size;
+		}
+	}
+
 	m_mc.init(size, size, size, scale);
 
 	m_player.initialize();

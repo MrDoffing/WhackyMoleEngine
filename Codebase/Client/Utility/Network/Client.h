@@ -268,7 +268,7 @@ public:
 	void setLobbySettings(int gameTime,
 		int pointsGoal,
 		int mineralDensity,
-		float mapsize,
+		int mapsize,
 		uint32_t seed);
 	NetShared::LobbySettings getLobbySettings() const;
 
