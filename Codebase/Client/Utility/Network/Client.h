@@ -23,7 +23,23 @@ public:
 		Lobby
 	};
 
+	template<typename T>
+	sf::Socket::Status sendTCPData(ClientToServer::packageType type, T data)
+	{
+		sf::Packet packet;
 
+		//Send header
+		ClientToServer::Header header;
+		header.clientId = m_clientId;
+		header.lobbyId = m_lobbyId;
+		packet << header;
+
+		//Send lobbySettings
+		packet << type;
+		packet << data;
+
+		return m_tcpSocket.send(packet);
+	}
 
 private:
 	static Client m_this;
@@ -227,6 +243,10 @@ public:
 	void joinLobby(int id);
 	//Leave a lobby
 	void leaveLobby();
+
+	//Send generic data
+	/*sf::Socket::Status sendTCPData(ClientToServer::packageType type, int data);
+	sf::Socket::Status sendTCPData(ClientToServer::packageType type, float data);*/
 
 	//Gets
 	std::vector<Enemy>* getEnemies();

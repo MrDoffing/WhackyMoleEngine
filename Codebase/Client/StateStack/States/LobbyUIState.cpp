@@ -155,16 +155,25 @@ void LobbyUIState::update(double dt)
 	if (m_gameTimeOption->checkMouseHold())
 	{
 		m_gameTimeOption->update();
+
+		Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameTimeOption->getSliderValue()));
+		
 		optionsChanged = true;
 	}
 	if (m_pointsToWinOption->checkMouseHold())
 	{
 		m_pointsToWinOption->update();
+
+		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_pointsToWinOption->getSliderValue()));
+
 		optionsChanged = true;
 	}
 	if (m_mineralDensityOption->checkMouseHold())
 	{
 		m_mineralDensityOption->update();
+
+		Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, int(m_mineralDensityOption->getSliderValue()));
+
 		optionsChanged = true;
 
 		//Make sure the goal is reachable by mineralDensity * 8 >= pointsToWin
@@ -172,6 +181,9 @@ void LobbyUIState::update(double dt)
 	if (m_mapSizeOption->checkMouseHold())
 	{
 		m_mineralDensityOption->update();
+
+		Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, int(m_mineralDensityOption->getSliderValue()));
+
 		optionsChanged = true;
 	}
 	if (optionsChanged)

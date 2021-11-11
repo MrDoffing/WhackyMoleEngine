@@ -24,7 +24,11 @@ struct ClientToServer
 		SetName,		//Sent when the player wants to change name.
 		SetColor,		//Sent when the player wants to change color.
 		Loaded,			//Sent when the player is done loading the map.
-		lobbySettings,
+		SetGameTime,
+		SetPointsToWin,
+		SetMineralDensity,
+		SetMapSize,
+		SetSeed,
 		//IN_GAME
 		Chat,
 		ExplosionEvent,

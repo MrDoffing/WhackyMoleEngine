@@ -901,11 +901,6 @@ void Client::tick()
 					m_tcpPacket << bomb;
 				}
 			}
-			else
-			{
-				m_tcpPacket << ClientToServer::packageType::lobbySettings;
-				m_tcpPacket << m_lobbySettings;
-			}
 
 			//--UDP--
 			sendClientInfoToServer();

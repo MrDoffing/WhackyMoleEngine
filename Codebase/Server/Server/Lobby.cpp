@@ -168,16 +168,49 @@ void Lobby::handlePackages()
 					std::cout << "Error removing " << csm.header.clientId << " from lobby " << m_id << std::endl;
 				}
 			}
-			else if (type == ClientToServer::packageType::lobbySettings)
+			else if (type == ClientToServer::packageType::SetGameTime)
 			{
-				NetShared::LobbySettings tempLobbySettings;
-				csm.packet >> tempLobbySettings;
-				if (tempLobbySettings.gameTime != -1 &&
-					tempLobbySettings.pointsGoal != -1 &&
-					tempLobbySettings.mineralDensity != -1 &&
-					tempLobbySettings.mapsize != -1.f)
+				int newGameTime;
+				csm.packet >> newGameTime;
+				if (newGameTime != -1)
 				{
-					m_lobbySettings = tempLobbySettings;
+					m_lobbySettings.gameTime = newGameTime;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetPointsToWin)
+			{
+				int newPointsToWin;
+				csm.packet >> newPointsToWin;
+				if (newPointsToWin != -1)
+				{
+					m_lobbySettings.pointsGoal = newPointsToWin;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetMineralDensity)
+			{
+				int newMineralDensity;
+				csm.packet >> newMineralDensity;
+				if (newMineralDensity != -1)
+				{
+					m_lobbySettings.mineralDensity = newMineralDensity;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetMapSize)
+			{
+				float newMapSize;
+				csm.packet >> newMapSize;
+				if (newMapSize != -1.f)
+				{
+					m_lobbySettings.mapsize = newMapSize;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetSeed)
+			{
+				int newSeed;
+				csm.packet >> newSeed;
+				if (newSeed != -1)
+				{
+					m_lobbySettings.seed = newSeed;
 				}
 			}
 			else
@@ -217,7 +250,7 @@ void Lobby::updateGameLogic()
 			if (allLoaded)
 			{
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
-				m_game->setTimeLimit(m_lobbySettings.gameTime * 60);
+				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
 				m_inGame = true;
 			}
