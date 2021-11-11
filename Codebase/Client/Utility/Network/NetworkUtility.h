@@ -99,7 +99,7 @@ struct NetShared
 		int gameTime = -1;
 		int pointsGoal = -1;
 		int mineralDensity = -1;
-		int mapsize = -1;
+		float mapsize = -1.f;
 		uint32_t seed = rand();
 	};
 };

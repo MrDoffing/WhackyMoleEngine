@@ -17,7 +17,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
 	m_lobbySettings.mineralDensity = 7;
-	m_lobbySettings.mapsize = 130;
+	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
 
 	//Lobby info
