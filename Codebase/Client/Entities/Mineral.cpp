@@ -20,6 +20,11 @@ void Mineral::_draw(const float4x4& matrix)
 	m_mesh.setRotation(this->getRotation());
 	m_mesh.draw();
 
+	m_outline.setColor(m_mesh.getColor());
+	m_outline.setPosition(m_mesh.getPosition());
+	m_outline.setRotation(m_mesh.getRotation());
+	m_outline.draw();
+
 	m_light.draw();
 }
 
@@ -56,6 +61,7 @@ void Mineral::setModelDestructionSteps(std::vector<std::string> meshNames)
 {
 	m_meshFrameNames = meshNames;
 	m_mesh.load(m_meshFrameNames[0]);
+	m_outline.load(m_meshFrameNames[0]);
 }
 
 void Mineral::setColor(float3 color)
@@ -114,6 +120,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		int nrOfFrames = (int)m_meshFrameNames.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
 		m_mesh.load(m_meshFrameNames[meshIdx]);
+		m_outline.load(m_meshFrameNames[meshIdx]);
 	}
 
 	if (!networkDamage)

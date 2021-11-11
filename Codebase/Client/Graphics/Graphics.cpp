@@ -1517,6 +1517,14 @@ void Graphics::createShaders()
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
 
+	m_shaderCollection[PipelineStateIdentifier::State_PreOutline].createShaders(
+		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
+		5);
+
+	m_shaderCollection[PipelineStateIdentifier::State_Outline].createShaders(
+		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
+		5);
+
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInViewspace].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
@@ -1609,6 +1617,7 @@ void Graphics::updatePipelineStates()
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Geometry);
 	}
 
 	// MarchingCube Scanning
@@ -1676,6 +1685,7 @@ void Graphics::updatePipelineStates()
 		state->setShader(m_shaderCollection[id]);
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
@@ -1772,6 +1782,51 @@ void Graphics::updatePipelineStates()
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Outline state
+	id = PipelineStateIdentifier::State_PreOutline;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		//state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Outline state
+	id = PipelineStateIdentifier::State_Outline;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullNone();
+		state->m_depthState = m_DSS_DepthNoneAndStencilRead_NotEqual.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(3, m_cbuffer_screenSize, PipelineStage::Stage_Geometry);
 	}
 }
 
@@ -2029,6 +2084,10 @@ void Graphics::drawPipelineStates()
 	Profiler::start("Draw Post");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
 	Profiler::stop();
+
+	// clear depth
+	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+
 	// Bind and Call (Late)
 	Profiler::start("Draw late");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::LateRendering]);
@@ -2439,6 +2498,32 @@ void Graphics::createDepthStencilStates()
 		desc.BackFace.StencilFunc = D3D11_COMPARISON_EQUAL;
 
 		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_DepthNoneAndStencilRead.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+
+	// Depth None and Stencil Read (not equal)
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = true;
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		desc.DepthFunc = D3D11_COMPARISON_LESS;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_DepthNoneAndStencilRead_NotEqual.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}

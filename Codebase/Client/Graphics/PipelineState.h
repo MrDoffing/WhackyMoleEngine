@@ -42,7 +42,7 @@ enum RenderingSection
 static std::string RenderingSectionToString(RenderingSection section)
 {
 	std::string strs[RenderingSection::NrOfRenderingSections] = {
-		"Shadow", "Opaque", "Alpha", "PostDeferred"
+		"Opaque", "ViewspaceRendering", "PostDeferred", "LateDeferred"
 	};
 	return strs[(int)section];
 }
@@ -71,6 +71,8 @@ enum PipelineStateIdentifier
 	State_CopyDepth,
 	State_Particles,
 	State_ModelInViewspace,
+	State_PreOutline,
+	State_Outline,
 	NrOfStates
 };
 

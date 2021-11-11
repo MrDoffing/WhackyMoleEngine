@@ -3,6 +3,7 @@
 #include "PointLight.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
+#include "ObjectOutline.h"
 
 #define NR_OF_MINERALS_PER_PLAYER 80
 
@@ -12,6 +13,7 @@ private:
 	const float m_maxHealth = 30;
 	float m_health = m_maxHealth;
 	DrawableMesh m_mesh;
+	ObjectOutline m_outline;
 	std::vector<std::string> m_meshFrameNames;
 	std::string m_particleMeshName;
 	float3 m_color = float3(1.f);
