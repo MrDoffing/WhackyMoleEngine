@@ -375,6 +375,48 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.seed;
 	return packet;
 }
+inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
+{
+	bool same = false;
+	if (left.gameTime == right.gameTime)
+	{
+		if (left.mapsize == right.mapsize)
+		{
+			if (left.mineralDensity == right.mineralDensity)
+			{
+				if (left.pointsGoal == right.pointsGoal)
+				{
+					if (left.seed == right.seed)
+					{
+						same = true;
+					}
+				}
+			}
+		}
+	}
+	return same;
+}
+inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
+{
+	bool different = true;
+	if (left.gameTime == right.gameTime)
+	{
+		if (left.mapsize == right.mapsize)
+		{
+			if (left.mineralDensity == right.mineralDensity)
+			{
+				if (left.pointsGoal == right.pointsGoal)
+				{
+					if (left.seed == right.seed)
+					{
+						different = false;
+					}
+				}
+			}
+		}
+	}
+	return different;
+}
 //--DropEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop& data)
 {

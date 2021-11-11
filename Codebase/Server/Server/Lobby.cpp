@@ -217,7 +217,7 @@ void Lobby::updateGameLogic()
 			if (allLoaded)
 			{
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
-				m_game->setTimeLimit(m_lobbySettings.gameTime*60);
+				m_game->setTimeLimit(m_lobbySettings.gameTime * 60);
 				m_game->startGame();
 				m_inGame = true;
 			}
@@ -344,8 +344,12 @@ void Lobby::sendSnapShot()
 			packet << ServerToClient::packageType::ReadyData;
 			packet << vec;
 
-			packet << ServerToClient::packageType::LobbySettings;
-			packet << m_lobbySettings;
+			if (m_oldLobbySettings != m_lobbySettings)
+			{
+				packet << ServerToClient::packageType::LobbySettings;
+				packet << m_lobbySettings;
+				m_oldLobbySettings = m_lobbySettings;
+			}
 
 			attemptStartGame();
 		}

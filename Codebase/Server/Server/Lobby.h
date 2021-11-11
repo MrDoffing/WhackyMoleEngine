@@ -59,6 +59,7 @@ private:
 	//Randomly generated seed for further random generation
 	//uint32_t m_seed = rand() /*% (UINT32_MAX)*/;
 	NetShared::LobbySettings m_lobbySettings;
+	NetShared::LobbySettings m_oldLobbySettings;
 
 	//List of chat messages sent, move to game?
 	std::list<std::string> m_chatMessages;

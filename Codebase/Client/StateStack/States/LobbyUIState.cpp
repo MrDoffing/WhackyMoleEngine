@@ -166,6 +166,8 @@ void LobbyUIState::update(double dt)
 	{
 		m_mineralDensityOption->update();
 		optionsChanged = true;
+
+		//Make sure the goal is reachable by mineralDensity * 8 >= pointsToWin
 	}
 	if (m_mapSizeOption->checkMouseHold())
 	{
