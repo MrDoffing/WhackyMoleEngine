@@ -34,7 +34,7 @@ private:
 
 	const float m_standardGameTime = 10.f;
 	const float m_standardPointsToWin = 100.f;
-	const float m_standardMineralDensity = 1.0f;
+	const float m_standardMineralDensity = 7.0f;
 	const float m_standardMapSize = 130.f;
 
 public:
