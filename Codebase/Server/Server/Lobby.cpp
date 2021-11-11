@@ -381,7 +381,7 @@ void Lobby::sendSnapShot()
 				packet << ServerToClient::packageType::LobbySettings;
 				packet << m_lobbySettings;
 				m_oldLobbySettings = m_lobbySettings;
-				m_oldNumberOfPlayers = m_lobbyPlayers->size();
+				m_oldNumberOfPlayers = (uint8_t)m_lobbyPlayers->size();
 			}
 
 			attemptStartGame();
