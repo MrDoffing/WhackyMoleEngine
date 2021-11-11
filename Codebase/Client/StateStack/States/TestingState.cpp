@@ -364,13 +364,14 @@ void TestingState::draw()
 
 void TestingState::drawUI()
 {
-	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-
 	m_backButton->render();
 	m_networkButton->render();
 	m_psButton->render();
-
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 

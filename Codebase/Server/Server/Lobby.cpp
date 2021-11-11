@@ -224,7 +224,6 @@ void Lobby::sendSnapShot()
 	{
 		m_nextTick += m_ticktime;
 
-		Profiler::start("1");
 		//"Create the snapshot"
 		std::string chatString;
 		size_t nrOfMessages = m_chatMessages.size();
@@ -234,9 +233,7 @@ void Lobby::sendSnapShot()
 			chatString.append("\n");
 			m_chatMessages.pop_front();
 		}
-		Profiler::stop();
 
-		Profiler::start("2");
 		//Send the snapshot to every player
 		sf::Packet packet;
 

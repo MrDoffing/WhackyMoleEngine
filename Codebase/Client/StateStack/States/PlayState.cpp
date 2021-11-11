@@ -257,7 +257,6 @@ void PlayState::draw()
 void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-
 	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
 	{
 		m_sceneManager.drawUI();
@@ -312,9 +311,14 @@ void PlayState::drawUI()
 		}
 
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+		{
 			m_crosshair.render();
+		}
 		else
+		{
 			m_pauseMenu.drawUI();
+			m_mouse.render();
+		}
 
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
@@ -338,7 +342,6 @@ void PlayState::drawUI()
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 			m_pauseMenu.drawUI();
 	}
-
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 

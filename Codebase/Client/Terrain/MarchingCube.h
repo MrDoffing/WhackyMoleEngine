@@ -77,8 +77,7 @@ private:
 
 	void fillPipelineInstances();
 	// override parents
-	void _draw(const float4x4& matrix) override;	
-	void _drawShadow(const float4x4& matrix) override; // empty
+	void _draw(const float4x4& matrix) override;
 public:
 	MarchingCube();
 	~MarchingCube();

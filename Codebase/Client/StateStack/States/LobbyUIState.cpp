@@ -131,9 +131,9 @@ void LobbyUIState::draw()
 void LobbyUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-
 	if (Client::getInstance()->getCountDownStarted() && Client::getInstance()->getCountDownTimer() < 1.0 && !Client::getInstance()->getPostMatch())
 	{
+		IO::get()->setMouseModeRelative();
 		m_loadingImage->render();
 		m_loadingText->render();
 	}
@@ -159,8 +159,12 @@ void LobbyUIState::drawUI()
 			m_readyButton->render();
 		}
 
-	}
+		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+		{
+			m_mouse.render();
+		}
 
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 

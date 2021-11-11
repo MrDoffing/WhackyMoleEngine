@@ -127,7 +127,7 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 
 				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
-				if(enemies->at(i).digging)
+				if (enemies->at(i).digging)
 				{
 					m_scene.m_enemyDummies.at(j)->startDigAnimation();
 					enemies->at(i).digging = false;
@@ -474,7 +474,25 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 #if DEV_MODE
-	m_scene.imgui_properties();
+	static bool showSceneProperties = false;
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		if (ImGui::BeginMainMenuBar())
+		{
+			if (ImGui::BeginMenu("Scene"))
+			{
+				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
+				ImGui::EndMenu();
+			}
+			ImGui::EndMainMenuBar();
+		}
+	}
+	if (showSceneProperties)
+	{
+		if (ImGui::Begin("Scene properties", &showSceneProperties, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.imgui_properties();
+		ImGui::End();
+	}
 #endif
 }
 

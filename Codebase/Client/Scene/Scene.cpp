@@ -145,23 +145,19 @@ void Scene::init()
 
 void Scene::imgui_properties()
 {
-	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
+	ImGui::Text("GameObjects: %i", m_gameObjects.size());
+	if (ImGui::TreeNode("ClassID References"))
 	{
-		ImGui::Text("GameObjects: %i", m_gameObjects.size());
-		if (ImGui::TreeNode("ClassID References")) 
-		{
-			for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++) 
-				ImGui::Text("Ref[%i]: %i", i, m_gameObjects_classIDReference[i].size());
-			ImGui::TreePop();
-		}
-		if (ImGui::TreeNode("Tag References")) 
-		{
-			for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
-				ImGui::Text("Ref[%i]: %i", i, m_gameObjects_tagReference[i].size());
-			ImGui::TreePop();
-		}
+		for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++)
+			ImGui::Text("Ref[%i]: %i", i, m_gameObjects_classIDReference[i].size());
+		ImGui::TreePop();
 	}
-	ImGui::End();
+	if (ImGui::TreeNode("Tag References"))
+	{
+		for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
+			ImGui::Text("Ref[%i]: %i", i, m_gameObjects_tagReference[i].size());
+		ImGui::TreePop();
+	}
 }
 
 void Scene::cleanGameObjectList()

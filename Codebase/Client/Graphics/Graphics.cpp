@@ -1000,101 +1000,97 @@ bool Graphics::IsImGuiInitilized()
 
 void Graphics::imgui_properties_settings()
 {
-	if (ImGui::Begin("Rendering Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	if (ImGui::BeginTabBar("##rendering"))
 	{
-		if (ImGui::BeginTabBar("##rendering"))
+		if (ImGui::BeginTabItem("Rendering Info"))
 		{
-			if (ImGui::BeginTabItem("Rendering Info"))
+			size_t modelSum = 0;
+			for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
+				modelSum += m_debugDrawModelBatches[i]->getCapacity();
+			if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum))
 			{
-				size_t modelSum = 0;
 				for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
-					modelSum += m_debugDrawModelBatches[i]->getCapacity();
-				if (ImGui::TreeNode("DebugDrawModel", "DebugDraw(Models): %i", (int)modelSum))
-				{
-					for (size_t i = 0; i < m_debugDrawModelBatches.size(); i++)
-						ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
-					ImGui::TreePop();
-				}
-				ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
-				ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
-				if (ImGui::TreeNode("##lights", ("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str()))
-				{
-					ImGui::Text(("Point Lights: " + std::to_string(m_pointLights.size())).c_str());
-					ImGui::Text(("Directional Lights: " + std::to_string(m_spotlights.size())).c_str());
-					ImGui::TreePop();
-				}
-				for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
-				{
-					std::string instStr = "";
-					instStr += "Instances(" + RenderingSectionToString((RenderingSection)i) + "): ";
-					instStr += std::to_string(m_pipelineInstances[i].size());
-					ImGui::Text(instStr.c_str());
-				}
-				std::string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
-				ImGui::SetNextItemWidth(120);
-				if (ImGui::BeginCombo("Deferred View", preview.c_str()))
-				{
-					for (size_t i = 0; i < DeferredResource::NrOfDeferredViews + 1; i++)
-					{
-						std::string title = (i == DeferredResource::NrOfDeferredViews ? "Deferred" : toString((DeferredResource)i));
-						bool selected = (i == DeferredResource::NrOfDeferredViews ? m_renderingOverview == -1 : m_renderingOverview == i);
-						if (ImGui::MenuItem(title.c_str(), NULL, &selected, true))
-						{
-							m_renderingOverview = (i == DeferredResource::NrOfDeferredViews ? (DeferredResource)-1 : (DeferredResource)i);
-						}
-					}
-					ImGui::EndCombo();
-				}
-				float4 ambient = m_cbuffer_ambient;
-				if (ImGui::InputFloat4("Ambient (Color, Weight)", (float*)&ambient))
-				{
-					m_cbuffer_ambient.set(ambient);
-					m_cbuffer_ambient.updateBuffer();
-				}
-				ImGui::EndTabItem();
+					ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
+				ImGui::TreePop();
 			}
-
-			if (ImGui::BeginTabItem("Post Processing"))
+			ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
+			ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
+			if (ImGui::TreeNode("##lights", ("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str()))
 			{
-				ImGui::Checkbox("VSync", &m_vsync);
-				ImGui::Checkbox("FXAA", &m_enableFXAA);
-				ImGui::Checkbox("Bloom", &m_bloomEnabled);
-				ImGui::SameLine();
-				if (ImGui::TreeNode("##bloom")) {
-					ImGui::PushItemWidth(150);
-					ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
-					ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
-					ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
-					ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
-					ImGui::PopItemWidth();
-					ImGui::TreePop();
-				}
-				m_ssao.imgui_properties();
-				ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
-				ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
-				ImGui::EndTabItem();
+				ImGui::Text(("Point Lights: " + std::to_string(m_pointLights.size())).c_str());
+				ImGui::Text(("Directional Lights: " + std::to_string(m_spotlights.size())).c_str());
+				ImGui::TreePop();
 			}
-
-			if (ImGui::BeginTabItem("Cameras"))
+			for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
 			{
-				for (size_t i = 0; i < CAMERA_COUNT; i++)
+				std::string instStr = "";
+				instStr += "Instances(" + RenderingSectionToString((RenderingSection)i) + "): ";
+				instStr += std::to_string(m_pipelineInstances[i].size());
+				ImGui::Text(instStr.c_str());
+			}
+			std::string preview = (m_renderingOverview == -1 ? "Deferred" : toString(m_renderingOverview));
+			ImGui::SetNextItemWidth(120);
+			if (ImGui::BeginCombo("Deferred View", preview.c_str()))
+			{
+				for (size_t i = 0; i < DeferredResource::NrOfDeferredViews + 1; i++)
 				{
-					std::string id = "Camera " + std::to_string(i);
-					if (m_activeCamera == i)
-						id += " [Active]";
-					if (ImGui::TreeNode(id.c_str()))
+					std::string title = (i == DeferredResource::NrOfDeferredViews ? "Deferred" : toString((DeferredResource)i));
+					bool selected = (i == DeferredResource::NrOfDeferredViews ? m_renderingOverview == -1 : m_renderingOverview == i);
+					if (ImGui::MenuItem(title.c_str(), NULL, &selected, true))
 					{
-						m_cameras[i].imgui_properties();
-						ImGui::TreePop();
+						m_renderingOverview = (i == DeferredResource::NrOfDeferredViews ? (DeferredResource)-1 : (DeferredResource)i);
 					}
 				}
-				ImGui::EndTabItem();
+				ImGui::EndCombo();
 			}
-
-			ImGui::EndTabBar();
+			float4 ambient = m_cbuffer_ambient;
+			if (ImGui::InputFloat4("Ambient (Color, Weight)", (float*)&ambient))
+			{
+				m_cbuffer_ambient.set(ambient);
+				m_cbuffer_ambient.updateBuffer();
+			}
+			ImGui::EndTabItem();
 		}
+
+		if (ImGui::BeginTabItem("Post Processing"))
+		{
+			ImGui::Checkbox("VSync", &m_vsync);
+			ImGui::Checkbox("FXAA", &m_enableFXAA);
+			ImGui::Checkbox("Bloom", &m_bloomEnabled);
+			ImGui::SameLine();
+			if (ImGui::TreeNode("##bloom")) {
+				ImGui::PushItemWidth(150);
+				ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
+				ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
+				ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
+				ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
+				ImGui::PopItemWidth();
+				ImGui::TreePop();
+			}
+			m_ssao.imgui_properties();
+			ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
+			ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Cameras"))
+		{
+			for (size_t i = 0; i < CAMERA_COUNT; i++)
+			{
+				std::string id = "Camera " + std::to_string(i);
+				if (m_activeCamera == i)
+					id += " [Active]";
+				if (ImGui::TreeNode(id.c_str()))
+				{
+					m_cameras[i].imgui_properties();
+					ImGui::TreePop();
+				}
+			}
+			ImGui::EndTabItem();
+		}
+
+		ImGui::EndTabBar();
 	}
-	ImGui::End();
 }
 
 void Graphics::resize(UINT width, UINT height)
@@ -1521,6 +1517,10 @@ void Graphics::createShaders()
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
 
+	m_shaderCollection[PipelineStateIdentifier::State_ModelInViewspace].createShaders(
+		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
+		5);
+
 	// Model Instancing
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInstancing].createShaders(
 		"VertexShader_ModelInstancing.hlsl", "", "PixelShader_ModelInstancing.hlsl", inputLayout_Model,
@@ -1748,6 +1748,31 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
+
+	// Model In Viewspace state
+	id = PipelineStateIdentifier::State_ModelInViewspace;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
 }
 
 void Graphics::clearPipelineStates()
@@ -1771,27 +1796,17 @@ size_t Graphics::getActiveCameraIndex() const
 	return m_activeCamera;
 }
 
-void Graphics::pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance)
+void Graphics::pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, RenderingSection section)
 {
 	instance->m_draw = true;
 	if (!instance->m_bound)
 	{
 		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::ShadowRendering].push_back(instance);
+		m_pipelineInstances[section].push_back(instance);
 	}
 }
 
-void Graphics::pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::OpaqueRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera)
+void Graphics::pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera, RenderingSection section)
 {
 	// Overwrite sort factor
 	instance->m_sortFactor = distanceToCamera;
@@ -1801,27 +1816,7 @@ void Graphics::pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> 
 	if (!instance->m_bound)
 	{
 		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::AlphaRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::PostDeferredRendering].push_back(instance);
-	}
-}
-
-void Graphics::pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstanceBase> instance)
-{
-	instance->m_draw = true;
-	if (!instance->m_bound)
-	{
-		instance->m_bound = true;
-		m_pipelineInstances[RenderingSection::LateRendering].push_back(instance);
+		m_pipelineInstances[section].push_back(instance);
 	}
 }
 
@@ -1990,22 +1985,25 @@ void Graphics::drawPipelineStates()
 
 	/* --- FIRST DEFERRED STEP --- */
 	Profiler::start("Deferred 1st Step");
-	// Bind and Call (Shadow & Opaque)
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::ShadowRendering]); // Shadow
+	// Bind and Call (Opaque)
 	GPUProfiler::start("Opaque Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]); // Opaque
 	GPUProfiler::stop("Opaque Rendering");
-	// Middle step Prost-Processing
-	// ...
 
-	// Bind and Call (Alpha)
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::AlphaRendering]);
-	Profiler::stop();
-
-	/* --- SSAO STEP --- */
+	// copy depth to small depth texture
 	GPUProfiler::start("SmallDepth");
 	drawDeferredSmallDepth();
 	GPUProfiler::stop("SmallDepth");
+	// clear depth
+	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+	// Bind and Call (Viewspace opaque)
+	GPUProfiler::start("Viewspace Rendering");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
+	GPUProfiler::stop("Viewspace Rendering");
+
+	Profiler::stop();
+	
+	/* --- SSAO STEP --- */
 	GPUProfiler::start("SSAO");
 	Profiler::start("SSAO step");
 	drawDeferredSSAO();
