@@ -86,7 +86,7 @@ private:
 	bool m_bruteForceNetwork = false;
 
 	//What lobby are we in?
-	uint8_t m_lobbyId = UINT8_MAX;
+	int m_lobbyId = UINT8_MAX;
 	NetShared::LobbySettings m_lobbySettings;
 
 	//Recieved packets

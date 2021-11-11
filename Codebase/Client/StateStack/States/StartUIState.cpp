@@ -66,7 +66,8 @@ void StartUIState::update(double dt)
 	{
 		// For single player
 		m_loadSandbox = false;
-		push<PlayState>();
+		StartGameEvent event;
+		event.dispatch();
 	}
 
 	if (m_sandboxButton->checkMouseClick())
@@ -119,7 +120,6 @@ void StartUIState::draw()
 
 void StartUIState::drawUI()
 {
-	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_background->render();
 
@@ -135,12 +135,17 @@ void StartUIState::drawUI()
 	m_exitButton->render();
 	m_serverListDropDown->render();
 	
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
+
 	if (m_loadSandbox)
 	{
+		IO::get()->setMouseModeRelative();
 		m_loadingImage->render();
 		m_loadingText->render();
 	}
-
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
