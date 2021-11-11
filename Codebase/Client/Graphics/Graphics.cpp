@@ -798,7 +798,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
-			DXGI_FORMAT_R32_FLOAT,
+			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -1737,7 +1737,6 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -1784,11 +1783,12 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View	//TODO: remove other rendertarget views
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -2026,7 +2026,7 @@ void Graphics::drawPipelineStates()
 	drawDeferredSmallDepth();
 	GPUProfiler::stop("SmallDepth");
 	// clear depth
-	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
 	// Bind and Call (Viewspace opaque)
 	GPUProfiler::start("Viewspace Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
@@ -2046,6 +2046,14 @@ void Graphics::drawPipelineStates()
 	Profiler::start("Deferred 2nd Step");
 	drawDeferredStepTwo();
 	Profiler::stop();
+
+	// Refraction
+	GPUProfiler::start("Refraction");
+	Profiler::start("Refraction step");
+	drawDeferredRefraction();
+	Profiler::stop();
+	GPUProfiler::stop("Refraction");
+
 
 	// Bloom
 	GPUProfiler::start("Bloom");
@@ -2375,6 +2383,46 @@ void Graphics::drawDeferredSmallDepth()
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
+}
+
+void Graphics::drawDeferredRefraction()
+{
+	// Copy Refraction to Summarise	
+	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::Copy);
+	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Refraction].GetAddressOf(), NULL);
+	m_bpostProcess->Process(m_deviceContext.Get());
+
+	// Bind BackBuffer, DepthBuffer and viewport
+	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader (individual objects should handle this)
+	//m_shaderCollection[PipelineStateIdentifier::State_Mineral].bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[1] = { nullptr };
+	srvs[0] = m_deferredSRVs[Deferred_Refraction].Get();
+	m_deviceContext->PSSetShaderResources(0, 1, srvs);
+
+	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
+	//GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+	m_cbuffer_screenSize.bindPS(0);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	m_deviceContext->PSSetSamplers(0, 1, samplers);
+
+	// Draw minerals
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::RefractionRendering]);
+
+
 }
 
 void Graphics::drawDeferredBloom()

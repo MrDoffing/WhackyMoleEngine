@@ -35,6 +35,7 @@ enum RenderingSection
 {
 	OpaqueRendering,
 	ViewspaceRendering,
+	RefractionRendering,
 	PostDeferredRendering,	// deferred rendering isnt applied here
 	LateRendering,
 	NrOfRenderingSections

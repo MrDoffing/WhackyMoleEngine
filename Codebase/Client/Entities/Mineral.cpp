@@ -23,9 +23,9 @@ void Mineral::_draw(const float4x4& matrix)
 	// don't use m_mesh.draw(). That will call debug_draw which uses standard model shader. Here we want to use fancy mineralshader
 	DrawableObject::updateMatrixBuffer(m_mesh.getMatrix());
 	updateContantBuffer();
-	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, RenderingSection::OpaqueRendering);
-	//float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
-	//Graphics::getInstance()->pushPipelineInstance_Alpha(m_pipelineInstance, dist);
+	//Graphics::getInstance()->pushPipelineInstance(m_pipelin eInstance, RenderingSection::OpaqueRendering);
+	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
+	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
 
 
 	m_light.draw();
