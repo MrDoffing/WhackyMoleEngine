@@ -18,64 +18,90 @@ void Graphics::pushDebugModelListToCallStack()
 
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
-	//Microsoft::WRL::ComPtr<IDXGIDevice> dxdevice;
-	//HR(d3device.As(&dxdevice));
-
-	//Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
-	//HR(dxdevice->GetAdapter(adapter.GetAddressOf()));
-
-	//Microsoft::WRL::ComPtr<IDXGIFactory2> factory;
-	//HR(adapter->GetParent(__uuidof(factory), reinterpret_cast<void **>(factory.GetAddressOf())));
-
-	// DXGI_SWAP_CHAIN_DESC1 props = {};
-	//props.BufferCount = 2;	// Why should we have two?
-
-	//HR(factory->CreateSwapChainForHwnd(d3device.Get(),
-	//							   m_hWnd,
-	//							   &props,
-	//							   nullptr,
-	//							   nullptr,
-	//							   m_swapChain.GetAddressOf()));
-	// create a struct to hold information about the swap chain
-	DXGI_SWAP_CHAIN_DESC scd;
-
-	// clear out the struct for use
-	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
-
-	// fill the swap chain description struct
-	scd.BufferCount = 1;                                    // one back buffer
-	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
-	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
-	scd.OutputWindow = wndHandle;                           // the window to be used
-	scd.SampleDesc.Count = 1;                               // how many multisamples
-	scd.Windowed = TRUE;                                    // windowed/full-screen mode
-
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 #if defined(DEBUG) || defined(_DEBUG)
-	//flags |= D3D11_CREATE_DEVICE_DEBUG;
+	/*flags |= D3D11_CREATE_DEVICE_DEBUG*/;
 #endif
 
-// create a device, device context and swap chain using the information in the scd struct
-	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
+	// Create devices
+	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
-		NULL,
+		nullptr,
 		flags,
-		NULL,
-		NULL,
+		nullptr, 0,
 		D3D11_SDK_VERSION,
-		&scd,
-		m_swapChain.GetAddressOf(),
 		m_device.GetAddressOf(),
-		NULL,
+		nullptr,
 		m_deviceContext.GetAddressOf());
 	if (FAILED(hr))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the direct3D devices!", hr);
 
 	// using the directx11 device to create a dxdevice needed for 2D rendering
-	hr = m_device.As(&m_dxdevice);
-	if (FAILED(hr))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the dxdevice!", hr);
+	HRESULT hr1 = m_device.As(&m_dxdevice);
+	if (FAILED(hr1))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the dxdevice!", hr1);
+
+	Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
+	HRESULT hr2 = m_dxdevice->GetAdapter(adapter.GetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed fetching the adapter from the dxdevice!", hr2);
+
+	Microsoft::WRL::ComPtr<IDXGIFactory2> factory;
+	HRESULT hr3 = adapter->GetParent(__uuidof(factory), reinterpret_cast<void**>(factory.GetAddressOf()));
+	if (FAILED(hr3))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed using adapter to create a dxfactory!", hr3);
+
+	DXGI_SWAP_CHAIN_DESC1 scd = {};
+
+	// clear out the struct for use
+	//ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
+
+	// fill the swap chain description struct
+	scd.BufferCount = 1;									// one back buffer
+	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
+	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
+	scd.SampleDesc.Count = 1;								// how many multisamples
+
+	HRESULT hr4 = factory->CreateSwapChainForHwnd(
+		m_device.Get(),
+		wndHandle,
+		&scd,
+		nullptr,
+		nullptr,
+		m_swapChain.GetAddressOf());
+	if (FAILED(hr4))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the swap chain!", hr4);
+
+	// create a struct to hold information about the swap chain
+//	DXGI_SWAP_CHAIN_DESC scd;
+//
+//	// clear out the struct for use
+//	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
+//
+//	// fill the swap chain description struct
+//	scd.BufferCount = 1;                                    // one back buffer
+//	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
+//	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
+//	scd.OutputWindow = wndHandle;                           // the window to be used
+//	scd.SampleDesc.Count = 1;                               // how many multisamples
+//	scd.Windowed = TRUE;                                    // windowed/full-screen mode
+//
+//// create a device, device context and swap chain using the information in the scd struct
+//	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
+//		D3D_DRIVER_TYPE_HARDWARE,
+//		NULL,
+//		flags,
+//		NULL,
+//		NULL,
+//		D3D11_SDK_VERSION,
+//		&scd,
+//		m_swapChain.GetAddressOf(),
+//		m_device.GetAddressOf(),
+//		NULL,
+//		m_deviceContext.GetAddressOf());
+//	if (FAILED(hr))
+//		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
 
 	// create shaders
 	createShaders();
@@ -90,9 +116,9 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createDepthStencilStates();
 
 	// set viewport
-	m_swapChain->GetDesc(&scd);
-	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
-	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
+	m_swapChain->GetDesc1(&scd);
+	m_viewport.Width = (FLOAT)scd.Width;
+	m_viewport.Height = (FLOAT)scd.Height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
@@ -737,9 +763,9 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 	return getInstance()->m_deviceContext.Get();
 }
 
-ID2D1RenderTarget* Graphics::get2DRenderTarget()
+ID2D1DeviceContext6* Graphics::get2DRenderTarget()
 {
-	return getInstance()->m_2DrenderTarget.Get();
+	return getInstance()->m_2DdeviceContext.Get();
 }
 
 ID2D1Factory* Graphics::get2Dfactory()
@@ -901,24 +927,28 @@ void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
 		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed creating the 2DDeviceContext!", hr2);
 	}
 
-	// Step 4: define render target properties
-	auto props = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
-
-	//Microsoft::WRL::ComPtr<IDXGISurface> surface;
-	//Microsoft::WRL::ComPtr<ID2D1Bitmap> bitmap;
-
-	// Step 4: create device context and set render target and properties
-	HRESULT hr3 = m_2DdeviceContext->CreateBitmapFromDxgiSurface(surface.Get(), props, bitmap.GetAddressOf());
+	//
+	Microsoft::WRL::ComPtr<IDXGISurface> surface;
+	HRESULT hr3 = m_swapChain->GetBuffer(0, __uuidof(surface), reinterpret_cast<void**>(surface.GetAddressOf()));
 	if (FAILED(hr3))
 	{
-		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed creating a 2Dbitmap from the backbuffer!", hr3);
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the surface of the swapchain!", hr3);
+	}
+
+	auto props = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+	Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;
+	HRESULT hr4 = m_2DdeviceContext->CreateBitmapFromDxgiSurface(surface.Get(), props, bitmap.GetAddressOf());
+	if (FAILED(hr4))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget)", hr4);
 	}
 	m_2DdeviceContext->SetTarget(bitmap.Get());
 
 	// Step 5: set dpi so it matches
-	float dpiX, dpiY;
-	m_2Dfactory->GetDesktopDpi(&dpiX, &dpiY);
-	m_2DdeviceContext->SetDpi(dpiX, dpiY);
+	//float dpiX, dpiY;
+	//GetDpiForWindow()
+	//m_2Dfactory->GetDesktopDpi(&dpiX, &dpiY);
+	//m_2DdeviceContext->SetDpi(dpiX, dpiY);
 
 	// OLD VERSION
 	//HRESULT check = swapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
@@ -1171,7 +1201,7 @@ void Graphics::resize(UINT width, UINT height)
 	m_deviceContext->OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
 	m_backbufferRTV.Reset();
 	m_depthBufferDSV.Reset();
-	m_2DrenderTarget.Reset();
+	m_2DdeviceContext.Reset();
 	m_pSurface.Reset();
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
 	clearPipelineStates();
@@ -1284,50 +1314,105 @@ void Graphics::initialiseBasic(HWND handle)
 {
 	m_handlePtr = handle;
 
-	// create a struct to hold information about the swap chain
-	DXGI_SWAP_CHAIN_DESC scd;
-
-	// clear out the struct for use
-	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
-
-	// fill the swap chain description struct
-	scd.BufferCount = 1;                                    // one back buffer
-	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
-	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
-	scd.OutputWindow = handle;                           // the window to be used
-	scd.SampleDesc.Count = 1;                               // how many multisamples
-	scd.Windowed = TRUE;                                    // windowed/full-screen mode
-
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 #if defined(DEBUG) || defined(_DEBUG)
-	//flags |= D3D11_CREATE_DEVICE_DEBUG;
+	/*flags |= D3D11_CREATE_DEVICE_DEBUG*/;
 #endif
 
-// create a device, device context and swap chain using the information in the scd struct
-	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
+	// Create devices
+	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
-		NULL,
+		nullptr,
 		flags,
-		NULL,
-		NULL,
+		nullptr, 0,
 		D3D11_SDK_VERSION,
-		&scd,
-		m_swapChain.GetAddressOf(),
 		m_device.GetAddressOf(),
-		NULL,
+		nullptr,
 		m_deviceContext.GetAddressOf());
 	if (FAILED(hr))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the direct3D devices!", hr);
+
+	// using the directx11 device to create a dxdevice needed for 2D rendering
+	HRESULT hr1 = m_device.As(&m_dxdevice);
+	if (FAILED(hr1))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the dxdevice!", hr1);
+
+	Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
+	HRESULT hr2 = m_dxdevice->GetAdapter(adapter.GetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed fetching the adapter from the dxdevice!", hr2);
+
+	Microsoft::WRL::ComPtr<IDXGIFactory2> factory;
+	HRESULT hr3 = adapter->GetParent(__uuidof(factory), reinterpret_cast<void**>(factory.GetAddressOf()));
+	if (FAILED(hr3))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed using adapter to create a dxfactory!", hr3);
+
+	DXGI_SWAP_CHAIN_DESC1 scd = {};
+
+	// clear out the struct for use
+	//ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
+
+	// fill the swap chain description struct
+	scd.BufferCount = 1;									// one back buffer
+	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
+	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
+	scd.SampleDesc.Count = 1;								// how many multisamples
+
+	HRESULT hr4 = factory->CreateSwapChainForHwnd(
+		m_device.Get(),
+		handle,
+		&scd,
+		nullptr,
+		nullptr,
+		m_swapChain.GetAddressOf());
+	if (FAILED(hr4))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the swap chain!", hr4);
+//	// create a struct to hold information about the swap chain
+//	DXGI_SWAP_CHAIN_DESC scd;
+//
+//	// clear out the struct for use
+//	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
+//
+//	// fill the swap chain description struct
+//	scd.BufferCount = 1;                                    // one back buffer
+//	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
+//	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
+//	scd.OutputWindow = handle;                           // the window to be used
+//	scd.SampleDesc.Count = 1;                               // how many multisamples
+//	scd.Windowed = TRUE;                                    // windowed/full-screen mode
+//
+//	// Set flags for the device context
+//	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+//#if defined(DEBUG) || defined(_DEBUG)
+//	//flags |= D3D11_CREATE_DEVICE_DEBUG;
+//#endif
+//
+//// create a device, device context and swap chain using the information in the scd struct
+//	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
+//		D3D_DRIVER_TYPE_HARDWARE,
+//		NULL,
+//		flags,
+//		NULL,
+//		NULL,
+//		D3D11_SDK_VERSION,
+//		&scd,
+//		//m_swapChain.GetAddressOf(),
+//		m_swapChain.GetAddressOf(),
+//		m_device.GetAddressOf(),
+//		NULL,
+//		m_deviceContext.GetAddressOf());
+//	if (FAILED(hr))
+//		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
 
 	// create resources
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 
 	// set viewport
-	m_swapChain->GetDesc(&scd);
-	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
-	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
+	m_swapChain->GetDesc1(&scd);
+	m_viewport.Width = (FLOAT)scd.Width;
+	m_viewport.Height = (FLOAT)scd.Height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;

@@ -3,8 +3,6 @@
 
 void SVGLoader::loadSVG(std::wstring svgFile)
 {
-    ID2D1DeviceContext5* d2dContext;
-
     //Seriously is this the reason it requries windows 10?
 
     // Retrieve the SVG file from the app package. (what is all this and how does it work?)
@@ -69,12 +67,12 @@ SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
 
 void SVGLoader::render()
 {
-    // How do we get this and how would it work with our current render target?
-    // Is this just our new render target?
-	ID2D1DeviceContext5* d2dContext;
+ //   // How do we get this and how would it work with our current render target?
+ //   // Is this just our new render target?
+	//ID2D1DeviceContext5* d2dContext;
 
-    if (m_svgDocument)
-    {
-        d2dContext->DrawSvgDocument(m_svgDocument.Get());
-    }
+ //   if (m_svgDocument)
+ //   {
+ //       d2dContext->DrawSvgDocument(m_svgDocument.Get());
+ //   }
 }

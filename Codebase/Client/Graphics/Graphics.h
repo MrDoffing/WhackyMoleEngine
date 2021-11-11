@@ -242,7 +242,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
 	static ID3D11DeviceContext* getDeviceContext();
-	static ID2D1RenderTarget* get2DRenderTarget();
+	static ID2D1DeviceContext6* get2DRenderTarget();
 	static ID2D1Factory* get2Dfactory();
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
