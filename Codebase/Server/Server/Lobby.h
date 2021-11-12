@@ -34,12 +34,21 @@ private:
 		float3(.56f,.83f,.99f)	//blue = rgb(56.1%,82.7%,100%)
 	};
 
+	struct Spectator
+	{
+		std::shared_ptr<sf::TcpSocket> m_socket;
+		int m_clientId;
+		sf::IpAddress m_ip;
+		unsigned short m_port;
+	};
+
 	//Are we in-game or waiting in lobby?
 	bool m_inLobby = true;
 	bool m_inGame = false;
 
 	//List of connected clients. List shared with game class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
+	std::shared_ptr<std::vector<std::shared_ptr<Spectator>>> m_spectators;
 
 	//The game instace that this lobby handles.
 	std::shared_ptr<Game> m_game;
@@ -57,7 +66,10 @@ private:
 	std::string m_lobbyName;
 
 	//Randomly generated seed for further random generation
-	uint32_t m_seed = rand() /*% (UINT32_MAX)*/;
+	//uint32_t m_seed = rand() /*% (UINT32_MAX)*/;
+	NetShared::LobbySettings m_lobbySettings;
+	NetShared::LobbySettings m_oldLobbySettings;
+	uint8_t m_oldNumberOfPlayers = 0;
 
 	//List of chat messages sent, move to game?
 	std::list<std::string> m_chatMessages;
@@ -69,6 +81,8 @@ private:
 	Timer m_timer;
 	double m_nextTick = 0.0;
 	double m_ticktime;
+
+	
 
 	//Mutex for pushing back messages
 	std::mutex m_receiverMutex;
@@ -84,9 +98,10 @@ private:
 
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
-
 	std::vector<NetShared::Explosion> m_explosionQueue;
+	std::vector<NetShared::Explosion> m_explosionHistory;
 	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
+	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
 
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
@@ -104,12 +119,18 @@ public:
 
 	//List modifications
 	bool addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
+	bool addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id);
 	bool removePlayer(std::shared_ptr<sf::TcpSocket> socket);
 	bool removePlayer(int idToRemove);
+	bool removeSpectator(int idToRemove);
+
+	
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(std::shared_ptr<sf::TcpSocket>) const;
 	std::shared_ptr<Player> getPlayer(int id) const;
+	std::shared_ptr<Spectator> getSpectator(int id) const;
+	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
 	uint32_t getSeed() const;
 	int getNrOfPlayers() const;

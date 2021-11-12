@@ -3,8 +3,19 @@
 #include "States.h"
 #include "IOHandler.h"
 
+void MenuState::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (StartGameEvent::getEventID() == id)
+	{
+		push<PlayState>();
+	}
+}
+
 MenuState::MenuState() : StateItem("MenuState")
 {
+	EventListener::attach<StartGameEvent>();
+
 	// Push UI state to local state stack
 	m_UIstateStack.push<StartUIState>();
 }
@@ -25,9 +36,9 @@ void MenuState::update(double dt)
 	{
 		StateItem::pop_one(false);
 	}
-	if (Client::getInstance()->getInMatch())
+	if (Client::getInstance()->getInMatch() || Client::getInstance()->isSpectator())
 	{
-		push<PlayState>(); //Network state? Maybe playstate in the future?
+		push<PlayState>();
 	}
 }
 

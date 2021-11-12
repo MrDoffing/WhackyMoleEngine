@@ -64,6 +64,23 @@ void Server::handlePackage(ClientToServer::CSM csm)
 				std::cout << "Error finding client in handlePackage" << std::endl;
 			}
 		}
+		else if (type == ClientToServer::packageType::JoinAsSpectator)
+		{
+			int id;
+			csm.packet >> id;
+
+			std::cout << "Request from client: " << csm.header.clientId << " to spectate lobby " << id << std::endl;
+			std::shared_ptr<Client> clientPtr = getClient(csm.header.clientId);
+
+			if (clientPtr != nullptr)
+			{
+				spectateLobby(clientPtr, id);
+			}
+			else
+			{
+				std::cout << "Error finding client in handlePackage" << std::endl;
+			}
+		}
 		else if (type == ClientToServer::packageType::GetLobbyList)
 		{
 			sf::Packet packet;
@@ -187,13 +204,32 @@ void Server::joinLobby(std::shared_ptr<Client> client, int lobbyId)
 				packet << ServerToClient::packageType::LobbyId;
 				packet << lobbyId;
 				getClient(client->clientId)->cSocket->send(packet);
-
-				//Inform client of the transfer
-				//std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
-
-				//sendString(iLobbyStr, getClient(client->clientId)->cSocket);
 				break;
 			}
+		}
+	}
+}
+
+void Server::spectateLobby(std::shared_ptr<Client> client, int lobbyId)
+{
+	//Find the lobby
+	size_t iLobby = -1;
+	for (size_t i = 0; i < m_lobbys.size(); i++)
+	{
+		if (m_lobbys.at(i)->getID() == lobbyId)
+		{
+			//Transfer ownership of pointer
+			m_lobbys.at(i)->addSpectator(client->cSocket, client->clientId);
+
+			//Output info
+			std::cout << client->cName << " (" << client->clientId << ") " << "has started spectating lobby " << lobbyId << std::endl;
+
+			sf::Packet packet;
+			packet << ServerToClient::packageType::SpectateLobby;
+			packet << lobbyId;
+			packet << m_lobbys.at(i)->getLobbySettings();
+			getClient(client->clientId)->cSocket->send(packet);
+			break;
 		}
 	}
 }

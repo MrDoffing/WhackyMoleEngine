@@ -70,6 +70,10 @@ void ConnectingUIState::drawUI()
 	m_cancelButton->render();
 	m_connectingText->render();
 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 

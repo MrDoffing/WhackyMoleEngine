@@ -14,3 +14,8 @@ struct DelegatePlayerInventoryEvent : TypedEvent<DelegatePlayerInventoryEvent>
 	int mineralInventory = 0;
 	int mineralBank = 0;
 };
+
+struct StartGameEvent : TypedEvent<StartGameEvent>
+{
+
+};
