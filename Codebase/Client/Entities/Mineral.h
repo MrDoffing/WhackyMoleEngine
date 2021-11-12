@@ -13,7 +13,7 @@ private:
 	const float m_maxHealth = 30;
 	float m_health = m_maxHealth;
 	DrawableMesh m_mesh;
-	ObjectOutline m_outline;
+	std::shared_ptr<ObjectOutline> m_outline = std::make_shared<ObjectOutline>();
 	std::vector<std::string> m_meshFrameNames;
 	std::string m_particleMeshName;
 	float3 m_color = float3(1.f);

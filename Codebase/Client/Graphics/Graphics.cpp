@@ -962,6 +962,18 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>&
 		}
 	}
 }
+void Graphics::filterRenderable(std::vector<std::shared_ptr<ObjectOutline::OutlineRequest>>& instances)
+{
+	for (size_t i = 0; i < instances.size(); i++)
+	{
+		if (!instances[i]->m_draw)
+		{
+			instances[i]->m_bound = false;
+			instances.erase(instances.begin() + i);
+			i--;
+		}
+	}
+}
 
 DirectX::XMINT2 Graphics::getClientSize() const
 {
@@ -1343,6 +1355,16 @@ void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceVi
 	m_debugDrawSRVs.add(srv, topLeftUV, bottomRightUV);
 }
 
+void Graphics::pushOutlineRequest(std::shared_ptr<ObjectOutline::OutlineRequest> request)
+{
+	request->m_draw = true;
+	if (!request->m_bound)
+	{
+		request->m_bound = true;
+		m_outlineRequests.push_back(request);
+	}
+}
+
 void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
 {
 	if (srv.Get() == nullptr)
@@ -1517,11 +1539,20 @@ void Graphics::createShaders()
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
 
-	m_shaderCollection[PipelineStateIdentifier::State_PreOutline].createShaders(
+	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Cropped].createShaders(
+		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
+		5);
+	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Filled].createShaders(
 		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
 		5);
 
-	m_shaderCollection[PipelineStateIdentifier::State_Outline].createShaders(
+	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOnly].createShaders(
+		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
+		5);
+	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOn].createShaders(
+		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
+		5);
+	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOff].createShaders(
 		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
 		5);
 
@@ -1784,8 +1815,31 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
-	// Pre Outline state
-	id = PipelineStateIdentifier::State_PreOutline;
+	// Outline state (depth only)
+	id = PipelineStateIdentifier::State_Outline_DepthOnly;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		//state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullNone();
+		state->m_depthState = m_commonStates->DepthDefault();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(3, m_cbuffer_screenSize, PipelineStage::Stage_Geometry);
+	}
+
+	// Pre Outline state (cropped)
+	id = PipelineStateIdentifier::State_PreOutline_Cropped;
 	state = &m_pipelineStates[id];
 	{
 		// Render View
@@ -1797,7 +1851,7 @@ void Graphics::updatePipelineStates()
 		// States
 		state->m_blendStateResource.blendState = m_commonStates->Opaque();
 		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
-		state->m_depthState = m_DSS_PreOutline.Get();
+		state->m_depthState = m_DSS_PreOutline_Cropped.Get();
 		// Shader
 		state->setShader(m_shaderCollection[id]);
 		// Topology
@@ -1806,8 +1860,30 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
-	// Outline state
-	id = PipelineStateIdentifier::State_Outline;
+	// Pre Outline state (Filled)
+	id = PipelineStateIdentifier::State_PreOutline_Filled;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		//state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_PreOutline_Filled.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Outline state (DepthOn)
+	id = PipelineStateIdentifier::State_Outline_DepthOn;
 	state = &m_pipelineStates[id];
 	{
 		// Render View
@@ -1819,7 +1895,30 @@ void Graphics::updatePipelineStates()
 		// States
 		state->m_blendStateResource.blendState = m_commonStates->Opaque();
 		state->m_rasterizerState = m_commonStates->CullNone();
-		state->m_depthState = m_DSS_DepthNoneAndStencilRead_NotEqual.Get();
+		state->m_depthState = m_DSS_Outline_DepthOn.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(3, m_cbuffer_screenSize, PipelineStage::Stage_Geometry);
+	}
+
+	// Outline state (Depth Off)
+	id = PipelineStateIdentifier::State_Outline_DepthOff;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullNone();
+		state->m_depthState = m_DSS_Outline_DepthOff.Get();
 		// Shader
 		state->setShader(m_shaderCollection[id]);
 		// Topology
@@ -2057,7 +2156,7 @@ void Graphics::drawPipelineStates()
 	//GPUProfiler::stop("Viewspace Rendering");
 
 	Profiler::stop();
-	
+
 	/* --- SSAO STEP --- */
 	GPUProfiler::start("SSAO");
 	Profiler::start("SSAO step");
@@ -2085,14 +2184,27 @@ void Graphics::drawPipelineStates()
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
 	Profiler::stop();
 
-	// clear depth
-	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
-	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0);
 
 	// Bind and Call (Late)
 	Profiler::start("Draw late");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::LateRendering]);
 	Profiler::stop();
+
+	// Outline rendering
+	//GPUProfiler::start("Outlines");
+	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
+	//drawPipelineInstances(m_pipelineInstances[RenderingSection::PreOutlineHideBehindDepthRendering]);
+	//drawPipelineInstances(m_pipelineInstances[RenderingSection::OutlineHideBehindDepthRendering]);
+	//
+	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0); // clear depth and stencil
+	//drawPipelineInstances(m_pipelineInstances[RenderingSection::PreOutlineAlwaysVisibleRendering]);
+	//drawPipelineInstances(m_pipelineInstances[RenderingSection::OutlineAlwaysVisibleRendering]);
+	//GPUProfiler::stop("Outlines");
+
+	filterRenderable(m_outlineRequests);
+	GPUProfiler::start("Outlines");
+	drawOutlines();
+	GPUProfiler::stop("Outlines");
 
 	/* --- POST PROCESSING --- */
 
@@ -2406,6 +2518,42 @@ void Graphics::drawDeferredSmallDepth()
 	m_deviceContext->Draw(6, 0);
 }
 
+void Graphics::drawOutlines()
+{
+	// outline
+	for (size_t i = 0; i < m_outlineRequests.size(); i++)
+	{
+		m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
+		std::shared_ptr<ObjectOutline::OutlineRequest> obj = m_outlineRequests[i];
+		obj->m_draw = false;
+		if (obj->m_hideBehindDepth) {
+			// pre outline
+			m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind();
+			obj->m_instance_preOutline.bind();
+			obj->m_instance_preOutline.call();
+
+			// outline color
+			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn].bind(); // Outlines will not be rendered behind geometry
+			obj->m_instance_outline.bind();
+			obj->m_instance_outline.call();
+		}
+		else {
+			// pre outline
+			if (obj->m_filled)
+				m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Filled].bind();
+			else
+				m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind();
+			obj->m_instance_preOutline.bind();
+			obj->m_instance_preOutline.call();
+
+			// outline color
+			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff].bind();
+			obj->m_instance_outline.bind();
+			obj->m_instance_outline.call();
+		}
+	}
+}
+
 void Graphics::drawDeferredBloom()
 {
 	//Extract bright spots from screen
@@ -2477,7 +2625,7 @@ void Graphics::createDepthStencilStates()
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
 
-	// Pre Outline
+	// Pre Outline (filled)
 	{
 		D3D11_DEPTH_STENCIL_DESC desc;
 		desc.DepthEnable = true; // false -> filled | true -> outcropped
@@ -2498,7 +2646,33 @@ void Graphics::createDepthStencilStates()
 		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
 		desc.BackFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
 
-		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_PreOutline.ReleaseAndGetAddressOf());
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_PreOutline_Filled.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+
+	// Pre Outline (cropped)
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = false; // false -> filled | true -> outcropped
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+		desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_PreOutline_Cropped.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
@@ -2529,10 +2703,10 @@ void Graphics::createDepthStencilStates()
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
 
-	// Depth None and Stencil Read (not equal)
+	// outline (always visible)
 	{
 		D3D11_DEPTH_STENCIL_DESC desc;
-		desc.DepthEnable = true; // false -> draw outlines on top | true -> hide outlines when behind geometry
+		desc.DepthEnable = false; // false -> draw outlines on top | true -> hide outlines when behind geometry
 		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
 		desc.DepthFunc = D3D11_COMPARISON_LESS;
 
@@ -2550,7 +2724,33 @@ void Graphics::createDepthStencilStates()
 		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
 		desc.BackFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
 
-		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_DepthNoneAndStencilRead_NotEqual.ReleaseAndGetAddressOf());
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_Outline_DepthOff.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+
+	// outline (hide in depth)
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = true; // false -> draw outlines on top | true -> hide outlines when behind geometry
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_Outline_DepthOn.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}

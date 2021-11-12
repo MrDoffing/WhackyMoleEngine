@@ -11,6 +11,8 @@
 #include "CullingTrees.h"
 #include "SSAO.h"
 
+#include "ObjectOutline.h"
+
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
 
@@ -58,9 +60,11 @@ private: // --- PRIVATE VARIABLES ---
 	std::unique_ptr<DirectX::BasicPostProcess> m_bpostProcess;
 	std::unique_ptr<DirectX::DualPostProcess> m_dualpostProcess;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthDefaultAndStencilWrite;
-	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_PreOutline;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead;
-	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead_NotEqual;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_PreOutline_Cropped;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_PreOutline_Filled;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_Outline_DepthOn;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_Outline_DepthOff;
 
 	// Pipeline Rendering Data
 	bool m_updatePipelineStates = true;
@@ -123,6 +127,9 @@ private: // --- PRIVATE VARIABLES ---
 	};
 	bool m_bloomEnabled = true;
 
+	// Outline Resources
+	std::vector<std::shared_ptr<ObjectOutline::OutlineRequest>> m_outlineRequests;
+
 	// FXAA resources
 	bool m_enableFXAA = true;
 	ShaderSet m_shader_FXAA;
@@ -173,10 +180,12 @@ private:
 	void drawDeferredFXAA();
 	void drawDeferredBloom();
 	void drawDeferredSmallDepth();
+	void drawOutlines();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<ObjectOutline::OutlineRequest>>& instances);
 	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
@@ -270,6 +279,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	/* Push light instance to rendering system */
 	void pushLight(std::shared_ptr<DrawablePointLight> light);
 	void pushLight(std::shared_ptr<DrawableSpotlight> light);
+	/* Push outline draw instance to rendering system */
+	void pushOutlineRequest(std::shared_ptr<ObjectOutline::OutlineRequest> request);
 
 	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
 	bool debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color);

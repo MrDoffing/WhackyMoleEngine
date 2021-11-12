@@ -37,6 +37,11 @@ enum RenderingSection
 	ViewspaceRendering,
 	PostDeferredRendering,	// deferred rendering isnt applied here
 	LateRendering,
+	PreOutlineHideBehindDepthRendering,
+	OutlineHideBehindDepthRendering,
+	// clear depth and stencil
+	PreOutlineAlwaysVisibleRendering,
+	OutlineAlwaysVisibleRendering,
 	NrOfRenderingSections
 };
 static std::string RenderingSectionToString(RenderingSection section)
@@ -71,8 +76,11 @@ enum PipelineStateIdentifier
 	State_CopyDepth,
 	State_Particles,
 	State_ModelInViewspace,
-	State_PreOutline,
-	State_Outline,
+	State_Outline_DepthOnly,
+	State_PreOutline_Cropped,
+	State_PreOutline_Filled,
+	State_Outline_DepthOn,
+	State_Outline_DepthOff,
 	NrOfStates
 };
 
