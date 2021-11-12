@@ -230,6 +230,12 @@ void Client::handlePackages()
 					resetReadySet();
 				}
 				m_gameOver = true;
+
+				if (m_spectator)
+				{
+					m_spectator = false;
+					m_lobbyId = UINT8_MAX;
+				}
 			}
 			else if (type == ServerToClient::packageType::ScoreBoard)
 			{
@@ -262,6 +268,36 @@ void Client::handlePackages()
 					}
 				}
 
+			}
+			else if (type == ServerToClient::packageType::SpectateLobby)
+			{
+				incomingPacket >> m_lobbyId;
+				incomingPacket >> m_lobbySettings;
+				m_spectator = true;
+
+				ClientToServer::Header header;
+				header.clientId = m_clientId;
+				header.lobbyId = m_lobbyId;
+
+				sf::Packet packet;
+				packet << header;
+				packet << ClientToServer::packageType::GetHistory;
+				m_tcpSocket.send(packet);
+			}
+			else if (type == ServerToClient::packageType::History)
+			{
+				std::vector<NetShared::Explosion> expVec;
+				std::vector<NetShared::MineralDamage> minVec;
+				incomingPacket >> temp;
+				incomingPacket >> expVec;
+				incomingPacket >> temp;
+				incomingPacket >> minVec;
+
+				for (int i = 0; i < expVec.size(); i++)
+					m_explosions.push_back(expVec.at(i));
+
+				for (int i = 0; i < minVec.size(); i++)
+					m_receivedMineralDamage.push_back(minVec.at(i));
 			}
 		}
 
@@ -903,7 +939,8 @@ void Client::tick()
 			}
 
 			//--UDP--
-			sendClientInfoToServer();
+			if(!m_spectator)
+				sendClientInfoToServer();
 
 			//--TCP--
 			sf::Socket::Status status;
@@ -1193,6 +1230,12 @@ void Client::joinLobby(int id)
 	m_tcpPacket << id;
 }
 
+void Client::spectateLobby(int id)
+{
+	m_tcpPacket << ClientToServer::packageType::JoinAsSpectator;
+	m_tcpPacket << id;
+}
+
 void Client::leaveLobby()
 {
 	m_tcpPacket << ClientToServer::packageType::LeaveLobby;
@@ -1203,6 +1246,11 @@ void Client::leaveLobby()
 	m_matchStarted = false;
 	m_countDownStarted = false;
 	m_gameTimeLimit = -1.0f;
+}
+
+bool Client::isSpectator() const
+{
+	return m_spectator;
 }
 
 std::string Client::getName() const

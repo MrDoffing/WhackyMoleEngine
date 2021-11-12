@@ -57,6 +57,8 @@ private:
 
 	sf::SocketSelector m_selector;
 
+	bool m_spectator = false;
+
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
 
@@ -241,12 +243,11 @@ public:
 
 	//Join a lobby
 	void joinLobby(int id);
+	void spectateLobby(int id);
 	//Leave a lobby
 	void leaveLobby();
 
-	//Send generic data
-	/*sf::Socket::Status sendTCPData(ClientToServer::packageType type, int data);
-	sf::Socket::Status sendTCPData(ClientToServer::packageType type, float data);*/
+	bool isSpectator() const;
 
 	//Gets
 	std::vector<Enemy>* getEnemies();

@@ -19,6 +19,7 @@ struct ClientToServer
 		JoinLobby,
 		LeaveLobby,
 		GetLobbyList,
+		JoinAsSpectator,
 		//IN_LOBBY
 		SetReady,		//Ready check in lobby.
 		SetName,		//Sent when the player wants to change name.
@@ -29,6 +30,7 @@ struct ClientToServer
 		SetMineralDensity,
 		SetMapSize,
 		SetSeed,
+		GetHistory,
 		//IN_GAME
 		Chat,
 		ExplosionEvent,
@@ -115,9 +117,11 @@ struct ServerToClient
 		//IN_SERVER
 		ClientId,
 		LobbyId,
+		SpectateLobby,
 		//IN_LOBBY
 		LobbyList,
 		LobbySettings,
+		History,
 		//IN_GAME
 		Chat,
 		TimeLimit,
@@ -181,7 +185,7 @@ struct ServerToClient
 		std::string playerName = "";
 		int bankedScore = -1;
 		int inventoryScore = -1; //Tie breaker
-		int id;
+		int id = -1;
 		float3 color;
 	};
 };

@@ -267,17 +267,43 @@ void PlayState::drawUI()
 
 		if (Client::getInstance()->isConnected())
 		{
-			if (m_renderDamageFlash)
+			if (!Client::getInstance()->isSpectator())
 			{
-				m_damageFlash.render();
+				if (m_renderDamageFlash)
+				{
+					m_damageFlash.render();
+				}
+
+				m_Healthbar->render();
+				m_minerals->render();
+				m_mineralsAmount->render();
+
+				m_depositStation->render();
+				m_depositStationAmount->render();
+
+				if (m_wasPickedUp)
+				{
+					m_dropPickup->render();
+				}
+
+				if (m_playerDead)
+				{
+					m_dropOnDeath->render();
+					int timer = (int)std::ceil(m_respawnCooldown);
+					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+					m_dead->changeText(message);
+					m_dead->render();
+				}
+
+				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+				{
+					if (m_renderNearDeposit)
+					{
+						m_nearDeposit->render();
+					}
+				}
 			}
-
-			m_Healthbar->render();
-			m_minerals->render();
-			m_mineralsAmount->render();
-
-			m_depositStation->render();
-			m_depositStationAmount->render();
+			
 
 			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
 			m_timeLimitText->render();
@@ -291,32 +317,12 @@ void PlayState::drawUI()
 				}
 			}
 
-			if (m_wasPickedUp)
-			{
-				m_dropPickup->render();
-			}
-
-			if (m_playerDead)
-			{
-				m_dropOnDeath->render();
-				int timer = (int)std::ceil(m_respawnCooldown);
-				std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-				m_dead->changeText(message);
-				m_dead->render();
-			}
-
-			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-			{
-				if (m_renderNearDeposit)
-				{
-					m_nearDeposit->render();
-				}
-			}
 		}
 
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 		{
-			m_crosshair.render();
+			if (!Client::getInstance()->isSpectator())
+				m_crosshair.render();
 		}
 		else
 		{
