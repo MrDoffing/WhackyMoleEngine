@@ -37,6 +37,11 @@ Lobby::~Lobby()
 
 }
 
+NetShared::LobbySettings Lobby::getLobbySettings() const
+{
+	return m_lobbySettings;
+}
+
 void Lobby::handlePackages()
 {
 	while (m_packets.size() > 0)

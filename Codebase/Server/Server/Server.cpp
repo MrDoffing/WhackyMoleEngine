@@ -227,6 +227,7 @@ void Server::spectateLobby(std::shared_ptr<Client> client, int lobbyId)
 			sf::Packet packet;
 			packet << ServerToClient::packageType::SpectateLobby;
 			packet << lobbyId;
+			packet << m_lobbys.at(i)->getLobbySettings();
 			getClient(client->clientId)->cSocket->send(packet);
 			break;
 		}

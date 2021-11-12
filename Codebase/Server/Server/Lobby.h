@@ -82,6 +82,8 @@ private:
 	double m_nextTick = 0.0;
 	double m_ticktime;
 
+	
+
 	//Mutex for pushing back messages
 	std::mutex m_receiverMutex;
 
@@ -121,9 +123,12 @@ public:
 	bool removePlayer(int idToRemove);
 	bool removeSpectator(int idToRemove);
 
+	
+
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(std::shared_ptr<sf::TcpSocket>) const;
 	std::shared_ptr<Player> getPlayer(int id) const;
+	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
 	uint32_t getSeed() const;
 	int getNrOfPlayers() const;

@@ -266,6 +266,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::SpectateLobby)
 			{
 				incomingPacket >> m_lobbyId;
+				incomingPacket >> m_lobbySettings;
 				m_spectator = true;
 			}
 		}
