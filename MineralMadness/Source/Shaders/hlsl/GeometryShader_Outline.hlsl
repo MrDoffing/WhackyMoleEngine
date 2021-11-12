@@ -55,11 +55,11 @@ void main(
     
     float thickness = cb_outlineThickness;
     g2p linePoints[3][4];
-    for (int i = 0; i < 3; i++)
+    for (uint j = 0; j < 3; j++)
     {
-        g2p p1 = outs[(i + 0) % 3];
-        g2p p2 = outs[(i + 1) % 3];
-        g2p pEx = outs[(i + 2) % 3];
+        g2p p1 = outs[(j + 0) % 3];
+        g2p p2 = outs[(j + 1) % 3];
+        g2p pEx = outs[(j + 2) % 3];
         
         float2 dir = normalize(p2.hPos.xy - p1.hPos.xy);
         float2 dir90 = float2(-dir.y, dir.x); // rotate 90 degrees
@@ -83,20 +83,20 @@ void main(
         m2[3][0] = -dir90.x * thickness;
         m2[3][1] = -dir90.y * thickness;
         
-        linePoints[i][0].hPos = mul(p1.hPos, m1);
-        linePoints[i][1].hPos = mul(p1.hPos, m2);
-        linePoints[i][2].hPos = mul(p2.hPos, m1);
-        linePoints[i][3].hPos = mul(p2.hPos, m2);
+        linePoints[j][0].hPos = mul(p1.hPos, m1);
+        linePoints[j][1].hPos = mul(p1.hPos, m2);
+        linePoints[j][2].hPos = mul(p2.hPos, m1);
+        linePoints[j][3].hPos = mul(p2.hPos, m2);
     }
     
     // edges
-    for (int it = 0; it < 3; it++)
+    for (uint k = 0; k < 3; k++)
     {
-        output.Append(linePoints[(it + 0) % 3][0]);
-        output.Append(linePoints[(it + 0) % 3][1]);
-        output.Append(linePoints[(it + 0) % 3][2]);
-        output.Append(linePoints[(it + 0) % 3][3]);
-        output.Append(linePoints[(it + 1) % 3][1]);
+        output.Append(linePoints[(k + 0) % 3][0]);
+        output.Append(linePoints[(k + 0) % 3][1]);
+        output.Append(linePoints[(k + 0) % 3][2]);
+        output.Append(linePoints[(k + 0) % 3][3]);
+        output.Append(linePoints[(k + 1) % 3][1]);
         output.RestartStrip();
     }
     // fill inside
