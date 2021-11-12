@@ -185,7 +185,7 @@ struct ServerToClient
 		std::string playerName = "";
 		int bankedScore = -1;
 		int inventoryScore = -1; //Tie breaker
-		int id;
+		int id = -1;
 		float3 color;
 	};
 };
