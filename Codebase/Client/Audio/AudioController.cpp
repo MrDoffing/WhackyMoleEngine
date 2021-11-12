@@ -101,10 +101,12 @@ float AudioController::getVolume(SoundType type) const
 
 void AudioController::updatePlaylistVolumes()
 {
+	float gain = 0.0f;
 	for (size_t i = 0; i < m_playlist.size(); i++)
 	{
 		//m_playlist[i].instance->SetVolume(getVolume(m_playlist[i].type));
-		alSourcef(m_playlist[i].source, AL_GAIN, getVolume(m_playlist[i].type));
+		gain = Map(getVolume(m_playlist[i].type), 0.0f, 1.0f, minGain, maxGain);
+		alSourcef(m_playlist[i].source, AL_GAIN, gain);
 	}
 }
 
@@ -113,7 +115,8 @@ void AudioController::updateInstanceVolume(SoundInstance* instance)
 	if (instance)
 	{
 		//instance->instance->SetVolume(getVolume(instance->type) * instance->volume);
-		alSourcef(instance->source, AL_GAIN, getVolume(instance->type) * instance->volume);
+		float gain = Map(getVolume(instance->type) * instance->volume, 0.0f, 1.0f, minGain, maxGain);
+		alSourcef(instance->source, AL_GAIN, gain);
 	}
 }
 
@@ -216,6 +219,13 @@ void AudioController::update(double dt)
 		//alGetSourcef(m_playlist[i].source, AL_PITCH, &pitch);
 		//std::cout << "Pitch out: " << pitch << std::endl;
 
+		/*ALfloat gain = 0.0f, max_gain = 0.0f, min_gain = 0.0f;
+		alGetSourcef(m_playlist[i].source, AL_MAX_GAIN, &max_gain);
+		alGetSourcef(m_playlist[i].source, AL_MIN_GAIN, &min_gain);
+		alGetSourcef(m_playlist[i].source, AL_GAIN, &gain);
+		std::cout << "Gain: " << gain << "\tMax Gain: " << max_gain << "\tMin Gain: " << min_gain << std::endl;*/
+
+
 		ALenum state;
 		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
 		if (state != AL_PLAYING)
@@ -281,7 +291,10 @@ SoundID AudioController::play(std::string sound, bool relative, bool repeat, Aud
 
 	//m_playlist.back().instance->SetVolume(getVolume(type));
 	//m_playlist.back().instance->Play(repeat);
-	alSourcef(m_playlist.back().source, AL_GAIN, getVolume(type));
+	alSourcef(m_playlist.back().source, AL_MAX_GAIN, maxGain);
+	alSourcef(m_playlist.back().source, AL_MIN_GAIN, minGain);
+	float gain = Map(getVolume(type), 0.0f, 1.0f, minGain, maxGain);
+	alSourcef(m_playlist.back().source, AL_GAIN, gain);
 	alSourcei(m_playlist.back().source, AL_LOOPING, repeat);
 
 	alSourcePlay(m_playlist.back().source);
@@ -336,15 +349,16 @@ void AudioController::setVolume(SoundID id, float value)
 	{
 		m_playlist[index].volume = value;
 		//m_playlist[index].instance->SetVolume(value);
-		alSourcef(m_playlist[index].source, AL_GAIN, value);
+		float gain = Map(value, 0.0f, 1.0f, minGain, maxGain);
+		alSourcef(m_playlist[index].source, AL_GAIN, gain);
 	}
 }
 
 void AudioController::setPitch(SoundID id, float value)
 {
 	float newPitch = (1 + value);
-	std::cout << "Orgnl in : " << value << std::endl;
-	std::cout << "Pitch in : " << newPitch << std::endl;
+	//std::cout << "Orgnl in : " << value << std::endl;
+	//std::cout << "Pitch in : " << newPitch << std::endl;
 
 	int index = findID(id);
 	if (index != -1)
@@ -354,7 +368,7 @@ void AudioController::setPitch(SoundID id, float value)
 
 		float pitch = 0.0f;
 		alGetSourcef(m_playlist[index].source, AL_PITCH, &pitch);
-		std::cout << "Pitch out: " << pitch << std::endl;
+		//std::cout << "Pitch out: " << pitch << std::endl;
 	}
 }
 

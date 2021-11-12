@@ -21,6 +21,9 @@ private:
 	ALCdevice* m_audioDevice;
 	ALCcontext* m_audioContext;
 
+	const float maxGain = 2.0f;
+	const float minGain = 0.0f;
+
 	//std::unique_ptr<DirectX::AudioEngine> m_audioEngine;
 
 	float m_masterVolume = 1.0f;

@@ -184,7 +184,7 @@ void Dynamite::update(double dt)
 
 	if (m_ignited)
 	{
-		float bombDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), getPosition());
+		//float bombDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), getPosition());
 		//AudioController::getInstance()->scaleVolumeByDistance(m_fuseSoundID, bombDistance, 1.0f, 5.f);
 		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
 		m_detonationCountDown -= dt;
@@ -255,7 +255,7 @@ void Dynamite::igniteFuse(double detonationTime)
 	m_detonationTime = detonationTime;
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
-	m_fuseSoundID = AudioController::getInstance()->play("fuse");
+	m_fuseSoundID = AudioController::getInstance()->play("fuse", false);
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
 	m_fuseParticles->loadPreset("bombFuse");
