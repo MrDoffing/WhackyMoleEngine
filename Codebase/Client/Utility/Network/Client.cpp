@@ -267,7 +267,6 @@ void Client::handlePackages()
 			{
 				incomingPacket >> m_lobbyId;
 				m_spectator = true;
-				std::cout << "Joined as spectator";
 			}
 		}
 

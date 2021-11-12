@@ -36,7 +36,7 @@ void MenuState::update(double dt)
 	{
 		StateItem::pop_one(false);
 	}
-	if (Client::getInstance()->getInMatch())
+	if (Client::getInstance()->getInMatch() || Client::getInstance()->isSpectator())
 	{
 		push<PlayState>();
 	}
