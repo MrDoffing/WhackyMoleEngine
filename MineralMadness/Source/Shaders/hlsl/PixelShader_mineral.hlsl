@@ -37,6 +37,16 @@ float linearizeDepth(float depth)
     float f = cb_farPlane; // camera z far    
     return (f * n) / (f + depth * (n - f));
 }
+
+float3 normalMapping(float3 normal, float3 mappedNormal)
+{
+    // create change of basis matrix to transform the normal
+    float3 tangent = normalize(mappedNormal - normal * dot(mappedNormal, normal));
+    float3 bitangent = cross(normal, tangent);
+    float3x3 tbn = float3x3(tangent, bitangent, normal);
+    return mul(mappedNormal, tbn);
+}
+
 float4 main(v2p ip) : SV_TARGET
 {
     //views.albedo = float4(ip.color.rgb, 1); // todo: sample from texture
@@ -44,18 +54,19 @@ float4 main(v2p ip) : SV_TARGET
     //views.specular = float4(1, 1, 1, 5.f / 256.f); //ip.specular;
     //views.vposition = ip.vPos;
     float2 uv = ip.hPos.xy / cb_screenSizes.xy;
-     
-    float3 uvBump = normalize(tex_crystalMap.Sample(smp, ip.uv*2).xyz * float3(0.1f, 0.1f, 1.f));
-    //if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uvBump.xy).x))
-    uv += uvBump.xy;
+    float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 2).xyz * 2 - 0.5;
+    uvBump = normalize(uvBump) * 0.2;
+    if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uv + uvBump.xy).x))
+        uv += uvBump.xy;
     float o = ip.vPos.z;
     //float o = linearizeDepth(tex_maps[1].Sample(smp, uv).x);
     //return float4(o, 0, 0, 1);
     float3 color = tex_maps[0].Sample(smp, uv).xyz;
-    color = saturate(0.1 + color * 0.9);
+    //color = saturate(0.1 + color * 0.9);
     
-    float lerpValue = abs(dot(float3(0, 0, 1), ip.vNormal));
-    color = lerp(color * ip.color.xyz, ip.color.xyz, 1 - lerpValue * 0.8);
+    float lerpValue = dot(float3(0, 0, -1), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
+    //float lerpValue = abs(dot(float3(0, 0, 1), ip.vNormal.xyz));
+    color = lerp(ip.color.xyz, ip.color.xyz*  color, lerpValue * lerpValue * lerpValue);
     //color *= ip.color * (lerpValue*0.5+0.5);
     return float4(color, 1);
 

@@ -2019,6 +2019,7 @@ void Graphics::drawPipelineStates()
 	// Bind and Call (Opaque)
 	GPUProfiler::start("Opaque Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]); // Opaque
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
 	GPUProfiler::stop("Opaque Rendering");
 
 	// copy depth to small depth texture
