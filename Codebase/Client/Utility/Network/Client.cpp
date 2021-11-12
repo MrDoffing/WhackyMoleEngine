@@ -1193,6 +1193,12 @@ void Client::joinLobby(int id)
 	m_tcpPacket << id;
 }
 
+void Client::spectateLobby(int id)
+{
+	m_tcpPacket << ClientToServer::packageType::JoinAsSpectator;
+	m_tcpPacket << id;
+}
+
 void Client::leaveLobby()
 {
 	m_tcpPacket << ClientToServer::packageType::LeaveLobby;

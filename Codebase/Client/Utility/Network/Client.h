@@ -243,6 +243,7 @@ public:
 
 	//Join a lobby
 	void joinLobby(int id);
+	void spectateLobby(int id);
 	//Leave a lobby
 	void leaveLobby();
 

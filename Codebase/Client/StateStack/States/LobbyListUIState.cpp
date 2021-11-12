@@ -81,7 +81,6 @@ void LobbyListUIState::update(double dt)
 			{
 				newLobby->m_lobbyStatus.changeText(L"IN MATCH");
 			}
-			newLobby->m_joinButton.changeText(L"JOIN");
 
 			m_lobbies.push_back(newLobby);
 		}
@@ -103,6 +102,11 @@ void LobbyListUIState::update(double dt)
 	{
 		if (i < lobbyInfo->size())
 		{
+			if(lobbyInfo->at(i).inLobby)
+				m_lobbies.at(i)->m_joinButton.changeText(L"JOIN");
+			else
+				m_lobbies.at(i)->m_joinButton.changeText(L"SPECTATE");
+
 			if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
 			{
 				//Join this lobby
@@ -110,6 +114,13 @@ void LobbyListUIState::update(double dt)
 				Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
 
 				//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
+				push<ConnectingUIState>();
+			}
+			else if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && !lobbyInfo->at(i).inLobby)
+			{
+				Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
+				Client::getInstance()->spectateLobby(m_lobbies.at(i)->m_lobbyID);
+
 				push<ConnectingUIState>();
 			}
 		}
@@ -140,7 +151,7 @@ void LobbyListUIState::drawUI()
 		m_lobbies.at(i)->m_lobbyStatus.render();
 		if (i < lobbyInfo->size())
 		{
-			if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+			if ( (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8) || !lobbyInfo->at(i).inLobby)
 			{
 				m_lobbies.at(i)->m_joinButton.render();
 			}
