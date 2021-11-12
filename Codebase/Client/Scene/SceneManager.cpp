@@ -283,14 +283,6 @@ void SceneManager::updateNetworkTerrainDamage()
 			AudioController::getInstance()->scaleVolumeByDistance(m_digSoundID, distance, 1.0f, 20.f);
 		}
 		explosion->pop_back();
-
-		k++;
-		if (k > 50)
-		{
-			ErrorLogger::logWarning("Warning! Testing State -> updateMC(), Too many iterations from while loop! Clearing vector.");
-			explosion->clear();
-			break;
-		}
 	}
 }
 

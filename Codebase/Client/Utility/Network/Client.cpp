@@ -230,6 +230,8 @@ void Client::handlePackages()
 					resetReadySet();
 				}
 				m_gameOver = true;
+
+				m_spectator = false;
 			}
 			else if (type == ServerToClient::packageType::ScoreBoard)
 			{
