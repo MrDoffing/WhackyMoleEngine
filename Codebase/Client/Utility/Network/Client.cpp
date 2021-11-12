@@ -990,9 +990,10 @@ void Client::addHealth(float health)
 	dealDamageToPlayer(m_clientId, -health);
 }
 
-void Client::depositMinerals()
+void Client::depositMinerals(int nrOfMinerals)
 {
 	m_tcpPacket << ClientToServer::packageType::Deposit;
+	m_tcpPacket << nrOfMinerals;
 }
 
 int Client::getMyScoreInventory() const

@@ -67,7 +67,9 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Deposit)
 			{
-				player->addScoreToBank();
+				int amount;
+				csm.packet >> amount;
+				player->addScoreToBank(amount);
 			}
 			else if (type == ClientToServer::packageType::Dig)
 			{

@@ -13,6 +13,13 @@ private:
 	int m_storedMinerals;
 	float m_stationRadius;
 
+	const double m_minDepositRate = 0.3; //Inital interval between deposits in seconds
+	double m_depositRate = m_minDepositRate; //Interval between deposits. Decreases when large number of minerals are deposited
+	double m_depositTimer = 0.0;
+	int m_originalInventory = 0; //Inventory when the player started to deposit
+	int m_depositNumber = 0; //Number of minerals deposited in current deposit session
+	bool m_depositing = false;
+
 	DrawableMesh m_spotLightMesh[2];
 	Spotlight m_spotLight[2]; 
 	float3 m_animationDirEnd[2];
@@ -22,7 +29,7 @@ private:
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
-	void sendIneractUIEvent();
+	void sendInteractUIEvent();
 	void _draw(const float4x4& matrix) override;
 public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f));
