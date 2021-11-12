@@ -23,6 +23,10 @@ void PlayState::onEvent(const Event* e)
 	{
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
 		m_renderNearDeposit = v->nearby;
+		if (v->depositing)
+			m_nearDeposit->changeText(L"Depositing - " + std::to_wstring(v->depositNumber));
+		else
+			m_nearDeposit->changeText(L"[F] store minerals");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{

@@ -245,7 +245,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x 
 
 //Operator for packing vector in packets
 template<class T>
-inline sf::Packet& operator << (sf::Packet& Packet, const std::vector<T>& vector)
+inline sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& vector)
 {
 	Packet << vector.size();
 	for (int i = 0; i < vector.size(); i++)
@@ -254,6 +254,7 @@ inline sf::Packet& operator << (sf::Packet& Packet, const std::vector<T>& vector
 	}
 	return Packet;
 }
+
 //Operator for unpacking vector from packets
 template<class T>
 inline sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
@@ -298,6 +299,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::packageType& 
 	data = static_cast<ClientToServer::packageType>(i);
 	return packet;
 }
+
 //--ExplosionData
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::Explosion& data)
 {
@@ -313,6 +315,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Explosion& data)
 	packet >> data.radius;
 	return packet;
 }
+
 //--PlayerDamageEvent
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDamage& data)
 {
@@ -326,6 +329,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage&
 	packet >> data.targetID;
 	return packet;
 }
+
 //--MineralDamageEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDamage& data)
 {
@@ -341,6 +345,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDamage& dat
 	packet >> data.dmg;
 	return packet;
 }
+
 //--PlayerBomb
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb& data)
 {
@@ -461,6 +466,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::packageType& 
 	data = static_cast<ServerToClient::packageType>(i);
 	return packet;
 }
+
 //--SCM_Header
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Header& data)
 {
@@ -474,6 +480,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
 	packet >> data.clientId;
 	return packet;
 }
+
 //LobbyList
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Lobby& data)
 {
@@ -493,6 +500,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Lobby& data)
 	packet >> data.nrMaxPlayer;
 	return packet;
 }
+
 //ScoreBoard
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreBoardData& data)
 {
@@ -506,6 +514,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardDat
 	packet >> data.color;
 	return packet;
 }
+
 //ReadySet
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ReadySet& data)
 {
@@ -523,6 +532,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ReadySet& dat
 	packet >> data.color;
 	return packet;
 }
+
 //ScoreBoardEntry
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreBoardEntry& data)
 {
