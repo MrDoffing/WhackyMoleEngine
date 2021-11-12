@@ -25,6 +25,8 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	m_grapplingHook.setEnemy();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
+
+	m_outline.load(m_modelName);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -40,6 +42,8 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
+
+	m_outline.load(m_modelName);
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -120,6 +124,11 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_pickaxe.draw();
 	m_grapplingHook.draw();
 	m_headlamp.draw();
+
+	m_outline.setPosition(float3(0, -0.28f, 0) + this->getPosition());
+	m_outline.setRotation(getRotation());
+	m_outline.setScale(float3(m_scale, m_scale, m_scale));
+	m_outline.draw(matrix);
 }
 
 void EnemyPlayer::initialize(Scene* sc)

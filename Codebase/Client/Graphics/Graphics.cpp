@@ -1784,7 +1784,7 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
-	// Outline state
+	// Pre Outline state
 	id = PipelineStateIdentifier::State_PreOutline;
 	state = &m_pipelineStates[id];
 	{
@@ -1797,7 +1797,7 @@ void Graphics::updatePipelineStates()
 		// States
 		state->m_blendStateResource.blendState = m_commonStates->Opaque();
 		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
-		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		state->m_depthState = m_DSS_PreOutline.Get();
 		// Shader
 		state->setShader(m_shaderCollection[id]);
 		// Topology
@@ -2050,11 +2050,11 @@ void Graphics::drawPipelineStates()
 	drawDeferredSmallDepth();
 	GPUProfiler::stop("SmallDepth");
 	// clear depth
-	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
-	// Bind and Call (Viewspace opaque)
-	GPUProfiler::start("Viewspace Rendering");
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
-	GPUProfiler::stop("Viewspace Rendering");
+	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+	//// Bind and Call (Viewspace opaque)
+	//GPUProfiler::start("Viewspace Rendering");
+	//drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
+	//GPUProfiler::stop("Viewspace Rendering");
 
 	Profiler::stop();
 	
@@ -2086,7 +2086,8 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 
 	// clear depth
-	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0);
 
 	// Bind and Call (Late)
 	Profiler::start("Draw late");
@@ -2476,6 +2477,32 @@ void Graphics::createDepthStencilStates()
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
 
+	// Pre Outline
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = true; // false -> filled | true -> outcropped
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+		desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_PreOutline.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+
 	// Depth None and Stencil Read
 	{
 		D3D11_DEPTH_STENCIL_DESC desc;
@@ -2505,7 +2532,7 @@ void Graphics::createDepthStencilStates()
 	// Depth None and Stencil Read (not equal)
 	{
 		D3D11_DEPTH_STENCIL_DESC desc;
-		desc.DepthEnable = true;
+		desc.DepthEnable = true; // false -> draw outlines on top | true -> hide outlines when behind geometry
 		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
 		desc.DepthFunc = D3D11_COMPARISON_LESS;
 

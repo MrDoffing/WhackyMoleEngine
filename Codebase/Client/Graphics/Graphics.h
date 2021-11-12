@@ -58,6 +58,7 @@ private: // --- PRIVATE VARIABLES ---
 	std::unique_ptr<DirectX::BasicPostProcess> m_bpostProcess;
 	std::unique_ptr<DirectX::DualPostProcess> m_dualpostProcess;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthDefaultAndStencilWrite;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_PreOutline;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead_NotEqual;
 

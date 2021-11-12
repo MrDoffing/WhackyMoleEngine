@@ -6,11 +6,13 @@
 #include "NetworkUtility.h"
 #include "Spotlight.h"
 #include "ParticleSystem.h"
+#include "ObjectOutline.h"
 
 class EnemyPlayer : public GameObject
 {
 private:
 	std::string m_modelName;
+	ObjectOutline m_outline;
 	int m_serverId;
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
