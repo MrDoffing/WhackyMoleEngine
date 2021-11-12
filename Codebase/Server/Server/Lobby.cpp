@@ -7,12 +7,19 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 {
 	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
+	m_spectators = std::make_shared<std::vector<std::shared_ptr<Spectator>>>();
 	m_game = std::make_shared<Game>(m_lobbyPlayers);
 
 	//Call these functions somewhere else in the future
 	m_game->setWinCondition(500);
 	m_game->setTimeLimit(600);
 	m_game->startGame();
+
+	m_lobbySettings.gameTime = 10;
+	m_lobbySettings.pointsGoal = 100;
+	m_lobbySettings.mineralDensity = 80;
+	m_lobbySettings.mapsize = 20.f;
+	m_lobbySettings.seed = rand();
 
 	//Lobby info
 	m_lobbyName = name;
@@ -28,6 +35,11 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 Lobby::~Lobby()
 {
 
+}
+
+NetShared::LobbySettings Lobby::getLobbySettings() const
+{
+	return m_lobbySettings;
 }
 
 void Lobby::handlePackages()
@@ -67,7 +79,9 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Deposit)
 			{
-				player->addScoreToBank();
+				int amount;
+				csm.packet >> amount;
+				player->addScoreToBank(amount);
 			}
 			else if (type == ClientToServer::packageType::Dig)
 			{
@@ -93,21 +107,21 @@ void Lobby::handlePackages()
 
 					m_dropQueue.push_back(drop);
 				}
-				
+
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
 			{
-				
 				NetShared::Explosion exp;
 				csm.packet >> exp;
 				m_explosionQueue.push_back(exp);
-				
+				m_explosionHistory.push_back(exp);
 			}
 			else if (type == ClientToServer::packageType::Mineral)
 			{
 				NetShared::MineralDamage mineral;
 				csm.packet >> mineral;
 				m_mineralEventQueue.push_back(mineral);
+				m_mineralEventHistory.push_back(mineral);
 			}
 			else if (type == ClientToServer::packageType::Ping)
 			{
@@ -129,7 +143,7 @@ void Lobby::handlePackages()
 				float3 color;
 				csm.packet >> color;
 
-				std::cout << "Request to change color from client: " << csm.header.clientId << ". New color: (" << color.x << ", " << color.y << ", " << color.z  << ")." << std::endl;
+				std::cout << "Request to change color from client: " << csm.header.clientId << ". New color: (" << color.x << ", " << color.y << ", " << color.z << ")." << std::endl;
 				player->setColor(color);
 			}
 			else if (type == ClientToServer::packageType::SetName)
@@ -145,18 +159,14 @@ void Lobby::handlePackages()
 				csm.packet >> status;
 				player->setReadyStatus(status);
 
-				if (status)
+				/*if (status)
 				{
 					std::cout << "Ready Request from " << csm.header.clientId << std::endl;
-					sf::Packet packet;
-					packet << ServerToClient::packageType::Seed;
-					packet << m_seed;
-					player->getSocket()->send(packet);
 				}
 				else
 				{
 					std::cout << "Unready Request from " << csm.header.clientId << std::endl;
-				}
+				}*/
 			}
 			else if (type == ClientToServer::packageType::LeaveLobby)
 			{
@@ -166,9 +176,64 @@ void Lobby::handlePackages()
 					std::cout << "Error removing " << csm.header.clientId << " from lobby " << m_id << std::endl;
 				}
 			}
+			else if (type == ClientToServer::packageType::SetGameTime)
+			{
+				int newGameTime;
+				csm.packet >> newGameTime;
+				if (newGameTime != -1)
+				{
+					m_lobbySettings.gameTime = newGameTime;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetPointsToWin)
+			{
+				int newPointsToWin;
+				csm.packet >> newPointsToWin;
+				if (newPointsToWin != -1)
+				{
+					m_lobbySettings.pointsGoal = newPointsToWin;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetMineralDensity)
+			{
+				int newMineralDensity;
+				csm.packet >> newMineralDensity;
+				if (newMineralDensity != -1)
+				{
+					m_lobbySettings.mineralDensity = newMineralDensity;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetMapSize)
+			{
+				float newMapSize;
+				csm.packet >> newMapSize;
+
+				if (newMapSize != -1.f)
+				{
+					m_lobbySettings.mapsize = newMapSize;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetSeed)
+			{
+				//Currently not in use
+				int newSeed;
+				csm.packet >> newSeed;
+				if (newSeed != -1)
+				{
+					m_lobbySettings.seed = newSeed;
+				}
+			}
+			else if (type == ClientToServer::packageType::GetHistory)
+			{
+				sf::Packet packet;
+				packet << ServerToClient::packageType::History;
+				packet << m_explosionHistory;
+				packet << m_mineralEventHistory;
+				getSpectator(csm.header.clientId)->m_socket->send(packet);
+			}
 			else
 			{
-			std::cout << "Unknown enum! :" << static_cast<int>(type) << std::endl;
+				std::cout << "Unknown enum! :" << static_cast<int>(type) << std::endl;
 				break;
 			}
 		}
@@ -202,8 +267,8 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(100);
-				m_game->setTimeLimit(600);
+				m_game->setWinCondition(m_lobbySettings.pointsGoal);
+				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
 				m_inGame = true;
 			}
@@ -263,7 +328,7 @@ void Lobby::sendSnapShot()
 			packet << m_mineralEventQueue;
 			m_mineralEventQueue.clear();
 		}
-		
+
 		if (m_dropQueue.size() > 0)
 		{
 			packet << ServerToClient::packageType::Drop;
@@ -272,7 +337,7 @@ void Lobby::sendSnapShot()
 		}
 
 		if(m_inGame)
-			packet << ServerToClient::packageType::Loaded;
+			packet << ServerToClient::packageType::Loaded; // Fix so this is sent 1 time instead of streaming the whole game. Maybe pack this where the bool is set to true instead?
 
 
 		if (m_pingCounter > SERVER_TICK_RATE)
@@ -309,7 +374,7 @@ void Lobby::sendSnapShot()
 			m_inLobby = true;
 			m_inGame = false;
 			m_game->resetGame();
-			m_seed = rand();
+			m_lobbySettings.seed = rand();
 
 			packet << ServerToClient::packageType::GameOver;
 			packet << ServerToClient::packageType::ScoreBoard;
@@ -326,6 +391,14 @@ void Lobby::sendSnapShot()
 
 			packet << ServerToClient::packageType::ReadyData;
 			packet << vec;
+
+			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfPlayers != m_lobbyPlayers->size())
+			{
+				packet << ServerToClient::packageType::LobbySettings;
+				packet << m_lobbySettings;
+				m_oldLobbySettings = m_lobbySettings;
+				m_oldNumberOfPlayers = (uint8_t)m_lobbyPlayers->size();
+			}
 
 			attemptStartGame();
 		}
@@ -384,24 +457,40 @@ void Lobby::sendSnapShot()
 			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
 		}
 
+		for (int i = 0; i < m_spectators->size(); i++)
+		{
+			m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
+		}
+
 		sf::Socket::Status status;
 		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
-
+			
 			switch (status)
 			{
-			case sf::Socket::Done:
-				break;
-			case sf::Socket::NotReady:
-				break;
-			case sf::Socket::Partial:
-				break;
 			case sf::Socket::Disconnected:
 				std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
 				m_lobbyPlayers->at(i)->getSocket()->disconnect();
 				m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
 				std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
+				break;
+			case sf::Socket::Error:
+				break;
+			default:
+				break;
+			}
+		}
+
+		for (size_t i = 0; i < m_spectators->size(); i++)
+		{
+			status = m_spectators->at(i)->m_socket->send(packet);
+
+			switch (status)
+			{
+			case sf::Socket::Disconnected:
+				m_spectators->at(i)->m_socket->disconnect();
+				m_spectators->erase(m_spectators->begin() + i);
 				break;
 			case sf::Socket::Error:
 				break;
@@ -458,6 +547,16 @@ bool Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 	return false;
 }
 
+bool Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
+{
+	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>();
+	spec->m_clientId = id;
+	spec->m_socket = socket;
+	m_spectators->push_back(spec);
+
+	return false;
+}
+
 bool Lobby::removePlayer(std::shared_ptr<sf::TcpSocket> socket)
 {
 	bool result = false;
@@ -486,6 +585,24 @@ bool Lobby::removePlayer(int idToRemove)
 		if (m_lobbyPlayers->at(i)->getId() == idToRemove)
 		{
 			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
+			result = true;
+			break;
+		}
+	}
+
+	return result;
+}
+
+bool Lobby::removeSpectator(int idToRemove)
+{
+	bool result = false;
+	size_t nrOfPlayers = m_spectators->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_spectators->at(i)->m_clientId == idToRemove)
+		{
+			m_spectators->erase(m_spectators->begin() + i);
 			result = true;
 			break;
 		}
@@ -575,6 +692,23 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 	return player;
 }
 
+std::shared_ptr<Lobby::Spectator> Lobby::getSpectator(int id) const
+{
+	std::shared_ptr<Spectator> spectator(new Spectator());
+	size_t nrOfPlayers = m_spectators->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_spectators->at(i)->m_clientId == id)
+		{
+			spectator = m_spectators->at(i);
+			break;
+		}
+	}
+
+	return spectator;
+}
+
 int Lobby::getID() const
 {
 	return m_id;
@@ -582,7 +716,7 @@ int Lobby::getID() const
 
 uint32_t Lobby::getSeed() const
 {
-	return m_seed;
+	return m_lobbySettings.seed;
 }
 
 int Lobby::getNrOfPlayers() const

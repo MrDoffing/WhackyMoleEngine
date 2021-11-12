@@ -17,6 +17,8 @@ struct DelegateUIScaleEvent : TypedEvent<DelegateUIScaleEvent>
 struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 {
 	bool nearby = false;
+	bool depositing = false;
+	int depositNumber = 0;
 };
 
 struct GrapplingCooldownEvent : TypedEvent<GrapplingCooldownEvent>

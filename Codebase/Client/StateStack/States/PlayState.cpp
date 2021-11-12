@@ -17,12 +17,16 @@ void PlayState::onEvent(const Event* e)
 		// Later on we will fetch the win condition from the server and showcase it here
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
 		m_mineralsAmount->changeText(std::to_wstring(v->mineralInventory));
-		m_depositStationAmount->changeText(std::to_wstring(v->mineralBank) + L" / " + L"100");
+		m_depositStationAmount->changeText(std::to_wstring(v->mineralBank) + L" / " + std::to_wstring(Client::getInstance()->getLobbySettings().pointsGoal));
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
 		m_renderNearDeposit = v->nearby;
+		if (v->depositing)
+			m_nearDeposit->changeText(L"Depositing - " + std::to_wstring(v->depositNumber));
+		else
+			m_nearDeposit->changeText(L"[F] store minerals");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -263,17 +267,43 @@ void PlayState::drawUI()
 
 		if (Client::getInstance()->isConnected())
 		{
-			if (m_renderDamageFlash)
+			if (!Client::getInstance()->isSpectator())
 			{
-				m_damageFlash.render();
+				if (m_renderDamageFlash)
+				{
+					m_damageFlash.render();
+				}
+
+				m_Healthbar->render();
+				m_minerals->render();
+				m_mineralsAmount->render();
+
+				m_depositStation->render();
+				m_depositStationAmount->render();
+
+				if (m_wasPickedUp)
+				{
+					m_dropPickup->render();
+				}
+
+				if (m_playerDead)
+				{
+					m_dropOnDeath->render();
+					int timer = (int)std::ceil(m_respawnCooldown);
+					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+					m_dead->changeText(message);
+					m_dead->render();
+				}
+
+				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+				{
+					if (m_renderNearDeposit)
+					{
+						m_nearDeposit->render();
+					}
+				}
 			}
-
-			m_Healthbar->render();
-			m_minerals->render();
-			m_mineralsAmount->render();
-
-			m_depositStation->render();
-			m_depositStationAmount->render();
+			
 
 			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
 			m_timeLimitText->render();
@@ -287,32 +317,12 @@ void PlayState::drawUI()
 				}
 			}
 
-			if (m_wasPickedUp)
-			{
-				m_dropPickup->render();
-			}
-
-			if (m_playerDead)
-			{
-				m_dropOnDeath->render();
-				int timer = (int)std::ceil(m_respawnCooldown);
-				std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-				m_dead->changeText(message);
-				m_dead->render();
-			}
-
-			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-			{
-				if (m_renderNearDeposit)
-				{
-					m_nearDeposit->render();
-				}
-			}
 		}
 
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 		{
-			m_crosshair.render();
+			if (!Client::getInstance()->isSpectator())
+				m_crosshair.render();
 		}
 		else
 		{

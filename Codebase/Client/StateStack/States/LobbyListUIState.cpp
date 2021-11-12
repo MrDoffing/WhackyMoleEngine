@@ -64,7 +64,7 @@ void LobbyListUIState::update(double dt)
 			newLobby->m_lobbyName.changeGridPosition(GridPosition(GRID_X::X6, row, 200.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
 			newLobby->m_nrOfPlayers.changeGridPosition(GridPosition(GRID_X::X10, row, 100.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
 			newLobby->m_lobbyStatus.changeGridPosition(GridPosition(GRID_X::X15, row, 150.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
-			newLobby->m_joinButton.changeButtonGridPosition(GridPosition(GRID_X::X20, row, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_joinButton.changeButtonGridPosition(GridPosition(GRID_X::XMAX, row, 170.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
 
 			newLobby->m_lobbyName.changeFormat(m_generalTextFormat);
 			newLobby->m_nrOfPlayers.changeFormat(m_generalTextFormat);
@@ -81,7 +81,6 @@ void LobbyListUIState::update(double dt)
 			{
 				newLobby->m_lobbyStatus.changeText(L"IN MATCH");
 			}
-			newLobby->m_joinButton.changeText(L"JOIN");
 
 			m_lobbies.push_back(newLobby);
 		}
@@ -103,14 +102,29 @@ void LobbyListUIState::update(double dt)
 	{
 		if (i < lobbyInfo->size())
 		{
-			if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
-			{
-				//Join this lobby
-				Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
-				Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
+			if(lobbyInfo->at(i).inLobby)
+				m_lobbies.at(i)->m_joinButton.changeText(L"JOIN");
+			else
+				m_lobbies.at(i)->m_joinButton.changeText(L"SPECTATE");
 
-				//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
-				push<ConnectingUIState>();
+			if (m_lobbies.at(i)->m_joinButton.checkMouseClick())
+			{
+				if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+				{
+					//Join this lobby
+					Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
+					Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
+
+					//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
+					push<ConnectingUIState>();
+				}
+				else if (!lobbyInfo->at(i).inLobby)
+				{
+					Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
+					Client::getInstance()->spectateLobby(m_lobbies.at(i)->m_lobbyID);
+
+					push<ConnectingUIState>();
+				}
 			}
 		}
 	}
@@ -140,7 +154,7 @@ void LobbyListUIState::drawUI()
 		m_lobbies.at(i)->m_lobbyStatus.render();
 		if (i < lobbyInfo->size())
 		{
-			if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+			if ( (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8) || !lobbyInfo->at(i).inLobby)
 			{
 				m_lobbies.at(i)->m_joinButton.render();
 			}

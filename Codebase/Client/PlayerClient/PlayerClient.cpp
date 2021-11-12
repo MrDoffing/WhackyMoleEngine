@@ -30,7 +30,7 @@ PlayerClient::~PlayerClient()
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
-	if (!m_dead)
+	if (!m_dead && !Client::getInstance()->isSpectator())
 	{
 		m_pickaxe.draw();
 		m_grapplingHook.draw();
