@@ -271,7 +271,6 @@ void SceneManager::updateNetworkTerrainDamage()
 {
 	std::vector<NetShared::Explosion>* explosion = Client::getInstance()->getExplosionPositions();
 
-	int k = 0;
 	while (explosion->size() > 0)
 	{
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getId())
