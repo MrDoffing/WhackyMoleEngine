@@ -33,14 +33,14 @@ private:
 	struct SoundTemplate 
 	{
 		//std::unique_ptr<DirectX::SoundEffect> effect;
-		ALuint buffer;
+		ALuint buffer = 0;
 		std::string name;
 	};
 	std::vector<SoundTemplate> m_library;
 	struct SoundInstance 
 	{
 		//std::unique_ptr<DirectX::SoundEffectInstance> instance;
-		ALuint source;
+		ALuint source = 0;
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
 		float volume = 1;

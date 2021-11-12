@@ -59,12 +59,13 @@ ALuint AudioController::readFile(const std::string& path)
 		return 0;
 	}
 
+	const sf::Uint64 chunkSize = 1024;
 	std::vector<sf::Int16> soundData;
-	sf::Int16 samples[1024];
-	sf::Uint16 count = 0;
+	sf::Int16 samples[chunkSize];
+	sf::Uint64 count = 0;
 	do
 	{
-		count = file.read(samples, 1024);
+		count = file.read(samples, chunkSize);
 
 		for (unsigned int i = 0; i < count; i++)
 			soundData.push_back(samples[i]);
@@ -84,8 +85,9 @@ ALuint AudioController::readFile(const std::string& path)
 	}
 
 	ALuint buffer = 0;
+	unsigned int numOfBytes = (unsigned int)soundData.size() * sizeof(sf::Int16);
 	alGenBuffers(1, &buffer);
-	alBufferData(buffer, format, soundData.data(), soundData.size()*sizeof(sf::Int16), file.getSampleRate());
+	alBufferData(buffer, format, soundData.data(), numOfBytes, file.getSampleRate());
 
 	return buffer;
 }
