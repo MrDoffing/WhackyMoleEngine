@@ -45,7 +45,7 @@ float4 main(v2p ip) : SV_TARGET
     //views.vposition = ip.vPos;
     float2 uv = ip.hPos.xy / cb_screenSizes.xy;
      
-    float3 uvBump = normalize(tex_crystalMap.Sample(smp, ip.uv*3).xyz * float3(0.1f, 0.1f, 1.f));
+    float3 uvBump = normalize(tex_crystalMap.Sample(smp, ip.uv * 2).xyz * float3(0.1f, 0.1f, 1.f));
     //if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uvBump.xy).x))
     uv += uvBump.xy;
     float o = ip.vPos.z;
