@@ -469,7 +469,7 @@ void Lobby::attemptStartGame()
 		if (!m_lobbyPlayers->at(i)->getReadyStatus())
 			allReady = false;
 
-	if (allReady)
+	if (allReady && m_lobbyPlayers->size() > 0)
 	{
 		//Start the match
 		m_inLobby = false;

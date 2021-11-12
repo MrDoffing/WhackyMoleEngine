@@ -409,6 +409,8 @@ void Server::acceptClient()
 			case sf::Socket::Error:
 				std::cout << "error connecting to client" << std::endl;
 				break;
+			case sf::Socket::NotReady: //Default result when noone is connected
+				break;
 			default:
 				std::cout << "Unhandled connection error at acceptClient()" << std::endl;
 				break;
