@@ -123,7 +123,7 @@ void LobbyListUIState::update(double dt)
 					Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
 					Client::getInstance()->spectateLobby(m_lobbies.at(i)->m_lobbyID);
 
-					//push<ConnectingUIState>();
+					push<ConnectingUIState>();
 				}
 			}
 		}

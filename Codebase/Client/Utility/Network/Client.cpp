@@ -231,7 +231,11 @@ void Client::handlePackages()
 				}
 				m_gameOver = true;
 
-				m_spectator = false;
+				if (m_spectator)
+				{
+					m_spectator = false;
+					m_lobbyId = UINT8_MAX;
+				}
 			}
 			else if (type == ServerToClient::packageType::ScoreBoard)
 			{
