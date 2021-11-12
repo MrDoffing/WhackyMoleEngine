@@ -71,6 +71,7 @@ ALuint AudioController::readFile(const std::string& path)
 
 	} while (count > 0);
 
+
 	ALenum format;
 	if (file.getChannelCount() == 1)
 		format = AL_FORMAT_MONO16;
