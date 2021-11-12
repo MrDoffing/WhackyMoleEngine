@@ -7,6 +7,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 {
 	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
+	m_spectators = std::make_shared<std::vector<Spectator>>();
 	m_game = std::make_shared<Game>(m_lobbyPlayers);
 
 	//Call these functions somewhere else in the future
