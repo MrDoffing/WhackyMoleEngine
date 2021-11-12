@@ -6,7 +6,7 @@
 #include "GPUProfiler.h"
 #include "IOHandler.h"
 
-#define SMALLDEPTHSIZE 1
+#define SMALLDEPTHSIZE 4
 
 Graphics Graphics::m_this;
 

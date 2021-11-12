@@ -45,17 +45,17 @@ float4 main(v2p ip) : SV_TARGET
     //views.vposition = ip.vPos;
     float2 uv = ip.hPos.xy / cb_screenSizes.xy;
      
-    float3 uvBump = normalize(tex_crystalMap.Sample(smp, ip.uv * 2).xyz * float3(0.1f, 0.1f, 1.f));
+    float3 uvBump = normalize(tex_crystalMap.Sample(smp, ip.uv*2).xyz * float3(0.1f, 0.1f, 1.f));
     //if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uvBump.xy).x))
     uv += uvBump.xy;
     float o = ip.vPos.z;
     //float o = linearizeDepth(tex_maps[1].Sample(smp, uv).x);
     //return float4(o, 0, 0, 1);
     float3 color = tex_maps[0].Sample(smp, uv).xyz;
-    
+    color = saturate(0.1 + color * 0.9);
     
     float lerpValue = abs(dot(float3(0, 0, 1), ip.vNormal));
-    color = lerp(color, ip.color.xyz, 1 - lerpValue * 0.8);
+    color = lerp(color * ip.color.xyz, ip.color.xyz, 1 - lerpValue * 0.8);
     //color *= ip.color * (lerpValue*0.5+0.5);
     return float4(color, 1);
 
