@@ -125,6 +125,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_grapplingHook.draw();
 	m_headlamp.draw();
 
+	m_outline.setColor(m_color);
 	m_outline.setPosition(float3(0, -0.28f, 0) + this->getPosition());
 	m_outline.setRotation(getRotation());
 	m_outline.setScale(float3(m_scale, m_scale, m_scale));

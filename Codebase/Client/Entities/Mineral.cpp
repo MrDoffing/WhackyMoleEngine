@@ -23,7 +23,7 @@ void Mineral::_draw(const float4x4& matrix)
 	m_outline.setColor(m_mesh.getColor());
 	m_outline.setPosition(m_mesh.getPosition());
 	m_outline.setRotation(m_mesh.getRotation());
-	m_outline.draw();
+	//m_outline.draw();
 
 	m_light.draw();
 }
