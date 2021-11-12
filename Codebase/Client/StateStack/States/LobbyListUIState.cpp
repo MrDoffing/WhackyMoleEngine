@@ -64,7 +64,7 @@ void LobbyListUIState::update(double dt)
 			newLobby->m_lobbyName.changeGridPosition(GridPosition(GRID_X::X6, row, 200.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
 			newLobby->m_nrOfPlayers.changeGridPosition(GridPosition(GRID_X::X10, row, 100.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
 			newLobby->m_lobbyStatus.changeGridPosition(GridPosition(GRID_X::X15, row, 150.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
-			newLobby->m_joinButton.changeButtonGridPosition(GridPosition(GRID_X::XMAX, row, 170.0f, 60.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_joinButton.changeButtonGridPosition(GridPosition(GRID_X::XMAX, row, 170.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
 
 			newLobby->m_lobbyName.changeFormat(m_generalTextFormat);
 			newLobby->m_nrOfPlayers.changeFormat(m_generalTextFormat);
