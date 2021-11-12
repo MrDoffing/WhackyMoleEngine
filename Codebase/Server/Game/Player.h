@@ -1,15 +1,7 @@
 #pragma once
 #include <SFML/Network.hpp>
 #include <iostream>
-
-#include "Transform.h"
 #include "NetworkUtility.h"
-
-/*
-Takes input from the client and move the character serverside.
-Collision checks.
-
-*/
 
 class Player
 {
@@ -28,8 +20,6 @@ private:
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_ping = 0.0;
 	bool m_waitingForPingResponse = false;
-
-	std::shared_ptr<Transform> m_transform;
 
 	sf::IpAddress m_ip;
 	unsigned short m_port;
