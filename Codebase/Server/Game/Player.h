@@ -56,7 +56,7 @@ public:
 
 	void takeDamage(float dmg);
 	void addScoreToInventory(int score);
-	void addScoreToBank();
+	void addScoreToBank(int amount);
 
 	void clear();
 
