@@ -1,30 +1,49 @@
 #include "pch.h"
 #include "SVGLoader.h"
 
-void SVGLoader::loadSVG(std::wstring svgFile)
+HRESULT SVGLoader::createBitMapFactory()
 {
-    //Seriously is this the reason it requries windows 10?
+    HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&m_bitMapFactory));
+    if (FAILED(hr))
+    {
+        ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating the bitMapFactory!", hr);
+    }
+    return hr;
+}
 
-    // Retrieve the SVG file from the app package. (what is all this and how does it work?)
-    //StorageFolder^ packageFolder = Windows::ApplicationModel::Package::Current->InstalledLocation;
-    //create_task(packageFolder->GetFileAsync(PATH_IMAGES)).then([=](StorageFile^ file)
-    //{
-    //    // Open the SVG file for reading.
-    //    return file->OpenAsync(FileAccessMode::Read);
+HRESULT SVGLoader::createStream(std::wstring filePath)
+{
+    HRESULT hr = m_bitMapFactory->CreateStream(&m_stream);
+    if (FAILED(hr))
+    {
+        ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
+    }
+    else 
+    {
+        hr = m_stream->InitializeFromFilename(filePath.c_str(), GENERIC_READ);
+        if (FAILED(hr))
+        {
+            ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
+        }
+    }
+    return hr;
+}
 
-    //}).then([=](IRandomAccessStream^ stream)
-    //{
-    //    // Wrap the WinRT stream with a COM stream.
-    //    Microsoft::WRL::ComPtr<IStream> iStream;
-    //    DX::ThrowIfFailed(
-    //        CreateStreamOverRandomAccessStream(stream, IID_PPV_ARGS(&iStream))
-    //    );
+void SVGLoader::createSVGdocument()
+{
+    // Once we have the file stored in a stream we can the parse it into an SVG object
+    HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateSvgDocument(
+        m_stream.Get(),
+        D2D1::SizeF(
+            this->m_gridPosition.getCurrentPosition().m_width,
+            this->m_gridPosition.getCurrentPosition().m_height),
+        &m_svgDocument
+    );
 
-    //    // Parse the file stream into an SVG document.
-    //    DX::ThrowIfFailed(
-    //        d2dContext->CreateSvgDocument(iStream.Get(), D2D1::SizeF(sc_svgSize, sc_svgSize), &m_svgDocument)
-    //    );
-    //});
+    if (FAILED(check))
+    {
+        ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", check);
+    }
 }
 
 // Helper function so that we can fetch the correct filepath.
@@ -56,23 +75,27 @@ void SVGLoader::update()
 
 SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
 {
-	// Cool, we have the position and the filepath, where do we go from here?
-	std::wstring filePath = getSVGFilePath(imageFile);
 	this->m_gridPosition = position;
+    this->m_centerPosition = D2D1::Point2F(
+        (static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f),
+        (static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f)
+    );
 
-	// TODO:
-	// - depending on how we do this we might have to make the render target GDI compadabile (which should only be setting a flag)
-	//
+    if (SUCCEEDED(createBitMapFactory()))
+    {
+        std::wstring filePath = getSVGFilePath(imageFile);
+        if (SUCCEEDED(createStream(filePath)))
+        {
+            createSVGdocument();
+        }
+    }
 }
 
 void SVGLoader::render()
 {
- //   // How do we get this and how would it work with our current render target?
- //   // Is this just our new render target?
-	//ID2D1DeviceContext5* d2dContext;
-
- //   if (m_svgDocument)
- //   {
- //       d2dContext->DrawSvgDocument(m_svgDocument.Get());
- //   }
+    if (this->m_svgDocument) 
+    {
+        /*Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F::Scale(0.5f,));*/
+        Graphics::getInstance()->get2DdeviceContext()->DrawSvgDocument(this->m_svgDocument.Get());
+    }
 }

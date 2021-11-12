@@ -6,6 +6,7 @@
 #include "UI/Widgets/Image.h"
 #include "UI/Widgets/Slider.h"
 #include "UI/Widgets/PlainSquare.h"
+#include "UI/Widgets/SVGLoader.h"
 #include "UI/Crosshair.h"
 #include "UI/Healthbar.h"
 #include "UI/Mouse.h"
