@@ -21,10 +21,22 @@ cbuffer screenSize : register(b0)
 {
     float4 cb_screenSizes;
 }
-
-Texture2D tex_maps[1] : register(t0); // summarise color
+cbuffer ProjectionProperties : register(b4)
+{
+    float cb_fieldOfView;
+    float cb_aspectRatio;
+    float cb_nearPlane;
+    float cb_farPlane;
+};
+Texture2D tex_maps[2] : register(t0); // 0: summarise color, 1: small depth
+Texture2D tex_crystalMap : register(t4); // crystal normal map
 SamplerState smp : register(s0);
-
+float linearizeDepth(float depth)
+{
+    float n = cb_nearPlane; // camera z near
+    float f = cb_farPlane; // camera z far    
+    return (f * n) / (f + depth * (n - f));
+}
 float4 main(v2p ip) : SV_TARGET
 {
     //views.albedo = float4(ip.color.rgb, 1); // todo: sample from texture
@@ -32,11 +44,19 @@ float4 main(v2p ip) : SV_TARGET
     //views.specular = float4(1, 1, 1, 5.f / 256.f); //ip.specular;
     //views.vposition = ip.vPos;
     float2 uv = ip.hPos.xy / cb_screenSizes.xy;
-    //return float4(uv, 0, 1);
-    float3 albedo = tex_maps[0].Sample(smp, uv+0.1).xyz;
+     
+    float3 uvBump = normalize(tex_crystalMap.Sample(smp, ip.uv*3).xyz * float3(0.1f, 0.1f, 1.f));
+    //if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uvBump.xy).x))
+    uv += uvBump.xy;
+    float o = ip.vPos.z;
+    //float o = linearizeDepth(tex_maps[1].Sample(smp, uv).x);
+    //return float4(o, 0, 0, 1);
+    float3 color = tex_maps[0].Sample(smp, uv).xyz;
+    
+    
     float lerpValue = abs(dot(float3(0, 0, 1), ip.vNormal));
-    albedo = lerp(albedo, ip.color.xyz, 1-lerpValue*0.8);
-    //albedo += ip.color.xyz * 0.1;
-    return float4(albedo, 1);
+    color = lerp(color, ip.color.xyz, 1 - lerpValue * 0.8);
+    //color *= ip.color * (lerpValue*0.5+0.5);
+    return float4(color, 1);
 
 }

@@ -3,6 +3,7 @@
 #include "PointLight.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
+#include "TextureRepository.h"
 
 #define NR_OF_MINERALS_PER_PLAYER 80
 
@@ -21,6 +22,7 @@ private:
 	std::string m_particleMeshName;
 	float3 m_color = float3(1.f);
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
+	std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");
 
 
 	// Mineral shake variables

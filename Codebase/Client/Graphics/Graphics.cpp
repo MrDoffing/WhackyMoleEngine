@@ -6,7 +6,7 @@
 #include "GPUProfiler.h"
 #include "IOHandler.h"
 
-#define SMALLDEPTHSIZE 4
+#define SMALLDEPTHSIZE 1
 
 Graphics Graphics::m_this;
 
@@ -2407,10 +2407,12 @@ void Graphics::drawDeferredRefraction()
 	//m_shaderCollection[PipelineStateIdentifier::State_Mineral].bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[1] = { nullptr };
+	ID3D11ShaderResourceView* srvs[2] = { nullptr };
 	srvs[0] = m_deferredSRVs[Deferred_Refraction].Get();
-	m_deviceContext->PSSetShaderResources(0, 1, srvs);
+	srvs[1] = m_deferredSRVs[Deferred_SmallDepth].Get();
+	m_deviceContext->PSSetShaderResources(0, 2, srvs);
 
+	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
 	//GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 	m_cbuffer_screenSize.bindPS(0);
