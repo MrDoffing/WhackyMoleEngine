@@ -25,6 +25,11 @@ struct ClientToServer
 		SetName,		//Sent when the player wants to change name.
 		SetColor,		//Sent when the player wants to change color.
 		Loaded,			//Sent when the player is done loading the map.
+		SetGameTime,
+		SetPointsToWin,
+		SetMineralDensity,
+		SetMapSize,
+		SetSeed,
 		//IN_GAME
 		Chat,
 		ExplosionEvent,
@@ -93,6 +98,15 @@ struct NetShared
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
 	};
+
+	struct LobbySettings
+	{
+		int gameTime = -1;
+		int pointsGoal = -1;
+		int mineralDensity = -1;
+		float mapsize = -1.f;
+		uint32_t seed = rand();
+	};
 };
 
 struct ServerToClient
@@ -105,7 +119,7 @@ struct ServerToClient
 		SpectateLobby,
 		//IN_LOBBY
 		LobbyList,
-		Seed,
+		LobbySettings,
 		//IN_GAME
 		Chat,
 		TimeLimit,
@@ -347,6 +361,67 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	packet >> data.rotation;
 	packet >> data.exploded;
 	return packet;
+}
+//--lobbySettings
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettings& data)
+{
+	packet << data.gameTime;
+	packet << data.pointsGoal;
+	packet << data.mineralDensity;
+	packet << data.mapsize;
+	packet << data.seed;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
+{
+	packet >> data.gameTime;
+	packet >> data.pointsGoal;
+	packet >> data.mineralDensity;
+	packet >> data.mapsize;
+	packet >> data.seed;
+	return packet;
+}
+inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
+{
+	bool same = false;
+	if (left.gameTime == right.gameTime)
+	{
+		if (left.mapsize == right.mapsize)
+		{
+			if (left.mineralDensity == right.mineralDensity)
+			{
+				if (left.pointsGoal == right.pointsGoal)
+				{
+					if (left.seed == right.seed)
+					{
+						same = true;
+					}
+				}
+			}
+		}
+	}
+	return same;
+}
+inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
+{
+	bool different = true;
+	if (left.gameTime == right.gameTime)
+	{
+		if (left.mapsize == right.mapsize)
+		{
+			if (left.mineralDensity == right.mineralDensity)
+			{
+				if (left.pointsGoal == right.pointsGoal)
+				{
+					if (left.seed == right.seed)
+					{
+						different = false;
+					}
+				}
+			}
+		}
+	}
+	return different;
 }
 //--DropEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop& data)
