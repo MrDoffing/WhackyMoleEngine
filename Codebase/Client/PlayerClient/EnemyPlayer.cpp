@@ -129,7 +129,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_outline.setPosition(float3(0, -0.28f, 0) + this->getPosition());
 	m_outline.setRotation(getRotation());
 	m_outline.setScale(float3(m_scale, m_scale, m_scale));
-	m_outline.draw(matrix);
+	m_outline.draw();
 }
 
 void EnemyPlayer::initialize(Scene* sc)
