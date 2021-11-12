@@ -219,21 +219,17 @@ void Server::spectateLobby(std::shared_ptr<Client> client, int lobbyId)
 	{
 		if (m_lobbys.at(i)->getID() == lobbyId)
 		{
-			//Check if lobby is joinable
-			if (m_lobbys.at(i)->joinable())
-			{
-				//Transfer ownership of pointer
-				m_lobbys.at(i)->addSpectator(client->cSocket, client->clientId);
+			//Transfer ownership of pointer
+			m_lobbys.at(i)->addSpectator(client->cSocket, client->clientId);
 
-				//Output info
-				std::cout << client->cName << " (" << client->clientId << ") " << "has started spectating lobby " << lobbyId << std::endl;
+			//Output info
+			std::cout << client->cName << " (" << client->clientId << ") " << "has started spectating lobby " << lobbyId << std::endl;
 
-				sf::Packet packet;
-				packet << ServerToClient::packageType::SpectateLobby;
-				packet << lobbyId;
-				getClient(client->clientId)->cSocket->send(packet);
-				break;
-			}
+			sf::Packet packet;
+			packet << ServerToClient::packageType::SpectateLobby;
+			packet << lobbyId;
+			getClient(client->clientId)->cSocket->send(packet);
+			break;
 		}
 	}
 }
