@@ -263,6 +263,12 @@ void Client::handlePackages()
 				}
 
 			}
+			else if (type == ServerToClient::packageType::SpectateLobby)
+			{
+				incomingPacket >> m_lobbyId;
+				m_spectator = true;
+				std::cout << "Joined as spectator";
+			}
 		}
 
 		m_receivedPacketsMutex.lock();

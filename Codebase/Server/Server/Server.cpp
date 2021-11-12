@@ -74,8 +74,7 @@ void Server::handlePackage(ClientToServer::CSM csm)
 
 			if (clientPtr != nullptr)
 			{
-				//If game started
-				
+				spectateLobby(clientPtr, id);
 			}
 			else
 			{
