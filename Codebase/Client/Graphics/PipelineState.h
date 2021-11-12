@@ -37,11 +37,6 @@ enum RenderingSection
 	ViewspaceRendering,
 	PostDeferredRendering,	// deferred rendering isnt applied here
 	LateRendering,
-	PreOutlineHideBehindDepthRendering,
-	OutlineHideBehindDepthRendering,
-	// clear depth and stencil
-	PreOutlineAlwaysVisibleRendering,
-	OutlineAlwaysVisibleRendering,
 	NrOfRenderingSections
 };
 static std::string RenderingSectionToString(RenderingSection section)
@@ -76,7 +71,6 @@ enum PipelineStateIdentifier
 	State_CopyDepth,
 	State_Particles,
 	State_ModelInViewspace,
-	State_Outline_DepthOnly,
 	State_PreOutline_Cropped,
 	State_PreOutline_Filled,
 	State_Outline_DepthOn,
@@ -257,7 +251,7 @@ public:
 
 	/* Bind all resources to the GPU */
 	void bind();
-	void bind(PipelineState& previousState);
+	void bind(PipelineState* previousState);
 };
 
 /*
@@ -324,7 +318,7 @@ public:
 	void setVertexBuffer(UINT slot, VertexBuffer<STRUCT>& vbufferClass, UINT offset = 0);
 
 	void bind();
-	void bind(PipelineInstanceBase& previousState);
+	void bind(PipelineInstanceBase* previousState);
 	virtual void call() = 0;
 
 	PipelineInstanceBase(PipelineStateIdentifier stateIdentifier);

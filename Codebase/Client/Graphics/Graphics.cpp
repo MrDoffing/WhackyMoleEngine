@@ -910,16 +910,11 @@ void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanc
 		if (stateID != instances[i]->m_stateIdentifier)
 		{
 			stateID = instances[i]->m_stateIdentifier;
-			if (previousState == nullptr)
-				m_pipelineStates[(int)stateID].bind();
-			else
-				m_pipelineStates[(int)stateID].bind(*previousState);
+			m_pipelineStates[(int)stateID].bind(previousState);
 			previousState = &m_pipelineStates[(int)stateID];
 		}
-		if (previousInstance == nullptr)
-			instances[i]->bind();
-		else
-			instances[i]->bind(*previousInstance);
+
+		instances[i]->bind(previousInstance);
 		instances[i]->call();
 		instances[i]->m_draw = false;
 		previousInstance = instances[i].get();
@@ -1546,9 +1541,6 @@ void Graphics::createShaders()
 		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
 		5);
 
-	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOnly].createShaders(
-		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
-		5);
 	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOn].createShaders(
 		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
 		5);
@@ -1815,29 +1807,6 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
-	// Outline state (depth only)
-	id = PipelineStateIdentifier::State_Outline_DepthOnly;
-	state = &m_pipelineStates[id];
-	{
-		// Render View
-		//state->addRenderTargetView(m_backbufferRTV);
-		// Depth View
-		state->setDepthStencilView(m_depthBufferDSV);
-		// Viewport
-		state->setViewport(m_viewport);
-		// States
-		state->m_blendStateResource.blendState = m_commonStates->Opaque();
-		state->m_rasterizerState = m_commonStates->CullNone();
-		state->m_depthState = m_commonStates->DepthDefault();
-		// Shader
-		state->setShader(m_shaderCollection[id]);
-		// Topology
-		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		// ConstantBuffers
-		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
-		state->setConstantBuffer(3, m_cbuffer_screenSize, PipelineStage::Stage_Geometry);
-	}
-
 	// Pre Outline state (cropped)
 	id = PipelineStateIdentifier::State_PreOutline_Cropped;
 	state = &m_pipelineStates[id];
@@ -1893,7 +1862,7 @@ void Graphics::updatePipelineStates()
 		// Viewport
 		state->setViewport(m_viewport);
 		// States
-		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
 		state->m_rasterizerState = m_commonStates->CullNone();
 		state->m_depthState = m_DSS_Outline_DepthOn.Get();
 		// Shader
@@ -1916,7 +1885,7 @@ void Graphics::updatePipelineStates()
 		// Viewport
 		state->setViewport(m_viewport);
 		// States
-		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
 		state->m_rasterizerState = m_commonStates->CullNone();
 		state->m_depthState = m_DSS_Outline_DepthOff.Get();
 		// Shader
@@ -2191,19 +2160,11 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 
 	// Outline rendering
-	//GPUProfiler::start("Outlines");
-	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
-	//drawPipelineInstances(m_pipelineInstances[RenderingSection::PreOutlineHideBehindDepthRendering]);
-	//drawPipelineInstances(m_pipelineInstances[RenderingSection::OutlineHideBehindDepthRendering]);
-	//
-	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0); // clear depth and stencil
-	//drawPipelineInstances(m_pipelineInstances[RenderingSection::PreOutlineAlwaysVisibleRendering]);
-	//drawPipelineInstances(m_pipelineInstances[RenderingSection::OutlineAlwaysVisibleRendering]);
-	//GPUProfiler::stop("Outlines");
-
 	filterRenderable(m_outlineRequests);
 	GPUProfiler::start("Outlines");
+	Profiler::start("Outlines");
 	drawOutlines();
+	Profiler::stop();
 	GPUProfiler::stop("Outlines");
 
 	/* --- POST PROCESSING --- */
@@ -2521,34 +2482,47 @@ void Graphics::drawDeferredSmallDepth()
 void Graphics::drawOutlines()
 {
 	// outline
+	PipelineInstanceBase* previousInstance = nullptr;
+	PipelineState* previousState = nullptr;
 	for (size_t i = 0; i < m_outlineRequests.size(); i++)
 	{
 		m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
 		std::shared_ptr<ObjectOutline::OutlineRequest> obj = m_outlineRequests[i];
 		obj->m_draw = false;
-		if (obj->m_hideBehindDepth) {
+		if (obj->m_hideBehindDepth)
+		{
 			// pre outline
-			m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind();
-			obj->m_instance_preOutline.bind();
+			m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind(previousState);
+			previousState = &m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped];
+			obj->m_instance_preOutline.bind(previousInstance);
+			previousInstance = &obj->m_instance_preOutline;
 			obj->m_instance_preOutline.call();
 
 			// outline color
-			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn].bind(); // Outlines will not be rendered behind geometry
-			obj->m_instance_outline.bind();
+			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn].bind(previousState); // Outlines will not be rendered behind geometry
+			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn];
+			obj->m_instance_outline.bind(previousInstance);
+			previousInstance = &obj->m_instance_outline;
 			obj->m_instance_outline.call();
 		}
-		else {
+		else
+		{
 			// pre outline
-			if (obj->m_filled)
-				m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Filled].bind();
-			else
-				m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind();
-			obj->m_instance_preOutline.bind();
+			PipelineStateIdentifier stateID = obj->m_filled ?
+				PipelineStateIdentifier::State_PreOutline_Filled :
+				PipelineStateIdentifier::State_PreOutline_Cropped;
+
+			m_pipelineStates[stateID].bind(previousState);
+			previousState = &m_pipelineStates[stateID];
+			obj->m_instance_preOutline.bind(previousInstance);
+			previousInstance = &obj->m_instance_preOutline;
 			obj->m_instance_preOutline.call();
 
 			// outline color
-			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff].bind();
-			obj->m_instance_outline.bind();
+			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff].bind(previousState);
+			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff];
+			obj->m_instance_outline.bind(previousInstance);
+			previousInstance = &obj->m_instance_outline;
 			obj->m_instance_outline.call();
 		}
 	}

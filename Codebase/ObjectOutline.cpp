@@ -73,7 +73,9 @@ bool ObjectOutline::load(std::string meshName)
 	if (resource.get() == nullptr)
 		return false;
 	m_request->m_mesh = resource->mesh;
-	setThickness(); // init cbuffer
-	setColor(); // init cbuffer
+
+	m_request->m_cbuffer_color.init();
+	m_request->m_cbuffer_thickness.init();
+
 	return true;
 }

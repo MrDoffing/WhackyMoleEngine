@@ -14,6 +14,10 @@ public:
 		std::shared_ptr<Mesh> m_mesh;
 		PipelineInstance m_instance_outline = PipelineInstance(PipelineStateIdentifier::State_Outline_DepthOn);
 		PipelineInstance m_instance_preOutline = PipelineInstance(PipelineStateIdentifier::State_PreOutline_Filled);
+		OutlineRequest() {
+			m_cbuffer_thickness.x = 0.005f;
+			m_cbuffer_color.set(float4(1.f));
+		}
 	};
 private:
 	std::shared_ptr<OutlineRequest> m_request = std::make_shared<OutlineRequest>();
