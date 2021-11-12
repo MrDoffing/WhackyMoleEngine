@@ -223,11 +223,11 @@ void Button::render()
 
 	if (m_renderRounded)
 	{
-		Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
 	}
 	else
 	{
-		Graphics::getInstance()->get2DRenderTarget()->FillRectangle(this->m_position.rect, m_brush.Get());
+		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_position.rect, m_brush.Get());
 	}
 
 	if (m_renderDropShadow)

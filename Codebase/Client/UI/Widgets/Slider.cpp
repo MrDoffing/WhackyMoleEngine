@@ -266,12 +266,12 @@ void Slider::update()
 void Slider::render() 
 {
 	this->updateBrush(m_filledColor.m_color, m_filledColor.m_opacity);
-	Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(m_filledBox, m_brush.Get());
+	Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(m_filledBox, m_brush.Get());
 
 	m_sliderButton->render();
 
 	this->updateBrush(m_sliderColor.m_color, m_sliderColor.m_opacity);
-	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(m_sliderBox, m_brush.Get(), 2.0f);
+	Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(m_sliderBox, m_brush.Get(), 2.0f);
 
 	this->m_descriptiveText->render();
 	this->m_minText->render();

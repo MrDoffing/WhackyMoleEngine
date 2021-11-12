@@ -130,7 +130,7 @@ void LobbyUIState::draw()
 
 void LobbyUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	if (Client::getInstance()->getCountDownStarted() && Client::getInstance()->getCountDownTimer() < 1.0 && !Client::getInstance()->getPostMatch())
 	{
 		IO::get()->setMouseModeRelative();
@@ -165,7 +165,7 @@ void LobbyUIState::drawUI()
 		}
 
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void LobbyUIState::play()

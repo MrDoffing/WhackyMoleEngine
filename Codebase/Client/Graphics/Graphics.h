@@ -104,8 +104,6 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
 	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 
-	//Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
-
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
 	ConstantBuffer<float4> m_cbuffer_ambient;
@@ -246,7 +244,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
 	static ID3D11DeviceContext* getDeviceContext();
-	static ID2D1DeviceContext6* get2DRenderTarget();
+	static ID2D1DeviceContext6* get2DdeviceContext();
 	static ID2D1Factory* get2Dfactory();
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();

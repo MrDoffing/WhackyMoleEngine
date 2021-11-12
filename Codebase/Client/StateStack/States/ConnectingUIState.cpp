@@ -64,7 +64,7 @@ void ConnectingUIState::draw()
 
 void ConnectingUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	m_background->render();
 
 	m_cancelButton->render();
@@ -74,7 +74,7 @@ void ConnectingUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void ConnectingUIState::play()

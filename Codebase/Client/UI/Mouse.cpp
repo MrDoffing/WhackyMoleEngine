@@ -40,5 +40,5 @@ void MouseIcon::render()
 	this->update();
 
 	this->updateBrush(this->m_color.m_color, this->m_color.m_opacity);
-	Graphics::getInstance()->get2DRenderTarget()->FillEllipse(this->m_mouseCircle, this->m_brush.Get());
+	Graphics::getInstance()->get2DdeviceContext()->FillEllipse(this->m_mouseCircle, this->m_brush.Get());
 }

@@ -120,7 +120,7 @@ void StartUIState::draw()
 
 void StartUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	m_background->render();
 
 	m_title->render();
@@ -146,7 +146,7 @@ void StartUIState::drawUI()
 		m_loadingImage->render();
 		m_loadingText->render();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void StartUIState::play()

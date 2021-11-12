@@ -728,7 +728,7 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 	return getInstance()->m_deviceContext.Get();
 }
 
-ID2D1DeviceContext6* Graphics::get2DRenderTarget()
+ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 {
 	return getInstance()->m_2DdeviceContext.Get();
 }

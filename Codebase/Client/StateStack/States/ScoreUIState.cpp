@@ -109,7 +109,7 @@ void ScoreUIState::draw()
 
 void ScoreUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	m_background->render();
 
 	m_backButton->render();
@@ -134,7 +134,7 @@ void ScoreUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void ScoreUIState::play()

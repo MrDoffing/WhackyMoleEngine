@@ -256,7 +256,7 @@ void PlayState::draw()
 
 void PlayState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
 	{
 		m_sceneManager.drawUI();
@@ -342,7 +342,7 @@ void PlayState::drawUI()
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 			m_pauseMenu.drawUI();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void PlayState::play()

@@ -206,7 +206,7 @@ void DropDownSelection::render()
 	if (m_renderDropDown)
 	{
 		this->updateBrush(m_separatorColor.m_color, m_separatorColor.m_opacity);
-		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_left, m_selectedDropDownOption->getPosition().m_bottom),
 			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_right, m_selectedDropDownOption->getPosition().m_bottom),
 			m_brush.Get(),
@@ -215,7 +215,7 @@ void DropDownSelection::render()
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
 			m_dropDownOptions[i]->render();
-			Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+			Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_left, m_dropDownOptions[i]->getPosition().m_bottom),
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_right, m_dropDownOptions[i]->getPosition().m_bottom),
 				m_brush.Get(),

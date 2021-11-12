@@ -3,7 +3,7 @@
 
 void UIComponent::createBrush(UINT32 hexColor, float opacity)
 {
-	HRESULT check = Graphics::getInstance()->get2DRenderTarget()->CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity), &m_brush);
+	HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity), &m_brush);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(UIComponent::createBrush) Failed using the renderTarget to create a brush!\n", check);
@@ -52,7 +52,7 @@ void UIComponent::renderGridSystem()
 	this->updateBrush(0x63c4cc, 0.5f);
 	for (float x = 0; x < width; x += 25.0f)
 	{
-		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 			D2D1::Point2F(x, 0.0f),
 			D2D1::Point2F(x, height),
 			m_brush.Get(),
@@ -62,7 +62,7 @@ void UIComponent::renderGridSystem()
 
 	for (float y = 0; y < height; y += 25.0f)
 	{
-		Graphics::getInstance()->get2DRenderTarget()->DrawLine(
+		Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 			D2D1::Point2F(0.0f, y),
 			D2D1::Point2F(width, y),
 			m_brush.Get(),

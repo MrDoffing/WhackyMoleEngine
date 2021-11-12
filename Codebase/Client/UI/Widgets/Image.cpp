@@ -84,7 +84,7 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the WICbitmap!\n", check);
 		return false;
 	}
-	check = Graphics::getInstance()->get2DRenderTarget()->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
+	check = Graphics::getInstance()->get2DdeviceContext()->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the direct2D bitmap!\n", check);
@@ -205,11 +205,11 @@ void Image::update()
 void Image::render()
 {
 	// Apply the current set rotation
-	Graphics::getInstance()->get2DRenderTarget()->SetTransform(D2D1::Matrix3x2F::Rotation(this->m_rotation, this->m_centerPosition));
+	Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F::Rotation(this->m_rotation, this->m_centerPosition));
 
 	// Draw the image
-	Graphics::getInstance()->get2DRenderTarget()->DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
+	Graphics::getInstance()->get2DdeviceContext()->DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
 
 	// Reset the rotation of the rendertarget for other widgets
-	Graphics::getInstance()->get2DRenderTarget()->SetTransform(D2D1::Matrix3x2F::Rotation(0.0f, this->m_centerPosition));
+	Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F::Rotation(0.0f, this->m_centerPosition));
 }

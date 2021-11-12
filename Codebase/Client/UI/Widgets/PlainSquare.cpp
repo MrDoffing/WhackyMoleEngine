@@ -122,7 +122,7 @@ void PlainSquare::toggleOutline(bool render)
 void PlainSquare::render()
 {
 	// Set screw matrix
-	Graphics::getInstance()->get2DRenderTarget()->SetTransform(
+	Graphics::getInstance()->get2DdeviceContext()->SetTransform(
 		D2D1::Matrix3x2F::Skew(
 			this->m_skewAxisX,
 			this->m_skewAxisY,
@@ -134,44 +134,44 @@ void PlainSquare::render()
 		if (this->m_clicked)
 		{
 			this->updateBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
-			Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
 		}
 		else if (this->m_hovering)
 		{
 			this->updateBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
-			Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
 		}
 		else
 		{
 			this->updateBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
-			Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
 
 			if(this->m_renderOutline)
 			{
 				this->updateBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
-				Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
+				Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
 			}
 		}
 	}
 	else if (this->m_renderOutlineFeedback)
 	{
 		this->updateBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
-		Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
 
 		if (this->m_clicked)
 		{
 			this->updateBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
-			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
+			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
 		}
 		else if (this->m_hovering)
 		{
 			this->updateBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
-			Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
+			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
 		}
 	}
 
 	// reset screw matrix for other widgets
-	Graphics::getInstance()->get2DRenderTarget()->SetTransform(
+	Graphics::getInstance()->get2DdeviceContext()->SetTransform(
 		D2D1::Matrix3x2F::Skew(
 			0.0f,
 			0.0f,

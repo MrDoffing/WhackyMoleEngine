@@ -13,7 +13,7 @@ bool Checkbox::setGradientProperties()
 	gradientStops[2].position = 1.0f;
 
 
-	HRESULT check = Graphics::getInstance()->get2DRenderTarget()->CreateGradientStopCollection(gradientStops, 3, D2D1_GAMMA_1_0, D2D1_EXTEND_MODE_CLAMP, &m_gradientStops);
+	HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateGradientStopCollection(gradientStops, 3, D2D1_GAMMA_1_0, D2D1_EXTEND_MODE_CLAMP, &m_gradientStops);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Checkbox::changeGradientBrush) Failed creating a gradient stop collection!\n", check);
@@ -24,7 +24,7 @@ bool Checkbox::setGradientProperties()
 
 void Checkbox::createGradientBrush()
 {
-	HRESULT check = Graphics::getInstance()->get2DRenderTarget()->CreateLinearGradientBrush(
+	HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateLinearGradientBrush(
 		D2D1::LinearGradientBrushProperties(
 			D2D1::Point2F(m_checkBoxPosition.rect.left, m_checkBoxPosition.rect.top),
 			D2D1::Point2F(m_checkBoxPosition.rect.left, m_checkBoxPosition.rect.bottom)),
@@ -240,12 +240,12 @@ void Checkbox::render()
 		this->updateBrush(m_checkBoxColor->getBaseColor().m_color, m_checkBoxColor->getBaseColor().m_opacity);
 	}
 	// Draw base rectangle
-	Graphics::getInstance()->get2DRenderTarget()->DrawRoundedRectangle(m_checkBoxPosition, m_brush.Get(), 2.0f);
+	Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(m_checkBoxPosition, m_brush.Get(), 2.0f);
 
 	// Draw checkmark
 	if (m_checked)
 	{
-		Graphics::getInstance()->get2DRenderTarget()->FillGeometry(m_checkGeometry.Get(), m_gradientBrush.Get());
+		Graphics::getInstance()->get2DdeviceContext()->FillGeometry(m_checkGeometry.Get(), m_gradientBrush.Get());
 	}
 
 	this->m_text->changeColor(m_textColor.m_color, m_textColor.m_opacity);

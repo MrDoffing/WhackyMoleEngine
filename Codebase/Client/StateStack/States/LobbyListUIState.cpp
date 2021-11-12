@@ -122,7 +122,7 @@ void LobbyListUIState::draw()
 
 void LobbyListUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
 
 	m_background->render();
@@ -151,7 +151,7 @@ void LobbyListUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void LobbyListUIState::play()
