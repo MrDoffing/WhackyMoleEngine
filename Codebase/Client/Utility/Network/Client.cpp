@@ -275,18 +275,23 @@ void Client::handlePackages()
 
 				sf::Packet packet;
 				packet << header;
-				packet << ClientToServer::packageType::GetExplosionHistory;
+				packet << ClientToServer::packageType::GetHistory;
 				m_tcpSocket.send(packet);
 			}
-			else if (type == ServerToClient::packageType::ExplosionHistory)
+			else if (type == ServerToClient::packageType::History)
 			{
-				std::vector<NetShared::Explosion> vec;
-				incomingPacket >> vec;
+				std::vector<NetShared::Explosion> expVec;
+				std::vector<NetShared::MineralDamage> minVec;
+				incomingPacket >> temp;
+				incomingPacket >> expVec;
+				incomingPacket >> temp;
+				incomingPacket >> minVec;
 
-				for (int i = 0; i < vec.size(); i++)
-				{
-					m_explosions.push_back(vec.at(i));
-				}
+				for (int i = 0; i < expVec.size(); i++)
+					m_explosions.push_back(expVec.at(i));
+
+				for (int i = 0; i < minVec.size(); i++)
+					m_receivedMineralDamage.push_back(minVec.at(i));
 			}
 		}
 

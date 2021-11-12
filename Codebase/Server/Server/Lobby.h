@@ -98,9 +98,10 @@ private:
 
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
-	std::vector<NetShared::Explosion> m_explosionHistory;
 	std::vector<NetShared::Explosion> m_explosionQueue;
+	std::vector<NetShared::Explosion> m_explosionHistory;
 	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
+	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
 
 	std::vector<NetShared::PlayerDrop> m_dropQueue;

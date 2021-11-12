@@ -30,7 +30,7 @@ struct ClientToServer
 		SetMineralDensity,
 		SetMapSize,
 		SetSeed,
-		GetExplosionHistory,
+		GetHistory,
 		//IN_GAME
 		Chat,
 		ExplosionEvent,
@@ -121,7 +121,7 @@ struct ServerToClient
 		//IN_LOBBY
 		LobbyList,
 		LobbySettings,
-		ExplosionHistory,
+		History,
 		//IN_GAME
 		Chat,
 		TimeLimit,

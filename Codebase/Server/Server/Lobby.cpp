@@ -109,18 +109,17 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
 			{
-
 				NetShared::Explosion exp;
 				csm.packet >> exp;
 				m_explosionQueue.push_back(exp);
 				m_explosionHistory.push_back(exp);
-
 			}
 			else if (type == ClientToServer::packageType::Mineral)
 			{
 				NetShared::MineralDamage mineral;
 				csm.packet >> mineral;
 				m_mineralEventQueue.push_back(mineral);
+				m_mineralEventHistory.push_back(mineral);
 			}
 			else if (type == ClientToServer::packageType::Ping)
 			{
@@ -222,11 +221,12 @@ void Lobby::handlePackages()
 					m_lobbySettings.seed = newSeed;
 				}
 			}
-			else if (type == ClientToServer::packageType::GetExplosionHistory)
+			else if (type == ClientToServer::packageType::GetHistory)
 			{
 				sf::Packet packet;
-				packet << ServerToClient::packageType::ExplosionHistory;
+				packet << ServerToClient::packageType::History;
 				packet << m_explosionHistory;
+				packet << m_mineralEventHistory;
 				getSpectator(csm.header.clientId)->m_socket->send(packet);
 			}
 			else
