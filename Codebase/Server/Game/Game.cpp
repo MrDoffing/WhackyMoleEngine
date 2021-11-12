@@ -39,9 +39,20 @@ bool Game::gameOver()
 {
 	bool result = false;
 
-	for (int i = 0; i < m_players->size(); i++)
-		if (m_players->at(i)->getScoreInBank() >= m_endCondition.scoreInBank || m_timeLimit <= 0.0)
-			result = true;
+	if (m_timeLimit <= 0.0)
+	{
+		result = true;
+	}
+	else
+	{
+		for (int i = 0; i < m_players->size(); i++)
+		{
+			if (m_players->at(i)->getScoreInBank() >= m_endCondition.scoreInBank)
+			{
+				result = true;
+			}
+		}
+	}
 
 	return result;
 }
