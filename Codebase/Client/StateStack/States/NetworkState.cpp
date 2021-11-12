@@ -102,9 +102,9 @@ void NetworkState::update(double dt)
 		camera.setRotation(rotation);
 	}
 
-	if (Client::getInstance()->getSeed() != NULL && !m_cheeseInitialised)
+	if (Client::getInstance()->m_lobbySettings.seed != NULL && !m_cheeseInitialised)
 	{
-		srand(Client::getInstance()->getSeed());
+		srand(Client::getInstance()->m_lobbySettings.seed);
 		//Make cheese
 		uint8_t cheeseSize = 100;
 		m_mc.init(cheeseSize, cheeseSize, cheeseSize, 40);
@@ -122,10 +122,10 @@ void NetworkState::update(double dt)
 
 	if (m_backButton->checkMouseClick())
 	{
-		Client::getInstance()->setNetworkActive(false);
+		Client::getInstance()->m_networkActive = false;
 		pop_one(false);
 	}
-	if (Client::getInstance()->getGameOver())
+	if (Client::getInstance()->m_gameOver)
 	{
 		pop_one(false);
 		Client::getInstance()->resetReadySet();
@@ -160,13 +160,13 @@ void NetworkState::drawUI()
 void NetworkState::play()
 {
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->setNetworkActive(true);
+	Client::getInstance()->m_networkActive = true;
 	Physics::get()->setActiveScene(m_sceneId);
 }
 
 void NetworkState::pause()
 {
-	Client::getInstance()->setNetworkActive(false);
+	Client::getInstance()->m_networkActive = false;
 }
 
 void NetworkState::restart()
@@ -175,7 +175,7 @@ void NetworkState::restart()
 
 void NetworkState::updateEnemies(double dt)
 {
-	std::vector<Enemy>* enemies = Client::getInstance()->getEnemies();
+	std::vector<Enemy>* enemies = &Client::getInstance()->m_enemies;
 
 	for (int i = 0; i < enemies->size(); i++)
 	{
@@ -236,7 +236,7 @@ void NetworkState::updateBombs(double dt)
 			expLight.m_expLight.setRadius(5.f);
 			m_explodingLights.push_back(expLight);
 
-			if ((*it)->getOwner() == Client::getInstance()->getId())
+			if ((*it)->getOwner() == Client::getInstance()->m_lobbyId)
 			{
 				m_mcUpdated = true;
 				m_mc.damageSphere(explosion.position, 1.0f, 180);
@@ -278,7 +278,7 @@ void NetworkState::updateBombs(double dt)
 
 void NetworkState::updateMC()
 {
-	std::vector<NetShared::Explosion>* explosion = Client::getInstance()->getExplosionPositions();
+	std::vector<NetShared::Explosion>* explosion = &Client::getInstance()->m_explosions;
 
 	//bool updated = false;
 	int k = 0;

@@ -658,16 +658,6 @@ void Client::simpleImgui()
 	ImGui::End();
 }
 
-bool Client::getNetworkActive() const
-{
-	return m_networkActive;
-}
-
-void Client::setNetworkActive(bool b)
-{
-	m_networkActive = b;
-}
-
 void Client::dealDamageToPlayer(int id, float dmg)
 {
 	if (m_connected)
@@ -832,7 +822,6 @@ void Client::update()
 	{
 		IO::get()->setMouseModeAbsolute();
 		m_networkActive = !m_networkActive;
-		m_bruteForceNetwork = !m_bruteForceNetwork;
 	}
 #endif
 
@@ -964,67 +953,6 @@ void Client::setServerIP(std::string ip)
 	m_serverIP = ip;
 }
 
-std::vector<Enemy>* Client::getEnemies()
-{
-	return &m_enemies;
-}
-
-std::vector<Client::LobbyInfo>* Client::getLobbies()
-{
-	return &m_lobbys;
-}
-
-uint32_t Client::getSeed() const
-{
-	return m_lobbySettings.seed;
-}
-
-uint8_t Client::getLobbyId() const
-{
-	return m_lobbyId;
-}
-
-bool Client::isConnected() const
-{
-	return m_connected;
-}
-
-Client::ConnectTo Client::getConnectTo() const
-{
-	return m_connectingTo;
-}
-
-bool Client::getInMatch() const
-{
-	return m_inMatch;
-}
-
-void Client::setConnectTo(const ConnectTo newConnection)
-{
-	m_connectingTo = newConnection;
-}
-
-std::vector<NetShared::Explosion>* Client::getExplosionPositions()
-{
-	return &m_explosions;
-}
-
-
-std::vector<NetShared::MineralDamage>* Client::getMineralEvents()
-{
-	return &m_receivedMineralDamage;
-}
-
-std::shared_ptr<std::deque<NetShared::PlayerBomb>> Client::getEnemyBombData()
-{
-	return m_bombDataStream;
-}
-
-float Client::getMyHealth() const
-{
-	return m_playerHealth;
-}
-
 void Client::addHealth(float health)
 {
 	dealDamageToPlayer(m_clientId, -health);
@@ -1034,66 +962,6 @@ void Client::depositMinerals(int nrOfMinerals)
 {
 	m_tcpPacket << ClientToServer::packageType::Deposit;
 	m_tcpPacket << nrOfMinerals;
-}
-
-int Client::getMyScoreInventory() const
-{
-	return m_playerScoreInventory;
-}
-
-int Client::getMyScoreBank() const
-{
-	return m_playerScoreBank;
-}
-
-float3 Client::getMyColor() const
-{
-	return m_playerColor;
-}
-
-float Client::getGameTimeRemaining() const
-{
-	return m_gameTimeLimit;
-}
-
-bool Client::getGameOver() const
-{
-	return m_gameOver;
-}
-
-bool Client::getCountDownStarted() const
-{
-	return m_countDownStarted;
-}
-
-bool Client::getMatchStarted() const
-{
-	return m_matchStarted;
-}
-
-bool Client::getBruteForceNetwork() const
-{
-	return m_bruteForceNetwork;
-}
-
-double Client::getCountDownTimer() const
-{
-	return m_matchStartTimer;
-}
-
-void Client::setGameOver(bool gameOver)
-{
-	m_gameOver = gameOver;
-}
-
-std::vector<ServerToClient::ReadySet>* Client::getReadySet()
-{
-	return &m_readySet;
-}
-
-ServerToClient::ScoreBoardEntry* Client::getScoreBoard()
-{
-	return m_scoreBoard;
 }
 
 bool Client::isScoreBoardEmpty() const
@@ -1119,26 +987,6 @@ void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, 
 	m_lobbySettings.seed = seed;
 }
 
-bool Client::getPostMatch() const
-{
-	return m_postMatch;
-}
-
-NetShared::LobbySettings Client::getLobbySettings() const
-{
-	return m_lobbySettings;
-}
-
-void Client::setPostMatch(bool value)
-{
-	m_postMatch = value;
-}
-
-bool Client::isUsingUDP()
-{
-	return m_useUdp;
-}
-
 void Client::startDigAnimation()
 {
 	m_tcpPacket << ClientToServer::packageType::Dig;
@@ -1161,11 +1009,6 @@ void Client::stopGrapple(bool state)
 	m_grappleData.grappleDir = float3(0, 0, 0);
 }
 
-int Client::getId() const
-{
-	return m_clientId;
-}
-
 void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 {
 	if (m_connected)
@@ -1174,11 +1017,6 @@ void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 		m_clientDynamites.push_back(d);
 		m_clientBombMutex->unlock();
 	}
-}
-
-std::shared_ptr<std::mutex> Client::getEnemyBombMutex()
-{
-	return m_enemyBombMutex;
 }
 
 void Client::setReady(bool status)
@@ -1246,26 +1084,6 @@ void Client::leaveLobby()
 	m_matchStarted = false;
 	m_countDownStarted = false;
 	m_gameTimeLimit = -1.0f;
-}
-
-bool Client::isSpectator() const
-{
-	return m_spectator;
-}
-
-std::string Client::getName() const
-{
-	return m_name;
-}
-
-std::shared_ptr<std::deque<NetShared::PlayerDrop>> Client::getDropEvents() const
-{
-	return m_dropEvents;
-}
-
-std::vector<ServerToClient::ScoreBoardData> Client::getPlayerInfoString()
-{
-	return m_playersInfoString;
 }
 
 void Client::clearTcpPacket()
