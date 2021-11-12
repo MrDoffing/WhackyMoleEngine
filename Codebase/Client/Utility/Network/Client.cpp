@@ -268,6 +268,25 @@ void Client::handlePackages()
 				incomingPacket >> m_lobbyId;
 				incomingPacket >> m_lobbySettings;
 				m_spectator = true;
+
+				ClientToServer::Header header;
+				header.clientId = m_clientId;
+				header.lobbyId = m_lobbyId;
+
+				sf::Packet packet;
+				packet << header;
+				packet << ClientToServer::packageType::GetExplosionHistory;
+				m_tcpSocket.send(packet);
+			}
+			else if (type == ServerToClient::packageType::ExplosionHistory)
+			{
+				std::vector<NetShared::Explosion> vec;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
+				{
+					m_explosions.push_back(vec.at(i));
+				}
 			}
 		}
 

@@ -20,6 +20,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_godMode = !m_godMode;
 #endif
 
+		if (Client::getInstance()->isSpectator())
+			m_godMode = true;
+
 		if (m_godMode)
 		{
 			float3 forward = camera.getForward();
@@ -49,52 +52,55 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_scene.m_player.setPosition(camera.getPosition());
 		}
 
-		// Create dynamite
-		m_bombTimer += dt;
-		if (m_bombTimer > m_bombCoolDown)
+		if (!Client::getInstance()->isSpectator())
 		{
-			if (Controls::controlPressed(Controls::THROW))
+			// Create dynamite
+			m_bombTimer += dt;
+			if (m_bombTimer > m_bombCoolDown)
 			{
-				float3 dynamitePos = calcDynamitePos();
-				m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
-				m_scene.m_heldDynamite->InitPhysics();
-				m_scene.m_heldDynamite->physicsActive(false);
-				m_scene.m_heldDynamite->setRotation(camera.getRotation());
-				m_scene.m_heldDynamite->setPosition(dynamitePos);
-				m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
-				m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
-				m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getId()) + std::to_string(m_dynamiteCounter++)));
-				m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
+				if (Controls::controlPressed(Controls::THROW))
+				{
+					float3 dynamitePos = calcDynamitePos();
+					m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
+					m_scene.m_heldDynamite->InitPhysics();
+					m_scene.m_heldDynamite->physicsActive(false);
+					m_scene.m_heldDynamite->setRotation(camera.getRotation());
+					m_scene.m_heldDynamite->setPosition(dynamitePos);
+					m_scene.m_heldDynamite->setColor(Client::getInstance()->getMyColor());
+					m_scene.m_heldDynamite->setOwner(Client::getInstance()->getId());
+					m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getId()) + std::to_string(m_dynamiteCounter++)));
+					m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
 
-				Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
-			}
-			// Cook dynamite
-			else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
-			{
-				float3 dynamitePos = calcDynamitePos();
+					Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
+				}
+				// Cook dynamite
+				else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
+				{
+					float3 dynamitePos = calcDynamitePos();
 
-				m_scene.m_heldDynamite->setRotation(camera.getRotation());
-				m_scene.m_heldDynamite->setPosition(dynamitePos);
+					m_scene.m_heldDynamite->setRotation(camera.getRotation());
+					m_scene.m_heldDynamite->setPosition(dynamitePos);
 
-				if (m_scene.m_heldDynamite->haveExploded())
-					m_scene.m_heldDynamite.reset();
-			}
-			// Throw dynamite
-			if (m_scene.m_heldDynamite != nullptr && Controls::controlReleased(Controls::THROW))
-			{
-				m_bombTimer = 0.0f;
+					if (m_scene.m_heldDynamite->haveExploded())
+						m_scene.m_heldDynamite.reset();
+				}
+				// Throw dynamite
+				if (m_scene.m_heldDynamite != nullptr && Controls::controlReleased(Controls::THROW))
+				{
+					m_bombTimer = 0.0f;
 
-				float3 dynamitePos = calcDynamitePos();
-				float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
+					float3 dynamitePos = calcDynamitePos();
+					float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
 
-				m_scene.m_heldDynamite->physicsActive(true);
-				m_scene.m_heldDynamite->setRotation(camera.getRotation());
-				m_scene.m_heldDynamite->setPosition(dynamitePos);
+					m_scene.m_heldDynamite->physicsActive(true);
+					m_scene.m_heldDynamite->setRotation(camera.getRotation());
+					m_scene.m_heldDynamite->setPosition(dynamitePos);
 
-				m_scene.m_heldDynamite->addForce(throwVec * 50.0f);
+					m_scene.m_heldDynamite->addForce(throwVec * 50.0f);
 
-				// clear held dynamite
-				m_scene.m_heldDynamite = nullptr;
+					// clear held dynamite
+					m_scene.m_heldDynamite = nullptr;
+				}
 			}
 		}
 	}

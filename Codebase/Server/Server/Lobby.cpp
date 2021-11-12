@@ -113,6 +113,7 @@ void Lobby::handlePackages()
 				NetShared::Explosion exp;
 				csm.packet >> exp;
 				m_explosionQueue.push_back(exp);
+				m_explosionHistory.push_back(exp);
 
 			}
 			else if (type == ClientToServer::packageType::Mineral)
@@ -220,6 +221,13 @@ void Lobby::handlePackages()
 				{
 					m_lobbySettings.seed = newSeed;
 				}
+			}
+			else if (type == ClientToServer::packageType::GetExplosionHistory)
+			{
+				sf::Packet packet;
+				packet << ServerToClient::packageType::ExplosionHistory;
+				packet << m_explosionHistory;
+				getSpectator(csm.header.clientId)->m_socket->send(packet);
 			}
 			else
 			{
@@ -449,7 +457,7 @@ void Lobby::sendSnapShot()
 
 		for (int i = 0; i < m_spectators->size(); i++)
 		{
-			m_udpSocket->send(udpPacket, m_spectators->at(i).m_ip, m_spectators->at(i).m_port);
+			m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
 		}
 
 		sf::Socket::Status status;
@@ -474,12 +482,12 @@ void Lobby::sendSnapShot()
 
 		for (size_t i = 0; i < m_spectators->size(); i++)
 		{
-			status = m_spectators->at(i).m_socket->send(packet);
+			status = m_spectators->at(i)->m_socket->send(packet);
 
 			switch (status)
 			{
 			case sf::Socket::Disconnected:
-				m_spectators->at(i).m_socket->disconnect();
+				m_spectators->at(i)->m_socket->disconnect();
 				m_spectators->erase(m_spectators->begin() + i);
 				break;
 			case sf::Socket::Error:
@@ -539,9 +547,9 @@ bool Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 
 bool Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
 {
-	Spectator spec;
-	spec.m_clientId = id;
-	spec.m_socket = socket;
+	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>();
+	spec->m_clientId = id;
+	spec->m_socket = socket;
 	m_spectators->push_back(spec);
 
 	return false;
@@ -590,7 +598,7 @@ bool Lobby::removeSpectator(int idToRemove)
 
 	for (int i = 0; i < nrOfPlayers; i++)
 	{
-		if (m_spectators->at(i).m_clientId == idToRemove)
+		if (m_spectators->at(i)->m_clientId == idToRemove)
 		{
 			m_spectators->erase(m_spectators->begin() + i);
 			result = true;
@@ -680,6 +688,23 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 	}
 
 	return player;
+}
+
+std::shared_ptr<Spectator> Lobby::getSpectator(int id) const
+{
+	std::shared_ptr<Spectator> spectator(new Spectator());
+	size_t nrOfPlayers = m_spectators->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_spectators->at(i)->m_clientId == id)
+		{
+			spectator = m_spectators->at(i);
+			break;
+		}
+	}
+
+	return spectator;
 }
 
 int Lobby::getID() const

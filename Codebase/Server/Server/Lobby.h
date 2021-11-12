@@ -48,7 +48,7 @@ private:
 
 	//List of connected clients. List shared with game class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
-	std::shared_ptr<std::vector<Spectator>> m_spectators;
+	std::shared_ptr<std::vector<std::shared_ptr<Spectator>>> m_spectators;
 
 	//The game instace that this lobby handles.
 	std::shared_ptr<Game> m_game;
@@ -98,7 +98,7 @@ private:
 
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
-
+	std::vector<NetShared::Explosion> m_explosionHistory;
 	std::vector<NetShared::Explosion> m_explosionQueue;
 	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
 	std::vector<int> m_playerDigAnimations;
@@ -128,6 +128,7 @@ public:
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(std::shared_ptr<sf::TcpSocket>) const;
 	std::shared_ptr<Player> getPlayer(int id) const;
+	std::shared_ptr<Spectator> getSpectator(int id); const
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
 	uint32_t getSeed() const;
