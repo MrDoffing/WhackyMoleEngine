@@ -128,7 +128,7 @@ public:
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(std::shared_ptr<sf::TcpSocket>) const;
 	std::shared_ptr<Player> getPlayer(int id) const;
-	std::shared_ptr<Spectator> getSpectator(int id); const
+	std::shared_ptr<Spectator> getSpectator(int id) const;
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
 	uint32_t getSeed() const;

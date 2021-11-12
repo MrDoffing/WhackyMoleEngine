@@ -690,7 +690,7 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 	return player;
 }
 
-std::shared_ptr<Spectator> Lobby::getSpectator(int id) const
+std::shared_ptr<Lobby::Spectator> Lobby::getSpectator(int id) const
 {
 	std::shared_ptr<Spectator> spectator(new Spectator());
 	size_t nrOfPlayers = m_spectators->size();
