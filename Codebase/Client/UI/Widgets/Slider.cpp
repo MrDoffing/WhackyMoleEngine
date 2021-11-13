@@ -32,9 +32,9 @@ void Slider::updateFilledBox()
 // For updating the text object with new values and position
 void Slider::updateSliderText()
 {
-	this->m_currentText->changeText(std::to_wstring((UINT)m_sliderValue));
+	this->m_currentText->setText(std::to_wstring((UINT)m_sliderValue));
 
-	this->m_currentText->changePosition(
+	this->m_currentText->setAbsolutePosition(
 		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
@@ -45,12 +45,11 @@ void Slider::updateSliderText()
 // For updating the position of the button
 void Slider::updateButton()
 {
-	this->m_sliderButton->changeButtonPosition(
+	this->m_sliderButton->setAbsolutePosition(
 		this->m_filledBox.rect.right - this->m_buttonWidth,
 		this->m_filledBox.rect.right + this->m_buttonWidth,
 		this->m_filledBox.rect.top,
-		this->m_filledBox.rect.bottom,
-		2.5f * this->m_currentScale
+		this->m_filledBox.rect.bottom
 	);
 }
 
@@ -92,7 +91,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 			10.0f,
 			2.5f * this->m_currentScale
 		);
-	this->m_sliderButton->changeScalable(false);
+	this->m_sliderButton->setScalable(false);
 
 	this->m_textDistance = textDistanceToSlider;
 	this->m_currentTextDistance = this->m_textDistance;
@@ -104,7 +103,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		descriptiveFormat,
 		text);
 
-	sliderFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_LEADING);
+	sliderFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_LEADING);
 	this->m_minText = std::make_unique<Text>(GridPosition(
 		this->m_sliderBox.rect.left - 2.5f,
 		this->m_sliderBox.rect.left + 15.0f,
@@ -114,7 +113,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		std::to_wstring((UINT)m_minValue)
 		);
 
-	sliderFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_TRAILING);
+	sliderFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_TRAILING);
 	this->m_maxText = std::make_unique<Text>(GridPosition(
 		this->m_sliderBox.rect.right - 25.0f,
 		this->m_sliderBox.rect.right,
@@ -124,7 +123,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		std::to_wstring((UINT)m_maxValue)
 		);
 
-	sliderFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
+	sliderFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 	this->m_currentText = std::make_unique<Text>(GridPosition(
 		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
@@ -134,7 +133,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		std::to_wstring((UINT)m_sliderValue)
 		);
 
-	this->m_sliderButton->changeButtonColor(Color(0x6b3e75, 1.0f), Color(0x6b3e75, 1.0f), Color(0x6b3e75, 1.0f));
+	this->m_sliderButton->setButtonColor(Color(0x6b3e75, 1.0f), Color(0x6b3e75, 1.0f), Color(0x6b3e75, 1.0f));
 	this->m_sliderColor.m_color = 0xffffff;
 	this->m_sliderColor.m_opacity = 1.0f;
 
@@ -175,24 +174,24 @@ bool Slider::checkMouseHold()
 	return false;
 }
 
-void Slider::changeSliderColor(Color baseColor)
+void Slider::setSliderColor(Color baseColor)
 {
 	this->m_sliderColor = baseColor;
 }
 
-void Slider::changeFilledSliderColor(Color baseColor)
+void Slider::setFilledSliderColor(Color baseColor)
 {
 	this->m_filledColor = baseColor;
 }
 
-void Slider::changeButtonColor(Color baseColor, Color hoverColor, Color clickColor)
+void Slider::setButtonColor(Color baseColor, Color hoverColor, Color clickColor)
 {
-	this->m_sliderButton->changeButtonColor(baseColor, hoverColor, clickColor);
+	this->m_sliderButton->setButtonColor(baseColor, hoverColor, clickColor);
 }
 
-void Slider::ChangeText(std::wstring text)
+void Slider::setText(std::wstring text)
 {
-	this->m_descriptiveText->changeText(text);
+	this->m_descriptiveText->setText(text);
 }
 
 float Slider::getSliderValue() const
@@ -231,29 +230,27 @@ void Slider::update()
 		5.0f * this->m_currentScale
 	);
 
-	this->m_sliderButton->changeButtonPosition(
+	this->m_sliderButton->setAbsolutePosition(
 		this->m_filledBox.rect.right - this->m_buttonWidth,
 		this->m_filledBox.rect.right + this->m_buttonWidth,
 		this->m_filledBox.rect.top,
-		this->m_filledBox.rect.bottom,
-		2.5f * this->m_currentScale
-	);
+		this->m_filledBox.rect.bottom);
 
 	// Update all text objects
 	this->updateSliderText();
-	this->m_descriptiveText->changePosition(
+	this->m_descriptiveText->setAbsolutePosition(
 		this->m_sliderBox.rect.left - this->m_currentTextDistance,
 		this->m_sliderBox.rect.left - (10.0f * this->m_currentScale),
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.bottom
 	);
-	this->m_minText->changePosition(
+	this->m_minText->setAbsolutePosition(
 		this->m_sliderBox.rect.left - (2.5f * this->m_currentScale),
 		this->m_sliderBox.rect.left + (15.0f * this->m_currentScale),
 		this->m_sliderBox.rect.bottom,
 		this->m_sliderBox.rect.bottom + (25.0f * this->m_currentScale)
 	);
-	this->m_maxText->changePosition(
+	this->m_maxText->setAbsolutePosition(
 		this->m_sliderBox.rect.right - (25.0f * this->m_currentScale),
 		this->m_sliderBox.rect.right,
 		this->m_sliderBox.rect.bottom,
@@ -263,21 +260,21 @@ void Slider::update()
 
 // To ensure everything get's rendered in the correct order, the calls have to be structed in this way.
 // 1. Filled box 2. Slider outline 3. Button 4. Text.
-void Slider::render() 
+void Slider::draw()
 {
-	this->updateBrush(m_filledColor.m_color, m_filledColor.m_opacity);
+	this->setBrush(m_filledColor.m_color, m_filledColor.m_opacity);
 	Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(m_filledBox, m_brush.Get());
 
-	m_sliderButton->render();
+	m_sliderButton->draw();
 
-	this->updateBrush(m_sliderColor.m_color, m_sliderColor.m_opacity);
+	this->setBrush(m_sliderColor.m_color, m_sliderColor.m_opacity);
 	Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(m_sliderBox, m_brush.Get(), 2.0f);
 
-	this->m_descriptiveText->render();
-	this->m_minText->render();
-	this->m_maxText->render();
+	this->m_descriptiveText->draw();
+	this->m_minText->draw();
+	this->m_maxText->draw();
 
-	if (m_hovering || m_mouseHolding) 
+	if (m_hovering || m_mouseHolding)
 	{
 		this->m_currentText->render();
 	}

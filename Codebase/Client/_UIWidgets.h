@@ -9,4 +9,5 @@
 #include "UI/Widgets/SVGLoader.h"
 #include "UI/Crosshair.h"
 #include "UI/Healthbar.h"
+#include "UI/Cooldown.h"
 #include "UI/Mouse.h"

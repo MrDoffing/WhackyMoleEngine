@@ -12,13 +12,12 @@ private:
 	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
 	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmap;
-	
+
+	D2D1_RECT_F m_position;
 	float m_opacity;
+
 	float m_currentSize;
 	float m_originalSize;
-	float m_rotation;
-	D2D1_POINT_2F m_centerPosition;
-	D2D1_RECT_F m_position;
 
 	std::wstring getImageFilePath(std::wstring imageFile);
 	bool createBitMapFactory();
@@ -28,18 +27,13 @@ private:
 	bool createDirect2DBitMap(ID2D1Bitmap** bitmap);
 	void scale() override;
 	void update() override;
+	void draw() override;
 public:
 	Image(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f), std::wstring imageFile = L"Doge.png") noexcept;
 	virtual ~Image() = default;
 
-	void setGridPosition(GridPosition position);
-	void setPosition(float left, float right, float top, float bottom);
-	void setPosition(float x, float y);
-	void setRotation(float rotation);
-	void setScale(float percentage);
-	void setOpacity(float alpha);
 
-	void changeGridPositionType(GRID_POSITION_TYPE positionType);
-	void render() override;
+	void setOpacity(float alpha);
+	void setGridPositionType(GRID_POSITION_TYPE positionType);
 };
 

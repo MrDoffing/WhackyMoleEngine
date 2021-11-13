@@ -50,31 +50,31 @@ TextFormat::TextFormat(std::wstring fontName, float size) noexcept
 	createFormat();
 }
 
-void TextFormat::changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
+void TextFormat::setTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
 {
 	this->m_textAlignment = alignment;
 	m_textFormat->SetTextAlignment(this->m_textAlignment);
 }
 
-void TextFormat::changeFontStyle(DWRITE_FONT_STYLE style)
+void TextFormat::setFontStyle(DWRITE_FONT_STYLE style)
 {
 	this->m_fontStyle = style;
 	createFormat();
 }
 
-void TextFormat::changeFontWeight(DWRITE_FONT_WEIGHT weight)
+void TextFormat::setFontWeight(DWRITE_FONT_WEIGHT weight)
 {
 	this->m_fontWeight = weight;
 	createFormat();
 }
 
-void TextFormat::changeFontStrech(DWRITE_FONT_STRETCH strech)
+void TextFormat::setFontStrech(DWRITE_FONT_STRETCH strech)
 {
 	this->m_fontStrech = strech;
 	createFormat();
 }
 
-void TextFormat::changeFontSize(float size)
+void TextFormat::setFontSize(float size)
 {
 	m_size = size;
 	this->m_currentSize = m_size;
@@ -105,32 +105,21 @@ Text::Text(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::w
 	this->m_text = text;
 	this->m_color.m_color = 0xffffff;
 	this->m_color.m_opacity = 1.0f;
+	this->m_renderTextBox = false;
 }
 
-void Text::changeText(std::wstring text)
+void Text::setText(std::wstring text)
 {
 	this->m_text = text;
 }
 
-void Text::changeGridPosition(GridPosition position)
-{
-	this->m_gridPosition = position;
-	this->m_position = this->m_gridPosition.getPosition();
-}
-
-void Text::changePosition(float left, float right, float top, float bottom)
-{
-	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);
-	this->m_position = this->m_gridPosition.getPosition();
-}
-
-void Text::changeColor(UINT32 hexColor, float opacity)
+void Text::setColor(UINT32 hexColor, float opacity)
 {
 	this->m_color.m_color = hexColor;
 	this->m_color.m_opacity = opacity;
 }
 
-void Text::changeFormat(std::shared_ptr<TextFormat> textFormat)
+void Text::setFormat(std::shared_ptr<TextFormat> textFormat)
 {
 	this->m_textFormat = textFormat;
 	this->m_format = this->m_textFormat->GetFormat();
@@ -163,9 +152,9 @@ void Text::update()
 
 // The render works by first setting the color and opacity.
 // Then the text object needs to know the position, format and length before it can render.
-void Text::render()
+void Text::draw()
 {
-	this->updateBrush(m_color.m_color, m_color.m_opacity);
+	this->setBrush(m_color.m_color, m_color.m_opacity);
 	Graphics::getInstance()->get2DdeviceContext()->DrawTextW(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
@@ -173,10 +162,15 @@ void Text::render()
 		this->m_position,
 		this->m_brush.Get()
 	);
+
+	if (this->m_renderTextBox) 
+	{
+		Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(this->m_position, this->m_brush.Get());
+	}
 }
 
 // Helper function for when you want to know where a text actually is positioned
 void Text::renderTextBox()
 {
-	Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(this->m_position, this->m_brush.Get());
+	this->m_renderTextBox = true;
 }

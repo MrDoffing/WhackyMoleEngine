@@ -19,6 +19,13 @@ void MouseIcon::update()
 	);
 }
 
+void MouseIcon::draw()
+{
+	this->update();
+	this->setBrush(this->m_color.m_color, this->m_color.m_opacity);
+	Graphics::getInstance()->get2DdeviceContext()->FillEllipse(this->m_mouseCircle, this->m_brush.Get());
+}
+
 MouseIcon::MouseIcon() noexcept
 {
 	this->m_dotSize = 5.0f;
@@ -33,12 +40,4 @@ MouseIcon::MouseIcon() noexcept
 
 	this->m_color.m_color = 0xfbb954;
 	this->m_color.m_opacity = 1.0f;
-}
-
-void MouseIcon::render()
-{
-	this->update();
-
-	this->updateBrush(this->m_color.m_color, this->m_color.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillEllipse(this->m_mouseCircle, this->m_brush.Get());
 }

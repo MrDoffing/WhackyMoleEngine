@@ -10,7 +10,7 @@ void UIComponent::createBrush(UINT32 hexColor, float opacity)
 	}
 }
 
-void UIComponent::updateBrush(UINT32 hexColor, float opacity)
+void UIComponent::setBrush(UINT32 hexColor, float opacity)
 {
 	this->m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
 }
@@ -40,35 +40,81 @@ UIComponent::UIComponent() noexcept
 {
 	EventListener::attach<DelegateResolutionEvent>();
 	EventListener::attach<DelegateUIScaleEvent>();
+
 	this->createBrush(0xffffff, 0.5f);
 	this->m_currentScale = 1.0f;
+	this->m_rotation = D2D1::Matrix3x2F();
+	this->m_scale = D2D1::Matrix3x2F();
+	this->m_translation = D2D1::Matrix3x2F();
+	this->m_skew = D2D1::Matrix3x2F();
+	this->m_transform = false;
 }
 
-// Helper function to render the grid system for widget positioning.
-void UIComponent::renderGridSystem()
+// Change gridposition, will continue readjusting with the screen size as long as GRID_X and GRID_Y has been used
+// Otherwise widget would have to be manually be readjusted.
+// NOTE: if you want to animate a widget you can still use GRID_X and GRID_Y together with the matrix functions as they will be applied on top.
+void UIComponent::setGridPosition(GridPosition position)
 {
-	float width = 500.0f;	//BLOCK_AMOUNT * m_gridPosition.getXUnitSize();
-	float height = 500.0f; //BLOCK_AMOUNT* m_gridPosition.getYUnitSize();
-	this->updateBrush(0x63c4cc, 0.5f);
-	for (float x = 0; x < width; x += 25.0f)
+	this->m_gridPosition = position;
+	this->update();
+}
+
+// Useful if you want to position an object manually, 
+// will no longer automatically readjust with the screen size!
+void UIComponent::setAbsolutePosition(float left, float right, float top, float bottom)
+{
+	this->m_gridPosition.setAboslutePosition(left, right, top, bottom);
+	this->update();
+}
+
+// set the aboslute position using x and y coordinates (in pixels),
+// will no longer automatically readjust with the screen size!
+void UIComponent::setAbsolutePosition(float x, float y)
+{
+	this->m_gridPosition.setAboslutePosition(x, y);
+	this->update();
+}
+
+void UIComponent::setTranslation(float x, float y)
+{
+	this->m_transform = true;
+	this->m_translation = D2D1::Matrix3x2F::Translation(x, y);
+}
+
+void UIComponent::setRotation(float rotation)
+{
+	this->m_transform = true;
+	this->m_rotation = D2D1::Matrix3x2F::Rotation(rotation, this->m_gridPosition.getAbsolutePosition().m_center);
+}
+
+void UIComponent::setScale(float percentage)
+{
+	this->m_transform = true;
+	this->m_scale = D2D1::Matrix3x2F::Scale(percentage, percentage, this->m_gridPosition.getAbsolutePosition().m_center);
+}
+
+void UIComponent::setSkew(float angleX, float angleY)
+{
+	this->m_transform = true;
+	this->m_skew = D2D1::Matrix3x2F::Skew(angleX, angleY, this->m_gridPosition.getAbsolutePosition().m_center);
+}
+
+void UIComponent::render()
+{
+	if(this->m_transform)
 	{
-		Graphics::getInstance()->get2DdeviceContext()->DrawLine(
-			D2D1::Point2F(x, 0.0f),
-			D2D1::Point2F(x, height),
-			m_brush.Get(),
-			0.5f
-		);
+		// Set transformation for the widget before drawing
+		Graphics::getInstance()->get2DdeviceContext()->SetTransform(m_scale * m_skew * m_rotation * m_translation);
+		this->draw();
+
+		// Reset the transformation so it does not affect other widgets
+		Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F());
+	}
+	else
+	{
+		this->draw();
 	}
 
-	for (float y = 0; y < height; y += 25.0f)
-	{
-		Graphics::getInstance()->get2DdeviceContext()->DrawLine(
-			D2D1::Point2F(0.0f, y),
-			D2D1::Point2F(width, y),
-			m_brush.Get(),
-			0.5f
-		);
-	}
 }
 
 

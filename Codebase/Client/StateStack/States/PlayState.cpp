@@ -16,8 +16,8 @@ void PlayState::onEvent(const Event* e)
 	{
 		// Later on we will fetch the win condition from the server and showcase it here
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
-		m_mineralsAmount->changeText(std::to_wstring(v->mineralInventory));
-		m_depositStationAmount->changeText(std::to_wstring(v->mineralBank) + L" / " + L"100");
+		m_mineralsAmount->setText(std::to_wstring(v->mineralInventory));
+		m_depositStationAmount->setText(std::to_wstring(v->mineralBank) + L" / " + L"100");
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -29,7 +29,7 @@ void PlayState::onEvent(const Event* e)
 		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
-		m_dropOnDeath->changeText(L"- " + std::to_wstring(v->inventoryScore));
+		m_dropOnDeath->setText(L"- " + std::to_wstring(v->inventoryScore));
 
 	}
 	else if (GameTimeEvent::getEventID() == id)
@@ -60,7 +60,7 @@ void PlayState::onEvent(const Event* e)
 	else if (DropAmountEvent::getEventID() == id)
 	{
 		const DropAmountEvent* v = static_cast<const DropAmountEvent*>(e);
-		m_dropPickup->changeText(L"+ " + std::to_wstring(v->minerals));
+		m_dropPickup->setText(L"+ " + std::to_wstring(v->minerals));
 		m_pickUpCooldown = 1.5f;
 	}
 	else if (RenderDamageFlash::getEventID() == id)
@@ -92,12 +92,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	textIconFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	textBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	textDeadMessage->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	textTimeLimit->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	textFPS->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	textNetworkProtocol->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	textBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textDeadMessage->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textTimeLimit->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	textNetworkProtocol->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), 100.0f, 100.0f);
 
@@ -131,7 +131,7 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
-	m_waitingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (Controls::controlPressed(Controls::PAUSE))
 		m_inPauseMenu = !m_inPauseMenu;
@@ -203,14 +203,14 @@ void PlayState::update(double dt)
 	{
 		if (i < m_scoreBoard.size())
 		{
-			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
+			m_scoreBoard.at(i)->setText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			unsigned long temp = (((int)(lobbyList.at(i).color.x * 255) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y * 255) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z * 255) & 0xff);
-			m_scoreBoardColor.at(i)->changeColor(temp);
+			m_scoreBoardColor.at(i)->setColor(temp);
 		}
 		else
 		{
 			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
-			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+			format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 			GRID_Y row = static_cast<GRID_Y>(4 + i * 2);
 
@@ -218,8 +218,8 @@ void PlayState::update(double dt)
 			m_scoreBoard.push_back(newEntry);
 
 			std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
-			newEntryColor->changeRoundness(5.0f);
-			newEntryColor->changeOpacity(1.0f);
+			newEntryColor->setRoundness(5.0f);
+			newEntryColor->setOpacity(1.0f);
 			newEntryColor->toggleOutline(true);
 			m_scoreBoardColor.push_back(newEntryColor);
 		}
@@ -275,7 +275,7 @@ void PlayState::drawUI()
 			m_depositStation->render();
 			m_depositStationAmount->render();
 
-			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
+			m_timeLimitText->setText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
 			m_timeLimitText->render();
 
 			if (Controls::controlDown(Controls::SCOREBOARD))
@@ -297,7 +297,7 @@ void PlayState::drawUI()
 				m_dropOnDeath->render();
 				int timer = (int)std::ceil(m_respawnCooldown);
 				std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-				m_dead->changeText(message);
+				m_dead->setText(message);
 				m_dead->render();
 			}
 
@@ -320,7 +320,7 @@ void PlayState::drawUI()
 			m_mouse.render();
 		}
 
-		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
+		m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
 
 		std::wstring wstr = L"offline";
@@ -331,7 +331,7 @@ void PlayState::drawUI()
 			else
 				wstr = L"TCP";
 		}
-		m_protocolText->changeText(wstr);
+		m_protocolText->setText(wstr);
 		m_protocolText->render();
 	}
 	else

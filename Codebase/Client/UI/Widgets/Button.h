@@ -15,11 +15,13 @@ class Button : public UIComponent
 private:
 	// Base objects
 	D2D1_ROUNDED_RECT m_position;
+	float m_roundness;
+	Text m_text;
+	Text m_textShadow;
 	float m_textPadding;
 	float m_currentTextPadding;
 	float m_dropShadow;
-	Text m_text;
-	Text m_textShadow;
+
 	bool m_clicked;
 	bool m_scalable;
 	bool m_renderRounded;
@@ -30,6 +32,9 @@ private:
 	WidgetColor m_buttonColor;
 	WidgetColor m_textColor;
 	WidgetColor m_textShadowColor;
+
+	void scale() override;
+	void update() override;
 public:
 	Button(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
 	virtual ~Button() = default;
@@ -37,25 +42,22 @@ public:
 	bool checkMouseHover();
 	bool checkMouseClick();
 
-	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
-	void changeTextColor(Color baseColor, Color hoverColor, Color clickColor);
-	void changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
+	void setButtonColor(Color baseColor, Color hoverColor, Color clickColor);
+	void setTextColor(Color baseColor, Color hoverColor, Color clickColor);
+	void setTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
 
-	void changeButtonGridPosition(GridPosition position);
-	void changeButtonPosition(float left, float right, float top, float bottom, float roundness);
-	void changeTextPosition(float left, float right, float top, float bottom);
-	void changeTextFormat(std::shared_ptr<TextFormat> format);
-	void changeText(std::wstring text);
-	void changeScalable(bool scalable);
+
+	void setAbsolutePosition(float left, float right, float top, float bottom);
+	void setTextFormat(std::shared_ptr<TextFormat> format);
+
+	void setText(std::wstring text);
+	void setScalable(bool scalable);
 
 	void displayTextDropShadow(bool display);
 	void displayRoundedButtonCorners(bool display);
 
 	std::wstring getText() const;
 	AbsolutePosition getPosition();
-
-	void scale() override;
-	void update() override;
-	void render() override;
+	void draw() override;
 };
 

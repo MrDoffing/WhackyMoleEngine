@@ -20,6 +20,9 @@ private:
 	Color m_lineColor;
 	bool m_canReach;
 
+	void scale() override;
+	void update() override;
+	void draw() override;
 	void renderLines();
 public:
 	Crosshair() noexcept;
@@ -27,8 +30,4 @@ public:
 
 	void showCanReachFeedback(bool reach);
 	void updateFeedback(float percentage);
-
-	void scale() override;
-	void update() override;
-	void render() override;
 };

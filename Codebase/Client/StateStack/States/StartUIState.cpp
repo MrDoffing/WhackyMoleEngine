@@ -36,9 +36,9 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 #endif
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
-	dropDownTitleFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+	dropDownTitleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
-	dropDownBodyFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	dropDownBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	m_serverListDropDown = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), dropDownTitleFormat, dropDownBodyFormat, L"Server:", m_serverList.at(0).m_name, 150.0f);
 	for (int i = 1; i < m_serverList.size(); i++)
@@ -54,7 +54,7 @@ void StartUIState::init()
 
 void StartUIState::update(double dt)
 {
-	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (m_playButton->checkMouseClick())
 	{
@@ -74,7 +74,7 @@ void StartUIState::update(double dt)
 	if (m_sandboxButton->checkMouseClick())
 	{
 		m_loadSandbox = true;
-		m_loadingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+		m_loadingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	}
 
 	if (m_settingsButton->checkMouseClick())

@@ -100,11 +100,11 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	//Get current v-sync state and create checkbox
 	m_vsyncBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y9, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"V-sync", 150.0f);
-	m_vsyncBox->changeCheckedStatus(Graphics::getInstance()->getVsyncEnabled());
+	m_vsyncBox->setCheckedStatus(Graphics::getInstance()->getVsyncEnabled());
 
 	//Get current bloom state and create checkbox
 	m_bloomBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X10, GRID_Y::Y11, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Bloom", 150.0f);
-	m_bloomBox->changeCheckedStatus(Graphics::getInstance()->getBloomEnabled());
+	m_bloomBox->setCheckedStatus(Graphics::getInstance()->getBloomEnabled());
 
 	//Create list of SSAO options and set current option
 	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X10, GRID_Y::Y13, 100.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"OFF", 150.0f);
@@ -152,7 +152,7 @@ void SettingsUIState::init()
 
 void SettingsUIState::update(double dt)
 {
-	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (Client::getInstance()->getMatchStarted() && Client::getInstance()->getGameTimeRemaining() <= 1.0f)
 	{

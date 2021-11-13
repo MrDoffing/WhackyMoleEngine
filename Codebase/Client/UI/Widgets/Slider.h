@@ -41,6 +41,10 @@ private:
 	void updateCurrentValue();
 	void updateButton();
 	void updateSliderText();
+
+	void scale() override;
+	void update() override;
+	void draw() override;
 public:
 	Slider(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f),
 		std::shared_ptr<TextFormat> descriptiveFormat = std::make_shared<TextFormat>(),
@@ -56,16 +60,12 @@ public:
 	bool checkMouseHover();
 	bool checkMouseHold();
 
-	void changeSliderColor(Color baseColor);
-	void changeFilledSliderColor(Color baseColor);
-	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
-	void ChangeText(std::wstring text);
+	void setSliderColor(Color baseColor);
+	void setFilledSliderColor(Color baseColor);
+	void setButtonColor(Color baseColor, Color hoverColor, Color clickColor);
+	void setText(std::wstring text);
 
 	float getSliderValue() const;
 	D2D1_RECT_F getPosition() const;
-
-	void scale() override;
-	void update() override;
-	void render() override;
 };
 

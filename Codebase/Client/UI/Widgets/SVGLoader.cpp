@@ -35,8 +35,8 @@ void SVGLoader::createSVGdocument()
     HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateSvgDocument(
         m_stream.Get(),
         D2D1::SizeF(
-            this->m_gridPosition.getCurrentPosition().m_width,
-            this->m_gridPosition.getCurrentPosition().m_height),
+            this->m_gridPosition.getAbsolutePosition().m_width,
+            this->m_gridPosition.getAbsolutePosition().m_height),
         &m_svgDocument
     );
 
@@ -73,13 +73,17 @@ void SVGLoader::update()
 	// How do we update an SVG?
 }
 
+void SVGLoader::draw()
+{
+    if (this->m_svgDocument)
+    {
+        Graphics::getInstance()->get2DdeviceContext()->DrawSvgDocument(this->m_svgDocument.Get());
+    }
+}
+
 SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
 {
 	this->m_gridPosition = position;
-    this->m_centerPosition = D2D1::Point2F(
-        (static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f),
-        (static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f)
-    );
 
     if (SUCCEEDED(createBitMapFactory()))
     {
@@ -88,14 +92,5 @@ SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
         {
             createSVGdocument();
         }
-    }
-}
-
-void SVGLoader::render()
-{
-    if (this->m_svgDocument) 
-    {
-        /*Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F::Scale(0.5f,));*/
-        Graphics::getInstance()->get2DdeviceContext()->DrawSvgDocument(this->m_svgDocument.Get());
     }
 }

@@ -8,7 +8,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
 	m_buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Lobby list");
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonTextFormat, L"BACK", 10.0f);
@@ -25,7 +25,7 @@ void LobbyListUIState::init()
 
 void LobbyListUIState::update(double dt)
 {
-	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
 
 	// For the amount of lobbies
@@ -39,15 +39,15 @@ void LobbyListUIState::update(double dt)
 			{
 				//Update its contents
 				found = true;
-				m_lobbies.at(iUi)->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
-				m_lobbies.at(iUi)->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
+				m_lobbies.at(iUi)->m_lobbyName.setText(std::to_wstring(lobbyInfo->at(i).lobbyID));
+				m_lobbies.at(iUi)->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
 				if (lobbyInfo->at(i).inLobby)
 				{
-					m_lobbies.at(iUi)->m_lobbyStatus.changeText(L"IN LOBBY");
+					m_lobbies.at(iUi)->m_lobbyStatus.setText(L"IN LOBBY");
 				}
 				else
 				{
-					m_lobbies.at(iUi)->m_lobbyStatus.changeText(L"IN MATCH");
+					m_lobbies.at(iUi)->m_lobbyStatus.setText(L"IN MATCH");
 				}
 				break;
 			}
@@ -61,27 +61,27 @@ void LobbyListUIState::update(double dt)
 
 			float startingRow = 6;
 			GRID_Y row = static_cast<GRID_Y>(startingRow + i * 2);
-			newLobby->m_lobbyName.changeGridPosition(GridPosition(GRID_X::X6, row, 200.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
-			newLobby->m_nrOfPlayers.changeGridPosition(GridPosition(GRID_X::X10, row, 100.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
-			newLobby->m_lobbyStatus.changeGridPosition(GridPosition(GRID_X::X15, row, 150.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
-			newLobby->m_joinButton.changeButtonGridPosition(GridPosition(GRID_X::X20, row, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_lobbyName.setGridPosition(GridPosition(GRID_X::X6, row, 200.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_nrOfPlayers.setGridPosition(GridPosition(GRID_X::X10, row, 100.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_lobbyStatus.setGridPosition(GridPosition(GRID_X::X15, row, 150.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_joinButton.setGridPosition(GridPosition(GRID_X::X20, row, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
 
-			newLobby->m_lobbyName.changeFormat(m_generalTextFormat);
-			newLobby->m_nrOfPlayers.changeFormat(m_generalTextFormat);
-			newLobby->m_lobbyStatus.changeFormat(m_generalTextFormat);
-			newLobby->m_joinButton.changeTextFormat(m_buttonTextFormat);
+			newLobby->m_lobbyName.setFormat(m_generalTextFormat);
+			newLobby->m_nrOfPlayers.setFormat(m_generalTextFormat);
+			newLobby->m_lobbyStatus.setFormat(m_generalTextFormat);
+			newLobby->m_joinButton.setTextFormat(m_buttonTextFormat);
 
-			newLobby->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
-			newLobby->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
+			newLobby->m_lobbyName.setText(std::to_wstring(lobbyInfo->at(i).lobbyID));
+			newLobby->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
 			if (lobbyInfo->at(i).inLobby)
 			{
-				newLobby->m_lobbyStatus.changeText(L"IN LOBBY");
+				newLobby->m_lobbyStatus.setText(L"IN LOBBY");
 			}
 			else
 			{
-				newLobby->m_lobbyStatus.changeText(L"IN MATCH");
+				newLobby->m_lobbyStatus.setText(L"IN MATCH");
 			}
-			newLobby->m_joinButton.changeText(L"JOIN");
+			newLobby->m_joinButton.setText(L"JOIN");
 
 			m_lobbies.push_back(newLobby);
 		}

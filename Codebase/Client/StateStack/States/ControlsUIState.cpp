@@ -33,7 +33,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X18, GRID_Y::Y1, 300.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Controls");
 
 	std::shared_ptr<TextFormat> mainTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 16.0f);
-	mainTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	mainTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_howToPlay = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y10, 350.0f, 500.0f, GRID_POSITION_TYPE::CENTER), mainTextFormat, instructions);
 	m_controls = std::make_unique<Text>(GridPosition(GRID_X::X18, GRID_Y::Y10, 250.0f, 500.0f, GRID_POSITION_TYPE::CENTER), mainTextFormat, controls);
 
@@ -47,7 +47,7 @@ void ControlsUIState::init()
 
 void ControlsUIState::update(double dt)
 {
-	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (Client::getInstance()->getMatchStarted() && Client::getInstance()->getGameTimeRemaining() <= 1.0f)
 	{

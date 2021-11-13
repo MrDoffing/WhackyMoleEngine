@@ -7,9 +7,9 @@ void LobbyUIState::nullifyPlayerNamesAndReady()
 {
 	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 	{
-		m_playerNames[i].m_playerReady->changeText(L"Open slot");
-		m_playerNames[i].m_playerReady->changeCheckedStatus(false);
-		m_playerNames[i].m_color->changeColor(0xffffff);
+		m_playerNames[i].m_playerReady->setText(L"Open slot");
+		m_playerNames[i].m_playerReady->setCheckedStatus(false);
+		m_playerNames[i].m_color->setColor(0xffffff);
 	}
 }
 
@@ -19,8 +19,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
@@ -36,18 +36,18 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X18, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
 
 		std::shared_ptr<PlainSquare> newEntryColorLeft = std::make_unique<PlainSquare>(GridPosition(GRID_X::X6, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
-		newEntryColorLeft->changeRoundness(5.0f);
-		newEntryColorLeft->changeOpacity(1.0f);
+		newEntryColorLeft->setRoundness(5.0f);
+		newEntryColorLeft->setOpacity(1.0f);
 		newEntryColorLeft->toggleOutline(true);
-		newEntryColorLeft->changeColor(0xffffff);
+		newEntryColorLeft->setColor(0xffffff);
 		m_playerNames[i].m_color = newEntryColorLeft;
 
 		std::shared_ptr<PlainSquare> newEntryColorRight = std::make_unique<PlainSquare>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
-		newEntryColorRight->changeRoundness(5.0f);
-		newEntryColorRight->changeOpacity(1.0f);
+		newEntryColorRight->setRoundness(5.0f);
+		newEntryColorRight->setOpacity(1.0f);
 		newEntryColorRight->toggleOutline(true);
-		newEntryColorRight->changeColor(true);
-		newEntryColorRight->changeColor(0xffffff);
+		newEntryColorRight->setColor(true);
+		newEntryColorRight->setColor(0xffffff);
 		m_playerNames[i + 1].m_color = newEntryColorRight;
 	}
 	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
@@ -63,28 +63,28 @@ void LobbyUIState::init()
 
 void LobbyUIState::update(double dt)
 {
-	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 	std::vector<ServerToClient::ReadySet>* playerReadys = Client::getInstance()->getReadySet();
 	nullifyPlayerNamesAndReady();
 	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
-		//m_playerNames[i].m_playerName->changeText(playerReadys->at(i).name);
-		m_playerNames[i].m_playerReady->changeText(playerReadys->at(i).name);
-		m_playerNames[i].m_playerReady->changeCheckedStatus(playerReadys->at(i).readyState);
+		//m_playerNames[i].m_playerName->setText(playerReadys->at(i).name);
+		m_playerNames[i].m_playerReady->setText(playerReadys->at(i).name);
+		m_playerNames[i].m_playerReady->setCheckedStatus(playerReadys->at(i).readyState);
 		unsigned long temp = (((int)(playerReadys->at(i).color.x * 255) & 0xff) << 16) + (((int)(playerReadys->at(i).color.y * 255) & 0xff) << 8) + ((int)(playerReadys->at(i).color.z * 255) & 0xff);
-		m_playerNames[i].m_color->changeColor(temp);
+		m_playerNames[i].m_color->setColor(temp);
 
 		if (playerReadys->at(i).playerId == Client::getInstance()->getId())
 		{
 			if (playerReadys->at(i).readyState)
 			{
-				m_readyButton->changeText(L"UNREADY");
+				m_readyButton->setText(L"UNREADY");
 			}
 			else
 			{
-				m_readyButton->changeText(L"READY");
+				m_readyButton->setText(L"READY");
 			}
 		}
 	}
@@ -115,8 +115,8 @@ void LobbyUIState::update(double dt)
 	Client::getInstance()->updateCountDown(dt);
 	if (Client::getInstance()->getCountDownStarted())
 	{
-		m_loadingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
-		m_countDown->changeText(std::to_wstring(int(Client::getInstance()->getCountDownTimer())));
+		m_loadingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+		m_countDown->setText(std::to_wstring(int(Client::getInstance()->getCountDownTimer())));
 	}
 	else
 	{

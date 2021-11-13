@@ -14,7 +14,6 @@ private:
 	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
 	Microsoft::WRL::ComPtr<IWICStream> m_stream;
 	Microsoft::WRL::ComPtr<ID2D1SvgDocument> m_svgDocument;
-	D2D1_POINT_2F m_centerPosition;
 
 	HRESULT createBitMapFactory();
 	HRESULT createStream(std::wstring filePath);
@@ -23,8 +22,7 @@ private:
 	void scale() override;
 	void update() override;
 public:
-	SVGLoader(GridPosition position = GridPosition(), std::wstring imageFile = L"Bomb.svg") noexcept;
+	SVGLoader(GridPosition position = GridPosition(), std::wstring imageFile = L"test.svg") noexcept;
 	virtual ~SVGLoader() = default;
-
-	void render() override;
+	void draw() override;
 };
