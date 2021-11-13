@@ -1,5 +1,8 @@
 #pragma once
 #include "Mesh.h"
+#include "Animations/Bone.h"
+#include "Animations/AnimatedModel.h"
+#include "Animations/Animation.h"
 
 /*
 Loads FBX files. 
@@ -10,7 +13,10 @@ class FbxLoader
 private:
 
 	static void getVertexData(FbxNode* node, Mesh* XMMesh); //Recursively extract the data from the fbx file
-	static void getAnimationData(FbxNode* node, FbxAnimStack* animationStack);
+	static void getAnimationData(FbxNode* node, FbxAnimStack* animationStack, Bone* bone, Mesh* Mesh, FbxScene* scene);
+
+	static void getBones(FbxNode* node, Bone parentBone);
+	static void getKeyframes(Animation *animation);
 
 	//Utility functions
 	static DirectX::XMFLOAT2 getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2);
@@ -20,15 +26,16 @@ private:
 	static DirectX::XMFLOAT4 getXMFLOAT4(fbxsdk::FbxVector4 * fbxVec4);
 	static DirectX::XMFLOAT4 getXMFLOAT4ref(const fbxsdk::FbxVector4& fbxVec4);
 	static std::string nodeTypeEnumDecoder(int number); //If we want to print what node type was found
+	static float4x4 get4x4Matrix(fbxsdk::FbxAMatrix aMatrix);
 
 	static bool loadFbx(Mesh& mesh, std::string name, std::string filepath);
-	static bool loadFbxAnimation(std::string name, std::string filepath);
+	static bool loadFbxAnimation(Mesh& mesh, Bone& bone, std::string name, std::string filepath);
 
 	FbxLoader();
 
 public:
 
 	static bool load(Mesh& mesh, std::string filepath);
-	static bool loadAnimation(std::string filepath);
+	static bool loadAnimation(Mesh& mesh, Bone& boone, std::string filepath);
 
 };

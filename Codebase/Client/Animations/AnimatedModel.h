@@ -1,0 +1,48 @@
+#pragma once
+#include "drawablemesh.h"
+#include "Bone.h"
+#include "Animation.h"
+
+
+class AnimatedModel: public DrawableMesh
+{
+public: 
+	//Additions for the vertex buffer, need to match the vertex list.
+	struct BoneData
+	{
+		float4 boneIds; //The bone ids of the bones affecting the vertex. 3 or 4?
+		float4 weights; //The weights for the 4 bones 
+	};
+private:
+
+
+	VertexBuffer<BoneData> m_boneVertexBuffer;
+	Bone m_root;
+	int m_nrOfbones = 0;
+
+	bool m_play = false;
+	Animation m_animation;
+	float m_currentAnimationTime = 0;
+public:
+	AnimatedModel();
+	~AnimatedModel();
+
+	Bone getRootBone();
+	void addBoneData(BoneData boneWeights, int pos);
+	BoneData getBoneData(int pos);
+	Animation getAnimation();
+	void setAnimation(Animation animation);
+
+
+	void playAnimation();
+	void update(float dt);
+
+	void calculateCurrentPose();
+	void interpolate();
+	void calculateCurrentTime();
+	void getNextKeyframe();
+	void getLastKeyframe();
+	void applyTransform(float4x4 currentPose, Bone childBone, float4x4 currentTransform);
+
+
+};

@@ -15,7 +15,7 @@ struct AnimationNode
 	float speed = 1.0f;
 };
 
-struct Animation
+struct PickaxeAnimation
 {
 	bool playing = false;
 	float t = 0.0f;
@@ -27,7 +27,7 @@ class Pickaxe : public DrawableObject, public SceneItem
 {
 private:
 	meleeWeaponSettings m_pickaxeSettings;
-	Animation m_swingAnimation;
+	PickaxeAnimation m_swingAnimation;
 	AnimationNode m_currentNode, m_nextNode;
 	unsigned int m_nodeIndex;
 
