@@ -218,17 +218,6 @@ void AudioController::update(double dt)
 {
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		//ALfloat pitch = 0.0f;
-		//alGetSourcef(m_playlist[i].source, AL_PITCH, &pitch);
-		//std::cout << "Pitch out: " << pitch << std::endl;
-
-		/*ALfloat gain = 0.0f, max_gain = 0.0f, min_gain = 0.0f;
-		alGetSourcef(m_playlist[i].source, AL_MAX_GAIN, &max_gain);
-		alGetSourcef(m_playlist[i].source, AL_MIN_GAIN, &min_gain);
-		alGetSourcef(m_playlist[i].source, AL_GAIN, &gain);
-		std::cout << "Gain: " << gain << "\tMax Gain: " << max_gain << "\tMin Gain: " << min_gain << std::endl;*/
-
-
 		ALenum state;
 		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
 		if (state != AL_PLAYING)
@@ -264,6 +253,9 @@ void AudioController::update(double dt)
 
 void AudioController::flush()
 {
+	for (int i = 0; i < m_playlist.size(); i++)
+		alDeleteSources(1, &m_playlist[i].source);
+
 	m_playlist.clear();
 	//m_audioEngine->Reset();
 }
