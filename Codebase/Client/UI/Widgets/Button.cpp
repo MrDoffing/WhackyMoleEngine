@@ -12,6 +12,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_roundness = roundness;
 	this->m_gridPosition = position;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_hitbox = this->m_position.rect;
 
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
@@ -42,10 +43,10 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 
 bool Button::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_position.rect.left
-		&& IO::get()->getMouseCoordinates().x < m_position.rect.right
-		&& IO::get()->getMouseCoordinates().y > m_position.rect.top
-		&& IO::get()->getMouseCoordinates().y < m_position.rect.bottom
+	return IO::get()->getMouseCoordinates().x > m_hitbox.left
+		&& IO::get()->getMouseCoordinates().x < m_hitbox.right
+		&& IO::get()->getMouseCoordinates().y > m_hitbox.top
+		&& IO::get()->getMouseCoordinates().y < m_hitbox.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
@@ -100,6 +101,7 @@ void Button::setAbsolutePosition(float left, float right, float top, float botto
 {
 	this->m_gridPosition.setAboslutePosition(left, right, top, bottom);
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->createHitBox();
 
 	this->m_text.setAbsolutePosition(
 		left + this->m_currentTextPadding,
@@ -168,7 +170,7 @@ void Button::scale()
 void Button::update()
 {
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
-	
+
 	this->m_text.setAbsolutePosition(
 		m_position.rect.left + m_currentTextPadding,
 		m_position.rect.right - m_currentTextPadding,

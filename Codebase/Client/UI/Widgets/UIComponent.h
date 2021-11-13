@@ -13,6 +13,8 @@ class UIComponent : EventListener
 protected:
 	// To do any type of drawing we need a brush object and a position
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
+	Microsoft::WRL::ComPtr<ID2D1RectangleGeometry> m_transformedWidget;
+	D2D1_RECT_F m_hitbox;
 	GridPosition m_gridPosition;
 
 	// All direct2D objects can also be manipulated using matrixes, same as direct3D!
@@ -29,6 +31,7 @@ protected:
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);
 	void setBrush(UINT32 hexColor, float opacity);
+	void createHitBox();
 
 	// Events for settings or when screen resolution changes
 	virtual void scale() = 0;

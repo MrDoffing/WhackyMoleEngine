@@ -97,24 +97,8 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 {
 	std::wstring filePath = getImageFilePath(imageFile);
 	this->m_gridPosition = position;
+	this->m_position = this->m_gridPosition.getPosition();
 	this->m_opacity = 1.0f;
-
-	this->m_originalSize = 10.0f;
-	this->m_currentSize = this->m_originalSize;
-
-	if (this->m_gridPosition.getGridPositionType() == GRID_POSITION_TYPE::NONE)
-	{
-		this->m_position = D2D1::Rect(
-			this->m_gridPosition.getAbsolutePosition().m_center.x - this->m_currentSize,
-			this->m_gridPosition.getAbsolutePosition().m_center.y - this->m_currentSize,
-			this->m_gridPosition.getAbsolutePosition().m_center.x + this->m_currentSize,
-			this->m_gridPosition.getAbsolutePosition().m_center.y + this->m_currentSize
-		);
-	}
-	else
-	{
-		this->m_position = this->m_gridPosition.getPosition();
-	}
 
 	if (this->createBitMapFactory())
 	{
@@ -147,19 +131,7 @@ void Image::scale()
 // Updates the image based on the provided grid information
 void Image::update()
 {
-	if (this->m_gridPosition.getGridPositionType() == GRID_POSITION_TYPE::NONE)
-	{
-		this->m_position = D2D1::Rect(
-			this->m_gridPosition.getAbsolutePosition().m_center.x - this->m_currentSize,
-			this->m_gridPosition.getAbsolutePosition().m_center.y - this->m_currentSize,
-			this->m_gridPosition.getAbsolutePosition().m_center.x + this->m_currentSize,
-			this->m_gridPosition.getAbsolutePosition().m_center.y + this->m_currentSize
-		);
-	}
-	else
-	{
-		this->m_position = this->m_gridPosition.getPosition();
-	}
+	this->m_position = this->m_gridPosition.getPosition();
 }
 
 void Image::draw()

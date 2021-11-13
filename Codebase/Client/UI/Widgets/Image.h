@@ -16,9 +16,6 @@ private:
 	D2D1_RECT_F m_position;
 	float m_opacity;
 
-	float m_currentSize;
-	float m_originalSize;
-
 	std::wstring getImageFilePath(std::wstring imageFile);
 	bool createBitMapFactory();
 	bool encodeBitMapFile(PCWSTR filePath);

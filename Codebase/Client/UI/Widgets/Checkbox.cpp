@@ -63,6 +63,7 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 	this->m_currentTextDistance = textDistanceTocheckBox;
 
 	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_hitbox = this->m_checkBoxPosition.rect;
 	this->createCheckObject();
 
 	this->m_text = std::make_unique<Text>(GridPosition(
@@ -84,10 +85,10 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 
 bool Checkbox::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_checkBoxPosition.rect.left
-		&& IO::get()->getMouseCoordinates().x < m_checkBoxPosition.rect.right
-		&& IO::get()->getMouseCoordinates().y > m_checkBoxPosition.rect.top
-		&& IO::get()->getMouseCoordinates().y < m_checkBoxPosition.rect.bottom
+	return IO::get()->getMouseCoordinates().x > m_hitbox.left
+		&& IO::get()->getMouseCoordinates().x < m_hitbox.right
+		&& IO::get()->getMouseCoordinates().y > m_hitbox.top
+		&& IO::get()->getMouseCoordinates().y < m_hitbox.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 

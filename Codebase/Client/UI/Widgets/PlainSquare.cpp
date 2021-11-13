@@ -68,15 +68,16 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 	this->m_gridPosition = position;
 
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_hitbox = this->m_position.rect;
 	this->m_color = WidgetColor(Color(0x905ea9, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 }
 
 bool PlainSquare::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_position.rect.left
-		&& IO::get()->getMouseCoordinates().x < m_position.rect.right
-		&& IO::get()->getMouseCoordinates().y > m_position.rect.top
-		&& IO::get()->getMouseCoordinates().y < m_position.rect.bottom
+	return IO::get()->getMouseCoordinates().x > m_hitbox.left
+		&& IO::get()->getMouseCoordinates().x < m_hitbox.right
+		&& IO::get()->getMouseCoordinates().y > m_hitbox.top
+		&& IO::get()->getMouseCoordinates().y < m_hitbox.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 

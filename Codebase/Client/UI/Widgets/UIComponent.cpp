@@ -15,6 +15,12 @@ void UIComponent::setBrush(UINT32 hexColor, float opacity)
 	this->m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
 }
 
+void UIComponent::createHitBox()
+{
+	Graphics::getInstance()->get2Dfactory()->CreateRectangleGeometry(m_gridPosition.getPosition(), &m_transformedWidget);
+	m_transformedWidget->GetBounds((m_skew * m_translation * m_rotation * m_scale), &m_hitbox);
+}
+
 // We use events to make sure we only update the widgets when a new screen resulotion has been delegated.
 // Rendering 2D is not very expensive, but it does not make sense to recreate objects every frame.
 void UIComponent::onEvent(const Event* e)
@@ -25,6 +31,7 @@ void UIComponent::onEvent(const Event* e)
 	{
 		// Update all widgets
 		this->update();
+		this->createHitBox();
 	}
 	else if (DelegateUIScaleEvent::getEventID() == id)
 	{
@@ -32,6 +39,7 @@ void UIComponent::onEvent(const Event* e)
 		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
 		this->m_currentScale = v->percentage;
 		this->scale();
+		this->createHitBox();
 	}
 }
 
@@ -43,10 +51,10 @@ UIComponent::UIComponent() noexcept
 
 	this->createBrush(0xffffff, 0.5f);
 	this->m_currentScale = 1.0f;
-	this->m_rotation = D2D1::Matrix3x2F();
-	this->m_scale = D2D1::Matrix3x2F();
-	this->m_translation = D2D1::Matrix3x2F();
-	this->m_skew = D2D1::Matrix3x2F();
+	this->m_rotation = D2D1::Matrix3x2F::Identity();
+	this->m_scale = D2D1::Matrix3x2F::Identity();
+	this->m_translation = D2D1::Matrix3x2F::Identity();
+	this->m_skew = D2D1::Matrix3x2F::Identity();
 	this->m_transform = false;
 }
 
@@ -56,6 +64,7 @@ UIComponent::UIComponent() noexcept
 void UIComponent::setGridPosition(GridPosition position)
 {
 	this->m_gridPosition = position;
+	this->createHitBox();
 	this->update();
 }
 
@@ -64,6 +73,7 @@ void UIComponent::setGridPosition(GridPosition position)
 void UIComponent::setAbsolutePosition(float left, float right, float top, float bottom)
 {
 	this->m_gridPosition.setAboslutePosition(left, right, top, bottom);
+	this->createHitBox();
 	this->update();
 }
 
@@ -72,6 +82,7 @@ void UIComponent::setAbsolutePosition(float left, float right, float top, float 
 void UIComponent::setAbsolutePosition(float x, float y)
 {
 	this->m_gridPosition.setAboslutePosition(x, y);
+	this->createHitBox();
 	this->update();
 }
 
@@ -79,24 +90,28 @@ void UIComponent::setTranslation(float x, float y)
 {
 	this->m_transform = true;
 	this->m_translation = D2D1::Matrix3x2F::Translation(x, y);
+	this->createHitBox();
 }
 
 void UIComponent::setRotation(float rotation)
 {
 	this->m_transform = true;
 	this->m_rotation = D2D1::Matrix3x2F::Rotation(rotation, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->createHitBox();
 }
 
 void UIComponent::setScale(float percentage)
 {
 	this->m_transform = true;
 	this->m_scale = D2D1::Matrix3x2F::Scale(percentage, percentage, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->createHitBox();
 }
 
 void UIComponent::setSkew(float angleX, float angleY)
 {
 	this->m_transform = true;
 	this->m_skew = D2D1::Matrix3x2F::Skew(angleX, angleY, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->createHitBox();
 }
 
 void UIComponent::render()
@@ -104,11 +119,12 @@ void UIComponent::render()
 	if(this->m_transform)
 	{
 		// Set transformation for the widget before drawing
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(m_scale * m_skew * m_rotation * m_translation);
+		Graphics::getInstance()->get2DdeviceContext()->SetTransform(m_skew * m_translation * m_rotation * m_scale);
 		this->draw();
 
-		// Reset the transformation so it does not affect other widgets
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F());
+
+		// Reset the transformation so it does not affect the other widgets
+		Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F::Identity());
 	}
 	else
 	{
