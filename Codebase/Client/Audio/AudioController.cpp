@@ -359,14 +359,10 @@ void AudioController::setVolume(SoundID id, float value)
 
 void AudioController::setPitch(SoundID id, float value)
 {
-	float newPitch = (1 + value);
-	//std::cout << "Orgnl in : " << value << std::endl;
-	//std::cout << "Pitch in : " << newPitch << std::endl;
-
 	int index = findID(id);
 	if (index != -1)
 	{
-		alSourcef(m_playlist[index].source, AL_PITCH, Clamp<float>(newPitch, 0.5f, 2.0f));
+		alSourcef(m_playlist[index].source, AL_PITCH, value);
 		//m_playlist[index].instance->SetPitch(Clamp<float>(value, -1, 1));
 
 		float pitch = 0.0f;
