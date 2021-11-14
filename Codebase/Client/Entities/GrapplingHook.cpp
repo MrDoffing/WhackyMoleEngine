@@ -151,7 +151,6 @@ void GrapplingHook::update(double dt)
 					m_hookState = HookState::Hook_Grabbed;
 					m_hookHitSoundID = AO->play("hook", false);
 					AO->setPosition(m_hookHitSoundID, m_hook.getPosition());
-					//AO->scaleVolumeByDistance(m_hookHitSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), m_hook.getPosition()), 1.0f, 10.f); //DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
 				}
 				else
 				{
@@ -185,9 +184,7 @@ void GrapplingHook::update(double dt)
 		else
 		{
 			//Pitch sound for reeling in the hook
-			//AO->scaleVolumeByDistance(m_reelInSoundID, DirectX::SimpleMath::Vector3::Distance(getScene()->m_player.getPosition(), this->getPosition()), 1.0, 15.f);
 			AO->setPosition(m_reelInSoundID, this->getPosition());
-			//float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0, 1, -1, 1);
 			float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
 			AO->setPitch(m_reelInSoundID, pitch);
 			// throw player

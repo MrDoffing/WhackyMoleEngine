@@ -162,7 +162,6 @@ void Dynamite::explode()
 	AudioController::getInstance()->stop(m_fuseSoundID);
 	m_explosionSoundID = AudioController::getInstance()->play("small_explosion", false);
 	AudioController::getInstance()->setPosition(m_explosionSoundID, getPosition());
-	//AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
 	setExplosionParticles();
 }
 
@@ -184,8 +183,6 @@ void Dynamite::update(double dt)
 
 	if (m_ignited)
 	{
-		//float bombDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), getPosition());
-		//AudioController::getInstance()->scaleVolumeByDistance(m_fuseSoundID, bombDistance, 1.0f, 5.f);
 		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
 		m_detonationCountDown -= dt;
 
