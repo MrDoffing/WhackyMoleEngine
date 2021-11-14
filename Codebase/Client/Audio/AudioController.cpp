@@ -61,17 +61,17 @@ ALuint AudioController::readFile(const std::string& path)
 
 	const sf::Uint64 chunkSize = 1024;
 	std::vector<sf::Int16> soundData;
-	sf::Int16 samples[chunkSize];
-	sf::Uint64 count = 0;
+	sf::Uint64 count = 0, readData = 0;
 	do
 	{
-		count = file.read(samples, chunkSize);
+		soundData.resize(readData + chunkSize);
 
-		for (unsigned int i = 0; i < count; i++)
-			soundData.push_back(samples[i]);
+		count = file.read(&soundData.data()[readData], chunkSize);
+		readData += count;
 
-	} while (count > 0);
+	} while (count == chunkSize);
 
+	soundData.resize(readData);
 
 	ALenum format;
 	if (file.getChannelCount() == 1)
