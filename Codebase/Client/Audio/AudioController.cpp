@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "AudioController.h"
 #include "ErrorLogger.h"
+#include "Graphics.h"
 
 AudioController AudioController::m_this;
 
@@ -194,6 +195,19 @@ float AudioController::getEffectsVolume() const
 
 void AudioController::update(double dt)
 {
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	float3 position = camera.getPosition();
+	float3 at = camera.getForward(), up = camera.getUp();
+
+	/* 
+	*  OpenAL uses a right handed coordinate system, so the z axis is multiplied with -1 
+	*  to convert to a left handed coordinate system.
+	*/
+	alListener3f(AL_POSITION, position.x, position.y, -position.z);
+	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
+	alListenerfv(AL_ORIENTATION, data);
+
+
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
 		ALenum state;
@@ -284,17 +298,6 @@ void AudioController::setPosition(SoundID id, float3 position)
 	{
 		alSource3f(m_playlist[index].source, AL_POSITION, position.x, position.y, -position.z);
 	}
-}
-
-void AudioController::setListenerPosition(float3 position)
-{
-	alListener3f(AL_POSITION, position.x, position.y, -position.z);
-}
-
-void AudioController::setListenerOrientation(float3 up, float3 at)
-{
-	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
-	alListenerfv(AL_ORIENTATION, data);
 }
 
 void AudioController::fadeOut(SoundID id, double time)

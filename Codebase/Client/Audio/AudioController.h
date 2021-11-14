@@ -139,8 +139,6 @@ public:
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
 	void setPosition(SoundID id, float3 position);
-	void setListenerPosition(float3 position);
-	void setListenerOrientation(float3 up, float3 at);
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
 	void stop(SoundID id);

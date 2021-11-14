@@ -210,8 +210,6 @@ void PlayerClient::update(double dt)
 			move(m_velocity * (float)dt, (float)dt);
 
 		camera.setPosition(getPosition());
-		AudioController::getInstance()->setListenerPosition(getPosition());
-		AudioController::getInstance()->setListenerOrientation(camera.getUp(), camera.getForward());
 
 		if (isOnGround())
 		{
