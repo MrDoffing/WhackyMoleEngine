@@ -78,6 +78,7 @@
 #include <dcommon.h>
 #include <dwrite.h>
 #include <windowsx.h>
+
 // Don't think we will need the effects so for now they are like this
 //#include <d2d1effectauthor.h>
 //#include <d2d1effectauthor_1.h>
