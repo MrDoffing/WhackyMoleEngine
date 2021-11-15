@@ -1691,7 +1691,8 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		//state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		// ...
 		// Viewport
@@ -1760,7 +1761,8 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		//state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -2339,12 +2341,6 @@ void Graphics::drawDeferredSSAO()
 
 void Graphics::drawDeferredFXAA()
 {
-	// copy backbuffer to 'summarise' texture
-	Microsoft::WRL::ComPtr<ID3D11Resource> dstResource, srcResource;
-	m_backbufferRTV->GetResource(srcResource.GetAddressOf());
-	m_deferredSRVs[DeferredResource::Deferred_Summarise]->GetResource(dstResource.GetAddressOf());
-	m_deviceContext->CopyResource(dstResource.Get(), srcResource.Get());
-
 	// Bind BackBuffer, DepthBuffer and viewport
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
 	m_deviceContext->RSSetViewports(1, &m_viewport);
