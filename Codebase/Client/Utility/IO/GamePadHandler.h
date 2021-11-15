@@ -12,8 +12,39 @@ private:
 	GP();
 
 public:
+	enum GamePadButton {
+		A,
+		B,
+		X,
+		Y,
+		Dleft,
+		Dright,
+		Dup,
+		Ddown,
+		LB,
+		RB,
+		LT,
+		RT,
+		LS,
+		RS,
+		START,
+		VIEW
+	};
+
+
 	void initialize();
 	void update();
+
+	
+
+	// Returns true once when gamePad is pressed
+	bool gamePadPressed(GP::GamePadButton button);
+	// Returns true once when gamePad is released
+	bool gamePadReleased(GP::GamePadButton button);
+	// Returns true continously while gamePad is pressed
+	bool gamePadDown(GP::GamePadButton button);
+	// Returns true continously while gamePad is not pressed
+	bool gamePadUp(GP::GamePadButton button);
 
 	static GP* getInstance();
 };

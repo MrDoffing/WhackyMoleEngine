@@ -10,7 +10,7 @@
 #include "GPUProfiler.h"
 #include "MeshRepository.h"
 #include "GPUProfiler.h"
-#include "GamePadHandler.h";
+#include "GamePadHandler.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)

@@ -1,5 +1,6 @@
 #pragma once
 #include "IOHandler.h"
+#include "GamePadHandler.h"
 
 #define NR_OF_CONTROL_BINDINGS 12
 
@@ -15,9 +16,9 @@ private:
 	struct Function {
 		DirectX::Keyboard::Keys m_keyboardKey;
 		IO::MouseButton m_mouseButton;
+		GP::GamePadButton m_gamePadButton;
 	};
 
-	
 	Function m_bindings[NR_OF_CONTROL_BINDINGS];
 
 public:

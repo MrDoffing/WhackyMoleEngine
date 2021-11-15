@@ -30,6 +30,19 @@ Controls::Controls()
 	m_bindings[ControlFunction::INTERACT].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::SCOREBOARD].m_mouseButton = IO::MouseButton(-1);
+
+	m_bindings[ControlFunction::FORWARD].m_gamePadButton = GP::GamePadButton::Dup;
+	m_bindings[ControlFunction::BACKWARD].m_gamePadButton = GP::GamePadButton::Ddown;
+	m_bindings[ControlFunction::LEFT].m_gamePadButton = GP::GamePadButton::Dleft;
+	m_bindings[ControlFunction::RIGHT].m_gamePadButton = GP::GamePadButton::Dright;
+	m_bindings[ControlFunction::JUMP].m_gamePadButton = GP::GamePadButton::A;
+	m_bindings[ControlFunction::GRAPPLE].m_gamePadButton = GP::GamePadButton::LT;
+	m_bindings[ControlFunction::THROW].m_gamePadButton = GP::GamePadButton::RB;
+	m_bindings[ControlFunction::DIG].m_gamePadButton = GP::GamePadButton::RT;
+	m_bindings[ControlFunction::SCAN].m_gamePadButton = GP::GamePadButton::LB;
+	m_bindings[ControlFunction::INTERACT].m_gamePadButton = GP::GamePadButton::X;
+	m_bindings[ControlFunction::PAUSE].m_gamePadButton = GP::GamePadButton::START;
+	m_bindings[ControlFunction::SCOREBOARD].m_gamePadButton = GP::GamePadButton::Y;
 }
 
 Controls::~Controls()
@@ -54,25 +67,41 @@ IO::MouseButton Controls::getMouseBinding(ControlFunction function)
 bool Controls::controlPressed(ControlFunction function)
 {
 	IO* in = IO::get();
-	return in->keyPressed(m_this.m_bindings[function].m_keyboardKey) || in->mousePressed(m_this.m_bindings[function].m_mouseButton);
+	GP* gp = GP::getInstance();
+
+	return in->keyPressed(m_this.m_bindings[function].m_keyboardKey) || 
+		in->mousePressed(m_this.m_bindings[function].m_mouseButton) ||
+		gp->gamePadPressed(m_this.m_bindings[function].m_gamePadButton);
 }
 
 bool Controls::controlReleased(ControlFunction function)
 {
 	IO* in = IO::get();
-	return in->keyReleased(m_this.m_bindings[function].m_keyboardKey) || in->mouseReleased(m_this.m_bindings[function].m_mouseButton);
+	GP* gp = GP::getInstance();
+
+	return in->keyReleased(m_this.m_bindings[function].m_keyboardKey) || 
+		in->mouseReleased(m_this.m_bindings[function].m_mouseButton) ||
+		gp->gamePadReleased(m_this.m_bindings[function].m_gamePadButton);
 }
 
 bool Controls::controlDown(ControlFunction function)
 {
 	IO* in = IO::get();
-	return in->keyDown(m_this.m_bindings[function].m_keyboardKey) || in->mouseDown(m_this.m_bindings[function].m_mouseButton);
+	GP* gp = GP::getInstance();
+
+	return in->keyDown(m_this.m_bindings[function].m_keyboardKey) ||
+		in->mouseDown(m_this.m_bindings[function].m_mouseButton) ||
+		gp->gamePadDown(m_this.m_bindings[function].m_gamePadButton);
 }
 
 bool Controls::controlUp(ControlFunction function)
 {
 	IO* in = IO::get();
-	return in->keyUp(m_this.m_bindings[function].m_keyboardKey) || in->mouseUp(m_this.m_bindings[function].m_mouseButton);
+	GP* gp = GP::getInstance();
+
+	return in->keyUp(m_this.m_bindings[function].m_keyboardKey) ||
+		in->mouseUp(m_this.m_bindings[function].m_mouseButton) ||
+		gp->gamePadUp(m_this.m_bindings[function].m_gamePadButton);
 }
 
 void Controls::reMapControl(ControlFunction function, DirectX::Keyboard::Keys keyboardKey)
