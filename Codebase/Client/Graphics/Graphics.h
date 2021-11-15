@@ -150,14 +150,14 @@ private:
 	/* Private Internal Functions */
 	HRESULT createDirect3DContext(HWND wndHandle);
 	HRESULT createDirect2DContext();
-	HRESULT createBackBuffer(IDXGISwapChain* swapChain);
-	void createDepthBuffer(IDXGISwapChain* swapChain);
-	void createDeferredViews(IDXGISwapChain* swapChain);
-	void create2DRenderTarget(IDXGISwapChain* swapChain);
+	HRESULT createBackBuffer(IDXGISwapChain1* swapChain);
+	void createDepthBuffer(IDXGISwapChain1* swapChain);
+	void createDeferredViews(IDXGISwapChain1* swapChain);
+	void create2DRenderTarget(IDXGISwapChain1* swapChain);
 	void createDepthStencilStates();
 	void createTextFactory();
 	void createResources();
-	void createBloomResources(IDXGISwapChain* swapChain);
+	void createBloomResources(IDXGISwapChain1* swapChain);
 
 	std::wstring GetFontFilePath(std::wstring fontFile);
 	void fetchFont(std::wstring fontFile);

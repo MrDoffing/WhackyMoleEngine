@@ -55,10 +55,11 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	DXGI_SWAP_CHAIN_DESC1 scd = {};
 
 	// fill the swap chain description struct
-	scd.BufferCount = 1;									// one back buffer
+	scd.BufferCount = 2;									// one back buffer
 	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
 	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
 	scd.SampleDesc.Count = 1;								// how many multisamples
+	scd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
 
 	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
 		m_device.Get(),
@@ -97,7 +98,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	return hr4;
 }
 
-HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
+HRESULT Graphics::createBackBuffer(IDXGISwapChain1* swapChain)
 {
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> backBuffer;
 	HRESULT bFlag = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)backBuffer.ReleaseAndGetAddressOf());
@@ -118,15 +119,15 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 	return rtFlag;
 }
 
-void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
+void Graphics::createDepthBuffer(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 
 	// texture 2d
 	D3D11_TEXTURE2D_DESC DeStDesc;
-	DeStDesc.Width = scd.BufferDesc.Width;
-	DeStDesc.Height = scd.BufferDesc.Height;
+	DeStDesc.Width = scd.Width;
+	DeStDesc.Height = scd.Height;
 	DeStDesc.ArraySize = 1;
 	DeStDesc.MipLevels = 1;
 	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_R24G8_TYPELESS;
@@ -763,17 +764,17 @@ ScreenMode Graphics::getScreenMode() const
 	return m_screenMode;
 }
 
-void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
+void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 
 	DeferredResource resource;
 	// Albedo
 	resource = DeferredResource::Deferred_Albedo;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -784,7 +785,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Normal;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R16G16B16A16_SNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -795,7 +796,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Specular;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -806,7 +807,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_ViewPosition;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -817,7 +818,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Refraction;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -828,7 +829,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_AmbientOcclusionBlurred;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -839,7 +840,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_AmbientOcclusion;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -850,7 +851,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Summarise;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -861,7 +862,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_SmallDepth;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width / SMALLDEPTHSIZE, scd.BufferDesc.Height / SMALLDEPTHSIZE),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width / SMALLDEPTHSIZE, scd.Height / SMALLDEPTHSIZE),
 			DXGI_FORMAT_R32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -870,7 +871,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	}
 }
 
-void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
+void Graphics::create2DRenderTarget(IDXGISwapChain1* swapChain)
 {
 	if (m_2DdeviceContext) 
 	{
@@ -1282,10 +1283,11 @@ void Graphics::initialiseBasic(HWND handle)
 	DXGI_SWAP_CHAIN_DESC1 scd = {};
 
 	// fill the swap chain description struct
-	scd.BufferCount = 1;									// one back buffer
+	scd.BufferCount = 2;									// one back buffer
 	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
 	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
 	scd.SampleDesc.Count = 1;								// how many multisamples
+	scd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
 
 	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
 		m_device.Get(),
@@ -2170,14 +2172,14 @@ void Graphics::createResources()
 	}
 }
 
-void Graphics::createBloomResources(IDXGISwapChain* swapChain)
+void Graphics::createBloomResources(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 	for (size_t i = 0; i < 2; i++)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
