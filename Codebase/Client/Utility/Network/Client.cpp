@@ -402,32 +402,19 @@ void Client::receiveUdpMessage()
 void Client::handlePlayerData(std::vector<PlayerData> playerData)
 {
 	//Create info string for lobby list
-	m_playersInfoString.clear();
+	m_playerStats.clear();
 	for (int i = 0; i < playerData.size(); i++)
 	{
 		if (playerData.at(i).playerId == m_clientId)
 			m_pingTime = playerData.at(i).pingTime;
 
-		std::string tempString = playerData.at(i).playerName;
-		if (tempString == "Player")
-		{
-			tempString.append(" ");
-			tempString.append(std::to_string(playerData.at(i).playerId));
-		}
-		tempString.append("   (");
-		tempString.append(std::to_string((int)std::ceil(playerData.at(i).pingTime)));
-		tempString.append(" ms)\n");
-
-		tempString.append("Inventory: ");
-		tempString.append(std::to_string(playerData.at(i).scoreInventory));
-		tempString.append("   Bank: ");
-		tempString.append(std::to_string(playerData.at(i).scoreBank));
-
 		ServerToClient::ScoreBoardData sbd;
-		sbd.data = tempString;
+		sbd.name = playerData.at(i).playerName;
 		sbd.color = playerData.at(i).color;
-		m_playersInfoString.push_back(sbd);
-
+		sbd.ping = playerData.at(i).pingTime;
+		sbd.inventory = playerData.at(i).scoreInventory;
+		sbd.bank = playerData.at(i).scoreBank;
+		m_playerStats.push_back(sbd);
 	}
 
 	//Update or create enemy players
@@ -606,9 +593,9 @@ void Client::imguiProperties()
 				m_tcpPacket << newColor;
 			}
 
-			for (int i = 0; i < m_playersInfoString.size(); i++)
+			for (int i = 0; i < m_playerStats.size(); i++)
 			{
-				ImGui::BulletText(m_playersInfoString.at(i).data.c_str());
+				//ImGui::BulletText(m_playersInfoString.at(i).data.c_str());
 			}
 		}
 		else

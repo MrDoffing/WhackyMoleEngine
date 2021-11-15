@@ -173,8 +173,11 @@ struct ServerToClient
 
 	struct ScoreBoardData
 	{
-		std::string data;
+		std::string name;
 		float3 color;
+		float ping;
+		int inventory;
+		int bank;
 	};
 
 	struct ReadySet
@@ -520,19 +523,26 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Lobby& data)
 	return packet;
 }
 
-//ScoreBoard
+/*//ScoreBoard
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreBoardData& data)
 {
-	packet << data.data;
+	packet << data.name;
 	packet << data.color;
+	packet << data.ping;
+	packet << data.inventory;
+	packet << data.bank;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardData& data)
 {
-	packet >> data.data;
+	packet >> data.name;
 	packet >> data.color;
+	packet >> data.ping;
+	packet >> data.inventory;
+	packet >> data.bank;
 	return packet;
-}
+}*/
+
 
 //ReadySet
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ReadySet& data)

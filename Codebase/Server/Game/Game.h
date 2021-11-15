@@ -48,6 +48,7 @@ public:
 	void update();
 
 	void setTeams(bool status);
+	bool getTeams() const;
 
 	bool gameOver();
 

@@ -199,16 +199,37 @@ void PlayState::update(double dt)
 		}
 	}
 
-	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->m_playersInfoString;
-	if (m_scoreBoard.size() > lobbyList.size())
+	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
+	if (m_scoreBoard.size() > playerStats.size())
 		m_scoreBoard.clear();
 
-	for (int i = 0; i < lobbyList.size(); i++)
+	std::vector<ServerToClient::ScoreBoardData> sortedStats;
+	while (playerStats.size() > 0)
 	{
+		int min = 0;
+		for (int i = 0; i < playerStats.size(); i++)
+		{
+			if (playerStats.at(i).bank + playerStats.at(i).inventory <= playerStats.at(min).bank + playerStats.at(min).inventory)
+			{
+				min = i;
+			}
+		}
+		sortedStats.push_back(playerStats.at(min));
+		playerStats.erase(playerStats.begin() + min);
+	}
+
+	for (int i = 0; i < sortedStats.size(); i++)
+	{
+		std::string stats = sortedStats.at(0).name;
+		stats.append(" [" + std::to_string(sortedStats.at(0).ping) + "]\n");
+		stats.append("Inventory: " + std::to_string(sortedStats.at(0).inventory));
+		stats.append("   ");
+		stats.append("Bank: " + std::to_string(sortedStats.at(0).bank));
+
 		if (i < m_scoreBoard.size())
 		{
-			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
-			unsigned long temp = (((int)(lobbyList.at(i).color.x * 255) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y * 255) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z * 255) & 0xff);
+			m_scoreBoard.at(i)->changeText(std::wstring(stats.begin(), stats.end()));
+			unsigned long temp = (((int)(sortedStats.at(i).color.x * 255) & 0xff) << 16) + (((int)(sortedStats.at(i).color.y * 255) & 0xff) << 8) + ((int)(sortedStats.at(i).color.z * 255) & 0xff);
 			m_scoreBoardColor.at(i)->changeColor(temp);
 		}
 		else
@@ -218,7 +239,7 @@ void PlayState::update(double dt)
 
 			GRID_Y row = static_cast<GRID_Y>(4 + i * 2);
 
-			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
+			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
 			m_scoreBoard.push_back(newEntry);
 
 			std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));

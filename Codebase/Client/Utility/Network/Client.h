@@ -272,7 +272,7 @@ public:
 	double m_matchStartTimer = 0.0;
 
 	//Score board (Needs namechange)
-	std::vector<ServerToClient::ScoreBoardData> m_playersInfoString;
+	std::vector<ServerToClient::ScoreBoardData> m_playerStats;
 
 
 	// -- Player info --

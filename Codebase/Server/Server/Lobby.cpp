@@ -490,7 +490,17 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 {
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 	player->setPingSendTime(std::chrono::steady_clock::now());
-	player->setColor(m_teamColors.m_colorList[id % 8]);
+
+	if (m_game->getTeams())
+	{
+		if(id % 2 == 0)
+			player->setColor(m_teamColors.red);
+		else
+			player->setColor(m_teamColors.blue);
+	}
+	else
+		player->setColor(m_teamColors.m_colorList[id % 8]);
+
 	m_lobbyPlayers->push_back(player);
 }
 

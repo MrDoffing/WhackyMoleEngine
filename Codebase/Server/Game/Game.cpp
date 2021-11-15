@@ -39,8 +39,6 @@ void Game::setTeams(bool status)
 {
 	m_teams = status;
 
-	
-
 	for (int i = 0; i < m_players->size(); i++)
 	{
 		if (m_teams)
@@ -55,6 +53,11 @@ void Game::setTeams(bool status)
 			m_players->at(i)->setColor(m_teamColors.m_colorList[i % 8]);
 		}
 	}
+}
+
+bool Game::getTeams() const
+{
+	return m_teams;
 }
 
 bool Game::gameOver()
