@@ -731,6 +731,7 @@ void Client::resetClientInfo()
 	m_runThread = false;
 	m_tcpSocket.disconnect();
 	m_runUdpThread = false;
+	m_spectator = false;
 	m_connected = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
