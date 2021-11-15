@@ -336,4 +336,7 @@ public:
 
 	//True if client is a spectator
 	bool m_spectator = false;
+
+	//If the game has teams in it
+	bool m_teams = true;
 };

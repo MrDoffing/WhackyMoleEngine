@@ -206,23 +206,34 @@ void PlayState::update(double dt)
 	std::vector<ServerToClient::ScoreBoardData> sortedStats;
 	while (playerStats.size() > 0)
 	{
-		int min = 0;
+		int max = playerStats.size()-1;
 		for (int i = 0; i < playerStats.size(); i++)
 		{
-			if (playerStats.at(i).bank + playerStats.at(i).inventory <= playerStats.at(min).bank + playerStats.at(min).inventory)
+			if (playerStats.at(i).bank + playerStats.at(i).inventory <= playerStats.at(max).bank + playerStats.at(max).inventory)
 			{
-				min = i;
+				max = i;
 			}
 		}
-		sortedStats.push_back(playerStats.at(min));
-		playerStats.erase(playerStats.begin() + min);
+		sortedStats.push_back(playerStats.at(max));
+		playerStats.erase(playerStats.begin() + max);
+	}
+
+	if (Client::getInstance()->m_teams)
+	{
+		std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor;
+		TeamColors col;
+		for (int i = 0; i < 8; i++)
+			for (int j = sortedStats.size()-1; j >= 0; j--)
+				if (sortedStats.at(j).color == col.m_colorList[i])
+					sortedStatsGroupedByColor.push_back(sortedStats.at(j));
+		sortedStats = sortedStatsGroupedByColor;
 	}
 
 	for (int i = 0; i < sortedStats.size(); i++)
 	{
-		std::string stats = sortedStats.at(0).name;
-		stats.append(" [" + std::to_string(sortedStats.at(0).ping) + "]\n");
-		stats.append("Inventory: " + std::to_string(sortedStats.at(0).inventory));
+		std::string stats = sortedStats.at(i).name;
+		stats.append(" [" + std::to_string(sortedStats.at(i).ping) + "]\n");
+		stats.append("Inventory: " + std::to_string(sortedStats.at(i).inventory));
 		stats.append("   ");
 		stats.append("Bank: " + std::to_string(sortedStats.at(0).bank));
 
