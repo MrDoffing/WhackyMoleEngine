@@ -2507,12 +2507,13 @@ void Graphics::drawOutlines()
 	PipelineState* previousState = nullptr;
 	for (size_t i = 0; i < m_outlineRequests.size(); i++)
 	{
+		// clear stencil for each outline effect (reusability)
 		m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
 		std::shared_ptr<OutlineRequest> obj = m_outlineRequests[i];
 		obj->m_draw = false;
 		if (obj->isHidingBehindDepth())
 		{
-			// pre outline
+			// draw object onto the stencil which will mark a area the outline will not color
 			m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind(previousState);
 			previousState = &m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped];
 			PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
@@ -2520,6 +2521,7 @@ void Graphics::drawOutlines()
 			previousInstance = instance_preOutline;
 			instance_preOutline->call();
 
+			// draw object with thicklines and fixed color
 			// outline color
 			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn].bind(previousState); // Outlines will not be rendered behind geometry
 			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn];
@@ -2530,10 +2532,10 @@ void Graphics::drawOutlines()
 		}
 		else
 		{
-			// pre outline
+			// draw object onto the stencil which will mark a area the outline will not color
 			PipelineStateIdentifier stateID = obj->isFilled() ?
-				PipelineStateIdentifier::State_PreOutline_Filled :
-				PipelineStateIdentifier::State_PreOutline_Cropped;
+				PipelineStateIdentifier::State_PreOutline_Filled : // dont draw to stencil if object is behind other geometry (will create a filled effect)
+				PipelineStateIdentifier::State_PreOutline_Cropped; // always draw to stencil
 
 			m_pipelineStates[stateID].bind(previousState);
 			previousState = &m_pipelineStates[stateID];
@@ -2542,6 +2544,7 @@ void Graphics::drawOutlines()
 			previousInstance = instance_preOutline;
 			instance_preOutline->call();
 
+			// draw object with thicklines and fixed color
 			// outline color
 			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff].bind(previousState);
 			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff];
