@@ -46,7 +46,12 @@ public:
 	void setGridPosition(GridPosition position);
 	virtual void setAbsolutePosition(float left, float right, float top, float bottom);
 	void setAbsolutePosition(float x, float y);
+
 	AbsolutePosition getAbsolutePositon();
+	D2D1::Matrix3x2F getRotationMatrix();
+	D2D1::Matrix3x2F getScaleMatrix();
+	D2D1::Matrix3x2F getTranslationMatrix();
+	D2D1::Matrix3x2F getSkewMatrix();
 
 	// Matrix functions
 	void setTranslation(float x, float y);

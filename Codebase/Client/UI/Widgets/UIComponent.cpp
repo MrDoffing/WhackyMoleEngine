@@ -91,6 +91,26 @@ AbsolutePosition UIComponent::getAbsolutePositon()
 	return this->m_gridPosition.getAbsolutePosition();
 }
 
+D2D1::Matrix3x2F UIComponent::getRotationMatrix()
+{
+	return this->m_rotation;
+}
+
+D2D1::Matrix3x2F UIComponent::getScaleMatrix()
+{
+	return this->m_scale;
+}
+
+D2D1::Matrix3x2F UIComponent::getTranslationMatrix()
+{
+	return this->m_translation;
+}
+
+D2D1::Matrix3x2F UIComponent::getSkewMatrix()
+{
+	return this->m_skew;
+}
+
 void UIComponent::setTranslation(float x, float y)
 {
 	this->m_transform = true;
