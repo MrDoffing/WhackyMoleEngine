@@ -7,15 +7,7 @@
 void GrapplingHook::_draw(const float4x4& matrix)
 {
 	m_rope.draw();
-	if (m_hookState == HookState::Hook_Inactive) 
-	{
-		m_viewHook.setPosition(m_hook.getPosition());
-		m_viewHook.setRotation(m_hook.getRotation());
-		m_viewHook.setScale(m_hook.getScale());
-		m_viewHook.draw();
-	}
-	else
-		m_hook.draw();
+	m_hook.draw();
 }
 
 GrapplingHook::HookState GrapplingHook::getHookState() const
@@ -253,10 +245,13 @@ void GrapplingHook::usePullForce(bool state)
 	m_applyForce = state;
 }
 
-void GrapplingHook::setEnemy()
+void GrapplingHook::setEnemy(bool state)
 {
-	m_enemy = true;
-	usePullForce(false);
+	m_enemy = state;
+	usePullForce(!state);
+	m_hook.setRenderingSpace(state ?
+		DrawableMesh::RenderingSpace::WorldSpace :
+		DrawableMesh::RenderingSpace::ViewSpace);
 }
 
 void GrapplingHook::setStartData(float3 pos, float3 dir)
@@ -269,5 +264,6 @@ GrapplingHook::GrapplingHook()
 {
 	m_hook.load("grapplingHook.fbx");
 	m_hook.setScale(0.03f);
-	m_viewHook.load("grapplingHook.fbx");
+
+	setEnemy(false);
 }

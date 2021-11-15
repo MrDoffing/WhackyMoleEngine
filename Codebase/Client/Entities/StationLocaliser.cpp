@@ -49,11 +49,11 @@ void StationLocaliser::update(double dt)
 		m_timer = Clamp<float>(m_timer + (float)dt, 0, timestamp3);
 		if (m_timer < timestamp1)
 			m_iconAlpha = Map(m_timer, 0, timestamp1, 0, 1) * m_baseAlpha; // fade in
-		else if(m_timer < timestamp2)
+		else if (m_timer < timestamp2)
 			m_iconAlpha = m_baseAlpha; // full opaque
 		else if (m_timer < timestamp3)
 			m_iconAlpha = Map(m_timer, timestamp2, timestamp3, 1, 0) * m_baseAlpha; // fade out
-		else 
+		else
 		{
 			// disable localisation
 			m_active = false;
@@ -69,7 +69,7 @@ void StationLocaliser::drawUI()
 		return;
 
 	const std::vector<std::shared_ptr<DepositStation>>* tempStations = scene->getGameObjects<DepositStation>();
-	if (tempStations != nullptr) 
+	if (tempStations != nullptr)
 	{
 		float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
 		float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
@@ -84,9 +84,9 @@ void StationLocaliser::drawUI()
 
 			float4 hPos = float4::Transform(float4(wPos.x, wPos.y, wPos.z, 1), perspectiveMat);
 			bool front = (hPos.z > 0);
-			hPos /= hPos.w;
-			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front) 
+			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front && hPos.w != 0)
 			{
+				hPos /= hPos.w;
 				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 				drawStationIcon(uv, scale, m_iconAlpha);

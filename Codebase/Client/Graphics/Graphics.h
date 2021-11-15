@@ -10,8 +10,7 @@
 #include "DebugDraw.h"
 #include "CullingTrees.h"
 #include "SSAO.h"
-
-#include "ObjectOutline.h"
+#include "Outline.h"
 
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
@@ -129,7 +128,7 @@ private: // --- PRIVATE VARIABLES ---
 	bool m_bloomEnabled = true;
 
 	// Outline Resources
-	std::vector<std::shared_ptr<ObjectOutline::OutlineRequest>> m_outlineRequests;
+	std::vector<std::shared_ptr<OutlineRequest>> m_outlineRequests;
 
 	// FXAA resources
 	bool m_enableFXAA = true;
@@ -186,7 +185,7 @@ private:
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances);
-	void filterRenderable(std::vector<std::shared_ptr<ObjectOutline::OutlineRequest>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances);
 	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
@@ -281,7 +280,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	void pushLight(std::shared_ptr<DrawablePointLight> light);
 	void pushLight(std::shared_ptr<DrawableSpotlight> light);
 	/* Push outline draw instance to rendering system */
-	void pushOutlineRequest(std::shared_ptr<ObjectOutline::OutlineRequest> request);
+	void pushOutlineRequest(std::shared_ptr<OutlineRequest> request);
 
 	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
 	bool debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color);

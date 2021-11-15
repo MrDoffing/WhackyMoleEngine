@@ -977,7 +977,7 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>&
 		}
 	}
 }
-void Graphics::filterRenderable(std::vector<std::shared_ptr<ObjectOutline::OutlineRequest>>& instances)
+void Graphics::filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances)
 {
 	for (size_t i = 0; i < instances.size(); i++)
 	{
@@ -1372,7 +1372,7 @@ void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceVi
 	m_debugDrawSRVs.add(srv, topLeftUV, bottomRightUV);
 }
 
-void Graphics::pushOutlineRequest(std::shared_ptr<ObjectOutline::OutlineRequest> request)
+void Graphics::pushOutlineRequest(std::shared_ptr<OutlineRequest> request)
 {
 	request->m_draw = true;
 	if (!request->m_bound)
@@ -2508,43 +2508,47 @@ void Graphics::drawOutlines()
 	for (size_t i = 0; i < m_outlineRequests.size(); i++)
 	{
 		m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
-		std::shared_ptr<ObjectOutline::OutlineRequest> obj = m_outlineRequests[i];
+		std::shared_ptr<OutlineRequest> obj = m_outlineRequests[i];
 		obj->m_draw = false;
-		if (obj->m_hideBehindDepth)
+		if (obj->isHidingBehindDepth())
 		{
 			// pre outline
 			m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind(previousState);
 			previousState = &m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped];
-			obj->m_instance_preOutline.bind(previousInstance);
-			previousInstance = &obj->m_instance_preOutline;
-			obj->m_instance_preOutline.call();
+			PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
+			instance_preOutline->bind(previousInstance);
+			previousInstance = instance_preOutline;
+			instance_preOutline->call();
 
 			// outline color
 			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn].bind(previousState); // Outlines will not be rendered behind geometry
 			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn];
-			obj->m_instance_outline.bind(previousInstance);
-			previousInstance = &obj->m_instance_outline;
-			obj->m_instance_outline.call();
+			PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
+			instance_outline->bind(previousInstance);
+			previousInstance = instance_outline;
+			instance_outline->call();
 		}
 		else
 		{
 			// pre outline
-			PipelineStateIdentifier stateID = obj->m_filled ?
+			PipelineStateIdentifier stateID = obj->isFilled() ?
 				PipelineStateIdentifier::State_PreOutline_Filled :
 				PipelineStateIdentifier::State_PreOutline_Cropped;
 
 			m_pipelineStates[stateID].bind(previousState);
 			previousState = &m_pipelineStates[stateID];
-			obj->m_instance_preOutline.bind(previousInstance);
-			previousInstance = &obj->m_instance_preOutline;
-			obj->m_instance_preOutline.call();
+			PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
+			instance_preOutline->bind(previousInstance);
+			previousInstance = instance_preOutline;
+			instance_preOutline->call();
 
 			// outline color
 			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff].bind(previousState);
 			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff];
-			obj->m_instance_outline.bind(previousInstance);
-			previousInstance = &obj->m_instance_outline;
-			obj->m_instance_outline.call();
+			PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
+			instance_outline->bind(previousInstance);
+			previousInstance = instance_outline;
+			instance_outline->call();
 		}
 	}
 }
