@@ -412,7 +412,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		ServerToClient::ScoreBoardData sbd;
 		sbd.name = playerData.at(i).playerName;
 		sbd.color = playerData.at(i).color;
-		sbd.ping = playerData.at(i).pingTime;
+		sbd.ping = (float)playerData.at(i).pingTime;
 		sbd.inventory = playerData.at(i).scoreInventory;
 		sbd.bank = playerData.at(i).scoreBank;
 		m_playerStats.push_back(sbd);
@@ -469,7 +469,9 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		{
 			m_playerHealth = playerData.at(i).health;
 			m_playerScoreInventory = playerData.at(i).scoreInventory;
-			m_playerScoreBank = playerData.at(i).scoreBank;
+			m_playerColor = playerData.at(i).color;
+			if(!m_teams)
+				m_playerScoreBank = playerData.at(i).scoreBank;
 			m_placeInVector = i;
 		}
 	}

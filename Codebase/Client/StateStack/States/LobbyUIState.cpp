@@ -23,7 +23,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
 	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-
+	optionsTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
@@ -58,13 +58,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	//Options
-	uint8_t sliderHeight = 15;
+	uint8_t sliderHeight = 10;
 	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight + 2), 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Seed: :)");
 	m_gameTimeOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)sliderHeight, 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Game time", 1.0f, 60.f, m_standardGameTime);
 	m_pointsToWinOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 2), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Points To Win", 10.f, 1000.f, m_standardPointsToWin);
 	m_mineralDensityOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 4), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Mineral Density", 1.0f, 360.f, m_standardMineralDensity);
 	m_mapSizeOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 6), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Map size", 3.f, 40.f, m_standardMapSize);
-	m_teamsCheck = std::make_shared<Checkbox>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 12), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"Teams");
+	m_teamsCheck = std::make_shared<Checkbox>(GridPosition(GRID_X::X13, (GRID_Y)(sliderHeight - 9), 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"Teams");
 	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight - 9), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
 }
 

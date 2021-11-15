@@ -206,7 +206,7 @@ void PlayState::update(double dt)
 	std::vector<ServerToClient::ScoreBoardData> sortedStats;
 	while (playerStats.size() > 0)
 	{
-		int max = playerStats.size()-1;
+		int max = (int)playerStats.size()-1;
 		for (int i = 0; i < playerStats.size(); i++)
 		{
 			if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
@@ -231,11 +231,18 @@ void PlayState::update(double dt)
 
 	for (int i = 0; i < sortedStats.size(); i++)
 	{
+		if (Client::getInstance()->m_teams)
+		{
+			Client::getInstance()->m_playerScoreBank = 0;
+			if (sortedStats.at(i).color == Client::getInstance()->m_playerColor)
+				Client::getInstance()->m_playerScoreBank += sortedStats.at(i).bank;
+		}
+
 		std::string stats = sortedStats.at(i).name;
 		stats.append(" [" + std::to_string(sortedStats.at(i).ping) + "]\n");
 		stats.append("Inventory: " + std::to_string(sortedStats.at(i).inventory));
 		stats.append("   ");
-		stats.append("Bank: " + std::to_string(sortedStats.at(0).bank));
+		stats.append("Bank: " + std::to_string(sortedStats.at(i).bank));
 
 		if (i < m_scoreBoard.size())
 		{
