@@ -84,7 +84,7 @@ void EnemyPlayer::stopGrapple(bool state)
 void EnemyPlayer::setTeammate(bool state)
 {
 	m_isTeammate = state;
-	m_mesh_character.getOutline()->setColor(m_color);
+	m_mesh_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
 	m_mesh_character.getOutline()->setThickness(0.005f);
 	m_mesh_character.getOutline()->hideBehindDepth(!state);
 	m_mesh_character.getOutline()->setFilledState(false);
@@ -148,10 +148,9 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
-
 	if (m_hit)
 	{
-		m_color = float3(1.0f, 0.f, 0.f); 
+		m_color = float3(1.0f, 0.f, 0.f);
 		m_timer -= (3.0f * (float)dt);
 
 		if (m_timer < 0)
@@ -196,8 +195,6 @@ void EnemyPlayer::update(double dt)
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(getForward());
-
-	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
@@ -208,8 +205,8 @@ DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
 void EnemyPlayer::setColor(float3 color)
 {
 	m_color = color;
-	m_mesh_character.getOutline()->setColor(color);
 	m_mesh_character.setColor(color);
+	m_mesh_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
 }
 
 int EnemyPlayer::getServerId()

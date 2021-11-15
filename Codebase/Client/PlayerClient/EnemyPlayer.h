@@ -28,6 +28,7 @@ private:
 	GrappleData m_grapplingData;
 
 	bool m_isTeammate; // (Default: false)
+	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
 	//Sound stuff
 	SoundID m_takeDamageSound;
