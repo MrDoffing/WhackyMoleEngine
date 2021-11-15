@@ -733,6 +733,7 @@ void Client::resetClientInfo()
 	m_runUdpThread = false;
 	m_spectator = false;
 	m_connected = false;
+	m_gameOver = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
