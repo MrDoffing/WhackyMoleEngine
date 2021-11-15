@@ -18,11 +18,17 @@ void Graphics::pushDebugModelListToCallStack()
 
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
+	// Set flags for the device context
+	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
+#if defined(DEBUG) || defined(_DEBUG)
+	flags |= D3D11_CREATE_DEVICE_DEBUG;
+#endif
+
 	// Create devices
 	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
 		nullptr,
-		D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+		flags,
 		nullptr, 0,
 		D3D11_SDK_VERSION,
 		m_device.GetAddressOf(),
@@ -1243,7 +1249,7 @@ void Graphics::initialiseBasic(HWND handle)
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 #if defined(DEBUG) || defined(_DEBUG)
-	/*flags |= D3D11_CREATE_DEVICE_DEBUG*/;
+	flags |= D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
 	// Create devices
