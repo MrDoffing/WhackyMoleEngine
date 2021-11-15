@@ -119,7 +119,7 @@ struct NetShared
 		int mineralDensity = -1;
 		float mapsize = -1.f;
 		uint32_t seed = rand();
-		bool teams;
+		bool teams = true;
 	};
 };
 
