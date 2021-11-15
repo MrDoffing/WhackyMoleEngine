@@ -277,9 +277,8 @@ void SceneManager::updateNetworkTerrainDamage()
 		{
 			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
-			float distance = DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), explosion->at(explosion->size() - 1).position);
 			m_digSoundID = AudioController::getInstance()->play("rock_hit", false);
-			AudioController::getInstance()->setPosition(m_digSoundID, m_scene.m_player.getPosition());
+			AudioController::getInstance()->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
 		}
 		explosion->pop_back();
 	}
