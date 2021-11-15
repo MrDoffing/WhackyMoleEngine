@@ -142,6 +142,26 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth shader resource view!", hr3);
 
 	tex.Reset();
+
+	// viewspace rendering depth
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+	CreateTexture2D(
+		tex2D, 
+		DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height), 
+		DXGI_FORMAT_R24G8_TYPELESS,
+		D3D11_USAGE_DEFAULT, 
+		D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE, 
+		NULL);
+	// depth stencil
+	D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc_viewspace;
+	ZeroMemory(&dsvDesc_viewspace, sizeof(D3D11_DEPTH_STENCIL_VIEW_DESC));
+	dsvDesc_viewspace.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	dsvDesc_viewspace.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
+	dsvDesc_viewspace.Flags = 0;
+	dsvDesc_viewspace.Texture2D.MipSlice = 0;
+	hr2 = m_device->CreateDepthStencilView(tex2D.Get(), &dsvDesc_viewspace, m_DSV_viewspace.ReleaseAndGetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view (for viewspace rendering)!", hr2);
 }
 
 void Graphics::initImGui(HWND handle)
@@ -1020,6 +1040,7 @@ void Graphics::imgui_properties_settings()
 					ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
 				ImGui::TreePop();
 			}
+			ImGui::Text("ObjectOutlines: %i", m_outlineRequests.size());
 			ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
 			ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
 			if (ImGui::TreeNode("##lights", ("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str()))
@@ -1281,6 +1302,7 @@ void Graphics::clearRenderingResources(float4 color)
 	m_deviceContext->ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
 	// clear depth
 	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+	m_deviceContext->ClearDepthStencilView(m_DSV_viewspace.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
 	// clear deferred views
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
@@ -1792,7 +1814,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
-		state->setDepthStencilView(m_depthBufferDSV);
+		state->setDepthStencilView(m_DSV_viewspace);
 		// Viewport
 		state->setViewport(m_viewport);
 		// States
@@ -2117,12 +2139,11 @@ void Graphics::drawPipelineStates()
 	GPUProfiler::start("SmallDepth");
 	drawDeferredSmallDepth();
 	GPUProfiler::stop("SmallDepth");
-	// clear depth
-	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
-	//// Bind and Call (Viewspace opaque)
-	//GPUProfiler::start("Viewspace Rendering");
-	//drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
-	//GPUProfiler::stop("Viewspace Rendering");
+
+	// Bind and Call (Viewspace opaque)
+	GPUProfiler::start("Viewspace Rendering");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
+	GPUProfiler::stop("Viewspace Rendering");
 
 	Profiler::stop();
 
