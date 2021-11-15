@@ -206,7 +206,7 @@ void PlayState::update(double dt)
 	std::vector<ServerToClient::ScoreBoardData> sortedStats;
 	while (playerStats.size() > 0)
 	{
-		int max = playerStats.size()-1;
+		int max = (int)playerStats.size()-1;
 		for (int i = 0; i < playerStats.size(); i++)
 		{
 			if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
