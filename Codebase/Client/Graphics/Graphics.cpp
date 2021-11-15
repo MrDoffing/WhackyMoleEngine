@@ -1782,14 +1782,7 @@ void Graphics::updatePipelineStates()
 	id = PipelineStateIdentifier::State_Mineral;
 	state = &m_pipelineStates[id];
 	{
-		// Render View	//TODO: remove other rendertarget views
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
-		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
-		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
-		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Refraction]);
-		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
 		state->setViewport(m_viewport);
