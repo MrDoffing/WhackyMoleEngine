@@ -128,7 +128,7 @@ int D3DGame::run()
 
 			AudioController::getInstance()->update(dt);
 			IO::get()->update();
-			GP::getInstance()->update();
+			GP::getInstance()->update(dt);
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);

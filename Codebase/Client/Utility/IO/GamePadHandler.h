@@ -12,6 +12,7 @@ private:
 	GP();
 
 public:
+	//Available gamepad buttons
 	enum GamePadButton {
 		A,
 		B,
@@ -31,11 +32,8 @@ public:
 		VIEW
 	};
 
-
 	void initialize();
-	void update();
-
-	
+	void update(double dt);
 
 	// Returns true once when gamePad is pressed
 	bool gamePadPressed(GP::GamePadButton button);
@@ -46,9 +44,13 @@ public:
 	// Returns true continously while gamePad is not pressed
 	bool gamePadUp(GP::GamePadButton button);
 
+	// Returns left stick analog X value between -1.0f and 1.0f
 	float leftStickX();
+	// Returns left stick analog Y value between -1.0f and 1.0f
 	float leftStickY();
+	// Returns right stick analog X value between -1.0f and 1.0f
 	float rightStickX();
+	// Returns right stick analog Y value between -1.0f and 1.0f
 	float rightStickY();
 
 	static GP* getInstance();

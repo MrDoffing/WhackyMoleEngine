@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "GamePadHandler.h"
-#include "ErrorLogger.h"
-#include "Graphics.h"
+#include "IOHandler.h"
 
 GP GP::m_this;
 
@@ -21,45 +20,22 @@ void GP::initialize()
 	m_gamePad = std::make_unique<DirectX::GamePad>(DirectX::GamePad());
 }
 
-void GP::update()
+void GP::update(double dt)
 {
 	m_gamePadState = m_gamePad->GetState(0);
+
 	if (m_gamePadState.IsConnected())
 	{
 		m_gamePadTracker.Update(m_gamePadState);
-
-		/*if (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "a\n";
-		if (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "b\n";
-		if (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "x\n";
-		if (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "y\n";
-		if (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "D-down\n";
-		if (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "D-left\n";
-		if (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "D-right\n";
-		if (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "D-up\n";
-		if (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "LB\n";
-		if (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "RB\n";
-		if (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "LT\n";
-		if (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "RT\n";
-		if (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "start\n";
-		if (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "view\n";
-		if (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "LS\n";
-		if (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::PRESSED)
-			std::cout << "RS\n";*/
+		
+		//Control cursor with gamepad
+		if (IO::get()->getMouseMode() == DirectX::Mouse::MODE_ABSOLUTE)
+		{
+			float cursorSpeed = 1000.0f;
+			POINT cursorPos;
+			GetCursorPos(&cursorPos);
+			SetCursorPos(cursorPos.x + int(leftStickX() * cursorSpeed * dt), cursorPos.y + int(leftStickY() * dt * -cursorSpeed));
+		}
 	}
 }
 

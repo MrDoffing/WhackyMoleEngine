@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "PlainSquare.h"
+#include "GamePadHandler.h"
 
 void PlainSquare::scale()
 {
@@ -54,20 +55,20 @@ bool PlainSquare::checkMouseClick()
 	this->m_hovering = checkMouseHover();
 	// Player clicked the square once and now released it,
 	// Player has clicked it
-	if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && checkMouseHover() && m_clicked)
+	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GP::A)) && checkMouseHover() && m_clicked)
 	{
 		m_clicked = false;
 		return true;
 	}
 	// Player clicked the square put released it somewhere else,
 	// Player did not push it
-	else if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && !checkMouseHover())
+	else if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GP::A)) && !checkMouseHover())
 	{
 		m_clicked = false;
 	}
 	// Player is only holding down the square,
 	// That does not mean they have clicked on it
-	else if (IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover())
+	else if ((IO::get()->mousePressed(IO::MouseButton::LEFT) || GP::getInstance()->gamePadPressed(GP::A)) && checkMouseHover())
 	{
 		m_clicked = true;
 	}
