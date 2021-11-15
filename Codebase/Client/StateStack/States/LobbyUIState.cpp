@@ -102,11 +102,11 @@ void LobbyUIState::update(double dt)
 
 	//Get the options from the server
 	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->getLobbySettings();
-	m_gameTimeOption->changeCurrentValue((float)incomingLobbySettings.gameTime);
-	m_pointsToWinOption->changeCurrentValue((float)incomingLobbySettings.pointsGoal);
-	m_mineralDensityOption->changeCurrentValue((float)incomingLobbySettings.mineralDensity);
-	m_mapSizeOption->changeCurrentValue(incomingLobbySettings.mapsize);
-	m_seedOption->changeText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
+	m_gameTimeOption->setCurrentValue((float)incomingLobbySettings.gameTime);
+	m_pointsToWinOption->setCurrentValue((float)incomingLobbySettings.pointsGoal);
+	m_mineralDensityOption->setCurrentValue((float)incomingLobbySettings.mineralDensity);
+	m_mapSizeOption->setCurrentValue(incomingLobbySettings.mapsize);
+	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 
 	if (m_backButton->checkMouseClick())
 	{
@@ -146,10 +146,10 @@ void LobbyUIState::update(double dt)
 	bool optionsChanged = false;
 	if (m_resetOption->checkMouseClick())
 	{
-		m_gameTimeOption->changeCurrentValue(m_standardGameTime);
-		m_pointsToWinOption->changeCurrentValue(m_standardPointsToWin);
-		m_mineralDensityOption->changeCurrentValue(m_standardMineralDensity);
-		m_mapSizeOption->changeCurrentValue(m_standardMapSize);
+		m_gameTimeOption->setCurrentValue(m_standardGameTime);
+		m_pointsToWinOption->setCurrentValue(m_standardPointsToWin);
+		m_mineralDensityOption->setCurrentValue(m_standardMineralDensity);
+		m_mapSizeOption->setCurrentValue(m_standardMapSize);
 
 		Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameTimeOption->getSliderValue()));
 		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_pointsToWinOption->getSliderValue()));
@@ -252,7 +252,7 @@ void LobbyUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void LobbyUIState::play()

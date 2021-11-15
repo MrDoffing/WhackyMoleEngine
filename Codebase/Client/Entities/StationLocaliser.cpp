@@ -8,7 +8,7 @@ void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	//m_stationIcon.setAbsolutePosition(position.x, position.y);
+	m_stationIcon.setAbsolutePosition(position.x, position.y);
 	//m_stationIcon.setScale(scale);
 	m_stationIcon.setOpacity(alpha);
 	m_stationIcon.render();
@@ -18,7 +18,7 @@ void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scal
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	//m_arrow.setAbsolutePosition(position.x, position.y);
+	m_arrow.setAbsolutePosition(position.x, position.y);
 	//m_arrow.setRotation(-rotation * (180 / DirectX::XM_PI) - 45);
 	//m_arrow.setScale(scale);
 	m_arrow.setOpacity(alpha);
@@ -115,6 +115,6 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_stationIcon = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"DepositIcon.png");
-	m_arrow = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"Arrow.png");
+	m_stationIcon = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"DepositIcon.png");
+	m_arrow = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"Arrow.png");
 }

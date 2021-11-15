@@ -23,7 +23,6 @@ private:
 	bool createFormatConverter();
 	bool createDirect2DBitMap(ID2D1Bitmap** bitmap);
 	void scale() override;
-	void update() override;
 	void draw() override;
 public:
 	Image(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f), std::wstring imageFile = L"Doge.png") noexcept;
@@ -32,5 +31,7 @@ public:
 
 	void setOpacity(float alpha);
 	void setGridPositionType(GRID_POSITION_TYPE positionType);
+
+	void update() override;
 };
 

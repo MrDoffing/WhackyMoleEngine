@@ -81,7 +81,7 @@ void LobbyListUIState::update(double dt)
 			{
 				newLobby->m_lobbyStatus.setText(L"IN MATCH");
 			}
-			newLobby->m_joinButton.changeText(L"JOIN");
+			newLobby->m_joinButton.setText(L"JOIN");
 
 			m_lobbies.push_back(newLobby);
 		}

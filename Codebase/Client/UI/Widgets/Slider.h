@@ -43,7 +43,6 @@ private:
 	void updateSliderText();
 
 	void scale() override;
-	void update() override;
 	void draw() override;
 public:
 	Slider(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f),
@@ -68,5 +67,7 @@ public:
 
 	float getSliderValue() const;
 	D2D1_RECT_F getPosition() const;
+
+	void update() override;
 };
 
