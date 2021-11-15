@@ -84,6 +84,9 @@ void SVGLoader::draw()
 SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
 {
 	this->m_gridPosition = position;
+    float left = this->m_gridPosition.getAbsolutePosition().m_center.x - this->m_gridPosition.getAbsolutePosition().m_width * 0.5;
+    float top = this->m_gridPosition.getAbsolutePosition().m_center.y - this->m_gridPosition.getAbsolutePosition().m_height * 0.5;
+    this->setTranslation(left, top);
 
     if (SUCCEEDED(createBitMapFactory()))
     {

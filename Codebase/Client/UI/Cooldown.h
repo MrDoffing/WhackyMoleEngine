@@ -14,6 +14,7 @@ private:
 
 	Color m_backgroundColor;
 	Color m_cooldownColor;
+	Color m_chargeColor;
 	void scale() override;
 	void update() override;
 	void draw() override;
@@ -21,8 +22,8 @@ public:
 	Cooldown(GridPosition position = GridPosition(), std::wstring svgFile = L"bombCooldown.svg") noexcept;
 	virtual ~Cooldown() = default;
 
-	void changeChargeAmount(int amount);
+	void setChargeAmount(int amount);
 
 	void updateChargeFeedback(int amount);
-	void updateFeedback(float percentage);
+	void updateCooldown(float percentage);
 };

@@ -13,6 +13,7 @@ class SVGLoader : public UIComponent {
 private:
 	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
 	Microsoft::WRL::ComPtr<IWICStream> m_stream;
+
 	Microsoft::WRL::ComPtr<ID2D1SvgDocument> m_svgDocument;
 
 	HRESULT createBitMapFactory();

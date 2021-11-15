@@ -46,6 +46,7 @@ public:
 	void setGridPosition(GridPosition position);
 	virtual void setAbsolutePosition(float left, float right, float top, float bottom);
 	void setAbsolutePosition(float x, float y);
+	AbsolutePosition getAbsolutePositon();
 
 	// Matrix functions
 	void setTranslation(float x, float y);

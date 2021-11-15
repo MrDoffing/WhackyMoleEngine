@@ -86,6 +86,11 @@ void UIComponent::setAbsolutePosition(float x, float y)
 	this->update();
 }
 
+AbsolutePosition UIComponent::getAbsolutePositon()
+{
+	return this->m_gridPosition.getAbsolutePosition();
+}
+
 void UIComponent::setTranslation(float x, float y)
 {
 	this->m_transform = true;

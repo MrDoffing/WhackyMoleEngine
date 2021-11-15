@@ -55,6 +55,7 @@ void PlayState::onEvent(const Event* e)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
 		m_crosshair.updateFeedback(v->percentage);
+		m_grappleCooldown->updateCooldown(v->percentage);
 	}
 	else if (GrapplingReachabilityEvent::getEventID() == id)
 	{
@@ -103,7 +104,16 @@ PlayState::PlayState() : StateItem("PlayState")
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textNetworkProtocol->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), 100.0f, 100.0f);
+	// Bottom right corner of the HUD
+	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f, 100.0f);
+	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y3, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT));
+	m_grappleCooldown->setChargeAmount(8);
+
+	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y6, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT));
+
+	m_Healthbar->setSkew(0.0f, 5.0f);
+	m_bombCooldown->setSkew(0.0f, 5.0f);
+	m_grappleCooldown->setSkew(0.0f, 5.0f);
 
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Mineral.png");
 	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
@@ -261,6 +271,11 @@ void PlayState::draw()
 void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+
+	m_bombCooldown->render();
+	m_grappleCooldown->render();
+	m_Healthbar->render();
+
 	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
 	{
 		m_sceneManager.drawUI();
@@ -274,7 +289,6 @@ void PlayState::drawUI()
 					m_damageFlash.render();
 				}
 
-				m_Healthbar->render();
 				m_minerals->render();
 				m_mineralsAmount->render();
 
