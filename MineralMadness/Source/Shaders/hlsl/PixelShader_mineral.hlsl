@@ -63,11 +63,11 @@ float4 main(v2p ip) : SV_TARGET
     //return float4(o, 0, 0, 1);
     float3 color = tex_maps[0].Sample(smp, uv).xyz;
     //color = saturate(0.1 + color * 0.9);
-    
-    float lerpValue = dot(float3(0, 0, -1), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
+    float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     //float lerpValue = abs(dot(float3(0, 0, 1), ip.vNormal.xyz));
-    color = lerp(ip.color.xyz, ip.color.xyz*  color, lerpValue * lerpValue * lerpValue);
+    //color = lerp(ip.color.xyz, color, lerpValue * lerpValue * lerpValue);
+    color = lerp(ip.color.xyz, lerp(ip.color.xyz * color, color, 0.5), lerpValue * lerpValue * lerpValue);
     //color *= ip.color * (lerpValue*0.5+0.5);
-    return float4(color, 1);
+    return float4(color, 1.f);
 
 }
