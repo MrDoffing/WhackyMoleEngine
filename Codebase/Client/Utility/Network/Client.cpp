@@ -150,7 +150,6 @@ void Client::handlePackages()
 				{
 					//Start countdown
 					m_countDownStarted = true;
-					resetScoreBoard();
 				}
 			}
 			else if (type == ServerToClient::packageType::PlayerData)
@@ -236,6 +235,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::ScoreBoard)
 			{
+				resetScoreBoard();
 				std::vector<ServerToClient::ScoreBoardEntry> vec;
 				incomingPacket >> temp;
 				incomingPacket >> vec;
