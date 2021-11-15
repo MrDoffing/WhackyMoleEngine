@@ -235,7 +235,7 @@ void PlayState::update(double dt)
 		stats.append(" [" + std::to_string(sortedStats.at(i).ping) + "]\n");
 		stats.append("Inventory: " + std::to_string(sortedStats.at(i).inventory));
 		stats.append("   ");
-		stats.append("Bank: " + std::to_string(sortedStats.at(0).bank));
+		stats.append("Bank: " + std::to_string(sortedStats.at(i).bank));
 
 		if (i < m_scoreBoard.size())
 		{
