@@ -76,7 +76,7 @@ void ScoreUIState::update(double dt)
 	IO::get()->setMouseModeAbsolute();
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
-	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();
+	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 
 	if (!checkIfSorted(playerScores, MAX_PLAYERS_LOBBY))
 	{
@@ -85,7 +85,7 @@ void ScoreUIState::update(double dt)
 
 	for (size_t i = 0; i < 8; i++)
 	{
-		if (playerScores[i].id == Client::getInstance()->getId())
+		if (playerScores[i].id == Client::getInstance()->m_clientId)
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 		else
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
@@ -98,7 +98,7 @@ void ScoreUIState::update(double dt)
 
 	if (m_backButton->checkMouseClick())
 	{
-		Client::getInstance()->setPostMatch(false);
+		Client::getInstance()->m_gameOver = false;
 		pop_one(false);
 	}
 }
@@ -139,7 +139,7 @@ void ScoreUIState::drawUI()
 
 void ScoreUIState::play()
 {
-	Client::getInstance()->setGameOver(false);
+	Client::getInstance()->m_gameOver = false;
 	AudioController::getInstance()->flush();
 
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");

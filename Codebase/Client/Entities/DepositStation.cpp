@@ -102,7 +102,7 @@ void DepositStation::update(double dt)
 
 	// Calculate distance from player to deposit
 	float depositDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), this->getPosition());
-	int mineralsInventory = Client::getInstance()->getMyScoreInventory();
+	int mineralsInventory = Client::getInstance()->m_playerScoreInventory;
 
 	if (depositDistance <= m_stationRadius)
 	{
@@ -114,7 +114,7 @@ void DepositStation::update(double dt)
 		}
 
 		if (Controls::controlPressed(Controls::INTERACT))
-			m_originalInventory = Client::getInstance()->getMyScoreInventory();
+			m_originalInventory = Client::getInstance()->m_playerScoreInventory;
 
 		if (Controls::controlDown(Controls::INTERACT))
 		{
