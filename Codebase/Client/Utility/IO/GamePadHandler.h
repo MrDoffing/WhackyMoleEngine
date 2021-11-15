@@ -9,6 +9,9 @@ private:
 	DirectX::GamePad::State m_gamePadState;
 	DirectX::GamePad::ButtonStateTracker m_gamePadTracker;
 
+	float m_mouseUpdateInterval = 0.01f;
+	float m_mouseUpdateCounter = 0.0f;
+
 	GP();
 
 public:
