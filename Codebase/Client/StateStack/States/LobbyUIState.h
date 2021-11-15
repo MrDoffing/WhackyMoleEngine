@@ -26,10 +26,31 @@ private:
 	std::unique_ptr<Text> m_loadingText;
 
 	// Lobby settings
-	std::shared_ptr<Slider> m_gameTimeOption;
-	std::shared_ptr<Slider> m_pointsToWinOption;
-	std::shared_ptr<Slider> m_mineralDensityOption;
-	std::shared_ptr<Slider> m_mapSizeOption;
+	std::shared_ptr<Button> m_showSettings;
+	
+	struct GameRuleSlider
+	{
+		std::shared_ptr<Slider> ruleSlider;
+		std::shared_ptr<Text> ruleDescriptor;
+		std::shared_ptr<Button> ruleExplainerButton;
+		std::shared_ptr<Text> ruleExplainer;
+		bool hovering = false;
+	};
+	std::vector<GameRuleSlider> m_gameRuleSliders;
+
+	enum GameRuleSliderTypes
+	{
+		GameTime,
+		PointsToWin,
+		MineralDensity,
+		MapSize,
+		Max
+	};
+
+	//std::shared_ptr<Slider> m_gameTimeOption;
+	//std::shared_ptr<Slider> m_pointsToWinOption;
+	//std::shared_ptr<Slider> m_mineralDensityOption;
+	//std::shared_ptr<Slider> m_mapSizeOption;
 	std::shared_ptr<Text> m_seedOption;
 	std::shared_ptr<Button> m_resetOption;
 	std::shared_ptr<Checkbox> m_teamsCheck;
