@@ -84,9 +84,9 @@ void StationLocaliser::drawUI()
 
 			float4 hPos = float4::Transform(float4(wPos.x, wPos.y, wPos.z, 1), perspectiveMat);
 			bool front = (hPos.z > 0);
-			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front && hPos.w != 0)
+			hPos /= hPos.w;
+			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front)
 			{
-				hPos /= hPos.w;
 				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 				drawStationIcon(uv, scale, m_iconAlpha);
