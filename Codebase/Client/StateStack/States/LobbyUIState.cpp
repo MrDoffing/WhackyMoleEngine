@@ -64,8 +64,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_pointsToWinOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 2), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Points To Win", 10.f, 1000.f, m_standardPointsToWin);
 	m_mineralDensityOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 4), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Mineral Density", 1.0f, 360.f, m_standardMineralDensity);
 	m_mapSizeOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 6), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Map size", 3.f, 40.f, m_standardMapSize);
+	m_teamsCheck = std::make_shared<Checkbox>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 12), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"Teams");
 	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight - 9), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
-	m_teamsCheck = std::make_shared<Checkbox>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight - 12), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Teams");
 }
 
 void LobbyUIState::init()

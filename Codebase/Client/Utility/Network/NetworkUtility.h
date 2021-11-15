@@ -419,7 +419,10 @@ inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings&
 				{
 					if (left.seed == right.seed)
 					{
+						if (left.teams == right.teams)
+						{
 						same = true;
+						}
 					}
 				}
 			}
@@ -438,7 +441,7 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 			{
 				if (left.pointsGoal == right.pointsGoal)
 				{
-					if (left.seed == right.seed)
+					if (left.teams == right.teams)
 					{
 						different = false;
 					}
