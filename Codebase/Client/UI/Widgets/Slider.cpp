@@ -11,7 +11,7 @@ void Slider::updateCurrentValue()
 void Slider::updateFilledBox()
 {
 	this->m_currentPercentage = (static_cast<float>(IO::get()->getMouseCoordinates().x) - (m_sliderBox.rect.left + this->m_buttonWidth)) / (this->m_sliderWidth);
-	if (this->m_currentPercentage < 0.0f) 
+	if (this->m_currentPercentage < 0.0f)
 	{
 		this->m_currentPercentage = 0.0f;
 	}
@@ -75,21 +75,21 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 		this->m_sliderBox.rect.left,
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + (this->m_sliderWidth * this->m_currentPercentage + this->m_buttonWidth),
-		this->m_sliderBox.rect.bottom), 
+		this->m_sliderBox.rect.bottom),
 		5.0f * this->m_currentScale,
 		5.0f * this->m_currentScale
 	);
 
 	this->m_sliderButton = std::make_unique<Button>(
-			GridPosition(
-				this->m_filledBox.rect.right + this->m_buttonWidth,
-				this->m_filledBox.rect.right - this->m_buttonWidth,
-				this->m_filledBox.rect.top,
-				this->m_filledBox.rect.bottom),
-			descriptiveFormat, 
-			L"", 
-			10.0f,
-			2.5f * this->m_currentScale
+		GridPosition(
+			this->m_filledBox.rect.right + this->m_buttonWidth,
+			this->m_filledBox.rect.right - this->m_buttonWidth,
+			this->m_filledBox.rect.top,
+			this->m_filledBox.rect.bottom),
+		descriptiveFormat,
+		L"",
+		10.0f,
+		2.5f * this->m_currentScale
 		);
 	this->m_sliderButton->setScalable(false);
 
@@ -194,6 +194,35 @@ void Slider::setText(std::wstring text)
 	this->m_descriptiveText->setText(text);
 }
 
+void Slider::setCurrentValue(float value)
+{
+	//Set value
+	m_sliderValue = value;
+
+	//Update appearence
+
+	this->m_currentPercentage = m_sliderValue / m_maxValue;
+	if (this->m_currentPercentage < 0.0f)
+	{
+		this->m_currentPercentage = 0.0f;
+	}
+	else if (this->m_currentPercentage > 1.0f)
+	{
+		this->m_currentPercentage = 1.0f;
+	}
+	this->m_filledBox = D2D1::RoundedRect(D2D1::RectF(
+		this->m_sliderBox.rect.left,
+		this->m_sliderBox.rect.top,
+		this->m_sliderBox.rect.left + ((this->m_sliderWidth * this->m_currentPercentage) + this->m_buttonWidth),
+		this->m_sliderBox.rect.bottom),
+		5.0f * this->m_currentScale,
+		5.0f * this->m_currentScale
+	);
+
+	updateButton();
+	updateSliderText();
+}
+
 float Slider::getSliderValue() const
 {
 	return m_sliderValue;
@@ -220,7 +249,7 @@ void Slider::update()
 	this->m_buttonWidth = ((this->m_sliderBox.rect.right - this->m_sliderBox.rect.left) * 0.02f);
 	this->m_sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left - (this->m_buttonWidth * 2.0f);
 	this->m_sliderHeight = this->m_sliderBox.rect.bottom - this->m_sliderBox.rect.top;
-	
+
 	this->m_filledBox = D2D1::RoundedRect(D2D1::RectF(
 		this->m_sliderBox.rect.left,
 		this->m_sliderBox.rect.top,

@@ -25,6 +25,19 @@ private:
 	std::unique_ptr<Image> m_loadingImage;
 	std::unique_ptr<Text> m_loadingText;
 
+	// Lobby settings
+	std::shared_ptr<Slider> m_gameTimeOption;
+	std::shared_ptr<Slider> m_pointsToWinOption;
+	std::shared_ptr<Slider> m_mineralDensityOption;
+	std::shared_ptr<Slider> m_mapSizeOption;
+	std::shared_ptr<Text> m_seedOption;
+	std::shared_ptr<Button> m_resetOption;
+
+	const float m_standardGameTime = 10.f;
+	const float m_standardPointsToWin = 100.f;
+	const float m_standardMineralDensity = 80.0f;
+	const float m_standardMapSize = 20.f;
+
 public:
 	LobbyUIState();
 

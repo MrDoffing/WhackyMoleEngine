@@ -60,10 +60,10 @@ void Player::addScoreToInventory(int score)
 	}
 }
 
-void Player::addScoreToBank()
+void Player::addScoreToBank(int amount)
 {
-	m_scoreBank += m_scoreInventory;
-	m_scoreInventory = 0;
+	m_scoreBank += amount;
+	m_scoreInventory -= amount;
 }
 
 void Player::clear()

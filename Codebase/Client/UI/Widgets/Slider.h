@@ -64,6 +64,7 @@ public:
 	void setFilledSliderColor(Color baseColor);
 	void setButtonColor(Color baseColor, Color hoverColor, Color clickColor);
 	void setText(std::wstring text);
+	void setCurrentValue(float value);
 
 	float getSliderValue() const;
 	D2D1_RECT_F getPosition() const;

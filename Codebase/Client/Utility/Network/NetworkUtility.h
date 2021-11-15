@@ -19,11 +19,18 @@ struct ClientToServer
 		JoinLobby,
 		LeaveLobby,
 		GetLobbyList,
+		JoinAsSpectator,
 		//IN_LOBBY
 		SetReady,		//Ready check in lobby.
 		SetName,		//Sent when the player wants to change name.
 		SetColor,		//Sent when the player wants to change color.
 		Loaded,			//Sent when the player is done loading the map.
+		SetGameTime,
+		SetPointsToWin,
+		SetMineralDensity,
+		SetMapSize,
+		SetSeed,
+		GetHistory,
 		//IN_GAME
 		Chat,
 		ExplosionEvent,
@@ -92,6 +99,15 @@ struct NetShared
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
 	};
+
+	struct LobbySettings
+	{
+		int gameTime = -1;
+		int pointsGoal = -1;
+		int mineralDensity = -1;
+		float mapsize = -1.f;
+		uint32_t seed = rand();
+	};
 };
 
 struct ServerToClient
@@ -101,9 +117,11 @@ struct ServerToClient
 		//IN_SERVER
 		ClientId,
 		LobbyId,
+		SpectateLobby,
 		//IN_LOBBY
 		LobbyList,
-		Seed,
+		LobbySettings,
+		History,
 		//IN_GAME
 		Chat,
 		TimeLimit,
@@ -167,7 +185,7 @@ struct ServerToClient
 		std::string playerName = "";
 		int bankedScore = -1;
 		int inventoryScore = -1; //Tie breaker
-		int id;
+		int id = -1;
 		float3 color;
 	};
 };
@@ -231,7 +249,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x 
 
 //Operator for packing vector in packets
 template<class T>
-inline sf::Packet& operator << (sf::Packet& Packet, const std::vector<T>& vector)
+inline sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& vector)
 {
 	Packet << vector.size();
 	for (int i = 0; i < vector.size(); i++)
@@ -240,6 +258,7 @@ inline sf::Packet& operator << (sf::Packet& Packet, const std::vector<T>& vector
 	}
 	return Packet;
 }
+
 //Operator for unpacking vector from packets
 template<class T>
 inline sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
@@ -284,6 +303,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::packageType& 
 	data = static_cast<ClientToServer::packageType>(i);
 	return packet;
 }
+
 //--ExplosionData
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::Explosion& data)
 {
@@ -299,6 +319,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Explosion& data)
 	packet >> data.radius;
 	return packet;
 }
+
 //--PlayerDamageEvent
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDamage& data)
 {
@@ -312,6 +333,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage&
 	packet >> data.targetID;
 	return packet;
 }
+
 //--MineralDamageEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDamage& data)
 {
@@ -327,6 +349,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDamage& dat
 	packet >> data.dmg;
 	return packet;
 }
+
 //--PlayerBomb
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb& data)
 {
@@ -345,6 +368,67 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	packet >> data.rotation;
 	packet >> data.exploded;
 	return packet;
+}
+//--lobbySettings
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettings& data)
+{
+	packet << data.gameTime;
+	packet << data.pointsGoal;
+	packet << data.mineralDensity;
+	packet << data.mapsize;
+	packet << data.seed;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
+{
+	packet >> data.gameTime;
+	packet >> data.pointsGoal;
+	packet >> data.mineralDensity;
+	packet >> data.mapsize;
+	packet >> data.seed;
+	return packet;
+}
+inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
+{
+	bool same = false;
+	if (left.gameTime == right.gameTime)
+	{
+		if (left.mapsize == right.mapsize)
+		{
+			if (left.mineralDensity == right.mineralDensity)
+			{
+				if (left.pointsGoal == right.pointsGoal)
+				{
+					if (left.seed == right.seed)
+					{
+						same = true;
+					}
+				}
+			}
+		}
+	}
+	return same;
+}
+inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
+{
+	bool different = true;
+	if (left.gameTime == right.gameTime)
+	{
+		if (left.mapsize == right.mapsize)
+		{
+			if (left.mineralDensity == right.mineralDensity)
+			{
+				if (left.pointsGoal == right.pointsGoal)
+				{
+					if (left.seed == right.seed)
+					{
+						different = false;
+					}
+				}
+			}
+		}
+	}
+	return different;
 }
 //--DropEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop& data)
@@ -386,6 +470,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::packageType& 
 	data = static_cast<ServerToClient::packageType>(i);
 	return packet;
 }
+
 //--SCM_Header
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Header& data)
 {
@@ -399,6 +484,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
 	packet >> data.clientId;
 	return packet;
 }
+
 //LobbyList
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Lobby& data)
 {
@@ -418,6 +504,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Lobby& data)
 	packet >> data.nrMaxPlayer;
 	return packet;
 }
+
 //ScoreBoard
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreBoardData& data)
 {
@@ -431,6 +518,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardDat
 	packet >> data.color;
 	return packet;
 }
+
 //ReadySet
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ReadySet& data)
 {
@@ -448,6 +536,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ReadySet& dat
 	packet >> data.color;
 	return packet;
 }
+
 //ScoreBoardEntry
 inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreBoardEntry& data)
 {
