@@ -20,6 +20,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	m_lobbySettings.mineralDensity = 80;
 	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
+	m_lobbySettings.teams = false;
 
 	//Lobby info
 	m_lobbyName = name;

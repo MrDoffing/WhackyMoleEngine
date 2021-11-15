@@ -28,7 +28,7 @@ private:
 	Timer m_timer;
 	double m_timeLimit;
 
-	bool m_teams = true;
+	bool m_teams = false;
 
 	EndCondition m_endCondition;
 public:
