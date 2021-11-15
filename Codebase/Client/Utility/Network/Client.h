@@ -338,5 +338,5 @@ public:
 	bool m_spectator = false;
 
 	//If the game has teams in it
-	bool m_teams = true;
+	bool m_teams = false;
 };
