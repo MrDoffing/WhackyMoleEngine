@@ -216,7 +216,7 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::SetTeams)
 			{
-				bool b;;
+				bool b;
 				csm.packet >> b;
 				m_lobbySettings.teams = b;
 				m_game->setTeams(b);
