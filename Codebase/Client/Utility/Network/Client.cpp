@@ -214,6 +214,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::LobbySettings)
 			{
 				incomingPacket >> m_lobbySettings;
+				m_teams = m_lobbySettings.teams;
 			}
 			else if (type == ServerToClient::packageType::Chat)
 			{
