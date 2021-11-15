@@ -154,7 +154,7 @@ void SettingsUIState::update(double dt)
 {
 	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
-	if (Client::getInstance()->getMatchStarted() && Client::getInstance()->getGameTimeRemaining() <= 1.0f)
+	if (Client::getInstance()->m_matchStarted && Client::getInstance()->m_gameTimeLimit <= 1.0f)
 	{
 		pop_one(false);
 	}
