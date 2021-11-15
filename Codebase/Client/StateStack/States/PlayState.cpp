@@ -231,6 +231,13 @@ void PlayState::update(double dt)
 
 	for (int i = 0; i < sortedStats.size(); i++)
 	{
+		if (Client::getInstance()->m_teams)
+		{
+			Client::getInstance()->m_playerScoreBank = 0;
+			if (sortedStats.at(i).color == Client::getInstance()->m_playerColor)
+				Client::getInstance()->m_playerScoreBank += sortedStats.at(i).bank;
+		}
+
 		std::string stats = sortedStats.at(i).name;
 		stats.append(" [" + std::to_string(sortedStats.at(i).ping) + "]\n");
 		stats.append("Inventory: " + std::to_string(sortedStats.at(i).inventory));

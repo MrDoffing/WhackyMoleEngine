@@ -469,7 +469,9 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		{
 			m_playerHealth = playerData.at(i).health;
 			m_playerScoreInventory = playerData.at(i).scoreInventory;
-			m_playerScoreBank = playerData.at(i).scoreBank;
+			m_playerColor = playerData.at(i).color;
+			if(!m_teams)
+				m_playerScoreBank = playerData.at(i).scoreBank;
 			m_placeInVector = i;
 		}
 	}
