@@ -3,6 +3,7 @@
 #include "Graphics.h"
 //#include "DrawableMesh.h"
 #include "MarchingCubeHandler.h"
+#include "Physics.h"
 
 vec3D<float> takeAverage(vec3D<float>& map)
 {
@@ -220,7 +221,6 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 {
 	//std::vector<Mineral> objects(nrOfObjects);
 	std::vector<float3> possibleLocations;
-
 	float4x4 mcMat = mc.getMatrix();
 
 	// find all possible placement locations
@@ -243,7 +243,6 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			}
 		}
 	}
-	int mineralPlacements = min((int)possibleLocations.size(), nrOfObjects);
 
 	// place all objects
 	std::vector<std::vector<std::string>> mineralSets = {
@@ -252,11 +251,11 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		{"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
 		{"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
 	};
-	std::vector<std::string> mineralParticles = { 
+	std::vector<std::string> mineralParticles = {
 		"Mineral_type0_particle.fbx",
 		"Mineral_type1_particle.fbx",
 		"Mineral_type2_particle.fbx",
-		"Mineral_type3_particle.fbx" 
+		"Mineral_type3_particle.fbx"
 	};
 	std::vector<float3> colors;	// Minerals take a random color form here. Fill with suitable colors
 	// Pink
@@ -292,46 +291,56 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 
 	int nrOfSets = (int)mineralSets.size();
 	std::string name;
+
+	int random;
+	int index;
+	int colorIndex;
+	float3 pos;
+	int mineralsPerPos = 3;
 	//objects.resize(nrOfObjects);
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
-		if (i < mineralPlacements) 
+		if (!possibleLocations.empty())
 		{
-			int random = rand();
+			if (i % mineralsPerPos == 0)
+			{
+				random = rand();
+				index = random % possibleLocations.size();
+				colorIndex = random % colors.size();
+				pos = possibleLocations[index];
+				possibleLocations.erase(possibleLocations.begin() + index);
+				mineralsPerPos = floorf(RandomFloat(3, 6));
+				
+			}
 			outObjects[i]->setModelDestructionSteps(mineralSets[random % nrOfSets]);
 			outObjects[i]->setParticleMesh(mineralParticles[random % nrOfSets]);
-			int index = random % possibleLocations.size();
-			int colorIndex = random % colors.size();
-			float3 pos = possibleLocations[index];
 			outObjects[i]->setColor(colors[colorIndex]);
-			possibleLocations.erase(possibleLocations.begin() + index);
-			if (!mc.isInGround(pos))
+			if (mc.isInGround(pos))
 			{
-				float dist = 10;
-				float3 intersectPosition, intersectNormal;
-				float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-				rayDir.Normalize();
-
-				if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
-				{
-					pos = intersectPosition;
-
-					outObjects[i]->lookTo(intersectNormal);
-					outObjects[i]->rotateZ((float)random);
-				}
-			}
-			else
-			{
-				// todo: skapa mineral meshar som ser bättre ut att vara i marken och använd dem här istället
-				outObjects[i]->rotate(float3((float)random, random * 1.5f, random * 0.9f));
+				mc.destroySphere(pos, 0.8f);
+				mc.runQueuedMarchingCubes(*Physics::get());
 			}
 
-			outObjects[i]->setPosition(pos);
+			float dist = 10;
+			float3 intersectPosition, intersectNormal;
+			float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+			rayDir.Normalize();
+			float3 placePos;
+			if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+			{
+				placePos = intersectPosition;
+
+				outObjects[i]->lookTo(intersectNormal);
+				outObjects[i]->rotateZ((float)random);
+			}
+
+
+			outObjects[i]->setPosition(placePos);
 			outObjects[i]->setScale(float3(1.f));
 			outObjects[i]->setHitbox();
 			outObjects[i]->initLight();
 		}
-		else 
+		else
 		{
 			outObjects[i]->markForDeletion();
 		}
