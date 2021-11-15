@@ -58,13 +58,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	//Options
-	uint8_t sliderHeight = 10;
+	uint8_t sliderHeight = 15;
 	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight + 2), 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Seed: :)");
 	m_gameTimeOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)sliderHeight, 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Game time", 1.0f, 60.f, m_standardGameTime);
 	m_pointsToWinOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 2), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Points To Win", 10.f, 1000.f, m_standardPointsToWin);
 	m_mineralDensityOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 4), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Mineral Density", 1.0f, 360.f, m_standardMineralDensity);
 	m_mapSizeOption = std::make_shared<Slider>(GridPosition(GRID_X::X9, (GRID_Y)(sliderHeight - 6), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"Map size", 3.f, 40.f, m_standardMapSize);
 	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight - 9), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
+	m_teamsCheck = std::make_shared<Checkbox>(GridPosition(GRID_X::X1, (GRID_Y)(sliderHeight - 12), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Teams");
 }
 
 void LobbyUIState::init()
@@ -107,6 +108,7 @@ void LobbyUIState::update(double dt)
 	m_mineralDensityOption->changeCurrentValue((float)incomingLobbySettings.mineralDensity);
 	m_mapSizeOption->changeCurrentValue(incomingLobbySettings.mapsize);
 	m_seedOption->changeText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
+	m_teamsCheck->changeCheckedStatus(incomingLobbySettings.teams);
 
 	if (m_backButton->checkMouseClick())
 	{
@@ -150,11 +152,13 @@ void LobbyUIState::update(double dt)
 		m_pointsToWinOption->changeCurrentValue(m_standardPointsToWin);
 		m_mineralDensityOption->changeCurrentValue(m_standardMineralDensity);
 		m_mapSizeOption->changeCurrentValue(m_standardMapSize);
+		m_teamsCheck->changeCheckedStatus(false);
 
 		Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameTimeOption->getSliderValue()));
 		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_pointsToWinOption->getSliderValue()));
 		Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, int(m_mineralDensityOption->getSliderValue()));
 		Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, m_mapSizeOption->getSliderValue());
+		Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
 
 		optionsChanged = true;
 	}
@@ -190,6 +194,18 @@ void LobbyUIState::update(double dt)
 	}
 	m_mapSizeOption->update();
 
+	if (m_teamsCheck->checkIfMouseChecked())
+	{
+		Client::getInstance()->sendTCPData(ClientToServer::SetTeams, true);
+		optionsChanged = true;
+	}
+	else if(m_teamsCheck->checkIfMouseUnchecked())
+	{
+		Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
+		optionsChanged = true;
+	}
+	m_teamsCheck->update();
+
 	if (optionsChanged)
 	{
 		//Smooths out setting settings
@@ -198,7 +214,8 @@ void LobbyUIState::update(double dt)
 			(int)m_pointsToWinOption->getSliderValue(),
 			(int)m_mineralDensityOption->getSliderValue(),
 			m_mapSizeOption->getSliderValue(),
-			Client::getInstance()->m_lobbySettings.seed
+			Client::getInstance()->m_lobbySettings.seed,
+			Client::getInstance()->m_lobbySettings.teams
 		);
 	}
 }
@@ -244,6 +261,7 @@ void LobbyUIState::drawUI()
 		m_mapSizeOption->render();
 		m_resetOption->render();
 		m_seedOption->render();
+		m_teamsCheck->render();
 	}
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

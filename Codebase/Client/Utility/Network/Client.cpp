@@ -960,13 +960,14 @@ bool Client::isScoreBoardEmpty() const
 	return isEmpty;
 }
 
-void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, float mapsize, uint32_t seed)
+void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, float mapsize, uint32_t seed, bool teams)
 {
 	m_lobbySettings.gameTime = gameTime;
 	m_lobbySettings.pointsGoal = pointsGoal;
 	m_lobbySettings.mineralDensity = mineralDensity;
 	m_lobbySettings.mapsize = mapsize;
 	m_lobbySettings.seed = seed;
+	m_lobbySettings.teams = teams;
 }
 
 void Client::startDigAnimation()

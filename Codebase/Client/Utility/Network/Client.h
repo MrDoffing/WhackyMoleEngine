@@ -209,7 +209,8 @@ public:
 		int pointsGoal,
 		int mineralDensity,
 		float mapsize,
-		uint32_t seed);
+		uint32_t seed,
+		bool teams);
 
 	// -- General network functions --
 
