@@ -28,13 +28,13 @@ void GP::update(double dt)
 	{
 		m_gamePadTracker.Update(m_gamePadState);
 		
-		//Control cursor with gamepad
+		//Control cursor with gamepad (needs refactor to work properly at high fps)
 		if (IO::get()->getMouseMode() == DirectX::Mouse::MODE_ABSOLUTE)
 		{
-			float cursorSpeed = 1000.0f;
+			float cursorSpeed = 1000.0f * dt;
 			POINT cursorPos;
 			GetCursorPos(&cursorPos);
-			SetCursorPos(cursorPos.x + int(leftStickX() * cursorSpeed * dt), cursorPos.y + int(leftStickY() * dt * -cursorSpeed));
+			SetCursorPos(cursorPos.x + int(leftStickX() * cursorSpeed), cursorPos.y + int(leftStickY() * -cursorSpeed));
 		}
 	}
 }
