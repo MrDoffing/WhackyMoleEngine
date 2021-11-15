@@ -40,6 +40,20 @@ Server::~Server()
 	m_udpSocket->unbind();
 }
 
+void Server::handlePackageDeque()
+{
+	size_t nrOfPackages = m_receivedMessages.size();
+	for (size_t i = 0; i < nrOfPackages; i++)
+	{
+		//We know that all messages here are for the server
+		handlePackage(m_receivedMessages.front());
+
+		m_receiveMutex.lock();
+		m_receivedMessages.pop_front();
+		m_receiveMutex.unlock();
+	}
+}
+
 void Server::handlePackage(ClientToServer::CSM csm)
 {
 	ClientToServer::packageType type;
@@ -58,6 +72,23 @@ void Server::handlePackage(ClientToServer::CSM csm)
 			{
 				std::cout << "Sending client " << csm.header.clientId << " to lobby " << id << std::endl;
 				joinLobby(clientPtr, id);
+			}
+			else
+			{
+				std::cout << "Error finding client in handlePackage" << std::endl;
+			}
+		}
+		else if (type == ClientToServer::packageType::JoinAsSpectator)
+		{
+			int id;
+			csm.packet >> id;
+
+			std::cout << "Request from client: " << csm.header.clientId << " to spectate lobby " << id << std::endl;
+			std::shared_ptr<Client> clientPtr = getClient(csm.header.clientId);
+
+			if (clientPtr != nullptr)
+			{
+				spectateLobby(clientPtr, id);
 			}
 			else
 			{
@@ -95,20 +126,6 @@ void Server::handlePackage(ClientToServer::CSM csm)
 		{
 			std::cout << "Unhandled package!\n";
 		}
-	}
-}
-
-void Server::handlePackages()
-{
-	size_t nrOfPackages = m_receivedMessages.size();
-	for (size_t i = 0; i < nrOfPackages; i++)
-	{
-		//We know that all messages here are for the server
-		handlePackage(m_receivedMessages.front());
-
-		m_receiveMutex.lock();
-		m_receivedMessages.pop_front();
-		m_receiveMutex.unlock();
 	}
 }
 
@@ -187,13 +204,32 @@ void Server::joinLobby(std::shared_ptr<Client> client, int lobbyId)
 				packet << ServerToClient::packageType::LobbyId;
 				packet << lobbyId;
 				getClient(client->clientId)->cSocket->send(packet);
-
-				//Inform client of the transfer
-				//std::string iLobbyStr = "Lobby ID: " + std::to_string(lobbyId);
-
-				//sendString(iLobbyStr, getClient(client->clientId)->cSocket);
 				break;
 			}
+		}
+	}
+}
+
+void Server::spectateLobby(std::shared_ptr<Client> client, int lobbyId)
+{
+	//Find the lobby
+	size_t iLobby = -1;
+	for (size_t i = 0; i < m_lobbys.size(); i++)
+	{
+		if (m_lobbys.at(i)->getID() == lobbyId)
+		{
+			//Transfer ownership of pointer
+			m_lobbys.at(i)->addSpectator(client->cSocket, client->clientId);
+
+			//Output info
+			std::cout << client->cName << " (" << client->clientId << ") " << "has started spectating lobby " << lobbyId << std::endl;
+
+			sf::Packet packet;
+			packet << ServerToClient::packageType::SpectateLobby;
+			packet << lobbyId;
+			packet << m_lobbys.at(i)->getLobbySettings();
+			getClient(client->clientId)->cSocket->send(packet);
+			break;
 		}
 	}
 }
@@ -260,30 +296,8 @@ uint8_t Server::getClientVectorIndex(std::shared_ptr<Client> client) const
 	return NULL;
 }
 
-std::string Server::getLobbyInfoString()
-{
-	std::string lobbyInfo;
-	for (size_t i = 0; i < m_lobbys.size(); i++)
-	{
-		lobbyInfo.append("Lobby " + std::to_string(m_lobbys.at(i)->getID()) + "\n");
-
-		lobbyInfo.append("Players " + std::to_string(m_lobbys.at(i)->getNrOfPlayers()) + '\n');
-
-		if (m_lobbys.at(i)->inLobby())
-		{
-			lobbyInfo.append("In lobby\n");
-		}
-		else
-		{
-			lobbyInfo.append("In match\n");
-		}
-	}
-	return lobbyInfo;
-}
-
 void Server::run()
 {
-
 	//Accept an incoming client if any
 	Profiler::start("acceptClient");
 	acceptClient();
@@ -291,7 +305,7 @@ void Server::run()
 
 	//Handle all packages received so far
 	Profiler::start("handlePackages");
-	handlePackages();
+	handlePackageDeque();
 	Profiler::stop();
 
 	Profiler::start("lobby->run");
@@ -364,29 +378,18 @@ void Server::acceptClient()
 			bool succeeded = false;
 			std::shared_ptr<Client> client = std::make_shared<Client>();
 
-			//std::string clientInfo = "Client ID: ";
-
-			//SnapShot ss;
 			sf::Packet packet;
 			switch (acceptingStatus)
 			{
 			case sf::Socket::Done:
 				client->cSocket = cSocket;
-
-				//client.cSocket->setBlocking(false); //UGLY FIX
-
 				client->clientId = createNewClientID();
 				client->cConnected = true;
 
 				//Add the client to our list of clients
 				m_clients.push_back(client);
-				//m_pings.push_back(std::chrono::time_point<std::chrono::high_resolution_clock>());
 
-				//Send the client Id to the client, is there a better way to know who is sending it?
-				//clientInfo.append(std::to_string(client->clientId) + '\n');
-				//clientInfo.append(getLobbyInfoString());
-				//ss.chatMessage = clientInfo;
-				//packet << ss;
+				//Send the new id to the client
 				packet << ServerToClient::packageType::ClientId;
 				packet << client->clientId;
 				client->cSocket->send(packet);
@@ -395,9 +398,6 @@ void Server::acceptClient()
 				std::cout << client->cName << "(" << client->clientId << ")" << " connected to server" << std::endl;
 
 				activateClientThread(client);
-
-				break;
-			case sf::Socket::NotReady:
 				break;
 			case sf::Socket::Partial:
 				std::cout << "error partial connecting to client" << std::endl;
@@ -408,6 +408,8 @@ void Server::acceptClient()
 				break;
 			case sf::Socket::Error:
 				std::cout << "error connecting to client" << std::endl;
+				break;
+			case sf::Socket::NotReady: //Default result when noone is connected
 				break;
 			default:
 				std::cout << "Unhandled connection error at acceptClient()" << std::endl;
@@ -515,7 +517,6 @@ void Server::receiveUdpMessage()
 			switch (status)
 			{
 			case sf::Socket::Done:
-				//std::cout << "Received packet!" << std::endl;
 				incomingPacket >> clientInfo;
 
 				if (clientInfo.lobbyIndex != UINT8_MAX)
@@ -528,10 +529,8 @@ void Server::receiveUdpMessage()
 							player->setPos(clientInfo.position);
 							player->setRot(clientInfo.rotation);
 							player->setIpAndPort(sender, port);
-
 							player->startGrapple(clientInfo.gd.startGrapple, clientInfo.gd.grapplePos, clientInfo.gd.grappleDir);
 							player->stopGrapple(clientInfo.gd.stopGrapple);
-
 							break;
 						}
 					}

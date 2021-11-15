@@ -83,6 +83,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GamePropertiesTab.h" />
@@ -150,14 +151,11 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\PhysicsObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\D3DServer.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Mineral.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Player.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Terrain.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Transform.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
   </ItemGroup>
   <ItemGroup>
@@ -229,6 +227,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
@@ -324,13 +323,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\PhysicsObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\D3DServer.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Bomb.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Game.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Player.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Terrain.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Transform.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
   </ItemGroup>
 </Project>

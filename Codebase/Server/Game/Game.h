@@ -1,8 +1,6 @@
 #pragma once
 
-#include "Terrain.h"
 #include "Player.h"
-#include "Bomb.h"
 #include "Timer.h"
 #include "NetworkUtility.h"
 
@@ -18,19 +16,11 @@ private:
 	//Is the game active? false => players are in lobby
 	bool m_active;
 
-	//Terrain
-	std::shared_ptr<Terrain> m_terrain;
-
 	//List of connected clients. List shared with lobby class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_players;
 
-	//List of active bombs in the game.
-	std::vector<std::shared_ptr<Bomb>> m_bombs;
-
+	/* Active bombs and mineralDrops */
 	std::vector<NetShared::PlayerDrop> m_drops;
-
-	//List of health for minerals in game.
-	std::vector<int> m_minerals;
 
 	//Game Timer
 	Timer m_timer;
@@ -51,12 +41,9 @@ public:
 
 	void resetGame();
 
-	//Game loop
 	void update();
 
 	bool gameOver();
-
-	void damageMineral(int id, int damage);
 
 	void createDrop(NetShared::PlayerDrop de);
 	void removeDrop(NetShared::PlayerDrop de);
