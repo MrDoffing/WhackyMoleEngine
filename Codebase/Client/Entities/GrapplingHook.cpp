@@ -7,6 +7,10 @@
 void GrapplingHook::_draw(const float4x4& matrix)
 {
 	m_rope.draw();
+
+	m_hook.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
+		DrawableMesh::RenderingSpace::WorldSpace :
+		DrawableMesh::RenderingSpace::ViewSpace);
 	m_hook.draw();
 }
 
@@ -249,9 +253,6 @@ void GrapplingHook::setEnemy(bool state)
 {
 	m_enemy = state;
 	usePullForce(!state);
-	m_hook.setRenderingSpace(state ?
-		DrawableMesh::RenderingSpace::WorldSpace :
-		DrawableMesh::RenderingSpace::ViewSpace);
 }
 
 void GrapplingHook::setStartData(float3 pos, float3 dir)
