@@ -48,16 +48,15 @@ float3 normalMapping(float3 normal, float3 mappedNormal)
 
 float4 main(v2p ip) : SV_TARGET
 {
-    
     float2 uv = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
     float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 2).xyz * 2 - 0.5; // Sample from normal map
     uvBump = normalize(uvBump) * 0.2;
     if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uv + uvBump.xy).x))  // if sample offset is behind origin, it's safe to use
         uv += uvBump.xy;
     
-    float3 color = tex_maps[0].Sample(smp, uv).xyz;
+    float3 color = tex_maps[0].Sample(smp, uv).xyz * 2;
+    
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     color = lerp(ip.color.xyz, lerp(ip.color.xyz * color, color, 0.2), lerpValue * lerpValue);
     return float4(color, 1.f);
-
 }
