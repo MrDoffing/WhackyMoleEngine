@@ -500,7 +500,7 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 			player->setColor(m_teamColors.blue);
 	}
 	else
-		player->setColor(m_teamColors.m_colorList[id % 8]);
+		player->setColor(m_teamColors.m_colorList[m_lobbyPlayers->size() % 8]);
 
 	m_lobbyPlayers->push_back(player);
 }
