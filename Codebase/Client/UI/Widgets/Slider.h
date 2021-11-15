@@ -54,6 +54,7 @@ public:
 	virtual ~Slider() = default;
 
 	bool checkMouseHover();
+	// Returns true then player is done with using slider slider, otherwise returns false.
 	bool checkMouseHold();
 
 	void changeSliderColor(Color baseColor);
