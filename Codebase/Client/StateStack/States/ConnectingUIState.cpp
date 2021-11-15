@@ -22,8 +22,8 @@ void ConnectingUIState::update(double dt)
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	m_timer += dt;
-	uint8_t lobbyID = Client::getInstance()->getLobbyId();
-	m_connectionType = Client::getInstance()->getConnectTo();
+	uint8_t lobbyID = Client::getInstance()->m_lobbyId;
+	m_connectionType = Client::getInstance()->m_connectingTo;
 
 	if (m_cancelButton->checkMouseClick() || m_timer > TIMEOUT) //Return if timed out, display an error message TODO
 	{
@@ -36,11 +36,11 @@ void ConnectingUIState::update(double dt)
 		std::cout << "Connecting to nothing" << std::endl;
 		break;
 	case Client::ConnectTo::Server:
-		if (Client::getInstance()->isConnected())
+		if (Client::getInstance()->m_connected)
 		{
 			pop_one(false);
 			push<LobbyListUIState>();
-			Client::getInstance()->setConnectTo(Client::ConnectTo::Nothing);
+			Client::getInstance()->m_connectingTo = Client::ConnectTo::Nothing;
 		}
 		break;
 	case Client::ConnectTo::Lobby:
@@ -48,7 +48,7 @@ void ConnectingUIState::update(double dt)
 		{
 			pop_one(false);
 			push<LobbyUIState>();
-			Client::getInstance()->setConnectTo(Client::ConnectTo::Nothing);
+			Client::getInstance()->m_connectingTo = Client::ConnectTo::Nothing;
 		}
 		break;
 	default:
@@ -81,7 +81,7 @@ void ConnectingUIState::play()
 {
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->setNetworkActive(true);
+	Client::getInstance()->m_networkActive = true;
 	m_connectionType = Client::ConnectTo::Nothing;
 }
 

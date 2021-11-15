@@ -26,7 +26,7 @@ void LobbyListUIState::init()
 void LobbyListUIState::update(double dt)
 {
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
-	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
+	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	// For the amount of lobbies
 	for (size_t i = 0; i < lobbyInfo->size(); i++)
@@ -91,7 +91,7 @@ void LobbyListUIState::update(double dt)
 		Client::getInstance()->resetClientInfo();
 		pop_one(false);
 	}
-	else if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected()) 
+	else if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected) 
 	{
 		Client::getInstance()->resetClientInfo();
 		pop_one(false);
@@ -112,7 +112,7 @@ void LobbyListUIState::update(double dt)
 				if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
 				{
 					//Join this lobby
-					Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
+					Client::getInstance()->m_connectingTo = Client::ConnectTo::Lobby;
 					Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
 
 					//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
@@ -120,7 +120,7 @@ void LobbyListUIState::update(double dt)
 				}
 				else if (!lobbyInfo->at(i).inLobby)
 				{
-					Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
+					Client::getInstance()->m_connectingTo = Client::ConnectTo::Lobby;
 					Client::getInstance()->spectateLobby(m_lobbies.at(i)->m_lobbyID);
 
 					push<ConnectingUIState>();
@@ -137,7 +137,7 @@ void LobbyListUIState::draw()
 void LobbyListUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
+	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	m_background->render();
 	m_title->render();
@@ -173,7 +173,7 @@ void LobbyListUIState::play()
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->setNetworkActive(true);
+	Client::getInstance()->m_networkActive = true;
 }
 
 void LobbyListUIState::pause()

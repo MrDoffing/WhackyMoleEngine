@@ -17,7 +17,7 @@ void PlayState::onEvent(const Event* e)
 		// Later on we will fetch the win condition from the server and showcase it here
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
 		m_mineralsAmount->changeText(std::to_wstring(v->mineralInventory));
-		m_depositStationAmount->changeText(std::to_wstring(v->mineralBank) + L" / " + std::to_wstring(Client::getInstance()->getLobbySettings().pointsGoal));
+		m_depositStationAmount->changeText(std::to_wstring(v->mineralBank) + L" / " + std::to_wstring(Client::getInstance()->m_lobbySettings.pointsGoal));
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -150,29 +150,29 @@ void PlayState::update(double dt)
 		pop_one(false);
 #endif
 
-	if ((Client::getInstance()->getBruteForceNetwork() || Client::getInstance()->getMatchStarted()) || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
+	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive) //If we are online only run if we have started a match, if not, then hop-and-play
 	{
 		Profiler::start("SceneManager");
 		m_sceneManager.update(dt);
 		Profiler::stop();
 
-		if (Client::getInstance()->getGameOver())
+		if (Client::getInstance()->m_gameOver)
 		{
 			pop_one(false);
 			Client::getInstance()->resetReadySet();
 		}
 	}
 
-	if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
 		pop_one(false);
 
 	if (m_inPauseMenu)
 	{
 		if (m_pauseMenu.settingsButtonPressed())
 		{
-			if (Client::getInstance()->getMatchStarted())
+			if (Client::getInstance()->m_matchStarted)
 			{
-				if (Client::getInstance()->getGameTimeRemaining() > 1.0f)
+				if (Client::getInstance()->m_gameTimeLimit > 1.0f)
 					push<SettingsUIState>();
 			}
 			else
@@ -182,9 +182,9 @@ void PlayState::update(double dt)
 		}
 		if (m_pauseMenu.controlsButtonPressed())
 		{
-			if (Client::getInstance()->getMatchStarted())
+			if (Client::getInstance()->m_matchStarted)
 			{
-				if (Client::getInstance()->getGameTimeRemaining() > 1.0f)
+				if (Client::getInstance()->m_gameTimeLimit > 1.0f)
 					push<ControlsUIState>();
 			}
 			else
@@ -199,7 +199,7 @@ void PlayState::update(double dt)
 		}
 	}
 
-	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
+	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->m_playersInfoString;
 	if (m_scoreBoard.size() > lobbyList.size())
 		m_scoreBoard.clear();
 
@@ -261,13 +261,13 @@ void PlayState::draw()
 void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
+	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive)
 	{
 		m_sceneManager.drawUI();
 
-		if (Client::getInstance()->isConnected())
+		if (Client::getInstance()->m_connected)
 		{
-			if (!Client::getInstance()->isSpectator())
+			if (!Client::getInstance()->m_spectator)
 			{
 				if (m_renderDamageFlash)
 				{
@@ -305,7 +305,7 @@ void PlayState::drawUI()
 			}
 			
 
-			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
+			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->m_gameTimeLimit)));
 			m_timeLimitText->render();
 
 			if (Controls::controlDown(Controls::SCOREBOARD))
@@ -321,7 +321,7 @@ void PlayState::drawUI()
 
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 		{
-			if (!Client::getInstance()->isSpectator())
+			if (!Client::getInstance()->m_spectator)
 				m_crosshair.render();
 		}
 		else
@@ -334,9 +334,9 @@ void PlayState::drawUI()
 		m_fpsText->render();
 
 		std::wstring wstr = L"offline";
-		if (Client::getInstance()->isConnected())
+		if (Client::getInstance()->m_connected)
 		{
-			if (Client::getInstance()->isUsingUDP())
+			if (Client::getInstance()->m_useUdp)
 				wstr = L"UDP";
 			else
 				wstr = L"TCP";
