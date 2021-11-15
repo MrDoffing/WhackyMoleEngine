@@ -17,7 +17,7 @@ private:
 	static bool loadFbxAnimation(AnimatedModel& animatedModel, std::string name, std::string filepath);
 	static void getBones(FbxNode* node, Bone* parentBone);
 	static void getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimStack* animationStack, FbxScene* scene);
-	static void getKeyframes(Animation *animation);
+	static void getKeyframes(Animation *animation, FbxAnimStack* animationStack, FbxScene* scene);
 	static Bone* getBoneFromIdRecursiveSearch(Bone* parentNode, int id);
 
 	//Utility functions

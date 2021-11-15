@@ -9,14 +9,40 @@ AnimatedModel::~AnimatedModel()
 {
 }
 
-Bone AnimatedModel::getRootBone()
+Bone* AnimatedModel::getRootBone()
 {
 	return m_root;
 }
 
-void AnimatedModel::addBoneData(BoneData boneWeights, int pos)
+void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 {
-	m_boneVertexBuffer[pos] = boneWeights;
+	int bufferIndex = getControllPointMapping(cpIndex);
+	BoneData boneData;
+	boneData = m_boneVertexBuffer[bufferIndex];
+
+	//If there is a bone weight that is not set yet, set this bone/cluster
+	if (boneData.weights.x == 0)
+	{
+		boneData.weights.x = weight;
+		boneData.boneIds.x = boneId;
+	}
+	else if (boneData.weights.y == 0)
+	{
+		boneData.weights.y = weight;
+		boneData.boneIds.y = boneId;
+	}
+	else if (boneData.weights.z == 0)
+	{
+		boneData.weights.z = weight;
+		boneData.boneIds.z = boneId;
+	}
+	else if (boneData.weights.w == 0)
+	{
+		boneData.weights.w = weight;
+		boneData.boneIds.w = boneId;
+	}
+
+	m_boneVertexBuffer[bufferIndex] = boneData;
 }
 
 AnimatedModel::BoneData AnimatedModel::getBoneData(int pos)
@@ -104,10 +130,10 @@ void AnimatedModel::calculateCurrentPose()
 
 	float4x4 currentPose;
 
-	applyTransform(currentPose, m_root, m_root.getBindTransform());
+	applyTransform(currentPose, m_root, m_root->getBindTransform());
 }
 
-void AnimatedModel::applyTransform(float4x4 currentPose, Bone bone, float4x4 parentTransform)
+void AnimatedModel::applyTransform(float4x4 currentPose, Bone* bone, float4x4 parentTransform)
 {
 
 	////Apply pose to joints

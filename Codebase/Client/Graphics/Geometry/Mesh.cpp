@@ -79,6 +79,16 @@ float3 Mesh::RandomPointOnTriangle(float3 p1, float3 p2, float3 p3)
 	return p1 + (p2 - p1) * v1 + (p3 - p1) * v2;
 }
 
+void Mesh::setControllPointMapping(int controllPointIndex, int bufferIndex)
+{
+	m_controllPointToVertexBufferMap.insert(controllPointIndex, bufferIndex);
+}
+
+int Mesh::getControllPointMapping(int controllPointindex)
+{
+	return m_controllPointToVertexBufferMap[controllPointindex];
+}
+
 DirectX::BoundingBox Mesh::getLocalBoundingBox() const
 {
 	return m_boundingBox;

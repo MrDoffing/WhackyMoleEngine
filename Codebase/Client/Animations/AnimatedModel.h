@@ -16,7 +16,7 @@ public:
 private:
 
 	VertexBuffer<BoneData> m_boneVertexBuffer;
-	Bone m_root;
+	Bone* m_root;
 	int m_nrOfbones = 0;
 
 	bool m_play = false;
@@ -26,8 +26,8 @@ public:
 	AnimatedModel();
 	~AnimatedModel();
 
-	Bone getRootBone();
-	void addBoneData(BoneData boneWeights, int pos);
+	Bone* getRootBone();
+	void addBoneData(int cpIndex, float weight, float boneId);
 	BoneData getBoneData(int pos);
 	Animation getAnimation();
 	void setAnimation(Animation animation);
@@ -41,7 +41,7 @@ public:
 	void calculateCurrentTime();
 	void getNextKeyframe();
 	void getLastKeyframe();
-	void applyTransform(float4x4 currentPose, Bone childBone, float4x4 currentTransform);
+	void applyTransform(float4x4 currentPose, Bone* childBone, float4x4 currentTransform);
 
 
 };

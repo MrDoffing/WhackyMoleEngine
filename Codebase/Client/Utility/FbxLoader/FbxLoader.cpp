@@ -83,13 +83,14 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		//Pick out the data for each vertex and push to mesh
 		for (int i = 0; i < nrOfIndices; i++)
 		{
+			XMMesh->setControllPointMapping(indices[i], i);
 			//set vertex buffer (position, normal, UV)
 			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
 			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(i));
 			int UVIndex = elementUV->GetIndexArray().GetAt(i);
 			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
-
 			XMMesh->addVertex(currentVertex);
+
 			int poly = (int)floor((float)i / 3.f);
 			int materialIndex = elementMaterial->GetIndexArray().GetAt(poly); // if getAt(0) it will give me materialID for polygon 0?
 
@@ -155,15 +156,18 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 	//Make sure there is no quads
 	FbxGeometryConverter geometryConverter(fbxManager);
 	geometryConverter.Triangulate(scene, true);
-
 	for (int i = 0; i < scene->GetSrcObjectCount<FbxAnimStack>(); i++)
 	{
+		Animation* animation;
 		FbxAnimStack* animationStack = scene->GetSrcObject<FbxAnimStack>(i);
+	
 		//Pick out the data 
 		FbxNode* rootNode = scene->GetRootNode();
 		if (rootNode)
 		{
-			getAnimationData(rootNode, animationStack, scene);
+			getBones(rootNode, model.getRootBone());
+			getVertexData(rootNode, &model);
+			getAnimationData(rootNode, &model, animationStack, scene);
 		}
 		else
 		{
@@ -217,6 +221,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimSta
 		const FbxVector4 lR = mesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
 		const FbxVector4 lS = mesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
 		FbxAMatrix geometryTransform = FbxAMatrix(lT, lR, lS);
+		std::vector<Keyframe> keyframes;
 
 		//Deformer- Bound to act on the geometry changing its shape
 		int nrOfDeformers = mesh->GetDeformerCount();
@@ -246,78 +251,54 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimSta
 				cluster->GetTransformLinkMatrix(transformLinkMatrix);
 				globalBindposeInverseMatrix = transformLinkMatrix.Inverse() * transformMatrix * geometryTransform;
 
-				getBoneFromIdRecursiveSearch(model->root);
+				Bone* bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
 				bone->setInverseBindTransform(get4x4Matrix(globalBindposeInverseMatrix));
 
-
 				//-----------------------------Pick out the weights -------------------------------------------------------------------------------------------------------------------
-				AnimatedModel animatedModel;
+	
 				AnimatedModel::BoneData currentBones;
 				//The controllpoints the cluster/bone affects
 				int* vertexIndices = cluster->GetControlPointIndices();
 				int nrOfIndices = cluster->GetControlPointIndicesCount();
 				double* weights = cluster->GetControlPointWeights();
-				cluster->GetControlPointWeights();
+				int id = cluster->GetLink()->GetUniqueID();
+			
 				for (int i = 0; i < nrOfIndices; i++)
 				{
-					currentBones = animatedModel.getBoneData(vertexIndices[i]); //If there is already bones set for this vertex we dont wan to overwrite them
-
-					//If there is a bone weight that is not set yet, set this bone/cluster
-					if (currentBones.weights.x == 0)
-					{
-						currentBones.weights.x = weights[i];
-						currentBones.boneIds.x = cluster->GetLink()->GetUniqueID();
-					}
-					if (currentBones.weights.y == 0)
-					{
-						currentBones.weights.y = weights[i];
-						currentBones.boneIds.y = cluster->GetLink()->GetUniqueID();
-					}
-					if (currentBones.weights.z == 0)
-					{
-						currentBones.weights.z = weights[i];
-						currentBones.boneIds.z = cluster->GetLink()->GetUniqueID();
-					}
-					if (currentBones.weights.w == 0)
-					{
-						currentBones.weights.w = weights[i];
-						currentBones.boneIds.w = cluster->GetLink()->GetUniqueID();
-					}
-
-					animatedModel.addBoneData(currentBones, vertexIndices[i]);
+					float weight = weights[vertexIndices[i]];
+					model->addBoneData(vertexIndices[i], weight, id);
+					
 				}
-				//------------------------------------------------------------------------------------------------------------------------------------------------
-				
-				
-				
-				
-				//FbxAnimStack* animstack = scene->GetSrcObject<FbxAnimStack>(0);
-				 //FbxString animstackname = animstack->GetName();
-				 //FbxTakeInfo* takeinfo = scene->GetTakeInfo(animstackname);
-				 //FbxTime start = takeinfo->mLocalTimeSpan.GetStart();
-				 //FbxTime end = takeinfo->mLocalTimeSpan.GetStop();
-				 //FbxLongLong animationlength = end.GetFrameCount(FbxTime::eFrames30) - start.GetFrameCount(FbxTime::eFrames30) + 1;
-				 //Keyframe* anim;
 
-				 //for (FbxLongLong i = start.GetFrameCount(FbxTime::eFrames30); i <= end.GetFrameCount(FbxTime::eFrames30); ++i)
-				 //{
-					// FbxTime time;
-					// time.SetFrame(i, FbxTime::eFrames30);
-					// anim = new Keyframe();
-					// //anim->mFrameNum = i;
-					// FbxAMatrix transformoffset = mesh->GetNode()->EvaluateGlobalTransform(1.0f) * geometryTransform;
-					// (*anim)->mGlobalTransform = transformoffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time);
-					// anim = &((*anim)->mNext);
-				 //}
+				FbxAnimStack* animstack = scene->GetSrcObject<FbxAnimStack>(0);
+				FbxString animstackname = animstack->GetName();
+				FbxTakeInfo* takeinfo = scene->GetTakeInfo(animstackname);
+				FbxTime start = takeinfo->mLocalTimeSpan.GetStart();
+				FbxTime end = takeinfo->mLocalTimeSpan.GetStop();
+				FbxLongLong animationlength = end.GetFrameCount(FbxTime::eFrames30) - start.GetFrameCount(FbxTime::eFrames30) + 1;
+				std::map<int, float4x4> transforms;
+				
+				for (FbxLongLong i = start.GetFrameCount(FbxTime::eFrames30); i <= end.GetFrameCount(FbxTime::eFrames30); ++i)
+				{
+					FbxTime time;
+					time.SetFrame(i, FbxTime::eFrames30);
+					
+					//anim->mFrameNum = i;
+					FbxAMatrix transformoffset = mesh->GetNode()->EvaluateGlobalTransform(1.0f) * geometryTransform;
+					float4x4 globalMatrix = get4x4Matrix(transformoffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time));
+					float timestamp = time.GetMilliSeconds();
+					transforms.insert(std::pair<int, float4x4>(id, globalMatrix));
+					keyframes.push_back(Keyframe(timestamp, id, globalMatrix));
+				}
+				
 			}
 		}
 
-
+		model->getAnimation().addKeyframes(keyframes);
 		//Recursion keep searching the children
 		for (int i = 0; i < node->GetChildCount(); i++)
 		{
-			
-			getAnimationData(node->GetChild(i), animationStack, scene);
+			getAnimationData(node->GetChild(i), model, animationStack, scene);
 		}
 
 
@@ -400,8 +381,9 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimSta
 
 
 
-void FbxLoader::getKeyframes(Animation* animation)
+void FbxLoader::getKeyframes(Animation* animation, FbxAnimStack* animationStack, FbxScene* scene)
 {
+
 }
 
 Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentNode, int id)
