@@ -48,9 +48,9 @@ void Mineral::initContrantBuffer()
 
 void Mineral::updateContantBuffer()
 {
-	if (m_objectBuffer.cb_color == float4(m_color, 1))
+	if (m_objectBuffer.cb_color == float4(m_color.x, m_color.y, m_color.z, 1))
 		return;
-	m_objectBuffer.cb_color = float4(m_color, 1);
+	m_objectBuffer.cb_color = float4(m_color.x, m_color.y, m_color.z, 1);
 	m_objectBuffer.updateBuffer();
 }
 
