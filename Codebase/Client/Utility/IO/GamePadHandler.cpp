@@ -246,3 +246,23 @@ bool GP::gamePadUp(GP::GamePadButton button)
 	}
 	return false;
 }
+
+float GP::leftStickX()
+{
+	return m_gamePadState.thumbSticks.leftX;
+}
+
+float GP::leftStickY()
+{
+	return m_gamePadState.thumbSticks.leftY;
+}
+
+float GP::rightStickX()
+{
+	return m_gamePadState.thumbSticks.rightX;
+}
+
+float GP::rightStickY()
+{
+	return m_gamePadState.thumbSticks.rightY;
+}

@@ -131,8 +131,8 @@ void PlayerClient::update(double dt)
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = camera.getRotation();
-			rotation.y += (mouseMovement.x * m_rotationSpeed);
-			rotation.x += (mouseMovement.y * m_rotationSpeed);
+			rotation.y += (mouseMovement.x * m_rotationSpeed) + (GP::getInstance()->rightStickX() * 0.05f);
+			rotation.x += (mouseMovement.y * m_rotationSpeed) + (GP::getInstance()->rightStickY() * -0.05f);
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			setRotation(rotation);
 			camera.setRotation(rotation);

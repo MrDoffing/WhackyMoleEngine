@@ -46,5 +46,10 @@ public:
 	// Returns true continously while gamePad is not pressed
 	bool gamePadUp(GP::GamePadButton button);
 
+	float leftStickX();
+	float leftStickY();
+	float rightStickX();
+	float rightStickY();
+
 	static GP* getInstance();
 };
