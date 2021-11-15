@@ -35,6 +35,28 @@ void Game::update()
 	}
 }
 
+void Game::setTeams(bool status)
+{
+	m_teams = status;
+
+	
+
+	for (int i = 0; i < m_players->size(); i++)
+	{
+		if (m_teams)
+		{
+			if (i % 2 == 0)
+				m_players->at(i)->setColor(m_teamColors.red);
+			else
+				m_players->at(i)->setColor(m_teamColors.blue);
+		}
+		else
+		{
+			m_players->at(i)->setColor(m_teamColors.m_colorList[i % 8]);
+		}
+	}
+}
+
 bool Game::gameOver()
 {
 	bool result = false;
@@ -45,12 +67,21 @@ bool Game::gameOver()
 	}
 	else
 	{
+		int redScore = 0;
+		int blueScore = 0;
+
 		for (int i = 0; i < m_players->size(); i++)
 		{
-			if (m_players->at(i)->getScoreInBank() >= m_endCondition.scoreInBank)
+			if (m_teams)
 			{
-				result = true;
+				if (m_players->at(i)->getColor() == m_teamColors.red)
+					redScore += m_players->at(i)->getScoreInBank();
+				else
+					blueScore += m_players->at(i)->getScoreInBank();
 			}
+			
+			if (m_players->at(i)->getScoreInBank() >= m_endCondition.scoreInBank || redScore >= m_endCondition.scoreInBank || blueScore >= m_endCondition.scoreInBank)
+				result = true;
 		}
 	}
 

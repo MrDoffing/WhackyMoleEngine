@@ -16,6 +16,8 @@ private:
 	//Is the game active? false => players are in lobby
 	bool m_active;
 
+	TeamColors m_teamColors;
+
 	//List of connected clients. List shared with lobby class.
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_players;
 
@@ -25,6 +27,8 @@ private:
 	//Game Timer
 	Timer m_timer;
 	double m_timeLimit;
+
+	bool m_teams;
 
 	EndCondition m_endCondition;
 public:
@@ -42,6 +46,8 @@ public:
 	void resetGame();
 
 	void update();
+
+	void setTeams(bool status);
 
 	bool gameOver();
 

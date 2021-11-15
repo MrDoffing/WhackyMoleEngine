@@ -6,10 +6,21 @@
 #define SERVER_PORT 25565
 #define	MAX_PLAYERS_LOBBY 8
 
-//#define SF_PACK inline sf::Packet& operator << 
-//#define SF_UNPACK inline sf::Packet& operator >>
-
 // ----------  Structs ----------------------
+
+struct TeamColors
+{
+	float3 red = float3(.91f, .23f, .23f);
+	float3 green = float3(.57f, .86f, .41f);
+	float3 cyan = float3(.10f, .69f, .61f);
+	float3 yellow = float3(.97f, .76f, .17f);
+	float3 orange = float3(.98f, .42f, .11f);
+	float3 pink = float3(.93f, .50f, .60f);
+	float3 purple = float3(.66f, .52f, .95f);
+	float3 blue = float3(.56f, .83f, .99f);
+	float3 m_colorList[8] = { red, green, cyan, yellow, orange, pink, purple, blue };
+};
+
 
 struct ClientToServer
 {
@@ -30,6 +41,7 @@ struct ClientToServer
 		SetMineralDensity,
 		SetMapSize,
 		SetSeed,
+		SetTeams,
 		GetHistory,
 		//IN_GAME
 		Chat,
@@ -107,6 +119,7 @@ struct NetShared
 		int mineralDensity = -1;
 		float mapsize = -1.f;
 		uint32_t seed = rand();
+		bool teams;
 	};
 };
 
@@ -377,6 +390,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.mineralDensity;
 	packet << data.mapsize;
 	packet << data.seed;
+	packet << data.teams;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
@@ -386,6 +400,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.mineralDensity;
 	packet >> data.mapsize;
 	packet >> data.seed;
+	packet >> data.teams;
 	return packet;
 }
 inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)

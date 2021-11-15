@@ -213,6 +213,13 @@ void Lobby::handlePackages()
 					m_lobbySettings.seed = newSeed;
 				}
 			}
+			else if (type == ClientToServer::packageType::SetTeams)
+			{
+				bool b;;
+				csm.packet >> b;
+				m_lobbySettings.teams = b;
+				m_game->setTeams(b);
+			}
 			else if (type == ClientToServer::packageType::GetHistory)
 			{
 				sf::Packet packet;
@@ -483,7 +490,7 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 {
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 	player->setPingSendTime(std::chrono::steady_clock::now());
-	player->setColor(m_colorList[id % 8]);
+	player->setColor(m_teamColors.m_colorList[id % 8]);
 	m_lobbyPlayers->push_back(player);
 }
 
