@@ -19,6 +19,7 @@ struct TeamColors
 	float3 purple = float3(.66f, .52f, .95f);
 	float3 blue = float3(.56f, .83f, .99f);
 	float3 m_colorList[8] = { red, green, cyan, yellow, orange, pink, purple, blue };
+	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Cyan", "Team Yellow", "Team Orange", "Team Pink", "Team Purple", "Team Blue"};
 };
 
 
