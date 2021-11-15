@@ -13,6 +13,7 @@
 #include <condition_variable>
 #include <comdef.h>
 #include <CommonStates.h>
+#include <GamePad.h>
 #include <chrono>
 #include <deque>
 #include <d2d1.h>

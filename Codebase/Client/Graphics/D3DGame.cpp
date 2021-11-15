@@ -10,6 +10,7 @@
 #include "GPUProfiler.h"
 #include "MeshRepository.h"
 #include "GPUProfiler.h"
+#include "GamePadHandler.h";
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -92,6 +93,7 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
+	GP::getInstance()->initialize();
 	Graphics::getInstance()->initilize(m_hMainWnd);
 }
 
@@ -126,6 +128,7 @@ int D3DGame::run()
 
 			AudioController::getInstance()->update(dt);
 			IO::get()->update();
+			GP::getInstance()->update();
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);
