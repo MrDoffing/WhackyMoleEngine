@@ -87,7 +87,7 @@ void LobbyUIState::update(double dt)
 		unsigned long temp = (((int)(playerReadys->at(i).color.x * 255) & 0xff) << 16) + (((int)(playerReadys->at(i).color.y * 255) & 0xff) << 8) + ((int)(playerReadys->at(i).color.z * 255) & 0xff);
 		m_playerNames[i].m_color->changeColor(temp);
 
-		if (playerReadys->at(i).playerId == Client::getInstance()->m_lobbyId)
+		if (playerReadys->at(i).playerId == Client::getInstance()->m_clientId)
 		{
 			if (playerReadys->at(i).readyState)
 			{

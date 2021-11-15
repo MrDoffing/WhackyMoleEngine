@@ -104,7 +104,7 @@ void Dynamite::explode()
 	expLight.m_expLight.setRadius(5.f);
 	scene->m_explodingLights.push_back(expLight);
 
-	if (m_owner == Client::getInstance()->m_lobbyId)
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		scene->m_mc.destroySphere(explosionPosition, m_blastRadius);
 
@@ -126,7 +126,7 @@ void Dynamite::explode()
 	}
 
 	//Check if any minerals are within blast radius
-	if (m_owner == Client::getInstance()->m_lobbyId)
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		Profiler::start("Check Minerals and bomb");
 		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
@@ -172,7 +172,7 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 
 void Dynamite::update(double dt)
 {
-	if (m_owner == Client::getInstance()->m_lobbyId)
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		if (isPhysicsActive())
 		{
@@ -281,7 +281,7 @@ void Dynamite::giveMineralToPlayer(int amount)
 	Scene* scene = SceneItem::getScene();
 	int id = getOwner();
 
-	if (id == Client::getInstance()->m_lobbyId)
+	if (id == Client::getInstance()->m_clientId)
 	{
 		Client::getInstance()->addScore(amount);
 	}

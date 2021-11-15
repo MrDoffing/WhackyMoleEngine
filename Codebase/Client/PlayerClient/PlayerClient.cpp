@@ -350,7 +350,7 @@ void PlayerClient::respawn()
 
 void PlayerClient::takeDamage(float damage)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_lobbyId, damage);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage);
 	sendHealthFeedback();
 }
 
@@ -373,7 +373,7 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 
 void PlayerClient::setId()
 {
-	m_playerId = Client::getInstance()->m_lobbyId;
+	m_playerId = Client::getInstance()->m_clientId;
 }
 
 void PlayerClient::setRespawnPoint(float3 p)
