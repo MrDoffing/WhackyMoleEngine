@@ -4,21 +4,11 @@
 
 bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
-	if(!loadFbx(mesh, "ImporterDefault", filepath))
+	if (!loadFbx(mesh, "ImporterDefault", filepath))
 		return false;
 	mesh.setupFromData();
 	return true;
 }
-
-bool FbxLoader::loadAnimation(Mesh& mesh, Bone& bone, std::string filepath)
-{
-	
-	if (!loadFbxAnimation(mesh, bone, "ImporterDefault", filepath))
-		return false;
-
-	return true;
-}
-
 bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string filepath)
 {
 	mesh.clear();
@@ -59,7 +49,90 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	return true;
 }
 
-bool FbxLoader::loadFbxAnimation(Mesh& mesh, Bone &bone, std::string name, std::string filepath)
+void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
+{
+	if (!node) //If no more children return
+	{
+		return;
+	}
+
+	FbxMesh* mesh = node->GetMesh();
+	if (mesh) //If node has a mesh
+	{
+		//----------------- Variables ------------------------------------------------------------------------
+		Mesh::Vertex currentVertex;
+		Mesh::Material currentMaterial;
+		fbxsdk::FbxVector4* positionsVector;
+		fbxsdk::FbxGeometryElementNormal* elementNormal;
+		fbxsdk::FbxGeometryElementUV* elementUV;
+		fbxsdk::FbxGeometryElementMaterial* elementMaterial;
+		//----------------------------------------------------------------------------------------------------
+
+		//Parse the data from the fbx 
+		positionsVector = mesh->GetControlPoints(); ////This is vertex xyz coordinates
+		elementNormal = mesh->GetElementNormal();
+		elementUV = mesh->GetElementUV();
+		elementMaterial = mesh->GetElementMaterial();
+
+		//Get indices for vertex positions
+		int* indices = mesh->GetPolygonVertices();
+		int nrOfPolygons = mesh->GetPolygonCount();
+		int nrOfIndices = nrOfPolygons * 3;
+
+
+		//Pick out the data for each vertex and push to mesh
+		for (int i = 0; i < nrOfIndices; i++)
+		{
+			//set vertex buffer (position, normal, UV)
+			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
+			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(i));
+			int UVIndex = elementUV->GetIndexArray().GetAt(i);
+			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
+
+			XMMesh->addVertex(currentVertex);
+			int poly = (int)floor((float)i / 3.f);
+			int materialIndex = elementMaterial->GetIndexArray().GetAt(poly); // if getAt(0) it will give me materialID for polygon 0?
+
+
+			FbxSurfaceMaterial* material = mesh->GetNode()->GetMaterial(materialIndex);
+			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
+			{
+				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
+				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1.f);
+
+				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
+				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
+
+				XMMesh->addMatertial(currentMaterial);
+			}
+			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
+			{
+				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
+				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1);
+				currentMaterial.specular = DirectX::XMFLOAT4(0.f, 0.f, 0.f, 1.f);//What value to put?
+				XMMesh->addMatertial(currentMaterial);
+			}
+		}
+	}
+
+	//Recursion keep searching the children
+	for (int i = 0; i < node->GetChildCount(); i++)
+	{
+		getVertexData(node->GetChild(i), XMMesh);
+	}
+}
+
+
+bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
+{
+
+	if (!loadFbxAnimation(model, "ImporterDefault", filepath))
+		return false;
+
+	return true;
+}
+
+bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::string filepath)
 {
 	//Create manager, empty scene and importer - Change to smart pointers?
 	FbxManager* fbxManager = FbxManager::Create();
@@ -90,7 +163,7 @@ bool FbxLoader::loadFbxAnimation(Mesh& mesh, Bone &bone, std::string name, std::
 		FbxNode* rootNode = scene->GetRootNode();
 		if (rootNode)
 		{
-			getAnimationData(rootNode, animationStack, &bone, &mesh, scene);
+			getAnimationData(rootNode, animationStack, scene);
 		}
 		else
 		{
@@ -102,7 +175,35 @@ bool FbxLoader::loadFbxAnimation(Mesh& mesh, Bone &bone, std::string name, std::
 
 
 }
-void FbxLoader::getAnimationData(FbxNode* node, FbxAnimStack* animationStack, Bone* bone, Mesh* XMMesh, FbxScene* scene)
+
+void FbxLoader::getBones(FbxNode* node, Bone* parentBone)
+{
+	if (!node) //If no more children return
+	{
+		return;
+	}
+
+	Bone* bone = nullptr;
+	if (node->GetNodeAttribute() && node->GetNodeAttribute()->GetAttributeType() && node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton)
+	{
+		//Create bone
+		bone = new Bone();
+		//set unique id
+
+		bone->setId(node->GetUniqueID());
+		//Possibly add name too
+		if (parentBone)
+			parentBone->addChild(bone);
+
+	}
+
+	for (int i = 0; i < node->GetChildCount(); i++)
+	{
+		getBones(node->GetChild(i), bone);
+	}
+}
+
+void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimStack* animationStack, FbxScene* scene)
 {
 	if (!node) //If no more children return
 	{
@@ -115,10 +216,9 @@ void FbxLoader::getAnimationData(FbxNode* node, FbxAnimStack* animationStack, Bo
 		const FbxVector4 lT = mesh->GetNode()->GetGeometricTranslation(FbxNode::eSourcePivot);
 		const FbxVector4 lR = mesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
 		const FbxVector4 lS = mesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
-
 		FbxAMatrix geometryTransform = FbxAMatrix(lT, lR, lS);
 
-		//Deformer- Bound to acts on the geometry changing its shape
+		//Deformer- Bound to act on the geometry changing its shape
 		int nrOfDeformers = mesh->GetDeformerCount();
 		for (int d = 0; d < nrOfDeformers; d++)
 		{
@@ -136,6 +236,8 @@ void FbxLoader::getAnimationData(FbxNode* node, FbxAnimStack* animationStack, Bo
 				FbxCluster* cluster = skin->GetCluster(c);
 				fbxsdk::FbxNode* fbxBone = cluster->GetLink();
 
+				int boneId = fbxBone->GetUniqueID();
+
 				FbxAMatrix transformMatrix;
 				FbxAMatrix transformLinkMatrix;
 				FbxAMatrix globalBindposeInverseMatrix;
@@ -143,6 +245,8 @@ void FbxLoader::getAnimationData(FbxNode* node, FbxAnimStack* animationStack, Bo
 				cluster->GetTransformMatrix(transformMatrix);
 				cluster->GetTransformLinkMatrix(transformLinkMatrix);
 				globalBindposeInverseMatrix = transformLinkMatrix.Inverse() * transformMatrix * geometryTransform;
+
+				getBoneFromIdRecursiveSearch(model->root);
 				bone->setInverseBindTransform(get4x4Matrix(globalBindposeInverseMatrix));
 
 
@@ -212,8 +316,8 @@ void FbxLoader::getAnimationData(FbxNode* node, FbxAnimStack* animationStack, Bo
 		//Recursion keep searching the children
 		for (int i = 0; i < node->GetChildCount(); i++)
 		{
-			std::vector<Bone> boneChildren = bone->getChildren(); 
-			getAnimationData(node->GetChild(i), animationStack, bone, XMMesh, scene);
+			
+			getAnimationData(node->GetChild(i), animationStack, scene);
 		}
 
 
@@ -294,140 +398,30 @@ void FbxLoader::getAnimationData(FbxNode* node, FbxAnimStack* animationStack, Bo
 	}
 }
 
-void FbxLoader::getBones(FbxNode* node, Bone* parentBone)
-{
-	if (!node) //If no more children return
-	{
-		return;
-	}
 
-	Bone* bone = nullptr;
-	if (node->GetNodeAttribute() && node->GetNodeAttribute()->GetAttributeType() && node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton)
-	{
-		
-			
-			//Create bone
-			bone = new Bone();
-			//set unique id
-
-			// if parent set child
-			
-
-			bone->setId(node->GetUniqueID());
-			if(parentBone)
-			parentBone->addChild(bone);
-		
-	}
-
-	for (int i = 0; i < node->GetChildCount(); i++)
-	{
-		getBones(node->GetChild(i), bone);
-	}
-}
 
 void FbxLoader::getKeyframes(Animation* animation)
 {
 }
 
-FbxLoader::FbxLoader()
+Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentNode, int id)
 {
-}
-
-void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
-{
-	if (!node) //If no more children return
+	if (parentNode->getNrOfChildren() == 0) //If no more children return
 	{
 		return;
 	}
 
-	FbxMesh* mesh = node->GetMesh();
-	if (mesh) //If node has a mesh
+	for (int i = 0; i < parentNode->getNrOfChildren(); i++)
 	{
-		//----------------- Variables ------------------------------------------------------------------------
-		Mesh::Vertex currentVertex;
-		Mesh::Material currentMaterial;
-		fbxsdk::FbxVector4* positionsVector;
-		fbxsdk::FbxGeometryElementNormal* elementNormal;
-		fbxsdk::FbxGeometryElementUV* elementUV;
-		fbxsdk::FbxGeometryElementMaterial* elementMaterial;
-		//----------------------------------------------------------------------------------------------------
-
-		//Parse the data from the fbx 
-		positionsVector = mesh->GetControlPoints(); ////This is vertex xyz coordinates
-		elementNormal = mesh->GetElementNormal();
-		elementUV = mesh->GetElementUV();
-		elementMaterial = mesh->GetElementMaterial();
-
-
-		//Should finish this to be able to read all kind of files but not necesary exactly right now
-		/*
-		fbxsdk::FbxLayerElement::EMappingMode mappingType = elementNormal->GetMappingMode();
-		if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByPolygonVertex) //There will be one mapping coordinate for each vertex, for every polygon of which it is a part.This means that a vertex will have as many mapping coordinates as polygons of which it is a part.
-		{
-			//mesh->GetPolygonVertexNormal();
-		}
-		else if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByControlPoint) //There will be one mapping coordinate for each surface control point / vertex.
-		{
-
-		}
-		else if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByPolygon) //There can be only one mapping coordinate for the whole polygon.
-		{
-
-		}
-		else
-		{
-			ErrorLogger::log("Error: Cant parse this mesh' normals, unkown mapping mode");
-		}*/
-
-		//Get indices for vertex positions
-		int* indices = mesh->GetPolygonVertices();
-		int nrOfPolygons = mesh->GetPolygonCount();
-		int nrOfIndices = nrOfPolygons * 3;
-
-
-		//Pick out the data for each vertex and push to mesh
-		for (int i = 0; i < nrOfIndices; i++)
-		{
-			//set vertex buffer (position, normal, UV)
-			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
-			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(i));
-			int UVIndex = elementUV->GetIndexArray().GetAt(i);
-			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
-
-			XMMesh->addVertex(currentVertex);
-			int poly = (int)floor((float)i / 3.f);
-			int materialIndex = elementMaterial->GetIndexArray().GetAt(poly); // if getAt(0) it will give me materialID for polygon 0?
-
-
-			FbxSurfaceMaterial* material = mesh->GetNode()->GetMaterial(materialIndex);
-			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
+		Bone* bone = parentNode->getChild(i);
+			if (bone->getId() == id)
 			{
-				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
-				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1.f);
-
-				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
-				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
-
-				XMMesh->addMatertial(currentMaterial);
+				return bone;
 			}
-			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
-			{
-				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
-				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1);
-				currentMaterial.specular = DirectX::XMFLOAT4(0.f, 0.f, 0.f, 1.f);//What value to put?
-				XMMesh->addMatertial(currentMaterial);
-			}
-		}
-	}
 
-	//Recursion keep searching the children
-	for (int i = 0; i < node->GetChildCount(); i++)
-	{
-		getVertexData(node->GetChild(i), XMMesh);
+		getBoneFromIdRecursiveSearch(bone, id);
 	}
 }
-
-
 
 //Translates a FbxVector2 to a DirectX XMFloat2 
 DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2)

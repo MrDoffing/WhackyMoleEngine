@@ -13,10 +13,12 @@ class FbxLoader
 private:
 
 	static void getVertexData(FbxNode* node, Mesh* XMMesh); //Recursively extract the data from the fbx file
-	static void getAnimationData(FbxNode* node, FbxAnimStack* animationStack, Bone* bone, Mesh* Mesh, FbxScene* scene);
 
-	static void getBones(FbxNode* node, Bone parentBone);
+	static bool loadFbxAnimation(AnimatedModel& animatedModel, std::string name, std::string filepath);
+	static void getBones(FbxNode* node, Bone* parentBone);
+	static void getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimStack* animationStack, FbxScene* scene);
 	static void getKeyframes(Animation *animation);
+	static Bone* getBoneFromIdRecursiveSearch(Bone* parentNode, int id);
 
 	//Utility functions
 	static DirectX::XMFLOAT2 getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2);
@@ -29,13 +31,12 @@ private:
 	static float4x4 get4x4Matrix(fbxsdk::FbxAMatrix aMatrix);
 
 	static bool loadFbx(Mesh& mesh, std::string name, std::string filepath);
-	static bool loadFbxAnimation(Mesh& mesh, Bone& bone, std::string name, std::string filepath);
 
 	FbxLoader();
 
 public:
 
 	static bool load(Mesh& mesh, std::string filepath);
-	static bool loadAnimation(Mesh& mesh, Bone& boone, std::string filepath);
+	static bool loadAnimation(AnimatedModel& model, std::string filepath);
 
 };

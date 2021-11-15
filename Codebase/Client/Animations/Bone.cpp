@@ -16,7 +16,7 @@ Bone::~Bone()
 {
 }
 
-void Bone::addChild(Bone child)
+void Bone::addChild(Bone* child)
 {
 	m_children.push_back(child);
 }
@@ -25,9 +25,9 @@ void Bone::calculateInverseBindTransform(float4x4 parentBindTransform)
 {
 	float4x4 bindTransform = parentBindTransform * m_localBindTransform;
 	m_inverseBindTransform = bindTransform.Invert();
-	for (Bone child : m_children) 
+	for (Bone* child : m_children) 
 	{
-		child.calculateInverseBindTransform(bindTransform);
+		child->calculateInverseBindTransform(bindTransform);
 	}
 }
 
@@ -47,18 +47,23 @@ int Bone::getId()
 }
 
 
-std::vector<Bone> Bone::getChildren()
+std::vector<Bone*> Bone::getChildren()
 {
 	return m_children;
 }
 
-Bone Bone::getChild(int i)
+Bone* Bone::getChild(int i)
 {
 	return m_children[i];
 }
 
 void Bone::setAnimationTransform(float4x4)
 {
+}
+
+int Bone::getNrOfChildren()
+{
+	return m_children.size();
 }
 
 void Bone::setInverseBindTransform(float4x4 transform)

@@ -1,10 +1,10 @@
 #pragma once
-#include "drawablemesh.h"
+#include "Mesh.h"
 #include "Bone.h"
 #include "Animation.h"
 
 
-class AnimatedModel: public DrawableMesh
+class AnimatedModel : public Mesh
 {
 public: 
 	//Additions for the vertex buffer, need to match the vertex list.
@@ -14,7 +14,6 @@ public:
 		float4 weights; //The weights for the 4 bones 
 	};
 private:
-
 
 	VertexBuffer<BoneData> m_boneVertexBuffer;
 	Bone m_root;
