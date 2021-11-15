@@ -31,10 +31,10 @@ Controls::Controls()
 	m_bindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::SCOREBOARD].m_mouseButton = IO::MouseButton(-1);
 
-	m_bindings[ControlFunction::FORWARD].m_gamePadButton = GP::GamePadButton::Dup;
-	m_bindings[ControlFunction::BACKWARD].m_gamePadButton = GP::GamePadButton::Ddown;
-	m_bindings[ControlFunction::LEFT].m_gamePadButton = GP::GamePadButton::Dleft;
-	m_bindings[ControlFunction::RIGHT].m_gamePadButton = GP::GamePadButton::Dright;
+	m_bindings[ControlFunction::FORWARD].m_gamePadButton = GP::GamePadButton::D_UP;
+	m_bindings[ControlFunction::BACKWARD].m_gamePadButton = GP::GamePadButton::D_DOWN;
+	m_bindings[ControlFunction::LEFT].m_gamePadButton = GP::GamePadButton::D_LEFT;
+	m_bindings[ControlFunction::RIGHT].m_gamePadButton = GP::GamePadButton::D_RIGHT;
 	m_bindings[ControlFunction::JUMP].m_gamePadButton = GP::GamePadButton::A;
 	m_bindings[ControlFunction::GRAPPLE].m_gamePadButton = GP::GamePadButton::LB;
 	m_bindings[ControlFunction::THROW].m_gamePadButton = GP::GamePadButton::LT;

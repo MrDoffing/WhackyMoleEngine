@@ -75,18 +75,14 @@ bool GP::gamePadPressed(GP::GamePadButton button)
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::PRESSED);
 	case Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case Dleft:
-		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::PRESSED ||
-			m_gamePadTracker.leftStickLeft == DirectX::GamePad::ButtonStateTracker::PRESSED); //Temporary until proper analog movement
-	case Dright:
-		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::PRESSED ||
-			m_gamePadTracker.leftStickRight == DirectX::GamePad::ButtonStateTracker::PRESSED); //Temporary until proper analog movement
-	case Dup:
-		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::PRESSED ||
-			m_gamePadTracker.leftStickUp == DirectX::GamePad::ButtonStateTracker::PRESSED); //Temporary until proper analog movement
-	case Ddown:
-		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::PRESSED ||
-			m_gamePadTracker.leftStickDown == DirectX::GamePad::ButtonStateTracker::PRESSED); //Temporary until proper analog movement
+	case D_LEFT:
+		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::PRESSED);
+	case D_RIGHT:
+		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::PRESSED);
+	case D_UP:
+		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::PRESSED);
+	case D_DOWN:
+		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::PRESSED);
 	case LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::PRESSED);
 	case RB:
@@ -121,18 +117,14 @@ bool GP::gamePadReleased(GP::GamePadButton button)
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::RELEASED);
 	case Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case Dleft:
-		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::RELEASED ||
-			m_gamePadTracker.leftStickLeft == DirectX::GamePad::ButtonStateTracker::RELEASED); //Temporary until proper analog movement
-	case Dright:
-		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::RELEASED ||
-			m_gamePadTracker.leftStickRight == DirectX::GamePad::ButtonStateTracker::RELEASED); //Temporary until proper analog movement
-	case Dup:
-		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::RELEASED ||
-			m_gamePadTracker.leftStickUp == DirectX::GamePad::ButtonStateTracker::RELEASED); //Temporary until proper analog movement
-	case Ddown:
-		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::RELEASED ||
-			m_gamePadTracker.leftStickDown == DirectX::GamePad::ButtonStateTracker::RELEASED); //Temporary until proper analog movement
+	case D_LEFT:
+		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::RELEASED);
+	case D_RIGHT:
+		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::RELEASED);
+	case D_UP:
+		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::RELEASED);
+	case D_DOWN:
+		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::RELEASED);
 	case LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::RELEASED);
 	case RB:
@@ -167,18 +159,14 @@ bool GP::gamePadDown(GP::GamePadButton button)
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::HELD);
 	case Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::HELD);
-	case Dleft:
-		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::HELD ||
-			m_gamePadTracker.leftStickLeft == DirectX::GamePad::ButtonStateTracker::HELD); //Temporary until proper analog movement
-	case Dright:
-		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::HELD ||
-			m_gamePadTracker.leftStickRight == DirectX::GamePad::ButtonStateTracker::HELD); //Temporary until proper analog movement
-	case Dup:
-		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::HELD ||
-			m_gamePadTracker.leftStickUp == DirectX::GamePad::ButtonStateTracker::HELD); //Temporary until proper analog movement
-	case Ddown:
-		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::HELD ||
-			m_gamePadTracker.leftStickDown == DirectX::GamePad::ButtonStateTracker::HELD); //Temporary until proper analog movement
+	case D_LEFT:
+		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::HELD);
+	case D_RIGHT:
+		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::HELD);
+	case D_UP:
+		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::HELD);
+	case D_DOWN:
+		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::HELD);
 	case LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::HELD);
 	case RB:
@@ -213,18 +201,14 @@ bool GP::gamePadUp(GP::GamePadButton button)
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::UP);
 	case Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::UP);
-	case Dleft:
-		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::UP ||
-			m_gamePadTracker.leftStickLeft == DirectX::GamePad::ButtonStateTracker::UP); //Temporary until proper analog movement
-	case Dright:
-		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::UP ||
-			m_gamePadTracker.leftStickRight == DirectX::GamePad::ButtonStateTracker::UP); //Temporary until proper analog movement
-	case Dup:
-		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::UP ||
-			m_gamePadTracker.leftStickUp == DirectX::GamePad::ButtonStateTracker::UP); //Temporary until proper analog movement
-	case Ddown:
-		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::UP ||
-			m_gamePadTracker.leftStickDown == DirectX::GamePad::ButtonStateTracker::UP); //Temporary until proper analog movement
+	case D_LEFT:
+		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::UP);
+	case D_RIGHT:
+		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::UP);
+	case D_UP:
+		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::UP);
+	case D_DOWN:
+		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::UP);
 	case LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::UP);
 	case RB:

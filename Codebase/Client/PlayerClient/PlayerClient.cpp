@@ -110,6 +110,7 @@ void PlayerClient::initialize()
 void PlayerClient::update(double dt)
 {
 	IO* io = IO::get();
+	GP* gp = GP::getInstance();
 
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
@@ -125,14 +126,19 @@ void PlayerClient::update(double dt)
 				float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
 				0,
 				float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
+
 			horizontalMovement.Normalize();
+
+			if (gp->leftStickX() != 0.0f || gp->leftStickY() != 0.0f)
+				horizontalMovement = float3(gp->leftStickX(), 0, gp->leftStickY());
+			
 			jump = Controls::controlDown(Controls::JUMP);
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = camera.getRotation();
-			rotation.y += (mouseMovement.x * m_rotationSpeed) + (GP::getInstance()->rightStickX() * 0.05f);
-			rotation.x += (mouseMovement.y * m_rotationSpeed) + (GP::getInstance()->rightStickY() * -0.05f);
+			rotation.y += (mouseMovement.x * m_rotationSpeed) + (gp->rightStickX() * 0.05f);
+			rotation.x += (mouseMovement.y * m_rotationSpeed) + (gp->rightStickY() * -0.05f);
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			setRotation(rotation);
 			camera.setRotation(rotation);
