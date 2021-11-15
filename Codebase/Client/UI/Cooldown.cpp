@@ -18,7 +18,7 @@ void Cooldown::draw()
 	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_position, this->m_brush.Get());
 
 	// Draw the svg icon
-	this->m_icon.draw();
+	this->m_icon.render();
 
 	// Draw current cooldown on top of icon
 	this->setBrush(m_cooldownColor.m_color, m_cooldownColor.m_opacity);
@@ -39,7 +39,6 @@ Cooldown::Cooldown(GridPosition position, std::wstring svgFile) noexcept
 	this->m_cooldown = this->m_position;
 
 	this->m_icon = SVGLoader(position, svgFile);
-	//this->m_icon.setSkew(0.0f, 5.0f);
 	this->m_chargeDistance = 5.0f;
 
 	this->m_backgroundColor = Color(0x2e222f, 0.5f);

@@ -58,6 +58,10 @@ public:
 	void setRotation(float rotation);
 	void setScale(float percentage);
 	void setSkew(float angleX, float angleY);
+	void setTranslation(D2D1::Matrix3x2F matrix);
+	void setRotation(D2D1::Matrix3x2F matrix);
+	void setScale(D2D1::Matrix3x2F matrix);
+	void setSkew(D2D1::Matrix3x2F matrix);
 
 	void render();
 };

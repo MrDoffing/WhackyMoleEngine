@@ -139,6 +139,26 @@ void UIComponent::setSkew(float angleX, float angleY)
 	this->createHitBox();
 }
 
+void UIComponent::setTranslation(D2D1::Matrix3x2F matrix)
+{
+	this->m_translation = matrix;
+}
+
+void UIComponent::setRotation(D2D1::Matrix3x2F matrix)
+{
+	this->m_rotation = matrix;
+}
+
+void UIComponent::setScale(D2D1::Matrix3x2F matrix)
+{
+	this->m_scale = matrix;
+}
+
+void UIComponent::setSkew(D2D1::Matrix3x2F matrix)
+{
+	this->m_skew = matrix;
+}
+
 void UIComponent::render()
 {
 	if(this->m_transform)
