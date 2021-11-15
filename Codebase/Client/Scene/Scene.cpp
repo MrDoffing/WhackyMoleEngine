@@ -187,9 +187,9 @@ Scene::Scene()
 	float density = 130 / 20;
 	float scale = 20.f;
 
-	if (Client::getInstance()->getNetworkActive() && Client::getInstance()->isConnected())
+	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_connected)
 	{
-		scale = Client::getInstance()->getLobbySettings().mapsize;
+		scale = Client::getInstance()->m_lobbySettings.mapsize;
 	}
 
 	int size = (int)density * (int)scale;

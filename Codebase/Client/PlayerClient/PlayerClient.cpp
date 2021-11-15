@@ -30,7 +30,7 @@ PlayerClient::~PlayerClient()
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
-	if (!m_dead && !Client::getInstance()->isSpectator())
+	if (!m_dead && !Client::getInstance()->m_spectator)
 	{
 		m_pickaxe.draw();
 		m_grapplingHook.draw();
@@ -72,14 +72,14 @@ void PlayerClient::sendHookCooldownToHUD()
 void PlayerClient::sendHealthFeedback()
 {
 	// If player took damage, send feedback to the user
-	if (this->m_currentHealth > Client::getInstance()->getMyHealth())
+	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
 		m_takeDamageSound = AudioController::getInstance()->play("squeak");
 		RenderDamageFlash event;
 		event.dispatch();
 	}
 	// Set health and send event to update the HUD
-	this->m_currentHealth = Client::getInstance()->getMyHealth();
+	this->m_currentHealth = Client::getInstance()->m_playerHealth;
 	DelegatePlayerHealthEvent event;
 	event.currentHealth = this->m_currentHealth;
 	event.maxHealth = m_maxHealth;
@@ -90,8 +90,8 @@ void PlayerClient::sendHealthFeedback()
 void PlayerClient::sendMineralsToHUD()
 {
 	DelegatePlayerInventoryEvent event;
-	event.mineralInventory = Client::getInstance()->getMyScoreInventory();
-	event.mineralBank = Client::getInstance()->getMyScoreBank();
+	event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
+	event.mineralBank = Client::getInstance()->m_playerScoreBank;
 	event.dispatch();
 }
 
@@ -218,13 +218,13 @@ void PlayerClient::update(double dt)
 		}
 	}
 
-	if (Client::getInstance()->getMyHealth() > 0)
+	if (Client::getInstance()->m_playerHealth > 0)
 	{
 		m_respawned = false;
 		m_dead = false;
 	}
 
-	if (Client::getInstance()->getMyHealth() <= 0 && m_dead == false && m_respawned == false)
+	if (Client::getInstance()->m_playerHealth <= 0 && m_dead == false && m_respawned == false)
 	{
 		dropMinerals();
 		Scene* scene = SceneItem::getScene();
@@ -350,7 +350,7 @@ void PlayerClient::respawn()
 
 void PlayerClient::takeDamage(float damage)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getId(), damage);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage);
 	sendHealthFeedback();
 }
 
@@ -373,7 +373,7 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 
 void PlayerClient::setId()
 {
-	m_playerId = Client::getInstance()->getId();
+	m_playerId = Client::getInstance()->m_clientId;
 }
 
 void PlayerClient::setRespawnPoint(float3 p)
@@ -672,12 +672,12 @@ void PlayerClient::sweepForEnemyPlayers()
 void PlayerClient::dropMinerals()
 {
 	float3 pos = this->getPosition();
-	int score = Client::getInstance()->getMyScoreInventory();
-	m_tempSaveMineralValue = Client::getInstance()->getMyScoreInventory();
+	int score = Client::getInstance()->m_playerScoreInventory;
+	m_tempSaveMineralValue = Client::getInstance()->m_playerScoreInventory;
 	if (score > 0)
 	{
-		Client::getInstance()->createDrop(pos, Client::getInstance()->getMyScoreInventory());
-		Client::getInstance()->addScore(-Client::getInstance()->getMyScoreInventory());
+		Client::getInstance()->createDrop(pos, Client::getInstance()->m_playerScoreInventory);
+		Client::getInstance()->addScore(-Client::getInstance()->m_playerScoreInventory);
 	}
 }
 

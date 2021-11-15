@@ -104,7 +104,7 @@ void Dynamite::explode()
 	expLight.m_expLight.setRadius(5.f);
 	scene->m_explodingLights.push_back(expLight);
 
-	if (m_owner == Client::getInstance()->getId())
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		scene->m_mc.destroySphere(explosionPosition, m_blastRadius);
 
@@ -126,7 +126,7 @@ void Dynamite::explode()
 	}
 
 	//Check if any minerals are within blast radius
-	if (m_owner == Client::getInstance()->getId())
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		Profiler::start("Check Minerals and bomb");
 		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
@@ -160,8 +160,8 @@ void Dynamite::explode()
 	}
 
 	AudioController::getInstance()->stop(m_fuseSoundID);
-	m_explosionSoundID = AudioController::getInstance()->play("small_explosion");
-	AudioController::getInstance()->scaleVolumeByDistance(m_explosionSoundID, bombDistanceToPlayer, 1.0f, 20.f);
+	m_explosionSoundID = AudioController::getInstance()->play("small_explosion", false);
+	AudioController::getInstance()->setPosition(m_explosionSoundID, getPosition());
 	setExplosionParticles();
 }
 
@@ -172,7 +172,7 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 
 void Dynamite::update(double dt)
 {
-	if (m_owner == Client::getInstance()->getId())
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		if (isPhysicsActive())
 		{
@@ -183,8 +183,7 @@ void Dynamite::update(double dt)
 
 	if (m_ignited)
 	{
-		float bombDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), getPosition());
-		AudioController::getInstance()->scaleVolumeByDistance(m_fuseSoundID, bombDistance, 1.0f, 5.f);
+		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
 		m_detonationCountDown -= dt;
 
 		if (m_flashingWarningColor)
@@ -253,7 +252,7 @@ void Dynamite::igniteFuse(double detonationTime)
 	m_detonationTime = detonationTime;
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
-	m_fuseSoundID = AudioController::getInstance()->play("fuse");
+	m_fuseSoundID = AudioController::getInstance()->play("fuse", false);
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
 	m_fuseParticles->loadPreset("bombFuse");
@@ -281,7 +280,7 @@ void Dynamite::giveMineralToPlayer(int amount)
 	Scene* scene = SceneItem::getScene();
 	int id = getOwner();
 
-	if (id == Client::getInstance()->getId())
+	if (id == Client::getInstance()->m_clientId)
 	{
 		Client::getInstance()->addScore(amount);
 	}
