@@ -80,8 +80,8 @@ private:
 	//Mutex for sending and recieving packets
 	std::mutex m_udpSocketMutex;
 
+	//Ping time
 	double m_pingTime = 0.0;
-	double m_bombTimer = 0.0;
 
 	//Recieved packets
 	std::deque<sf::Packet> m_receivedPackets;
@@ -89,6 +89,25 @@ private:
 
 	//chat window text
 	std::string m_chatText;
+
+	//Client tickrate variables
+	Timer m_timer;
+	double m_nextTick = 0.0;
+	double m_ticktime;
+
+	//Timer for UDP
+	Timer m_udpTimer;
+
+	// -- Game specific networking variables -- 
+	
+	//drop ID
+	int m_dropCounter = 0;
+
+	//Grappling hook data
+	GrappleData m_grappleData;
+
+
+	// -- General network functions --
 
 	//Handle the incoming package
 	void handlePackages();
@@ -107,51 +126,44 @@ private:
 	//Attempt connection to the server
 	bool attemptConnection();
 
-	//Reset score board
-	void resetScoreBoard();
-
-	//Handle a set status, so we dont have to write the same code on 50 different places
+	//Handle the status returned from a Receive/Send function call
 	void handleStatus(sf::Socket::Status);
 
+	//Save network settings to file
 	std::string readNameFromFile();
 	void saveNameToFile(std::string name);
 	std::string m_filePath = "playerSettings.txt";
 
-	//Client tickrate variables
-	Timer m_timer;
-	double m_nextTick = 0.0;
-	double m_ticktime;
 
-	//Timer for UDP
-	Timer m_udpTimer;
-	
+	// -- Game specific network functions --
 
 	//Set readySet to all open slots
 	void clearReadySet();
 
-	
-	
-	
-	int m_dropCounter = 0;
-
-	GrappleData m_grappleData;
+	//Reset score board
+	void resetScoreBoard();
 
 public:
-	//Singleton
+	// - Singleton -
 	static Client* getInstance();
 
-	//Utility functions
+	// -- General network functions --
+
+	//Runs once every "gameloop"
 	void update();
+
+	//Work given to one thread
 	void run();
+
+	//Runs if we have passed a certain time threshold
 	void tick();
 
 	//Imgui stuff
 	void imguiProperties();
 	void simpleImgui();
 
-	//Lobby events
-	void setReady(bool status);
-	void doneLoadingMap();
+
+	// -- Game specific network functions --
 
 	//In-game events
 	void addScore(int score);
@@ -172,6 +184,12 @@ public:
 	void stopGrapple(bool state);
 
 	// -- In-lobby functions --
+
+	//Set this client's ready status
+	void setReady(bool status);
+
+	//Inform the server that we have loaded the map
+	void doneLoadingMap();
 
 	//Reset ready statuses
 	void resetReadySet();
@@ -198,6 +216,7 @@ public:
 	//Clear tcp packet
 	void clearTcpPacket();
 
+	//Set the server IP
 	void setServerIP(std::string ip);
 
 	//Public network functions
@@ -211,10 +230,10 @@ public:
 
 
 
-	// -- Public variables -- 
+	// -- -- Public variables -- --
 
 
-	// - General network variables -
+	// -- General network variables --
 
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
@@ -232,7 +251,7 @@ public:
 	bool m_useUdp = true;
 
 
-	// - Lobby variables -
+	// -- Lobby variables --
 
 	//Unique number between 0 and 7
 	int m_placeInVector = 0;
@@ -255,7 +274,8 @@ public:
 	//Score board (Needs namechange)
 	std::vector<ServerToClient::ScoreBoardData> m_playersInfoString;
 
-	// - Player info -
+
+	// -- Player info --
 	//Client ID
 	int m_clientId = NULL;
 
@@ -275,10 +295,7 @@ public:
 	float m_playerHealth = 100.0f;
 
 
-	// - Game state -
-
-	// True if the match is over (Same as gameOver?)
-	bool m_postMatch = false;
+	// -- Game state --
 
 	//True if the game is over
 	bool m_gameOver = false;
@@ -293,7 +310,7 @@ public:
 	bool m_inMatch = false;
 
 
-	// - In-game variables -
+	// -- In-game variables --
 
 	//Time Limit for current active game session
 	float m_gameTimeLimit = -1.0f;
@@ -306,6 +323,7 @@ public:
 	//Vector of positions of explosions
 	std::vector<NetShared::Explosion> m_explosions;
 
+	//Vector with information about minerals that have taken damage
 	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
 
 	//Local bomb data

@@ -224,11 +224,8 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::GameOver)
 			{
-				if (!m_gameOver)
-				{
-					m_postMatch = true;
-					resetReadySet();
-				}
+				resetReadySet();
+
 				m_gameOver = true;
 
 				if (m_spectator)
@@ -882,8 +879,6 @@ void Client::run()
 			tick();
 			m_timer.update();
 
-			m_bombTimer -= m_timer.getDt();
-
 			handlePackages();
 		}
 		m_workMutex.unlock();
@@ -928,7 +923,7 @@ void Client::tick()
 			}
 
 			//--UDP--
-			if(!m_spectator)
+			if (!m_spectator)
 				sendClientInfoToServer();
 
 			//--TCP--

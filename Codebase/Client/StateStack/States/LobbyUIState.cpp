@@ -213,7 +213,7 @@ void LobbyUIState::draw()
 void LobbyUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-	if (Client::getInstance()->m_countDownStarted && Client::getInstance()->m_matchStartTimer < 1.0 && !Client::getInstance()->m_postMatch)
+	if (Client::getInstance()->m_countDownStarted && Client::getInstance()->m_matchStartTimer < 1.0 && !Client::getInstance()->m_gameOver)
 	{
 		IO::get()->setMouseModeRelative();
 		m_loadingImage->render();
@@ -266,12 +266,10 @@ void LobbyUIState::play()
 	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->m_postMatch && !Client::getInstance()->isScoreBoardEmpty())
+	if (Client::getInstance()->m_gameOver && !Client::getInstance()->isScoreBoardEmpty())
 	{
 		push<ScoreUIState>();
 	}
-
-	Client::getInstance()->m_gameOver = false;
 }
 
 void LobbyUIState::pause()

@@ -98,7 +98,7 @@ void ScoreUIState::update(double dt)
 
 	if (m_backButton->checkMouseClick())
 	{
-		Client::getInstance()->m_postMatch = false;
+		Client::getInstance()->m_gameOver = false;
 		pop_one(false);
 	}
 }
