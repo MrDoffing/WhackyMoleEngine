@@ -24,10 +24,31 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	optionsTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
 	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
+
+	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	//m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X3, GRID_Y::Y5, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP_RIGHT), colorTextFormat, L"Color:");
+	m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X3, GRID_Y::Y4, 165.0f, 50.0f, GRID_POSITION_TYPE::TOP_RIGHT), colorButtonFormat, L"Color", 10.0f);
+
+	int offsetY = 0;
+	int offsetX = 0;
+	for (int i = 0; i < 8; i++)
+	{
+		if (i % 2 == 0)
+			offsetY++;
+		else
+		{
+			offsetX++;
+			if (offsetX > 1)
+				offsetX = 0;
+		}
+		m_colorOptions.push_back(std::make_shared<Button>(GridPosition(static_cast<GRID_X>(static_cast<int>(GRID_X::X7) - offsetX * 4), static_cast<GRID_Y>(static_cast<int>(GRID_Y::Y5) + offsetY * 2), 70.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), colorButtonFormat, L"", 10.0f));
+	}
 
 	//// Place out the player checkboxes, double coloumn
 	//for (size_t i = 0; i < 8; i = i + 2)
@@ -167,6 +188,16 @@ void LobbyUIState::update(double dt)
 		pop_one(false);
 	}
 
+	float3 color = Client::getInstance()->m_playerColor;
+	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
+	unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
+	m_toggleColorOptions->changeButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
+
+	if (m_toggleColorOptions->checkMouseClick())
+	{
+		showColorOptions = !showColorOptions;
+	}
+
 	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
 		pop_one(false);
 
@@ -193,6 +224,24 @@ void LobbyUIState::update(double dt)
 		Client::getInstance()->simpleImgui();
 	}
 
+	if (showColorOptions)
+	{
+		for (int i = 0; i < m_colorOptions.size(); i++)
+		{
+			TeamColors col;
+			float3 color = col.m_colorList[i];
+			unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
+			unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
+			m_colorOptions.at(i)->changeButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
+
+			if (m_colorOptions.at(i)->checkMouseClick())
+			{
+				Client::getInstance()->changecolor(color);
+				showColorOptions = !showColorOptions;
+			}
+		}
+	}
+
 	//Options
 	bool optionsChanged = false;
 	if (m_resetOption->checkMouseClick())
@@ -211,6 +260,7 @@ void LobbyUIState::update(double dt)
 
 		optionsChanged = true;
 	}
+
 	if (m_gameRuleSliders.at(GameTime).ruleSlider->checkMouseHold())
 	{
 		Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders.at(GameTime).ruleSlider->getSliderValue()));
@@ -336,6 +386,17 @@ void LobbyUIState::drawUI()
 		m_resetOption->render();
 		m_seedOption->render();
 		m_teamsCheck->render();
+
+		//m_setColorText->render();
+		m_toggleColorOptions->render();
+
+		if (showColorOptions)
+		{
+			for (int i = 0; i < m_colorOptions.size(); i++)
+			{
+				m_colorOptions.at(i)->render();
+			}
+		}
 	}
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

@@ -12,14 +12,14 @@ struct TeamColors
 {
 	float3 red = float3(.91f, .23f, .23f);
 	float3 green = float3(.57f, .86f, .41f);
-	float3 cyan = float3(.10f, .69f, .61f);
+	float3 blue = float3(.56f, .83f, .99f);
 	float3 yellow = float3(.97f, .76f, .17f);
+	float3 cyan = float3(.10f, .69f, .61f);
 	float3 orange = float3(.98f, .42f, .11f);
 	float3 pink = float3(.93f, .50f, .60f);
 	float3 purple = float3(.66f, .52f, .95f);
-	float3 blue = float3(.56f, .83f, .99f);
-	float3 m_colorList[8] = { red, green, cyan, yellow, orange, pink, purple, blue };
-	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Cyan", "Team Yellow", "Team Orange", "Team Pink", "Team Purple", "Team Blue"};
+	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple,};
+	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple"};
 };
 
 

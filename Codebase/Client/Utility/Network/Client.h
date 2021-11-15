@@ -229,6 +229,8 @@ public:
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;
 
+	void changecolor(float3 color);
+
 
 
 	// -- -- Public variables -- --
