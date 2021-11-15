@@ -209,7 +209,7 @@ void PlayState::update(double dt)
 		int max = playerStats.size()-1;
 		for (int i = 0; i < playerStats.size(); i++)
 		{
-			if (playerStats.at(i).bank + playerStats.at(i).inventory <= playerStats.at(max).bank + playerStats.at(max).inventory)
+			if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
 			{
 				max = i;
 			}
@@ -223,7 +223,7 @@ void PlayState::update(double dt)
 		std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor;
 		TeamColors col;
 		for (int i = 0; i < 8; i++)
-			for (int j = sortedStats.size()-1; j >= 0; j--)
+			for (int j = 0; j < sortedStats.size(); j++)
 				if (sortedStats.at(j).color == col.m_colorList[i])
 					sortedStatsGroupedByColor.push_back(sortedStats.at(j));
 		sortedStats = sortedStatsGroupedByColor;
