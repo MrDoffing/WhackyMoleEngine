@@ -211,7 +211,7 @@ void LobbyUIState::update(double dt)
 		if (Client::getInstance()->m_teams)
 			nrOfOptions = 4;
 		else
-			nrOfOptions = m_colorOptions.size();
+			nrOfOptions = (int)m_colorOptions.size();
 
 		for (int i = 0; i < nrOfOptions; i++)
 		{
@@ -406,7 +406,7 @@ void LobbyUIState::drawUI()
 			if (Client::getInstance()->m_teams)
 				nrOfOptions = 4;
 			else
-				nrOfOptions = m_colorOptions.size();
+				nrOfOptions = (int)m_colorOptions.size();
 
 			for (int i = 0; i < nrOfOptions; i++)
 			{
