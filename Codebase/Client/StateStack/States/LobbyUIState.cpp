@@ -81,7 +81,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		GameRuleSlider temp;
 		temp.ruleSlider = std::make_shared<Slider>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i)), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"");
 		temp.ruleDescriptor = std::make_shared<Text>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i) + 2), 300.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"");
-		temp.ruleExplainerButton = std::make_shared<Button>(GridPosition(GRID_X::X15, GRID_Y(sliderHeight - (spacing * i)), 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"?", 10.0f);
+		temp.ruleExplainerButton = std::make_shared<Button>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i) + 2), 165.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"", 10.0f);
+		//temp.ruleExplainerButton = std::make_shared<Button>(GridPosition(GRID_X::X15, GRID_Y(sliderHeight - (spacing * i)), 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"?", 10.0f);
 		temp.ruleExplainer = std::make_shared<Text>(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * i) + 1), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"Explaination");
 		temp.ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * i) + 1), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 
