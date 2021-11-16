@@ -5,8 +5,32 @@
 
 void DrawableMesh::_draw(const float4x4& matrix)
 {
-	if (m_fbxName != "")
-		Graphics::getInstance()->debugDraw_model(m_fbxName, matrix, m_color);
+	if (m_mesh.get() != nullptr)
+	{
+		bool updateMatrix = false;
+
+		if (m_renderingSpace & WorldSpace)
+			Graphics::getInstance()->debugDraw_model(m_fbxName, matrix, getColor());
+		if (m_renderingSpace & ViewSpace)
+		{
+			m_cbuffer_color.init(); // create color buffer if null
+			updateMatrix = true;
+
+			m_mesh->fillPipelineInstance(*m_instance.get());
+
+			m_instance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+			m_instance->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
+			Graphics::getInstance()->pushPipelineInstance(m_instance, RenderingSection::ViewspaceRendering);
+		}
+		if(m_renderOutline)
+		{
+			updateMatrix = true;
+			m_request->fillPipelineInstances(DrawableObject::getMatrixBuffer());
+			Graphics::getInstance()->pushOutlineRequest(m_request);
+		}
+		if(updateMatrix)
+			DrawableObject::updateMatrixBuffer(matrix);
+	}
 }
 
 DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
@@ -23,12 +47,13 @@ DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
 
 void DrawableMesh::setColor(float3 color)
 {
-	m_color = color;
+	m_cbuffer_color.set(float4(color.x, color.y, color.z, 1));
 }
 
 float3 DrawableMesh::getColor() const
 {
-	return m_color;
+	float4 c = m_cbuffer_color;
+	return float3(c.x, c.y, c.z);
 }
 
 std::shared_ptr<Mesh> DrawableMesh::getMesh() const
@@ -39,6 +64,21 @@ std::shared_ptr<Mesh> DrawableMesh::getMesh() const
 std::string DrawableMesh::getMeshName() const
 {
 	return m_fbxName;
+}
+
+void DrawableMesh::setRenderingSpace(UINT space)
+{
+	m_renderingSpace = space;
+}
+
+std::shared_ptr<OutlineRequest> DrawableMesh::getOutline()
+{
+	return m_request;
+}
+
+void DrawableMesh::renderOutline(bool state)
+{
+	m_renderOutline = state;
 }
 
 bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
@@ -81,9 +121,13 @@ bool DrawableMesh::load(std::string fbxName)
 		return false;
 	m_mesh = meshResource->mesh;
 	m_fbxName = fbxName;
+
+	m_request->setMesh(m_mesh);
+
 	return true;
 }
 
 DrawableMesh::DrawableMesh()
 {
+	m_cbuffer_color.set(float4(1.f));
 }

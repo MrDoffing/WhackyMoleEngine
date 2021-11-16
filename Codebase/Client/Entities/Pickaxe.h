@@ -1,6 +1,6 @@
 #pragma once
 #include "GameObject.h"
-#include "DrawableViewspaceMesh.h"
+#include "DrawableMesh.h"
 
 struct meleeWeaponSettings
 {
@@ -27,13 +27,13 @@ struct Animation
 class Pickaxe : public DrawableObject, public SceneItem
 {
 private:
-	DrawableViewspaceMesh m_mesh;
+	DrawableMesh m_mesh;
 	meleeWeaponSettings m_pickaxeSettings;
 	Animation m_swingAnimation;
 	AnimationNode m_currentNode, m_nextNode;
 	unsigned int m_nodeIndex;
 
-	bool m_enemy = false;
+	bool m_enemy; // (Default: false)
 
 	void _draw(const float4x4& matrix) override;
 public:
@@ -59,6 +59,6 @@ public:
 	float getRange();
 
 	//Mark that the pickaxe belongs to an enemy
-	void setEnemy();
+	void setEnemy(bool state = true);
 
 };
