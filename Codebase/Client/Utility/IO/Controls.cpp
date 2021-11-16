@@ -39,7 +39,7 @@ Controls::Controls()
 	m_bindings[ControlFunction::GRAPPLE].m_gamePadButton = GP::GamePadButton::LB;
 	m_bindings[ControlFunction::THROW].m_gamePadButton = GP::GamePadButton::LT;
 	m_bindings[ControlFunction::DIG].m_gamePadButton = GP::GamePadButton::RT;
-	m_bindings[ControlFunction::SCAN].m_gamePadButton = GP::GamePadButton::RB;
+	m_bindings[ControlFunction::SCAN].m_gamePadButton = GP::GamePadButton::RS;
 	m_bindings[ControlFunction::INTERACT].m_gamePadButton = GP::GamePadButton::X;
 	m_bindings[ControlFunction::PAUSE].m_gamePadButton = GP::GamePadButton::START;
 	m_bindings[ControlFunction::SCOREBOARD].m_gamePadButton = GP::GamePadButton::Y;

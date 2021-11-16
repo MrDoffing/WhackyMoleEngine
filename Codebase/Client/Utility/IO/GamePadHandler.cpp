@@ -28,15 +28,16 @@ void GP::update(double dt)
 	{
 		m_gamePadTracker.Update(m_gamePadState);
 
+
 		if (m_grappleVibration)
-			m_gamePad->SetVibration(0, 0.0f, 0.2f);
+			m_gamePad->SetVibration(0, m_grappleHeavy, m_grappleLight);
 		else
 			m_gamePad->SetVibration(0, 0.0f, 0.0f);
 
 		if (m_digVibration)
 		{
-			m_gamePad->SetVibration(0, 0.4f, 0.4f);
-			if (m_digVibrationTimer > 0.2)
+			m_gamePad->SetVibration(0, m_digHeavy, m_digLight);
+			if (m_digVibrationTimer > m_digDuration)
 			{
 				m_digVibration = false;
 				m_digVibrationTimer = 0.0;
@@ -47,8 +48,8 @@ void GP::update(double dt)
 
 		if (m_mineralVibration)
 		{
-			m_gamePad->SetVibration(0, 0.0f, 0.8f);
-			if (m_mineralVibrationTimer > 0.1)
+			m_gamePad->SetVibration(0, m_mineralHitHeavy, m_mineralHitLight);
+			if (m_mineralVibrationTimer > m_mineralHitDuration)
 			{
 				m_mineralVibration = false;
 				m_mineralVibrationTimer = 0.0;
@@ -59,8 +60,8 @@ void GP::update(double dt)
 
 		if (m_bombVibration)
 		{
-			m_gamePad->SetVibration(0, 0.8f, 0.2f);
-			if (m_bombVibrationTimer > 0.5)
+			m_gamePad->SetVibration(0, m_bombHeavy, m_bombLight);
+			if (m_bombVibrationTimer > m_bombDuration)
 			{
 				m_bombVibration = false;
 				m_bombVibrationTimer = 0.0;
@@ -294,4 +295,26 @@ void GP::startGrappleVibration()
 void GP::stopGrappleVibration()
 {
 	m_grappleVibration = false;
+}
+
+void GP::imgui_properties()
+{
+	ImGui::Text("Grapple vibration: ");
+	ImGui::SliderFloat("Grapple Light", &m_grappleLight, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Grapple Heavy", &m_grappleHeavy, 0.0f, 1.0f, "%.01f");
+
+	ImGui::Text("Dig vibration: ");
+	ImGui::SliderFloat("Dig Light", &m_digLight, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Dig Heavy", &m_digHeavy, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Dig Duration", &m_digDuration, 0.0f, 1.0f, "%.01f");
+
+	ImGui::Text("Mineral hit vibration: ");
+	ImGui::SliderFloat("Mineral Light", &m_mineralHitLight, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Mineral Heavy", &m_mineralHitHeavy, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Mineral Duration", &m_mineralHitDuration, 0.0f, 1.0f, "%.01f");
+
+	ImGui::Text("Bomb vibration: ");
+	ImGui::SliderFloat("Bomb Light", &m_bombLight, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Bomb Heavy", &m_bombHeavy, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Bomb Duration", &m_bombDuration, 0.0f, 1.0f, "%.01f");
 }

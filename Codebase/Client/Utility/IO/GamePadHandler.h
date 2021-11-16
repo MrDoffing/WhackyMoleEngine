@@ -12,13 +12,26 @@ private:
 	float m_mouseUpdateInterval = 0.01f;
 	float m_mouseUpdateCounter = 0.0f;
 
-	bool m_digVibration;
+	bool m_digVibration = false;
 	double m_digVibrationTimer = 0.0;
-	bool m_mineralVibration;
+	bool m_mineralVibration = false;
 	double m_mineralVibrationTimer = 0.0;
-	bool m_bombVibration;
+	bool m_bombVibration = false;
 	double m_bombVibrationTimer = 0.0;
-	bool m_grappleVibration;
+	bool m_grappleVibration = false;
+
+	//Vibration settings
+	float m_grappleLight = 0.2f;
+	float m_grappleHeavy = 0.0f;
+	float m_digLight = 0.4f;
+	float m_digHeavy = 0.4f;
+	float m_digDuration = 0.2;
+	float m_mineralHitLight = 0.8f;
+	float m_mineralHitHeavy = 0.0f;
+	float m_mineralHitDuration = 0.1;
+	float m_bombLight = 0.2f;
+	float m_bombHeavy = 0.8f;
+	float m_bombDuration = 0.5;
 
 	GP();
 
@@ -69,6 +82,8 @@ public:
 	void startBombVibration();
 	void startGrappleVibration();
 	void stopGrappleVibration();
+
+	void imgui_properties();
 
 	static GP* getInstance();
 };

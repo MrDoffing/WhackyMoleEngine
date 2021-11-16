@@ -110,6 +110,7 @@ int D3DGame::run()
 	bool showGraphs = false;
 	bool showTimings = false;
 	bool showRendering = false;
+	bool showGamePadSettings = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -169,6 +170,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Profiler Graphs", &showGraphs);
 						ImGui::Checkbox("Profiler Timings", &showTimings);
 						ImGui::Checkbox("Rendering", &showRendering);
+						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -205,9 +207,15 @@ int D3DGame::run()
 						}
 						ImGui::EndTabBar();
 					}
-				}
+				}	
+			}
+			if (showGamePadSettings)
+			{
+				if (ImGui::Begin("GamePad Settings", &showGamePadSettings, ImGuiWindowFlags_AlwaysAutoResize))
+					GP::getInstance()->imgui_properties();
 				ImGui::End();
 			}
+			ImGui::End();
 			Profiler::stop();
 #endif
 			Profiler::stop();
