@@ -259,11 +259,10 @@ void LobbyUIState::update(double dt)
 	bool optionsChanged = false;
 	if (m_resetOption->checkMouseClick())
 	{
-		m_gameRuleSliders.at(GameTime).ruleSlider->setCurrentValue(m_standardGameTime);
-		m_gameRuleSliders.at(PointsToWin).ruleSlider->setCurrentValue(m_standardPointsToWin);
-		m_gameRuleSliders.at(MineralDensity).ruleSlider->setCurrentValue(m_standardMineralDensity);
-		m_gameRuleSliders.at(MapSize).ruleSlider->setCurrentValue(m_standardMapSize);
-		m_teamsCheck->setCheckedStatus(false);
+		//m_gameTimeOption->setCurrentValue(m_standardGameTime);
+		//m_pointsToWinOption->setCurrentValue(m_standardPointsToWin);
+		//m_mineralDensityOption->setCurrentValue(m_standardMineralDensity);
+		//m_mapSizeOption->setCurrentValue(m_standardMapSize);
 
 		Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders.at(GameTime).ruleSlider->getSliderValue()));
 		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderValue()));
