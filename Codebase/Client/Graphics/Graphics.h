@@ -181,6 +181,7 @@ private:
 	void drawDeferredBloom();
 	void drawDeferredSmallDepth();
 	void drawOutlines();
+	void drawDeferredRefraction();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);

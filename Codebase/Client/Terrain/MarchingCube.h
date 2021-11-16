@@ -49,7 +49,7 @@ private:
 	float m_destroyValue;		// Set value to this after when destroyed
 
 	// Graphics
-	std::shared_ptr< PipelineInstance> m_pipelineInstance_terrain;
+	std::shared_ptr< PipelineInstance> m_pipelineInstance_terrain = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubeScanning);
 	bool m_drawScanner = false;
 
