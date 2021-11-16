@@ -22,7 +22,6 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DrawableViewspaceMesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.h" />
@@ -42,6 +41,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Outline.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Spotlight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.h" />
@@ -58,6 +58,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\TextureRepository.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Outline.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Scene.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
@@ -166,7 +167,6 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DrawableViewspaceMesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.cpp" />
@@ -186,6 +186,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Outline.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Spotlight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics.cpp" />
