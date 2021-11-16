@@ -19,7 +19,7 @@ void Mineral::_draw(const float4x4& matrix)
 {
 	m_mesh.setPosition(this->getPosition() + m_shake);
 	m_mesh.setRotation(this->getRotation());
-
+	m_mesh.setScale(this->getScale());
 	// don't use m_mesh.draw(). That will call debug_draw which uses standard model shader. Here we want to use fancy mineralshader
 	DrawableObject::updateMatrixBuffer(m_mesh.getMatrix());
 	updateContantBuffer();
