@@ -12,6 +12,81 @@ public:
 	};
 
 private:
+	struct SoundTemplate
+	{
+		ALuint buffer = 0;
+		std::string name;
+	};
+
+	struct SoundInstance
+	{
+		ALuint source = 0;
+		SoundType type = SoundType::Effect;
+		SoundID id = 0;
+		float volume = 1;
+	};
+
+	struct SoundEvent
+	{
+		SoundID id = 0;
+		bool update(double dt)
+		{
+			AudioController* ac = AudioController::getInstance();
+			int index = ac->findID(id);
+			if (index != -1)
+				return update_event(dt, &ac->m_playlist[index]);
+			else
+				return true;
+		}
+		virtual bool update_event(double dt, SoundInstance* instance) = 0;
+	};
+
+	struct EventFadeIn : SoundEvent
+	{
+		double timer = 0;
+		double timerMax = 0;
+		bool update_event(double dt, SoundInstance* instance)
+		{
+			AudioController* ac = AudioController::getInstance();
+			timer = Clamp<double>(timer - dt, 0, timerMax);
+			instance->volume = 1 - (float)(timer / timerMax);
+			ac->updateInstanceVolume(instance);
+			return (timer == 0);
+		}
+		EventFadeIn(SoundID _id, double time)
+		{
+			id = _id;
+			timerMax = time;
+			timer = timerMax;
+		}
+	};
+
+	struct EventFadeOut : SoundEvent
+	{
+		double timer = 0;
+		double timerMax = 0;
+		bool update_event(double dt, SoundInstance* instance)
+		{
+			AudioController* ac = AudioController::getInstance();
+			timer = Clamp<double>(timer - dt, 0, timerMax);
+			instance->volume = (float)(timer / timerMax);
+			ac->updateInstanceVolume(instance);
+			if (timer == 0)
+			{
+				ac->stop(id);
+				return true;
+			}
+			return false;
+		}
+		EventFadeOut(SoundID _id, double time)
+		{
+			id = _id;
+			timerMax = time;
+			timer = timerMax;
+		}
+	};
+
+private:
 	static AudioController m_this;
 	SoundID m_idBank = 0;
 
@@ -28,78 +103,8 @@ private:
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
-	struct SoundTemplate 
-	{
-		ALuint buffer = 0;
-		std::string name;
-	};
 	std::vector<SoundTemplate> m_library;
-	struct SoundInstance 
-	{
-		ALuint source = 0;
-		SoundType type = SoundType::Effect;
-		SoundID id = 0;
-		float volume = 1;
-	};
 	std::vector<SoundInstance> m_playlist;
-
-	struct SoundEvent 
-	{
-		SoundID id = 0;
-		bool update(double dt) 
-		{
-			AudioController* ac = AudioController::getInstance();
-			int index = ac->findID(id);
-			if (index != -1)
-				return update_event(dt, &ac->m_playlist[index]);
-			else
-				return true;
-		}
-		virtual bool update_event(double dt, SoundInstance* instance) = 0;
-	};
-	struct EventFadeIn : SoundEvent 
-	{
-		double timer = 0;
-		double timerMax = 0;
-		bool update_event(double dt, SoundInstance* instance) 
-		{ 
-			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<double>(timer - dt, 0, timerMax);
-			instance->volume = 1 - (float)(timer / timerMax);
-			ac->updateInstanceVolume(instance);
-			return (timer == 0);
-		}
-		EventFadeIn(SoundID _id, double time) 
-		{ 
-			id = _id;
-			timerMax = time;
-			timer = timerMax;
-		}
-	};
-	struct EventFadeOut : SoundEvent 
-	{
-		double timer = 0;
-		double timerMax = 0;
-		bool update_event(double dt, SoundInstance* instance) 
-		{
-			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<double>(timer - dt, 0, timerMax);
-			instance->volume = (float)(timer / timerMax);
-			ac->updateInstanceVolume(instance);
-			if (timer == 0) 
-			{
-				ac->stop(id);
-				return true;
-			}
-			return false;
-		}
-		EventFadeOut(SoundID _id, double time) 
-		{
-			id = _id;
-			timerMax = time;
-			timer = timerMax;
-		}
-	};
 	std::vector<std::shared_ptr<SoundEvent>> m_events;
 
 	// -- Private Functions --
@@ -123,10 +128,8 @@ public:
 
 	void setMasterVolume(float value);
 	float getMasterVolume() const;
-
 	void setMusicVolume(float value);
 	float getMusicVolume() const;
-
 	void setEffectsVolume(float value);
 	float getEffectsVolume() const;
 

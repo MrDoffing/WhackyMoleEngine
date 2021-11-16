@@ -150,6 +150,9 @@ AudioController::AudioController()
 
 AudioController::~AudioController()
 {
+	for (unsigned int i = 0; i < m_library.size(); i++)
+		alDeleteBuffers(1, &m_library[i].buffer);
+
 	alcMakeContextCurrent(nullptr);
 	alcDestroyContext(m_audioContext);
 	alcCloseDevice(m_audioDevice);
