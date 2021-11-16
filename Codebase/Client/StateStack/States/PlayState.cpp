@@ -201,6 +201,7 @@ void PlayState::update(double dt)
 
 	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
 
+	//Sort the list by score in bank + inventory
 	std::vector<ServerToClient::ScoreBoardData> sortedStats;
 	while (playerStats.size() > 0)
 	{
@@ -216,6 +217,7 @@ void PlayState::update(double dt)
 		playerStats.erase(playerStats.begin() + max);
 	}
 
+	//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
 	std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
 	int teamScore[8] = {0};
 	
@@ -233,6 +235,7 @@ void PlayState::update(double dt)
 	else
 		sortedStatsGroupedByColor[0] = sortedStats;
 
+	//Update info in scoreboard
 	int entryIndex = 0;
 	int colorIndex = 0;
 	for (int col = 0; col < 8; col++)
@@ -243,6 +246,7 @@ void PlayState::update(double dt)
 		for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
 			teamScore[col] += sortedStatsGroupedByColor[col].at(i).bank;
 
+		//Display team name and total score if teams=true
 		if (Client::getInstance()->m_teams)
 		{
 			TeamColors names;
@@ -257,6 +261,7 @@ void PlayState::update(double dt)
 			entryIndex++;
 		}
 
+		//Display players + stats
 		for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
 		{
 			float3 color = sortedStatsGroupedByColor[col].at(i).color;
@@ -269,7 +274,7 @@ void PlayState::update(double dt)
 					Client::getInstance()->m_playerScoreBank += sortedStatsGroupedByColor[col].at(i).bank;
 
 			std::string stats = sortedStatsGroupedByColor[col].at(i).name;
-			stats.append(" [" + std::to_string(sortedStatsGroupedByColor[col].at(i).ping) + "]\n");
+			stats.append(" [" + std::to_string((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + "ms]\n");
 			stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
 			stats.append("   ");
 			stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
@@ -288,6 +293,7 @@ void PlayState::update(double dt)
 		}
 	}
 
+	//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
 	if (m_scoreBoard.size() > entryIndex)
 	{
 		m_scoreBoard.clear();
