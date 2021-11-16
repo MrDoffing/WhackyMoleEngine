@@ -15,7 +15,6 @@ private:
 	Microsoft::WRL::ComPtr<IWICStream> m_stream;
 
 	Microsoft::WRL::ComPtr<ID2D1SvgElement> m_SvgRoot;
-	Microsoft::WRL::ComPtr<ID2D1SvgElement> m_svgChild;
 	Microsoft::WRL::ComPtr<ID2D1SvgDocument> m_svgDocument;
 
 	HRESULT createBitMapFactory();

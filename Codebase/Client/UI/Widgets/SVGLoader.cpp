@@ -89,13 +89,6 @@ void SVGLoader::setOpacity(float alpha)
     if (this->m_SvgRoot)
     {
         this->m_SvgRoot->SetAttributeValue(L"fill-opacity", alpha);
-
-        this->m_SvgRoot->GetNextChild(this->m_SvgRoot.Get(), this->m_svgChild.GetAddressOf());
-        while (this->m_svgChild) 
-        {
-            this->m_svgChild->SetAttributeValue(L"fill-opacity", alpha);
-            this->m_svgChild->GetNextChild(this->m_svgChild.Get(), this->m_svgChild.GetAddressOf());
-        }
     }
 }
 

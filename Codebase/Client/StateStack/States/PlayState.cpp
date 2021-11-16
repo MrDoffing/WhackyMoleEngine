@@ -279,10 +279,6 @@ void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 
-	m_bombCooldown->render();
-	m_grappleCooldown->render();
-	m_Healthbar->render();
-
 	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive)
 	{
 		m_sceneManager.drawUI();
@@ -296,6 +292,9 @@ void PlayState::drawUI()
 					m_damageFlash.render();
 				}
 
+				m_bombCooldown->render();
+				m_grappleCooldown->render();
+				m_Healthbar->render();
 				m_minerals->render();
 				m_mineralsAmount->render();
 
