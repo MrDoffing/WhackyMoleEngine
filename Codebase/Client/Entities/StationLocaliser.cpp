@@ -10,7 +10,7 @@ void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha
 	position *= float2((float)clientSize.x, (float)clientSize.y);
 	m_deposit.setAbsolutePosition(position.x, position.y);
 	m_deposit.setScale(scale);
-	//m_stationIcon.setOpacity(1.0f);
+	//m_deposit.setOpacity(alpha);
 	m_deposit.render();
 }
 
@@ -21,7 +21,7 @@ void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scal
 	m_arrow.setAbsolutePosition(position.x, position.y);
 	m_arrow.setRotation(-rotation * (180 / DirectX::XM_PI) - 45);
 	m_arrow.setScale(scale);
-	//m_arrow.setOpacity(1.0f);
+	//m_arrow.setOpacity(alpha);
 	m_arrow.render();
 }
 
@@ -81,7 +81,7 @@ void StationLocaliser::drawUI()
 			float distance = (scene->m_player.getPosition() - wPos).Length();
 
 			float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 0.0f, 1.0f);
-			scaleFactor = Clamp<float>(scaleFactor, 0.0f, 0.1f);
+			scaleFactor = Clamp<float>(scaleFactor, 0.0f, 1.0f);
 
 			float4 hPos = float4::Transform(float4(wPos.x, wPos.y, wPos.z, 1), perspectiveMat);
 			bool front = (hPos.z > 0);

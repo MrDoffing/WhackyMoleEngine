@@ -29,7 +29,7 @@ HRESULT SVGLoader::createStream(std::wstring filePath)
     return hr;
 }
 
-void SVGLoader::createSVGdocument()
+HRESULT SVGLoader::createSVGdocument()
 {
     // Once we have the file stored in a stream we can the parse it into an SVG object
     HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateSvgDocument(
@@ -44,6 +44,7 @@ void SVGLoader::createSVGdocument()
     {
         ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", check);
     }
+    return check;
 }
 
 // Helper function so that we can fetch the correct filepath.
@@ -83,6 +84,21 @@ void SVGLoader::draw()
     }
 }
 
+void SVGLoader::setOpacity(float alpha)
+{
+    if (this->m_SvgRoot)
+    {
+        this->m_SvgRoot->SetAttributeValue(L"fill-opacity", alpha);
+
+        this->m_SvgRoot->GetNextChild(this->m_SvgRoot.Get(), this->m_svgChild.GetAddressOf());
+        while (this->m_svgChild) 
+        {
+            this->m_svgChild->SetAttributeValue(L"fill-opacity", alpha);
+            this->m_svgChild->GetNextChild(this->m_svgChild.Get(), this->m_svgChild.GetAddressOf());
+        }
+    }
+}
+
 SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
 {
 	this->m_gridPosition = position;
@@ -95,7 +111,10 @@ SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
         std::wstring filePath = getSVGFilePath(imageFile);
         if (SUCCEEDED(createStream(filePath)))
         {
-            createSVGdocument();
+            if (SUCCEEDED(createSVGdocument()))
+            {
+                this->m_svgDocument->GetRoot(this->m_SvgRoot.GetAddressOf());
+            }
         }
     }
 }

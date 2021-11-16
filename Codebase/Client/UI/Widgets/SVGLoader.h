@@ -14,11 +14,13 @@ private:
 	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
 	Microsoft::WRL::ComPtr<IWICStream> m_stream;
 
+	Microsoft::WRL::ComPtr<ID2D1SvgElement> m_SvgRoot;
+	Microsoft::WRL::ComPtr<ID2D1SvgElement> m_svgChild;
 	Microsoft::WRL::ComPtr<ID2D1SvgDocument> m_svgDocument;
 
 	HRESULT createBitMapFactory();
 	HRESULT createStream(std::wstring filePath);
-	void createSVGdocument();
+	HRESULT createSVGdocument();
 	std::wstring getSVGFilePath(std::wstring svgFile);
 	void scale() override;
 	void update() override;
@@ -26,4 +28,5 @@ public:
 	SVGLoader(GridPosition position = GridPosition(), std::wstring imageFile = L"test.svg") noexcept;
 	virtual ~SVGLoader() = default;
 	void draw() override;
+	void setOpacity(float alpha);
 };
