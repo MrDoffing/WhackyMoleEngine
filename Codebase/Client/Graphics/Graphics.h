@@ -30,11 +30,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11Device> m_device;
 	Microsoft::WRL::ComPtr<ID3D11DeviceContext> m_deviceContext;
 
-	Microsoft::WRL::ComPtr<IDXGIDevice> m_dxdevice;
-	Microsoft::WRL::ComPtr<IDXGIAdapter> m_adapter;
-	Microsoft::WRL::ComPtr<IDXGIFactory2> m_factory;
-
-	Microsoft::WRL::ComPtr<IDXGISwapChain1> m_swapChain;
+	Microsoft::WRL::ComPtr<IDXGISwapChain> m_swapChain;
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_DSV_viewspace;
@@ -103,11 +99,9 @@ private: // --- PRIVATE VARIABLES ---
 	DebugDrawSRVs m_debugDrawSRVs;
 
 	// Direct2D Resources
-	Microsoft::WRL::ComPtr<ID2D1Factory7> m_2Dfactory;
-	Microsoft::WRL::ComPtr<ID2D1Device6> m_2Ddevice;
-	Microsoft::WRL::ComPtr<ID2D1DeviceContext6> m_2DdeviceContext;
-	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
-	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
+	Microsoft::WRL::ComPtr<ID2D1RenderTarget> m_2DrenderTarget;
+	Microsoft::WRL::ComPtr<IDXGISurface> m_pSurface;
+	Microsoft::WRL::ComPtr<ID2D1Factory> m_2Dfactory;
 	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 
 	// Other Resources
@@ -158,15 +152,15 @@ private: // --- PRIVATE VARIABLES ---
 private:
 	/* Private Internal Functions */
 	HRESULT createDirect3DContext(HWND wndHandle);
-	HRESULT createDirect2DContext();
-	HRESULT createBackBuffer(IDXGISwapChain1* swapChain);
-	void createDepthBuffer(IDXGISwapChain1* swapChain);
-	void createDeferredViews(IDXGISwapChain1* swapChain);
-	void create2DRenderTarget(IDXGISwapChain1* swapChain);
+	HRESULT createBackBuffer(IDXGISwapChain* swapChain);
+	void createDepthBuffer(IDXGISwapChain* swapChain);
+	void createDeferredViews(IDXGISwapChain* swapChain);
+	void create2DRenderTarget(IDXGISwapChain* swapChain);
 	void createDepthStencilStates();
+	void create2DFactory();
 	void createTextFactory();
 	void createResources();
-	void createBloomResources(IDXGISwapChain1* swapChain);
+	void createBloomResources(IDXGISwapChain* swapChain);
 
 	std::wstring GetFontFilePath(std::wstring fontFile);
 	void fetchFont(std::wstring fontFile);
@@ -256,7 +250,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
 	static ID3D11DeviceContext* getDeviceContext();
-	static ID2D1DeviceContext6* get2DdeviceContext();
+	static ID2D1RenderTarget* get2DRenderTarget();
 	static ID2D1Factory* get2Dfactory();
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
