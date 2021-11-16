@@ -65,12 +65,14 @@ std::wstring SVGLoader::getSVGFilePath(std::wstring svgFile)
 
 void SVGLoader::scale()
 {
-	// How do we scale an SVG?
+	// Will be done later
 }
 
 void SVGLoader::update()
 {
-	// How do we update an SVG?
+    float left = this->m_gridPosition.getAbsolutePosition().m_center.x - this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
+    float top = this->m_gridPosition.getAbsolutePosition().m_center.y - this->m_gridPosition.getAbsolutePosition().m_height * 0.5f;
+    this->setTranslation(left, top);
 }
 
 void SVGLoader::draw()

@@ -8,10 +8,10 @@ void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	m_stationIcon.setAbsolutePosition(position.x, position.y);
-	//m_stationIcon.setScale(scale);
-	m_stationIcon.setOpacity(alpha);
-	m_stationIcon.render();
+	m_deposit.setAbsolutePosition(position.x, position.y);
+	m_deposit.setScale(scale);
+	//m_stationIcon.setOpacity(1.0f);
+	m_deposit.render();
 }
 
 void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scale, float alpha)
@@ -19,9 +19,9 @@ void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scal
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
 	m_arrow.setAbsolutePosition(position.x, position.y);
-	//m_arrow.setRotation(-rotation * (180 / DirectX::XM_PI) - 45);
-	//m_arrow.setScale(scale);
-	m_arrow.setOpacity(alpha);
+	m_arrow.setRotation(-rotation * (180 / DirectX::XM_PI) - 45);
+	m_arrow.setScale(scale);
+	//m_arrow.setOpacity(1.0f);
 	m_arrow.render();
 }
 
@@ -79,8 +79,9 @@ void StationLocaliser::drawUI()
 		{
 			float3 wPos = stations[i]->getPosition();
 			float distance = (scene->m_player.getPosition() - wPos).Length();
-			float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
-			scaleFactor = Clamp<float>(scaleFactor, 0, 1);
+
+			float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 0.0f, 1.0f);
+			scaleFactor = Clamp<float>(scaleFactor, 0.0f, 0.1f);
 
 			float4 hPos = float4::Transform(float4(wPos.x, wPos.y, wPos.z, 1), perspectiveMat);
 			bool front = (hPos.z > 0);
@@ -115,6 +116,6 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_stationIcon = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"DepositIcon.png");
-	m_arrow = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"Arrow.png");
+	m_deposit = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"depositIcon.svg");
+	m_arrow = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"arrow.svg");
 }
