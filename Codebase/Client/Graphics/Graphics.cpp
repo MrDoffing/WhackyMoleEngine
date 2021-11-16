@@ -169,7 +169,7 @@ void Graphics::createDepthBuffer(IDXGISwapChain1* swapChain)
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 	CreateTexture2D(
 		tex2D, 
-		DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height), 
+		DirectX::XMINT2(scd.Width, scd.Height), 
 		DXGI_FORMAT_R24G8_TYPELESS,
 		D3D11_USAGE_DEFAULT, 
 		D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE, 

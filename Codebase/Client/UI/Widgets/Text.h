@@ -50,7 +50,6 @@ private:
 	bool m_renderTextBox;
 
 	void scale() override;
-	void update() override;
 	void renderTextBox();
 public:
 	Text(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
@@ -62,7 +61,7 @@ public:
 
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
-
+	void update() override;
 	void draw() override;
 };
 

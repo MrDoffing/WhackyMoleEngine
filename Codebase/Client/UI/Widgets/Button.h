@@ -34,7 +34,6 @@ private:
 	WidgetColor m_textShadowColor;
 
 	void scale() override;
-	void update() override;
 public:
 	Button(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
 	virtual ~Button() = default;
@@ -58,6 +57,7 @@ public:
 
 	std::wstring getText() const;
 	AbsolutePosition getPosition();
+	void update() override;
 	void draw() override;
 };
 

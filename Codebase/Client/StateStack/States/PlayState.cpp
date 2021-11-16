@@ -269,7 +269,7 @@ void PlayState::update(double dt)
 			if (entryIndex < m_scoreBoard.size())
 			{
 				std::string team = names.m_teamNames[col] + ": " + std::to_string(teamScore[col]);
-				m_scoreBoard.at(entryIndex)->changeText(std::wstring(team.begin(), team.end()));
+				m_scoreBoard.at(entryIndex)->setText(std::wstring(team.begin(), team.end()));
 			}
 			else
 				createNewEntry(entryIndex, names.m_teamNames[col], false);
@@ -298,8 +298,8 @@ void PlayState::update(double dt)
 			if (entryIndex < m_scoreBoard.size())
 			{
 				TeamColors names;
-				m_scoreBoard.at(entryIndex)->changeText(std::wstring(stats.begin(), stats.end()));
-				m_scoreBoardColor.at(colorIndex)->changeColor(hex);
+				m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
+				m_scoreBoardColor.at(colorIndex)->setColor(hex);
 			}
 			else
 				createNewEntry(entryIndex, stats, true);
@@ -346,7 +346,7 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 	if (!box)
 	{
 		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-		format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
 		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
 		m_scoreBoard.push_back(newEntry);
@@ -354,13 +354,13 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 	else
 	{
 		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
-		format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
 		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
 		m_scoreBoard.push_back(newEntry);
 		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
-		newEntryColor->changeRoundness(5.0f);
-		newEntryColor->changeOpacity(1.0f);
+		newEntryColor->setRoundness(5.0f);
+		newEntryColor->setOpacity(1.0f);
 		newEntryColor->toggleOutline(true);
 		m_scoreBoardColor.push_back(newEntryColor);
 	}
