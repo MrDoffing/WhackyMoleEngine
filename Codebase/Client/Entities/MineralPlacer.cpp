@@ -297,7 +297,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	int colorIndex;
 	float3 pos;
 	int mineralsPerPos = 3;
-	//objects.resize(nrOfObjects);
+	// Distribute minerals
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
 		if (!possibleLocations.empty())
@@ -309,8 +309,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 				colorIndex = random % colors.size();
 				pos = possibleLocations[index];
 				possibleLocations.erase(possibleLocations.begin() + index);
-				mineralsPerPos = floorf(RandomFloat(3, 6));
-				
+				mineralsPerPos = floorf(RandomFloat(2, 4));				
 			}
 			outObjects[i]->setModelDestructionSteps(mineralSets[random % nrOfSets]);
 			outObjects[i]->setParticleMesh(mineralParticles[random % nrOfSets]);
@@ -318,31 +317,37 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			if (mc.isInGround(pos))
 			{
 				mc.destroySphere(pos, 0.8f);
-				mc.runQueuedMarchingCubes(*Physics::get());
 			}
 
-			float dist = 10;
-			float3 intersectPosition, intersectNormal;
-			float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-			rayDir.Normalize();
-			float3 placePos;
-			if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
-			{
-				placePos = intersectPosition;
-
-				outObjects[i]->lookTo(intersectNormal);
-				outObjects[i]->rotateZ((float)random);
-			}
-
-
-			outObjects[i]->setPosition(placePos);
-			outObjects[i]->setScale(float3(1.f));
-			outObjects[i]->setHitbox();
-			outObjects[i]->initLight();
+			outObjects[i]->setPosition(pos);
 		}
 		else
 		{
 			outObjects[i]->markForDeletion();
+		}
+	}
+	mc.runQueuedMarchingCubes(*Physics::get());
+
+	// Set minerals on cave
+	for (size_t i = 0; i < nrOfObjects; i++)
+	{
+		float dist = 10;
+		float3 intersectPosition, intersectNormal;
+		float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		rayDir.Normalize();
+		float3 placePos;
+		random = rand();
+		if (mc.raycast(outObjects[i]->getPosition(), rayDir, dist, intersectPosition, intersectNormal))
+		{
+			placePos = intersectPosition;
+
+			outObjects[i]->lookTo(intersectNormal);
+			outObjects[i]->rotateZ((float)random);
+			outObjects[i]->setPosition(placePos);
+
+			outObjects[i]->setScale(float3(1.f));
+			outObjects[i]->setHitbox();
+			outObjects[i]->initLight();
 		}
 	}
 }
