@@ -13,16 +13,6 @@ ID3D11DeviceContext* GetDeviceContext()
 	return Graphics::getDeviceContext();
 }
 
-ID3D11Device3* GetDevice3()
-{
-	return Graphics::getDevice3();
-}
-
-ID3D11DeviceContext3* GetDeviceContext3()
-{
-	return  Graphics::getDeviceContext3();
-}
-
 std::string toString(LPCWSTR LPCWstring)
 {
 	if (LPCWstring == nullptr)
@@ -113,10 +103,10 @@ bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV,
 	return true;
 }
 
-bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D1>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags, D3D11_SUBRESOURCE_DATA* initData)
+bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags, D3D11_SUBRESOURCE_DATA* initData)
 {
 	// Texture2D
-	D3D11_TEXTURE2D_DESC1 descTex;
+	D3D11_TEXTURE2D_DESC descTex;
 	descTex.Width = size.x;
 	descTex.Height = size.y;
 	descTex.ArraySize = 1;
@@ -126,10 +116,9 @@ bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D1>& tex2D, DirectX::X
 	descTex.BindFlags = bindFlags;
 	descTex.CPUAccessFlags = 0;
 	descTex.MiscFlags = 0;
-	descTex.TextureLayout = D3D11_TEXTURE_LAYOUT_UNDEFINED;
 	descTex.SampleDesc.Count = 1;
 	descTex.SampleDesc.Quality = 0;
-	HRESULT res = GetDevice3()->CreateTexture2D1(&descTex, initData, tex2D.ReleaseAndGetAddressOf());
+	HRESULT res = GetDevice()->CreateTexture2D(&descTex, initData, tex2D.ReleaseAndGetAddressOf());
 	if (FAILED(res))
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateTexture2D) Failed creating Texture2D!", res);
@@ -425,7 +414,7 @@ bool Texture::isLoaded() const { return m_loaded; }
 
 DirectX::XMINT2 Texture::getSize() const { return m_size; }
 
-Microsoft::WRL::ComPtr<ID3D11Texture2D1>& Texture::getTex2D() { return m_tex2D; }
+Microsoft::WRL::ComPtr<ID3D11Texture2D>& Texture::getTex2D() { return m_tex2D; }
 
 Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& Texture::getSRV() { return m_SRV; }
 

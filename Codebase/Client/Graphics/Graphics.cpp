@@ -37,14 +37,6 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	if (FAILED(hr))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the direct3D devices!", hr);
 
-	HRESULT test = m_device->QueryInterface(m_Device3.GetAddressOf());
-	if (FAILED(test))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed optaining newer version of the device!", test);
-
-	HRESULT testing = m_Device3->CreateDeferredContext3(0, m_DeviceContext3.GetAddressOf());
-	if (FAILED(testing))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating newer version of the deviceContext!", testing);
-
 	// use the direct3D device to create a dxdevice needed for 2D rendering
 	HRESULT hr1 = m_device.As(&m_dxdevice);
 	if (FAILED(hr1))
@@ -744,16 +736,6 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 	return getInstance()->m_deviceContext.Get();
 }
 
-ID3D11Device3* Graphics::getDevice3()
-{
-	return getInstance()->m_Device3.Get();
-}
-
-ID3D11DeviceContext3* Graphics::getDeviceContext3()
-{
-	return getInstance()->m_DeviceContext3.Get();
-}
-
 ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 {
 	return getInstance()->m_2DdeviceContext.Get();
@@ -792,7 +774,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// Albedo
 	resource = DeferredResource::Deferred_Albedo;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
@@ -803,7 +785,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// Normal
 	resource = DeferredResource::Deferred_Normal;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R16G16B16A16_SNORM,
 			D3D11_USAGE_DEFAULT,
@@ -814,7 +796,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// Specular
 	resource = DeferredResource::Deferred_Specular;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
@@ -825,7 +807,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// ViewPosition
 	resource = DeferredResource::Deferred_ViewPosition;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
@@ -836,7 +818,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// Refraction
 	resource = DeferredResource::Deferred_Refraction;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R32_FLOAT,
 			D3D11_USAGE_DEFAULT,
@@ -847,7 +829,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// AmbientOcclusion
 	resource = DeferredResource::Deferred_AmbientOcclusionBlurred;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
 			D3D11_USAGE_DEFAULT,
@@ -858,7 +840,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// AmbientOcclusion
 	resource = DeferredResource::Deferred_AmbientOcclusion;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
 			D3D11_USAGE_DEFAULT,
@@ -869,7 +851,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// Summary
 	resource = DeferredResource::Deferred_Summarise;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
@@ -880,7 +862,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	// Small depth
 	resource = DeferredResource::Deferred_SmallDepth;
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width / SMALLDEPTHSIZE, scd.Height / SMALLDEPTHSIZE),
 			DXGI_FORMAT_R32_FLOAT,
 			D3D11_USAGE_DEFAULT,
@@ -1284,14 +1266,6 @@ void Graphics::initialiseBasic(HWND handle)
 		m_deviceContext.GetAddressOf());
 	if (FAILED(hr))
 		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the direct3D devices!", hr);
-
-	HRESULT test = m_device->QueryInterface(m_Device3.GetAddressOf());
-	if (FAILED(test))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed optaining newer version of the device!", test);
-
-	HRESULT testing = m_Device3->CreateDeferredContext3(0, m_DeviceContext3.GetAddressOf());
-	if (FAILED(testing))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating newer version of the deviceContext!", testing);
 
 	// using the directx11 device to create a dxdevice needed for 2D rendering
 	HRESULT hr1 = m_device.As(&m_dxdevice);
@@ -2207,7 +2181,7 @@ void Graphics::createBloomResources(IDXGISwapChain1* swapChain)
 	swapChain->GetDesc1(&scd);
 	for (size_t i = 0; i < 2; i++)
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			D3D11_USAGE_DEFAULT,

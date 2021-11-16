@@ -36,6 +36,14 @@ void UIComponent::onEvent(const Event* e)
 	{
 		// Update all widgets
 		this->update();
+
+		// update the transform matrix
+		this->m_translation = D2D1::Matrix3x2F::Translation(this->m_x, this->m_y);
+		this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_gridPosition.getAbsolutePosition().m_center);
+		this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_gridPosition.getAbsolutePosition().m_center);
+		this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_gridPosition.getAbsolutePosition().m_center);
+
+		// create new hitbox
 		this->createHitBox();
 	}
 	else if (DelegateUIScaleEvent::getEventID() == id)
@@ -57,9 +65,19 @@ UIComponent::UIComponent() noexcept
 	this->createBrush(0xffffff, 0.5f);
 	this->m_currentScale = 1.0f;
 	this->m_rotation = D2D1::Matrix3x2F::Identity();
+	this->m_angle = 0.0f;
+
 	this->m_scale = D2D1::Matrix3x2F::Identity();
+	this->m_percentage = 1.0f;
+
 	this->m_translation = D2D1::Matrix3x2F::Identity();
+	this->m_x = 0.0f;
+	this->m_y = 0.0f;
+
 	this->m_skew = D2D1::Matrix3x2F::Identity();
+	this->m_xAngle = 0.0f;
+	this->m_yAngle = 0.0f;
+
 	this->m_transform = false;
 }
 
@@ -118,32 +136,38 @@ D2D1::Matrix3x2F UIComponent::getSkewMatrix()
 
 void UIComponent::setTranslation(float x, float y)
 {
+	this->m_x = x;
+	this->m_y = y;
 	this->m_transform = true;
-	this->m_translation = D2D1::Matrix3x2F::Translation(x, y);
+	this->m_translation = D2D1::Matrix3x2F::Translation(this->m_x, this->m_y);
 	this->setSubWidgets(this->m_translation, MATRIX_TYPE::TRANSLATION);
 	this->createHitBox();
 }
 
 void UIComponent::setRotation(float rotation)
 {
+	this->m_angle = rotation;
 	this->m_transform = true;
-	this->m_rotation = D2D1::Matrix3x2F::Rotation(rotation, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_gridPosition.getAbsolutePosition().m_center);
 	this->setSubWidgets(this->m_rotation, MATRIX_TYPE::ROTATION);
 	this->createHitBox();
 }
 
 void UIComponent::setScale(float percentage)
 {
+	this->m_percentage = percentage;
 	this->m_transform = true;
-	this->m_scale = D2D1::Matrix3x2F::Scale(percentage, percentage, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_gridPosition.getAbsolutePosition().m_center);
 	this->setSubWidgets(this->m_scale, MATRIX_TYPE::SCALE);
 	this->createHitBox();
 }
 
 void UIComponent::setSkew(float angleX, float angleY)
 {
+	this->m_xAngle = angleX;
+	this->m_yAngle = angleY;
 	this->m_transform = true;
-	this->m_skew = D2D1::Matrix3x2F::Skew(angleX, angleY, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_gridPosition.getAbsolutePosition().m_center);
 	this->setSubWidgets(this->m_skew, MATRIX_TYPE::SKEW);
 	this->createHitBox();
 }

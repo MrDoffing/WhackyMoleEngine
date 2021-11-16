@@ -125,7 +125,7 @@ void SSAO::createRandomTexture()
 		noise[i].Normalize();
 	}
 
-	Microsoft::WRL::ComPtr<ID3D11Texture2D1> tex2D;
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 
 	D3D11_SUBRESOURCE_DATA sd;
 	sd.pSysMem = noise;

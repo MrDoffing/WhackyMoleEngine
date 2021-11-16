@@ -29,9 +29,6 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11Device> m_device;
 	Microsoft::WRL::ComPtr<ID3D11DeviceContext> m_deviceContext;
 
-	Microsoft::WRL::ComPtr<ID3D11Device3> m_Device3;
-	Microsoft::WRL::ComPtr<ID3D11DeviceContext3> m_DeviceContext3;
-
 	Microsoft::WRL::ComPtr<IDXGIDevice> m_dxdevice;
 	Microsoft::WRL::ComPtr<IDXGIAdapter> m_adapter;
 	Microsoft::WRL::ComPtr<IDXGIFactory2> m_factory;

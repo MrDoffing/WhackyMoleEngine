@@ -10,6 +10,19 @@
 // If a new widget class had to be created it would have to be based on this class.
 class UIComponent : EventListener 
 {
+private:
+	D2D1::Matrix3x2F m_rotation;
+	float m_angle;
+
+	D2D1::Matrix3x2F m_scale;
+	float m_percentage;
+
+	D2D1::Matrix3x2F m_translation;
+	float m_x;
+	float m_y;
+	D2D1::Matrix3x2F m_skew;
+	float m_xAngle;
+	float m_yAngle;
 protected:
 	// Enum only used for when widgets want to update thier sub widgets matrix
 	enum class MATRIX_TYPE
@@ -30,10 +43,6 @@ protected:
 	// The gridsystem does not take these matrixes into consideration, instead the matrixes get applied on top of what the gridsystem says.
 	// For example, let's say you use the gridsystem to position something on the top right, 
 	// if you then use the translation matrix, it will then consider the top right positon as (0,0) and apply translation from there!
-	D2D1::Matrix3x2F m_rotation;
-	D2D1::Matrix3x2F m_scale;
-	D2D1::Matrix3x2F m_translation;
-	D2D1::Matrix3x2F m_skew;
 	float m_currentScale;
 	bool m_transform;
 

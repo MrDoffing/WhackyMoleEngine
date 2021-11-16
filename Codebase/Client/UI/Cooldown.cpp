@@ -135,7 +135,7 @@ void Cooldown::render()
 	if (this->m_transform)
 	{
 		// Set transformation for the widget before drawing
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(this->m_translation * this->m_skew * this->m_rotation * this->m_scale);
+		Graphics::getInstance()->get2DdeviceContext()->SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
 		
 		this->draw();
 
@@ -143,7 +143,7 @@ void Cooldown::render()
 		this->m_icon.render();
 
 		// Set matrix again for the second renderpass
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(this->m_translation * this->m_skew * this->m_rotation * this->m_scale);
+		Graphics::getInstance()->get2DdeviceContext()->SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
 		
 		this->drawFeedback();
 

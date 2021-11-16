@@ -3,8 +3,6 @@
 
 ID3D11Device* GetDevice();
 ID3D11DeviceContext* GetDeviceContext();
-ID3D11Device3* GetDevice3();
-ID3D11DeviceContext3* GetDeviceContext3();
 
 static std::mutex s_DCMutex; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
 
@@ -110,7 +108,7 @@ bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV,
 * Creates Texture2D from input parameters.
 * Returns false if failed.
 */
-bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D1>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags, D3D11_SUBRESOURCE_DATA* initData = NULL);
+bool CreateTexture2D(Microsoft::WRL::ComPtr<ID3D11Texture2D>& tex2D, DirectX::XMINT2 size, DXGI_FORMAT format, D3D11_USAGE usage, UINT bindFlags, D3D11_SUBRESOURCE_DATA* initData = NULL);
 
 /* Compile vertex shader from file */
 HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, std::string filename, std::string entryPoint, Microsoft::WRL::ComPtr<ID3DBlob>& blob);
@@ -221,7 +219,7 @@ Class that simplifies loading and creating textures
 class Texture {
 protected:
 	bool m_loaded = false;
-	Microsoft::WRL::ComPtr<ID3D11Texture2D1> m_tex2D;
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> m_tex2D;
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_SRV;
 	DirectX::XMINT2 m_size = DirectX::XMINT2(0, 0);
 
@@ -233,7 +231,7 @@ public:
 	bool isLoaded() const;
 	DirectX::XMINT2 getSize() const;
 
-	Microsoft::WRL::ComPtr<ID3D11Texture2D1>& getTex2D();
+	Microsoft::WRL::ComPtr<ID3D11Texture2D>& getTex2D();
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& getSRV();
 
 	/* Create readable texture resource from parameters */
