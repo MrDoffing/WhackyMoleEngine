@@ -398,7 +398,9 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
 	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial);
-	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
+	// These flags are on by dafault
+	//meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true);	// Needed for simulation with bombs and other dynamic shapes
+	//meshShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true); // Needed for character controller interaction
 
 	meshActor->attachShape(*meshShape);
 	meshActor->setName("TriangleMesh");

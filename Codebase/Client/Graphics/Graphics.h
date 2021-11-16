@@ -10,6 +10,7 @@
 #include "DebugDraw.h"
 #include "CullingTrees.h"
 #include "SSAO.h"
+#include "Outline.h"
 
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
@@ -32,6 +33,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<IDXGISwapChain> m_swapChain;
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_backbufferRTV;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthBufferDSV;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_DSV_viewspace;
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_depthBufferSRV;
 
 	enum DeferredResource
@@ -59,6 +61,10 @@ private: // --- PRIVATE VARIABLES ---
 	std::unique_ptr<DirectX::DualPostProcess> m_dualpostProcess;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthDefaultAndStencilWrite;
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_DepthNoneAndStencilRead;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_PreOutline_Cropped;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_PreOutline_Filled;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_Outline_DepthOn;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_DSS_Outline_DepthOff;
 
 	// Pipeline Rendering Data
 	bool m_updatePipelineStates = true;
@@ -121,6 +127,13 @@ private: // --- PRIVATE VARIABLES ---
 	};
 	bool m_bloomEnabled = true;
 
+	// Outline Resources
+	std::vector<std::shared_ptr<OutlineRequest>> m_outlineRequests;
+
+	// FXAA resources
+	bool m_enableFXAA = true;
+	ShaderSet m_shader_FXAA;
+
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
 	int m_activeCamera = 0;
@@ -164,12 +177,15 @@ private:
 	void drawDeferredSpotlightHeatmap();
 	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
+	void drawDeferredFXAA();
 	void drawDeferredBloom();
 	void drawDeferredSmallDepth();
+	void drawOutlines();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances);
+	void filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances);
 	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
@@ -229,7 +245,6 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */
 	void imgui_properties_settings();
-	void imgui_properties_cameras();
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
@@ -257,19 +272,15 @@ public: // --- PUBLIC FUNCTIONS ---
 	DirectX::XMINT2 getClientSize() const;
 
 	// Rendering
-	/* Push draw instance to rendering system as shadow */
-	void pushPipelineInstance_Shadow(std::shared_ptr<PipelineInstanceBase> instance);
-	/* Push draw instance to rendering system as opaque */
-	void pushPipelineInstance_Opaque(std::shared_ptr<PipelineInstanceBase> instance);
-	/* Push draw instance to rendering system as alpha */
-	void pushPipelineInstance_Alpha(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera);
-	/* Push draw instance to post rendering. Will be rendered after deferred rendering. */
-	void pushPipelineInstance_PostDeferred(std::shared_ptr<PipelineInstanceBase> instance);
-	/* Push draw instance to late rendering. */
-	void pushPipelineInstance_LateRendering(std::shared_ptr<PipelineInstanceBase> instance);
+	/* Push draw instance to rendering system */
+	void pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, RenderingSection section);
+	/* Push draw instance to rendering system, overriding the sort value */
+	void pushPipelineInstance(std::shared_ptr<PipelineInstanceBase> instance, float distanceToCamera, RenderingSection section);
 	/* Push light instance to rendering system */
 	void pushLight(std::shared_ptr<DrawablePointLight> light);
 	void pushLight(std::shared_ptr<DrawableSpotlight> light);
+	/* Push outline draw instance to rendering system */
+	void pushOutlineRequest(std::shared_ptr<OutlineRequest> request);
 
 	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
 	bool debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color);

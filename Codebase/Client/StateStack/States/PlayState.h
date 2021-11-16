@@ -13,8 +13,10 @@ private:
 	SceneManager m_sceneManager;
 
 	// General UI components for the HUD
+	MouseIcon m_mouse;
 	Crosshair m_crosshair;
 	PauseMenu m_pauseMenu;
+	bool m_inPauseMenu = false;
 
 	std::unique_ptr<Image> m_depositStation;
 	std::unique_ptr<Text> m_depositStationAmount;

@@ -17,12 +17,16 @@ void PlayState::onEvent(const Event* e)
 		// Later on we will fetch the win condition from the server and showcase it here
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
 		m_mineralsAmount->changeText(std::to_wstring(v->mineralInventory));
-		m_depositStationAmount->changeText(std::to_wstring(v->mineralBank) + L" / " + L"100");
+		m_depositStationAmount->changeText(std::to_wstring(v->mineralBank) + L" / " + std::to_wstring(Client::getInstance()->m_lobbySettings.pointsGoal));
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
 		m_renderNearDeposit = v->nearby;
+		if (v->depositing)
+			m_nearDeposit->changeText(L"Depositing - " + std::to_wstring(v->depositNumber));
+		else
+			m_nearDeposit->changeText(L"[F] store minerals");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -125,8 +129,8 @@ PlayState::PlayState() : StateItem("PlayState")
 
 void PlayState::init()
 {
-	m_sceneManager.update(0.0);
-	Client::getInstance()->sendCommand("/loaded");
+	m_sceneManager.createCave();
+	Client::getInstance()->doneLoadingMap();
 }
 
 void PlayState::update(double dt)
@@ -134,38 +138,41 @@ void PlayState::update(double dt)
 	m_waitingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (Controls::controlPressed(Controls::PAUSE))
-	{
-		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-			IO::get()->setMouseModeAbsolute();
-		else
-			IO::get()->setMouseModeRelative();
-	}
+		m_inPauseMenu = !m_inPauseMenu;
+
+	if (m_inPauseMenu)
+		IO::get()->setMouseModeAbsolute();
+	else
+		IO::get()->setMouseModeRelative();
 
 #if DEV_MODE
 	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);
 #endif
 
-	if ((Client::getInstance()->getBruteForceNetwork() || Client::getInstance()->getMatchStarted()) || !Client::getInstance()->getNetworkActive()) //If we are online only run if we have started a match, if not, then hop-and-play
+	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive) //If we are online only run if we have started a match, if not, then hop-and-play
 	{
 		Profiler::start("SceneManager");
 		m_sceneManager.update(dt);
 		Profiler::stop();
 
-		if (Client::getInstance()->getGameOver())
+		if (Client::getInstance()->m_gameOver)
 		{
 			pop_one(false);
 			Client::getInstance()->resetReadySet();
 		}
 	}
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
+		pop_one(false);
+
+	if (m_inPauseMenu)
 	{
 		if (m_pauseMenu.settingsButtonPressed())
 		{
-			if (Client::getInstance()->getMatchStarted())
+			if (Client::getInstance()->m_matchStarted)
 			{
-				if (Client::getInstance()->getGameTimeRemaining() > 1.0f)
+				if (Client::getInstance()->m_gameTimeLimit > 1.0f)
 					push<SettingsUIState>();
 			}
 			else
@@ -175,9 +182,9 @@ void PlayState::update(double dt)
 		}
 		if (m_pauseMenu.controlsButtonPressed())
 		{
-			if (Client::getInstance()->getMatchStarted())
+			if (Client::getInstance()->m_matchStarted)
 			{
-				if (Client::getInstance()->getGameTimeRemaining() > 1.0f)
+				if (Client::getInstance()->m_gameTimeLimit > 1.0f)
 					push<ControlsUIState>();
 			}
 			else
@@ -191,8 +198,8 @@ void PlayState::update(double dt)
 			pop_one(false);
 		}
 	}
-	
-	std::vector<ScoreBoardData> lobbyList = Client::getInstance()->getPlayerInfoString();
+
+	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->m_playersInfoString;
 	if (m_scoreBoard.size() > lobbyList.size())
 		m_scoreBoard.clear();
 
@@ -208,9 +215,9 @@ void PlayState::update(double dt)
 		{
 			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-			
-			GRID_Y row = static_cast<GRID_Y>(4 + i*2);
-			
+
+			GRID_Y row = static_cast<GRID_Y>(4 + i * 2);
+
 			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
 			m_scoreBoard.push_back(newEntry);
 
@@ -254,26 +261,51 @@ void PlayState::draw()
 void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-
-	if (Client::getInstance()->getMatchStarted() || !Client::getInstance()->getNetworkActive())
+	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive)
 	{
 		m_sceneManager.drawUI();
 
-		if (Client::getInstance()->isConnected())
+		if (Client::getInstance()->m_connected)
 		{
-			if (m_renderDamageFlash)
+			if (!Client::getInstance()->m_spectator)
 			{
-				m_damageFlash.render();
+				if (m_renderDamageFlash)
+				{
+					m_damageFlash.render();
+				}
+
+				m_Healthbar->render();
+				m_minerals->render();
+				m_mineralsAmount->render();
+
+				m_depositStation->render();
+				m_depositStationAmount->render();
+
+				if (m_wasPickedUp)
+				{
+					m_dropPickup->render();
+				}
+
+				if (m_playerDead)
+				{
+					m_dropOnDeath->render();
+					int timer = (int)std::ceil(m_respawnCooldown);
+					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+					m_dead->changeText(message);
+					m_dead->render();
+				}
+
+				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+				{
+					if (m_renderNearDeposit)
+					{
+						m_nearDeposit->render();
+					}
+				}
 			}
+			
 
-			m_Healthbar->render();
-			m_minerals->render();
-			m_mineralsAmount->render();
-
-			m_depositStation->render();
-			m_depositStationAmount->render();
-
-			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->getGameTimeRemaining())));
+			m_timeLimitText->changeText(std::to_wstring((int)std::ceil(Client::getInstance()->m_gameTimeLimit)));
 			m_timeLimitText->render();
 
 			if (Controls::controlDown(Controls::SCOREBOARD))
@@ -285,41 +317,26 @@ void PlayState::drawUI()
 				}
 			}
 
-			if (m_wasPickedUp)
-			{
-				m_dropPickup->render();
-			}
-
-			if (m_playerDead)
-			{
-				m_dropOnDeath->render();
-				int timer = (int)std::ceil(m_respawnCooldown);
-				std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-				m_dead->changeText(message);
-				m_dead->render();
-			}
-
-			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-			{
-				if (m_renderNearDeposit)
-				{
-					m_nearDeposit->render();
-				}
-			}
 		}
 
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-			m_crosshair.render();
+		{
+			if (!Client::getInstance()->m_spectator)
+				m_crosshair.render();
+		}
 		else
+		{
 			m_pauseMenu.drawUI();
+			m_mouse.render();
+		}
 
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
 
 		std::wstring wstr = L"offline";
-		if (Client::getInstance()->isConnected())
+		if (Client::getInstance()->m_connected)
 		{
-			if (Client::getInstance()->isUsingUDP())
+			if (Client::getInstance()->m_useUdp)
 				wstr = L"UDP";
 			else
 				wstr = L"TCP";
@@ -335,7 +352,6 @@ void PlayState::drawUI()
 		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 			m_pauseMenu.drawUI();
 	}
-
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 

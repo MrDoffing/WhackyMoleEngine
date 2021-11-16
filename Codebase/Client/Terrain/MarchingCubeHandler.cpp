@@ -42,17 +42,19 @@ TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 
 float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
 {
-	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
-	float4x4 invWorldMat = getMatrix().Invert();
-
-
-	// worldSpace [-inf, inf] to localSpace [0, 1]
-	float4 pos = float4(worldPos.x, worldPos.y, worldPos.z, 1);
-	pos = float4::Transform(pos, invWorldMat);
+	float3 pos = translateWorldToLocalSpace(worldPos);
 	// localSpace to dataSpace [0, m_sizeX/Y/Z]
-	float4 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ, 1);
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 	pos *= dataSizes;
-	return float3(pos.x, pos.y, pos.z);
+	return pos;
+}
+
+float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos)
+{
+	// translate worldPos to MarchingCubeHandler's local position. 
+	// worldSpace [-inf, inf] to localSpace [0, 1]
+	float4x4 invWorldMat = getMatrix().Invert();
+	return float3::Transform(worldPos, invWorldMat);
 }
 
 void MarchingCubeHandler::_draw(const float4x4& matrix)
@@ -129,7 +131,7 @@ void MarchingCubeHandler::update(double dt)
 
 #if DEV_MODE
 	// TerrainColor properties
-	if (ImGui::Begin("Terrrain color properties"))
+	/*if (ImGui::Begin("Terrrain color properties"))
 	{
 		if (ImGui::SliderFloat("dot value floor", &m_terrainColorData.colorLimits.x, -1, 1))
 			changed = true;
@@ -142,7 +144,7 @@ void MarchingCubeHandler::update(double dt)
 		if (ImGui::ColorEdit3("Color Ceiling", (float*)&m_terrainColorData.colorCeil))
 			changed = true;
 	}
-	ImGui::End();
+	ImGui::End();*/
 #endif
 
 	if (changed)
@@ -234,6 +236,9 @@ int compareCubeIntersections(const void* a, const void* b)
 }
 bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+		return false;
+
 	// Get matrices
 	float4x4 mWorld = getMatrix();
 	float4x4 mInvWorld = mWorld.Invert();
@@ -320,6 +325,9 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 
 bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+		return false;
+
 	// Get matrices
 	float4x4 mWorld = getMatrix();
 	float4x4 mInvWorld = mWorld.Invert();
@@ -880,6 +888,73 @@ float MarchingCubeHandler::getTriangleMeshSize()
 float MarchingCubeHandler::getTerrainDataSize()
 {
 	return (float)m_totalSize * sizeof(TERRAINDATATYPE);
+}
+
+void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& positions)
+{
+	static std::list<int3> oldIDs;	// last frame's active IDs
+	std::list<int3> newIDs;			// this frame's active IDs
+
+	float borderValues[3] = { 0.5f / (0.1f / (getScale().x / s_nrCubes)), 0.5f / (0.1f / (getScale().y / s_nrCubes)), 0.5f / (0.1f / (getScale().z / s_nrCubes)) }; // assumes bombsize is 0.1f 
+
+		// Find relevant (near bomb) marchingcubes to fill newIDs and activate
+	for (size_t i = 0; i < positions.size(); i++)
+	{
+		float3 pos = translateWorldToLocalSpace(positions[i]);	// Translate to local space
+		pos *= s_nrCubes;	// identify which cube the bomb is in
+		int3 id = int3((int)pos.x, (int)pos.y, (int)pos.z);
+
+		// TODO: find which cubes the bomb is near and wake them as well
+		int3 borderIDs[3];
+		float position[3] = { pos.x, pos.y, pos.z };
+		int count = 0;
+		for (size_t iElement = 0; iElement < 3; iElement++)
+		{
+			float e = position[i];
+
+			// find which side is closer
+			e = fmodf(e, 1.f);
+			e -= 0.5f;
+			int side = (e < 0.f) ? -1 : 1;
+
+			// if bomb is close enough to a border
+			if (abs(e) > borderValues[iElement])
+			{
+				int3 borderID = int3(side * (iElement == 0 ? 1 : 0), side * (iElement == 1 ? 1 : 0), side * (iElement == 2 ? 1 : 0));
+				newIDs.push_back(id + borderID);
+				borderIDs[iElement] = borderID;
+				++count;
+			}
+		}
+
+		// if bomb is in a corner
+		if (count == 3)
+		{
+			newIDs.push_back(id + borderIDs[0]+borderIDs[1]+borderIDs[2]);
+		}
+		newIDs.push_back(id);
+
+	}
+
+	// try to activate simulation on cubes in newIDs
+	for (int3 id : newIDs)
+	{
+		m_mcs[id.x][id.y][id.z].setPhysicsActive(true);
+	}
+
+	// remove all elements in newIDs from oldIDs
+	for (int3 id : newIDs)
+	{
+		oldIDs.remove(id);
+	}
+
+	// deactivate simulation on the remaining marching cubes.
+	for (int3 id : oldIDs)
+	{
+		m_mcs[id.x][id.y][id.z].setPhysicsActive(false);
+	}
+
+	oldIDs = newIDs;
 }
 
 float MarchingCubeHandler::getScannerCooldown() const

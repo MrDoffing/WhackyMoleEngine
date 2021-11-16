@@ -154,7 +154,7 @@ void SettingsUIState::update(double dt)
 {
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
-	if (Client::getInstance()->getMatchStarted() && Client::getInstance()->getGameTimeRemaining() <= 1.0f)
+	if (Client::getInstance()->m_matchStarted && Client::getInstance()->m_gameTimeLimit <= 1.0f)
 	{
 		pop_one(false);
 	}
@@ -241,7 +241,6 @@ void SettingsUIState::draw()
 void SettingsUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-
 	m_background->render();
 
 	m_title->render();
@@ -259,6 +258,10 @@ void SettingsUIState::drawUI()
 	m_screenModeList->render();
 	m_ssaoList->render();
 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 

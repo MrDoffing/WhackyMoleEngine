@@ -14,6 +14,7 @@ private:
 	std::shared_ptr<Text> m_connectingText;
 
 	std::unique_ptr<Image> m_background;
+	MouseIcon m_mouse;
 
 	//Utility variables
 	double m_timer = 0.0;

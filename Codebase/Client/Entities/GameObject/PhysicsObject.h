@@ -17,7 +17,11 @@ private:
 	float m_scale = 1.0f;
 
 protected:
-	void attachSphere(float3 localPos, float3 localRot, float radius, float3 material);
+	/*
+	 @param queryShape Enable query type physics, such as ray casting. Character controller interacts using this instead of simulations, so set this to false to disable obj vs player collisions
+	 @param simulation Enable simulation type physics.
+	 */
+	void attachSphere(float3 localPos, float3 localRot, float radius, float3 material, bool queryShape = true, bool simulation = true);
 	void attachCapsule(float3 localPos, float3 localRot, float radius, float halfHeight, float3 material);
 	void attachBox(float3 localPos, float3 localRot, float3 halfWidths, float3 material);
 	void attachPlane(float3 localPos, float3 localRot, float4 planeDef, float3 material);

@@ -26,7 +26,7 @@ void LobbyListUIState::init()
 void LobbyListUIState::update(double dt)
 {
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
-	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
+	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	// For the amount of lobbies
 	for (size_t i = 0; i < lobbyInfo->size(); i++)
@@ -41,7 +41,14 @@ void LobbyListUIState::update(double dt)
 				found = true;
 				m_lobbies.at(iUi)->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
 				m_lobbies.at(iUi)->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
-				m_lobbies.at(iUi)->m_lobbyStatus.changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(lobbyInfo->at(i).status));
+				if (lobbyInfo->at(i).inLobby)
+				{
+					m_lobbies.at(iUi)->m_lobbyStatus.changeText(L"IN LOBBY");
+				}
+				else
+				{
+					m_lobbies.at(iUi)->m_lobbyStatus.changeText(L"IN MATCH");
+				}
 				break;
 			}
 		}
@@ -57,7 +64,7 @@ void LobbyListUIState::update(double dt)
 			newLobby->m_lobbyName.changeGridPosition(GridPosition(GRID_X::X6, row, 200.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
 			newLobby->m_nrOfPlayers.changeGridPosition(GridPosition(GRID_X::X10, row, 100.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
 			newLobby->m_lobbyStatus.changeGridPosition(GridPosition(GRID_X::X15, row, 150.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
-			newLobby->m_joinButton.changeButtonGridPosition(GridPosition(GRID_X::X20, row, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_joinButton.changeButtonGridPosition(GridPosition(GRID_X::XMAX, row, 170.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
 
 			newLobby->m_lobbyName.changeFormat(m_generalTextFormat);
 			newLobby->m_nrOfPlayers.changeFormat(m_generalTextFormat);
@@ -66,8 +73,14 @@ void LobbyListUIState::update(double dt)
 
 			newLobby->m_lobbyName.changeText(std::to_wstring(lobbyInfo->at(i).lobbyID));
 			newLobby->m_nrOfPlayers.changeText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
-			newLobby->m_lobbyStatus.changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(lobbyInfo->at(i).status));
-			newLobby->m_joinButton.changeText(L"JOIN");
+			if (lobbyInfo->at(i).inLobby)
+			{
+				newLobby->m_lobbyStatus.changeText(L"IN LOBBY");
+			}
+			else
+			{
+				newLobby->m_lobbyStatus.changeText(L"IN MATCH");
+			}
 
 			m_lobbies.push_back(newLobby);
 		}
@@ -78,17 +91,41 @@ void LobbyListUIState::update(double dt)
 		Client::getInstance()->resetClientInfo();
 		pop_one(false);
 	}
+	else if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected) 
+	{
+		Client::getInstance()->resetClientInfo();
+		pop_one(false);
+	}
+
 
 	for (size_t i = 0; i < m_lobbies.size(); i++)
 	{
-		if (m_lobbies.at(i)->m_joinButton.checkMouseClick() && lobbyInfo->at(i).status != "In match\n" && lobbyInfo->at(i).nrOfPlayers < 8)
+		if (i < lobbyInfo->size())
 		{
-			//Join this lobby
-			Client::getInstance()->setConnectTo(Client::ConnectTo::Lobby);
-			Client::getInstance()->sendCommand("/join " + std::to_string(m_lobbies.at(i)->m_lobbyID));
+			if(lobbyInfo->at(i).inLobby)
+				m_lobbies.at(i)->m_joinButton.changeText(L"JOIN");
+			else
+				m_lobbies.at(i)->m_joinButton.changeText(L"SPECTATE");
 
-			//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
-			push<ConnectingUIState>();
+			if (m_lobbies.at(i)->m_joinButton.checkMouseClick())
+			{
+				if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+				{
+					//Join this lobby
+					Client::getInstance()->m_connectingTo = Client::ConnectTo::Lobby;
+					Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
+
+					//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
+					push<ConnectingUIState>();
+				}
+				else if (!lobbyInfo->at(i).inLobby)
+				{
+					Client::getInstance()->m_connectingTo = Client::ConnectTo::Lobby;
+					Client::getInstance()->spectateLobby(m_lobbies.at(i)->m_lobbyID);
+
+					push<ConnectingUIState>();
+				}
+			}
 		}
 	}
 }
@@ -100,7 +137,7 @@ void LobbyListUIState::draw()
 void LobbyListUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-	std::vector<Client::LobbyInfo>* lobbyInfo = Client::getInstance()->getLobbies();
+	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	m_background->render();
 	m_title->render();
@@ -115,12 +152,19 @@ void LobbyListUIState::drawUI()
 		m_lobbies.at(i)->m_lobbyName.render();
 		m_lobbies.at(i)->m_nrOfPlayers.render();
 		m_lobbies.at(i)->m_lobbyStatus.render();
-		if (lobbyInfo->at(i).status != "In match\n" && lobbyInfo->at(i).nrOfPlayers < 8)
+		if (i < lobbyInfo->size())
 		{
-			m_lobbies.at(i)->m_joinButton.render();
+			if ( (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8) || !lobbyInfo->at(i).inLobby)
+			{
+				m_lobbies.at(i)->m_joinButton.render();
+			}
 		}
 	}
 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
@@ -129,7 +173,7 @@ void LobbyListUIState::play()
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->setNetworkActive(true);
+	Client::getInstance()->m_networkActive = true;
 }
 
 void LobbyListUIState::pause()

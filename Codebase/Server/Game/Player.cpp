@@ -6,7 +6,7 @@ Player::Player()
 	m_clientId = 0;
 	m_name = "NO NAME";
 	m_ready = false;
-	m_bombs = std::make_shared<std::vector<BombData>>();
+	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
 Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
@@ -15,7 +15,7 @@ Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 	m_name = name;
 	m_clientId = id;
 	m_ready = false;
-	m_bombs = std::make_shared<std::vector<BombData>>();
+	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
 Player::~Player()
@@ -60,10 +60,10 @@ void Player::addScoreToInventory(int score)
 	}
 }
 
-void Player::addScoreToBank()
+void Player::addScoreToBank(int amount)
 {
-	m_scoreBank += m_scoreInventory;
-	m_scoreInventory = 0;
+	m_scoreBank += amount;
+	m_scoreInventory -= amount;
 }
 
 void Player::clear()
@@ -154,16 +154,9 @@ void Player::setRot(float3 rot)
 	m_rot = rot;
 }
 
-void Player::setColor(std::string c)
+void Player::setColor(float3 color)
 {
-	if (c.size() == 6)
-	{
-		float r = std::stof(c.substr(0, 2)) / 100;
-		float g = std::stof(c.substr(2, 2)) / 100;
-		float b = std::stof(c.substr(4, 2)) / 100;
-
-		m_color = float3(r, g, b);
-	}
+	m_color = color;
 }
 
 float3 Player::getColor() const
@@ -215,7 +208,7 @@ double Player::getPing() const
 	return m_ping;
 }
 
-bool Player::getDig() const
+bool Player::getDig()
 {
 	return m_digging;
 }
@@ -260,53 +253,48 @@ std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() con
 	return m_sendTime;
 }
 
-std::shared_ptr<std::vector<BombData>> Player::getBombs() const
+std::shared_ptr<std::vector<NetShared::PlayerBomb>> Player::getBombs() const
 {
 	return m_bombs;
 }
 
-void Player::handleBombs(std::vector<BombData> bd)
+void Player::handleBombs(NetShared::PlayerBomb bd)
 {
-	for (int i = 0; i < bd.size(); i++)
+	int index = -1;
+
+	for (int j = 0; j < m_bombs->size(); j++)
 	{
-		BombData element = bd.at(i);
-
-		int index = -1;
-
-		for (int j = 0; j < m_bombs->size(); j++)
+		if (bd.bombId == m_bombs->at(j).bombId)
 		{
-			if (element.bombId == m_bombs->at(j).bombId)
-			{
-				index = j;
-				break;
-			}
+			index = j;
+			break;
 		}
+	}
 
-		if (index != -1)
+	if (index != -1)
+	{
+		if (m_bombs->at(index).exploded)
 		{
-			if (m_bombs->at(index).exploded)
-			{
-				m_bombs->erase(m_bombs->begin() + index);
-			}
-			else
-			{
-				m_bombs->at(index).bombId = element.bombId;
-				m_bombs->at(index).ownerId = element.ownerId;
-				m_bombs->at(index).position = element.position;
-				m_bombs->at(index).rotation = element.rotation;
-				m_bombs->at(index).exploded = element.exploded;
-			}
+			m_bombs->erase(m_bombs->begin() + index);
 		}
 		else
 		{
-			BombData temp;
-			temp.bombId = element.bombId;
-			temp.ownerId = element.ownerId;
-			temp.position = element.position;
-			temp.rotation = element.rotation;
-			temp.exploded = element.exploded;
-
-			m_bombs->push_back(temp);
+			m_bombs->at(index).bombId = bd.bombId;
+			m_bombs->at(index).ownerId = bd.ownerId;
+			m_bombs->at(index).position = bd.position;
+			m_bombs->at(index).rotation = bd.rotation;
+			m_bombs->at(index).exploded = bd.exploded;
 		}
+	}
+	else
+	{
+		NetShared::PlayerBomb temp;
+		temp.bombId = bd.bombId;
+		temp.ownerId = bd.ownerId;
+		temp.position = bd.position;
+		temp.rotation = bd.rotation;
+		temp.exploded = bd.exploded;
+
+		m_bombs->push_back(temp);
 	}
 }

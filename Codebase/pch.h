@@ -4,7 +4,7 @@
 // Therefore most libraries will be put here, currently it is sorted in alphabetical order.
 
 // Development mode, if true ImGui, ErrorLogger, TestingState and god mode will be enabled
-#define DEV_MODE false
+#define DEV_MODE true
 
 #include <atomic>
 #include <Audio.h>
@@ -37,6 +37,7 @@
 #include <queue>
 #include <sstream>
 #include <string>
+#include <SFML/Audio/InputSoundFile.hpp>
 #include <SFML/Network.hpp>
 #include <thread>
 #include <time.h>
@@ -46,6 +47,11 @@
 #include <windowsx.h>
 #include <wrl.h>
 #include <WRL/client.h>
+
+// OpenAL
+#include <AL/al.h>
+#include <AL/alc.h>
+#include <AL/alext.h>
 
 // FBX
 #pragma warning( push )

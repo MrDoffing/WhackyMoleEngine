@@ -3,8 +3,8 @@
 
 int playerScoreComparison(const void* A, const void* B)
 {
-	ScoreBoardEntry* PSA = (ScoreBoardEntry*)A;
-	ScoreBoardEntry* PSB = (ScoreBoardEntry*)B;
+	ServerToClient::ScoreBoardEntry* PSA = (ServerToClient::ScoreBoardEntry*)A;
+	ServerToClient::ScoreBoardEntry* PSB = (ServerToClient::ScoreBoardEntry*)B;
 	int comparison = PSB->bankedScore - PSA->bankedScore;
 	if (comparison == 0) {
 		comparison = PSB->inventoryScore - PSA->inventoryScore;
@@ -12,10 +12,10 @@ int playerScoreComparison(const void* A, const void* B)
 	return comparison;
 }
 
-bool ScoreUIState::checkIfSorted(ScoreBoardEntry* scoreBoard, int numberOfEntries)
+bool ScoreUIState::checkIfSorted(ServerToClient::ScoreBoardEntry* scoreBoard, int numberOfEntries)
 {
 	bool sorted = true;
-	for (size_t i = 0; i < numberOfEntries; i++)
+	for (int i = 0; i < numberOfEntries - 1; i++)
 	{
 		if (scoreBoard[i].bankedScore < scoreBoard[i + 1].bankedScore)
 		{
@@ -73,18 +73,19 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
+	IO::get()->setMouseModeAbsolute();
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
-	ScoreBoardEntry* playerScores = Client::getInstance()->getScoreBoard();
+	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 
 	if (!checkIfSorted(playerScores, MAX_PLAYERS_LOBBY))
 	{
-		qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ScoreBoardEntry), playerScoreComparison);
+		qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ServerToClient::ScoreBoardEntry), playerScoreComparison);
 	}
 
 	for (size_t i = 0; i < 8; i++)
 	{
-		if (playerScores[i].id == Client::getInstance()->getId())
+		if (playerScores[i].id == Client::getInstance()->m_clientId)
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 		else
 			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
@@ -97,7 +98,7 @@ void ScoreUIState::update(double dt)
 
 	if (m_backButton->checkMouseClick())
 	{
-		Client::getInstance()->setPostMatch(false);
+		Client::getInstance()->m_gameOver = false;
 		pop_one(false);
 	}
 }
@@ -129,12 +130,16 @@ void ScoreUIState::drawUI()
 		}
 	}
 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ScoreUIState::play()
 {
-	Client::getInstance()->setGameOver(false);
+	Client::getInstance()->m_gameOver = false;
 	AudioController::getInstance()->flush();
 
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");

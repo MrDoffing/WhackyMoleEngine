@@ -33,9 +33,8 @@ public:
 
 enum RenderingSection
 {
-	ShadowRendering,
 	OpaqueRendering,
-	AlphaRendering,
+	ViewspaceRendering,
 	PostDeferredRendering,	// deferred rendering isnt applied here
 	LateRendering,
 	NrOfRenderingSections
@@ -43,7 +42,7 @@ enum RenderingSection
 static std::string RenderingSectionToString(RenderingSection section)
 {
 	std::string strs[RenderingSection::NrOfRenderingSections] = {
-		"Shadow", "Opaque", "Alpha", "PostDeferred"
+		"Opaque", "ViewspaceRendering", "PostDeferred", "LateDeferred"
 	};
 	return strs[(int)section];
 }
@@ -71,6 +70,11 @@ enum PipelineStateIdentifier
 	State_SSAO,
 	State_CopyDepth,
 	State_Particles,
+	State_ModelInViewspace,
+	State_PreOutline_Cropped,
+	State_PreOutline_Filled,
+	State_Outline_DepthOn,
+	State_Outline_DepthOff,
 	NrOfStates
 };
 
@@ -247,7 +251,7 @@ public:
 
 	/* Bind all resources to the GPU */
 	void bind();
-	void bind(PipelineState& previousState);
+	void bind(PipelineState* previousState);
 };
 
 /*
@@ -314,7 +318,7 @@ public:
 	void setVertexBuffer(UINT slot, VertexBuffer<STRUCT>& vbufferClass, UINT offset = 0);
 
 	void bind();
-	void bind(PipelineInstanceBase& previousState);
+	void bind(PipelineInstanceBase* previousState);
 	virtual void call() = 0;
 
 	PipelineInstanceBase(PipelineStateIdentifier stateIdentifier);

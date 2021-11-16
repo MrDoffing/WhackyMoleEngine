@@ -13,6 +13,7 @@ private:
 	std::unique_ptr<Text> m_title;
 	std::shared_ptr<Button> m_backButton;
 	std::unique_ptr<Image> m_background;
+	MouseIcon m_mouse;
 
 	
 	std::unique_ptr<Text> m_lobbyNumberDescriptor;

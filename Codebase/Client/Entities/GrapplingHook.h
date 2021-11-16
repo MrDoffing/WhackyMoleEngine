@@ -46,13 +46,13 @@ private:
 	bool m_applyForce = true; // should apply force to player?
 
 	//Only used for enemy grappling hooks
-	bool m_enemy = false;
+	bool m_enemy;
 	float3 m_startPos = float3(0.0f);
 	float3 m_startDir = float3(0.0f);
 
 	//Sound
-	SoundID m_hookHitSoundID;
-	SoundID m_reelInSoundID;
+	SoundID m_hookHitSoundID = -1;
+	SoundID m_reelInSoundID = -1;
 
 private:
 	void _draw(const float4x4& matrix);
@@ -82,7 +82,7 @@ public:
 	void usePullForce(bool state);
 
 	//Set that the hook belongs to an enemy
-	void setEnemy();
+	void setEnemy(bool state = true);
 	
 	//Only used for enemy hooks to help with network delay
 	void setStartData(float3 pos, float3 dir);

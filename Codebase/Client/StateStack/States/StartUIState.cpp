@@ -42,6 +42,9 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_serverListDropDown = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), dropDownTitleFormat, dropDownBodyFormat, L"Server:", m_serverList.at(0).m_name, 150.0f);
 	for (int i = 1; i < m_serverList.size(); i++)
 		m_serverListDropDown->addDropDownOption(m_serverList.at(i).m_name, dropDownBodyFormat);
+
+	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
+	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 }
 
 void StartUIState::init()
@@ -55,14 +58,22 @@ void StartUIState::update(double dt)
 	if (m_playButton->checkMouseClick())
 	{
 		// For lobby
-		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
+		Client::getInstance()->m_connectingTo = Client::ConnectTo::Server;
 		push<ConnectingUIState>();
+	}
+
+	if (m_loadSandbox)
+	{
+		// For single player
+		m_loadSandbox = false;
+		StartGameEvent event;
+		event.dispatch();
 	}
 
 	if (m_sandboxButton->checkMouseClick())
 	{
-		// For single player
-		push<PlayState>();
+		m_loadSandbox = true;
+		m_loadingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	}
 
 	if (m_settingsButton->checkMouseClick())
@@ -109,7 +120,6 @@ void StartUIState::draw()
 
 void StartUIState::drawUI()
 {
-	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_background->render();
 
@@ -124,14 +134,25 @@ void StartUIState::drawUI()
 #endif
 	m_exitButton->render();
 	m_serverListDropDown->render();
+	
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 
+	if (m_loadSandbox)
+	{
+		IO::get()->setMouseModeRelative();
+		m_loadingImage->render();
+		m_loadingText->render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void StartUIState::play()
 {
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
-	Client::getInstance()->setNetworkActive(false);
+	Client::getInstance()->m_networkActive = false;
 }
 
 void StartUIState::pause()

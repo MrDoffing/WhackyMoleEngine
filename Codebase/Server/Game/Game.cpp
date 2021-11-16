@@ -7,9 +7,6 @@ Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList)
 	m_active = false;
 	m_players = playerList;
 	m_timeLimit = 600.0f;
-
-	for (int i = 0; i < 8 * NR_OF_MINERALS_PER_PLAYER; i++)
-		m_minerals.push_back(30);
 }
 
 Game::~Game()
@@ -60,32 +57,12 @@ bool Game::gameOver()
 	return result;
 }
 
-void Game::distributeDamage(std::vector<DamageEvent> events)
-{
-	for (int i = 0; i < events.size(); i++)
-	{
-		for (int j = 0; j < m_players->size(); j++)
-		{
-			if (m_players->at(j)->getId() == events.at(i).playerId)
-			{
-				m_players->at(j)->takeDamage(events.at(i).dmg);
-			}
-		}
-	}
-}
-
-void Game::damageMineral(int id, int damage)
-{
-	m_minerals.at(id) -= damage;
-	std::cout << "Dealt " << damage << " to mineral " << id << "\n";
-}
-
-void Game::createDrop(DropEvent de)
+void Game::createDrop(NetShared::PlayerDrop de)
 {
 	m_drops.push_back(de);
 }
 
-void Game::removeDrop(DropEvent de)
+void Game::removeDrop(NetShared::PlayerDrop de)
 {
 	for (int i = 0; i < m_drops.size(); i++)
 	{
@@ -126,7 +103,7 @@ void Game::setWinCondition(int score)
 void Game::resetGame()
 {
 	m_active = false;
-	m_timeLimit = 600.0f;
+	m_timeLimit = m_endCondition.timeLimit;
 	for (int i = 0; i < m_players->size(); i++)
 	{
 		m_players->at(i)->clear();

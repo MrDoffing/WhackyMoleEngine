@@ -259,10 +259,36 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		"Mineral_type3_particle.fbx" 
 	};
 	std::vector<float3> colors;	// Minerals take a random color form here. Fill with suitable colors
-	for (size_t i = 1; i < 8; i++)
-	{
-		colors.push_back(float3(i & 1 ? 1.f : 0.f, i & 2 ? 1.f : 0.f, i & 4 ? 1.f : 0.f));
-	}
+	// Pink
+	colors.push_back(float3(0.76f, 0.14f, 0.33f));
+	colors.push_back(float3(0.94f, 0.31f, 0.47f));
+
+	// Purple
+	colors.push_back(float3(0.56f, 0.37f, 0.66f));
+	colors.push_back(float3(0.66f, 0.52f, 0.95f));
+
+	// Blue
+	colors.push_back(float3(0.30f, 0.61f, 0.90f));
+	colors.push_back(float3(0.56f, 0.83f, 1.00f));
+
+	// Cyan
+	colors.push_back(float3(0.04f, 0.69f, 0.61f));
+	colors.push_back(float3(0.19f, 0.88f, 0.73f));
+
+	// Green
+	colors.push_back(float3(0.57f, 0.86f, 0.41f));
+	colors.push_back(float3(0.80f, 0.87f, 0.42f));
+
+	// Red 
+	colors.push_back(float3(0.68f, 0.14f, 0.20f));
+	colors.push_back(float3(0.91f, 0.23f, 0.23f));
+
+	////Orange
+	colors.push_back(float3(0.98f, 0.42f, 0.11f));
+	colors.push_back(float3(0.98f, 0.76f, 0.17f));
+
+	//White
+	colors.push_back(float3(1.00f, 1.00f, 1.00f));
 
 	int nrOfSets = (int)mineralSets.size();
 	std::string name;

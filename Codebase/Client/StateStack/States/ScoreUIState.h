@@ -13,6 +13,7 @@ private:
 	std::shared_ptr<Text> m_nameText;
 	std::shared_ptr<Text> m_bankText;
 	std::shared_ptr<Text> m_inventoryText;
+	MouseIcon m_mouse;
 
 	struct ScoreBoard
 	{
@@ -26,7 +27,7 @@ private:
 	std::unique_ptr<Image> m_background;
 
 	//Helper function to see if scoreBoard is sorted
-	bool checkIfSorted(ScoreBoardEntry*, int numberOfEntries);
+	bool checkIfSorted(ServerToClient::ScoreBoardEntry*, int numberOfEntries);
 
 public:
 	ScoreUIState();

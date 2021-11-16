@@ -6,11 +6,12 @@
 #include "NetworkUtility.h"
 #include "Spotlight.h"
 #include "ParticleSystem.h"
+#include "DrawableMesh.h"
 
 class EnemyPlayer : public GameObject
 {
 private:
-	std::string m_modelName;
+	DrawableMesh m_mesh_character;
 	int m_serverId;
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
@@ -25,6 +26,9 @@ private:
 	bool m_digging = false;
 	bool m_grappling = false;
 	GrappleData m_grapplingData;
+
+	bool m_isTeammate; // (Default: false)
+	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
 	//Sound stuff
 	SoundID m_takeDamageSound;
@@ -47,6 +51,10 @@ public:
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
+	void setTeammate(bool state);
+	bool isTeammate() const;
+
+	void startDigAnimation();
 
 	void takeDamage(float newHealth, float distanceToPlayer);
 
