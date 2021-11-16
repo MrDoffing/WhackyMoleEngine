@@ -46,8 +46,8 @@ private:
 private:
 	void _draw(const float4x4& matrix) override;
 	void fillPipelineInstances();
-	void initContrantBuffer();
-	void updateContantBuffer();
+	void initConstantBuffer();
+	void updateConstantBuffer();
 
 public:
 	Mineral();

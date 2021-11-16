@@ -8,7 +8,7 @@
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
-	initContrantBuffer();
+	initConstantBuffer();
 }
 
 Mineral::~Mineral()
@@ -22,7 +22,7 @@ void Mineral::_draw(const float4x4& matrix)
 	m_mesh.setScale(this->getScale());
 	// don't use m_mesh.draw(). That will call debug_draw which uses standard model shader. Here we want to use fancy mineralshader
 	DrawableObject::updateMatrixBuffer(m_mesh.getMatrix());
-	updateContantBuffer();
+	updateConstantBuffer();
 	//Graphics::getInstance()->pushPipelineInstance(m_pipelin eInstance, RenderingSection::OpaqueRendering);
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
@@ -40,13 +40,13 @@ void Mineral::fillPipelineInstances()
 	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }
 
-void Mineral::initContrantBuffer()
+void Mineral::initConstantBuffer()
 {
 	m_objectBuffer.init();
-	updateContantBuffer();
+	updateConstantBuffer();
 }
 
-void Mineral::updateContantBuffer()
+void Mineral::updateConstantBuffer()
 {
 	if (m_objectBuffer.cb_color == float4(m_color, 1))
 		return;
