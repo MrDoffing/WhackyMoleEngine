@@ -70,20 +70,22 @@ bool Game::gameOver()
 	}
 	else
 	{
-		int redScore = 0;
-		int blueScore = 0;
+		int teamScore[8] = {0};
 
 		for (int i = 0; i < m_players->size(); i++)
 		{
 			if (m_teams)
 			{
-				if (m_players->at(i)->getColor() == m_teamColors.red)
-					redScore += m_players->at(i)->getScoreInBank();
-				else
-					blueScore += m_players->at(i)->getScoreInBank();
+				for (int team = 0; team < 8; team++)
+				{
+					if (m_players->at(i)->getColor() == m_teamColors.m_colorList[team])
+						teamScore[team] += m_players->at(i)->getScoreInBank();
+
+					if (teamScore[team] >= m_endCondition.scoreInBank)
+						result = true;
+				}
 			}
-			
-			if (m_players->at(i)->getScoreInBank() >= m_endCondition.scoreInBank || redScore >= m_endCondition.scoreInBank || blueScore >= m_endCondition.scoreInBank)
+			else if (m_players->at(i)->getScoreInBank() >= m_endCondition.scoreInBank)
 				result = true;
 		}
 	}

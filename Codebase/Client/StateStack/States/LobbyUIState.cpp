@@ -24,11 +24,56 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	optionsTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-
+	
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
 	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
+
+	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	colorTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X7, GRID_Y::Y5, 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorTextFormat, L"Team:");
+	m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X11, GRID_Y::Y6, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorButtonFormat, L"", 10.0f);
+
+	int offsetY = 0;
+	int offsetX = 0;
+	for (int i = 0; i < 8; i++)
+	{
+		if (i % 4 == 0)
+			offsetY++;
+		else
+		{
+			offsetX++;
+			if (offsetX > 3)
+				offsetX = 0;
+		}
+		m_colorOptions.push_back(std::make_shared<Button>(GridPosition(static_cast<GRID_X>(static_cast<int>(GRID_X::X7) + offsetX * 2), static_cast<GRID_Y>(static_cast<int>(GRID_Y::Y6) - offsetY * 2), 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorButtonFormat, L"", 10.0f));
+	}
+
+	//// Place out the player checkboxes, double coloumn
+	//for (size_t i = 0; i < 8; i = i + 2)
+	//{
+	//	float startingRow = 4;
+	//	GRID_Y row = static_cast<GRID_Y>(startingRow + i);
+	//	m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X4, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
+	//	m_playerNames[i + 1].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X::X18, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
+
+	//	std::shared_ptr<PlainSquare> newEntryColorLeft = std::make_unique<PlainSquare>(GridPosition(GRID_X::X6, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
+	//	newEntryColorLeft->changeRoundness(5.0f);
+	//	newEntryColorLeft->changeOpacity(1.0f);
+	//	newEntryColorLeft->toggleOutline(true);
+	//	newEntryColorLeft->changeColor(0xffffff);
+	//	m_playerNames[i].m_color = newEntryColorLeft;
+
+	//	std::shared_ptr<PlainSquare> newEntryColorRight = std::make_unique<PlainSquare>(GridPosition(GRID_X::X20, row, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
+	//	newEntryColorRight->changeRoundness(5.0f);
+	//	newEntryColorRight->changeOpacity(1.0f);
+	//	newEntryColorRight->toggleOutline(true);
+	//	newEntryColorRight->changeColor(true);
+	//	newEntryColorRight->changeColor(0xffffff);
+	//	m_playerNames[i + 1].m_color = newEntryColorRight;
+	//}
 
 	// Place out the player checkboxes, single coloumn
 	int nameHeight = 6;
@@ -141,6 +186,46 @@ void LobbyUIState::update(double dt)
 		// Do an event here (in this case pop)
 		Client::getInstance()->leaveLobby();
 		pop_one(false);
+	}
+
+	float3 color = Client::getInstance()->m_playerColor;
+	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
+	unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
+	m_toggleColorOptions->changeButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
+
+	if (Client::getInstance()->m_teams)
+		m_setColorText->changeText(L"Team:");
+	else
+		m_setColorText->changeText(L"Color:");
+
+	if (m_toggleColorOptions->checkMouseClick())
+	{
+		showColorOptions = !showColorOptions;
+	}
+
+	if (showColorOptions)
+	{
+		int nrOfOptions;
+
+		if (Client::getInstance()->m_teams)
+			nrOfOptions = 4;
+		else
+			nrOfOptions = m_colorOptions.size();
+
+		for (int i = 0; i < nrOfOptions; i++)
+		{
+			TeamColors col;
+			float3 color = col.m_colorList[i];
+			unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
+			unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
+			m_colorOptions.at(i)->changeButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
+
+			if (m_colorOptions.at(i)->checkMouseClick())
+			{
+				Client::getInstance()->changecolor(color);
+				showColorOptions = !showColorOptions;
+			}
+		}
 	}
 
 	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
@@ -322,7 +407,24 @@ void LobbyUIState::drawUI()
 		m_resetOption->render();
 		m_seedOption->render();
 		m_teamsCheck->render();
-		m_teamsDescriptor->render();
+
+		m_setColorText->render();
+		m_toggleColorOptions->render();
+
+		if (showColorOptions)
+		{
+			int nrOfOptions;
+
+			if (Client::getInstance()->m_teams)
+				nrOfOptions = 4;
+			else
+				nrOfOptions = m_colorOptions.size();
+
+			for (int i = 0; i < nrOfOptions; i++)
+			{
+				m_colorOptions.at(i)->render();
+			}
+		}
 	}
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

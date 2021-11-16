@@ -28,6 +28,8 @@ Pickaxe::Pickaxe()
 
 	m_swingAnimation.speed = 2.0f;
 
+	setEnemy(false);
+
 	m_mesh.load("Pickaxe.fbx");
 }
 
@@ -59,7 +61,7 @@ void Pickaxe::update(double dt)
 
 		rotation = camera.getRotation();
 	}
-	
+
 	if (m_swingAnimation.playing == false)
 	{
 		this->setRotation(float3(-5.5f, 0.f, 0.f) + rotation);
@@ -67,7 +69,7 @@ void Pickaxe::update(double dt)
 	else //Play hit animation
 	{
 
-		if(m_swingAnimation.t >= 1)
+		if (m_swingAnimation.t >= 1)
 		{
 			m_nodeIndex++;
 			if (m_nodeIndex >= m_swingAnimation.nodes.size())
@@ -162,7 +164,10 @@ float Pickaxe::getRange()
 	return m_pickaxeSettings.range;
 }
 
-void Pickaxe::setEnemy()
+void Pickaxe::setEnemy(bool state)
 {
-	m_enemy = true;
+	m_enemy = state;
+	m_mesh.setRenderingSpace(state ?
+		DrawableMesh::RenderingSpace::WorldSpace :
+		DrawableMesh::RenderingSpace::ViewSpace);
 }

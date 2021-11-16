@@ -963,6 +963,13 @@ bool Client::isScoreBoardEmpty() const
 	return isEmpty;
 }
 
+void Client::changecolor(float3 color)
+{
+	m_playerColor = color;
+	m_tcpPacket << ClientToServer::packageType::SetColor;
+	m_tcpPacket << color;
+}
+
 void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, float mapsize, uint32_t seed, bool teams)
 {
 	m_lobbySettings.gameTime = gameTime;
