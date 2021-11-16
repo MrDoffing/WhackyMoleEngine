@@ -11,19 +11,31 @@ void GrapplingRope::setPoints(float3 begin, float3 end)
 
 void GrapplingRope::draw()
 {
-	float3 scale = float3(m_radius, m_radius, 1) * m_pieceLength;
-
 	float3 dir = m_position_end - m_position_begin;
 	float length = dir.Length();
 	dir.Normalize();
 	float stepSize = m_pieceLength;
-	int steps = (int)ceil(length / stepSize);
+	int steps = (int)floor(length / stepSize); // full steps
+	float frac = (length / stepSize) - steps; // partical step
+	// draw full steps
 	float3 iterPos = m_position_end;
 	for (size_t i = 0; i < steps; i++)
 	{
-		Graphics::getInstance()->debugDraw_model(m_ropeMesh, iterPos, VectorToEulerAngles(-dir), scale, float3(1.f));
+		Graphics::getInstance()->debugDraw_model(
+			m_ropeMesh, 
+			iterPos, 
+			VectorToEulerAngles(-dir), 
+			float3(m_radius, m_radius, 1) * m_pieceLength,
+			float3(1.f));
 		iterPos -= dir * stepSize;
 	}
+	// draw partial step
+	Graphics::getInstance()->debugDraw_model(
+		m_ropeMesh, 
+		iterPos, 
+		VectorToEulerAngles(-dir), 
+		float3(m_radius, m_radius, frac) * m_pieceLength, 
+		float3(1.f));
 }
 
 void GrapplingRope::imgui_properties()
