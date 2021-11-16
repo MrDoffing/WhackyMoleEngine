@@ -25,14 +25,50 @@ MineralShard::~MineralShard()
 
 void MineralShard::_draw(const float4x4& matrix)
 {
-	//m_mesh.setPosition(getPosition());
-	//m_mesh.setRotation(getRotation());
-	//m_mesh.setScale(getScale());
-	m_mesh.draw(matrix);
+	//if (m_targetAquired)
+	//{
+	//	float3 targetPosition = (m_clientPlayerLocked ? getScene()->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
+	//	float distance = (getPosition() - targetPosition).Length();
+	//	float linScaleFactor = Clamp<float>(Map(distance, m_grabDistance, m_pullDistance, 1, 0), 0, 1);
+	//	float mappedScaleFactor = 1 - pow(linScaleFactor, 2);
+	//	m_mesh.setScale(mappedScaleFactor);
+	//}
+	//else
+	//	m_mesh.setScale(1.f);
+	//m_mesh.draw(matrix);
+	Transformation transform;
+	if (m_targetAquired)
+	{
+		float3 targetPosition = (m_clientPlayerLocked ? getScene()->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
+		float distance = (getPosition() - targetPosition).Length();
+		float linScaleFactor = Clamp<float>(Map(distance, m_grabDistance, m_pullDistance, 1, 0), 0, 1);
+		float mappedScaleFactor = 1 - pow(linScaleFactor, 2);
+		transform.setScale(mappedScaleFactor);
+	}
+	else
+		transform.setScale(1.f);
+	DrawableObject::updateMatrixBuffer(transform.getMatrix() * matrix);
+	float3 c = m_mesh.getColor();
+	m_objectBuffer.cb_color = float4(c.x, c.y, c.z, 1);
+	m_objectBuffer.updateBuffer();
+
+	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
+	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
+
 
 	m_light.setRadius(Map(cos((m_lightTimer + m_lightTimerOffset) * DirectX::XM_2PI * m_lightWavesPerSec), -1, 1, m_lightRadiusRange.x, m_lightRadiusRange.y));
 	m_light.setPosition(getPosition() + float3(0, 0.1f, 0));
 	m_light.draw();
+}
+
+void MineralShard::fillPipelineInstances()
+{
+	m_objectBuffer.init();
+	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
+	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Vertex);
+	m_mesh.getMesh()->fillPipelineInstance(*m_pipelineInstance);
+	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }
 
 DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
@@ -79,7 +115,7 @@ void MineralShard::update(double dt)
 	}
 	else
 	{
-		m_sleeping = false; // wake up
+		wakeUp();
 		m_slowdown = 0.25f;
 
 		float3 targetPosition = (m_clientPlayerLocked ? scene->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
@@ -183,6 +219,8 @@ void MineralShard::setVelocity(float3 velocity)
 void MineralShard::setModel(std::string modelName)
 {
 	m_mesh.load(modelName);
+
+	fillPipelineInstances();
 }
 
 void MineralShard::setColor(float3 color)
@@ -205,6 +243,11 @@ void MineralShard::init(std::string modelName, float3 color)
 
 	setModel(modelName);
 	setColor(color);
+}
+
+void MineralShard::wakeUp()
+{
+	m_sleeping = false;
 }
 
 

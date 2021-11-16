@@ -5,6 +5,7 @@
 #include "Physics.h"
 #include "Scene.h"
 #include "MineralDrop.h"
+#include "MineralShard.h"
 
 void Dynamite::setDynamiteId(int id)
 {
@@ -115,6 +116,20 @@ void Dynamite::explode()
 		Client::getInstance()->addExplosion(exp);
 	}
 
+	// wake up mineral shards
+	const std::vector<std::shared_ptr<MineralShard>>& shards = *scene->getGameObjects<MineralShard>();
+	for (size_t i = 0; i < shards.size(); i++)
+	{
+		float3 toShard = shards[i]->getPosition() - explosionPosition;
+		float distance = toShard.Length();
+		toShard.Normalize();
+		if (distance < m_blastRadius * 2.f) {
+			std::cout << distance << std::endl;
+			shards[i]->wakeUp();
+			shards[i]->setVelocity(toShard * 1.f);
+		}
+	}
+
 	// If player is within explosition raditus
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
 	if (bombDistanceToPlayer <= m_blastRadius)
@@ -136,7 +151,7 @@ void Dynamite::explode()
 			if (bombDistanceToMineral <= m_blastRadius)
 			{
 				//giveMineralToPlayer(3);
-				int nrMinerals = (int)ceil(minerals->at(m)->getHealth()/10.0f);
+				int nrMinerals = (int)ceil(minerals->at(m)->getHealth() / 10.0f);
 				Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
 				minerals->at(m)->takeDamage(40);
 			}

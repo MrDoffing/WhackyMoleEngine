@@ -4,6 +4,7 @@
 #include "PointLight.h"
 #include "ParticleSystem.h"
 #include "EnemyPlayer.h"
+#include "TextureRepository.h"
 
 class MineralShard : public GameObject
 {
@@ -21,8 +22,8 @@ private:
 	float m_slowdown = 1.f;
 	double m_dtAccumulation = 0;
 
-	const float m_pullDistance = 2.f;
-	const float m_grabDistance = 0.5f;
+	const float m_pullDistance = 1.25f;
+	const float m_grabDistance = 0.3f;
 
 	std::shared_ptr<GameObject> m_targetEnemyPlayer;
 	bool m_clientPlayerLocked = false;
@@ -34,7 +35,19 @@ private:
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
 	DrawableMesh m_mesh;
+
+	// Graphics
+	struct ObjectBufferData
+	{
+		float4 cb_color;
+	};
+	std::shared_ptr<PipelineInstance> m_pipelineInstance;
+	ConstantBuffer<ObjectBufferData> m_objectBuffer;
+	std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");
+
 	void _draw(const float4x4& matrix) override;
+
+	void fillPipelineInstances();
 
 public:
 	MineralShard(float3 pos = float3(0.f));
@@ -49,6 +62,8 @@ public:
 	void setModel(std::string modelName);
 	void setColor(float3 color);
 	void init(std::string modelName, float3 color);
+
+	void wakeUp();
 
 };
 
