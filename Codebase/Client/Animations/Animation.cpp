@@ -23,10 +23,15 @@ void Animation::addTransform(int id, float4x4 matrix)
 
 void Animation::addKeyframes(std::vector<Keyframe> keyframes)
 {
-	this->m_keyframes = keyframes;
+	m_keyframes.insert(m_keyframes.end(),keyframes.begin(), keyframes.end());
 }
 
-float Animation::getLenght()
+void Animation::setLength(float lenght)
 {
-	return m_animationLenght;
+	m_animationLength = lenght;
+}
+
+float Animation::getLength()
+{
+	return m_animationLength;
 }

@@ -156,28 +156,22 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 	//Make sure there is no quads
 	FbxGeometryConverter geometryConverter(fbxManager);
 	geometryConverter.Triangulate(scene, true);
-	for (int i = 0; i < scene->GetSrcObjectCount<FbxAnimStack>(); i++)
+	//Pick out the data 
+	FbxNode* rootNode = scene->GetRootNode();
+	if (rootNode)
 	{
-		Animation* animation;
-		FbxAnimStack* animationStack = scene->GetSrcObject<FbxAnimStack>(i);
-	
-		//Pick out the data 
-		FbxNode* rootNode = scene->GetRootNode();
-		if (rootNode)
-		{
-			getBones(rootNode, model.getRootBone());
-			getVertexData(rootNode, &model);
-			getAnimationData(rootNode, &model, animationStack, scene);
-		}
-		else
-		{
-			ErrorLogger::log("Error: " + name + ": Root node not found ");
-			return false;
-		}
+		getBones(rootNode, model.getRootBone());
+		getVertexData(rootNode, &model);
+		getAnimationData(rootNode, &model, scene);
+
 	}
+	else
+	{
+		ErrorLogger::log("Error: " + name + ": Root node not found ");
+		return false;
+	}
+
 	return true;
-
-
 }
 
 void FbxLoader::getBones(FbxNode* node, Bone* parentBone)
@@ -207,7 +201,7 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone)
 	}
 }
 
-void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimStack* animationStack, FbxScene* scene)
+void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* scene)
 {
 	if (!node) //If no more children return
 	{
@@ -234,13 +228,12 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimSta
 
 			//Go through the skin
 			int nrOfClusters = skin->GetClusterCount();
-			for (int c = 0; c < skin->GetClusterCount(); c++)
+			for (int c = 0; c < nrOfClusters; c++)
 			{
 				//1 cluster coresponds to one bone. 
 				//The cluster links which vertices are affected and by which weight. Get link gets the bone (i.e a node)
 				FbxCluster* cluster = skin->GetCluster(c);
 				fbxsdk::FbxNode* fbxBone = cluster->GetLink();
-
 				int boneId = fbxBone->GetUniqueID();
 
 				FbxAMatrix transformMatrix;
@@ -255,136 +248,62 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxAnimSta
 				bone->setInverseBindTransform(get4x4Matrix(globalBindposeInverseMatrix));
 
 				//-----------------------------Pick out the weights -------------------------------------------------------------------------------------------------------------------
-	
+
 				AnimatedModel::BoneData currentBones;
 				//The controllpoints the cluster/bone affects
 				int* vertexIndices = cluster->GetControlPointIndices();
 				int nrOfIndices = cluster->GetControlPointIndicesCount();
 				double* weights = cluster->GetControlPointWeights();
-				int id = cluster->GetLink()->GetUniqueID();
-			
+
+
 				for (int i = 0; i < nrOfIndices; i++)
 				{
 					float weight = weights[vertexIndices[i]];
-					model->addBoneData(vertexIndices[i], weight, id);
-					
+					model->addBoneData(vertexIndices[i], weight, boneId);
 				}
+			}
 
-				FbxAnimStack* animstack = scene->GetSrcObject<FbxAnimStack>(0);
-				FbxString animstackname = animstack->GetName();
-				FbxTakeInfo* takeinfo = scene->GetTakeInfo(animstackname);
-				FbxTime start = takeinfo->mLocalTimeSpan.GetStart();
-				FbxTime end = takeinfo->mLocalTimeSpan.GetStop();
-				FbxLongLong animationlength = end.GetFrameCount(FbxTime::eFrames30) - start.GetFrameCount(FbxTime::eFrames30) + 1;
-				std::map<int, float4x4> transforms;
-				
-				for (FbxLongLong i = start.GetFrameCount(FbxTime::eFrames30); i <= end.GetFrameCount(FbxTime::eFrames30); ++i)
+			//------------------------- Pick out keyframes -----------------------------------------------------------------------------------------
+			for (int i = 0; i < scene->GetSrcObjectCount<FbxAnimStack>(); i++) //Pick out the animations from the animationstack
+			{
+				FbxAnimStack* animationStack = scene->GetSrcObject<FbxAnimStack>(i);
+				FbxString animationStackname = animationStack->GetName();
+				FbxTakeInfo* animationData = scene->GetTakeInfo(animationStackname);
+				FbxTime start = animationData->mLocalTimeSpan.GetStart();
+				FbxTime end = animationData->mLocalTimeSpan.GetStop();
+				FbxLongLong animationLength = end.GetFrameCount(FbxTime::eFrames30) - start.GetFrameCount(FbxTime::eFrames30) + 1;
+				model->getAnimation().setLength(animationLength);
+
+				Keyframe currentKeyframe;
+				for (FbxLongLong i = start.GetFrameCount(FbxTime::eFrames30); i <= end.GetFrameCount(FbxTime::eFrames30); ++i) //Go through the keyframes
 				{
 					FbxTime time;
 					time.SetFrame(i, FbxTime::eFrames30);
-					
-					//anim->mFrameNum = i;
-					FbxAMatrix transformoffset = mesh->GetNode()->EvaluateGlobalTransform(1.0f) * geometryTransform;
-					float4x4 globalMatrix = get4x4Matrix(transformoffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time));
-					float timestamp = time.GetMilliSeconds();
-					transforms.insert(std::pair<int, float4x4>(id, globalMatrix));
-					keyframes.push_back(Keyframe(timestamp, id, globalMatrix));
+
+					for (int c = 0; c < nrOfClusters; c++)//Go through all the bones
+					{
+						FbxCluster* cluster = skin->GetCluster(c);
+						int boneId = cluster->GetLink()->GetUniqueID();
+
+						FbxAMatrix transformoffset = mesh->GetNode()->EvaluateGlobalTransform(1.0f) * geometryTransform;
+						float4x4 globalMatrix = get4x4Matrix(transformoffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time));
+						currentKeyframe.transforms.insert(std::pair<int, float4x4>(boneId, globalMatrix));
+					}
+					currentKeyframe.timestamp = time.GetMilliSeconds();
+					keyframes.push_back(currentKeyframe);
 				}
-				
+				model->getAnimation().addKeyframes(keyframes);
 			}
 		}
+	}
 
-		model->getAnimation().addKeyframes(keyframes);
-		//Recursion keep searching the children
-		for (int i = 0; i < node->GetChildCount(); i++)
-		{
-			getAnimationData(node->GetChild(i), model, animationStack, scene);
-		}
-
-
-
-		//int nrOfLayers = animationStack->GetMemberCount<FbxAnimLayer>();
-		//for (int i = 0; i < nrOfLayers; i++)
-		//{
-		//	FbxAnimLayer* animationLayer = animationStack->GetMember<FbxAnimLayer>(i);
-
-		//	FbxAnimCurve* animationCurve = NULL;
-		//	// Display general curves.
-		//	
-		//	float4x4 boneMatrix;
-		//		bone->setId(node->GetUniqueID());
-		//		float3 position;
-		//		
-		//		animationCurve = node->LclTranslation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_X);
-		//		position.x = animationCurve->GetValue(i);
-		//		animationCurve = node->LclTranslation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Y);
-		//		position.y = animationCurve->GetValue(i);
-		//		animationCurve = node->LclTranslation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Z);
-		//		position.z = animationCurve->GetValue(i);
-
-		//	
-		//		float3 rotation;
-		//		animationCurve = node->LclRotation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_X);
-		//		rotation.x = animationCurve->GetValue(i);
-		//		animationCurve = node->LclRotation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Y);
-		//		rotation.y = animationCurve->GetValue(i);
-		//		animationCurve = node->LclRotation.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Z);
-		//		rotation.z = animationCurve->GetValue(i);
-		//
-		//		animationCurve = node->LclScaling.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_X);
-		//		animationCurve = node->LclScaling.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Y);
-		//		animationCurve = node->LclScaling.GetCurve(animationLayer, FBXSDK_CURVENODE_COMPONENT_Z);
-
-		//		//Do we want keys?
-		//		std::vector<FbxAnimCurveKey> key;
-		//		animationCurve = animationLayer->Weight.GetCurve(animationLayer, true); //Get weighted curve
-		//		int keyCount = animationCurve->KeyGetCount(); 
-		//		for (int i = 0; i < keyCount; i++)
-		//		{
-		//			key.push_back(animationCurve->KeyGet(i));
-		//		}
-		//		
-
-		//	
-		//	for (int modelCount = 0; modelCount < node->GetChildCount(); modelCount++) // Need to do this recusively need to divide into functions
-		//	{
-		//		
-		//	}
-
-
-		//FbxTime time;
-		//std::vector<FbxAnimCurveKey> key;
-		//FbxAnimCurve* animationCurve;
-		//FbxAnimStack* animationStack = FbxAnimStack::Create(currentScene, "Stack001");
-		//FbxAnimLayer* animationLayer = FbxAnimLayer::Create(currentScene, "Base Layer");
-		//animationStack->AddMember(animationLayer);
-
-		//FbxAnimCurveNode* animationNode = animationLayer->CreateCurveNode(animationLayer->Weight);
-		//if (animationNode)
-		//{
-		//	int i = animationNode->GetChannelsCount();
-		//}
-
-		//animationCurve = animationLayer->Weight.GetCurve(animationLayer, true); //Get weighted curve
-		//int keyCount = animationCurve->KeyGetCount(); 
-		//for (int i = 0; i < keyCount; i++)
-		//{
-		//	key.push_back(animationCurve->KeyGet(i));
-		//}
-		//
-
-		/*animationNode->ContentReadFrom();
-		animationNode->GetCurve();*/
-
+	//Recursion keep searching the children
+	for (int i = 0; i < node->GetChildCount(); i++)
+	{
+		getAnimationData(node->GetChild(i), model, scene);
 	}
 }
 
-
-
-void FbxLoader::getKeyframes(Animation* animation, FbxAnimStack* animationStack, FbxScene* scene)
-{
-
-}
 
 Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentNode, int id)
 {
