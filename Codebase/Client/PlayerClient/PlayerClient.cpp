@@ -629,11 +629,18 @@ bool PlayerClient::raycastForMineral()
 		if (hit)
 		{
 			mineralHit = true;
-			addMinerals(1);
-			minerals->at(m)->takeDamage(11);
 
+			// calc score gained
+			int shardPre = minerals->at(m)->getRemainingShards();
+			minerals->at(m)->takeDamage(11);
+			int shardPost = minerals->at(m)->getRemainingShards();
+			int score = shardPre - shardPost;
+
+			// add score
+			addMinerals(score);
+			// send score event
 			DropAmountEvent event;
-			event.minerals = 1;
+			event.minerals = score;
 			event.dispatch();
 
 		}

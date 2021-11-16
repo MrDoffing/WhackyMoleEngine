@@ -465,8 +465,8 @@ void SceneManager::update(double dt)
 
 	// Update all gameobjects in scene
 	Profiler::start("GameObjects");
-	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
-		m_scene.m_gameObjects[i]->update(dt);
+	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
+		m_scene.m_gameObjects->at(i)->update(dt);
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 
 	m_stationLocaliser.update(dt);
@@ -511,10 +511,10 @@ void SceneManager::draw()
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
 	// Draw all gameobjects in scene
-	const std::vector<std::shared_ptr<Mineral>> *arr = m_scene.getGameObjects<Mineral>();
+	const std::vector<std::shared_ptr<Mineral>>* arr = m_scene.getGameObjects<Mineral>();
 	Profiler::start("GameObjects");
-	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
-		m_scene.m_gameObjects[i]->draw();
+	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
+		m_scene.m_gameObjects->at(i)->draw();
 	Profiler::stop();
 }
 
