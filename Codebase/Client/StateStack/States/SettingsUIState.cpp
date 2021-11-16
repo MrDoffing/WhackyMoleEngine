@@ -2,6 +2,7 @@
 #include "SettingsUIState.h"
 #include "AudioController.h"
 #include "Client.h"
+#include "GamePadHandler.h"
 
 void SettingsUIState::setCurrentResolution()
 {
@@ -182,7 +183,7 @@ void SettingsUIState::update(double dt)
 	}
 	else
 	{
-		if (m_backButton->checkMouseClick())
+		if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
 		{
 			pop_one(false);
 		}

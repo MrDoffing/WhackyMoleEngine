@@ -602,6 +602,9 @@ void PlayerClient::pickaxeDestroyTerrain()
 		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
 
+		//GamePad vibration
+		GP::getInstance()->startDigVibration();
+
 		// Destroy the terrain
 		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
 
@@ -643,6 +646,7 @@ bool PlayerClient::raycastForMineral()
 			event.minerals = 1;
 			event.dispatch();
 
+			GP::getInstance()->startMineralVibration();
 		}
 	}
 

@@ -2,6 +2,7 @@
 #include "LobbyUIState.h"
 #include "Client.h"
 #include "States.h"
+#include "GamePadHandler.h"
 
 void LobbyUIState::nullifyPlayerNamesAndReady()
 {
@@ -108,7 +109,7 @@ void LobbyUIState::update(double dt)
 	m_mapSizeOption->changeCurrentValue(incomingLobbySettings.mapsize);
 	m_seedOption->changeText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 
-	if (m_backButton->checkMouseClick())
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
 	{
 		// Button was clicked!
 		// Do an event here (in this case pop)

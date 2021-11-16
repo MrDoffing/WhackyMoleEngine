@@ -27,7 +27,48 @@ void GP::update(double dt)
 	if (m_gamePadState.IsConnected())
 	{
 		m_gamePadTracker.Update(m_gamePadState);
-		
+
+		if (m_grappleVibration)
+			m_gamePad->SetVibration(0, 0.0f, 0.2f);
+		else
+			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+
+		if (m_digVibration)
+		{
+			m_gamePad->SetVibration(0, 0.4f, 0.4f);
+			if (m_digVibrationTimer > 0.2)
+			{
+				m_digVibration = false;
+				m_digVibrationTimer = 0.0;
+				m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			}
+			m_digVibrationTimer += dt;
+		}
+
+		if (m_mineralVibration)
+		{
+			m_gamePad->SetVibration(0, 0.0f, 0.8f);
+			if (m_mineralVibrationTimer > 0.1)
+			{
+				m_mineralVibration = false;
+				m_mineralVibrationTimer = 0.0;
+				m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			}
+			m_mineralVibrationTimer += dt;
+		}
+
+		if (m_bombVibration)
+		{
+			m_gamePad->SetVibration(0, 0.8f, 0.2f);
+			if (m_bombVibrationTimer > 0.5)
+			{
+				m_bombVibration = false;
+				m_bombVibrationTimer = 0.0;
+				m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			}
+			m_bombVibrationTimer += dt;
+		}
+
 		//Control cursor with gamepad
 		m_mouseUpdateCounter += float(dt);
 		if (m_mouseUpdateCounter > m_mouseUpdateInterval && IO::get()->getMouseMode() == DirectX::Mouse::MODE_ABSOLUTE)
@@ -228,4 +269,29 @@ float GP::rightStickX()
 float GP::rightStickY()
 {
 	return m_gamePadState.thumbSticks.rightY;
+}
+
+void GP::startDigVibration()
+{
+	m_digVibration = true;
+}
+
+void GP::startMineralVibration()
+{
+	m_mineralVibration = true;
+}
+
+void GP::startBombVibration()
+{
+	m_bombVibration = true;
+}
+
+void GP::startGrappleVibration()
+{
+	m_grappleVibration = true;
+}
+
+void GP::stopGrappleVibration()
+{
+	m_grappleVibration = false;
 }

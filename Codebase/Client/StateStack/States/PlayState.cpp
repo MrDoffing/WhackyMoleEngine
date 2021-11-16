@@ -197,6 +197,9 @@ void PlayState::update(double dt)
 			Client::getInstance()->resetClientInfo();
 			pop_one(false);
 		}
+
+		if (GP::getInstance()->gamePadPressed(GP::B))
+			m_inPauseMenu = false;
 	}
 
 	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->m_playersInfoString;

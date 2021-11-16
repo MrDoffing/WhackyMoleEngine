@@ -12,6 +12,14 @@ private:
 	float m_mouseUpdateInterval = 0.01f;
 	float m_mouseUpdateCounter = 0.0f;
 
+	bool m_digVibration;
+	double m_digVibrationTimer = 0.0;
+	bool m_mineralVibration;
+	double m_mineralVibrationTimer = 0.0;
+	bool m_bombVibration;
+	double m_bombVibrationTimer = 0.0;
+	bool m_grappleVibration;
+
 	GP();
 
 public:
@@ -55,6 +63,12 @@ public:
 	float rightStickX();
 	// Returns right stick analog Y value between -1.0f and 1.0f
 	float rightStickY();
+
+	void startDigVibration();
+	void startMineralVibration();
+	void startBombVibration();
+	void startGrappleVibration();
+	void stopGrappleVibration();
 
 	static GP* getInstance();
 };
