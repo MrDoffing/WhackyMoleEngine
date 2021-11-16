@@ -32,22 +32,23 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	//m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X3, GRID_Y::Y5, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP_RIGHT), colorTextFormat, L"Color:");
-	m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X3, GRID_Y::Y4, 165.0f, 50.0f, GRID_POSITION_TYPE::TOP_RIGHT), colorButtonFormat, L"Color", 10.0f);
+	colorTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X7, GRID_Y::Y5, 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorTextFormat, L"Team:");
+	m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X11, GRID_Y::Y6, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorButtonFormat, L"", 10.0f);
 
 	int offsetY = 0;
 	int offsetX = 0;
 	for (int i = 0; i < 8; i++)
 	{
-		if (i % 2 == 0)
+		if (i % 4 == 0)
 			offsetY++;
 		else
 		{
 			offsetX++;
-			if (offsetX > 1)
+			if (offsetX > 3)
 				offsetX = 0;
 		}
-		m_colorOptions.push_back(std::make_shared<Button>(GridPosition(static_cast<GRID_X>(static_cast<int>(GRID_X::X7) - offsetX * 4), static_cast<GRID_Y>(static_cast<int>(GRID_Y::Y5) + offsetY * 2), 70.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), colorButtonFormat, L"", 10.0f));
+		m_colorOptions.push_back(std::make_shared<Button>(GridPosition(static_cast<GRID_X>(static_cast<int>(GRID_X::X7) + offsetX * 2), static_cast<GRID_Y>(static_cast<int>(GRID_Y::Y6) - offsetY * 2), 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorButtonFormat, L"", 10.0f));
 	}
 
 	//// Place out the player checkboxes, double coloumn
@@ -193,9 +194,39 @@ void LobbyUIState::update(double dt)
 	unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
 	m_toggleColorOptions->changeButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
 
+	if (Client::getInstance()->m_teams)
+		m_setColorText->changeText(L"Team:");
+	else
+		m_setColorText->changeText(L"Color:");
+
 	if (m_toggleColorOptions->checkMouseClick())
 	{
 		showColorOptions = !showColorOptions;
+	}
+
+	if (showColorOptions)
+	{
+		int nrOfOptions;
+
+		if (Client::getInstance()->m_teams)
+			nrOfOptions = 4;
+		else
+			nrOfOptions = m_colorOptions.size();
+
+		for (int i = 0; i < nrOfOptions; i++)
+		{
+			TeamColors col;
+			float3 color = col.m_colorList[i];
+			unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
+			unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
+			m_colorOptions.at(i)->changeButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
+
+			if (m_colorOptions.at(i)->checkMouseClick())
+			{
+				Client::getInstance()->changecolor(color);
+				showColorOptions = !showColorOptions;
+			}
+		}
 	}
 
 	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
@@ -224,24 +255,6 @@ void LobbyUIState::update(double dt)
 		Client::getInstance()->simpleImgui();
 	}
 
-	if (showColorOptions)
-	{
-		for (int i = 0; i < m_colorOptions.size(); i++)
-		{
-			TeamColors col;
-			float3 color = col.m_colorList[i];
-			unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
-			unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
-			m_colorOptions.at(i)->changeButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
-
-			if (m_colorOptions.at(i)->checkMouseClick())
-			{
-				Client::getInstance()->changecolor(color);
-				showColorOptions = !showColorOptions;
-			}
-		}
-	}
-
 	//Options
 	bool optionsChanged = false;
 	if (m_resetOption->checkMouseClick())
@@ -267,13 +280,11 @@ void LobbyUIState::update(double dt)
 		optionsChanged = true;
 	}
 
-
 	if (m_gameRuleSliders.at(PointsToWin).ruleSlider->checkMouseHold())
 	{
 		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderValue()));
 		optionsChanged = true;
 	}
-
 
 	if (m_gameRuleSliders.at(MineralDensity).ruleSlider->checkMouseHold())
 	{
@@ -283,7 +294,6 @@ void LobbyUIState::update(double dt)
 		//Make sure the goal is reachable by mineralDensity * 8 >= pointsToWin
 	}
 
-
 	if (m_gameRuleSliders.at(MapSize).ruleSlider->checkMouseHold())
 	{
 
@@ -291,7 +301,6 @@ void LobbyUIState::update(double dt)
 
 		optionsChanged = true;
 	}
-
 
 	if (m_teamsCheck->checkIfMouseChecked())
 	{
@@ -387,12 +396,19 @@ void LobbyUIState::drawUI()
 		m_seedOption->render();
 		m_teamsCheck->render();
 
-		//m_setColorText->render();
+		m_setColorText->render();
 		m_toggleColorOptions->render();
 
 		if (showColorOptions)
 		{
-			for (int i = 0; i < m_colorOptions.size(); i++)
+			int nrOfOptions;
+
+			if (Client::getInstance()->m_teams)
+				nrOfOptions = 4;
+			else
+				nrOfOptions = m_colorOptions.size();
+
+			for (int i = 0; i < nrOfOptions; i++)
 			{
 				m_colorOptions.at(i)->render();
 			}

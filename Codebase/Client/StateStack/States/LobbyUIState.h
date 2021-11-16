@@ -55,7 +55,7 @@ private:
 	std::shared_ptr<Button> m_resetOption;
 	std::shared_ptr<Checkbox> m_teamsCheck;
 
-	//std::shared_ptr<Text> m_setColorText;
+	std::shared_ptr<Text> m_setColorText;
 	std::shared_ptr<Button> m_toggleColorOptions;
 	std::vector<std::shared_ptr<Button>> m_colorOptions;
 	bool showColorOptions = false;
