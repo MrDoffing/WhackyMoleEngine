@@ -21,11 +21,11 @@ private:
 	bool m_grappleVibration = false;
 
 	//Vibration settings
-	float m_grappleLight = 0.2f;
+	float m_grappleLight = 0.1f;
 	float m_grappleHeavy = 0.0f;
 	float m_digLight = 0.4f;
-	float m_digHeavy = 0.4f;
-	float m_digDuration = 0.2f;
+	float m_digHeavy = 0.2f;
+	float m_digDuration = 0.1f;
 	float m_mineralHitLight = 0.8f;
 	float m_mineralHitHeavy = 0.0f;
 	float m_mineralHitDuration = 0.1f;
