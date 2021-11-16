@@ -34,9 +34,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	colorTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	//m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X7, GRID_Y::Y5, 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorTextFormat, L"Team:");
-	m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X11, GRID_Y::Y18, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), colorTextFormat, L"Team:");
+	m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X11, GRID_Y::Y20, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), colorTextFormat, L"Team:");
 	//m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X11, GRID_Y::Y6, 40.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorButtonFormat, L"", 10.0f);
-	m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 40.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorButtonFormat, L"", 10.0f);
+	m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 40.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorButtonFormat, L"", 10.0f);
 
 	int offsetY = 0;
 	int offsetX = 0;
@@ -50,7 +50,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			if (offsetX > 3)
 				offsetX = 0;
 		}
-		m_colorOptions.push_back(std::make_shared<Button>(GridPosition(static_cast<GRID_X>(static_cast<int>(GRID_X::X12) + offsetX * 2), static_cast<GRID_Y>(static_cast<int>(GRID_Y::YMAX) - offsetY * 2), 40.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorButtonFormat, L"", 10.0f));
+		m_colorOptions.push_back(std::make_shared<Button>(GridPosition(static_cast<GRID_X>(static_cast<int>(GRID_X::X15) + offsetX * 2), static_cast<GRID_Y>(static_cast<int>(GRID_Y::YNONE) - offsetY * 2), 40.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorButtonFormat, L"", 10.0f));
 	}
 
 	// Place out the player checkboxes, single coloumn
@@ -68,7 +68,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_playerNames[i].m_color = newEntryColorLeft;
 	}
 
-	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
+	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::YNONE, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
@@ -95,7 +95,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->changeGridposition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * GameTime) - 1), 130.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->toggleOutline(false);
 
-	m_gameRuleSliders.at(MineralDensity).ruleSlider->changeSliderBoundries(1.f, 360.f);
+	m_gameRuleSliders.at(MineralDensity).ruleSlider->changeSliderBoundries(4.f, 360.f);
 	m_gameRuleSliders.at(MineralDensity).ruleSlider->changeCurrentValue(m_standardMineralDensity);
 	m_gameRuleSliders.at(MineralDensity).ruleDescriptor->changeText(L"Mineral density");
 	m_gameRuleSliders.at(MineralDensity).ruleExplainer->changeText(L"Number of minerals generated in the level per player");
@@ -241,8 +241,9 @@ void LobbyUIState::update(double dt)
 		Client::getInstance()->simpleImgui();
 	}
 
-	//Options
+	// -- Options --
 	bool optionsChanged = false;
+	//Cant change options after count down started
 	if (!Client::getInstance()->m_countDownStarted)
 	{
 		if (m_resetOption->checkMouseClick())
@@ -297,11 +298,13 @@ void LobbyUIState::update(double dt)
 
 		if (m_teamsCheck->checkIfMouseChecked())
 		{
+			Client::getInstance()->m_teams = true;
 			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, true);
 			optionsChanged = true;
 		}
 		else if (m_teamsCheck->checkIfMouseUnchecked())
 		{
+			Client::getInstance()->m_teams = false;
 			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
 			optionsChanged = true;
 		}

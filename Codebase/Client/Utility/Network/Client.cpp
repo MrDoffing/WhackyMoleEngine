@@ -623,7 +623,7 @@ void Client::imguiProperties()
 void Client::simpleImgui()
 {
 	float winPosX = Graphics::getInstance()->getScreenSize().x / 2.0f - 130.0f;
-	float winPosY = Graphics::getInstance()->getScreenSize().y / 2.0f + 80.0f;
+	float winPosY = Graphics::getInstance()->getScreenSize().y / 2.0f + 130.0f;
 	ImGui::SetNextWindowPos(ImVec2(winPosX, winPosY));
 	ImGui::SetNextWindowSize(ImVec2(240.0f, 60.0f));
 
