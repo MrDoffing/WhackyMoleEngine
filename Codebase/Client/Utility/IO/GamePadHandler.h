@@ -53,7 +53,8 @@ public:
 		LS,
 		RS,
 		START,
-		VIEW
+		VIEW,
+		NR_OF_BUTTONS
 	};
 
 	void initialize();
@@ -84,6 +85,9 @@ public:
 	void stopGrappleVibration();
 
 	void imgui_properties();
+
+	// Checks if any gamePad button is pressed and returns the first one it finds
+	GP::GamePadButton checkGamePadPress();
 
 	static GP* getInstance();
 };

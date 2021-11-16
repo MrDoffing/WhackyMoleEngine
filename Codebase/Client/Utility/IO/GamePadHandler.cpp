@@ -318,3 +318,16 @@ void GP::imgui_properties()
 	ImGui::SliderFloat("Bomb Heavy", &m_bombHeavy, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Bomb Duration", &m_bombDuration, 0.0f, 1.0f, "%.01f");
 }
+
+GP::GamePadButton GP::checkGamePadPress()
+{
+	// Go through each of the mouse buttons and see if any are pressed
+	for (int i = 0; i < GP::GamePadButton::NR_OF_BUTTONS; i++)
+	{
+		if (m_this.gamePadPressed(GP::GamePadButton(i)))
+		{
+			return GP::GamePadButton(i);
+		}
+	}
+	return GP::GamePadButton(-1);
+}

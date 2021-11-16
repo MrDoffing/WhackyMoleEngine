@@ -21,6 +21,10 @@ private:
 
 	Function m_bindings[NR_OF_CONTROL_BINDINGS];
 
+	GP::GamePadButton m_preset1[NR_OF_CONTROL_BINDINGS];
+	GP::GamePadButton m_preset2[NR_OF_CONTROL_BINDINGS];
+	GP::GamePadButton m_preset3[NR_OF_CONTROL_BINDINGS];
+
 public:
 	// Singleton
 	static Controls* getInstance();
@@ -55,4 +59,7 @@ public:
 
 	static void reMapControl(ControlFunction function, DirectX::Keyboard::Keys keyboardKey);
 	static void reMapControl(ControlFunction function, IO::MouseButton mouseButton);
+	static void reMapControl(ControlFunction function, GP::GamePadButton gamePadButton);
+
+	static void setPreset(int preset);
 };
