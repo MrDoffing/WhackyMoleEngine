@@ -219,8 +219,6 @@ void PlayState::update(double dt)
 
 	//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
 	std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
-	int teamScore[8] = {0};
-	
 	if (Client::getInstance()->m_teams)
 	{
 		TeamColors col;
@@ -236,6 +234,7 @@ void PlayState::update(double dt)
 		sortedStatsGroupedByColor[0] = sortedStats;
 
 	//Update info in scoreboard
+	int teamScore[8] = { 0 };
 	int entryIndex = 0;
 	int colorIndex = 0;
 	for (int col = 0; col < 8; col++)
