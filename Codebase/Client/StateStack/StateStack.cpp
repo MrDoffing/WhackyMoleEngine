@@ -74,6 +74,7 @@ void StateStack::handleRequest(const RequestBase* request)
 
 void StateStack::update(double dt)
 {
+	handleRequest();
 	if (!isEmpty())
 	{
 		if (m_pushedBeforeUpdate)
@@ -83,7 +84,6 @@ void StateStack::update(double dt)
 		}
 		CurrentState()->update(dt);
 	}
-	handleRequest();
 }
 
 void StateStack::draw()

@@ -169,5 +169,5 @@ void Pickaxe::setEnemy(bool state)
 	m_enemy = state;
 	m_mesh.setRenderingSpace(state ?
 		DrawableMesh::RenderingSpace::WorldSpace :
-		DrawableMesh::RenderingSpace::ViewSpace);
+		DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
 }
