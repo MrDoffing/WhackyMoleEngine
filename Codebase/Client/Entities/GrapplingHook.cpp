@@ -10,7 +10,7 @@ void GrapplingHook::_draw(const float4x4& matrix)
 
 	m_hook.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
 		DrawableMesh::RenderingSpace::WorldSpace :
-		DrawableMesh::RenderingSpace::ViewSpace);
+		DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
 	m_hook.draw();
 }
 
