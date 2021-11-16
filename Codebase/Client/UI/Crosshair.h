@@ -15,6 +15,8 @@ private:
 	D2D1_ELLIPSE m_crosshairDot;
 	D2D1_ELLIPSE m_crosshairCooldownCircle;
 	D2D1_ELLIPSE m_crosshairCircle;
+	float2 m_hitmarkerAnimation;
+	float m_hitmarker;
 
 	Color m_circleColor;
 	Color m_lineColor;
@@ -23,10 +25,13 @@ private:
 	void scale() override;
 	void update() override;
 	void draw() override;
+	void renderHitmarker();
 	void renderLines();
 public:
 	Crosshair() noexcept;
 	virtual ~Crosshair() = default;
+
+	void updateHitmarker(double dt);
 
 	void showCanReachFeedback(bool reach);
 	void updateFeedback(float percentage);

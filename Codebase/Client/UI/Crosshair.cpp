@@ -79,6 +79,7 @@ Crosshair::Crosshair() noexcept
 
 	this->m_dotSize = 1.5f;
 	this->m_maxCircleSize = 8.0f;
+	this->m_hitmarkerAnimation = float2(20.0f, 25.0f);
 
 	this->m_lineSize = 1.0f;
 	this->m_lineLength = this->m_maxCircleSize * 0.5f;
@@ -179,5 +180,59 @@ void Crosshair::draw()
 	{
 		this->setBrush(this->m_lineColor.m_color, this->m_lineColor.m_opacity);
 		this->renderLines();
+		this->renderHitmarker();
 	}
+}
+
+void Crosshair::renderHitmarker()
+{
+	this->m_hitmarker = this->m_hitmarkerAnimation.x;
+
+	// Top Right
+	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize + this->m_hitmarker,
+			this->m_screenCenter.y - this->m_maxCircleSize),
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize,
+			this->m_screenCenter.y - this->m_maxCircleSize - this->m_hitmarker),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+
+	// Top Left
+	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize - this->m_hitmarker,
+			this->m_screenCenter.y - this->m_maxCircleSize),
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize,
+			this->m_screenCenter.y - this->m_maxCircleSize - this->m_hitmarker),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+
+	// Bottom left
+	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize - this->m_hitmarker,
+			this->m_screenCenter.y + this->m_maxCircleSize),
+		D2D1::Point2F(
+			this->m_screenCenter.x - this->m_maxCircleSize,
+			this->m_screenCenter.y + this->m_maxCircleSize + this->m_hitmarker),
+		m_brush.Get(),
+		this->m_lineSize
+	);
+
+	// Bottom Right
+	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize + this->m_hitmarker,
+			this->m_screenCenter.y + this->m_maxCircleSize),
+		D2D1::Point2F(
+			this->m_screenCenter.x + this->m_maxCircleSize,
+			this->m_screenCenter.y + this->m_maxCircleSize + this->m_hitmarker),
+		m_brush.Get(),
+		this->m_lineSize
+	);
 }
