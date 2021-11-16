@@ -200,28 +200,51 @@ float AudioController::getEffectsVolume() const
 
 void AudioController::update(double dt)
 {
+	// To prevent division with 0
+	if (dt == 0.0f)
+		dt = 0.001f;
+
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 position = camera.getPosition();
+	float3 position = camera.getPosition(), oldPosition, velocity;
 	float3 at = camera.getForward(), up = camera.getUp();
 
 	/* 
 	*  OpenAL uses a right handed coordinate system, so the z axis is multiplied with -1 
 	*  to convert to a left handed coordinate system.
 	*/
+	// Update the listener
+	alGetListener3f(AL_POSITION, &oldPosition.x, &oldPosition.y, &oldPosition.z);
+	oldPosition.z = -oldPosition.z;
+	velocity = (position - oldPosition)/dt;
+	alListener3f(AL_VELOCITY, velocity.x, velocity.y, -velocity.z);
 	alListener3f(AL_POSITION, position.x, position.y, -position.z);
 	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
 	alListenerfv(AL_ORIENTATION, data);
 
+
+	// Delete sounds that have stopped playing and are not persistent
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
 		ALenum state;
 		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
-		if (state != AL_PLAYING)
+		if (!m_playlist[i].persistent && state != AL_PLAYING)
 		{
 			alDeleteSources(1, &m_playlist[i].source);
 			m_playlist.erase(m_playlist.begin() + i);
 		}
 	}
+
+	// Update sound velocities
+	float3 soundPos, soundVel;
+	for (unsigned int i = 0; i < m_playlist.size(); i++)
+	{
+		alGetSource3f(m_playlist[i].source, AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
+		soundPos.z = -soundPos.z;
+		soundVel = (soundPos - m_playlist[i].lastPosition) / dt;
+		m_playlist[i].lastPosition = soundPos;
+		alSource3f(m_playlist[i].source, AL_VELOCITY, soundVel.x, soundVel.y, -soundVel.z);
+	}
+
 
 	// Handle events
 	for (size_t i = 0; i < m_events.size(); i++)
@@ -262,7 +285,7 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 	SoundID id = genID();
 	m_playlist.back().id = id;
 	m_playlist.back().type = type;
-	m_playlist.back().persist = persist;
+	m_playlist.back().persistent = persist;
 
 	//start instance
 	alSourcef(m_playlist.back().source, AL_MAX_GAIN, m_maxGain);
@@ -293,6 +316,24 @@ void AudioController::play(SoundID id, bool repeat)
 	}
 }
 
+void AudioController::pause(SoundID id)
+{
+	int index = findID(id);
+	if (index != -1)
+	{
+		alSourcePause(m_playlist[index].source);
+	}
+}
+
+void AudioController::offset(SoundID id, float time)
+{
+	int index = findID(id);
+	if (index != -1)
+	{
+		alSourcef(m_playlist[index].source, AL_SEC_OFFSET, time);
+	}
+}
+
 void AudioController::setVolume(SoundID id, float value)
 {
 	int index = findID(id);
@@ -313,20 +354,12 @@ void AudioController::setPitch(SoundID id, float value)
 	}
 }
 
-void AudioController::setRelative(SoundID id, bool relative)
+void AudioController::setPosition(SoundID id, float3 position, bool relative)
 {
 	int index = findID(id);
 	if (index != -1)
 	{
 		alSourcei(m_playlist[index].source, AL_SOURCE_RELATIVE, relative);
-	}
-}
-
-void AudioController::setPosition(SoundID id, float3 position)
-{
-	int index = findID(id);
-	if (index != -1)
-	{
 		alSource3f(m_playlist[index].source, AL_POSITION, position.x, position.y, -position.z);
 	}
 }
@@ -339,16 +372,6 @@ void AudioController::fadeOut(SoundID id, double time)
 void AudioController::fadeIn(SoundID id, double time)
 {
 	m_events.push_back(std::make_shared<EventFadeIn>(id, time));
-}
-
-void AudioController::stop(SoundID id)
-{
-	int index = findID(id);
-	if (index != -1)
-	{
-		alDeleteSources(1, &m_playlist[index].source);
-		m_playlist.erase(m_playlist.begin() + index);
-	}
 }
 
 bool AudioController::isListed(SoundID id) { return (findID(id) != -1); }
