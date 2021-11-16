@@ -186,12 +186,18 @@ void PipelineState::bind()
 	deviceContext->PSSetShader(m_shader_pixel.Get(), nullptr, 0);
 }
 
-void PipelineState::bind(PipelineState& previousState)
+void PipelineState::bind(PipelineState* previousState)
 {
+	if (previousState == nullptr)
+	{
+		bind();
+		return;
+	}
+
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
-	if (m_renderTargetViews != previousState.m_renderTargetViews || m_depthStencilView.Get() != previousState.m_depthStencilView.Get())
+	if (m_renderTargetViews != previousState->m_renderTargetViews || m_depthStencilView.Get() != previousState->m_depthStencilView.Get())
 	{
 		UINT renderTargetCount = (UINT)min(m_renderTargetViews.size(), D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT);
 		ID3D11RenderTargetView* rtvs[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT] = { nullptr };
@@ -202,61 +208,61 @@ void PipelineState::bind(PipelineState& previousState)
 	}
 
 	// viewports
-	if (m_viewport != previousState.m_viewport)
+	if (m_viewport != previousState->m_viewport)
 		deviceContext->RSSetViewports(1, &m_viewport);
 
 	// Samplers
 	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
 		for (size_t i = 0; i < m_samplers[stage].size(); i++)
-			if (!previousState.m_samplers[stage].exists(m_samplers[stage][i]))
+			if (!previousState->m_samplers[stage].exists(m_samplers[stage][i]))
 				PipeBindSamplerResource(m_samplers[stage][i], (PipelineStage)stage);
 
 	// Constant Buffers
 	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
 		for (size_t i = 0; i < m_cbuffers[stage].size(); i++)
-			if (!previousState.m_cbuffers[stage].exists(m_cbuffers[stage][i]))
+			if (!previousState->m_cbuffers[stage].exists(m_cbuffers[stage][i]))
 				PipeBindConstantBufferResource(m_cbuffers[stage][i], (PipelineStage)stage);
 
 	// Shader Resource Views
 	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
 		for (size_t i = 0; i < m_SRVs[stage].size(); i++)
-			if (!previousState.m_SRVs[stage].exists(m_SRVs[stage][i]))
+			if (!previousState->m_SRVs[stage].exists(m_SRVs[stage][i]))
 				PipeBindShaderViewResource(m_SRVs[stage][i], (PipelineStage)stage);
 
 	// Primitive Topology
-	if (m_primitiveTopology != previousState.m_primitiveTopology)
+	if (m_primitiveTopology != previousState->m_primitiveTopology)
 		deviceContext->IASetPrimitiveTopology(m_primitiveTopology);
 
 	// Blend State
-	if (!(m_blendStateResource == previousState.m_blendStateResource))
+	if (!(m_blendStateResource == previousState->m_blendStateResource))
 		deviceContext->OMSetBlendState(m_blendStateResource.blendState.Get(),
 			m_blendStateResource.blendFactor, m_blendStateResource.sampleMask);
 
 	// Depth State
-	if (m_depthState.Get() != previousState.m_depthState.Get())
+	if (m_depthState.Get() != previousState->m_depthState.Get())
 		deviceContext->OMSetDepthStencilState(m_depthState.Get(), 1);
 
 	// Rasterizer State
-	if (m_rasterizerState.Get() != previousState.m_rasterizerState.Get())
+	if (m_rasterizerState.Get() != previousState->m_rasterizerState.Get())
 		deviceContext->RSSetState(m_rasterizerState.Get());
 
 	// Shader InputLayout VS HS DS GS PS
-	if (m_inputLayout.Get() != previousState.m_inputLayout.Get())
+	if (m_inputLayout.Get() != previousState->m_inputLayout.Get())
 		deviceContext->IASetInputLayout(m_inputLayout.Get());
 
-	if (m_shader_vertex.Get() != previousState.m_shader_vertex.Get())
+	if (m_shader_vertex.Get() != previousState->m_shader_vertex.Get())
 		deviceContext->VSSetShader(m_shader_vertex.Get(), nullptr, 0);
 
-	if (m_shader_hull.Get() != previousState.m_shader_hull.Get())
+	if (m_shader_hull.Get() != previousState->m_shader_hull.Get())
 		deviceContext->HSSetShader(m_shader_hull.Get(), nullptr, 0);
 
-	if (m_shader_domain.Get() != previousState.m_shader_domain.Get())
+	if (m_shader_domain.Get() != previousState->m_shader_domain.Get())
 		deviceContext->DSSetShader(m_shader_domain.Get(), nullptr, 0);
 
-	if (m_shader_geometry.Get() != previousState.m_shader_geometry.Get())
+	if (m_shader_geometry.Get() != previousState->m_shader_geometry.Get())
 		deviceContext->GSSetShader(m_shader_geometry.Get(), nullptr, 0);
 
-	if (m_shader_pixel.Get() != previousState.m_shader_pixel.Get())
+	if (m_shader_pixel.Get() != previousState->m_shader_pixel.Get())
 		deviceContext->PSSetShader(m_shader_pixel.Get(), nullptr, 0);
 }
 
@@ -294,26 +300,32 @@ void PipelineInstanceBase::bind()
 	deviceContext->IASetIndexBuffer(m_ibufferResource.ibuffer.Get(), m_ibufferResource.format, m_ibufferResource.offset);
 }
 
-void PipelineInstanceBase::bind(PipelineInstanceBase& previousState)
+void PipelineInstanceBase::bind(PipelineInstanceBase* previousState)
 {
+	if (previousState == nullptr)
+	{
+		bind();
+		return;
+	}
+
 	auto deviceContext = GetDeviceContext();
 
 	// Constant Buffers
 	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
 		for (size_t i = 0; i < m_cbuffers[stage].size(); i++)
-			if (!previousState.m_cbuffers[stage].exists(m_cbuffers[stage][i]))
+			if (!previousState->m_cbuffers[stage].exists(m_cbuffers[stage][i]))
 				PipeBindConstantBufferResource(m_cbuffers[stage][i], (PipelineStage)stage);
 
 	// Shader Resource Views
 	for (size_t stage = 0; stage < PipelineStage::NrOfStages; stage++)
 		for (size_t i = 0; i < m_SRVs[stage].size(); i++)
-			if (!previousState.m_SRVs[stage].exists(m_SRVs[stage][i]))
+			if (!previousState->m_SRVs[stage].exists(m_SRVs[stage][i]))
 				PipeBindShaderViewResource(m_SRVs[stage][i], (PipelineStage)stage);
 
 	// Vertex Buffers
 	for (size_t i = 0; i < m_vbufferResources.size(); i++)
 	{
-		if (!previousState.m_vbufferResources.exists(m_vbufferResources[i])) 
+		if (!previousState->m_vbufferResources.exists(m_vbufferResources[i]))
 		{
 			deviceContext->IASetVertexBuffers(m_vbufferResources[i].slot, 1,
 				m_vbufferResources[i].resource.vbuffer.GetAddressOf(), &m_vbufferResources[i].resource.stride,
@@ -322,7 +334,7 @@ void PipelineInstanceBase::bind(PipelineInstanceBase& previousState)
 	}
 
 	// Index Buffer
-	if (!(m_ibufferResource == previousState.m_ibufferResource))
+	if (!(m_ibufferResource == previousState->m_ibufferResource))
 		deviceContext->IASetIndexBuffer(m_ibufferResource.ibuffer.Get(), m_ibufferResource.format, m_ibufferResource.offset);
 }
 

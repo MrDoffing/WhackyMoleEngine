@@ -202,35 +202,106 @@ void PlayState::update(double dt)
 			m_inPauseMenu = false;
 	}
 
-	std::vector<ServerToClient::ScoreBoardData> lobbyList = Client::getInstance()->m_playersInfoString;
-	if (m_scoreBoard.size() > lobbyList.size())
-		m_scoreBoard.clear();
+	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
 
-	for (int i = 0; i < lobbyList.size(); i++)
+	//Sort the list by score in bank + inventory
+	std::vector<ServerToClient::ScoreBoardData> sortedStats;
+	while (playerStats.size() > 0)
 	{
-		if (i < m_scoreBoard.size())
+		int max = (int)playerStats.size()-1;
+		for (int i = 0; i < playerStats.size(); i++)
 		{
-			m_scoreBoard.at(i)->changeText(std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
-			unsigned long temp = (((int)(lobbyList.at(i).color.x * 255) & 0xff) << 16) + (((int)(lobbyList.at(i).color.y * 255) & 0xff) << 8) + ((int)(lobbyList.at(i).color.z * 255) & 0xff);
-			m_scoreBoardColor.at(i)->changeColor(temp);
+			if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
+			{
+				max = i;
+			}
 		}
-		else
+		sortedStats.push_back(playerStats.at(max));
+		playerStats.erase(playerStats.begin() + max);
+	}
+
+	//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
+	std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
+	if (Client::getInstance()->m_teams)
+	{
+		TeamColors col;
+
+		for (int i = 0; i < 8; i++)
+			for (int j = 0; j < sortedStats.size(); j++)
+				if (sortedStats.at(j).color == col.m_colorList[i])
+					sortedStatsGroupedByColor[i].push_back(sortedStats.at(j));
+
+		Client::getInstance()->m_playerScoreBank = 0;
+	}
+	else
+		sortedStatsGroupedByColor[0] = sortedStats;
+
+	//Update info in scoreboard
+	int teamScore[8] = { 0 };
+	int entryIndex = 0;
+	int colorIndex = 0;
+	for (int col = 0; col < 8; col++)
+	{
+		if (sortedStatsGroupedByColor[col].size() == 0) //If noone is in this team -> skip to next iteration.
+			continue;
+
+		for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
+			teamScore[col] += sortedStatsGroupedByColor[col].at(i).bank;
+
+		//Display team name and total score if teams=true
+		if (Client::getInstance()->m_teams)
 		{
-			std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
-			format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+			TeamColors names;
+			if (entryIndex < m_scoreBoard.size())
+			{
+				std::string team = names.m_teamNames[col] + ": " + std::to_string(teamScore[col]);
+				m_scoreBoard.at(entryIndex)->changeText(std::wstring(team.begin(), team.end()));
+			}
+			else
+				createNewEntry(entryIndex, names.m_teamNames[col], false);
 
-			GRID_Y row = static_cast<GRID_Y>(4 + i * 2);
+			entryIndex++;
+		}
 
-			std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(lobbyList.at(i).data.begin(), lobbyList.at(i).data.end()));
-			m_scoreBoard.push_back(newEntry);
+		//Display players + stats
+		for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
+		{
+			float3 color = sortedStatsGroupedByColor[col].at(i).color;
+			unsigned long hex = (((int)(color.x * 255) & 0xff) << 16)
+				+ (((int)(color.y * 255) & 0xff) << 8)
+				+ ((int)(color.z * 255) & 0xff);
 
-			std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
-			newEntryColor->changeRoundness(5.0f);
-			newEntryColor->changeOpacity(1.0f);
-			newEntryColor->toggleOutline(true);
-			m_scoreBoardColor.push_back(newEntryColor);
+			if (Client::getInstance()->m_teams)
+				if (color == Client::getInstance()->m_playerColor)
+					Client::getInstance()->m_playerScoreBank += sortedStatsGroupedByColor[col].at(i).bank;
+
+			std::string stats = sortedStatsGroupedByColor[col].at(i).name;
+			stats.append(" [" + std::to_string((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + "ms]\n");
+			stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
+			stats.append("   ");
+			stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
+
+			if (entryIndex < m_scoreBoard.size())
+			{
+				TeamColors names;
+				m_scoreBoard.at(entryIndex)->changeText(std::wstring(stats.begin(), stats.end()));
+				m_scoreBoardColor.at(colorIndex)->changeColor(hex);
+			}
+			else
+				createNewEntry(entryIndex, stats, true);
+
+			entryIndex++;
+			colorIndex++;
 		}
 	}
+
+	//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
+	if (m_scoreBoard.size() > entryIndex)
+	{
+		m_scoreBoard.clear();
+		m_scoreBoardColor.clear();
+	}
+		
 
 	// Should the pickup text be rendered
 	if (m_pickUpCooldown <= 0)
@@ -253,6 +324,31 @@ void PlayState::update(double dt)
 		m_flashCooldown -= (float)dt;
 		m_damageFlash.setOpactiy(m_flashCooldown);
 		m_renderDamageFlash = true;
+	}
+}
+
+void PlayState::createNewEntry(int i, std::string stats, bool box)
+{
+	if (!box)
+	{
+		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+		format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
+		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
+		m_scoreBoard.push_back(newEntry);
+	}
+	else
+	{
+		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
+		format->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
+		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
+		m_scoreBoard.push_back(newEntry);
+		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
+		newEntryColor->changeRoundness(5.0f);
+		newEntryColor->changeOpacity(1.0f);
+		newEntryColor->toggleOutline(true);
+		m_scoreBoardColor.push_back(newEntryColor);
 	}
 }
 
@@ -314,10 +410,10 @@ void PlayState::drawUI()
 			if (Controls::controlDown(Controls::SCOREBOARD))
 			{
 				for (int i = 0; i < m_scoreBoard.size(); i++)
-				{
 					m_scoreBoard.at(i)->render();
+
+				for (int i = 0; i < m_scoreBoardColor.size(); i++)
 					m_scoreBoardColor.at(i)->render();
-				}
 			}
 
 		}
@@ -336,6 +432,7 @@ void PlayState::drawUI()
 		m_fpsText->changeText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
 
+#if DEV_MODE
 		std::wstring wstr = L"offline";
 		if (Client::getInstance()->m_connected)
 		{
@@ -346,6 +443,8 @@ void PlayState::drawUI()
 		}
 		m_protocolText->changeText(wstr);
 		m_protocolText->render();
+#endif
+		
 	}
 	else
 	{
