@@ -10,13 +10,14 @@
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
 	Physics* physics = Physics::get();
+	GP* gp = GP::getInstance();
 
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 
 #if DEV_MODE
-		if (IO::keyPressed(DirectX::Keyboard::G))
+		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GP::LS))
 			m_godMode = !m_godMode;
 #endif
 
@@ -36,6 +37,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
+			movement += float3(gp->leftStickX(), gp->gamePadDown(GP::A) - gp->gamePadDown(GP::X), gp->leftStickY());
+
 			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
@@ -43,8 +46,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = camera.getRotation();
-			rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
-			rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
+			float controllerRotationSpeed = float(dt) * 6.0f;
+			rotation.y += (mouseMovement.x * m_cameraRotationSpeed) + (gp->rightStickX() * controllerRotationSpeed);
+			rotation.x += (mouseMovement.y * m_cameraRotationSpeed) + (gp->rightStickY() * -controllerRotationSpeed);
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			camera.setRotation(rotation);
 
