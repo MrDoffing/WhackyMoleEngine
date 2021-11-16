@@ -223,7 +223,7 @@ void Slider::setCurrentValue(float value)
 	updateSliderText();
 }
 
-void Slider::changeSliderBoundries(float min, float max)
+void Slider::setSliderBoundries(float min, float max)
 {
 	// Define values and state of the slider
 	this->m_minValue = min;
@@ -241,8 +241,8 @@ void Slider::changeSliderBoundries(float min, float max)
 		5.0f * this->m_currentScale
 	);
 
-	m_minText->changeText(std::to_wstring((UINT)min));
-	m_maxText->changeText(std::to_wstring((UINT)max));
+	m_minText->setText(std::to_wstring((UINT)min));
+	m_maxText->setText(std::to_wstring((UINT)max));
 
 }
 

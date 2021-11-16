@@ -86,32 +86,32 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_gameRuleSliders.push_back(temp);
 	}
 
-	m_gameRuleSliders.at(GameTime).ruleSlider->changeSliderBoundries(1.f, 60.f);
-	m_gameRuleSliders.at(GameTime).ruleSlider->changeCurrentValue(m_standardGameTime);
-	m_gameRuleSliders.at(GameTime).ruleDescriptor->changeText(L"Game time");
-	m_gameRuleSliders.at(GameTime).ruleExplainer->changeText(L"Time limit of the match, in minutes");
-	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->changeGridposition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * GameTime) - 1), 130.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders.at(GameTime).ruleSlider->setSliderBoundries(1.f, 60.f);
+	m_gameRuleSliders.at(GameTime).ruleSlider->setCurrentValue(m_standardGameTime);
+	m_gameRuleSliders.at(GameTime).ruleDescriptor->setText(L"Game time");
+	m_gameRuleSliders.at(GameTime).ruleExplainer->setText(L"Time limit of the match, in minutes");
+	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * GameTime) - 1), 130.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->toggleOutline(false);
 
-	m_gameRuleSliders.at(MineralDensity).ruleSlider->changeSliderBoundries(4.f, 360.f);
-	m_gameRuleSliders.at(MineralDensity).ruleSlider->changeCurrentValue(m_standardMineralDensity);
-	m_gameRuleSliders.at(MineralDensity).ruleDescriptor->changeText(L"Mineral density");
-	m_gameRuleSliders.at(MineralDensity).ruleExplainer->changeText(L"Number of minerals generated in the level per player");
-	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->changeGridposition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MineralDensity) - 3), 130.0f, 120.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders.at(MineralDensity).ruleSlider->setSliderBoundries(4.f, 360.f);
+	m_gameRuleSliders.at(MineralDensity).ruleSlider->setCurrentValue(m_standardMineralDensity);
+	m_gameRuleSliders.at(MineralDensity).ruleDescriptor->setText(L"Mineral density");
+	m_gameRuleSliders.at(MineralDensity).ruleExplainer->setText(L"Number of minerals generated in the level per player");
+	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MineralDensity) - 3), 130.0f, 120.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->toggleOutline(false);
 
-	m_gameRuleSliders.at(PointsToWin).ruleSlider->changeSliderBoundries(10.f, m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() * 3);
-	m_gameRuleSliders.at(PointsToWin).ruleSlider->changeCurrentValue(m_standardPointsToWin);
-	m_gameRuleSliders.at(PointsToWin).ruleDescriptor->changeText(L"Points goal");
-	m_gameRuleSliders.at(PointsToWin).ruleExplainer->changeText(L"Number of banked minerals required to win");
-	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->changeGridposition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * PointsToWin) - 2), 150.0f, 90.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders.at(PointsToWin).ruleSlider->setSliderBoundries(10.f, m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() * 3);
+	m_gameRuleSliders.at(PointsToWin).ruleSlider->setCurrentValue(m_standardPointsToWin);
+	m_gameRuleSliders.at(PointsToWin).ruleDescriptor->setText(L"Points goal");
+	m_gameRuleSliders.at(PointsToWin).ruleExplainer->setText(L"Number of banked minerals required to win");
+	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * PointsToWin) - 2), 150.0f, 90.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->toggleOutline(false);
 
-	m_gameRuleSliders.at(MapSize).ruleSlider->changeSliderBoundries(3.f, 40.f);
-	m_gameRuleSliders.at(MapSize).ruleSlider->changeCurrentValue(m_standardMapSize);
-	m_gameRuleSliders.at(MapSize).ruleDescriptor->changeText(L"Map size");
-	m_gameRuleSliders.at(MapSize).ruleExplainer->changeText(L"Size of the map, unkown measurement");
-	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->changeGridposition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MapSize) - 1), 150.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders.at(MapSize).ruleSlider->setSliderBoundries(3.f, 40.f);
+	m_gameRuleSliders.at(MapSize).ruleSlider->setCurrentValue(m_standardMapSize);
+	m_gameRuleSliders.at(MapSize).ruleDescriptor->setText(L"Map size");
+	m_gameRuleSliders.at(MapSize).ruleExplainer->setText(L"Size of the map, unkown measurement");
+	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MapSize) - 1), 150.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->toggleOutline(false);
 
 	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"Seed: :)");
@@ -154,16 +154,16 @@ void LobbyUIState::update(double dt)
 
 	//Get the options from the server
 	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->m_lobbySettings;
-	m_gameRuleSliders.at(GameTime).ruleSlider->changeCurrentValue((float)incomingLobbySettings.gameTime);
+	m_gameRuleSliders.at(GameTime).ruleSlider->setCurrentValue((float)incomingLobbySettings.gameTime);
 	if (m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() != (float)incomingLobbySettings.mineralDensity)
 	{
-		m_gameRuleSliders.at(PointsToWin).ruleSlider->changeSliderBoundries(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderMinValue(), min((float)incomingLobbySettings.mineralDensity * 3, 3600));
+		m_gameRuleSliders.at(PointsToWin).ruleSlider->setSliderBoundries(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderMinValue(), min((float)incomingLobbySettings.mineralDensity * 3, 3600));
 	}
-	m_gameRuleSliders.at(MineralDensity).ruleSlider->changeCurrentValue((float)incomingLobbySettings.mineralDensity);
-	m_gameRuleSliders.at(PointsToWin).ruleSlider->changeCurrentValue((float)incomingLobbySettings.pointsGoal);
-	m_gameRuleSliders.at(MapSize).ruleSlider->changeCurrentValue(incomingLobbySettings.mapsize);
-	m_seedOption->changeText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
-	m_teamsCheck->changeCheckedStatus(incomingLobbySettings.teams);
+	m_gameRuleSliders.at(MineralDensity).ruleSlider->setCurrentValue((float)incomingLobbySettings.mineralDensity);
+	m_gameRuleSliders.at(PointsToWin).ruleSlider->setCurrentValue((float)incomingLobbySettings.pointsGoal);
+	m_gameRuleSliders.at(MapSize).ruleSlider->setCurrentValue(incomingLobbySettings.mapsize);
+	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
+	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
 
 	if (m_backButton->checkMouseClick())
 	{
@@ -246,12 +246,12 @@ void LobbyUIState::update(double dt)
 	{
 		if (m_resetOption->checkMouseClick())
 		{
-			m_gameRuleSliders.at(GameTime).ruleSlider->changeCurrentValue(m_standardGameTime);
-			m_gameRuleSliders.at(PointsToWin).ruleSlider->changeCurrentValue(m_standardPointsToWin);
-			m_gameRuleSliders.at(MineralDensity).ruleSlider->changeCurrentValue(m_standardMineralDensity);
-			m_gameRuleSliders.at(PointsToWin).ruleSlider->changeSliderBoundries(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderMinValue(), min(m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() * 3, 3600));
-			m_gameRuleSliders.at(MapSize).ruleSlider->changeCurrentValue(m_standardMapSize);
-			m_teamsCheck->changeCheckedStatus(false);
+			m_gameRuleSliders.at(GameTime).ruleSlider->setCurrentValue(m_standardGameTime);
+			m_gameRuleSliders.at(PointsToWin).ruleSlider->setCurrentValue(m_standardPointsToWin);
+			m_gameRuleSliders.at(MineralDensity).ruleSlider->setCurrentValue(m_standardMineralDensity);
+			m_gameRuleSliders.at(PointsToWin).ruleSlider->setSliderBoundries(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderMinValue(), min(m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() * 3, 3600));
+			m_gameRuleSliders.at(MapSize).ruleSlider->setCurrentValue(m_standardMapSize);
+			m_teamsCheck->setCheckedStatus(false);
 
 			Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders.at(GameTime).ruleSlider->getSliderValue()));
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderValue()));
@@ -281,7 +281,7 @@ void LobbyUIState::update(double dt)
 
 
 			//Make sure the goal is reachable by mineralDensity * 3 >= pointsToWin
-			m_gameRuleSliders.at(PointsToWin).ruleSlider->changeSliderBoundries(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderMinValue(), min(m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() * 3, 3600));
+			m_gameRuleSliders.at(PointsToWin).ruleSlider->setSliderBoundries(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderMinValue(), min(m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() * 3, 3600));
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderValue()));
 
 		}
@@ -340,10 +340,10 @@ void LobbyUIState::update(double dt)
 		);
 	}
 
-	m_gameRuleSliders.at(GameTime).ruleDescriptor->changeText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders.at(GameTime).ruleSlider->getSliderValue()) + L" min");
-	m_gameRuleSliders.at(PointsToWin).ruleDescriptor->changeText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderValue()));
-	m_gameRuleSliders.at(MineralDensity).ruleDescriptor->changeText(L"Mineral density: " + std::to_wstring((UINT)m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue()));
-	m_gameRuleSliders.at(MapSize).ruleDescriptor->changeText(L"Map size: " + std::to_wstring((UINT)m_gameRuleSliders.at(MapSize).ruleSlider->getSliderValue()));
+	m_gameRuleSliders.at(GameTime).ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders.at(GameTime).ruleSlider->getSliderValue()) + L" min");
+	m_gameRuleSliders.at(PointsToWin).ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders.at(PointsToWin).ruleSlider->getSliderValue()));
+	m_gameRuleSliders.at(MineralDensity).ruleDescriptor->setText(L"Mineral density: " + std::to_wstring((UINT)m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue()));
+	m_gameRuleSliders.at(MapSize).ruleDescriptor->setText(L"Map size: " + std::to_wstring((UINT)m_gameRuleSliders.at(MapSize).ruleSlider->getSliderValue()));
 }
 
 void LobbyUIState::draw()
