@@ -53,6 +53,8 @@ private:
 	//std::shared_ptr<Slider> m_mapSizeOption;
 	std::shared_ptr<Text> m_seedOption;
 	std::shared_ptr<Button> m_resetOption;
+
+	std::shared_ptr<Text> m_teamsDescriptor;
 	std::shared_ptr<Checkbox> m_teamsCheck;
 
 	const float m_standardGameTime = 10.f;
