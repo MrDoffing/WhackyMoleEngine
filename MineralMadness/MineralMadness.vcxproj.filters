@@ -28,5 +28,9 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_copyDepth.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_FXAA.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_Outline.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\GeometryShader_Outline.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_mineral.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_mineral.hlsl" />
   </ItemGroup>
 </Project>

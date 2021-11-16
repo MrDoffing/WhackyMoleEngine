@@ -214,6 +214,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::LobbySettings)
 			{
 				incomingPacket >> m_lobbySettings;
+				m_teams = m_lobbySettings.teams;
 			}
 			else if (type == ServerToClient::packageType::Chat)
 			{
@@ -402,32 +403,19 @@ void Client::receiveUdpMessage()
 void Client::handlePlayerData(std::vector<PlayerData> playerData)
 {
 	//Create info string for lobby list
-	m_playersInfoString.clear();
+	m_playerStats.clear();
 	for (int i = 0; i < playerData.size(); i++)
 	{
 		if (playerData.at(i).playerId == m_clientId)
 			m_pingTime = playerData.at(i).pingTime;
 
-		std::string tempString = playerData.at(i).playerName;
-		if (tempString == "Player")
-		{
-			tempString.append(" ");
-			tempString.append(std::to_string(playerData.at(i).playerId));
-		}
-		tempString.append("   (");
-		tempString.append(std::to_string((int)std::ceil(playerData.at(i).pingTime)));
-		tempString.append(" ms)\n");
-
-		tempString.append("Inventory: ");
-		tempString.append(std::to_string(playerData.at(i).scoreInventory));
-		tempString.append("   Bank: ");
-		tempString.append(std::to_string(playerData.at(i).scoreBank));
-
 		ServerToClient::ScoreBoardData sbd;
-		sbd.data = tempString;
+		sbd.name = playerData.at(i).playerName;
 		sbd.color = playerData.at(i).color;
-		m_playersInfoString.push_back(sbd);
-
+		sbd.ping = (float)playerData.at(i).pingTime;
+		sbd.inventory = playerData.at(i).scoreInventory;
+		sbd.bank = playerData.at(i).scoreBank;
+		m_playerStats.push_back(sbd);
 	}
 
 	//Update or create enemy players
@@ -481,7 +469,9 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		{
 			m_playerHealth = playerData.at(i).health;
 			m_playerScoreInventory = playerData.at(i).scoreInventory;
-			m_playerScoreBank = playerData.at(i).scoreBank;
+			m_playerColor = playerData.at(i).color;
+			if(!m_teams)
+				m_playerScoreBank = playerData.at(i).scoreBank;
 			m_placeInVector = i;
 		}
 	}
@@ -606,9 +596,9 @@ void Client::imguiProperties()
 				m_tcpPacket << newColor;
 			}
 
-			for (int i = 0; i < m_playersInfoString.size(); i++)
+			for (int i = 0; i < m_playerStats.size(); i++)
 			{
-				ImGui::BulletText(m_playersInfoString.at(i).data.c_str());
+				//ImGui::BulletText(m_playersInfoString.at(i).data.c_str());
 			}
 		}
 		else
@@ -973,13 +963,21 @@ bool Client::isScoreBoardEmpty() const
 	return isEmpty;
 }
 
-void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, float mapsize, uint32_t seed)
+void Client::changecolor(float3 color)
+{
+	m_playerColor = color;
+	m_tcpPacket << ClientToServer::packageType::SetColor;
+	m_tcpPacket << color;
+}
+
+void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, float mapsize, uint32_t seed, bool teams)
 {
 	m_lobbySettings.gameTime = gameTime;
 	m_lobbySettings.pointsGoal = pointsGoal;
 	m_lobbySettings.mineralDensity = mineralDensity;
 	m_lobbySettings.mapsize = mapsize;
 	m_lobbySettings.seed = seed;
+	m_lobbySettings.teams = teams;
 }
 
 void Client::startDigAnimation()

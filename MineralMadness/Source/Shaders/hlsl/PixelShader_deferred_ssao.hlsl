@@ -69,7 +69,7 @@ float getOcclusion(float radius, float3 origin, float3x3 tbn)
         changedUV = float2(offset.x * 0.5f + 0.5f, 0.5f - (offset.y * 0.5f));
         
         // get supposed sample's view pos so radius works in the range check
-        supposedSamplePos = tex_maps[3].Sample(smp, changedUV).x; // worldPosition
+        supposedSamplePos = tex_maps[3].Sample(smp, changedUV).x; 
         supposedSamplePos = linearizeDepth(supposedSamplePos);
         
         // range check & accumulate:

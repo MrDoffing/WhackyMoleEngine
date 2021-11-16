@@ -2,7 +2,6 @@
 #include "GrapplingRope.h"
 #include "SceneItem.h"
 #include "AudioController.h"
-#include "DrawableViewspaceMesh.h"
 
 class GrapplingHook : public DrawableObject, public SceneItem
 {
@@ -16,7 +15,6 @@ public:
 private:
 	GrapplingRope m_rope;
 	DrawableMesh m_hook;
-	DrawableViewspaceMesh m_viewHook;
 
 	// Grappling Hook Settings
 	float3 m_hookLocalBasePosition = float3(-0.2f, -0.2f, 0.2f);
@@ -48,7 +46,7 @@ private:
 	bool m_applyForce = true; // should apply force to player?
 
 	//Only used for enemy grappling hooks
-	bool m_enemy = false;
+	bool m_enemy;
 	float3 m_startPos = float3(0.0f);
 	float3 m_startDir = float3(0.0f);
 
@@ -84,7 +82,7 @@ public:
 	void usePullForce(bool state);
 
 	//Set that the hook belongs to an enemy
-	void setEnemy();
+	void setEnemy(bool state = true);
 	
 	//Only used for enemy hooks to help with network delay
 	void setStartData(float3 pos, float3 dir);

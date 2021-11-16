@@ -261,7 +261,9 @@ public:
 
 template <typename STRUCT> inline bool ConstantBuffer<STRUCT>::init()
 {
-	return createBuffer();
+	if (!isInitilized())
+		return createBuffer();
+	return true;
 }
 
 template <typename STRUCT> inline bool ConstantBuffer<STRUCT>::createBuffer()

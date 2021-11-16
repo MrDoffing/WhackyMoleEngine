@@ -521,6 +521,7 @@ void SceneManager::draw()
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
 	// Draw all gameobjects in scene
+	const std::vector<std::shared_ptr<Mineral>> *arr = m_scene.getGameObjects<Mineral>();
 	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->draw();

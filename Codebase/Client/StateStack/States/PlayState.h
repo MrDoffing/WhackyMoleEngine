@@ -69,6 +69,7 @@ public:
 
 	void init() override;
 	void update(double dt) override;
+	void createNewEntry(int i, std::string stats, bool box);
 	void draw() override;
 	void drawUI() override;
 	void play() override;
