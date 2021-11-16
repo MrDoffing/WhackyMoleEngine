@@ -63,7 +63,7 @@ void Bone::setAnimationTransform(float4x4)
 
 int Bone::getNrOfChildren()
 {
-	return m_children.size();
+	return (int)m_children.size();
 }
 
 void Bone::setInverseBindTransform(float4x4 transform)

@@ -16,7 +16,7 @@ public:
 private:
 
 	VertexBuffer<BoneData> m_boneVertexBuffer;
-	Bone* m_root;
+	Bone* m_root = nullptr;
 	int m_nrOfbones = 0;
 
 	bool m_play = false;

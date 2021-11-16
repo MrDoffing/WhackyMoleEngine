@@ -188,7 +188,7 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone)
 		bone = new Bone();
 		//set unique id
 
-		bone->setId(node->GetUniqueID());
+		bone->setId((int)node->GetUniqueID());
 		//Possibly add name too
 		if (parentBone)
 			parentBone->addChild(bone);
@@ -234,7 +234,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				//The cluster links which vertices are affected and by which weight. Get link gets the bone (i.e a node)
 				FbxCluster* cluster = skin->GetCluster(c);
 				fbxsdk::FbxNode* fbxBone = cluster->GetLink();
-				int boneId = fbxBone->GetUniqueID();
+				int boneId = (int)fbxBone->GetUniqueID();
 
 				FbxAMatrix transformMatrix;
 				FbxAMatrix transformLinkMatrix;
@@ -258,8 +258,8 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 
 				for (int i = 0; i < nrOfIndices; i++)
 				{
-					float weight = weights[vertexIndices[i]];
-					model->addBoneData(vertexIndices[i], weight, boneId);
+					double weight = weights[vertexIndices[i]];
+					model->addBoneData(vertexIndices[i], (float)weight, (float)boneId);
 				}
 			}
 
@@ -272,7 +272,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				FbxTime start = animationData->mLocalTimeSpan.GetStart();
 				FbxTime end = animationData->mLocalTimeSpan.GetStop();
 				FbxLongLong animationLength = end.GetFrameCount(FbxTime::eFrames30) - start.GetFrameCount(FbxTime::eFrames30) + 1;
-				model->getAnimation().setLength(animationLength);
+				model->getAnimation().setLength((float)animationLength);
 
 				Keyframe currentKeyframe;
 				for (FbxLongLong i = start.GetFrameCount(FbxTime::eFrames30); i <= end.GetFrameCount(FbxTime::eFrames30); ++i) //Go through the keyframes
@@ -283,13 +283,13 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 					for (int c = 0; c < nrOfClusters; c++)//Go through all the bones
 					{
 						FbxCluster* cluster = skin->GetCluster(c);
-						int boneId = cluster->GetLink()->GetUniqueID();
+						int boneId = (int)cluster->GetLink()->GetUniqueID();
 
-						FbxAMatrix transformoffset = mesh->GetNode()->EvaluateGlobalTransform(1.0f) * geometryTransform;
+						FbxAMatrix transformoffset = mesh->GetNode()->EvaluateGlobalTransform(time) * geometryTransform;
 						float4x4 globalMatrix = get4x4Matrix(transformoffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time));
 						currentKeyframe.transforms.insert(std::pair<int, float4x4>(boneId, globalMatrix));
 					}
-					currentKeyframe.timestamp = time.GetMilliSeconds();
+					currentKeyframe.timestamp = (float)time.GetMilliSeconds();
 					keyframes.push_back(currentKeyframe);
 				}
 				model->getAnimation().addKeyframes(keyframes);
@@ -309,7 +309,7 @@ Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentNode, int id)
 {
 	if (parentNode->getNrOfChildren() == 0) //If no more children return
 	{
-		return;
+		return parentNode;
 	}
 
 	for (int i = 0; i < parentNode->getNrOfChildren(); i++)
@@ -486,10 +486,10 @@ std::string FbxLoader::nodeTypeEnumDecoder(int number)
 
 float4x4 FbxLoader::get4x4Matrix(fbxsdk::FbxAMatrix aMatrix)
 {
-	float4x4 matrix(aMatrix[0][0], aMatrix[0][1], aMatrix[0][2], aMatrix[0][3],
-					aMatrix[1][0], aMatrix[1][1], aMatrix[1][2], aMatrix[1][3],
-					aMatrix[2][0], aMatrix[2][1], aMatrix[2][2], aMatrix[2][3], 
-					aMatrix[3][0], aMatrix[3][1], aMatrix[3][2], aMatrix[3][3] );
+	float4x4 matrix((float)aMatrix[0][0], (float)aMatrix[0][1], (float)aMatrix[0][2], (float)aMatrix[0][3],
+					(float)aMatrix[1][0], (float)aMatrix[1][1], (float)aMatrix[1][2], (float)aMatrix[1][3],
+					(float)aMatrix[2][0], (float)aMatrix[2][1], (float)aMatrix[2][2], (float)aMatrix[2][3], 
+					(float)aMatrix[3][0], (float)aMatrix[3][1], (float)aMatrix[3][2], (float)aMatrix[3][3] );
 	
 
 	return matrix;

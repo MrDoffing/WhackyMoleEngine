@@ -16,33 +16,36 @@ Bone* AnimatedModel::getRootBone()
 
 void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 {
-	int bufferIndex = getControllPointMapping(cpIndex);
-	BoneData boneData;
-	boneData = m_boneVertexBuffer[bufferIndex];
+	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
+	for (int index : bufferIndex)
+	{
+		BoneData boneData;
+		boneData = m_boneVertexBuffer[index];
 
-	//If there is a bone weight that is not set yet, set this bone/cluster
-	if (boneData.weights.x == 0)
-	{
-		boneData.weights.x = weight;
-		boneData.boneIds.x = boneId;
-	}
-	else if (boneData.weights.y == 0)
-	{
-		boneData.weights.y = weight;
-		boneData.boneIds.y = boneId;
-	}
-	else if (boneData.weights.z == 0)
-	{
-		boneData.weights.z = weight;
-		boneData.boneIds.z = boneId;
-	}
-	else if (boneData.weights.w == 0)
-	{
-		boneData.weights.w = weight;
-		boneData.boneIds.w = boneId;
-	}
+		//If there is a bone weight that is not set yet, set this bone/cluster
+		if (boneData.weights.x == 0)
+		{
+			boneData.weights.x = weight;
+			boneData.boneIds.x = boneId;
+		}
+		else if (boneData.weights.y == 0)
+		{
+			boneData.weights.y = weight;
+			boneData.boneIds.y = boneId;
+		}
+		else if (boneData.weights.z == 0)
+		{
+			boneData.weights.z = weight;
+			boneData.boneIds.z = boneId;
+		}
+		else if (boneData.weights.w == 0)
+		{
+			boneData.weights.w = weight;
+			boneData.boneIds.w = boneId;
+		}
 
-	m_boneVertexBuffer[bufferIndex] = boneData;
+		m_boneVertexBuffer[index] = boneData;
+	}
 }
 
 AnimatedModel::BoneData AnimatedModel::getBoneData(int pos)

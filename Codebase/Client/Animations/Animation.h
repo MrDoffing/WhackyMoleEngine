@@ -5,15 +5,6 @@ struct Keyframe
 	float timestamp = 0;
 	std::map<int, float4x4> transforms;
 
-	Keyframe()
-	{
-
-	}
-	Keyframe(float timestamp, int id, float4x4 matrix)
-	{
-		this->timestamp = timestamp;
-		this->transforms.insert(std::pair<int, float4x4>(id, matrix));
-	}
 };
 
 class Animation

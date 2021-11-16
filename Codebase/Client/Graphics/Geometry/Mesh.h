@@ -38,7 +38,7 @@ private:
 	VertexBuffer<Material> m_materialsVertexBuffer;
 	DirectX::BoundingBox m_boundingBox;
 
-	std::map<int, int> m_controllPointToVertexBufferMap;
+	std::vector<int> m_bufferIndexToControllPointIndex;
 
 private:
 	static DirectX::BoundingBox calcBoundingBox(const std::vector<Mesh::Vertex>& points);
@@ -53,7 +53,7 @@ private:
 
 public:
 	void setControllPointMapping(int controllPointIndex, int bufferIndex);
-	int getControllPointMapping(int controllPointindex);
+	std::vector<int> getControllPointMapping(int controllPointindex);
 	DirectX::BoundingBox getLocalBoundingBox() const;
 	std::vector<float3> getVertexPositions();
 	Octree<Triangle>& getMeshOctree();
