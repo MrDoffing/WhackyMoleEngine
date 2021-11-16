@@ -5,16 +5,11 @@
 
 void Pickaxe::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(
-		"Pickaxe.fbx",
-		matrix,
-		Client::getInstance()->getMyColor() * 2.0f);
+	m_mesh.draw(matrix);
 }
 
-Pickaxe::Pickaxe() : GameObject(Identifier::GetClassID<Pickaxe>(), PhysicsType::Dynamic)
+Pickaxe::Pickaxe()
 {
-	physicsActive(false);
-
 	m_nodeIndex = 0;
 	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 3.0f });
 
@@ -32,6 +27,10 @@ Pickaxe::Pickaxe() : GameObject(Identifier::GetClassID<Pickaxe>(), PhysicsType::
 	m_nextNode = m_swingAnimation.nodes[1];
 
 	m_swingAnimation.speed = 2.0f;
+
+	setEnemy(false);
+
+	m_mesh.load("Pickaxe.fbx");
 }
 
 Pickaxe::~Pickaxe()
@@ -62,7 +61,7 @@ void Pickaxe::update(double dt)
 
 		rotation = camera.getRotation();
 	}
-	
+
 	if (m_swingAnimation.playing == false)
 	{
 		this->setRotation(float3(-5.5f, 0.f, 0.f) + rotation);
@@ -70,7 +69,7 @@ void Pickaxe::update(double dt)
 	else //Play hit animation
 	{
 
-		if(m_swingAnimation.t >= 1)
+		if (m_swingAnimation.t >= 1)
 		{
 			m_nodeIndex++;
 			if (m_nodeIndex >= m_swingAnimation.nodes.size())
@@ -165,7 +164,10 @@ float Pickaxe::getRange()
 	return m_pickaxeSettings.range;
 }
 
-void Pickaxe::setEnemy()
+void Pickaxe::setEnemy(bool state)
 {
-	m_enemy = true;
+	m_enemy = state;
+	m_mesh.setRenderingSpace(state ?
+		DrawableMesh::RenderingSpace::WorldSpace :
+		DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
 }

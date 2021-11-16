@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "DrawableMesh.h"
 
 struct meleeWeaponSettings
 {
@@ -23,15 +24,16 @@ struct Animation
 	std::vector<AnimationNode> nodes;
 };
 
-class Pickaxe : public GameObject
+class Pickaxe : public DrawableObject, public SceneItem
 {
 private:
+	DrawableMesh m_mesh;
 	meleeWeaponSettings m_pickaxeSettings;
 	Animation m_swingAnimation;
 	AnimationNode m_currentNode, m_nextNode;
 	unsigned int m_nodeIndex;
 
-	bool m_enemy = false;
+	bool m_enemy; // (Default: false)
 
 	void _draw(const float4x4& matrix) override;
 public:
@@ -39,7 +41,7 @@ public:
 	~Pickaxe();
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
-	void update(double dt) override;
+	void update(double dt);
 
 	void setTransform(float3 pos, float3 rot, float3 scale);
 	void startAnimation(bool start);
@@ -57,6 +59,6 @@ public:
 	float getRange();
 
 	//Mark that the pickaxe belongs to an enemy
-	void setEnemy();
+	void setEnemy(bool state = true);
 
 };

@@ -7,6 +7,7 @@
 #include "Physics.h"
 #include "Graphics.h"
 #include "Scene.h"
+#include "Controls.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -41,17 +42,19 @@ TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 
 float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
 {
-	// translate worldPos to terrainData's local position. (Assumes terrain is not rotated)	
-	float4x4 invWorldMat = getMatrix().Invert();
-
-
-	// worldSpace [-inf, inf] to localSpace [0, 1]
-	float4 pos = float4(worldPos.x, worldPos.y, worldPos.z, 1);
-	pos = float4::Transform(pos, invWorldMat);
+	float3 pos = translateWorldToLocalSpace(worldPos);
 	// localSpace to dataSpace [0, m_sizeX/Y/Z]
-	float4 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ, 1);
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 	pos *= dataSizes;
-	return float3(pos.x, pos.y, pos.z);
+	return pos;
+}
+
+float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos)
+{
+	// translate worldPos to MarchingCubeHandler's local position. 
+	// worldSpace [-inf, inf] to localSpace [0, 1]
+	float4x4 invWorldMat = getMatrix().Invert();
+	return float3::Transform(worldPos, invWorldMat);
 }
 
 void MarchingCubeHandler::_draw(const float4x4& matrix)
@@ -66,7 +69,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	m_octree.cullElements(fp, cubes);
 	// draw chunks
 	bool scannerActive = (m_scannerAnimationTimer < 1);
-	for (size_t i = 0; i < cubes.size(); i++) 
+	for (size_t i = 0; i < cubes.size(); i++)
 	{
 		(*cubes[i])->setScannerState(scannerActive);
 		(*cubes[i])->draw(matrix);
@@ -82,8 +85,6 @@ MarchingCubeHandler::MarchingCubeHandler()
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
-
-	m_mcsActor = makeVec3D<physx::PxRigidDynamic*>(s_nrCubes, nullptr);
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -94,14 +95,25 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 {
 	setScale(scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
+	initTerrainColorData();
 	initCubes();
 	initOctree();
 }
 
-#include "Controls.h"
+void MarchingCubeHandler::initTerrainColorData()
+{
+	m_terrainColorData.colorFloor = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
+	m_terrainColorData.colorWall = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
+	m_terrainColorData.colorCeil = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
+	m_terrainColorData.colorLimits = float2(0.663f, 0.461f);
+	m_cbuffer_terrainColor.init();
+	m_cbuffer_terrainColor.set(m_terrainColorData);
+	m_cbuffer_terrainColor.updateBuffer();
+
+}
+
 void MarchingCubeHandler::update(double dt)
 {
-
 	// Scanner imgui properties
 	/*if (ImGui::Begin("Scanner Properties")) {
 		ImGui::PushItemWidth(100);
@@ -115,6 +127,44 @@ void MarchingCubeHandler::update(double dt)
 		ImGui::PopItemWidth();
 	}
 	ImGui::End();*/
+
+	static bool changed = true;
+
+#if DEV_MODE
+	// TerrainColor properties
+	/*if (ImGui::Begin("Terrrain color properties"))
+	{
+		if (ImGui::SliderFloat("dot value floor", &m_terrainColorData.colorLimits.x, -1, 1))
+			changed = true;
+		if (ImGui::SliderFloat("dot value ceiling", &m_terrainColorData.colorLimits.y, -1, 1))
+			changed = true;
+		if (ImGui::ColorEdit3("Color Floor", (float*)&m_terrainColorData.colorFloor))
+			changed = true;
+		if (ImGui::ColorEdit3("Color Walls", (float*)&m_terrainColorData.colorWall))
+			changed = true;
+		if (ImGui::ColorEdit3("Color Ceiling", (float*)&m_terrainColorData.colorCeil))
+			changed = true;
+	}
+	ImGui::End();*/
+#endif
+
+	//if (changed)
+	//{
+	//	changed = false;
+	//	m_cbuffer_terrainColor.set(m_terrainColorData);
+	//	m_cbuffer_terrainColor.updateBuffer();
+
+	//	for (size_t x = 0; x < s_nrCubes; x++)
+	//	{
+	//		for (size_t y = 0; y < s_nrCubes; y++)
+	//		{
+	//			for (size_t z = 0; z < s_nrCubes; z++)
+	//			{
+	//				m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
+	//			}
+	//		}
+	//	}
+	//}
 
 	bool scannerActive = (m_scannerAnimationTimer < 1.f);
 	if (scannerActive)
@@ -187,7 +237,7 @@ int compareCubeIntersections(const void* a, const void* b)
 }
 bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	if (rayDirection.Length() == 0 || distance <= 0.0001f)
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
 		return false;
 
 	// Get matrices
@@ -238,7 +288,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	for (size_t i = 0; i < intersectedCubes.size(); i++)
 	{
 		iterations++;
-		triTotal += intersectedCubes[i].cube->getVertexData().size() / 3;
+		triTotal += intersectedCubes[i].cube->getTriangleDataSize() / 3;
 		MarchingCube* cube = intersectedCubes[i].cube;
 		float lrayCubeDistance = lrayDistance;
 		float3 cubeIntersectionPoint, cubeIntersectionNormal;
@@ -276,7 +326,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 
 bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	if (rayDirection.Length() == 0 || distance <= 0.0001f)
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
 		return false;
 
 	// Get matrices
@@ -347,7 +397,7 @@ bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, 
 void MarchingCubeHandler::initCubes()
 {
 	m_cbuffer_scannerProperties.init();
-
+	
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	int3 startDataPos;
 
@@ -373,108 +423,66 @@ void MarchingCubeHandler::initCubes()
 				m_mcs[x][y][z].setScale(worldStride);
 				m_mcs[x][y][z].setDataSizes(dataStride);
 				m_mcs[x][y][z].setScannerBuffer(m_cbuffer_scannerProperties);
+
+				m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
 			}
 		}
 	}
 }
 
-// todo: figure out multithreading.
-// todo: GPU alternative
-void MarchingCubeHandler::runAllMarchingCubes()
+void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 {
-	Profiler::start("RunAllMarchingCubes_thread_1_loop");
+	Profiler::start("RunAllMarchingCubes");
+
+	// create mesh
 	ThreadPool* tp = ThreadPool::getInstance();
 	for (int z = 0; z < s_nrCubes; z++)
 	{
-		tp->queue([this, z] {
+		tp->queue([this, z, &physics] {
 			for (int y = 0; y < s_nrCubes; y++)
 			{
 				for (int x = 0; x < s_nrCubes; x++)
 				{
-					m_mcs[x][y][z].runMarchingCubes();
+					m_mcs[x][y][z].runMarchingCubes(physics, getMatrix(), getScale());
 				}
 			}
 			});
 	}
 	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
-	Profiler::stop();
 
-	//Profiler::start("RunAllMarchingCubes_thread_2_loop");
-	//
-	//for (int z = 0; z < s_nrCubes; z++)
-	//{
-	//	for (int y = 0; y < s_nrCubes; y++)
-	//	{
-	//		tp->queue([this, y, z] {
-	//			for (int x = 0; x < s_nrCubes; x++)
-	//			{
-	//				m_mcs[x][y][z].runMarchingCubes();
-	//			}
-	//			});
-	//	}
-	//}
-	//m_marchingCubeQueue.clear();
-	//tp->WaitForAll();
-	//Profiler::stop();
-	//
-	//Profiler::start("RunAllMarchingCubes_thread_3_loop");
-	//for (int z = 0; z < s_nrCubes; z++)
-	//{
-	//	for (int y = 0; y < s_nrCubes; y++)
-	//	{
-	//		for (int x = 0; x < s_nrCubes; x++)
-	//		{
-	//			tp->queue([this, x, y, z] {
-	//				m_mcs[x][y][z].runMarchingCubes();
-	//				});
-	//		}
-	//	}
-	//}
-	//m_marchingCubeQueue.clear();
-	//tp->WaitForAll();
-	//Profiler::stop();
+	Profiler::stop();
 }
 
-void MarchingCubeHandler::runQueuedMarchingCubes()
+void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 {
 	Profiler::start("RunQueuedMarchingCubes");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	while (!m_marchingCubeQueue.empty())
+	size_t size = m_marchingCubeQueue.size();
+	for (size_t i = 0; i < size; i++)
 	{
-		int3 id = m_marchingCubeQueue.back();
-		m_marchingCubeQueue.pop_back();
-		tp->queue([this, id] {
-
-			m_mcs[id.x][id.y][id.z].runMarchingCubes();
+		int3 id = m_marchingCubeQueue[i];
+		// update terrain mesh
+		tp->queue([this, id, &physics] {
+			m_mcs[id.x][id.y][id.z].runMarchingCubes(physics, getMatrix(), getScale());
 			});
 	}
-
 	tp->WaitForAll();
+
+	m_marchingCubeQueue.clear();
+
 	Profiler::stop();
+	static bool toggle = false;
+	if (IO::keyPressed(DirectX::Keyboard::Keys::T))
+		toggle = !toggle;
+	if (size > 0 && toggle)
+		std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
-void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
+void MarchingCubeHandler::runAllMarchingCubes()
 {
-	Profiler::start("RunAllMarchingCubes_with_Physics");
-	// Erase all previous actors (when recreating terrain)
-	for (int z = 0; z < s_nrCubes; z++)
-	{
-		for (int y = 0; y < s_nrCubes; y++)
-		{
-			for (int x = 0; x < s_nrCubes; x++)
-			{
-				if (m_mcsActor[x][y][z] != nullptr)
-				{
-					m_mcsActor[x][y][z]->userData = nullptr;
-					physics.removeActor(m_mcsActor[x][y][z]);
-					m_mcsActor[x][y][z] = nullptr;
-
-				}
-			}
-		}
-	}
+	Profiler::start("RunAllMarchingCubes_without_physics");
 
 	// create mesh
 	ThreadPool* tp = ThreadPool::getInstance();
@@ -493,105 +501,29 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
 
-	// create collider mesh
-	setTriangleMeshes(physics);
 	Profiler::stop();
 }
 
-void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
+void MarchingCubeHandler::runQueuedMarchingCubes()
 {
 	Profiler::start("RunQueuedMarchingCubes");
-	Profiler::start("Marching cube");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	std::mutex mutex;
 	size_t size = m_marchingCubeQueue.size();
 	for (size_t i = 0; i < size; i++)
 	{
 		int3 id = m_marchingCubeQueue[i];
-		tp->queue([this, id, &physics, &mutex] {
-			//	// remove old actor
-			//if (m_mcsActor[id.x][id.y][id.z] != nullptr)
-			//{
-			//	mutex.lock();
-			//	physics.getScene()->removeActor(*m_mcsActor[id.x][id.y][id.z]);
-			//	mutex.unlock();
-			//}
-
-			// update terrain mesh
+		// update terrain mesh
+		tp->queue([this, id] {
 			m_mcs[id.x][id.y][id.z].runMarchingCubes();
-
-			// update terrain collider mesh
-			//float4 pos = float4(0, 0, 0, 1);
-			//pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
-			//float3 correctPos(pos.x, pos.y, pos.z);
-
-			//std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
-			//mutex.lock();
-			//m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, correctPos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
-			//mutex.unlock();
 			});
 	}
 	tp->WaitForAll();
-	Profiler::stop();
-	// todo:: multithread mesh cooking	- tried it but didn't get any observable performance boost. 
-	// Keeping it single threaded for now for readabilit and easier profiling
 
-	Profiler::start("uppdate collider mesh");
-	for (size_t i = 0; i < size; i++)
-	{
-		int3 id = m_marchingCubeQueue[i];
-		// remove old actor
-		if (m_mcsActor[id.x][id.y][id.z] != nullptr)
-		{
-			m_mcsActor[id.x][id.y][id.z]->userData = nullptr;
-			physics.removeActor(m_mcsActor[id.x][id.y][id.z]);
-		}
-
-		// insert new actor
-		float3 pos = float3(0, 0, 0);
-		pos = float3::Transform(pos, XMMatrixMultiply(m_mcs[id.x][id.y][id.z].getMatrix(), this->getMatrix()));
-
-		std::vector<float3> vec = m_mcs[id.x][id.y][id.z].getVertexPositions();
-		m_mcsActor[id.x][id.y][id.z] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[id.x][id.y][id.z].getScale() * this->getScale());
-		//m_mcsActor[id.x][id.y][id.z]->userData = nullptr;
-	}
 	m_marchingCubeQueue.clear();
-	Profiler::stop();
 	Profiler::stop();
 	//if (size > 0)
-	//	std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
-}
-
-// Old singlethread variants
-void MarchingCubeHandler::runAllMarchingCubesSingleThread()
-{
-	Profiler::start("RunAllMarchingCubes_Single");
-	for (int z = 0; z < s_nrCubes; z++)
-	{
-		for (int y = 0; y < s_nrCubes; y++)
-		{
-			for (int x = 0; x < s_nrCubes; x++)
-			{
-				m_mcs[x][y][z].runMarchingCubes();
-			}
-		}
-	}
-	m_marchingCubeQueue.clear();
-	Profiler::stop();
-}
-
-void MarchingCubeHandler::runQueuedMarchingCubesSingleThread()
-{
-	Profiler::start("RunAllMarchingCubes_Single");
-	while (!m_marchingCubeQueue.empty())
-	{
-		int3 id = m_marchingCubeQueue.back();
-		m_marchingCubeQueue.pop_back();
-
-		m_mcs[id.x][id.y][id.z].runMarchingCubes();
-	}
-	Profiler::stop();
+		//std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
 void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[])
@@ -940,77 +872,6 @@ bool MarchingCubeHandler::isInGround(float3 worldPos)
 	return getTerrainValue(worldPos) < m_surfaceValue;
 }
 
-void MarchingCubeHandler::benchMark()
-{
-	std::unique_ptr<MarchingCubeHandler> mc;
-	int sizes[] = { 64, 128, 256, 512, 1024 };
-	int holes[] = { 2, 10, 20 };
-	std::string str = "DataType,nrCubes,sizes,GenerateSphere,runAll(ms),runQueued 2 holes,runQueuedSingle 2 holes,runQueued 10 holes,runQueuedSingel 10 holes,runQueued 20 holes,runQueuedSingel 20 holes\n";
-	std::string sep = ",";
-	LONGLONG time;
-
-	// anonymus functions
-	auto add = [&str, &sep](LONGLONG time) {str.append(std::to_string(time) + sep); };
-
-	//auto add = [&str, &tab](int time) {str.append(std::to_string(time) + tab); };
-	auto newLine = [&str]()
-	{
-		str.append("\n");
-		std::cout << str;
-		str = "";
-	};
-
-	for (size_t i = 0; i < 5; i++)
-	{
-		mc = std::make_unique<MarchingCubeHandler>();
-		str.append(TERRAINDATATYPESTR + sep);
-		add(s_nrCubes);
-		add(sizes[i]);
-
-		// Generate
-		Profiler::start("");
-		mc->init(sizes[i], sizes[i], sizes[i], 1.f);
-		mc->generateData_sphere();
-		time = Profiler::stop();
-		add(time);
-
-		// Run all
-		Profiler::start("");
-		mc->runAllMarchingCubes();
-		time = Profiler::stop();
-		add(time);
-
-		// Run queued
-		for (size_t iNrHoles = 0; iNrHoles < 3; iNrHoles++)
-		{
-			float3 randPos;
-
-			srand(0);
-			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
-			{
-				randPos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
-				mc->damageSphere(randPos, sizes[i] * 0.05f, 20);	// radius is in texel units. Multiply with size to scale
-			}
-			Profiler::start("");
-			mc->runQueuedMarchingCubes();
-			add(Profiler::stop());
-
-			srand(0);
-			for (size_t iHole = 0; iHole < holes[iNrHoles]; iHole++)
-			{
-				randPos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
-				mc->damageSphere(randPos, sizes[i] * 0.05f, 20);	// radius is in texel units. Multiply with size to scale
-			}
-			Profiler::start("");
-			mc->runQueuedMarchingCubesSingleThread();
-			add(Profiler::stop());
-		}
-		newLine();
-	}
-
-	std::cout << str;
-}
-
 float MarchingCubeHandler::getTriangleMeshSize()
 {
 	float size = 0;
@@ -1020,7 +881,7 @@ float MarchingCubeHandler::getTriangleMeshSize()
 		{
 			for (int ix = 0; ix < s_nrCubes; ix++)
 			{
-				size += m_mcs[ix][iy][iz].getVertexData().size();
+				size += m_mcs[ix][iy][iz].getTriangleDataSize();
 			}
 		}
 	}
@@ -1032,29 +893,71 @@ float MarchingCubeHandler::getTerrainDataSize()
 	return (float)m_totalSize * sizeof(TERRAINDATATYPE);
 }
 
-void MarchingCubeHandler::setTriangleMeshes(Physics& physics)
+void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& positions)
 {
-	Profiler::start("MarchingCubeHandler::setTriangleMeshes");
-	for (int iz = 0; iz < s_nrCubes; iz++)
+	static std::list<int3> oldIDs;	// last frame's active IDs
+	std::list<int3> newIDs;			// this frame's active IDs
+
+	float borderValues[3] = { 0.5f / (0.1f / (getScale().x / s_nrCubes)), 0.5f / (0.1f / (getScale().y / s_nrCubes)), 0.5f / (0.1f / (getScale().z / s_nrCubes)) }; // assumes bombsize is 0.1f 
+
+		// Find relevant (near bomb) marchingcubes to fill newIDs and activate
+	for (size_t i = 0; i < positions.size(); i++)
 	{
-		for (int iy = 0; iy < s_nrCubes; iy++)
+		float3 pos = translateWorldToLocalSpace(positions[i]);	// Translate to local space
+		pos *= s_nrCubes;	// identify which cube the bomb is in
+		int3 id = int3((int)pos.x, (int)pos.y, (int)pos.z);
+
+		// TODO: find which cubes the bomb is near and wake them as well
+		int3 borderIDs[3];
+		float position[3] = { pos.x, pos.y, pos.z };
+		int count = 0;
+		for (size_t iElement = 0; iElement < 3; iElement++)
 		{
-			for (int ix = 0; ix < s_nrCubes; ix++)
+			float e = position[i];
+
+			// find which side is closer
+			e = fmodf(e, 1.f);
+			e -= 0.5f;
+			int side = (e < 0.f) ? -1 : 1;
+
+			// if bomb is close enough to a border
+			if (abs(e) > borderValues[iElement])
 			{
-
-				std::vector<float3> vec = m_mcs[ix][iy][iz].getVertexPositions();
-				if (vec.size() > 0)
-				{
-					float3 pos = float3(0, 0, 0);
-					pos = pos.Transform(pos, XMMatrixMultiply(m_mcs[ix][iy][iz].getMatrix(), this->getMatrix()));
-
-					m_mcsActor[ix][iy][iz] = physics.generateTriangleMeshCollider(vec, pos, m_mcs[ix][iy][iz].getScale() * this->getScale());
-					m_mcsActor[ix][iy][iz]->userData = nullptr;
-				}
+				int3 borderID = int3(side * (iElement == 0 ? 1 : 0), side * (iElement == 1 ? 1 : 0), side * (iElement == 2 ? 1 : 0));
+				newIDs.push_back(id + borderID);
+				borderIDs[iElement] = borderID;
+				++count;
 			}
 		}
+
+		// if bomb is in a corner
+		if (count == 3)
+		{
+			newIDs.push_back(id + borderIDs[0]+borderIDs[1]+borderIDs[2]);
+		}
+		newIDs.push_back(id);
+
 	}
-	Profiler::stop();
+
+	// try to activate simulation on cubes in newIDs
+	for (int3 id : newIDs)
+	{
+		m_mcs[id.x][id.y][id.z].setPhysicsActive(true);
+	}
+
+	// remove all elements in newIDs from oldIDs
+	for (int3 id : newIDs)
+	{
+		oldIDs.remove(id);
+	}
+
+	// deactivate simulation on the remaining marching cubes.
+	for (int3 id : oldIDs)
+	{
+		m_mcs[id.x][id.y][id.z].setPhysicsActive(false);
+	}
+
+	oldIDs = newIDs;
 }
 
 float MarchingCubeHandler::getScannerCooldown() const

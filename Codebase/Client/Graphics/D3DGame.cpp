@@ -19,16 +19,24 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	if (IO::get()->handleWindowEvent(message, wParam, lParam));
 	else
 	{
+		WinResizeEvent resizeEvent;	// Switch case didn't like declarations happening in not-last cases
 		switch (message)
 		{
 		case WM_DESTROY:
 			PostQuitMessage(0);
+			break;
+		case WM_SIZE:
+			resizeEvent;
+			resizeEvent.width = LOWORD(lParam);
+			resizeEvent.height = HIWORD(lParam);
+			resizeEvent.dispatch();
 			break;
 		case WM_ACTIVATEAPP:
 			WinActivateAppEvent event;
 			event.dispatch();
 			break;
 		}
+
 	}
 
 	return DefWindowProc(hWnd, message, wParam, lParam);
@@ -95,6 +103,11 @@ int D3DGame::run()
 
 
 	m_stateStack.push<MenuState>();
+	//m_stateStack.push<LobbyUIState>();
+
+	bool showGraphs = false;
+	bool showTimings = false;
+	bool showRendering = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -123,14 +136,13 @@ int D3DGame::run()
 
 			/* -- Update -- */
 			Profiler::start("Update");
-#if DEV_MODE
+
 			// start imgui frame
 			Profiler::start("Start ImGui frame");
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
 			Profiler::stop();
-#endif
 
 			// update active state
 			Profiler::start("Update state");
@@ -140,11 +152,59 @@ int D3DGame::run()
 #if DEV_MODE
 			// update imgui
 			Profiler::start("Update imGui");
-			imgui_properties();
-			Graphics::getInstance()->imgui_properties_settings();
-			Graphics::getInstance()->imgui_properties_cameras();
-			Profiler::getInstance()->imgui_profile();
-			GPUProfiler::getInstance()->imgui_profile();
+			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+			{
+				if (ImGui::BeginMainMenuBar())
+				{
+					if (ImGui::BeginMenu("Window"))
+					{
+						imgui_properties();
+						ImGui::EndMenu();
+					}
+					if (ImGui::BeginMenu("View"))
+					{
+						ImGui::Checkbox("Profiler Graphs", &showGraphs);
+						ImGui::Checkbox("Profiler Timings", &showTimings);
+						ImGui::Checkbox("Rendering", &showRendering);
+						ImGui::EndMenu();
+					}
+					ImGui::EndMainMenuBar();
+				}
+			}
+			if (showRendering) {
+				if (ImGui::Begin("Rendering Settings", &showRendering, ImGuiWindowFlags_AlwaysAutoResize))
+					Graphics::getInstance()->imgui_properties_settings();
+				ImGui::End();
+			}
+			if (showGraphs)
+			{
+				if (ImGui::Begin("Profiler Graphs", &showGraphs)) {
+				ImGui::SetWindowSize(ImVec2(320, 670));
+					Profiler::getInstance()->imgui_graphs();
+				}
+				ImGui::End();
+			}
+			if (showTimings)
+			{
+				if (ImGui::Begin("Profiler Timings", &showTimings, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					if (ImGui::BeginTabBar("##timings"))
+					{
+						if (ImGui::BeginTabItem("CPU Timings"))
+						{
+							Profiler::getInstance()->imgui_timings();
+							ImGui::EndTabItem();
+						}
+						if (ImGui::BeginTabItem("GPU Timings"))
+						{
+							GPUProfiler::getInstance()->imgui_profile();
+							ImGui::EndTabItem();
+						}
+						ImGui::EndTabBar();
+					}
+				}
+				ImGui::End();
+			}
 			Profiler::stop();
 #endif
 			Profiler::stop();
@@ -169,7 +229,6 @@ int D3DGame::run()
 			m_stateStack.drawUI(); // draw 2d
 			Profiler::stop();
 
-#if DEV_MODE
 			/* -- Draw ImGui -- */
 			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
@@ -178,7 +237,7 @@ int D3DGame::run()
 			// imgui Render Draw data
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 			Profiler::stop();
-#endif
+
 			Profiler::stop();
 			GPUProfiler::stop("Game Loop");
 
@@ -236,40 +295,36 @@ void D3DGame::onEvent(const Event* e)
 void D3DGame::imgui_properties()
 {
 	static int winWidth = Graphics::getInstance()->getScreenSize().x, winHeight = Graphics::getInstance()->getScreenSize().y;
-	if (ImGui::Begin("Window Settings", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+	DirectX::XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
+	DirectX::XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
+	ImGui::Text("Screen Size: %i %i", screenSize.x, screenSize.y);
+	ImGui::Text("Window Size: %i %i", windowSize.x, windowSize.y);
+	ImGui::SetNextItemWidth(150);
+	ImGui::InputInt("Width", &winWidth);
+	ImGui::SetNextItemWidth(150);
+	ImGui::InputInt("Height", &winHeight);
+	if (ImGui::Button("Resize"))
 	{
-		DirectX::XMINT2 screenSize = Graphics::getInstance()->getScreenSize();
-		DirectX::XMINT2 windowSize = Graphics::getInstance()->getWindowSize();
-		ImGui::Text("Screen Size: %i %i", screenSize.x, screenSize.y);
-		ImGui::Text("Window Size: %i %i", windowSize.x, windowSize.y);
-		ImGui::SetNextItemWidth(150);
-		ImGui::InputInt("Width", &winWidth);
-		ImGui::SetNextItemWidth(150);
-		ImGui::InputInt("Height", &winHeight);
-		if (ImGui::Button("Resize"))
-		{
-			WinResizeEvent event;
-			event.width = winWidth;
-			event.height = winHeight;
-			event.dispatch();
-		}
-		if (ImGui::Button("Fullscreen"))
-		{
-			WinModeFullscreenEvent event;
-			event.dispatch();
-		}
-		if (ImGui::Button("Borderless"))
-		{
-			WinModeBorderlessEvent event;
-			event.dispatch();
-		}
-		if (ImGui::Button("Windowed"))
-		{
-			WinModeWindowedEvent event;
-			event.dispatch();
-		}
+		WinResizeEvent event;
+		event.width = winWidth;
+		event.height = winHeight;
+		event.dispatch();
 	}
-	ImGui::End();
+	if (ImGui::Button("Fullscreen"))
+	{
+		WinModeFullscreenEvent event;
+		event.dispatch();
+	}
+	if (ImGui::Button("Borderless"))
+	{
+		WinModeBorderlessEvent event;
+		event.dispatch();
+	}
+	if (ImGui::Button("Windowed"))
+	{
+		WinModeWindowedEvent event;
+		event.dispatch();
+	}
 }
 
 D3DGame::D3DGame()

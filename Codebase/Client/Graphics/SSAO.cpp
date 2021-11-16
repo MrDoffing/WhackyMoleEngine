@@ -65,6 +65,28 @@ void SSAO::setRadius2(float val)
 	m_updatedBuffer = true;
 	m_bufferData.radius2 = val;
 }
+
+void SSAO::imgui_properties()
+{
+	ImGui::Checkbox("SSAO", &m_enabled);
+	ImGui::SameLine();
+	if (ImGui::TreeNode("##ssao")) {
+		ImGui::PushItemWidth(150);
+		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 2, "%.01f"))
+			m_updatedBuffer = true;
+		if (ImGui::SliderFloat("radius2: ", &m_bufferData.radius2, 0, 5, "%.1f"))
+			m_updatedBuffer = true;
+		if (ImGui::SliderFloat("intensityPow: ", &m_bufferData.intensityPow, 1, 4, "%.1f"))
+			m_updatedBuffer = true;
+		if (ImGui::SliderFloat("intensityMul: ", &m_bufferData.intensityMul, 1, 4, "%.1f"))
+			m_updatedBuffer = true;
+		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"))
+			m_updatedBuffer = true;
+		ImGui::PopItemWidth();
+		ImGui::TreePop();
+	}
+}
+
 void SSAO::init()
 {
 	createConstantBuffer();
@@ -124,47 +146,13 @@ void SSAO::bind(int slot)
 
 void SSAO::updateBuffers()
 {
-	m_updatedBuffer = false;
-
-#if DEV_MODE
-	if (ImGui::Begin("SSAO settings"))
-	{
-		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 2, "%.01f"))
-		{
-			m_updatedBuffer = true;
-		}
-		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("radius2: ", &m_bufferData.radius2, 0, 5, "%.1f"))
-		{
-			m_updatedBuffer = true;
-		}
-		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("intensityPow: ", &m_bufferData.intensityPow, 1, 4, "%.1f"))
-		{
-			m_updatedBuffer = true;
-		}
-		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("intensityMul: ", &m_bufferData.intensityMul, 1, 4, "%.1f"))
-		{
-			m_updatedBuffer = true;
-		}
-		ImGui::SetNextItemWidth(150);
-		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"))
-		{
-			m_updatedBuffer = true;
-		}
-
-		ImGui::Checkbox("Enable", &m_enabled);
-	}
-	ImGui::End();
-#endif
-
 	if (m_updatedBuffer)
 	{
 		m_cbuffer.set(m_bufferData);
 		m_cbuffer.updateBuffer();
 	}
+
+	m_updatedBuffer = false;
 }
 
 ID3D11ShaderResourceView* SSAO::getTexture()

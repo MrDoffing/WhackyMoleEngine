@@ -4,11 +4,18 @@
 #include "States.h"
 #include "Client.h"
 
+#define NOMINMAX
+#include <windows.h>
+#pragma comment(lib, "Shell32.lib")
+#include <ShellAPI.h>
+
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
 	m_serverList.push_back(ServerItem(L"Filip", "188.148.27.120"));
 	m_serverList.push_back(ServerItem(L"Simon", "85.24.169.68"));
+	m_serverList.push_back(ServerItem(L"Linus", "188.148.17.228"));
+	m_serverList.push_back(ServerItem(L"Elin", "158.174.92.229"));
 
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -21,10 +28,11 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
 	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"CONTROLS", 10.0f);
-#if DEV_MODE
-	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"TESTING STATE", 10.0f);
-#endif
 	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
+	m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
+#if DEV_MODE
+	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
+#endif
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 	dropDownTitleFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
@@ -34,6 +42,9 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_serverListDropDown = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), dropDownTitleFormat, dropDownBodyFormat, L"Server:", m_serverList.at(0).m_name, 150.0f);
 	for (int i = 1; i < m_serverList.size(); i++)
 		m_serverListDropDown->addDropDownOption(m_serverList.at(i).m_name, dropDownBodyFormat);
+
+	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
+	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 }
 
 void StartUIState::init()
@@ -47,14 +58,22 @@ void StartUIState::update(double dt)
 	if (m_playButton->checkMouseClick())
 	{
 		// For lobby
-		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
+		Client::getInstance()->m_connectingTo = Client::ConnectTo::Server;
 		push<ConnectingUIState>();
+	}
+
+	if (m_loadSandbox)
+	{
+		// For single player
+		m_loadSandbox = false;
+		StartGameEvent event;
+		event.dispatch();
 	}
 
 	if (m_sandboxButton->checkMouseClick())
 	{
-		// For single player
-		push<PlayState>();
+		m_loadSandbox = true;
+		m_loadingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	}
 
 	if (m_settingsButton->checkMouseClick())
@@ -65,6 +84,11 @@ void StartUIState::update(double dt)
 	if (m_controlsButton->checkMouseClick())
 	{
 		push<ControlsUIState>();
+	}
+
+	if (m_feedbackButton->checkMouseClick())
+	{
+		ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/qKCYdunsbsLkrkrp9"), NULL, NULL, 0);
 	}
 
 #if DEV_MODE
@@ -96,7 +120,6 @@ void StartUIState::draw()
 
 void StartUIState::drawUI()
 {
-	// All UI drawcalls have to happen inbetween BeginDraw() and EndDraw()
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
 	m_background->render();
 
@@ -105,20 +128,31 @@ void StartUIState::drawUI()
 	m_sandboxButton->render();
 	m_settingsButton->render();
 	m_controlsButton->render();
+	m_feedbackButton->render();
 #if DEV_MODE
 	m_testingStateButton->render();
 #endif
 	m_exitButton->render();
 	m_serverListDropDown->render();
+	
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 
+	if (m_loadSandbox)
+	{
+		IO::get()->setMouseModeRelative();
+		m_loadingImage->render();
+		m_loadingText->render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void StartUIState::play()
 {
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
-	Client::getInstance()->setNetworkActive(false);
-	Client::getInstance()->resetClientInfo();
+	Client::getInstance()->m_networkActive = false;
 }
 
 void StartUIState::pause()

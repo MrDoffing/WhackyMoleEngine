@@ -3,12 +3,15 @@
 #include "Physics.h"
 #include "Graphics.h"
 
-MineralDrop::MineralDrop(float3 pos, int minerals) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
+MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
 {
 	m_minerals = minerals;
 	m_id = NULL;
 	m_dropSource = NULL;
+	m_modelName = "Bag.fbx";
+	m_color = float3(1000.f,1000.f,0.f);
 	this->setPosition(pos);
+	this->setScale(float3(scale, scale, scale));
 	attachBox(float3(),float3(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
 }
@@ -20,11 +23,11 @@ MineralDrop::~MineralDrop()
 void MineralDrop::_draw(const float4x4& matrix)
 {
 	Graphics::getInstance()->debugDraw_model(
-		"Bag.fbx",
+		m_modelName,
 		this->getPosition(),
 		this->getRotation(),
-		float3(2.5f, 2.5f, 2.5f),
-		float3(1.f, 1.f, 1.f));
+		this->getScale(),
+		m_color);
 }
 
 DirectX::BoundingBox MineralDrop::getLocalBoundingBox() const
@@ -60,4 +63,14 @@ void MineralDrop::setId(int id)
 int MineralDrop::getDropId()
 {
 	return m_id;
+}
+
+void MineralDrop::setModelName(std::string name)
+{
+	m_modelName = name;
+}
+
+void MineralDrop::setColor(float3 color)
+{
+	m_color = color;
 }

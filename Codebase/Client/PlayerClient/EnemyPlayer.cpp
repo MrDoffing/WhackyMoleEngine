@@ -3,6 +3,7 @@
 #include "Graphics.h"
 #include "Camera.h"
 #include "Physics.h"
+#include "Scene.h"
 
 EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
@@ -10,7 +11,6 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
-	m_modelName = "Player.fbx";
 	m_serverId = id;
 	this->setPosition(pos);
 	this->setRotation(rot);
@@ -24,6 +24,10 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	m_grapplingHook.setEnemy();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
+
+	m_mesh_character.load("PlayerNeutral.fbx");
+	m_mesh_character.renderOutline(true);
+	setTeammate(false);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -32,13 +36,16 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
-	m_modelName = "Player.fbx";
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
+
+	m_mesh_character.load("PlayerNeutral.fbx");
+	m_mesh_character.renderOutline(true);
+	setTeammate(false);
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -74,26 +81,60 @@ void EnemyPlayer::stopGrapple(bool state)
 	m_grapplingData.stopGrapple = state;
 }
 
+void EnemyPlayer::setTeammate(bool state)
+{
+	m_isTeammate = state;
+	m_mesh_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
+	m_mesh_character.getOutline()->setThickness(0.005f);
+	m_mesh_character.getOutline()->hideBehindDepth(!state);
+	m_mesh_character.getOutline()->setFilledState(false);
+}
+
+bool EnemyPlayer::isTeammate() const
+{
+	return m_isTeammate;
+}
+
+void EnemyPlayer::startDigAnimation()
+{
+	m_pickaxe.startAnimation(true);
+}
+
 void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 {
 	if (newHealth < m_health)
 	{
 		//Damage taken
 		AudioController* AO = AudioController::getInstance();
-		m_takeDamageSound = AO->play("squeak");
-		AO->scaleVolumeByDistance(m_takeDamageSound, distanceToPlayer, 1.f, 15.f);
+
+		if (newHealth <= 0.f)
+		{
+			m_deathSound = AO->play("dogtoy", false);
+			AO->setPosition(m_deathSound, getPosition());
+		}
+		else
+		{
+			m_takeDamageSound = AO->play("squeak", false);
+			AO->setPosition(m_takeDamageSound, getPosition());
+		}
+
+		//Create damage particles (should work in theory)
+		std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
+		damageParticles->setPosition(this->getPosition());
+		damageParticles->loadPreset("playerDamage");
+		damageParticles->burst();
+		damageParticles->markForDeletion();
 	}
 	m_health = newHealth;
 }
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(
-		m_modelName,
-		this->getPosition() + (float3(0, -0.28f, 0)),
-		this->getRotation(),
-		float3(m_scale, m_scale, m_scale),
-		m_color);
+	m_mesh_character.setPosition(this->getPosition() + (float3(0, -0.28f, 0)));
+	m_mesh_character.setRotation(getRotation());
+	m_mesh_character.setScale(getScale());
+	m_mesh_character.setColor(m_color);
+	m_mesh_character.draw();
 
 	m_pickaxe.draw();
 	m_grapplingHook.draw();
@@ -107,10 +148,9 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
-
 	if (m_hit)
 	{
-		m_color = float3(0.0f, 1.f, 0.f); // should probably flash red but networks default color is red so use green for now
+		m_color = float3(1.0f, 0.f, 0.f);
 		m_timer -= (3.0f * (float)dt);
 
 		if (m_timer < 0)
@@ -125,11 +165,11 @@ void EnemyPlayer::update(double dt)
 	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
 	m_pickaxe.setRotation(getRotation());
 
-	if (m_digging)
+	if (m_digging && !m_pickaxe.isAnimationPlaying())
 	{
 		m_pickaxe.startAnimation(true);
 	}
-		
+
 	m_pickaxe.update(dt);
 
 	// Grappling Hook
@@ -155,8 +195,6 @@ void EnemyPlayer::update(double dt)
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(getForward());
-
-	//std::cout << getActorPosition().x << " " << getActorPosition().y << " " << getActorPosition().z << std::endl;
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
@@ -167,6 +205,8 @@ DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
 void EnemyPlayer::setColor(float3 color)
 {
 	m_color = color;
+	m_mesh_character.setColor(color);
+	m_mesh_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
 }
 
 int EnemyPlayer::getServerId()

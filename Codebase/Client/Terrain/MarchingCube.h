@@ -4,10 +4,21 @@
 #include "CullingTrees.h"
 #include "SimpleTypes.h"
 
+class Physics;
+
 #define TERRAINDATATYPE unsigned char
 #define STR_VALUE(X) #X						// A lot of hoops to print out the terraintype macro
 #define TERRAINTYPE_NAME(X) STR_VALUE(X)
 #define TERRAINDATATYPESTR TERRAINTYPE_NAME(TERRAINDATATYPE)
+
+struct TerrainColor
+{
+	float4 colorFloor;
+	float4 colorWall;
+	float4 colorCeil;
+	float2 colorLimits;
+	float2 padding;
+};
 
 class MarchingCube : public DrawableObject
 {
@@ -38,7 +49,7 @@ private:
 	float m_destroyValue;		// Set value to this after when destroyed
 
 	// Graphics
-	std::shared_ptr< PipelineInstance> m_pipelineInstance_terrain;
+	std::shared_ptr< PipelineInstance> m_pipelineInstance_terrain = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubeScanning);
 	bool m_drawScanner = false;
 
@@ -49,6 +60,10 @@ private:
 	// Handling stuff
 	int3 m_startDataPos;
 	static int s_nrCubes;
+
+	bool m_simulationActive;
+	physx::PxRigidDynamic* m_actor;
+
 
 private:
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
@@ -62,15 +77,14 @@ private:
 
 	void fillPipelineInstances();
 	// override parents
-	void _draw(const float4x4& matrix) override;	
-	void _drawShadow(const float4x4& matrix) override; // empty
+	void _draw(const float4x4& matrix) override;
 public:
 	MarchingCube();
 	~MarchingCube();
 
 	// mesh generation
+	void runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale);
 	void runMarchingCubes();
-
 	// handle stuff
 	void setStartDataPos(int3 pos);
 	static void setTerrainData(std::shared_ptr<TERRAINDATATYPE[]> data);
@@ -79,10 +93,13 @@ public:
 	void setDataSizes(int3 sizes);
 	void setScannerBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer> buffer);
 	void setScannerState(bool state);
+	void bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer);
+
 
 	std::vector<float3> getVertexPositions();
-	std::vector<VertexData>& getVertexData();
-
+	void clearVertexData();
+	int getTriangleDataSize();
+	void setPhysicsActive(bool active); 
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty
 

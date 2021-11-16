@@ -8,8 +8,6 @@
 class ControlsUIState : public StateItem
 {
 private:
-	std::unique_ptr<Text> m_title;
-
 	std::unique_ptr<Text> m_howToPlayTitle;
 	std::unique_ptr<Text> m_howToPlay;
 
@@ -17,6 +15,8 @@ private:
 	std::unique_ptr<Text> m_controls;
 
 	std::unique_ptr<Button> m_backButton;
+	std::unique_ptr<Image> m_background;
+	MouseIcon m_mouse;
 public:
 	ControlsUIState();
 

@@ -5,11 +5,11 @@ bool Checkbox::setGradientProperties()
 {
 	// define and set gradient colors
 	D2D1_GRADIENT_STOP gradientStops[3];
-	gradientStops[0].color = D2D1::ColorF(0x7a3045, 1.0f);
+	gradientStops[0].color = D2D1::ColorF(0xa884f3, 1.0f);
 	gradientStops[0].position = 0.0f;
-	gradientStops[1].color = D2D1::ColorF(0x7a3045, 1.0f);
+	gradientStops[1].color = D2D1::ColorF(0xa884f3, 1.0f);
 	gradientStops[1].position = 0.5f;
-	gradientStops[2].color = D2D1::ColorF(0x7a3045, 1.0f);
+	gradientStops[2].color = D2D1::ColorF(0xa884f3, 1.0f);
 	gradientStops[2].position = 1.0f;
 
 
@@ -163,6 +163,11 @@ bool Checkbox::checkIfMouseUnchecked()
 	}
 	this->m_eventHappened = false;
 	return false;
+}
+
+void Checkbox::changeText(std::wstring text)
+{
+	this->m_text->changeText(text);
 }
 
 void Checkbox::changeCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor)

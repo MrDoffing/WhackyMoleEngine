@@ -5,11 +5,11 @@
 ConnectingUIState::ConnectingUIState() : StateItem("ConnectingUIState")
 {
 	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 45.0f);
 	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_cancelButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"Cancel", 10.0f);
-	m_connectingText = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Connecting . . . ");
+	m_cancelButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"Cancel", 10.0f);
+	m_connectingText = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 400.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Connecting . . . ");
 }
 
 void ConnectingUIState::init()
@@ -19,9 +19,11 @@ void ConnectingUIState::init()
 
 void ConnectingUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
 	m_timer += dt;
-	uint8_t lobbyID = Client::getInstance()->getLobbyId();
-	m_connectionType = Client::getInstance()->getConnectTo();
+	uint8_t lobbyID = Client::getInstance()->m_lobbyId;
+	m_connectionType = Client::getInstance()->m_connectingTo;
 
 	if (m_cancelButton->checkMouseClick() || m_timer > TIMEOUT) //Return if timed out, display an error message TODO
 	{
@@ -34,11 +36,11 @@ void ConnectingUIState::update(double dt)
 		std::cout << "Connecting to nothing" << std::endl;
 		break;
 	case Client::ConnectTo::Server:
-		if (Client::getInstance()->isConnected())
+		if (Client::getInstance()->m_connected)
 		{
 			pop_one(false);
 			push<LobbyListUIState>();
-			Client::getInstance()->setConnectTo(Client::ConnectTo::Nothing);
+			Client::getInstance()->m_connectingTo = Client::ConnectTo::Nothing;
 		}
 		break;
 	case Client::ConnectTo::Lobby:
@@ -46,7 +48,7 @@ void ConnectingUIState::update(double dt)
 		{
 			pop_one(false);
 			push<LobbyUIState>();
-			Client::getInstance()->setConnectTo(Client::ConnectTo::Nothing);
+			Client::getInstance()->m_connectingTo = Client::ConnectTo::Nothing;
 		}
 		break;
 	default:
@@ -57,28 +59,35 @@ void ConnectingUIState::update(double dt)
 
 void ConnectingUIState::draw()
 {
+
 }
 
 void ConnectingUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	m_background->render();
 
 	m_cancelButton->render();
-
 	m_connectingText->render();
 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ConnectingUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->setNetworkActive(true);
+	Client::getInstance()->m_networkActive = true;
 	m_connectionType = Client::ConnectTo::Nothing;
 }
 
 void ConnectingUIState::pause()
 {
+	m_background.reset();
 }
 
 void ConnectingUIState::restart()

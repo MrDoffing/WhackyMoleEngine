@@ -1,15 +1,7 @@
 #pragma once
 #include <SFML/Network.hpp>
 #include <iostream>
-
-#include "Transform.h"
 #include "NetworkUtility.h"
-
-/*
-Takes input from the client and move the character serverside.
-Collision checks.
-
-*/
 
 class Player
 {
@@ -29,8 +21,6 @@ private:
 	double m_ping = 0.0;
 	bool m_waitingForPingResponse = false;
 
-	std::shared_ptr<Transform> m_transform;
-
 	sf::IpAddress m_ip;
 	unsigned short m_port;
 
@@ -41,9 +31,9 @@ private:
 	bool m_digging = false;
 	GrappleData m_grapplingData;
 
-	float3 m_color = float3(1, 0, 0);
+	float3 m_color = float3(1.f, 1.f, 1.f);
 
-	std::shared_ptr<std::vector<BombData>> m_bombs;
+	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
 public:
 	//Constructor
 	Player();
@@ -56,7 +46,7 @@ public:
 
 	void takeDamage(float dmg);
 	void addScoreToInventory(int score);
-	void addScoreToBank();
+	void addScoreToBank(int amount);
 
 	void clear();
 
@@ -68,7 +58,7 @@ public:
 	void setLoaded(bool status);
 	void setPos(float3 pos);
 	void setRot(float3 rot);
-	void setColor(std::string color);
+	void setColor(float3 color);
 	void setPing(double ping);
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -87,7 +77,7 @@ public:
 	float3 getDir() const;
 	float3 getColor() const;
 	double getPing() const;
-	bool getDig() const;
+	bool getDig();
 	GrappleData getGrappleData() const;
 
 	float getHealth() const;
@@ -100,6 +90,6 @@ public:
 
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 
-	std::shared_ptr<std::vector<BombData>> getBombs() const;
-	void handleBombs(std::vector<BombData> bd);
+	std::shared_ptr<std::vector<NetShared::PlayerBomb>> getBombs() const;
+	void handleBombs(NetShared::PlayerBomb bd);
 };

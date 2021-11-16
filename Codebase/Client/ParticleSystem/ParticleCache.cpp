@@ -283,6 +283,7 @@ void ParticleCache::updateParticles(double dt)
 	//{
 	//	updateParticle(&m_particles[perThread * threads + iParticle], dt);
 	//}
+	// if (threads > 0) // wait only if any threads were initilized
 	//ThreadPool::getInstance()->WaitForAll();
 
 	// main thread
@@ -383,7 +384,7 @@ void ParticleCache::update(double dt)
 
 void ParticleCache::draw()
 {
-	if (m_activeParticles > 0) 
+	if (m_activeParticles > 0)
 	{
 		if (m_mesh.get())
 		{
@@ -395,7 +396,7 @@ void ParticleCache::draw()
 			m_pipelineInstance->m_instanceCount = (UINT)m_activeParticles;
 			m_pipelineInstance->m_startInstanceLocation = 0;
 			// Push draw instance
-			Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance);
+			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, RenderingSection::OpaqueRendering);
 		}
 		if (m_description.useLights)
 		{

@@ -101,12 +101,6 @@ void IO::update()
 
 	m_keyboardTracker.Update(m_keyboardState);
 	m_mouseTracker.Update(m_mouseState);
-
-	// ensure mouse visibility (it breaks sometimes)
-	if (m_mouseMode == DirectX::Mouse::Mode::MODE_ABSOLUTE && !m_mouse.get()->IsVisible())
-		m_mouse.get()->SetVisible(true);
-	else if (m_mouseMode == DirectX::Mouse::Mode::MODE_RELATIVE && m_mouse.get()->IsVisible())
-		m_mouse.get()->SetVisible(false);
 }
 
 bool IO::keyPressed(DirectX::Keyboard::Keys key)
@@ -286,6 +280,7 @@ const DirectX::Mouse::Mode IO::getMouseMode()
 
 void IO::setMouseModeRelative()
 {
+	m_mouse.get()->SetVisible(false);
 	disableImguiInput();
 	m_mouseMode = DirectX::Mouse::MODE_RELATIVE;
 	m_mouse.get()->SetMode(DirectX::Mouse::MODE_RELATIVE);
@@ -293,9 +288,11 @@ void IO::setMouseModeRelative()
 
 void IO::setMouseModeAbsolute()
 {
+	m_mouse.get()->SetVisible(false);
 	enableImguiInput();
 	m_mouseMode = DirectX::Mouse::MODE_ABSOLUTE;
 	m_mouse.get()->SetMode(DirectX::Mouse::MODE_ABSOLUTE);
+	
 }
 
 void IO::enableImguiInput()

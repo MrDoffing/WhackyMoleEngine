@@ -54,12 +54,14 @@ public:
 	virtual ~Slider() = default;
 
 	bool checkMouseHover();
+	// Returns true then player is done with using slider slider, otherwise returns false.
 	bool checkMouseHold();
 
 	void changeSliderColor(Color baseColor);
 	void changeFilledSliderColor(Color baseColor);
 	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
 	void ChangeText(std::wstring text);
+	void changeCurrentValue(float value);
 
 	float getSliderValue() const;
 	D2D1_RECT_F getPosition() const;

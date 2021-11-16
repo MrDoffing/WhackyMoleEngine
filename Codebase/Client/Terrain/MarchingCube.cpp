@@ -2,7 +2,7 @@
 #include "MarchingCube.h"
 #include "MarchingCubeData.h"
 #include "Graphics.h"
-
+#include "Physics.h"
 // init statics 
 int MarchingCube::s_nrCubes = 10;
 std::shared_ptr<TERRAINDATATYPE[]> MarchingCube::s_terrainData = nullptr;
@@ -134,34 +134,33 @@ void MarchingCube::fillOctree(const std::vector<VertexData>& vertices)
 void MarchingCube::fillPipelineInstances()
 {
 	// Terrain
-	m_pipelineInstance_terrain = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	m_pipelineInstance_terrain->setVertexBuffer(0, m_vertexBuffer);
 
 	m_pipelineInstance_terrain->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.size());
+	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 
 	// Scanner
 	m_pipelineInstance_scanning->setVertexBuffer(0, m_vertexBuffer);
 	m_pipelineInstance_scanning->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance_scanning->setVertexDrawCall((UINT)m_vertexBuffer.size());
+	m_pipelineInstance_scanning->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 	//m_pipelineInstance_scanning->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
+}
+
+void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
+{
+	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Vertex);
 }
 
 void MarchingCube::_draw(const float4x4& matrix)
 {
 	DrawableObject::updateMatrixBuffer(matrix);
-	if (m_vertexBuffer.size() > 0)
-	{
+	if (m_vertexBuffer.getBufferElementCapacity() > 0) {
 		// terrain
-		Graphics::getInstance()->pushPipelineInstance_Opaque(m_pipelineInstance_terrain);
+		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_terrain, RenderingSection::OpaqueRendering);
 		// Scanner
 		if (m_drawScanner)
-			Graphics::getInstance()->pushPipelineInstance_PostDeferred(m_pipelineInstance_scanning);
+			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_scanning, RenderingSection::PostDeferredRendering);
 	}
-}
-
-void MarchingCube::_drawShadow(const float4x4& matrix)
-{
 }
 
 MarchingCube::MarchingCube()
@@ -172,10 +171,56 @@ MarchingCube::MarchingCube()
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
 	m_startDataPos = int3(0, 0, 0);
+	m_actor = nullptr;
+	m_simulationActive = false;
 }
 
 MarchingCube::~MarchingCube()
 {
+}
+
+void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale)
+{
+	// clear former data
+	static std::mutex mutex;
+	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+	mutex.lock();
+	physics.removeActor(m_actor);
+	mutex.unlock();
+	m_actor = nullptr;
+
+	// generate new data
+	for (int iz = 0; iz < m_sizeX; iz++)
+	{
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			for (int ix = 0; ix < m_sizeZ; ix++)
+			{
+				singleMarchCube(ix, iy, iz);
+			}
+		}
+	}
+	m_vertexBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
+
+	// fill octree
+	fillOctree(m_vertexBuffer);
+
+	// setup rendering
+	m_vertexBuffer.updateBuffer();
+
+	if (m_vertexBuffer.size() > 0)
+	{
+		mutex.lock();
+		m_actor = physics.generateTriangleMeshCollider(getVertexPositions(), float3::Transform(getPosition(), matrix), getScale() * scale);
+		if (m_actor != nullptr)
+		{
+			m_actor->userData = nullptr;
+			m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, true);
+		}
+		mutex.unlock();
+	}
+	fillPipelineInstances();
+	m_vertexBuffer.clear();
 }
 
 void MarchingCube::runMarchingCubes()
@@ -188,31 +233,21 @@ void MarchingCube::runMarchingCubes()
 		{
 			for (int ix = 0; ix < m_sizeZ; ix++)
 			{
-
 				singleMarchCube(ix, iy, iz);
-
 			}
 		}
 	}
-
-	// Set origin of mesh to center. Not fully done, will mess with translating posititons to data
-	//bool setOriginAtCenter = false;	// 
-	//if (setOriginAtCenter)
-	//{
-	//	for (size_t i = 0; i < m_vertexBuffer.size(); i++)
-	//	{
-	//		m_vertexBuffer[i].position.x -= 0.5f;
-	//		m_vertexBuffer[i].position.y -= 0.5f;
-	//		m_vertexBuffer[i].position.z -= 0.5f;
-	//	}
-	//}
+	m_vertexBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
 
 	// fill octree
 	fillOctree(m_vertexBuffer);
 
 	// setup rendering
 	m_vertexBuffer.updateBuffer();
+	//m_vertexBuffer.clear(); // May not clear vertex data yet as it is needed to create physX collision data
 	fillPipelineInstances();
+
+	m_vertexBuffer.clear();
 }
 
 void MarchingCube::setStartDataPos(int3 pos)
@@ -266,9 +301,24 @@ std::vector<float3> MarchingCube::getVertexPositions()
 	return vec;
 }
 
-std::vector<MarchingCube::VertexData>& MarchingCube::getVertexData()
+int MarchingCube::getTriangleDataSize()
 {
-	return m_vertexBuffer;
+	return (int)m_vertexBuffer.getBufferElementCapacity();
+}
+
+void MarchingCube::setPhysicsActive(bool active)
+{
+	// only set flag when actor status changes, and only change status if this marhcing cube has an actor
+	if (m_actor != nullptr && active != m_simulationActive)
+	{
+		m_simulationActive = active;
+		m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, !active);
+	}
+}
+
+void MarchingCube::clearVertexData()
+{
+	m_vertexBuffer.clear();
 }
 
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const

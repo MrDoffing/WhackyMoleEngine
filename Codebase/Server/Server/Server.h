@@ -3,13 +3,6 @@
 
 #define SERVER_TICK_RATE 60.0
 
-/*
-Handles the Networking.
-TCP connection with clients.
-
-Has a lobby and initiates the games.
-*/
-
 struct Client
 {
 	std::shared_ptr<sf::TcpSocket> cSocket;
@@ -26,71 +19,45 @@ struct Client
 class Server
 {
 private:
-	//Socket
-	sf::TcpListener m_listenSocket;
-	std::shared_ptr<sf::UdpSocket> m_udpSocket;
-	std::shared_ptr<std::thread> m_udpThread = nullptr;
-
-	//Is the server live?
+	/* Server status */
 	bool m_alive;
 
-	//Start UDP receiver thread
-	bool m_udpThreadStarted = false;
-
-	//Pointer to game lobbys
+	/* Vectors */
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
-
-	//Vector of clients connected to server but no lobby
 	std::vector<std::shared_ptr<Client>> m_clients;
 
-	//The id of the next incoming client (Not foolproof but should hold for a while)
-	int nextClientId = 1;
+	/* Network TCP */
+	sf::TcpListener m_listenSocket;
+	std::shared_ptr<sf::UdpSocket> m_udpSocket;
+	std::deque<ClientToServer::CSM> m_receivedMessages; //Vector of received packages
+	std::mutex m_receiveMutex; //Thread that only works with receiving packages
 
-	//Vector of received packages
-	std::deque<ClientToServerMessage> m_receivedMessages;
-
-	//Thread that only works with receiving packages
-	//std::thread receiverThread;
-	std::mutex m_receiveMutex;
-
+	/* Network UDP */
+	std::shared_ptr<std::thread> m_udpThread = nullptr;
 	sf::SocketSelector m_udpSelector;
+	bool m_udpThreadStarted = false;
 
-	//Handle the incoming package
-	//void handlePackage(PacketWithIndex); //Deprecated
-	void handlePackage(ClientToServerMessage);
-	void handlePackages();
+	/* Package handling */
+	void handlePackage(ClientToServer::CSM);
+	void handlePackageDeque();
 
-	//Create lobby
+	/* Lobby functions */
 	bool createLobby();
-
-	//Remove lobby
 	bool removeLobby(int id);
-
-	//Send lobbylist
-	//bool sendLobbyList(const unsigned int clientIndex);
-
-	//Move a client to a lobby
 	void joinLobby(std::shared_ptr<Client> client, int lobbyId);
+	void spectateLobby(std::shared_ptr<Client> client, int lobbyId);
 
-	//Accept connection
+	/* Client Functions */
 	void acceptClient();
-
-	//Receive message and put on a stack
-	//void receiveMessages(); //Deprecated
-	void receiveMessage(std::shared_ptr<Client> client);
-	void receiveUdpMessage();
-
+	int createNewClientID();
 	void activateClientThread(std::shared_ptr<Client> client);
-
-	//Helper function to remove a client with a specific clientId
 	bool removeClient(int idToRemove);
-
 	std::shared_ptr<Client> getClient(int clientId);
-
 	uint8_t getClientVectorIndex(std::shared_ptr<Client> client) const;
 
-	std::string getLobbyInfoString();
-
+	//Receive message and put on a stack
+	void receiveMessage(std::shared_ptr<Client> client);
+	void receiveUdpMessage();
 public:
 	//Constructor
 	Server();

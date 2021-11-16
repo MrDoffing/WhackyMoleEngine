@@ -95,6 +95,12 @@ void Button::changeTextShadowColor(Color baseColor, Color hoverColor, Color clic
 	this->m_textShadowColor.setClickColor(clickColor);
 }
 
+void Button::changeButtonGridPosition(GridPosition position)
+{
+	this->m_gridPosition = position;
+	this->update();
+}
+
 void Button::changeButtonPosition(float left, float right, float top, float bottom, float roundness)
 {
 	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);

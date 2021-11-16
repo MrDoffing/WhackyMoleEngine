@@ -79,7 +79,7 @@ static bool CreateConstantBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D
 	buffDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 	buffDesc.Usage = usage;
 	buffDesc.ByteWidth = (UINT)sizeof(STRUCT);
-	buffDesc.CPUAccessFlags = (usage == D3D11_USAGE_DYNAMIC ? D3D10_CPU_ACCESS_FLAG::D3D10_CPU_ACCESS_WRITE : 0);
+	buffDesc.CPUAccessFlags = (usage == D3D11_USAGE_DYNAMIC ? D3D11_CPU_ACCESS_FLAG::D3D11_CPU_ACCESS_WRITE : 0);
 
 	D3D11_SUBRESOURCE_DATA buffData;
 	buffData.pSysMem = data;
@@ -260,7 +260,9 @@ public:
 
 template <typename STRUCT> inline bool ConstantBuffer<STRUCT>::init()
 {
-	return createBuffer();
+	if (!isInitilized())
+		return createBuffer();
+	return true;
 }
 
 template <typename STRUCT> inline bool ConstantBuffer<STRUCT>::createBuffer()
@@ -286,7 +288,7 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 	{
 		STRUCT* data = this;
 		s_DCMutex.lock();
-		
+
 		D3D11_MAPPED_SUBRESOURCE mappedResource;
 		HRESULT hr = GetDeviceContext()->Map(Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
 		if (FAILED(hr))

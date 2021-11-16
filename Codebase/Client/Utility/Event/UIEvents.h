@@ -17,6 +17,8 @@ struct DelegateUIScaleEvent : TypedEvent<DelegateUIScaleEvent>
 struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 {
 	bool nearby = false;
+	bool depositing = false;
+	int depositNumber = 0;
 };
 
 struct GrapplingCooldownEvent : TypedEvent<GrapplingCooldownEvent>
@@ -33,6 +35,7 @@ struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
 {
 	bool dead = false;
 	float timer = 0.0f;
+	int inventoryScore = 0;
 };
 
 struct GameTimeEvent : TypedEvent<GameTimeEvent>
@@ -43,4 +46,18 @@ struct GameTimeEvent : TypedEvent<GameTimeEvent>
 struct FPSEvent : TypedEvent<FPSEvent>
 {
 	int fps = 0;
+};
+
+struct NetworkProtocolEvent : TypedEvent<NetworkProtocolEvent>
+{
+	std::string protocol = "offline";
+};
+
+struct DropAmountEvent : TypedEvent<DropAmountEvent>
+{
+	int minerals = 0;
+};
+
+struct RenderDamageFlash : TypedEvent<RenderDamageFlash>
+{
 };

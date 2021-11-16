@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SettingsUIState.h"
 #include "AudioController.h"
+#include "Client.h"
 
 void SettingsUIState::setCurrentResolution()
 {
@@ -151,6 +152,13 @@ void SettingsUIState::init()
 
 void SettingsUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
+	if (Client::getInstance()->m_matchStarted && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+	{
+		pop_one(false);
+	}
+
 	if (m_ssaoList->renderingDropdown())
 	{
 		if (m_ssaoList->checkMouseClick())
@@ -233,6 +241,7 @@ void SettingsUIState::draw()
 void SettingsUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	m_background->render();
 
 	m_title->render();
 	m_backButton->render();
@@ -249,15 +258,21 @@ void SettingsUIState::drawUI()
 	m_screenModeList->render();
 	m_ssaoList->render();
 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void SettingsUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void SettingsUIState::pause()
 {
+	m_background.reset();
 }
 
 void SettingsUIState::restart()

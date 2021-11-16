@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "ControlsUIState.h"
 #include "Controls.h"
+#include "Client.h"
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
@@ -27,9 +28,6 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"Pause: [Esc]\n\n";
 
 	// UI
-	std::shared_ptr<TextFormat> largeTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 120.0f);
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), largeTitleTextFormat, L"Controls");
-
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_howToPlayTitle = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"How to play");
 	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X18, GRID_Y::Y1, 300.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Controls");
@@ -49,6 +47,13 @@ void ControlsUIState::init()
 
 void ControlsUIState::update(double dt)
 {
+	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
+	if (Client::getInstance()->m_matchStarted && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+	{
+		pop_one(false);
+	}
+
 	if (m_backButton->checkMouseClick())
 	{
 		pop_one(false);
@@ -62,23 +67,29 @@ void ControlsUIState::draw()
 void ControlsUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	m_background->render();
 
-	//m_title->render();
 	m_howToPlayTitle->render();
 	m_controlsTitle->render();
 	m_howToPlay->render();
 	m_backButton->render();
 	m_controls->render();
 
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
 	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
 }
 
 void ControlsUIState::play()
 {
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void ControlsUIState::pause()
 {
+	m_background.reset();
 }
 
 void ControlsUIState::restart()

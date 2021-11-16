@@ -34,7 +34,6 @@ private:
 	static const int s_nrCubes = 16;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 
-	vec3D<physx::PxRigidDynamic*> m_mcsActor;
 	std::vector<int3> m_marchingCubeQueue;
 
 	Octree<MarchingCube*> m_octree; // contains references to marching cube chunks
@@ -48,6 +47,10 @@ private:
 
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
+
+	// Colors
+	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
+	TerrainColor m_terrainColorData;
 
 	// Scanner
 	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
@@ -66,9 +69,9 @@ private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
-	//float sampleTerrain(float x, float y, float z) const;// idea: interpolates values. More explensive but should get smoother diagonals
 
 	float3 translateWorldToDataSpace(float3 worldPos);
+	float3 translateWorldToLocalSpace(float3 worldPos);
 
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
@@ -78,7 +81,7 @@ public:
 	~MarchingCubeHandler();
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
-
+	void initTerrainColorData();
 	void update(double dt);
 
 	// Octree
@@ -106,11 +109,9 @@ public:
 	// Mech creating
 	void runAllMarchingCubes(Physics& physics);
 	void runQueuedMarchingCubes(Physics& physics);
-	void runAllMarchingCubes(); // doesn't update collide terrain
-	void runQueuedMarchingCubes(); // doesn't update collide terrain
-
-	void runAllMarchingCubesSingleThread();
-	void runQueuedMarchingCubesSingleThread();
+	// without physics
+	void runAllMarchingCubes();
+	void runQueuedMarchingCubes();
 
 	// data reading
 	void setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[]);
@@ -137,18 +138,16 @@ public:
 	float getTerrainValue(float3 worldPos);
 	bool isInGround(float3 worldPos);
 
-	// Benchmark progress
-	static void benchMark();
 	float getTriangleMeshSize();
 	float getTerrainDataSize();
+
+	// Sets the physics of cubes near bombs active. 
+	void updateCubesPhysicsActive(std::vector<float3>& positions);
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };
 
-	// Update all collision meshes
-	void setTriangleMeshes(Physics& physics);
-
-	/* 
+	/*
 	Get scanners cooldown between [0, 1]. 0 = ready to use.
 	Returns -1 if scanner is active.
 	*/

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Scene.h"
 #include "MineralPlacer.h"
+#include "TextureRepository.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -68,6 +69,38 @@ void Scene::removeGameObject(size_t idx)
 	m_gameObjects.erase(m_gameObjects.begin() + idx);
 }
 
+void Scene::preloadMeshes()
+{
+	MeshRepository::getInstance()->get("Bomb.fbx");
+	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
+	MeshRepository::getInstance()->get("Bag.fbx");
+	MeshRepository::getInstance()->get("Particle1.fbx");
+	std::vector<std::vector<std::string>> mineralSets = {
+		{"Mineral_type0_0.fbx","Mineral_type0_1.fbx", "Mineral_type0_2.fbx"},
+		{"Mineral_type1_0.fbx","Mineral_type1_1.fbx", "Mineral_type1_2.fbx"},
+		{"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
+		{"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
+	};
+	for (size_t iSet = 0; iSet < mineralSets.size(); iSet++)
+		for (size_t iMineral = 0; iMineral < mineralSets[iSet].size(); iMineral++)
+			MeshRepository::getInstance()->get(mineralSets[iSet][iMineral]);
+	std::vector<std::string> mineralParticles = {
+		"Mineral_type0_particle.fbx",
+		"Mineral_type1_particle.fbx" ,
+		"Mineral_type2_particle.fbx" ,
+		"Mineral_type3_particle.fbx"
+	};
+	for (size_t i = 0; i < mineralParticles.size(); i++)
+		MeshRepository::getInstance()->get(mineralParticles[i]);
+	MeshRepository::getInstance()->get("Mineral1.fbx");
+	MeshRepository::getInstance()->get("Mineral2.fbx");
+	MeshRepository::getInstance()->get("Bank.fbx");
+	MeshRepository::getInstance()->get("BankSpotlight.fbx");
+	MeshRepository::getInstance()->get("Pickaxe.fbx");
+
+	TextureRepository::getInstance()->get("mine-wagon.png");
+}
+
 bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)
 {
 	// find
@@ -112,26 +145,19 @@ void Scene::init()
 
 void Scene::imgui_properties()
 {
-	/*
-	if (ImGui::Begin("Scene properties", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) 
+	ImGui::Text("GameObjects: %i", m_gameObjects.size());
+	if (ImGui::TreeNode("ClassID References"))
 	{
-		ImGui::Text("GameObjects: %i", m_gameObjects.size());
-		if (ImGui::TreeNode("ClassID References")) 
-		{
-			for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++) 
-				ImGui::Text("Ref[%i]: %i", i, m_gameObjects_classIDReference[i].size());
-			ImGui::TreePop();
-		}
-		if (ImGui::TreeNode("Tag References")) 
-		{
-			for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
-				ImGui::Text("Ref[%i]: %i", i, m_gameObjects_tagReference[i].size());
-			ImGui::TreePop();
-		}
+		for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++)
+			ImGui::Text("Ref[%i]: %i", i, m_gameObjects_classIDReference[i].size());
+		ImGui::TreePop();
 	}
-	ImGui::End();
-	*/
-	
+	if (ImGui::TreeNode("Tag References"))
+	{
+		for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
+			ImGui::Text("Ref[%i]: %i", i, m_gameObjects_tagReference[i].size());
+		ImGui::TreePop();
+	}
 }
 
 void Scene::cleanGameObjectList()
@@ -155,31 +181,18 @@ Scene::Scene()
 	Physics::get()->setActiveScene(m_sceneId);
 
 	//Load meshes
-	MeshRepository::getInstance()->get("Bomb.fbx");
-	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
-	MeshRepository::getInstance()->get("Particle1.fbx");
-	std::vector<std::vector<std::string>> mineralSets = {
-		{"Mineral_type0_0.fbx","Mineral_type0_1.fbx", "Mineral_type0_2.fbx"},
-		{"Mineral_type1_0.fbx","Mineral_type1_1.fbx", "Mineral_type1_2.fbx"},
-		{"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
-		{"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
-	};
-	for (size_t iSet = 0; iSet < mineralSets.size(); iSet++)
-		for (size_t iMineral = 0; iMineral < mineralSets[iSet].size(); iMineral++)
-			MeshRepository::getInstance()->get(mineralSets[iSet][iMineral]);
-	std::vector<std::string> mineralParticles = {
-		"Mineral_type0_particle.fbx",
-		"Mineral_type1_particle.fbx" ,
-		"Mineral_type2_particle.fbx" ,
-		"Mineral_type3_particle.fbx"
-	};
-	for (size_t i = 0; i < mineralParticles.size(); i++)
-		MeshRepository::getInstance()->get(mineralParticles[i]);
-	MeshRepository::getInstance()->get("Mineral1.fbx");
-	MeshRepository::getInstance()->get("Mineral2.fbx");
-	
-	int size = 130;
+	preloadMeshes();
+
+	//float oldDensity = 130 / 20;
+	float density = 130 / 20;
 	float scale = 20.f;
+
+	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_connected)
+	{
+		scale = Client::getInstance()->m_lobbySettings.mapsize;
+	}
+
+	int size = (int)density * (int)scale;
 
 	m_mc.init(size, size, size, scale);
 

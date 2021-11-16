@@ -1,17 +1,25 @@
 #include "pch.h"
 #include "Lobby.h"
 #include "Server.h"
+#include "Profiler.h"
 
 Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 {
 	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
+	m_spectators = std::make_shared<std::vector<std::shared_ptr<Spectator>>>();
 	m_game = std::make_shared<Game>(m_lobbyPlayers);
 
 	//Call these functions somewhere else in the future
 	m_game->setWinCondition(500);
 	m_game->setTimeLimit(600);
 	m_game->startGame();
+
+	m_lobbySettings.gameTime = 10;
+	m_lobbySettings.pointsGoal = 100;
+	m_lobbySettings.mineralDensity = 80;
+	m_lobbySettings.mapsize = 20.f;
+	m_lobbySettings.seed = rand();
 
 	//Lobby info
 	m_lobbyName = name;
@@ -20,7 +28,6 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	m_udpSocket = udpSocket;
 
 	//Timer
-	m_nextTick = m_timer.getTimePassed();
 	m_ticktime = 1.0 / SERVER_TICK_RATE;
 }
 
@@ -29,145 +36,209 @@ Lobby::~Lobby()
 
 }
 
+NetShared::LobbySettings Lobby::getLobbySettings() const
+{
+	return m_lobbySettings;
+}
+
 void Lobby::handlePackages()
 {
-	size_t nrOfPackages = m_csms.size(); //Because we dont want to dynamically increase the length of the loop when new packages come in
-	for (size_t i = 0; i < nrOfPackages; i++)
+	while (m_packets.size() > 0)
 	{
-		ClientToServerMessage csm;
+		ClientToServer::CSM csm;
+		csm = m_packets.front();
+		std::shared_ptr<Player> player = getPlayer(csm.header.clientId);
 
-		//Get a package
-		if (&m_csms.front() == nullptr)
+		ClientToServer::packageType type;
+
+		while (csm.packet >> type)
 		{
-			std::cout << "Warning! Dequeue front contains nullptr. Clearing dequeue. Size of dequeue: " << m_csms.size() << std::endl;
-			m_csms.clear();
-			break;
-		}
-
-		csm = m_csms.front();
-
-
-		//Check for change in terrain
-		if (csm.ed.size() > 0)
-		{
-			for (int i = 0; i < csm.ed.size(); i++)
+			if (type == ClientToServer::packageType::Chat)
 			{
-				ExplosionData ed;
-				ed.pos = csm.ed.at(i).pos;
-				ed.radius = csm.ed.at(i).radius;
-				ed.explosionId = csm.ed.at(i).explosionId;
-				m_explosionQueue.push_back(ed);
+				std::string chatMsg;
+				csm.packet >> chatMsg;
+
+				if (chatMsg != "")
+				{
+					m_chatMessages.push_back(chatMsg);
+				}
 			}
-		}
-
-		m_game->distributeDamage(csm.playerDamage);
-		getPlayer(csm.clientId)->addScoreToInventory(csm.scoreChange);
-		if (csm.despositToBank)
-			getPlayer(csm.clientId)->addScoreToBank();
-		getPlayer(csm.clientId)->setDig(csm.dig);
-		getPlayer(csm.clientId)->startGrapple(csm.gd.startGrapple, csm.gd.grapplePos, csm.gd.grappleDir);
-		getPlayer(csm.clientId)->stopGrapple(csm.gd.stopGrapple);
-
-		getPlayer(csm.clientId)->handleBombs(csm.bd);
-
-		if (csm.de.active)
-		{
-			if (!csm.de.remove)
+			else if (type == ClientToServer::packageType::Bomb)
 			{
-				m_game->createDrop(csm.de);
+				NetShared::PlayerBomb bomb;
+				csm.packet >> bomb;
+
+				player->handleBombs(bomb);
+			}
+			else if (type == ClientToServer::packageType::Damage)
+			{
+				ClientToServer::PlayerDamage damage;
+				csm.packet >> damage;
+				getPlayer(damage.targetID)->takeDamage(damage.dmg);
+			}
+			else if (type == ClientToServer::packageType::Deposit)
+			{
+				int amount;
+				csm.packet >> amount;
+				player->addScoreToBank(amount);
+			}
+			else if (type == ClientToServer::packageType::Dig)
+			{
+				int id;
+				csm.packet >> id;
+				m_playerDigAnimations.push_back(id);
+			}
+			else if (type == ClientToServer::packageType::Drop)
+			{
+				NetShared::PlayerDrop drop;
+				csm.packet >> drop;
+
+				if (drop.active)
+				{
+					if (!drop.remove)
+					{
+						m_game->createDrop(drop);
+					}
+					else
+					{
+						m_game->removeDrop(drop);
+					}
+
+					m_dropQueue.push_back(drop);
+				}
+
+			}
+			else if (type == ClientToServer::packageType::ExplosionEvent)
+			{
+				NetShared::Explosion exp;
+				csm.packet >> exp;
+				m_explosionQueue.push_back(exp);
+				m_explosionHistory.push_back(exp);
+			}
+			else if (type == ClientToServer::packageType::Mineral)
+			{
+				NetShared::MineralDamage mineral;
+				csm.packet >> mineral;
+				m_mineralEventQueue.push_back(mineral);
+				m_mineralEventHistory.push_back(mineral);
+			}
+			else if (type == ClientToServer::packageType::Ping)
+			{
+				receivePing(csm.header.clientId);
+			}
+			else if (type == ClientToServer::packageType::Loaded)
+			{
+				std::cout << "Player " << player->getName() << " (" << csm.header.clientId << ") has loaded" << std::endl;
+				player->setLoaded(true);
+			}
+			else if (type == ClientToServer::packageType::Score)
+			{
+				int score;
+				csm.packet >> score;
+				player->addScoreToInventory(score);
+			}
+			else if (type == ClientToServer::packageType::SetColor)
+			{
+				float3 color;
+				csm.packet >> color;
+
+				std::cout << "Request to change color from client: " << csm.header.clientId << ". New color: (" << color.x << ", " << color.y << ", " << color.z << ")." << std::endl;
+				player->setColor(color);
+			}
+			else if (type == ClientToServer::packageType::SetName)
+			{
+				std::string name;
+				csm.packet >> name;
+				std::cout << "Request to change name from client: " << csm.header.clientId << ". New name: " << name << std::endl;
+				player->setName(name);
+			}
+			else if (type == ClientToServer::packageType::SetReady)
+			{
+				bool status;
+				csm.packet >> status;
+				player->setReadyStatus(status);
+			}
+			else if (type == ClientToServer::packageType::LeaveLobby)
+			{
+				std::cout << "Request to leave from " << csm.header.clientId << std::endl;
+				if (!removePlayer(csm.header.clientId))
+				{
+					std::cout << "Error removing " << csm.header.clientId << " from lobby " << m_id << std::endl;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetGameTime)
+			{
+				int newGameTime;
+				csm.packet >> newGameTime;
+				if (newGameTime != -1)
+				{
+					m_lobbySettings.gameTime = newGameTime;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetPointsToWin)
+			{
+				int newPointsToWin;
+				csm.packet >> newPointsToWin;
+				if (newPointsToWin != -1)
+				{
+					m_lobbySettings.pointsGoal = newPointsToWin;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetMineralDensity)
+			{
+				int newMineralDensity;
+				csm.packet >> newMineralDensity;
+				if (newMineralDensity != -1)
+				{
+					m_lobbySettings.mineralDensity = newMineralDensity;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetMapSize)
+			{
+				float newMapSize;
+				csm.packet >> newMapSize;
+
+				if (newMapSize != -1.f)
+				{
+					m_lobbySettings.mapsize = newMapSize;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetSeed)
+			{
+				//Currently not in use
+				int newSeed;
+				csm.packet >> newSeed;
+				if (newSeed != -1)
+				{
+					m_lobbySettings.seed = newSeed;
+				}
+			}
+			else if (type == ClientToServer::packageType::GetHistory)
+			{
+				sf::Packet packet;
+				packet << ServerToClient::packageType::History;
+				packet << m_explosionHistory;
+				packet << m_mineralEventHistory;
+				getSpectator(csm.header.clientId)->m_socket->send(packet);
 			}
 			else
 			{
-				m_game->removeDrop(csm.de);
-			}
-
-			m_dropQueue.push_back(csm.de);
-		}
-        
-		for (int i = 0; i < csm.mineralDamage.size(); i++)
-		{
-			//Not used for now. Might be useful if we want to save a copy of minerals on server.
-			//m_game->damageMineral(csm.mineralDamage.at(i).mineralId, csm.mineralDamage.at(i).dmg);
-
-			MineralDamageEvent mde;
-			mde.playerId = csm.mineralDamage.at(i).playerId;
-			mde.mineralId = csm.mineralDamage.at(i).mineralId;
-			mde.dmg = csm.mineralDamage.at(i).dmg;
-			m_mineralEventQueue.push_back(mde);
-		}
-
-		//Check for commands in chat window
-		if (csm.chatMessage.stringMsg.substr(0, 1) != "/")
-		{
-			//Check string content
-			if (csm.chatMessage.stringMsg != "")
-			{
-				m_chatMessages.push_back(csm.chatMessage);
-			}
-		}
-		else
-		{
-			std::string tempStr = csm.chatMessage.stringMsg;
-			if (tempStr.substr(0, 8) == "/retPing")
-			{
-				receivePing(csm.clientId);
-			}
-			else if (tempStr.substr(0, 8) == "/setName" && tempStr.size() > 8)
-			{
-				std::cout << "Request to change name from client: " << csm.clientId << ". New name: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				getPlayer(csm.clientId)->setName(tempStr.substr(9, tempStr.size()));
-			}
-			else if (tempStr.substr(0, 9) == "/setColor" && tempStr.size() > 9)
-			{
-				std::cout << "Request to change color from client: " << csm.clientId << ". New color: " << tempStr.substr(9, tempStr.size()) << std::endl;
-				getPlayer(csm.clientId)->setColor(tempStr.substr(10, tempStr.size()));
-			}
-			else if (tempStr.substr(0, 6) == "/ready")
-			{
-				//Set ready
-				std::cout << "Ready Request from " << csm.clientId << std::endl;
-				getPlayer(csm.clientId)->setReadyStatus(true);
-
-				sendString("Seed: " + std::to_string(m_seed), getPlayer(csm.clientId)->getSocket());
-			}
-			else if (tempStr.substr(0, 8) == "/unready")
-			{
-				//Set unready
-				std::cout << "Unready Request from " << csm.clientId << std::endl;
-				getPlayer(csm.clientId)->setReadyStatus(false);
-			}
-			else if (tempStr.substr(0, 6) == "/leave")
-			{
-				//Leave game
-				std::cout << "Request to leave from " << csm.clientId << std::endl;
-				if (!removePlayer(csm.clientId))
-				{
-					std::cout << "Error removing " << csm.clientId << " from lobby " << m_id << std::endl;
-				}
-			}
-			else if (tempStr.substr(0, 7) == "/loaded")
-			{
-				//Set loaded
-				std::cout << "Player " << getPlayer(csm.clientId)->getName() << " (" << csm.clientId << ") has loaded" << std::endl;
-				getPlayer(csm.clientId)->setLoaded(true);
+				std::cout << "Unknown enum! :" << static_cast<int>(type) << std::endl;
+				break;
 			}
 		}
 
-		if (m_csms.size() > 0)
+		if (m_packets.size() > 0)
 		{
 			m_receiverMutex.lock();
-			m_csms.pop_front();
+			m_packets.pop_front();
 			m_receiverMutex.unlock();
 		}
-
 	}
 }
 
 void Lobby::updateGameLogic()
 {
-	//Not a whole lot to do here right now
-	m_chatMessages.sort(compareChatMessage);
-
 	if (!m_inLobby)
 	{
 		if (!m_inGame)
@@ -183,99 +254,144 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_game->setWinCondition(100);
-				m_game->setTimeLimit(600);
+				m_game->setWinCondition(m_lobbySettings.pointsGoal);
+				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
 				m_inGame = true;
 			}
 		}
 		if (m_inGame) //Dont else this as both if statements can happen
 		{
+			if (m_lobbyPlayers->empty())
+				m_game->setTimeRemaining(0.0); //Fake game over
+
 			m_game->update();
 		}
 	}
 }
 
-void Lobby::sendSnapShot()
+void Lobby::sendTcpPackage()
 {
-	if (m_timer.getTimePassed() > m_nextTick) //<---------------
+	m_timer.update();
+	if (m_timer.getTimePassed() > m_ticktime)
 	{
-		m_nextTick += m_ticktime;
+		m_timer.reset();
 
-		//"Create the snapshot"
 		std::string chatString;
 		size_t nrOfMessages = m_chatMessages.size();
 		for (size_t i = 0; i < nrOfMessages; i++)
 		{
-			chatString.append(m_chatMessages.front().stringMsg);
+			chatString.append(m_chatMessages.front());
 			chatString.append("\n");
 			m_chatMessages.pop_front();
 		}
 
-		//Send the snapshot to every player
+		/* Create the TCP packetand pack data. */
 		sf::Packet packet;
-		SnapShot ss;
-		ss.chatMessage = chatString;
-		ss.gameTimeLimit = m_game->getTimeRemaining();
 
-		ss.explosionData = m_explosionQueue;
-		//ss.bombData = m_bombQueue;
-		ss.mineralData = m_mineralEventQueue;
-		ss.dropEvents = m_dropQueue;
+		packet << ServerToClient::packageType::Chat;
+		packet << chatString;
 
-		ss.loaded = m_inGame;
+		packet << ServerToClient::packageType::TimeLimit;
+		packet << m_game->getTimeRemaining();
 
-		//Ping clients
-		if (m_pingCounter > SERVER_TICK_RATE)
+		if (m_explosionQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::Explosion;
+			packet << m_explosionQueue;
+			m_explosionQueue.clear();
+		}
+
+		if (m_playerDigAnimations.size() > 0)
+		{
+			packet << ServerToClient::packageType::Dig;
+			packet << m_playerDigAnimations;
+			m_playerDigAnimations.clear();
+		}
+
+		if (m_mineralEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::Mineral;
+			packet << m_mineralEventQueue;
+			m_mineralEventQueue.clear();
+		}
+
+		if (m_dropQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::Drop;
+			packet << m_dropQueue;
+			m_dropQueue.clear();
+		}
+
+		if(m_inGame)
+			packet << ServerToClient::packageType::Loaded; // Fix so this is sent 1 time instead of streaming the whole game. Maybe pack this where the bool is set to true instead?
+
+		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{
 			m_pingCounter = 0;
-			ss.ping = true;
-			sendPing();
-		}
-		else
-		{
-			ss.ping = false;
-			m_pingCounter++;
+			packet << ServerToClient::packageType::Ping;
+
+			for (unsigned int i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				m_lobbyPlayers->at(i)->setPingSendTime(std::chrono::steady_clock::now());
+			}
 		}
 
 		if (m_game->gameOver())
 		{
-			//Do stuff here!
-			ss.gameOver = true;
-
-			std::vector<ScoreBoardEntry> tempScoreBoard;
-			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
+			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			{
-				ScoreBoardEntry tempEntry;
+				ServerToClient::ScoreBoardEntry tempEntry;
 				tempEntry.playerName = m_lobbyPlayers->at(i)->getName();
 				tempEntry.bankedScore = m_lobbyPlayers->at(i)->getScoreInBank();
 				tempEntry.inventoryScore = m_lobbyPlayers->at(i)->getScoreInInventory();
+				tempEntry.id = m_lobbyPlayers->at(i)->getId();
+				tempEntry.color = m_lobbyPlayers->at(i)->getColor();
 				tempScoreBoard.push_back(tempEntry);
 			}
-			ss.scoreBoard = tempScoreBoard;
 
-			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
 				m_lobbyPlayers->at(i)->setLoaded(false);
 			}
+
 			m_inLobby = true;
 			m_inGame = false;
 			m_game->resetGame();
-			m_seed = rand();
+			m_lobbySettings.seed = rand();
+
+			packet << ServerToClient::packageType::GameOver;
+			packet << ServerToClient::packageType::ScoreBoard;
+			packet << tempScoreBoard;
 		}
+
 		if (m_inLobby)
 		{
-			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			std::vector<ServerToClient::ReadySet> vec;
+			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			{
-				ss.readyData.push_back(ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName()));
+				vec.push_back(ServerToClient::ReadySet(uint8_t(m_lobbyPlayers->at(i)->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getWideName(), m_lobbyPlayers->at(i)->getColor()));
 			}
+
+			packet << ServerToClient::packageType::ReadyData;
+			packet << vec;
+
+			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfPlayers != m_lobbyPlayers->size())
+			{
+				packet << ServerToClient::packageType::LobbySettings;
+				packet << m_lobbySettings;
+				m_oldLobbySettings = m_lobbySettings;
+				m_oldNumberOfPlayers = (uint8_t)m_lobbyPlayers->size();
+			}
+
 			attemptStartGame();
 		}
 
-		//Playerdata over UDP
-		std::vector<PlayerData> playerData;
-		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		/* Playerdata over TCP */
+		std::vector<PlayerData> pdVec;
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			PlayerData pd;
 			pd.playerId = m_lobbyPlayers->at(i)->getId();
@@ -288,118 +404,95 @@ void Lobby::sendSnapShot()
 			pd.playerName = m_lobbyPlayers->at(i)->getName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
-			pd.dig = m_lobbyPlayers->at(i)->getDig();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
-
-			std::vector<BombData> bd = *m_lobbyPlayers->at(i)->getBombs();
+			std::vector<NetShared::PlayerBomb> bd = *m_lobbyPlayers->at(i)->getBombs();
 			pd.bd = bd;
-				
+			pdVec.push_back(pd);
+		}
+		packet << ServerToClient::packageType::PlayerData;
+		packet << pdVec;
 
+		/* Playerdata over UDP */
+		std::vector<PlayerData> playerData;
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			PlayerData pd;
+			pd.playerId = m_lobbyPlayers->at(i)->getId();
+			pd.positions = m_lobbyPlayers->at(i)->getPos();
+			pd.health = m_lobbyPlayers->at(i)->getHealth();
+			pd.scoreInventory = m_lobbyPlayers->at(i)->getScoreInInventory();
+			pd.scoreBank = m_lobbyPlayers->at(i)->getScoreInBank();
+			pd.directions = m_lobbyPlayers->at(i)->getDir();
+			pd.rotation = m_lobbyPlayers->at(i)->getRot();
+			pd.playerName = m_lobbyPlayers->at(i)->getName();
+			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+			pd.color = m_lobbyPlayers->at(i)->getColor();
+			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
+			pd.bd = *m_lobbyPlayers->at(i)->getBombs();
 			playerData.push_back(pd);
 		}
 
 		sf::Packet udpPacket;
 		udpPacket << playerData;
 
-		if (packet << ss)// && chatString.size())
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
+			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+
+		for (int i = 0; i < m_spectators->size(); i++)
+			m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
+
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			sf::Socket::Status status;
-			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			if (m_lobbyPlayers->at(i)->getSocket()->send(packet) == sf::Socket::Disconnected)
 			{
-
-				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
-
-				status = m_lobbyPlayers->at(i)->getSocket()->send(packet);
-
-
-				switch (status)
-				{
-				case sf::Socket::Done:
-					break;
-				case sf::Socket::NotReady:
-					break;
-				case sf::Socket::Partial:
-					break;
-				case sf::Socket::Disconnected:
-					std::cout << "Number of players before removal: " << m_lobbyPlayers->size() << std::endl;
-					m_lobbyPlayers->at(i)->getSocket()->disconnect();
-					m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
-					std::cout << "Number of players after removal: " << m_lobbyPlayers->size() << std::endl;
-					break;
-				case sf::Socket::Error:
-					break;
-				default:
-					break;
-				}
+				m_lobbyPlayers->at(i)->getSocket()->disconnect();
+				m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
 			}
-			m_explosionQueue.clear();
-			m_mineralEventQueue.clear();
-			m_dropQueue.clear();
+		}
+
+		for (int i = 0; i < m_spectators->size(); i++)
+		{
+			if (m_spectators->at(i)->m_socket->send(packet) == sf::Socket::Disconnected)
+			{
+				m_spectators->at(i)->m_socket->disconnect();
+				m_spectators->erase(m_spectators->begin() + i);
+			}
 		}
 	}
 }
 
 void Lobby::attemptStartGame()
 {
-	bool allReady = false;
+	bool allReady = true;
 
-	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
-	{
-		allReady = m_lobbyPlayers->at(i)->getReadyStatus();
-		if (!allReady) // At least one is not ready
-		{
-			break;
-		}
-	}
+	for (int i = 0; i < m_lobbyPlayers->size() && allReady; i++)
+		if (!m_lobbyPlayers->at(i)->getReadyStatus())
+			allReady = false;
 
-	if (allReady)
+	if (allReady && m_lobbyPlayers->size() > 0)
 	{
 		//Start the match
 		m_inLobby = false;
 		m_game->startGame();
-		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
-		{
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			m_lobbyPlayers->at(i)->setReadyStatus(false);
-		}
 	}
 }
 
-bool Lobby::initializeGame()
-{
-	return false;
-}
-
-bool Lobby::restartGame()
-{
-	return false;
-}
-
-bool Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
 {
 	std::shared_ptr<Player> player(new Player(socket, name, id));
-
 	player->setPingSendTime(std::chrono::steady_clock::now());
+	player->setColor(m_colorList[id % 8]);
 	m_lobbyPlayers->push_back(player);
-
-	return false;
 }
 
-bool Lobby::removePlayer(std::shared_ptr<sf::TcpSocket> socket)
+void Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
 {
-	bool result = false;
-	size_t nrOfPlayers = m_lobbyPlayers->size();
-
-	for (int i = 0; i < nrOfPlayers; i++)
-	{
-		if (m_lobbyPlayers->at(i)->getSocket() == socket)
-		{
-			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
-			result = true;
-			break;
-		}
-	}
-
-	return result;
+	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>();
+	spec->m_clientId = id;
+	spec->m_socket = socket;
+	m_spectators->push_back(spec);
 }
 
 bool Lobby::removePlayer(int idToRemove)
@@ -420,57 +513,49 @@ bool Lobby::removePlayer(int idToRemove)
 	return result;
 }
 
-void Lobby::receiveMessages()
+bool Lobby::removeSpectator(int idToRemove)
 {
-	/*ThreadPool* tp = ThreadPool::getInstance();
-	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
-	{
-		tp->queue([this, i] {
-			sf::Packet packet;
-			packet = GetPlayer(i)->recieveMessage();
+	bool result = false;
+	size_t nrOfPlayers = m_spectators->size();
 
-			m_packets.push_back(packet);
-			});
-	}*/
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_spectators->at(i)->m_clientId == idToRemove)
+		{
+			m_spectators->erase(m_spectators->begin() + i);
+			result = true;
+			break;
+		}
+	}
+
+	return result;
 }
 
-void Lobby::pushBackPacket(ClientToServerMessage csm)
+void Lobby::endGame()
+{
+	m_game->setTimeRemaining(0.0);
+}
+
+void Lobby::pushBackPacket(ClientToServer::CSM csm)
 {
 	m_receiverMutex.lock();
-	m_csms.push_back(csm);
+	m_packets.push_back(csm);
 	m_receiverMutex.unlock();
 }
 
 void Lobby::run()
 {
-	//Handle packages
+	Profiler::start("handlePackages");
 	handlePackages();
+	Profiler::stop();
 
-	//Update game logic
+	Profiler::start("updateGameLogic");
 	updateGameLogic();
+	Profiler::stop();
 
-	//Update the timer
-	m_timer.update();
-
-	//Send snapshot
-	sendSnapShot();
-}
-
-std::shared_ptr<Player> Lobby::getPlayer(std::shared_ptr<sf::TcpSocket> socket) const
-{
-	std::shared_ptr<Player> player(new Player());
-	size_t nrOfPlayers = m_lobbyPlayers->size();
-
-	for (int i = 0; i < nrOfPlayers; i++)
-	{
-		if (m_lobbyPlayers->at(i)->getSocket() == socket)
-		{
-			player = m_lobbyPlayers->at(i);
-			break;
-		}
-	}
-
-	return player;
+	Profiler::start("sendTcpPackage");
+	sendTcpPackage();
+	Profiler::stop();
 }
 
 std::shared_ptr<Player> Lobby::getPlayer(int id) const
@@ -490,6 +575,23 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 	return player;
 }
 
+std::shared_ptr<Lobby::Spectator> Lobby::getSpectator(int id) const
+{
+	std::shared_ptr<Spectator> spectator(new Spectator());
+	size_t nrOfPlayers = m_spectators->size();
+
+	for (int i = 0; i < nrOfPlayers; i++)
+	{
+		if (m_spectators->at(i)->m_clientId == id)
+		{
+			spectator = m_spectators->at(i);
+			break;
+		}
+	}
+
+	return spectator;
+}
+
 int Lobby::getID() const
 {
 	return m_id;
@@ -497,12 +599,12 @@ int Lobby::getID() const
 
 uint32_t Lobby::getSeed() const
 {
-	return m_seed;
+	return m_lobbySettings.seed;
 }
 
-size_t Lobby::getNrOfPlayers() const
+int Lobby::getNrOfPlayers() const
 {
-	return m_lobbyPlayers->size();
+	return (int)m_lobbyPlayers->size();
 }
 
 bool Lobby::inLobby() const
@@ -523,15 +625,6 @@ bool Lobby::clearPlayerList()
 	return result;
 }
 
-void Lobby::sendPing()
-{
-	for (unsigned int i = 0; i < m_lobbyPlayers->size(); i++)
-	{
-		//Set time of ping sent
-		m_lobbyPlayers->at(i)->setPingSendTime(std::chrono::steady_clock::now());
-	}
-}
-
 void Lobby::receivePing(int clientId)
 {
 	//Set time of ping return
@@ -540,16 +633,13 @@ void Lobby::receivePing(int clientId)
 	//Get player who returend ping and set ping time
 	std::shared_ptr<Player> player = getPlayer(clientId);
 	std::chrono::duration<double, std::milli> pingTime = now - player->getPingSendTime();
-	player->setPing(pingTime.count());// / 2.0);
-
-	//Print player ping on server
-	//std::cout << "Player " << clientId << " has ping " << player->getPing() << "ms\n";
+	player->setPing(pingTime.count());
 }
 
 bool Lobby::joinable()
 {
 	bool joinable = false;
-	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() <= MAX_PLAYERS_LOBBY)
+	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() < MAX_PLAYERS_LOBBY)
 	{
 		joinable = true;
 	}
