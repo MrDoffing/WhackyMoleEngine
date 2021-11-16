@@ -15,8 +15,8 @@ void GrapplingRope::draw()
 	//m_rope.setScale(float3(m_radius, m_radius, (m_position_end - m_position_begin).Length()));
 	//m_rope.draw();
 
-	float pieceLength = 0.05f;
-	float r = 0.5f;
+	float pieceLength = 0.075f;
+	float r = 0.75f;
 	float3 scale = float3(pieceLength*r, pieceLength*r, pieceLength);
 
 	float3 dir = m_position_end - m_position_begin;

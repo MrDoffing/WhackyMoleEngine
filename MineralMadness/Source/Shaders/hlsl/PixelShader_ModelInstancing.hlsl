@@ -20,7 +20,8 @@ DeferredViews main(v2p ip)
     DeferredViews views;
     views.albedo = float4(ip.color.rgb, 1); // todo: sample from texture
     views.vnormal = float4(ip.vNormal, 1);
-    views.specular = float4(1, 1, 1, 5.f / 256.f); //ip.specular;
+    views.specular = ip.specular; //ip.specular;
+    //views.specular = float4(1, 1, 1, 5.f / 256.f); //ip.specular;
     views.vposition = ip.vPos;
 
     return views;
