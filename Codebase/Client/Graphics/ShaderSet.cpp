@@ -27,7 +27,7 @@ bool ShaderSet::createShaders(std::string vertexName, std::string geometryName, 
 	m_vertexReference = getVertexResource(vertexName);
 	if (m_vertexReference.get() == nullptr)
 		failed = true;
-	else 
+	else
 	{
 		// create input layout
 		m_inputDescriptions.resize(inputDescCount);
@@ -53,7 +53,7 @@ bool ShaderSet::createShaders(std::string vertexName, std::string geometryName, 
 
 	if (failed)
 		return false;
-	else 
+	else
 	{
 		m_loaded = true; // loaded succesfully
 		return true;
@@ -64,14 +64,11 @@ void ShaderSet::bindShadersAndLayout()
 {
 	ID3D11DeviceContext* deviceContext = Graphics::getDeviceContext();
 
-	if (m_vertexReference.get())
-		deviceContext->VSSetShader(m_vertexReference->m_vertexShader.Get(), nullptr, 0);
+	deviceContext->VSSetShader((m_vertexReference.get() ? m_vertexReference->m_vertexShader.Get() : nullptr), nullptr, 0);
 	deviceContext->HSSetShader(nullptr, nullptr, 0);
 	deviceContext->DSSetShader(nullptr, nullptr, 0);
-	if (m_geometryReference.get())
-		deviceContext->GSSetShader(m_geometryReference->m_geometryShader.Get(), nullptr, 0);
-	if (m_pixelReference.get())
-		deviceContext->PSSetShader(m_pixelReference->m_pixelShader.Get(), nullptr, 0);
+	deviceContext->GSSetShader((m_geometryReference.get() ? m_geometryReference->m_geometryShader.Get() : nullptr), nullptr, 0);
+	deviceContext->PSSetShader((m_pixelReference.get() ? m_pixelReference->m_pixelShader.Get() : nullptr), nullptr, 0);
 
 	deviceContext->IASetInputLayout(m_vertexLayout.Get());
 }
@@ -164,21 +161,21 @@ bool ShaderSet::updateRepositories(double dt)
 
 Microsoft::WRL::ComPtr<ID3D11InputLayout> ShaderSet::getInputLayout() { return m_vertexLayout; }
 
-Microsoft::WRL::ComPtr<ID3D11VertexShader> ShaderSet::getVertexShader() 
+Microsoft::WRL::ComPtr<ID3D11VertexShader> ShaderSet::getVertexShader()
 {
 	if (m_vertexReference.get())
 		return m_vertexReference->m_vertexShader;
 	return Microsoft::WRL::ComPtr<ID3D11VertexShader>();
 }
 
-Microsoft::WRL::ComPtr<ID3D11GeometryShader> ShaderSet::getGeometryShader() 
+Microsoft::WRL::ComPtr<ID3D11GeometryShader> ShaderSet::getGeometryShader()
 {
 	if (m_geometryReference.get())
 		return m_geometryReference->m_geometryShader;
 	return Microsoft::WRL::ComPtr<ID3D11GeometryShader>();
 }
 
-Microsoft::WRL::ComPtr<ID3D11PixelShader> ShaderSet::getPixelShader() 
+Microsoft::WRL::ComPtr<ID3D11PixelShader> ShaderSet::getPixelShader()
 {
 	if (m_pixelReference.get())
 		return m_pixelReference->m_pixelShader;
