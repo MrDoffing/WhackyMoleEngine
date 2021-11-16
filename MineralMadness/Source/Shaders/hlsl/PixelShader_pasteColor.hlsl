@@ -1,7 +1,6 @@
 struct v2p
 {
     float4 hPos : SV_POSITION;
-    float2 uv : TEXCOORD;
 };
 
 cbuffer data : register(b0)

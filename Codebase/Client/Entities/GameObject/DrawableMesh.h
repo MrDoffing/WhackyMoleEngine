@@ -1,13 +1,24 @@
 #pragma once
 #include "Drawable.h"
 #include "FbxLoader.h"
+#include "Outline.h"
 
-class DrawableMesh : public DrawableObject 
+class DrawableMesh : public DrawableObject
 {
+public:
+	enum RenderingSpace {
+		ViewSpace = (1 << 0),
+		WorldSpace = (1 << 1)
+	};
 private:
+	std::shared_ptr<PipelineInstance> m_instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_ModelInViewspace);
+	std::shared_ptr<OutlineRequest> m_request = std::make_shared<OutlineRequest>();
+	bool m_renderOutline = false;
+	UINT m_renderingSpace = WorldSpace;
+
 	std::string m_fbxName = "";
 	std::shared_ptr<Mesh> m_mesh;
-	float3 m_color = float3(1.f);
+	ConstantBuffer<float4> m_cbuffer_color;
 
 	virtual void _draw(const float4x4& matrix) override;
 
@@ -17,6 +28,15 @@ public:
 	float3 getColor() const;
 	std::shared_ptr<Mesh> getMesh() const;
 	std::string getMeshName() const;
+	/*
+	Defines what space the geometry will be drawn in.
+	Use enum DrawableMesh::RenderingSpace to set space.
+	RenderingSpace is default set to WorldSpace.
+	*/
+	void setRenderingSpace(UINT space);
+
+	std::shared_ptr<OutlineRequest> getOutline();
+	void renderOutline(bool state);
 
 	/*
 	Raycast against model in world space.

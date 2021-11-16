@@ -1,0 +1,83 @@
+#include "pch.h"
+#include "Outline.h"
+
+void OutlineRequest::setThickness(float thickness)
+{
+	m_cbuffer_thickness.x = thickness;
+	m_cbuffer_thickness.updateBuffer();
+}
+
+float OutlineRequest::getThickness() const
+{
+	return m_cbuffer_thickness.x;
+}
+
+void OutlineRequest::setColor(float3 color)
+{
+	m_cbuffer_color.set(float4(color.x, color.y, color.z, 1));
+	m_cbuffer_color.updateBuffer();
+}
+
+float3 OutlineRequest::getColor() const
+{
+	float4 c = m_cbuffer_color;
+	return float3(c.x, c.y, c.z);
+}
+
+void OutlineRequest::setFilledState(bool state)
+{
+	m_filled = state;
+}
+
+bool OutlineRequest::isFilled() const
+{
+	return m_filled;
+}
+
+void OutlineRequest::hideBehindDepth(bool state)
+{
+	m_hideBehindDepth = state;
+}
+
+bool OutlineRequest::isHidingBehindDepth() const
+{
+	return m_hideBehindDepth;
+}
+
+
+void OutlineRequest::setMesh(std::shared_ptr<Mesh> mesh)
+{
+	m_mesh = mesh;
+}
+
+void OutlineRequest::fillPipelineInstances(Microsoft::WRL::ComPtr<ID3D11Buffer> worldMatrix)
+{
+	m_cbuffer_thickness.init(); // create buffer if null
+	m_cbuffer_color.init(); // create buffer if null
+	// pre outline
+	m_mesh->fillPipelineInstance(m_instance_preOutline);
+	m_instance_preOutline.setConstantBuffer(0, worldMatrix, PipelineStage::Stage_Vertex);
+	m_instance_preOutline.m_stateIdentifier = PipelineStateIdentifier::State_PreOutline_Filled;
+	// outline
+	m_mesh->fillPipelineInstance(m_instance_outline);
+	m_instance_outline.setConstantBuffer(0, worldMatrix, PipelineStage::Stage_Geometry);
+	m_instance_outline.setConstantBuffer(2, m_cbuffer_thickness, PipelineStage::Stage_Geometry);
+	m_instance_outline.setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+	m_instance_outline.m_stateIdentifier = PipelineStateIdentifier::State_Outline_DepthOn;
+}
+
+PipelineInstance& OutlineRequest::getPipelineInstance_preOutline()
+{
+	return m_instance_preOutline;
+}
+
+PipelineInstance& OutlineRequest::getPipelineInstance_outline()
+{
+	return m_instance_outline;
+}
+
+OutlineRequest::OutlineRequest()
+{
+	m_cbuffer_thickness.x = 0.01f;
+	m_cbuffer_color.set(float4(1.f));
+}
