@@ -58,7 +58,7 @@ void StartUIState::update(double dt)
 	if (m_playButton->checkMouseClick())
 	{
 		// For lobby
-		Client::getInstance()->setConnectTo(Client::ConnectTo::Server);
+		Client::getInstance()->m_connectingTo = Client::ConnectTo::Server;
 		push<ConnectingUIState>();
 	}
 
@@ -152,7 +152,7 @@ void StartUIState::drawUI()
 void StartUIState::play()
 {
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
-	Client::getInstance()->setNetworkActive(false);
+	Client::getInstance()->m_networkActive = false;
 }
 
 void StartUIState::pause()

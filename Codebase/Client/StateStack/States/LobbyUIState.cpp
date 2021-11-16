@@ -26,7 +26,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
-	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->getLobbyId()));
+	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
 	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
 
 	// Place out the player checkboxes
@@ -77,7 +77,7 @@ void LobbyUIState::update(double dt)
 	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
-	std::vector<ServerToClient::ReadySet>* playerReadys = Client::getInstance()->getReadySet();
+	std::vector<ServerToClient::ReadySet>* playerReadys = &Client::getInstance()->m_readySet;
 	nullifyPlayerNamesAndReady();
 	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
@@ -87,7 +87,7 @@ void LobbyUIState::update(double dt)
 		unsigned long temp = (((int)(playerReadys->at(i).color.x * 255) & 0xff) << 16) + (((int)(playerReadys->at(i).color.y * 255) & 0xff) << 8) + ((int)(playerReadys->at(i).color.z * 255) & 0xff);
 		m_playerNames[i].m_color->changeColor(temp);
 
-		if (playerReadys->at(i).playerId == Client::getInstance()->getId())
+		if (playerReadys->at(i).playerId == Client::getInstance()->m_clientId)
 		{
 			if (playerReadys->at(i).readyState)
 			{
@@ -101,7 +101,7 @@ void LobbyUIState::update(double dt)
 	}
 
 	//Get the options from the server
-	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->getLobbySettings();
+	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->m_lobbySettings;
 	m_gameTimeOption->changeCurrentValue((float)incomingLobbySettings.gameTime);
 	m_pointsToWinOption->changeCurrentValue((float)incomingLobbySettings.pointsGoal);
 	m_mineralDensityOption->changeCurrentValue((float)incomingLobbySettings.mineralDensity);
@@ -116,7 +116,7 @@ void LobbyUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (Client::getInstance()->getNetworkActive() && !Client::getInstance()->isConnected())
+	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
 		pop_one(false);
 
 	if (m_readyButton->checkMouseClick())
@@ -132,10 +132,10 @@ void LobbyUIState::update(double dt)
 		}
 	}
 	Client::getInstance()->updateCountDown(dt);
-	if (Client::getInstance()->getCountDownStarted())
+	if (Client::getInstance()->m_countDownStarted)
 	{
 		m_loadingImage->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
-		m_countDown->changeText(std::to_wstring(int(Client::getInstance()->getCountDownTimer())));
+		m_countDown->changeText(std::to_wstring(int(Client::getInstance()->m_matchStartTimer)));
 	}
 	else
 	{
@@ -160,39 +160,36 @@ void LobbyUIState::update(double dt)
 	}
 	if (m_gameTimeOption->checkMouseHold())
 	{
-		m_gameTimeOption->update();
-
 		Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameTimeOption->getSliderValue()));
-
 		optionsChanged = true;
 	}
+	m_gameTimeOption->update();
+
 	if (m_pointsToWinOption->checkMouseHold())
 	{
-		m_pointsToWinOption->update();
-
 		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_pointsToWinOption->getSliderValue()));
-
 		optionsChanged = true;
 	}
+	m_pointsToWinOption->update();
+
 	if (m_mineralDensityOption->checkMouseHold())
 	{
-		m_mineralDensityOption->update();
-
 		Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, int(m_mineralDensityOption->getSliderValue()));
-
 		optionsChanged = true;
 
 		//Make sure the goal is reachable by mineralDensity * 8 >= pointsToWin
-
 	}
+	m_mineralDensityOption->update();
+
 	if (m_mapSizeOption->checkMouseHold())
 	{
-		m_mapSizeOption->update();
 
 		Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, m_mapSizeOption->getSliderValue());
 
 		optionsChanged = true;
 	}
+	m_mapSizeOption->update();
+
 	if (optionsChanged)
 	{
 		//Smooths out setting settings
@@ -201,7 +198,7 @@ void LobbyUIState::update(double dt)
 			(int)m_pointsToWinOption->getSliderValue(),
 			(int)m_mineralDensityOption->getSliderValue(),
 			m_mapSizeOption->getSliderValue(),
-			Client::getInstance()->getSeed()
+			Client::getInstance()->m_lobbySettings.seed
 		);
 	}
 }
@@ -213,7 +210,7 @@ void LobbyUIState::draw()
 void LobbyUIState::drawUI()
 {
 	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
-	if (Client::getInstance()->getCountDownStarted() && Client::getInstance()->getCountDownTimer() < 1.0 && !Client::getInstance()->getPostMatch())
+	if (Client::getInstance()->m_countDownStarted && Client::getInstance()->m_matchStartTimer < 1.0 && !Client::getInstance()->m_gameOver)
 	{
 		IO::get()->setMouseModeRelative();
 		m_loadingImage->render();
@@ -232,7 +229,7 @@ void LobbyUIState::drawUI()
 			m_playerNames[i].m_color->render();
 		}
 
-		if (Client::getInstance()->getCountDownStarted())
+		if (Client::getInstance()->m_countDownStarted)
 		{
 			m_countDown->render();
 		}
@@ -257,21 +254,19 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
-	if (Client::getInstance()->getLobbyId() == UINT8_MAX)
+	if (Client::getInstance()->m_lobbyId == UINT8_MAX)
 	{
 		pop_one(false);
 	}
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->setNetworkActive(true);
+	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->getPostMatch() && !Client::getInstance()->isScoreBoardEmpty())
+	if (Client::getInstance()->m_gameOver && !Client::getInstance()->isScoreBoardEmpty())
 	{
 		push<ScoreUIState>();
 	}
-
-	Client::getInstance()->setGameOver(false);
 }
 
 void LobbyUIState::pause()

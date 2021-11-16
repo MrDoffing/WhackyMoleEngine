@@ -83,16 +83,18 @@ void StationLocaliser::drawUI()
 			scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 
 			float4 hPos = float4::Transform(float4(wPos.x, wPos.y, wPos.z, 1), perspectiveMat);
-			bool front = (hPos.z > 0);
-			hPos /= hPos.w;
-			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front)
+			if (hPos.w > 0 && (hPos /= hPos.w).w && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1) // hpos.w > 0 (if in front of camera), (hPos /= hPos.w).w (divide in 'if' statement, always returns true)
 			{
-				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
+				// coords is within screen space
+				// calc uv coord
 				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
+				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 				drawStationIcon(uv, scale, m_iconAlpha);
 			}
 			else
 			{
+				// coords are outside screen space.
+				// calc closest screen space coord.
 				float3 vPos = float3::Transform(wPos, viewMat); // transform to view space
 				float2 point = float2(vPos.x, vPos.y); // remove z axis
 				point.Normalize(); // normalize xy space
