@@ -37,7 +37,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-			movement += float3(gp->leftStickX(), gp->gamePadDown(GP::A) - gp->gamePadDown(GP::X), gp->leftStickY());
+			movement += float3(gp->leftStickX(), float(gp->gamePadDown(GP::A) - gp->gamePadDown(GP::X)), gp->leftStickY());
 
 			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
