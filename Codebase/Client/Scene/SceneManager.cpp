@@ -55,8 +55,12 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		if (!Client::getInstance()->m_spectator)
 		{
 			// Create dynamite
-			m_bombTimer += dt;
-			if (m_bombTimer > m_bombCoolDown)
+			if (m_bombTimer > 0.0f)
+			{
+				m_bombTimer -= dt;
+				m_bombCoolDownPercentage = m_bombTimer / m_bombCoolDown;
+			}
+			else
 			{
 				if (Controls::controlPressed(Controls::THROW))
 				{
@@ -76,19 +80,22 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				// Cook dynamite
 				else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
 				{
+					m_bombCoolDownPercentage = 1.0f;
 					float3 dynamitePos = calcDynamitePos();
 
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 
 					if (m_scene.m_heldDynamite->haveExploded())
+					{
 						m_scene.m_heldDynamite.reset();
+						m_bombCoolDownPercentage = 0.0f;
+					}
 				}
 				// Throw dynamite
 				if (m_scene.m_heldDynamite != nullptr && Controls::controlReleased(Controls::THROW))
 				{
-					m_bombTimer = 0.0f;
-
+					m_bombTimer = m_bombCoolDown;
 					float3 dynamitePos = calcDynamitePos();
 					float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
 
@@ -102,6 +109,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite = nullptr;
 				}
 			}
+			BombCooldownEvent event;
+			event.percentage = m_bombCoolDownPercentage;
+			event.dispatch();
 		}
 	}
 

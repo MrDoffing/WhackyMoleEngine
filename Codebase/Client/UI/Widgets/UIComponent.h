@@ -11,6 +11,15 @@
 class UIComponent : EventListener 
 {
 protected:
+	// Enum only used for when widgets want to update thier sub widgets matrix
+	enum class MATRIX_TYPE
+	{
+		ROTATION,
+		SCALE,
+		TRANSLATION,
+		SKEW
+	};
+
 	// To do any type of drawing we need a brush object and a position
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 	Microsoft::WRL::ComPtr<ID2D1RectangleGeometry> m_transformedWidget;
@@ -33,10 +42,12 @@ protected:
 	void setBrush(UINT32 hexColor, float opacity);
 	void createHitBox();
 
+
 	// Events for settings or when screen resolution changes
 	virtual void scale() = 0;
 	virtual void update() = 0;
 	virtual void draw() = 0;
+	virtual void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type);
 	void onEvent(const Event* e) override;
 public:
 	UIComponent() noexcept;
@@ -54,16 +65,16 @@ public:
 	D2D1::Matrix3x2F getSkewMatrix();
 
 	// Matrix functions
-	void setTranslation(float x, float y);
-	void setRotation(float rotation);
-	void setScale(float percentage);
-	void setSkew(float angleX, float angleY);
+	virtual void setTranslation(float x, float y);
+	virtual void setRotation(float rotation);
+	virtual void setScale(float percentage);
+	virtual void setSkew(float angleX, float angleY);
 	void setTranslation(D2D1::Matrix3x2F matrix);
 	void setRotation(D2D1::Matrix3x2F matrix);
 	void setScale(D2D1::Matrix3x2F matrix);
 	void setSkew(D2D1::Matrix3x2F matrix);
 
-	void render();
+	virtual void render();
 };
 
 // In majority of the objects there will exist a base color, hover color and click color. 

@@ -11,6 +11,7 @@ private:
 
 	int m_chargesLeft;
 	float m_chargeDistance;
+	float m_outlineSize;
 
 	Color m_backgroundColor;
 	Color m_cooldownColor;
@@ -18,11 +19,15 @@ private:
 	void scale() override;
 	void update() override;
 	void draw() override;
+	void drawFeedback();
+	void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type);
 public:
-	Cooldown(GridPosition position = GridPosition(), std::wstring svgFile = L"bombCooldown.svg") noexcept;
+	Cooldown(GridPosition position = GridPosition(), std::wstring svgFile = L"bomb.svg") noexcept;
 	virtual ~Cooldown() = default;
 
 	void setChargeAmount(int amount);
+
+	void render();
 
 	void updateChargeFeedback(int amount);
 	void updateCooldown(float percentage);

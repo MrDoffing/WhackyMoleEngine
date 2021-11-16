@@ -21,6 +21,11 @@ void UIComponent::createHitBox()
 	m_transformedWidget->GetBounds((m_skew * m_translation * m_rotation * m_scale), &m_hitbox);
 }
 
+void UIComponent::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
+{
+	//Doesn't have to be implimented, this function mainly exist for when another widget contains an svgLoader widget
+}
+
 // We use events to make sure we only update the widgets when a new screen resulotion has been delegated.
 // Rendering 2D is not very expensive, but it does not make sense to recreate objects every frame.
 void UIComponent::onEvent(const Event* e)
@@ -115,6 +120,7 @@ void UIComponent::setTranslation(float x, float y)
 {
 	this->m_transform = true;
 	this->m_translation = D2D1::Matrix3x2F::Translation(x, y);
+	this->setSubWidgets(this->m_translation, MATRIX_TYPE::TRANSLATION);
 	this->createHitBox();
 }
 
@@ -122,6 +128,7 @@ void UIComponent::setRotation(float rotation)
 {
 	this->m_transform = true;
 	this->m_rotation = D2D1::Matrix3x2F::Rotation(rotation, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->setSubWidgets(this->m_rotation, MATRIX_TYPE::ROTATION);
 	this->createHitBox();
 }
 
@@ -129,6 +136,7 @@ void UIComponent::setScale(float percentage)
 {
 	this->m_transform = true;
 	this->m_scale = D2D1::Matrix3x2F::Scale(percentage, percentage, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->setSubWidgets(this->m_scale, MATRIX_TYPE::SCALE);
 	this->createHitBox();
 }
 
@@ -136,6 +144,7 @@ void UIComponent::setSkew(float angleX, float angleY)
 {
 	this->m_transform = true;
 	this->m_skew = D2D1::Matrix3x2F::Skew(angleX, angleY, this->m_gridPosition.getAbsolutePosition().m_center);
+	this->setSubWidgets(this->m_skew, MATRIX_TYPE::SKEW);
 	this->createHitBox();
 }
 
@@ -164,7 +173,7 @@ void UIComponent::render()
 	if(this->m_transform)
 	{
 		// Set transformation for the widget before drawing
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(m_skew * m_translation * m_rotation * m_scale);
+		Graphics::getInstance()->get2DdeviceContext()->SetTransform(this->m_translation * this->m_skew * this->m_rotation * this->m_scale);
 		this->draw();
 
 

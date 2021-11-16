@@ -73,6 +73,11 @@ void PlayState::onEvent(const Event* e)
 		m_flashCooldown = 1.0f;
 		m_damageFlash.setOpactiy(m_flashCooldown);
 	}
+	else if (BombCooldownEvent::getEventID() == id)
+	{
+		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
+		m_bombCooldown->updateCooldown(v->percentage);
+	}
 }
 
 PlayState::PlayState() : StateItem("PlayState")
@@ -82,6 +87,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<PlayerNearDepositStationEvent>();
 	EventListener::attach<GrapplingCooldownEvent>();
 	EventListener::attach<GrapplingReachabilityEvent>();
+	EventListener::attach<BombCooldownEvent>();
 	EventListener::attach<PlayerDeadEvent>();
 	EventListener::attach<GameTimeEvent>();
 	EventListener::attach<FPSEvent>();
@@ -106,11 +112,10 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Bottom right corner of the HUD
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f, 100.0f);
-	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y3, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT));
-	m_grappleCooldown->setChargeAmount(8);
+	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y3, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
+	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y6, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
 
-	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y6, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT));
-
+	m_grappleCooldown->setChargeAmount(3);
 	m_Healthbar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
