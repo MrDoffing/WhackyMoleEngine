@@ -17,6 +17,12 @@ Mineral::~Mineral()
 
 void Mineral::_draw(const float4x4& matrix)
 {
+	if (m_pipelineInstance.get() == nullptr)
+	{
+		markForDeletion();
+		return;
+	}
+
 	m_mesh.setPosition(this->getPosition() + m_shake);
 	m_mesh.setRotation(this->getRotation());
 
