@@ -12,6 +12,7 @@ private:
 	int m_chargesLeft;
 	float m_chargeDistance;
 	float m_outlineSize;
+	float m_cooldownSize;
 
 	Color m_backgroundColor;
 	Color m_cooldownColor;

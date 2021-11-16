@@ -13,19 +13,20 @@ void Healthbar::updateHealth()
 		this->m_currentPercentage = 1.0f;
 	}
 	this->m_health = D2D1::RoundedRect(D2D1::RectF(
-		this->m_bar.rect.left,
+		this->m_bar.rect.right - (this->m_barWidth * this->m_currentPercentage),
 		this->m_bar.rect.top,
-		this->m_bar.rect.left + (this->m_barWidth * this->m_currentPercentage),
+		this->m_bar.rect.right,
 		this->m_bar.rect.bottom),
-		2.5f * this->m_currentScale,
-		2.5f * this->m_currentScale
+		this->m_roundness * this->m_currentScale,
+		this->m_roundness * this->m_currentScale
 	);
 }
 
 Healthbar::Healthbar(GridPosition position, float currentHealth, float maxHealth) noexcept
 {
+	this->m_roundness = 0.0f;
 	this->m_gridPosition = position;
-	this->m_bar = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 2.5f * this->m_currentScale, 2.5f * this->m_currentScale);
+	this->m_bar = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
 
 	this->m_currentHealth = currentHealth;
 	this->m_maxHealth = maxHealth;
@@ -37,8 +38,8 @@ Healthbar::Healthbar(GridPosition position, float currentHealth, float maxHealth
 		this->m_bar.rect.top,
 		this->m_bar.rect.left + (this->m_barWidth * this->m_currentPercentage),
 		this->m_bar.rect.bottom),
-		2.5f * this->m_currentScale,
-		2.5f * this->m_currentScale
+		this->m_roundness * this->m_currentScale,
+		this->m_roundness * this->m_currentScale
 	);
 
 	this->m_healthColor.m_color = 0xae2334;
@@ -72,8 +73,8 @@ void Healthbar::update()
 		this->m_bar.rect.top,
 		this->m_bar.rect.left + (this->m_barWidth * this->m_currentPercentage),
 		this->m_bar.rect.bottom),
-		2.5f * this->m_currentScale,
-		2.5f * this->m_currentScale
+		this->m_roundness * this->m_currentScale,
+		this->m_roundness * this->m_currentScale
 	);
 }
 
@@ -86,5 +87,5 @@ void Healthbar::draw()
 	Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_health, m_brush.Get());
 
 	this->setBrush(0xffffff, m_barColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_bar, m_brush.Get(), 0.5f);
+	Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_bar, m_brush.Get(), 4.0f);
 }

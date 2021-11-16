@@ -7,6 +7,7 @@ private:
 	D2D1_ROUNDED_RECT m_health;
 	D2D1_ROUNDED_RECT m_bar;
 
+	float m_roundness;
 	float m_currentPercentage;
 	float m_maxHealth;
 	float m_currentHealth;

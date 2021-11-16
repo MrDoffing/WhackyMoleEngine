@@ -8,7 +8,18 @@ void Cooldown::scale()
 
 void Cooldown::update()
 {
-	// Will be updated later
+	this->m_position = this->m_gridPosition.getPosition();
+	float left = this->m_gridPosition.getAbsolutePosition().m_center.x - this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
+	float top = this->m_gridPosition.getAbsolutePosition().m_center.y - this->m_gridPosition.getAbsolutePosition().m_height * 0.5f;
+	this->m_icon.setTranslation(left, top);
+
+	this->m_cooldown = D2D1::RectF(
+		this->m_position.left,
+		this->m_position.bottom - this->m_cooldownSize,
+		this->m_position.right,
+		this->m_position.bottom
+	);
+	this->setChargeAmount((int)this->m_charges.size());
 }
 
 void Cooldown::draw()
@@ -38,8 +49,8 @@ void Cooldown::drawFeedback()
 	// Only draw the charges the user has left
 	this->setBrush(m_chargeColor.m_color, m_chargeColor.m_opacity);
 	for (size_t i = 0; i < this->m_chargesLeft; i++)
-	{/*
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_charges[i], this->m_brush.Get());*/
+	{
+		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_charges[i], this->m_brush.Get());
 		Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(m_charges[i], this->m_brush.Get(), this->m_outlineSize * 0.5f);
 	}
 
@@ -154,10 +165,10 @@ void Cooldown::updateChargeFeedback(int amount)
 
 void Cooldown::updateCooldown(float percentage)
 {
-	float height = this->m_gridPosition.getAbsolutePosition().m_height * percentage;
+	this->m_cooldownSize = this->m_gridPosition.getAbsolutePosition().m_height * percentage;
 	this->m_cooldown = D2D1::RectF(
 		this->m_position.left,
-		this->m_position.bottom - height,
+		this->m_position.bottom - this->m_cooldownSize,
 		this->m_position.right,
 		this->m_position.bottom
 	);
