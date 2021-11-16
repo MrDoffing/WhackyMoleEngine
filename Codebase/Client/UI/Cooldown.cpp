@@ -40,7 +40,7 @@ void Cooldown::drawFeedback()
 	for (size_t i = 0; i < this->m_chargesLeft; i++)
 	{/*
 		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_charges[i], this->m_brush.Get());*/
-		Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(m_charges[i], this->m_brush.Get(), this->m_outlineSize);
+		Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(m_charges[i], this->m_brush.Get(), this->m_outlineSize * 0.5f);
 	}
 
 	// Draw outline as well on the charges witch has been already used
@@ -83,7 +83,7 @@ Cooldown::Cooldown(GridPosition position, std::wstring svgFile) noexcept
 	this->m_chargeDistance = this->m_outlineSize * 3.0f;
 
 	this->m_backgroundColor = Color(0x2e222f, 0.75f);
-	this->m_cooldownColor = Color(0xb33831, 0.75f);
+	this->m_cooldownColor = Color(0x8d8e9e, 0.75f);
 	this->m_chargeColor = Color(0xffffff, 1.0f);
 }
 
@@ -111,7 +111,7 @@ void Cooldown::setChargeAmount(int amount)
 
 		float right = this->m_gridPosition.getAbsolutePosition().m_left  + size - column * (size + m_chargeDistance);
 		float left = right - size;
-		float top = this->m_gridPosition.getAbsolutePosition().m_top + row * (size + m_chargeDistance);
+		float top = this->m_gridPosition.getAbsolutePosition().m_top  + this->m_outlineSize * 0.5f + row * (size + m_chargeDistance);
 		float bottom = top + size;
 		row++;
 
