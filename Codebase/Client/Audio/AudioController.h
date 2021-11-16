@@ -24,6 +24,7 @@ private:
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
 		float volume = 1;
+		bool persist = false;
 	};
 
 	struct SoundEvent
@@ -138,9 +139,15 @@ public:
 	/* Clears playlist */
 	void flush();
 
-	SoundID play(std::string sound, bool relative = true, bool repeat = false, AudioController::SoundType type = SoundType::Effect);
+	SoundID createSound(std::string sound, bool persist = false, AudioController::SoundType type = SoundType::Effect);
+	void deleteSound(SoundID id);
+	void play(SoundID id, bool repeat = false);
+	void resume(SoundID id);
+	void pause(SoundID id);
+	void setOffset(SoundID id, float offset);
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
+	void setRelative(SoundID id, bool relative);
 	void setPosition(SoundID id, float3 position);
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);

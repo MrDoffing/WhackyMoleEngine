@@ -150,6 +150,8 @@ AudioController::AudioController()
 
 AudioController::~AudioController()
 {
+	flush();
+
 	for (unsigned int i = 0; i < m_library.size(); i++)
 		alDeleteBuffers(1, &m_library[i].buffer);
 
@@ -210,7 +212,6 @@ void AudioController::update(double dt)
 	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
 	alListenerfv(AL_ORIENTATION, data);
 
-
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
 		ALenum state;
@@ -241,7 +242,7 @@ void AudioController::flush()
 	m_playlist.clear();
 }
 
-SoundID AudioController::play(std::string sound, bool relative, bool repeat, AudioController::SoundType type)
+SoundID AudioController::createSound(std::string sound, bool persist, AudioController::SoundType type)
 {
 	int effectIndex = findEffect(sound);
 	if (effectIndex == -1)
@@ -252,26 +253,44 @@ SoundID AudioController::play(std::string sound, bool relative, bool repeat, Aud
 
 		effectIndex = (int)m_library.size() - 1;
 	}
+
 	// create instance
 	m_playlist.push_back(SoundInstance());
 	alGenSources(1, &m_playlist.back().source);
 	alSourcei(m_playlist.back().source, AL_BUFFER, m_library[effectIndex].buffer);
-	alSourcei(m_playlist.back().source, AL_SOURCE_RELATIVE, relative);
 
 	SoundID id = genID();
 	m_playlist.back().id = id;
 	m_playlist.back().type = type;
+	m_playlist.back().persist = persist;
 
 	//start instance
 	alSourcef(m_playlist.back().source, AL_MAX_GAIN, m_maxGain);
 	alSourcef(m_playlist.back().source, AL_MIN_GAIN, m_minGain);
 	float gain = Map(getVolume(type), 0.0f, 1.0f, m_minGain, m_maxGain);
 	alSourcef(m_playlist.back().source, AL_GAIN, gain);
-	alSourcei(m_playlist.back().source, AL_LOOPING, repeat);
-
-	alSourcePlay(m_playlist.back().source);
 
 	return id;
+}
+
+void AudioController::deleteSound(SoundID id)
+{
+	int index = findID(id);
+	if (index != -1)
+	{
+		alDeleteSources(1, &m_playlist[index].source);
+		m_playlist.erase(m_playlist.begin() + index);
+	}
+}
+
+void AudioController::play(SoundID id, bool repeat)
+{
+	int index = findID(id);
+	if (index != -1)
+	{
+		alSourcei(m_playlist[index].source, AL_LOOPING, repeat);
+		alSourcePlay(m_playlist[index].source);
+	}
 }
 
 void AudioController::setVolume(SoundID id, float value)
@@ -291,6 +310,15 @@ void AudioController::setPitch(SoundID id, float value)
 	if (index != -1)
 	{
 		alSourcef(m_playlist[index].source, AL_PITCH, value);
+	}
+}
+
+void AudioController::setRelative(SoundID id, bool relative)
+{
+	int index = findID(id);
+	if (index != -1)
+	{
+		alSourcei(m_playlist[index].source, AL_SOURCE_RELATIVE, relative);
 	}
 }
 
