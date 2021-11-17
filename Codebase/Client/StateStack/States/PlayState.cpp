@@ -6,6 +6,10 @@
 
 void PlayState::updatePlayerStats()
 {
+	float3 playerColor = Client::getInstance()->m_playerColor;
+	unsigned long temp = (((int)(playerColor.x * 255) & 0xff) << 16) + (((int)(playerColor.y * 255) & 0xff) << 8) + ((int)(playerColor.z * 255) & 0xff);
+	m_enemyColor->setColor(temp);
+	m_playerColor->setColor(temp);
 }
 
 void PlayState::calculateTimeLimit(int seconds)
@@ -44,6 +48,7 @@ void PlayState::onEvent(const Event* e)
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
+		updatePlayerStats();
 		std::string text = Client::getInstance()->m_name + "    " + std::to_string(v->mineralInventory) + "    " + std::to_string(v->mineralBank);
 		std::wstring wstr(text.begin(), text.end());
 		m_playerStats->setText(wstr);
@@ -174,17 +179,15 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
 
 	// Bottom left corner of the HUD
-	m_enemyStats = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y4, 300.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
-	m_playerStats = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y2, 300.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
-
-	m_enemyStats->setSkew(0.0f, -5.0f);
-	m_playerStats->setSkew(0.0f, -5.0f);
-
-	//m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Mineral.png");
-	//m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
-
-	//m_depositStation = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y5, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"DepositStation.png");
-	//m_depositStationAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y5, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
+	m_enemyStats = std::make_unique<Text>(GridPosition(GRID_X::X2, GRID_Y::Y4, 300.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
+	m_playerStats = std::make_unique<Text>(GridPosition(GRID_X::X2, GRID_Y::Y2, 300.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
+	m_enemyColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X2, GRID_Y::Y4, 10.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_playerColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X2, GRID_Y::Y2, 10.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_playerColor->toggleOutline(false);
+	//m_enemyStats->setSkew(0.0f, -5.0f);
+	//m_playerStats->setSkew(0.0f, -5.0f);
+	//m_enemyColor->setSkew(0.0f, -5.0f);
+	//m_playerColor->setSkew(0.0f, -5.0f);
 
 	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
 	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
@@ -443,6 +446,19 @@ void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 
+	m_bombCooldown->render();
+	m_grappleCooldown->render();
+	m_Healthbar->render();
+	m_playerStats->render();
+	m_enemyStats->render();
+	m_playerColor->render();
+	m_enemyColor->render();
+
+	calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
+	m_timeLimitText->render();
+	m_timeLimitIcon->render();
+	m_objectiveText->render();
+
 	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive)
 	{
 		m_sceneManager.drawUI();
@@ -456,16 +472,13 @@ void PlayState::drawUI()
 					m_damageFlash.render();
 				}
 
-				m_bombCooldown->render();
-				m_grappleCooldown->render();
-				m_Healthbar->render();
-				m_playerStats->render();
-				m_enemyStats->render();
-				 
-				//m_minerals->render();
-				//m_mineralsAmount->render();
-				//m_depositStation->render();
-				//m_depositStationAmount->render();
+				//m_bombCooldown->render();
+				//m_grappleCooldown->render();
+				//m_Healthbar->render();
+				//m_playerStats->render();
+				//m_enemyStats->render();
+				//m_playerColor->render();
+				//m_enemyColor->render();
 
 				if (m_wasPickedUp)
 				{
@@ -490,10 +503,10 @@ void PlayState::drawUI()
 				}
 			}
 			
-			calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
-			m_timeLimitText->render();
-			m_timeLimitIcon->render();
-			m_objectiveText->render();
+			//calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
+			//m_timeLimitText->render();
+			//m_timeLimitIcon->render();
+			//m_objectiveText->render();
 
 			if (Controls::controlDown(Controls::SCOREBOARD))
 			{

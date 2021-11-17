@@ -1260,6 +1260,9 @@ void Graphics::initilize(HWND handle)
 
 	fetchFont(L"gogono-cocoa-mochi.regular.ttf");
 	fetchFont(L"blogger-sans.regular.ttf");
+	fetchFont(L"blok.heavy.ttf");
+	fetchFont(L"luckiest-guy.regular.ttf");
+	fetchFont(L"sofija.regular.ttf");
 
 	createDirect3DContext(handle);
 	initImGui(handle);
@@ -1413,6 +1416,10 @@ Graphics::~Graphics()
 {
 	removeFont(L"gogono-cocoa-mochi.regular.ttf");
 	removeFont(L"blogger-sans.regular.ttf");
+	removeFont(L"blok.heavy.ttf");
+	removeFont(L"luckiest-guy.regular.ttf");
+	removeFont(L"sofija.regular.ttf");
+
 	freeImGui();
 }
 

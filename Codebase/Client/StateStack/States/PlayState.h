@@ -20,7 +20,9 @@ private:
 	std::unique_ptr<Healthbar> m_Healthbar;
 
 	std::unique_ptr<Text> m_enemyStats;
+	std::unique_ptr<PlainSquare> m_enemyColor;
 	std::unique_ptr<Text> m_playerStats;
+	std::unique_ptr<PlainSquare> m_playerColor;
 
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
