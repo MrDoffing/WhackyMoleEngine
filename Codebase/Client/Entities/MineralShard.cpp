@@ -42,7 +42,7 @@ void MineralShard::_draw(const float4x4& matrix)
 		float3 targetPosition = (m_clientPlayerLocked ? getScene()->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
 		float distance = (getPosition() - targetPosition).Length();
 		float linScaleFactor = Clamp<float>(Map(distance, m_grabDistance, m_pullDistance, 1, 0), 0, 1);
-		float mappedScaleFactor = 1 - pow(linScaleFactor, 2);
+		float mappedScaleFactor = 1 - (float)pow(linScaleFactor, 2);
 		transform.setScale(mappedScaleFactor);
 	}
 	else
@@ -181,7 +181,7 @@ void MineralShard::update(double dt)
 					if (horVel.Length() < frictionForce * dt)
 						horVel *= 0; // friction greater than current force, stop all movement
 					else
-						horVel += -horDir * frictionForce * dt;
+						horVel += -horDir * frictionForce * (float)dt;
 
 					// update velocity
 					m_velocity = horVel + intersectionNormal * 0.01f;
