@@ -287,22 +287,34 @@ bool GP::gamePadUp(GP::GamePadButton button)
 
 float GP::leftStickX()
 {
-	return m_gamePadState.thumbSticks.leftX + m_dualSenseController->lsX();
+	if (m_gamePadState.connected)
+		return m_gamePadState.thumbSticks.leftX;
+	else
+		return m_dualSenseController->lsX();
 }
 
 float GP::leftStickY()
 {
-	return m_gamePadState.thumbSticks.leftY + m_dualSenseController->lsY();
+	if (m_gamePadState.connected)
+		return m_gamePadState.thumbSticks.leftY;
+	else
+		return m_dualSenseController->lsY();
 }
 
 float GP::rightStickX()
 {
-	return m_gamePadState.thumbSticks.rightX + m_dualSenseController->rsX();
+	if (m_gamePadState.connected)
+		return m_gamePadState.thumbSticks.rightX;
+	else
+		return m_dualSenseController->rsX();
 }
 
 float GP::rightStickY()
 {
-	return m_gamePadState.thumbSticks.rightY + m_dualSenseController->rsY();
+	if (m_gamePadState.connected)
+		return m_gamePadState.thumbSticks.rightY;
+	else
+		return m_dualSenseController->rsY();
 }
 
 void GP::startDigVibration()
@@ -357,7 +369,7 @@ void GP::imgui_properties()
 	ImGui::SliderFloat("Mineral Heavy", &m_mineralHitHeavy, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Mineral Duration", &m_mineralHitDuration, 0.0f, 1.0f, "%.01f");
 
-	ImGui::Text("Bomb vibration: ");
+	ImGui::Text("Bomb vibration (read only ATM): ");
 	ImGui::SliderFloat("Bomb Light", &m_bombLight, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Bomb Heavy", &m_bombHeavy, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Bomb Duration", &m_bombDuration, 0.0f, 1.0f, "%.01f");
