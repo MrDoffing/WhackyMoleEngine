@@ -31,12 +31,18 @@ HRESULT SVGLoader::createStream(std::wstring filePath)
 
 HRESULT SVGLoader::createSVGdocument()
 {
+    float width = this->m_gridPosition.getAbsolutePosition().m_width;
+    float height = this->m_gridPosition.getAbsolutePosition().m_height;
+    // If width and height was not specified, set default viewport value (pixelsize of svg)
+    if (width == 0 || height == 0)
+    {
+        width = 512.0f;
+        height = 512.0f;
+    }
     // Once we have the file stored in a stream we can the parse it into an SVG object
     HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateSvgDocument(
         m_stream.Get(),
-        D2D1::SizeF(
-            this->m_gridPosition.getAbsolutePosition().m_width,
-            this->m_gridPosition.getAbsolutePosition().m_height),
+        D2D1::SizeF(width, height),
         &m_svgDocument
     );
 
