@@ -32,6 +32,7 @@ private:
 	bool m_sleeping = false;
 	bool m_useCollision = true;
 
+	std::string m_modelName = "";
 	int m_ownerId = -1;
 	int m_dropId = -1;
 
@@ -68,6 +69,7 @@ public:
 	void setOwnerId(int id);
 	int getDropId() const;
 	int getOwnerId() const;
+	std::string getModelName() const;
 	float3 getColor() const;
 	void init(std::string modelName, float3 color);
 

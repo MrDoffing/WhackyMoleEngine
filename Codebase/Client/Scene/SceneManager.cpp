@@ -226,15 +226,15 @@ void SceneManager::updateBombs(double dt)
 
 void SceneManager::updateMineralDrops(double dt)
 {
-	std::shared_ptr<std::deque<NetShared::MineralDropData>> enemyMineralDrops = Client::getInstance()->m_allMineralStream;
+	std::shared_ptr<std::deque<NetShared::MineralDropData>> allMineralDrops = Client::getInstance()->m_allMineralStream;
 	std::shared_ptr<std::mutex> mineralDropMutex = Client::getInstance()->m_allMineralDropMutex;
 
-	while (enemyMineralDrops->size() > 0)
+	while (allMineralDrops->size() > 0)
 	{
-		NetShared::MineralDropData shard = enemyMineralDrops->front();
+		NetShared::MineralDropData shard = allMineralDrops->front();
 
 		mineralDropMutex->lock();
-		enemyMineralDrops->pop_front();
+		allMineralDrops->pop_front();
 		mineralDropMutex->unlock();
 
 		bool exists = false;
@@ -248,7 +248,7 @@ void SceneManager::updateMineralDrops(double dt)
 					m_activeEnemyMineralShards.at(i)->markForDeletion();
 					m_activeEnemyMineralShards.erase(m_activeEnemyMineralShards.begin() + i);
 				}
-				else
+				else if(shard.mineralId != Client::getInstance()->m_clientId)
 				{
 					m_activeEnemyMineralShards.at(i)->setPosition(shard.position);
 					m_activeEnemyMineralShards.at(i)->setRotation(shard.rotation);
@@ -262,10 +262,12 @@ void SceneManager::updateMineralDrops(double dt)
 		{
 			std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
 			tempShard->setPosition(shard.position);
-			tempShard->physicsActive(false);
+			tempShard->setRotation(shard.rotation);
 			tempShard->setOwnerId(shard.ownerId);
 			tempShard->setDropId(shard.mineralId);
-			tempShard->init("Mineral_type0_particle.fbx", shard.color);
+			tempShard->setScale(float3(1.f) * 2.f);
+			tempShard->setColor(shard.color);
+			tempShard->init(shard.modelName, shard.color);
 			m_activeEnemyMineralShards.push_back(tempShard);
 		}
 	}

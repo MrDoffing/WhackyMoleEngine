@@ -119,6 +119,7 @@ struct NetShared
 	{
 		int mineralId = -1;
 		int ownerId = -1;
+		std::string modelName = "";
 		float3 color = float3(1, 1, 1);
 		float3 position = float3(0, 0, 0);
 		float3 rotation = float3(0, 0, 0);
@@ -404,6 +405,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDrop
 {
 	packet << data.mineralId;
 	packet << data.ownerId;
+	packet << data.modelName;
 	packet << data.color;
 	packet << data.position;
 	packet << data.rotation;
@@ -414,6 +416,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropData& d
 {
 	packet >> data.mineralId;
 	packet >> data.ownerId;
+	packet >> data.modelName;
 	packet >> data.color;
 	packet >> data.position;
 	packet >> data.rotation;

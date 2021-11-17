@@ -934,6 +934,7 @@ void Client::tick()
 						NetShared::MineralDropData shard;
 						shard.mineralId = m_clientMineralStream.at(i)->getDropId();
 						shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
+						shard.modelName = m_clientMineralStream.at(i)->getModelName();
 						shard.position = m_clientMineralStream.at(i)->getPosition();
 						shard.rotation = m_clientMineralStream.at(i)->getRotation();
 

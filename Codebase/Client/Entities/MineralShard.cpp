@@ -137,14 +137,13 @@ void MineralShard::update(double dt)
 				event.minerals = score;
 				event.dispatch();
 
-				markForDeletion();
+				
 				Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId);
 			}
 			else {
-				// enemy player
-				// don't mark for deletion here. Let the enemy player that picks it up handle the removal.
-				// in this case this gameobject will be deleted by a function call from the client when the server tells it to remove it.
+				
 			}
+			markForDeletion();
 		}
 		else
 		{
@@ -266,6 +265,11 @@ int MineralShard::getOwnerId() const
 	return m_ownerId;
 }
 
+std::string MineralShard::getModelName() const
+{
+	return m_modelName;
+}
+
 float3 MineralShard::getColor() const
 {
 	return m_mesh.getColor();
@@ -273,6 +277,7 @@ float3 MineralShard::getColor() const
 
 void MineralShard::init(std::string modelName, float3 color)
 {
+	m_modelName = modelName;
 	m_sparkle = getScene()->createGameObject<ParticleSystem>();
 	m_sparkle->loadPreset("mineralSparkle");
 	std::shared_ptr<ParticleCache> cache = m_sparkle->getCache("Cache");
