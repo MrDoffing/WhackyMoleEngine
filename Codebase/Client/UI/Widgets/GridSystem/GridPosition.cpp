@@ -58,6 +58,14 @@ bool GridPosition::checkIfBottomSideShouldScale() const
 	return false;
 }
 
+D2D1_POINT_2F GridPosition::calculateCenterPosition(AbsolutePosition position)
+{
+	return D2D1::Point2F(
+		position.m_left + (position.m_width * 0.5f),
+		position.m_top + (position.m_height * 0.5f)
+	);
+}
+
 float GridPosition::calculateWidth(AbsolutePosition position)
 {
 	float width = position.m_right - position.m_left;
@@ -113,6 +121,7 @@ GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_P
 
 	// Fetch position data
 	this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, width, height);
+	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);
 	this->m_currentPosition = this->m_originalPosition;
 }
 
@@ -134,7 +143,8 @@ GridPosition::GridPosition(float left, float right, float top, float bottom)
 	this->m_originalPosition.m_top = top;
 	this->m_originalPosition.m_bottom = bottom;
 	this->m_originalPosition.m_width = calculateWidth(this->m_originalPosition);
-	this->m_originalPosition.m_height = calculateHeight(this->m_originalPosition);;
+	this->m_originalPosition.m_height = calculateHeight(this->m_originalPosition);
+	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);
 	this->m_currentPosition = this->m_originalPosition;
 }
 
@@ -202,11 +212,12 @@ void GridPosition::scaleWidget(float percentage)
 		// Calculate the new size of it and set it as the current position
 		newPosition.m_width = calculateWidth(newPosition);
 		newPosition.m_height = calculateHeight(newPosition);
+		newPosition.m_center = calculateCenterPosition(newPosition);
 		this->m_currentPosition = newPosition;
 	}
 }
 
-AbsolutePosition GridPosition::getCurrentPosition()
+AbsolutePosition GridPosition::getAbsolutePosition()
 {
 	return this->m_currentPosition;
 }
@@ -244,16 +255,17 @@ void GridPosition::setAdjustable(bool adjustable)
 }
 
 // This function is normally used when you manually want to have control of the position
-// For example when a widget is within a widget
-D2D1_RECT_F GridPosition::changeCurrentPosition(float left, float right, float top, float bottom)
+D2D1_RECT_F GridPosition::setAboslutePosition(float x, float y)
 {
+	this->setGridPositionType(GRID_POSITION_TYPE::NONE);
 	this->m_willAdjust = false;
-	this->m_currentPosition.m_left = left;
-	this->m_currentPosition.m_right = right;
-	this->m_currentPosition.m_top = top;
-	this->m_currentPosition.m_bottom = bottom;
+	this->m_currentPosition.m_left = x - (this->m_currentPosition.m_width * 0.5f);
+	this->m_currentPosition.m_right = x + (this->m_currentPosition.m_width * 0.5f);
+	this->m_currentPosition.m_top = y - (this->m_currentPosition.m_height * 0.5f);
+	this->m_currentPosition.m_bottom = y + (this->m_currentPosition.m_height * 0.5f);
 	this->m_currentPosition.m_width = calculateWidth(this->m_currentPosition);
 	this->m_currentPosition.m_height = calculateHeight(this->m_currentPosition);
+	this->m_currentPosition.m_center = calculateCenterPosition(this->m_currentPosition);
 
 	return D2D1::Rect(
 		this->m_currentPosition.m_left,
@@ -263,7 +275,28 @@ D2D1_RECT_F GridPosition::changeCurrentPosition(float left, float right, float t
 	);
 }
 
-void GridPosition::changeGridPositionType(GRID_POSITION_TYPE positionType)
+// This function is normally used when you manually want to have control of the position
+D2D1_RECT_F GridPosition::setAboslutePosition(float left, float right, float top, float bottom)
+{
+	this->setGridPositionType(GRID_POSITION_TYPE::NONE);
+	this->m_willAdjust = false;
+	this->m_currentPosition.m_left = left;
+	this->m_currentPosition.m_right = right;
+	this->m_currentPosition.m_top = top;
+	this->m_currentPosition.m_bottom = bottom;
+	this->m_currentPosition.m_width = calculateWidth(this->m_currentPosition);
+	this->m_currentPosition.m_height = calculateHeight(this->m_currentPosition);
+	this->m_currentPosition.m_center = calculateCenterPosition(this->m_currentPosition);
+
+	return D2D1::Rect(
+		this->m_currentPosition.m_left,
+		this->m_currentPosition.m_top,
+		this->m_currentPosition.m_right,
+		this->m_currentPosition.m_bottom
+	);
+}
+
+void GridPosition::setGridPositionType(GRID_POSITION_TYPE positionType)
 {
 	// create a new grid system
 	this->m_positionType = positionType;

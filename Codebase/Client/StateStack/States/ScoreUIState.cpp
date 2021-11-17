@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "ScoreUIState.h"
+#include "GamePadHandler.h"
 
 int playerScoreComparison(const void* A, const void* B)
 {
@@ -38,7 +39,7 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 {
 	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
-	titleTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	int colorGrid = 20;
 	int nameGrid = 4;
@@ -61,8 +62,8 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 		m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition((GRID_X)nameGrid, (GRID_Y)offset, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
 		m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition((GRID_X)scoreGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
 		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)inventoryGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
-		m_playerBoard.at(i).playerColor->changeRoundness(5.0f);
-		m_playerBoard.at(i).playerColor->changeOpacity(1.0f);
+		m_playerBoard.at(i).playerColor->setRoundness(5.0f);
+		m_playerBoard.at(i).playerColor->setOpacity(1.0f);
 		m_playerBoard.at(i).playerColor->toggleOutline(true);
 	}
 }
@@ -74,7 +75,7 @@ void ScoreUIState::init()
 void ScoreUIState::update(double dt)
 {
 	IO::get()->setMouseModeAbsolute();
-	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 
@@ -86,17 +87,17 @@ void ScoreUIState::update(double dt)
 	for (size_t i = 0; i < 8; i++)
 	{
 		if (playerScores[i].id == Client::getInstance()->m_clientId)
-			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
+			m_playerBoard.at(i).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 		else
-			m_playerBoard.at(i).playerName->changeText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
+			m_playerBoard.at(i).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 
 		unsigned long temp = (((int)(playerScores[i].color.x * 255) & 0xff) << 16) + (((int)(playerScores[i].color.y * 255) & 0xff) << 8) + ((int)(playerScores[i].color.z * 255) & 0xff);
-		m_playerBoard.at(i).bankScore->changeText(std::to_wstring(playerScores[i].bankedScore));
-		m_playerBoard.at(i).inventoryScore->changeText(std::to_wstring(playerScores[i].inventoryScore));
-		m_playerBoard.at(i).playerColor->changeColor(temp);
+		m_playerBoard.at(i).bankScore->setText(std::to_wstring(playerScores[i].bankedScore));
+		m_playerBoard.at(i).inventoryScore->setText(std::to_wstring(playerScores[i].inventoryScore));
+		m_playerBoard.at(i).playerColor->setColor(temp);
 	}
 
-	if (m_backButton->checkMouseClick())
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
 	{
 		Client::getInstance()->m_gameOver = false;
 		pop_one(false);
@@ -109,7 +110,7 @@ void ScoreUIState::draw()
 
 void ScoreUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	m_background->render();
 
 	m_backButton->render();
@@ -134,7 +135,7 @@ void ScoreUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void ScoreUIState::play()

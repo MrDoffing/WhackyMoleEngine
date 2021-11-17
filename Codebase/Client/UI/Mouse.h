@@ -10,10 +10,9 @@ private:
 	Color m_color;
 
 	void scale() override;
+	void update() override;
+	void draw() override;
 public:
 	MouseIcon() noexcept;
 	virtual ~MouseIcon() = default;
-
-	void update() override;
-	void render() override;
 };

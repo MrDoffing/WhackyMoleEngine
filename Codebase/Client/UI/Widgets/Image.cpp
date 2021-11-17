@@ -84,7 +84,7 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the WICbitmap!\n", check);
 		return false;
 	}
-	check = Graphics::getInstance()->get2DRenderTarget()->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
+	check = Graphics::getInstance()->get2DdeviceContext()->CreateBitmapFromWicBitmap(m_bitMapConvert.Get(), NULL, bitmap);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createDirect2DBitMap) Failed using the converter to create the direct2D bitmap!\n", check);
@@ -97,30 +97,8 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 {
 	std::wstring filePath = getImageFilePath(imageFile);
 	this->m_gridPosition = position;
+	this->m_position = this->m_gridPosition.getPosition();
 	this->m_opacity = 1.0f;
-	this->m_rotation = 0.0f;
-
-	this->m_centerPosition = D2D1::Point2F(
-		(static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f),
-		(static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f)
-	);
-
-	this->m_originalSize = 10.0f;
-	this->m_currentSize = this->m_originalSize;
-
-	if (this->m_gridPosition.getGridPositionType() == GRID_POSITION_TYPE::NONE)
-	{
-		this->m_position = D2D1::Rect(
-			this->m_centerPosition.x - this->m_currentSize,
-			this->m_centerPosition.y - this->m_currentSize,
-			this->m_centerPosition.x + this->m_currentSize,
-			this->m_centerPosition.y + this->m_currentSize
-		);
-	}
-	else
-	{
-		this->m_position = this->m_gridPosition.getPosition();
-	}
 
 	if (this->createBitMapFactory())
 	{
@@ -134,48 +112,14 @@ Image::Image(GridPosition position, std::wstring imageFile) noexcept
 	}
 }
 
-// Will be part of gridsystem and update accordingly to screen size
-void Image::setGridPosition(GridPosition position)
-{
-	this->m_gridPosition = position;
-	this->m_position = this->m_gridPosition.getPosition();
-}
-
-// Will not be part of the gridsystem, have to handle screen change manually
-void Image::setPosition(float left, float right, float top, float bottom)
-{
-	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);
-	this->m_position = this->m_gridPosition.getPosition();
-}
-
-// Will not be part of the gridsystem, have to handle screen change manually
-void Image::setPosition(float x, float y)
-{
-	this->m_gridPosition.changeGridPositionType(GRID_POSITION_TYPE::NONE);
-	this->m_centerPosition.x = x;
-	this->m_centerPosition.y = y;
-	this->update();
-}
-
-void Image::setRotation(float rotation)
-{
-	this->m_rotation = rotation;
-}
-
-void Image::setScale(float percentage)
-{
-	this->m_currentSize = this->m_originalSize * percentage;
-	this->update();
-}
-
 void Image::setOpacity(float alpha)
 {
 	this->m_opacity = alpha;
 }
 
-void Image::changeGridPositionType(GRID_POSITION_TYPE positionType)
+void Image::setGridPositionType(GRID_POSITION_TYPE positionType)
 {
-	this->m_gridPosition.changeGridPositionType(positionType);
+	this->m_gridPosition.setGridPositionType(positionType);
 }
 
 void Image::scale()
@@ -187,29 +131,10 @@ void Image::scale()
 // Updates the image based on the provided grid information
 void Image::update()
 {
-	if (this->m_gridPosition.getGridPositionType() == GRID_POSITION_TYPE::NONE)
-	{
-		this->m_position = D2D1::Rect(
-			this->m_centerPosition.x - this->m_currentSize,
-			this->m_centerPosition.y - this->m_currentSize,
-			this->m_centerPosition.x + this->m_currentSize,
-			this->m_centerPosition.y + this->m_currentSize
-		);
-	}
-	else
-	{
-		this->m_position = this->m_gridPosition.getPosition();
-	}
+	this->m_position = this->m_gridPosition.getPosition();
 }
 
-void Image::render()
+void Image::draw()
 {
-	// Apply the current set rotation
-	Graphics::getInstance()->get2DRenderTarget()->SetTransform(D2D1::Matrix3x2F::Rotation(this->m_rotation, this->m_centerPosition));
-
-	// Draw the image
-	Graphics::getInstance()->get2DRenderTarget()->DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
-
-	// Reset the rotation of the rendertarget for other widgets
-	Graphics::getInstance()->get2DRenderTarget()->SetTransform(D2D1::Matrix3x2F::Rotation(0.0f, this->m_centerPosition));
+	Graphics::getInstance()->get2DdeviceContext()->DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
 }

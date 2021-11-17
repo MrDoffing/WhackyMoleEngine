@@ -41,6 +41,9 @@ private:
 	void updateCurrentValue();
 	void updateButton();
 	void updateSliderText();
+
+	void scale() override;
+	void draw() override;
 public:
 	Slider(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f),
 		std::shared_ptr<TextFormat> descriptiveFormat = std::make_shared<TextFormat>(),
@@ -57,20 +60,18 @@ public:
 	// Returns true then player is done with using slider slider, otherwise returns false.
 	bool checkMouseHold();
 
-	void changeSliderColor(Color baseColor);
-	void changeFilledSliderColor(Color baseColor);
-	void changeButtonColor(Color baseColor, Color hoverColor, Color clickColor);
-	void ChangeText(std::wstring text);
-	void changeCurrentValue(float value);
-	void changeSliderBoundries(float min, float max);
+	void setSliderColor(Color baseColor);
+	void setFilledSliderColor(Color baseColor);
+	void setButtonColor(Color baseColor, Color hoverColor, Color clickColor);
+	void setText(std::wstring text);
+	void setCurrentValue(float value);
+	void setSliderBoundries(float min, float max);
 
 	float getSliderValue() const;
 	D2D1_RECT_F getPosition() const;
 	float getSliderMaxValue() const;
 	float getSliderMinValue() const;
 
-	void scale() override;
 	void update() override;
-	void render() override;
 };
 
