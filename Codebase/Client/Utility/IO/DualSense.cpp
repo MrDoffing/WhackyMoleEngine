@@ -29,7 +29,7 @@ void DualSense::update(double dt)
 		{
 			outState.rightTriggerEffect.effectType = DS5W::TriggerEffectType::ContinuousResitance;
 			outState.rightTriggerEffect.Continuous.startPosition = 100;
-			outState.rightTriggerEffect.Continuous.force = 50;
+			outState.rightTriggerEffect.Continuous.force = 100;
 
 			m_digTriggerTimer += dt;
 			if (m_digTriggerTimer > 0.1)
@@ -43,7 +43,7 @@ void DualSense::update(double dt)
 		{
 			outState.leftTriggerEffect.effectType = DS5W::TriggerEffectType::ContinuousResitance;
 			outState.leftTriggerEffect.Continuous.startPosition = 100;
-			outState.leftTriggerEffect.Continuous.force = 50;
+			outState.leftTriggerEffect.Continuous.force = 100;
 
 			m_fuseTriggerTimer += dt;
 			if (m_fuseTriggerTimer > 0.1)
