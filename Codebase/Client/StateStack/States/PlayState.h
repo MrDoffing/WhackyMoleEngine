@@ -15,21 +15,24 @@ private:
 	// General UI components for the HUD
 	MouseIcon m_mouse;
 	Crosshair m_crosshair;
-	PauseMenu m_pauseMenu;
-	bool m_inPauseMenu = false;
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;
-	std::unique_ptr<Image> m_depositStation;
-	std::unique_ptr<Text> m_depositStationAmount;
-	std::unique_ptr<Image> m_minerals;
-	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
+
+	std::unique_ptr<Text> m_enemyStats;
+	std::unique_ptr<Text> m_playerStats;
+
+	PauseMenu m_pauseMenu;
+	bool m_inPauseMenu = false;
 
 	// Time limit
 	float m_timeLimit;
 	std::unique_ptr<Text> m_timeLimitText;
 	std::unique_ptr<SVGLoader> m_timeLimitIcon;
 	int m_timeIntervalCounter = 7;
+
+	// Objective
+	std::unique_ptr<Text> m_objectiveText;
 
 	// Loading image
 	std::unique_ptr<Image> m_waitingImage;
@@ -64,6 +67,7 @@ private:
 	std::string m_protocol;
 	std::unique_ptr<Text> m_protocolText;
 
+	void updatePlayerStats();
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 public:
