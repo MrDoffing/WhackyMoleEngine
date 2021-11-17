@@ -215,7 +215,6 @@ int D3DGame::run()
 					GP::getInstance()->imgui_properties();
 				ImGui::End();
 			}
-			ImGui::End();
 			Profiler::stop();
 #endif
 			Profiler::stop();
