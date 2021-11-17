@@ -35,6 +35,7 @@ enum RenderingSection
 {
 	OpaqueRendering,
 	ViewspaceRendering,
+	RefractionRendering,
 	PostDeferredRendering,	// deferred rendering isnt applied here
 	LateRendering,
 	NrOfRenderingSections
@@ -75,6 +76,7 @@ enum PipelineStateIdentifier
 	State_PreOutline_Filled,
 	State_Outline_DepthOn,
 	State_Outline_DepthOff,
+	State_Mineral,
 	NrOfStates
 };
 

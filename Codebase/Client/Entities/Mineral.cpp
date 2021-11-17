@@ -8,6 +8,7 @@
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
+	initContrantBuffer();
 }
 
 Mineral::~Mineral()
@@ -16,11 +17,47 @@ Mineral::~Mineral()
 
 void Mineral::_draw(const float4x4& matrix)
 {
+	if (m_pipelineInstance.get() == nullptr)
+	{
+		markForDeletion();
+		return;
+	}
+
 	m_mesh.setPosition(this->getPosition() + m_shake);
 	m_mesh.setRotation(this->getRotation());
-	m_mesh.draw();
+
+	// don't use m_mesh.draw(). That will call debug_draw which uses standard model shader. Here we want to use fancy mineralshader
+	DrawableObject::updateMatrixBuffer(m_mesh.getMatrix());
+	updateContantBuffer();
+	//Graphics::getInstance()->pushPipelineInstance(m_pipelin eInstance, RenderingSection::OpaqueRendering);
+	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
+	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
+
 
 	m_light.draw();
+}
+
+void Mineral::fillPipelineInstances()
+{
+	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
+	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Vertex);
+	m_mesh.getMesh()->fillPipelineInstance(*m_pipelineInstance);
+	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
+}
+
+void Mineral::initContrantBuffer()
+{
+	m_objectBuffer.init();
+	updateContantBuffer();
+}
+
+void Mineral::updateContantBuffer()
+{
+	if (m_objectBuffer.cb_color == float4(m_color.x, m_color.y, m_color.z, 1))
+		return;
+	m_objectBuffer.cb_color = float4(m_color.x, m_color.y, m_color.z, 1);
+	m_objectBuffer.updateBuffer();
 }
 
 DirectX::BoundingBox Mineral::getLocalBoundingBox() const
@@ -56,6 +93,7 @@ void Mineral::setModelDestructionSteps(std::vector<std::string> meshNames)
 {
 	m_meshFrameNames = meshNames;
 	m_mesh.load(m_meshFrameNames[0]);
+	fillPipelineInstances();
 }
 
 void Mineral::setColor(float3 color)
@@ -109,10 +147,13 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 
 	float healthFactor = (float)m_health / m_maxHealth;
 	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
+	m_light.setDiffuseColor(m_light.getDiffuseColor() * Map(healthFactor, 0, 1, 0.3f, 1));
 	if (m_meshFrameNames.size() > 0) {
 		int nrOfFrames = (int)m_meshFrameNames.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
 		m_mesh.load(m_meshFrameNames[meshIdx]);
+
+		fillPipelineInstances();
 	}
 
 	if (!networkDamage)

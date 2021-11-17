@@ -3,6 +3,7 @@
 #include "Scene.h"
 #include "Graphics.h"
 #include "IOHandler.h"
+#include "GamePadHandler.h"
 
 void GrapplingHook::_draw(const float4x4& matrix)
 {
@@ -10,7 +11,7 @@ void GrapplingHook::_draw(const float4x4& matrix)
 
 	m_hook.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
 		DrawableMesh::RenderingSpace::WorldSpace :
-		DrawableMesh::RenderingSpace::ViewSpace);
+		DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
 	m_hook.draw();
 }
 
@@ -203,6 +204,9 @@ void GrapplingHook::update(double dt)
 			m_hook.setPosition(m_hookDest);
 			m_hook.lookTo(m_hookGrabNormal);
 			m_rope.setPoints(ropeStart, m_hookDest);
+
+			if (!m_enemy)
+				GP::getInstance()->startGrappleVibration();
 		}
 		break;
 	}
@@ -221,6 +225,9 @@ void GrapplingHook::update(double dt)
 		m_hook.lookTo(m_hookDest - ropeStart);
 		m_rope.setPoints(ropeStart, hookEnd);
 
+		if (!m_enemy)
+			GP::getInstance()->stopGrappleVibration();
+
 		break;
 	}
 	}
@@ -228,9 +235,14 @@ void GrapplingHook::update(double dt)
 	if (!m_enemy)
 	{
 		if (m_hookState != HookState::Hook_Inactive)
+		{
 			Client::getInstance()->startGrapple(true, m_startPos, m_startDir);
+			
+		}
 		else
+		{
 			Client::getInstance()->stopGrapple(true);
+		}
 	}
 }
 

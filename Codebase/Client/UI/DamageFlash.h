@@ -13,10 +13,10 @@ private:
 	void createGradientBrush();
 	void scale() override;
 	void update() override;
+	void draw() override;
 public:
 	DamageFlash() noexcept;
 	virtual ~DamageFlash() = default;
 
 	void setOpactiy(float alpha);
-	void render() override;
 };

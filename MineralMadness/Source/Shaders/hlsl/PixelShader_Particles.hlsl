@@ -4,7 +4,6 @@ struct DeferredViews
     float4 vnormal : SV_TARGET1;
     float4 specular : SV_TARGET2;
     float4 vposition : SV_TARGET3;
-    float4 refraction : SV_TARGET4;
 };
 struct v2p
 {
@@ -23,7 +22,6 @@ DeferredViews main(v2p ip)
     views.vnormal = float4(ip.vNormal, 1);
     views.specular = float4(1, 1, 1, 5); //ip.specular;
     views.vposition = ip.vPos;
-    views.refraction = float4(0, 0, 0, 1);
 
     return views;
 }

@@ -3,12 +3,18 @@
 #include "PointLight.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
+#include "TextureRepository.h"
 
 #define NR_OF_MINERALS_PER_PLAYER 80
 
 class Mineral : public GameObject
 {
 private:
+	struct ObjectBufferData
+	{
+		float4 cb_color;
+	};
+
 	const float m_maxHealth = 30;
 	float m_health = m_maxHealth;
 	DrawableMesh m_mesh;
@@ -16,6 +22,7 @@ private:
 	std::string m_particleMeshName;
 	float3 m_color = float3(1.f);
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
+	std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");
 
 
 	// Mineral shake variables
@@ -26,6 +33,10 @@ private:
 
 	PointLight m_light;
 
+	// Graphics
+	std::shared_ptr<PipelineInstance> m_pipelineInstance;
+	ConstantBuffer<ObjectBufferData> m_objectBuffer;
+
 	//Network sync
 	int m_networkId = 0;
 
@@ -34,6 +45,10 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override;
+	void fillPipelineInstances();
+	void initContrantBuffer();
+	void updateContantBuffer();
+
 public:
 	Mineral();
 	~Mineral();
