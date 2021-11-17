@@ -66,6 +66,20 @@ void GP::updateVibrations(double dt)
 		m_mineralVibrationTimer += dt;
 	}
 
+	if (m_bombFuseVibration)
+	{
+		m_gamePad->SetVibration(0, m_bombFuseHeavy, m_bombFuseLight);
+		m_dualSenseController->setVibration(m_bombFuseHeavy, m_bombFuseLight);
+		if (m_bombFuseVibrationTimer > m_bombFuseDuration)
+		{
+			m_bombFuseVibration = false;
+			m_bombFuseVibrationTimer = 0.0;
+			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			m_dualSenseController->setVibration(0.0f, 0.0f);
+		}
+		m_bombFuseVibrationTimer += dt;
+	}
+
 	if (m_bombVibration)
 	{
 		m_gamePad->SetVibration(0, m_bombHeavy, m_bombLight);
@@ -94,7 +108,7 @@ void GP::initialize()
 
 void GP::update(double dt)
 {
-	m_dualSenseController->update();
+	m_dualSenseController->update(dt);
 
 	m_gamePadState = m_gamePad->GetState(0);
 	if (m_gamePadState.IsConnected())
@@ -320,11 +334,13 @@ float GP::rightStickY()
 void GP::startDigVibration()
 {
 	m_digVibration = true;
+	m_dualSenseController->digTrigger();
 }
 
 void GP::startMineralVibration()
 {
 	m_mineralVibration = true;
+	m_dualSenseController->digTrigger();
 }
 
 void GP::startBombVibration(float distance)
@@ -336,6 +352,12 @@ void GP::startBombVibration(float distance)
 		m_bombLight = max(0.1f, 0.5f * (radiusLimit - distance) / radiusLimit);
 		m_bombVibration = true;
 	}
+}
+
+void GP::startBombFuseVibration()
+{
+	m_bombFuseVibration = true;
+	m_dualSenseController->fuseTrigger();
 }
 
 void GP::startLandingVibration()
@@ -373,6 +395,11 @@ void GP::imgui_properties()
 	ImGui::SliderFloat("Bomb Light", &m_bombLight, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Bomb Heavy", &m_bombHeavy, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Bomb Duration", &m_bombDuration, 0.0f, 1.0f, "%.01f");
+
+	ImGui::Text("Bomb fuse vibration: ");
+	ImGui::SliderFloat("Bomb Fuse Light", &m_bombFuseLight, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Bomb Fuse Heavy", &m_bombFuseHeavy, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Bomb Fuse Duration", &m_bombFuseDuration, 0.0f, 1.0f, "%.01f");
 }
 
 GP::GamePadButton GP::checkGamePadPress()

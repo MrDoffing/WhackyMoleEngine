@@ -40,11 +40,17 @@ private:
 	float m_leftVibration = 0.0f;
 	float m_rightVibration = 0.0f;
 
+	bool m_digTrigger = false;
+	double m_digTriggerTimer = 0.0f;
+	
+	bool m_fuseTrigger = false;
+	double m_fuseTriggerTimer = 0.0f;
+
 public:
 	DualSense();
 	~DualSense();
 
-	void update();
+	void update(double dt);
 
 	bool buttonDown(DSButton button);
 	bool buttonPressed(DSButton button);
@@ -57,4 +63,6 @@ public:
 	float rsY();
 
 	void setVibration(float left, float right);
+	void digTrigger();
+	void fuseTrigger();
 };

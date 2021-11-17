@@ -21,6 +21,7 @@ private:
 
 	bool m_ignited;
 	bool m_haveExploded;
+	bool m_held;
 	double m_detonationCountDown;
 	double m_detonationTime;
 
@@ -70,6 +71,8 @@ public:
 
 	void setOwner(int id);
 	int getOwner() const;
+
+	void setHeld(bool held);
 
 	void setDynamiteId(int id);
 	int getDynamiteId();

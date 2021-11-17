@@ -3,32 +3,10 @@
 
 DualSense::DualSense()
 {
-	// Array of controller infos
 	DS5W::DeviceEnumInfo infos[16];
-
-	// Number of controllers found
 	unsigned int controllersCount = 0;
-
-	// Call enumerate function and switch on return value
-	switch (DS5W::enumDevices(infos, 16, &controllersCount)) {
-	case DS5W_OK:
-		// The buffer was not big enough. Ignore for now
-	case DS5W_E_INSUFFICIENT_BUFFER:
-		break;
-
-		// Any other error will terminate the application
-	default:
-		// Insert your error handling
-		break;
-	}
-
-	// Check number of controllers
-	if (!controllersCount) {
-	}
-
-	// Init controller and close application is failed
-	if (DS5W_FAILED(DS5W::initDeviceContext(&infos[0], &m_dsContext))) {
-	}
+	DS5W::enumDevices(infos, 16, &controllersCount);
+	DS5W::initDeviceContext(&infos[0], &m_dsContext);
 }
 
 DualSense::~DualSense()
@@ -36,20 +14,10 @@ DualSense::~DualSense()
 	DS5W::freeDeviceContext(&m_dsContext);
 }
 
-void DualSense::update()
+void DualSense::update(double dt)
 {
-	// Input state
 	DS5W::DS5InputState inState;
-
-	// Retrieve data
 	if (DS5W_SUCCESS(DS5W::getDeviceInputState(&m_dsContext, &inState))) {
-		// Check for the Logo button
-		if (inState.buttonsB & DS5W_ISTATE_BTN_B_PLAYSTATION_LOGO) {
-			// Break from while loop
-
-		}
-
-		// Create struct and zero it
 		DS5W::DS5OutputState outState;
 		ZeroMemory(&outState, sizeof(DS5W::DS5OutputState));
 
@@ -57,19 +25,32 @@ void DualSense::update()
 		outState.leftRumble = int(m_leftVibration * 128.0f);
 		outState.rightRumble = int(m_rightVibration * 128.0f);
 
-		// Testing trigger effects
-		if (m_rightVibration == 0.4f)
+		if (m_digTrigger)
 		{
-			/*outState.rightTriggerEffect.effectType = DS5W::TriggerEffectType::EffectEx;
-			outState.rightTriggerEffect.EffectEx.startPosition = 120;
-			outState.rightTriggerEffect.EffectEx.keepEffect = false;
-			outState.rightTriggerEffect.EffectEx.beginForce = 40;
-			outState.rightTriggerEffect.EffectEx.middleForce = 80;
-			outState.rightTriggerEffect.EffectEx.endForce = 120;
-			outState.rightTriggerEffect.EffectEx.frequency = 1;*/
+			outState.rightTriggerEffect.effectType = DS5W::TriggerEffectType::ContinuousResitance;
+			outState.rightTriggerEffect.Continuous.startPosition = 100;
+			outState.rightTriggerEffect.Continuous.force = 50;
 
-			//outState.rightTriggerEffect.effectType = DS5W::TriggerEffectType::ContinuousResitance;
-			//outState.rightTriggerEffect.
+			m_digTriggerTimer += dt;
+			if (m_digTriggerTimer > 0.1)
+			{
+				m_digTrigger = false;
+				m_digTriggerTimer = 0.0;
+			}
+		}
+
+		if (m_fuseTrigger)
+		{
+			outState.leftTriggerEffect.effectType = DS5W::TriggerEffectType::ContinuousResitance;
+			outState.leftTriggerEffect.Continuous.startPosition = 100;
+			outState.leftTriggerEffect.Continuous.force = 50;
+
+			m_fuseTriggerTimer += dt;
+			if (m_fuseTriggerTimer > 0.1)
+			{
+				m_fuseTrigger = false;
+				m_fuseTriggerTimer = 0.0;
+			}
 		}
 
 		for (int i = 0; i < DSButton::NR_OF_BUTTONS; i++)
@@ -165,4 +146,14 @@ void DualSense::setVibration(float left, float right)
 {
 	m_leftVibration = left;
 	m_rightVibration = right;
+}
+
+void DualSense::digTrigger()
+{
+	m_digTrigger = true;
+}
+
+void DualSense::fuseTrigger()
+{
+	m_fuseTrigger = true;
 }

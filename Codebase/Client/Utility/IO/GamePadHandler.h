@@ -22,6 +22,8 @@ private:
 	double m_mineralVibrationTimer = 0.0;
 	bool m_bombVibration = false;
 	double m_bombVibrationTimer = 0.0;
+	bool m_bombFuseVibration = false;
+	double m_bombFuseVibrationTimer = 0.0;
 	bool m_landingVibration = false;
 	double m_landingVibrationTimer = 0.0;
 	bool m_grappleVibration = false;
@@ -38,6 +40,9 @@ private:
 	float m_bombLight = 0.2f;
 	float m_bombHeavy = 0.8f;
 	float m_bombDuration = 0.5f;
+	float m_bombFuseLight = 0.2f;
+	float m_bombFuseHeavy = 0.0f;
+	float m_bombFuseDuration = 0.1f;
 
 	GP();
 	void updateVibrations(double dt);
@@ -88,6 +93,7 @@ public:
 	void startDigVibration();
 	void startMineralVibration();
 	void startBombVibration(float distance);
+	void startBombFuseVibration();
 	void startLandingVibration();
 	void startGrappleVibration();
 	void stopGrappleVibration();
