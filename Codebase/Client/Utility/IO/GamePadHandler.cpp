@@ -8,6 +8,7 @@ GP GP::m_this;
 GP::GP()
 {
 	m_gamePadState = DirectX::GamePad::State();
+	m_dualSenseController = std::make_unique<DualSense>();
 }
 
 void GP::updateVibrations(double dt)
@@ -67,6 +68,8 @@ void GP::initialize()
 
 void GP::update(double dt)
 {
+	m_dualSenseController->update();
+
 	m_gamePadState = m_gamePad->GetState(0);
 
 	if (m_gamePadState.IsConnected())

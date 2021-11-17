@@ -1,4 +1,5 @@
 #pragma once
+#include "DualSense.h"
 
 class GP
 {
@@ -8,6 +9,9 @@ private:
 	std::unique_ptr<DirectX::GamePad> m_gamePad;
 	DirectX::GamePad::State m_gamePadState;
 	DirectX::GamePad::ButtonStateTracker m_gamePadTracker;
+
+	// DualSense (PS5) controller
+	std::unique_ptr<DualSense> m_dualSenseController;
 
 	float m_mouseUpdateInterval = 0.01f;
 	float m_mouseUpdateCounter = 0.0f;
