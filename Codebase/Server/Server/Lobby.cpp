@@ -48,6 +48,8 @@ void Lobby::handlePackages()
 	{
 		ClientToServer::CSM csm;
 		csm = m_packets.front();
+
+		//Who the packet comes from
 		std::shared_ptr<Player> player = getPlayer(csm.header.clientId);
 
 		ClientToServer::packageType type;
@@ -75,7 +77,11 @@ void Lobby::handlePackages()
 			{
 				ClientToServer::PlayerDamage damage;
 				csm.packet >> damage;
-				getPlayer(damage.targetID)->takeDamage(damage.dmg);
+				if (getPlayer(damage.targetID)->takeDamage(damage.dmg))
+				{
+					//Target died, add a event for the kill feed
+					m_killfeedQueue.push(ServerToClient::Killfeed(getPlayer(damage.damageSourceID)->getName(), getPlayer(damage.targetID)->getName(), damage.damageType, getPlayer(damage.targetID)->getScoreInInventory()));
+				}
 			}
 			else if (type == ClientToServer::packageType::Deposit)
 			{
@@ -343,6 +349,13 @@ void Lobby::sendTcpPackage()
 			{
 				m_lobbyPlayers->at(i)->setPingSendTime(std::chrono::steady_clock::now());
 			}
+		}
+
+		while(!m_killfeedQueue.empty())
+		{
+			packet << ServerToClient::packageType::KillfeedData;
+			packet << m_killfeedQueue.front();
+			m_killfeedQueue.pop();
 		}
 
 		if (m_game->gameOver())

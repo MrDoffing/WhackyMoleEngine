@@ -104,7 +104,7 @@ public:
 	void respawn();
 
 	void setName(std::string name = Client::getInstance()->m_name);
-	void takeDamage(float damage);
+	void takeDamage(float damage = 0, int sourceID = Client::getInstance()->m_clientId, int targetID = Client::getInstance()->m_clientId, NetShared::DamageType damageType = NetShared::DamageType::Max);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();

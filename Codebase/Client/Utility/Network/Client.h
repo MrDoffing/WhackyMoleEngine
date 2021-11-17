@@ -168,7 +168,7 @@ public:
 	//In-game events
 	void addScore(int score);
 	void startDigAnimation();
-	void dealDamageToPlayer(int id, float dmg);
+	void dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType);
 	void dealDamageToMineral(int id, int dmg);
 	void addHealth(float health);
 	void depositMinerals(int nrOfMinerals);

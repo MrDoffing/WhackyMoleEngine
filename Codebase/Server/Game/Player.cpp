@@ -36,18 +36,21 @@ sf::Packet Player::recieveMessage()
 	return packet;
 }
 
-void Player::takeDamage(float dmg)
+bool Player::takeDamage(float dmg)
 {
+	bool died = false;
 	m_health -= dmg;
 
 	if (m_health < 0)
 	{
+		died = true;
 		m_health = 0;
 	}
 	else if (m_health > m_maxHealth)
 	{
 		m_health = m_maxHealth;
 	}
+	return died;
 }
 
 void Player::addScoreToInventory(int score)

@@ -22,6 +22,59 @@ struct TeamColors
 	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple"};
 };
 
+struct NetShared
+{
+	struct PlayerDrop
+	{
+		float3 position = float3(0, 0, 0);
+		int score = 0;
+		int dropId = 0;
+		int sourceId = 0;
+		int recieverId = 0;
+		bool active = false;
+		bool remove = false;
+	};
+
+	struct Explosion
+	{
+		int explosionId = 0;
+		float3 position;
+		float radius = 0.1f;
+	};
+
+	struct MineralDamage
+	{
+		int playerId = 0;
+		int mineralId = 0;
+		int dmg = 0;
+	};
+
+	struct PlayerBomb
+	{
+		int bombId = -1;
+		int ownerId = -1;
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool exploded = false;
+	};
+
+	struct LobbySettings
+	{
+		int gameTime = -1;
+		int pointsGoal = -1;
+		int mineralDensity = -1;
+		float mapsize = -1.f;
+		uint32_t seed = rand();
+		bool teams = false;
+	};
+
+	enum DamageType
+	{
+		Pickaxe,
+		Dynamite,
+		Max
+	};
+};
 
 struct ClientToServer
 {
@@ -73,56 +126,12 @@ struct ClientToServer
 	{
 		float dmg;
 		int targetID;
+		int damageSourceID;
+		NetShared::DamageType damageType;
 	};
 
 };
 
-struct NetShared
-{
-	struct PlayerDrop
-	{
-		float3 position = float3(0, 0, 0);
-		int score = 0;
-		int dropId = 0;
-		int sourceId = 0;
-		int recieverId = 0;
-		bool active = false;
-		bool remove = false;
-	};
-
-	struct Explosion
-	{
-		int explosionId = 0;
-		float3 position;
-		float radius = 0.1f;
-	};
-
-	struct MineralDamage
-	{
-		int playerId = 0;
-		int mineralId = 0;
-		int dmg = 0;
-	};
-
-	struct PlayerBomb
-	{
-		int bombId = -1;
-		int ownerId = -1;
-		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
-		bool exploded = false;
-	};
-
-	struct LobbySettings
-	{
-		int gameTime = -1;
-		int pointsGoal = -1;
-		int mineralDensity = -1;
-		float mapsize = -1.f;
-		uint32_t seed = rand();
-		bool teams = false;
-	};
-};
 
 struct ServerToClient
 {
@@ -148,7 +157,8 @@ struct ServerToClient
 		Ping,
 		ReadyData,
 		PlayerData,
-		Dig
+		Dig,
+		KillfeedData
 	};
 
 	struct Header
@@ -204,6 +214,22 @@ struct ServerToClient
 		int inventoryScore = -1; //Tie breaker
 		int id = -1;
 		float3 color;
+	};
+
+	struct Killfeed
+	{
+		std::string killer;
+		std::string victim;
+		NetShared::DamageType damageType;
+		int mineralsDropped;
+		
+		Killfeed(std::string _killer = "killer", std::string _victim = "victim", NetShared::DamageType _damageType = NetShared::DamageType::Max, int _mineralsDropped  = 0)
+		{
+			killer = _killer;
+			victim = _victim;
+			damageType = _damageType;
+			mineralsDropped = _mineralsDropped;
+		}
 	};
 };
 
@@ -342,12 +368,18 @@ inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Player
 {
 	packet << data.dmg;
 	packet << data.targetID;
+	packet << data.damageSourceID;
+	packet << (UINT)data.damageType;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage& data)
 {
+	UINT temp;
 	packet >> data.dmg;
 	packet >> data.targetID;
+	packet >> data.damageSourceID;
+	packet >> temp;
+	data.damageType = (NetShared::DamageType)temp;
 	return packet;
 }
 
@@ -583,6 +615,26 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEnt
 	packet >> data.inventoryScore;
 	packet >> data.id;
 	packet >> data.color;
+	return packet;
+}
+
+//Killfeed
+inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Killfeed& data)
+{
+	packet << data.killer;
+	packet << data.victim;
+	packet << (UINT)data.damageType;
+	packet << data.mineralsDropped;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Killfeed& data)
+{
+	UINT temp;
+	packet >> data.killer;
+	packet >> data.victim;
+	packet >> temp;
+	data.damageType = (NetShared::DamageType)temp;
+	packet >> data.mineralsDropped;
 	return packet;
 }
 
