@@ -78,9 +78,12 @@ Crosshair::Crosshair() noexcept
 	this->m_canReach = true;
 
 	this->m_dotSize = 1.5f;
-	this->m_maxCircleSize = 8.0f;
+	this->m_maxCircleSize = 15.0f;
+	this->m_hitmarkerAnimation = float2(20.0f, 25.0f);
+	this->m_hitmarkerMaxLineSize = 5.0f;
+	this->m_hitmarkerSize = 0.0f;
 
-	this->m_lineSize = 1.0f;
+	this->m_lineSize = 0.5f;
 	this->m_lineLength = this->m_maxCircleSize * 0.5f;
 	this->m_linePadding = this->m_maxCircleSize * 0.5f;
 
@@ -111,6 +114,23 @@ Crosshair::Crosshair() noexcept
 
 	this->m_lineColor.m_color = 0xffffff;
 	this->m_lineColor.m_opacity = 0.8f;
+}
+
+void Crosshair::updateHitmarker(double dt)
+{
+	if (this->m_hitmarkerSize > 0) 
+	{
+		this->m_hitmarkerSize -= 25.0f * (float)dt;
+	}
+	else
+	{
+		this->m_hitmarkerSize = 0.0f;
+	}
+}
+
+void Crosshair::resetHitmarker()
+{
+	this->m_hitmarkerSize = this->m_hitmarkerMaxLineSize;
 }
 
 void Crosshair::showCanReachFeedback(bool reach)
@@ -179,5 +199,60 @@ void Crosshair::draw()
 	{
 		this->setBrush(this->m_lineColor.m_color, this->m_lineColor.m_opacity);
 		this->renderLines();
+		this->renderHitmarker();
 	}
+}
+
+void Crosshair::renderHitmarker()
+{
+	float distance = 30;
+	float length = 10;
+
+	// Top
+	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x,
+			this->m_screenCenter.y - distance),
+		D2D1::Point2F(
+			this->m_screenCenter.x,
+			this->m_screenCenter.y - distance - length),
+		m_brush.Get(),
+		this->m_hitmarkerSize
+	);
+
+	// Left
+	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x - distance,
+			this->m_screenCenter.y),
+		D2D1::Point2F(
+			this->m_screenCenter.x - distance - length,
+			this->m_screenCenter.y),
+		m_brush.Get(),
+		this->m_hitmarkerSize
+	);
+
+	// Right
+	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x + distance,
+			this->m_screenCenter.y),
+		D2D1::Point2F(
+			this->m_screenCenter.x + distance + length,
+			this->m_screenCenter.y),
+		m_brush.Get(),
+		this->m_hitmarkerSize
+	);
+
+	// Bottom
+	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x,
+			this->m_screenCenter.y + distance),
+		D2D1::Point2F(
+			this->m_screenCenter.x,
+			this->m_screenCenter.y + distance + length),
+		m_brush.Get(),
+		this->m_hitmarkerSize
+	);
 }
