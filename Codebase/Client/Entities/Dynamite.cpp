@@ -118,13 +118,13 @@ void Dynamite::explode()
 
 	// If player is within explosition raditus
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistanceToPlayer;
 		scene->m_player.takeDamage(damage * 100.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
-		GP::getInstance()->startBombVibration();
 	}
 
 	//Check if any minerals are within blast radius

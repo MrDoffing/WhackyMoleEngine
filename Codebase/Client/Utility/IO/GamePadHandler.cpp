@@ -24,6 +24,20 @@ void GP::updateVibrations(double dt)
 		m_dualSenseController->setVibration(0.0f, 0.0f);
 	}
 
+	if (m_landingVibration)
+	{
+		m_gamePad->SetVibration(0, 0.0f, 0.1f);
+		m_dualSenseController->setVibration(0.0f, 0.1f);
+		if (m_landingVibrationTimer > 0.1)
+		{
+			m_landingVibration = false;
+			m_landingVibrationTimer = 0.0;
+			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			m_dualSenseController->setVibration(0.0f, 0.0f);
+		}
+		m_landingVibrationTimer += dt;
+	}
+
 	if (m_digVibration)
 	{
 		m_gamePad->SetVibration(0, m_digHeavy, m_digLight);
@@ -301,9 +315,20 @@ void GP::startMineralVibration()
 	m_mineralVibration = true;
 }
 
-void GP::startBombVibration()
+void GP::startBombVibration(float distance)
 {
-	m_bombVibration = true;
+	float radiusLimit = 3.0f;
+	if (distance < radiusLimit)
+	{
+		m_bombHeavy = max(0.1f, 1.0f * (radiusLimit - distance) / radiusLimit);
+		m_bombLight = max(0.1f, 0.5f * (radiusLimit - distance) / radiusLimit);
+		m_bombVibration = true;
+	}
+}
+
+void GP::startLandingVibration()
+{
+	m_landingVibration = true;
 }
 
 void GP::startGrappleVibration()

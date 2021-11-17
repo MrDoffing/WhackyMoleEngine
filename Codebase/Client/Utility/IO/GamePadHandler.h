@@ -22,6 +22,8 @@ private:
 	double m_mineralVibrationTimer = 0.0;
 	bool m_bombVibration = false;
 	double m_bombVibrationTimer = 0.0;
+	bool m_landingVibration = false;
+	double m_landingVibrationTimer = 0.0;
 	bool m_grappleVibration = false;
 
 	//Vibration settings
@@ -85,7 +87,8 @@ public:
 
 	void startDigVibration();
 	void startMineralVibration();
-	void startBombVibration();
+	void startBombVibration(float distance);
+	void startLandingVibration();
 	void startGrappleVibration();
 	void stopGrappleVibration();
 
