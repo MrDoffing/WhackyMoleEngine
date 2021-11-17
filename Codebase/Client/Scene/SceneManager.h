@@ -44,8 +44,8 @@ private:
 
 	physx::PxRigidActor* m_ground = nullptr;
 
-	//Audio stuff
-	SoundID m_digSoundID;
+	//Sounds
+	SoundID m_digSoundID = -1;
 
 	//FPS Timer
 	Timer m_fpsTimer;
@@ -68,5 +68,6 @@ public:
 	void createCave();
 
 	SceneManager();
+	~SceneManager();
 };
 

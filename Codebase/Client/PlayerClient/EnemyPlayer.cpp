@@ -52,10 +52,19 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.load("PlayerNeutral.fbx");
 	m_mesh_character.renderOutline(true);
 	setTeammate(false);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_deathSound = ac->createSound("dogtoy", true);
+	ac->setRelative(m_takeDamageSound, false);
+	ac->setRelative(m_deathSound, false);
 }
 
 EnemyPlayer::~EnemyPlayer()
 {
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_takeDamageSound);
+	ac->deleteSound(m_deathSound);
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -111,17 +120,17 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	if (newHealth < m_health)
 	{
 		//Damage taken
-		AudioController* AO = AudioController::getInstance();
+		AudioController* ac = AudioController::getInstance();
 
 		if (newHealth <= 0.f)
 		{
-			m_deathSound = AO->play("dogtoy", false);
-			AO->setPosition(m_deathSound, getPosition());
+			ac->setPosition(m_deathSound, getPosition());
+			ac->play(m_deathSound);
 		}
 		else
 		{
-			m_takeDamageSound = AO->play("squeak", false);
-			AO->setPosition(m_takeDamageSound, getPosition());
+			ac->setPosition(m_takeDamageSound, getPosition());
+			ac->play(m_takeDamageSound);
 		}
 
 		//Create damage particles (should work in theory)

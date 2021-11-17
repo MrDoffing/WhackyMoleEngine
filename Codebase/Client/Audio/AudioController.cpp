@@ -201,11 +201,11 @@ float AudioController::getEffectsVolume() const
 void AudioController::update(double dt)
 {
 	// To prevent division with 0
-	if (dt == 0.0f)
-		dt = 0.001f;
+	//if (dt == 0.0f)
+	//	dt = 0.001f;
 
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 position = camera.getPosition(), oldPosition, velocity;
+	float3 position = camera.getPosition();//, oldPosition, velocity;
 	float3 at = camera.getForward(), up = camera.getUp();
 
 	/* 
@@ -213,14 +213,20 @@ void AudioController::update(double dt)
 	*  to convert to a left handed coordinate system.
 	*/
 	// Update the listener
-	alGetListener3f(AL_POSITION, &oldPosition.x, &oldPosition.y, &oldPosition.z);
-	oldPosition.z = -oldPosition.z;
-	velocity = (position - oldPosition)/dt;
-	alListener3f(AL_VELOCITY, velocity.x, velocity.y, -velocity.z);
+	//alGetListener3f(AL_POSITION, &oldPosition.x, &oldPosition.y, &oldPosition.z);
+	//oldPosition.z = -oldPosition.z;
+	//velocity = (position - oldPosition) / (float)dt;
+	//alListener3f(AL_VELOCITY, velocity.x, velocity.y, -velocity.z);
 	alListener3f(AL_POSITION, position.x, position.y, -position.z);
 	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
 	alListenerfv(AL_ORIENTATION, data);
 
+
+	/*for (unsigned int i = 0; i < m_playlist.size(); i++)
+	{
+		std::cout << m_playlist[i].id << " ";
+	}
+	std::cout << std::endl;*/
 
 	// Delete sounds that have stopped playing and are not persistent
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
@@ -235,15 +241,15 @@ void AudioController::update(double dt)
 	}
 
 	// Update sound velocities
-	float3 soundPos, soundVel;
-	for (unsigned int i = 0; i < m_playlist.size(); i++)
+	//float3 soundPos, soundVel;
+	/*for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
 		alGetSource3f(m_playlist[i].source, AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
 		soundPos.z = -soundPos.z;
-		soundVel = (soundPos - m_playlist[i].lastPosition) / dt;
+		soundVel = (soundPos - m_playlist[i].lastPosition) / (float)dt;
 		m_playlist[i].lastPosition = soundPos;
 		alSource3f(m_playlist[i].source, AL_VELOCITY, soundVel.x, soundVel.y, -soundVel.z);
-	}
+	}*/
 
 
 	// Handle events
@@ -354,12 +360,20 @@ void AudioController::setPitch(SoundID id, float value)
 	}
 }
 
-void AudioController::setPosition(SoundID id, float3 position, bool relative)
+void AudioController::setRelative(SoundID id, bool relative)
 {
 	int index = findID(id);
 	if (index != -1)
 	{
-		alSourcei(m_playlist[index].source, AL_SOURCE_RELATIVE, relative);
+		alSourcei(m_playlist.back().source, AL_SOURCE_RELATIVE, relative);
+	}
+}
+
+void AudioController::setPosition(SoundID id, float3 position)
+{
+	int index = findID(id);
+	if (index != -1)
+	{
 		alSource3f(m_playlist[index].source, AL_POSITION, position.x, position.y, -position.z);
 	}
 }

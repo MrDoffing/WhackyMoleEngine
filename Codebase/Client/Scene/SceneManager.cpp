@@ -277,8 +277,9 @@ void SceneManager::updateNetworkTerrainDamage()
 		{
 			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
-			m_digSoundID = AudioController::getInstance()->play("rock_hit", false);
-			AudioController::getInstance()->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
+			AudioController* ac = AudioController::getInstance();
+			ac->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
+			ac->play(m_digSoundID);
 		}
 		explosion->pop_back();
 	}
@@ -549,4 +550,13 @@ void SceneManager::createCave()
 SceneManager::SceneManager()
 {
 	m_stationLocaliser.link(&m_scene);
+
+	AudioController* ac = AudioController::getInstance();
+	m_digSoundID = ac->createSound("rock_hit", true);
+	ac->setRelative(m_digSoundID, false);
+}
+
+SceneManager::~SceneManager()
+{
+	AudioController::getInstance()->deleteSound(m_digSoundID);
 }

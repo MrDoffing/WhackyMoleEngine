@@ -22,10 +22,21 @@ PlayerClient::PlayerClient()
 	setId();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_digSound = ac->createSound("rock_hit", true);
+	m_bedrockHitSound = ac->createSound("deposit_denied", true);
+	m_pickUpSound = ac->createSound("mineral_pickup", true);
 }
 
 PlayerClient::~PlayerClient()
 {
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_takeDamageSound);
+	ac->deleteSound(m_digSound);
+	ac->deleteSound(m_bedrockHitSound);
+	ac->deleteSound(m_pickUpSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -74,7 +85,7 @@ void PlayerClient::sendHealthFeedback()
 	// If player took damage, send feedback to the user
 	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
-		m_takeDamageSound = AudioController::getInstance()->play("squeak");
+		AudioController::getInstance()->play(m_takeDamageSound);
 		RenderDamageFlash event;
 		event.dispatch();
 	}
@@ -590,7 +601,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	{
 	case 1: // terrain
 		// Place and start digging particles
-		m_digSound = AudioController::getInstance()->play("rock_hit");
+		AudioController::getInstance()->play(m_digSound);
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
@@ -602,7 +613,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 		break;
 	case 2: // border
-		m_digSound = AudioController::getInstance()->play("deposit_denied");
+		AudioController::getInstance()->play(m_bedrockHitSound);
 		break;
 	default:
 		break;
@@ -690,8 +701,8 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			m_pickUpSound = AudioController::getInstance()->play("mineral_pickup");
 			AudioController::getInstance()->setVolume(m_pickUpSound, 0.1f);
+			AudioController::getInstance()->play(m_pickUpSound);
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();

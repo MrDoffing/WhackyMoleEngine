@@ -25,7 +25,7 @@ private:
 		SoundID id = 0;
 		float volume = 1;
 		bool persistent = false;
-		float3 lastPosition;
+		//float3 lastPosition;
 	};
 
 	struct SoundEvent
@@ -140,14 +140,22 @@ public:
 	/* Clears playlist */
 	void flush();
 
+	/* This function creates a sound and returns an ID that is used to play and modify the sound.
+	If persist is false the sound will be deleted when it have stoped playing, while if it is true
+	the sound will keep existing and can be replayed with the ID untile deleteSound or flush is 
+	called. */
 	SoundID createSound(std::string sound, bool persist = false, AudioController::SoundType type = SoundType::Effect);
 	void deleteSound(SoundID id);
 	void play(SoundID id, bool repeat = false);
 	void pause(SoundID id);
+	/* Offset sets the time (in seconds) where the audio will start playing from */
 	void offset(SoundID id, float time);
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
-	void setPosition(SoundID id, float3 position, bool relative = false);
+	/* This function specifies if the position for the sound should be relative to the listener
+	or be an absolute position in the world. */
+	void setRelative(SoundID id, bool relative);
+	void setPosition(SoundID id, float3 position);
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
 	bool isListed(SoundID id);

@@ -132,8 +132,12 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	if (m_soundNames.size() > 0) {
 		int nrOfSounds = (int)m_soundNames.size();
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
-		m_mineralSound = AudioController::getInstance()->play(m_soundNames[soundIdx], false);
-		AudioController::getInstance()->setPosition(m_mineralSound, getPosition());
+
+		AudioController* ac = AudioController::getInstance();
+		m_mineralSound = ac->createSound(m_soundNames[soundIdx]);
+		ac->setRelative(m_mineralSound, false);
+		ac->setPosition(m_mineralSound, getPosition());
+		ac->play(m_mineralSound);
 	}
 
 	m_health -= damage;
