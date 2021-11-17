@@ -928,14 +928,13 @@ void Client::tick()
 
 				if (m_clientMineralStream.size() > 0)
 				{
-					std::vector<NetShared::MineralDropStream> vec;
 					for (int i = 0; i < m_clientMineralStream.size(); i++)
 					{
-						NetShared::MineralDropStream mineral;
-						mineral.mineralId = m_clientMineralStream.at(i)->getDropId();
-						mineral.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
-						mineral.position = m_clientMineralStream.at(i)->getPosition();
-						mineral.rotation = m_clientMineralStream.at(i)->getRotation();
+						NetShared::MineralDropStream shard;
+						shard.mineralId = m_clientMineralStream.at(i)->getDropId();
+						shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
+						shard.position = m_clientMineralStream.at(i)->getPosition();
+						shard.rotation = m_clientMineralStream.at(i)->getRotation();
 
 						if (m_clientMineralStream.at(i)->isMarkedForDeletion())
 						{
@@ -944,13 +943,10 @@ void Client::tick()
 							m_clientMineralDropMutex->unlock();
 						}
 
-						vec.push_back(mineral);
+						m_tcpPacket << ClientToServer::packageType::MineralDropStream;
+						m_tcpPacket << shard;
 					}
-
-					m_tcpPacket << ClientToServer::packageType::MineralDropStream;
-					m_tcpPacket << vec;
 				}
-				
 			}
 
 			//--UDP--

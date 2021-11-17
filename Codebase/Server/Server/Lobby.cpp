@@ -126,33 +126,30 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::MineralDropStream)
 			{
-				std::vector<NetShared::MineralDropStream> vec;
-				csm.packet >> vec;
+				NetShared::MineralDropStream drop;
+				csm.packet >> drop;
 
-				for (int i = 0; i < vec.size(); i++)
+				int index = -1;
+
+				for (int j = 0; j < m_mineralDrops.size(); j++)
+					if (drop.mineralId == m_mineralDrops.at(j).mineralId)
+						index = j;
+
+				if (index != -1)
 				{
-					int index = -1;
-
-					for (int j = 0; j < m_mineralDrops.size(); j++)
-						if (vec.at(i).mineralId == m_mineralDrops.at(j).mineralId)
-							index = j;
-
-					if (index != -1)
+					if (m_mineralDrops.at(index).remove)
 					{
-						if (m_mineralDrops.at(index).remove)
-						{
-							m_mineralDrops.erase(m_mineralDrops.begin() + index);
-						}
-						else
-						{
-							m_mineralDrops.at(index).position = vec.at(i).position;
-							m_mineralDrops.at(index).rotation = vec.at(i).rotation;
-						}
+						m_mineralDrops.erase(m_mineralDrops.begin() + index);
 					}
 					else
 					{
-						m_mineralDrops.push_back(vec.at(i));
+						m_mineralDrops.at(index).position = drop.position;
+						m_mineralDrops.at(index).rotation = drop.rotation;
 					}
+				}
+				else
+				{
+					m_mineralDrops.push_back(drop);
 				}
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
