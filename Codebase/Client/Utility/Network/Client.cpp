@@ -935,6 +935,7 @@ void Client::tick()
 						shard.mineralId = m_clientMineralStream.at(i)->getDropId();
 						shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
 						shard.modelName = m_clientMineralStream.at(i)->getModelName();
+						shard.color = m_clientMineralStream.at(i)->getColor();
 						shard.position = m_clientMineralStream.at(i)->getPosition();
 						shard.rotation = m_clientMineralStream.at(i)->getRotation();
 

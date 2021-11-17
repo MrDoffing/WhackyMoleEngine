@@ -248,7 +248,7 @@ void SceneManager::updateMineralDrops(double dt)
 					m_activeEnemyMineralShards.at(i)->markForDeletion();
 					m_activeEnemyMineralShards.erase(m_activeEnemyMineralShards.begin() + i);
 				}
-				else if(shard.mineralId != Client::getInstance()->m_clientId)
+				else if(shard.ownerId != Client::getInstance()->m_clientId)
 				{
 					m_activeEnemyMineralShards.at(i)->setPosition(shard.position);
 					m_activeEnemyMineralShards.at(i)->setRotation(shard.rotation);
@@ -258,7 +258,7 @@ void SceneManager::updateMineralDrops(double dt)
 			}
 		}
 
-		if (!exists && !shard.claimed)
+		if (!exists && !shard.claimed && shard.ownerId != Client::getInstance()->m_clientId)
 		{
 			std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
 			tempShard->setPosition(shard.position);

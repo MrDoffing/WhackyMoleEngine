@@ -387,6 +387,8 @@ void Lobby::sendTcpPackage()
 
 		if (m_game->gameOver())
 		{
+			m_mineralDrops.clear();
+
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			{

@@ -78,6 +78,9 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 
 void MineralShard::update(double dt)
 {
+	if(m_ownerId != Client::getInstance()->m_clientId)
+		m_useCollision = false;
+
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
@@ -116,6 +119,7 @@ void MineralShard::update(double dt)
 	{
 		if (m_ownerId == Client::getInstance()->m_clientId)
 			wakeUp();
+
 		m_slowdown = 0.25f;
 
 		float3 targetPosition = (m_clientPlayerLocked ? scene->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
@@ -148,10 +152,10 @@ void MineralShard::update(double dt)
 		else
 		{
 			m_useCollision = false; // shutoff collision with terrain
-
 			m_velocity += toTarget * (float)dt * 10.f;
-			//movement
-			move(m_velocity * (float)dt);
+			
+			if (m_ownerId == Client::getInstance()->m_clientId)
+				move(m_velocity * (float)dt);
 		}
 	}
 
@@ -206,7 +210,8 @@ void MineralShard::update(double dt)
 			}
 
 			//movement
-			move(m_velocity * (float)m_dtAccumulation);
+			if (m_ownerId == Client::getInstance()->m_clientId)
+				move(m_velocity * (float)m_dtAccumulation);
 			m_velocity -= m_velocity * (1 - (float)pow(m_slowdown, dt));
 
 			m_dtAccumulation = 0; // reset
