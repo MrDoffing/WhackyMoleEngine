@@ -26,9 +26,9 @@ void GP::updateVibrations(double dt)
 
 	if (m_landingVibration)
 	{
-		m_gamePad->SetVibration(0, 0.0f, 0.1f);
-		m_dualSenseController->setVibration(0.0f, 0.1f);
-		if (m_landingVibrationTimer > 0.1)
+		m_gamePad->SetVibration(0, m_landingHeavy, m_landingLight);
+		m_dualSenseController->setVibration(m_landingHeavy, m_landingLight);
+		if (m_landingVibrationTimer > m_landingDuration)
 		{
 			m_landingVibration = false;
 			m_landingVibrationTimer = 0.0;
@@ -400,6 +400,11 @@ void GP::imgui_properties()
 	ImGui::SliderFloat("Bomb Fuse Light", &m_bombFuseLight, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Bomb Fuse Heavy", &m_bombFuseHeavy, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Bomb Fuse Duration", &m_bombFuseDuration, 0.0f, 1.0f, "%.01f");
+
+	ImGui::Text("Landing vibration: ");
+	ImGui::SliderFloat("Landing Light", &m_landingLight, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Landing Heavy", &m_landingHeavy, 0.0f, 1.0f, "%.01f");
+	ImGui::SliderFloat("Landing Duration", &m_landingDuration, 0.0f, 1.0f, "%.01f");
 }
 
 GP::GamePadButton GP::checkGamePadPress()

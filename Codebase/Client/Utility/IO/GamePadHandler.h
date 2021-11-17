@@ -40,9 +40,12 @@ private:
 	float m_bombLight = 0.2f;
 	float m_bombHeavy = 0.8f;
 	float m_bombDuration = 0.5f;
-	float m_bombFuseLight = 0.2f;
+	float m_bombFuseLight = 0.4f;
 	float m_bombFuseHeavy = 0.0f;
 	float m_bombFuseDuration = 0.1f;
+	float m_landingLight = 0.2f;
+	float m_landingHeavy = 0.0f;
+	float m_landingDuration = 0.1f;
 
 	GP();
 	void updateVibrations(double dt);
