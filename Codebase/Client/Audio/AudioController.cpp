@@ -213,20 +213,10 @@ void AudioController::update(double dt)
 	*  to convert to a left handed coordinate system.
 	*/
 	// Update the listener
-	//alGetListener3f(AL_POSITION, &oldPosition.x, &oldPosition.y, &oldPosition.z);
-	//oldPosition.z = -oldPosition.z;
-	//velocity = (position - oldPosition) / (float)dt;
-	//alListener3f(AL_VELOCITY, velocity.x, velocity.y, -velocity.z);
 	alListener3f(AL_POSITION, position.x, position.y, -position.z);
 	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
 	alListenerfv(AL_ORIENTATION, data);
 
-
-	/*for (unsigned int i = 0; i < m_playlist.size(); i++)
-	{
-		std::cout << m_playlist[i].id << " ";
-	}
-	std::cout << std::endl;*/
 
 	// Delete sounds that have stopped playing and are not persistent
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
@@ -239,17 +229,6 @@ void AudioController::update(double dt)
 			m_playlist.erase(m_playlist.begin() + i);
 		}
 	}
-
-	// Update sound velocities
-	//float3 soundPos, soundVel;
-	/*for (unsigned int i = 0; i < m_playlist.size(); i++)
-	{
-		alGetSource3f(m_playlist[i].source, AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
-		soundPos.z = -soundPos.z;
-		soundVel = (soundPos - m_playlist[i].lastPosition) / (float)dt;
-		m_playlist[i].lastPosition = soundPos;
-		alSource3f(m_playlist[i].source, AL_VELOCITY, soundVel.x, soundVel.y, -soundVel.z);
-	}*/
 
 
 	// Handle events

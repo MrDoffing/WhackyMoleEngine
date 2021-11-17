@@ -25,7 +25,6 @@ private:
 		SoundID id = 0;
 		float volume = 1;
 		bool persistent = false;
-		//float3 lastPosition;
 	};
 
 	struct SoundEvent
