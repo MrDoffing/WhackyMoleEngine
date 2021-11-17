@@ -17,6 +17,8 @@ private:
 	Crosshair m_crosshair;
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
+	std::unique_ptr<Cooldown> m_bombCooldown;
+	std::unique_ptr<Cooldown> m_grappleCooldown;
 
 	std::unique_ptr<Image> m_depositStation;
 	std::unique_ptr<Text> m_depositStationAmount;

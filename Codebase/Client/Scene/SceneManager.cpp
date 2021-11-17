@@ -10,13 +10,14 @@
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
 	Physics* physics = Physics::get();
+	GP* gp = GP::getInstance();
 
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 
 #if DEV_MODE
-		if (IO::keyPressed(DirectX::Keyboard::G))
+		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GP::LS))
 			m_godMode = !m_godMode;
 #endif
 
@@ -36,6 +37,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
+			movement += float3(gp->leftStickX(), float(gp->gamePadDown(GP::A) - gp->gamePadDown(GP::X)), gp->leftStickY());
+
 			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
@@ -43,8 +46,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = camera.getRotation();
-			rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
-			rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
+			float controllerRotationSpeed = float(dt) * 6.0f;
+			rotation.y += (mouseMovement.x * m_cameraRotationSpeed) + (gp->rightStickX() * controllerRotationSpeed);
+			rotation.x += (mouseMovement.y * m_cameraRotationSpeed) + (gp->rightStickY() * -controllerRotationSpeed);
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			camera.setRotation(rotation);
 
@@ -55,8 +59,12 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		if (!Client::getInstance()->m_spectator)
 		{
 			// Create dynamite
-			m_bombTimer += dt;
-			if (m_bombTimer > m_bombCoolDown)
+			if (m_bombTimer > 0.0f)
+			{
+				m_bombTimer -= dt;
+				m_bombCoolDownPercentage = m_bombTimer / m_bombCoolDown;
+			}
+			else
 			{
 				if (Controls::controlPressed(Controls::THROW))
 				{
@@ -76,19 +84,22 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				// Cook dynamite
 				else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
 				{
+					m_bombCoolDownPercentage = 1.0f;
 					float3 dynamitePos = calcDynamitePos();
 
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 
 					if (m_scene.m_heldDynamite->haveExploded())
+					{
 						m_scene.m_heldDynamite.reset();
+						m_bombCoolDownPercentage = 0.0f;
+					}
 				}
 				// Throw dynamite
 				if (m_scene.m_heldDynamite != nullptr && Controls::controlReleased(Controls::THROW))
 				{
-					m_bombTimer = 0.0f;
-
+					m_bombTimer = m_bombCoolDown;
 					float3 dynamitePos = calcDynamitePos();
 					float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
 
@@ -102,6 +113,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite = nullptr;
 				}
 			}
+			BombCooldownEvent event;
+			event.percentage = m_bombCoolDownPercentage;
+			event.dispatch();
 		}
 	}
 

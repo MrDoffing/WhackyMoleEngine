@@ -5,6 +5,7 @@
 #include "Physics.h"
 #include "Scene.h"
 #include "MineralDrop.h"
+#include "GamePadHandler.h"
 
 void Dynamite::setDynamiteId(int id)
 {
@@ -123,6 +124,7 @@ void Dynamite::explode()
 		float damage = m_blastRadius - bombDistanceToPlayer;
 		scene->m_player.takeDamage(damage * 100.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
+		GP::getInstance()->startBombVibration();
 	}
 
 	//Check if any minerals are within blast radius

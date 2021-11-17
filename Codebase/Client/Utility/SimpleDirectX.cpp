@@ -93,8 +93,7 @@ bool CreateRenderTargetView(Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& RTV,
 	ZeroMemory(&rtvDesc, sizeof(D3D11_RENDER_TARGET_VIEW_DESC));
 	rtvDesc.Format = descTex.Format;
 	rtvDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
-	HRESULT srvHR = GetDevice()->CreateRenderTargetView(
-		tex2D.Get(), &rtvDesc, RTV.ReleaseAndGetAddressOf());
+	HRESULT srvHR = GetDevice()->CreateRenderTargetView(tex2D.Get(), &rtvDesc, RTV.ReleaseAndGetAddressOf());
 	if (FAILED(srvHR))
 	{
 		ErrorLogger::logError("(SimpleDirectX::CreateRenderTargetView) Failed creating RTV!", srvHR);

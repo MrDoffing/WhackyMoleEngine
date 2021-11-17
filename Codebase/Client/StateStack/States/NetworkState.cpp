@@ -150,11 +150,11 @@ void NetworkState::draw()
 
 void NetworkState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 
 	m_backButton->render();
 
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void NetworkState::play()

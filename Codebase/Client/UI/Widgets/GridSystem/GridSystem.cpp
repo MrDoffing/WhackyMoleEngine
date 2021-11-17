@@ -152,5 +152,11 @@ AbsolutePosition GridSystem::getPosition(RelativePosition gridPosition, Absolute
 	default:
 		break;
 	}
+
+	newPosition.m_center = D2D1::Point2F(
+		newPosition.m_left + (newPosition.m_width * 0.5f),
+		newPosition.m_top + (newPosition.m_height * 0.5f)
+	);
+
 	return newPosition;
 }

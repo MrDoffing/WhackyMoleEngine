@@ -3,14 +3,15 @@
 // This is the class every widget will need to use to be positioned correctly on the screen.
 class GridPosition : EventListener
 {
-protected:
+private:
 	GridSystem m_gridSystem;
 	GRID_POSITION_TYPE m_positionType;
 
 	RelativePosition m_relativePosition;
 	AbsolutePosition m_currentPosition;
-	AbsolutePosition m_originalPosition;
 
+	// Only used when scaling a widget
+	AbsolutePosition m_originalPosition;
 	bool m_willAdjust;
 
 	bool checkIfPercentageChange() const;
@@ -18,8 +19,11 @@ protected:
 	bool checkIfRightSideShouldScale() const;
 	bool checkIfTopSideShouldScale() const;
 	bool checkIfBottomSideShouldScale() const;
+
+	D2D1_POINT_2F calculateCenterPosition(AbsolutePosition position);
 	float calculateWidth(AbsolutePosition position);
 	float calculateHeight(AbsolutePosition position);
+
 	void onEvent(const Event* e) override;
 public:
 	GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_POSITION_TYPE positionType);
@@ -27,13 +31,15 @@ public:
 	virtual ~GridPosition() = default;
 
 	void scaleWidget(float percentage);
+
 	D2D1_RECT_F getPosition();
 
-	AbsolutePosition getCurrentPosition();
+	AbsolutePosition getAbsolutePosition();
 	RelativePosition getRelativePosition();
 	GRID_POSITION_TYPE getGridPositionType();
 
 	void setAdjustable(bool adjustable);
-	D2D1_RECT_F changeCurrentPosition(float left, float right, float top, float bottom);
-	void changeGridPositionType(GRID_POSITION_TYPE positionType);
+	D2D1_RECT_F setAboslutePosition(float x, float y);
+	D2D1_RECT_F setAboslutePosition(float left, float right, float top, float bottom);
+	void setGridPositionType(GRID_POSITION_TYPE positionType);
 };

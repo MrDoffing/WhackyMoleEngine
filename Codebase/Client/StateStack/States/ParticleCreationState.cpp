@@ -45,11 +45,11 @@ void ParticleCreationState::draw()
 
 void ParticleCreationState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 
 	m_sceneManager.drawUI();
 
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void ParticleCreationState::play()

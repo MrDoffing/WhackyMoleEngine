@@ -36,7 +36,12 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 	case WM_XBUTTONUP:
 	case WM_MOUSEHOVER:
 		if (!imguiBlockMouse())
+		{
 			DirectX::Mouse::ProcessMessage(message, wParam, lParam);
+			m_mouse.get()->SetVisible(false);
+		}
+		else
+			m_mouse.get()->SetVisible(true);
 		break;
 
 	case WM_KEYDOWN:
@@ -280,7 +285,6 @@ const DirectX::Mouse::Mode IO::getMouseMode()
 
 void IO::setMouseModeRelative()
 {
-	m_mouse.get()->SetVisible(false);
 	disableImguiInput();
 	m_mouseMode = DirectX::Mouse::MODE_RELATIVE;
 	m_mouse.get()->SetMode(DirectX::Mouse::MODE_RELATIVE);
@@ -288,11 +292,9 @@ void IO::setMouseModeRelative()
 
 void IO::setMouseModeAbsolute()
 {
-	m_mouse.get()->SetVisible(false);
 	enableImguiInput();
 	m_mouseMode = DirectX::Mouse::MODE_ABSOLUTE;
 	m_mouse.get()->SetMode(DirectX::Mouse::MODE_ABSOLUTE);
-	
 }
 
 void IO::enableImguiInput()
@@ -322,6 +324,7 @@ bool IO::imguiBlockMouse()
 		return false;
 	return ImGui::GetIO().WantCaptureMouse;
 }
+
 bool IO::imguiBlockKeyboard()
 {
 	if (!Graphics::getInstance()->IsImGuiInitilized())

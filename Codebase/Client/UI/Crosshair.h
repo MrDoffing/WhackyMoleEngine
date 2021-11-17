@@ -1,5 +1,5 @@
 #pragma once
-#include "UIComponent.h"
+#include "Widgets/UIComponent.h"
 
 class Crosshair : public UIComponent
 {
@@ -16,19 +16,26 @@ private:
 	D2D1_ELLIPSE m_crosshairCooldownCircle;
 	D2D1_ELLIPSE m_crosshairCircle;
 
+	float2 m_hitmarkerAnimation;
+	float m_hitmarkerMaxLineSize;
+	float m_hitmarkerSize;
+
 	Color m_circleColor;
 	Color m_lineColor;
 	bool m_canReach;
 
+	void scale() override;
+	void update() override;
+	void draw() override;
+	void renderHitmarker();
 	void renderLines();
 public:
 	Crosshair() noexcept;
 	virtual ~Crosshair() = default;
 
+	void updateHitmarker(double dt);
+	void resetHitmarker();
+
 	void showCanReachFeedback(bool reach);
 	void updateFeedback(float percentage);
-
-	void scale() override;
-	void update() override;
-	void render() override;
 };
