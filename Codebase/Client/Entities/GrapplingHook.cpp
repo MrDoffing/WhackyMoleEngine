@@ -287,3 +287,10 @@ GrapplingHook::GrapplingHook()
 
 	setEnemy(false);
 }
+
+GrapplingHook::~GrapplingHook()
+{
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_hookHitSoundID);
+	ac->deleteSound(m_reelInSoundID);
+}

@@ -158,5 +158,6 @@ public:
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
 	bool isListed(SoundID id);
+	bool isPlaying(SoundID id);
 
 };

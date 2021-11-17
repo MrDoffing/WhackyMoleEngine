@@ -200,12 +200,8 @@ float AudioController::getEffectsVolume() const
 
 void AudioController::update(double dt)
 {
-	// To prevent division with 0
-	//if (dt == 0.0f)
-	//	dt = 0.001f;
-
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 position = camera.getPosition();//, oldPosition, velocity;
+	float3 position = camera.getPosition();
 	float3 at = camera.getForward(), up = camera.getUp();
 
 	/* 
@@ -227,8 +223,13 @@ void AudioController::update(double dt)
 		{
 			alDeleteSources(1, &m_playlist[i].source);
 			m_playlist.erase(m_playlist.begin() + i);
+			--i;
 		}
 	}
+
+
+	
+	std::cout << m_playlist.size() << std::endl;
 
 
 	// Handle events
@@ -369,3 +370,16 @@ void AudioController::fadeIn(SoundID id, double time)
 }
 
 bool AudioController::isListed(SoundID id) { return (findID(id) != -1); }
+
+bool AudioController::isPlaying(SoundID id)
+{
+	ALint playing = 0;
+
+	int index = findID(id);
+	if (index != -1)
+	{
+		alGetSourcei(m_playlist[index].source, AL_PLAYING, &playing);
+	}
+
+	return playing;
+}
