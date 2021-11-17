@@ -17,7 +17,8 @@ DualSense::~DualSense()
 void DualSense::update(double dt)
 {
 	DS5W::DS5InputState inState;
-	if (DS5W_SUCCESS(DS5W::getDeviceInputState(&m_dsContext, &inState))) {
+	if (DS5W_SUCCESS(DS5W::getDeviceInputState(&m_dsContext, &inState)))
+	{
 		DS5W::DS5OutputState outState;
 		ZeroMemory(&outState, sizeof(DS5W::DS5OutputState));
 
