@@ -94,42 +94,62 @@ IO::MouseButton Controls::getMouseBinding(ControlFunction function)
 
 bool Controls::controlPressed(ControlFunction function)
 {
-	IO* in = IO::get();
-	GP* gp = GP::getInstance();
-
-	return in->keyPressed(m_this.m_bindings[function].m_keyboardKey) || 
-		in->mousePressed(m_this.m_bindings[function].m_mouseButton) ||
-		gp->gamePadPressed(m_this.m_bindings[function].m_gamePadButton);
+	if (IO::get()->keyPressed(m_this.m_bindings[function].m_keyboardKey) || IO::get()->mousePressed(m_this.m_bindings[function].m_mouseButton))
+	{
+		m_this.m_usingGamePad = false;
+		return true;
+	}
+	else if (GP::getInstance()->gamePadPressed(m_this.m_bindings[function].m_gamePadButton))
+	{
+		m_this.m_usingGamePad = true;
+		return true;
+	}
+	return false;
 }
 
 bool Controls::controlReleased(ControlFunction function)
 {
-	IO* in = IO::get();
-	GP* gp = GP::getInstance();
-
-	return in->keyReleased(m_this.m_bindings[function].m_keyboardKey) || 
-		in->mouseReleased(m_this.m_bindings[function].m_mouseButton) ||
-		gp->gamePadReleased(m_this.m_bindings[function].m_gamePadButton);
+	if (IO::get()->keyReleased(m_this.m_bindings[function].m_keyboardKey) || IO::get()->mouseReleased(m_this.m_bindings[function].m_mouseButton))
+	{
+		m_this.m_usingGamePad = false;
+		return true;
+	}
+	else if (GP::getInstance()->gamePadReleased(m_this.m_bindings[function].m_gamePadButton))
+	{
+		m_this.m_usingGamePad = true;
+		return true;
+	}
+	return false;
 }
 
 bool Controls::controlDown(ControlFunction function)
 {
-	IO* in = IO::get();
-	GP* gp = GP::getInstance();
-
-	return in->keyDown(m_this.m_bindings[function].m_keyboardKey) ||
-		in->mouseDown(m_this.m_bindings[function].m_mouseButton) ||
-		gp->gamePadDown(m_this.m_bindings[function].m_gamePadButton);
+	if (IO::get()->keyDown(m_this.m_bindings[function].m_keyboardKey) || IO::get()->mouseDown(m_this.m_bindings[function].m_mouseButton))
+	{
+		m_this.m_usingGamePad = false;
+		return true;
+	}
+	else if (GP::getInstance()->gamePadDown(m_this.m_bindings[function].m_gamePadButton))
+	{
+		m_this.m_usingGamePad = true;
+		return true;
+	}
+	return false;
 }
 
 bool Controls::controlUp(ControlFunction function)
 {
-	IO* in = IO::get();
-	GP* gp = GP::getInstance();
-
-	return in->keyUp(m_this.m_bindings[function].m_keyboardKey) ||
-		in->mouseUp(m_this.m_bindings[function].m_mouseButton) ||
-		gp->gamePadUp(m_this.m_bindings[function].m_gamePadButton);
+	if (IO::get()->keyUp(m_this.m_bindings[function].m_keyboardKey) || IO::get()->mouseUp(m_this.m_bindings[function].m_mouseButton))
+	{
+		m_this.m_usingGamePad = false;
+		return true;
+	}
+	else if (GP::getInstance()->gamePadUp(m_this.m_bindings[function].m_gamePadButton))
+	{
+		m_this.m_usingGamePad = true;
+		return true;
+	}
+	return false;
 }
 
 void Controls::reMapControl(ControlFunction function, DirectX::Keyboard::Keys keyboardKey)
@@ -158,5 +178,15 @@ void Controls::setPreset(int preset)
 	else if (preset == 3)
 		for (int i = 0; i < NR_OF_CONTROL_BINDINGS; i++)
 			m_this.m_bindings[i].m_gamePadButton = m_this.m_preset3[i];
+}
+
+bool Controls::usingGamePad()
+{
+	return m_this.m_usingGamePad;
+}
+
+void Controls::setUsingGamePad(bool value)
+{
+	m_this.m_usingGamePad = value;
 }
 

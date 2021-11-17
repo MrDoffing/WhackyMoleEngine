@@ -1,12 +1,57 @@
 #include "pch.h"
 #include "GamePadHandler.h"
 #include "IOHandler.h"
+#include "Controls.h"
 
 GP GP::m_this;
 
 GP::GP()
 {
 	m_gamePadState = DirectX::GamePad::State();
+}
+
+void GP::updateVibrations(double dt)
+{
+	if (m_grappleVibration)
+		m_gamePad->SetVibration(0, m_grappleHeavy, m_grappleLight);
+	else
+		m_gamePad->SetVibration(0, 0.0f, 0.0f);
+
+	if (m_digVibration)
+	{
+		m_gamePad->SetVibration(0, m_digHeavy, m_digLight);
+		if (m_digVibrationTimer > m_digDuration)
+		{
+			m_digVibration = false;
+			m_digVibrationTimer = 0.0;
+			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+		}
+		m_digVibrationTimer += dt;
+	}
+
+	if (m_mineralVibration)
+	{
+		m_gamePad->SetVibration(0, m_mineralHitHeavy, m_mineralHitLight);
+		if (m_mineralVibrationTimer > m_mineralHitDuration)
+		{
+			m_mineralVibration = false;
+			m_mineralVibrationTimer = 0.0;
+			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+		}
+		m_mineralVibrationTimer += dt;
+	}
+
+	if (m_bombVibration)
+	{
+		m_gamePad->SetVibration(0, m_bombHeavy, m_bombLight);
+		if (m_bombVibrationTimer > m_bombDuration)
+		{
+			m_bombVibration = false;
+			m_bombVibrationTimer = 0.0;
+			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+		}
+		m_bombVibrationTimer += dt;
+	}
 }
 
 GP* GP::getInstance()
@@ -28,47 +73,8 @@ void GP::update(double dt)
 	{
 		m_gamePadTracker.Update(m_gamePadState);
 
-
-		if (m_grappleVibration)
-			m_gamePad->SetVibration(0, m_grappleHeavy, m_grappleLight);
-		else
-			m_gamePad->SetVibration(0, 0.0f, 0.0f);
-
-		if (m_digVibration)
-		{
-			m_gamePad->SetVibration(0, m_digHeavy, m_digLight);
-			if (m_digVibrationTimer > m_digDuration)
-			{
-				m_digVibration = false;
-				m_digVibrationTimer = 0.0;
-				m_gamePad->SetVibration(0, 0.0f, 0.0f);
-			}
-			m_digVibrationTimer += dt;
-		}
-
-		if (m_mineralVibration)
-		{
-			m_gamePad->SetVibration(0, m_mineralHitHeavy, m_mineralHitLight);
-			if (m_mineralVibrationTimer > m_mineralHitDuration)
-			{
-				m_mineralVibration = false;
-				m_mineralVibrationTimer = 0.0;
-				m_gamePad->SetVibration(0, 0.0f, 0.0f);
-			}
-			m_mineralVibrationTimer += dt;
-		}
-
-		if (m_bombVibration)
-		{
-			m_gamePad->SetVibration(0, m_bombHeavy, m_bombLight);
-			if (m_bombVibrationTimer > m_bombDuration)
-			{
-				m_bombVibration = false;
-				m_bombVibrationTimer = 0.0;
-				m_gamePad->SetVibration(0, 0.0f, 0.0f);
-			}
-			m_bombVibrationTimer += dt;
-		}
+		if (Controls::usingGamePad())
+			updateVibrations(dt);
 
 		//Control cursor with gamepad
 		m_mouseUpdateCounter += float(dt);

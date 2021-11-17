@@ -130,16 +130,31 @@ void PlayerClient::update(double dt)
 			horizontalMovement.Normalize();
 
 			if (gp->leftStickX() != 0.0f || gp->leftStickY() != 0.0f)
+			{
+				Controls::setUsingGamePad(true);
 				horizontalMovement = float3(gp->leftStickX(), 0, gp->leftStickY());
-			
+			}
+
 			jump = Controls::controlDown(Controls::JUMP);
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = camera.getRotation();
-			float controllerRotationSpeed = float(dt) * 6.0f;
-			rotation.y += (mouseMovement.x * m_rotationSpeed) + (gp->rightStickX() * controllerRotationSpeed);
-			rotation.x += (mouseMovement.y * m_rotationSpeed) + (gp->rightStickY() * -controllerRotationSpeed);
+
+			if (mouseMovement.x != 0 || mouseMovement.y != 0)
+			{
+				Controls::setUsingGamePad(false);
+				rotation.y += (mouseMovement.x * m_rotationSpeed);
+				rotation.x += (mouseMovement.y * m_rotationSpeed);
+			}
+			else if (gp->rightStickX() != 0.0f || gp->rightStickY() != 0.0f)
+			{
+				Controls::setUsingGamePad(true);
+				float controllerRotationSpeed = float(dt) * 6.0f;
+				rotation.y += (gp->rightStickX() * controllerRotationSpeed);
+				rotation.x += (gp->rightStickY() * -controllerRotationSpeed);
+			}
+
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			setRotation(rotation);
 			camera.setRotation(rotation);

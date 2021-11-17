@@ -34,6 +34,7 @@ private:
 	float m_bombDuration = 0.5f;
 
 	GP();
+	void updateVibrations(double dt);
 
 public:
 	//Available gamepad buttons

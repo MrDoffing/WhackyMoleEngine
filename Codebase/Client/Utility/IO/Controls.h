@@ -25,6 +25,8 @@ private:
 	GP::GamePadButton m_preset2[NR_OF_CONTROL_BINDINGS];
 	GP::GamePadButton m_preset3[NR_OF_CONTROL_BINDINGS];
 
+	bool m_usingGamePad = false;
+
 public:
 	// Singleton
 	static Controls* getInstance();
@@ -57,9 +59,15 @@ public:
 	// Returns true continously while button is not pressed
 	static bool controlUp(ControlFunction function);
 
+	// Remap one of the controls. Input the function to remap and the new key/button to use
 	static void reMapControl(ControlFunction function, DirectX::Keyboard::Keys keyboardKey);
 	static void reMapControl(ControlFunction function, IO::MouseButton mouseButton);
 	static void reMapControl(ControlFunction function, GP::GamePadButton gamePadButton);
 
+	// Set a to use preset for the gamePad bindings
 	static void setPreset(int preset);
+	
+	// Returns true if a gamePad was the last used input device, false otherwise.
+	static bool usingGamePad();
+	static void setUsingGamePad(bool value);
 };
