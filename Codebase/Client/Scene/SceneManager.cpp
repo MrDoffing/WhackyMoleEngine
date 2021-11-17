@@ -473,6 +473,7 @@ void SceneManager::update(double dt)
 	Profiler::start("Update network objects");
 	updateEnemies(dt);
 	updateBombs(dt);
+	updateMineralDrops(dt);
 	updateDrops();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
