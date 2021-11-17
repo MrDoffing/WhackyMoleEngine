@@ -294,6 +294,7 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 	m_playlist.back().persistent = persist;
 
 	//start instance
+	alSourcei(m_playlist.back().source, AL_SOURCE_RELATIVE, true);
 	alSourcef(m_playlist.back().source, AL_MAX_GAIN, m_maxGain);
 	alSourcef(m_playlist.back().source, AL_MIN_GAIN, m_minGain);
 	float gain = Map(getVolume(type), 0.0f, 1.0f, m_minGain, m_maxGain);
@@ -365,7 +366,7 @@ void AudioController::setRelative(SoundID id, bool relative)
 	int index = findID(id);
 	if (index != -1)
 	{
-		alSourcei(m_playlist.back().source, AL_SOURCE_RELATIVE, relative);
+		alSourcei(m_playlist[index].source, AL_SOURCE_RELATIVE, relative);
 	}
 }
 
