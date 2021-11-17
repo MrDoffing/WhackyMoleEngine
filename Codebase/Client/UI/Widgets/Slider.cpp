@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Slider.h"
+#include "GamePadHandler.h"
 
 // Calculates the current value based on what percentage of the slider is filled
 void Slider::updateCurrentValue()
@@ -155,7 +156,7 @@ bool Slider::checkMouseHold()
 {
 	m_hovering = checkMouseHover();
 
-	if ((IO::get()->mouseDown(IO::MouseButton::LEFT) && checkMouseHover()) || m_mouseHolding)
+	if (((IO::get()->mouseDown(IO::MouseButton::LEFT) || GP::getInstance()->gamePadDown(GP::A)) && checkMouseHover()) || m_mouseHolding)
 	{
 		updateFilledBox();
 		updateButton();
@@ -164,7 +165,7 @@ bool Slider::checkMouseHold()
 		m_mouseHolding = true;
 	}
 
-	if (m_mouseHolding && IO::get()->mouseReleased(IO::MouseButton::LEFT))
+	if (m_mouseHolding && (IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GP::A)))
 	{
 		// Player has decided what slider value they want
 		m_mouseHolding = false;

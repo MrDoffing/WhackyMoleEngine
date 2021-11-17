@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Button.h"
+#include "GamePadHandler.h"
 
 Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
 {
@@ -55,20 +56,20 @@ bool Button::checkMouseClick()
 	m_hovering = checkMouseHover();
 	// Player clicked the button once and now released it,
 	// Player has clicked the button
-	if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && checkMouseHover() && m_clicked)
+	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GP::A)) && checkMouseHover() && m_clicked)
 	{
 		m_clicked = false;
 		return true;
 	}
 	// Player clicked the button put released it somewhere else,
 	// Player did not push the button
-	else if (IO::get()->mouseReleased(IO::MouseButton::LEFT) && !checkMouseHover())
+	else if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GP::A)) && !checkMouseHover())
 	{
 		m_clicked = false;
 	}
 	// Player is only holding down the button,
 	// That does not mean they have clicked on it
-	else if (IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover())
+	else if ((IO::get()->mousePressed(IO::MouseButton::LEFT) || GP::getInstance()->gamePadPressed(GP::A)) && checkMouseHover())
 	{
 		m_clicked = true;
 	}

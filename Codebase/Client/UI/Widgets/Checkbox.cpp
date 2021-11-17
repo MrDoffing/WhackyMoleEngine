@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Checkbox.h"
+#include "GamePadHandler.h"
 
 void Checkbox::createCheckObject()
 {
@@ -95,7 +96,7 @@ bool Checkbox::checkMouseHover()
 // Only knows if the box was clicked, not if it was checked or unchecked
 bool Checkbox::checkMouseClick()
 {
-	return IO::get()->mousePressed(IO::MouseButton::LEFT) && checkMouseHover();
+	return (IO::get()->mousePressed(IO::MouseButton::LEFT) || GP::getInstance()->gamePadPressed(GP::A)) && checkMouseHover();
 }
 
 // Returns true if checkbox was checked
