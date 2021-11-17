@@ -110,6 +110,7 @@ void PlayerClient::initialize()
 void PlayerClient::update(double dt)
 {
 	IO* io = IO::get();
+	GP* gp = GP::getInstance();
 
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
@@ -125,14 +126,35 @@ void PlayerClient::update(double dt)
 				float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
 				0,
 				float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
+
 			horizontalMovement.Normalize();
+
+			if (gp->leftStickX() != 0.0f || gp->leftStickY() != 0.0f)
+			{
+				Controls::setUsingGamePad(true);
+				horizontalMovement = float3(gp->leftStickX(), 0, gp->leftStickY());
+			}
+
 			jump = Controls::controlDown(Controls::JUMP);
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = camera.getRotation();
-			rotation.y += (mouseMovement.x * m_rotationSpeed);
-			rotation.x += (mouseMovement.y * m_rotationSpeed);
+
+			if (mouseMovement.x != 0 || mouseMovement.y != 0)
+			{
+				Controls::setUsingGamePad(false);
+				rotation.y += (mouseMovement.x * m_rotationSpeed);
+				rotation.x += (mouseMovement.y * m_rotationSpeed);
+			}
+			else if (gp->rightStickX() != 0.0f || gp->rightStickY() != 0.0f)
+			{
+				Controls::setUsingGamePad(true);
+				float controllerRotationSpeed = float(dt) * 6.0f;
+				rotation.y += (gp->rightStickX() * controllerRotationSpeed);
+				rotation.x += (gp->rightStickY() * -controllerRotationSpeed);
+			}
+
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			setRotation(rotation);
 			camera.setRotation(rotation);
@@ -595,6 +617,9 @@ void PlayerClient::pickaxeDestroyTerrain()
 		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
 
+		//GamePad vibration
+		GP::getInstance()->startDigVibration();
+
 		// Destroy the terrain
 		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
 
@@ -636,6 +661,7 @@ bool PlayerClient::raycastForMineral()
 			event.minerals = 1;
 			event.dispatch();
 
+			GP::getInstance()->startMineralVibration();
 		}
 	}
 

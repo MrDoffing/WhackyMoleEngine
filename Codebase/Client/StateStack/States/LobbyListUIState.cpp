@@ -2,6 +2,7 @@
 #include "LobbyListUIState.h"
 #include "Client.h"
 #include "States.h"
+#include "GamePadHandler.h"
 
 LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 {
@@ -87,7 +88,7 @@ void LobbyListUIState::update(double dt)
 		}
 	}
 
-	if (m_backButton->checkMouseClick())
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
 	{
 		Client::getInstance()->resetClientInfo();
 		pop_one(false);
