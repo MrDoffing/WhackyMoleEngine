@@ -81,6 +81,7 @@ Crosshair::Crosshair() noexcept
 	this->m_maxCircleSize = 15.0f;
 	this->m_hitmarkerAnimation = float2(20.0f, 25.0f);
 	this->m_hitmarkerMaxLineSize = 5.0f;
+	this->m_hitmarkerSize = 0.0f;
 
 	this->m_lineSize = 0.5f;
 	this->m_lineLength = this->m_maxCircleSize * 0.5f;
@@ -113,6 +114,18 @@ Crosshair::Crosshair() noexcept
 
 	this->m_lineColor.m_color = 0xffffff;
 	this->m_lineColor.m_opacity = 0.8f;
+}
+
+void Crosshair::updateHitmarker(double dt)
+{
+	if (this->m_hitmarkerSize > 0) 
+	{
+		this->m_hitmarkerSize -= 25.0f * (float)dt;
+	}
+	else
+	{
+		this->m_hitmarkerSize = 0.0f;
+	}
 }
 
 void Crosshair::resetHitmarker()

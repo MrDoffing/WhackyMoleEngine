@@ -80,7 +80,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (RenderHitMarker::getEventID() == id)
 	{
-		m_crosshair.
+		m_crosshair.resetHitmarker();
 	}
 }
 
@@ -344,6 +344,9 @@ void PlayState::update(double dt)
 		m_damageFlash.setOpactiy(m_flashCooldown);
 		m_renderDamageFlash = true;
 	}
+
+	// Update hitmarker feedback
+	m_crosshair.updateHitmarker(dt);
 }
 
 void PlayState::createNewEntry(int i, std::string stats, bool box)

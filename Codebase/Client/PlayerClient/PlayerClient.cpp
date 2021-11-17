@@ -635,7 +635,6 @@ bool PlayerClient::raycastForMineral()
 			DropAmountEvent event;
 			event.minerals = 1;
 			event.dispatch();
-
 		}
 	}
 
