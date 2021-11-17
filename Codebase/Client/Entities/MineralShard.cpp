@@ -129,6 +129,13 @@ void MineralShard::update(double dt)
 				// player
 				AudioController::getInstance()->play("mineral_pickup"); // play pickup sound
 				// give player score
+				int score = 1;
+				// add score
+				scene->m_player.addMinerals(score);
+				// send score event
+				DropAmountEvent event;
+				event.minerals = score;
+				event.dispatch();
 			}
 			else {
 				// enemy player
@@ -146,7 +153,9 @@ void MineralShard::update(double dt)
 	}
 
 	if (!m_targetAquired && !m_sleeping)
+	{
 		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt; // apply gravity if not locked to target
+	}
 
 	if (!m_sleeping) {
 		m_dtAccumulation += dt;
@@ -209,11 +218,13 @@ void MineralShard::update(double dt)
 void MineralShard::addForce(float3 force)
 {
 	m_velocity += force;
+	wakeUp();
 }
 
 void MineralShard::setVelocity(float3 velocity)
 {
 	m_velocity = velocity;
+	wakeUp();
 }
 
 void MineralShard::setModel(std::string modelName)
