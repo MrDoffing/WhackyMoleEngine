@@ -78,7 +78,6 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 
 void MineralShard::update(double dt)
 {
-
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
@@ -95,14 +94,17 @@ void MineralShard::update(double dt)
 	if (!m_targetAquired)
 	{
 		const std::vector<std::shared_ptr<EnemyPlayer>>* enemyPlayers = getScene()->getGameObjects<EnemyPlayer>();
-		for (size_t i = 0; i < enemyPlayers->size(); i++)
+		if (enemyPlayers != nullptr)
 		{
-			float distance = (getPosition() - enemyPlayers->at(i)->getPosition()).Length();
-			if (distance < m_pullDistance) {
-				// lock to enemy player
-				m_targetEnemyPlayer = enemyPlayers->at(i);
-				m_clientPlayerLocked = false;
-				m_targetAquired = true;
+			for (size_t i = 0; i < enemyPlayers->size(); i++)
+			{
+				float distance = (getPosition() - enemyPlayers->at(i)->getPosition()).Length();
+				if (distance < m_pullDistance) {
+					// lock to enemy player
+					m_targetEnemyPlayer = enemyPlayers->at(i);
+					m_clientPlayerLocked = false;
+					m_targetAquired = true;
+				}
 			}
 		}
 		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
@@ -115,7 +117,8 @@ void MineralShard::update(double dt)
 	}
 	else
 	{
-		wakeUp();
+		if (m_ownerId == Client::getInstance()->m_clientId)
+			wakeUp();
 		m_slowdown = 0.25f;
 
 		float3 targetPosition = (m_clientPlayerLocked ? scene->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
@@ -136,11 +139,15 @@ void MineralShard::update(double dt)
 				DropAmountEvent event;
 				event.minerals = score;
 				event.dispatch();
+
+				markForDeletion();
+				Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId);
 			}
 			else {
 				// enemy player
+				// don't mark for deletion here. Let the enemy player that picks it up handle the removal.
+				// in this case this gameobject will be deleted by a function call from the client when the server tells it to remove it.
 			}
-			markForDeletion();
 		}
 		else
 		{
@@ -240,6 +247,31 @@ void MineralShard::setColor(float3 color)
 
 	m_light.setDiffuseColor(color);
 	m_light.setSpecularColor(color);
+}
+
+void MineralShard::setDropId(int id)
+{
+	m_dropId = id;
+}
+
+void MineralShard::setOwnerId(int id)
+{
+	m_ownerId = id;
+}
+
+int MineralShard::getDropId() const
+{
+	return m_dropId;
+}
+
+int MineralShard::getOwnerId() const
+{
+	return m_ownerId;
+}
+
+float3 MineralShard::getColor() const
+{
+	return m_mesh.getColor();
 }
 
 void MineralShard::init(std::string modelName, float3 color)

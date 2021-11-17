@@ -32,6 +32,9 @@ private:
 	bool m_sleeping = false;
 	bool m_useCollision = true;
 
+	int m_ownerId = -1;
+	int m_dropId = -1;
+
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
 	DrawableMesh m_mesh;
@@ -61,6 +64,11 @@ public:
 
 	void setModel(std::string modelName);
 	void setColor(float3 color);
+	void setDropId(int id);
+	void setOwnerId(int id);
+	int getDropId() const;
+	int getOwnerId() const;
+	float3 getColor() const;
 	void init(std::string modelName, float3 color);
 
 	void wakeUp();

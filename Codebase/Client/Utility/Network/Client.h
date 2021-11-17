@@ -2,6 +2,7 @@
 #include "Timer.h"
 #include "NetworkUtility.h"
 #include "Dynamite.h"
+#include "MineralShard.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -179,6 +180,9 @@ public:
 	//Atomic pushback of dynamites
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
 
+	//Automatic pushback of mineral drops
+	void addToClientMineralDropStream(std::shared_ptr<MineralShard> m);
+
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
@@ -332,6 +336,12 @@ public:
 	//Local bomb data
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
 	std::shared_ptr<std::mutex> m_clientBombMutex;
+
+	//Mineral drop data stream
+	std::vector<std::shared_ptr<MineralShard>> m_clientMineralStream;
+	std::shared_ptr<std::deque<NetShared::MineralDropStream>> m_enemyMineralStream;
+	std::shared_ptr<std::mutex> m_clientMineralDropMutex;
+	std::shared_ptr<std::mutex> m_enemyMineralDropMutex;
 
 	//Enemy bomb data
 	std::shared_ptr<std::deque<NetShared::PlayerBomb>> m_bombDataStream;

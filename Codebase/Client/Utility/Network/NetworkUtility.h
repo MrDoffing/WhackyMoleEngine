@@ -54,6 +54,8 @@ struct ClientToServer
 		Score,
 		Deposit,
 		Bomb,
+		MineralDropStream,
+		ClaimMineralDrop,
 		Dig
 	};
 
@@ -113,6 +115,16 @@ struct NetShared
 		bool exploded = false;
 	};
 
+	struct MineralDropStream
+	{
+		int mineralId = -1;
+		int ownerId = -1;
+		float3 color = float3(1, 1, 1);
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool remove = false;
+	};
+
 	struct LobbySettings
 	{
 		int gameTime = -1;
@@ -148,7 +160,8 @@ struct ServerToClient
 		Ping,
 		ReadyData,
 		PlayerData,
-		Dig
+		Dig,
+		MineralDropStream
 	};
 
 	struct Header
@@ -384,6 +397,27 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	packet >> data.position;
 	packet >> data.rotation;
 	packet >> data.exploded;
+	return packet;
+}
+//--MineralDropStream
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDropStream& data)
+{
+	packet << data.mineralId;
+	packet << data.ownerId;
+	packet << data.color;
+	packet << data.position;
+	packet << data.rotation;
+	packet << data.remove;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropStream& data)
+{
+	packet >> data.mineralId;
+	packet >> data.ownerId;
+	packet >> data.color;
+	packet >> data.position;
+	packet >> data.rotation;
+	packet >> data.remove;
 	return packet;
 }
 //--lobbySettings

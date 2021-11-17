@@ -224,6 +224,53 @@ void SceneManager::updateBombs(double dt)
 	}
 }
 
+void SceneManager::updateMineralDrops(double dt)
+{
+	std::shared_ptr<std::deque<NetShared::MineralDropStream>> enemyMineralDrops = Client::getInstance()->m_enemyMineralStream;
+	std::shared_ptr<std::mutex> mineralDropMutex = Client::getInstance()->m_enemyMineralDropMutex;
+
+	while (enemyMineralDrops->size() > 0)
+	{
+		NetShared::MineralDropStream shard = enemyMineralDrops->front();
+
+		mineralDropMutex->lock();
+		enemyMineralDrops->pop_front();
+		mineralDropMutex->unlock();
+
+		bool exists = false;
+
+		for (int i = 0; i < m_activeEnemyMineralShards.size(); i++)
+		{
+			if (shard.mineralId == m_activeEnemyMineralShards.at(i)->getDropId())
+			{
+				if (shard.remove)
+				{
+					m_activeEnemyMineralShards.at(i)->markForDeletion();
+					m_activeEnemyMineralShards.erase(m_activeEnemyMineralShards.begin() + i);
+				}
+				else
+				{
+					m_activeEnemyMineralShards.at(i)->setPosition(shard.position);
+					m_activeEnemyMineralShards.at(i)->setRotation(shard.rotation);
+				}
+
+				exists = true;
+			}
+		}
+
+		if (!exists && !shard.remove)
+		{
+			std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
+			tempShard->setPosition(shard.position);
+			tempShard->physicsActive(false);
+			tempShard->setOwnerId(shard.ownerId);
+			tempShard->setDropId(shard.mineralId);
+			tempShard->init("Mineral_type0_particle.fbx", shard.color);
+			m_activeEnemyMineralShards.push_back(tempShard);
+		}
+	}
+}
+
 void SceneManager::updateDrops()
 {
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> dropEvents = Client::getInstance()->m_dropEvents;

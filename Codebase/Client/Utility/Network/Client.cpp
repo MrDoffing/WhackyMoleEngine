@@ -22,9 +22,12 @@ Client::Client()
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
+	m_enemyMineralStream = std::make_shared<std::deque<NetShared::MineralDropStream>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
+	m_clientMineralDropMutex = std::make_shared<std::mutex>();
+	m_enemyMineralDropMutex = std::make_shared<std::mutex>();
 
 	ClientToServer::Header header;
 	header.clientId = m_clientId;
@@ -910,6 +913,32 @@ void Client::tick()
 					m_tcpPacket << ClientToServer::packageType::Bomb;
 					m_tcpPacket << bomb;
 				}
+
+				if (m_clientMineralStream.size() > 0)
+				{
+					std::vector<NetShared::MineralDropStream> vec;
+					for (int i = 0; i < m_clientMineralStream.size(); i++)
+					{
+						NetShared::MineralDropStream mineral;
+						mineral.mineralId = m_clientMineralStream.at(i)->getDropId();
+						mineral.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
+						mineral.position = m_clientMineralStream.at(i)->getPosition();
+						mineral.rotation = m_clientMineralStream.at(i)->getRotation();
+
+						if (m_clientMineralStream.at(i)->isMarkedForDeletion())
+						{
+							m_clientMineralDropMutex->lock();
+							m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
+							m_clientMineralDropMutex->unlock();
+						}
+
+						vec.push_back(mineral);
+					}
+
+					m_tcpPacket << ClientToServer::packageType::MineralDropStream;
+					m_tcpPacket << vec;
+				}
+				
 			}
 
 			//--UDP--
@@ -1009,6 +1038,16 @@ void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 		m_clientBombMutex->lock();
 		m_clientDynamites.push_back(d);
 		m_clientBombMutex->unlock();
+	}
+}
+
+void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
+{
+	if (m_connected)
+	{
+		m_clientMineralDropMutex->lock();
+		m_clientMineralStream.push_back(m);
+		m_clientMineralDropMutex->unlock();
 	}
 }
 

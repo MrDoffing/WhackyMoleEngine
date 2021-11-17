@@ -22,7 +22,8 @@ private:
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_players;
 
 	/* Active bombs and mineralDrops */
-	std::vector<NetShared::PlayerDrop> m_drops;
+	//std::vector<NetShared::PlayerDrop> m_drops;
+
 
 	//Game Timer
 	Timer m_timer;
@@ -52,8 +53,8 @@ public:
 
 	bool gameOver();
 
-	void createDrop(NetShared::PlayerDrop de);
-	void removeDrop(NetShared::PlayerDrop de);
+	//void createDrop(NetShared::PlayerDrop de);
+	//void removeDrop(NetShared::PlayerDrop de);
 
 	//Active check
 	bool isActive() const;
