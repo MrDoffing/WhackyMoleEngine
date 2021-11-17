@@ -66,3 +66,7 @@ struct DropAmountEvent : TypedEvent<DropAmountEvent>
 struct RenderDamageFlash : TypedEvent<RenderDamageFlash>
 {
 };
+
+struct RenderHitMarker : TypedEvent<RenderHitMarker>
+{
+};
