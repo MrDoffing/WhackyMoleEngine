@@ -40,6 +40,7 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	if (rootNode)
 	{
 		getVertexData(rootNode, &mesh);
+
 	}
 	else
 	{
@@ -59,6 +60,7 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 	FbxMesh* mesh = node->GetMesh();
 	if (mesh) //If node has a mesh
 	{
+
 		//----------------- Variables ------------------------------------------------------------------------
 		Mesh::Vertex currentVertex;
 		Mesh::Material currentMaterial;
@@ -78,7 +80,7 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		int* indices = mesh->GetPolygonVertices();
 		int nrOfPolygons = mesh->GetPolygonCount();
 		int nrOfIndices = nrOfPolygons * 3;
-
+		XMMesh->setMappingSize(nrOfIndices);
 
 		//Pick out the data for each vertex and push to mesh
 		for (int i = 0; i < nrOfIndices; i++)
@@ -121,12 +123,11 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 	{
 		getVertexData(node->GetChild(i), XMMesh);
 	}
-}
 
+}
 
 bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
 {
-
 	if (!loadFbxAnimation(model, "ImporterDefault", filepath))
 		return false;
 
@@ -160,10 +161,15 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 	FbxNode* rootNode = scene->GetRootNode();
 	if (rootNode)
 	{
+		Bone* rootBone = nullptr;
+		getRootBone(rootNode, rootBone);
+		model.setRootBone(rootBone);
 		getBones(rootNode, model.getRootBone());
+		printBones(model.getRootBone());
 		getVertexData(rootNode, &model);
+		model.reserveBoneVertexBuffer();
+		
 		getAnimationData(rootNode, &model, scene);
-
 	}
 	else
 	{
@@ -176,6 +182,7 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 
 void FbxLoader::getBones(FbxNode* node, Bone* parentBone)
 {
+
 	if (!node) //If no more children return
 	{
 		return;
@@ -189,14 +196,19 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone)
 		//set unique id
 
 		bone->setId((int)node->GetUniqueID());
-		//Possibly add name too
-		if (parentBone)
-			parentBone->addChild(bone);
-
+	
+			//Possibly add name too
+			if (parentBone)
+				parentBone->addChild(bone);
+		
 	}
 
 	for (int i = 0; i < node->GetChildCount(); i++)
 	{
+		if (bone == nullptr)
+		{
+			bone = parentBone;
+		}
 		getBones(node->GetChild(i), bone);
 	}
 }
@@ -272,7 +284,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				FbxTime start = animationData->mLocalTimeSpan.GetStart();
 				FbxTime end = animationData->mLocalTimeSpan.GetStop();
 				FbxLongLong animationLength = end.GetFrameCount(FbxTime::eFrames30) - start.GetFrameCount(FbxTime::eFrames30) + 1;
-				model->getAnimation().setLength((float)animationLength);
+				
 
 				Keyframe currentKeyframe;
 				for (FbxLongLong i = start.GetFrameCount(FbxTime::eFrames30); i <= end.GetFrameCount(FbxTime::eFrames30); ++i) //Go through the keyframes
@@ -292,7 +304,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 					currentKeyframe.timestamp = (float)time.GetMilliSeconds();
 					keyframes.push_back(currentKeyframe);
 				}
-				model->getAnimation().addKeyframes(keyframes);
+				model->addKeyframes(keyframes, (float)animationLength);
 			}
 		}
 	}
@@ -320,7 +332,51 @@ Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentNode, int id)
 				return bone;
 			}
 
-		getBoneFromIdRecursiveSearch(bone, id);
+		return getBoneFromIdRecursiveSearch(bone, id);
+	}
+}
+
+void FbxLoader::getRootBone(FbxNode* node, Bone*&rootbone)
+{
+	
+	if (!node) //If no more children return
+	{
+		return;
+	}
+
+	if (node->GetNodeAttribute() && node->GetNodeAttribute()->GetAttributeType() && node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton)
+	{
+		fbxsdk::FbxSkeleton* skeleton = (fbxsdk::FbxSkeleton*)node;
+		if (skeleton->IsSkeletonRoot())
+		{
+			rootbone = new Bone();
+			rootbone->setId((int)node->GetUniqueID());
+			return;
+		}
+	
+	}
+
+	
+		for (int i = 0; i < node->GetChildCount(); i++)
+		{
+			getRootBone(node->GetChild(i), rootbone);
+			if (rootbone != nullptr)
+			{
+				return;
+			}
+		}
+	
+
+}
+
+void FbxLoader::printBones(Bone* parentBone)
+{
+	for (int i = 0; i < parentBone->getNrOfChildren(); i++)
+	{
+		Bone* bone = parentBone->getChild(i);
+		std::cout << bone->getId() << std::endl;;
+
+		printBones(bone);
 	}
 }
 

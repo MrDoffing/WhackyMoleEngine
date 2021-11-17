@@ -54,6 +54,8 @@ private:
 public:
 	void setControllPointMapping(int controllPointIndex, int bufferIndex);
 	std::vector<int> getControllPointMapping(int controllPointindex);
+	void setMappingSize(int size);
+	int getMappingSize();
 	DirectX::BoundingBox getLocalBoundingBox() const;
 	std::vector<float3> getVertexPositions();
 	Octree<Triangle>& getMeshOctree();

@@ -14,6 +14,11 @@ Bone* AnimatedModel::getRootBone()
 	return m_root;
 }
 
+void AnimatedModel::setRootBone(Bone* root)
+{
+	m_root = root;
+}
+
 void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 {
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
@@ -45,6 +50,8 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 		}
 
 		m_boneVertexBuffer[index] = boneData;
+		m_boneVertexBuffer[index];
+
 	}
 }
 
@@ -53,14 +60,31 @@ AnimatedModel::BoneData AnimatedModel::getBoneData(int pos)
 	return m_boneVertexBuffer[pos];
 }
 
-Animation AnimatedModel::getAnimation()
+void AnimatedModel::reserveBoneVertexBuffer()
 {
-	return m_animation;
+	int size= this->getMappingSize();
+	m_boneVertexBuffer.reserve(size);
+
+	for (int i = 0; i < size; i++)
+	{
+		BoneData boneWeights;
+		boneWeights.boneIds = float4(0.f, 0.f, 0.f, 0.f);
+		boneWeights.weights = float4(0.f, 0.f, 0.f, 0.f);
+		m_boneVertexBuffer.push_back(boneWeights);
+	}
 }
 
-void AnimatedModel::setAnimation(Animation animation)
+Animation AnimatedModel::getAnimation()
 {
-	m_animation = animation;
+	return m_animations.back();
+}
+
+void AnimatedModel::addKeyframes(std::vector<Keyframe> keyframes, float length)
+{
+	Animation animation;
+	animation.addKeyframes(keyframes);
+	animation.setLength(length);
+	m_animations.push_back(animation);
 }
 
 void AnimatedModel::playAnimation()
@@ -131,9 +155,9 @@ void AnimatedModel::calculateCurrentPose()
 	//return currentPose;
 
 
-	float4x4 currentPose;
+	/*float4x4 currentPose;
 
-	applyTransform(currentPose, m_root, m_root->getBindTransform());
+	applyTransform(currentPose, m_root, m_root->getBindTransform());*/
 }
 
 void AnimatedModel::applyTransform(float4x4 currentPose, Bone* bone, float4x4 parentTransform)

@@ -6,6 +6,9 @@
 #include "Client.h"
 #include "MineralPlacer.h"
 #include "ImpenetrableBox.h"
+#include "Animations/AnimatedModel.h"
+#include "FbxLoader.h"
+#include "Mesh.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -548,4 +551,10 @@ void SceneManager::createCave()
 SceneManager::SceneManager()
 {
 	m_stationLocaliser.link(&m_scene);
+
+	
+	Mesh* mesh = new Mesh();
+	AnimatedModel animatedModel;
+	FbxLoader::loadAnimation(animatedModel, "Assets/Models/Doc.fbx");
+	animatedModel;
 }

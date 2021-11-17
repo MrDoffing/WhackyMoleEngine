@@ -3,6 +3,7 @@
 #include "MineralPlacer.h"
 #include "TextureRepository.h"
 
+
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
 	if (obj.get())
@@ -141,6 +142,7 @@ void Scene::reset()
 
 void Scene::init()
 {
+	
 }
 
 void Scene::imgui_properties()

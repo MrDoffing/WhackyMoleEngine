@@ -20,17 +20,20 @@ private:
 	int m_nrOfbones = 0;
 
 	bool m_play = false;
-	Animation m_animation;
+	std::vector<Animation> m_animations;
 	float m_currentAnimationTime = 0;
 public:
 	AnimatedModel();
 	~AnimatedModel();
 
 	Bone* getRootBone();
+	void setRootBone(Bone* root);
 	void addBoneData(int cpIndex, float weight, float boneId);
 	BoneData getBoneData(int pos);
+	void reserveBoneVertexBuffer();
 	Animation getAnimation();
 	void setAnimation(Animation animation);
+	void addKeyframes(std::vector<Keyframe> keyframes, float length);
 
 
 	void playAnimation();
