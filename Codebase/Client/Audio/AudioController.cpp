@@ -228,10 +228,6 @@ void AudioController::update(double dt)
 	}
 
 
-	
-	std::cout << m_playlist.size() << std::endl;
-
-
 	// Handle events
 	for (size_t i = 0; i < m_events.size(); i++)
 	{
