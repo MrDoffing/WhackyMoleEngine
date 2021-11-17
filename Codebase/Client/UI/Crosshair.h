@@ -15,8 +15,9 @@ private:
 	D2D1_ELLIPSE m_crosshairDot;
 	D2D1_ELLIPSE m_crosshairCooldownCircle;
 	D2D1_ELLIPSE m_crosshairCircle;
+
 	float2 m_hitmarkerAnimation;
-	float m_hitmarker;
+	float m_hitmarkerMaxLineSize;
 
 	Color m_circleColor;
 	Color m_lineColor;

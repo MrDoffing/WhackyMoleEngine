@@ -78,10 +78,11 @@ Crosshair::Crosshair() noexcept
 	this->m_canReach = true;
 
 	this->m_dotSize = 1.5f;
-	this->m_maxCircleSize = 8.0f;
+	this->m_maxCircleSize = 15.0f;
 	this->m_hitmarkerAnimation = float2(20.0f, 25.0f);
+	this->m_hitmarkerMaxLineSize = 5.0f;
 
-	this->m_lineSize = 1.0f;
+	this->m_lineSize = 0.5f;
 	this->m_lineLength = this->m_maxCircleSize * 0.5f;
 	this->m_linePadding = this->m_maxCircleSize * 0.5f;
 
@@ -186,52 +187,53 @@ void Crosshair::draw()
 
 void Crosshair::renderHitmarker()
 {
-	this->m_hitmarker = this->m_hitmarkerAnimation.x;
+	float distance = 20;
+	float length = 10;
 
-	// Top Right
+	// Top
 	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 		D2D1::Point2F(
-			this->m_screenCenter.x + this->m_maxCircleSize + this->m_hitmarker,
-			this->m_screenCenter.y - this->m_maxCircleSize),
+			this->m_screenCenter.x,
+			this->m_screenCenter.y + distance),
 		D2D1::Point2F(
-			this->m_screenCenter.x + this->m_maxCircleSize,
-			this->m_screenCenter.y - this->m_maxCircleSize - this->m_hitmarker),
+			this->m_screenCenter.x,
+			this->m_screenCenter.y + distance + length),
 		m_brush.Get(),
 		this->m_lineSize
 	);
 
-	// Top Left
+	// Left
 	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 		D2D1::Point2F(
-			this->m_screenCenter.x - this->m_maxCircleSize - this->m_hitmarker,
-			this->m_screenCenter.y - this->m_maxCircleSize),
+			this->m_screenCenter.x - distance,
+			this->m_screenCenter.y),
 		D2D1::Point2F(
-			this->m_screenCenter.x - this->m_maxCircleSize,
-			this->m_screenCenter.y - this->m_maxCircleSize - this->m_hitmarker),
+			this->m_screenCenter.x - distance - length,
+			this->m_screenCenter.y),
 		m_brush.Get(),
 		this->m_lineSize
 	);
 
-	// Bottom left
+	// Right
 	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 		D2D1::Point2F(
-			this->m_screenCenter.x - this->m_maxCircleSize - this->m_hitmarker,
-			this->m_screenCenter.y + this->m_maxCircleSize),
+			this->m_screenCenter.x + distance,
+			this->m_screenCenter.y),
 		D2D1::Point2F(
-			this->m_screenCenter.x - this->m_maxCircleSize,
-			this->m_screenCenter.y + this->m_maxCircleSize + this->m_hitmarker),
+			this->m_screenCenter.x + distance + length,
+			this->m_screenCenter.y),
 		m_brush.Get(),
 		this->m_lineSize
 	);
 
-	// Bottom Right
+	// Bottom
 	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 		D2D1::Point2F(
-			this->m_screenCenter.x + this->m_maxCircleSize + this->m_hitmarker,
-			this->m_screenCenter.y + this->m_maxCircleSize),
+			this->m_screenCenter.x,
+			this->m_screenCenter.y + distance),
 		D2D1::Point2F(
-			this->m_screenCenter.x + this->m_maxCircleSize,
-			this->m_screenCenter.y + this->m_maxCircleSize + this->m_hitmarker),
+			this->m_screenCenter.x,
+			this->m_screenCenter.y + distance + length),
 		m_brush.Get(),
 		this->m_lineSize
 	);
