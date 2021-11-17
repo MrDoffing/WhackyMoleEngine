@@ -298,6 +298,18 @@ void Client::handlePackages()
 				for (int i = 0; i < minVec.size(); i++)
 					m_receivedMineralDamage.push_back(minVec.at(i));
 			}
+			else if (type == ServerToClient::packageType::MineralDropStream)
+			{
+				std::vector<NetShared::MineralDropStream> vec;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
+				{
+					m_enemyMineralDropMutex->lock();
+					m_enemyMineralStream->push_back(vec.at(i));
+					m_enemyMineralDropMutex->unlock();
+				}
+			}
 		}
 
 		m_receivedPacketsMutex.lock();
