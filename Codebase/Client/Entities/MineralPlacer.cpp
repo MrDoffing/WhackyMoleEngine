@@ -5,6 +5,51 @@
 #include "MarchingCubeHandler.h"
 #include "Physics.h"
 
+const std::vector<std::vector<std::string>> MineralPlacer::s_mineralSets = {
+		   {"Mineral_type0_0.fbx","Mineral_type0_1.fbx", "Mineral_type0_2.fbx"},
+		   {"Mineral_type1_0.fbx","Mineral_type1_1.fbx", "Mineral_type1_2.fbx"},
+		   {"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
+		   {"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
+};
+const std::vector<std::string> MineralPlacer::s_mineralParticles = {
+	   "Mineral_type0_particle.fbx",
+	   "Mineral_type1_particle.fbx",
+	   "Mineral_type2_particle.fbx",
+	   "Mineral_type3_particle.fbx"
+};
+const std::vector<float3> MineralPlacer::s_colors = {
+	// Pink
+	float3(0.76f, 0.14f, 0.33f),
+	float3(0.94f, 0.31f, 0.47f),
+
+	// Purple
+	float3(0.56f, 0.37f, 0.66f),
+	float3(0.66f, 0.52f, 0.95f),
+
+	// Blue
+	float3(0.30f, 0.61f, 0.90f),
+	float3(0.56f, 0.83f, 1.00f),
+
+	// Cyan
+	float3(0.04f, 0.69f, 0.61f),
+	float3(0.19f, 0.88f, 0.73f),
+
+	// Green
+	float3(0.57f, 0.86f, 0.41f),
+	float3(0.80f, 0.87f, 0.42f),
+
+	// Red 
+	float3(0.68f, 0.14f, 0.20f),
+	float3(0.91f, 0.23f, 0.23f),
+
+	////Orange
+	float3(0.98f, 0.42f, 0.11f),
+	float3(0.98f, 0.76f, 0.17f),
+
+	//White
+	float3(1.00f, 1.00f, 1.00f),
+};
+
 vec3D<float> takeAverage(vec3D<float>& map)
 {
 	int3 sizes = getVec3DSizes(map);
@@ -244,52 +289,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		}
 	}
 
-	// place all objects
-	std::vector<std::vector<std::string>> mineralSets = {
-		{"Mineral_type0_0.fbx","Mineral_type0_1.fbx", "Mineral_type0_2.fbx"},
-		{"Mineral_type1_0.fbx","Mineral_type1_1.fbx", "Mineral_type1_2.fbx"},
-		{"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
-		{"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
-	};
-	std::vector<std::string> mineralParticles = {
-		"Mineral_type0_particle.fbx",
-		"Mineral_type1_particle.fbx",
-		"Mineral_type2_particle.fbx",
-		"Mineral_type3_particle.fbx"
-	};
-	std::vector<float3> colors;	// Minerals take a random color form here. Fill with suitable colors
-	// Pink
-	colors.push_back(float3(0.76f, 0.14f, 0.33f));
-	colors.push_back(float3(0.94f, 0.31f, 0.47f));
-
-	// Purple
-	colors.push_back(float3(0.56f, 0.37f, 0.66f));
-	colors.push_back(float3(0.66f, 0.52f, 0.95f));
-
-	// Blue
-	colors.push_back(float3(0.30f, 0.61f, 0.90f));
-	colors.push_back(float3(0.56f, 0.83f, 1.00f));
-
-	// Cyan
-	colors.push_back(float3(0.04f, 0.69f, 0.61f));
-	colors.push_back(float3(0.19f, 0.88f, 0.73f));
-
-	// Green
-	colors.push_back(float3(0.57f, 0.86f, 0.41f));
-	colors.push_back(float3(0.80f, 0.87f, 0.42f));
-
-	// Red 
-	colors.push_back(float3(0.68f, 0.14f, 0.20f));
-	colors.push_back(float3(0.91f, 0.23f, 0.23f));
-
-	////Orange
-	colors.push_back(float3(0.98f, 0.42f, 0.11f));
-	colors.push_back(float3(0.98f, 0.76f, 0.17f));
-
-	//White
-	colors.push_back(float3(1.00f, 1.00f, 1.00f));
-
-	int nrOfSets = (int)mineralSets.size();
+	int nrOfSets = (int)s_mineralSets.size();
 	std::string name;
 
 	int random;
@@ -306,14 +306,14 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			{
 				random = rand();
 				index = random % possibleLocations.size();
-				colorIndex = random % colors.size();
+				colorIndex = random % s_colors.size();
 				pos = possibleLocations[index];
 				possibleLocations.erase(possibleLocations.begin() + index);
-				mineralsPerPos = floorf(RandomFloat(2, 4));				
+				mineralsPerPos = (int)floorf(RandomFloat(2, 4));
 			}
-			outObjects[i]->setModelDestructionSteps(mineralSets[random % nrOfSets]);
-			outObjects[i]->setParticleMesh(mineralParticles[random % nrOfSets]);
-			outObjects[i]->setColor(colors[colorIndex]);
+			outObjects[i]->setModelDestructionSteps(s_mineralSets[random % nrOfSets]);
+			outObjects[i]->setParticleMesh(s_mineralParticles[random % nrOfSets]);
+			outObjects[i]->setColor(s_colors[colorIndex]);
 			if (mc.isInGround(pos))
 			{
 				mc.destroySphere(pos, 0.8f);
@@ -361,13 +361,84 @@ void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std:
 	vec3D<float> vecHigh;
 	vec3D<float> vecCombo;
 	int dataSize = 50;
-
+	int pointsToUse = (int)(0.55 * mc.getStructurePoints().size());
 	vecLow = MineralPlacer::getRandomMap(dataSize, amplitudesLow);
-	MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 50);
+	MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, pointsToUse);
 	vecHigh = MineralPlacer::getRandomMap(dataSize, amplitudesHigh);
 	vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
 
 	MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
+}
+
+void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::shared_ptr<Mineral>>& outObjects)
+{
+	int nrof = (int)outObjects.size();
+
+	// Find place in ground
+	// todo: more thorough search for a point more away from terrain than others
+	float3 pos;
+	float3 mapScale = mc.getScale();
+	for (size_t iLimit = 0; iLimit < 100; iLimit++)
+	{
+		pos = float3(RandomFloat(0.1, 0.9), RandomFloat(0.1, 0.7f), RandomFloat(0.1, 0.9)) * mapScale;
+		if (mc.isInGround(pos))
+		{
+			break;
+		}
+	}
+
+	// Destroy area
+	mc.destroySphere(pos, 1.5f);
+	mc.runQueuedMarchingCubes(*Physics::get());
+	int random;
+	int index;
+	int colorIndex;
+	int mineralsPerPos = 3;
+	int nrOfSets = s_mineralSets.size();
+	// place minerals
+	for (size_t i = 0; i < nrof; i++)
+	{
+		if (i % mineralsPerPos == 0)
+		{
+			random = rand();
+			colorIndex = random % s_colors.size();
+			mineralsPerPos = (int)floorf(RandomFloat(2, 4));
+
+		}
+		outObjects[i]->setModelDestructionSteps(s_mineralSets[random % nrOfSets]);
+		outObjects[i]->setParticleMesh(s_mineralParticles[random % nrOfSets]);
+		outObjects[i]->setColor(s_colors[colorIndex]);
+		outObjects[i]->setScale(float3(1.f));		
+	}
+	// scale hotspot
+	outObjects[0]->setScale(float3(3.f));
+
+	if (mc.isInGround(pos))
+	{
+		mc.destroySphere(pos, 0.8f);
+	}
+
+	// Set minerals on cave
+	for (size_t i = 0; i < nrof; i++)
+	{
+		float dist = 10;
+		float3 intersectPosition, intersectNormal;
+		float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		rayDir.Normalize();
+		float3 placePos;
+		random = rand();
+		if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+		{
+			placePos = intersectPosition;
+
+			outObjects[i]->lookTo(intersectNormal);
+			outObjects[i]->rotateZ((float)random);
+			outObjects[i]->setPosition(placePos);
+
+			outObjects[i]->setHitbox();
+			outObjects[i]->initLight();
+		}
+	}
 }
 
 void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects)

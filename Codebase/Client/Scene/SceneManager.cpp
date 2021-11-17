@@ -6,6 +6,7 @@
 #include "Client.h"
 #include "MineralPlacer.h"
 #include "ImpenetrableBox.h"
+#include "Mineralhotspot.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -356,11 +357,12 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	{
 		nrOfMinerals = nrOfPlayers * Client::getInstance()->m_lobbySettings.mineralDensity;
 	}
+	nrOfMinerals = 0;
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
 		tempMinerals[i] = m_scene.createGameObject<Mineral>();
-		tempMinerals[i]->setNetworkId(i);
+		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
 	}
 	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
 
@@ -378,6 +380,29 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc.getScale(), m_scene.m_mc.getScale());
 		m_scene.addGameObject(box);
 	}
+
+	// test: remove
+	generateHotSpot(seed);
+}
+
+void SceneManager::generateHotSpot(uint32_t seed)
+{
+	static uint32_t timesCalled = 0;
+	seed += timesCalled++;
+	srand(seed);
+	int nrExtraMinerals = 0; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
+	int nrOfMinerals = 1 + nrExtraMinerals;
+	
+	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
+	tempMinerals[0] = m_scene.createGameObject<MineralHotspot>();
+	tempMinerals[0]->setNetworkId(m_mineralNetIDCount++);
+	// todo: figure out id
+	for (int i = 1; i < nrOfMinerals; i++)
+	{
+		tempMinerals[i] = m_scene.createGameObject<Mineral>();
+		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
+	}
+	MineralPlacer::placeHotspot(m_scene.m_mc, tempMinerals);
 }
 
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)

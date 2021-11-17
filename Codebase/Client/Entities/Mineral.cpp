@@ -54,6 +54,21 @@ void Mineral::updateConstantBuffer()
 	m_objectBuffer.updateBuffer();
 }
 
+void Mineral::setMaxHealth(float health)
+{
+	m_maxHealth = health;
+}
+
+float Mineral::getMaxHealth() const
+{
+	return m_maxHealth;
+}
+
+void Mineral::scaleLightIntensity(float scale)
+{
+	m_light.setDiffuseColor(m_light.getDiffuseColor() * scale);
+}
+
 DirectX::BoundingBox Mineral::getLocalBoundingBox() const
 {
 	return m_mesh.getLocalBoundingBox();
@@ -141,7 +156,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 
 	float healthFactor = (float)m_health / m_maxHealth;
 	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
-	m_light.setDiffuseColor(m_light.getDiffuseColor() * Map(healthFactor, 0, 1, 0.3f, 1));
+	scaleLightIntensity(Map(healthFactor, 0, 1, 0.3f, 1));
 	if (m_meshFrameNames.size() > 0) {
 		int nrOfFrames = (int)m_meshFrameNames.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
@@ -190,6 +205,11 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		hitParticles->burst();
 		hitParticles->markForDeletion(); // remove when done
 	}
+}
+
+void Mineral::setHealth(float health)
+{
+	m_health = health;
 }
 
 float Mineral::getHealth()

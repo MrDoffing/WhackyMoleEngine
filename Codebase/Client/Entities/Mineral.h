@@ -15,7 +15,7 @@ private:
 		float4 cb_color;
 	};
 
-	const float m_maxHealth = 30;
+	float m_maxHealth = 30;
 	float m_health = m_maxHealth;
 	DrawableMesh m_mesh;
 	std::vector<std::string> m_meshFrameNames;
@@ -44,11 +44,15 @@ private:
 	SoundID m_mineralSound = -1;
 
 private:
-	void _draw(const float4x4& matrix) override;
 	void fillPipelineInstances();
 	void initConstantBuffer();
 	void updateConstantBuffer();
 
+protected:
+	virtual void _draw(const float4x4& matrix) override;
+	void setMaxHealth(float health);
+	float getMaxHealth() const;
+	void scaleLightIntensity(float scale);
 public:
 	Mineral();
 	~Mineral();
@@ -68,6 +72,7 @@ public:
 	void initLight();
 	float3 getColor() const;
 
+	void setHealth(float health);
 	float getHealth();
 	void spawnShard();
 

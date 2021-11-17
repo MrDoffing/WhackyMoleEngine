@@ -55,7 +55,7 @@ private:
 	sf::Packet m_tcpPacket;
 
 	//Standard IP-address to Server
-	sf::IpAddress m_serverIP = "79.138.39.73";
+	sf::IpAddress m_serverIP = "188.148.17.228";
 
 	//TCP socket that sends to the server
 	sf::TcpSocket m_tcpSocket;
