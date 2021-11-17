@@ -115,10 +115,10 @@ void Lobby::handlePackages()
 
 				for (int i = 0; i < m_mineralDrops.size(); i++)
 				{
-					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).remove)
+					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).claimed)
 					{
 						getPlayer(csm.header.clientId)->addScoreToInventory(1);
-						m_mineralDrops.at(i).remove = true;
+						m_mineralDrops.at(i).claimed = true;
 					}
 				}
 			}
@@ -135,15 +135,8 @@ void Lobby::handlePackages()
 
 				if (index != -1)
 				{
-					if (m_mineralDrops.at(index).remove)
-					{
-						m_mineralDrops.erase(m_mineralDrops.begin() + index);
-					}
-					else
-					{
-						m_mineralDrops.at(index).position = drop.position;
-						m_mineralDrops.at(index).rotation = drop.rotation;
-					}
+					m_mineralDrops.at(index).position = drop.position;
+					m_mineralDrops.at(index).rotation = drop.rotation;
 				}
 				else
 				{

@@ -22,12 +22,12 @@ Client::Client()
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
-	m_enemyMineralStream = std::make_shared<std::deque<NetShared::MineralDropData>>();
+	m_allMineralStream = std::make_shared<std::deque<NetShared::MineralDropData>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
 	m_clientMineralDropMutex = std::make_shared<std::mutex>();
-	m_enemyMineralDropMutex = std::make_shared<std::mutex>();
+	m_allMineralDropMutex = std::make_shared<std::mutex>();
 
 	ClientToServer::Header header;
 	header.clientId = m_clientId;
@@ -301,13 +301,14 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::MineralDropStream)
 			{
 				std::vector<NetShared::MineralDropData> vec;
+				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
 				{
-					m_enemyMineralDropMutex->lock();
-					m_enemyMineralStream->push_back(vec.at(i));
-					m_enemyMineralDropMutex->unlock();
+					m_allMineralDropMutex->lock();
+					m_allMineralStream->push_back(vec.at(i));
+					m_allMineralDropMutex->unlock();
 				}
 			}
 		}

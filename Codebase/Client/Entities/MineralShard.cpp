@@ -131,7 +131,7 @@ void MineralShard::update(double dt)
 				// give player score
 				int score = 1;
 				// add score
-				scene->m_player.addMinerals(score);
+				//scene->m_player.addMinerals(score);
 				// send score event
 				DropAmountEvent event;
 				event.minerals = score;

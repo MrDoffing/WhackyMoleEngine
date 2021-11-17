@@ -81,7 +81,6 @@ struct ClientToServer
 
 struct NetShared
 {
-	
 	struct PlayerDrop
 	{
 		float3 position = float3(0, 0, 0);
@@ -92,8 +91,6 @@ struct NetShared
 		bool active = false;
 		bool remove = false;
 	};
-	
-	
 
 	struct Explosion
 	{
@@ -125,7 +122,7 @@ struct NetShared
 		float3 color = float3(1, 1, 1);
 		float3 position = float3(0, 0, 0);
 		float3 rotation = float3(0, 0, 0);
-		bool remove = false;
+		bool claimed = false;
 	};
 
 	struct LobbySettings
@@ -410,7 +407,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDrop
 	packet << data.color;
 	packet << data.position;
 	packet << data.rotation;
-	packet << data.remove;
+	packet << data.claimed;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropData& data)
@@ -420,7 +417,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropData& d
 	packet >> data.color;
 	packet >> data.position;
 	packet >> data.rotation;
-	packet >> data.remove;
+	packet >> data.claimed;
 	return packet;
 }
 //--lobbySettings

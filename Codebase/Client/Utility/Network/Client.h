@@ -339,9 +339,9 @@ public:
 
 	//Mineral drop data stream
 	std::vector<std::shared_ptr<MineralShard>> m_clientMineralStream;
-	std::shared_ptr<std::deque<NetShared::MineralDropData>> m_enemyMineralStream;
+	std::shared_ptr<std::deque<NetShared::MineralDropData>> m_allMineralStream;
 	std::shared_ptr<std::mutex> m_clientMineralDropMutex;
-	std::shared_ptr<std::mutex> m_enemyMineralDropMutex;
+	std::shared_ptr<std::mutex> m_allMineralDropMutex;
 
 	//Enemy bomb data
 	std::shared_ptr<std::deque<NetShared::PlayerBomb>> m_bombDataStream;
