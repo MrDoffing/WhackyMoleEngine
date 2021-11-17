@@ -93,7 +93,7 @@ bool Game::gameOver()
 	return result;
 }
 
-/*void Game::createDrop(NetShared::PlayerDrop de)
+void Game::createDrop(NetShared::PlayerDrop de)
 {
 	m_drops.push_back(de);
 }
@@ -114,7 +114,7 @@ void Game::removeDrop(NetShared::PlayerDrop de)
 			break;
 		}
 	}
-}*/
+}
 
 
 bool Game::isActive() const

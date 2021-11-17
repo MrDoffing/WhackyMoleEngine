@@ -91,7 +91,7 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Drop)
 			{
-				/*NetShared::PlayerDrop drop;
+				NetShared::PlayerDrop drop;
 				csm.packet >> drop;
 
 				if (drop.active)
@@ -106,9 +106,7 @@ void Lobby::handlePackages()
 					}
 
 					m_dropQueue.push_back(drop);
-				}*/
-				
-
+				}
 			}
 			else if (type == ClientToServer::packageType::ClaimMineralDrop)
 			{
@@ -367,12 +365,12 @@ void Lobby::sendTcpPackage()
 			m_mineralEventQueue.clear();
 		}
 
-		/*if (m_dropQueue.size() > 0)
+		if (m_dropQueue.size() > 0)
 		{
 			packet << ServerToClient::packageType::Drop;
 			packet << m_dropQueue;
 			m_dropQueue.clear();
-		}*/
+		}
 
 		if (m_mineralDrops.size() > 0)
 		{

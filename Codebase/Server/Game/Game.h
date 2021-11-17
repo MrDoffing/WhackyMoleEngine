@@ -53,8 +53,8 @@ public:
 
 	bool gameOver();
 
-	//void createDrop(NetShared::PlayerDrop de);
-	//void removeDrop(NetShared::PlayerDrop de);
+	void createDrop(NetShared::PlayerDrop de);
+	void removeDrop(NetShared::PlayerDrop de);
 
 	//Active check
 	bool isActive() const;

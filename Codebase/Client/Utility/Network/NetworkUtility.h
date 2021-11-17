@@ -81,6 +81,7 @@ struct ClientToServer
 
 struct NetShared
 {
+	
 	struct PlayerDrop
 	{
 		float3 position = float3(0, 0, 0);
@@ -91,6 +92,8 @@ struct NetShared
 		bool active = false;
 		bool remove = false;
 	};
+	
+	
 
 	struct Explosion
 	{
