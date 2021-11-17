@@ -299,7 +299,7 @@ void Client::handlePackages()
 			{
 				ServerToClient::Killfeed killfeedEntry;
 				incomingPacket >> killfeedEntry;
-				//This is all temporary
+				//This is all temporary, also console spam is fun
 
 				switch (killfeedEntry.damageType)
 				{
