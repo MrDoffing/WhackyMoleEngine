@@ -22,7 +22,7 @@ private:
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_players;
 
 	/* Active bombs and mineralDrops */
-	//std::vector<NetShared::PlayerDrop> m_drops;
+	std::vector<NetShared::PlayerDrop> m_drops;
 
 
 	//Game Timer
