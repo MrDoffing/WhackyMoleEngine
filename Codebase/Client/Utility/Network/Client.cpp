@@ -298,7 +298,7 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::KillfeedData)
 			{
 				ServerToClient::Killfeed killfeedEntry;
-
+				incomingPacket >> killfeedEntry;
 				//This is all temporary
 
 				switch (killfeedEntry.damageType)
