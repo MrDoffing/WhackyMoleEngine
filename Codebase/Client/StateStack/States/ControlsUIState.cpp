@@ -89,21 +89,21 @@ void ControlsUIState::update(double dt)
 	{
 		if (m_presetSelector->getSelectedTextOption() == L"Keyboard")
 		{
-			m_controls->changeText(m_keyboardControls);
+			m_controls->setText(m_keyboardControls);
 		}
 		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 1")
 		{
-			m_controls->changeText(m_controllerPreset1);
+			m_controls->setText(m_controllerPreset1);
 			Controls::setPreset(1);
 		}
 		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 2")
 		{
-			m_controls->changeText(m_controllerPreset2);
+			m_controls->setText(m_controllerPreset2);
 			Controls::setPreset(2);
 		}
 		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 3")
 		{
-			m_controls->changeText(m_controllerPreset3);
+			m_controls->setText(m_controllerPreset3);
 			Controls::setPreset(3);
 		}
 	}
