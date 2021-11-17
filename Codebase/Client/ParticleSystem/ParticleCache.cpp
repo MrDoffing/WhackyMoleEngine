@@ -158,7 +158,7 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 				float rayLength = p->m_properties.velocity.Length() * (float)dt;
 				float3 intersectionPoint, intersectionNormal;
 				bool killP = false;
-				if (scene->m_mc.shortRaycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal))
+				if (scene->m_mc->shortRaycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal))
 				{
 					// intersection
 					if (m_description.destroyOnCollision)

@@ -5,13 +5,14 @@
 #include "Physics.h"
 #include "Scene.h"
 
-EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
 	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 
 	m_serverId = id;
+	m_name = name;
 	this->setPosition(pos);
 	this->setRotation(rot);
 	m_dir = dir;
@@ -215,6 +216,11 @@ void EnemyPlayer::setColor(float3 color)
 	m_mesh_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
 }
 
+std::string EnemyPlayer::getPlayerName() const
+{
+	return m_name;
+}
+
 int EnemyPlayer::getServerId()
 {
 	return m_serverId;
@@ -223,6 +229,11 @@ int EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
+}
+
+bool EnemyPlayer::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	return m_mesh_character.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }
 
 

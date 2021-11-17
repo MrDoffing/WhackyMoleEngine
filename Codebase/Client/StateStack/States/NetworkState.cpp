@@ -110,7 +110,7 @@ void NetworkState::update(double dt)
 		m_mc.init(cheeseSize, cheeseSize, cheeseSize, 40);
 		m_mc.generateData_cheese();
 		m_mc.runAllMarchingCubes();
-		m_mc.setScale(4);
+		m_mc.setScale(float3(1.f) * 4);
 		m_mc.move(float3(0.f, 0.f, 1.0f));
 
 		m_cheeseInitialised = true;

@@ -122,7 +122,52 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	if (!m_godMode)
 		m_scene.m_player.update(dt);
 
-	m_scene.m_mc.update(dt);
+	// update text above enemy player
+	if (ImGui::Begin("TempWin")) {
+		ImGui::SliderFloat("Outline Mul", &m_hoveringText_outlineScaleMul, 0, 0.5f);
+		ImGui::SliderFloat2("Scale Range", (float*)&m_hoveringText_scaleRange, 0.1f, 5);
+		ImGui::InputFloat2("Distance Range", (float*)&m_hoveringText_distanceRange);
+		ImGui::InputFloat3("Offset", (float*)&m_hoveringText_offset);
+	}
+	ImGui::End();
+
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	float3 camPoint = camera.getPosition();
+	float3 camDir = camera.getForward();
+	float rayLength = 999;
+	float3 intersectionPoint, intersectionNormal;
+	std::shared_ptr<GameObject> obj = m_scene.raycast(camPoint, camDir, rayLength, intersectionPoint, intersectionNormal);
+	m_hoveringTextEnabled = false; // reset
+	if (obj.get())
+	{
+		ClassID id = obj->getClassID();
+		if (id == Identifier::GetClassID<EnemyPlayer>())
+		{
+			EnemyPlayer* enemy = static_cast<EnemyPlayer*>(obj.get());
+			float3 position = obj->getPosition() + float3::Transform(m_hoveringText_offset, obj->getRotationMatrix());
+			float distance = (position - camera.getPosition()).Length();
+			// transform to screen coord
+			float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
+			float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
+			float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
+			if (hPos.w > 0)
+			{
+				hPos /= hPos.w;
+				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
+				float2 fSize = float2(Graphics::getInstance()->getClientSize().x, Graphics::getInstance()->getClientSize().y);
+				float2 screenCoord = uv * fSize;
+				m_UI_hoveringPlayerName->setAbsolutePosition(screenCoord.x, screenCoord.y);
+				float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
+				scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
+				//m_UI_hoveringPlayerName->setScale(scale);
+				m_hoveringText_scale = scale;
+				m_UI_hoveringPlayerName->setText(toWideString(enemy->getPlayerName()));
+				m_hoveringTextEnabled = true;
+			}
+		}
+	}
+
+	m_scene.m_mc->update(dt);
 }
 
 void SceneManager::updateEnemies(double dt)
@@ -162,7 +207,7 @@ void SceneManager::updateEnemies(double dt)
 
 		if (!enemyExists && enemies->at(i).id != Client::getInstance()->m_clientId)
 		{
-			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
+			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).name, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
 			m_scene.m_enemyDummies.push_back(newEnemy);
 			m_scene.m_enemyDummies.back()->link(&m_scene);
 			m_scene.m_enemyDummies.back()->initialize(&m_scene);
@@ -289,7 +334,7 @@ void SceneManager::updateNetworkTerrainDamage()
 	{
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId)
 		{
-			m_scene.m_mc.destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
+			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
 			m_digSoundID = AudioController::getInstance()->play("rock_hit", false);
 			AudioController::getInstance()->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
@@ -328,12 +373,12 @@ Scene& SceneManager::getScene()
 
 void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 {
-	m_scene.m_mc.generateData_testCave(nrOfPlayers, seed);
+	m_scene.m_mc->generateData_testCave(nrOfPlayers, seed);
 
 	if (m_scene.m_EnableTerrainCollision)
-		m_scene.m_mc.runAllMarchingCubes(*Physics::get());
+		m_scene.m_mc->runAllMarchingCubes(*Physics::get());
 	else
-		m_scene.m_mc.runAllMarchingCubes();
+		m_scene.m_mc->runAllMarchingCubes();
 
 	const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
 	for (size_t i = 0; i < depos->size(); i++)
@@ -342,16 +387,16 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	// Create and place the deposit stations
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
-		float3 position = m_scene.m_mc.getPlayerSpawnPositions().at(i) + float3(0.5f, 0.0f, 0.0f);
+		float3 position = m_scene.m_mc->getPlayerSpawnPositions().at(i) + float3(0.5f, 0.0f, 0.0f);
 		float3 forward = float3(0.f, -1.f, 0.f);
 		float rayDistance = 10.f;
 		float3 intersectionPoint, intersectionNormal;
 
-		bool groundSpotFound = m_scene.m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+		bool groundSpotFound = m_scene.m_mc->raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
 		if (groundSpotFound)
 		{
 			m_scene.addGameObject(std::make_shared<DepositStation>(intersectionPoint - float3(0, 0.09f, 0)));
-			m_scene.m_mc.damageCylinder(intersectionPoint - float3(0, 0.1f, 0), 1, 1);
+			m_scene.m_mc->damageCylinder(intersectionPoint - float3(0, 0.1f, 0), 1, 1);
 		}
 		else
 		{
@@ -359,7 +404,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		}
 	}
 
-	m_scene.m_player.setPosition(m_scene.m_mc.getPlayerSpawnPositions().at(id % nrOfPlayers));
+	m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
 
 	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
 	for (size_t i = 0; i < mineral->size(); i++)
@@ -376,7 +421,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		tempMinerals[i] = m_scene.createGameObject<Mineral>();
 		tempMinerals[i]->setNetworkId(i);
 	}
-	MineralPlacer::placeMinerals(m_scene.m_mc, nrOfMinerals, tempMinerals);
+	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
 
 	/* borders */
 	float3 boxPositions[6] = {
@@ -389,7 +434,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	};
 	for (size_t i = 0; i < 6; i++)
 	{
-		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc.getScale(), m_scene.m_mc.getScale());
+		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc->getScale(), m_scene.m_mc->getScale());
 		m_scene.addGameObject(box);
 	}
 }
@@ -413,7 +458,7 @@ float3 SceneManager::calcDynamitePos()
 	float3 intersectionNormal;
 	float dynamiteHoldRange = 0.401f;
 	float dist = dynamiteHoldRange;
-	m_scene.m_mc.raycast(dynamitePos, camera.getForward(), dist, intersectionPoint, intersectionNormal);
+	m_scene.m_mc->raycast(dynamitePos, camera.getForward(), dist, intersectionPoint, intersectionNormal);
 	if (dist <= dynamiteHoldRange)
 	{
 		dynamitePos += camera.getForward() * (dist - 0.1f);
@@ -452,7 +497,7 @@ void SceneManager::update(double dt)
 	{
 		dynamitePositions.push_back(dynamites->at(i)->getPosition());
 	}
-	m_scene.m_mc.updateCubesPhysicsActive(dynamitePositions);
+	m_scene.m_mc->updateCubesPhysicsActive(dynamitePositions);
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -475,7 +520,7 @@ void SceneManager::update(double dt)
 		m_frameCounter = 0;
 	}
 
-	m_scene.m_mc.runQueuedMarchingCubes(*physics);
+	m_scene.m_mc->runQueuedMarchingCubes(*physics);
 
 	// Update all gameobjects in scene
 	Profiler::start("GameObjects");
@@ -512,7 +557,7 @@ void SceneManager::update(double dt)
 void SceneManager::draw()
 {
 	Profiler::start("MarchingCube");
-	m_scene.m_mc.draw();
+	m_scene.m_mc->draw();
 	Profiler::stop();
 	m_scene.m_player.draw();
 
@@ -525,7 +570,7 @@ void SceneManager::draw()
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
 	// Draw all gameobjects in scene
-	const std::vector<std::shared_ptr<Mineral>> *arr = m_scene.getGameObjects<Mineral>();
+	const std::vector<std::shared_ptr<Mineral>>* arr = m_scene.getGameObjects<Mineral>();
 	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->draw();
@@ -535,6 +580,15 @@ void SceneManager::draw()
 void SceneManager::drawUI()
 {
 	m_stationLocaliser.drawUI();
+
+	if (m_hoveringTextEnabled)
+	{
+		m_UI_hoveringPlayerName->setScale(m_hoveringText_scale);
+		m_UI_hoveringPlayerName->render();
+		m_UI_hoveringPlayerName->setScale(m_hoveringText_scale * m_hoveringText_outlineScaleMul);
+		m_UI_hoveringPlayerName->render();
+	}
+
 }
 
 void SceneManager::load(std::string sceneName)
@@ -563,4 +617,8 @@ void SceneManager::createCave()
 SceneManager::SceneManager()
 {
 	m_stationLocaliser.link(&m_scene);
+
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), titleTextFormat, L"TEMP");
 }

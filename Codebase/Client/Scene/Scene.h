@@ -33,7 +33,7 @@ public:
 	std::vector<std::shared_ptr<GameObject>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
 
 	// MarchingCube
-	MarchingCubeHandler m_mc;
+	std::shared_ptr<MarchingCubeHandler> m_mc = std::make_shared<MarchingCubeHandler>();
 
 	// Player
 	PlayerClient m_player;
@@ -76,6 +76,8 @@ public:
 
 	/* Removes gameobjects marked for deletion */
 	void cleanGameObjectList();
+
+	std::shared_ptr<GameObject> raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 	/* Restarts game scene back to original state */
 	void reset();

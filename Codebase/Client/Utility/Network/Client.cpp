@@ -454,6 +454,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			{
 				Enemy e;
 				e.id = playerData.at(i).playerId;
+				e.name = playerData.at(i).playerName;
 				e.pos = playerData.at(i).positions;
 				e.health = playerData.at(i).health;
 				e.scoreInventory = playerData.at(i).scoreInventory;

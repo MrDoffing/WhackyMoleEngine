@@ -46,11 +46,20 @@ private:
 	physx::PxRigidActor* m_ground = nullptr;
 
 	//Audio stuff
-	SoundID m_digSoundID;
+	SoundID m_digSoundID = -1;
 
 	//FPS Timer
 	Timer m_fpsTimer;
 	float m_frameCounter = 0;
+
+	// text above player
+	bool m_hoveringTextEnabled = false;
+	std::shared_ptr<Text> m_UI_hoveringPlayerName;
+	float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
+	float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
+	float3 m_hoveringText_offset = float3(0, 0.17f, 0);
+	float m_hoveringText_outlineScaleMul = 1.05f;
+	float m_hoveringText_scale = 1.f;
 
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
 
