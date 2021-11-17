@@ -21,6 +21,7 @@ class Scene
 private:
 	/* Removes gameobject at the specified index. Also removes all references. */
 	void removeGameObject(size_t idx);
+	void resizeClassIDList(size_t size);
 
 	void preloadMeshes();
 
@@ -38,7 +39,7 @@ public:
 
 	std::shared_ptr<SceneID> m_sceneId;
 
-	
+
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
@@ -105,10 +106,7 @@ inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
 	}
 	// resize if to small
 	if (cid >= m_gameObjects_classIDReference.size())
-	{
-		m_gameObjects_classIDReference.resize((size_t)cid + 1);
-		m_gameObjects_classIDReference.back() = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
-	}
+		resizeClassIDList((size_t)cid + 1);
 
 	return (std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // succesful fetch
 }

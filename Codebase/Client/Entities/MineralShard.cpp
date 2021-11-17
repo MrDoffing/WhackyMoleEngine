@@ -94,13 +94,13 @@ void MineralShard::update(double dt)
 	// update target
 	if (!m_targetAquired)
 	{
-		const std::vector<std::shared_ptr<EnemyPlayer>>* enemyPlayers = getScene()->getGameObjects<EnemyPlayer>();
-		for (size_t i = 0; i < enemyPlayers->size(); i++)
+		std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &scene->m_enemyDummies;
+		for (size_t i = 0; i < enemies->size(); i++)
 		{
-			float distance = (getPosition() - enemyPlayers->at(i)->getPosition()).Length();
+			float distance = (getPosition() - enemies->at(i)->getPosition()).Length();
 			if (distance < m_pullDistance) {
 				// lock to enemy player
-				m_targetEnemyPlayer = enemyPlayers->at(i);
+				m_targetEnemyPlayer = enemies->at(i);
 				m_clientPlayerLocked = false;
 				m_targetAquired = true;
 			}
