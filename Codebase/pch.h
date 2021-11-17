@@ -4,7 +4,7 @@
 // Therefore most libraries will be put here, currently it is sorted in alphabetical order.
 
 // Development mode, if true ImGui, ErrorLogger, TestingState and god mode will be enabled
-#define DEV_MODE false
+#define DEV_MODE true
 
 #include <atomic>
 #include <Audio.h>
@@ -13,6 +13,7 @@
 #include <condition_variable>
 #include <comdef.h>
 #include <CommonStates.h>
+#include <GamePad.h>
 #include <chrono>
 #include <deque>
 #include <d2d1.h>

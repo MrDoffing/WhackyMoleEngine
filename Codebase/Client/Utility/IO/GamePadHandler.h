@@ -1,0 +1,94 @@
+#pragma once
+
+class GP
+{
+private:
+	static GP m_this;
+
+	std::unique_ptr<DirectX::GamePad> m_gamePad;
+	DirectX::GamePad::State m_gamePadState;
+	DirectX::GamePad::ButtonStateTracker m_gamePadTracker;
+
+	float m_mouseUpdateInterval = 0.01f;
+	float m_mouseUpdateCounter = 0.0f;
+
+	bool m_digVibration = false;
+	double m_digVibrationTimer = 0.0;
+	bool m_mineralVibration = false;
+	double m_mineralVibrationTimer = 0.0;
+	bool m_bombVibration = false;
+	double m_bombVibrationTimer = 0.0;
+	bool m_grappleVibration = false;
+
+	//Vibration settings
+	float m_grappleLight = 0.1f;
+	float m_grappleHeavy = 0.0f;
+	float m_digLight = 0.4f;
+	float m_digHeavy = 0.2f;
+	float m_digDuration = 0.1f;
+	float m_mineralHitLight = 0.8f;
+	float m_mineralHitHeavy = 0.0f;
+	float m_mineralHitDuration = 0.1f;
+	float m_bombLight = 0.2f;
+	float m_bombHeavy = 0.8f;
+	float m_bombDuration = 0.5f;
+
+	GP();
+	void updateVibrations(double dt);
+
+public:
+	//Available gamepad buttons
+	enum GamePadButton {
+		A,
+		B,
+		X,
+		Y,
+		D_LEFT,
+		D_RIGHT,
+		D_UP,
+		D_DOWN,
+		LB,
+		RB,
+		LT,
+		RT,
+		LS,
+		RS,
+		START,
+		VIEW,
+		NR_OF_BUTTONS
+	};
+
+	void initialize();
+	void update(double dt);
+
+	// Returns true once when gamePad is pressed
+	bool gamePadPressed(GP::GamePadButton button);
+	// Returns true once when gamePad is released
+	bool gamePadReleased(GP::GamePadButton button);
+	// Returns true continously while gamePad is pressed
+	bool gamePadDown(GP::GamePadButton button);
+	// Returns true continously while gamePad is not pressed
+	bool gamePadUp(GP::GamePadButton button);
+
+	// Returns left stick analog X value between -1.0f and 1.0f
+	float leftStickX();
+	// Returns left stick analog Y value between -1.0f and 1.0f
+	float leftStickY();
+	// Returns right stick analog X value between -1.0f and 1.0f
+	float rightStickX();
+	// Returns right stick analog Y value between -1.0f and 1.0f
+	float rightStickY();
+
+	void startDigVibration();
+	void startMineralVibration();
+	void startBombVibration();
+	void startGrappleVibration();
+	void stopGrappleVibration();
+
+	void imgui_properties();
+
+	// Checks if any gamePad button is pressed and returns the first one it finds
+	GP::GamePadButton checkGamePadPress();
+
+	static GP* getInstance();
+};

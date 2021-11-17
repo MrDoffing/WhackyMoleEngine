@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "ScoreUIState.h"
+#include "GamePadHandler.h"
 
 int playerScoreComparison(const void* A, const void* B)
 {
@@ -96,7 +97,7 @@ void ScoreUIState::update(double dt)
 		m_playerBoard.at(i).playerColor->changeColor(temp);
 	}
 
-	if (m_backButton->checkMouseClick())
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
 	{
 		Client::getInstance()->m_gameOver = false;
 		pop_one(false);

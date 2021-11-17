@@ -16,6 +16,14 @@ private:
 
 	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Image> m_background;
+
+	std::unique_ptr<DropDownSelection> m_presetSelector;
+
+	std::wstring m_keyboardControls;
+	std::wstring m_controllerPreset1;
+	std::wstring m_controllerPreset2;
+	std::wstring m_controllerPreset3;
+
 	MouseIcon m_mouse;
 public:
 	ControlsUIState();

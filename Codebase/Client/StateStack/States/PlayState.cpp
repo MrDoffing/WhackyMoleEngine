@@ -26,7 +26,12 @@ void PlayState::onEvent(const Event* e)
 		if (v->depositing)
 			m_nearDeposit->changeText(L"Depositing - " + std::to_wstring(v->depositNumber));
 		else
-			m_nearDeposit->changeText(L"[F] store minerals");
+		{
+			if (Controls::usingGamePad())
+				m_nearDeposit->changeText(L"[X] store minerals");
+			else
+				m_nearDeposit->changeText(L"[F] store minerals");
+		}
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -197,6 +202,9 @@ void PlayState::update(double dt)
 			Client::getInstance()->resetClientInfo();
 			pop_one(false);
 		}
+
+		if (GP::getInstance()->gamePadPressed(GP::B))
+			m_inPauseMenu = false;
 	}
 
 	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
