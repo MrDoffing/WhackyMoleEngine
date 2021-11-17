@@ -80,6 +80,18 @@ void Lobby::handlePackages()
 				if (getPlayer(damage.targetID)->takeDamage(damage.dmg))
 				{
 					//Target died, add a event for the kill feed
+					switch (damage.damageType)
+					{
+					case NetShared::DamageType::Dynamite:
+						std::cout << getPlayer(damage.damageSourceID)->getName() << " boomed " << getPlayer(damage.targetID)->getName() << " they lost: " << getPlayer(damage.targetID)->getScoreInInventory() << " minerals" << std::endl;
+						break;
+					case NetShared::DamageType::Pickaxe:
+						std::cout << getPlayer(damage.damageSourceID)->getName() << " picked " << getPlayer(damage.targetID)->getName() << " they lost: " << getPlayer(damage.targetID)->getScoreInInventory() << " minerals" << std::endl;
+						break;
+					default:
+						std::cout << getPlayer(damage.damageSourceID)->getName() << " something " << getPlayer(damage.targetID)->getName() << " they lost: " << getPlayer(damage.targetID)->getScoreInInventory() << " minerals" << std::endl;
+						break;
+					}
 					m_killfeedQueue.push(ServerToClient::Killfeed(getPlayer(damage.damageSourceID)->getName(), getPlayer(damage.targetID)->getName(), damage.damageType, getPlayer(damage.targetID)->getScoreInInventory()));
 				}
 			}

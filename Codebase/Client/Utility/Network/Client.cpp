@@ -301,19 +301,18 @@ void Client::handlePackages()
 
 				//This is all temporary
 
-				std::cout << killfeedEntry.killer;
 				switch (killfeedEntry.damageType)
 				{
 				case NetShared::DamageType::Dynamite:
-					std::cout << " boomed ";
+				std::cout << killfeedEntry.killer << " boomed " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
 					break;
 				case NetShared::DamageType::Pickaxe:
-					std::cout << " picked ";
+					std::cout << killfeedEntry.killer << " picked " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
 					break;
 				default:
+					std::cout << killfeedEntry.killer << " something " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
 					break;
 				}
-				std::cout << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals";
 
 			}
 		}
