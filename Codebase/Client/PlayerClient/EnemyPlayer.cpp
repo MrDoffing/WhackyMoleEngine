@@ -27,7 +27,13 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 
 	m_mesh_character.load("PlayerNeutral.fbx");
 	m_mesh_character.renderOutline(true);
-	setTeammate(false);
+
+	if (Client::getInstance()->m_teams && Client::getInstance()->m_playerColor == m_color)
+	{
+		setTeammate(true);
+	}
+	else
+		setTeammate(false);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)

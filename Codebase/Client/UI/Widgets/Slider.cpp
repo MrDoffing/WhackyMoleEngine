@@ -224,6 +224,29 @@ void Slider::changeCurrentValue(float value)
 	updateSliderText();
 }
 
+void Slider::changeSliderBoundries(float min, float max)
+{
+	// Define values and state of the slider
+	this->m_minValue = min;
+	this->m_maxValue = max;
+	m_sliderValue = Clamp(m_sliderValue, min, max);
+	this->m_range = this->m_maxValue - this->m_minValue;
+	this->m_currentPercentage = (static_cast<float>(this->m_sliderValue) - this->m_minValue) / (this->m_range);
+
+	this->m_filledBox = D2D1::RoundedRect(D2D1::RectF(
+		this->m_sliderBox.rect.left,
+		this->m_sliderBox.rect.top,
+		this->m_sliderBox.rect.left + (this->m_sliderWidth * this->m_currentPercentage + this->m_buttonWidth),
+		this->m_sliderBox.rect.bottom),
+		5.0f * this->m_currentScale,
+		5.0f * this->m_currentScale
+	);
+
+	m_minText->changeText(std::to_wstring((UINT)min));
+	m_maxText->changeText(std::to_wstring((UINT)max));
+
+}
+
 float Slider::getSliderValue() const
 {
 	return m_sliderValue;
@@ -232,6 +255,16 @@ float Slider::getSliderValue() const
 D2D1_RECT_F Slider::getPosition() const
 {
 	return m_sliderBox.rect;
+}
+
+float Slider::getSliderMaxValue() const
+{
+	return m_maxValue;
+}
+
+float Slider::getSliderMinValue() const
+{
+	return m_minValue;
 }
 
 void Slider::scale()
