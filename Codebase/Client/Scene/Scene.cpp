@@ -14,10 +14,8 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 		int cid = (int)obj->getClassID();
 		if (cid != -1)
 		{
-			if (m_gameObjects_classIDReference.size() <= cid) {
-				m_gameObjects_classIDReference.resize((size_t)cid + 1);
-				m_gameObjects_classIDReference.back() = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
-			}
+			if (m_gameObjects_classIDReference.size() <= cid)
+				resizeClassIDList((size_t)cid + 1);
 
 			m_gameObjects_classIDReference[cid]->push_back(obj);
 		}
@@ -70,6 +68,16 @@ void Scene::removeGameObject(size_t idx)
 	}
 	// remove from list
 	m_gameObjects->erase(m_gameObjects->begin() + idx);
+}
+
+void Scene::resizeClassIDList(size_t size)
+{
+	m_gameObjects_classIDReference.resize(size);
+	for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++)
+	{
+		if (m_gameObjects_classIDReference[i].get() == nullptr)
+			m_gameObjects_classIDReference[i] = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
+	}
 }
 
 void Scene::preloadMeshes()

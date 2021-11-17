@@ -124,7 +124,6 @@ void Dynamite::explode()
 		float distance = toShard.Length();
 		toShard.Normalize();
 		if (distance < m_blastRadius * 2.f) {
-			std::cout << distance << std::endl;
 			shards[i]->wakeUp();
 			shards[i]->setVelocity(toShard * 1.f);
 		}

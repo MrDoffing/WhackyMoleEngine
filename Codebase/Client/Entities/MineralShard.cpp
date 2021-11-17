@@ -42,7 +42,7 @@ void MineralShard::_draw(const float4x4& matrix)
 		float3 targetPosition = (m_clientPlayerLocked ? getScene()->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
 		float distance = (getPosition() - targetPosition).Length();
 		float linScaleFactor = Clamp<float>(Map(distance, m_grabDistance, m_pullDistance, 1, 0), 0, 1);
-		float mappedScaleFactor = 1 - pow(linScaleFactor, 2);
+		float mappedScaleFactor = 1 - (float)pow(linScaleFactor, 2);
 		transform.setScale(mappedScaleFactor);
 	}
 	else
@@ -93,18 +93,15 @@ void MineralShard::update(double dt)
 	// update target
 	if (!m_targetAquired)
 	{
-		const std::vector<std::shared_ptr<EnemyPlayer>>* enemyPlayers = getScene()->getGameObjects<EnemyPlayer>();
-		if (enemyPlayers != nullptr)
+		std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &scene->m_enemyDummies;
+		for (size_t i = 0; i < enemies->size(); i++)
 		{
-			for (size_t i = 0; i < enemyPlayers->size(); i++)
-			{
-				float distance = (getPosition() - enemyPlayers->at(i)->getPosition()).Length();
-				if (distance < m_pullDistance) {
-					// lock to enemy player
-					m_targetEnemyPlayer = enemyPlayers->at(i);
-					m_clientPlayerLocked = false;
-					m_targetAquired = true;
-				}
+			float distance = (getPosition() - enemies->at(i)->getPosition()).Length();
+			if (distance < m_pullDistance) {
+				// lock to enemy player
+				m_targetEnemyPlayer = enemies->at(i);
+				m_clientPlayerLocked = false;
+				m_targetAquired = true;
 			}
 		}
 		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
@@ -188,7 +185,7 @@ void MineralShard::update(double dt)
 					if (horVel.Length() < frictionForce * dt)
 						horVel *= 0; // friction greater than current force, stop all movement
 					else
-						horVel += -horDir * frictionForce * dt;
+						horVel += -horDir * frictionForce * (float)dt;
 
 					// update velocity
 					m_velocity = horVel + intersectionNormal * 0.01f;
