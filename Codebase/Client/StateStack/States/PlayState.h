@@ -29,6 +29,7 @@ private:
 	float m_timeLimit;
 	std::unique_ptr<Text> m_timeLimitText;
 	std::unique_ptr<SVGLoader> m_timeLimitIcon;
+	int m_timeIntervalCounter = 7;
 
 	// Loading image
 	std::unique_ptr<Image> m_waitingImage;

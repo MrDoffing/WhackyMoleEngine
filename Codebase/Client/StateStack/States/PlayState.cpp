@@ -6,7 +6,27 @@
 
 void PlayState::calculateTimeLimit(int seconds)
 {
-	m_timeLimitText->setText(std::to_wstring(seconds));
+	//Calculate time for the string
+	std::wstring minutesLeft = std::to_wstring(seconds / 60);
+	std::wstring secondsLeft = std::to_wstring(seconds % 60);
+	if (secondsLeft.size() < 2)
+	{
+		secondsLeft = L"0" + secondsLeft;
+	}
+	if (minutesLeft.size() < 2)
+	{
+		minutesLeft = L"0" + minutesLeft;
+	}
+
+	// Calculate time for the icon
+	float gameTime = (float)(Client::getInstance()->m_lobbySettings.gameTime * 60);
+	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
+	{
+		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X6, GRID_Y::Y1, 50.0f, 50.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));
+		m_timeIntervalCounter--;
+	}
+
+	m_timeLimitText->setText(minutesLeft + L" : " + secondsLeft);
 }
 
 void PlayState::onEvent(const Event* e)
@@ -110,7 +130,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	std::shared_ptr<TextFormat> textIconFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 23.0f);
 	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 55.0f);
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -143,8 +163,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
 
 	// Top of the HUD
-	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
-	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X14, GRID_Y::Y1, 50.0f, 50.0f, GRID_POSITION_TYPE::TOP), L"time.svg");
+	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X11, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
+	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X6, GRID_Y::Y1, 50.0f, 50.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
