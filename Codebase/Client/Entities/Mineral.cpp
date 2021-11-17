@@ -150,7 +150,7 @@ void Mineral::spawnShards(int count) const
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
 		shard->setPosition(getPosition() + getForward() * 0.2f);
 		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
-		shard->setScale(float3(1.f) * 2.f);
+		shard->setScale(float3(1.f) * 1.5f);
 		shard->init(m_particleMeshName, m_color);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
 		force.Normalize();

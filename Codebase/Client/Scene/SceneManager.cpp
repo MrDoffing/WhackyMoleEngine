@@ -279,7 +279,7 @@ void SceneManager::updateMineralDrops(double dt)
 			tempShard->setRotation(shard.rotation);
 			tempShard->setOwnerId(shard.ownerId);
 			tempShard->setDropId(shard.mineralId);
-			tempShard->setScale(float3(1.f) * 2.f);
+			tempShard->setScale(float3(1.f) * 1.5f);
 			tempShard->setColor(shard.color);
 			tempShard->init(shard.modelName, shard.color);
 			m_activeEnemyMineralShards.push_back(tempShard);

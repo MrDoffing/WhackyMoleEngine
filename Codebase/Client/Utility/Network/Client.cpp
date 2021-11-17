@@ -306,9 +306,26 @@ void Client::handlePackages()
 
 				for (int i = 0; i < vec.size(); i++)
 				{
-					m_allMineralDropMutex->lock();
-					m_allMineralStream->push_back(vec.at(i));
-					m_allMineralDropMutex->unlock();
+					if (vec.at(i).ownerId == m_clientId)
+					{
+						if (vec.at(i).claimed)
+						{
+							for (int j = 0; j < m_clientMineralStream.size(); j++)
+							{
+								if (m_clientMineralStream.at(j)->getDropId() == vec.at(i).mineralId)
+								{
+									m_clientMineralStream.at(j)->markForDeletion();
+									m_clientMineralStream.erase(m_clientMineralStream.begin() + j);
+								}
+							}
+						}
+					}
+					else
+					{
+						m_allMineralDropMutex->lock();
+						m_allMineralStream->push_back(vec.at(i));
+						m_allMineralDropMutex->unlock();
+					}
 				}
 			}
 		}

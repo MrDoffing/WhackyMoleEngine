@@ -23,7 +23,7 @@ private:
 	double m_dtAccumulation = 0;
 
 	const float m_pullDistance = 1.25f;
-	const float m_grabDistance = 0.3f;
+	const float m_grabDistance = 0.6f;
 
 	std::shared_ptr<GameObject> m_targetEnemyPlayer;
 	bool m_clientPlayerLocked = false;
