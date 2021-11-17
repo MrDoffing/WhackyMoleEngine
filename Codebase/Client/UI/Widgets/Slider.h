@@ -65,9 +65,12 @@ public:
 	void setButtonColor(Color baseColor, Color hoverColor, Color clickColor);
 	void setText(std::wstring text);
 	void setCurrentValue(float value);
+	void setSliderBoundries(float min, float max);
 
 	float getSliderValue() const;
 	D2D1_RECT_F getPosition() const;
+	float getSliderMaxValue() const;
+	float getSliderMinValue() const;
 
 	void update() override;
 };
