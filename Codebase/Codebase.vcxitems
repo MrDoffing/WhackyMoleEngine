@@ -84,6 +84,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.h" />
@@ -95,15 +96,15 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\UITabManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Button.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Crosshair.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\DamageFlash.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridPosition.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IconText.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\PlainSquare.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\SVGLoader.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIComponent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Culling\CullingTrees.h" />
@@ -135,7 +136,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_Math.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_SimpleMath.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_UIWidgets.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Healthbar.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Healthbar.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -228,6 +229,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.cpp" />
@@ -239,15 +241,15 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\UITabManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Button.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Checkbox.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Crosshair.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Crosshair.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\DamageFlash.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DropDownSelection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridPosition.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IconText.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\PlainSquare.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\SVGLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIComponent.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Culling\CullingTrees.cpp" />
@@ -265,7 +267,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Healthbar.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Healthbar.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

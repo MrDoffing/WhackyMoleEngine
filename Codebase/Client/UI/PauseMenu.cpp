@@ -20,9 +20,9 @@ void PauseMenu::update()
 
 void PauseMenu::drawUI()
 {
-	m_settingsButton->render();
-	m_controlsButton->render();
-	m_exitButton->render();
+	m_settingsButton->draw();
+	m_controlsButton->draw();
+	m_exitButton->draw();
 }
 
 bool PauseMenu::settingsButtonPressed()

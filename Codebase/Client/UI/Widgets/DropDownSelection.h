@@ -16,6 +16,10 @@ private:
 	float m_adjustment;
 	bool m_renderDropDown;
 	Color m_separatorColor;
+
+	void scale() override;
+	void update() override;
+	void draw() override;
 public:
 	DropDownSelection(
 		GridPosition position,
@@ -38,9 +42,5 @@ public:
 
 	std::wstring getSelectedTextOption();
 	bool renderingDropdown();
-
-	void scale() override;
-	void update() override;
-	void render() override;
 };
 

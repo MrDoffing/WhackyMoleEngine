@@ -7,7 +7,7 @@ ConnectingUIState::ConnectingUIState() : StateItem("ConnectingUIState")
 {
 	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 45.0f);
-	generalTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	m_cancelButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"Cancel", 10.0f);
 	m_connectingText = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 400.0f, 50.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Connecting . . . ");
@@ -20,7 +20,7 @@ void ConnectingUIState::init()
 
 void ConnectingUIState::update(double dt)
 {
-	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	m_timer += dt;
 	uint8_t lobbyID = Client::getInstance()->m_lobbyId;
@@ -65,7 +65,7 @@ void ConnectingUIState::draw()
 
 void ConnectingUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	m_background->render();
 
 	m_cancelButton->render();
@@ -75,7 +75,7 @@ void ConnectingUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void ConnectingUIState::play()

@@ -10,8 +10,10 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_renderDropShadow = true;
 	this->m_hovering = false;
 
+	this->m_roundness = roundness;
 	this->m_gridPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_hitbox = this->m_position.rect;
 
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
@@ -42,10 +44,10 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 
 bool Button::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_position.rect.left
-		&& IO::get()->getMouseCoordinates().x < m_position.rect.right
-		&& IO::get()->getMouseCoordinates().y > m_position.rect.top
-		&& IO::get()->getMouseCoordinates().y < m_position.rect.bottom
+	return IO::get()->getMouseCoordinates().x > m_hitbox.left
+		&& IO::get()->getMouseCoordinates().x < m_hitbox.right
+		&& IO::get()->getMouseCoordinates().y > m_hitbox.top
+		&& IO::get()->getMouseCoordinates().y < m_hitbox.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
@@ -75,50 +77,40 @@ bool Button::checkMouseClick()
 	return false;
 }
 
-void Button::changeButtonColor(Color baseColor, Color hoverColor, Color clickColor)
+void Button::setButtonColor(Color baseColor, Color hoverColor, Color clickColor)
 {
 	this->m_buttonColor.setBaseColor(baseColor);
 	this->m_buttonColor.setHoverColor(hoverColor);
 	this->m_buttonColor.setClickColor(clickColor);
 }
 
-void Button::changeTextColor(Color baseColor, Color hoverColor, Color clickColor)
+void Button::setTextColor(Color baseColor, Color hoverColor, Color clickColor)
 {
 	this->m_textColor.setBaseColor(baseColor);
 	this->m_textColor.setHoverColor(hoverColor);
 	this->m_textColor.setClickColor(clickColor);
 }
 
-void Button::changeTextShadowColor(Color baseColor, Color hoverColor, Color clickColor)
+void Button::setTextShadowColor(Color baseColor, Color hoverColor, Color clickColor)
 {
 	this->m_textShadowColor.setBaseColor(baseColor);
 	this->m_textShadowColor.setHoverColor(hoverColor);
 	this->m_textShadowColor.setClickColor(clickColor);
 }
 
-void Button::changeButtonGridPosition(GridPosition position)
+void Button::setAbsolutePosition(float left, float right, float top, float bottom)
 {
-	this->m_gridPosition = position;
-	this->update();
-}
+	this->m_gridPosition.setAboslutePosition(left, right, top, bottom);
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->createHitBox();
 
-void Button::changeButtonPosition(float left, float right, float top, float bottom, float roundness)
-{
-	this->m_gridPosition.changeCurrentPosition(left, right, top, bottom);
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), roundness * this->m_currentScale, roundness * this->m_currentScale);
-
-	this->changeTextPosition(
+	this->m_text.setAbsolutePosition(
 		left + this->m_currentTextPadding,
 		right - this->m_currentTextPadding,
 		top + this->m_currentTextPadding,
 		bottom - this->m_currentTextPadding);
-}
 
-void Button::changeTextPosition(float left, float right, float top, float bottom)
-{
-	this->m_text.changePosition(left, right, top, bottom);
-
-	this->m_textShadow.changePosition(
+	this->m_textShadow.setAbsolutePosition(
 		this->m_text.getPosition().left + this->m_dropShadow,
 		this->m_text.getPosition().right + this->m_dropShadow,
 		this->m_text.getPosition().top + this->m_dropShadow,
@@ -126,19 +118,19 @@ void Button::changeTextPosition(float left, float right, float top, float bottom
 	);
 }
 
-void Button::changeTextFormat(std::shared_ptr<TextFormat> format)
+void Button::setTextFormat(std::shared_ptr<TextFormat> format)
 {
-	this->m_text.changeFormat(format);
-	this->m_textShadow.changeFormat(format);
+	this->m_text.setFormat(format);
+	this->m_textShadow.setFormat(format);
 }
 
-void Button::changeText(std::wstring text)
+void Button::setText(std::wstring text)
 {
-	this->m_text.changeText(text);
-	this->m_textShadow.changeText(text);
+	this->m_text.setText(text);
+	this->m_textShadow.setText(text);
 }
 
-void Button::changeScalable(bool scalable)
+void Button::setScalable(bool scalable)
 {
 	this->m_scalable = scalable;
 }
@@ -160,7 +152,7 @@ std::wstring Button::getText() const
 
 AbsolutePosition Button::getPosition()
 {
-	return this->m_gridPosition.getCurrentPosition();
+	return this->m_gridPosition.getAbsolutePosition();
 }
 
 void Button::scale()
@@ -178,14 +170,15 @@ void Button::scale()
 // This will be fixed at a later stage and will happen in this function.
 void Button::update()
 {
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
-	this->m_text.changePosition(
+	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+
+	this->m_text.setAbsolutePosition(
 		m_position.rect.left + m_currentTextPadding,
 		m_position.rect.right - m_currentTextPadding,
 		m_position.rect.top + m_currentTextPadding,
 		m_position.rect.bottom - m_currentTextPadding
 	);
-	this->m_textShadow.changePosition(
+	this->m_textShadow.setAbsolutePosition(
 		this->m_text.getPosition().left + this->m_dropShadow,
 		this->m_text.getPosition().right + this->m_dropShadow,
 		this->m_text.getPosition().top + this->m_dropShadow,
@@ -197,43 +190,42 @@ void Button::update()
 // It is done by first setting the color and rendering the button block,
 // Then we do the same for the text and render it on top of the block and voila! we have a button.
 // Depending on mouse position we render the button differently.
-void Button::render()
+void Button::draw()
 {
 	// If clicked
 	if (this->m_clicked)
 	{
-		this->updateBrush(m_buttonColor.getClickColor().m_color, m_buttonColor.getClickColor().m_opacity);
-		this->m_text.changeColor(m_textColor.getClickColor().m_color, m_textColor.getClickColor().m_opacity);
-		this->m_textShadow.changeColor(m_textShadowColor.getClickColor().m_color, m_textShadowColor.getClickColor().m_opacity);
+		this->setBrush(m_buttonColor.getClickColor().m_color, m_buttonColor.getClickColor().m_opacity);
+		this->m_text.setColor(m_textColor.getClickColor().m_color, m_textColor.getClickColor().m_opacity);
+		this->m_textShadow.setColor(m_textShadowColor.getClickColor().m_color, m_textShadowColor.getClickColor().m_opacity);
 	}
 	// If hover
 	else if (m_hovering)
 	{
-		this->updateBrush(m_buttonColor.getHoverColor().m_color, m_buttonColor.getHoverColor().m_opacity);
-		this->m_text.changeColor(m_textColor.getHoverColor().m_color, m_textColor.getHoverColor().m_opacity);
-		this->m_textShadow.changeColor(m_textShadowColor.getHoverColor().m_color, m_textShadowColor.getHoverColor().m_opacity);
+		this->setBrush(m_buttonColor.getHoverColor().m_color, m_buttonColor.getHoverColor().m_opacity);
+		this->m_text.setColor(m_textColor.getHoverColor().m_color, m_textColor.getHoverColor().m_opacity);
+		this->m_textShadow.setColor(m_textShadowColor.getHoverColor().m_color, m_textShadowColor.getHoverColor().m_opacity);
 	}
 	// Otherwise base color
 	else
 	{
-		this->updateBrush(m_buttonColor.getBaseColor().m_color, m_buttonColor.getBaseColor().m_opacity);
-		this->m_text.changeColor(m_textColor.getBaseColor().m_color, m_textColor.getBaseColor().m_opacity);
-		this->m_textShadow.changeColor(m_textShadowColor.getBaseColor().m_color, m_textShadowColor.getBaseColor().m_opacity);
+		this->setBrush(m_buttonColor.getBaseColor().m_color, m_buttonColor.getBaseColor().m_opacity);
+		this->m_text.setColor(m_textColor.getBaseColor().m_color, m_textColor.getBaseColor().m_opacity);
+		this->m_textShadow.setColor(m_textShadowColor.getBaseColor().m_color, m_textShadowColor.getBaseColor().m_opacity);
 	}
 	// Render based on the set colors
-
 	if (m_renderRounded)
 	{
-		Graphics::getInstance()->get2DRenderTarget()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
 	}
 	else
 	{
-		Graphics::getInstance()->get2DRenderTarget()->FillRectangle(this->m_position.rect, m_brush.Get());
+		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_position.rect, m_brush.Get());
 	}
 
 	if (m_renderDropShadow)
 	{
-		this->m_textShadow.render();
+		this->m_textShadow.draw();
 	}
-	this->m_text.render();
+	this->m_text.draw();
 }

@@ -64,7 +64,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_presetSelector->addDropDownOption(L"Controller Preset 3", dropDowTextFormat);
 
 	std::shared_ptr<TextFormat> mainTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 16.0f);
-	mainTextFormat->changeTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	mainTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_howToPlay = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y13, 350.0f, 500.0f, GRID_POSITION_TYPE::CENTER), mainTextFormat, instructions);
 	m_controls = std::make_unique<Text>(GridPosition(GRID_X::X18, GRID_Y::Y13, 250.0f, 500.0f, GRID_POSITION_TYPE::CENTER), mainTextFormat, m_keyboardControls);
 
@@ -78,7 +78,7 @@ void ControlsUIState::init()
 
 void ControlsUIState::update(double dt)
 {
-	m_background->setPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (Client::getInstance()->m_matchStarted && Client::getInstance()->m_gameTimeLimit <= 1.0f)
 	{
@@ -89,21 +89,21 @@ void ControlsUIState::update(double dt)
 	{
 		if (m_presetSelector->getSelectedTextOption() == L"Keyboard")
 		{
-			m_controls->changeText(m_keyboardControls);
+			m_controls->setText(m_keyboardControls);
 		}
 		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 1")
 		{
-			m_controls->changeText(m_controllerPreset1);
+			m_controls->setText(m_controllerPreset1);
 			Controls::setPreset(1);
 		}
 		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 2")
 		{
-			m_controls->changeText(m_controllerPreset2);
+			m_controls->setText(m_controllerPreset2);
 			Controls::setPreset(2);
 		}
 		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 3")
 		{
-			m_controls->changeText(m_controllerPreset3);
+			m_controls->setText(m_controllerPreset3);
 			Controls::setPreset(3);
 		}
 	}
@@ -120,7 +120,7 @@ void ControlsUIState::draw()
 
 void ControlsUIState::drawUI()
 {
-	Graphics::getInstance()->get2DRenderTarget()->BeginDraw();
+	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	m_background->render();
 
 	m_howToPlayTitle->render();
@@ -134,7 +134,7 @@ void ControlsUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DRenderTarget()->EndDraw();
+	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
 
 void ControlsUIState::play()

@@ -25,14 +25,13 @@ public:
 	TextFormat(std::wstring fontName = L"Blogger Sans", float size = 18.0f) noexcept;
 	virtual ~TextFormat() = default;
 
-	void changeTextAlignment(DWRITE_TEXT_ALIGNMENT alignment);
-	void changeFontStyle(DWRITE_FONT_STYLE style);
-	void changeFontWeight(DWRITE_FONT_WEIGHT weight);
-	void changeFontStrech(DWRITE_FONT_STRETCH strech);
-	void changeFontSize(float size);
+	void setTextAlignment(DWRITE_TEXT_ALIGNMENT alignment);
+	void setFontStyle(DWRITE_FONT_STYLE style);
+	void setFontWeight(DWRITE_FONT_WEIGHT weight);
+	void setFontStrech(DWRITE_FONT_STRETCH strech);
+	void setFontSize(float size);
+
 	void scaleFont(float percentage);
-
-
 	IDWriteTextFormat* GetFormat();
 };
 
@@ -48,22 +47,21 @@ private:
 	Color m_color;
 	std::shared_ptr<TextFormat> m_textFormat;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
+	bool m_renderTextBox;
+
+	void scale() override;
+	void renderTextBox();
 public:
 	Text(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
-	void changeText(std::wstring text);
-	void changeGridPosition(GridPosition position);
-	void changePosition(float left, float right, float top, float bottom);
-	void changeColor(UINT32 hexColor, float opacity);
-	void changeFormat(std::shared_ptr<TextFormat> textFormat);
+	void setText(std::wstring text);
+	void setColor(UINT32 hexColor, float opacity);
+	void setFormat(std::shared_ptr<TextFormat> textFormat);
 
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
-
-	void scale() override;
 	void update() override;
-	void render() override;
-	void renderTextBox();
+	void draw() override;
 };
 

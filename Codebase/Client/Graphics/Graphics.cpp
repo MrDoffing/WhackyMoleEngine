@@ -18,41 +18,59 @@ void Graphics::pushDebugModelListToCallStack()
 
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
-	// create a struct to hold information about the swap chain
-	DXGI_SWAP_CHAIN_DESC scd;
-
-	// clear out the struct for use
-	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
-
-	// fill the swap chain description struct
-	scd.BufferCount = 1;                                    // one back buffer
-	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
-	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
-	scd.OutputWindow = wndHandle;                           // the window to be used
-	scd.SampleDesc.Count = 1;                               // how many multisamples
-	scd.Windowed = TRUE;                                    // windowed/full-screen mode
-
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 #if defined(DEBUG) || defined(_DEBUG)
-	//flags |= D3D11_CREATE_DEVICE_DEBUG;
+	flags |= D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
-// create a device, device context and swap chain using the information in the scd struct
-	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
+	// Create devices
+	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
-		NULL,
+		nullptr,
 		flags,
-		NULL,
-		NULL,
+		nullptr, 0,
 		D3D11_SDK_VERSION,
-		&scd,
-		m_swapChain.GetAddressOf(),
 		m_device.GetAddressOf(),
-		NULL,
+		nullptr,
 		m_deviceContext.GetAddressOf());
 	if (FAILED(hr))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the direct3D devices!", hr);
+
+	// use the direct3D device to create a dxdevice needed for 2D rendering
+	HRESULT hr1 = m_device.As(&m_dxdevice);
+	if (FAILED(hr1))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the dxdevice!", hr1);
+
+	// prep objects needed to create the new swapchain
+	HRESULT hr2 = m_dxdevice->GetAdapter(m_adapter.GetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed fetching the adapter from the dxdevice!", hr2);
+
+	HRESULT hr3 = m_adapter->GetParent(__uuidof(m_factory), reinterpret_cast<void**>(m_factory.GetAddressOf()));
+	if (FAILED(hr3))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed using adapter to create a dxfactory!", hr3);
+
+	// clear out the struct for use
+	DXGI_SWAP_CHAIN_DESC1 scd = {};
+
+	// fill the swap chain description struct
+
+	scd.BufferCount = 2;									// one back buffer
+	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
+	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
+	scd.SampleDesc.Count = 1;								// how many multisamples
+	scd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
+
+	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
+		m_device.Get(),
+		wndHandle,
+		&scd,
+		nullptr,
+		nullptr,
+		m_swapChain.GetAddressOf());
+	if (FAILED(hr4))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the swap chain!", hr4);
 
 	// create shaders
 	createShaders();
@@ -61,23 +79,27 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	create2DRenderTarget(m_swapChain.Get());
 	createBloomResources(m_swapChain.Get());
-
 	createDepthStencilStates();
 
+	// create resources for 2D rendering
+	if (!FAILED(createDirect2DContext())) 
+	{
+		create2DRenderTarget(m_swapChain.Get());
+	}
+
 	// set viewport
-	m_swapChain->GetDesc(&scd);
-	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
-	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
+	m_swapChain->GetDesc1(&scd);
+	m_viewport.Width = (FLOAT)scd.Width;
+	m_viewport.Height = (FLOAT)scd.Height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
 	m_viewport.TopLeftY = 0;
-	return hr;
+	return hr4;
 }
 
-HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
+HRESULT Graphics::createBackBuffer(IDXGISwapChain1* swapChain)
 {
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> backBuffer;
 	HRESULT bFlag = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)backBuffer.ReleaseAndGetAddressOf());
@@ -98,15 +120,15 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 	return rtFlag;
 }
 
-void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
+void Graphics::createDepthBuffer(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 
 	// texture 2d
 	D3D11_TEXTURE2D_DESC DeStDesc;
-	DeStDesc.Width = scd.BufferDesc.Width;
-	DeStDesc.Height = scd.BufferDesc.Height;
+	DeStDesc.Width = scd.Width;
+	DeStDesc.Height = scd.Height;
 	DeStDesc.ArraySize = 1;
 	DeStDesc.MipLevels = 1;
 	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_R24G8_TYPELESS;
@@ -147,7 +169,7 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 	CreateTexture2D(
 		tex2D, 
-		DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height), 
+		DirectX::XMINT2(scd.Width, scd.Height), 
 		DXGI_FORMAT_R24G8_TYPELESS,
 		D3D11_USAGE_DEFAULT, 
 		D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE, 
@@ -734,9 +756,9 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 	return getInstance()->m_deviceContext.Get();
 }
 
-ID2D1RenderTarget* Graphics::get2DRenderTarget()
+ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 {
-	return getInstance()->m_2DrenderTarget.Get();
+	return getInstance()->m_2DdeviceContext.Get();
 }
 
 ID2D1Factory* Graphics::get2Dfactory()
@@ -763,17 +785,17 @@ ScreenMode Graphics::getScreenMode() const
 	return m_screenMode;
 }
 
-void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
+void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 
 	DeferredResource resource;
 	// Albedo
 	resource = DeferredResource::Deferred_Albedo;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -784,7 +806,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Normal;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R16G16B16A16_SNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -795,7 +817,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Specular;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -806,7 +828,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_ViewPosition;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -817,7 +839,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Refraction;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -828,7 +850,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_AmbientOcclusionBlurred;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -839,7 +861,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_AmbientOcclusion;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -850,7 +872,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Summarise;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -861,7 +883,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_SmallDepth;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width / SMALLDEPTHSIZE, scd.BufferDesc.Height / SMALLDEPTHSIZE),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width / SMALLDEPTHSIZE, scd.Height / SMALLDEPTHSIZE),
 			DXGI_FORMAT_R32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -870,25 +892,36 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	}
 }
 
-void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
+void Graphics::create2DRenderTarget(IDXGISwapChain1* swapChain)
 {
-	HRESULT check = swapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
-	if (FAILED(check))
+	if (m_2DdeviceContext) 
 	{
-		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the buffer from the swapchain!\n", check);
+		m_2DdeviceContext.Reset();
+	}
+	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
+	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
+
+	// NEW VERSION https://docs.microsoft.com/en-us/archive/msdn-magazine/2013/may/windows-with-c-introducing-direct2d-1-1
+	HRESULT hr2 = m_2Ddevice->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, m_2DdeviceContext.GetAddressOf());
+	if (FAILED(hr2))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed creating the 2DDeviceContext!", hr2);
 	}
 
-	D2D1_RENDER_TARGET_PROPERTIES props =
-		D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
-			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
-		);
-
-	check = m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_2DrenderTarget);
-	if (FAILED(check))
+	HRESULT hr3 = m_swapChain->GetBuffer(0, __uuidof(m_2Dsurface), reinterpret_cast<void**>(m_2Dsurface.ReleaseAndGetAddressOf()));
+	if (FAILED(hr3))
 	{
-		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the surface of the swapchain!", hr3);
 	}
+
+	auto props = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+	/*Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;*/
+	HRESULT hr4 = m_2DdeviceContext->CreateBitmapFromDxgiSurface(m_2Dsurface.Get(), props, m_2Dbitmap.GetAddressOf());
+	if (FAILED(hr4))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget)", hr4);
+	}
+	m_2DdeviceContext->SetTarget(m_2Dbitmap.Get());
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
@@ -899,14 +932,14 @@ DirectX::XMINT2 Graphics::getScreenSize() const
 		return DirectX::XMINT2();
 	}
 
-	DXGI_SWAP_CHAIN_DESC scd;
-	HRESULT hr = m_swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	HRESULT hr = m_swapChain->GetDesc1(&scd);
 	if (FAILED(hr))
 	{
 		ErrorLogger::logError("(Graphics::getScreenSize) Failed fetching screen size in swapchain!");
 		return DirectX::XMINT2();
 	}
-	return DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height);
+	return DirectX::XMINT2(scd.Width, scd.Height);
 }
 
 DirectX::XMINT2 Graphics::getWindowSize() const {
@@ -1130,25 +1163,27 @@ void Graphics::resize(UINT width, UINT height)
 	m_deviceContext->OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
 	m_backbufferRTV.Reset();
 	m_depthBufferDSV.Reset();
-	m_2DrenderTarget.Reset();
-	m_pSurface.Reset();
+	//m_2DdeviceContext.Reset();
+	//m_2Dsurface.Reset();
+	//m_2Dbitmap.Reset();
+	m_2DdeviceContext->SetTarget(nullptr);
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
 	clearPipelineStates();
 
 	// 2. Resize the existing swapchain
-	DXGI_SWAP_CHAIN_DESC sc_desc;
-	HRESULT hr_gd = m_swapChain->GetDesc(&sc_desc);
+	DXGI_SWAP_CHAIN_DESC1 sc_desc;
+	HRESULT hr_gd = m_swapChain->GetDesc1(&sc_desc);
 	if (FAILED(hr_gd))
 		ErrorLogger::logError("(Graphics::resize) Failed getting swapChain description", hr_gd);
 
-	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.BufferDesc.Format, NULL);
+	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.Format, NULL);
 	if (FAILED(hr))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapchain buffers", hr);
 
 	DXGI_MODE_DESC modeDesc = { 0 };
 	modeDesc.Width = width;
 	modeDesc.Height = height;
-	modeDesc.Format = sc_desc.BufferDesc.Format;
+	modeDesc.Format = sc_desc.Format;
 	HRESULT hr_rt = m_swapChain->ResizeTarget(&modeDesc);
 	if (FAILED(hr_rt))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapChain target", hr_rt);
@@ -1226,9 +1261,7 @@ void Graphics::initilize(HWND handle)
 	fetchFont(L"gogono-cocoa-mochi.regular.ttf");
 	fetchFont(L"blogger-sans.regular.ttf");
 
-	create2DFactory();
 	createDirect3DContext(handle);
-
 	initImGui(handle);
 
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
@@ -1243,50 +1276,66 @@ void Graphics::initialiseBasic(HWND handle)
 {
 	m_handlePtr = handle;
 
-	// create a struct to hold information about the swap chain
-	DXGI_SWAP_CHAIN_DESC scd;
-
-	// clear out the struct for use
-	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
-
-	// fill the swap chain description struct
-	scd.BufferCount = 1;                                    // one back buffer
-	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
-	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
-	scd.OutputWindow = handle;                           // the window to be used
-	scd.SampleDesc.Count = 1;                               // how many multisamples
-	scd.Windowed = TRUE;                                    // windowed/full-screen mode
-
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 #if defined(DEBUG) || defined(_DEBUG)
-	//flags |= D3D11_CREATE_DEVICE_DEBUG;
+	flags |= D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
-// create a device, device context and swap chain using the information in the scd struct
-	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
+	// Create devices
+	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
-		NULL,
+		nullptr,
 		flags,
-		NULL,
-		NULL,
+		nullptr, 0,
 		D3D11_SDK_VERSION,
-		&scd,
-		m_swapChain.GetAddressOf(),
 		m_device.GetAddressOf(),
-		NULL,
+		nullptr,
 		m_deviceContext.GetAddressOf());
 	if (FAILED(hr))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the direct3D devices!", hr);
+
+	// using the directx11 device to create a dxdevice needed for 2D rendering
+	HRESULT hr1 = m_device.As(&m_dxdevice);
+	if (FAILED(hr1))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the dxdevice!", hr1);
+
+	HRESULT hr2 = m_dxdevice->GetAdapter(m_adapter.GetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed fetching the adapter from the dxdevice!", hr2);
+
+	HRESULT hr3 = m_adapter->GetParent(__uuidof(m_factory), reinterpret_cast<void**>(m_factory.GetAddressOf()));
+	if (FAILED(hr3))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed using adapter to create a dxfactory!", hr3);
+
+	// clear out the struct for use
+	DXGI_SWAP_CHAIN_DESC1 scd = {};
+
+	// fill the swap chain description struct
+	scd.BufferCount = 2;									// one back buffer
+	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
+	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
+	scd.SampleDesc.Count = 1;								// how many multisamples
+	scd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
+
+	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
+		m_device.Get(),
+		handle,
+		&scd,
+		nullptr,
+		nullptr,
+		m_swapChain.GetAddressOf());
+	if (FAILED(hr4))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the swap chain!", hr4);
 
 	// create resources
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 
 	// set viewport
-	m_swapChain->GetDesc(&scd);
-	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
-	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
+	m_swapChain->GetDesc1(&scd);
+	m_viewport.Width = (FLOAT)scd.Width;
+	m_viewport.Height = (FLOAT)scd.Height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
@@ -1675,7 +1724,8 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		//state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		// ...
 		// Viewport
@@ -1745,7 +1795,8 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		//state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -2310,14 +2361,14 @@ void Graphics::createResources()
 	}
 }
 
-void Graphics::createBloomResources(IDXGISwapChain* swapChain)
+void Graphics::createBloomResources(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 	for (size_t i = 0; i < 2; i++)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -2450,12 +2501,6 @@ void Graphics::drawDeferredSSAO()
 
 void Graphics::drawDeferredFXAA()
 {
-	// copy backbuffer to 'summarise' texture
-	Microsoft::WRL::ComPtr<ID3D11Resource> dstResource, srcResource;
-	m_backbufferRTV->GetResource(srcResource.GetAddressOf());
-	m_deferredSRVs[DeferredResource::Deferred_Summarise]->GetResource(dstResource.GetAddressOf());
-	m_deviceContext->CopyResource(dstResource.Get(), srcResource.Get());
-
 	// Bind BackBuffer, DepthBuffer and viewport
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
 	m_deviceContext->RSSetViewports(1, &m_viewport);
@@ -2832,13 +2877,26 @@ void Graphics::createDepthStencilStates()
 	}
 }
 
-void Graphics::create2DFactory()
+HRESULT Graphics::createDirect2DContext()
 {
-	HRESULT check = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
-	if (FAILED(check))
+	D2D1_FACTORY_OPTIONS fo = {};
+	#ifdef _DEBUG
+		fo.debugLevel = D2D1_DEBUG_LEVEL_INFORMATION;
+	#endif
+	HRESULT hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, fo, m_2Dfactory.GetAddressOf());
+	if (FAILED(hr))
 	{
-		ErrorLogger::logError("(Graphics::create2DFactory) Failed creating the 2D factory!\n", check);
+		ErrorLogger::logError("(Graphics::createDirect2DContext) Failed creating the 2DFactory!", hr);
 	}
+
+	// Step 2: create the 2D device
+	HRESULT hr1 = m_2Dfactory->CreateDevice(m_dxdevice.Get(), m_2Ddevice.GetAddressOf());
+	if (FAILED(hr1))
+	{
+		ErrorLogger::logError("(Graphics::createDirect2DContext) Failed creating the 2DDevice!", hr1);
+	}
+
+	return hr1;
 }
 
 void Graphics::createTextFactory()
