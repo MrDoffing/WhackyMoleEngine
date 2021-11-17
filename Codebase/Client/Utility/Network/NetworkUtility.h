@@ -54,7 +54,7 @@ struct ClientToServer
 		Score,
 		Deposit,
 		Bomb,
-		MineralDropStream,
+		MineralDrop,
 		ClaimMineralDrop,
 		Dig
 	};
@@ -115,7 +115,7 @@ struct NetShared
 		bool exploded = false;
 	};
 
-	struct MineralDropStream
+	struct MineralDropData
 	{
 		int mineralId = -1;
 		int ownerId = -1;
@@ -400,7 +400,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	return packet;
 }
 //--MineralDropStream
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDropStream& data)
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDropData& data)
 {
 	packet << data.mineralId;
 	packet << data.ownerId;
@@ -410,7 +410,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDrop
 	packet << data.remove;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropStream& data)
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropData& data)
 {
 	packet >> data.mineralId;
 	packet >> data.ownerId;

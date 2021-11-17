@@ -37,7 +37,7 @@ private:
 	std::vector<int> m_playerDigAnimations;
 
 	//std::vector<NetShared::PlayerDrop> m_dropQueue;
-	std::vector<NetShared::MineralDropStream> m_mineralDrops;
+	std::vector<NetShared::MineralDropData> m_mineralDrops;
 
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServer::CSM> m_packets;

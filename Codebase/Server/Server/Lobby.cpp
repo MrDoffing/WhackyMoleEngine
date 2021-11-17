@@ -124,9 +124,9 @@ void Lobby::handlePackages()
 					}
 				}
 			}
-			else if (type == ClientToServer::packageType::MineralDropStream)
+			else if (type == ClientToServer::packageType::MineralDrop)
 			{
-				NetShared::MineralDropStream drop;
+				NetShared::MineralDropData drop;
 				csm.packet >> drop;
 
 				int index = -1;

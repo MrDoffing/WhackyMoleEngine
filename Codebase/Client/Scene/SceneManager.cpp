@@ -226,12 +226,12 @@ void SceneManager::updateBombs(double dt)
 
 void SceneManager::updateMineralDrops(double dt)
 {
-	std::shared_ptr<std::deque<NetShared::MineralDropStream>> enemyMineralDrops = Client::getInstance()->m_enemyMineralStream;
+	std::shared_ptr<std::deque<NetShared::MineralDropData>> enemyMineralDrops = Client::getInstance()->m_enemyMineralStream;
 	std::shared_ptr<std::mutex> mineralDropMutex = Client::getInstance()->m_enemyMineralDropMutex;
 
 	while (enemyMineralDrops->size() > 0)
 	{
-		NetShared::MineralDropStream shard = enemyMineralDrops->front();
+		NetShared::MineralDropData shard = enemyMineralDrops->front();
 
 		mineralDropMutex->lock();
 		enemyMineralDrops->pop_front();

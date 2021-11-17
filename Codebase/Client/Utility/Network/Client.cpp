@@ -22,7 +22,7 @@ Client::Client()
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
-	m_enemyMineralStream = std::make_shared<std::deque<NetShared::MineralDropStream>>();
+	m_enemyMineralStream = std::make_shared<std::deque<NetShared::MineralDropData>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
@@ -300,7 +300,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::MineralDropStream)
 			{
-				std::vector<NetShared::MineralDropStream> vec;
+				std::vector<NetShared::MineralDropData> vec;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -930,7 +930,7 @@ void Client::tick()
 				{
 					for (int i = 0; i < m_clientMineralStream.size(); i++)
 					{
-						NetShared::MineralDropStream shard;
+						NetShared::MineralDropData shard;
 						shard.mineralId = m_clientMineralStream.at(i)->getDropId();
 						shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
 						shard.position = m_clientMineralStream.at(i)->getPosition();
@@ -943,7 +943,7 @@ void Client::tick()
 							m_clientMineralDropMutex->unlock();
 						}
 
-						m_tcpPacket << ClientToServer::packageType::MineralDropStream;
+						m_tcpPacket << ClientToServer::packageType::MineralDrop;
 						m_tcpPacket << shard;
 					}
 				}
