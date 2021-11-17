@@ -78,6 +78,10 @@ void PlayState::onEvent(const Event* e)
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
 		m_bombCooldown->updateCooldown(v->percentage);
 	}
+	else if (RenderHitMarker::getEventID() == id)
+	{
+		m_crosshair.
+	}
 }
 
 PlayState::PlayState() : StateItem("PlayState")
@@ -94,6 +98,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<NetworkProtocolEvent>();
 	EventListener::attach<DropAmountEvent>();
 	EventListener::attach<RenderDamageFlash>();
+	EventListener::attach<RenderHitMarker>();
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);

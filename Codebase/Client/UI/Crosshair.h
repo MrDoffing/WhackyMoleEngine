@@ -18,6 +18,7 @@ private:
 
 	float2 m_hitmarkerAnimation;
 	float m_hitmarkerMaxLineSize;
+	float m_hitmarkerSize;
 
 	Color m_circleColor;
 	Color m_lineColor;
@@ -33,6 +34,7 @@ public:
 	virtual ~Crosshair() = default;
 
 	void updateHitmarker(double dt);
+	void resetHitmarker();
 
 	void showCanReachFeedback(bool reach);
 	void updateFeedback(float percentage);

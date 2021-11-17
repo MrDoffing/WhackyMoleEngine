@@ -662,6 +662,8 @@ void PlayerClient::sweepForEnemyPlayers()
 						int id = tempEnemy->getServerId();
 						Client::getInstance()->dealDamageToPlayer(id, 15);
 						tempEnemy->setHit(true);
+						RenderHitMarker event;
+						event.dispatch();
 					}
 				}
 			}

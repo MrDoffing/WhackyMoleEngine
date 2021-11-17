@@ -115,6 +115,11 @@ Crosshair::Crosshair() noexcept
 	this->m_lineColor.m_opacity = 0.8f;
 }
 
+void Crosshair::resetHitmarker()
+{
+	this->m_hitmarkerSize = this->m_hitmarkerMaxLineSize;
+}
+
 void Crosshair::showCanReachFeedback(bool reach)
 {
 	this->m_canReach = reach;
@@ -187,19 +192,19 @@ void Crosshair::draw()
 
 void Crosshair::renderHitmarker()
 {
-	float distance = 20;
+	float distance = 30;
 	float length = 10;
 
 	// Top
 	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x,
-			this->m_screenCenter.y + distance),
+			this->m_screenCenter.y - distance),
 		D2D1::Point2F(
 			this->m_screenCenter.x,
-			this->m_screenCenter.y + distance + length),
+			this->m_screenCenter.y - distance - length),
 		m_brush.Get(),
-		this->m_lineSize
+		this->m_hitmarkerSize
 	);
 
 	// Left
@@ -211,7 +216,7 @@ void Crosshair::renderHitmarker()
 			this->m_screenCenter.x - distance - length,
 			this->m_screenCenter.y),
 		m_brush.Get(),
-		this->m_lineSize
+		this->m_hitmarkerSize
 	);
 
 	// Right
@@ -223,7 +228,7 @@ void Crosshair::renderHitmarker()
 			this->m_screenCenter.x + distance + length,
 			this->m_screenCenter.y),
 		m_brush.Get(),
-		this->m_lineSize
+		this->m_hitmarkerSize
 	);
 
 	// Bottom
@@ -235,6 +240,6 @@ void Crosshair::renderHitmarker()
 			this->m_screenCenter.x,
 			this->m_screenCenter.y + distance + length),
 		m_brush.Get(),
-		this->m_lineSize
+		this->m_hitmarkerSize
 	);
 }
