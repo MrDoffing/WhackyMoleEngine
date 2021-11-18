@@ -342,8 +342,9 @@ void SceneManager::updateNetworkTerrainDamage()
 		{
 			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
-			m_digSoundID = AudioController::getInstance()->play("rock_hit", false);
-			AudioController::getInstance()->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
+			AudioController* ac = AudioController::getInstance();
+			ac->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
+			ac->play(m_digSoundID);
 		}
 		explosion->pop_back();
 	}
@@ -681,7 +682,16 @@ SceneManager::SceneManager()
 {
 	m_stationLocaliser.link(&m_scene);
 
+	AudioController* ac = AudioController::getInstance();
+	m_digSoundID = ac->createSound("rock_hit", true);
+	ac->setRelative(m_digSoundID, false);
+
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 300.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
+}
+
+SceneManager::~SceneManager()
+{
+	AudioController::getInstance()->deleteSound(m_digSoundID);
 }

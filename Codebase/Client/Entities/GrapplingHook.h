@@ -88,5 +88,6 @@ public:
 	void setStartData(float3 pos, float3 dir);
 
 	GrapplingHook();
+	~GrapplingHook();
 };
 

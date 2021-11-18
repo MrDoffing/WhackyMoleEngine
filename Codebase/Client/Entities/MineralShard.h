@@ -18,7 +18,7 @@ private:
 	float m_lightTimer = 0;
 	float m_lightWavesPerSec = 1.f;
 
-	const float m_friction = 0.5f;
+	const float m_friction = 0.8f;
 	float m_slowdown = 1.f;
 	double m_dtAccumulation = 0;
 
