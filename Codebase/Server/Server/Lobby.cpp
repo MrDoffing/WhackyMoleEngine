@@ -508,6 +508,11 @@ void Lobby::sendTcpPackage()
 				m_spectators->erase(m_spectators->begin() + i);
 			}
 		}
+
+		if (!m_inGame)
+		{
+			m_spectators->clear();
+		}
 	}
 }
 
