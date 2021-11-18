@@ -9,6 +9,7 @@ bool FbxLoader::load(Mesh& mesh, std::string filepath)
 	mesh.setupFromData();
 	return true;
 }
+
 bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string filepath)
 {
 	mesh.clear();
@@ -165,7 +166,7 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 		getRootBone(rootNode, rootBone);
 		model.setRootBone(rootBone);
 		getBones(rootNode, model.getRootBone());
-		printBones(model.getRootBone());
+		//printBones(model.getRootBone());
 		getVertexData(rootNode, &model);
 		model.reserveBoneVertexBuffer();
 		
@@ -182,7 +183,6 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 
 void FbxLoader::getBones(FbxNode* node, Bone* parentBone)
 {
-
 	if (!node) //If no more children return
 	{
 		return;
