@@ -6,6 +6,7 @@
 #include "ParticleSystem.h"
 #include "PauseMenu.h"
 #include "DamageFlash.h"
+#include "Killfeed.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -15,6 +16,7 @@ private:
 	// General UI components for the HUD
 	MouseIcon m_mouse;
 	Crosshair m_crosshair;
+	std::unique_ptr<Killfeed> m_killfeed;
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;
 	std::unique_ptr<Healthbar> m_Healthbar;

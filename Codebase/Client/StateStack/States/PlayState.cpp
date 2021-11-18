@@ -113,7 +113,7 @@ void PlayState::onEvent(const Event* e)
 		m_dropPickup->setText(L"+ " + std::to_wstring(v->minerals));
 		m_pickUpCooldown = 1.5f;
 	}
-	else if (RenderDamageFlash::getEventID() == id)
+	else if (RenderDamageFlashEvent::getEventID() == id)
 	{
 		m_flashCooldown = 1.0f;
 		m_damageFlash.setOpactiy(m_flashCooldown);
@@ -123,9 +123,13 @@ void PlayState::onEvent(const Event* e)
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
 		m_bombCooldown->updateCooldown(v->percentage);
 	}
-	else if (RenderHitMarker::getEventID() == id)
+	else if (RenderHitMarkerEvent::getEventID() == id)
 	{
 		m_crosshair.resetHitmarker();
+	}
+	else if (UpdateKillfeedEvent::getEventID() == id)
+	{
+		m_killfeed->addKill();
 	}
 }
 
@@ -142,8 +146,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<FPSEvent>();
 	EventListener::attach<NetworkProtocolEvent>();
 	EventListener::attach<DropAmountEvent>();
-	EventListener::attach<RenderDamageFlash>();
-	EventListener::attach<RenderHitMarker>();
+	EventListener::attach<RenderDamageFlashEvent>();
+	EventListener::attach<RenderHitMarkerEvent>();
+	EventListener::attach<UpdateKillfeedEvent>();
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -200,6 +205,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
+	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT));
 
 	// Event text at the center
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");
@@ -408,8 +414,9 @@ void PlayState::update(double dt)
 		m_renderDamageFlash = true;
 	}
 
-	// Update hitmarker feedback
+	// Update UI animation and feedback
 	m_crosshair.updateHitmarker(dt);
+	m_killfeed->updateKillfeed(dt);
 }
 
 void PlayState::createNewEntry(int i, std::string stats, bool box)
@@ -446,19 +453,6 @@ void PlayState::drawUI()
 {
 	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 
-	m_bombCooldown->render();
-	m_grappleCooldown->render();
-	m_Healthbar->render();
-	m_playerStats->render();
-	m_enemyStats->render();
-	m_playerColor->render();
-	m_enemyColor->render();
-
-	calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
-	m_timeLimitText->render();
-	m_timeLimitIcon->render();
-	m_objectiveText->render();
-
 	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive)
 	{
 		m_sceneManager.drawUI();
@@ -472,13 +466,14 @@ void PlayState::drawUI()
 					m_damageFlash.render();
 				}
 
-				//m_bombCooldown->render();
-				//m_grappleCooldown->render();
-				//m_Healthbar->render();
-				//m_playerStats->render();
-				//m_enemyStats->render();
-				//m_playerColor->render();
-				//m_enemyColor->render();
+				m_bombCooldown->render();
+				m_grappleCooldown->render();
+				m_Healthbar->render();
+				m_playerStats->render();
+				m_enemyStats->render();
+				m_playerColor->render();
+				m_enemyColor->render();
+				m_killfeed->render();
 
 				if (m_wasPickedUp)
 				{
@@ -503,10 +498,10 @@ void PlayState::drawUI()
 				}
 			}
 			
-			//calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
-			//m_timeLimitText->render();
-			//m_timeLimitIcon->render();
-			//m_objectiveText->render();
+			calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
+			m_timeLimitText->render();
+			m_timeLimitIcon->render();
+			m_objectiveText->render();
 
 			if (Controls::controlDown(Controls::SCOREBOARD))
 			{

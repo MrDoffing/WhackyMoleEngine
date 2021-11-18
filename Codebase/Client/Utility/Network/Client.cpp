@@ -299,7 +299,6 @@ void Client::handlePackages()
 			{
 				ServerToClient::Killfeed killfeedEntry;
 				incomingPacket >> killfeedEntry;
-				//This is all temporary, also console spam is fun
 
 				UpdateKillfeedEvent event;
 				event.murder = std::wstring(killfeedEntry.killer.begin(), killfeedEntry.killer.end());
