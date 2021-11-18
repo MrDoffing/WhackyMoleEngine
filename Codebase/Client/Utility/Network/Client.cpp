@@ -295,6 +295,26 @@ void Client::handlePackages()
 				for (int i = 0; i < minVec.size(); i++)
 					m_receivedMineralDamage.push_back(minVec.at(i));
 			}
+			else if (type == ServerToClient::packageType::KillfeedData)
+			{
+				ServerToClient::Killfeed killfeedEntry;
+				incomingPacket >> killfeedEntry;
+				//This is all temporary, also console spam is fun
+
+				switch (killfeedEntry.damageType)
+				{
+				case NetShared::DamageType::Dynamite:
+				std::cout << killfeedEntry.killer << " boomed " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
+					break;
+				case NetShared::DamageType::Pickaxe:
+					std::cout << killfeedEntry.killer << " picked " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
+					break;
+				default:
+					std::cout << killfeedEntry.killer << " something " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
+					break;
+				}
+
+			}
 		}
 
 		m_receivedPacketsMutex.lock();
@@ -470,7 +490,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			m_playerHealth = playerData.at(i).health;
 			m_playerScoreInventory = playerData.at(i).scoreInventory;
 			m_playerColor = playerData.at(i).color;
-			if(!m_teams)
+			if (!m_teams)
 				m_playerScoreBank = playerData.at(i).scoreBank;
 			m_placeInVector = i;
 		}
@@ -643,13 +663,15 @@ void Client::simpleImgui()
 	ImGui::End();
 }
 
-void Client::dealDamageToPlayer(int id, float dmg)
+void Client::dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType)
 {
 	if (m_connected)
 	{
 		ClientToServer::PlayerDamage de;
 		de.dmg = dmg;
 		de.targetID = id;
+		de.damageSourceID = sourceID;
+		de.damageType = damageType;
 
 		m_tcpPacket << ClientToServer::packageType::Damage;
 		m_tcpPacket << de;
@@ -940,7 +962,7 @@ void Client::setServerIP(std::string ip)
 
 void Client::addHealth(float health)
 {
-	dealDamageToPlayer(m_clientId, -health);
+	dealDamageToPlayer(m_clientId, -health, m_clientId, NetShared::DamageType::Max);
 }
 
 void Client::depositMinerals(int nrOfMinerals)

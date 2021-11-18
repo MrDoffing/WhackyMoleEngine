@@ -36,6 +36,7 @@ private:
 	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
+	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
 
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServer::CSM> m_packets;
