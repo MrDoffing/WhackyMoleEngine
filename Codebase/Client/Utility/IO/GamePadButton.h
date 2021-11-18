@@ -19,3 +19,13 @@ enum GamePadButton {
 	VIEW,
 	NR_OF_BUTTONS
 };
+
+enum ControllerType {
+	XBOX,
+	DS4,
+	DS5,
+	JOY_CON,
+	SWITCH_PRO,
+	NONE,
+	NR_OF_TYPES
+};

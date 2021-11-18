@@ -10,11 +10,30 @@ JoyShock::JoyShock()
 	for (int i = 0; i < m_nrOfConnectedDevices; i++)
 	{
 		if (JslGetControllerType(i) == 1)
+		{
+			m_controllerType = ControllerType::JOY_CON;
 			m_leftJoyCon = i;
-		if (JslGetControllerType(i) == 2)
+		}
+		else if (JslGetControllerType(i) == 2)
+		{
+			m_controllerType = ControllerType::JOY_CON;
 			m_rightJoyCon = i;
-		else
+		}
+		else if (JslGetControllerType(i) == 3)
+		{
+			m_controllerType = ControllerType::SWITCH_PRO;
 			m_controllerId = i;
+		}
+		else if (JslGetControllerType(i) == 4)
+		{
+			m_controllerType = ControllerType::DS4;
+			m_controllerId = i;
+		}
+		else
+		{
+			m_controllerType = ControllerType::NONE;
+			m_controllerId = -1;
+		}
 	}
 }
 
@@ -127,4 +146,9 @@ float JoyShock::rsY()
 
 void JoyShock::setVibration(float left, float right)
 {
+}
+
+ControllerType JoyShock::getControllerType()
+{
+	return m_controllerType;
 }

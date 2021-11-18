@@ -8,8 +8,6 @@ GP GP::m_this;
 GP::GP()
 {
 	m_gamePadState = DirectX::GamePad::State();
-	m_dualSenseController = std::make_unique<DualSense>();
-	m_joyShockController = std::make_unique<JoyShock>();
 }
 
 void GP::updateVibrations(double dt)
@@ -103,19 +101,36 @@ GP* GP::getInstance()
 
 void GP::initialize()
 {
-	//Gamepad
+	//Xbox
 	m_gamePad = std::make_unique<DirectX::GamePad>(DirectX::GamePad());
+
+	//Switch/DS4
+	m_joyShockController = std::make_unique<JoyShock>();
+	if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
+		m_controllerType = m_joyShockController->getControllerType();
+
+	//DS5
+	m_dualSenseController = std::make_unique<DualSense>();
+	if (m_dualSenseController->connected())
+		m_controllerType = ControllerType::DS5;
 }
 
 void GP::update(double dt)
 {
-	m_dualSenseController->update(dt);
-	m_joyShockController->update();
-
-	m_gamePadState = m_gamePad->GetState(0);
-	if (m_gamePadState.IsConnected())
+	if (m_controllerType == ControllerType::DS5)
+		m_dualSenseController->update(dt);
+	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
+		m_joyShockController->update();
+	else
 	{
-		m_gamePadTracker.Update(m_gamePadState);
+		m_gamePadState = m_gamePad->GetState(0);
+		if (m_gamePadState.IsConnected())
+		{
+			m_gamePadTracker.Update(m_gamePadState);
+
+			if (Controls::usingGamePad())
+				m_controllerType = ControllerType::XBOX;
+		}
 	}
 
 	if (Controls::usingGamePad())
@@ -327,34 +342,50 @@ bool GP::gamePadUp(GamePadButton button)
 
 float GP::leftStickX()
 {
-	if (m_gamePadState.connected)
+	if (m_controllerType == ControllerType::DS5)
+		return m_dualSenseController->lsX();
+	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
+		return m_joyShockController->lsX();
+	else if (m_controllerType == ControllerType::XBOX)
 		return m_gamePadState.thumbSticks.leftX;
-	else
-		return m_dualSenseController->lsX() + m_joyShockController->lsX();
+
+	return 0.0f;
 }
 
 float GP::leftStickY()
 {
-	if (m_gamePadState.connected)
+	if (m_controllerType == ControllerType::DS5)
+		return m_dualSenseController->lsY();
+	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
+		return m_joyShockController->lsY();
+	else if (m_controllerType == ControllerType::XBOX)
 		return m_gamePadState.thumbSticks.leftY;
-	else
-		return m_dualSenseController->lsY() + m_joyShockController->lsY();
+
+	return 0.0f;
 }
 
 float GP::rightStickX()
 {
-	if (m_gamePadState.connected)
+	if (m_controllerType == ControllerType::DS5)
+		return m_dualSenseController->rsX();
+	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
+		return m_joyShockController->rsX();
+	else if (m_controllerType == ControllerType::XBOX)
 		return m_gamePadState.thumbSticks.rightX;
-	else
-		return m_dualSenseController->rsX() + m_joyShockController->rsX();
+
+	return 0.0f;
 }
 
 float GP::rightStickY()
 {
-	if (m_gamePadState.connected)
+	if (m_controllerType == ControllerType::DS5)
+		return m_dualSenseController->rsY();
+	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
+		return m_joyShockController->rsY();
+	else if (m_controllerType == ControllerType::XBOX)
 		return m_gamePadState.thumbSticks.rightY;
-	else
-		return m_dualSenseController->rsY() + m_joyShockController->rsY();
+
+	return 0.0f;
 }
 
 void GP::startDigVibration()
@@ -403,6 +434,28 @@ void GP::stopGrappleVibration()
 
 void GP::imgui_properties()
 {
+	switch (m_controllerType)
+	{
+	case XBOX:
+		ImGui::Text("Using Xbox controller");
+		break;
+	case DS4:
+		ImGui::Text("Using DS4 controller");
+		break;
+	case DS5:
+		ImGui::Text("Using DualSense controller");
+		break;
+	case JOY_CON:
+		ImGui::Text("Using Joy-Con controllers");
+		break;
+	case SWITCH_PRO:
+		ImGui::Text("Using Switch Pro controller");
+		break;
+	case NONE:
+		ImGui::Text("Using no controller");
+		break;
+	}
+
 	ImGui::Text("Grapple vibration: ");
 	ImGui::SliderFloat("Grapple Light", &m_grappleLight, 0.0f, 1.0f, "%.01f");
 	ImGui::SliderFloat("Grapple Heavy", &m_grappleHeavy, 0.0f, 1.0f, "%.01f");
@@ -444,4 +497,9 @@ GamePadButton GP::checkGamePadPress()
 		}
 	}
 	return GamePadButton(-1);
+}
+
+ControllerType GP::getControllerType()
+{
+	return m_controllerType;
 }

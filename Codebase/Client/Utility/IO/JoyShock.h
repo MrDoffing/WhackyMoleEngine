@@ -7,6 +7,8 @@ class JoyShock
 private:
 	std::shared_ptr<int> m_connectedDevices = nullptr;
 	int m_nrOfConnectedDevices = 0;
+
+	ControllerType m_controllerType = ControllerType::NONE;
 	int m_leftJoyCon = -1;
 	int m_rightJoyCon = -1;
 	int m_controllerId = -1;
@@ -32,4 +34,6 @@ public:
 	float rsY();
 
 	void setVibration(float left, float right);
+
+	ControllerType getControllerType();
 };

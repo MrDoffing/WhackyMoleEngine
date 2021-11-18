@@ -7,6 +7,8 @@ class GP
 private:
 	static GP m_this;
 
+	ControllerType m_controllerType = ControllerType::NONE;
+
 	std::unique_ptr<DirectX::GamePad> m_gamePad;
 	DirectX::GamePad::State m_gamePadState;
 	DirectX::GamePad::ButtonStateTracker m_gamePadTracker;
@@ -89,6 +91,9 @@ public:
 
 	// Checks if any gamePad button is pressed and returns the first one it finds
 	GamePadButton checkGamePadPress();
+
+	// Return controller type (Xbox, DS4, DS5, Joy-Con, Switch Pro or none)
+	ControllerType getControllerType();
 
 	static GP* getInstance();
 };

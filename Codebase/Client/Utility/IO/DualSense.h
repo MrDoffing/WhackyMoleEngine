@@ -8,7 +8,8 @@ public:
 	
 private:
 	// Context for controller
-	std::unique_ptr<DS5W::DeviceContext> m_dsContext = nullptr;
+	DS5W::DeviceContext m_dsContext;
+	bool m_connected = false;
 
 	bool m_buttonDown[GamePadButton::NR_OF_BUTTONS] = { false };
 	bool m_buttonDownLastFrame[GamePadButton::NR_OF_BUTTONS] = { false };
@@ -48,4 +49,6 @@ public:
 	void setVibration(float left, float right);
 	void digTrigger();
 	void fuseTrigger();
+
+	bool connected();
 };
