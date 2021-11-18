@@ -31,9 +31,9 @@ private:
 	bool m_isTeammate; // (Default: false)
 	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
-	//Sound stuff
-	SoundID m_takeDamageSound;
-	SoundID m_deathSound;
+	//Sounds
+	SoundID m_takeDamageSound = -1;
+	SoundID m_deathSound = -1;
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
