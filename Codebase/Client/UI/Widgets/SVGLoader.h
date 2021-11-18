@@ -13,6 +13,7 @@ class SVGLoader : public UIComponent {
 private:
 	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
 	Microsoft::WRL::ComPtr<IWICStream> m_stream;
+	std::wstring m_file;
 
 	Microsoft::WRL::ComPtr<ID2D1SvgElement> m_SvgRoot;
 	Microsoft::WRL::ComPtr<ID2D1SvgDocument> m_svgDocument;
@@ -28,4 +29,5 @@ public:
 	virtual ~SVGLoader() = default;
 	void draw() override;
 	void setOpacity(float alpha);
+	std::wstring getFile();
 };
