@@ -31,7 +31,7 @@ void StationLocaliser::update(double dt)
 	if (scene == nullptr)
 		return;
 
-	float scannerCooldown = scene->m_mc.getScannerCooldown();
+	float scannerCooldown = scene->m_mc->getScannerCooldown();
 	if (!m_active) // Inactive
 	{
 		if (scannerCooldown == -1) // activate localiser when scanner is activated

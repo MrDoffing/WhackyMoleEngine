@@ -45,6 +45,13 @@ public:
 	/* Interpolates frustum edges by the screen coordinate and returns the resulting normalized vector. Parameter 'screenCoord' shall be normalized between [0, 1]. */
 	float3 getPickingVector(float2 screenCoords) const;
 
+	/* 
+	Returns normalized screen coordinate of world position. 
+	If the point is outside the frustum, this function returns the closest valid screen coordinate. 
+	Parameter 'edgeOffset' adds an offset to the screen coordinate if the point is outside the frustum.
+	*/
+	float2 getScreenCoordinateFromWorldPosition(float3 position, float edgeOffset = 0, bool* insideFrustum = nullptr);
+
 	/* Get constant buffer containing view and projection matrices */
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getConstantBuffer_CameraMatrices();
 	/* Get constant buffer containing camera position, forward, up and right vectors */

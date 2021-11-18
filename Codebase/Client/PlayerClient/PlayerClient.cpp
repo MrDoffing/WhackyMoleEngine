@@ -254,7 +254,7 @@ void PlayerClient::update(double dt)
 		Scene* scene = SceneItem::getScene();
 		m_dead = true;
 		m_respawnCooldown = 5.0f;
-		setRespawnPoint(scene->m_mc.getStructurePoints().at(rand() % scene->m_mc.getStructurePoints().size()).pos);
+		setRespawnPoint(scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos);
 
 	}
 
@@ -607,7 +607,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	// If player is hitting the terrain
 	float rayDistance = pickaxeDestruction.radius * 2.0f;
 	float3 intersectionPoint, intersectionNormal;
-	if (scene->m_mc.raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal) && rayDistance < borderRayDistance)
+	if (scene->m_mc->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal) && rayDistance < borderRayDistance)
 	{
 		if (closestDistance == -1 || rayDistance < closestDistance)
 		{
@@ -630,7 +630,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		GP::getInstance()->startDigVibration();
 
 		// Destroy the terrain
-		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
+		scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
 
 		pickaxeDestruction.position = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
