@@ -8,7 +8,7 @@ void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	m_stationIcon[index].setPosition(position.x, position.y);
+	m_stationIcon[index].setAbsolutePosition(position.x, position.y);
 	m_stationIcon[index].setScale(scale);
 	m_stationIcon[index].setOpacity(alpha);
 	m_stationIcon[index].render();
@@ -18,7 +18,7 @@ void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scal
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	m_arrow.setPosition(position.x, position.y);
+	m_arrow.setAbsolutePosition(position.x, position.y);
 	m_arrow.setRotation(-rotation * (180 / DirectX::XM_PI) - 45);
 	m_arrow.setScale(scale);
 	m_arrow.setOpacity(alpha);
@@ -90,17 +90,18 @@ void StationLocaliser::drawUI()
 			scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 
 			float4 hPos = float4::Transform(float4(wPos.x, wPos.y, wPos.z, 1), perspectiveMat);
-			bool front = (hPos.z > 0);
-
-			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front && hPos.w != 0)
+			if (hPos.w > 0 && (hPos /= hPos.w).w && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1) // hpos.w > 0 (if in front of camera), (hPos /= hPos.w).w (divide in 'if' statement, always returns true)
 			{
-				hPos /= hPos.w;
-				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
+				// coords is within screen space
+				// calc uv coord
 				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
+				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 				drawStationIcon(uv, scale, m_iconAlpha, index);
 			}
 			else
 			{
+				// coords are outside screen space.
+				// calc closest screen space coord.
 				float3 vPos = float3::Transform(wPos, viewMat); // transform to view space
 				float2 point = float2(vPos.x, vPos.y); // remove z axis
 				point.Normalize(); // normalize xy space
@@ -123,7 +124,6 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_stationIcon.push_back(Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"DepositIcon.png"));
-	m_stationIcon.push_back(Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"minerals.png"));
-	m_arrow = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"Arrow.png");
+	m_deposit = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"depositIcon.svg");
+	m_arrow = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"arrow.svg");
 }

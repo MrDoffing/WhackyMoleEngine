@@ -18,41 +18,59 @@ void Graphics::pushDebugModelListToCallStack()
 
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
-	// create a struct to hold information about the swap chain
-	DXGI_SWAP_CHAIN_DESC scd;
-
-	// clear out the struct for use
-	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
-
-	// fill the swap chain description struct
-	scd.BufferCount = 1;                                    // one back buffer
-	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
-	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
-	scd.OutputWindow = wndHandle;                           // the window to be used
-	scd.SampleDesc.Count = 1;                               // how many multisamples
-	scd.Windowed = TRUE;                                    // windowed/full-screen mode
-
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 #if defined(DEBUG) || defined(_DEBUG)
-	//flags |= D3D11_CREATE_DEVICE_DEBUG;
+	flags |= D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
-// create a device, device context and swap chain using the information in the scd struct
-	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
+	// Create devices
+	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
-		NULL,
+		nullptr,
 		flags,
-		NULL,
-		NULL,
+		nullptr, 0,
 		D3D11_SDK_VERSION,
-		&scd,
-		m_swapChain.GetAddressOf(),
 		m_device.GetAddressOf(),
-		NULL,
+		nullptr,
 		m_deviceContext.GetAddressOf());
 	if (FAILED(hr))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the direct3D devices!", hr);
+
+	// use the direct3D device to create a dxdevice needed for 2D rendering
+	HRESULT hr1 = m_device.As(&m_dxdevice);
+	if (FAILED(hr1))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the dxdevice!", hr1);
+
+	// prep objects needed to create the new swapchain
+	HRESULT hr2 = m_dxdevice->GetAdapter(m_adapter.GetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed fetching the adapter from the dxdevice!", hr2);
+
+	HRESULT hr3 = m_adapter->GetParent(__uuidof(m_factory), reinterpret_cast<void**>(m_factory.GetAddressOf()));
+	if (FAILED(hr3))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed using adapter to create a dxfactory!", hr3);
+
+	// clear out the struct for use
+	DXGI_SWAP_CHAIN_DESC1 scd = {};
+
+	// fill the swap chain description struct
+
+	scd.BufferCount = 2;									// one back buffer
+	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
+	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
+	scd.SampleDesc.Count = 1;								// how many multisamples
+	scd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
+
+	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
+		m_device.Get(),
+		wndHandle,
+		&scd,
+		nullptr,
+		nullptr,
+		m_swapChain.GetAddressOf());
+	if (FAILED(hr4))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the swap chain!", hr4);
 
 	// create shaders
 	createShaders();
@@ -61,23 +79,27 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 	createDeferredViews(m_swapChain.Get());
-	create2DRenderTarget(m_swapChain.Get());
 	createBloomResources(m_swapChain.Get());
-
 	createDepthStencilStates();
 
+	// create resources for 2D rendering
+	if (!FAILED(createDirect2DContext())) 
+	{
+		create2DRenderTarget(m_swapChain.Get());
+	}
+
 	// set viewport
-	m_swapChain->GetDesc(&scd);
-	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
-	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
+	m_swapChain->GetDesc1(&scd);
+	m_viewport.Width = (FLOAT)scd.Width;
+	m_viewport.Height = (FLOAT)scd.Height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
 	m_viewport.TopLeftY = 0;
-	return hr;
+	return hr4;
 }
 
-HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
+HRESULT Graphics::createBackBuffer(IDXGISwapChain1* swapChain)
 {
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> backBuffer;
 	HRESULT bFlag = swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)backBuffer.ReleaseAndGetAddressOf());
@@ -98,15 +120,15 @@ HRESULT Graphics::createBackBuffer(IDXGISwapChain* swapChain)
 	return rtFlag;
 }
 
-void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
+void Graphics::createDepthBuffer(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 
 	// texture 2d
 	D3D11_TEXTURE2D_DESC DeStDesc;
-	DeStDesc.Width = scd.BufferDesc.Width;
-	DeStDesc.Height = scd.BufferDesc.Height;
+	DeStDesc.Width = scd.Width;
+	DeStDesc.Height = scd.Height;
 	DeStDesc.ArraySize = 1;
 	DeStDesc.MipLevels = 1;
 	DeStDesc.Format = DXGI_FORMAT::DXGI_FORMAT_R24G8_TYPELESS;
@@ -142,6 +164,26 @@ void Graphics::createDepthBuffer(IDXGISwapChain* swapChain)
 		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth shader resource view!", hr3);
 
 	tex.Reset();
+
+	// viewspace rendering depth
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+	CreateTexture2D(
+		tex2D, 
+		DirectX::XMINT2(scd.Width, scd.Height), 
+		DXGI_FORMAT_R24G8_TYPELESS,
+		D3D11_USAGE_DEFAULT, 
+		D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE, 
+		NULL);
+	// depth stencil
+	D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc_viewspace;
+	ZeroMemory(&dsvDesc_viewspace, sizeof(D3D11_DEPTH_STENCIL_VIEW_DESC));
+	dsvDesc_viewspace.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	dsvDesc_viewspace.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
+	dsvDesc_viewspace.Flags = 0;
+	dsvDesc_viewspace.Texture2D.MipSlice = 0;
+	hr2 = m_device->CreateDepthStencilView(tex2D.Get(), &dsvDesc_viewspace, m_DSV_viewspace.ReleaseAndGetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view (for viewspace rendering)!", hr2);
 }
 
 void Graphics::initImGui(HWND handle)
@@ -714,9 +756,9 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 	return getInstance()->m_deviceContext.Get();
 }
 
-ID2D1RenderTarget* Graphics::get2DRenderTarget()
+ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 {
-	return getInstance()->m_2DrenderTarget.Get();
+	return getInstance()->m_2DdeviceContext.Get();
 }
 
 ID2D1Factory* Graphics::get2Dfactory()
@@ -743,17 +785,17 @@ ScreenMode Graphics::getScreenMode() const
 	return m_screenMode;
 }
 
-void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
+void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 
 	DeferredResource resource;
 	// Albedo
 	resource = DeferredResource::Deferred_Albedo;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -764,7 +806,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Normal;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R16G16B16A16_SNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -775,7 +817,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Specular;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -786,7 +828,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_ViewPosition;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -797,7 +839,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Refraction;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -808,7 +850,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_AmbientOcclusionBlurred;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -819,7 +861,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_AmbientOcclusion;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -830,7 +872,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_Summarise;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8G8B8A8_UNORM,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -841,7 +883,7 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	resource = DeferredResource::Deferred_SmallDepth;
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width / SMALLDEPTHSIZE, scd.BufferDesc.Height / SMALLDEPTHSIZE),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width / SMALLDEPTHSIZE, scd.Height / SMALLDEPTHSIZE),
 			DXGI_FORMAT_R32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -850,25 +892,36 @@ void Graphics::createDeferredViews(IDXGISwapChain* swapChain)
 	}
 }
 
-void Graphics::create2DRenderTarget(IDXGISwapChain* swapChain)
+void Graphics::create2DRenderTarget(IDXGISwapChain1* swapChain)
 {
-	HRESULT check = swapChain->GetBuffer(0, IID_PPV_ARGS(&m_pSurface));
-	if (FAILED(check))
+	if (m_2DdeviceContext) 
 	{
-		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the buffer from the swapchain!\n", check);
+		m_2DdeviceContext.Reset();
+	}
+	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
+	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
+
+	// NEW VERSION https://docs.microsoft.com/en-us/archive/msdn-magazine/2013/may/windows-with-c-introducing-direct2d-1-1
+	HRESULT hr2 = m_2Ddevice->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, m_2DdeviceContext.GetAddressOf());
+	if (FAILED(hr2))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed creating the 2DDeviceContext!", hr2);
 	}
 
-	D2D1_RENDER_TARGET_PROPERTIES props =
-		D2D1::RenderTargetProperties(
-			D2D1_RENDER_TARGET_TYPE_DEFAULT,
-			D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED)
-		);
-
-	check = m_2Dfactory->CreateDxgiSurfaceRenderTarget(m_pSurface.Get(), &props, &m_2DrenderTarget);
-	if (FAILED(check))
+	HRESULT hr3 = m_swapChain->GetBuffer(0, __uuidof(m_2Dsurface), reinterpret_cast<void**>(m_2Dsurface.ReleaseAndGetAddressOf()));
+	if (FAILED(hr3))
 	{
-		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed to use the 2D factory to create the renderTarget!\n", check);
+		ErrorLogger::logError("(Graphics::create2DRenderTarget) Failed getting the surface of the swapchain!", hr3);
 	}
+
+	auto props = D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+	/*Microsoft::WRL::ComPtr<ID2D1Bitmap1> bitmap;*/
+	HRESULT hr4 = m_2DdeviceContext->CreateBitmapFromDxgiSurface(m_2Dsurface.Get(), props, m_2Dbitmap.GetAddressOf());
+	if (FAILED(hr4))
+	{
+		ErrorLogger::logError("(Graphics::create2DRenderTarget)", hr4);
+	}
+	m_2DdeviceContext->SetTarget(m_2Dbitmap.Get());
 }
 
 DirectX::XMINT2 Graphics::getScreenSize() const
@@ -879,14 +932,14 @@ DirectX::XMINT2 Graphics::getScreenSize() const
 		return DirectX::XMINT2();
 	}
 
-	DXGI_SWAP_CHAIN_DESC scd;
-	HRESULT hr = m_swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	HRESULT hr = m_swapChain->GetDesc1(&scd);
 	if (FAILED(hr))
 	{
 		ErrorLogger::logError("(Graphics::getScreenSize) Failed fetching screen size in swapchain!");
 		return DirectX::XMINT2();
 	}
-	return DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height);
+	return DirectX::XMINT2(scd.Width, scd.Height);
 }
 
 DirectX::XMINT2 Graphics::getWindowSize() const {
@@ -910,16 +963,11 @@ void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanc
 		if (stateID != instances[i]->m_stateIdentifier)
 		{
 			stateID = instances[i]->m_stateIdentifier;
-			if (previousState == nullptr)
-				m_pipelineStates[(int)stateID].bind();
-			else
-				m_pipelineStates[(int)stateID].bind(*previousState);
+			m_pipelineStates[(int)stateID].bind(previousState);
 			previousState = &m_pipelineStates[(int)stateID];
 		}
-		if (previousInstance == nullptr)
-			instances[i]->bind();
-		else
-			instances[i]->bind(*previousInstance);
+
+		instances[i]->bind(previousInstance);
 		instances[i]->call();
 		instances[i]->m_draw = false;
 		previousInstance = instances[i].get();
@@ -951,6 +999,18 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>
 	}
 }
 void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances)
+{
+	for (size_t i = 0; i < instances.size(); i++)
+	{
+		if (!instances[i]->m_draw)
+		{
+			instances[i]->m_bound = false;
+			instances.erase(instances.begin() + i);
+			i--;
+		}
+	}
+}
+void Graphics::filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances)
 {
 	for (size_t i = 0; i < instances.size(); i++)
 	{
@@ -1013,6 +1073,7 @@ void Graphics::imgui_properties_settings()
 					ImGui::Text("Model(%s): %i", m_debugDrawModelBatches[i]->getMeshName().c_str(), m_debugDrawModelBatches[i]->getCapacity());
 				ImGui::TreePop();
 			}
+			ImGui::Text("ObjectOutlines: %i", m_outlineRequests.size());
 			ImGui::Text("DebugDraw(Lines): %i", m_debugDrawLineBatch.getCapacity());
 			ImGui::Text("DebugDraw(SRVs): %i", m_debugDrawSRVs.getCapacity());
 			if (ImGui::TreeNode("##lights", ("Lights: " + std::to_string(m_pointLights.size() + m_spotlights.size())).c_str()))
@@ -1102,25 +1163,27 @@ void Graphics::resize(UINT width, UINT height)
 	m_deviceContext->OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
 	m_backbufferRTV.Reset();
 	m_depthBufferDSV.Reset();
-	m_2DrenderTarget.Reset();
-	m_pSurface.Reset();
+	//m_2DdeviceContext.Reset();
+	//m_2Dsurface.Reset();
+	//m_2Dbitmap.Reset();
+	m_2DdeviceContext->SetTarget(nullptr);
 	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
 	clearPipelineStates();
 
 	// 2. Resize the existing swapchain
-	DXGI_SWAP_CHAIN_DESC sc_desc;
-	HRESULT hr_gd = m_swapChain->GetDesc(&sc_desc);
+	DXGI_SWAP_CHAIN_DESC1 sc_desc;
+	HRESULT hr_gd = m_swapChain->GetDesc1(&sc_desc);
 	if (FAILED(hr_gd))
 		ErrorLogger::logError("(Graphics::resize) Failed getting swapChain description", hr_gd);
 
-	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.BufferDesc.Format, NULL);
+	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.Format, NULL);
 	if (FAILED(hr))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapchain buffers", hr);
 
 	DXGI_MODE_DESC modeDesc = { 0 };
 	modeDesc.Width = width;
 	modeDesc.Height = height;
-	modeDesc.Format = sc_desc.BufferDesc.Format;
+	modeDesc.Format = sc_desc.Format;
 	HRESULT hr_rt = m_swapChain->ResizeTarget(&modeDesc);
 	if (FAILED(hr_rt))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapChain target", hr_rt);
@@ -1198,9 +1261,7 @@ void Graphics::initilize(HWND handle)
 	fetchFont(L"gogono-cocoa-mochi.regular.ttf");
 	fetchFont(L"blogger-sans.regular.ttf");
 
-	create2DFactory();
 	createDirect3DContext(handle);
-
 	initImGui(handle);
 
 	m_commonStates = std::make_unique<DirectX::CommonStates>(getDevice());
@@ -1215,50 +1276,66 @@ void Graphics::initialiseBasic(HWND handle)
 {
 	m_handlePtr = handle;
 
-	// create a struct to hold information about the swap chain
-	DXGI_SWAP_CHAIN_DESC scd;
-
-	// clear out the struct for use
-	ZeroMemory(&scd, sizeof(DXGI_SWAP_CHAIN_DESC));
-
-	// fill the swap chain description struct
-	scd.BufferCount = 1;                                    // one back buffer
-	scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // use 32-bit color
-	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;      // how swap chain is to be used
-	scd.OutputWindow = handle;                           // the window to be used
-	scd.SampleDesc.Count = 1;                               // how many multisamples
-	scd.Windowed = TRUE;                                    // windowed/full-screen mode
-
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 #if defined(DEBUG) || defined(_DEBUG)
-	//flags |= D3D11_CREATE_DEVICE_DEBUG;
+	flags |= D3D11_CREATE_DEVICE_DEBUG;
 #endif
 
-// create a device, device context and swap chain using the information in the scd struct
-	HRESULT hr = D3D11CreateDeviceAndSwapChain(NULL,
+	// Create devices
+	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
-		NULL,
+		nullptr,
 		flags,
-		NULL,
-		NULL,
+		nullptr, 0,
 		D3D11_SDK_VERSION,
-		&scd,
-		m_swapChain.GetAddressOf(),
 		m_device.GetAddressOf(),
-		NULL,
+		nullptr,
 		m_deviceContext.GetAddressOf());
 	if (FAILED(hr))
-		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating device and swapChain!", hr);
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the direct3D devices!", hr);
+
+	// using the directx11 device to create a dxdevice needed for 2D rendering
+	HRESULT hr1 = m_device.As(&m_dxdevice);
+	if (FAILED(hr1))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the dxdevice!", hr1);
+
+	HRESULT hr2 = m_dxdevice->GetAdapter(m_adapter.GetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed fetching the adapter from the dxdevice!", hr2);
+
+	HRESULT hr3 = m_adapter->GetParent(__uuidof(m_factory), reinterpret_cast<void**>(m_factory.GetAddressOf()));
+	if (FAILED(hr3))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed using adapter to create a dxfactory!", hr3);
+
+	// clear out the struct for use
+	DXGI_SWAP_CHAIN_DESC1 scd = {};
+
+	// fill the swap chain description struct
+	scd.BufferCount = 2;									// one back buffer
+	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
+	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
+	scd.SampleDesc.Count = 1;								// how many multisamples
+	scd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
+
+	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
+		m_device.Get(),
+		handle,
+		&scd,
+		nullptr,
+		nullptr,
+		m_swapChain.GetAddressOf());
+	if (FAILED(hr4))
+		ErrorLogger::logError("(D3DGame::initialiseBasic) Failed creating the swap chain!", hr4);
 
 	// create resources
 	createBackBuffer(m_swapChain.Get());
 	createDepthBuffer(m_swapChain.Get());
 
 	// set viewport
-	m_swapChain->GetDesc(&scd);
-	m_viewport.Width = (FLOAT)scd.BufferDesc.Width;
-	m_viewport.Height = (FLOAT)scd.BufferDesc.Height;
+	m_swapChain->GetDesc1(&scd);
+	m_viewport.Width = (FLOAT)scd.Width;
+	m_viewport.Height = (FLOAT)scd.Height;
 	m_viewport.MinDepth = 0.0f;
 	m_viewport.MaxDepth = 1.0f;
 	m_viewport.TopLeftX = 0;
@@ -1274,6 +1351,7 @@ void Graphics::clearRenderingResources(float4 color)
 	m_deviceContext->ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
 	// clear depth
 	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+	m_deviceContext->ClearDepthStencilView(m_DSV_viewspace.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
 	// clear deferred views
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
@@ -1341,6 +1419,16 @@ Graphics::~Graphics()
 void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
 {
 	m_debugDrawSRVs.add(srv, topLeftUV, bottomRightUV);
+}
+
+void Graphics::pushOutlineRequest(std::shared_ptr<OutlineRequest> request)
+{
+	request->m_draw = true;
+	if (!request->m_bound)
+	{
+		request->m_bound = true;
+		m_outlineRequests.push_back(request);
+	}
 }
 
 void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
@@ -1517,6 +1605,20 @@ void Graphics::createShaders()
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
 
+	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Cropped].createShaders(
+		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
+		5);
+	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Filled].createShaders(
+		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
+		5);
+
+	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOn].createShaders(
+		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
+		5);
+	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOff].createShaders(
+		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
+		5);
+
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInViewspace].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
 		5);
@@ -1614,6 +1716,7 @@ void Graphics::updatePipelineStates()
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Geometry);
 	}
 
 	// MarchingCube Scanning
@@ -1621,7 +1724,8 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		//state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		// ...
 		// Viewport
@@ -1681,6 +1785,7 @@ void Graphics::updatePipelineStates()
 		state->setShader(m_shaderCollection[id]);
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
@@ -1690,7 +1795,7 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -1763,7 +1868,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
-		state->setDepthStencilView(m_depthBufferDSV);
+		state->setDepthStencilView(m_DSV_viewspace);
 		// Viewport
 		state->setViewport(m_viewport);
 		// States
@@ -1776,6 +1881,96 @@ void Graphics::updatePipelineStates()
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Pre Outline state (cropped)
+	id = PipelineStateIdentifier::State_PreOutline_Cropped;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		//state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_PreOutline_Cropped.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Pre Outline state (Filled)
+	id = PipelineStateIdentifier::State_PreOutline_Filled;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		//state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_PreOutline_Filled.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Outline state (DepthOn)
+	id = PipelineStateIdentifier::State_Outline_DepthOn;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullNone();
+		state->m_depthState = m_DSS_Outline_DepthOn.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(3, m_cbuffer_screenSize, PipelineStage::Stage_Geometry);
+	}
+
+	// Outline state (Depth Off)
+	id = PipelineStateIdentifier::State_Outline_DepthOff;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullNone();
+		state->m_depthState = m_DSS_Outline_DepthOff.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(3, m_cbuffer_screenSize, PipelineStage::Stage_Geometry);
 	}
 
 	// Mineral State
@@ -2012,22 +2207,20 @@ void Graphics::drawPipelineStates()
 	// Bind and Call (Opaque)
 	GPUProfiler::start("Opaque Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::OpaqueRendering]); // Opaque
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
 	GPUProfiler::stop("Opaque Rendering");
 
 	// copy depth to small depth texture
 	GPUProfiler::start("SmallDepth");
 	drawDeferredSmallDepth();
 	GPUProfiler::stop("SmallDepth");
-	// clear depth
-	//m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+
 	// Bind and Call (Viewspace opaque)
 	GPUProfiler::start("Viewspace Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
 	GPUProfiler::stop("Viewspace Rendering");
 
 	Profiler::stop();
-	
+
 	/* --- SSAO STEP --- */
 	GPUProfiler::start("SSAO");
 	Profiler::start("SSAO step");
@@ -2062,10 +2255,20 @@ void Graphics::drawPipelineStates()
 	Profiler::start("Draw Post");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
 	Profiler::stop();
+
+
 	// Bind and Call (Late)
 	Profiler::start("Draw late");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::LateRendering]);
 	Profiler::stop();
+
+	// Outline rendering
+	filterRenderable(m_outlineRequests);
+	GPUProfiler::start("Outlines");
+	Profiler::start("Outlines");
+	drawOutlines();
+	Profiler::stop();
+	GPUProfiler::stop("Outlines");
 
 	/* --- POST PROCESSING --- */
 
@@ -2157,14 +2360,14 @@ void Graphics::createResources()
 	}
 }
 
-void Graphics::createBloomResources(IDXGISwapChain* swapChain)
+void Graphics::createBloomResources(IDXGISwapChain1* swapChain)
 {
-	DXGI_SWAP_CHAIN_DESC scd;
-	swapChain->GetDesc(&scd);
+	DXGI_SWAP_CHAIN_DESC1 scd;
+	swapChain->GetDesc1(&scd);
 	for (size_t i = 0; i < 2; i++)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.BufferDesc.Width, scd.BufferDesc.Height),
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
@@ -2297,12 +2500,6 @@ void Graphics::drawDeferredSSAO()
 
 void Graphics::drawDeferredFXAA()
 {
-	// copy backbuffer to 'summarise' texture
-	Microsoft::WRL::ComPtr<ID3D11Resource> dstResource, srcResource;
-	m_backbufferRTV->GetResource(srcResource.GetAddressOf());
-	m_deferredSRVs[DeferredResource::Deferred_Summarise]->GetResource(dstResource.GetAddressOf());
-	m_deviceContext->CopyResource(dstResource.Get(), srcResource.Get());
-
 	// Bind BackBuffer, DepthBuffer and viewport
 	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
 	m_deviceContext->RSSetViewports(1, &m_viewport);
@@ -2377,6 +2574,62 @@ void Graphics::drawDeferredSmallDepth()
 
 	// Draw
 	m_deviceContext->Draw(6, 0);
+}
+
+void Graphics::drawOutlines()
+{
+	// outline
+	PipelineInstanceBase* previousInstance = nullptr;
+	PipelineState* previousState = nullptr;
+	for (size_t i = 0; i < m_outlineRequests.size(); i++)
+	{
+		// clear stencil for each outline effect (reusability)
+		m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
+		std::shared_ptr<OutlineRequest> obj = m_outlineRequests[i];
+		obj->m_draw = false;
+		if (obj->isHidingBehindDepth())
+		{
+			// draw object onto the stencil which will mark a area the outline will not color
+			m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind(previousState);
+			previousState = &m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped];
+			PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
+			instance_preOutline->bind(previousInstance);
+			previousInstance = instance_preOutline;
+			instance_preOutline->call();
+
+			// draw object with thicklines and fixed color
+			// outline color
+			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn].bind(previousState); // Outlines will not be rendered behind geometry
+			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn];
+			PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
+			instance_outline->bind(previousInstance);
+			previousInstance = instance_outline;
+			instance_outline->call();
+		}
+		else
+		{
+			// draw object onto the stencil which will mark a area the outline will not color
+			PipelineStateIdentifier stateID = obj->isFilled() ?
+				PipelineStateIdentifier::State_PreOutline_Filled : // dont draw to stencil if object is behind other geometry (will create a filled effect)
+				PipelineStateIdentifier::State_PreOutline_Cropped; // always draw to stencil
+
+			m_pipelineStates[stateID].bind(previousState);
+			previousState = &m_pipelineStates[stateID];
+			PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
+			instance_preOutline->bind(previousInstance);
+			previousInstance = instance_preOutline;
+			instance_preOutline->call();
+
+			// draw object with thicklines and fixed color
+			// outline color
+			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff].bind(previousState);
+			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff];
+			PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
+			instance_outline->bind(previousInstance);
+			previousInstance = instance_outline;
+			instance_outline->call();
+		}
+	}
 }
 
 void Graphics::drawDeferredRefraction()
@@ -2492,6 +2745,58 @@ void Graphics::createDepthStencilStates()
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
 
+	// Pre Outline (filled)
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = true; // false -> filled | true -> outcropped
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+		desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_PreOutline_Filled.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+
+	// Pre Outline (cropped)
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = false; // false -> filled | true -> outcropped
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+		desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_PreOutline_Cropped.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+
 	// Depth None and Stencil Read
 	{
 		D3D11_DEPTH_STENCIL_DESC desc;
@@ -2517,15 +2822,80 @@ void Graphics::createDepthStencilStates()
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
+
+	// outline (always visible)
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = false; // false -> draw outlines on top | true -> hide outlines when behind geometry
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		desc.DepthFunc = D3D11_COMPARISON_LESS;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_Outline_DepthOff.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
+
+	// outline (hide in depth)
+	{
+		D3D11_DEPTH_STENCIL_DESC desc;
+		desc.DepthEnable = true; // false -> draw outlines on top | true -> hide outlines when behind geometry
+		desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+		desc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+
+		desc.StencilEnable = true;
+		desc.StencilReadMask = 0xff;
+		desc.StencilWriteMask = 0xff;
+
+		desc.FrontFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.FrontFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
+
+		desc.BackFace.StencilFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilDepthFailOp = D3D11_STENCIL_OP_KEEP;
+		desc.BackFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+		desc.BackFace.StencilFunc = D3D11_COMPARISON_NOT_EQUAL;
+
+		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_Outline_DepthOn.ReleaseAndGetAddressOf());
+		if (FAILED(hr))
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+	}
 }
 
-void Graphics::create2DFactory()
+HRESULT Graphics::createDirect2DContext()
 {
-	HRESULT check = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, IID_PPV_ARGS(&m_2Dfactory));
-	if (FAILED(check))
+	D2D1_FACTORY_OPTIONS fo = {};
+	#ifdef _DEBUG
+		fo.debugLevel = D2D1_DEBUG_LEVEL_INFORMATION;
+	#endif
+	HRESULT hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, fo, m_2Dfactory.GetAddressOf());
+	if (FAILED(hr))
 	{
-		ErrorLogger::logError("(Graphics::create2DFactory) Failed creating the 2D factory!\n", check);
+		ErrorLogger::logError("(Graphics::createDirect2DContext) Failed creating the 2DFactory!", hr);
 	}
+
+	// Step 2: create the 2D device
+	HRESULT hr1 = m_2Dfactory->CreateDevice(m_dxdevice.Get(), m_2Ddevice.GetAddressOf());
+	if (FAILED(hr1))
+	{
+		ErrorLogger::logError("(Graphics::createDirect2DContext) Failed creating the 2DDevice!", hr1);
+	}
+
+	return hr1;
 }
 
 void Graphics::createTextFactory()

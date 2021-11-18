@@ -20,6 +20,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	m_lobbySettings.mineralDensity = 80;
 	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
+	m_lobbySettings.teams = false;
 
 	//Lobby info
 	m_lobbyName = name;
@@ -212,6 +213,13 @@ void Lobby::handlePackages()
 				{
 					m_lobbySettings.seed = newSeed;
 				}
+			}
+			else if (type == ClientToServer::packageType::SetTeams)
+			{
+				bool b;
+				csm.packet >> b;
+				m_lobbySettings.teams = b;
+				m_game->setTeams(b);
 			}
 			else if (type == ClientToServer::packageType::GetHistory)
 			{
@@ -483,7 +491,17 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 {
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 	player->setPingSendTime(std::chrono::steady_clock::now());
-	player->setColor(m_colorList[id % 8]);
+
+	if (m_game->getTeams())
+	{
+		if(id % 2 == 0)
+			player->setColor(m_teamColors.red);
+		else
+			player->setColor(m_teamColors.blue);
+	}
+	else
+		player->setColor(m_teamColors.m_colorList[m_lobbyPlayers->size() % 8]);
+
 	m_lobbyPlayers->push_back(player);
 }
 

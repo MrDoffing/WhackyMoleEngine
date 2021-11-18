@@ -24,6 +24,7 @@ private:
 	float m_bombCoolDown = 1.0f;
 	double m_bombFuseTime = 1.5;
 	float m_bombTimer = 0.0f;
+	float m_bombCoolDownPercentage = 0.0f;
 
 	//Cave creation
 	bool m_syncedCaveCreated = false;

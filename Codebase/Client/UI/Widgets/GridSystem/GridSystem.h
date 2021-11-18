@@ -86,6 +86,7 @@ struct AbsolutePosition
 	float m_bottom;
 	float m_width;
 	float m_height;
+	D2D1_POINT_2F m_center;
 };
 
 // This is the gridsystem class, it's purpose is to manage where an grid position object would be on the screen no matter the screen size

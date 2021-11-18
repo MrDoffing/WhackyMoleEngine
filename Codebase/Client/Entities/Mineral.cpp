@@ -17,6 +17,12 @@ Mineral::~Mineral()
 
 void Mineral::_draw(const float4x4& matrix)
 {
+	if (m_pipelineInstance.get() == nullptr)
+	{
+		markForDeletion();
+		return;
+	}
+
 	m_mesh.setPosition(this->getPosition() + m_shake);
 	m_mesh.setRotation(this->getRotation());
 	m_mesh.setScale(this->getScale());
@@ -48,9 +54,9 @@ void Mineral::initConstantBuffer()
 
 void Mineral::updateConstantBuffer()
 {
-	if (m_objectBuffer.cb_color == float4(m_color, 1))
+	if (m_objectBuffer.cb_color == float4(m_color.x, m_color.y, m_color.z, 1))
 		return;
-	m_objectBuffer.cb_color = float4(m_color, 1);
+	m_objectBuffer.cb_color = float4(m_color.x, m_color.y, m_color.z, 1);
 	m_objectBuffer.updateBuffer();
 }
 

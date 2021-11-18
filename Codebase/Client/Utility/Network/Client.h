@@ -209,7 +209,8 @@ public:
 		int pointsGoal,
 		int mineralDensity,
 		float mapsize,
-		uint32_t seed);
+		uint32_t seed,
+		bool teams);
 
 	// -- General network functions --
 
@@ -227,6 +228,8 @@ public:
 
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;
+
+	void changecolor(float3 color);
 
 
 
@@ -272,7 +275,7 @@ public:
 	double m_matchStartTimer = 0.0;
 
 	//Score board (Needs namechange)
-	std::vector<ServerToClient::ScoreBoardData> m_playersInfoString;
+	std::vector<ServerToClient::ScoreBoardData> m_playerStats;
 
 
 	// -- Player info --
@@ -336,4 +339,7 @@ public:
 
 	//True if client is a spectator
 	bool m_spectator = false;
+
+	//If the game has teams in it
+	bool m_teams = false;
 };
