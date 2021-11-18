@@ -107,7 +107,41 @@ void Lobby::handlePackages()
 
 					m_dropQueue.push_back(drop);
 				}
+			}
+			else if (type == ClientToServer::packageType::ClaimMineralDrop)
+			{
+				int mineralId;
+				csm.packet >> mineralId;
 
+				for (int i = 0; i < m_mineralDrops.size(); i++)
+				{
+					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).claimed)
+					{
+						getPlayer(csm.header.clientId)->addScoreToInventory(1);
+						m_mineralDrops.at(i).claimed = true;
+					}
+				}
+			}
+			else if (type == ClientToServer::packageType::MineralDrop)
+			{
+				NetShared::MineralDropData drop;
+				csm.packet >> drop;
+
+				int index = -1;
+
+				for (int j = 0; j < m_mineralDrops.size(); j++)
+					if (drop.mineralId == m_mineralDrops.at(j).mineralId)
+						index = j;
+
+				if (index != -1)
+				{
+					m_mineralDrops.at(index).position = drop.position;
+					m_mineralDrops.at(index).rotation = drop.rotation;
+				}
+				else
+				{
+					m_mineralDrops.push_back(drop);
+				}
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
 			{
@@ -331,6 +365,12 @@ void Lobby::sendTcpPackage()
 			m_dropQueue.clear();
 		}
 
+		if (m_mineralDrops.size() > 0)
+		{
+			packet << ServerToClient::packageType::MineralDropStream;
+			packet << m_mineralDrops;
+		}
+
 		if(m_inGame)
 			packet << ServerToClient::packageType::Loaded; // Fix so this is sent 1 time instead of streaming the whole game. Maybe pack this where the bool is set to true instead?
 
@@ -347,6 +387,8 @@ void Lobby::sendTcpPackage()
 
 		if (m_game->gameOver())
 		{
+			m_mineralDrops.clear();
+
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			{

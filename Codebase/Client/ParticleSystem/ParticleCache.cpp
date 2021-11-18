@@ -219,43 +219,16 @@ void ParticleCache::fillBuffer()
 	// resize buffer to fit particles
 	if (m_vbuffer_particles.size() < m_activeParticles)
 		m_vbuffer_particles.resize(m_activeParticles);
-	// identify all active particles
-	size_t step = 0;
-	std::vector<int> indices;
-	indices.resize(m_activeParticles);
-	for (int i = 0; i < m_particles.size() && step < m_activeParticles; i++)
-		if (m_particles[i].isAlive())
-			indices[step++] = i;
-	// Multi thread particle matrices
-	size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
-	size_t perThread = (int)indices.size() / threads; // thread work
-	size_t rest = indices.size() % threads; // main thread work
-	// threads
-	for (size_t iThread = 0; iThread < threads; iThread++)
+	
+	// update particles
+	for (int i = 0; i < m_activeParticles; i++)
 	{
-		ThreadPool::getInstance()->queue([this, indices, perThread, iThread] {
-			float4x4 matrix;
-			size_t offset = iThread * perThread;
-			for (size_t i = 0; i < perThread; i++)
-			{
-				Particle* p = &m_particles[indices[offset + i]];
-				matrix = float4x4::CreateScale(p->m_properties.scale) * float4x4::CreateFromYawPitchRoll(p->m_properties.rotation.y, p->m_properties.rotation.x, p->m_properties.rotation.z) * float4x4::CreateTranslation(p->m_properties.position);
-				m_vbuffer_particles[offset + i].worldMatrix = matrix.Transpose();
-				m_vbuffer_particles[offset + i].color = p->m_properties.color;
-			}
-			});
+		Particle* p = &m_particles[i];
+		float4x4 matrix = float4x4::CreateScale(p->m_properties.scale) * float4x4::CreateFromYawPitchRoll(p->m_properties.rotation.y, p->m_properties.rotation.x, p->m_properties.rotation.z) * float4x4::CreateTranslation(p->m_properties.position);
+		m_vbuffer_particles[i].worldMatrix = matrix.Transpose();
+		m_vbuffer_particles[i].color = p->m_properties.color;
 	}
-	// main thread
-	float4x4 matrix;
-	for (int i = 0; i < rest; i++)
-	{
-		size_t idx = threads * perThread + i;
-		Particle* p = &m_particles[indices[idx]];
-		matrix = float4x4::CreateScale(p->m_properties.scale) * float4x4::CreateFromYawPitchRoll(p->m_properties.rotation.y, p->m_properties.rotation.x, p->m_properties.rotation.z) * float4x4::CreateTranslation(p->m_properties.position);
-		m_vbuffer_particles[idx].worldMatrix = matrix.Transpose();
-		m_vbuffer_particles[idx].color = p->m_properties.color;
-	}
-	ThreadPool::getInstance()->WaitForAll();
+
 	// fill buffer
 	m_vbuffer_particles.updateBuffer();
 }
@@ -264,27 +237,33 @@ void ParticleCache::updateParticles(double dt)
 {
 	Scene* scene = SceneItem::getScene();
 
-	size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
-	size_t perThread = (int)m_particles.size() / threads;
-	size_t rest = (int)m_particles.size() % threads;
+	//size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
+	//size_t perThread = (int)m_particles.size() / threads;
+	//size_t rest = (int)m_particles.size() % threads;
 
-	// threads
-	for (size_t iThread = 0; iThread < threads; iThread++)
-	{
-		ThreadPool::getInstance()->queue([this, iThread, perThread, dt] {
-			for (int iParticle = 0; iParticle < perThread; iParticle++)
-			{
-				updateParticle(&m_particles[iThread * perThread + iParticle], dt);
-			}
-			});
-	}
+	//// threads
+	//for (size_t iThread = 0; iThread < threads; iThread++)
+	//{
+	//	ThreadPool::getInstance()->queue([this, iThread, perThread, dt] {
+	//		for (int iParticle = 0; iParticle < perThread; iParticle++)
+	//		{
+	//			updateParticle(&m_particles[iThread * perThread + iParticle], dt);
+	//		}
+	//		});
+	//}
+	//// main thread
+	//for (size_t iParticle = 0; iParticle < rest; iParticle++)
+	//{
+	//	updateParticle(&m_particles[perThread * threads + iParticle], dt);
+	//}
+	// if (threads > 0) // wait only if any threads were initilized
+	//ThreadPool::getInstance()->WaitForAll();
+
 	// main thread
-	for (size_t iParticle = 0; iParticle < rest; iParticle++)
+	for (size_t iParticle = 0; iParticle < m_particles.size(); iParticle++)
 	{
-		updateParticle(&m_particles[perThread * threads + iParticle], dt);
+		updateParticle(&m_particles[iParticle], dt);
 	}
-	if (threads > 0) // wait only if any threads were initilized
-		ThreadPool::getInstance()->WaitForAll();
 }
 
 std::string ParticleCache::getIdentifier() const

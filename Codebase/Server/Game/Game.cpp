@@ -116,6 +116,7 @@ void Game::removeDrop(NetShared::PlayerDrop de)
 	}
 }
 
+
 bool Game::isActive() const
 {
 	return m_active;
