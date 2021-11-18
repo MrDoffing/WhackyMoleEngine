@@ -109,7 +109,7 @@ void Mesh::setMappingSize(int size)
 
 int Mesh::getMappingSize()
 {
-	return m_bufferIndexToControllPointIndex.size();
+	return (int)m_bufferIndexToControllPointIndex.size();
 }
 
 DirectX::BoundingBox Mesh::getLocalBoundingBox() const

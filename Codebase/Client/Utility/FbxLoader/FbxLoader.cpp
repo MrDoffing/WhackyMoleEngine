@@ -256,7 +256,9 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				cluster->GetTransformLinkMatrix(transformLinkMatrix);
 				globalBindposeInverseMatrix = transformLinkMatrix.Inverse() * transformMatrix * geometryTransform;
 
-				Bone* bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
+				Bone* bone = nullptr;
+				bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
+				if(bone != nullptr)
 				bone->setInverseBindTransform(get4x4Matrix(globalBindposeInverseMatrix));
 
 				//-----------------------------Pick out the weights -------------------------------------------------------------------------------------------------------------------
@@ -316,12 +318,11 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 	}
 }
 
-
 Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentNode, int id)
 {
 	if (parentNode->getNrOfChildren() == 0) //If no more children return
 	{
-		return parentNode;
+		return nullptr;
 	}
 
 	for (int i = 0; i < parentNode->getNrOfChildren(); i++)
@@ -334,6 +335,7 @@ Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentNode, int id)
 
 		return getBoneFromIdRecursiveSearch(bone, id);
 	}
+	return nullptr;
 }
 
 void FbxLoader::getRootBone(FbxNode* node, Bone*&rootbone)

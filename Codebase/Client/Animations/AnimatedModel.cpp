@@ -24,8 +24,7 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
 	for (int index : bufferIndex)
 	{
-		BoneData boneData;
-		boneData = m_boneVertexBuffer[index];
+		BoneData boneData = m_boneVertexBuffer[index];
 
 		//If there is a bone weight that is not set yet, set this bone/cluster
 		if (boneData.weights.x == 0)
@@ -50,8 +49,6 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 		}
 
 		m_boneVertexBuffer[index] = boneData;
-		m_boneVertexBuffer[index];
-
 	}
 }
 
