@@ -35,6 +35,12 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	}
 	else
 		setTeammate(false);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_deathSound = ac->createSound("dogtoy", true);
+	ac->setRelative(m_takeDamageSound, false);
+	ac->setRelative(m_deathSound, false);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
