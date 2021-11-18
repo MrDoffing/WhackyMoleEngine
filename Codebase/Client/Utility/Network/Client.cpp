@@ -256,6 +256,14 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::Loaded)
 			{
+				m_clientMineralDropMutex->lock();
+				m_clientMineralStream.clear();
+				m_clientMineralDropMutex->unlock();
+
+				m_allMineralDropMutex->lock();
+				m_allMineralStream->clear();
+				m_allMineralDropMutex->unlock();
+
 				m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::Dig)
