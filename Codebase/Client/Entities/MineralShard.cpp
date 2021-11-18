@@ -17,10 +17,13 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 
 MineralShard::~MineralShard()
 {
+	/*
 	if (m_sparkle.get()) {
 		m_sparkle->setEmitingState(false);
 		m_sparkle->markForDeletion();
 	}
+	*/
+	
 }
 
 void MineralShard::_draw(const float4x4& matrix)
@@ -85,11 +88,14 @@ void MineralShard::update(double dt)
 	if (scene == nullptr)
 		return;
 
+	/*
 	if (m_sparkle.get()) {
 		m_sparkle->setPosition(getPosition());
 		m_sparkle->setRotation(getRotation());
 		m_sparkle->setScale(getScale());
 	}
+	*/
+	
 
 	m_lightTimer += (float)dt;
 
@@ -97,56 +103,66 @@ void MineralShard::update(double dt)
 	if (m_ownerId == Client::getInstance()->m_clientId)
 	{
 		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt; // apply gravity if not locked to target
-		m_dtAccumulation += dt;
-		if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f)
+
+		if (!m_sleeping) 
 		{
-			// collision
-			if (m_useCollision) {
-				float3 rayDir = m_velocity * (float)m_dtAccumulation;
-				float rayDistance = rayDir.Length();
-				rayDir.Normalize();
-				float3 rayPos = getPosition();
-				int tests = 10;
-				float3 intersectionPoint, intersectionNormal;
-				while (scene->m_mc.shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
-				{
-					// slide with friction
-					float3 gravityDir(0, -1, 0);
-					float frictionForce = max(intersectionPoint.Dot(-gravityDir), 0) * m_gravity * m_friction;
-					float3 bounce = m_velocity.Dot(intersectionNormal) * intersectionNormal;
-					float3 horVel = m_velocity - bounce;
-					m_velocity -= bounce;
-					float3 horDir = horVel;
-					horDir.Normalize();
-					if (horVel.Length() < frictionForce * dt)
-						horVel *= 0; // friction greater than current force, stop all movement
-					else
-						horVel += -horDir * frictionForce * (float)dt;
-
-					// update velocity
-					m_velocity = horVel + intersectionNormal * 0.01f;
-
-					// update ray
-					rayDir = m_velocity * (float)m_dtAccumulation;
-					rayDistance = rayDir.Length();
+			m_dtAccumulation += dt;
+			if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f)
+			{
+				// collision
+				if (m_useCollision) {
+					float3 rayDir = m_velocity * (float)m_dtAccumulation;
+					float rayDistance = rayDir.Length();
 					rayDir.Normalize();
+					float3 rayPos = getPosition();
+					int tests = 10;
+					float3 intersectionPoint, intersectionNormal;
+					while (scene->m_mc.shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
+					{
+						// slide with friction
+						float3 gravityDir(0, -1, 0);
+						float frictionForce = max(intersectionPoint.Dot(-gravityDir), 0) * m_gravity * m_friction;
+						float3 bounce = m_velocity.Dot(intersectionNormal) * intersectionNormal;
+						float3 horVel = m_velocity - bounce;
+						m_velocity -= bounce;
+						float3 horDir = horVel;
+						horDir.Normalize();
+						if (horVel.Length() < frictionForce * dt)
+							horVel *= 0; // friction greater than current force, stop all movement
+						else
+							horVel += -horDir * frictionForce * (float)dt;
 
-					// abort if to many iterations
-					if (tests == 0) {
-						m_velocity *= 0;
-						break;
+						// update velocity
+						m_velocity = horVel + intersectionNormal * 0.01f;
+
+						// update ray
+						rayDir = m_velocity * (float)m_dtAccumulation;
+						rayDistance = rayDir.Length();
+						rayDir.Normalize();
+
+						// abort if to many iterations
+						if (tests == 0) {
+							m_velocity *= 0;
+							break;
+						}
+						else
+							tests--;
 					}
-					else
-						tests--;
 				}
+
+				//movement
+				move(m_velocity * (float)m_dtAccumulation);
+				m_velocity -= m_velocity * (1 - (float)pow(m_slowdown, dt));
+
+				m_dtAccumulation = 0; // reset
 			}
-
-			//movement
-			move(m_velocity * (float)m_dtAccumulation);
-			m_velocity -= m_velocity * (1 - (float)pow(m_slowdown, dt));
-
-			m_dtAccumulation = 0; // reset
+			else
+			{
+				// sleep
+				m_sleeping = true;
+			}
 		}
+		
 	}
 
 	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
@@ -223,13 +239,6 @@ void MineralShard::update(double dt)
 				
 			}
 		}
-		else if (distanceToTarget > m_pullDistance)
-		{
-			bool m_clientPlayerLocked = false;
-			bool m_targetAquired = false;
-			bool m_sleeping = false;
-			bool m_useCollision = true;
-		}
 		else
 		{
 			m_useCollision = false; // shutoff collision with terrain
@@ -245,7 +254,8 @@ void MineralShard::update(double dt)
 		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt; // apply gravity if not locked to target
 	}
 
-	if (!m_sleeping) {
+	if (!m_sleeping) 
+	{
 		m_dtAccumulation += dt;
 		if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f) 
 		{
@@ -368,6 +378,8 @@ float3 MineralShard::getColor() const
 void MineralShard::init(std::string modelName, float3 color)
 {
 	m_modelName = modelName;
+
+	/*
 	m_sparkle = getScene()->createGameObject<ParticleSystem>();
 	m_sparkle->loadPreset("mineralSparkle");
 	std::shared_ptr<ParticleCache> cache = m_sparkle->getCache("Cache");
@@ -375,6 +387,8 @@ void MineralShard::init(std::string modelName, float3 color)
 		cache->getDescription().colors[0] = color;
 		cache->getDescription().meshShape.load(modelName);
 	}
+	*/
+	
 
 	setModel(modelName);
 	setColor(color);
