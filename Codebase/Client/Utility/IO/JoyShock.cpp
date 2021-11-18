@@ -9,25 +9,26 @@ JoyShock::JoyShock()
 
 	for (int i = 0; i < m_nrOfConnectedDevices; i++)
 	{
-		if (JslGetControllerType(i) == 1)
+		if (JslGetControllerType(i) == JS_TYPE_JOYCON_LEFT)
 		{
 			m_controllerType = ControllerType::JOY_CON;
 			m_leftJoyCon = i;
 		}
-		else if (JslGetControllerType(i) == 2)
+		else if (JslGetControllerType(i) == JS_TYPE_JOYCON_RIGHT)
 		{
 			m_controllerType = ControllerType::JOY_CON;
 			m_rightJoyCon = i;
 		}
-		else if (JslGetControllerType(i) == 3)
+		else if (JslGetControllerType(i) == JS_TYPE_PRO_CONTROLLER)
 		{
 			m_controllerType = ControllerType::SWITCH_PRO;
 			m_controllerId = i;
 		}
-		else if (JslGetControllerType(i) == 4)
+		else if (JslGetControllerType(i) == JS_TYPE_DS4)
 		{
 			m_controllerType = ControllerType::DS4;
 			m_controllerId = i;
+			JslSetLightColour(i, 0x220044);
 		}
 		else
 		{
@@ -60,37 +61,37 @@ void JoyShock::update()
 			m_buttonDown[i] = false;
 		}
 
-		if (right.buttons & 0x01000)
+		if (right.buttons & JSMASK_S)
 			m_buttonDown[GamePadButton::A] = true;
-		if (right.buttons & 0x02000)
+		if (right.buttons & JSMASK_E)
 			m_buttonDown[GamePadButton::B] = true;
-		if (right.buttons & 0x08000)
+		if (right.buttons & JSMASK_N)
 			m_buttonDown[GamePadButton::Y] = true;
-		if (right.buttons & 0x04000)
+		if (right.buttons & JSMASK_W)
 			m_buttonDown[GamePadButton::X] = true;
-		if (left.buttons & 0x00002)
+		if (left.buttons & JSMASK_DOWN)
 			m_buttonDown[GamePadButton::D_DOWN] = true;
-		if (left.buttons & 0x00001)
+		if (left.buttons & JSMASK_UP)
 			m_buttonDown[GamePadButton::D_UP] = true;
-		if (left.buttons & 0x00004)
+		if (left.buttons & JSMASK_LEFT)
 			m_buttonDown[GamePadButton::D_LEFT] = true;
-		if (left.buttons & 0x00008)
+		if (left.buttons & JSMASK_RIGHT)
 			m_buttonDown[GamePadButton::D_RIGHT] = true;
-		if (left.buttons & 0x00100)
+		if (left.buttons & JSMASK_L)
 			m_buttonDown[GamePadButton::LB] = true;
-		if (right.buttons & 0x00200)
+		if (right.buttons & JSMASK_R)
 			m_buttonDown[GamePadButton::RB] = true;
-		if (left.buttons & 0x00400)
+		if (left.buttons & JSMASK_ZL)
 			m_buttonDown[GamePadButton::LT] = true;
-		if (right.buttons & 0x00800)
+		if (right.buttons & JSMASK_ZR)
 			m_buttonDown[GamePadButton::RT] = true;
-		if (left.buttons & 0x00040)
+		if (left.buttons & JSMASK_LCLICK)
 			m_buttonDown[GamePadButton::LS] = true;
-		if (right.buttons & 0x00080)
+		if (right.buttons & JSMASK_RCLICK)
 			m_buttonDown[GamePadButton::RS] = true;
-		if (right.buttons & 0x00010)
+		if (right.buttons & JSMASK_PLUS)
 			m_buttonDown[GamePadButton::START] = true;
-		if (left.buttons & 0x00020)
+		if (left.buttons & JSMASK_MINUS)
 			m_buttonDown[GamePadButton::VIEW] = true;
 	}
 }
