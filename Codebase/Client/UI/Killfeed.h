@@ -8,24 +8,15 @@ class Killfeed : public UIComponent
 private:
 	//TODO: add player color later
 	struct Kill {
-		Text murder;
-		SVGLoader weapon;
-		SVGLoader arrow;
-		Text victim;
-		float timeLeft;
-
-		Kill(float time = 5.0f, Text murder = Text(), SVGLoader weapon = SVGLoader(), SVGLoader arrow = SVGLoader(), Text victim = Text())
-		{
-			timeLeft = time;
-			murder = murder;
-			weapon = weapon;
-			arrow = arrow;
-			victim = victim;
-		};
+		std::shared_ptr<Text> murder;
+		std::shared_ptr<SVGLoader> weapon;
+		std::shared_ptr<SVGLoader> arrow;
+		std::shared_ptr<Text> victim;
+		float timeLeft = 25.0f;
 	};
 
 	std::vector<Kill> m_kills;
-	float m_visability = 1.0f;
+	float m_visability = 25.0f;
 	float height = 30.0f;
 
 	D2D1_RECT_F calculatePosition(float width, float left, int row);
@@ -38,4 +29,5 @@ public:
 
 	void addKill(std::wstring murderName, std::wstring weaponImageFile, std::wstring victimName);
 	void updateKillfeed(double dt);
+	void render() override;
 };

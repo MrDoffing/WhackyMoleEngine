@@ -526,21 +526,21 @@ void PlayState::drawUI()
 			m_mouse.render();
 		}
 
-		m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
-		m_fpsText->render();
-
-#if DEV_MODE
-		std::wstring wstr = L"offline";
-		if (Client::getInstance()->m_connected)
-		{
-			if (Client::getInstance()->m_useUdp)
-				wstr = L"UDP";
-			else
-				wstr = L"TCP";
-		}
-		m_protocolText->setText(wstr);
-		m_protocolText->render();
-#endif
+//		m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
+//		m_fpsText->render();
+//
+//#if DEV_MODE
+//		std::wstring wstr = L"offline";
+//		if (Client::getInstance()->m_connected)
+//		{
+//			if (Client::getInstance()->m_useUdp)
+//				wstr = L"UDP";
+//			else
+//				wstr = L"TCP";
+//		}
+//		m_protocolText->setText(wstr);
+//		m_protocolText->render();
+//#endif
 		
 	}
 	else
