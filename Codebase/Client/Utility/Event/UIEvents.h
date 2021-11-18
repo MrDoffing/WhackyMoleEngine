@@ -70,3 +70,10 @@ struct RenderDamageFlash : TypedEvent<RenderDamageFlash>
 struct RenderHitMarker : TypedEvent<RenderHitMarker>
 {
 };
+
+struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
+{
+	std::wstring murder = L"";
+	std::wstring weapon = L"";
+	std::wstring victim = L"";
+};

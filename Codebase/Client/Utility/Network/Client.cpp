@@ -301,19 +301,17 @@ void Client::handlePackages()
 				incomingPacket >> killfeedEntry;
 				//This is all temporary, also console spam is fun
 
-				switch (killfeedEntry.damageType)
+				UpdateKillfeedEvent event;
+				event.murder = std::wstring(killfeedEntry.killer.begin(), killfeedEntry.killer.end());
+				event.victim = std::wstring(killfeedEntry.victim.begin(), killfeedEntry.victim.end());
+				if (killfeedEntry.damageType == NetShared::DamageType::Dynamite) 
 				{
-				case NetShared::DamageType::Dynamite:
-				std::cout << killfeedEntry.killer << " boomed " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
-					break;
-				case NetShared::DamageType::Pickaxe:
-					std::cout << killfeedEntry.killer << " picked " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
-					break;
-				default:
-					std::cout << killfeedEntry.killer << " something " << killfeedEntry.victim << " they lost: " << killfeedEntry.mineralsDropped << " minerals" << std::endl;
-					break;
+					event.weapon = L"bomb.svg";
 				}
-
+				else {
+					event.weapon = L"pickaxe.svg";
+				}
+				event.dispatch();
 			}
 		}
 
