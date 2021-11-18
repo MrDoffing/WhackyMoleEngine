@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "SpotLight.h"
 #include "DrawableMesh.h"
+#include "AudioController.h"
 
 class DepositStation : public GameObject
 {
@@ -26,6 +27,8 @@ private:
 	float3 m_animationDirStart[2];
 	float m_animationTime;
 
+	SoundID m_depositDeniedSound = -1;
+
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
@@ -33,7 +36,7 @@ private:
 	void _draw(const float4x4& matrix) override;
 public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f));
-	virtual ~DepositStation() = default;
+	~DepositStation();
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
