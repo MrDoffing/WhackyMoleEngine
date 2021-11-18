@@ -132,7 +132,6 @@ void MineralShard::update(double dt)
 
 					// abort if to many iterations
 					if (tests == 0) {
-						ErrorLogger::logWarning("(MineralShard::Update) Many Intersection tests");
 						m_velocity *= 0;
 						break;
 					}

@@ -77,6 +77,24 @@ void PlayerClient::sendHealthFeedback()
 		m_takeDamageSound = AudioController::getInstance()->play("squeak");
 		RenderDamageFlash event;
 		event.dispatch();
+
+		for (size_t i = 0; i < 1; i++)
+		{
+			// spawn mineral shard
+			std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
+			shard->setPosition(getPosition() + getForward() * 0.2f);
+			shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+			shard->setScale(float3(1.f) * 1.5f);
+			shard->init("Mineral_type0_0.fbx", float3((rand() % 100) * .01f, (rand() % 100) * .01f, (rand() % 100) * .01f));
+			float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+			force.Normalize();
+			force *= 2.f;
+			shard->addForce(force);
+
+			shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + "0" + std::to_string(m_droppedShardId + i)));
+			shard->setOwnerId(Client::getInstance()->m_clientId);
+			Client::getInstance()->addToClientMineralDropStream(shard);
+		}
 	}
 	// Set health and send event to update the HUD
 	this->m_currentHealth = Client::getInstance()->m_playerHealth;
