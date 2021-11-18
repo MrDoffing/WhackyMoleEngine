@@ -93,7 +93,7 @@ void MineralShard::update(double dt)
 
 	m_lightTimer += (float)dt;
 
-	/*
+	
 	if (m_ownerId == Client::getInstance()->m_clientId)
 	{
 		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt; // apply gravity if not locked to target
@@ -164,11 +164,11 @@ void MineralShard::update(double dt)
 		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId);
 		markForDeletion();
 	}
-	*/
+	
 	
 
 	/* Fancy Mineral Shard Animation */
-	
+	/*
 	if (!m_targetAquired)
 	{
 		std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &scene->m_enemyDummies;
@@ -303,6 +303,8 @@ void MineralShard::update(double dt)
 			m_sleeping = true;
 		}
 	}
+	*/
+	
 	
 }
 
