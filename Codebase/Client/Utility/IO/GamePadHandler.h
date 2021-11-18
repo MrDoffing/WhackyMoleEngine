@@ -1,5 +1,6 @@
 #pragma once
 #include "DualSense.h"
+#include "JoyShock.h"
 
 class GP
 {
@@ -12,6 +13,9 @@ private:
 
 	// DualSense (PS5) controller
 	std::unique_ptr<DualSense> m_dualSenseController;
+
+	// Switch/DS4 controller
+	std::unique_ptr<JoyShock> m_joyShockController;
 
 	float m_mouseUpdateInterval = 0.01f;
 	float m_mouseUpdateCounter = 0.0f;

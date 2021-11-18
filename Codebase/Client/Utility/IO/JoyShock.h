@@ -5,6 +5,16 @@
 class JoyShock
 {
 private:
+	std::shared_ptr<int> m_connectedDevices = nullptr;
+	int m_nrOfConnectedDevices = 0;
+	int m_leftJoyCon = -1;
+	int m_rightJoyCon = -1;
+	int m_controllerId = -1;
+
+	bool m_buttonDown[GamePadButton::NR_OF_BUTTONS] = { false };
+	bool m_buttonDownLastFrame[GamePadButton::NR_OF_BUTTONS] = { false };
+
+	float m_deadZone = 0.1f;
 public:
 	JoyShock();
 	~JoyShock();

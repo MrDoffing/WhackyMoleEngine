@@ -3,54 +3,126 @@
 
 JoyShock::JoyShock()
 {
+	m_nrOfConnectedDevices = JslConnectDevices();
+	m_connectedDevices = std::make_shared<int>(m_nrOfConnectedDevices);
+	JslGetConnectedDeviceHandles(m_connectedDevices.get(), m_nrOfConnectedDevices);
+
+	for (int i = 0; i < m_nrOfConnectedDevices; i++)
+	{
+		if (JslGetControllerType(i) == 1)
+			m_leftJoyCon = i;
+		if (JslGetControllerType(i) == 2)
+			m_rightJoyCon = i;
+		else
+			m_controllerId = i;
+	}
 }
 
 JoyShock::~JoyShock()
 {
+	void JslDisconnectAndDisposeAll();
 }
 
 void JoyShock::update()
 {
+	JOY_SHOCK_STATE left = JslGetSimpleState(m_controllerId);
+	JOY_SHOCK_STATE right = JslGetSimpleState(m_controllerId);
+
+	if (m_leftJoyCon != -1)
+		left = JslGetSimpleState(m_leftJoyCon);
+	if (m_rightJoyCon != -1)
+		right = JslGetSimpleState(m_rightJoyCon);
+
+	for (int i = 0; i < GamePadButton::NR_OF_BUTTONS; i++)
+	{
+		m_buttonDownLastFrame[i] = m_buttonDown[i];
+		m_buttonDown[i] = false;
+	}
+
+	if (right.buttons & 0x01000)
+		m_buttonDown[GamePadButton::A] = true;
+	if (right.buttons & 0x02000)
+		m_buttonDown[GamePadButton::B] = true;
+	if (right.buttons & 0x08000)
+		m_buttonDown[GamePadButton::Y] = true;
+	if (right.buttons & 0x04000)
+		m_buttonDown[GamePadButton::X] = true;
+	if (left.buttons & 0x00002)
+		m_buttonDown[GamePadButton::D_DOWN] = true;
+	if (left.buttons & 0x00001)
+		m_buttonDown[GamePadButton::D_UP] = true;
+	if (left.buttons & 0x00004)
+		m_buttonDown[GamePadButton::D_LEFT] = true;
+	if (left.buttons & 0x00008)
+		m_buttonDown[GamePadButton::D_RIGHT] = true;
+	if (left.buttons & 0x00100)
+		m_buttonDown[GamePadButton::LB] = true;
+	if (right.buttons & 0x00200)
+		m_buttonDown[GamePadButton::RB] = true;
+	if (left.buttons & 0x00400)
+		m_buttonDown[GamePadButton::LT] = true;
+	if (right.buttons & 0x00800)
+		m_buttonDown[GamePadButton::RT] = true;
+	if (left.buttons & 0x00040)
+		m_buttonDown[GamePadButton::LS] = true;
+	if (right.buttons & 0x00080)
+		m_buttonDown[GamePadButton::RS] = true;
+	if (right.buttons & 0x00010)
+		m_buttonDown[GamePadButton::START] = true;
+	if (left.buttons & 0x00020)
+		m_buttonDown[GamePadButton::VIEW] = true;
 }
 
 bool JoyShock::buttonDown(GamePadButton button)
 {
-	return false;
+	return m_buttonDown[button];
 }
 
 bool JoyShock::buttonPressed(GamePadButton button)
 {
-	return false;
+	return m_buttonDown[button] && !m_buttonDownLastFrame[button];
 }
 
 bool JoyShock::buttonUp(GamePadButton button)
 {
-	return false;
+	return !m_buttonDown[button];
 }
 
 bool JoyShock::buttonReleased(GamePadButton button)
 {
-	return false;
+	return !m_buttonDown[button] && m_buttonDownLastFrame[button];;
 }
 
 float JoyShock::lsX()
 {
-	return 0.0f;
+	if (m_leftJoyCon != -1)
+		return abs(JslGetLeftX(m_leftJoyCon)) > m_deadZone * 2.0f ? JslGetLeftX(m_leftJoyCon) : 0.0f;
+	else
+		return abs(JslGetLeftX(m_controllerId)) > m_deadZone ? JslGetLeftX(m_controllerId) : 0.0f;
 }
 
 float JoyShock::lsY()
 {
-	return 0.0f;
+	if (m_leftJoyCon != -1)
+		return abs(JslGetLeftY(m_leftJoyCon)) > m_deadZone * 2.0f ? JslGetLeftY(m_leftJoyCon) : 0.0f;
+	else
+		return abs(JslGetLeftY(m_controllerId)) > m_deadZone ? JslGetLeftY(m_controllerId) : 0.0f;
 }
 
 float JoyShock::rsX()
 {
-	return 0.0f;
+	if (m_rightJoyCon != -1)
+		return abs(JslGetRightX(m_rightJoyCon)) > m_deadZone * 2.0f ? JslGetRightX(m_rightJoyCon) : 0.0f;
+	else
+		return abs(JslGetRightX(m_controllerId)) > m_deadZone ? JslGetRightX(m_controllerId) : 0.0f;
 }
 
 float JoyShock::rsY()
 {
-	return 0.0f;
+	if (m_rightJoyCon != -1)
+		return abs(JslGetRightY(m_rightJoyCon)) > m_deadZone * 2.0f ? JslGetRightY(m_rightJoyCon) : 0.0f;
+	else
+		return abs(JslGetRightY(m_controllerId)) > m_deadZone ? JslGetRightY(m_controllerId) : 0.0f;
 }
 
 void JoyShock::setVibration(float left, float right)

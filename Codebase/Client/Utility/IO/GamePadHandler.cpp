@@ -9,6 +9,7 @@ GP::GP()
 {
 	m_gamePadState = DirectX::GamePad::State();
 	m_dualSenseController = std::make_unique<DualSense>();
+	m_joyShockController = std::make_unique<JoyShock>();
 }
 
 void GP::updateVibrations(double dt)
@@ -109,6 +110,7 @@ void GP::initialize()
 void GP::update(double dt)
 {
 	m_dualSenseController->update(dt);
+	m_joyShockController->update();
 
 	m_gamePadState = m_gamePad->GetState(0);
 	if (m_gamePadState.IsConnected())
@@ -134,6 +136,9 @@ void GP::update(double dt)
 bool GP::gamePadPressed(GamePadButton button)
 {
 	if (m_dualSenseController->buttonPressed(button))
+		return true;
+
+	if (m_joyShockController->buttonPressed(button))
 		return true;
 
 	switch (button)
@@ -181,6 +186,9 @@ bool GP::gamePadReleased(GamePadButton button)
 	if (m_dualSenseController->buttonReleased(button))
 		return true;
 
+	if (m_joyShockController->buttonReleased(button))
+		return true;
+
 	switch (button)
 	{
 	case A:
@@ -224,6 +232,9 @@ bool GP::gamePadReleased(GamePadButton button)
 bool GP::gamePadDown(GamePadButton button)
 {
 	if (m_dualSenseController->buttonDown(button))
+		return true;
+
+	if (m_joyShockController->buttonDown(button))
 		return true;
 
 	switch (button)
@@ -271,6 +282,9 @@ bool GP::gamePadUp(GamePadButton button)
 	if (m_dualSenseController->buttonUp(button))
 		return true;
 
+	if (m_joyShockController->buttonUp(button))
+		return true;
+
 	switch (button)
 	{
 	case A:
@@ -316,7 +330,7 @@ float GP::leftStickX()
 	if (m_gamePadState.connected)
 		return m_gamePadState.thumbSticks.leftX;
 	else
-		return m_dualSenseController->lsX();
+		return m_dualSenseController->lsX() + m_joyShockController->lsX();
 }
 
 float GP::leftStickY()
@@ -324,7 +338,7 @@ float GP::leftStickY()
 	if (m_gamePadState.connected)
 		return m_gamePadState.thumbSticks.leftY;
 	else
-		return m_dualSenseController->lsY();
+		return m_dualSenseController->lsY() + m_joyShockController->lsY();
 }
 
 float GP::rightStickX()
@@ -332,7 +346,7 @@ float GP::rightStickX()
 	if (m_gamePadState.connected)
 		return m_gamePadState.thumbSticks.rightX;
 	else
-		return m_dualSenseController->rsX();
+		return m_dualSenseController->rsX() + m_joyShockController->rsX();
 }
 
 float GP::rightStickY()
@@ -340,7 +354,7 @@ float GP::rightStickY()
 	if (m_gamePadState.connected)
 		return m_gamePadState.thumbSticks.rightY;
 	else
-		return m_dualSenseController->rsY();
+		return m_dualSenseController->rsY() + m_joyShockController->rsY();
 }
 
 void GP::startDigVibration()
