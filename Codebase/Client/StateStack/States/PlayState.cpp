@@ -53,7 +53,14 @@ void PlayState::onEvent(const Event* e)
 		else
 		{
 			if (Controls::usingGamePad())
-				m_nearDeposit->setText(L"[X] store minerals");
+			{
+				if (GP::getInstance()->getControllerType() == ControllerType::XBOX)
+					m_nearDeposit->setText(L"[X] store minerals");
+				else if ((GP::getInstance()->getControllerType() == ControllerType::DS4) || (GP::getInstance()->getControllerType() == ControllerType::DS5))
+					m_nearDeposit->setText(L"[Square] store minerals");
+				else if ((GP::getInstance()->getControllerType() == ControllerType::JOY_CON) || (GP::getInstance()->getControllerType() == ControllerType::SWITCH_PRO))
+					m_nearDeposit->setText(L"[Y] store minerals");
+			}
 			else
 				m_nearDeposit->setText(L"[F] store minerals");
 		}
@@ -178,9 +185,10 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Event text at the center
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
-	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 1000.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Waiting for players ...");
 
-	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+	// Waiting for players
+	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 1000.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Waiting for players ...");
+	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");	
 }
 
 void PlayState::init()
