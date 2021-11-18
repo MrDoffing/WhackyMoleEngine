@@ -52,6 +52,7 @@ private:
 protected:
 	virtual void _draw(const float4x4& matrix) override;
 	void setMaxHealth(float health);
+	void setMineralShardDropCount(int dropCount);
 	float getMaxHealth() const;
 	void scaleLightIntensity(float scale);
 	DrawableMesh& getMesh();

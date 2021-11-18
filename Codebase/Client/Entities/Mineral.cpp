@@ -71,6 +71,11 @@ void Mineral::setMaxHealth(float health)
 	m_maxHealth = health;
 }
 
+void Mineral::setMineralShardDropCount(int dropCount)
+{
+	m_mineralShardDropCount = dropCount;
+}
+
 float Mineral::getMaxHealth() const
 {
 	return m_maxHealth;
