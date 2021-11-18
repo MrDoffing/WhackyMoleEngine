@@ -316,7 +316,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			outObjects[i]->setColor(s_colors[colorIndex]);
 			if (mc.isInGround(pos))
 			{
-				mc.destroySphere(pos, 0.8f);
+				mc.destroySphere(pos, 0.6f);
 			}
 
 			outObjects[i]->setPosition(pos);
