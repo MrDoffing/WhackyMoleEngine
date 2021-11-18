@@ -4,14 +4,14 @@
 #include "DepositStation.h"
 #include "Graphics.h"
 
-void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha)
+void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha, int index)
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	m_stationIcon.setPosition(position.x, position.y);
-	m_stationIcon.setScale(scale);
-	m_stationIcon.setOpacity(alpha);
-	m_stationIcon.render();
+	m_stationIcon[index].setPosition(position.x, position.y);
+	m_stationIcon[index].setScale(scale);
+	m_stationIcon[index].setOpacity(alpha);
+	m_stationIcon[index].render();
 }
 
 void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scale, float alpha)
@@ -49,11 +49,11 @@ void StationLocaliser::update(double dt)
 		m_timer = Clamp<float>(m_timer + (float)dt, 0, timestamp3);
 		if (m_timer < timestamp1)
 			m_iconAlpha = Map(m_timer, 0, timestamp1, 0, 1) * m_baseAlpha; // fade in
-		else if(m_timer < timestamp2)
+		else if (m_timer < timestamp2)
 			m_iconAlpha = m_baseAlpha; // full opaque
 		else if (m_timer < timestamp3)
 			m_iconAlpha = Map(m_timer, timestamp2, timestamp3, 1, 0) * m_baseAlpha; // fade out
-		else 
+		else
 		{
 			// disable localisation
 			m_active = false;
@@ -68,15 +68,22 @@ void StationLocaliser::drawUI()
 	if (scene == nullptr)
 		return;
 
-	const std::vector<std::shared_ptr<DepositStation>>* tempStations = scene->getGameObjects<DepositStation>();
-	if (tempStations != nullptr) 
+	const std::vector<std::shared_ptr<GameObject>>* tempStations = scene->getGameObjects(Taggable::Tag::Tag_IconDrawable);
+	if (tempStations != nullptr)
 	{
 		float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
 		float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
 		Camera::ProjectionProperties camProperties = Graphics::getInstance()->getActiveCamera().projectionProperties();
-		const std::vector<std::shared_ptr<DepositStation>>& stations = *tempStations;
+		const std::vector<std::shared_ptr<GameObject>>& stations = *tempStations;
 		for (size_t i = 0; i < stations.size(); i++)
 		{
+			int index;
+			ClassID classID = stations[i]->getClassID();
+			if (classID == Identifier::GetClassID<DepositStation>())
+				index = 0;
+			else if (classID == Identifier::GetClassID<Mineral>())
+				index = 1;
+
 			float3 wPos = stations[i]->getPosition();
 			float distance = (scene->m_player.getPosition() - wPos).Length();
 			float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
@@ -85,12 +92,12 @@ void StationLocaliser::drawUI()
 			float4 hPos = float4::Transform(float4(wPos.x, wPos.y, wPos.z, 1), perspectiveMat);
 			bool front = (hPos.z > 0);
 
-			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front && hPos.w != 0) 
+			if (hPos.z > 0 && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1 && front && hPos.w != 0)
 			{
 				hPos /= hPos.w;
 				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-				drawStationIcon(uv, scale, m_iconAlpha);
+				drawStationIcon(uv, scale, m_iconAlpha, index);
 			}
 			else
 			{
@@ -116,6 +123,7 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_stationIcon = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"DepositIcon.png");
+	m_stationIcon.push_back(Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"DepositIcon.png"));
+	m_stationIcon.push_back(Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"minerals.png"));
 	m_arrow = Image(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 0.0f, 0.0f, GRID_POSITION_TYPE::NONE), L"Arrow.png");
 }

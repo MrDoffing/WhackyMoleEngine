@@ -79,6 +79,7 @@ void DepositStation::_draw(const float4x4& matrix)
 
 DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
+	Taggable::attachTag(Tag_IconDrawable);
 	m_withinDistance = false;
 	m_model = "Bank.fbx";
 	m_color = float3(0.49f, 0.44f, 0.54f);

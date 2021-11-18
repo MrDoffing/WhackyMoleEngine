@@ -378,17 +378,39 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 	// todo: more thorough search for a point more away from terrain than others
 	float3 pos;
 	float3 mapScale = mc.getScale();
-	for (size_t iLimit = 0; iLimit < 100; iLimit++)
+	int nrKernels = 16;
+	std::vector<float3> testKernels(nrKernels);
+	for (size_t i = 0; i < nrKernels; i++)
+	{
+		testKernels[i] = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		float scale = float(i) / nrKernels;
+		scale = Lerp(0.1f, 3.f, scale);
+		testKernels[i] *= scale;
+	}
+
+	float3 bestPos = pos;
+
+	for (size_t iLimit = 0, maxKernelsInGround = 0; iLimit < 100; iLimit++)
 	{
 		pos = float3(RandomFloat(0.1, 0.9), RandomFloat(0.1, 0.7f), RandomFloat(0.1, 0.9)) * mapScale;
-		if (mc.isInGround(pos))
+
+		int kernelsInGround = 0;
+
+		for (size_t i = 0; i < nrKernels; i++)
 		{
-			break;
+			if (mc.isInGround(pos + testKernels[i]))
+				kernelsInGround++;
+		}
+
+		if (kernelsInGround > maxKernelsInGround)
+		{
+			maxKernelsInGround = kernelsInGround;
+			bestPos = pos;
 		}
 	}
 
 	// Destroy area
-	mc.destroySphere(pos, 1.5f);
+	mc.destroySphere(bestPos, 1.5f);
 	mc.runQueuedMarchingCubes(*Physics::get());
 	int random;
 	int index;
@@ -413,21 +435,27 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 	// scale hotspot
 	outObjects[0]->setScale(float3(3.f));
 
-	if (mc.isInGround(pos))
+	if (mc.isInGround(bestPos))
 	{
-		mc.destroySphere(pos, 0.8f);
+		mc.destroySphere(bestPos, 0.8f);
 	}
 
 	// Set minerals on cave
+	bool first = true;
 	for (size_t i = 0; i < nrof; i++)
 	{
 		float dist = 10;
 		float3 intersectPosition, intersectNormal;
 		float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		if (first)
+		{
+			rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, -0.5), RandomFloat(-1, 1));
+			first = false;
+		}
 		rayDir.Normalize();
 		float3 placePos;
 		random = rand();
-		if (mc.raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+		if (mc.raycast(bestPos, rayDir, dist, intersectPosition, intersectNormal))
 		{
 			placePos = intersectPosition;
 

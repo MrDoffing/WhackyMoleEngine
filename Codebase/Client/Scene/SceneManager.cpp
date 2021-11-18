@@ -357,7 +357,6 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	{
 		nrOfMinerals = nrOfPlayers * Client::getInstance()->m_lobbySettings.mineralDensity;
 	}
-	nrOfMinerals = 0;
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
@@ -390,7 +389,7 @@ void SceneManager::generateHotSpot(uint32_t seed)
 	static uint32_t timesCalled = 0;
 	seed += timesCalled++;
 	srand(seed);
-	int nrExtraMinerals = 0; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
+	int nrExtraMinerals = 8; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
 	int nrOfMinerals = 1 + nrExtraMinerals;
 	
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
@@ -536,7 +535,6 @@ void SceneManager::draw()
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
 	// Draw all gameobjects in scene
-	const std::vector<std::shared_ptr<Mineral>> *arr = m_scene.getGameObjects<Mineral>();
 	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
 		m_scene.m_gameObjects[i]->draw();

@@ -22,11 +22,11 @@ private:
 
 	// Icons
 	Image m_arrow;
-	Image m_stationIcon;
+	std::vector<Image> m_stationIcon;
 
 private:
 
-	void drawStationIcon(float2 position, float scale, float alpha);
+	void drawStationIcon(float2 position, float scale, float alpha, int index);
 	void drawArrowIcon(float2 position, float rotation, float scale, float alpha);
 
 public:

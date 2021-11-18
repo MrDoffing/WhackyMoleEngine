@@ -47,12 +47,12 @@ private:
 	void fillPipelineInstances();
 	void initConstantBuffer();
 	void updateConstantBuffer();
-
 protected:
 	virtual void _draw(const float4x4& matrix) override;
 	void setMaxHealth(float health);
 	float getMaxHealth() const;
 	void scaleLightIntensity(float scale);
+	DrawableMesh& getMesh();
 public:
 	Mineral();
 	~Mineral();
@@ -60,7 +60,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
 
-	void setHitbox();
+	virtual void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);
 	void setParticleMesh(std::string meshName);
 	void setColor(float3 color);
@@ -69,8 +69,9 @@ public:
 	int getNetworkId() const;
 
 	void takeDamage(int damage, bool networkDamage = false);
-	void initLight();
+	virtual void initLight();
 	float3 getColor() const;
+	PointLight& getLight();
 
 	void setHealth(float health);
 	float getHealth();

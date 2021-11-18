@@ -54,6 +54,11 @@ void Mineral::updateConstantBuffer()
 	m_objectBuffer.updateBuffer();
 }
 
+DrawableMesh& Mineral::getMesh()
+{
+	return m_mesh;
+}
+
 void Mineral::setMaxHealth(float health)
 {
 	m_maxHealth = health;
@@ -128,6 +133,11 @@ void Mineral::initLight()
 float3 Mineral::getColor() const
 {
 	return m_color;
+}
+
+PointLight& Mineral::getLight()
+{
+	return m_light;
 }
 
 void Mineral::setNetworkId(int id)
