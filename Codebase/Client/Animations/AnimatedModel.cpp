@@ -25,7 +25,7 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
 	for (int index : bufferIndex)
 	{
-		BoneData boneData; //= m_boneVertexBuffer[index];
+		VertexBoneData boneData; //= m_boneVertexBuffer[index];
 	
 		for (int i = 0; i < MAX_BONE_COUNT; i++)
 		{
@@ -55,7 +55,7 @@ void AnimatedModel::reserveBoneVertexBuffer()
 
 	for (int i = 0; i < size; i++)
 	{
-		BoneData boneWeights;
+		VertexBoneData boneWeights;
 		for (int i = 0; i < MAX_BONE_COUNT; i++)
 		{
 			boneWeights.boneIds[i] =  0.f;

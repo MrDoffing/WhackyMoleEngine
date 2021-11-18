@@ -272,7 +272,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 
 				for (int i = 0; i < nrOfIndices; i++)
 				{
-					double weight = weights[vertexIndices[i]];
+					double weight = weights[i];
 					model->addBoneData(vertexIndices[i], (float)weight, boneId);
 				}
 			}
