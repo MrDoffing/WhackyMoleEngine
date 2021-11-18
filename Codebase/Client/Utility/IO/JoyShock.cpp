@@ -147,10 +147,6 @@ float JoyShock::rsY()
 		return abs(JslGetRightY(m_controllerId)) > m_deadZone ? JslGetRightY(m_controllerId) : 0.0f;
 }
 
-void JoyShock::setVibration(float left, float right)
-{
-}
-
 ControllerType JoyShock::getControllerType()
 {
 	return m_controllerType;

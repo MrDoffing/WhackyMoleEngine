@@ -33,7 +33,5 @@ public:
 	float rsX();
 	float rsY();
 
-	void setVibration(float left, float right);
-
 	ControllerType getControllerType();
 };
