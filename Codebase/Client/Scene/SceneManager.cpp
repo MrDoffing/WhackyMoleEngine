@@ -393,9 +393,6 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc.getScale(), m_scene.m_mc.getScale());
 		m_scene.addGameObject(box);
 	}
-
-	// test: remove
-	generateHotSpot(seed);
 }
 
 void SceneManager::generateHotSpot(uint32_t seed)
@@ -405,7 +402,7 @@ void SceneManager::generateHotSpot(uint32_t seed)
 	srand(seed);
 	int nrExtraMinerals = 8; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
 	int nrOfMinerals = 1 + nrExtraMinerals;
-	
+
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	tempMinerals[0] = m_scene.createGameObject<MineralHotspot>();
 	tempMinerals[0]->setNetworkId(m_mineralNetIDCount++);
@@ -531,6 +528,17 @@ void SceneManager::update(double dt)
 		ImGui::End();
 	}
 #endif
+
+	static int nrOfHotSpotsPlaced = 0;
+	int timeInMatch = Client::getInstance()->m_lobbySettings.gameTime * 10 - (int)std::ceil(Client::getInstance()->m_gameTimeLimit);
+	if (nrOfHotSpotsPlaced < timeInMatch / 60)
+	{
+		nrOfHotSpotsPlaced++;
+		if (Client::getInstance()->m_lobbySettings.seed != NULL)
+			generateHotSpot(Client::getInstance()->m_lobbySettings.seed);
+		else
+			generateHotSpot(rand());
+	}
 }
 
 void SceneManager::draw()
