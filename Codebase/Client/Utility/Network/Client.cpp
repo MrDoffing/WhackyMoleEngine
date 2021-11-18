@@ -22,9 +22,12 @@ Client::Client()
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
+	m_allMineralStream = std::make_shared<std::deque<NetShared::MineralDropData>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
+	m_clientMineralDropMutex = std::make_shared<std::mutex>();
+	m_allMineralDropMutex = std::make_shared<std::mutex>();
 
 	ClientToServer::Header header;
 	header.clientId = m_clientId;
@@ -227,6 +230,14 @@ void Client::handlePackages()
 				resetReadySet();
 				m_gameOver = true;
 
+				m_clientMineralDropMutex->lock();
+				m_clientMineralStream.clear();
+				m_clientMineralDropMutex->unlock();
+
+				m_allMineralDropMutex->lock();
+				m_allMineralStream->clear();
+				m_allMineralDropMutex->unlock();
+
 				if (m_spectator)
 					m_lobbyId = UINT8_MAX;
 
@@ -294,6 +305,36 @@ void Client::handlePackages()
 
 				for (int i = 0; i < minVec.size(); i++)
 					m_receivedMineralDamage.push_back(minVec.at(i));
+			}
+			else if (type == ServerToClient::packageType::MineralDropStream)
+			{
+				std::vector<NetShared::MineralDropData> vec;
+				incomingPacket >> temp;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
+				{
+					if (vec.at(i).ownerId == m_clientId)
+					{
+						if (vec.at(i).claimed)
+						{
+							for (int j = 0; j < m_clientMineralStream.size(); j++)
+							{
+								if (m_clientMineralStream.at(j)->getDropId() == vec.at(i).mineralId)
+								{
+									m_clientMineralStream.at(j)->markForDeletion();
+									m_clientMineralStream.erase(m_clientMineralStream.begin() + j);
+								}
+							}
+						}
+					}
+					else
+					{
+						m_allMineralDropMutex->lock();
+						m_allMineralStream->push_back(vec.at(i));
+						m_allMineralDropMutex->unlock();
+					}
+				}
 			}
 		}
 
@@ -454,6 +495,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			{
 				Enemy e;
 				e.id = playerData.at(i).playerId;
+				e.name = playerData.at(i).playerName;
 				e.pos = playerData.at(i).positions;
 				e.health = playerData.at(i).health;
 				e.scoreInventory = playerData.at(i).scoreInventory;
@@ -726,6 +768,14 @@ void Client::resetClientInfo()
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
 
+	m_clientMineralDropMutex->lock();
+	m_clientMineralStream.clear();
+	m_clientMineralDropMutex->unlock();
+
+	m_allMineralDropMutex->lock();
+	m_allMineralStream->clear();
+	m_allMineralDropMutex->unlock();
+
 	clearTcpPacket();
 }
 
@@ -910,6 +960,30 @@ void Client::tick()
 					m_tcpPacket << ClientToServer::packageType::Bomb;
 					m_tcpPacket << bomb;
 				}
+
+				if (m_clientMineralStream.size() > 0)
+				{
+					for (int i = 0; i < m_clientMineralStream.size(); i++)
+					{
+						NetShared::MineralDropData shard;
+						shard.mineralId = m_clientMineralStream.at(i)->getDropId();
+						shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
+						shard.modelName = m_clientMineralStream.at(i)->getModelName();
+						shard.color = m_clientMineralStream.at(i)->getColor();
+						shard.position = m_clientMineralStream.at(i)->getPosition();
+						shard.rotation = m_clientMineralStream.at(i)->getRotation();
+
+						if (m_clientMineralStream.at(i)->isMarkedForDeletion())
+						{
+							m_clientMineralDropMutex->lock();
+							m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
+							m_clientMineralDropMutex->unlock();
+						}
+
+						m_tcpPacket << ClientToServer::packageType::MineralDrop;
+						m_tcpPacket << shard;
+					}
+				}
 			}
 
 			//--UDP--
@@ -1009,6 +1083,16 @@ void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 		m_clientBombMutex->lock();
 		m_clientDynamites.push_back(d);
 		m_clientBombMutex->unlock();
+	}
+}
+
+void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
+{
+	if (m_connected)
+	{
+		m_clientMineralDropMutex->lock();
+		m_clientMineralStream.push_back(m);
+		m_clientMineralDropMutex->unlock();
 	}
 }
 

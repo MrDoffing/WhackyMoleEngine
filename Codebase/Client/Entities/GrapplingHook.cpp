@@ -72,9 +72,9 @@ void GrapplingHook::update(double dt)
 		float3 intersectionPoint, intersectionNormal;
 
 		if (!m_enemy)
-			m_hookGrabability = scene->m_mc.raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+			m_hookGrabability = scene->m_mc->raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
 		else
-			m_hookGrabability = scene->m_mc.raycast(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
+			m_hookGrabability = scene->m_mc->raycast(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
 
 		// Expects to be deactivated
 		if (activatedThisCall && m_hookCooldown == 0)

@@ -76,7 +76,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	}
 }
 
-MarchingCubeHandler::MarchingCubeHandler()
+MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)
 {
 	m_sizeX = 0;
 	m_sizeY = 0;
@@ -96,7 +96,7 @@ MarchingCubeHandler::~MarchingCubeHandler()
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 {
-	setScale(scale);
+	setScale(float3(1.f) * scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
 	initTerrainColorData();
 	initCubes();
@@ -400,7 +400,7 @@ bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, 
 void MarchingCubeHandler::initCubes()
 {
 	m_cbuffer_scannerProperties.init();
-	
+
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	int3 startDataPos;
 
@@ -936,7 +936,7 @@ void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& position
 		// if bomb is in a corner
 		if (count == 3)
 		{
-			newIDs.push_back(id + borderIDs[0]+borderIDs[1]+borderIDs[2]);
+			newIDs.push_back(id + borderIDs[0] + borderIDs[1] + borderIDs[2]);
 		}
 		newIDs.push_back(id);
 
