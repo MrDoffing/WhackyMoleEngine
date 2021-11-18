@@ -122,51 +122,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	if (!m_godMode)
 		m_scene.m_player.update(dt);
 
-	// update text above enemy player
-	if (ImGui::Begin("TempWin")) {
-		ImGui::SliderFloat("Outline Mul", &m_hoveringText_outlineScaleMul, 0, 0.5f);
-		ImGui::SliderFloat2("Scale Range", (float*)&m_hoveringText_scaleRange, 0.1f, 5);
-		ImGui::InputFloat2("Distance Range", (float*)&m_hoveringText_distanceRange);
-		ImGui::InputFloat3("Offset", (float*)&m_hoveringText_offset);
-	}
-	ImGui::End();
-
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 camPoint = camera.getPosition();
-	float3 camDir = camera.getForward();
-	float rayLength = 999;
-	float3 intersectionPoint, intersectionNormal;
-	std::shared_ptr<GameObject> obj = m_scene.raycast(camPoint, camDir, rayLength, intersectionPoint, intersectionNormal);
-	m_hoveringTextEnabled = false; // reset
-	if (obj.get())
-	{
-		ClassID id = obj->getClassID();
-		if (id == Identifier::GetClassID<EnemyPlayer>())
-		{
-			EnemyPlayer* enemy = static_cast<EnemyPlayer*>(obj.get());
-			float3 position = obj->getPosition() + float3::Transform(m_hoveringText_offset, obj->getRotationMatrix());
-			float distance = (position - camera.getPosition()).Length();
-			// transform to screen coord
-			float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
-			float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
-			float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
-			if (hPos.w > 0)
-			{
-				hPos /= hPos.w;
-				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-				float2 fSize = float2(Graphics::getInstance()->getClientSize().x, Graphics::getInstance()->getClientSize().y);
-				float2 screenCoord = uv * fSize;
-				m_UI_hoveringPlayerName->setAbsolutePosition(screenCoord.x, screenCoord.y);
-				float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
-				scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
-				//m_UI_hoveringPlayerName->setScale(scale);
-				m_hoveringText_scale = scale;
-				m_UI_hoveringPlayerName->setText(toWideString(enemy->getPlayerName()));
-				m_hoveringTextEnabled = true;
-			}
-		}
-	}
-
 	m_scene.m_mc->update(dt);
 }
 
@@ -470,6 +425,70 @@ float3 SceneManager::calcDynamitePos()
 	return dynamitePos;
 }
 
+void SceneManager::drawUI_textAboveHeads()
+{
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	// enemy player middle on screen
+	{
+		float3 camPoint = camera.getPosition();
+		float3 camDir = camera.getForward();
+		float rayLength = 999;
+		float3 intersectionPoint, intersectionNormal;
+		std::shared_ptr<GameObject> obj = m_scene.raycast(camPoint, camDir, rayLength, intersectionPoint, intersectionNormal);
+		if (obj.get())
+		{
+			ClassID id = obj->getClassID();
+			float distance = (obj->getPosition() - camera.getPosition()).Length();
+			if (id == Identifier::GetClassID<EnemyPlayer>()) // is looking at enemy player
+			{
+				std::shared_ptr<EnemyPlayer> enemy = *(std::shared_ptr<EnemyPlayer>*) & obj;
+				drawTextAboveEnemy(enemy);
+			}
+		}
+	}
+	// enemy player within radius
+	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
+	for (size_t i = 0; i < enemies->size(); i++)
+	{
+		float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
+		if (distance < m_hoveringText_visibleRadius) // is withing radius
+		{
+			float3 rayPoint = camera.getPosition();
+			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+			rayDir.Normalize();
+			float3 intersectionPoint, intersectionNormal;
+			float rayLength = distance;
+			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+			if (!occluded)
+				drawTextAboveEnemy(enemies->at(i));
+		}
+	}
+}
+
+void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
+{
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	float3 position = enemy->getPosition() + float3::Transform(m_hoveringText_offset, enemy->getRotationMatrix()) * 1;
+	float distance = (position - camera.getPosition()).Length();
+	// transform to screen coord
+	float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
+	float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
+	float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
+	if (hPos.w > 0)
+	{
+		hPos /= hPos.w;
+		float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
+		float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+		float2 screenCoord = uv * fSize;
+		m_UI_hoveringPlayerName->setAbsolutePosition(screenCoord.x, screenCoord.y);
+		float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
+		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
+		m_UI_hoveringPlayerName->setScale(scale);
+		m_UI_hoveringPlayerName->setText(toWideString(enemy->getPlayerName()));
+		m_UI_hoveringPlayerName->render();
+	}
+}
+
 void SceneManager::update(double dt)
 {
 	if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected))
@@ -580,15 +599,7 @@ void SceneManager::draw()
 void SceneManager::drawUI()
 {
 	m_stationLocaliser.drawUI();
-
-	if (m_hoveringTextEnabled)
-	{
-		m_UI_hoveringPlayerName->setScale(m_hoveringText_scale);
-		m_UI_hoveringPlayerName->render();
-		m_UI_hoveringPlayerName->setScale(m_hoveringText_scale * m_hoveringText_outlineScaleMul);
-		m_UI_hoveringPlayerName->render();
-	}
-
+	drawUI_textAboveHeads();
 }
 
 void SceneManager::load(std::string sceneName)
@@ -620,5 +631,5 @@ SceneManager::SceneManager()
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), titleTextFormat, L"TEMP");
+	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 300.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
 }
