@@ -536,7 +536,9 @@ void SceneManager::update(double dt)
 	if (nrOfHotSpotsPlaced < timeInMatch / 10)
 	{
 		nrOfHotSpotsPlaced++;
-		if (Client::getInstance()->m_lobbySettings.seed != NULL)
+
+		Client* networkClient = Client::getInstance();
+		if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)			
 			generateHotSpot(Client::getInstance()->m_lobbySettings.seed);
 		else
 			generateHotSpot(rand());

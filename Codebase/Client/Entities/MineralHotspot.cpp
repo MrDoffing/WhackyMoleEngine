@@ -17,9 +17,9 @@ void MineralHotspot::setHitbox()
 	float3 position = getPosition();
 	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
 	position += (up * 0.10f);
-	attachTriangulatedShape(float3(0.f), getRotation(), getMesh().getMesh()->getVertexPositions(), float3(0.5f, 0.5f, 0.5f), getScale());
-	setActorPosition(getPosition());
-	//setActorRotation(getRotation());
+
+	attachSphere(float3(), float3(), 0.14f*3, float3(0.5f, 0.5f, 0.5f));
+	setActorPosition(position);
 }
 
 void MineralHotspot::initLight()
