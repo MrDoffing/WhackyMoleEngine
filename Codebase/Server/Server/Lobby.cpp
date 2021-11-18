@@ -296,6 +296,7 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
+				m_mineralDrops.clear();
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
 				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
