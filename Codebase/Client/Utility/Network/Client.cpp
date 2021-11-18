@@ -82,7 +82,7 @@ void Client::handlePackages()
 		ServerToClient::packageType type;
 		while (incomingPacket >> type)
 		{
-			if (type == ServerToClient::packageType::Ping)
+			if (type == ServerToClient::packageType::Ping && m_lobbyId != UINT8_MAX)
 			{
 				ClientToServer::Header header;
 				header.clientId = m_clientId;
@@ -239,7 +239,7 @@ void Client::handlePackages()
 				m_allMineralDropMutex->unlock();
 
 				if (m_spectator)
-					leaveLobby();
+					m_lobbyId = UINT8_MAX;
 
 				m_spectator = false;
 			}
