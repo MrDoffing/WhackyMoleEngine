@@ -16,7 +16,7 @@ private:
 	};
 
 	std::vector<Kill> m_kills;
-	float m_visability = 25.0f;
+	float m_visability = 5.0f;
 	float height = 30.0f;
 
 	D2D1_RECT_F calculatePosition(float width, float left, int row);

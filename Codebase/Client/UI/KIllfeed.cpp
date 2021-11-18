@@ -77,7 +77,7 @@ void Killfeed::updateKillfeed(double dt)
 	for (std::vector<Kill>::iterator it = this->m_kills.begin(); it != this->m_kills.end();)
 	{
 		// Count down the timer for each object
-		/*it->timeLeft = it->timeLeft - (1.0f * (float)dt);*/
+		it->timeLeft = it->timeLeft - (5.0f * (float)dt);
 
 		// If timer reaches 0, remove object
 		if (it->timeLeft <= 0)
@@ -99,6 +99,7 @@ void Killfeed::updateKillfeed(double dt)
 		{
 			D2D1_RECT_F positon = calculatePosition((it->murder->getText().size() * 11.0f), this->m_gridPosition.getAbsolutePosition().m_left, counter);
 			it->murder->setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
+			it->murder->update();
 
 			positon = calculatePosition(this->height, positon.right, counter);
 			it->weapon->setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
