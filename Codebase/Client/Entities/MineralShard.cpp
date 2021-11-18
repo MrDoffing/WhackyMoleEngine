@@ -117,7 +117,7 @@ void MineralShard::update(double dt)
 					float3 rayPos = getPosition();
 					int tests = 10;
 					float3 intersectionPoint, intersectionNormal;
-					while (scene->m_mc.shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
+					while (scene->m_mc->shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
 					{
 						// slide with friction
 						float3 gravityDir(0, -1, 0);

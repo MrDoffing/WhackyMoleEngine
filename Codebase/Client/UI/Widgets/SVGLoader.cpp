@@ -34,7 +34,7 @@ HRESULT SVGLoader::createSVGdocument()
     float width = this->m_gridPosition.getAbsolutePosition().m_width;
     float height = this->m_gridPosition.getAbsolutePosition().m_height;
     // If width and height was not specified, set default viewport value (pixelsize of svg)
-    if (width == 0 || height == 0)
+    if (width <= 0 || height <= 0)
     {
         width = 512.0f;
         height = 512.0f;

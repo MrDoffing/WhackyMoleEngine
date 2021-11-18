@@ -263,6 +263,7 @@ struct ClientInformation
 struct Enemy
 {
 	int id = 0;
+	std::string name;
 	float health;
 	int scoreInventory;
 	int scoreBank;
