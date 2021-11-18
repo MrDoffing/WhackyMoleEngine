@@ -163,6 +163,8 @@ void MineralShard::update(double dt)
 		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId);
 		markForDeletion();
 	}
+
+	/* Fancy Mineral Shard Animation */
 	/*
 	if (!m_targetAquired)
 	{
