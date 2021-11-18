@@ -28,6 +28,7 @@ private:
 	float m_visability = 1.0f;
 	float height = 30.0f;
 
+	D2D1_RECT_F calculatePosition(float width, float left, int row);
 	void scale() override;
 	void update() override;
 	void draw() override;
