@@ -3,7 +3,6 @@
 #include "CullingTrees.h"
 #include "CaveCarver.h"
 #include "GameObject.h"
-#include "SceneItem.h"
 
 // forward decarations
 class Physics;
