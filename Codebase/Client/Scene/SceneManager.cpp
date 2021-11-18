@@ -687,9 +687,4 @@ SceneManager::SceneManager()
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 300.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
-
-	
-	AnimatedModel animatedModel;
-	FbxLoader::loadAnimation(animatedModel, "Assets/Models/Doc.fbx");
-	animatedModel;
 }

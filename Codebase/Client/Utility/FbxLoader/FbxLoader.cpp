@@ -131,7 +131,7 @@ bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
 {
 	if (!loadFbxAnimation(model, "ImporterDefault", filepath))
 		return false;
-
+	model.setupFromData();
 	return true;
 }
 
@@ -263,7 +263,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 
 				//-----------------------------Pick out the weights -------------------------------------------------------------------------------------------------------------------
 
-				AnimatedModel::BoneData currentBones;
+				AnimatedModel::VertexBoneData currentBones;
 				//The controllpoints the cluster/bone affects
 				int* vertexIndices = cluster->GetControlPointIndices();
 				int nrOfIndices = cluster->GetControlPointIndicesCount();
