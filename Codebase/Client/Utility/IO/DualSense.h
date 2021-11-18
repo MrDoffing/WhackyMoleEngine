@@ -8,7 +8,7 @@ public:
 	
 private:
 	// Context for controller
-	DS5W::DeviceContext m_dsContext;
+	std::unique_ptr<DS5W::DeviceContext> m_dsContext = nullptr;
 
 	bool m_buttonDown[GamePadButton::NR_OF_BUTTONS] = { false };
 	bool m_buttonDownLastFrame[GamePadButton::NR_OF_BUTTONS] = { false };

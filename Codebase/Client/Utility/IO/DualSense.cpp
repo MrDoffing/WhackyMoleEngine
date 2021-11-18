@@ -6,18 +6,17 @@ DualSense::DualSense()
 	DS5W::DeviceEnumInfo infos[16];
 	unsigned int controllersCount = 0;
 	DS5W::enumDevices(infos, 16, &controllersCount);
-	DS5W::initDeviceContext(&infos[0], &m_dsContext);
+	DS5W::initDeviceContext(&infos[0], m_dsContext.get());
 }
 
 DualSense::~DualSense()
 {
-	DS5W::freeDeviceContext(&m_dsContext);
 }
 
 void DualSense::update(double dt)
 {
 	DS5W::DS5InputState inState;
-	if (DS5W_SUCCESS(DS5W::getDeviceInputState(&m_dsContext, &inState)))
+	if (DS5W_SUCCESS(DS5W::getDeviceInputState(m_dsContext.get(), &inState)))
 	{
 		DS5W::DS5OutputState outState;
 		ZeroMemory(&outState, sizeof(DS5W::DS5OutputState));
@@ -99,7 +98,7 @@ void DualSense::update(double dt)
 		m_rightStickY = (float(inState.rightStick.y) + 0.5f) / 127.5f;
 
 		// Send output to the controller
-		DS5W::setDeviceOutputState(&m_dsContext, &outState);
+		DS5W::setDeviceOutputState(m_dsContext.get(), &outState);
 	}
 }
 
