@@ -6,6 +6,7 @@
 class Killfeed : public UIComponent
 {
 private:
+	//TODO: add player color later
 	struct Kill {
 		Text murder;
 		SVGLoader weapon;
@@ -24,8 +25,8 @@ private:
 	};
 
 	std::vector<Kill> m_kills;
-	int m_killfeedSize = 4;										// Amount of kills allowed to be on the screen at the same time
-	D2D1_POINT_2F m_visability = D2D1::Point2F(0.5f, 5.0f);		// Min and Max amount a kill can be visible in the killfeed
+	float m_visability = 1.0f;
+	float height = 30.0f;
 
 	void scale() override;
 	void update() override;
