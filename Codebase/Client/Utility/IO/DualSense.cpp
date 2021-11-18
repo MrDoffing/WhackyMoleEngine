@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "DualSense.h"
+#include "Client.h"
 
 DualSense::DualSense()
 {
@@ -56,6 +57,10 @@ void DualSense::update(double dt)
 					m_fuseTriggerTimer = 0.0;
 				}
 			}
+
+			outState.lightbar.r = uint8_t(Client::getInstance()->m_playerColor.x * 128.0f) > 40 ? uint8_t(Client::getInstance()->m_playerColor.x * 100.0f) : 0;
+			outState.lightbar.g = uint8_t(Client::getInstance()->m_playerColor.y * 128.0f) > 50 ? uint8_t(Client::getInstance()->m_playerColor.y * 100.0f) : 0;
+			outState.lightbar.b = uint8_t(Client::getInstance()->m_playerColor.z * 128.0f) > 60 ? uint8_t(Client::getInstance()->m_playerColor.z * 100.0f) : 0;
 
 			for (int i = 0; i < GamePadButton::NR_OF_BUTTONS; i++)
 			{
