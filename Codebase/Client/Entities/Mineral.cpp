@@ -4,7 +4,6 @@
 #include "Physics.h"
 #include "MineralShard.h"
 #include "Scene.h"
-#include "MineralShard.h"
 
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
 {
