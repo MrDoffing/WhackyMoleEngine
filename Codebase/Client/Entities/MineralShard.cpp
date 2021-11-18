@@ -117,7 +117,7 @@ void MineralShard::update(double dt)
 					float3 rayPos = getPosition();
 					int tests = 10;
 					float3 intersectionPoint, intersectionNormal;
-					while (scene->m_mc.shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
+					while (scene->m_mc->shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
 					{
 						// slide with friction
 						float3 gravityDir(0, -1, 0);
@@ -169,7 +169,9 @@ void MineralShard::update(double dt)
 	if (distanceToPlayer < m_grabDistance)
 	{
 		// player
-		AudioController::getInstance()->play("mineral_pickup"); // play pickup sound
+		AudioController* ac = AudioController::getInstance();
+		SoundID pickupSound = ac->createSound("mineral_pickup");
+		ac->play(pickupSound); // play pickup sound
 		// give player score
 		int score = 1;
 		// send score event
