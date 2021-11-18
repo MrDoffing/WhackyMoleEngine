@@ -230,6 +230,14 @@ void Client::handlePackages()
 				resetReadySet();
 				m_gameOver = true;
 
+				m_clientMineralDropMutex->lock();
+				m_clientMineralStream.clear();
+				m_clientMineralDropMutex->unlock();
+
+				m_allMineralDropMutex->lock();
+				m_allMineralStream->clear();
+				m_allMineralDropMutex->unlock();
+
 				if (m_spectator)
 					m_lobbyId = UINT8_MAX;
 
@@ -758,6 +766,14 @@ void Client::resetClientInfo()
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
+
+	m_clientMineralDropMutex->lock();
+	m_clientMineralStream.clear();
+	m_clientMineralDropMutex->unlock();
+
+	m_allMineralDropMutex->lock();
+	m_allMineralStream->clear();
+	m_allMineralDropMutex->unlock();
 
 	clearTcpPacket();
 }
