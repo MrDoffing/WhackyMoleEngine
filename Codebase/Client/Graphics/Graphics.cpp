@@ -1795,7 +1795,6 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		//state->addRenderTargetView(m_backbufferRTV);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -1933,7 +1932,7 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -1956,7 +1955,7 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
