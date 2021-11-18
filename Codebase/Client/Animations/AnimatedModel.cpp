@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "AnimatedModel.h"
+#include "FbxLoader.h"
 
 AnimatedModel::AnimatedModel()
 {
@@ -24,7 +25,7 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
 	for (int index : bufferIndex)
 	{
-		BoneData boneData = m_boneVertexBuffer[index];
+		VertexBoneData boneData = m_boneVertexBuffer[index];
 
 		//If there is a bone weight that is not set yet, set this bone/cluster
 		if (boneData.weights.x == 0)
@@ -52,7 +53,7 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, float boneId)
 	}
 }
 
-AnimatedModel::BoneData AnimatedModel::getBoneData(int pos)
+AnimatedModel::VertexBoneData AnimatedModel::getBoneData(int pos)
 {
 	return m_boneVertexBuffer[pos];
 }
@@ -64,7 +65,7 @@ void AnimatedModel::reserveBoneVertexBuffer()
 
 	for (int i = 0; i < size; i++)
 	{
-		BoneData boneWeights;
+		VertexBoneData boneWeights;
 		boneWeights.boneIds = float4(0.f, 0.f, 0.f, 0.f);
 		boneWeights.weights = float4(0.f, 0.f, 0.f, 0.f);
 		m_boneVertexBuffer.push_back(boneWeights);
@@ -82,6 +83,13 @@ void AnimatedModel::addKeyframes(std::vector<Keyframe> keyframes, float length)
 	animation.addKeyframes(keyframes);
 	animation.setLength(length);
 	m_animations.push_back(animation);
+}
+
+void AnimatedModel::setupFromData()
+{
+	Mesh::setupFromData();
+	m_boneVertexBuffer.updateBuffer();
+	m_cbuffer_boneMatrices.updateBuffer();
 }
 
 void AnimatedModel::playAnimation()
@@ -170,4 +178,23 @@ void AnimatedModel::applyTransform(float4x4 currentPose, Bone* bone, float4x4 pa
 	//currentTransform = currentTransform, bone.getBindTransform();
 	//bone.setAnimationTransform(currentTransform);
 
+}
+
+bool AnimatedModel::load(std::string fbxAnimationMeshName)
+{
+	std::string path = "Assets/Models/" + fbxAnimationMeshName;
+	if (FbxLoader::loadAnimation(*this, path))
+	{
+		setupFromData();
+		return true;
+	}
+	return false;
+}
+
+void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
+{
+	instance.setVertexBuffer(2, m_boneVertexBuffer);
+	instance.setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
+
+	Mesh::fillPipelineInstance(instance);
 }

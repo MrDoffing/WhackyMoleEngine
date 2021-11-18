@@ -67,7 +67,7 @@ public:
 	/* Appends material data point to material vertex list */
 	void addMatertial(const Mesh::Material& material);
 	/* Initilizes mesh structure from vertex data */
-	void setupFromData();
+	virtual void setupFromData();
 
 	/* Fills pipeline instance with mesh buffers */
 	void fillPipelineInstance(PipelineInstance& instance);
