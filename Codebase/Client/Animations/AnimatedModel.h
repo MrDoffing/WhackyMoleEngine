@@ -2,7 +2,7 @@
 #include "Mesh.h"
 #include "Bone.h"
 #include "Animation.h"
-
+#define MAX_BONE_COUNT 4
 
 class AnimatedModel : public Mesh
 {
@@ -10,8 +10,8 @@ public:
 	//Additions for the vertex buffer, need to match the vertex list.
 	struct BoneData
 	{
-		float4 boneIds; //The bone ids of the bones affecting the vertex. 3 or 4?
-		float4 weights; //The weights for the 4 bones 
+		int boneIds[MAX_BONE_COUNT]; //The bone ids of the bones affecting the vertex. 3 or 4?
+		float weights[MAX_BONE_COUNT]; //The weights for the 4 bones 
 	};
 private:
 
