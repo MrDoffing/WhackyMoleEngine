@@ -22,7 +22,7 @@ private:
 
 	// Icons
 	SVGLoader m_arrow;
-	SVGLoader m_deposit;
+	std::vector<SVGLoader> m_icons;
 
 private:
 

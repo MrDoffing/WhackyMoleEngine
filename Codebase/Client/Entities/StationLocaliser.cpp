@@ -8,10 +8,10 @@ void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	m_stationIcon[index].setAbsolutePosition(position.x, position.y);
-	m_stationIcon[index].setScale(scale);
-	m_stationIcon[index].setOpacity(alpha);
-	m_stationIcon[index].render();
+	m_icons[index].setAbsolutePosition(position.x, position.y);
+	m_icons[index].setScale(scale);
+	m_icons[index].setOpacity(alpha);
+	m_icons[index].render();
 }
 
 void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scale, float alpha)
@@ -124,6 +124,7 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_deposit = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"depositIcon.svg");
+	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"depositIcon.svg"));
+	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"minerals.svg"));
 	m_arrow = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"arrow.svg");
 }
