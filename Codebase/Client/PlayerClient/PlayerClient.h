@@ -26,6 +26,8 @@ private:
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
 
+	int m_droppedShardId = 1;
+
 	// Camera
 	const int m_linkedCameraIndex = 0;
 

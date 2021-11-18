@@ -6,6 +6,7 @@
 #include "Controls.h"
 #include "Scene.h"
 #include "ImpenetrableBox.h"
+#include "MineralShard.h"
 
 PlayerClient::PlayerClient()
 {
@@ -662,11 +663,18 @@ bool PlayerClient::raycastForMineral()
 		if (hit)
 		{
 			mineralHit = true;
-			addMinerals(1);
-			minerals->at(m)->takeDamage(11);
 
+			// calc score gained
+			int shardPre = minerals->at(m)->getRemainingShards();
+			minerals->at(m)->takeDamage(11);
+			int shardPost = minerals->at(m)->getRemainingShards();
+			int score = shardPre - shardPost;
+
+			// add score
+			addMinerals(score);
+			// send score event
 			DropAmountEvent event;
-			event.minerals = 1;
+			event.minerals = score;
 			event.dispatch();
 
 			GP::getInstance()->startMineralVibration();
@@ -710,6 +718,25 @@ void PlayerClient::dropMinerals()
 	float3 pos = this->getPosition();
 	int score = Client::getInstance()->m_playerScoreInventory;
 	m_tempSaveMineralValue = Client::getInstance()->m_playerScoreInventory;
+
+	for (size_t i = 0; i < 5; i++)
+	{
+		// spawn mineral shard
+		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
+		shard->setPosition(getPosition() + getForward() * 0.2f);
+		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->setScale(float3(1.f) * 1.3f);
+		shard->init("Mineral_type0_particle.fbx", float3((rand() % 100) * .01f, (rand() % 100) * .01f, (rand() % 100) * .01f));
+		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		force.Normalize();
+		force *= 2.f;
+		shard->addForce(force);
+
+		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + "0" + std::to_string(i + m_droppedShardId++)));
+		shard->setOwnerId(Client::getInstance()->m_clientId);
+		Client::getInstance()->addToClientMineralDropStream(shard);
+	}
+
 	if (score > 0)
 	{
 		Client::getInstance()->createDrop(pos, Client::getInstance()->m_playerScoreInventory);

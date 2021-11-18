@@ -33,6 +33,7 @@ private:
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
+	void updateMineralDrops(double dt);
 	void updateDrops();
 	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();
@@ -53,6 +54,7 @@ private:
 	float m_frameCounter = 0;
 
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
+	std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
 public:
