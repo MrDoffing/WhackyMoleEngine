@@ -1,34 +1,17 @@
 #pragma once
 #include "ds5w.h"
+#include "GamePadButton.h"
 
 class DualSense 
 {
 public:
-	enum DSButton {
-		CROSS,
-		CIRCLE,
-		SQUARE,
-		TRIANGLE,
-		D_LEFT,
-		D_RIGHT,
-		D_UP,
-		D_DOWN,
-		L1,
-		R1,
-		L2,
-		R2,
-		L3,
-		R3,
-		START,
-		SELECT,
-		NR_OF_BUTTONS
-	};
+	
 private:
 	// Context for controller
 	DS5W::DeviceContext m_dsContext;
 
-	bool m_buttonDown[DSButton::NR_OF_BUTTONS] = { false };
-	bool m_buttonDownLastFrame[DSButton::NR_OF_BUTTONS] = { false };
+	bool m_buttonDown[GamePadButton::NR_OF_BUTTONS] = { false };
+	bool m_buttonDownLastFrame[GamePadButton::NR_OF_BUTTONS] = { false };
 
 	float m_leftStickX = 0.0f;
 	float m_leftStickY = 0.0f;
@@ -52,10 +35,10 @@ public:
 
 	void update(double dt);
 
-	bool buttonDown(DSButton button);
-	bool buttonPressed(DSButton button);
-	bool buttonUp(DSButton button);
-	bool buttonReleased(DSButton button);
+	bool buttonDown(GamePadButton button);
+	bool buttonPressed(GamePadButton button);
+	bool buttonUp(GamePadButton button);
+	bool buttonReleased(GamePadButton button);
 
 	float lsX();
 	float lsY();

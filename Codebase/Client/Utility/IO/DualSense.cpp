@@ -54,44 +54,44 @@ void DualSense::update(double dt)
 			}
 		}
 
-		for (int i = 0; i < DSButton::NR_OF_BUTTONS; i++)
+		for (int i = 0; i < GamePadButton::NR_OF_BUTTONS; i++)
 		{
 			m_buttonDownLastFrame[i] = m_buttonDown[i];
 			m_buttonDown[i] = false;
 		}
 
 		if (inState.buttonsAndDpad & DS5W_ISTATE_BTX_CROSS)
-			m_buttonDown[DSButton::CROSS] = true;
+			m_buttonDown[GamePadButton::A] = true;
 		if (inState.buttonsAndDpad & DS5W_ISTATE_BTX_CIRCLE)
-			m_buttonDown[DSButton::CIRCLE] = true;
+			m_buttonDown[GamePadButton::B] = true;
 		if (inState.buttonsAndDpad & DS5W_ISTATE_BTX_TRIANGLE)
-			m_buttonDown[DSButton::TRIANGLE] = true;
+			m_buttonDown[GamePadButton::Y] = true;
 		if (inState.buttonsAndDpad & DS5W_ISTATE_BTX_SQUARE)
-			m_buttonDown[DSButton::SQUARE] = true;
+			m_buttonDown[GamePadButton::X] = true;
 		if (inState.buttonsAndDpad & DS5W_ISTATE_DPAD_DOWN)
-			m_buttonDown[DSButton::D_DOWN] = true;
+			m_buttonDown[GamePadButton::D_DOWN] = true;
 		if (inState.buttonsAndDpad & DS5W_ISTATE_DPAD_UP)
-			m_buttonDown[DSButton::D_UP] = true;
+			m_buttonDown[GamePadButton::D_UP] = true;
 		if (inState.buttonsAndDpad & DS5W_ISTATE_DPAD_LEFT)
-			m_buttonDown[DSButton::D_LEFT] = true;
+			m_buttonDown[GamePadButton::D_LEFT] = true;
 		if (inState.buttonsAndDpad & DS5W_ISTATE_DPAD_RIGHT)
-			m_buttonDown[DSButton::D_RIGHT] = true;
+			m_buttonDown[GamePadButton::D_RIGHT] = true;
 		if (inState.buttonsA & DS5W_ISTATE_BTN_A_LEFT_BUMPER)
-			m_buttonDown[DSButton::L1] = true;
+			m_buttonDown[GamePadButton::LB] = true;
 		if (inState.buttonsA & DS5W_ISTATE_BTN_A_RIGHT_BUMPER)
-			m_buttonDown[DSButton::R1] = true;
+			m_buttonDown[GamePadButton::RB] = true;
 		if (inState.leftTrigger > 100)
-			m_buttonDown[DSButton::L2] = true;
+			m_buttonDown[GamePadButton::LT] = true;
 		if (inState.rightTrigger > 100)
-			m_buttonDown[DSButton::R2] = true;
+			m_buttonDown[GamePadButton::RT] = true;
 		if (inState.buttonsA & DS5W_ISTATE_BTN_A_LEFT_STICK)
-			m_buttonDown[DSButton::L3] = true;
+			m_buttonDown[GamePadButton::LS] = true;
 		if (inState.buttonsA & DS5W_ISTATE_BTN_A_RIGHT_STICK)
-			m_buttonDown[DSButton::R3] = true;
+			m_buttonDown[GamePadButton::RS] = true;
 		if (inState.buttonsA & DS5W_ISTATE_BTN_A_MENU)
-			m_buttonDown[DSButton::START] = true;
+			m_buttonDown[GamePadButton::START] = true;
 		if (inState.buttonsA & DS5W_ISTATE_BTN_A_SELECT)
-			m_buttonDown[DSButton::SELECT] = true;
+			m_buttonDown[GamePadButton::VIEW] = true;
 
 		m_leftStickX = (float(inState.leftStick.x) + 0.5f) / 127.5f;
 		m_leftStickY = (float(inState.leftStick.y) + 0.5f) / 127.5f;
@@ -103,22 +103,22 @@ void DualSense::update(double dt)
 	}
 }
 
-bool DualSense::buttonDown(DSButton button)
+bool DualSense::buttonDown(GamePadButton button)
 {
 	return m_buttonDown[button];
 }
 
-bool DualSense::buttonPressed(DSButton button)
+bool DualSense::buttonPressed(GamePadButton button)
 {
 	return m_buttonDown[button] && !m_buttonDownLastFrame[button];
 }
 
-bool DualSense::buttonUp(DSButton button)
+bool DualSense::buttonUp(GamePadButton button)
 {
 	return !m_buttonDown[button];
 }
 
-bool DualSense::buttonReleased(DSButton button)
+bool DualSense::buttonReleased(GamePadButton button)
 {
 	return !m_buttonDown[button] && m_buttonDownLastFrame[button];
 }

@@ -225,7 +225,7 @@ void PlayState::update(double dt)
 			pop_one(false);
 		}
 
-		if (GP::getInstance()->gamePadPressed(GP::B))
+		if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 			m_inPauseMenu = false;
 	}
 

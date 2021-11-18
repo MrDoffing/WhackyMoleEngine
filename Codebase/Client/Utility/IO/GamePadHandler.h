@@ -51,38 +51,18 @@ private:
 	void updateVibrations(double dt);
 
 public:
-	//Available gamepad buttons
-	enum GamePadButton {
-		A,
-		B,
-		X,
-		Y,
-		D_LEFT,
-		D_RIGHT,
-		D_UP,
-		D_DOWN,
-		LB,
-		RB,
-		LT,
-		RT,
-		LS,
-		RS,
-		START,
-		VIEW,
-		NR_OF_BUTTONS
-	};
 
 	void initialize();
 	void update(double dt);
 
 	// Returns true once when gamePad is pressed
-	bool gamePadPressed(GP::GamePadButton button);
+	bool gamePadPressed(GamePadButton button);
 	// Returns true once when gamePad is released
-	bool gamePadReleased(GP::GamePadButton button);
+	bool gamePadReleased(GamePadButton button);
 	// Returns true continously while gamePad is pressed
-	bool gamePadDown(GP::GamePadButton button);
+	bool gamePadDown(GamePadButton button);
 	// Returns true continously while gamePad is not pressed
-	bool gamePadUp(GP::GamePadButton button);
+	bool gamePadUp(GamePadButton button);
 
 	// Returns left stick analog X value between -1.0f and 1.0f
 	float leftStickX();
@@ -104,7 +84,7 @@ public:
 	void imgui_properties();
 
 	// Checks if any gamePad button is pressed and returns the first one it finds
-	GP::GamePadButton checkGamePadPress();
+	GamePadButton checkGamePadPress();
 
 	static GP* getInstance();
 };

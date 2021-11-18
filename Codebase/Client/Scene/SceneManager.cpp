@@ -17,7 +17,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 
 #if DEV_MODE
-		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GP::LS))
+		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GamePadButton::LS))
 			m_godMode = !m_godMode;
 #endif
 
@@ -37,7 +37,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-			movement += float3(gp->leftStickX(), float(gp->gamePadDown(GP::A) - gp->gamePadDown(GP::X)), gp->leftStickY());
+			movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
 
 			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
