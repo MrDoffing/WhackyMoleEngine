@@ -6,6 +6,7 @@
 #include "Controls.h"
 #include "Scene.h"
 #include "ImpenetrableBox.h"
+#include "MineralShard.h"
 
 PlayerClient::PlayerClient()
 {
@@ -23,10 +24,21 @@ PlayerClient::PlayerClient()
 	setId();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_digSound = ac->createSound("rock_hit", true);
+	m_bedrockHitSound = ac->createSound("deposit_denied", true);
+	m_pickUpSound = ac->createSound("mineral_pickup", true);
 }
 
 PlayerClient::~PlayerClient()
 {
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_takeDamageSound);
+	ac->deleteSound(m_digSound);
+	ac->deleteSound(m_bedrockHitSound);
+	ac->deleteSound(m_pickUpSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -75,7 +87,7 @@ void PlayerClient::sendHealthFeedback()
 	// If player took damage, send feedback to the user
 	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
-		m_takeDamageSound = AudioController::getInstance()->play("squeak");
+		AudioController::getInstance()->play(m_takeDamageSound);
 		RenderDamageFlash event;
 		event.dispatch();
 	}
@@ -253,7 +265,7 @@ void PlayerClient::update(double dt)
 		Scene* scene = SceneItem::getScene();
 		m_dead = true;
 		m_respawnCooldown = 5.0f;
-		setRespawnPoint(scene->m_mc.getStructurePoints().at(rand() % scene->m_mc.getStructurePoints().size()).pos);
+		setRespawnPoint(scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos);
 
 	}
 
@@ -606,7 +618,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	// If player is hitting the terrain
 	float rayDistance = pickaxeDestruction.radius * 2.0f;
 	float3 intersectionPoint, intersectionNormal;
-	if (scene->m_mc.raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal) && rayDistance < borderRayDistance)
+	if (scene->m_mc->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal) && rayDistance < borderRayDistance)
 	{
 		if (closestDistance == -1 || rayDistance < closestDistance)
 		{
@@ -620,7 +632,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	{
 	case 1: // terrain
 		// Place and start digging particles
-		m_digSound = AudioController::getInstance()->play("rock_hit");
+		AudioController::getInstance()->play(m_digSound);
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
@@ -629,13 +641,13 @@ void PlayerClient::pickaxeDestroyTerrain()
 		GP::getInstance()->startDigVibration();
 
 		// Destroy the terrain
-		scene->m_mc.destroySphere(intersectionPoint, pickaxeDestruction.radius);
+		scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
 
 		pickaxeDestruction.position = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 		break;
 	case 2: // border
-		m_digSound = AudioController::getInstance()->play("deposit_denied");
+		AudioController::getInstance()->play(m_bedrockHitSound);
 		break;
 	default:
 		break;
@@ -662,11 +674,18 @@ bool PlayerClient::raycastForMineral()
 		if (hit)
 		{
 			mineralHit = true;
-			addMinerals(1);
-			minerals->at(m)->takeDamage(11);
 
+			// calc score gained
+			int shardPre = minerals->at(m)->getRemainingShards();
+			minerals->at(m)->takeDamage(11);
+			int shardPost = minerals->at(m)->getRemainingShards();
+			int score = shardPre - shardPost;
+
+			// add score
+			addMinerals(score);
+			// send score event
 			DropAmountEvent event;
-			event.minerals = 1;
+			event.minerals = score;
 			event.dispatch();
 
 			GP::getInstance()->startMineralVibration();
@@ -710,6 +729,25 @@ void PlayerClient::dropMinerals()
 	float3 pos = this->getPosition();
 	int score = Client::getInstance()->m_playerScoreInventory;
 	m_tempSaveMineralValue = Client::getInstance()->m_playerScoreInventory;
+
+	for (size_t i = 0; i < 5; i++)
+	{
+		// spawn mineral shard
+		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
+		shard->setPosition(getPosition() + getForward() * 0.2f);
+		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->setScale(float3(1.f) * 1.3f);
+		shard->init("Mineral_type0_particle.fbx", float3((rand() % 100) * .01f, (rand() % 100) * .01f, (rand() % 100) * .01f));
+		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		force.Normalize();
+		force *= 2.f;
+		shard->addForce(force);
+
+		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + "0" + std::to_string(i + m_droppedShardId++)));
+		shard->setOwnerId(Client::getInstance()->m_clientId);
+		Client::getInstance()->addToClientMineralDropStream(shard);
+	}
+
 	if (score > 0)
 	{
 		Client::getInstance()->createDrop(pos, Client::getInstance()->m_playerScoreInventory);
@@ -726,8 +764,8 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			m_pickUpSound = AudioController::getInstance()->play("mineral_pickup");
 			AudioController::getInstance()->setVolume(m_pickUpSound, 0.1f);
+			AudioController::getInstance()->play(m_pickUpSound);
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();

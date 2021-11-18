@@ -76,7 +76,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	}
 }
 
-MarchingCubeHandler::MarchingCubeHandler()
+MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)
 {
 	m_sizeX = 0;
 	m_sizeY = 0;
@@ -85,15 +85,18 @@ MarchingCubeHandler::MarchingCubeHandler()
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
+
+	m_scannerSound = AudioController::getInstance()->createSound("scan", true);
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
 {
+	AudioController::getInstance()->deleteSound(m_scannerSound);
 }
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 {
-	setScale(scale);
+	setScale(float3(1.f) * scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
 	initTerrainColorData();
 	initCubes();
@@ -187,7 +190,7 @@ void MarchingCubeHandler::update(double dt)
 		{
 			if (Controls::controlDown(Controls::ControlFunction::SCAN) && isLinked()) {
 				// Activated
-				AudioController::getInstance()->play("scan");
+				AudioController::getInstance()->play(m_scannerSound);
 				m_scannerAnimationTimer = 0; // reset animation
 				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
 				float3 vpos = float3::Transform(getScene()->m_player.getPosition(), Graphics::getInstance()->getActiveCamera().getViewMatrix());
@@ -397,7 +400,7 @@ bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, 
 void MarchingCubeHandler::initCubes()
 {
 	m_cbuffer_scannerProperties.init();
-	
+
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	int3 startDataPos;
 
@@ -933,7 +936,7 @@ void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& position
 		// if bomb is in a corner
 		if (count == 3)
 		{
-			newIDs.push_back(id + borderIDs[0]+borderIDs[1]+borderIDs[2]);
+			newIDs.push_back(id + borderIDs[0] + borderIDs[1] + borderIDs[2]);
 		}
 		newIDs.push_back(id);
 

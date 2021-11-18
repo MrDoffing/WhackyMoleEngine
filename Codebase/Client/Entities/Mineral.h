@@ -17,6 +17,8 @@ private:
 
 	float m_maxHealth = 30;
 	float m_health = m_maxHealth;
+	int m_mineralShardDropCount = 3;
+
 	DrawableMesh m_mesh;
 	std::vector<std::string> m_meshFrameNames;
 	std::string m_particleMeshName;
@@ -68,6 +70,7 @@ public:
 	void setNetworkId(int id);
 	int getNetworkId() const;
 
+
 	void takeDamage(int damage, bool networkDamage = false);
 	virtual void initLight();
 	float3 getColor() const;
@@ -75,6 +78,8 @@ public:
 
 	void setHealth(float health);
 	float getHealth();
+	int getRemainingShards() const;
+	void spawnShards(int count) const;
 	void spawnShard();
 
 	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);

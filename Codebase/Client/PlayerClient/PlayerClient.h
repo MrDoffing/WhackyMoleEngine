@@ -26,6 +26,8 @@ private:
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
 
+	int m_droppedShardId = 1;
+
 	// Camera
 	const int m_linkedCameraIndex = 0;
 
@@ -62,9 +64,11 @@ private:
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
 
-	//Sound stuff
-	SoundID m_takeDamageSound;
-	SoundID m_digSound;
+	//Sounds
+	SoundID m_takeDamageSound = -1;
+	SoundID m_digSound = -1;
+	SoundID m_bedrockHitSound = -1;
+	SoundID m_pickUpSound = -1;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
@@ -85,9 +89,6 @@ private:
 	void sweepForEnemyPlayers();
 	void dropMinerals();
 	void checkForMineralDrop();
-
-	//Sound stuff
-	SoundID m_pickUpSound;
 
 public:
 	PlayerClient();
