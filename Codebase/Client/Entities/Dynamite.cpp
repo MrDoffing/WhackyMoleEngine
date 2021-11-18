@@ -12,6 +12,11 @@ void Dynamite::setDynamiteId(int id)
 	m_dynamiteId = id;
 }
 
+void Dynamite::setHeld(bool held)
+{
+	m_held = held;
+}
+
 int Dynamite::getDynamiteId()
 {
 	return m_dynamiteId;
@@ -26,6 +31,7 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 
 	m_ignited = false;
 	m_haveExploded = false;
+	m_held = false;
 	m_flashingWarningColor = false;
 	m_detonationCountDown = 0.0;
 	m_detonationTime = 0.0;
@@ -118,13 +124,13 @@ void Dynamite::explode()
 
 	// If player is within explosition raditus
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistanceToPlayer;
 		scene->m_player.takeDamage(damage * 100.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
-		GP::getInstance()->startBombVibration();
 	}
 
 	//Check if any minerals are within blast radius
@@ -187,6 +193,7 @@ void Dynamite::update(double dt)
 	{
 		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
 		m_detonationCountDown -= dt;
+		
 
 		if (m_flashingWarningColor)
 		{
@@ -205,6 +212,9 @@ void Dynamite::update(double dt)
 		{
 			m_flashingWarningColor = true;
 			m_currentColor = m_flashColor;
+
+			if (m_held)
+				GP::getInstance()->startBombFuseVibration();
 		}
 
 		if (m_detonationCountDown <= 0.0)

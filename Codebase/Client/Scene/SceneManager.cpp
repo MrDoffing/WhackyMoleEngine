@@ -75,6 +75,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->physicsActive(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
+					m_scene.m_heldDynamite->setHeld(true);
 					m_scene.m_heldDynamite->setColor(Client::getInstance()->m_playerColor);
 					m_scene.m_heldDynamite->setOwner(Client::getInstance()->m_clientId);
 					m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_dynamiteCounter++)));
@@ -105,6 +106,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
 
 					m_scene.m_heldDynamite->physicsActive(true);
+					m_scene.m_heldDynamite->setHeld(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 

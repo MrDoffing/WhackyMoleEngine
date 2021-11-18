@@ -10,6 +10,7 @@
 PlayerClient::PlayerClient()
 {
 	m_onGround = false;
+	m_landed = false;
 	m_dead = false;
 	m_haveAttacked = false;
 	m_maxHealth = 100.0f;
@@ -308,6 +309,13 @@ void PlayerClient::update(double dt)
 	checkForMineralDrop();
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
+
+
+	if (m_onGround && m_landed)
+	{
+		gp->startLandingVibration();
+		m_landed = false;
+	}
 }
 
 void PlayerClient::applyForce(float3 force)
@@ -334,11 +342,6 @@ int PlayerClient::getId()
 {
 	return m_playerId;
 }
-
-//int PlayerClient::getMinerals()
-//{
-//	return m_minerals;
-//}
 
 float3 PlayerClient::getVelocity() const
 {
@@ -414,10 +417,21 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	// Check landing
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
 	bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+
 	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
+	{
+		if (m_airTime > m_airTimeLimit)
+			m_landed = true;
+		
+		m_airTime = 0.0f;
 		m_onGround = true;
+	}
 	else
+	{
+		m_airTime += dt;
 		m_onGround = false;
+	}
+
 	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
@@ -523,12 +537,6 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, flo
 
 	return sweepHit;
 }
-
-/*void PlayerClient::startPickaxeAnimation(bool start)
-{
-	m_pickaxe.startAnimation(start);
-}
-*/
 
 void PlayerClient::onPickaxeSwing()
 {
