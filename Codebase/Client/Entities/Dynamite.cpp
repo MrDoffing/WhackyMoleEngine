@@ -6,10 +6,16 @@
 #include "Scene.h"
 #include "MineralDrop.h"
 #include "GamePadHandler.h"
+#include "MineralShard.h"
 
 void Dynamite::setDynamiteId(int id)
 {
 	m_dynamiteId = id;
+}
+
+void Dynamite::setHeld(bool held)
+{
+	m_held = held;
 }
 
 int Dynamite::getDynamiteId()
@@ -26,6 +32,7 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 
 	m_ignited = false;
 	m_haveExploded = false;
+	m_held = false;
 	m_flashingWarningColor = false;
 	m_detonationCountDown = 0.0;
 	m_detonationTime = 0.0;
@@ -116,15 +123,28 @@ void Dynamite::explode()
 		Client::getInstance()->addExplosion(exp);
 	}
 
+	// wake up mineral shards
+	const std::vector<std::shared_ptr<MineralShard>>& shards = *scene->getGameObjects<MineralShard>();
+	for (size_t i = 0; i < shards.size(); i++)
+	{
+		float3 toShard = shards[i]->getPosition() - explosionPosition;
+		float distance = toShard.Length();
+		toShard.Normalize();
+		if (distance < m_blastRadius * 2.f) {
+			shards[i]->wakeUp();
+			shards[i]->setVelocity(toShard * 1.f);
+		}
+	}
+
 	// If player is within explosition raditus
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistanceToPlayer;
 		scene->m_player.takeDamage(damage * 100.0f);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
-		GP::getInstance()->startBombVibration();
 	}
 
 	//Check if any minerals are within blast radius
@@ -138,9 +158,15 @@ void Dynamite::explode()
 			if (bombDistanceToMineral <= m_blastRadius)
 			{
 				//giveMineralToPlayer(3);
-				int nrMinerals = (int)ceil(minerals->at(m)->getHealth()/10.0f);
-				Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
-				minerals->at(m)->takeDamage(40);
+
+				//int nrMinerals = (int)ceil(minerals->at(m)->getHealth() / 10.0f);
+				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
+				//minerals->at(m)->takeDamage(40);
+
+				int nrMinerals = minerals->at(m)->getRemainingShards();
+				minerals->at(m)->spawnShards(nrMinerals);
+				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals); // TODO: replace to spawn mineral shards
+				minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
 			}
 		}
 		Profiler::stop();
@@ -187,6 +213,7 @@ void Dynamite::update(double dt)
 	{
 		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
 		m_detonationCountDown -= dt;
+		
 
 		if (m_flashingWarningColor)
 		{
@@ -205,6 +232,9 @@ void Dynamite::update(double dt)
 		{
 			m_flashingWarningColor = true;
 			m_currentColor = m_flashColor;
+
+			if (m_held)
+				GP::getInstance()->startBombFuseVibration();
 		}
 
 		if (m_detonationCountDown <= 0.0)

@@ -24,6 +24,7 @@ private:
 	/* Active bombs and mineralDrops */
 	std::vector<NetShared::PlayerDrop> m_drops;
 
+
 	//Game Timer
 	Timer m_timer;
 	double m_timeLimit;

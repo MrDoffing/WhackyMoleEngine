@@ -77,6 +77,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->physicsActive(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
+					m_scene.m_heldDynamite->setHeld(true);
 					m_scene.m_heldDynamite->setColor(Client::getInstance()->m_playerColor);
 					m_scene.m_heldDynamite->setOwner(Client::getInstance()->m_clientId);
 					m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_dynamiteCounter++)));
@@ -107,6 +108,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
 
 					m_scene.m_heldDynamite->physicsActive(true);
+					m_scene.m_heldDynamite->setHeld(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 
@@ -238,6 +240,55 @@ void SceneManager::updateBombs(double dt)
 
 		if (m_scene.m_explodingLights.at(i).m_expTimer <= 0)
 			m_scene.m_explodingLights.erase(m_scene.m_explodingLights.begin() + i);
+	}
+}
+
+void SceneManager::updateMineralDrops(double dt)
+{
+	std::shared_ptr<std::deque<NetShared::MineralDropData>> allMineralDrops = Client::getInstance()->m_allMineralStream;
+	std::shared_ptr<std::mutex> mineralDropMutex = Client::getInstance()->m_allMineralDropMutex;
+
+	while (allMineralDrops->size() > 0)
+	{
+		NetShared::MineralDropData shard = allMineralDrops->front();
+
+		mineralDropMutex->lock();
+		allMineralDrops->pop_front();
+		mineralDropMutex->unlock();
+
+		bool exists = false;
+
+		for (int i = 0; i < m_activeEnemyMineralShards.size(); i++)
+		{
+			if (shard.mineralId == m_activeEnemyMineralShards.at(i)->getDropId())
+			{
+				if (shard.claimed)
+				{
+					m_activeEnemyMineralShards.at(i)->markForDeletion();
+					m_activeEnemyMineralShards.erase(m_activeEnemyMineralShards.begin() + i);
+				}
+				else if(shard.ownerId != Client::getInstance()->m_clientId)
+				{
+					m_activeEnemyMineralShards.at(i)->setPosition(shard.position);
+					m_activeEnemyMineralShards.at(i)->setRotation(shard.rotation);
+				}
+
+				exists = true;
+			}
+		}
+
+		if (!exists && !shard.claimed && shard.ownerId != Client::getInstance()->m_clientId)
+		{
+			std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
+			tempShard->setPosition(shard.position);
+			tempShard->setRotation(shard.rotation);
+			tempShard->setOwnerId(shard.ownerId);
+			tempShard->setDropId(shard.mineralId);
+			tempShard->setScale(float3(1.f) * 1.5f);
+			tempShard->setColor(shard.color);
+			tempShard->init(shard.modelName, shard.color);
+			m_activeEnemyMineralShards.push_back(tempShard);
+		}
 	}
 }
 
@@ -443,6 +494,7 @@ void SceneManager::update(double dt)
 	Profiler::start("Update network objects");
 	updateEnemies(dt);
 	updateBombs(dt);
+	updateMineralDrops(dt);
 	updateDrops();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
@@ -482,8 +534,8 @@ void SceneManager::update(double dt)
 
 	// Update all gameobjects in scene
 	Profiler::start("GameObjects");
-	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
-		m_scene.m_gameObjects[i]->update(dt);
+	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
+		m_scene.m_gameObjects->at(i)->update(dt);
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 
 	m_stationLocaliser.update(dt);
@@ -528,10 +580,10 @@ void SceneManager::draw()
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
 	// Draw all gameobjects in scene
-	const std::vector<std::shared_ptr<Mineral>> *arr = m_scene.getGameObjects<Mineral>();
+	const std::vector<std::shared_ptr<Mineral>>* arr = m_scene.getGameObjects<Mineral>();
 	Profiler::start("GameObjects");
-	for (size_t i = 0; i < m_scene.m_gameObjects.size(); i++)
-		m_scene.m_gameObjects[i]->draw();
+	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
+		m_scene.m_gameObjects->at(i)->draw();
 	Profiler::stop();
 }
 

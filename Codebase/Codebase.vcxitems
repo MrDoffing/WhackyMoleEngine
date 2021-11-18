@@ -124,6 +124,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\filesystemHelper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\fstreamLib.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\Controls.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\DualSense.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\GamePadHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\IOHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\Client.h" />
@@ -265,6 +266,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Event\EventManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\FbxLoader\FbxLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\Controls.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\DualSense.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\GamePadHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\Client.cpp" />
