@@ -239,7 +239,7 @@ void Client::handlePackages()
 				m_allMineralDropMutex->unlock();
 
 				if (m_spectator)
-					m_lobbyId = UINT8_MAX;
+					leaveLobby();
 
 				m_spectator = false;
 			}

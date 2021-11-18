@@ -196,7 +196,7 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::LeaveLobby)
 			{
 				std::cout << "Request to leave from " << csm.header.clientId << std::endl;
-				if (!removePlayer(csm.header.clientId))
+				if (!removePlayer(csm.header.clientId) && !removeSpectator(csm.header.clientId))
 				{
 					std::cout << "Error removing " << csm.header.clientId << " from lobby " << m_id << std::endl;
 				}
