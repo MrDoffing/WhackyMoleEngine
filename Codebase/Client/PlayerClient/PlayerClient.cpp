@@ -75,7 +75,7 @@ void PlayerClient::sendHealthFeedback()
 	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
 		m_takeDamageSound = AudioController::getInstance()->play("squeak");
-		RenderDamageFlash event;
+		RenderDamageFlashEvent event;
 		event.dispatch();
 	}
 	// Set health and send event to update the HUD
@@ -688,7 +688,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						int id = tempEnemy->getServerId();
 						Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
-						RenderHitMarker event;
+						RenderHitMarkerEvent event;
 						event.dispatch();
 					}
 				}

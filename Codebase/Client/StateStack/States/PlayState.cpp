@@ -129,7 +129,8 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
-		m_killfeed->addKill();
+		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
+		m_killfeed->addKill(v->murder, v->weapon, v->victim);
 	}
 }
 

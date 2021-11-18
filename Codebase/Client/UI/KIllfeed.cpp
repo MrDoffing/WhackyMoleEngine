@@ -44,16 +44,16 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	// Create objects and place them out correctly based on the amount currently in the killfeed
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 11.0f);
 
-	D2D1_RECT_F positon = calculatePosition((murderName.size() * 8.0f), this->m_gridPosition.getAbsolutePosition().m_left, this->m_kills.size());
+	D2D1_RECT_F positon = calculatePosition((murderName.size() * 8.0f), this->m_gridPosition.getAbsolutePosition().m_left, (int)this->m_kills.size());
 	Text murder = Text(GridPosition(positon.left, positon.right, positon.top, positon.bottom), textFormat, murderName);
 
-	positon = calculatePosition(this->height, positon.right, this->m_kills.size());
+	positon = calculatePosition(this->height, positon.right, (int)this->m_kills.size());
 	SVGLoader weapon = SVGLoader(GridPosition(positon.left, positon.right, positon.top, positon.bottom), weaponImageFile);
 
-	positon = calculatePosition(this->height, positon.right, this->m_kills.size());
+	positon = calculatePosition(this->height, positon.right, (int)this->m_kills.size());
 	SVGLoader arrow = SVGLoader(GridPosition(positon.left, positon.right, positon.top, positon.bottom), L"killfeedArrow.svg");
 
-	positon = calculatePosition((victimName.size() * 8.0f), positon.right, this->m_kills.size());
+	positon = calculatePosition((victimName.size() * 8.0f), positon.right, (int)this->m_kills.size());
 	Text victim = Text(GridPosition(positon.left, positon.right, positon.top, positon.bottom), textFormat, victimName);
 
 
@@ -72,7 +72,7 @@ void Killfeed::updateKillfeed(double dt)
 	for (std::vector<Kill>::iterator it = this->m_kills.begin(); it != this->m_kills.end();)
 	{
 		// Count down the timer for each object
-		it->timeLeft = it->timeLeft - (float)dt;
+		it->timeLeft = it->timeLeft - (5.0f * (float)dt);
 
 		// If timer reaches 0, remove object
 		if (it->timeLeft <= 0)
