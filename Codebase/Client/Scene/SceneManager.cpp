@@ -464,7 +464,7 @@ void SceneManager::generateHotSpot(uint32_t seed)
 		tempMinerals[i] = m_scene.createGameObject<Mineral>();
 		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
 	}
-	MineralPlacer::placeHotspot(m_scene.m_mc, tempMinerals);
+	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
