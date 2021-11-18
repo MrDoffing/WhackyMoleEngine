@@ -19,10 +19,8 @@ private:
 	bool m_inPauseMenu = false;
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;
-
 	std::unique_ptr<Image> m_depositStation;
 	std::unique_ptr<Text> m_depositStationAmount;
-
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_Healthbar;
@@ -30,6 +28,8 @@ private:
 	// Time limit
 	float m_timeLimit;
 	std::unique_ptr<Text> m_timeLimitText;
+	std::unique_ptr<SVGLoader> m_timeLimitIcon;
+	int m_timeIntervalCounter = 7;
 
 	// Loading image
 	std::unique_ptr<Image> m_waitingImage;
@@ -43,6 +43,7 @@ private:
 
 	std::vector<std::shared_ptr<Text>> m_scoreBoard;
 	std::vector<std::shared_ptr<PlainSquare>> m_scoreBoardColor;
+
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
 	float m_flashCooldown;
@@ -63,6 +64,7 @@ private:
 	std::string m_protocol;
 	std::unique_ptr<Text> m_protocolText;
 
+	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 public:
 	PlayState();
