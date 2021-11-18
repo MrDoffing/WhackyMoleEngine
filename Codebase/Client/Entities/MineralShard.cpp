@@ -17,10 +17,13 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 
 MineralShard::~MineralShard()
 {
+	/*
 	if (m_sparkle.get()) {
 		m_sparkle->setEmitingState(false);
 		m_sparkle->markForDeletion();
 	}
+	*/
+	
 }
 
 void MineralShard::_draw(const float4x4& matrix)
@@ -85,11 +88,14 @@ void MineralShard::update(double dt)
 	if (scene == nullptr)
 		return;
 
+	/*
 	if (m_sparkle.get()) {
 		m_sparkle->setPosition(getPosition());
 		m_sparkle->setRotation(getRotation());
 		m_sparkle->setScale(getScale());
 	}
+	*/
+	
 
 	m_lightTimer += (float)dt;
 
@@ -372,6 +378,8 @@ float3 MineralShard::getColor() const
 void MineralShard::init(std::string modelName, float3 color)
 {
 	m_modelName = modelName;
+
+	/*
 	m_sparkle = getScene()->createGameObject<ParticleSystem>();
 	m_sparkle->loadPreset("mineralSparkle");
 	std::shared_ptr<ParticleCache> cache = m_sparkle->getCache("Cache");
@@ -379,6 +387,8 @@ void MineralShard::init(std::string modelName, float3 color)
 		cache->getDescription().colors[0] = color;
 		cache->getDescription().meshShape.load(modelName);
 	}
+	*/
+	
 
 	setModel(modelName);
 	setColor(color);
