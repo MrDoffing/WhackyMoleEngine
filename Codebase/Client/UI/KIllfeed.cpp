@@ -44,7 +44,7 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	// Create objects and place them out correctly based on the amount currently in the killfeed
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 11.0f);
 
-	D2D1_RECT_F positon = calculatePosition((murderName.size() * 8.0f), this->m_gridPosition.getAbsolutePosition().m_left, (int)this->m_kills.size());
+	D2D1_RECT_F positon = calculatePosition((murderName.size() * 11.0f), this->m_gridPosition.getAbsolutePosition().m_left, (int)this->m_kills.size());
 	Text murder = Text(GridPosition(positon.left, positon.right, positon.top, positon.bottom), textFormat, murderName);
 
 	positon = calculatePosition(this->height, positon.right, (int)this->m_kills.size());
@@ -53,7 +53,7 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	positon = calculatePosition(this->height, positon.right, (int)this->m_kills.size());
 	SVGLoader arrow = SVGLoader(GridPosition(positon.left, positon.right, positon.top, positon.bottom), L"killfeedArrow.svg");
 
-	positon = calculatePosition((victimName.size() * 8.0f), positon.right, (int)this->m_kills.size());
+	positon = calculatePosition((victimName.size() * 11.0f), positon.right, (int)this->m_kills.size());
 	Text victim = Text(GridPosition(positon.left, positon.right, positon.top, positon.bottom), textFormat, victimName);
 
 
@@ -92,7 +92,7 @@ void Killfeed::updateKillfeed(double dt)
 		int counter = 0;
 		for (std::vector<Kill>::iterator it = this->m_kills.begin(); it != this->m_kills.end();)
 		{
-			D2D1_RECT_F positon = calculatePosition((it->murder.getText().size() * 8.0f), this->m_gridPosition.getAbsolutePosition().m_left, counter);
+			D2D1_RECT_F positon = calculatePosition((it->murder.getText().size() * 11.0f), this->m_gridPosition.getAbsolutePosition().m_left, counter);
 			it->murder.setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
 
 			positon = calculatePosition(this->height, positon.right, counter);
@@ -101,7 +101,7 @@ void Killfeed::updateKillfeed(double dt)
 			positon = calculatePosition(this->height, positon.right, counter);
 			it->arrow.setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
 
-			positon = calculatePosition((it->murder.getText().size() * 8.0f), positon.right, counter);
+			positon = calculatePosition((it->murder.getText().size() * 11.0f), positon.right, counter);
 			it->victim.setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
 			++it;
 		}
