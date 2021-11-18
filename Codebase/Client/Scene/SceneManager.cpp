@@ -646,11 +646,11 @@ void SceneManager::update(double dt)
 	}
 #endif
 
-	static int nrOfHotSpotsPlaced = 0;
+	m_nrOfHotSpotsPlaced = 0;
 	int timeInMatch = Client::getInstance()->m_lobbySettings.gameTime * 60 - (int)std::ceil(Client::getInstance()->m_gameTimeLimit);
-	if (nrOfHotSpotsPlaced < timeInMatch / 60)
+	if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
 	{
-		nrOfHotSpotsPlaced++;
+		m_nrOfHotSpotsPlaced++;
 
 		Client* networkClient = Client::getInstance();
 		if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)			
