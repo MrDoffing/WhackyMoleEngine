@@ -144,8 +144,8 @@ void StartUIState::drawUI()
 	if (m_loadSandbox)
 	{
 		IO::get()->setMouseModeRelative();
-		m_loadingImage->render();
-		m_loadingText->render();
+		//m_loadingImage->render();
+		//m_loadingText->render();
 	}
 
 	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
