@@ -25,7 +25,7 @@ public:
 	};
 private:
 	// Context for controller
-	DS5W::DeviceContext m_dsContext;
+	std::unique_ptr<DS5W::DeviceContext> m_dsContext = nullptr;
 
 	bool m_buttonDown[DSButton::NR_OF_BUTTONS] = { false };
 	bool m_buttonDownLastFrame[DSButton::NR_OF_BUTTONS] = { false };
