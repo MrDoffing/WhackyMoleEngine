@@ -369,12 +369,16 @@ bool AudioController::isListed(SoundID id) { return (findID(id) != -1); }
 
 bool AudioController::isPlaying(SoundID id)
 {
-	ALint playing = 0;
+	bool playing = false;
 
 	int index = findID(id);
 	if (index != -1)
 	{
-		alGetSourcei(m_playlist[index].source, AL_PLAYING, &playing);
+		ALenum state;
+		alGetSourcei(m_playlist[index].source, AL_SOURCE_STATE, &state);
+
+		if (state == AL_PLAYING)
+			playing = true;
 	}
 
 	return playing;
