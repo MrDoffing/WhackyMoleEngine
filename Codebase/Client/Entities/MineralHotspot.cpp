@@ -4,10 +4,10 @@
 MineralHotspot::MineralHotspot()
 {
 	Taggable::attachTag(Tag_IconDrawable);
-	int health = 150;
+	float health = 150.f;
 	setMaxHealth(health);
 	setHealth(getMaxHealth());
-	setMineralShardDropCount(health / 10);
+	setMineralShardDropCount((int)health / 10);
 }
 
 MineralHotspot::~MineralHotspot()

@@ -392,7 +392,7 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 
 	for (size_t iLimit = 0, maxKernelsInGround = 0; iLimit < 100; iLimit++)
 	{
-		pos = float3(RandomFloat(0.1, 0.9), RandomFloat(0.1, 0.7f), RandomFloat(0.1, 0.9)) * mapScale;
+		pos = float3(RandomFloat(0.1f, 0.9f), RandomFloat(0.1f, 0.7f), RandomFloat(0.1f, 0.9f)) * mapScale;
 
 		int kernelsInGround = 0;
 
@@ -413,10 +413,9 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 	mc.destroySphere(bestPos, 1.5f);
 	mc.runQueuedMarchingCubes(*Physics::get());
 	int random;
-	int index;
 	int colorIndex;
 	int mineralsPerPos = 3;
-	int nrOfSets = s_mineralSets.size();
+	int nrOfSets = (int)s_mineralSets.size();
 	// place minerals
 	for (size_t i = 0; i < nrof; i++)
 	{
