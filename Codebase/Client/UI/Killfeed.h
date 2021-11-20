@@ -2,6 +2,7 @@
 #include "Widgets/UIComponent.h"
 #include "Widgets/SVGLoader.h"
 #include "Widgets/Text.h"
+#include "Widgets/PlainSquare.h"
 
 class Killfeed : public UIComponent
 {
@@ -12,12 +13,14 @@ private:
 		std::shared_ptr<SVGLoader> weapon;
 		std::shared_ptr<SVGLoader> arrow;
 		std::shared_ptr<Text> victim;
+		std::shared_ptr<PlainSquare> background;
 		float timeLeft = 25.0f;
 	};
 
-	std::vector<Kill> m_kills;
+	std::list<Kill> m_killfeed;
 	float m_visability = 5.0f;
-	float height = 30.0f;
+	float m_height = 30.0f;
+	float m_fontSize = 25.0f;
 
 	D2D1_RECT_F calculatePosition(float width, float left, int row);
 	void scale() override;

@@ -224,6 +224,16 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
+	if (Controls::controlPressed(Controls::DIG)) 
+	{
+		UpdateKillfeedEvent event;
+		event.murder = L"testing" + std::to_wstring(testing);
+		event.weapon = L"bomb.svg";
+		event.victim = L"IDiedOhNo";
+		event.dispatch();
+		testing++;
+	}
+
 	m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
 	if (Controls::controlPressed(Controls::PAUSE))

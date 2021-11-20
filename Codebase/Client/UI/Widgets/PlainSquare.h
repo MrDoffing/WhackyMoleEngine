@@ -17,7 +17,6 @@ private:
 
 	void scale() override;
 	void update() override;
-	void draw() override;
 public:
 	PlainSquare(GridPosition position = GridPosition()) noexcept;
 	virtual ~PlainSquare() = default;
@@ -31,4 +30,6 @@ public:
 	void setOpacity(float alpha);
 
 	void toggleOutline(bool render);
+
+	void draw() override;
 };
