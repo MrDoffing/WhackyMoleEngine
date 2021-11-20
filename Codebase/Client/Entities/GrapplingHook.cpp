@@ -92,7 +92,7 @@ void GrapplingHook::update(double dt)
 				m_startDir = forward;
 			}
 
-			ac->offset(m_reelInSoundID, 0.0f);
+			ac->timeOffset(m_reelInSoundID, 0.0f);
 			ac->play(m_reelInSoundID, true);
 			ac->fadeIn(m_reelInSoundID, 0.238f);
 

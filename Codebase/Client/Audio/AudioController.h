@@ -1,4 +1,5 @@
 #pragma once
+#include "AttenuationFunctions.h"
 
 typedef size_t SoundID;
 
@@ -104,9 +105,18 @@ private:
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
+	float test = 0.0f;
+
 	std::vector<SoundTemplate> m_library;
 	std::vector<SoundInstance> m_playlist;
 	std::vector<std::shared_ptr<SoundEvent>> m_events;
+
+	//std::vector<atnFuncPtr> modelFunctions;
+	//std::vector<const char*> modelNames;
+	atnFuncPtr modelFunctions[2] = {exponentialAttenuation, linearAttenuation};
+	const char* modelNames[2] = { "Exponential" , "Linear"};
+	float distance = 0.0f, rolloff = 0.0f, offset = 0.0f;
+	unsigned int selectedModel = 0;
 
 	// -- Private Functions --
 	int findID(SoundID id);
@@ -150,7 +160,7 @@ public:
 	void play(SoundID id, bool repeat = false);
 	void pause(SoundID id);
 	/* Offset sets the time (in seconds) where the audio will start playing from */
-	void offset(SoundID id, float time);
+	void timeOffset(SoundID id, float time);
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
 	/* This function specifies if the position for the sound should be relative to the listener

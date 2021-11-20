@@ -172,6 +172,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Profiler Timings", &showTimings);
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
+						ImGui::Checkbox("Attenuation", &showAttenuationSettings);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();

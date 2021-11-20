@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
@@ -162,6 +163,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>

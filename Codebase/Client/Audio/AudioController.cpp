@@ -146,6 +146,13 @@ AudioController::AudioController()
 		// Handle error
 	}
 
+	alDistanceModel(AL_NONE);
+
+	//modelFunctions.push_back(exponentialAttenuation);
+	//modelFunctions.push_back(linearAttenuation);
+
+	//modelNames.push_back("Exponential");
+	//modelNames.push_back("Linear");
 }
 
 AudioController::~AudioController()
@@ -167,7 +174,30 @@ AudioController* AudioController::getInstance()
 
 void AudioController::imgui_properties()
 {
+	/*ImGui::Combo("Distance Model", &selectedModel, modelNames, 3);
+	ImGui::SliderFloat("Rolloff", &rolloff, 0.0f, 10.0f);
+	ImGui::SliderFloat("Refrence Distance", &refrenceDistance, 0.0f, 10.0f);
+	ImGui::SliderFloat("Max Distance", &maxDistance, 0.0f, 10.0f);
+	ImGui::Checkbox("Play Sound", &playSound);
+	ImGui::SliderFloat("Looping sound X-position", &loopingSoundPos.x, -10.0f, 10.0f);
+	ImGui::SliderFloat("Looping sound Y-position", &loopingSoundPos.y, -10.0f, 10.0f);
+	ImGui::SliderFloat("Looping sound Z-position", &loopingSoundPos.z, -10.0f, 10.0f);*/
 
+	ImGui::Combo("Distance Model", &selectedModel, modelNames, IM_ARRAYSIZE(modelNames));
+
+	/*int xval[100], yval[100];
+	for (int i = 0; i < 100; i++)
+	{
+		xval[i] = i;
+		yval[i] = 2 * i;
+	}
+
+
+	if (ImPlot::BeginPlot("Final Model"))
+	{
+		ImPlot::PlotLine("line", xval, yval, 100);
+		ImPlot::EndPlot();
+	}*/
 }
 
 void AudioController::setMasterVolume(float value)
@@ -313,7 +343,7 @@ void AudioController::pause(SoundID id)
 	}
 }
 
-void AudioController::offset(SoundID id, float time)
+void AudioController::timeOffset(SoundID id, float time)
 {
 	int index = findID(id);
 	if (index != -1)
