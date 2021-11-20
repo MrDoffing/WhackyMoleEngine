@@ -122,6 +122,26 @@ void AudioController::updateInstanceVolume(SoundInstance* instance)
 	}
 }
 
+void AudioController::updateAttenuation(SoundInstance& instance)
+{
+	float3 sourcePos, listenerPos;
+	alGetSource3f(instance.source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
+	alGetListener3f(AL_POSITION, &listenerPos.x, &listenerPos.y, &listenerPos.z);
+	sourcePos.z = -sourcePos.z;
+	listenerPos.z = -listenerPos.z;
+
+	float distance = float3(listenerPos - sourcePos).Length();
+	float attenuationVolume = modelFunctions[selectedModel](distance, rolloff, offset);
+
+	float volume = instance.volume * getVolume(instance.type) * m_masterVolume * attenuationVolume;
+	alSourcef(instance.source, AL_GAIN, volume);
+
+	if (!instance.persistent)
+	{
+		std::cout << distance << std::endl;
+	}
+}
+
 SoundID AudioController::genID()
 {
 	return ++m_idBank;
@@ -174,22 +194,15 @@ AudioController* AudioController::getInstance()
 
 void AudioController::imgui_properties()
 {
-	/*ImGui::Combo("Distance Model", &selectedModel, modelNames, 3);
-	ImGui::SliderFloat("Rolloff", &rolloff, 0.0f, 10.0f);
-	ImGui::SliderFloat("Refrence Distance", &refrenceDistance, 0.0f, 10.0f);
-	ImGui::SliderFloat("Max Distance", &maxDistance, 0.0f, 10.0f);
-	ImGui::Checkbox("Play Sound", &playSound);
-	ImGui::SliderFloat("Looping sound X-position", &loopingSoundPos.x, -10.0f, 10.0f);
-	ImGui::SliderFloat("Looping sound Y-position", &loopingSoundPos.y, -10.0f, 10.0f);
-	ImGui::SliderFloat("Looping sound Z-position", &loopingSoundPos.z, -10.0f, 10.0f);*/
-
+	ImGui::SliderFloat("Rolloff", &rolloff, 0.0f, 1.0f);
+	ImGui::SliderFloat("Offset", &offset, 0.0f, 10.0f);
 	ImGui::Combo("Distance Model", &selectedModel, modelNames, IM_ARRAYSIZE(modelNames));
 
-	/*int xval[100], yval[100];
+	float xval[100], yval[100];
 	for (int i = 0; i < 100; i++)
 	{
-		xval[i] = i;
-		yval[i] = 2 * i;
+		xval[i] = i * 0.02f;
+		yval[i] = modelFunctions[selectedModel](xval[i], rolloff, offset);
 	}
 
 
@@ -197,7 +210,7 @@ void AudioController::imgui_properties()
 	{
 		ImPlot::PlotLine("line", xval, yval, 100);
 		ImPlot::EndPlot();
-	}*/
+	}
 }
 
 void AudioController::setMasterVolume(float value)
@@ -235,6 +248,11 @@ float AudioController::getEffectsVolume() const
 
 void AudioController::update(double dt)
 {
+	for (unsigned int i = 0; i < m_playlist.size(); i++)
+	{
+		updateAttenuation(m_playlist[i]);
+	}
+
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	float3 position = camera.getPosition();
 	float3 at = camera.getForward(), up = camera.getUp();
@@ -329,6 +347,7 @@ void AudioController::play(SoundID id, bool repeat)
 	int index = findID(id);
 	if (index != -1)
 	{
+		updateAttenuation(m_playlist[index]);
 		alSourcei(m_playlist[index].source, AL_LOOPING, repeat);
 		alSourcePlay(m_playlist[index].source);
 	}

@@ -115,8 +115,8 @@ private:
 	//std::vector<const char*> modelNames;
 	atnFuncPtr modelFunctions[2] = {exponentialAttenuation, linearAttenuation};
 	const char* modelNames[2] = { "Exponential" , "Linear"};
-	float distance = 0.0f, rolloff = 0.0f, offset = 0.0f;
-	unsigned int selectedModel = 0;
+	float distance = 0.0f, rolloff = 0.15f, offset = 0.0f;
+	int selectedModel = 0;
 
 	// -- Private Functions --
 	int findID(SoundID id);
@@ -127,6 +127,7 @@ private:
 	float getVolume(SoundType type) const;
 	void updatePlaylistVolumes();
 	void updateInstanceVolume(SoundInstance* instance);
+	void updateAttenuation(SoundInstance& instance);
 
 	SoundID genID();
 
