@@ -165,6 +165,11 @@ AudioController* AudioController::getInstance()
 	return &m_this;
 }
 
+void AudioController::imgui_properties()
+{
+
+}
+
 void AudioController::setMasterVolume(float value)
 {
 	m_masterVolume = value;
