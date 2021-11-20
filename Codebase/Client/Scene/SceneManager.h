@@ -33,6 +33,7 @@ private:
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
+	void updateMineralDrops(double dt);
 	void updateDrops();
 	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();
@@ -41,18 +42,28 @@ private:
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
 	float3 calcDynamitePos();
 
+	void drawUI_textAboveHeads();
+	void drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy);
+
 	int m_dynamiteCounter = 0;
 
 	physx::PxRigidActor* m_ground = nullptr;
 
-	//Audio stuff
-	SoundID m_digSoundID;
+	//Sounds
+	SoundID m_digSoundID = -1;
 
 	//FPS Timer
 	Timer m_fpsTimer;
 	float m_frameCounter = 0;
 
+	std::shared_ptr<Text> m_UI_hoveringPlayerName;
+	float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
+	float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
+	float3 m_hoveringText_offset = float3(0, 0.17f, 0);
+	float m_hoveringText_visibleRadius = 3.f;
+
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
+	std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
 public:
@@ -69,5 +80,6 @@ public:
 	void createCave();
 
 	SceneManager();
+	~SceneManager();
 };
 

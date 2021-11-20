@@ -13,6 +13,7 @@ class EnemyPlayer : public GameObject
 private:
 	DrawableMesh m_mesh_character;
 	int m_serverId;
+	std::string m_name = "NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
 	float m_scale;
@@ -30,9 +31,9 @@ private:
 	bool m_isTeammate; // (Default: false)
 	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
-	//Sound stuff
-	SoundID m_takeDamageSound;
-	SoundID m_deathSound;
+	//Sounds
+	SoundID m_takeDamageSound = -1;
+	SoundID m_deathSound = -1;
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
@@ -41,7 +42,7 @@ private:
 	void _draw(const float4x4& matrix)override;
 
 public:
-	EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health);
+	EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
 	~EnemyPlayer();
 
@@ -63,6 +64,9 @@ public:
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
+	std::string getPlayerName() const;
 	int getServerId();
 	void setHit(bool hit);
+
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 };

@@ -13,6 +13,7 @@ Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::
 
 Mineral::~Mineral()
 {
+
 }
 
 void Mineral::_draw(const float4x4& matrix)
@@ -131,6 +132,36 @@ int Mineral::getNetworkId() const
 	return m_networkId;
 }
 
+int Mineral::getRemainingShards() const
+{
+	float healthFactor = (float)m_health / m_maxHealth;
+	int shards = m_mineralShardDropCount - (int)((1 - healthFactor) * m_mineralShardDropCount);
+	return shards;
+}
+
+void Mineral::spawnShards(int count) const
+{
+	// Spawn Shards
+	int shardsToSpawn = count;
+	for (size_t i = 0; i < shardsToSpawn; i++)
+	{
+		// spawn mineral shard
+		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
+		shard->setPosition(getPosition() + getForward() * 0.2f);
+		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->setScale(float3(1.f) * 1.5f);
+		shard->init(m_particleMeshName, m_color);
+		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		force.Normalize();
+		force *= 2.f;
+		shard->addForce(force);
+
+		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_networkId) + std::to_string(i)));
+		shard->setOwnerId(Client::getInstance()->m_clientId);
+		Client::getInstance()->addToClientMineralDropStream(shard);
+	}
+}
+
 void Mineral::takeDamage(int damage, bool networkDamage)
 {
 	float previousHealthFactor = (float)m_health / m_maxHealth;
@@ -138,11 +169,15 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	if (m_soundNames.size() > 0) {
 		int nrOfSounds = (int)m_soundNames.size();
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
-		m_mineralSound = AudioController::getInstance()->play(m_soundNames[soundIdx], false);
-		AudioController::getInstance()->setPosition(m_mineralSound, getPosition());
+
+		AudioController* ac = AudioController::getInstance();
+		m_mineralSound = ac->createSound(m_soundNames[soundIdx]);
+		ac->setRelative(m_mineralSound, false);
+		ac->setPosition(m_mineralSound, getPosition());
+		ac->play(m_mineralSound);
 	}
 
-	m_health -= damage;
+	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
 	shake();
 
 	float healthFactor = (float)m_health / m_maxHealth;
@@ -159,6 +194,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	if (!networkDamage)
 		Client::getInstance()->dealDamageToMineral(m_networkId, damage);
 
+	// On Death
 	if (m_health <= 0) // on death
 	{
 		this->markForDeletion();
@@ -179,7 +215,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		destructionParticles->burst();
 		destructionParticles->markForDeletion(); // remove when done
 	}
-	else // on hit
+	// On Hit Particles
 	{
 		std::shared_ptr<ParticleSystem> hitParticles = getScene()->createGameObject<ParticleSystem>();
 		hitParticles->loadPreset("mineralHit");

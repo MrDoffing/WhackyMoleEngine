@@ -113,7 +113,41 @@ void Lobby::handlePackages()
 
 					m_dropQueue.push_back(drop);
 				}
+			}
+			else if (type == ClientToServer::packageType::ClaimMineralDrop)
+			{
+				int mineralId;
+				csm.packet >> mineralId;
 
+				for (int i = 0; i < m_mineralDrops.size(); i++)
+				{
+					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).claimed)
+					{
+						getPlayer(csm.header.clientId)->addScoreToInventory(1);
+						m_mineralDrops.at(i).claimed = true;
+					}
+				}
+			}
+			else if (type == ClientToServer::packageType::MineralDrop)
+			{
+				NetShared::MineralDropData drop;
+				csm.packet >> drop;
+
+				int index = -1;
+
+				for (int j = 0; j < m_mineralDrops.size(); j++)
+					if (drop.mineralId == m_mineralDrops.at(j).mineralId)
+						index = j;
+
+				if (index != -1)
+				{
+					m_mineralDrops.at(index).position = drop.position;
+					m_mineralDrops.at(index).rotation = drop.rotation;
+				}
+				else
+				{
+					m_mineralDrops.push_back(drop);
+				}
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
 			{
@@ -168,7 +202,7 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::LeaveLobby)
 			{
 				std::cout << "Request to leave from " << csm.header.clientId << std::endl;
-				if (!removePlayer(csm.header.clientId))
+				if (!removePlayer(csm.header.clientId) && !removeSpectator(csm.header.clientId))
 				{
 					std::cout << "Error removing " << csm.header.clientId << " from lobby " << m_id << std::endl;
 				}
@@ -268,6 +302,7 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
+				m_mineralDrops.clear();
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
 				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
@@ -337,6 +372,12 @@ void Lobby::sendTcpPackage()
 			m_dropQueue.clear();
 		}
 
+		if (m_mineralDrops.size() > 0)
+		{
+			packet << ServerToClient::packageType::MineralDropStream;
+			packet << m_mineralDrops;
+		}
+
 		if(m_inGame)
 			packet << ServerToClient::packageType::Loaded; // Fix so this is sent 1 time instead of streaming the whole game. Maybe pack this where the bool is set to true instead?
 
@@ -360,6 +401,8 @@ void Lobby::sendTcpPackage()
 
 		if (m_game->gameOver())
 		{
+			m_mineralDrops.clear();
+
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			{
@@ -478,6 +521,11 @@ void Lobby::sendTcpPackage()
 				m_spectators->at(i)->m_socket->disconnect();
 				m_spectators->erase(m_spectators->begin() + i);
 			}
+		}
+
+		if (!m_inGame)
+		{
+			m_spectators->clear();
 		}
 	}
 }

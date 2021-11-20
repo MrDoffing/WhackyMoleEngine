@@ -19,28 +19,27 @@
 class Scene
 {
 private:
-	std::vector<std::shared_ptr<GameObject>> m_tempList; // data not used for anything. This variable is returned when calling getGameObjects() and not finding anything.
-private:
 	/* Removes gameobject at the specified index. Also removes all references. */
 	void removeGameObject(size_t idx);
+	void resizeClassIDList(size_t size);
 
 	void preloadMeshes();
 
 public:
 	// GameObjects
-	std::vector<std::shared_ptr<GameObject>> m_gameObjects;
-	std::vector<std::vector<std::shared_ptr<GameObject>>> m_gameObjects_classIDReference;
-	std::vector<std::shared_ptr<GameObject>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
+	std::shared_ptr<std::vector<std::shared_ptr<GameObject>>> m_gameObjects;
+	std::vector<std::shared_ptr<std::vector<std::shared_ptr<GameObject>>>> m_gameObjects_classIDReference;
+	std::shared_ptr<std::vector<std::shared_ptr<GameObject>>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
 
 	// MarchingCube
-	MarchingCubeHandler m_mc;
+	std::shared_ptr<MarchingCubeHandler> m_mc = std::make_shared<MarchingCubeHandler>();
 
 	// Player
 	PlayerClient m_player;
 
 	std::shared_ptr<SceneID> m_sceneId;
 
-	
+
 	bool m_EnableTerrainCollision = true;
 
 	std::shared_ptr<Dynamite> m_heldDynamite;
@@ -77,6 +76,8 @@ public:
 	/* Removes gameobjects marked for deletion */
 	void cleanGameObjectList();
 
+	std::shared_ptr<GameObject> raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+
 	/* Restarts game scene back to original state */
 	void reset();
 
@@ -103,12 +104,11 @@ inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
 	if (cid == -1)
 	{
 		ErrorLogger::logWarning("(Scene::getGameObjects) Failed fetching gameobject list of specific type! Has Invalid ClassID!");
-		return (std::vector<std::shared_ptr<TYPE>>*)&m_tempList;
+		return nullptr;
 	}
+	// resize if to small
 	if (cid >= m_gameObjects_classIDReference.size())
-	{
-		return (std::vector<std::shared_ptr<TYPE>>*)&m_tempList;
-	}
+		resizeClassIDList((size_t)cid + 1);
 
-	return (std::vector<std::shared_ptr<TYPE>>*)&m_gameObjects_classIDReference[cid]; // succesful fetch
+	return (std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // succesful fetch
 }

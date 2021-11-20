@@ -26,6 +26,8 @@ private:
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
 
+	int m_droppedShardId = 1;
+
 	// Camera
 	const int m_linkedCameraIndex = 0;
 
@@ -43,6 +45,9 @@ private:
 	// Physics
 	physx::PxController* m_characterController;
 	bool m_onGround; // is the player touching the ground
+	bool m_landed; // did the player hit the ground this frame after being in the air for [m_airTimeLimit]s 
+	float m_airTime = 0.0f;
+	const float m_airTimeLimit = 0.3f;
 
 	float m_rotationSpeed = 0.0025f;
 	const float m_movementSpeed = 1.6f; // speed of the player (units/seconds)
@@ -59,9 +64,11 @@ private:
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
 
-	//Sound stuff
-	SoundID m_takeDamageSound;
-	SoundID m_digSound;
+	//Sounds
+	SoundID m_takeDamageSound = -1;
+	SoundID m_digSound = -1;
+	SoundID m_bedrockHitSound = -1;
+	SoundID m_pickUpSound = -1;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
@@ -76,16 +83,12 @@ private:
 	physx::PxSweepBuffer hitscanSphere(float radius, float offset, float range);
 
 	//Pickaxe swing functions
-	void startPickaxeAnimation(bool start);
 	void onPickaxeSwing();
 	void pickaxeDestroyTerrain();
 	bool raycastForMineral();
 	void sweepForEnemyPlayers();
 	void dropMinerals();
 	void checkForMineralDrop();
-
-	//Sound stuff
-	SoundID m_pickUpSound;
 
 public:
 	PlayerClient();
@@ -95,7 +98,6 @@ public:
 	void update(double dt);
 	std::string getName();
 	float getMaxHealth() const;
-	int getMinerals();
 	float3 getVelocity() const;
 	int getId();
 	bool isOnGround();

@@ -74,6 +74,27 @@ struct NetShared
 		Dynamite,
 		Max
 	};
+
+	struct MineralDropData
+	{
+		int mineralId = -1;
+		int ownerId = -1;
+		std::string modelName = "";
+		float3 color = float3(1, 1, 1);
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool claimed = false;
+	};
+
+	struct LobbySettings
+	{
+		int gameTime = -1;
+		int pointsGoal = -1;
+		int mineralDensity = -1;
+		float mapsize = -1.f;
+		uint32_t seed = rand();
+		bool teams = false;
+	};
 };
 
 struct ClientToServer
@@ -107,6 +128,8 @@ struct ClientToServer
 		Score,
 		Deposit,
 		Bomb,
+		MineralDrop,
+		ClaimMineralDrop,
 		Dig
 	};
 
@@ -158,6 +181,7 @@ struct ServerToClient
 		ReadyData,
 		PlayerData,
 		Dig,
+		MineralDropStream,
 		KillfeedData
 	};
 
@@ -275,6 +299,7 @@ struct ClientInformation
 struct Enemy
 {
 	int id = 0;
+	std::string name;
 	float health;
 	int scoreInventory;
 	int scoreBank;
@@ -416,6 +441,29 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	packet >> data.position;
 	packet >> data.rotation;
 	packet >> data.exploded;
+	return packet;
+}
+//--MineralDropStream
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDropData& data)
+{
+	packet << data.mineralId;
+	packet << data.ownerId;
+	packet << data.modelName;
+	packet << data.color;
+	packet << data.position;
+	packet << data.rotation;
+	packet << data.claimed;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropData& data)
+{
+	packet >> data.mineralId;
+	packet >> data.ownerId;
+	packet >> data.modelName;
+	packet >> data.color;
+	packet >> data.position;
+	packet >> data.rotation;
+	packet >> data.claimed;
 	return packet;
 }
 //--lobbySettings

@@ -5,7 +5,7 @@
 #include "Physics.h"
 #include "Scene.h"
 
-EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
 	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
@@ -13,6 +13,7 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	physicsActive(false);
 
 	m_serverId = id;
+	m_name = name;
 	this->setPosition(pos);
 	this->setRotation(rot);
 	m_dir = dir;
@@ -35,6 +36,12 @@ EnemyPlayer::EnemyPlayer(int id, float3 pos, float3 rot, float3 dir, float3 colo
 	}
 	else
 		setTeammate(false);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_deathSound = ac->createSound("dogtoy", true);
+	ac->setRelative(m_takeDamageSound, false);
+	ac->setRelative(m_deathSound, false);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -54,10 +61,19 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.load("PlayerNeutral.fbx");
 	m_mesh_character.renderOutline(true);
 	setTeammate(false);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_deathSound = ac->createSound("dogtoy", true);
+	ac->setRelative(m_takeDamageSound, false);
+	ac->setRelative(m_deathSound, false);
 }
 
 EnemyPlayer::~EnemyPlayer()
 {
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_takeDamageSound);
+	ac->deleteSound(m_deathSound);
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -113,17 +129,17 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	if (newHealth < m_health)
 	{
 		//Damage taken
-		AudioController* AO = AudioController::getInstance();
+		AudioController* ac = AudioController::getInstance();
 
 		if (newHealth <= 0.f)
 		{
-			m_deathSound = AO->play("dogtoy", false);
-			AO->setPosition(m_deathSound, getPosition());
+			ac->setPosition(m_deathSound, getPosition());
+			ac->play(m_deathSound);
 		}
 		else
 		{
-			m_takeDamageSound = AO->play("squeak", false);
-			AO->setPosition(m_takeDamageSound, getPosition());
+			ac->setPosition(m_takeDamageSound, getPosition());
+			ac->play(m_takeDamageSound);
 		}
 
 		//Create damage particles (should work in theory)
@@ -217,6 +233,11 @@ void EnemyPlayer::setColor(float3 color)
 	m_mesh_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
 }
 
+std::string EnemyPlayer::getPlayerName() const
+{
+	return m_name;
+}
+
 int EnemyPlayer::getServerId()
 {
 	return m_serverId;
@@ -225,6 +246,11 @@ int EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
+}
+
+bool EnemyPlayer::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	return m_mesh_character.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }
 
 

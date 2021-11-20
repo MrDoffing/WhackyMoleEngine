@@ -2,7 +2,8 @@
 #include "MarchingCube.h"
 #include "CullingTrees.h"
 #include "CaveCarver.h"
-#include "SceneItem.h"
+#include "GameObject.h"
+#include "AudioController.h"
 
 // forward decarations
 class Physics;
@@ -19,7 +20,7 @@ struct ScanningProperties {
 };
 
 // Creates and handles the marching cubes and the terrain data
-class MarchingCubeHandler : public DrawableObject, public SceneItem
+class MarchingCubeHandler : public GameObject
 {
 public:
 	struct CubeRayCastInfo {
@@ -62,6 +63,7 @@ private:
 	float m_scannerMaxDistance = 7; // scanner range
 	float m_scannerTransparencyFalloffThreshold = 0.7f; // threshold on animation when the hologram should start to fade
 	float m_scannerAnimationPower = 4; // scanner speed
+	SoundID m_scannerSound = -1;
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
@@ -75,14 +77,13 @@ private:
 
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
-	virtual void _drawShadow(const float4x4& matrix) {};
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
 	void initTerrainColorData();
-	void update(double dt);
+	void update(double dt) override;
 
 	// Octree
 	void initOctree();

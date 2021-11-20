@@ -1,22 +1,79 @@
 #pragma once
 #include "GameObject.h"
-class MineralShard: public GameObject
+#include "DrawableMesh.h"
+#include "PointLight.h"
+#include "ParticleSystem.h"
+#include "EnemyPlayer.h"
+#include "TextureRepository.h"
+
+class MineralShard : public GameObject
 {
 private:
-	std::string m_modelName;
-	float3 m_color;
+	bool m_static = false;
+	float3 m_velocity;
+	float m_gravity = 5;// 9.81
+	PointLight m_light;
+	float2 m_lightRadiusRange = float2(0.4f, 0.7f);
+	float m_lightTimerOffset = RandomFloat();
+	float m_lightTimer = 0;
+	float m_lightWavesPerSec = 1.f;
+
+	const float m_friction = 0.8f;
+	float m_slowdown = 1.f;
+	double m_dtAccumulation = 0;
+
+	const float m_pullDistance = 1.25f;
+	const float m_grabDistance = 0.6f;
+
+	std::shared_ptr<GameObject> m_targetEnemyPlayer;
+	bool m_clientPlayerLocked = false;
+	bool m_targetAquired = false;
+
+	bool m_sleeping = false;
+	bool m_useCollision = true;
+
+	std::string m_modelName = "";
+	int m_ownerId = -1;
+	int m_dropId = -1;
+
+	std::shared_ptr<ParticleSystem> m_sparkle;
+
+	DrawableMesh m_mesh;
+
+	// Graphics
+	struct ObjectBufferData
+	{
+		float4 cb_color;
+	};
+	std::shared_ptr<PipelineInstance> m_pipelineInstance;
+	ConstantBuffer<ObjectBufferData> m_objectBuffer;
+	std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");
+
 	void _draw(const float4x4& matrix) override;
 
-public: 
-	MineralShard();
-	MineralShard(float3 pos);
+	void fillPipelineInstances();
+
+public:
+	MineralShard(float3 pos = float3(0.f));
 	~MineralShard();
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
 
+	void addForce(float3 force);
+	void setVelocity(float3 velocity);
+
 	void setModel(std::string modelName);
 	void setColor(float3 color);
+	void setDropId(int id);
+	void setOwnerId(int id);
+	int getDropId() const;
+	int getOwnerId() const;
+	std::string getModelName() const;
+	float3 getColor() const;
+	void init(std::string modelName, float3 color);
+
+	void wakeUp();
 
 };
 
