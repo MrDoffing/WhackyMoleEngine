@@ -21,6 +21,7 @@ private:
 	// The color
 	Color m_healthColor;
 	Color m_barColor;
+	Color m_backgroundColor;
 
 	void updateHealth();
 	void scale() override;

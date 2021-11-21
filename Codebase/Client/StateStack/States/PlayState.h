@@ -17,8 +17,6 @@ private:
 	MouseIcon m_mouse;
 	Crosshair m_crosshair;
 
-	int testing = 0;
-
 	std::unique_ptr<Killfeed> m_killfeed;
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;
