@@ -48,12 +48,12 @@ Killfeed::Killfeed(GridPosition position) noexcept
 void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, std::wstring victimName)
 {
 	// Create objects and place them out correctly based on the amount currently in the killfeed
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", m_fontSize);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	int row = (int)this->m_killfeed.size();
 	//row = 0;
 	Kill killEvent;
-	D2D1_RECT_F positon = calculatePosition((murderName.size() * m_fontSize), this->m_gridPosition.getAbsolutePosition().m_left, row);
+	D2D1_RECT_F positon = calculatePosition((murderName.length() * m_fontSize), this->m_gridPosition.getAbsolutePosition().m_left, row);
 	killEvent.murder = std::make_shared<Text>(GridPosition(positon.left, positon.right, positon.top, positon.bottom), textFormat, murderName);
 
 	positon = calculatePosition(this->m_height, positon.right, row);
@@ -62,13 +62,14 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	positon = calculatePosition(this->m_height, positon.right, row);
 	killEvent.arrow = std::make_shared<SVGLoader>(GridPosition(positon.left, positon.right, positon.top, positon.bottom), L"killfeedArrow.svg");
 
-	positon = calculatePosition((victimName.size() * m_fontSize), positon.right, row);
+	positon = calculatePosition((victimName.length() * m_fontSize), positon.right, row);
 	killEvent.victim = std::make_shared<Text>(GridPosition(positon.left, positon.right, positon.top, positon.bottom), textFormat, victimName);
 
 	positon = calculatePosition(positon.right - this->m_gridPosition.getAbsolutePosition().m_left, this->m_gridPosition.getAbsolutePosition().m_left, row);
 	killEvent.background = std::make_shared<PlainSquare>(GridPosition(positon.left, positon.right, positon.top, positon.bottom));
 	killEvent.background->setColor(0x2e222f);
-	killEvent.background->setOpacity(0.75f);
+	killEvent.background->setOpacity(0.5f);
+	killEvent.background->toggleOutline(false);
 
 
 	this->m_killfeed.push_back(killEvent);
@@ -92,7 +93,7 @@ void Killfeed::updateKillfeed(double dt)
 		}
 		else
 		{
-			D2D1_RECT_F positon = calculatePosition((it->murder->getText().size() * m_fontSize), this->m_gridPosition.getAbsolutePosition().m_left, counter);
+			D2D1_RECT_F positon = calculatePosition((it->murder->getText().length() * m_fontSize), this->m_gridPosition.getAbsolutePosition().m_left, counter);
 			it->murder->setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
 			it->murder->update();
 
@@ -102,11 +103,11 @@ void Killfeed::updateKillfeed(double dt)
 			positon = calculatePosition(this->m_height, positon.right, counter);
 			it->arrow->setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
 
-			positon = calculatePosition((it->murder->getText().size() * m_fontSize), positon.right, counter);
+			positon = calculatePosition((it->murder->getText().length() * m_fontSize), positon.right, counter);
 			it->victim->setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
 
 			positon = calculatePosition(positon.right - this->m_gridPosition.getAbsolutePosition().m_left, this->m_gridPosition.getAbsolutePosition().m_left, counter);
-			it->background = std::make_shared<PlainSquare>(GridPosition(positon.left, positon.right, positon.top, positon.bottom));
+			it->background->setAbsolutePosition(positon.left, positon.right, positon.top, positon.bottom);
 			++counter;
 			++it;
 		}

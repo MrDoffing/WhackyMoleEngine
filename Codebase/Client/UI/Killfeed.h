@@ -20,7 +20,7 @@ private:
 	std::list<Kill> m_killfeed;
 	float m_visability = 5.0f;
 	float m_height = 30.0f;
-	float m_fontSize = 25.0f;
+	float m_fontSize = 13.0f;
 
 	D2D1_RECT_F calculatePosition(float width, float left, int row);
 	void scale() override;
