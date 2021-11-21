@@ -124,21 +124,41 @@ void AudioController::updateInstanceVolume(SoundInstance* instance)
 
 void AudioController::updateAttenuation(SoundInstance& instance)
 {
+	ALint relative;
+	alGetSourcei(instance.source, AL_SOURCE_RELATIVE, &relative);
+
 	float3 sourcePos, listenerPos;
+
 	alGetSource3f(instance.source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
-	alGetListener3f(AL_POSITION, &listenerPos.x, &listenerPos.y, &listenerPos.z);
 	sourcePos.z = -sourcePos.z;
-	listenerPos.z = -listenerPos.z;
+
+	if (!relative)
+	{
+		alGetListener3f(AL_POSITION, &listenerPos.x, &listenerPos.y, &listenerPos.z);
+		listenerPos.z = -listenerPos.z;
+	}
 
 	float distance = float3(listenerPos - sourcePos).Length();
-	float attenuationVolume = modelFunctions[selectedModel](distance, rolloff, offset);
+	float attenuationVolume = m_modelFunctions[m_selectedModel](distance, m_rolloff, m_offset);
+
+	if (m_clamp)
+	{
+		if (distance <= m_clampMaxEnd)
+			attenuationVolume = m_clampMax;
+		else if (distance >= m_clampMinStart)
+			attenuationVolume = m_clampMin;
+	}
 
 	float volume = instance.volume * getVolume(instance.type) * m_masterVolume * attenuationVolume;
 	alSourcef(instance.source, AL_GAIN, volume);
 
-	if (!instance.persistent)
+
+	ALenum state;
+	alGetSourcei(instance.source, AL_SOURCE_STATE, &state);
+	if (state == AL_PLAYING)
 	{
-		std::cout << distance << std::endl;
+		std::cout << attenuationVolume << std::endl;
+		//std::cout << distance << std::endl;
 	}
 }
 
@@ -194,15 +214,28 @@ AudioController* AudioController::getInstance()
 
 void AudioController::imgui_properties()
 {
-	ImGui::SliderFloat("Rolloff", &rolloff, 0.0f, 1.0f);
-	ImGui::SliderFloat("Offset", &offset, 0.0f, 10.0f);
-	ImGui::Combo("Distance Model", &selectedModel, modelNames, IM_ARRAYSIZE(modelNames));
+	ImGui::Combo("Distance Model", &m_selectedModel, m_modelNames, IM_ARRAYSIZE(m_modelNames));
+	ImGui::SliderFloat("Rolloff", &m_rolloff, 0.0f, 1.0f);
+	ImGui::SliderFloat("Offset", &m_offset, 0.0f, 10.0f);
+	ImGui::Checkbox("Use clamp", &m_clamp);
+	ImGui::InputFloat("Max clamp end", &m_clampMaxEnd, 0.1f, 1.0f, 2);
+	ImGui::SliderFloat("Max clamp", &m_clampMax, 0.0f, 1.0f);
+	ImGui::InputFloat("Min clamp start", &m_clampMinStart, 0.1f, 1.0f, 2);
+	ImGui::SliderFloat("Min clamp", &m_clampMin, 0.0f, 1.0f);
 
 	float xval[100], yval[100];
 	for (int i = 0; i < 100; i++)
 	{
 		xval[i] = i * 0.02f;
-		yval[i] = modelFunctions[selectedModel](xval[i], rolloff, offset);
+		yval[i] = m_modelFunctions[m_selectedModel](xval[i], m_rolloff, m_offset);
+
+		if (m_clamp)
+		{
+			if (xval[i] <= m_clampMaxEnd)
+				yval[i] = m_clampMax;
+			else if (xval[i] >= m_clampMinStart)
+				yval[i] = m_clampMin;
+		}
 	}
 
 

@@ -111,12 +111,12 @@ private:
 	std::vector<SoundInstance> m_playlist;
 	std::vector<std::shared_ptr<SoundEvent>> m_events;
 
-	//std::vector<atnFuncPtr> modelFunctions;
-	//std::vector<const char*> modelNames;
-	atnFuncPtr modelFunctions[2] = {exponentialAttenuation, linearAttenuation};
-	const char* modelNames[2] = { "Exponential" , "Linear"};
-	float distance = 0.0f, rolloff = 0.15f, offset = 0.0f;
-	int selectedModel = 0;
+	atnFuncPtr m_modelFunctions[2] = {exponentialAttenuation, linearAttenuation};
+	const char* m_modelNames[2] = { "Exponential" , "Linear"};
+	float m_distance = 0.0f, m_rolloff = 0.3f, m_offset = 0.0f;
+	float m_clampMax = 1.0f, m_clampMin = 0.0f, m_clampMaxEnd = 0.0f, m_clampMinStart = 10.0f;
+	bool m_clamp = false;
+	int m_selectedModel = 0;
 
 	// -- Private Functions --
 	int findID(SoundID id);
