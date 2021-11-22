@@ -35,9 +35,10 @@ private:
 
 	// Object creation logic
 	float m_offset = 5.0f;
+	float m_padding = 10.0f;
 	float m_barHeight = 5.0f;
 	float m_BlockHeight = 50.0f;
-	float m_BlockWidth = 10.0f;
+	float m_BlockWidth = 20.0f;
 
 	// Color
 	Color m_barColor;
