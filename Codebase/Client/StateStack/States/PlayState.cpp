@@ -91,6 +91,7 @@ void PlayState::onEvent(const Event* e)
 	{
 		const GrapplingChargeEvent* v = static_cast<const GrapplingChargeEvent*>(e);
 		m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
+		m_crosshair.setGrappleCharges(v->chargesRemaining);
 	}
 	else if (GrapplingReachabilityEvent::getEventID() == id)
 	{
