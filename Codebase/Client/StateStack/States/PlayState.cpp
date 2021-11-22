@@ -8,8 +8,6 @@ void PlayState::updatePlayerStats()
 {
 	float3 playerColor = Client::getInstance()->m_playerColor;
 	unsigned long temp = (((int)(playerColor.x * 255) & 0xff) << 16) + (((int)(playerColor.y * 255) & 0xff) << 8) + ((int)(playerColor.z * 255) & 0xff);
-	m_enemyColor->setColor(temp);
-	m_playerColor->setColor(temp);
 }
 
 void PlayState::calculateTimeLimit(int seconds)
@@ -49,13 +47,12 @@ void PlayState::onEvent(const Event* e)
 	{
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
 		updatePlayerStats();
-		std::string text = Client::getInstance()->m_name + "    " + std::to_string(v->mineralInventory) + "    " + std::to_string(v->mineralBank);
-		std::wstring wstr(text.begin(), text.end());
-		m_playerStats->setText(wstr);
+		std::wstring name = std::wstring(Client::getInstance()->m_name.begin(), Client::getInstance()->m_name.end());
+		std::wstring inventory = std::to_wstring(v->mineralInventory);
+		std::wstring deposit = std::to_wstring(v->mineralBank);
 
-		std::string textt = Client::getInstance()->m_name + "    " + std::to_string(v->mineralInventory) + "    " + std::to_string(v->mineralBank);
-		std::wstring wstrt(text.begin(), text.end());
-		m_enemyStats->setText(wstrt);
+		m_playerInformation->updatePlayerInformation(name, inventory, deposit);
+		m_playerInformation->updateEnemyInformation(name, inventory, deposit);
 
 		m_objectiveText->setText(L"Collect " + std::to_wstring(v->mineralBank) + L" / " + std::to_wstring(Client::getInstance()->m_lobbySettings.pointsGoal) + L" minerals");
 	}
@@ -185,15 +182,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
 
 	// Bottom left corner of the HUD
-	m_enemyStats = std::make_unique<Text>(GridPosition(GRID_X::X2, GRID_Y::Y4, 300.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
-	m_playerStats = std::make_unique<Text>(GridPosition(GRID_X::X2, GRID_Y::Y2, 300.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
-	m_enemyColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X2, GRID_Y::Y4, 10.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
-	m_playerColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X2, GRID_Y::Y2, 10.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
-	m_playerColor->toggleOutline(false);
-	//m_enemyStats->setSkew(0.0f, -5.0f);
-	//m_playerStats->setSkew(0.0f, -5.0f);
-	//m_enemyColor->setSkew(0.0f, -5.0f);
-	//m_playerColor->setSkew(0.0f, -5.0f);
+	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_playerInformation->setSkew(0.0f, -5.0f);
 
 	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
 	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
@@ -470,10 +460,7 @@ void PlayState::drawUI()
 				m_bombCooldown->render();
 				m_grappleCooldown->render();
 				m_Healthbar->render();
-				m_playerStats->render();
-				m_enemyStats->render();
-				m_playerColor->render();
-				m_enemyColor->render();
+				m_playerInformation->render();
 				m_killfeed->render();
 
 				if (m_wasPickedUp)

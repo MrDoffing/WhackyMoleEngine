@@ -7,6 +7,7 @@
 #include "PauseMenu.h"
 #include "DamageFlash.h"
 #include "Killfeed.h"
+#include "PlayerInformation.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -18,14 +19,10 @@ private:
 	Crosshair m_crosshair;
 
 	std::unique_ptr<Killfeed> m_killfeed;
+	std::unique_ptr<Healthbar> m_Healthbar;
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;
-	std::unique_ptr<Healthbar> m_Healthbar;
-
-	std::unique_ptr<Text> m_enemyStats;
-	std::unique_ptr<PlainSquare> m_enemyColor;
-	std::unique_ptr<Text> m_playerStats;
-	std::unique_ptr<PlainSquare> m_playerColor;
+	std::unique_ptr<PlayerInformation> m_playerInformation;
 
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
