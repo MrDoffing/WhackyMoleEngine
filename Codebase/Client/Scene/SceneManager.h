@@ -22,7 +22,7 @@ private:
 
 	//Bomb cooldown
 	float m_bombCoolDown = 1.0f;
-	double m_bombFuseTime = 1.5;
+	double m_bombFuseTime = 5.0;
 	float m_bombTimer = 0.0f;
 	float m_bombCoolDownPercentage = 0.0f;
 
