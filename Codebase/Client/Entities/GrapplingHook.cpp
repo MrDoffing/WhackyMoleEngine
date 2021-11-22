@@ -77,7 +77,7 @@ void GrapplingHook::update(double dt)
 			m_hookGrabability = scene->m_mc->raycast(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
 
 		// Expects to be deactivated
-		if (activatedThisCall && m_hookCooldown == 0)
+		if (activatedThisCall && m_grapplingCharges > 0)
 		{
 			if (m_enemy)
 			{
@@ -100,7 +100,8 @@ void GrapplingHook::update(double dt)
 			m_hookStart = ropeStart; // set start location
 			m_hookFactor = 0; // reset animation
 			m_hookState = HookState::Hook_Throw; // change state
-			m_hookCooldown = m_hookMaxCooldown; // apply cooldown
+			m_grapplingCharges--; // reduce hook charge
+			//m_hookCooldown = m_hookMaxCooldown; // apply cooldown
 			if (m_hookGrabability)
 			{
 				// terrain hit
@@ -121,9 +122,21 @@ void GrapplingHook::update(double dt)
 		}
 		else
 		{
-			m_hookCooldown = Clamp<float>(m_hookCooldown - (float)dt, 0, 1); // reduce cooldown when inactive
-			m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
+			// reduce cooldown
+			if (m_grapplingCharges < m_grapplingMaxCharges)
+			{
+				m_hookCooldown -= (float)dt; // decrease cooldown timer
+				while (m_hookCooldown <= 0 && m_grapplingCharges < m_grapplingMaxCharges)
+				{
+					// gain charge
+					m_hookCooldown += m_hookMaxCooldown;
+					m_grapplingCharges++;
+				}
+				m_hookCooldown = Clamp<float>(m_hookCooldown, 0, 1);
+			}
+			//m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
 		}
+		std::cout << m_hookCooldown << std::endl;
 
 		// transform to player view
 		m_hook.setPosition(ropeStart);
@@ -238,7 +251,7 @@ void GrapplingHook::update(double dt)
 		if (m_hookState != HookState::Hook_Inactive)
 		{
 			Client::getInstance()->startGrapple(true, m_startPos, m_startDir);
-			
+
 		}
 		else
 		{
