@@ -264,7 +264,7 @@ void PlayState::update(double dt)
 	std::vector<ServerToClient::ScoreBoardData> sortedStats;
 	while (playerStats.size() > 0)
 	{
-		int max = (int)playerStats.size()-1;
+		int max = (int)playerStats.size() - 1;
 		for (int i = 0; i < playerStats.size(); i++)
 		{
 			if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
@@ -357,7 +357,7 @@ void PlayState::update(double dt)
 		m_scoreBoard.clear();
 		m_scoreBoardColor.clear();
 	}
-		
+
 
 	// Should the pickup text be rendered
 	if (m_pickUpCooldown <= 0)
@@ -447,14 +447,14 @@ void PlayState::drawUI()
 					m_dropPickup->render();
 				}
 
-			if (m_playerDead)
-			{
-				m_dropOnDeath->render();
-				int timer = (int)std::ceil(m_respawnCooldown);
-				std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-				m_dead->setText(message);
-				m_dead->render();
-			}
+				if (m_playerDead)
+				{
+					m_dropOnDeath->render();
+					int timer = (int)std::ceil(m_respawnCooldown);
+					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+					m_dead->setText(message);
+					m_dead->render();
+				}
 
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 				{
@@ -464,7 +464,7 @@ void PlayState::drawUI()
 					}
 				}
 			}
-			
+
 			calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
 			m_timeLimitText->render();
 			m_timeLimitIcon->render();
@@ -506,7 +506,7 @@ void PlayState::drawUI()
 		m_protocolText->setText(wstr);
 		m_protocolText->render();
 #endif
-		
+
 	}
 	else
 	{
