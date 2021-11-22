@@ -12,6 +12,12 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	Physics* physics = Physics::get();
 	GP* gp = GP::getInstance();
 
+	if (m_scene.m_heldDynamite != nullptr && m_scene.m_heldDynamite->haveExploded())
+	{
+		m_scene.m_heldDynamite = nullptr;
+		m_bombCoolDownPercentage = 0.0f;
+	}
+
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -90,19 +96,14 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
-
-					if (m_scene.m_heldDynamite->haveExploded())
-					{
-						m_scene.m_heldDynamite.reset();
-						m_bombCoolDownPercentage = 0.0f;
-					}
 				}
 				// Throw dynamite
 				if (m_scene.m_heldDynamite != nullptr && Controls::controlReleased(Controls::THROW))
 				{
 					m_bombTimer = m_bombCoolDown;
 					float3 dynamitePos = calcDynamitePos();
-					float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
+					float3 throwVec = camera.getForward() + float3(0.0f, 0.4f, 0.0f);
+					throwVec.Normalize();
 
 					m_scene.m_heldDynamite->physicsActive(true);
 					m_scene.m_heldDynamite->setHeld(false);
@@ -460,10 +461,10 @@ float3 SceneManager::calcDynamitePos()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 
-	float3 dynamitePos = camera.getPosition() + camera.getUp() * -0.15f;
+	float3 dynamitePos = camera.getPosition() + camera.getUp() * -0.12f;
 	float3 intersectionPoint;
 	float3 intersectionNormal;
-	float dynamiteHoldRange = 0.401f;
+	float dynamiteHoldRange = 0.301f;
 	float dist = dynamiteHoldRange;
 	m_scene.m_mc->raycast(dynamitePos, camera.getForward(), dist, intersectionPoint, intersectionNormal);
 	if (dist <= dynamiteHoldRange)
