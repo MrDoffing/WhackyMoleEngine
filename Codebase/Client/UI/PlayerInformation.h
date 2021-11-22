@@ -2,6 +2,7 @@
 #include "Widgets/UIComponent.h"
 #include "Widgets/Text.h"
 #include "Widgets/SVGLoader.h"
+#include "Widgets/PlainSquare.h"
 
 class PlayerInformation : public UIComponent
 {
@@ -33,10 +34,16 @@ private:
 	SVGLoader m_depositIcon;
 
 	// Object creation logic
-	float m_fontSize;
-	float m_offset;
-	float m_barSize;
+	float m_offset = 2.5f;
+	float m_barHeight = 5.0f;
+	float m_BlockHeight = 50.0f;
+	float m_BlockWidth = 10.0f;
 
+	// Color
+	Color m_barColor;
+	Color m_backgroundColor;
+
+	D2D1_RECT_F calculatePosition(float left, float bottom, float width, float height);
 	void scale() override;
 	void update() override;
 	void draw() override;
