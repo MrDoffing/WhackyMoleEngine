@@ -19,6 +19,8 @@ private:
 	float3 m_flashColor;
 	float3 m_currentColor;
 
+	float m_scale = 0.6f;
+
 	bool m_ignited;
 	bool m_haveExploded;
 	bool m_held;
