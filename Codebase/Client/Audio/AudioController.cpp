@@ -139,14 +139,14 @@ void AudioController::updateAttenuation(SoundInstance& instance)
 	}
 
 	float distance = float3(listenerPos - sourcePos).Length();
-	float attenuationVolume = m_modelFunctions[m_selectedModel](distance, m_rolloff, m_offset);
+	float attenuationVolume = instance.attenuationModel(distance, instance.rolloff, instance.offset); //m_modelFunctions[m_selectedModel](distance, m_rolloff, m_offset);
 
-	if (m_clamp)
+	if (instance.clamp)
 	{
-		if (distance <= m_clampMaxEnd)
-			attenuationVolume = m_clampMax;
-		else if (distance >= m_clampMinStart)
-			attenuationVolume = m_clampMin;
+		if (distance <= instance.clampMaxEnd)
+			attenuationVolume = instance.clampMax;
+		else if (distance >= instance.clampMinStart)
+			attenuationVolume = instance.clampMin;
 	}
 
 	float volume = instance.volume * getVolume(instance.type) * m_masterVolume * attenuationVolume;
@@ -187,12 +187,6 @@ AudioController::AudioController()
 	}
 
 	alDistanceModel(AL_NONE);
-
-	//modelFunctions.push_back(exponentialAttenuation);
-	//modelFunctions.push_back(linearAttenuation);
-
-	//modelNames.push_back("Exponential");
-	//modelNames.push_back("Linear");
 }
 
 AudioController::~AudioController()
@@ -223,10 +217,12 @@ void AudioController::imgui_properties()
 	ImGui::InputFloat("Min clamp start", &m_clampMinStart, 0.1f, 1.0f, 2);
 	ImGui::SliderFloat("Min clamp", &m_clampMin, 0.0f, 1.0f);
 
-	float xval[100], yval[100];
-	for (int i = 0; i < 100; i++)
+	const unsigned int nrOfValues = 100;
+	float step = m_plotDistance / (float)nrOfValues;
+	float xval[nrOfValues], yval[nrOfValues];
+	for (int i = 0; i < nrOfValues; i++)
 	{
-		xval[i] = i * 0.02f;
+		xval[i] = i * step;
 		yval[i] = m_modelFunctions[m_selectedModel](xval[i], m_rolloff, m_offset);
 
 		if (m_clamp)
@@ -238,12 +234,16 @@ void AudioController::imgui_properties()
 		}
 	}
 
-
+	ImPlot::SetNextPlotLimitsX(-0.1f, m_plotDistance, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsY(-0.1f, 1.1f, ImGuiCond_Always);
+	
 	if (ImPlot::BeginPlot("Final Model"))
 	{
-		ImPlot::PlotLine("line", xval, yval, 100);
+		ImPlot::PlotLine("line", xval, yval, nrOfValues);
 		ImPlot::EndPlot();
 	}
+
+	ImGui::SliderFloat("Plot distance", &m_plotDistance, 1.0f, 10.0f);
 }
 
 void AudioController::setMasterVolume(float value)
@@ -347,6 +347,15 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 
 	// create instance
 	m_playlist.push_back(SoundInstance());
+	m_playlist.back().attenuationModel = m_modelFunctions[m_selectedModel];
+	m_playlist.back().rolloff = m_rolloff;
+	m_playlist.back().offset = m_rolloff;
+	m_playlist.back().clamp = m_clamp;
+	m_playlist.back().clampMax = m_clampMax;
+	m_playlist.back().clampMaxEnd = m_clampMaxEnd;
+	m_playlist.back().clampMin = m_clampMin;
+	m_playlist.back().clampMinStart = m_clampMinStart;
+
 	alGenSources(1, &m_playlist.back().source);
 	alSourcei(m_playlist.back().source, AL_BUFFER, m_library[effectIndex].buffer);
 

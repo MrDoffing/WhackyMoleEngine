@@ -26,6 +26,11 @@ private:
 		SoundID id = 0;
 		float volume = 1;
 		bool persistent = false;
+		atnFuncPtr attenuationModel;
+		float rolloff = 0.0f, offset = 0.0f;
+		bool clamp = false;
+		float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;
+
 	};
 
 	struct SoundEvent
@@ -117,6 +122,7 @@ private:
 	float m_clampMax = 1.0f, m_clampMin = 0.0f, m_clampMaxEnd = 0.0f, m_clampMinStart = 10.0f;
 	bool m_clamp = false;
 	int m_selectedModel = 0;
+	float m_plotDistance = 2.0f;
 
 	// -- Private Functions --
 	int findID(SoundID id);
