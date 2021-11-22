@@ -494,6 +494,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 					m_enemies.at(j).rot = playerData.at(i).rotation;
 					m_enemies.at(j).color = playerData.at(i).color;
 					m_enemies.at(j).gd = playerData.at(i).gd;
+					m_enemies.at(j).name = playerData.at(i).playerName;
 
 					break;
 				}
