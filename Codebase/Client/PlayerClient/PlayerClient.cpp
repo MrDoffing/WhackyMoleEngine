@@ -633,6 +633,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	case 1: // terrain
 		// Place and start digging particles
 		AudioController::getInstance()->play(m_digSound);
+		AudioController::getInstance()->setPitch(m_digSound, RandomFloat(0.8f, 1.2f));
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();

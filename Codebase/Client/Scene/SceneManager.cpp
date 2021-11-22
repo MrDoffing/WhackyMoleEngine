@@ -346,6 +346,7 @@ void SceneManager::updateNetworkTerrainDamage()
 			AudioController* ac = AudioController::getInstance();
 			ac->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
 			ac->play(m_digSoundID);
+			ac->setPitch(m_digSoundID, RandomFloat(0.8f, 1.2f));
 		}
 		explosion->pop_back();
 	}
