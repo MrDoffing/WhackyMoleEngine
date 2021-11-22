@@ -6,6 +6,9 @@
 class ScoreUIState : public StateItem
 {
 private:
+	//ScoreBoard data
+	ServerToClient::ScoreBoardEntry m_scoreBoardEntries[MAX_PLAYERS_LOBBY];
+
 	// Drawables
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_title;
@@ -25,6 +28,12 @@ private:
 	std::vector<ScoreBoard> m_playerBoard;
 
 	std::unique_ptr<Image> m_background;
+
+	// offsets for the UI
+	int m_colorGridOffset = 20;
+	int m_nameGridOffset = 4;
+	int m_scoreGridOffset = 10;
+	int m_inventoryGridOffset = 16;
 
 	//Helper function to see if scoreBoard is sorted
 	bool checkIfSorted(ServerToClient::ScoreBoardEntry*, int numberOfEntries);

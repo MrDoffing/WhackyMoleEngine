@@ -41,30 +41,29 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	int colorGrid = 20;
-	int nameGrid = 4;
-	int scoreGrid = 10;
-	int inventoryGrid = 16;
-
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
 	m_title = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"SCORE BOARD");
 
-	m_nameText = std::make_shared<Text>(GridPosition((GRID_X)nameGrid, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"NAME");
-	m_bankText = std::make_shared<Text>(GridPosition((GRID_X)scoreGrid, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"SCORE");
-	m_inventoryText = std::make_shared<Text>(GridPosition((GRID_X)inventoryGrid, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"INVENTORY");
+	m_nameText = std::make_shared<Text>(GridPosition((GRID_X)m_nameGridOffset, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"NAME");
+	m_bankText = std::make_shared<Text>(GridPosition((GRID_X)m_scoreGridOffset, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"SCORE");
+	m_inventoryText = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"INVENTORY");
 
-	m_playerBoard.reserve(8);
-	for (size_t i = 0; i < 8; i++)
+	m_playerBoard.reserve(MAX_PLAYERS_LOBBY);
+	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
 	{
 		int offset = 7 + (2 * (int)i);
 		m_playerBoard.push_back(ScoreBoard());
-		m_playerBoard.at(i).playerColor = std::make_unique<PlainSquare>(GridPosition((GRID_X)colorGrid, (GRID_Y)offset, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
-		m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition((GRID_X)nameGrid, (GRID_Y)offset, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
-		m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition((GRID_X)scoreGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
-		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)inventoryGrid, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+		m_playerBoard.at(i).playerColor = std::make_unique<PlainSquare>(GridPosition((GRID_X)m_colorGridOffset, (GRID_Y)offset, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
+		m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition((GRID_X)m_nameGridOffset, (GRID_Y)offset, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+		m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition((GRID_X)m_scoreGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
 		m_playerBoard.at(i).playerColor->setRoundness(5.0f);
 		m_playerBoard.at(i).playerColor->setOpacity(1.0f);
 		m_playerBoard.at(i).playerColor->toggleOutline(true);
+	}
+	if (Client::getInstance()->m_teams)
+	{
+
 	}
 }
 
@@ -79,23 +78,106 @@ void ScoreUIState::update(double dt)
 
 	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 
-	if (!checkIfSorted(playerScores, MAX_PLAYERS_LOBBY))
+	bool different = false;
+	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
 	{
-		qsort(playerScores, MAX_PLAYERS_LOBBY, sizeof(ServerToClient::ScoreBoardEntry), playerScoreComparison);
+		if (m_scoreBoardEntries[i] != playerScores[i]) //THIS WILL NOT WORK, AS WE CHANGE THE LEFT ARRAY EVERY UPDATE!
+		{
+			different = true;
+			break;
+		}
 	}
-
-	for (size_t i = 0; i < 8; i++)
+	if (different)
 	{
-		if (playerScores[i].id == Client::getInstance()->m_clientId)
-			m_playerBoard.at(i).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
+		for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+		{
+			m_scoreBoardEntries[i] = playerScores[i];
+		}
+		qsort(m_scoreBoardEntries, MAX_PLAYERS_LOBBY, sizeof(ServerToClient::ScoreBoardEntry), playerScoreComparison);
+
+		if (Client::getInstance()->m_teams)
+		{
+			int nrOfTeams = 0;
+			std::vector<unsigned long> teams;
+
+			//Lets find out how many teams there are
+			for (size_t playerIndex = 0; playerIndex < MAX_PLAYERS_LOBBY; playerIndex++)
+			{
+				bool teamFound = false;
+				unsigned long tempColour = (((int)(m_scoreBoardEntries[playerIndex].color.x * 255) & 0xff) << 16) + (((int)(m_scoreBoardEntries[playerIndex].color.y * 255) & 0xff) << 8) + ((int)(m_scoreBoardEntries[playerIndex].color.z * 255) & 0xff);
+				for (size_t teamIndex = 0; teamIndex < teams.size(); teamIndex++)
+				{
+					if (tempColour == teams.at(teamIndex))
+					{
+						teamFound = true;
+						break;
+					}
+				}
+				if (!teamFound)
+				{
+					nrOfTeams++;
+					teams.push_back(tempColour);
+				}
+			}
+
+			unsigned int offsetx = 5;
+			unsigned int offsety = 0;
+			/*m_playerBoard.at(i).playerColor = std::make_unique<PlainSquare>(GridPosition((GRID_X)m_colorGridOffset, (GRID_Y)offset, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
+			m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition((GRID_X)m_nameGridOffset, (GRID_Y)offset, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+			m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition((GRID_X)m_scoreGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+			m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");*/
+			for (size_t playerIndex = 0; playerIndex < MAX_PLAYERS_LOBBY; playerIndex++)
+			{
+				size_t teamNumber = -1;
+				unsigned long tempColour = (((int)(m_scoreBoardEntries[playerIndex].color.x * 255) & 0xff) << 16) + (((int)(m_scoreBoardEntries[playerIndex].color.y * 255) & 0xff) << 8) + ((int)(m_scoreBoardEntries[playerIndex].color.z * 255) & 0xff);
+				for (size_t teamIndex = 0; teamIndex < nrOfTeams; teamIndex++)
+				{
+					if (tempColour == teams.at(teamIndex))
+					{
+						teamNumber = teamIndex;
+						break;
+					}
+				}
+				if (teamNumber != -1)
+				{
+					//TODO, offset Y when multiple players in the same team
+					unsigned int tempOffset = teamNumber * offsetx;
+					m_playerBoard.at(playerIndex).playerColor->setGridPosition(GridPosition((GRID_X)(m_colorGridOffset + tempOffset), (GRID_Y)offsety, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
+					m_playerBoard.at(playerIndex).playerName->setGridPosition(GridPosition((GRID_X)(m_nameGridOffset + tempOffset), (GRID_Y)offsety, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
+					m_playerBoard.at(playerIndex).bankScore->setGridPosition(GridPosition((GRID_X)(m_scoreGridOffset + tempOffset), (GRID_Y)offsety, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
+					m_playerBoard.at(playerIndex).inventoryScore->setGridPosition(GridPosition((GRID_X)(m_inventoryGridOffset + tempOffset), (GRID_Y)offsety, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
+
+					m_playerBoard.at(playerIndex).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[playerIndex].playerName));
+
+					m_playerBoard.at(playerIndex).bankScore->setText(std::to_wstring(playerScores[playerIndex].bankedScore));
+					m_playerBoard.at(playerIndex).inventoryScore->setText(std::to_wstring(playerScores[playerIndex].inventoryScore));
+
+					m_playerBoard.at(playerIndex).playerColor->setColor(tempColour);
+				}
+			}
+
+		}
 		else
-			m_playerBoard.at(i).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
+		{
+			for (size_t i = 0; i < 8; i++)
+			{
+				m_playerBoard.at(i).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[i].playerName));
 
-		unsigned long temp = (((int)(playerScores[i].color.x * 255) & 0xff) << 16) + (((int)(playerScores[i].color.y * 255) & 0xff) << 8) + ((int)(playerScores[i].color.z * 255) & 0xff);
-		m_playerBoard.at(i).bankScore->setText(std::to_wstring(playerScores[i].bankedScore));
-		m_playerBoard.at(i).inventoryScore->setText(std::to_wstring(playerScores[i].inventoryScore));
-		m_playerBoard.at(i).playerColor->setColor(temp);
+				m_playerBoard.at(i).bankScore->setText(std::to_wstring(playerScores[i].bankedScore));
+				m_playerBoard.at(i).inventoryScore->setText(std::to_wstring(playerScores[i].inventoryScore));
+
+				unsigned long temp = (((int)(playerScores[i].color.x * 255) & 0xff) << 16) + (((int)(playerScores[i].color.y * 255) & 0xff) << 8) + ((int)(playerScores[i].color.z * 255) & 0xff);
+				m_playerBoard.at(i).playerColor->setColor(temp);
+			}
+
+		}
+
+		for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+		{
+			m_scoreBoardEntries[i] = playerScores[i];
+		}
 	}
+
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
 	{
