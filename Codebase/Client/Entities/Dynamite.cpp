@@ -190,9 +190,9 @@ void Dynamite::explode()
 	AudioController* ac = AudioController::getInstance();
 	ac->deleteSound(m_fuseSoundID);
 	m_explosionSoundID = ac->createSound("small_explosion");
-	ac->play(m_explosionSoundID);
 	ac->setRelative(m_explosionSoundID, false);
 	ac->setPosition(m_explosionSoundID, getPosition());
+	ac->play(m_explosionSoundID);
 	setExplosionParticles();
 }
 
