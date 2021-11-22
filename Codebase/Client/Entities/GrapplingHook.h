@@ -45,7 +45,7 @@ private:
 
 	bool m_previousActivation = false; // previous activation state
 	bool m_activated = false; // is activated this call
-	bool m_ignoreActivation = false;
+	bool m_ignoreActivation = false; // hook will not be thrown if the previous throw failed to hit terrain and the player is still pressing the hook button.
 
 	bool m_applyForce = true; // should apply force to player?
 
