@@ -107,9 +107,7 @@ void GrapplingHook::update(double dt)
 			m_hookStart = ropeStart; // set start location
 			m_hookFactor = 0; // reset animation
 			m_hookState = HookState::Hook_Throw; // change state
-			if(m_grapplingCharges == m_grapplingMaxCharges)
-				m_hookCooldown = m_hookMaxCooldown; // apply cooldown
-			m_grapplingCharges--; // reduce hook charge
+
 			if (m_hookGrabability)
 			{
 				// terrain hit
@@ -144,6 +142,11 @@ void GrapplingHook::update(double dt)
 				}
 				m_hookCooldown = Clamp<float>(m_hookCooldown, 0, m_hookMaxCooldown);
 			}
+
+			if (m_grapplingCharges == 0)
+			{
+				m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
+			}
 		}
 
 		// transform to player view
@@ -170,6 +173,11 @@ void GrapplingHook::update(double dt)
 					m_hookState = HookState::Hook_Grabbed;
 					ac->setPosition(m_hookHitSoundID, m_hook.getPosition());
 					ac->play(m_hookHitSoundID);
+
+					// use charge 
+					if (m_grapplingCharges == m_grapplingMaxCharges)
+						m_hookCooldown = m_hookMaxCooldown; // reset cooldown
+					m_grapplingCharges--; // reduce hook charge
 				}
 				else
 				{
@@ -273,6 +281,7 @@ void GrapplingHook::reset()
 	m_hook.setScale(m_hookBaseScale);
 	m_hookFactor = 0;
 	m_hookCooldown = 0;
+	m_grapplingCharges = m_grapplingMaxCharges;
 	m_hookState = Hook_Inactive;
 	m_previousActivation = false;
 	m_activated = false;
