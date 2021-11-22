@@ -87,6 +87,11 @@ void PlayState::onEvent(const Event* e)
 		m_crosshair.updateFeedback(v->percentage);
 		m_grappleCooldown->updateCooldown(v->percentage);
 	}
+	else if (GrapplingChargeEvent::getEventID() == id)
+	{
+		const GrapplingChargeEvent* v = static_cast<const GrapplingChargeEvent*>(e);
+		m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
+	}
 	else if (GrapplingReachabilityEvent::getEventID() == id)
 	{
 		const GrapplingReachabilityEvent* v = static_cast<const GrapplingReachabilityEvent*>(e);
@@ -120,6 +125,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<DelegatePlayerInventoryEvent>();
 	EventListener::attach<PlayerNearDepositStationEvent>();
 	EventListener::attach<GrapplingCooldownEvent>();
+	EventListener::attach<GrapplingChargeEvent>();
 	EventListener::attach<GrapplingReachabilityEvent>();
 	EventListener::attach<BombCooldownEvent>();
 	EventListener::attach<PlayerDeadEvent>();

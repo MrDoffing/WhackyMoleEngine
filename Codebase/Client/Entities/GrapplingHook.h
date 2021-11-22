@@ -21,13 +21,13 @@ private:
 	float m_hookBaseScale = 0.03f;
 	float m_hookThrowSpeed = 20; // velocity of hook when throwing
 	float m_hookRetractSpeed = -20; // velocity of hook when retracting
-	float m_hookMaxDistance = 4.5f; // hook grab distance // 6.5f
+	float m_hookMaxDistance = 5.f; // hook grab distance // 6.5f
 	float m_hookMaxVelocity = 7; // maximum velocity of target
 	float m_pullAcceleration = 0.0001f; // targets acceleration. 0=instant, 1=none (0.0001f)
 	float m_hookRopeMinLength = 0.5f; // minimum distance until no force is applied to target
 	float m_hookForceFalloffDistance = 1.f; // distance between full force and no force (used to smooth rope pull force when at minimum rope length)
 	float m_hookAgainstWallOffset = 0.1f; // distance away from grabbed terrain (hook has small offset so that it isnt inside the terrain)
-	float m_hookMaxCooldown = 1.f; // time in seconds of cooldown for using the grappling hook
+	float m_hookMaxCooldown = 1.5f; // time in seconds of cooldown for using the grappling hook
 
 	// Behavior Variables
 	float m_hookFactor = 0; // animation factor [0, 1]
@@ -45,6 +45,7 @@ private:
 
 	bool m_previousActivation = false; // previous activation state
 	bool m_activated = false; // is activated this call
+	bool m_ignoreActivation = false;
 
 	bool m_applyForce = true; // should apply force to player?
 
@@ -64,6 +65,8 @@ public:
 	HookState getHookState() const;
 	/* Returns remaining cooldown between [0, 1] (normalized) */
 	float getCooldown() const;
+	/* Returns number of remaining charges of the grappling hook */
+	int getRemainingCharges() const;
 	/* Returns true or false depending on if hook can reach a surface */
 	bool getHookGrabability() const;
 
