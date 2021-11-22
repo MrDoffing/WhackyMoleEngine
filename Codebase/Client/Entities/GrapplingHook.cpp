@@ -142,7 +142,7 @@ void GrapplingHook::update(double dt)
 					if (m_grapplingCharges < m_grapplingMaxCharges)
 						m_hookCooldown += m_hookMaxCooldown;
 				}
-				m_hookCooldown = Clamp<float>(m_hookCooldown, 0, 1);
+				m_hookCooldown = Clamp<float>(m_hookCooldown, 0, m_hookMaxCooldown);
 			}
 		}
 
