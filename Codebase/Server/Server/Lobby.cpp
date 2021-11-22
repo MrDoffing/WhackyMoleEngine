@@ -301,6 +301,13 @@ void Lobby::updateGameLogic()
 				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
 				m_inGame = true;
+
+				sf::Packet packet;
+				packet << ServerToClient::packageType::Loaded;
+				for (int i = 0; i < m_lobbyPlayers->size(); i++)
+					m_lobbyPlayers->at(i)->getSocket()->send(packet);
+				for (int i = 0; i < m_spectators->size(); i++)
+					m_spectators->at(i)->m_socket->send(packet);
 			}
 		}
 		if (m_inGame) //Dont else this as both if statements can happen
@@ -372,8 +379,8 @@ void Lobby::sendTcpPackage()
 			packet << m_mineralDrops;
 		}
 
-		if(m_inGame)
-			packet << ServerToClient::packageType::Loaded; // Fix so this is sent 1 time instead of streaming the whole game. Maybe pack this where the bool is set to true instead?
+		//if(m_inGame)
+			//packet << ServerToClient::packageType::Loaded; // Fix so this is sent 1 time instead of streaming the whole game. Maybe pack this where the bool is set to true instead?
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{
