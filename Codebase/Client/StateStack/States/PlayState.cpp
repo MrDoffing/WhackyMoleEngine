@@ -138,12 +138,14 @@ PlayState::PlayState() : StateItem("PlayState")
 	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 55.0f);
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textTimeLimit->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textNetworkProtocol->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	// Bottom right corner of the HUD
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f, 100.0f);
@@ -170,6 +172,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Top of the HUD
 	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X11, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X6, GRID_Y::Y1, 50.0f, 50.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
+	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y4, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
@@ -384,6 +387,8 @@ void PlayState::update(double dt)
 
 	// Update hitmarker feedback
 	m_crosshair.updateHitmarker(dt);
+
+	m_hotspotNotice->update(dt);
 }
 
 void PlayState::createNewEntry(int i, std::string stats, bool box)
@@ -506,7 +511,7 @@ void PlayState::drawUI()
 		m_protocolText->setText(wstr);
 		m_protocolText->render();
 #endif
-		
+		m_hotspotNotice->render();
 	}
 	else
 	{

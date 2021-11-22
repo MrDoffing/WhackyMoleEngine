@@ -650,6 +650,8 @@ void SceneManager::update(double dt)
 	if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
 	{
 		m_nrOfHotSpotsPlaced++;
+		HotspotSpawnedEvent event;
+		event.dispatch();
 
 		Client* networkClient = Client::getInstance();
 		if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)			

@@ -70,3 +70,8 @@ struct RenderDamageFlash : TypedEvent<RenderDamageFlash>
 struct RenderHitMarker : TypedEvent<RenderHitMarker>
 {
 };
+
+struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>
+{
+};
+
