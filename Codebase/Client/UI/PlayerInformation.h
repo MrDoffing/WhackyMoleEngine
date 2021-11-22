@@ -16,7 +16,7 @@ private:
 	};
 
 	// Player information
-	D2D1_RECT_F m_playerColor;
+	D2D1_RECT_F m_playerColorItem;
 	column m_playerName;
 	column m_playerInventory;
 	column m_playerDeposit;
@@ -24,7 +24,7 @@ private:
 
 	// Enemy information
 	bool m_renderEnemyInformation;
-	D2D1_RECT_F m_enemyColor;
+	D2D1_RECT_F m_enemyColorItem;
 	column m_enemyName;
 	column m_enemyInventory;
 	column m_enemyDeposit;
@@ -34,7 +34,7 @@ private:
 	SVGLoader m_depositIcon;
 
 	// Object creation logic
-	float m_offset = 2.5f;
+	float m_offset = 5.0f;
 	float m_barHeight = 5.0f;
 	float m_BlockHeight = 50.0f;
 	float m_BlockWidth = 10.0f;
@@ -42,11 +42,21 @@ private:
 	// Color
 	Color m_barColor;
 	Color m_backgroundColor;
+	Color m_playerColor;
+	Color m_enemyColor;
 
 	D2D1_RECT_F calculatePosition(float left, float bottom, float width, float height);
 	void scale() override;
+
 	void update() override;
+	void updateBackground();
+	void updateBars();
+	void updateTextAndColor();
+
 	void draw() override;
+	void drawBackground();
+	void drawBars();
+	void drawTextAndColor();
 public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;
