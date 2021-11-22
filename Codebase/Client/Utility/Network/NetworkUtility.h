@@ -624,7 +624,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEnt
 	return packet;
 }
 
-bool operator !=(ServerToClient::ScoreBoardEntry &left, ServerToClient::ScoreBoardEntry &right)
+inline bool operator !=(ServerToClient::ScoreBoardEntry &left, ServerToClient::ScoreBoardEntry &right)
 {
 	bool different = false;
 	if (left.id != right.id ||
