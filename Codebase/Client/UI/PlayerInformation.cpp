@@ -129,6 +129,10 @@ void PlayerInformation::updateTextAndColor()
 	this->m_enemyDeposit.item.setAbsolutePosition(this->m_enemyDeposit.background.left, this->m_enemyDeposit.background.right, this->m_enemyDeposit.background.top + this->m_padding, this->m_enemyDeposit.background.bottom - this->m_padding);
 }
 
+void PlayerInformation::updateSVG()
+{
+}
+
 D2D1_RECT_F PlayerInformation::calculatePosition(float left, float bottom, float width, float height)
 {
 	return D2D1::RectF(left, (bottom - height), (left + width), bottom);
@@ -148,10 +152,13 @@ void PlayerInformation::update()
 
 void PlayerInformation::draw()
 {
+	// Set matrix here
 	this->drawBackground();
 	this->drawBars();
 	this->drawTextAndColor();
-	//TODO: create and draw icons
+
+	// And reset matrix here
+	this->drawSVG();
 }
 
 void PlayerInformation::drawBackground()
@@ -214,6 +221,13 @@ void PlayerInformation::drawTextAndColor()
 	this->m_enemyDeposit.item.draw();
 }
 
+void PlayerInformation::drawSVG()
+{
+	//this->m_playerIcon.render();
+	//this->m_inventoryIcon.render();
+	//this->m_depositIcon.render();
+}
+
 PlayerInformation::PlayerInformation(GridPosition position) noexcept
 {
 	this->m_gridPosition = position;
@@ -243,28 +257,11 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateBackground();
 	this->updateBars();
 	this->updateTextAndColor();
-	//// Player background
-	//float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth + this->m_offset;
-	//float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom;
-	//float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
-	//float height = this->m_BlockHeight;
 
-	//// Player bars
-	//this->m_playerName.bottomBar = this->calculatePosition(left, bottom, this->m_gridPosition.getAbsolutePosition().m_width * 0.5f, this->m_barHeight);
-	//this->m_playerInventory.bottomBar = this->calculatePosition(this->m_playerName.background.right + this->m_offset, bottom, this->m_gridPosition.getAbsolutePosition().m_width * 0.25f, this->m_barHeight);
-	//this->m_playerDeposit.bottomBar = this->calculatePosition(this->m_playerInventory.background.right + this->m_offset, bottom, this->m_gridPosition.getAbsolutePosition().m_width * 0.25f, this->m_barHeight);	
-	
-	
-	// Player color and text
-
-
-	// Enemy background
-	// Enemy bars
-	// Enemy color and text
-
-	// TODO:
-	// Place out everything
-
+	//We still need to create icons to load in the correct file
+	m_playerIcon = SVGLoader(GridPosition(m_playerColorItem.left, m_playerColorItem.right, m_playerColorItem.top, m_playerColorItem.bottom), L"arrow.svg");
+	m_inventoryIcon = SVGLoader(GridPosition(m_playerColorItem.left, m_playerColorItem.right, m_playerColorItem.top, m_playerColorItem.bottom), L"depositIcon.svg");
+	m_depositIcon = SVGLoader(GridPosition(m_playerColorItem.left, m_playerColorItem.right, m_playerColorItem.top, m_playerColorItem.bottom), L"depositIcon.svg");
 }
 
 void PlayerInformation::updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount)

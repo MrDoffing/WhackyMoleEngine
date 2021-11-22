@@ -30,6 +30,7 @@ private:
 	column m_enemyDeposit;
 
 	// Icons
+	SVGLoader m_playerIcon;
 	SVGLoader m_inventoryIcon;
 	SVGLoader m_depositIcon;
 
@@ -53,11 +54,13 @@ private:
 	void updateBackground();
 	void updateBars();
 	void updateTextAndColor();
+	void updateSVG();
 
 	void draw() override;
 	void drawBackground();
 	void drawBars();
 	void drawTextAndColor();
+	void drawSVG();
 public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;

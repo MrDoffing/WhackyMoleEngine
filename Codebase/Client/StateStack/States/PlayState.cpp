@@ -195,7 +195,9 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
+	m_fpsText->setColor(0xd5e04b, 1.0f);
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
+	m_protocolText->setColor(0xd5e04b, 1.0f);
 	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT));
 
 	// Event text at the center
@@ -513,21 +515,21 @@ void PlayState::drawUI()
 			m_mouse.render();
 		}
 
-//		m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
-//		m_fpsText->render();
-//
-//#if DEV_MODE
-//		std::wstring wstr = L"offline";
-//		if (Client::getInstance()->m_connected)
-//		{
-//			if (Client::getInstance()->m_useUdp)
-//				wstr = L"UDP";
-//			else
-//				wstr = L"TCP";
-//		}
-//		m_protocolText->setText(wstr);
-//		m_protocolText->render();
-//#endif
+		m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
+		m_fpsText->render();
+
+#if DEV_MODE
+		std::wstring wstr = L"offline";
+		if (Client::getInstance()->m_connected)
+		{
+			if (Client::getInstance()->m_useUdp)
+				wstr = L"UDP";
+			else
+				wstr = L"TCP";
+		}
+		m_protocolText->setText(wstr);
+		m_protocolText->render();
+#endif
 		
 	}
 	else
