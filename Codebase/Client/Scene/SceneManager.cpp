@@ -102,7 +102,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				{
 					m_bombTimer = m_bombCoolDown;
 					float3 dynamitePos = calcDynamitePos();
-					float3 throwVec = camera.getForward() + camera.getUp() * 0.5f;
+					float3 throwVec = camera.getForward() + float3(0.0f, 0.4f, 0.0f);
+					throwVec.Normalize();
 
 					m_scene.m_heldDynamite->physicsActive(true);
 					m_scene.m_heldDynamite->setHeld(false);
