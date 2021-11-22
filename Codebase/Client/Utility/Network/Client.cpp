@@ -153,6 +153,7 @@ void Client::handlePackages()
 				{
 					//Start countdown
 					m_countDownStarted = true;
+					m_matchStarted = false;
 				}
 			}
 			else if (type == ServerToClient::packageType::PlayerData)
