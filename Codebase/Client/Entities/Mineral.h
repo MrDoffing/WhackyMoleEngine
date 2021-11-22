@@ -41,6 +41,7 @@ private:
 
 	//Network sync
 	int m_networkId = 0;
+	int m_shardCount = 0;
 
 	//Audio stuff
 	SoundID m_mineralSound = -1;
@@ -80,7 +81,7 @@ public:
 	void setHealth(float health);
 	float getHealth();
 	int getRemainingShards() const;
-	void spawnShards(int count) const;
+	void spawnShards(int count);
 	void spawnShard();
 
 	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
