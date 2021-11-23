@@ -119,6 +119,11 @@ void Text::setColor(UINT32 hexColor, float opacity)
 	this->m_color.m_opacity = opacity;
 }
 
+void Text::setOpacity(float alpha)
+{
+	this->m_color.m_opacity = alpha;
+}
+
 void Text::setFormat(std::shared_ptr<TextFormat> textFormat)
 {
 	this->m_textFormat = textFormat;

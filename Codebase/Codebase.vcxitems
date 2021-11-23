@@ -107,6 +107,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\SVGLoader.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Tutorial.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIComponent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ErrorLogger\ErrorLogger.h" />
@@ -256,6 +257,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\SVGLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Tutorial.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIComponent.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Culling\CullingTrees.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ErrorLogger\ErrorLogger.cpp" />
