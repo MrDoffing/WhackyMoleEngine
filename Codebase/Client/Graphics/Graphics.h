@@ -316,6 +316,10 @@ public: // --- PUBLIC FUNCTIONS ---
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 	void drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive = false);
 
+	/* Settings functions */
+	void setFxaaEnabled(bool state);
+	bool getFxaaEnabled() const;
+
 	void setVsyncEnabled(bool state);
 	bool getVsyncEnabled() const;
 

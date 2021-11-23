@@ -1470,6 +1470,16 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 
 }
 
+void Graphics::setFxaaEnabled(bool state)
+{
+	m_enableFXAA = state;
+}
+
+bool Graphics::getFxaaEnabled() const
+{
+	return m_enableFXAA;
+}
+
 void Graphics::setVsyncEnabled(bool state)
 {
 	m_vsync = state;

@@ -41,11 +41,11 @@ void SettingsUIState::updateVideoTab()
 
 		if (m_fxaaBox->checkIfMouseChecked())
 		{
-			
+			Graphics::getInstance()->setFxaaEnabled(true);
 		}
 		else if (m_fxaaBox->checkIfMouseUnchecked())
 		{
-			
+			Graphics::getInstance()->setFxaaEnabled(false);
 		}
 
 		if (m_bloomBox->checkIfMouseChecked())
@@ -242,6 +242,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	//Get current FXAA state and create checkbox
 	m_fxaaBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y7, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"FXAA", 150.0f);
+	m_fxaaBox->setCheckedStatus(Graphics::getInstance()->getFxaaEnabled());
 
 	//Get current v-sync state and create checkbox
 	m_vsyncBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y9, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"V-sync", 150.0f);
