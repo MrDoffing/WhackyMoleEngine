@@ -5,7 +5,7 @@ class Settings
 private:
 	static Settings m_this;
 
-	std::string m_filePath = "playerSettings.txt";
+	std::string m_filePath = "settings.txt";
 
 	static std::string getSetting(std::ifstream* input);
 	static int getSsaoSetting();
