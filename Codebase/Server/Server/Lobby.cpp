@@ -401,7 +401,7 @@ void Lobby::sendTcpPackage()
 			m_playerMutex->unlock();
 		}
 
-		if (m_game->gameOver())
+		if (m_game->gameOver() && m_lobbyPlayers->size() > 0)
 		{
 			m_mineralShards.clear();
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;

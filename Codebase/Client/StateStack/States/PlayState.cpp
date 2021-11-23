@@ -530,6 +530,9 @@ void PlayState::drawUI()
 	}
 	else
 	{
+		if (Client::getInstance()->m_gameOver)
+			pop_one(false);
+
 		m_waitingImage->render();
 		m_waitingText->render();
 
