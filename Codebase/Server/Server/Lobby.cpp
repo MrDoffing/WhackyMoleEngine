@@ -384,18 +384,9 @@ void Lobby::sendTcpPackage()
 
 		if (m_mineralShards.size() > 0)
 		{
-			//m_mineralShardsMutex.lock();
 			packet << ServerToClient::packageType::MineralDropStream;
 			packet << m_mineralShards;
-			
-			//for (int i = (int)m_mineralShards.size() - 1; i >= 0; i--) //Backwards because we are removing elements -> this way the index stays correct.
-			//	if (m_mineralShards.at(i).claimed)
-			//		m_mineralShards.erase(m_mineralShards.begin() + i);
-			//m_mineralShardsMutex.unlock();
 		}
-
-		//if(m_inGame)
-			//packet << ServerToClient::packageType::Loaded; // Fix so this is sent 1 time instead of streaming the whole game. Maybe pack this where the bool is set to true instead?
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{
