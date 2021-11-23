@@ -24,11 +24,17 @@ private:
 	Color m_lineColor;
 	bool m_canReach;
 
+	int m_maxCharges = 3;
+	int m_remainingCharges = 3;
+	float m_charge = 0.f;
+
+
 	void scale() override;
 	void update() override;
 	void draw() override;
 	void renderHitmarker();
 	void renderLines();
+	void renderGrappleCharges();
 public:
 	Crosshair() noexcept;
 	virtual ~Crosshair() = default;
@@ -38,4 +44,6 @@ public:
 
 	void showCanReachFeedback(bool reach);
 	void updateFeedback(float percentage);
+
+	void setGrappleCharges(int charges);
 };

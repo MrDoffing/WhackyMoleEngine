@@ -48,6 +48,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier:
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
 
+	setScale(float3(m_scale));
+
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
@@ -64,7 +66,7 @@ Dynamite::~Dynamite()
 
 void Dynamite::InitPhysics()
 {
-	attachSphere(float3(), float3(), 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
+	attachSphere(float3(), float3(), m_scale * 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
 	setMass(10.0f);
 }
 
