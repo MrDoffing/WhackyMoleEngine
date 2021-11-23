@@ -134,7 +134,7 @@ void Dynamite::explode()
 		toShard.Normalize();
 		if (distance < m_blastRadius * 2.f) {
 			shards[i]->wakeUp();
-			shards[i]->setVelocity(toShard * 1.f);
+			//shards[i]->setVelocity(toShard * 1.f);
 		}
 	}
 
@@ -150,6 +150,7 @@ void Dynamite::explode()
 	}
 
 	//Check if any minerals are within blast radius
+	float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
 	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		Profiler::start("Check Minerals and bomb");
@@ -157,7 +158,7 @@ void Dynamite::explode()
 		for (int m = 0; m < minerals->size(); m++)
 		{
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
-			if (bombDistanceToMineral <= m_blastRadius)
+			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
 				//giveMineralToPlayer(3);
 

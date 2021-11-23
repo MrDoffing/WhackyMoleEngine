@@ -4,6 +4,7 @@
 #include "Physics.h"
 #include "Scene.h"
 #include "AudioController.h"
+#include "ImpenetrableBox.h"
 
 MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<MineralShard>(), PhysicsType::Dynamic)
 {
@@ -17,13 +18,13 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 
 MineralShard::~MineralShard()
 {
-	
+
 	if (m_sparkle.get()) {
 		m_sparkle->setEmitingState(false);
 		m_sparkle->markForDeletion();
 	}
-	
-	
+
+
 }
 
 void MineralShard::_draw(const float4x4& matrix)
@@ -74,38 +75,56 @@ void MineralShard::fillPipelineInstances()
 	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }
 
+bool MineralShard::raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	Scene* scene = getScene();
+	if (scene == nullptr)
+		return false;
+
+	bool collision = false;
+
+	// terrain
+	collision |= scene->m_mc->shortRaycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+
+	// bedrock walls
+	const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *scene->getGameObjects<ImpenetrableBox>();
+	for (size_t i = 0; i < boxes.size(); i++)
+		collision |= boxes[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+
+	return collision;
+}
+
 DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
 }
 
+#include "IOHandler.h"
 void MineralShard::update(double dt)
 {
-	if(m_ownerId != Client::getInstance()->m_clientId)
+	if (m_ownerId != Client::getInstance()->m_clientId)
 		m_useCollision = false;
 
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
 
-	
+
 	if (m_sparkle.get()) {
 		m_sparkle->setPosition(getPosition());
 		m_sparkle->setRotation(getRotation());
 		m_sparkle->setScale(getScale());
 	}
-	
-	
 
 	m_lightTimer += (float)dt;
 
-	
 	if (m_ownerId == Client::getInstance()->m_clientId)
 	{
-		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt; // apply gravity if not locked to target
 
-		if (!m_sleeping) 
+		if (!m_sleeping)
 		{
+			m_velocity += float3(0, -1, 0) * m_gravity * (float)dt;
+
 			m_dtAccumulation += dt;
 			if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f)
 			{
@@ -117,7 +136,7 @@ void MineralShard::update(double dt)
 					float3 rayPos = getPosition();
 					int tests = 10;
 					float3 intersectionPoint, intersectionNormal;
-					while (scene->m_mc->shortRaycast(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
+					while (raycastWorld(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
 					{
 						// slide with friction
 						float3 gravityDir(0, -1, 0);
@@ -127,8 +146,10 @@ void MineralShard::update(double dt)
 						m_velocity -= bounce;
 						float3 horDir = horVel;
 						horDir.Normalize();
-						if (horVel.Length() < frictionForce * dt)
+						if (horVel.Length() < frictionForce * dt) {
 							horVel *= 0; // friction greater than current force, stop all movement
+							m_sleeping = true;
+						}
 						else
 							horVel += -horDir * frictionForce * (float)dt;
 
@@ -155,14 +176,15 @@ void MineralShard::update(double dt)
 				m_velocity -= m_velocity * (1 - (float)pow(m_slowdown, dt));
 
 				m_dtAccumulation = 0; // reset
-			}
-			else
-			{
-				// sleep
-				m_sleeping = true;
+
+				//if (m_velocity.Length() < 0.00001f)
+				//{
+				//	// sleep
+				//	m_sleeping = true;
+				//}
 			}
 		}
-		
+
 	}
 
 	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
@@ -182,8 +204,14 @@ void MineralShard::update(double dt)
 		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId);
 		markForDeletion();
 	}
-	
-	
+
+	if (getPosition().y < 0)
+	{
+		markForDeletion(); // delete if below terrain
+		ErrorLogger::logWarning("Mineral fell below ground!");
+	}
+
+
 
 	/* Fancy Mineral Shard Animation */
 	/*
@@ -238,14 +266,14 @@ void MineralShard::update(double dt)
 				markForDeletion();
 			}
 			else {
-				
+
 			}
 		}
 		else
 		{
 			m_useCollision = false; // shutoff collision with terrain
 			m_velocity += toTarget * (float)dt * 20.f;
-			
+
 			if (m_ownerId == Client::getInstance()->m_clientId)
 				move(m_velocity * (float)dt);
 		}
@@ -256,10 +284,10 @@ void MineralShard::update(double dt)
 		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt; // apply gravity if not locked to target
 	}
 
-	if (!m_sleeping) 
+	if (!m_sleeping)
 	{
 		m_dtAccumulation += dt;
-		if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f) 
+		if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f)
 		{
 			// collision
 			if (m_useCollision) {
@@ -316,8 +344,8 @@ void MineralShard::update(double dt)
 		}
 	}
 	*/
-	
-	
+
+
 }
 
 void MineralShard::addForce(float3 force)
@@ -381,7 +409,7 @@ void MineralShard::init(std::string modelName, float3 color)
 {
 	m_modelName = modelName;
 
-	
+
 	m_sparkle = getScene()->createGameObject<ParticleSystem>();
 	m_sparkle->loadPreset("mineralSparkle");
 	std::shared_ptr<ParticleCache> cache = m_sparkle->getCache("Cache");
@@ -389,8 +417,8 @@ void MineralShard::init(std::string modelName, float3 color)
 		cache->getDescription().colors[0] = color;
 		cache->getDescription().meshShape.load(modelName);
 	}
-	
-	
+
+
 
 	setModel(modelName);
 	setColor(color);
