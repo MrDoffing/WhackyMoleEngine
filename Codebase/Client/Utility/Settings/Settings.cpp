@@ -10,7 +10,7 @@ Settings Settings::m_this;
 
 std::string Settings::getSetting(std::ifstream* input)
 {
-	std::string in, word;
+	std::string in, word; 
 
 	std::getline(*input, in);
 	std::istringstream line(in);
@@ -43,15 +43,22 @@ Settings* Settings::getInstance()
 
 void Settings::loadAllSettings()
 {
-	std::cout << "Load settings\n";
-
 	std::ifstream file;
 
 	file.open(m_this.m_filePath);
 
 	if (file.is_open())
 	{
-		Client::getInstance()->m_name = getSetting(&file);
+		std::string name = getSetting(&file);
+
+		//Hardcoded exception to avoid issues with old playerSettings file
+		if (name.substr(0, 5) == "name=")
+		{
+			file.close();
+			return;
+		}
+
+		Client::getInstance()->m_name = name;
 		AudioController::getInstance()->setMasterVolume(std::stof(getSetting(&file)));
 		AudioController::getInstance()->setMusicVolume(std::stof(getSetting(&file)));
 		AudioController::getInstance()->setEffectsVolume(std::stof(getSetting(&file)));
@@ -117,8 +124,6 @@ void Settings::loadAllSettings()
 
 void Settings::saveAllSettings()
 {
-	std::cout << "Save settings\n";
-
 	std::ofstream file;
 	file.open(m_this.m_filePath);
 
