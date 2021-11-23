@@ -401,7 +401,7 @@ void Lobby::sendTcpPackage()
 			m_playerMutex->unlock();
 		}
 
-		if (m_game->gameOver() && m_lobbyPlayers->size() > 0)
+		if (m_game->gameOver())
 		{
 			m_mineralShards.clear();
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
@@ -428,8 +428,12 @@ void Lobby::sendTcpPackage()
 			m_lobbySettings.seed = rand();
 
 			packet << ServerToClient::packageType::GameOver;
-			packet << ServerToClient::packageType::ScoreBoard;
-			packet << tempScoreBoard;
+
+			if (m_lobbyPlayers->size() > 0)
+			{
+				packet << ServerToClient::packageType::ScoreBoard;
+				packet << tempScoreBoard;
+			}
 		}
 
 		if (m_inLobby)
