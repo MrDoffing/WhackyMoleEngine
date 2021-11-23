@@ -8,7 +8,7 @@ class DepositStation : public GameObject
 {
 private:
 	bool m_withinDistance;
-	std::string m_model;
+	DrawableMesh m_mesh;
 	float3 m_color;
 
 	int m_storedMinerals;
@@ -44,6 +44,8 @@ public:
 	int getMineralAmount() const;
 
 	void storeMinerals(int amount);
+
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 };
 

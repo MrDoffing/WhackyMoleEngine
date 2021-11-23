@@ -81,6 +81,13 @@ void PlayerClient::sendHookCooldownToHUD()
 	event.dispatch();
 }
 
+void PlayerClient::sendHookChargesToHUD()
+{
+	GrapplingChargeEvent event;
+	event.chargesRemaining = m_grapplingHook.getRemainingCharges();
+	event.dispatch();
+}
+
 // Whenever player health gets changed we have to send out that information 
 void PlayerClient::sendHealthFeedback()
 {
@@ -317,6 +324,7 @@ void PlayerClient::update(double dt)
 
 	// HUD information
 	sendHookCooldownToHUD();
+	sendHookChargesToHUD();
 	sendHookReachabilityToHUD();
 	checkForMineralDrop();
 	m_headlamp.setPosition(getPosition());

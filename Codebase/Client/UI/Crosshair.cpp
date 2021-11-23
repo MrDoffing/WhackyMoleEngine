@@ -73,6 +73,75 @@ void Crosshair::renderLines()
 	);
 }
 
+void Crosshair::renderGrappleCharges()
+{
+	float radius = 4.f;
+	float basePadding = 30.f;
+	float stepPadding = 15.f;
+
+	float charge = m_charge;
+	for (int i = 0; i < m_maxCharges; i++)
+	{
+		float circleRadius_inner = radius;
+		float circleRadius_outer = radius;
+
+		Color col;
+		col.m_color = 0xffffff;
+		col.m_opacity = 0.4f;
+		this->setBrush(col.m_color, col.m_opacity);
+
+		// circle lines
+		Graphics::getInstance()->get2DdeviceContext()->DrawEllipse(
+			D2D1::Ellipse(
+				D2D1::Point2F(m_screenCenter.x + (basePadding + stepPadding * i), m_screenCenter.y),
+				circleRadius_outer,
+				circleRadius_outer
+			),
+			this->m_brush.Get());
+		Graphics::getInstance()->get2DdeviceContext()->DrawEllipse(
+			D2D1::Ellipse(
+				D2D1::Point2F(m_screenCenter.x - (basePadding + stepPadding * i), m_screenCenter.y),
+				circleRadius_outer,
+				circleRadius_outer
+			),
+			this->m_brush.Get());
+
+		// filled circles
+		bool drawFilledCircle = false;
+		if (i < m_remainingCharges) // if last dot
+		{
+			drawFilledCircle = true;
+			Color col;
+			col.m_color = 0xffffff;
+			col.m_opacity = 0.7f;
+			this->setBrush(col.m_color, col.m_opacity);
+		}
+		else if (i < m_remainingCharges + 1 && charge != 0)
+		{
+			drawFilledCircle = true;
+			circleRadius_inner = radius * charge;
+		}
+		if (drawFilledCircle)
+		{
+			Graphics::getInstance()->get2DdeviceContext()->FillEllipse(
+				D2D1::Ellipse(
+					D2D1::Point2F(m_screenCenter.x + (basePadding + stepPadding * i), m_screenCenter.y),
+					circleRadius_inner,
+					circleRadius_inner
+				),
+				this->m_brush.Get());
+
+			Graphics::getInstance()->get2DdeviceContext()->FillEllipse(
+				D2D1::Ellipse(
+					D2D1::Point2F(m_screenCenter.x - (basePadding + stepPadding * i), m_screenCenter.y),
+					circleRadius_inner,
+					circleRadius_inner
+				),
+				this->m_brush.Get());
+		}
+	}
+}
+
 Crosshair::Crosshair() noexcept
 {
 	this->m_canReach = true;
@@ -118,7 +187,7 @@ Crosshair::Crosshair() noexcept
 
 void Crosshair::updateHitmarker(double dt)
 {
-	if (this->m_hitmarkerSize > 0) 
+	if (this->m_hitmarkerSize > 0)
 	{
 		this->m_hitmarkerSize -= 25.0f * (float)dt;
 	}
@@ -140,6 +209,7 @@ void Crosshair::showCanReachFeedback(bool reach)
 
 void Crosshair::updateFeedback(float percentage)
 {
+	m_charge = (1.f - percentage);
 	this->m_currentCircleSize = this->m_maxCircleSize * (1.0f - percentage);
 
 	this->m_crosshairCooldownCircle = D2D1::Ellipse(
@@ -156,6 +226,11 @@ void Crosshair::updateFeedback(float percentage)
 	{
 		this->m_lineColor.m_opacity = 0.8f;
 	}
+}
+
+void Crosshair::setGrappleCharges(int charges)
+{
+	m_remainingCharges = charges;
 }
 
 void Crosshair::scale()
@@ -194,6 +269,8 @@ void Crosshair::draw()
 	Graphics::getInstance()->get2DdeviceContext()->FillEllipse(this->m_crosshairDot, this->m_brush.Get());
 	Graphics::getInstance()->get2DdeviceContext()->DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
 	Graphics::getInstance()->get2DdeviceContext()->DrawEllipse(this->m_crosshairCircle, this->m_brush.Get());
+
+	renderGrappleCharges();
 
 	if (this->m_canReach)
 	{
