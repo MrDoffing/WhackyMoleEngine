@@ -4,6 +4,32 @@
 #include "Graphics.h"
 #include "IOHandler.h"
 #include "GamePadHandler.h"
+#include "ImpenetrableBox.h"
+#include "DepositStation.h"
+
+bool GrapplingHook::raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal)
+{
+	Scene* scene = getScene();
+	if (scene == nullptr)
+		return false;
+
+	bool collision = false;
+
+	// terrain
+	collision |= scene->m_mc->raycast(rayPosition, rayDirection, distance, intersectionPoint, intersectionNormal);
+
+	// bedrock
+	const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *scene->getGameObjects<ImpenetrableBox>();
+	for (size_t i = 0; i < boxes.size(); i++)
+		collision |= boxes[i]->raycast(rayPosition, rayDirection, distance, intersectionPoint, intersectionNormal);
+
+	// deposit stations
+	const std::vector<std::shared_ptr<DepositStation>>& stations = *scene->getGameObjects<DepositStation>();
+	for (size_t i = 0; i < stations.size(); i++)
+		collision |= stations[i]->raycast(rayPosition, rayDirection, distance, intersectionPoint, intersectionNormal);
+
+	return collision;
+}
 
 void GrapplingHook::_draw(const float4x4& matrix)
 {
@@ -79,9 +105,9 @@ void GrapplingHook::update(double dt)
 		float3 intersectionPoint, intersectionNormal;
 
 		if (!m_enemy)
-			m_hookGrabability = scene->m_mc->raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+			m_hookGrabability = raycastWorld(position, forward, rayDistance, intersectionPoint, intersectionNormal);
 		else
-			m_hookGrabability = scene->m_mc->raycast(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
+			m_hookGrabability = raycastWorld(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
 
 		// Expects to be deactivated
 		if (activated && !m_ignoreActivation && m_grapplingCharges > 0)

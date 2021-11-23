@@ -59,6 +59,8 @@ private:
 	SoundID m_reelInSoundID = -1;
 
 private:
+	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal);
+
 	void _draw(const float4x4& matrix);
 public:
 	/* Returns current hook state (inactive, throwing, grabbed or retracting) */
