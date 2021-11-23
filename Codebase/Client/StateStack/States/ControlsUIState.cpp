@@ -108,7 +108,7 @@ void ControlsUIState::update(double dt)
 		}
 	}
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		pop_one(false);
 	}

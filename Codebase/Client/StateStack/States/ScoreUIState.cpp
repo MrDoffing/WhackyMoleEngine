@@ -97,7 +97,7 @@ void ScoreUIState::update(double dt)
 		m_playerBoard.at(i).playerColor->setColor(temp);
 	}
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		Client::getInstance()->m_gameOver = false;
 		pop_one(false);

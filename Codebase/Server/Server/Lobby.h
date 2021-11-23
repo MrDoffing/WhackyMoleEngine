@@ -26,7 +26,9 @@ private:
 	std::shared_ptr<Game> m_game;
 
 	/* Players and Spectators */
+	std::shared_ptr<std::mutex> m_playerMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
+	std::shared_ptr<std::mutex> m_spectatorMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Spectator>>> m_spectators;
 
 	/* Game Data */
@@ -88,6 +90,8 @@ public:
 	void addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id);
 	bool removePlayer(int idToRemove);
 	bool removeSpectator(int idToRemove);
+	void disconnectPlayer(int id);
+	void disconnectSpectator(int id);
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(int id) const;

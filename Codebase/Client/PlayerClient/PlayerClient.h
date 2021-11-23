@@ -73,6 +73,7 @@ private:
 	// Private event functions
 	void sendHookReachabilityToHUD();
 	void sendHookCooldownToHUD();
+	void sendHookChargesToHUD();
 	void sendHealthFeedback();
 	void sendMineralsToHUD();
 
