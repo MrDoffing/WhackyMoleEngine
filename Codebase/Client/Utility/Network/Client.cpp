@@ -306,6 +306,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::History)
 			{
+				std::cout << "History\n";
 				std::vector<NetShared::Explosion> expVec;
 				std::vector<NetShared::MineralDamage> minVec;
 				incomingPacket >> temp;
