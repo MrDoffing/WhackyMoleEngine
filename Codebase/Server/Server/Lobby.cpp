@@ -336,7 +336,7 @@ void Lobby::sendTcpPackage()
 			m_chatMessages.pop_front();
 		}
 
-		/* Create the TCP packetand pack data. */
+		/* Create the TCP packet and pack data. */
 		sf::Packet packet;
 
 		packet << ServerToClient::packageType::Chat;
@@ -471,50 +471,44 @@ void Lobby::sendTcpPackage()
 			pdVec.push_back(pd);
 		}
 
-		m_playerMutex->lock();
-		for (int i = 0; i < m_lobbyPlayers->size(); i++)
-		{
-			//TODO: Check if the playerdata over TCP is required for this player
-			sf::Packet tcpPacket = packet;
-			tcpPacket << ServerToClient::packageType::PlayerData;
-			tcpPacket << pdVec;
-
-			if (m_lobbyPlayers->at(i)->getSocket()->send(tcpPacket) == sf::Socket::Disconnected)
-				disconnectPlayer(i);
-		}
-		m_playerMutex->unlock();
-
-		m_spectatorMutex->lock();
-		for (int i = 0; i < m_spectators->size(); i++)
-		{
-			//TODO: Check if the playerdata over TCP is required for this spectator
-			sf::Packet tcpPacket = packet;
-			tcpPacket << ServerToClient::packageType::PlayerData;
-			tcpPacket << pdVec;
-
-			if (m_spectators->at(i)->m_socket->send(tcpPacket) == sf::Socket::Disconnected)
-				disconnectSpectator(i);
-		}
-		m_spectatorMutex->unlock();
-
 		//UDP
 		sf::Packet udpPacket;
 		udpPacket << pdVec;
 
 		m_playerMutex->lock();
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			sf::Packet tcpPacket = packet;
+
+			//TODO: Check if the playerdata over TCP is required for this player. (if udp connection is lost)
+			tcpPacket << ServerToClient::packageType::PlayerData;
+			tcpPacket << pdVec;
+
+			if (m_lobbyPlayers->at(i)->getSocket()->send(tcpPacket) == sf::Socket::Disconnected)
+				disconnectPlayer(i);
+
 			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+		}
 		m_playerMutex->unlock();
 
 		m_spectatorMutex->lock();
 		for (int i = 0; i < m_spectators->size(); i++)
+		{
+			sf::Packet tcpPacket = packet;
+
+			//TODO: Check if the playerdata over TCP is required for this spectator. (if udp connection is lost)
+			tcpPacket << ServerToClient::packageType::PlayerData;
+			tcpPacket << pdVec;
+
+			if (m_spectators->at(i)->m_socket->send(tcpPacket) == sf::Socket::Disconnected)
+				disconnectSpectator(i);
+
 			m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
+		}
 		m_spectatorMutex->unlock();
 
 		if (!m_inGame)
-		{
 			m_spectators->clear();
-		}
 	}
 }
 
