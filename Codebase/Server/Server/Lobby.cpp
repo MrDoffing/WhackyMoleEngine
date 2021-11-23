@@ -10,7 +10,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	m_spectatorMutex = std::make_shared<std::mutex>();
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
 	m_spectators = std::make_shared<std::vector<std::shared_ptr<Spectator>>>();
-	m_game = std::make_shared<Game>(m_lobbyPlayers);
+	m_game = std::make_shared<Game>(m_lobbyPlayers, m_playerMutex);
 
 	//Call these functions somewhere else in the future
 	m_game->setWinCondition(500);

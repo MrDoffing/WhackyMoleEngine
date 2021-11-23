@@ -2,10 +2,10 @@
 #include "Game.h"
 #include "Mineral.h"
 
-Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList, std::shared_ptr<std::mutex> mutex)
+Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList, std::shared_ptr<std::mutex> m)
 {
 	m_active = false;
-	m_playerMutex = mutex;
+	m_playerMutex = m;
 	m_players = playerList;
 	m_timeLimit = 600.0f;
 }
