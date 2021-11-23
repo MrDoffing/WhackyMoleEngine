@@ -559,7 +559,25 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 			player->setColor(m_teamColors.blue);
 	}
 	else
-		player->setColor(m_teamColors.m_colorList[m_lobbyPlayers->size() % 8]);
+	{
+		for (int i = 0; i < 8; i++)
+		{
+			bool exists = false;
+
+			for (int j = 0; j < m_lobbyPlayers->size(); j++)
+			{
+				if (m_lobbyPlayers->at(j)->getColor() == m_teamColors.m_colorList[i])
+					exists = true;
+			}
+
+			if (!exists)
+			{
+				player->setColor(m_teamColors.m_colorList[m_lobbyPlayers->size() % 8]);
+				break;
+			}
+		}
+	}
+		
 
 	m_lobbyPlayers->push_back(player);
 }
