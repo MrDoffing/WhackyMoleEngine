@@ -10,7 +10,7 @@
 *.userosscache
 *.sln.docstates
 *.ini
-settings.txt
+playerSettings.txt
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
