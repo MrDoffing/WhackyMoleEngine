@@ -295,7 +295,6 @@ void ScoreUIState::drawUI()
 		{
 			m_teamBanner.at(i).teamBackground->render();
 			m_teamBanner.at(i).teamText->render();
-			//m_teamBanner.at(i).teamPlacementIndicator->render();
 		}
 	}
 
