@@ -156,7 +156,7 @@ bool Slider::checkMouseHold()
 {
 	m_hovering = checkMouseHover();
 
-	if (((IO::get()->mouseDown(IO::MouseButton::LEFT) || GP::getInstance()->gamePadDown(GP::A)) && checkMouseHover()) || m_mouseHolding)
+	if (((IO::get()->mouseDown(IO::MouseButton::LEFT) || GP::getInstance()->gamePadDown(GamePadButton::A)) && checkMouseHover()) || m_mouseHolding)
 	{
 		updateFilledBox();
 		updateButton();
@@ -165,7 +165,7 @@ bool Slider::checkMouseHold()
 		m_mouseHolding = true;
 	}
 
-	if (m_mouseHolding && (IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GP::A)))
+	if (m_mouseHolding && (IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)))
 	{
 		// Player has decided what slider value they want
 		m_mouseHolding = false;

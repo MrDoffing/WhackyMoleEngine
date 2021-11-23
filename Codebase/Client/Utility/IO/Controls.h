@@ -16,14 +16,14 @@ private:
 	struct Function {
 		DirectX::Keyboard::Keys m_keyboardKey;
 		IO::MouseButton m_mouseButton;
-		GP::GamePadButton m_gamePadButton;
+		GamePadButton m_gamePadButton;
 	};
 
 	Function m_bindings[NR_OF_CONTROL_BINDINGS];
 
-	GP::GamePadButton m_preset1[NR_OF_CONTROL_BINDINGS];
-	GP::GamePadButton m_preset2[NR_OF_CONTROL_BINDINGS];
-	GP::GamePadButton m_preset3[NR_OF_CONTROL_BINDINGS];
+	GamePadButton m_preset1[NR_OF_CONTROL_BINDINGS];
+	GamePadButton m_preset2[NR_OF_CONTROL_BINDINGS];
+	GamePadButton m_preset3[NR_OF_CONTROL_BINDINGS];
 
 	bool m_usingGamePad = false;
 
@@ -62,7 +62,7 @@ public:
 	// Remap one of the controls. Input the function to remap and the new key/button to use
 	static void reMapControl(ControlFunction function, DirectX::Keyboard::Keys keyboardKey);
 	static void reMapControl(ControlFunction function, IO::MouseButton mouseButton);
-	static void reMapControl(ControlFunction function, GP::GamePadButton gamePadButton);
+	static void reMapControl(ControlFunction function, GamePadButton gamePadButton);
 
 	// Set a to use preset for the gamePad bindings
 	static void setPreset(int preset);
