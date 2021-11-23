@@ -169,6 +169,13 @@ void Lobby::handlePackages()
 			{
 				std::cout << "Player " << player->getName() << " (" << csm.header.clientId << ") has loaded" << std::endl;
 				player->setLoaded(true);
+
+				if (m_inGame)
+				{
+					sf::Packet packet;
+					packet << ServerToClient::packageType::Loaded;
+					m_spectators->at(csm.header.clientId)->m_socket->send(packet);
+				}
 			}
 			else if (type == ClientToServer::packageType::Score)
 			{

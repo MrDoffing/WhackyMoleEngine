@@ -289,7 +289,11 @@ void Client::handlePackages()
 			{
 				incomingPacket >> m_lobbyId;
 				incomingPacket >> m_lobbySettings;
+
 				m_spectator = true;
+				m_teams = m_lobbySettings.teams;
+
+				std::cout << m_lobbySettings.seed;
 
 				ClientToServer::Header header;
 				header.clientId = m_clientId;
