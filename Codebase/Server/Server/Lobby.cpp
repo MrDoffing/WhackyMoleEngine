@@ -524,7 +524,7 @@ void Lobby::sendTcpPackage()
 		}
 		m_spectatorMutex->unlock();
 
-		if (!m_inGame)
+		if (m_inLobby)
 			m_spectators->clear();
 
 		m_mineralShardsMutex.lock();
