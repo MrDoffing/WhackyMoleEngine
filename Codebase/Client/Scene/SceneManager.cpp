@@ -414,10 +414,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		}
 	}
 
-	if(!Client::getInstance()->m_spectator)
-		m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
-	else
-		m_scene.m_player.setPosition(m_scene.m_mc->getScale()*100);
+	m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
 
 	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
 	for (size_t i = 0; i < mineral->size(); i++)
@@ -705,7 +702,7 @@ void SceneManager::createCave()
 
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
-		generateCave((int)networkClient->m_readySet.size(), networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
+		generateCave((int)networkClient->m_enemies.size()+1, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}

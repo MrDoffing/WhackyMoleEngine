@@ -293,7 +293,7 @@ void Client::handlePackages()
 				m_spectator = true;
 				m_teams = m_lobbySettings.teams;
 
-				std::cout << m_lobbySettings.seed;
+				std::cout << "Seed: " << m_lobbySettings.seed << std::endl;
 
 				ClientToServer::Header header;
 				header.clientId = m_clientId;
@@ -303,6 +303,8 @@ void Client::handlePackages()
 				packet << header;
 				packet << ClientToServer::packageType::GetHistory;
 				m_tcpSocket.send(packet);
+
+				m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::History)
 			{
