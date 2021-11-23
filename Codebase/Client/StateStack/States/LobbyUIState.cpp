@@ -202,8 +202,16 @@ void LobbyUIState::update(double dt)
 		{
 			TeamColors col;
 			float3 color = col.m_colorList[i];
-			unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
-			unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
+
+			float colorMod = 1;
+
+			std::vector<Enemy> enemies = Client::getInstance()->m_enemies;
+			for (int j = 0; j < enemies.size(); j++)
+				if (enemies.at(j).color == color)
+					colorMod = 0.2f;
+
+			unsigned long colorHex = (((int)(color.x * 255 * colorMod) & 0xff) << 16) + (((int)(color.y * 255 * colorMod) & 0xff) << 8) + ((int)(color.z * 255 * colorMod) & 0xff);
+			unsigned long hoverHex = (((int)(color.x * 200 * colorMod) & 0xff) << 16) + (((int)(color.y * 200 * colorMod) & 0xff) << 8) + ((int)(color.z * 200 * colorMod) & 0xff);
 			m_colorOptions.at(i)->setButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
 
 			if (m_colorOptions.at(i)->checkMouseClick())
