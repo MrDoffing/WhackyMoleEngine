@@ -11,10 +11,10 @@ private:
 
 	struct teamScoreData //Locally generated
 	{
-		unsigned long teamColour;
-		unsigned int score;
-		uint8_t teamPlacement = 0;
-		uint8_t playerCount = 0;
+		unsigned long teamColour = 0;
+		unsigned int score = 0;
+		unsigned int teamPlacement = 0;
+		unsigned int playerCount = 0;
 	};
 
 	// Drawables

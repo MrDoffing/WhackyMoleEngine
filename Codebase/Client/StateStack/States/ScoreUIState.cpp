@@ -78,6 +78,59 @@ void ScoreUIState::update(double dt)
 
 	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 
+	//TESTING PURPOSES REMOVE ME!
+
+	Client::getInstance()->m_teams = true;
+
+	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+	{
+		playerScores[i].id = i + 1;
+	}
+
+	playerScores[0].playerName = "One";
+	playerScores[0].color = float3(1, 0, 0);
+	playerScores[0].bankedScore = 60;
+	playerScores[0].inventoryScore = 20;
+
+	playerScores[1].playerName = "Two";
+	playerScores[1].color = float3(1, 0, 0);
+	playerScores[1].bankedScore = 40;
+	playerScores[1].inventoryScore = 10;
+
+	playerScores[2].playerName = "Three";
+	playerScores[2].color = float3(0.5, 0.5, 0);
+	playerScores[2].bankedScore = 50;
+	playerScores[2].inventoryScore = 20;
+
+	playerScores[3].playerName = "Four";
+	playerScores[3].color = float3(0.5, 0.5, 0);
+	playerScores[3].bankedScore = 3;
+	playerScores[3].inventoryScore = 5;
+
+	playerScores[4].playerName = "Five";
+	playerScores[4].color = float3(0, 1, 0);
+	playerScores[4].bankedScore = 39;
+	playerScores[4].inventoryScore = 1;
+
+	playerScores[5].playerName = "Six";
+	playerScores[5].color = float3(0, 1, 0);
+	playerScores[5].bankedScore = 30;
+	playerScores[5].inventoryScore = 0;
+
+	playerScores[6].playerName = "Seven";
+	playerScores[6].color = float3(0, 0, 1);
+	playerScores[6].bankedScore = 3;
+	playerScores[6].inventoryScore = 2;
+
+	playerScores[7].playerName = "Eight";
+	playerScores[7].color = float3(0, 0, 1);
+	playerScores[7].bankedScore = 1;
+	playerScores[7].inventoryScore = 0;
+
+
+	//HERE ENDS THE TESTING!
+	// IF THIS IS IN THE PULL REQUEST; FILIP WILL BUY PIZZA FOR YOU!
+
 	bool different = false;
 	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
 	{
@@ -136,18 +189,22 @@ void ScoreUIState::update(double dt)
 			{
 				for (size_t teamIndexOther = 0; teamIndexOther < teams.size(); teamIndexOther++)
 				{
-					/*if (teams.at(teamIndex).teamColour != teams.at(teamIndexOther).teamColour)
-					{*/
 					if (teams.at(teamIndex).score < teams.at(teamIndexOther).score)
 					{
 						teams.at(teamIndex).teamPlacement++;
 					}
-					//}
 				}
 			}
 
-			unsigned int offsetx = 5;
-			unsigned int baseoffsety = 7;
+			unsigned int offsetx = 160;
+			unsigned int colourWidth = 20;
+			unsigned int nameWidth = 200;
+			unsigned int bankWidth = 100;
+			unsigned int inventoryWidth = 100;
+
+			DirectX::XMINT2 screensize = Graphics::getInstance()->getClientSize();
+
+			unsigned int baseoffsety = screensize.y / 4;
 			for (size_t playerIndex = 0; playerIndex < nrOfPlayers; playerIndex++)
 			{
 				size_t teamNumber = -1;
@@ -162,17 +219,28 @@ void ScoreUIState::update(double dt)
 				}
 				if (teamNumber != -1)
 				{
-					//TODO, offset Y when multiple players in the same team (Nr of players in the team, team placement)
-					unsigned int tempOffset = (unsigned int)teamNumber * offsetx;
-					m_playerBoard.at(playerIndex).playerColor->setGridPosition(GridPosition((GRID_X)(tempOffset), (GRID_Y)(baseoffsety + (teams.at(teamNumber).teamPlacement * 2) + (teams.at(teamNumber).playerCount * 2)), 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
-					m_playerBoard.at(playerIndex).playerName->setGridPosition(GridPosition((GRID_X)(tempOffset), (GRID_Y)(baseoffsety + (teams.at(teamNumber).teamPlacement * 2) + (teams.at(teamNumber).playerCount * 2)), 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
-					m_playerBoard.at(playerIndex).bankScore->setGridPosition(GridPosition((GRID_X)(tempOffset), (GRID_Y)(baseoffsety + (teams.at(teamNumber).teamPlacement * 2) + (teams.at(teamNumber).playerCount * 2)), 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
-					m_playerBoard.at(playerIndex).inventoryScore->setGridPosition(GridPosition((GRID_X)(tempOffset), (GRID_Y)(baseoffsety + (teams.at(teamNumber).teamPlacement * 2) + (teams.at(teamNumber).playerCount * 2)), 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
+					unsigned int tempOffsetx = (float(screensize.x) * float(float(nrOfTeams - 1) / (float)nrOfTeams)) - (nrOfTeams * offsetx) + ((unsigned int)teamNumber * offsetx);
+					unsigned int tempOffsety = (baseoffsety + (teams.at(teamNumber).teamPlacement * 100) + (teams.at(teamNumber).playerCount * 50));
 
-					m_playerBoard.at(playerIndex).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(playerScores[playerIndex].playerName));
+					std::cout << "Team " << teamNumber << " height " << tempOffsety << std::endl;
 
-					m_playerBoard.at(playerIndex).bankScore->setText(std::to_wstring(playerScores[playerIndex].bankedScore));
-					m_playerBoard.at(playerIndex).inventoryScore->setText(std::to_wstring(playerScores[playerIndex].inventoryScore));
+
+					/*
+					m_playerBoard.at(i).playerColor = std::make_unique<PlainSquare>(GridPosition((GRID_X)m_colorGridOffset, (GRID_Y)offset, 20.0f, 20.0f, GRID_POSITION_TYPE::CENTER));
+					m_playerBoard.at(i).playerName = std::make_shared<Text>(GridPosition((GRID_X)m_nameGridOffset, (GRID_Y)offset, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+					m_playerBoard.at(i).bankScore = std::make_shared<Text>(GridPosition((GRID_X)m_scoreGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+					m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
+					*/
+
+					m_playerBoard.at(playerIndex).playerColor->setGridPosition(GridPosition(tempOffsetx, tempOffsetx + colourWidth, tempOffsety, tempOffsety + colourWidth));
+					m_playerBoard.at(playerIndex).playerName->setGridPosition(GridPosition(tempOffsetx + colourWidth, tempOffsetx + colourWidth + nameWidth, tempOffsety, tempOffsety + 50));
+					m_playerBoard.at(playerIndex).bankScore->setGridPosition(GridPosition(tempOffsetx + colourWidth + nameWidth, tempOffsetx + colourWidth + nameWidth + bankWidth, tempOffsety, tempOffsety + 50));
+					m_playerBoard.at(playerIndex).inventoryScore->setGridPosition(GridPosition(tempOffsetx + colourWidth + nameWidth + bankWidth, tempOffsetx + colourWidth + nameWidth + bankWidth + inventoryWidth, tempOffsety, tempOffsety + 50));
+
+					m_playerBoard.at(playerIndex).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(m_scoreBoardEntries[playerIndex].playerName));
+
+					m_playerBoard.at(playerIndex).bankScore->setText(std::to_wstring(m_scoreBoardEntries[playerIndex].bankedScore));
+					m_playerBoard.at(playerIndex).inventoryScore->setText(std::to_wstring(m_scoreBoardEntries[playerIndex].inventoryScore));
 
 					m_playerBoard.at(playerIndex).playerColor->setColor(tempColour);
 

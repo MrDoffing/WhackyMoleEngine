@@ -95,7 +95,7 @@ void StartUIState::update(double dt)
 #if DEV_MODE
 	if (m_testingStateButton->checkMouseClick())
 	{
-		push<TestingState>();
+		push<ScoreUIState>();
 	}
 #endif
 
