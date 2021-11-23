@@ -4,12 +4,6 @@
 #include "Profiler.h"
 #include "States.h"
 
-void PlayState::updatePlayerStats()
-{
-	float3 playerColor = Client::getInstance()->m_playerColor;
-	unsigned long temp = (((int)(playerColor.x * 255) & 0xff) << 16) + (((int)(playerColor.y * 255) & 0xff) << 8) + ((int)(playerColor.z * 255) & 0xff);
-}
-
 void PlayState::calculateTimeLimit(int seconds)
 {
 	//Calculate time for the string
@@ -46,13 +40,16 @@ void PlayState::onEvent(const Event* e)
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
-		updatePlayerStats();
+
 		std::wstring name = std::wstring(Client::getInstance()->m_name.begin(), Client::getInstance()->m_name.end());
 		std::wstring inventory = std::to_wstring(v->mineralInventory);
 		std::wstring deposit = std::to_wstring(v->mineralBank);
+		float3 temp = Client::getInstance()->m_playerColor;
+		unsigned long color = (((int)(temp.x * 255) & 0xff) << 16) + (((int)(temp.y * 255) & 0xff) << 8) + ((int)(temp.z * 255) & 0xff);
 
-		m_playerInformation->updatePlayerInformation(name, inventory, deposit);
-		m_playerInformation->updateEnemyInformation(name, inventory, deposit);
+		m_playerInformation->updatePlayerInformation(name, inventory, deposit, color);
+
+		//m_playerInformation->updateEnemyInformation(name, inventory, deposit);
 
 		m_objectiveText->setText(L"Collect " + std::to_wstring(v->mineralBank) + L" / " + std::to_wstring(Client::getInstance()->m_lobbySettings.pointsGoal) + L" minerals");
 	}
@@ -185,8 +182,10 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_playerInformation->setSkew(0.0f, -5.0f);
 
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
-	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
+	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X15, GRID_Y::Y2, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
+	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X15, GRID_Y::Y2, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
+	m_dropPickup->setSkew(0.0f, -5.0f);
+	m_dropOnDeath->setSkew(0.0f, -5.0f);
 
 	// Top of the HUD
 	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X11, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
@@ -362,6 +361,15 @@ void PlayState::update(double dt)
 			stats.append("   ");
 			stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
 
+			//If we are checking the number one player, add them to the HUD as well
+			if (i == 0) 
+			{
+				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
+				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
+				m_playerInformation->updateEnemyInformation(name, inventory, deposit, hex);
+			}
+
 			if (entryIndex < m_scoreBoard.size())
 			{
 				TeamColors names;
@@ -419,7 +427,7 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
-		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
+		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT), format, std::wstring(stats.begin(), stats.end()));
 		m_scoreBoard.push_back(newEntry);
 	}
 	else
@@ -427,9 +435,9 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
-		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
+		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT), format, std::wstring(stats.begin(), stats.end()));
 		m_scoreBoard.push_back(newEntry);
-		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
+		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X10, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT));
 		newEntryColor->setRoundness(5.0f);
 		newEntryColor->setOpacity(1.0f);
 		newEntryColor->toggleOutline(true);

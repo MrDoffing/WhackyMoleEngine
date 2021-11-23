@@ -135,6 +135,10 @@ void PlayerInformation::updateSVG()
 	float y = this->m_playerColorItem.top + this->m_BlockHeight * 0.5f;
 	this->m_playerIcon.setAbsolutePosition(x, y);
 
+	x = this->m_enemyColorItem.left + this->m_BlockWidth * 0.5f;
+	y = this->m_enemyColorItem.top + this->m_BlockHeight * 0.5f;
+	this->m_enemyIcon.setAbsolutePosition(x, y);
+
 	float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
 	x = this->m_enemyInventory.background.left + width * 0.5f;
 	y = this->m_enemyInventory.background.top - this->m_iconSize * 0.4f;
@@ -240,6 +244,7 @@ void PlayerInformation::drawTextAndColor()
 void PlayerInformation::drawSVG()
 {
 	this->m_playerIcon.render();
+	this->m_enemyIcon.render();
 	this->m_inventoryIcon.render();
 	this->m_depositIcon.render();
 }
@@ -250,22 +255,26 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 	{
 	case UIComponent::MATRIX_TYPE::ROTATION:
 		this->m_playerIcon.setRotation(matrix);
+		this->m_enemyIcon.setRotation(matrix);
 		this->m_inventoryIcon.setRotation(matrix);
 		this->m_depositIcon.setRotation(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::SCALE:
 		this->m_playerIcon.setScale(matrix);
+		this->m_enemyIcon.setScale(matrix);
 		this->m_inventoryIcon.setScale(matrix);
 		this->m_depositIcon.setScale(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::TRANSLATION:
 		// We kinda need a special case for translation where we add the previous values togehter with the new ones
 		this->m_playerIcon.setTranslation(matrix);
+		this->m_enemyIcon.setTranslation(matrix);
 		this->m_inventoryIcon.setTranslation(matrix);
 		this->m_depositIcon.setTranslation(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::SKEW:
 		this->m_playerIcon.setSkew(matrix);
+		this->m_enemyIcon.setSkew(matrix);
 		this->m_inventoryIcon.setSkew(matrix);
 		this->m_depositIcon.setSkew(matrix);
 		break;
@@ -300,27 +309,36 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	m_enemyInventory.item.setFormat(textFormat);
 	m_enemyDeposit.item.setFormat(textFormat);
 
+	// Just in case an enemy player doesn't exist
+	m_enemyName.item.setText(L"Unkown");
+	m_enemyInventory.item.setText(L"-1");
+	m_enemyDeposit.item.setText(L"-1");
+
 	this->updateBackground();
 	this->updateBars();
 	this->updateTextAndColor();
 
 	//We still need to create the icons first to load in the correct file
 	m_playerIcon = SVGLoader(GridPosition(0.0f, this->m_BlockWidth, 0.0f, this->m_BlockWidth), L"informationArrow.svg");
+	m_enemyIcon = SVGLoader(GridPosition(0.0f, this->m_BlockWidth, 0.0f, this->m_BlockWidth), L"crown.svg");
 	m_inventoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"inventory.svg");
 	m_depositIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"depositIcon.svg");
+	//
 	this->updateSVG();
 }
 
-void PlayerInformation::updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount)
+void PlayerInformation::updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
 {
 	this->m_playerName.item.setText(name);
 	this->m_playerInventory.item.setText(inventoryAmount);
 	this->m_playerDeposit.item.setText(depositAmount);
+	this->m_playerColor.m_color = color;
 }
 
-void PlayerInformation::updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount)
+void PlayerInformation::updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
 {
 	this->m_enemyName.item.setText(name);
 	this->m_enemyInventory.item.setText(inventoryAmount);
 	this->m_enemyDeposit.item.setText(depositAmount);
+	this->m_enemyColor.m_color = color;
 }

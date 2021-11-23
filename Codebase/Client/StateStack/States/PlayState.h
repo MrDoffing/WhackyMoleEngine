@@ -69,7 +69,6 @@ private:
 	std::string m_protocol;
 	std::unique_ptr<Text> m_protocolText;
 
-	void updatePlayerStats();
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 public:

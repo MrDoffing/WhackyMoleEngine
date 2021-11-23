@@ -31,6 +31,7 @@ private:
 
 	// Icons
 	SVGLoader m_playerIcon;
+	SVGLoader m_enemyIcon;
 	SVGLoader m_inventoryIcon;
 	SVGLoader m_depositIcon;
 
@@ -68,6 +69,6 @@ public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;
 
-	void updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount);
-	void updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount);
+	void updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
 };
