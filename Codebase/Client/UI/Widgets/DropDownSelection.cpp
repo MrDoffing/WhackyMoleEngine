@@ -84,7 +84,7 @@ bool DropDownSelection::checkMouseClick()
 				return true;
 			}
 		}
-		if ((!clickedAny && IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GP::A)))
+		if ((!clickedAny && IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)))
 		{
 			m_renderDropDown = false;
 		}

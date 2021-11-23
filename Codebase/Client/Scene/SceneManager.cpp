@@ -24,7 +24,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		Camera& camera = Graphics::getInstance()->getCamera(0);
 
 #if DEV_MODE
-		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GP::LS))
+		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GamePadButton::LS))
 			m_godMode = !m_godMode;
 #endif
 
@@ -44,7 +44,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
 				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-			movement += float3(gp->leftStickX(), float(gp->gamePadDown(GP::A) - gp->gamePadDown(GP::X)), gp->leftStickY());
+			movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
 
 			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
 			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
@@ -347,6 +347,7 @@ void SceneManager::updateNetworkTerrainDamage()
 			AudioController* ac = AudioController::getInstance();
 			ac->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
 			ac->play(m_digSoundID);
+			ac->setPitch(m_digSoundID, RandomFloat(0.8f, 1.2f));
 		}
 		explosion->pop_back();
 	}
