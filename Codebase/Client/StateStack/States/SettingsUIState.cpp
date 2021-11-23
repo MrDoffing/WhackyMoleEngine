@@ -108,17 +108,17 @@ void SettingsUIState::updateAudioTab()
 
 void SettingsUIState::updateControlsTab()
 {
-	if (m_vibrationSlider->checkMouseHold())
+	if (m_mouseSensitivitySlider->checkMouseHold())
 	{
-
+		IO::get()->setMouseSensitivity(m_mouseSensitivitySlider->getSliderValue() / 100.0f);
 	}
 	else if (m_controllerSensitivitySlider->checkMouseHold())
 	{
-
+		GP::getInstance()->setControllerSensitivity(m_controllerSensitivitySlider->getSliderValue() / 100.0f);
 	}
-	else if (m_mouseSensitivitySlider->checkMouseHold())
+	else if (m_vibrationSlider->checkMouseHold())
 	{
-
+		GP::getInstance()->setVibrationIntensity(m_vibrationSlider->getSliderValue() / 100.0f);
 	}
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -217,7 +217,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Settings");
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"BACK", 10.0f);
-	
+
 	//Tab buttons
 	m_videoButton = std::make_unique<Button>(GridPosition(GRID_X::XMIN, GRID_Y::Y6, 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Video", 10.0f);
 	m_audioButton = std::make_unique<Button>(GridPosition(GRID_X::XMIN, GRID_Y::Y10, 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Audio", 10.0f);
@@ -234,9 +234,13 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	/* ------ CONTROLS TAB ------ */
 	//Get current values and create controls sliders
-	m_vibrationSlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y8, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Vibration Intenstiy", 0.0f, 100.0f, 50.0f, 220.0f);
-	m_controllerSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y10, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Controller Sensitivity", 0.0f, 100.0f, 40.0f, 220.0f);
-	m_mouseSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y12, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Mouse Sensitivity", 0.0f, 100.0f, 60.0f, 220.0f);
+	float currentMouseSensitivity = IO::get()->getMouseSensitivity() * 100.0f;
+	float currentControllerSensitivity = GP::getInstance()->getControllerSensitivity() * 100.0f;
+	float currentVibrationIntensity = GP::getInstance()->getVibrationIntensity() * 100.0f;
+	m_mouseSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y8, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Mouse Sensitivity", 50.0f, 150.0f, currentMouseSensitivity, 220.0f);
+	m_controllerSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y10, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Controller Sensitivity", 50.0f, 150.0f, currentControllerSensitivity, 220.0f);
+	m_vibrationSlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y12, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Vibration Intenstiy", 0.0f, 100.0f, currentVibrationIntensity, 220.0f);
+
 
 	/* ------ VIDEO TAB ------ */
 	//Get current value and create FOV slider
@@ -379,14 +383,14 @@ void SettingsUIState::drawUI()
 
 		break;
 	case CONTROLS:
-		m_vibrationSlider->render();
-		m_controllerSensitivitySlider->render();
 		m_mouseSensitivitySlider->render();
+		m_controllerSensitivitySlider->render();
+		m_vibrationSlider->render();
 
 		break;
 	default:
 		break;
-	}	
+	}
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

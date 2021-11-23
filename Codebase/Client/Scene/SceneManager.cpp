@@ -52,9 +52,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = camera.getRotation();
-			float controllerRotationSpeed = float(dt) * 6.0f;
-			rotation.y += (mouseMovement.x * m_cameraRotationSpeed) + (gp->rightStickX() * controllerRotationSpeed);
-			rotation.x += (mouseMovement.y * m_cameraRotationSpeed) + (gp->rightStickY() * -controllerRotationSpeed);
+			float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+			rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+			rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			camera.setRotation(rotation);
 
