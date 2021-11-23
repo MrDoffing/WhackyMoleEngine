@@ -153,6 +153,7 @@ void Client::handlePackages()
 				{
 					//Start countdown
 					m_countDownStarted = true;
+					m_matchStarted = false;
 				}
 			}
 			else if (type == ServerToClient::packageType::PlayerData)
@@ -511,6 +512,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 					m_enemies.at(j).rot = playerData.at(i).rotation;
 					m_enemies.at(j).color = playerData.at(i).color;
 					m_enemies.at(j).gd = playerData.at(i).gd;
+					m_enemies.at(j).name = playerData.at(i).playerName;
 
 					break;
 				}
@@ -791,6 +793,7 @@ void Client::resetClientInfo()
 	m_spectator = false;
 	m_connected = false;
 	m_gameOver = false;
+	m_networkActive = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
@@ -802,6 +805,8 @@ void Client::resetClientInfo()
 	m_allMineralDropMutex->lock();
 	m_allMineralStream->clear();
 	m_allMineralDropMutex->unlock();
+
+	m_enemies.clear();
 
 	clearTcpPacket();
 }
@@ -1066,7 +1071,6 @@ bool Client::isScoreBoardEmpty() const
 
 void Client::changecolor(float3 color)
 {
-	m_playerColor = color;
 	m_tcpPacket << ClientToServer::packageType::SetColor;
 	m_tcpPacket << color;
 }

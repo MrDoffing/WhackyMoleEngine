@@ -124,8 +124,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\fstreamLib.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\Controls.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\DualSense.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\GamePadButton.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\GamePadHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\IOHandler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\JoyShock.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\Client.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUProfiler.h" />
@@ -267,6 +269,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\DualSense.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\GamePadHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\IOHandler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\JoyShock.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\Client.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUProfiler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\Profiler.cpp" />

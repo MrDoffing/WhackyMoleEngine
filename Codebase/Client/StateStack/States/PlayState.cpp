@@ -62,7 +62,14 @@ void PlayState::onEvent(const Event* e)
 		else
 		{
 			if (Controls::usingGamePad())
-				m_nearDeposit->setText(L"[X] store minerals");
+			{
+				if (GP::getInstance()->getControllerType() == ControllerType::XBOX)
+					m_nearDeposit->setText(L"[X] store minerals");
+				else if ((GP::getInstance()->getControllerType() == ControllerType::DS4) || (GP::getInstance()->getControllerType() == ControllerType::DS5))
+					m_nearDeposit->setText(L"[Square] store minerals");
+				else if ((GP::getInstance()->getControllerType() == ControllerType::JOY_CON) || (GP::getInstance()->getControllerType() == ControllerType::SWITCH_PRO))
+					m_nearDeposit->setText(L"[Y] store minerals");
+			}
 			else
 				m_nearDeposit->setText(L"[F] store minerals");
 		}
@@ -95,6 +102,12 @@ void PlayState::onEvent(const Event* e)
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
 		m_crosshair.updateFeedback(v->percentage);
 		m_grappleCooldown->updateCooldown(v->percentage);
+	}
+	else if (GrapplingChargeEvent::getEventID() == id)
+	{
+		const GrapplingChargeEvent* v = static_cast<const GrapplingChargeEvent*>(e);
+		m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
+		m_crosshair.setGrappleCharges(v->chargesRemaining);
 	}
 	else if (GrapplingReachabilityEvent::getEventID() == id)
 	{
@@ -134,6 +147,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<DelegatePlayerInventoryEvent>();
 	EventListener::attach<PlayerNearDepositStationEvent>();
 	EventListener::attach<GrapplingCooldownEvent>();
+	EventListener::attach<GrapplingChargeEvent>();
 	EventListener::attach<GrapplingReachabilityEvent>();
 	EventListener::attach<BombCooldownEvent>();
 	EventListener::attach<PlayerDeadEvent>();
@@ -172,7 +186,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y7, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
 
 	// For later use
-	//m_grappleCooldown->setChargeAmount(3);
+	m_grappleCooldown->setChargeAmount(3);
 
 	m_Healthbar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
@@ -202,9 +216,10 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Event text at the center
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
-	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 1000.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Waiting for players ...");
 
-	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+	// Waiting for players
+	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 1000.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Waiting for players ...");
+	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");	
 }
 
 void PlayState::init()
@@ -278,7 +293,7 @@ void PlayState::update(double dt)
 			pop_one(false);
 		}
 
-		if (GP::getInstance()->gamePadPressed(GP::B))
+		if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 			m_inPauseMenu = false;
 	}
 
@@ -288,7 +303,7 @@ void PlayState::update(double dt)
 	std::vector<ServerToClient::ScoreBoardData> sortedStats;
 	while (playerStats.size() > 0)
 	{
-		int max = (int)playerStats.size()-1;
+		int max = (int)playerStats.size() - 1;
 		for (int i = 0; i < playerStats.size(); i++)
 		{
 			if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
@@ -390,7 +405,7 @@ void PlayState::update(double dt)
 		m_scoreBoard.clear();
 		m_scoreBoardColor.clear();
 	}
-		
+
 
 	// Should the pickup text be rendered
 	if (m_pickUpCooldown <= 0)
@@ -478,14 +493,14 @@ void PlayState::drawUI()
 					m_dropPickup->render();
 				}
 
-			if (m_playerDead)
-			{
-				m_dropOnDeath->render();
-				int timer = (int)std::ceil(m_respawnCooldown);
-				std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-				m_dead->setText(message);
-				m_dead->render();
-			}
+				if (m_playerDead)
+				{
+					m_dropOnDeath->render();
+					int timer = (int)std::ceil(m_respawnCooldown);
+					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+					m_dead->setText(message);
+					m_dead->render();
+				}
 
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 				{
@@ -495,7 +510,7 @@ void PlayState::drawUI()
 					}
 				}
 			}
-			
+
 			calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
 			m_timeLimitText->render();
 			m_timeLimitIcon->render();
@@ -538,7 +553,7 @@ void PlayState::drawUI()
 		m_protocolText->setText(wstr);
 		m_protocolText->render();
 #endif
-		
+
 	}
 	else
 	{
