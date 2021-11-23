@@ -29,13 +29,13 @@ Healthbar::Healthbar(GridPosition position, float maxHealth) noexcept
 	this->m_heatlhBar = this->m_gridPosition.getPosition();
 	this->m_health = this->m_heatlhBar;
 
-	float offset = 5.0f;
-	float barSize = 5.0f;
+	this->m_offset = 5.0f;
+	this->m_barSize = 5.0f;
 
 	this->m_healthStatus = Text(
 		GridPosition(
 			this->m_heatlhBar.left, 
-			this->m_heatlhBar.right - offset, 
+			this->m_heatlhBar.right - this->m_offset,
 			this->m_heatlhBar.top, 
 			this->m_heatlhBar.bottom), 
 		textFormat, 
@@ -45,15 +45,15 @@ Healthbar::Healthbar(GridPosition position, float maxHealth) noexcept
 
 	this->m_topBar = D2D1::RectF(
 		this->m_heatlhBar.left,
-		this->m_heatlhBar.top - offset - barSize,
+		this->m_heatlhBar.top - this->m_offset - this->m_barSize,
 		this->m_heatlhBar.right,
-		this->m_heatlhBar.top - offset);
+		this->m_heatlhBar.top - this->m_offset);
 
 	this->m_bottomBar = D2D1::RectF(
 		this->m_heatlhBar.left,
-		this->m_heatlhBar.bottom + offset + barSize,
+		this->m_heatlhBar.bottom + this->m_offset + this->m_barSize,
 		this->m_heatlhBar.right,
-		this->m_heatlhBar.bottom + offset);
+		this->m_heatlhBar.bottom + this->m_offset);
 
 	// Set the logic
 	this->m_maxHealth = maxHealth;
@@ -94,6 +94,24 @@ void Healthbar::update()
 		this->m_heatlhBar.top,
 		this->m_heatlhBar.left + (this->m_barWidth * this->m_currentPercentage),
 		this->m_heatlhBar.bottom);
+
+	this->m_healthStatus.setAbsolutePosition(
+		this->m_heatlhBar.left,
+		this->m_heatlhBar.right - this->m_offset,
+		this->m_heatlhBar.top,
+		this->m_heatlhBar.bottom);
+
+	this->m_topBar = D2D1::RectF(
+		this->m_heatlhBar.left,
+		this->m_heatlhBar.top - this->m_offset - this->m_barSize,
+		this->m_heatlhBar.right,
+		this->m_heatlhBar.top - this->m_offset);
+
+	this->m_bottomBar = D2D1::RectF(
+		this->m_heatlhBar.left,
+		this->m_heatlhBar.bottom + this->m_offset + this->m_barSize,
+		this->m_heatlhBar.right,
+		this->m_heatlhBar.bottom + this->m_offset);
 }
 
 void Healthbar::draw()

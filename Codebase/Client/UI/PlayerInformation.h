@@ -40,7 +40,7 @@ private:
 	float m_barHeight = 5.0f;
 	float m_BlockHeight = 50.0f;
 	float m_BlockWidth = 20.0f;
-	float m_iconSize = 20.0f;
+	float m_iconSize = 50.0f;
 
 	// Color
 	Color m_barColor;
@@ -62,6 +62,8 @@ private:
 	void drawBars();
 	void drawTextAndColor();
 	void drawSVG();
+
+	void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type) override;
 public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;

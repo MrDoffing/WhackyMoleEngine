@@ -23,6 +23,9 @@ private:
 	Color m_barColor;
 	Color m_backgroundColor;
 
+	float m_offset;
+	float m_barSize;
+
 	void updateHealth();
 	void scale() override;
 	void update() override;

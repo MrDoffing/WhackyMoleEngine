@@ -131,9 +131,18 @@ void PlayerInformation::updateTextAndColor()
 
 void PlayerInformation::updateSVG()
 {
-	float x;
-	float y;
+	float x = this->m_playerColorItem.left + this->m_BlockWidth * 0.5f;
+	float y = this->m_playerColorItem.top + this->m_BlockHeight * 0.5f;
 	this->m_playerIcon.setAbsolutePosition(x, y);
+
+	float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+	x = this->m_enemyInventory.background.left + width * 0.5f;
+	y = this->m_enemyInventory.background.top - this->m_iconSize * 0.4f;
+	this->m_inventoryIcon.setAbsolutePosition(x, y);
+
+	x = this->m_enemyDeposit.background.left + width * 0.5f;
+	y = this->m_enemyDeposit.background.top - this->m_iconSize * 0.4f;
+	this->m_depositIcon.setAbsolutePosition(x, y);
 }
 
 D2D1_RECT_F PlayerInformation::calculatePosition(float left, float bottom, float width, float height)
@@ -151,16 +160,14 @@ void PlayerInformation::update()
 	this->updateBackground();
 	this->updateBars();
 	this->updateTextAndColor();
+	this->updateSVG();
 }
 
 void PlayerInformation::draw()
 {
-	// Set matrix here
 	this->drawBackground();
 	this->drawBars();
 	this->drawTextAndColor();
-
-	// And reset matrix here
 	this->drawSVG();
 }
 
@@ -168,12 +175,18 @@ void PlayerInformation::drawBackground()
 {
 	//Player
 	this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
+	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_playerName.background, m_brush.Get());
+	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_playerInventory.background, m_brush.Get());
+	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_playerDeposit.background, m_brush.Get());
 	this->setBrush(m_playerColor.m_color, 0.25f);
 	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_playerName.background, m_brush.Get());
 	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_playerInventory.background, m_brush.Get());
 	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_playerDeposit.background, m_brush.Get());
 	//Enemy
 	this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
+	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_enemyName.background, m_brush.Get());
+	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_enemyInventory.background, m_brush.Get());
+	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_enemyDeposit.background, m_brush.Get());
 	this->setBrush(m_enemyColor.m_color, 0.25f);
 	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_enemyName.background, m_brush.Get());
 	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_enemyInventory.background, m_brush.Get());
@@ -226,9 +239,39 @@ void PlayerInformation::drawTextAndColor()
 
 void PlayerInformation::drawSVG()
 {
-	//this->m_playerIcon.render();
-	//this->m_inventoryIcon.render();
-	//this->m_depositIcon.render();
+	this->m_playerIcon.render();
+	this->m_inventoryIcon.render();
+	this->m_depositIcon.render();
+}
+
+void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
+{
+	switch (type)
+	{
+	case UIComponent::MATRIX_TYPE::ROTATION:
+		this->m_playerIcon.setRotation(matrix);
+		this->m_inventoryIcon.setRotation(matrix);
+		this->m_depositIcon.setRotation(matrix);
+		break;
+	case UIComponent::MATRIX_TYPE::SCALE:
+		this->m_playerIcon.setScale(matrix);
+		this->m_inventoryIcon.setScale(matrix);
+		this->m_depositIcon.setScale(matrix);
+		break;
+	case UIComponent::MATRIX_TYPE::TRANSLATION:
+		// We kinda need a special case for translation where we add the previous values togehter with the new ones
+		this->m_playerIcon.setTranslation(matrix);
+		this->m_inventoryIcon.setTranslation(matrix);
+		this->m_depositIcon.setTranslation(matrix);
+		break;
+	case UIComponent::MATRIX_TYPE::SKEW:
+		this->m_playerIcon.setSkew(matrix);
+		this->m_inventoryIcon.setSkew(matrix);
+		this->m_depositIcon.setSkew(matrix);
+		break;
+	default:
+		break;
+	}
 }
 
 PlayerInformation::PlayerInformation(GridPosition position) noexcept
@@ -262,7 +305,7 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateTextAndColor();
 
 	//We still need to create the icons first to load in the correct file
-	m_playerIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"arrow.svg");
+	m_playerIcon = SVGLoader(GridPosition(0.0f, this->m_BlockWidth, 0.0f, this->m_BlockWidth), L"informationArrow.svg");
 	m_inventoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"inventory.svg");
 	m_depositIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"depositIcon.svg");
 	this->updateSVG();
