@@ -519,7 +519,6 @@ void Lobby::sendTcpPackage()
 
 		if (!m_inGame)
 			m_spectators->clear();
-		}
 
 		m_mineralShardsMutex.lock();
 		for (int i = (int)m_mineralShards.size() - 1; i >= 0; i--) //Backwards because we are removing elements -> this way the index stays correct.
