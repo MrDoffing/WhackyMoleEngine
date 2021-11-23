@@ -3,6 +3,7 @@
 #include "AudioController.h"
 #include "Client.h"
 #include "GamePadHandler.h"
+#include "Settings.h"
 
 void SettingsUIState::updateVideoTab()
 {
@@ -33,6 +34,7 @@ void SettingsUIState::updateVideoTab()
 	{
 		if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 		{
+			Settings::saveAllSettings();
 			pop_one(false);
 		}
 
@@ -102,6 +104,7 @@ void SettingsUIState::updateAudioTab()
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
+		Settings::saveAllSettings();
 		pop_one(false);
 	}
 }
@@ -123,6 +126,7 @@ void SettingsUIState::updateControlsTab()
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
+		Settings::saveAllSettings();
 		pop_one(false);
 	}
 }
