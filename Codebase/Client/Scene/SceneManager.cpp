@@ -702,7 +702,7 @@ void SceneManager::createCave()
 
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
-		generateCave((int)networkClient->m_enemies.size()+1, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
+		generateCave(networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}

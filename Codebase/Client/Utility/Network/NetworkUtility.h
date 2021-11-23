@@ -134,6 +134,7 @@ struct NetShared
 		float mapsize = -1.f;
 		uint32_t seed = rand();
 		bool teams = false;
+		int nrOfPlayers = 0;
 	};
 };
 
@@ -433,6 +434,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.mapsize;
 	packet << data.seed;
 	packet << data.teams;
+	packet << data.nrOfPlayers;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
@@ -443,6 +445,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.mapsize;
 	packet >> data.seed;
 	packet >> data.teams;
+	packet >> data.nrOfPlayers;
 	return packet;
 }
 inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)

@@ -293,8 +293,6 @@ void Client::handlePackages()
 				m_spectator = true;
 				m_teams = m_lobbySettings.teams;
 
-				std::cout << "Seed: " << m_lobbySettings.seed << std::endl;
-
 				ClientToServer::Header header;
 				header.clientId = m_clientId;
 				header.lobbyId = m_lobbyId;

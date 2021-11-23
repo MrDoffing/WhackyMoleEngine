@@ -457,6 +457,7 @@ void Lobby::sendTcpPackage()
 
 			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfPlayers != m_lobbyPlayers->size())
 			{
+				m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
 				packet << ServerToClient::packageType::LobbySettings;
 				packet << m_lobbySettings;
 				m_oldLobbySettings = m_lobbySettings;
