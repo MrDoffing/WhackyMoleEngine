@@ -282,8 +282,6 @@ GrapplingHook::GrapplingHook()
 	AudioController* ac = AudioController::getInstance();
 	m_hookHitSoundID = ac->createSound("hook", true);
 	m_reelInSoundID = ac->createSound("reel", true);
-	ac->setRelative(m_hookHitSoundID, false);
-	ac->setRelative(m_reelInSoundID, false);
 
 	setEnemy(false);
 }

@@ -190,7 +190,6 @@ void Dynamite::explode()
 	AudioController* ac = AudioController::getInstance();
 	ac->deleteSound(m_fuseSoundID);
 	m_explosionSoundID = ac->createSound("small_explosion");
-	ac->setRelative(m_explosionSoundID, false);
 	ac->setPosition(m_explosionSoundID, getPosition());
 	ac->play(m_explosionSoundID);
 	setExplosionParticles();
@@ -290,7 +289,6 @@ void Dynamite::igniteFuse(double detonationTime)
 
 	AudioController* ac = AudioController::getInstance();
 	m_fuseSoundID = ac->createSound("fuse");
-	ac->setRelative(m_fuseSoundID, false);
 	ac->play(m_fuseSoundID);
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
