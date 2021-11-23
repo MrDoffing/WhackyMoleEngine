@@ -272,11 +272,6 @@ float AudioController::getEffectsVolume() const
 
 void AudioController::update(double dt)
 {
-	for (unsigned int i = 0; i < m_playlist.size(); i++)
-	{
-		updateAttenuation(m_playlist[i]);
-	}
-
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	float3 position = camera.getPosition();
 	float3 at = camera.getForward(), up = camera.getUp();
@@ -292,11 +287,15 @@ void AudioController::update(double dt)
 
 
 	// Delete sounds that have stopped playing and are not persistent
+	ALenum state;
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		ALenum state;
 		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
-		if (!m_playlist[i].persistent && state != AL_PLAYING)
+		if (state == AL_PLAYING)
+		{
+			updateAttenuation(m_playlist[i]);
+		}
+		else if (!m_playlist[i].persistent && state != AL_PLAYING)
 		{
 			alDeleteSources(1, &m_playlist[i].source);
 			m_playlist.erase(m_playlist.begin() + i);
@@ -340,7 +339,7 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 	m_playlist.push_back(SoundInstance());
 	m_playlist.back().attenuationModel = m_modelFunctions[m_selectedModel];
 	m_playlist.back().rolloff = m_rolloff;
-	m_playlist.back().offset = m_rolloff;
+	m_playlist.back().offset = m_offset;
 	m_playlist.back().clamp = m_clamp;
 	m_playlist.back().clampMax = m_clampMax;
 	m_playlist.back().clampMaxEnd = m_clampMaxEnd;

@@ -29,8 +29,8 @@ private:
 		bool persistent = false;
 
 		// Attenuation
-		atnFuncPtr attenuationModel;
-		float rolloff = 0.0f, offset = 0.0f;
+		atnFuncPtr attenuationModel = linearAttenuation;
+		float rolloff = 0.0f, offset = 1.0f;
 		bool clamp = false;
 		float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;
 
@@ -123,8 +123,8 @@ private:
 	// Attenuation
 	atnFuncPtr m_modelFunctions[3] = {reciprocalExponentialAttenuation, exponentialAttenuation, linearAttenuation};
 	const char* m_modelNames[3] = {"Reciprocal Exponential", "Exponential" , "Linear"};
-	float m_distance = 0.0f, m_rolloff = 0.3f, m_offset = 0.0f;
-	float m_clampMax = 1.0f, m_clampMin = 0.0f, m_clampMaxEnd = 0.0f, m_clampMinStart = 30.0f;
+	float m_distance = 0.0f, m_rolloff = 0.02f, m_offset = 0.0f;
+	float m_clampMax = 1.0f, m_clampMin = 0.0f, m_clampMaxEnd = 1.0f, m_clampMinStart = 15.0f;
 	bool m_clamp = true;
 	int m_selectedModel = 0;
 	float m_plotZoom = 2.0f;
