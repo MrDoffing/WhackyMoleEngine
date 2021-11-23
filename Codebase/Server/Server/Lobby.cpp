@@ -428,12 +428,8 @@ void Lobby::sendTcpPackage()
 			m_lobbySettings.seed = rand();
 
 			packet << ServerToClient::packageType::GameOver;
-
-			if (m_lobbyPlayers->size() > 0)
-			{
-				packet << ServerToClient::packageType::ScoreBoard;
-				packet << tempScoreBoard;
-			}
+			packet << ServerToClient::packageType::ScoreBoard;
+			packet << tempScoreBoard;
 		}
 
 		if (m_inLobby)
