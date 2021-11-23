@@ -186,7 +186,7 @@ void Lobby::handlePackages()
 						inUse = true;
 				}
 
-				if(!inUse)
+				if(!inUse || m_game->getTeams())
 					player->setColor(color);
 				else
 					std::cout << "Unable to change color! Already in use.\n" << std::endl;

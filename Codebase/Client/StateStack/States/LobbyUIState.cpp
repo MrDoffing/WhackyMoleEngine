@@ -205,10 +205,13 @@ void LobbyUIState::update(double dt)
 
 			float colorMod = 1;
 
-			std::vector<Enemy> enemies = Client::getInstance()->m_enemies;
-			for (int j = 0; j < enemies.size(); j++)
-				if (enemies.at(j).color == color)
-					colorMod = 0.15f;
+			if (Client::getInstance()->m_teams)
+			{
+				std::vector<Enemy> enemies = Client::getInstance()->m_enemies;
+				for (int j = 0; j < enemies.size(); j++)
+					if (enemies.at(j).color == color || Client::getInstance()->m_playerColor == color)
+						colorMod = 0.15f;
+			}
 
 			unsigned long colorHex = (((int)(color.x * 255 * colorMod) & 0xff) << 16) + (((int)(color.y * 255 * colorMod) & 0xff) << 8) + ((int)(color.z * 255 * colorMod) & 0xff);
 			unsigned long hoverHex = (((int)(color.x * 200 * colorMod) & 0xff) << 16) + (((int)(color.y * 200 * colorMod) & 0xff) << 8) + ((int)(color.z * 200 * colorMod) & 0xff);
