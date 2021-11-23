@@ -3,7 +3,7 @@
 struct Keyframe
 {
 	float timestamp = 0;
-	std::map<int, float4x4> transforms;
+	float4x4 transforms[41];
 
 };
 
@@ -22,4 +22,5 @@ public:
 	void addKeyframes(std::vector<Keyframe> keyframes);
 	void setLength(float lenght);
 	float getLength();
+	std::vector<Keyframe> getKeyframes();
 };

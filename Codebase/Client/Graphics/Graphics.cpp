@@ -20,9 +20,9 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
-#if defined(DEBUG) || defined(_DEBUG)
-	flags |= D3D11_CREATE_DEVICE_DEBUG;
-#endif
+//#if defined(DEBUG) || defined(_DEBUG)
+////	flags |= D3D11_CREATE_DEVICE_DEBUG;
+//#endif
 
 	// Create devices
 	HRESULT hr = D3D11CreateDevice(nullptr,

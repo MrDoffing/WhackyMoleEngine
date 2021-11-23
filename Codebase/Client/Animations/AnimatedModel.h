@@ -13,7 +13,7 @@ public:
 	//Additions for the vertex buffer, need to match the vertex list.
 	struct VertexBoneData
 	{
-		int boneIds[MAX_BONE_COUNT]; //The bone ids of the bones affecting the vertex. 3 or 4?
+		int boneIndexes[MAX_BONE_COUNT]; //The bone ids of the bones affecting the vertex. 3 or 4?
 		float weights[MAX_BONE_COUNT]; //The weights for the 4 bones 
 	};
 	struct BoneBuffer {
@@ -29,8 +29,7 @@ private:
 	bool m_play = false;
 	std::vector<Animation> m_animations;
 	float m_currentAnimationTime = 0;
-
-
+ 
 
 public:
 	AnimatedModel();
@@ -38,13 +37,15 @@ public:
 
 	Bone* getRootBone();
 	void setRootBone(Bone* root);
-	void addBoneData(int cpIndex, float weight, float boneId);
+	void addBoneData(int cpIndex, float weight, int boneId);
 	VertexBoneData getBoneData(int pos);
 	void reserveBoneVertexBuffer();
 	Animation getAnimation();
 	void setAnimation(Animation animation);
 	void addKeyframes(std::vector<Keyframe> keyframes, float length);
-
+	int getBoneCount();
+	void addBoneCount(int nrOfBones);
+	void updateCBufferMatrices(/*Keyframe keyframe*/);
 	void setupFromData() override;
 
 	void playAnimation();

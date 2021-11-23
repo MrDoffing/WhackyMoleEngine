@@ -3,7 +3,8 @@
 class Bone
 {
 private:
-	int m_id = NULL;
+	int m_id = NULL; //Unique id from fbx 
+	int m_index = NULL; // The index used in the shader constant buffer, index saved in vertexBoneData struct in animatedModel;
 	std::vector<Bone*> m_children;
 	float4x4 m_inverseBindTransform; //Bindtransform in model-space inversed. 
 
@@ -15,6 +16,8 @@ public:
 	void setId(int id);
 	int getId();
 
+	void setIndex(int index);
+	int getIndex();
 	void addChild(Bone* child);
 	std::vector<Bone*> getChildren();
 	Bone* getChild(int index);

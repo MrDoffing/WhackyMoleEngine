@@ -32,6 +32,7 @@ void DrawableAnimation::update(double dt)
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
 	bool success = m_meshAnimation.load(fbxAnimationMeshName);
+	//m_meshAnimation.updateCBufferMatrices();
 	fillPipelineInstance();
 	return success;
 }

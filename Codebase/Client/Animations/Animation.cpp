@@ -13,7 +13,7 @@ void Animation::addKeyframe(float timestamp, int id, float4x4 matrix)
 {
 	Keyframe keyframe;
 	keyframe.timestamp = timestamp;
-	keyframe.transforms.insert(std::pair<int, float4x4>(id, matrix));
+	keyframe.transforms[id] = matrix;
 	m_keyframes.push_back(keyframe);
 }
 
@@ -34,4 +34,9 @@ void Animation::setLength(float lenght)
 float Animation::getLength()
 {
 	return m_animationLength;
+}
+
+std::vector<Keyframe> Animation::getKeyframes()
+{
+	return m_keyframes;
 }

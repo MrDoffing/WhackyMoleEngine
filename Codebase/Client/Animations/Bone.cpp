@@ -23,6 +23,16 @@ int Bone::getId()
 	return m_id;
 }
 
+void Bone::setIndex(int index)
+{
+	m_index = index;
+}
+
+int Bone::getIndex()
+{
+	return m_index;
+}
+
 std::vector<Bone*> Bone::getChildren()
 {
 	return m_children;
