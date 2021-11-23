@@ -205,7 +205,7 @@ void LobbyUIState::update(double dt)
 
 			float colorMod = 1;
 
-			if (Client::getInstance()->m_teams)
+			if (!Client::getInstance()->m_teams)
 			{
 				std::vector<Enemy> enemies = Client::getInstance()->m_enemies;
 				for (int j = 0; j < enemies.size(); j++)
