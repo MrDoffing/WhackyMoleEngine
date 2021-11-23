@@ -166,7 +166,7 @@ void LobbyUIState::update(double dt)
 	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		// Button was clicked!
 		// Do an event here (in this case pop)
@@ -435,7 +435,7 @@ void LobbyUIState::play()
 	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->m_gameOver && !Client::getInstance()->isScoreBoardEmpty())
+	if (Client::getInstance()->m_gameOver)
 	{
 		push<ScoreUIState>();
 	}

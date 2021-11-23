@@ -198,6 +198,8 @@ void EnemyPlayer::update(double dt)
 
 	if (m_grapplingData.startGrapple)
 	{
+		if (m_grappling == false)
+			m_grapplingHook.reset(); // reset grappling hook on throw (ensures the grapple doesn't go on cooldown for enemy players)
 		m_grappling = true;
 		m_grapplingHook.setStartData(m_grapplingData.grapplePos, m_grapplingData.grappleDir);
 	}
