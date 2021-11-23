@@ -1057,7 +1057,6 @@ bool Client::isScoreBoardEmpty() const
 
 void Client::changecolor(float3 color)
 {
-	m_playerColor = color;
 	m_tcpPacket << ClientToServer::packageType::SetColor;
 	m_tcpPacket << color;
 }

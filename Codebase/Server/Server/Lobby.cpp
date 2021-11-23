@@ -182,7 +182,18 @@ void Lobby::handlePackages()
 				csm.packet >> color;
 
 				std::cout << "Request to change color from client: " << csm.header.clientId << ". New color: (" << color.x << ", " << color.y << ", " << color.z << ")." << std::endl;
-				player->setColor(color);
+
+				bool inUse = false;
+				for (int i = 0; i < m_lobbyPlayers->size(); i++)
+				{
+					if (m_lobbyPlayers->at(i)->getColor() == color)
+						inUse = true;
+				}
+
+				if(!inUse || m_game->getTeams())
+					player->setColor(color);
+				else
+					std::cout << "Unable to change color! Already in use.\n" << std::endl;
 			}
 			else if (type == ClientToServer::packageType::SetName)
 			{
@@ -556,7 +567,25 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 			player->setColor(m_teamColors.blue);
 	}
 	else
-		player->setColor(m_teamColors.m_colorList[m_lobbyPlayers->size() % 8]);
+	{
+		for (int i = 0; i < 8; i++)
+		{
+			bool exists = false;
+
+			for (int j = 0; j < m_lobbyPlayers->size(); j++)
+			{
+				if (m_lobbyPlayers->at(j)->getColor() == m_teamColors.m_colorList[i])
+					exists = true;
+			}
+
+			if (!exists)
+			{
+				player->setColor(m_teamColors.m_colorList[i]);
+				break;
+			}
+		}
+	}
+		
 
 	m_playerMutex->lock();
 	m_lobbyPlayers->push_back(player);
