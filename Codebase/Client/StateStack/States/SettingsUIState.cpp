@@ -6,11 +6,13 @@
 
 void SettingsUIState::updateVideoTab()
 {
+	Graphics* g = Graphics::getInstance();
+
 	if (m_ssaoList->renderingDropdown())
 	{
 		if (m_ssaoList->checkMouseClick())
 		{
-			Graphics::getInstance()->setSSAOquality(m_ssaoList->getSelectedTextOption());
+			g->setSSAOquality(m_ssaoList->getSelectedTextOption());
 		}
 	}
 	else if (m_screenModeList->renderingDropdown())
@@ -36,39 +38,39 @@ void SettingsUIState::updateVideoTab()
 
 		if (m_fovSlider->checkMouseHold())
 		{
-
+			g->setFov(m_fovSlider->getSliderValue());
 		}
 
 		if (m_fxaaBox->checkIfMouseChecked())
 		{
-			Graphics::getInstance()->setFxaaEnabled(true);
+			g->setFxaaEnabled(true);
 		}
 		else if (m_fxaaBox->checkIfMouseUnchecked())
 		{
-			Graphics::getInstance()->setFxaaEnabled(false);
+			g->setFxaaEnabled(false);
 		}
 
 		if (m_bloomBox->checkIfMouseChecked())
 		{
-			Graphics::getInstance()->setBloomEnabled(true);
+			g->setBloomEnabled(true);
 		}
 		else if (m_bloomBox->checkIfMouseUnchecked())
 		{
-			Graphics::getInstance()->setBloomEnabled(false);
+			g->setBloomEnabled(false);
 		}
 
 		if (m_vsyncBox->checkIfMouseChecked())
 		{
-			Graphics::getInstance()->setVsyncEnabled(true);
+			g->setVsyncEnabled(true);
 		}
 		else if (m_vsyncBox->checkIfMouseUnchecked())
 		{
-			Graphics::getInstance()->setVsyncEnabled(false);
+			g->setVsyncEnabled(false);
 		}
 
 		if (m_ssaoList->checkMouseClick())
 		{
-			Graphics::getInstance()->setSSAOquality(m_ssaoList->getSelectedTextOption());
+			g->setSSAOquality(m_ssaoList->getSelectedTextOption());
 		}
 
 		if (m_screenModeList->checkMouseClick())
@@ -238,7 +240,8 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	/* ------ VIDEO TAB ------ */
 	//Get current value and create FOV slider
-	m_fovSlider = std::make_unique<Slider>(GridPosition(GRID_X::X18, GRID_Y::Y4, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Field of View", 0.0f, 100.0f, 50.0f, 200.0f);
+	float currentFov = Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
+	m_fovSlider = std::make_unique<Slider>(GridPosition(GRID_X::X18, GRID_Y::Y4, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Field of View", 60.0f, 90.0f, currentFov, 200.0f);
 
 	//Get current FXAA state and create checkbox
 	m_fxaaBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y7, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"FXAA", 150.0f);

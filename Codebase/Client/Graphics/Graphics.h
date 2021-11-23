@@ -329,6 +329,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	void setSSAOquality(std::wstring setting);
 	std::wstring getSSAOquality() const;
 
+	void setFov(float value);
+
 	~Graphics();
 };
 
