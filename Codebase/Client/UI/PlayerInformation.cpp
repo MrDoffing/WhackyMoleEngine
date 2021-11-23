@@ -131,6 +131,9 @@ void PlayerInformation::updateTextAndColor()
 
 void PlayerInformation::updateSVG()
 {
+	float x;
+	float y;
+	this->m_playerIcon.setAbsolutePosition(x, y);
 }
 
 D2D1_RECT_F PlayerInformation::calculatePosition(float left, float bottom, float width, float height)
@@ -258,10 +261,11 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateBars();
 	this->updateTextAndColor();
 
-	//We still need to create icons to load in the correct file
-	m_playerIcon = SVGLoader(GridPosition(m_playerColorItem.left, m_playerColorItem.right, m_playerColorItem.top, m_playerColorItem.bottom), L"arrow.svg");
-	m_inventoryIcon = SVGLoader(GridPosition(m_playerColorItem.left, m_playerColorItem.right, m_playerColorItem.top, m_playerColorItem.bottom), L"depositIcon.svg");
-	m_depositIcon = SVGLoader(GridPosition(m_playerColorItem.left, m_playerColorItem.right, m_playerColorItem.top, m_playerColorItem.bottom), L"depositIcon.svg");
+	//We still need to create the icons first to load in the correct file
+	m_playerIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"arrow.svg");
+	m_inventoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"inventory.svg");
+	m_depositIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"depositIcon.svg");
+	this->updateSVG();
 }
 
 void PlayerInformation::updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount)

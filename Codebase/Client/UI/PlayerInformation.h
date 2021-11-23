@@ -40,6 +40,7 @@ private:
 	float m_barHeight = 5.0f;
 	float m_BlockHeight = 50.0f;
 	float m_BlockWidth = 20.0f;
+	float m_iconSize = 20.0f;
 
 	// Color
 	Color m_barColor;

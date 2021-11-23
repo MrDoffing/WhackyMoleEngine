@@ -109,6 +109,13 @@ GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_P
 	if (x == GRID_X::XNONE || y == GRID_Y::YNONE || positionType == GRID_POSITION_TYPE::NONE)
 	{
 		this->m_willAdjust = false;
+		this->m_currentPosition.m_left = 0.0f;
+		this->m_currentPosition.m_right = width;
+		this->m_currentPosition.m_top = 0.0f;
+		this->m_currentPosition.m_bottom = height;
+		this->m_currentPosition.m_width = width;
+		this->m_currentPosition.m_height = height;
+		this->m_currentPosition.m_center = calculateCenterPosition(this->m_currentPosition);
 	}
 
 	// Save and set provided variables
