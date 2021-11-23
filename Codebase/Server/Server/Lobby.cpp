@@ -113,12 +113,12 @@ void Lobby::handlePackages()
 				int mineralId;
 				csm.packet >> mineralId;
 
-				for (int i = 0; i < m_mineralDrops.size(); i++)
+				for (int i = 0; i < m_mineralShards.size(); i++)
 				{
-					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).claimed)
+					if (m_mineralShards.at(i).mineralId == mineralId && !m_mineralShards.at(i).claimed)
 					{
 						getPlayer(csm.header.clientId)->addScoreToInventory(1);
-						m_mineralDrops.at(i).claimed = true;
+						m_mineralShards.at(i).claimed = true;
 					}
 				}
 			}
@@ -129,18 +129,20 @@ void Lobby::handlePackages()
 
 				int index = -1;
 
-				for (int j = 0; j < m_mineralDrops.size(); j++)
-					if (drop.mineralId == m_mineralDrops.at(j).mineralId)
+				for (int j = 0; j < m_mineralShards.size(); j++)
+					if (drop.mineralId == m_mineralShards.at(j).mineralId)
 						index = j;
 
 				if (index != -1)
 				{
-					m_mineralDrops.at(index).position = drop.position;
-					m_mineralDrops.at(index).rotation = drop.rotation;
+					m_mineralShards.at(index).position = drop.position;
+					m_mineralShards.at(index).rotation = drop.rotation;
 				}
 				else
 				{
-					m_mineralDrops.push_back(drop);
+					m_mineralShardsMutex.lock();
+					m_mineralShards.push_back(drop);
+					m_mineralShardsMutex.unlock();
 				}
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
@@ -296,7 +298,7 @@ void Lobby::updateGameLogic()
 			}
 			if (allLoaded)
 			{
-				m_mineralDrops.clear();
+				m_mineralShards.clear();
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
 				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
@@ -373,10 +375,10 @@ void Lobby::sendTcpPackage()
 			m_dropQueue.clear();
 		}
 
-		if (m_mineralDrops.size() > 0)
+		if (m_mineralShards.size() > 0)
 		{
 			packet << ServerToClient::packageType::MineralDropStream;
-			packet << m_mineralDrops;
+			packet << m_mineralShards;
 		}
 
 		//if(m_inGame)
@@ -395,7 +397,7 @@ void Lobby::sendTcpPackage()
 
 		if (m_game->gameOver())
 		{
-			m_mineralDrops.clear();
+			m_mineralShards.clear();
 
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 			for (int i = 0; i < m_lobbyPlayers->size(); i++)
@@ -521,6 +523,12 @@ void Lobby::sendTcpPackage()
 		{
 			m_spectators->clear();
 		}
+
+		m_mineralShardsMutex.lock();
+		for (int i = m_mineralShards.size() - 1; i >= 0; i--) //Backwards because we are removing elements -> this way the index stays correct.
+			if (m_mineralShards.at(i).claimed)
+				m_mineralShards.erase(m_mineralShards.begin() + i);
+		m_mineralShardsMutex.unlock();
 	}
 }
 
