@@ -384,8 +384,14 @@ void Lobby::sendTcpPackage()
 
 		if (m_mineralShards.size() > 0)
 		{
+			//m_mineralShardsMutex.lock();
 			packet << ServerToClient::packageType::MineralDropStream;
 			packet << m_mineralShards;
+			
+			//for (int i = (int)m_mineralShards.size() - 1; i >= 0; i--) //Backwards because we are removing elements -> this way the index stays correct.
+			//	if (m_mineralShards.at(i).claimed)
+			//		m_mineralShards.erase(m_mineralShards.begin() + i);
+			//m_mineralShardsMutex.unlock();
 		}
 
 		//if(m_inGame)
@@ -519,12 +525,6 @@ void Lobby::sendTcpPackage()
 
 		if (m_inLobby)
 			m_spectators->clear();
-
-		m_mineralShardsMutex.lock();
-		for (int i = (int)m_mineralShards.size() - 1; i >= 0; i--) //Backwards because we are removing elements -> this way the index stays correct.
-			if (m_mineralShards.at(i).claimed)
-				m_mineralShards.erase(m_mineralShards.begin() + i);
-		m_mineralShardsMutex.unlock();
 	}
 }
 
