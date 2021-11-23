@@ -37,6 +37,20 @@ void SettingsUIState::updateVideoTab()
 			Settings::saveAllSettings();
 			pop_one(false);
 		}
+		
+		if (m_resetButton->checkMouseClick())
+		{
+			g->setFov(72.0f);
+			m_fovSlider->setCurrentValue(72.0f);
+			g->setFxaaEnabled(true);
+			m_fxaaBox->setCheckedStatus(true);
+			g->setBloomEnabled(true);
+			m_bloomBox->setCheckedStatus(true);
+			g->setVsyncEnabled(false);
+			m_vsyncBox->setCheckedStatus(false);
+			g->setSSAOquality(L"HIGH");
+			m_ssaoList->setSelectedOption(L"HIGH");
+		}
 
 		if (m_fovSlider->checkMouseHold())
 		{
@@ -107,6 +121,16 @@ void SettingsUIState::updateAudioTab()
 		Settings::saveAllSettings();
 		pop_one(false);
 	}
+
+	if (m_resetButton->checkMouseClick())
+	{
+		AudioController::getInstance()->setMasterVolume(1.0f);
+		m_masterVolumeSlider->setCurrentValue(100.0f);
+		AudioController::getInstance()->setMusicVolume(0.5f);
+		m_musicVolumeSlider->setCurrentValue(50.0f);
+		AudioController::getInstance()->setEffectsVolume(0.5f);
+		m_effectVolumeSlider->setCurrentValue(50.0f);
+	}
 }
 
 void SettingsUIState::updateControlsTab()
@@ -128,6 +152,16 @@ void SettingsUIState::updateControlsTab()
 	{
 		Settings::saveAllSettings();
 		pop_one(false);
+	}
+
+	if (m_resetButton->checkMouseClick())
+	{
+		IO::get()->setMouseSensitivity(1.0f);
+		m_mouseSensitivitySlider->setCurrentValue(100.0f);
+		GP::getInstance()->setControllerSensitivity(1.0f);
+		m_controllerSensitivitySlider->setCurrentValue(100.0f);
+		GP::getInstance()->setVibrationIntensity(0.8f);
+		m_vibrationSlider->setCurrentValue(80.0f);
 	}
 }
 
@@ -220,7 +254,8 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_buttonBackground->setOpacity(0.0f);
 
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Settings");
-	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"BACK", 10.0f);
+	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"Back", 10.0f);
+	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X15, GRID_Y::Y20, 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Reset", 10.0f);
 
 	//Tab buttons
 	m_videoButton = std::make_unique<Button>(GridPosition(GRID_X::XMIN, GRID_Y::Y6, 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Video", 10.0f);
@@ -360,6 +395,7 @@ void SettingsUIState::drawUI()
 
 	m_title->render();
 	m_backButton->render();
+	m_resetButton->render();
 
 	m_videoButton->render();
 	m_audioButton->render();
