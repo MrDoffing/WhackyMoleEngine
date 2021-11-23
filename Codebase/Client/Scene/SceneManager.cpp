@@ -6,6 +6,7 @@
 #include "Client.h"
 #include "MineralPlacer.h"
 #include "ImpenetrableBox.h"
+#include "Powerup.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -265,7 +266,7 @@ void SceneManager::updateMineralDrops(double dt)
 					m_activeEnemyMineralShards.at(i)->markForDeletion();
 					m_activeEnemyMineralShards.erase(m_activeEnemyMineralShards.begin() + i);
 				}
-				else if(shard.ownerId != Client::getInstance()->m_clientId)
+				else if (shard.ownerId != Client::getInstance()->m_clientId)
 				{
 					m_activeEnemyMineralShards.at(i)->setPosition(shard.position);
 					m_activeEnemyMineralShards.at(i)->setRotation(shard.rotation);
@@ -448,6 +449,62 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	}
 }
 
+void SceneManager::generatePowerupBoxes()
+{
+	Client* networkClient = Client::getInstance();
+	if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
+		srand(networkClient->m_lobbySettings.seed + m_powerupBoxesSpawned);
+
+	// todo: decide how many to spawn
+	int boxesToSpawn = 8;
+	std::vector<std::shared_ptr<PowerupBox>> tempBoxes(boxesToSpawn);
+	for (int i = 0; i < boxesToSpawn; i++)
+	{
+		tempBoxes[i] = m_scene.createGameObject<PowerupBox>();
+		//tempMinerals[i]->setNetworkId(i);
+	}
+
+
+	for (size_t i = 0; i < boxesToSpawn; i++)
+	{
+		float3 scale = m_scene.m_mc->getScale();
+		float3 pos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
+		pos *= scale;
+		if (m_scene.m_mc->isInGround(pos))
+		{
+			m_scene.m_mc->destroySphere(pos, 0.5f);
+		}
+
+		float dist = 10;
+		float3 intersectPosition, intersectNormal;
+		float3 rayDir = float3(0, -1, 0);
+
+		if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+		{
+			pos = intersectPosition;
+		}
+
+		tempBoxes[i]->setPosition(pos);
+	}
+	m_powerupBoxesSpawned += boxesToSpawn;
+}
+
+void SceneManager::generatePowerup(float3 pos)
+{
+	Client* networkClient = Client::getInstance();
+	if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
+		srand(networkClient->m_lobbySettings.seed + m_powerupsSpawned);
+	int random = rand() % Powerup::PowerTypes::nr_powerups;
+
+	// set powerup type, either with subclasses or power id
+	std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
+	//todo: set networkID
+	pu->setPosition(pos);
+
+
+	m_powerupsSpawned++;
+}
+
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
 {
 	Physics* physics = Physics::get();
@@ -626,6 +683,14 @@ void SceneManager::update(double dt)
 		ImGui::End();
 	}
 #endif
+	// highly temporary, should NOT be seen in master
+	static double time = 0;
+	time += dt;
+	if (time > 1)
+	{
+		generatePowerupBoxes();
+		time -= 1;
+	}
 }
 
 void SceneManager::draw()
@@ -691,9 +756,21 @@ SceneManager::SceneManager()
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 300.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
+	attach<SpawnPowerUp>();
 }
 
 SceneManager::~SceneManager()
 {
 	AudioController::getInstance()->deleteSound(m_digSoundID);
+}
+
+void SceneManager::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (SpawnPowerUp::getEventID() == id)
+	{
+		const SpawnPowerUp* v = static_cast<const SpawnPowerUp*>(e);
+		generatePowerup(v->position);
+	}
+
 }
