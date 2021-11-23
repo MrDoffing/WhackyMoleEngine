@@ -603,6 +603,7 @@ void SceneManager::update(double dt)
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 
 	m_stationLocaliser.update(dt);
+	m_bombWarnings.update(dt);
 	Profiler::stop();
 
 #if DEV_MODE
@@ -654,6 +655,7 @@ void SceneManager::draw()
 void SceneManager::drawUI()
 {
 	m_stationLocaliser.drawUI();
+	m_bombWarnings.drawUI();
 	drawUI_textAboveHeads();
 }
 
@@ -683,6 +685,7 @@ void SceneManager::createCave()
 SceneManager::SceneManager()
 {
 	m_stationLocaliser.link(&m_scene);
+	m_bombWarnings.link(&m_scene);
 
 	AudioController* ac = AudioController::getInstance();
 	m_digSoundID = ac->createSound("rock_hit", true);
