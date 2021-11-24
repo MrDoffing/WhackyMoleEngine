@@ -1,6 +1,37 @@
 #include "pch.h"
 #include "Input.h"
 
+void Input::drawMouseCaret()
+{
+	DWRITE_HIT_TEST_METRICS hitTestMetrics;
+	float caretX, caretY;
+	bool isTrailingHit = false; // Use the leading character edge for simplicity here.
+
+	// Map text position index to caret coordinate and hit-test rectangle.
+	textLayout->HitTestTextPosition(
+		textPosition,
+		isTrailingHit,
+		OUT & caretX,
+		OUT & caretY,
+		OUT & hitTestMetrics
+	);
+
+	// Respect user settings.
+	DWORD caretWidth = 1;
+	SystemParametersInfo(SPI_GETCARETWIDTH, 0, OUT & caretWidth, 0);
+	DWORD halfCaretWidth = caretWidth / 2u;
+
+	// Draw a thin rectangle.
+	D2D1::RectF caretRect = {
+		layoutOriginX + caretX - halfCaretWidth,
+		layoutOriginY + hitTestMetrics.top,
+		layoutOriginX + caretX + (caretWidth - halfCaretWidth),
+		layoutOriginY + hitTestMetrics.top + hitTestMetrics.height
+	};
+	solidColorBrush->SetColor(D2D1::ColorF::AliceBlue);
+	d2dRenderTarget->FillRectangle(&caretRect, solidColorBrush);
+}
+
 void Input::scale()
 {
 	// Will be done later
@@ -8,8 +39,34 @@ void Input::scale()
 
 void Input::draw()
 {
+	// Render input
 	this->m_inputField.draw();
 	this->m_input.draw();
+
+	// Render label
+	this->setBrush(this->m_labelBackgroundColor.m_color, this->m_labelBackgroundColor.m_opacity);
+	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_labelBackground, this->m_brush.Get());
+	this->m_label.draw();
+
+	// Render error message if there is one
+	if(this->m_renderError)
+	{
+		this->setBrush(this->m_errorBackgroundColor.m_color, this->m_errorBackgroundColor.m_opacity);
+		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_errorBackground, this->m_brush.Get());
+		this->m_errorMessage.draw();
+	}
+	else
+	{
+		if (this->m_typing || this->m_inputField.checkMouseHover())
+		{
+			this->setBrush(this->m_feedbackColor.getHoverColor().m_color, this->m_feedbackColor.getHoverColor().m_opacity);
+		}
+		else
+		{
+			this->setBrush(this->m_feedbackColor.getBaseColor().m_color, this->m_feedbackColor.getBaseColor().m_opacity);
+		}
+		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_errorBackground, this->m_brush.Get());
+	}
 }
 
 void Input::update()
@@ -43,12 +100,72 @@ void Input::processInput()
 
 Input::Input(GridPosition position, std::wstring label) noexcept
 {
+	// Set position of the objects
 	this->m_gridPosition = position;
-	m_inputField = PlainSquare(this->m_gridPosition);
-	m_inputField.setColor(0x2e222f);
-	m_inputField.setRoundness(0.0f);
-
+	this->m_inputField = PlainSquare(this->m_gridPosition);
 	this->m_input = Text(this->m_gridPosition);
+
+	this->m_input.setAbsolutePosition(
+		this->m_inputField.getAbsolutePositon().m_left + this->m_textPadding,
+		this->m_inputField.getAbsolutePositon().m_right - this->m_textPadding,
+		this->m_inputField.getAbsolutePositon().m_top + this->m_textPadding,
+		this->m_inputField.getAbsolutePositon().m_bottom - this->m_textPadding);
+
+	this->m_labelBackground = D2D1::RectF(
+		this->m_inputField.getAbsolutePositon().m_left,
+		this->m_inputField.getAbsolutePositon().m_top - this->m_labelBarHeight,
+		this->m_inputField.getAbsolutePositon().m_right,
+		this->m_inputField.getAbsolutePositon().m_top);
+	
+	this->m_label.setAbsolutePosition(
+		this->m_labelBackground.left + this->m_textPadding,
+		this->m_labelBackground.right,
+		this->m_labelBackground.top,
+		this->m_labelBackground.bottom);
+
+	this->m_errorBackground = D2D1::RectF(
+		this->m_inputField.getAbsolutePositon().m_left,
+		this->m_inputField.getAbsolutePositon().m_bottom,
+		this->m_inputField.getAbsolutePositon().m_right,
+		this->m_inputField.getAbsolutePositon().m_bottom + this->m_labelBarHeight);
+
+	this->m_errorMessage.setAbsolutePosition(
+		this->m_inputField.getAbsolutePositon().m_left + this->m_textPadding,
+		this->m_inputField.getAbsolutePositon().m_right,
+		this->m_inputField.getAbsolutePositon().m_bottom + this->m_errorBarHeight,
+		this->m_inputField.getAbsolutePositon().m_bottom + this->m_errorBarHeight + this->m_labelBarHeight);
+
+
+	// Create and set formats
+	std::shared_ptr<TextFormat> labelFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 15.0f);
+	std::shared_ptr<TextFormat> inputFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f);
+	std::shared_ptr<TextFormat> errorFormat = std::make_shared<TextFormat>(L"Blogger Sans", 10.0f);
+	labelFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	inputFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	errorFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+
+	this->m_label.setFormat(labelFormat);
+	this->m_input.setFormat(inputFormat);
+	this->m_errorMessage.setFormat(errorFormat);
+
+	this->m_label.setText(label);
+	this->m_input.setText(label);
+	this->m_errorMessage.setText(L"Error: ");
+
+	// Set color
+	this->m_inputField.setColor(WidgetColor(Color(0x2e222f, 0.8f), Color(0x2e222f, 0.8f), Color(0x2e222f, 0.8f)));
+	this->m_inputField.setOutlineColor(WidgetColor(Color(0x9babb2, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f)));
+	//this->m_inputField.setOutlineRender(true);
+
+	this->m_inputColor = Color(0xffffff, 1.0f);
+	this->m_emptyInputColor = Color(0x625565, 1.0f);
+	this->m_labelBackgroundColor = Color(0x6b3e75, 1.0f);
+	this->m_errorBackgroundColor = Color(0xae2334, 1.0f);
+	this->m_feedbackColor = WidgetColor(Color(0x9babb2, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
+
+	this->m_label.setColor(this->m_inputColor);
+	this->m_input.setColor(this->m_emptyInputColor);
+	this->m_errorMessage.setColor(this->m_inputColor);
 }
 
 std::wstring Input::getInput()
@@ -61,42 +178,46 @@ bool Input::checkInput(float dt)
 {
 	this->processInput();
 
-	// Player now wants to type in the field, how do we handle it?
+	// Player now wants to type in the field, clear field if needed
 	if (m_inputField.checkMouseClick()) {
-		m_inputField.setColor(0x444400);
 		this->m_typing = true;
 
-		//Clear input field
+		//Currently we do not have an easy why to clear all characters,
+		// So for now it get's cleared everytime it get's pressed on.
+
+		//if (this->m_input.getText() == this->m_label.getText())
+		//{
+		//  this->m_displayedInput = L"";
+		//	this->m_input.setText(L"");
+		//}
+
 		this->m_displayedInput = L"";
-		this->m_input.setText(this->m_displayedInput);
+		this->m_input.setText(L"");
+		this->m_input.setColor(this->m_inputColor);
 	}
 
 	// Player finished typing, save strings and store them
 	if (IO::get()->keyPressed(DirectX::Keyboard::Enter) && this->m_typing) 
 	{
 		this->m_typing = false;
-		m_inputField.setColor(0x6b3e75);
-
-		//if (this->m_displayedInput.empty())
-		//{
-		//	this->m_displayedInput = this->m_label;
-		//	this->m_savedInput = L"";
-		//}
-		//else {
-		//	this->m_savedInput = this->m_displayedInput;
-		//}
+		if (this->m_displayedInput.empty())
+		{
+			this->m_input.setColor(this->m_emptyInputColor);
+			this->m_input.setText(this->m_label.getText());
+		}
+		else
+		{
+			this->m_input.setColor(this->m_inputColor);
+		}
 		return true;
 	}
 	return false;
+}
 
-	//if (this->checkInput() || (IO::get()->keyPressed(DirectX::Keyboard::Enter) && m_inputing))
-	//{
-	//	m_inputing = !m_inputing;
-	//	m_inputString = "";
-
-	//	if (m_inputing)
-	//		m_inputButton->setButtonColor(Color(0xffff00, 1.0f), Color(0x999900, 1.0f), Color(0x444400, 1.0f));
-	//	else
-	//		m_inputButton->setButtonColor(Color(0x6b3e75, 0.0f), Color(0x6b3e75, 1.0f), Color(0x45293f, 1.0f));
-	//}
+// If you want to return and display errors why the input could not be processed this function is needed
+// OPS: when a call returns that it succeded this function still needs to be called with render = false!
+void Input::setError(std::wstring error, bool render)
+{
+	this->m_errorMessage.setText(L"Error: " + error);
+	this->m_renderError = render;
 }

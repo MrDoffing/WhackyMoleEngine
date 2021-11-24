@@ -57,6 +57,7 @@ public:
 
 	void setText(std::wstring text);
 	void setColor(UINT32 hexColor, float opacity);
+	void setColor(Color color);
 	void setOpacity(float alpha);
 	void setFormat(std::shared_ptr<TextFormat> textFormat);
 

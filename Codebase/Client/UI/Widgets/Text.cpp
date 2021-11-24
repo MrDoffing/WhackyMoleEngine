@@ -119,6 +119,11 @@ void Text::setColor(UINT32 hexColor, float opacity)
 	this->m_color.m_opacity = opacity;
 }
 
+void Text::setColor(Color color)
+{
+	this->m_color = color;
+}
+
 void Text::setOpacity(float alpha)
 {
 	this->m_color.m_opacity = alpha;
