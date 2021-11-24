@@ -51,15 +51,15 @@ private:
 	~Client();
 
 	// -- General networking variables -- 
+	// 
+	//TCP socket that sends to the server
+	sf::TcpSocket m_tcpSocket;
 
 	//TCP packet that is sent to the server
 	sf::Packet m_tcpPacket;
 
 	//Standard IP-address to Server
 	sf::IpAddress m_serverIP = "79.138.39.73";
-
-	//TCP socket that sends to the server
-	sf::TcpSocket m_tcpSocket;
 
 	//Thread that receives TCP-packets and pushes them to a queue
 	std::thread* m_receivePacketThread = nullptr;
@@ -181,6 +181,8 @@ public:
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 
+	void claimMineralDrop(int id, int score);
+
 	// -- In-lobby functions --
 
 	//Set this client's ready status
@@ -250,7 +252,6 @@ public:
 
 	//True if sending on UDP as well
 	bool m_useUdp = true;
-
 
 	// -- Lobby variables --
 
