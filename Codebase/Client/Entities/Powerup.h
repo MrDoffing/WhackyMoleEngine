@@ -1,5 +1,6 @@
 #include "GameObject.h"
 #include "DrawableMesh.h"
+#include "AudioController.h"
 
 #pragma once
 
@@ -29,6 +30,10 @@ private:
 
 	DrawableMesh m_mesh;
 	std::vector<std::string> m_meshFrameNames = { "cube.fbx","cube.fbx","cube.fbx" };
+	//Audio stuff
+	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
+	SoundID m_mineralSound = -1;
+
 
 private:
 	void _draw(const float4x4& matrix) override;
