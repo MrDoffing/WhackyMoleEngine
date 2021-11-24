@@ -170,6 +170,7 @@ public:
 	void createDrop(float3 pos, int score);
 	void removeDrop(int id);
 	void addExplosion(NetShared::Explosion exp);
+	void respawn();
 
 	//Atomic pushback of dynamites
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
@@ -295,6 +296,9 @@ public:
 
 	//Player health
 	float m_playerHealth = 100.0f;
+
+	//Is the player dead
+	bool m_dead = false;
 
 
 	// -- Game state --

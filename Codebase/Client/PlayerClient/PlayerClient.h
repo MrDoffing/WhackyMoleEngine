@@ -28,6 +28,11 @@ private:
 
 	int m_droppedShardId = 1;
 
+	//Health regen
+	double m_regenTimer = 0.0;
+	const double m_regenTimerThreshold = 6.0;
+	const float m_regenRate = 100.f / 3.f;
+
 	// Camera
 	const int m_linkedCameraIndex = 0;
 
@@ -69,6 +74,7 @@ private:
 	SoundID m_digSound = -1;
 	SoundID m_bedrockHitSound = -1;
 	SoundID m_pickUpSound = -1;
+	SoundID m_regenHealthSound = -1;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
@@ -90,6 +96,9 @@ private:
 	void sweepForEnemyPlayers();
 	void dropMinerals();
 	void checkForMineralDrop();
+
+	//Health regen functions
+	void regenerateHealth(double dt);
 
 public:
 	PlayerClient();

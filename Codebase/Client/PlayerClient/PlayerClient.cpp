@@ -31,6 +31,7 @@ PlayerClient::PlayerClient()
 	m_digSound = ac->createSound("rock_hit", true);
 	m_bedrockHitSound = ac->createSound("deposit_denied", true);
 	m_pickUpSound = ac->createSound("mineral_pickup", true);
+	m_regenHealthSound = ac->createSound("regenHum", true);
 }
 
 PlayerClient::~PlayerClient()
@@ -40,6 +41,7 @@ PlayerClient::~PlayerClient()
 	ac->deleteSound(m_digSound);
 	ac->deleteSound(m_bedrockHitSound);
 	ac->deleteSound(m_pickUpSound);
+	ac->deleteSound(m_regenHealthSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -98,6 +100,8 @@ void PlayerClient::sendHealthFeedback()
 		AudioController::getInstance()->play(m_takeDamageSound);
 		RenderDamageFlash event;
 		event.dispatch();
+
+		m_regenTimer = 0.0;
 	}
 	// Set health and send event to update the HUD
 	this->m_currentHealth = Client::getInstance()->m_playerHealth;
@@ -261,6 +265,10 @@ void PlayerClient::update(double dt)
 		}
 	}
 
+	sendHealthFeedback();
+	sendMineralsToHUD();
+	regenerateHealth(dt);
+
 	if (Client::getInstance()->m_playerHealth > 0)
 	{
 		m_respawned = false;
@@ -303,9 +311,6 @@ void PlayerClient::update(double dt)
 			Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
 		}
 	}
-
-	sendHealthFeedback();
-	sendMineralsToHUD();
 
 
 	// Pickaxe
@@ -381,7 +386,7 @@ bool PlayerClient::isAlive()
 
 void PlayerClient::respawn()
 {
-	Client::getInstance()->addHealth(m_maxHealth);
+	Client::getInstance()->respawn();
 	//m_minerals = 0;
 	setPosition(m_respawnPoint);
 
@@ -795,5 +800,34 @@ void PlayerClient::checkForMineralDrop()
 			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
 			mineraldrop->at(m)->markForDeletion();
 		}
+	}
+}
+
+void PlayerClient::regenerateHealth(double dt)
+{
+	AudioController* ac = AudioController::getInstance();
+	bool playSound = false;
+	if (!m_dead)
+	{
+		m_regenTimer += dt;
+		if (m_regenTimer >= m_regenTimerThreshold)
+		{
+			//Start regenerating health
+			if (m_currentHealth < m_maxHealth)
+			{
+				playSound = true;
+				Client::getInstance()->addHealth(float(m_regenRate * dt));
+
+				if (!ac->isPlaying(m_regenHealthSound))
+				{
+					ac->play(m_regenHealthSound);
+				}
+				ac->setPitch(m_regenHealthSound, m_currentHealth / m_maxHealth);
+			}
+		}
+	}
+	if (!playSound) 
+	{
+		ac->pause(m_regenHealthSound);
 	}
 }
