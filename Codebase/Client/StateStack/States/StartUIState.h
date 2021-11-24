@@ -38,6 +38,13 @@ private:
 	
 	std::unique_ptr<DropDownSelection> m_serverListDropDown;
 	std::vector<ServerItem> m_serverList;
+
+
+	//Input testing
+	std::unique_ptr<Button> m_inputButton;
+	bool m_inputing = false;
+	std::string m_inputString = "";
+
 public:
 	StartUIState();
 

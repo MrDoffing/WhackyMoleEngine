@@ -46,6 +46,12 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+
+
+
+
+	//Input testing
+	m_inputButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonTextFormat, L"INPUT", 10.0f);
 }
 
 void StartUIState::init()
@@ -112,6 +118,36 @@ void StartUIState::update(double dt)
 				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
 		}
 	}
+
+
+	
+	//Input testing
+	if (m_inputing)
+	{
+		int in = IO::get()->checkKeyPress();
+
+		if (in >= 48 && in <= 90)
+			m_inputString.append(1, char(in));
+		else if (in >= 187 && in <= 190)
+			m_inputString.append(1, char(in - 144));
+		else if (in == 32)
+			m_inputString.append(" ");
+		else if (IO::get()->keyPressed(DirectX::Keyboard::Back))
+			m_inputString.erase(m_inputString.size() - 1);
+
+		m_inputButton->setText(SimpleFilesystem::str2wstr(m_inputString));
+	}
+
+	if (m_inputButton->checkMouseClick() || (IO::get()->keyPressed(DirectX::Keyboard::Enter) && m_inputing))
+	{
+		m_inputing = !m_inputing;
+		m_inputString = "";
+
+		if (m_inputing)
+			m_inputButton->setButtonColor(Color(0xffff00, 1.0f), Color(0x999900, 1.0f), Color(0x444400, 1.0f));
+		else
+			m_inputButton->setButtonColor(Color(0x6b3e75, 0.0f), Color(0x6b3e75, 1.0f), Color(0x45293f, 1.0f));
+	}
 }
 
 void StartUIState::draw()
@@ -147,6 +183,12 @@ void StartUIState::drawUI()
 		//m_loadingImage->render();
 		//m_loadingText->render();
 	}
+
+
+
+
+	//Input testing
+	m_inputButton->render();
 
 	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }

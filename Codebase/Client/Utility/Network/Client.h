@@ -154,7 +154,7 @@ public:
 	void tick();
 
 	//Imgui stuff
-	void imguiProperties();
+	//void imguiProperties();
 	void simpleImgui();
 
 
