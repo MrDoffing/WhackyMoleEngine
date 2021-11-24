@@ -79,7 +79,7 @@ float4 main(v2p ip) : SV_TARGET
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
 
     float3 toCam = normalize(-vpos.xyz);
-    albedo *= 2;
+    //albedo *= 2;
     float3 col = float3(0, 0, 0);
     for (int i = 0; i < cb_light_count; i++)
     {

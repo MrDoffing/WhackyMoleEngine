@@ -31,6 +31,8 @@ private:
 	//Cave creation
 	bool m_syncedCaveCreated = false;
 	bool m_caveCreated = false;
+	int m_mineralNetIDCount = 0;
+	int m_nrOfHotSpotsPlaced = 0;
 
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
@@ -42,6 +44,7 @@ private:
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
+	void generateHotSpot(uint32_t seed);
 	float3 calcDynamitePos();
 
 	void drawUI_textAboveHeads();
