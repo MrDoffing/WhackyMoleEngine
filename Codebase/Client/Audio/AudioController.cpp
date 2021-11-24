@@ -161,7 +161,7 @@ SoundID AudioController::genID()
 AudioController::AudioController()
 {
 	m_audioDevice = alcOpenDevice(nullptr);
-	if (!m_audioContext)
+	if (!m_audioDevice)
 	{
 		// Handle error
 	}

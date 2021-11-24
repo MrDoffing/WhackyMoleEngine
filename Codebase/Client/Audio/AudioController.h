@@ -28,6 +28,9 @@ private:
 		float volume = 1;
 		bool persistent = false;
 
+		// Streaming buffers
+
+
 		// Attenuation
 		atnFuncPtr attenuationModel = linearAttenuation;
 		float rolloff = 0.0f, offset = 1.0f;
