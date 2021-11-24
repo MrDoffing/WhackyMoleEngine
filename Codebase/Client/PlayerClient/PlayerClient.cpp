@@ -263,6 +263,10 @@ void PlayerClient::update(double dt)
 		}
 	}
 
+	sendHealthFeedback();
+	sendMineralsToHUD();
+	regenerateHealth(dt);
+
 	if (Client::getInstance()->m_playerHealth > 0)
 	{
 		m_respawned = false;
@@ -278,8 +282,6 @@ void PlayerClient::update(double dt)
 		setRespawnPoint(scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos);
 
 	}
-
-	regenerateHealth(dt);
 
 	if (m_dead)
 	{
@@ -307,9 +309,6 @@ void PlayerClient::update(double dt)
 			Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
 		}
 	}
-
-	sendHealthFeedback();
-	sendMineralsToHUD();
 
 
 	// Pickaxe

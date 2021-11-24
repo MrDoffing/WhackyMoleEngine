@@ -50,6 +50,9 @@ public:
 
 	void clear();
 
+	//clamp Haelth
+	void clampHealth();
+
 	//Get-Set functions
 	void setSocket(std::shared_ptr<sf::TcpSocket> socket);
 	void setName(std::string name);

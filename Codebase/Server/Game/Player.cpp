@@ -39,7 +39,10 @@ sf::Packet Player::recieveMessage()
 void Player::takeDamage(float dmg)
 {
 	m_health -= dmg;
+}
 
+void Player::clampHealth()
+{
 	if (m_health < 0)
 	{
 		m_health = 0;
