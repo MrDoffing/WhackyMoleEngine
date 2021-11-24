@@ -40,6 +40,7 @@ PlayerClient::~PlayerClient()
 	ac->deleteSound(m_digSound);
 	ac->deleteSound(m_bedrockHitSound);
 	ac->deleteSound(m_pickUpSound);
+	ac->deleteSound(m_regenHealthSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
