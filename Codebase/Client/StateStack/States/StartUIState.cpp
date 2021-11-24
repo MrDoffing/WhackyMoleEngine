@@ -13,8 +13,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 {
 
 	std::wstring text = L"Hello! I am text that will tell you how to play the game! Enjoy!";
-	std::wstring title = L"HOW TO PLAY";
-	m_testing = std::make_unique<Tutorial>(GridPosition(GRID_X::X5, GRID_Y::Y5, 300.0f, 300.0f, GRID_POSITION_TYPE::TOP_LEFT), title, text);
+	std::wstring title = L"How to play";
+	m_testing = std::make_unique<Tutorial>(GridPosition(GRID_X::X5, GRID_Y::Y5, 300.0f, 300.0f, GRID_POSITION_TYPE::TOP_LEFT), title, text, 5.0f);
 
 
 	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
@@ -26,9 +26,9 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 120.0f);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 120.0f);
 
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Mineral Madness");
+	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1500.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Mineral Madness");
 
 	// Create buttons
 	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
@@ -118,6 +118,8 @@ void StartUIState::update(double dt)
 				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
 		}
 	}
+
+	m_testing->updateTimeVisiable((float)dt);
 }
 
 void StartUIState::draw()
@@ -142,6 +144,8 @@ void StartUIState::drawUI()
 	m_exitButton->render();
 	m_serverListDropDown->render();
 	
+	m_testing->render();
+
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		m_mouse.render();
@@ -153,8 +157,6 @@ void StartUIState::drawUI()
 		//m_loadingImage->render();
 		//m_loadingText->render();
 	}
-
-	m_testing->render();
 
 	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
