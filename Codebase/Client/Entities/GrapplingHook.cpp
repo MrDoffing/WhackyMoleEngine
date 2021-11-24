@@ -125,7 +125,7 @@ void GrapplingHook::update(double dt)
 				m_startDir = forward;
 			}
 
-			ac->offset(m_reelInSoundID, 0.0f);
+			ac->timeOffset(m_reelInSoundID, 0.0f);
 			ac->play(m_reelInSoundID, true);
 			ac->fadeIn(m_reelInSoundID, 0.238f);
 
@@ -338,8 +338,6 @@ GrapplingHook::GrapplingHook()
 	AudioController* ac = AudioController::getInstance();
 	m_hookHitSoundID = ac->createSound("hook", true);
 	m_reelInSoundID = ac->createSound("reel", true);
-	ac->setRelative(m_hookHitSoundID, false);
-	ac->setRelative(m_reelInSoundID, false);
 
 	setEnemy(false);
 }

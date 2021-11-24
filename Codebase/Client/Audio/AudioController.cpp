@@ -122,6 +122,37 @@ void AudioController::updateInstanceVolume(SoundInstance* instance)
 	}
 }
 
+void AudioController::updateAttenuation(SoundInstance& instance)
+{
+	ALint relative;
+	alGetSourcei(instance.source, AL_SOURCE_RELATIVE, &relative);
+
+	float3 sourcePos, listenerPos;
+
+	alGetSource3f(instance.source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
+	sourcePos.z = -sourcePos.z;
+
+	if (!relative)
+	{
+		alGetListener3f(AL_POSITION, &listenerPos.x, &listenerPos.y, &listenerPos.z);
+		listenerPos.z = -listenerPos.z;
+	}
+
+	float distance = float3(listenerPos - sourcePos).Length();
+	float attenuationVolume = instance.attenuationModel(distance, instance.rolloff, instance.offset);
+
+	if (instance.clamp)
+	{
+		if (distance <= instance.clampMaxEnd)
+			attenuationVolume = instance.clampMax;
+		else if (distance >= instance.clampMinStart)
+			attenuationVolume = instance.clampMin;
+	}
+
+	float volume = instance.volume * getVolume(instance.type) * m_masterVolume * attenuationVolume;
+	alSourcef(instance.source, AL_GAIN, volume);
+}
+
 SoundID AudioController::genID()
 {
 	return ++m_idBank;
@@ -130,7 +161,7 @@ SoundID AudioController::genID()
 AudioController::AudioController()
 {
 	m_audioDevice = alcOpenDevice(nullptr);
-	if (!m_audioContext)
+	if (!m_audioDevice)
 	{
 		// Handle error
 	}
@@ -146,6 +177,7 @@ AudioController::AudioController()
 		// Handle error
 	}
 
+	alDistanceModel(AL_NONE);
 }
 
 AudioController::~AudioController()
@@ -163,6 +195,46 @@ AudioController::~AudioController()
 AudioController* AudioController::getInstance()
 {
 	return &m_this;
+}
+
+void AudioController::imgui_properties()
+{
+	ImGui::Combo("Distance Model", &m_selectedModel, m_modelNames, IM_ARRAYSIZE(m_modelNames));
+	ImGui::SliderFloat("Rolloff", &m_rolloff, 0.0f, 1.0f);
+	ImGui::SliderFloat("Offset", &m_offset, 0.0f, 10.0f);
+	ImGui::Checkbox("Use clamp", &m_clamp);
+	ImGui::InputFloat("Max clamp end", &m_clampMaxEnd, 0.1f, 1.0f, 2);
+	ImGui::SliderFloat("Max clamp", &m_clampMax, 0.0f, 1.0f);
+	ImGui::InputFloat("Min clamp start", &m_clampMinStart, 0.1f, 1.0f, 2);
+	ImGui::SliderFloat("Min clamp", &m_clampMin, 0.0f, 1.0f);
+
+	const unsigned int nrOfValues = 100;
+	float step = m_plotZoom / (float)nrOfValues;
+	float xval[nrOfValues], yval[nrOfValues];
+	for (int i = 0; i < nrOfValues; i++)
+	{
+		xval[i] = i * step;
+		yval[i] = m_modelFunctions[m_selectedModel](xval[i], m_rolloff, m_offset);
+
+		if (m_clamp)
+		{
+			if (xval[i] <= m_clampMaxEnd)
+				yval[i] = m_clampMax;
+			else if (xval[i] >= m_clampMinStart)
+				yval[i] = m_clampMin;
+		}
+	}
+
+	ImPlot::SetNextPlotLimitsX(-0.1f, m_plotZoom, ImGuiCond_Always);
+	ImPlot::SetNextPlotLimitsY(-0.1f, 1.3f, ImGuiCond_Always);
+	
+	if (ImPlot::BeginPlot("Final Model", "Distance", "Volume"))
+	{
+		ImPlot::PlotLine("line", xval, yval, nrOfValues);
+		ImPlot::EndPlot();
+	}
+
+	ImGui::SliderFloat("Zoom", &m_plotZoom, 1.0f, 50.0f);
 }
 
 void AudioController::setMasterVolume(float value)
@@ -215,11 +287,15 @@ void AudioController::update(double dt)
 
 
 	// Delete sounds that have stopped playing and are not persistent
+	ALenum state;
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		ALenum state;
 		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
-		if (!m_playlist[i].persistent && state != AL_PLAYING)
+		if (state == AL_PLAYING)
+		{
+			updateAttenuation(m_playlist[i]);
+		}
+		else if (!m_playlist[i].persistent && state != AL_PLAYING)
 		{
 			alDeleteSources(1, &m_playlist[i].source);
 			m_playlist.erase(m_playlist.begin() + i);
@@ -261,6 +337,15 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 
 	// create instance
 	m_playlist.push_back(SoundInstance());
+	m_playlist.back().attenuationModel = m_modelFunctions[m_selectedModel];
+	m_playlist.back().rolloff = m_rolloff;
+	m_playlist.back().offset = m_offset;
+	m_playlist.back().clamp = m_clamp;
+	m_playlist.back().clampMax = m_clampMax;
+	m_playlist.back().clampMaxEnd = m_clampMaxEnd;
+	m_playlist.back().clampMin = m_clampMin;
+	m_playlist.back().clampMinStart = m_clampMinStart;
+
 	alGenSources(1, &m_playlist.back().source);
 	alSourcei(m_playlist.back().source, AL_BUFFER, m_library[effectIndex].buffer);
 
@@ -269,7 +354,6 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 	m_playlist.back().type = type;
 	m_playlist.back().persistent = persist;
 
-	//start instance
 	alSourcei(m_playlist.back().source, AL_SOURCE_RELATIVE, true);
 	alSourcef(m_playlist.back().source, AL_MAX_GAIN, m_maxGain);
 	alSourcef(m_playlist.back().source, AL_MIN_GAIN, m_minGain);
@@ -294,6 +378,7 @@ void AudioController::play(SoundID id, bool repeat)
 	int index = findID(id);
 	if (index != -1)
 	{
+		updateAttenuation(m_playlist[index]);
 		alSourcei(m_playlist[index].source, AL_LOOPING, repeat);
 		alSourcePlay(m_playlist[index].source);
 	}
@@ -308,7 +393,7 @@ void AudioController::pause(SoundID id)
 	}
 }
 
-void AudioController::offset(SoundID id, float time)
+void AudioController::timeOffset(SoundID id, float time)
 {
 	int index = findID(id);
 	if (index != -1)
@@ -337,21 +422,29 @@ void AudioController::setPitch(SoundID id, float value)
 	}
 }
 
-void AudioController::setRelative(SoundID id, bool relative)
+void AudioController::setPosition(SoundID id, float3 position, bool relative)
 {
 	int index = findID(id);
 	if (index != -1)
 	{
 		alSourcei(m_playlist[index].source, AL_SOURCE_RELATIVE, relative);
+		alSource3f(m_playlist[index].source, AL_POSITION, position.x, position.y, -position.z);
 	}
 }
 
-void AudioController::setPosition(SoundID id, float3 position)
+void AudioController::setAttenuation(SoundID id, atnFuncPtr attenuationModel, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart)
 {
 	int index = findID(id);
 	if (index != -1)
 	{
-		alSource3f(m_playlist[index].source, AL_POSITION, position.x, position.y, -position.z);
+		m_playlist[index].attenuationModel = attenuationModel;
+		m_playlist[index].rolloff = rolloff;
+		m_playlist[index].offset = offset;
+		m_playlist[index].clamp = clamp;
+		m_playlist[index].clampMax = maxClamp;
+		m_playlist[index].clampMin = minClamp;
+		m_playlist[index].clampMaxEnd = maxClampEnd;
+		m_playlist[index].clampMinStart = minClampStart;
 	}
 }
 
