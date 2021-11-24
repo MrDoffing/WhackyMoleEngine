@@ -4,14 +4,14 @@
 #include "DepositStation.h"
 #include "Graphics.h"
 
-void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha)
+void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha, int index)
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	m_deposit.setAbsolutePosition(position.x, position.y);
-	m_deposit.setScale(scale);
-	m_deposit.setOpacity(alpha);
-	m_deposit.render();
+	m_icons[index].setAbsolutePosition(position.x, position.y);
+	m_icons[index].setScale(scale);
+	m_icons[index].setOpacity(alpha);
+	m_icons[index].render();
 }
 
 void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scale, float alpha)
@@ -68,15 +68,22 @@ void StationLocaliser::drawUI()
 	if (scene == nullptr)
 		return;
 
-	const std::vector<std::shared_ptr<DepositStation>>* tempStations = scene->getGameObjects<DepositStation>();
+	const std::vector<std::shared_ptr<GameObject>>* tempStations = scene->getGameObjects(Taggable::Tag::Tag_IconDrawable);
 	if (tempStations != nullptr)
 	{
 		float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
 		float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
 		Camera::ProjectionProperties camProperties = Graphics::getInstance()->getActiveCamera().projectionProperties();
-		const std::vector<std::shared_ptr<DepositStation>>& stations = *tempStations;
+		const std::vector<std::shared_ptr<GameObject>>& stations = *tempStations;
 		for (size_t i = 0; i < stations.size(); i++)
 		{
+			int index;
+			ClassID classID = stations[i]->getClassID();
+			if (classID == Identifier::GetClassID<DepositStation>())
+				index = 0;
+			else if (classID == Identifier::GetClassID<Mineral>())
+				index = 1;
+
 			float3 wPos = stations[i]->getPosition();
 			float distance = (scene->m_player.getPosition() - wPos).Length();
 			float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
@@ -89,7 +96,7 @@ void StationLocaliser::drawUI()
 				// calc uv coord
 				float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 				float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
-				drawStationIcon(uv, scale, m_iconAlpha);
+				drawStationIcon(uv, scale, m_iconAlpha, index);
 			}
 			else
 			{
@@ -117,6 +124,7 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_deposit = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"depositIcon.svg");
+	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"depositIcon.svg"));
+	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"minerals.svg"));
 	m_arrow = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"arrow.svg");
 }

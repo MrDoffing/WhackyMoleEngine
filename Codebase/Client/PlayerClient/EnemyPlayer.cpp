@@ -40,8 +40,6 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	AudioController* ac = AudioController::getInstance();
 	m_takeDamageSound = ac->createSound("squeak", true);
 	m_deathSound = ac->createSound("dogtoy", true);
-	ac->setRelative(m_takeDamageSound, false);
-	ac->setRelative(m_deathSound, false);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -65,8 +63,6 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	AudioController* ac = AudioController::getInstance();
 	m_takeDamageSound = ac->createSound("squeak", true);
 	m_deathSound = ac->createSound("dogtoy", true);
-	ac->setRelative(m_takeDamageSound, false);
-	ac->setRelative(m_deathSound, false);
 }
 
 EnemyPlayer::~EnemyPlayer()

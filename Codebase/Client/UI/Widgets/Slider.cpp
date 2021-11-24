@@ -202,7 +202,7 @@ void Slider::setCurrentValue(float value)
 
 	//Update appearence
 
-	this->m_currentPercentage = m_sliderValue / m_maxValue;
+	this->m_currentPercentage = (m_sliderValue - m_minValue) / (m_maxValue - m_minValue);
 	if (this->m_currentPercentage < 0.0f)
 	{
 		this->m_currentPercentage = 0.0f;

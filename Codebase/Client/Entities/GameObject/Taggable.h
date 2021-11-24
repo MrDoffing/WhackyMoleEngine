@@ -6,6 +6,7 @@ public:
 	enum Tag {
 		Tag_Pushable,
 		Tag_Hitable,
+		Tag_IconDrawable,
 		NrOfTags
 	};
 private:

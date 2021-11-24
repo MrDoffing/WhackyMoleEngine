@@ -297,6 +297,16 @@ void IO::setMouseModeAbsolute()
 	m_mouse.get()->SetMode(DirectX::Mouse::MODE_ABSOLUTE);
 }
 
+float IO::getMouseSensitivity()
+{
+	return m_mouseSensitivity;
+}
+
+void IO::setMouseSensitivity(float value)
+{
+	m_mouseSensitivity = value;
+}
+
 void IO::enableImguiInput()
 {
 	ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse; // disable mouse input to imgui
