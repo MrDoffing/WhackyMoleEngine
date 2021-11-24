@@ -30,6 +30,7 @@ PlayerClient::PlayerClient()
 	m_digSound = ac->createSound("rock_hit", true);
 	m_bedrockHitSound = ac->createSound("deposit_denied", true);
 	m_pickUpSound = ac->createSound("mineral_pickup", true);
+	m_regenHealthSound = ac->createSound("regenHum", true);
 }
 
 PlayerClient::~PlayerClient()
@@ -790,6 +791,8 @@ void PlayerClient::checkForMineralDrop()
 
 void PlayerClient::regenerateHealth(double dt)
 {
+	AudioController* ac = AudioController::getInstance();
+	bool playSound = false;
 	if (!m_dead)
 	{
 		m_regenTimer += dt;
@@ -798,8 +801,19 @@ void PlayerClient::regenerateHealth(double dt)
 			//Start regenerating health
 			if (m_currentHealth < m_maxHealth)
 			{
+				playSound = true;
 				Client::getInstance()->addHealth(float(m_regenRate * dt));
+
+				if (!ac->isPlaying(m_regenHealthSound))
+				{
+					ac->play(m_regenHealthSound);
+				}
+				ac->setPitch(m_regenHealthSound, m_currentHealth / m_maxHealth);
 			}
 		}
+	}
+	if (!playSound) 
+	{
+		ac->pause(m_regenHealthSound);
 	}
 }
