@@ -1081,6 +1081,19 @@ void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
 	}
 }
 
+void Client::claimMineralDrop(int id, int score)
+{
+	ClientToServer::Header header;
+	header.clientId = m_clientId;
+	header.lobbyId = m_lobbyId;
+	sf::Packet packet;
+	packet << header;
+	packet << ClientToServer::packageType::ClaimMineralDrop;
+	packet << id;
+	packet << score;
+	m_tcpSocket.send(packet);
+}
+
 void Client::setReady(bool status)
 {
 	m_tcpPacket << ClientToServer::packageType::SetReady;

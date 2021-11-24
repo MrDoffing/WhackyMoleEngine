@@ -113,14 +113,16 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::ClaimMineralDrop)
 			{
 				int mineralId;
+				int amount;
 				csm.packet >> mineralId;
+				csm.packet >> amount;
 
 				for (int i = 0; i < m_mineralShards.size(); i++)
 				{
 					if (m_mineralShards.at(i).mineralId == mineralId && !m_mineralShards.at(i).claimed)
 					{
-						getPlayer(csm.header.clientId)->addScoreToInventory(1);
-						m_mineralShards.at(i).claimed = true;
+						getPlayer(csm.header.clientId)->addScoreToInventory(amount);
+						m_mineralDrops.at(i).claimed = true;
 					}
 				}
 			}

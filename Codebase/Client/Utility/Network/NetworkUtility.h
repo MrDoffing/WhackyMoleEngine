@@ -627,6 +627,20 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEnt
 	return packet;
 }
 
+inline bool operator !=(ServerToClient::ScoreBoardEntry &left, ServerToClient::ScoreBoardEntry &right)
+{
+	bool different = false;
+	if (left.id != right.id ||
+		left.playerName != right.playerName ||
+		left.bankedScore != right.bankedScore ||
+		left.inventoryScore != right.inventoryScore ||
+		left.color != right.color)
+	{
+		different = true;
+	}
+	return different;
+}
+
 // ------------ UDP Operators -----------------------
 
 //Operator for grappleData
