@@ -9,6 +9,8 @@ ParticleCreationState::ParticleCreationState() : StateItem("ParticleCreation")
 void ParticleCreationState::init()
 {
 	m_ps = m_sceneManager.getScene().createGameObject<ParticleSystem>();
+
+	m_sceneManager.createCave();
 }
 
 void ParticleCreationState::update(double dt)

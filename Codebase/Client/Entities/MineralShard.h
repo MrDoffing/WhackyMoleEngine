@@ -53,6 +53,8 @@ private:
 
 	void fillPipelineInstances();
 
+	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+
 public:
 	MineralShard(float3 pos = float3(0.f));
 	~MineralShard();
