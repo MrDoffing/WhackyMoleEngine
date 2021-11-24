@@ -517,9 +517,10 @@ void SceneManager::generatePowerup(float3 pos)
 
 	// set powerup type, either with subclasses or power id
 	std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
-	//todo: set networkID
+	pu->setPowerupType(random);
 	pu->setPosition(pos);
 
+	//todo: set networkID
 
 	m_powerupsSpawned++;
 }

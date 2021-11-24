@@ -11,7 +11,7 @@ public:
 
 private:
 	const float m_grabDistance = 0.6f;
-
+	PowerTypes m_powerupType = nr_powerups;
 private:
 	void _draw(const float4x4& matrix) override;
 
@@ -20,6 +20,10 @@ public:
 	~Powerup();
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	void setPowerupType(PowerTypes type);
+	void setPowerupType(int type);
+	PowerTypes getPowerupType() const;
 };
 
 class PowerupBox : public GameObject

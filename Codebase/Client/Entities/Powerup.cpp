@@ -43,6 +43,21 @@ DirectX::BoundingBox Powerup::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
+void Powerup::setPowerupType(int type)
+{
+	m_powerupType = (PowerTypes)type;
+}
+
+void Powerup::setPowerupType(PowerTypes type)
+{
+	m_powerupType = type;
+}
+
+Powerup::PowerTypes Powerup::getPowerupType() const
+{
+	return m_powerupType;
+}
+
 /******************************************************/
 /******************************************************/
 /******************************************************/
