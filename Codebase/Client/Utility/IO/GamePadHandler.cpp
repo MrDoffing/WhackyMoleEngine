@@ -14,8 +14,8 @@ void GP::updateVibrations(double dt)
 {
 	if (m_grappleVibration)
 	{
-		m_gamePad->SetVibration(0, m_grappleHeavy, m_grappleLight);
-		m_dualSenseController->setVibration(m_grappleHeavy, m_grappleLight);
+		m_gamePad->SetVibration(0, m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
+		m_dualSenseController->setVibration(m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
 	}
 	else
 	{
@@ -25,8 +25,8 @@ void GP::updateVibrations(double dt)
 
 	if (m_landingVibration)
 	{
-		m_gamePad->SetVibration(0, m_landingHeavy, m_landingLight);
-		m_dualSenseController->setVibration(m_landingHeavy, m_landingLight);
+		m_gamePad->SetVibration(0, m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
+		m_dualSenseController->setVibration(m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
 		if (m_landingVibrationTimer > m_landingDuration)
 		{
 			m_landingVibration = false;
@@ -39,8 +39,8 @@ void GP::updateVibrations(double dt)
 
 	if (m_digVibration)
 	{
-		m_gamePad->SetVibration(0, m_digHeavy, m_digLight);
-		m_dualSenseController->setVibration(m_digHeavy, m_digLight);
+		m_gamePad->SetVibration(0, m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
+		m_dualSenseController->setVibration(m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
 		if (m_digVibrationTimer > m_digDuration)
 		{
 			m_digVibration = false;
@@ -53,8 +53,8 @@ void GP::updateVibrations(double dt)
 
 	if (m_mineralVibration)
 	{
-		m_gamePad->SetVibration(0, m_mineralHitHeavy, m_mineralHitLight);
-		m_dualSenseController->setVibration(m_mineralHitHeavy, m_mineralHitLight);
+		m_gamePad->SetVibration(0, m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
+		m_dualSenseController->setVibration(m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
 		if (m_mineralVibrationTimer > m_mineralHitDuration)
 		{
 			m_mineralVibration = false;
@@ -67,8 +67,8 @@ void GP::updateVibrations(double dt)
 
 	if (m_bombFuseVibration)
 	{
-		m_gamePad->SetVibration(0, m_bombFuseHeavy, m_bombFuseLight);
-		m_dualSenseController->setVibration(m_bombFuseHeavy, m_bombFuseLight);
+		m_gamePad->SetVibration(0, m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
+		m_dualSenseController->setVibration(m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
 		if (m_bombFuseVibrationTimer > m_bombFuseDuration)
 		{
 			m_bombFuseVibration = false;
@@ -81,8 +81,8 @@ void GP::updateVibrations(double dt)
 
 	if (m_bombVibration)
 	{
-		m_gamePad->SetVibration(0, m_bombHeavy, m_bombLight);
-		m_dualSenseController->setVibration(m_bombHeavy, m_bombLight);
+		m_gamePad->SetVibration(0, m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
+		m_dualSenseController->setVibration(m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
 		if (m_bombVibrationTimer > m_bombDuration)
 		{
 			m_bombVibration = false;
@@ -386,6 +386,26 @@ float GP::rightStickY()
 		return m_gamePadState.thumbSticks.rightY;
 
 	return 0.0f;
+}
+
+void GP::setVibrationIntensity(float value)
+{
+	m_vibrationIntensity = value;
+}
+
+float GP::getVibrationIntensity()
+{
+	return m_vibrationIntensity;
+}
+
+void GP::setControllerSensitivity(float value)
+{
+	m_controllerSensitivity = value;
+}
+
+float GP::getControllerSensitivity()
+{
+	return m_controllerSensitivity;
 }
 
 void GP::startDigVibration()
