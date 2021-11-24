@@ -11,6 +11,7 @@
 #include "MeshRepository.h"
 #include "GPUProfiler.h"
 #include "GamePadHandler.h"
+#include "Settings.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -95,6 +96,8 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	IO::get()->initilize(m_hMainWnd);
 	GP::getInstance()->initialize();
 	Graphics::getInstance()->initilize(m_hMainWnd);
+
+	Settings::loadAllSettings();
 }
 
 int D3DGame::run()
@@ -102,7 +105,6 @@ int D3DGame::run()
 	MSG msg = { 0 };
 
 	m_timer.reset();
-
 
 	m_stateStack.push<MenuState>();
 	//m_stateStack.push<LobbyUIState>();
@@ -186,7 +188,7 @@ int D3DGame::run()
 			if (showGraphs)
 			{
 				if (ImGui::Begin("Profiler Graphs", &showGraphs)) {
-				ImGui::SetWindowSize(ImVec2(320, 670));
+					ImGui::SetWindowSize(ImVec2(320, 670));
 					Profiler::getInstance()->imgui_graphs();
 				}
 				ImGui::End();
@@ -209,7 +211,7 @@ int D3DGame::run()
 						}
 						ImGui::EndTabBar();
 					}
-				}	
+				}
 			}
 			if (showGamePadSettings)
 			{

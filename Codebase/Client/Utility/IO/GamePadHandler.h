@@ -9,6 +9,7 @@ private:
 
 	ControllerType m_controllerType = ControllerType::NONE;
 
+	// Xbox controller
 	std::unique_ptr<DirectX::GamePad> m_gamePad;
 	DirectX::GamePad::State m_gamePadState;
 	DirectX::GamePad::ButtonStateTracker m_gamePadTracker;
@@ -18,6 +19,8 @@ private:
 
 	// Switch/DS4 controller
 	std::unique_ptr<JoyShock> m_joyShockController;
+
+	float m_controllerSensitivity = 1.0f;
 
 	float m_mouseUpdateInterval = 0.01f;
 	float m_mouseUpdateCounter = 0.0f;
@@ -35,21 +38,22 @@ private:
 	bool m_grappleVibration = false;
 
 	//Vibration settings
-	float m_grappleLight = 0.1f;
+	float m_vibrationIntensity = 0.8f;
+	float m_grappleLight = 0.12f;
 	float m_grappleHeavy = 0.0f;
-	float m_digLight = 0.4f;
-	float m_digHeavy = 0.2f;
+	float m_digLight = 0.48f;
+	float m_digHeavy = 0.24f;
 	float m_digDuration = 0.1f;
-	float m_mineralHitLight = 0.8f;
+	float m_mineralHitLight = 1.0f;
 	float m_mineralHitHeavy = 0.0f;
 	float m_mineralHitDuration = 0.1f;
-	float m_bombLight = 0.2f;
-	float m_bombHeavy = 0.8f;
+	float m_bombLight = 0.24f;
+	float m_bombHeavy = 1.0f;
 	float m_bombDuration = 0.5f;
-	float m_bombFuseLight = 0.4f;
+	float m_bombFuseLight = 0.48f;
 	float m_bombFuseHeavy = 0.0f;
 	float m_bombFuseDuration = 0.1f;
-	float m_landingLight = 0.2f;
+	float m_landingLight = 0.24f;
 	float m_landingHeavy = 0.0f;
 	float m_landingDuration = 0.1f;
 
@@ -78,6 +82,12 @@ public:
 	float rightStickX();
 	// Returns right stick analog Y value between -1.0f and 1.0f
 	float rightStickY();
+
+	void setVibrationIntensity(float value);
+	float getVibrationIntensity();
+
+	void setControllerSensitivity(float value);
+	float getControllerSensitivity();
 
 	void startDigVibration();
 	void startMineralVibration();

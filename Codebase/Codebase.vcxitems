@@ -85,6 +85,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\BombWarningHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.h" />
@@ -131,6 +132,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUProfiler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\Profiler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Settings\Settings.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.h" />
@@ -234,6 +236,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\BombWarningHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.cpp" />
@@ -271,6 +274,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\Client.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUProfiler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\Profiler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Settings\Settings.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.cpp" />
