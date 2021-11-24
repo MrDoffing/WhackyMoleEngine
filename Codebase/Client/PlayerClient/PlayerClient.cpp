@@ -165,13 +165,13 @@ void PlayerClient::update(double dt)
 			if (mouseMovement.x != 0 || mouseMovement.y != 0)
 			{
 				Controls::setUsingGamePad(false);
-				rotation.y += (mouseMovement.x * m_rotationSpeed);
-				rotation.x += (mouseMovement.y * m_rotationSpeed);
+				rotation.y += (mouseMovement.x * m_rotationSpeed * io->getMouseSensitivity());
+				rotation.x += (mouseMovement.y * m_rotationSpeed * io->getMouseSensitivity());
 			}
 			else if (gp->rightStickX() != 0.0f || gp->rightStickY() != 0.0f)
 			{
 				Controls::setUsingGamePad(true);
-				float controllerRotationSpeed = float(dt) * 6.0f;
+				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
 				rotation.y += (gp->rightStickX() * controllerRotationSpeed);
 				rotation.x += (gp->rightStickY() * -controllerRotationSpeed);
 			}

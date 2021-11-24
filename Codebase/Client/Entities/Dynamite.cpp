@@ -150,7 +150,6 @@ void Dynamite::explode()
 		scene->m_player.takeDamage(damage * m_blastDamage * 2);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
-
 	//Check if any minerals are within blast radius
 	if (m_owner == Client::getInstance()->m_clientId)
 	{
@@ -168,9 +167,10 @@ void Dynamite::explode()
 				//minerals->at(m)->takeDamage(40);
 
 				int nrMinerals = minerals->at(m)->getRemainingShards();
-				minerals->at(m)->spawnShards(nrMinerals);
+				minerals->at(m)->spawnShards(min(nrMinerals, 5));
 				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals); // TODO: replace to spawn mineral shards
-				minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
+				//minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
+				minerals->at(m)->takeDamage(50); // kill
 			}
 		}
 		Profiler::stop();
@@ -206,9 +206,8 @@ void Dynamite::explode()
 	AudioController* ac = AudioController::getInstance();
 	ac->deleteSound(m_fuseSoundID);
 	m_explosionSoundID = ac->createSound("small_explosion");
-	ac->play(m_explosionSoundID);
-	ac->setRelative(m_explosionSoundID, false);
 	ac->setPosition(m_explosionSoundID, getPosition());
+	ac->play(m_explosionSoundID);
 	setExplosionParticles();
 }
 
@@ -306,7 +305,6 @@ void Dynamite::igniteFuse(double detonationTime)
 
 	AudioController* ac = AudioController::getInstance();
 	m_fuseSoundID = ac->createSound("fuse");
-	ac->setRelative(m_fuseSoundID, false);
 	ac->play(m_fuseSoundID);
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();

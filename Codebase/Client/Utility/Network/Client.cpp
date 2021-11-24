@@ -4,13 +4,14 @@
 #include "Graphics.h"
 #include "Controls.h"
 #include "Events.h"
+#include "Settings.h"
 
 Client Client::m_this;
 
 Client::Client()
 {
 	m_clientId = NULL;
-	m_name = readNameFromFile();
+	m_name = "Player";
 	m_connected = false;
 	m_runThread = false;
 	m_chatText.clear();
@@ -688,7 +689,8 @@ void Client::simpleImgui()
 		{
 			m_tcpPacket << ClientToServer::packageType::SetName;
 			m_tcpPacket << newName.substr(0, 12);
-			saveNameToFile(newName.substr(0, 12));
+			m_name = newName.substr(0, 12);
+			Settings::saveAllSettings();
 		}
 
 	}
@@ -829,40 +831,6 @@ void Client::handleStatus(sf::Socket::Status _status)
 	default:
 		break;
 	}
-}
-
-std::string Client::readNameFromFile()
-{
-	std::ifstream file;
-	std::string in, word;
-
-
-	file.open(m_filePath);
-
-	if (file.is_open())
-	{
-		std::getline(file, in);
-		file.close();
-		return in.substr(5, in.size());
-	}
-	else
-	{
-		return "Player";
-	}
-}
-
-void Client::saveNameToFile(std::string name)
-{
-	m_name = name;
-	std::ofstream file;
-
-	file.open(m_filePath);
-
-	if (file.is_open())
-	{
-		file << "name=" << name << "\n";
-	}
-	file.close();
 }
 
 void Client::update()
@@ -1052,7 +1020,6 @@ bool Client::isScoreBoardEmpty() const
 
 void Client::changecolor(float3 color)
 {
-	m_playerColor = color;
 	m_tcpPacket << ClientToServer::packageType::SetColor;
 	m_tcpPacket << color;
 }

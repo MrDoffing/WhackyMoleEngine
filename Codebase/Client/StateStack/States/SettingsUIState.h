@@ -5,23 +5,46 @@
 class SettingsUIState : public StateItem
 {
 private:
+	enum Tab { VIDEO, AUDIO, CONTROLS };
+
 	std::unique_ptr<Text> m_title;
+
 	std::unique_ptr<Button> m_backButton;
+	std::unique_ptr<Button> m_resetButton;
+	std::unique_ptr<Button> m_videoButton;
+	std::unique_ptr<Button> m_audioButton;
+	std::unique_ptr<Button> m_controlsButton;
 
 	std::unique_ptr<Checkbox> m_vsyncBox;
 	std::unique_ptr<Checkbox> m_bloomBox;
+	std::unique_ptr<Checkbox> m_fxaaBox;
+
+	std::unique_ptr<Slider> m_vibrationSlider;
+	std::unique_ptr<Slider> m_controllerSensitivitySlider;
+	std::unique_ptr<Slider> m_mouseSensitivitySlider;
+	std::unique_ptr<Slider> m_fovSlider;
 	std::unique_ptr<Slider> m_masterVolumeSlider;
 	std::unique_ptr<Slider> m_musicVolumeSlider;
 	std::unique_ptr<Slider> m_effectVolumeSlider;
+
 	std::unique_ptr<DropDownSelection> m_ssaoList;
 	std::unique_ptr<DropDownSelection> m_resolutionList;
 	std::unique_ptr<DropDownSelection> m_screenModeList;
+
+	std::unique_ptr<PlainSquare> m_buttonBackground;
+
 	std::unique_ptr<Image> m_background;
 	MouseIcon m_mouse;
+
+	Tab m_currentTab = VIDEO;
 
 	bool m_windowed = false;
 	UINT m_windowWidth = 1280;
 	UINT m_windowHeight = 720;
+
+	void updateVideoTab();
+	void updateAudioTab();
+	void updateControlsTab();
 
 	void setCurrentResolution();
 	void createResizeEvent(UINT width, UINT height);

@@ -2,6 +2,7 @@
 #include "Scene.h"
 #include "IOHandler.h"
 #include "StationLocaliser.h"
+#include "BombWarningHandler.h"
 
 /*
  Acts as an interface for a scene.
@@ -14,6 +15,7 @@ private:
 	Scene m_scene;
 
 	StationLocaliser m_stationLocaliser;
+	BombWarningHandler m_bombWarnings;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
@@ -29,6 +31,8 @@ private:
 	//Cave creation
 	bool m_syncedCaveCreated = false;
 	bool m_caveCreated = false;
+	int m_mineralNetIDCount = 0;
+	int m_nrOfHotSpotsPlaced = 0;
 
 	// Powerup creation
 	int m_powerupBoxesSpawned = 0;
@@ -44,6 +48,7 @@ private:
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
+	void generateHotSpot(uint32_t seed);
 	void generatePowerupBoxes();
 	void generatePowerup(float3 pos);
 	float3 calcDynamitePos();

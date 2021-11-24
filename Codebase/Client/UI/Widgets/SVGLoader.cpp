@@ -95,6 +95,8 @@ void SVGLoader::setOpacity(float alpha)
     if (this->m_SvgRoot)
     {
         this->m_SvgRoot->SetAttributeValue(L"fill-opacity", alpha);
+        this->m_SvgRoot->SetAttributeValue(L"stroke-opacity", alpha);
+        this->m_SvgRoot->SetAttributeValue(L"opacity", alpha);
     }
 }
 

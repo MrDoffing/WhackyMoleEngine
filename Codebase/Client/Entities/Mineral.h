@@ -15,7 +15,7 @@ private:
 		float4 cb_color;
 	};
 
-	const float m_maxHealth = 30;
+	float m_maxHealth = 30;
 	float m_health = m_maxHealth;
 	int m_mineralShardDropCount = 3;
 
@@ -41,16 +41,22 @@ private:
 
 	//Network sync
 	int m_networkId = 0;
+	int m_shardCount = 0;
 
 	//Audio stuff
 	SoundID m_mineralSound = -1;
 
 private:
-	void _draw(const float4x4& matrix) override;
 	void fillPipelineInstances();
-	void initContrantBuffer();
-	void updateContantBuffer();
-
+	void initConstantBuffer();
+	void updateConstantBuffer();
+protected:
+	virtual void _draw(const float4x4& matrix) override;
+	void setMaxHealth(float health);
+	void setMineralShardDropCount(int dropCount);
+	float getMaxHealth() const;
+	void scaleLightIntensity(float scale);
+	DrawableMesh& getMesh();
 public:
 	Mineral();
 	~Mineral();
@@ -58,7 +64,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
 
-	void setHitbox();
+	virtual void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);
 	void setParticleMesh(std::string meshName);
 	void setColor(float3 color);
@@ -68,12 +74,14 @@ public:
 
 
 	void takeDamage(int damage, bool networkDamage = false);
-	void initLight();
+	virtual void initLight();
 	float3 getColor() const;
+	PointLight& getLight();
 
+	void setHealth(float health);
 	float getHealth();
 	int getRemainingShards() const;
-	void spawnShards(int count) const;
+	void spawnShards(int count);
 	void spawnShard();
 
 	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
