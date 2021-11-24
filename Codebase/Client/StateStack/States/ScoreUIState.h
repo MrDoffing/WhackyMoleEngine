@@ -15,7 +15,8 @@ private:
 		unsigned int score = 0;
 		unsigned int Inventoryscore = 0;
 		unsigned int teamPlacement = 0;
-		unsigned int playerCount = 0;
+		unsigned int playersInTeam = 0; //The number of players in the team
+		unsigned int playerCount = 0; //This counts the number of players in the team that have been put into the scoreboard
 	};
 
 	// Drawables

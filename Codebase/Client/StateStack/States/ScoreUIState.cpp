@@ -123,6 +123,7 @@ void ScoreUIState::update(double dt)
 					if (tempColour == teams.at(teamIndex).teamColour)
 					{
 						teams.at(teamIndex).score += m_scoreBoardEntries[playerIndex].bankedScore;
+						teams.at(teamIndex).playersInTeam++;
 						teamFound = true;
 						break;
 					}
@@ -133,6 +134,7 @@ void ScoreUIState::update(double dt)
 					teams.push_back(teamScoreData());
 					teams.back().score = m_scoreBoardEntries[playerIndex].bankedScore;
 					teams.back().teamColour = tempColour;
+					teams.back().playersInTeam = 1;
 
 					m_teamBanner.push_back(teamBanner(m_teamScoreBoardFormat, m_teamPlacementFormat));
 					m_teamBanner.back().teamBackground->setColor(tempColour);
@@ -178,7 +180,26 @@ void ScoreUIState::update(double dt)
 					}
 				}
 				unsigned int tempOffsetx = baseoffsetx;
-				unsigned int tempOffsety = (baseoffsety + (teams.at(teamIndex).teamPlacement * 150));
+				unsigned int tempOffsety = (baseoffsety + (teams.at(teamIndex).teamPlacement * 50));
+
+				//Displace based on the number of players in teams above
+				for (size_t i = 0; i < teams.at(teamIndex).teamPlacement; i++)
+				{
+					//Find the team with placement i
+					int placementIndex = -1;
+					for (size_t teamPlacementIndex = 0; teamPlacementIndex < nrOfTeams; teamPlacementIndex++)
+					{
+						if (teams.at(teamPlacementIndex).teamPlacement == i)
+						{
+							placementIndex = teamPlacementIndex;
+							break;
+						}
+					}
+					if (placementIndex != -1)
+					{
+						tempOffsety += (teams.at(placementIndex).playersInTeam * 50);
+					}
+				}
 
 				m_teamBanner.at(teamIndex).teamText->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsetx + 300), float(tempOffsety + 10), float(tempOffsety + 50)));
 				m_teamBanner.at(teamIndex).teamBackground->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsetx + 300), float(tempOffsety), float(tempOffsety + 50)));
@@ -213,7 +234,26 @@ void ScoreUIState::update(double dt)
 				if (teamNumber != -1)
 				{
 					unsigned int tempOffsetx = baseoffsetx;
-					unsigned int tempOffsety = (baseoffsety + (teams.at(teamNumber).teamPlacement * 150) + ((teams.at(teamNumber).playerCount + 1) * 50) + 10);
+					unsigned int tempOffsety = (baseoffsety + (teams.at(teamNumber).teamPlacement * 50) + ((teams.at(teamNumber).playerCount + 1) * 50) + 10);
+
+					//Displace based on the number of players in teams above
+					for (size_t i = 0; i < teams.at(teamNumber).teamPlacement; i++)
+					{
+						//Find the team with placement i
+						int placementIndex = -1;
+						for (size_t teamPlacementIndex = 0; teamPlacementIndex < nrOfTeams; teamPlacementIndex++)
+						{
+							if (teams.at(teamPlacementIndex).teamPlacement == i)
+							{
+								placementIndex = teamPlacementIndex;
+								break;
+							}
+						}
+						if (placementIndex != -1)
+						{
+							tempOffsety += (teams.at(placementIndex).playersInTeam * 50);
+						}
+					}
 
 					m_playerBoard.at(playerIndex).playerColor->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsetx + colourWidth), float(tempOffsety + 5), float(tempOffsety + colourWidth + 5)));
 					m_playerBoard.at(playerIndex).playerName->setGridPosition(GridPosition(float(tempOffsetx + colourWidth), float(tempOffsetx + colourWidth + nameWidth), float(tempOffsety), float(tempOffsety + 50)));
