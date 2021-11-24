@@ -10,7 +10,7 @@ private:
 	const float2 m_scaleDistanceRange = float2(1, 15); // distance units to scale from min to max for icons
 	const float2 m_stationIcon_scaleRange = float2(0.05f, 0.25f); // min max scale for station icons
 	const float2 m_arrowIcon_scaleRange = float2(0.05f, 0.25f); // min max scale for arrow icons // 0.5, 1.4
-	const float m_baseAlpha = 0.35f; // maximum alpha value in animation
+	const float m_baseAlpha = 0.65f; // maximum alpha value in animation
 	const float m_timeStartFade = 0.2f; // fade in time in seconds
 	const float m_timeVisible = 1.f; // visible time in seconds
 	const float m_timeEndFade = 0.3f; // fade out time in seconds
@@ -22,11 +22,11 @@ private:
 
 	// Icons
 	SVGLoader m_arrow;
-	SVGLoader m_deposit;
+	std::vector<SVGLoader> m_icons;
 
 private:
 
-	void drawStationIcon(float2 position, float scale, float alpha);
+	void drawStationIcon(float2 position, float scale, float alpha, int index);
 	void drawArrowIcon(float2 position, float rotation, float scale, float alpha);
 
 public:

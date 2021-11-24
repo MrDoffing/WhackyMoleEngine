@@ -6,6 +6,7 @@
 #include "ParticleSystem.h"
 #include "PauseMenu.h"
 #include "DamageFlash.h"
+#include "HotSpotEventNotice.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -63,6 +64,9 @@ private:
 	std::unique_ptr<Text> m_fpsText;
 	std::string m_protocol;
 	std::unique_ptr<Text> m_protocolText;
+
+	// Mineral hotspot notice
+	std::unique_ptr<HotspotEventNotice> m_hotspotNotice;
 
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
