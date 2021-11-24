@@ -1,4 +1,5 @@
 #pragma once
+#include "AttenuationFunctions.h"
 
 typedef size_t SoundID;
 
@@ -12,6 +13,7 @@ public:
 	};
 
 private:
+	// -- Private Structs --
 	struct SoundTemplate
 	{
 		ALuint buffer = 0;
@@ -25,6 +27,13 @@ private:
 		SoundID id = 0;
 		float volume = 1;
 		bool persistent = false;
+
+		// Attenuation
+		atnFuncPtr attenuationModel = linearAttenuation;
+		float rolloff = 0.0f, offset = 1.0f;
+		bool clamp = false;
+		float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;
+
 	};
 
 	struct SoundEvent
@@ -88,6 +97,7 @@ private:
 	};
 
 private:
+	// -- Private Variables --
 	static AudioController m_this;
 	SoundID m_idBank = 0;
 
@@ -104,9 +114,20 @@ private:
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
+	float test = 0.0f;
+
 	std::vector<SoundTemplate> m_library;
 	std::vector<SoundInstance> m_playlist;
 	std::vector<std::shared_ptr<SoundEvent>> m_events;
+
+	// Attenuation
+	atnFuncPtr m_modelFunctions[3] = {reciprocalExponentialAttenuation, exponentialAttenuation, linearAttenuation};
+	const char* m_modelNames[3] = {"Reciprocal Exponential", "Exponential" , "Linear"};
+	float m_distance = 0.0f, m_rolloff = 0.02f, m_offset = 0.0f;
+	float m_clampMax = 1.0f, m_clampMin = 0.0f, m_clampMaxEnd = 1.0f, m_clampMinStart = 15.0f;
+	bool m_clamp = true;
+	int m_selectedModel = 0;
+	float m_plotZoom = 2.0f;
 
 	// -- Private Functions --
 	int findID(SoundID id);
@@ -117,6 +138,7 @@ private:
 	float getVolume(SoundType type) const;
 	void updatePlaylistVolumes();
 	void updateInstanceVolume(SoundInstance* instance);
+	void updateAttenuation(SoundInstance& instance);
 
 	SoundID genID();
 
@@ -126,6 +148,8 @@ public:
 	~AudioController();
 
 	static AudioController* getInstance();
+
+	void imgui_properties();
 
 	void setMasterVolume(float value);
 	float getMasterVolume() const;
@@ -147,14 +171,22 @@ public:
 	void deleteSound(SoundID id);
 	void play(SoundID id, bool repeat = false);
 	void pause(SoundID id);
+
 	/* Offset sets the time (in seconds) where the audio will start playing from */
-	void offset(SoundID id, float time);
+	void timeOffset(SoundID id, float time);
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
-	/* This function specifies if the position for the sound should be relative to the listener
+
+	/* The relative bool specifies if the position for the sound should be relative to the listener
 	or be an absolute position in the world. */
-	void setRelative(SoundID id, bool relative);
-	void setPosition(SoundID id, float3 position);
+	void setPosition(SoundID id, float3 position, bool relative = false);
+
+	/* This function sets the attenuation for a given sound. attenuationModel is a function pointer 
+	pointing to a function that will be used to calculate the attenuation. The attenuationModel 
+	takes two values; rolloff and offset which define how fast the sound dissipates and some offset 
+	from the y-axis. */
+	void setAttenuation(SoundID id, atnFuncPtr attenuationModel, float rolloff, float offset, 
+		bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 30.0f);
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
 	bool isListed(SoundID id);

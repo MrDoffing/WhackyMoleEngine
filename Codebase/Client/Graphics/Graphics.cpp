@@ -83,7 +83,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createDepthStencilStates();
 
 	// create resources for 2D rendering
-	if (!FAILED(createDirect2DContext())) 
+	if (!FAILED(createDirect2DContext()))
 	{
 		create2DRenderTarget(m_swapChain.Get());
 	}
@@ -168,11 +168,11 @@ void Graphics::createDepthBuffer(IDXGISwapChain1* swapChain)
 	// viewspace rendering depth
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 	CreateTexture2D(
-		tex2D, 
-		DirectX::XMINT2(scd.Width, scd.Height), 
+		tex2D,
+		DirectX::XMINT2(scd.Width, scd.Height),
 		DXGI_FORMAT_R24G8_TYPELESS,
-		D3D11_USAGE_DEFAULT, 
-		D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE, 
+		D3D11_USAGE_DEFAULT,
+		D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE,
 		NULL);
 	// depth stencil
 	D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc_viewspace;
@@ -894,7 +894,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 
 void Graphics::create2DRenderTarget(IDXGISwapChain1* swapChain)
 {
-	if (m_2DdeviceContext) 
+	if (m_2DdeviceContext)
 	{
 		m_2DdeviceContext.Reset();
 	}
@@ -1477,6 +1477,16 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 
 }
 
+void Graphics::setFxaaEnabled(bool state)
+{
+	m_enableFXAA = state;
+}
+
+bool Graphics::getFxaaEnabled() const
+{
+	return m_enableFXAA;
+}
+
 void Graphics::setVsyncEnabled(bool state)
 {
 	m_vsync = state;
@@ -1536,6 +1546,14 @@ std::wstring Graphics::getSSAOquality() const
 	}
 
 	return setting;
+}
+
+void Graphics::setFov(float value)
+{
+	m_cameras[m_activeCamera].setProjection(value * 3.14159f / 180.0f,
+		m_cameras[m_activeCamera].projectionProperties().m_aspectRatio,
+		m_cameras[m_activeCamera].projectionProperties().m_nearPlane,
+		m_cameras[m_activeCamera].projectionProperties().m_farPlane);
 }
 
 void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive)
@@ -2886,9 +2904,9 @@ void Graphics::createDepthStencilStates()
 HRESULT Graphics::createDirect2DContext()
 {
 	D2D1_FACTORY_OPTIONS fo = {};
-	#ifdef _DEBUG
-		fo.debugLevel = D2D1_DEBUG_LEVEL_INFORMATION;
-	#endif
+#ifdef _DEBUG
+	fo.debugLevel = D2D1_DEBUG_LEVEL_INFORMATION;
+#endif
 	HRESULT hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, fo, m_2Dfactory.GetAddressOf());
 	if (FAILED(hr))
 	{

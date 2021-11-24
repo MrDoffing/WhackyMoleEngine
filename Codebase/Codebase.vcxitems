@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
@@ -84,6 +85,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\BombWarningHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Killfeed.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.h" />
@@ -132,6 +134,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUProfiler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\Profiler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Settings\Settings.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.h" />
@@ -142,6 +145,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_SimpleMath.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_UIWidgets.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Healthbar.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HotSpotEventNotice.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -154,6 +158,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_textedit.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_truetype.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralPlacer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralHotspot.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\PhysicsObject.h" />
@@ -166,6 +171,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
@@ -234,6 +240,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\BombWarningHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\KIllfeed.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.cpp" />
@@ -273,10 +280,12 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\Client.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUProfiler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\Profiler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Settings\Settings.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Healthbar.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HotSpotEventNotice.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -326,6 +335,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralPlacer.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralHotspot.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

@@ -130,12 +130,6 @@ private:
 	//Handle the status returned from a Receive/Send function call
 	void handleStatus(sf::Socket::Status);
 
-	//Save network settings to file
-	std::string readNameFromFile();
-	void saveNameToFile(std::string name);
-	std::string m_filePath = "playerSettings.txt";
-
-
 	// -- Game specific network functions --
 
 	//Set readySet to all open slots

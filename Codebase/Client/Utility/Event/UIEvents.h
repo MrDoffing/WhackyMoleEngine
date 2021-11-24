@@ -82,3 +82,7 @@ struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
 	std::wstring weapon = L"";
 	std::wstring victim = L"";
 };
+
+struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>
+{
+};
