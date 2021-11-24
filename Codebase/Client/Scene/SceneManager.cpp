@@ -650,7 +650,7 @@ void SceneManager::update(double dt)
 #endif
 
 	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
-	float gameTimeSetting = Client::getInstance()->m_lobbySettings.gameTime * 60;
+	int gameTimeSetting = Client::getInstance()->m_lobbySettings.gameTime * 60;
 	if (gameTimeLeft != gameTimeSetting && gameTimeLeft != 0)
 	{
 		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
