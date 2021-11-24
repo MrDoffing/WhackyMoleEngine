@@ -2418,10 +2418,10 @@ std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
 
 void Graphics::fetchFont(std::wstring fontFile)
 {
-	HRESULT hr = AddFontResource(this->GetFontFilePath(fontFile).c_str());
-	if (FAILED(hr))
+	int amount = AddFontResource(this->GetFontFilePath(fontFile).c_str());
+	if (amount == 0)
 	{
-		ErrorLogger::logError("(Graphics::fetchFont) Failed adding a font file to windows!", hr);
+		ErrorLogger::logError("(Graphics::fetchFont) Failed adding a font file to windows!");
 	}
 }
 
