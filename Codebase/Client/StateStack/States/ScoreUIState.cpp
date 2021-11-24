@@ -187,7 +187,7 @@ void ScoreUIState::update(double dt)
 				{
 					//Find the team with placement i
 					int placementIndex = -1;
-					for (size_t teamPlacementIndex = 0; teamPlacementIndex < nrOfTeams; teamPlacementIndex++)
+					for (int teamPlacementIndex = 0; teamPlacementIndex < nrOfTeams; teamPlacementIndex++)
 					{
 						if (teams.at(teamPlacementIndex).teamPlacement == i)
 						{
@@ -241,7 +241,7 @@ void ScoreUIState::update(double dt)
 					{
 						//Find the team with placement i
 						int placementIndex = -1;
-						for (size_t teamPlacementIndex = 0; teamPlacementIndex < nrOfTeams; teamPlacementIndex++)
+						for (int teamPlacementIndex = 0; teamPlacementIndex < nrOfTeams; teamPlacementIndex++)
 						{
 							if (teams.at(teamPlacementIndex).teamPlacement == i)
 							{
