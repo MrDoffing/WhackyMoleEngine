@@ -11,12 +11,6 @@
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
-
-	std::wstring text = L"Hello! I am text that will tell you how to play the game! Enjoy!";
-	std::wstring title = L"How to play";
-	m_testing = std::make_unique<Tutorial>(GridPosition(GRID_X::X5, GRID_Y::Y5, 300.0f, 300.0f, GRID_POSITION_TYPE::TOP_LEFT), title, text, 5.0f);
-
-
 	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
 	m_serverList.push_back(ServerItem(L"Filip", "188.148.27.120"));
 	m_serverList.push_back(ServerItem(L"Simon", "85.24.169.68"));
@@ -118,8 +112,6 @@ void StartUIState::update(double dt)
 				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
 		}
 	}
-
-	m_testing->updateTimeVisiable((float)dt);
 }
 
 void StartUIState::draw()
@@ -143,8 +135,6 @@ void StartUIState::drawUI()
 #endif
 	m_exitButton->render();
 	m_serverListDropDown->render();
-	
-	m_testing->render();
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
