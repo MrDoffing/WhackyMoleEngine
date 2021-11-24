@@ -12,7 +12,7 @@ void Tutorial::update()
 		this->m_gridPosition.getAbsolutePosition().m_left,
 		this->m_gridPosition.getAbsolutePosition().m_top,
 		this->m_gridPosition.getAbsolutePosition().m_right,
-		this->m_gridPosition.getAbsolutePosition().m_top - this->m_titlebarHeight);
+		this->m_gridPosition.getAbsolutePosition().m_top + this->m_titlebarHeight);
 
 	this->m_background = D2D1::RectF(
 		this->m_titleBackground.left,
@@ -21,16 +21,17 @@ void Tutorial::update()
 		this->m_gridPosition.getAbsolutePosition().m_bottom);
 
 	this->m_title.setAbsolutePosition(
-		this->m_titleBackground.left,
-		this->m_titleBackground.right,
+		this->m_titleBackground.left + this->m_padding,
+		this->m_titleBackground.right - this->m_padding,
 		this->m_titleBackground.top,
 		this->m_titleBackground.bottom);
+	this->m_title.setColor(0xffffff, 1.0f);
 
 	this->m_text.setAbsolutePosition(
-		this->m_background.left,
-		this->m_background.right,
-		this->m_background.top,
-		this->m_background.bottom);
+		this->m_background.left + this->m_padding,
+		this->m_background.right - this->m_padding,
+		this->m_background.top + this->m_padding,
+		this->m_background.bottom - this->m_padding);
 }
 
 void Tutorial::draw()
