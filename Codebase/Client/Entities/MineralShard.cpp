@@ -184,13 +184,13 @@ void MineralShard::update(double dt)
 		event.minerals = score;
 		event.dispatch();
 
-		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId);
+		Client::getInstance()->claimMineralDrop(m_dropId, 1);
 		markForDeletion();
 	}
 
 	if (getPosition().y < 0)
 	{
-		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId);
+		Client::getInstance()->claimMineralDrop(m_dropId, 0);
 		markForDeletion(); // delete if below terrain
 		ErrorLogger::logWarning("Mineral fell below ground!");
 	}

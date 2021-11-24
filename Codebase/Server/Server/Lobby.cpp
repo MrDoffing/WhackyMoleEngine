@@ -113,11 +113,13 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::ClaimMineralDrop)
 			{
 				int mineralId;
+				int amount;
 				csm.packet >> mineralId;
+				csm.packet >> amount;
 
 				for (int i = 0; i < m_mineralDrops.size(); i++)
 				{
-					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).claimed)
+					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(amount).claimed)
 					{
 						getPlayer(csm.header.clientId)->addScoreToInventory(1);
 						m_mineralDrops.at(i).claimed = true;
