@@ -91,6 +91,10 @@ void Lobby::handlePackages()
 				csm.packet >> id;
 				m_playerDigAnimations.push_back(id);
 			}
+			else if (type == ClientToServer::packageType::Respawn)
+			{
+				player->respawn();
+			}
 			else if (type == ClientToServer::packageType::Drop)
 			{
 				NetShared::PlayerDrop drop;

@@ -14,6 +14,7 @@ private:
 	bool m_loaded = false; //Used to know if this player has loaded the map before game start
 	float m_maxHealth = 100.0f;
 	float m_health = 100.0f;
+	bool m_dead = false;
 	int m_scoreInventory = 0;
 	int m_scoreBank = 0;
 
@@ -50,8 +51,9 @@ public:
 
 	void clear();
 
-	//clamp Haelth
+	//Health functions
 	void clampHealth();
+	void respawn();
 
 	//Get-Set functions
 	void setSocket(std::shared_ptr<sf::TcpSocket> socket);

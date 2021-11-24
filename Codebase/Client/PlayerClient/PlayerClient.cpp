@@ -385,7 +385,7 @@ bool PlayerClient::isAlive()
 
 void PlayerClient::respawn()
 {
-	Client::getInstance()->addHealth(m_maxHealth);
+	Client::getInstance()->respawn();
 	//m_minerals = 0;
 	setPosition(m_respawnPoint);
 
