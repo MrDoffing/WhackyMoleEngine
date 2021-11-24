@@ -91,6 +91,10 @@ void Lobby::handlePackages()
 				csm.packet >> id;
 				m_playerDigAnimations.push_back(id);
 			}
+			else if (type == ClientToServer::packageType::Respawn)
+			{
+				player->respawn();
+			}
 			else if (type == ClientToServer::packageType::Drop)
 			{
 				NetShared::PlayerDrop drop;
@@ -332,6 +336,11 @@ void Lobby::updateGameLogic()
 
 		if (m_inGame) //Dont else this as both if statements can happen
 		{
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				m_lobbyPlayers->at(i)->clampHealth();
+			}
+
 			if (m_lobbyPlayers->empty())
 				m_game->setTimeRemaining(0.0); //Fake game over
 

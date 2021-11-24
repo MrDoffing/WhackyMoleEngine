@@ -38,8 +38,16 @@ sf::Packet Player::recieveMessage()
 
 void Player::takeDamage(float dmg)
 {
-	m_health -= dmg;
+	if (!m_dead)
+	{
+		m_health -= dmg;
+		if (m_health < 0.f)
+			m_dead = true;
+	}
+}
 
+void Player::clampHealth()
+{
 	if (m_health < 0)
 	{
 		m_health = 0;
@@ -48,6 +56,12 @@ void Player::takeDamage(float dmg)
 	{
 		m_health = m_maxHealth;
 	}
+}
+
+void Player::respawn()
+{
+	m_dead = false;
+	m_health = m_maxHealth;
 }
 
 void Player::addScoreToInventory(int score)
@@ -180,7 +194,7 @@ void Player::startGrapple(bool state, float3 pos, float3 dir)
 	m_grapplingData.startGrapple = state;
 	m_grapplingData.grapplePos = pos;
 	m_grapplingData.grappleDir = dir;
-	
+
 }
 
 void Player::stopGrapple(bool state)
