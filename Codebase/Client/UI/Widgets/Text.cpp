@@ -135,6 +135,18 @@ void Text::setFormat(std::shared_ptr<TextFormat> textFormat)
 	this->m_format = this->m_textFormat->GetFormat();
 }
 
+IDWriteTextLayout* Text::getTextLayout()
+{
+	if (this->createTextLayout()) 
+	{
+		return this->m_layout.Get();
+	}
+	else
+	{
+		return nullptr;
+	}
+}
+
 std::wstring Text::getText() const
 {
 	return m_text;
@@ -183,4 +195,26 @@ void Text::draw()
 void Text::renderTextBox()
 {
 	this->m_renderTextBox = true;
+}
+
+bool Text::createTextLayout()
+{
+	HRESULT check = Graphics::getInstance()->getTextFactory()->CreateTextLayout(
+		this->m_text.c_str(),
+		(UINT32)m_text.length(),
+		this->m_format.Get(),
+		this->m_gridPosition.getAbsolutePosition().m_width,
+		this->m_gridPosition.getAbsolutePosition().m_height,
+		&m_layout
+	);
+
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(TextFormat::createTextLayout) Failed creating the text layout!", check);
+		return false;
+	}
+	else
+	{
+		return true;
+	}
 }

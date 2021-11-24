@@ -47,10 +47,12 @@ private:
 	Color m_color;
 	std::shared_ptr<TextFormat> m_textFormat;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
+	Microsoft::WRL::ComPtr<IDWriteTextLayout> m_layout;
 	bool m_renderTextBox;
 
 	void scale() override;
 	void renderTextBox();
+	bool createTextLayout();
 public:
 	Text(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
@@ -61,6 +63,7 @@ public:
 	void setOpacity(float alpha);
 	void setFormat(std::shared_ptr<TextFormat> textFormat);
 
+	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
 	void update() override;

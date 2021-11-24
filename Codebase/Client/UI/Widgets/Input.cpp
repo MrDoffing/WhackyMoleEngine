@@ -3,13 +3,25 @@
 
 void Input::drawMouseCaret()
 {
+	float pointX = IO::get()->getMouseCoordinates().x - this->m_input.getAbsolutePositon().m_left;
+	float pointY = IO::get()->getMouseCoordinates().y - this->m_input.getAbsolutePositon().m_top;
+	BOOL isTrailingHit = false;
+	BOOL isInside = false;
 	DWRITE_HIT_TEST_METRICS hitTestMetrics;
-	float caretX, caretY;
-	bool isTrailingHit = false; // Use the leading character edge for simplicity here.
 
+	this->m_input.getTextLayout()->HitTestPoint(
+		pointX,
+		pointY,
+		OUT & isTrailingHit,
+		OUT & isInside,
+		OUT & hitTestMetrics
+	);
+
+
+	float caretX, caretY;
 	// Map text position index to caret coordinate and hit-test rectangle.
-	textLayout->HitTestTextPosition(
-		textPosition,
+	this->m_input.getTextLayout()->HitTestTextPosition(
+		hitTestMetrics.textPosition,
 		isTrailingHit,
 		OUT & caretX,
 		OUT & caretY,
@@ -21,15 +33,19 @@ void Input::drawMouseCaret()
 	SystemParametersInfo(SPI_GETCARETWIDTH, 0, OUT & caretWidth, 0);
 	DWORD halfCaretWidth = caretWidth / 2u;
 
+	float layoutOriginX = this->m_input.getAbsolutePositon().m_left;
+	float layoutOriginY = this->m_input.getAbsolutePositon().m_top;
+
 	// Draw a thin rectangle.
-	D2D1::RectF caretRect = {
+	D2D1_RECT_F caretRect = D2D1::RectF(
 		layoutOriginX + caretX - halfCaretWidth,
 		layoutOriginY + hitTestMetrics.top,
 		layoutOriginX + caretX + (caretWidth - halfCaretWidth),
 		layoutOriginY + hitTestMetrics.top + hitTestMetrics.height
-	};
-	solidColorBrush->SetColor(D2D1::ColorF::AliceBlue);
-	d2dRenderTarget->FillRectangle(&caretRect, solidColorBrush);
+	);
+
+	this->setBrush(this->m_inputColor.m_color, this->m_inputColor.m_opacity);
+	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(&caretRect, this->m_brush.Get());
 }
 
 void Input::scale()
@@ -42,6 +58,11 @@ void Input::draw()
 	// Render input
 	this->m_inputField.draw();
 	this->m_input.draw();
+
+	if(this->m_typing)
+	{
+		this->drawMouseCaret();
+	}
 
 	// Render label
 	this->setBrush(this->m_labelBackgroundColor.m_color, this->m_labelBackgroundColor.m_opacity);
