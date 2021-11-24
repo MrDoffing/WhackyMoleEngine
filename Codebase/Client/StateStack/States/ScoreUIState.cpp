@@ -123,6 +123,7 @@ void ScoreUIState::update(double dt)
 					if (tempColour == teams.at(teamIndex).teamColour)
 					{
 						teams.at(teamIndex).score += m_scoreBoardEntries[playerIndex].bankedScore;
+						teams.at(teamIndex).Inventoryscore += m_scoreBoardEntries[playerIndex].inventoryScore;
 						teams.at(teamIndex).playersInTeam++;
 						teamFound = true;
 						break;
@@ -133,6 +134,7 @@ void ScoreUIState::update(double dt)
 					nrOfTeams++;
 					teams.push_back(teamScoreData());
 					teams.back().score = m_scoreBoardEntries[playerIndex].bankedScore;
+					teams.back().Inventoryscore = m_scoreBoardEntries[playerIndex].inventoryScore;
 					teams.back().teamColour = tempColour;
 					teams.back().playersInTeam = 1;
 
