@@ -27,7 +27,7 @@ void Powerup::update(double dt)
 		// player
 		AudioController* ac = AudioController::getInstance();
 		SoundID pickupSound = ac->createSound("mineral_pickup");	// todo: unikt ljud
-		ac->setPitch(pickupSound, 0.7);
+		ac->setPitch(pickupSound, 0.7f);
 		ac->play(pickupSound); // play pickup sound
 		// give player powerup
 		//todo
@@ -86,7 +86,6 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 
 		AudioController* ac = AudioController::getInstance();
 		m_mineralSound = ac->createSound(m_soundNames[soundIdx]);
-		ac->setRelative(m_mineralSound, false);
 		ac->setPosition(m_mineralSound, getPosition());
 		ac->setPitch(m_mineralSound, 0.2f);
 		ac->play(m_mineralSound);
