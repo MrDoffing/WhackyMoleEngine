@@ -51,19 +51,7 @@ void PlayState::onEvent(const Event* e)
 		if (v->depositing)
 			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber));
 		else
-		{
-			if (Controls::usingGamePad())
-			{
-				if (GP::getInstance()->getControllerType() == ControllerType::XBOX)
-					m_nearDeposit->setText(L"[X] store minerals");
-				else if ((GP::getInstance()->getControllerType() == ControllerType::DS4) || (GP::getInstance()->getControllerType() == ControllerType::DS5))
-					m_nearDeposit->setText(L"[Square] store minerals");
-				else if ((GP::getInstance()->getControllerType() == ControllerType::JOY_CON) || (GP::getInstance()->getControllerType() == ControllerType::SWITCH_PRO))
-					m_nearDeposit->setText(L"[Y] store minerals");
-			}
-			else
-				m_nearDeposit->setText(L"[F] store minerals");
-		}
+			m_nearDeposit->setText(L"[" + Controls::getBinding(Controls::INTERACT) + L"] store minerals");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -172,17 +160,17 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y15, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
 
 	// Texts describing controls
-	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y6, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[RMB]");
-	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y3, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[E or MMB]");
-	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y12, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[Q]");
-	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y9, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[LMB]");
-	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[TAB]");
+	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y6, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::THROW) + L"]");
+	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y3, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
+	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y12, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCAN) + L"]");
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y9, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::DIG) + L"]");
+	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
 
 	// These do not use cooldown
 	m_scannerCooldown->updateCooldown(0.0f);
 	m_pickaxeCooldown->updateCooldown(0.0f);
 	m_scoreboardCooldown->updateCooldown(0.0f);
-	
+
 	// Set skew of all bottom right elements
 	m_Healthbar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
@@ -221,7 +209,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Waiting for players
 	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 1000.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Waiting for players ...");
-	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");	
+	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 }
 
 void PlayState::init()

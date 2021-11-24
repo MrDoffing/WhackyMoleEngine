@@ -26,6 +26,13 @@ private:
 	GamePadButton m_preset3[NR_OF_CONTROL_BINDINGS];
 
 	bool m_usingGamePad = false;
+	// Lists describing all buttons on all controllers
+	std::wstring m_xboxButtons[GamePadButton::NR_OF_BUTTONS] = { L"A", L"B", L"X", L"Y", L"D-left", L"D-right", L"D-up", L"D-down", L"LB", L"RB", L"LT", L"RT", L"LS", L"RS", L"Start", L"View" };
+	std::wstring m_playstationButtons[GamePadButton::NR_OF_BUTTONS] = { L"X", L"Circle", L"Square", L"Triangle", L"D-left", L"D-right", L"D-up", L"D-down", L"L1", L"R1", L"L2", L"R2", L"L3", L"R3", L"Options", L"Share" };
+	std::wstring m_nintendoButtons[GamePadButton::NR_OF_BUTTONS] = { L"B", L"A", L"Y", L"X", L"D-left", L"D-right", L"D-up", L"D-down", L"L", L"R", L"ZL", L"ZR", L"LS", L"RS", L"Plus", L"Minus" };
+	
+	// Hardcoded list for current bindings when using mouse and keyboard
+	std::wstring m_keyboardAndMouseButtons[NR_OF_CONTROL_BINDINGS] = { L"W", L"S", L"A", L"S", L"Space", L"E or MMB", L"RMB", L"LMB", L"Q", L"F", L"Escape", L"Tab" };
 
 public:
 	// Singleton
@@ -70,4 +77,7 @@ public:
 	// Returns true if a gamePad was the last used input device, false otherwise.
 	static bool usingGamePad();
 	static void setUsingGamePad(bool value);
+
+	// Returns string describing current binding for given function
+	static std::wstring getBinding(ControlFunction function);
 };
