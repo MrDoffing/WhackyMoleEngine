@@ -19,3 +19,9 @@ struct StartGameEvent : TypedEvent<StartGameEvent>
 {
 
 };
+
+struct SpawnPowerUp : TypedEvent<SpawnPowerUp>
+{
+	float3 position = float3(0.f);
+	SpawnPowerUp(float3 i) : position(i) { dispatch(); };
+};

@@ -86,7 +86,7 @@ private:
 	//Pickaxe swing functions
 	void onPickaxeSwing();
 	void pickaxeDestroyTerrain();
-	bool raycastForMineral();
+	bool raycastForHitables();
 	void sweepForEnemyPlayers();
 	void dropMinerals();
 	void checkForMineralDrop();
