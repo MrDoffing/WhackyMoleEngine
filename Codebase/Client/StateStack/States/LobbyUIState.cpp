@@ -62,7 +62,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		std::shared_ptr<PlainSquare> newEntryColorLeft = std::make_unique<PlainSquare>(GridPosition(GRID_X(nameAllignment + 2), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
 		newEntryColorLeft->setRoundness(5.0f);
 		newEntryColorLeft->setOpacity(1.0f);
-		newEntryColorLeft->toggleOutline(true);
+		newEntryColorLeft->setOutlineRender(true);
 		newEntryColorLeft->setColor(0xffffff);
 		m_playerNames[i].m_color = newEntryColorLeft;
 	}
@@ -92,28 +92,28 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_gameRuleSliders.at(GameTime).ruleDescriptor->setText(L"Game time");
 	m_gameRuleSliders.at(GameTime).ruleExplainer->setText(L"Time limit of the match, in minutes");
 	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * GameTime) - 1), 130.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
-	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->toggleOutline(false);
+	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->setOutlineRender(false);
 
 	m_gameRuleSliders.at(MineralDensity).ruleSlider->setSliderBoundries(4.f, 360.f);
 	m_gameRuleSliders.at(MineralDensity).ruleSlider->setCurrentValue(m_standardMineralDensity);
 	m_gameRuleSliders.at(MineralDensity).ruleDescriptor->setText(L"Mineral density");
 	m_gameRuleSliders.at(MineralDensity).ruleExplainer->setText(L"Number of minerals generated in the level per player");
 	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MineralDensity) - 3), 130.0f, 120.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
-	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->toggleOutline(false);
+	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->setOutlineRender(false);
 
 	m_gameRuleSliders.at(PointsToWin).ruleSlider->setSliderBoundries(10.f, m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() * 3);
 	m_gameRuleSliders.at(PointsToWin).ruleSlider->setCurrentValue(m_standardPointsToWin);
 	m_gameRuleSliders.at(PointsToWin).ruleDescriptor->setText(L"Points goal");
 	m_gameRuleSliders.at(PointsToWin).ruleExplainer->setText(L"Number of banked minerals required to win");
 	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * PointsToWin) - 2), 150.0f, 90.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
-	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->toggleOutline(false);
+	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->setOutlineRender(false);
 
 	m_gameRuleSliders.at(MapSize).ruleSlider->setSliderBoundries(3.f, 40.f);
 	m_gameRuleSliders.at(MapSize).ruleSlider->setCurrentValue(m_standardMapSize);
 	m_gameRuleSliders.at(MapSize).ruleDescriptor->setText(L"Map size");
 	m_gameRuleSliders.at(MapSize).ruleExplainer->setText(L"Size of the map, unkown measurement");
 	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MapSize) - 1), 150.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
-	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->toggleOutline(false);
+	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->setOutlineRender(false);
 
 	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"Seed: :)");
 	m_teamsDescriptor = std::make_shared<Text>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::Max) + 2), 300.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorTextFormat, L"Teams: ");

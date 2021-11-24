@@ -426,7 +426,7 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
 		newEntryColor->setRoundness(5.0f);
 		newEntryColor->setOpacity(1.0f);
-		newEntryColor->toggleOutline(true);
+		newEntryColor->setOutlineRender(true);
 		m_scoreBoardColor.push_back(newEntryColor);
 	}
 }
