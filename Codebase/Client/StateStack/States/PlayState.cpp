@@ -222,6 +222,12 @@ void PlayState::update(double dt)
 {
 	m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 
+	m_bombControl->setText(L"[" + Controls::getBinding(Controls::THROW) + L"]");
+	m_grappleControl->setText(L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
+	m_scannerControl->setText(L"[" + Controls::getBinding(Controls::SCAN) + L"]");
+	m_pickaxeControl->setText(L"[" + Controls::getBinding(Controls::DIG) + L"]");
+	m_scoreboardControl->setText(L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
+
 	if (Controls::controlPressed(Controls::PAUSE))
 		m_inPauseMenu = !m_inPauseMenu;
 
