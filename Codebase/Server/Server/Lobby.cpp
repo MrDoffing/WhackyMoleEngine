@@ -122,7 +122,7 @@ void Lobby::handlePackages()
 					if (m_mineralShards.at(i).mineralId == mineralId && !m_mineralShards.at(i).claimed)
 					{
 						getPlayer(csm.header.clientId)->addScoreToInventory(amount);
-						m_mineralDrops.at(i).claimed = true;
+						m_mineralShards.at(i).claimed = true;
 					}
 				}
 			}
