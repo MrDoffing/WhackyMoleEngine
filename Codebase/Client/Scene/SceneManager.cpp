@@ -6,6 +6,7 @@
 #include "Client.h"
 #include "MineralPlacer.h"
 #include "ImpenetrableBox.h"
+#include "Mineralhotspot.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -428,7 +429,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
 		tempMinerals[i] = m_scene.createGameObject<Mineral>();
-		tempMinerals[i]->setNetworkId(i);
+		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
 	}
 	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
 
@@ -446,6 +447,26 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc->getScale(), m_scene.m_mc->getScale());
 		m_scene.addGameObject(box);
 	}
+}
+
+void SceneManager::generateHotSpot(uint32_t seed)
+{
+	static uint32_t timesCalled = 0;
+	seed += timesCalled++;
+	srand(seed);
+	int nrExtraMinerals = 8; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
+	int nrOfMinerals = 1 + nrExtraMinerals;
+
+	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
+	tempMinerals[0] = m_scene.createGameObject<MineralHotspot>();
+	tempMinerals[0]->setNetworkId(m_mineralNetIDCount++);
+	// todo: figure out id
+	for (int i = 1; i < nrOfMinerals; i++)
+	{
+		tempMinerals[i] = m_scene.createGameObject<Mineral>();
+		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
+	}
+	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
@@ -627,6 +648,20 @@ void SceneManager::update(double dt)
 		ImGui::End();
 	}
 #endif
+
+	int timeInMatch = Client::getInstance()->m_lobbySettings.gameTime * 60 - (int)std::ceil(Client::getInstance()->m_gameTimeLimit);
+	if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
+	{
+		m_nrOfHotSpotsPlaced++;
+		HotspotSpawnedEvent event;
+		event.dispatch();
+
+		Client* networkClient = Client::getInstance();
+		if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)			
+			generateHotSpot(Client::getInstance()->m_lobbySettings.seed);
+		else
+			generateHotSpot(rand());
+	}
 }
 
 void SceneManager::draw()
@@ -645,7 +680,6 @@ void SceneManager::draw()
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
 	// Draw all gameobjects in scene
-	const std::vector<std::shared_ptr<Mineral>>* arr = m_scene.getGameObjects<Mineral>();
 	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
 		m_scene.m_gameObjects->at(i)->draw();
@@ -670,7 +704,7 @@ void SceneManager::createCave()
 
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
-		generateCave(8, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
+		generateCave((int)networkClient->m_readySet.size(), networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}

@@ -7,6 +7,12 @@
 class MineralPlacer
 {
 private:
+	const static std::vector<std::vector<std::string>> s_mineralSets;
+	const static std::vector<std::string> s_mineralParticles;
+	const static std::vector<float3> s_colors;	// Minerals take a random color form here. Fill with suitable colors
+
+
+private:
 	static vec3D<float> getRandomMap(int dataSize, float amplitudes[]);
 	static vec3D<float> getFiltered(vec3D<float>& low, vec3D<float>& high);
 
@@ -18,6 +24,9 @@ private:
 public:
 	// For release. Uses constant values. This one will be used when we have the balances values done. Is called once.
 	static void placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects);
+
+	// Function fills outobjects with minerals. First one is hotspot
+	static void placeHotspot(MarchingCubeHandler& mc, std::vector<std::shared_ptr<Mineral>>& outObjects);
 
 	// Only for development. Values can be shifted and placement can be reseeded with imgui. Needs to be called repeatedly like an update.
 	// Warning: clears outObjects
