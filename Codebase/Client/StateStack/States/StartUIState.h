@@ -39,11 +39,7 @@ private:
 	std::vector<ServerItem> m_serverList;
 
 
-	//Input testing
-	std::unique_ptr<Button> m_inputButton;
-	bool m_inputing = false;
-	std::string m_inputString = "";
-
+	//INPUT TESTING
 	std::unique_ptr<Input> m_inputTest;
 
 public:

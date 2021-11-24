@@ -55,29 +55,35 @@ Input::Input(GridPosition position, std::wstring label) noexcept
 bool Input::checkInput(float dt)
 {
 	//TODO: check if player clicked meaning they want to type
+	this->processInput();
 
 	// Player now wants to type in the field, how do we handle it?
 	if (m_inputField.checkMouseClick()) {
 		m_inputField.setColor(0x444400);
 		this->m_typing = true;
+
+		//Clear input field
+		this->m_displayedInput = L"";
+		this->m_input.setText(this->m_displayedInput);
 	}
 
 	// Player finished typing, save strings and store them
-	if ((IO::get()->keyPressed(DirectX::Keyboard::Enter) && this->m_typing)) 
+	if (IO::get()->keyPressed(DirectX::Keyboard::Enter) && this->m_typing) 
 	{
 		this->m_typing = false;
 		m_inputField.setColor(0x6b3e75);
 
-		if (this->m_displayedInput.empty())
-		{
-			this->m_displayedInput = this->m_label;
-			this->m_savedInput = L"";
-		}
-		else {
-			this->m_savedInput = this->m_displayedInput;
-		}
+		//if (this->m_displayedInput.empty())
+		//{
+		//	this->m_displayedInput = this->m_label;
+		//	this->m_savedInput = L"";
+		//}
+		//else {
+		//	this->m_savedInput = this->m_displayedInput;
+		//}
 		return true;
 	}
+	return false;
 
 	//if (this->checkInput() || (IO::get()->keyPressed(DirectX::Keyboard::Enter) && m_inputing))
 	//{
