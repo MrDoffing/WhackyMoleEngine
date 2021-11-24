@@ -473,6 +473,7 @@ void Lobby::sendTcpPackage()
 
 		/* Playerdata streaming*/
 		std::vector<PlayerData> pdVec;
+		m_playerMutex->lock();
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			PlayerData pd;
@@ -491,6 +492,7 @@ void Lobby::sendTcpPackage()
 			pd.bd = bd;
 			pdVec.push_back(pd);
 		}
+		m_playerMutex->unlock();
 
 		//UDP
 		sf::Packet udpPacket;
@@ -587,7 +589,6 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 			}
 		}
 	}
-		
 
 	m_playerMutex->lock();
 	m_lobbyPlayers->push_back(player);
@@ -608,10 +609,8 @@ void Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
 bool Lobby::removePlayer(int idToRemove)
 {
 	bool result = false;
-	size_t nrOfPlayers = m_lobbyPlayers->size();
-
 	m_playerMutex->lock();
-	for (int i = 0; i < nrOfPlayers; i++)
+	for (int i = 0; i < m_lobbyPlayers->size(); i++)
 	{
 		if (m_lobbyPlayers->at(i)->getId() == idToRemove)
 		{
@@ -628,10 +627,8 @@ bool Lobby::removePlayer(int idToRemove)
 bool Lobby::removeSpectator(int idToRemove)
 {
 	bool result = false;
-	size_t nrOfPlayers = m_spectators->size();
-
 	m_spectatorMutex->lock();
-	for (int i = 0; i < nrOfPlayers; i++)
+	for (int i = 0; i < m_spectators->size(); i++)
 	{
 		if (m_spectators->at(i)->m_clientId == idToRemove)
 		{
