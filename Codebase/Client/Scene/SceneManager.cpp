@@ -452,8 +452,6 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 
 void SceneManager::generateHotSpot(uint32_t seed)
 {
-	static uint32_t timesCalled = 0;
-	seed += timesCalled++;
 	srand(seed);
 	int nrExtraMinerals = 8; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
 	int nrOfMinerals = 1 + nrExtraMinerals;
@@ -714,8 +712,8 @@ void SceneManager::update(double dt)
 		event.dispatch();
 
 		Client* networkClient = Client::getInstance();
-		if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)			
-			generateHotSpot(Client::getInstance()->m_lobbySettings.seed);
+		if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
+			generateHotSpot(Client::getInstance()->m_lobbySettings.seed + m_nrOfHotSpotsPlaced);
 		else
 			generateHotSpot(rand());
 	}
