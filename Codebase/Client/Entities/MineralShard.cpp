@@ -76,9 +76,9 @@ bool MineralShard::raycastWorld(float3 rayPosition, float3 rayDirection, float& 
 	collision |= scene->m_mc->shortRaycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 
 	// bedrock walls
-	const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *scene->getGameObjects<ImpenetrableBox>();
-	for (size_t i = 0; i < boxes.size(); i++)
-		collision |= boxes[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	//const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *scene->getGameObjects<ImpenetrableBox>();
+	//for (size_t i = 0; i < boxes.size(); i++)
+	//	collision |= boxes[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 
 	return collision;
 }
