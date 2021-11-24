@@ -42,7 +42,7 @@ private:
 
 	//Input testing
 	std::unique_ptr<Button> m_inputButton;
-	bool m_inputing = false;
+	//bool m_inputing = false;
 	std::string m_inputString = "";
 
 public:
