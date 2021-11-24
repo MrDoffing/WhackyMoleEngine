@@ -114,9 +114,44 @@ void PlainSquare::setRoundness(float roundness)
 	this->update();
 }
 
+void PlainSquare::setOutlineColor(WidgetColor color)
+{
+	this->m_outlineColor = color;
+}
+
 void PlainSquare::setColor(WidgetColor color)
 {
 	this->m_color = color;
+}
+
+void PlainSquare::setColor(Color color)
+{
+	this->m_color.setBaseColor(color);
+}
+
+void PlainSquare::setOutlineColor(Color color)
+{
+	this->m_outlineColor.setBaseColor(color);
+}
+
+void PlainSquare::setHoverColor(Color color)
+{
+	this->m_color.setHoverColor(color);
+}
+
+void PlainSquare::setHoverOutlineColor(Color color)
+{
+	this->m_outlineColor.setHoverColor(color);
+}
+
+void PlainSquare::setClickColor(Color color)
+{
+	this->m_color.setClickColor(color);
+}
+
+void PlainSquare::setClickOutlineColor(Color color)
+{
+	this->m_outlineColor.setClickColor(color);
 }
 
 void PlainSquare::setColor(UINT32 hexColor)

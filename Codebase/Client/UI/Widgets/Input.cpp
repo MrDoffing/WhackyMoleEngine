@@ -35,6 +35,7 @@ void Input::processInput()
 		//TODO: add logic here to make sure input does not overflow over the UI
 		//TODO: add logic here to make sure you can hold down the backspace to delete multiple characters (with some timer)
 		//TODO: add logic to make sure you can hold down any key to add multiple of it (with some timer)
+		//TODO: make so it can handle small characters as well
 
 		this->m_input.setText(this->m_displayedInput);
 	}
@@ -48,13 +49,16 @@ Input::Input(GridPosition position, std::wstring label) noexcept
 	m_inputField.setRoundness(0.0f);
 
 	this->m_input = Text(this->m_gridPosition);
-	//m_inputField.toggleOutline(false);
+}
+
+std::wstring Input::getInput()
+{
+	return this->m_displayedInput;
 }
 
 // Returns true whenever some type of input has been saved
 bool Input::checkInput(float dt)
 {
-	//TODO: check if player clicked meaning they want to type
 	this->processInput();
 
 	// Player now wants to type in the field, how do we handle it?
