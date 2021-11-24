@@ -10,7 +10,7 @@ private:
 	Text m_title;
 	Text m_text;
 
-	float m_titlebarHeight = 10.0f;
+	float m_titlebarHeight = 30.0f;
 	float m_padding = 5.0f;
 
 	Color m_backgroundColor;

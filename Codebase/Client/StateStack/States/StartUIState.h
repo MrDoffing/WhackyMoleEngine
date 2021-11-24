@@ -18,8 +18,9 @@ private:
 		}
 	};
 
-	std::unique_ptr<Text> m_title;
+	std::unique_ptr<Tutorial> m_testing;
 
+	std::unique_ptr<Text> m_title;
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_sandboxButton;
 	std::unique_ptr<Button> m_settingsButton;

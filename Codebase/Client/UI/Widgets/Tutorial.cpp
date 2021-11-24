@@ -3,16 +3,22 @@
 
 void Tutorial::scale()
 {
+	// Will scale later
 }
 
 void Tutorial::update()
 {
-	this->m_background = this->m_gridPosition.getPosition();
 	this->m_titleBackground = D2D1::RectF(
-		this->m_background.left,
-		this->m_background.top + this->m_titlebarHeight,
-		this->m_background.right,
-		this->m_background.top);
+		this->m_gridPosition.getAbsolutePosition().m_left,
+		this->m_gridPosition.getAbsolutePosition().m_top,
+		this->m_gridPosition.getAbsolutePosition().m_right,
+		this->m_gridPosition.getAbsolutePosition().m_top - this->m_titlebarHeight);
+
+	this->m_background = D2D1::RectF(
+		this->m_titleBackground.left,
+		this->m_titleBackground.bottom,
+		this->m_titleBackground.right,
+		this->m_gridPosition.getAbsolutePosition().m_bottom);
 
 	this->m_title.setAbsolutePosition(
 		this->m_titleBackground.left,
@@ -42,12 +48,17 @@ void Tutorial::draw()
 Tutorial::Tutorial(GridPosition position, std::wstring title, std::wstring text) noexcept
 {
 	this->m_gridPosition = position;
-	this->m_background = this->m_gridPosition.getPosition();
 	this->m_titleBackground = D2D1::RectF(
-		this->m_background.left,
-		this->m_background.top + this->m_titlebarHeight,
-		this->m_background.right,
-		this->m_background.top);
+		this->m_gridPosition.getAbsolutePosition().m_left,
+		this->m_gridPosition.getAbsolutePosition().m_top,
+		this->m_gridPosition.getAbsolutePosition().m_right,
+		this->m_gridPosition.getAbsolutePosition().m_top + this->m_titlebarHeight);
+
+	this->m_background = D2D1::RectF(
+		this->m_titleBackground.left,
+		this->m_titleBackground.bottom,
+		this->m_titleBackground.right,
+		this->m_gridPosition.getAbsolutePosition().m_bottom);
 	
 	this->m_title.setText(title);
 	this->m_title.setAbsolutePosition(
@@ -55,6 +66,7 @@ Tutorial::Tutorial(GridPosition position, std::wstring title, std::wstring text)
 		this->m_titleBackground.right,
 		this->m_titleBackground.top,
 		this->m_titleBackground.bottom);
+	this->m_title.setColor(0xffffff, 1.0f);
 
 	this->m_text.setText(text);
 	this->m_text.setAbsolutePosition(
@@ -62,9 +74,10 @@ Tutorial::Tutorial(GridPosition position, std::wstring title, std::wstring text)
 		this->m_background.right,
 		this->m_background.top,
 		this->m_background.bottom);
+	this->m_text.setColor(0xffffff, 1.0f);
 
 	this->m_backgroundColor = Color(0x2e222f, 0.75f);
-	this->m_titleBackgroundColor = Color(0x8d8e9e, 0.75f);
+	this->m_titleBackgroundColor = Color(0xfb6b1d, 1.0f);
 }
 
 void Tutorial::setTitleFormat(std::shared_ptr<TextFormat> textFormat)
