@@ -451,8 +451,8 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 
 void SceneManager::generateHotSpot(uint32_t seed)
 {
-	static uint32_t timesCalled = 0;
-	seed += timesCalled++;
+	//static uint32_t timesCalled = 0;
+	seed += m_srandTimesCalled++;
 	srand(seed);
 	int nrExtraMinerals = 8; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
 	int nrOfMinerals = 1 + nrExtraMinerals;
@@ -652,6 +652,7 @@ void SceneManager::update(double dt)
 	int timeInMatch = Client::getInstance()->m_lobbySettings.gameTime * 60 - (int)std::ceil(Client::getInstance()->m_gameTimeLimit);
 	if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
 	{
+		std::cout << "Hotspot generated!\n";
 		m_nrOfHotSpotsPlaced++;
 		HotspotSpawnedEvent event;
 		event.dispatch();
@@ -662,6 +663,7 @@ void SceneManager::update(double dt)
 		else
 			generateHotSpot(rand());
 	}
+	
 }
 
 void SceneManager::draw()
@@ -701,6 +703,9 @@ void SceneManager::load(std::string sceneName)
 void SceneManager::createCave()
 {
 	Client* networkClient = Client::getInstance();
+	m_mineralNetIDCount = 0;
+	m_nrOfHotSpotsPlaced = 0;
+	m_srandTimesCalled = 0;
 
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
