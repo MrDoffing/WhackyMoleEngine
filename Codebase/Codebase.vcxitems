@@ -131,6 +131,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkUtility.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUProfiler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\Profiler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Settings\Settings.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.h" />
@@ -271,6 +272,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\Client.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUProfiler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\Profiler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Settings\Settings.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleDirectX.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.cpp" />
