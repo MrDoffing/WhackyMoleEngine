@@ -97,6 +97,8 @@ void PlayerClient::sendHealthFeedback()
 		AudioController::getInstance()->play(m_takeDamageSound);
 		RenderDamageFlash event;
 		event.dispatch();
+
+		m_regenTimer = 0.0;
 	}
 	// Set health and send event to update the HUD
 	this->m_currentHealth = Client::getInstance()->m_playerHealth;
@@ -276,6 +278,8 @@ void PlayerClient::update(double dt)
 
 	}
 
+	regenerateHealth(dt);
+
 	if (m_dead)
 	{
 		if (m_respawnCooldown <= 0)
@@ -442,7 +446,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	{
 		if (m_airTime > m_airTimeLimit)
 			m_landed = true;
-		
+
 		m_airTime = 0.0f;
 		m_onGround = true;
 	}
@@ -780,6 +784,22 @@ void PlayerClient::checkForMineralDrop()
 			event.dispatch();
 			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
 			mineraldrop->at(m)->markForDeletion();
+		}
+	}
+}
+
+void PlayerClient::regenerateHealth(double dt)
+{
+	if (!m_dead)
+	{
+		m_regenTimer += dt;
+		if (m_regenTimer >= m_regenTimerThreshold)
+		{
+			//Start regenerating health
+			if (m_currentHealth < m_maxHealth)
+			{
+				Client::getInstance()->addHealth(float(m_regenRate * dt));
+			}
 		}
 	}
 }
