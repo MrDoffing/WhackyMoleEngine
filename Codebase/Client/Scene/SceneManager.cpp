@@ -649,21 +649,25 @@ void SceneManager::update(double dt)
 	}
 #endif
 
-	int timeInMatch = Client::getInstance()->m_lobbySettings.gameTime * 60 - (int)std::ceil(Client::getInstance()->m_gameTimeLimit);
-	if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
+	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
+	float gameTimeSetting = Client::getInstance()->m_lobbySettings.gameTime * 60;
+	if (gameTimeLeft != gameTimeSetting && gameTimeLeft != 0)
 	{
-		std::cout << "Hotspot generated!\n";
-		m_nrOfHotSpotsPlaced++;
-		HotspotSpawnedEvent event;
-		event.dispatch();
+		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
+		if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
+		{
+			std::cout << "Hotspot generated!\n";
+			m_nrOfHotSpotsPlaced++;
+			HotspotSpawnedEvent event;
+			event.dispatch();
 
-		Client* networkClient = Client::getInstance();
-		if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)			
-			generateHotSpot(Client::getInstance()->m_lobbySettings.seed);
-		else
-			generateHotSpot(rand());
+			Client* networkClient = Client::getInstance();
+			if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
+				generateHotSpot(Client::getInstance()->m_lobbySettings.seed);
+			else
+				generateHotSpot(rand());
+		}
 	}
-	
 }
 
 void SceneManager::draw()
