@@ -190,6 +190,7 @@ void MineralShard::update(double dt)
 
 	if (getPosition().y < 0)
 	{
+		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId);
 		markForDeletion(); // delete if below terrain
 		ErrorLogger::logWarning("Mineral fell below ground!");
 	}
