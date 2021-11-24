@@ -689,7 +689,6 @@ SceneManager::SceneManager()
 
 	AudioController* ac = AudioController::getInstance();
 	m_digSoundID = ac->createSound("rock_hit", true);
-	ac->setRelative(m_digSoundID, false);
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
