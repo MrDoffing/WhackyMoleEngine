@@ -97,7 +97,7 @@ void PlayState::onEvent(const Event* e)
 	else if (GrapplingChargeEvent::getEventID() == id)
 	{
 		const GrapplingChargeEvent* v = static_cast<const GrapplingChargeEvent*>(e);
-		m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
+		//m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
 		m_crosshair.setGrappleCharges(v->chargesRemaining);
 	}
 	else if (GrapplingReachabilityEvent::getEventID() == id)
@@ -153,6 +153,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -160,18 +161,40 @@ PlayState::PlayState() : StateItem("PlayState")
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textNetworkProtocol->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	// Bottom right corner of the HUD
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f, 100.0f);
 	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y3, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
 	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y6, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
+	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y9, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
+	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y12, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
+	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y15, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
 
-	// For later use
-	m_grappleCooldown->setChargeAmount(3);
+	// Texts describing controls
+	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y6, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[RMB]");
+	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y3, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[E or MMB]");
+	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y12, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[Q]");
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y9, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[LMB]");
+	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[TAB]");
 
+	// These do not use cooldown
+	m_scannerCooldown->updateCooldown(0.0f);
+	m_pickaxeCooldown->updateCooldown(0.0f);
+	m_scoreboardCooldown->updateCooldown(0.0f);
+	
+	// Set skew of all bottom right elements
 	m_Healthbar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
+	m_pickaxeCooldown->setSkew(0.0f, 5.0f);
+	m_scannerCooldown->setSkew(0.0f, 5.0f);
+	m_scoreboardCooldown->setSkew(0.0f, 5.0f);
+	m_bombControl->setSkew(0.0f, 5.0f);
+	m_grappleControl->setSkew(0.0f, 5.0f);
+	m_scannerControl->setSkew(0.0f, 5.0f);
+	m_pickaxeControl->setSkew(0.0f, 5.0f);
+	m_scoreboardControl->setSkew(0.0f, 5.0f);
 
 	// Bottom left corner of the HUD
 	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Mineral.png");
@@ -455,7 +478,18 @@ void PlayState::drawUI()
 
 				m_bombCooldown->render();
 				m_grappleCooldown->render();
+				m_pickaxeCooldown->render();
+				m_scannerCooldown->render();
+				m_scoreboardCooldown->render();
+
+				m_bombControl->render();
+				m_grappleControl->render();
+				m_scannerControl->render();
+				m_pickaxeControl->render();
+				m_scoreboardControl->render();
+
 				m_Healthbar->render();
+
 				m_minerals->render();
 				m_mineralsAmount->render();
 
