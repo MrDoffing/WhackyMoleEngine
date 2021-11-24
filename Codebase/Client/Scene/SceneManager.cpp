@@ -53,9 +53,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = camera.getRotation();
-			float controllerRotationSpeed = float(dt) * 6.0f;
-			rotation.y += (mouseMovement.x * m_cameraRotationSpeed) + (gp->rightStickX() * controllerRotationSpeed);
-			rotation.x += (mouseMovement.y * m_cameraRotationSpeed) + (gp->rightStickY() * -controllerRotationSpeed);
+			float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+			rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+			rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			camera.setRotation(rotation);
 
@@ -624,6 +624,7 @@ void SceneManager::update(double dt)
 	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
 
 	m_stationLocaliser.update(dt);
+	m_bombWarnings.update(dt);
 	Profiler::stop();
 
 #if DEV_MODE
@@ -688,6 +689,7 @@ void SceneManager::draw()
 void SceneManager::drawUI()
 {
 	m_stationLocaliser.drawUI();
+	m_bombWarnings.drawUI();
 	drawUI_textAboveHeads();
 }
 
@@ -717,10 +719,10 @@ void SceneManager::createCave()
 SceneManager::SceneManager()
 {
 	m_stationLocaliser.link(&m_scene);
+	m_bombWarnings.link(&m_scene);
 
 	AudioController* ac = AudioController::getInstance();
 	m_digSoundID = ac->createSound("rock_hit", true);
-	ac->setRelative(m_digSoundID, false);
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);

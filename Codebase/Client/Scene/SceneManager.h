@@ -2,6 +2,7 @@
 #include "Scene.h"
 #include "IOHandler.h"
 #include "StationLocaliser.h"
+#include "BombWarningHandler.h"
 
 /*
  Acts as an interface for a scene.
@@ -14,6 +15,7 @@ private:
 	Scene m_scene;
 
 	StationLocaliser m_stationLocaliser;
+	BombWarningHandler m_bombWarnings;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;

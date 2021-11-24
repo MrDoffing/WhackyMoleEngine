@@ -19,6 +19,8 @@ private:
 	DirectX::XMINT2 m_mouseMovementEventAccumulation; // temporary variable for accumulating mouse movement events
 	DirectX::XMINT2 m_mouseCoordinates;	// mouse position based on window size
 
+	float m_mouseSensitivity = 1.0f;
+
 	void enableImguiInput();
 	void disableImguiInput();
 
@@ -73,4 +75,7 @@ public:
 	const DirectX::Mouse::Mode getMouseMode();
 	void setMouseModeRelative();
 	void setMouseModeAbsolute();
+
+	float getMouseSensitivity();
+	void setMouseSensitivity(float value);
 };
