@@ -119,9 +119,9 @@ void Lobby::handlePackages()
 
 				for (int i = 0; i < m_mineralDrops.size(); i++)
 				{
-					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(amount).claimed)
+					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).claimed)
 					{
-						getPlayer(csm.header.clientId)->addScoreToInventory(1);
+						getPlayer(csm.header.clientId)->addScoreToInventory(amount);
 						m_mineralDrops.at(i).claimed = true;
 					}
 				}
