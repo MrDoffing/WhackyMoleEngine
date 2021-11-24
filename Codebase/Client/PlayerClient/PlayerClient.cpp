@@ -7,6 +7,7 @@
 #include "Scene.h"
 #include "ImpenetrableBox.h"
 #include "MineralShard.h"
+#include "Powerup.h"
 
 PlayerClient::PlayerClient()
 {
@@ -442,7 +443,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	{
 		if (m_airTime > m_airTimeLimit)
 			m_landed = true;
-		
+
 		m_airTime = 0.0f;
 		m_onGround = true;
 	}
@@ -572,7 +573,7 @@ void PlayerClient::onPickaxeSwing()
 		if (!m_haveAttacked)
 		{
 			//Do a raycast to identiy if minerals was hit
-			if (!raycastForMineral())
+			if (!raycastForHitables())
 			{
 				pickaxeDestroyTerrain();
 			}
@@ -663,7 +664,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	}
 }
 
-bool PlayerClient::raycastForMineral()
+bool PlayerClient::raycastForHitables()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	float3 pos = camera.getPosition();
@@ -673,7 +674,7 @@ bool PlayerClient::raycastForMineral()
 	float3 intersectionPos;
 	float3 intersectionNorm;
 
-	bool mineralHit = false;
+	bool objectHit = false;
 
 	Scene* scene = SceneItem::getScene();
 	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
@@ -682,7 +683,7 @@ bool PlayerClient::raycastForMineral()
 		bool hit = minerals->at(m)->mineralRaycast(pos, dir, distance, intersectionPos, intersectionNorm);
 		if (hit)
 		{
-			mineralHit = true;
+			objectHit = true;
 
 			// calc score gained
 			int shardPre = minerals->at(m)->getRemainingShards();
@@ -701,7 +702,20 @@ bool PlayerClient::raycastForMineral()
 		}
 	}
 
-	return mineralHit;
+	const std::vector<std::shared_ptr<PowerupBox>>* boxes = scene->getGameObjects<PowerupBox>();
+	for (size_t i = 0; i < boxes->size(); i++)
+	{
+		bool hit = boxes->at(i)->raycast(pos, dir, distance, intersectionPos, intersectionNorm);
+		if (hit)
+		{
+			objectHit = true;
+			boxes->at(i)->takeDamage(11);
+
+			GP::getInstance()->startMineralVibration();
+		}
+	}
+
+	return objectHit;
 }
 
 void PlayerClient::sweepForEnemyPlayers()

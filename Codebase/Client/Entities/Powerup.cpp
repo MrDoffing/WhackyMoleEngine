@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Powerup.h"
 #include "Graphics.h"
+#include "Scene.h"
 
 void Powerup::_draw(const float4x4& matrix)
 {
@@ -10,10 +11,35 @@ void Powerup::_draw(const float4x4& matrix)
 
 Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::Static)
 {
+	setScale(float3(0.2f));
 }
 
 Powerup::~Powerup()
 {
+}
+
+void Powerup::update(double dt)
+{
+	Scene* scene = getScene();
+	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
+	if (distanceToPlayer < m_grabDistance)
+	{
+		// player
+		AudioController* ac = AudioController::getInstance();
+		SoundID pickupSound = ac->createSound("mineral_pickup");	// todo: unikt ljud
+		ac->play(pickupSound); // play pickup sound
+		// give player powerup
+		//todo
+
+
+		//Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId); //todo
+		markForDeletion();
+	}
+}
+
+DirectX::BoundingBox Powerup::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
 }
 
 /******************************************************/
@@ -22,30 +48,30 @@ Powerup::~Powerup()
 
 void PowerupBox::_draw(const float4x4& matrix)
 {
-	m_mesh.draw(matrix);
+	m_mesh.draw();
+}
+
+void PowerupBox::onTransformChange()
+{
+	float3 position = getPosition();
+	m_mesh.setPosition(position);
+	m_mesh.setScale(getScale());
+	m_mesh.setRotation(getRotation());
+	setActorPosition(position);
+
 }
 
 PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_mesh.load(m_meshFrameNames[0]);
+	setScale(float3(0.2f));
+	attachBox(float3(), float3(), getScale(), float3(0.5f));
 
 }
 
 PowerupBox::~PowerupBox()
 {
-}
-
-void PowerupBox::fillPipelineInstances()
-{
-}
-
-void PowerupBox::setHitBox()
-{
-	float3 position = getPosition();
-	
-	attachBox(float3(), float3(), float3(0.5f), float3(0.5f));
-	setActorPosition(position);
 }
 
 void PowerupBox::takeDamage(int damage, bool networkDamage)
@@ -57,13 +83,11 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 	//todo shake
 
 	float healthFactor = (float)m_health / m_maxHealth;
-	m_mesh.setColor(m_mesh.getColor() * Map(healthFactor, 0, 1, 0.3f, 1));	
+	m_mesh.setColor(m_mesh.getColor() * Map(healthFactor, 0, 1, 0.3f, 1));
 	if (m_meshFrameNames.size() > 0) {
 		int nrOfFrames = (int)m_meshFrameNames.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
 		m_mesh.load(m_meshFrameNames[meshIdx]);
-
-		fillPipelineInstances();
 	}
 
 	//todo network damage
@@ -79,5 +103,16 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 		SpawnPowerUp e(getPosition());
 	}
 }
+
+DirectX::BoundingBox PowerupBox::getLocalBoundingBox() const
+{
+	return m_mesh.getLocalBoundingBox();
+}
+
+bool PowerupBox::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+}
+
 
 
