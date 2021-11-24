@@ -17,7 +17,6 @@ private:
 			m_ip = ip;
 		}
 	};
-
 	std::unique_ptr<Text> m_title;
 
 	std::unique_ptr<Button> m_playButton;
@@ -41,9 +40,11 @@ private:
 
 
 	//Input testing
-	//std::unique_ptr<Button> m_inputButton;
-	//bool m_inputing = false;
-	//std::string m_inputString = "";
+	std::unique_ptr<Button> m_inputButton;
+	bool m_inputing = false;
+	std::string m_inputString = "";
+
+	std::unique_ptr<Input> m_inputTest;
 
 public:
 	StartUIState();

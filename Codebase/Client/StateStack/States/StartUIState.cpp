@@ -51,6 +51,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//Input testing
+	m_inputTest = std::make_unique<Input>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"INPUT");
 	m_inputButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonTextFormat, L"INPUT", 10.0f);
 }
 
@@ -148,6 +149,8 @@ void StartUIState::update(double dt)
 		else
 			m_inputButton->setButtonColor(Color(0x6b3e75, 0.0f), Color(0x6b3e75, 1.0f), Color(0x45293f, 1.0f));
 	}
+
+	m_inputTest->checkInput((float)dt);
 }
 
 void StartUIState::draw()
@@ -189,6 +192,7 @@ void StartUIState::drawUI()
 
 	//Input testing
 	m_inputButton->render();
+	m_inputTest->render();
 
 	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }
