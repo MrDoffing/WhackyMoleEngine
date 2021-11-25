@@ -245,6 +245,9 @@ public:
 	//What are we connecting to: Server or Lobby?
 	ConnectTo m_connectingTo = ConnectTo::Nothing;
 
+	//Server name
+	std::wstring m_serverName = L"Albin";
+
 	//True if the network active
 	bool m_networkActive = false;
 
