@@ -7,6 +7,7 @@
 #include "MineralDrop.h"
 #include "GamePadHandler.h"
 #include "MineralShard.h"
+#include "Powerup.h"
 
 void Dynamite::setDynamiteId(int id)
 {
@@ -23,10 +24,11 @@ int Dynamite::getDynamiteId()
 	return m_dynamiteId;
 }
 
-Dynamite::Dynamite(float blastForce, float blastRadius) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
+Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
 {
 	m_blastForce = blastForce;
 	m_blastRadius = blastRadius;
+	m_blastDamage = blastDamage;
 
 	m_explosionParticles = nullptr;
 
@@ -134,7 +136,7 @@ void Dynamite::explode()
 		toShard.Normalize();
 		if (distance < m_blastRadius * 2.f) {
 			shards[i]->wakeUp();
-			shards[i]->setVelocity(toShard * 1.f);
+			//shards[i]->setVelocity(toShard * 1.f);
 		}
 	}
 
@@ -145,10 +147,11 @@ void Dynamite::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistanceToPlayer;
-		scene->m_player.takeDamage(damage * 100.0f, m_owner, Client::getInstance()->m_clientId, NetShared::DamageType::Dynamite);
+		scene->m_player.takeDamage(damage * m_blastDamage * 2);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
+	float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
 	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		Profiler::start("Check Minerals and bomb");
@@ -156,7 +159,7 @@ void Dynamite::explode()
 		for (int m = 0; m < minerals->size(); m++)
 		{
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
-			if (bombDistanceToMineral <= m_blastRadius)
+			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
 				//giveMineralToPlayer(3);
 
@@ -169,6 +172,18 @@ void Dynamite::explode()
 				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals); // TODO: replace to spawn mineral shards
 				//minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
 				minerals->at(m)->takeDamage(50); // kill
+			}
+		}
+		Profiler::stop();
+
+		Profiler::start("Check powerup boxes");
+		const std::vector<std::shared_ptr<PowerupBox>>* powerupBoxes = scene->getGameObjects<PowerupBox>();
+		for (int m = 0; m < powerupBoxes->size(); m++)
+		{
+			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
+			if (bombDistanceToMineral <= m_blastRadius)
+			{	
+				powerupBoxes->at(m)->takeDamage(m_blastDamage); 
 			}
 		}
 		Profiler::stop();

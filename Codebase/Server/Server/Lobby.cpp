@@ -97,6 +97,10 @@ void Lobby::handlePackages()
 				csm.packet >> id;
 				m_playerDigAnimations.push_back(id);
 			}
+			else if (type == ClientToServer::packageType::Respawn)
+			{
+				player->respawn();
+			}
 			else if (type == ClientToServer::packageType::Drop)
 			{
 				NetShared::PlayerDrop drop;
@@ -119,13 +123,15 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::ClaimMineralDrop)
 			{
 				int mineralId;
+				int amount;
 				csm.packet >> mineralId;
+				csm.packet >> amount;
 
 				for (int i = 0; i < m_mineralDrops.size(); i++)
 				{
 					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).claimed)
 					{
-						getPlayer(csm.header.clientId)->addScoreToInventory(1);
+						getPlayer(csm.header.clientId)->addScoreToInventory(amount);
 						m_mineralDrops.at(i).claimed = true;
 					}
 				}
@@ -336,6 +342,11 @@ void Lobby::updateGameLogic()
 
 		if (m_inGame) //Dont else this as both if statements can happen
 		{
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				m_lobbyPlayers->at(i)->clampHealth();
+			}
+
 			if (m_lobbyPlayers->empty())
 				m_game->setTimeRemaining(0.0); //Fake game over
 

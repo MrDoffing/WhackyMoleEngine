@@ -507,6 +507,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 
 					m_enemies.at(j).pos = playerData.at(i).positions;
 					m_enemies.at(j).health = playerData.at(i).health;
+					m_enemies.at(j).dead = playerData.at(i).dead;
 					m_enemies.at(j).scoreInventory = playerData.at(i).scoreInventory;
 					m_enemies.at(j).scoreBank = playerData.at(i).scoreBank;
 					m_enemies.at(j).dir = playerData.at(i).directions;
@@ -526,6 +527,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 				e.name = playerData.at(i).playerName;
 				e.pos = playerData.at(i).positions;
 				e.health = playerData.at(i).health;
+				e.dead = playerData.at(i).dead;
 				e.scoreInventory = playerData.at(i).scoreInventory;
 				e.scoreBank = playerData.at(i).scoreBank;
 				e.rot = playerData.at(i).rotation;
@@ -538,6 +540,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		else
 		{
 			m_playerHealth = playerData.at(i).health;
+			m_dead = playerData.at(i).dead;
 			m_playerScoreInventory = playerData.at(i).scoreInventory;
 			m_playerColor = playerData.at(i).color;
 			if (!m_teams)
@@ -783,6 +786,14 @@ void Client::addExplosion(NetShared::Explosion exp)
 
 		m_tcpPacket << ClientToServer::packageType::ExplosionEvent;
 		m_tcpPacket << exp;
+	}
+}
+
+void Client::respawn()
+{
+	if (m_connected)
+	{
+		m_tcpPacket << ClientToServer::packageType::Respawn;
 	}
 }
 
@@ -1093,6 +1104,19 @@ void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
 		m_clientMineralStream.push_back(m);
 		m_clientMineralDropMutex->unlock();
 	}
+}
+
+void Client::claimMineralDrop(int id, int score)
+{
+	ClientToServer::Header header;
+	header.clientId = m_clientId;
+	header.lobbyId = m_lobbyId;
+	sf::Packet packet;
+	packet << header;
+	packet << ClientToServer::packageType::ClaimMineralDrop;
+	packet << id;
+	packet << score;
+	m_tcpSocket.send(packet);
 }
 
 void Client::setReady(bool status)

@@ -221,12 +221,16 @@ void ParticleCache::fillBuffer()
 		m_vbuffer_particles.resize(m_activeParticles);
 	
 	// update particles
-	for (int i = 0; i < m_activeParticles; i++)
+	int bufferIdx = 0;
+	for (int i = 0; i < m_particles.size() && bufferIdx < m_activeParticles; i++)
 	{
 		Particle* p = &m_particles[i];
-		float4x4 matrix = float4x4::CreateScale(p->m_properties.scale) * float4x4::CreateFromYawPitchRoll(p->m_properties.rotation.y, p->m_properties.rotation.x, p->m_properties.rotation.z) * float4x4::CreateTranslation(p->m_properties.position);
-		m_vbuffer_particles[i].worldMatrix = matrix.Transpose();
-		m_vbuffer_particles[i].color = p->m_properties.color;
+		if (p->isAlive()) {
+			float4x4 matrix = float4x4::CreateScale(p->m_properties.scale) * float4x4::CreateFromYawPitchRoll(p->m_properties.rotation.y, p->m_properties.rotation.x, p->m_properties.rotation.z) * float4x4::CreateTranslation(p->m_properties.position);
+			m_vbuffer_particles[bufferIdx].worldMatrix = matrix.Transpose();
+			m_vbuffer_particles[bufferIdx].color = p->m_properties.color;
+			bufferIdx++;
+		}
 	}
 
 	// fill buffer

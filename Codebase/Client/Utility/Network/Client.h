@@ -51,15 +51,15 @@ private:
 	~Client();
 
 	// -- General networking variables -- 
+	// 
+	//TCP socket that sends to the server
+	sf::TcpSocket m_tcpSocket;
 
 	//TCP packet that is sent to the server
 	sf::Packet m_tcpPacket;
 
 	//Standard IP-address to Server
 	sf::IpAddress m_serverIP = "79.138.39.73";
-
-	//TCP socket that sends to the server
-	sf::TcpSocket m_tcpSocket;
 
 	//Thread that receives TCP-packets and pushes them to a queue
 	std::thread* m_receivePacketThread = nullptr;
@@ -170,6 +170,7 @@ public:
 	void createDrop(float3 pos, int score);
 	void removeDrop(int id);
 	void addExplosion(NetShared::Explosion exp);
+	void respawn();
 
 	//Atomic pushback of dynamites
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
@@ -180,6 +181,8 @@ public:
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
+
+	void claimMineralDrop(int id, int score);
 
 	// -- In-lobby functions --
 
@@ -242,6 +245,9 @@ public:
 	//What are we connecting to: Server or Lobby?
 	ConnectTo m_connectingTo = ConnectTo::Nothing;
 
+	//Server name
+	std::wstring m_serverName = L"Albin";
+
 	//True if the network active
 	bool m_networkActive = false;
 
@@ -250,7 +256,6 @@ public:
 
 	//True if sending on UDP as well
 	bool m_useUdp = true;
-
 
 	// -- Lobby variables --
 
@@ -294,6 +299,9 @@ public:
 
 	//Player health
 	float m_playerHealth = 100.0f;
+
+	//Is the player dead
+	bool m_dead = false;
 
 
 	// -- Game state --
