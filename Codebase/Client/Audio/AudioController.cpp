@@ -86,24 +86,52 @@ unsigned int AudioController::loadStream(std::shared_ptr<sf::InputSoundFile> fil
 
 void AudioController::updateStream(SoundInstance& instance)
 {
-	ALint buffersProcessed = 0;
-	alGetSourcei(instance.source, AL_BUFFERS_PROCESSED, &buffersProcessed);
-
-	if (buffersProcessed <= 0)
-		return;
-
-	unsigned int readData = 0;
-	while (buffersProcessed > 0)
+	ALenum state;
+	alGetSourcei(instance.source, AL_SOURCE_STATE, &state);
+	if (instance.streamActive && state == AL_STOPPED) 
 	{
-		ALuint buffer;
-		alSourceUnqueueBuffers(instance.source, 1, &buffer);
+		alSourcei(instance.source, AL_BUFFER, 0);
 
-		readData = loadStream(instance.fileStream, buffer, instance.looping);
+		unsigned int readData = 0;
+		for (unsigned int i = 0; i < numOfBuffers; i++) {
+			readData = loadStream(instance.fileStream, instance.buffers[i], instance.looping);
 
-		if (readData > 0)
-			alSourceQueueBuffers(instance.source, 1, &buffer);
+			if (readData > 0)
+				alSourceQueueBuffers(instance.source, 1, &instance.buffers[i]);
+			else
+			{
+				break;
+			}
+		}
 
-		buffersProcessed--;
+		alSourceRewind(instance.source);
+		alSourcePlay(instance.source);
+		/*timeOffset(instance.id, getTimeOffset(instance.id));
+		play(instance.id, instance.looping);*/
+	}
+	else
+	{
+		ALint buffersProcessed = 0;
+		alGetSourcei(instance.source, AL_BUFFERS_PROCESSED, &buffersProcessed);
+
+		if (buffersProcessed <= 0)
+			return;
+
+		unsigned int readData = 0;
+		while (buffersProcessed > 0)
+		{
+			ALuint buffer;
+			alSourceUnqueueBuffers(instance.source, 1, &buffer);
+
+			readData = loadStream(instance.fileStream, buffer, instance.looping);
+
+			if (readData > 0)
+				alSourceQueueBuffers(instance.source, 1, &buffer);
+			else
+				instance.streamActive = false;
+
+			buffersProcessed--;
+		}
 	}
 }
 
@@ -385,7 +413,6 @@ void AudioController::update(double dt)
 		if (state == AL_PLAYING)
 		{
 			updateAttenuation(m_playlist[i]);
-			updateStream(m_playlist[i]);
 		}
 		else if (!m_playlist[i].persistent && state != AL_PLAYING)
 		{
@@ -394,6 +421,11 @@ void AudioController::update(double dt)
 			--i;
 		}
 	}
+
+	// Update the music streams
+	for (unsigned int i = 0; i < m_playlist.size(); i++)
+		if (m_playlist[i].type == AudioController::SoundType::Music)
+			updateStream(m_playlist[i]);
 
 	// Handle events
 	for (size_t i = 0; i < m_events.size(); i++)
@@ -529,7 +561,10 @@ void AudioController::play(SoundID id, bool repeat)
 			m_playlist[index].looping = repeat;
 
 			if (m_playlist[index].type == AudioController::SoundType::Music)
+			{
+				m_playlist[index].streamActive = true;
 				updateStream(m_playlist[index]);
+			}
 
 			alSourcePlay(m_playlist[index].source);
 		}
@@ -541,6 +576,7 @@ void AudioController::pause(SoundID id)
 	int index = findID(id);
 	if (index != -1)
 	{
+		m_playlist[index].streamActive = false;
 		alSourcePause(m_playlist[index].source);
 	}
 }
@@ -566,9 +602,17 @@ void AudioController::timeOffset(SoundID id, float time)
 			m_playlist[index].fileStream->seek(sfTime);
 
 			// Load in the data from the new offset and queue the buffers
-			for (unsigned int i = 0; i < numOfBuffers; i++)
-				loadStream(m_playlist[index].fileStream, m_playlist[index].buffers[i], m_playlist[index].looping);
-			alSourceQueueBuffers(m_playlist[index].source, numOfBuffers, &m_playlist[index].buffers.data()[0]);
+			unsigned int readData = 0;
+			for (unsigned int i = 0; i < numOfBuffers; i++) {
+				readData = loadStream(m_playlist[index].fileStream, m_playlist[index].buffers[i], m_playlist[index].looping);
+
+				if (readData > 0)
+					alSourceQueueBuffers(m_playlist[index].source, 1, &m_playlist[index].buffers[i]);
+				else
+				{
+					break;
+				}
+			}
 
 			// Rewind back the read cursor to the first buffer
 			alSourceRewind(m_playlist[index].source);

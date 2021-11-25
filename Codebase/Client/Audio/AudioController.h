@@ -30,6 +30,7 @@ private:
 		bool persistent = false;
 
 		// Streaming buffers
+		bool streamActive = false;
 		std::shared_ptr<sf::InputSoundFile> fileStream;
 		std::vector<ALuint> buffers;
 		bool looping = false;
