@@ -20,6 +20,8 @@ private:
 
 	std::unique_ptr<DropDownSelection> m_presetSelector;
 
+	std::unique_ptr<PlainSquare> m_backgroundBox;
+
 	std::wstring m_keyboardControls;
 	std::wstring m_controllerPreset1;
 	std::wstring m_controllerPreset2;

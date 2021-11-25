@@ -5,12 +5,12 @@
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
-	std::wstring instructions = L"-Use your tools to collect minerals and become the number one mole digger.\n\n"
-		L"-To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
-		L"-To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
-		L"-If you encounter another mole, try to take them out with your bombs to make them drop their minerals. You can also use your pickaxe up close.\n\n"
-		L"-Keep a lookout for powerups. They can be found scattered across the level and conatins some very usefull upgrades.\n\n"
-		L"-First mole to deposit enough minerals or the one with highest mineral count when the time runs out wins!\n";
+	std::wstring instructions = L"Use your tools to collect minerals and become the number one mole digger.\n\n"
+		L"To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
+		L"To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
+		L"If you encounter another mole, try to take them out with your bombs to make them drop their minerals. You can also use your pickaxe up close.\n\n"
+		L"Keep a lookout for powerups. They can be found scattered across the level and conatins some very usefull upgrades.\n\n"
+		L"First mole to deposit enough minerals or the one with highest mineral count when the time runs out wins!\n";
 
 	// At the moment there is no easy way to translate enum to string, so currently we do not fetch the data from controller.
 	// Even if manually matched the current controlers to string, we would still have the problem later if we where to do keybinds, as there is alot of keys which would have to be manually matched.
@@ -78,7 +78,6 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_presetSelector->addDropDownOption(L"Controller Preset 3", dropDowTextFormat);
 
 	std::shared_ptr<TextFormat> mainTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
-
 	std::shared_ptr<TextFormat> controllerTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
 	std::shared_ptr<TextFormat> controllerTextFormatTrailing = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
 
@@ -94,6 +93,11 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_actions = std::make_unique<Text>(GridPosition(GRID_X::X15, GRID_Y::Y12, 160.0f, 500.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatTrailing, m_actionsString);
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
+
+	m_backgroundBox = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y11, 500.0f, 600.0f, GRID_POSITION_TYPE::CENTER));
+	m_backgroundBox->setColor(0x374e4a);
+	m_backgroundBox->setOutlineColor(Color(0x000000, 1.f));
+	m_backgroundBox->setOpacity(0.85f);
 }
 
 void ControlsUIState::init()
@@ -146,6 +150,8 @@ void ControlsUIState::drawUI()
 {
 	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	m_background->render();
+
+	m_backgroundBox->render();
 
 	m_howToPlayTitle->render();
 	m_controlsTitle->render();
