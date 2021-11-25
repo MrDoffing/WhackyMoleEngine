@@ -24,7 +24,7 @@ private:
 	VertexBuffer<VertexBoneData> m_boneVertexBuffer;
 	ConstantBuffer<BoneBuffer> m_cbuffer_boneMatrices;
 
-	Bone* m_root = nullptr;
+	std::shared_ptr<Bone> m_root = nullptr;
 	int m_nrOfbones = 0;
 
 	//Animations
@@ -40,8 +40,8 @@ public:
 	AnimatedModel();
 	~AnimatedModel();
 
-	Bone* getRootBone();
-	void setRootBone(Bone* root);
+	std::shared_ptr<Bone> getRootBone();
+	void setRootBone(std::shared_ptr<Bone>);
 	int getBoneCount();
 	void addBoneCount(int nrOfBones);
 
@@ -53,7 +53,7 @@ public:
 	Animation getAnimation();
 	void setAnimation(int index);
 
-	void addKeyframes(std::vector<Keyframe>& keyframes, float length, std::string name);
+	void addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name);
 
 	void playAnimation();
 	void update(float dt);

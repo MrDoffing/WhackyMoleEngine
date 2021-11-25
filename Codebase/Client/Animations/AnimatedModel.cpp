@@ -10,12 +10,12 @@ AnimatedModel::~AnimatedModel()
 {
 }
 
-Bone* AnimatedModel::getRootBone()
+std::shared_ptr<Bone> AnimatedModel::getRootBone()
 {
 	return m_root;
 }
 
-void AnimatedModel::setRootBone(Bone* root)
+void AnimatedModel::setRootBone(std::shared_ptr<Bone> root)
 {
 	m_root = root;
 }
@@ -75,13 +75,13 @@ void AnimatedModel::setAnimation(int index)
 	m_currentKeyframeIndex = 0;
 }
 
-void AnimatedModel::addKeyframes(std::vector<Keyframe>& keyframes, float length, std::string name)
+void AnimatedModel::addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name)
 {
 	Animation animation;
 	animation.addKeyframes(keyframes);
 	animation.setLength(length);
 	animation.setName(name);
-	animation.setId(m_animations.size());
+	animation.setId((int)m_animations.size());
 	m_animations.push_back(animation);
 }
 

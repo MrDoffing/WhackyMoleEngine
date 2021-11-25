@@ -12,9 +12,9 @@ class FbxLoader
 {
 private:
 	static bool loadFbxAnimation(AnimatedModel& animatedModel, std::string name, std::string filepath);
-	static void getBones(FbxNode* node, Bone* parentbone, AnimatedModel& model);
+	static void getBones(FbxNode* node, std::shared_ptr<Bone> parentBone, AnimatedModel& model);
 	static void getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* scene);
-	static Bone* getBoneFromIdRecursiveSearch(Bone* parentNode, int id);
+	static std::shared_ptr<Bone> getBoneFromIdRecursiveSearch(std::shared_ptr<Bone>, int id);
 
 	static void getVertexData(FbxNode* node, Mesh* XMMesh); //Recursively extract the data from the fbx file
 	static bool loadFbx(Mesh& mesh, std::string name, std::string filepath);
