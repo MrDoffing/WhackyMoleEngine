@@ -526,12 +526,6 @@ void PlayState::drawUI()
 				m_playerInformation->render();
 				m_killfeed->render();
 
-				m_minerals->render();
-				m_mineralsAmount->render();
-
-				m_depositStation->render();
-				m_depositStationAmount->render();
-
 				if (m_wasPickedUp)
 				{
 					m_dropPickup->render();
