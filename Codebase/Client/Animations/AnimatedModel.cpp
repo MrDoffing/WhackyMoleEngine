@@ -10,12 +10,12 @@ AnimatedModel::~AnimatedModel()
 {
 }
 
-std::shared_ptr<Bone> AnimatedModel::getRootBone()
+Bone* AnimatedModel::getRootBone()
 {
-	return m_root;
+	return m_root.get();
 }
 
-void AnimatedModel::setRootBone(std::shared_ptr<Bone> root)
+void AnimatedModel::setRootBone(std::shared_ptr<Bone>& root)
 {
 	m_root = root;
 }
@@ -25,7 +25,7 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, int boneId)
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
 	for (int index : bufferIndex)
 	{
-		VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 }}; //= m_boneVertexBuffer[index];
+		VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 }};
 	
 		for (int i = 0; i < MAX_BONE_COUNT; i++)
 		{
@@ -117,6 +117,7 @@ void AnimatedModel::setupFromData()
 
 void AnimatedModel::checkWeights()
 {
+	//To check if the weights add up to 1 and normalize if not. Not in use right now. 
 	float totalWeight; 
 	for (int i= 0; i < m_boneVertexBuffer.size(); i++)
 	{
@@ -146,35 +147,19 @@ void AnimatedModel::checkWeights()
 
 void AnimatedModel::playAnimation()
 {
-	//Possibly have a vector of animations and be able to pick which one to play
-	//m_play = true;
-	//m_currentAnimationTime = 0;
-	
-
 }
 
 void AnimatedModel::update(float dt)
 {
-	//int animationIndex = 0;
 	m_currentAnimationTime += dt;
 	std::vector<Keyframe> keyframes = m_currentAnimation->getKeyframes();
 	if (m_currentAnimationTime >= keyframes.back().timestamp)
 	{
 		m_currentAnimationTime -= keyframes.back().timestamp;
-		//if (animationIndex >= 9)
-		//{
-		//	animationIndex = -1;
-		//}
-		//if (animationIndex < 9)
-		//{
-		//	animationIndex = m_currentAnimation->getId() + 1;
-		//	setAnimation(animationIndex);
-		//	std::cout << "Currently playing animation nr: " << m_currentAnimation->getId() << std::endl;
-		//}
+
 	}
 
 	Keyframe* currentFrame = nullptr;
-	//for(Keyframe & frame : keyframes) {
 	int index = 0;
 	for (int i = 0; i < keyframes.size(); i++)
 	{
@@ -183,13 +168,11 @@ void AnimatedModel::update(float dt)
 		{
 			index = i;
 		}
-
 	}
 	if (m_currentKeyframeIndex != index)
 	{
 		m_currentKeyframeIndex = index;
 		updateCBufferMatrices(keyframes[m_currentKeyframeIndex]);
-
 	}
 
 }
@@ -200,7 +183,6 @@ bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 	if (FbxLoader::loadAnimation(*this, path))
 	{
 		setupFromData();
-		//checkWeights();
 		return true;
 	}
 	return false;

@@ -24,7 +24,7 @@ void DrawableAnimation::setColor(float3 color)
 	m_cbuffer_color.updateBuffer();
 }
 
-void DrawableAnimation::update(double dt)
+void DrawableAnimation::update(float dt)
 {
 	m_meshAnimation.update(dt);
 }
@@ -32,7 +32,6 @@ void DrawableAnimation::update(double dt)
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
 	bool success = m_meshAnimation.load(fbxAnimationMeshName);
-	//m_meshAnimation.updateCBufferMatrices();
 	fillPipelineInstance();
 	return success;
 }

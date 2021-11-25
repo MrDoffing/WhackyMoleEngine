@@ -20,7 +20,7 @@ public:
 
 	void setColor(float3 color);
 
-	void update(double dt);
+	void update(float dt);
 
 	bool load(std::string fbxAnimationMeshName);
 

@@ -81,7 +81,7 @@ float3 Mesh::RandomPointOnTriangle(float3 p1, float3 p2, float3 p3)
 
 int Mesh::getVertexBufferSize()
 {
-	return m_vertexBuffer.size();
+	return (int)m_vertexBuffer.size();
 }
 
 void Mesh::setControllPointMapping(int controllPointIndex, int bufferIndex)

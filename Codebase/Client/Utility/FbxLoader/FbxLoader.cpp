@@ -177,13 +177,13 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 	return true;
 }
 
-void FbxLoader::getBones(FbxNode* node, std::shared_ptr<Bone> parentBone, AnimatedModel & model)
+void FbxLoader::getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model)
 {
 	if (!node) //If no more children return
 	{
 		return;
 	}
-	std::shared_ptr<Bone> bone = nullptr;
+	Bone* bone = nullptr;
 	if (node->GetNodeAttribute() && node->GetNodeAttribute()->GetAttributeType() && node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton)
 	{
 		//If rootbone found
@@ -197,13 +197,13 @@ void FbxLoader::getBones(FbxNode* node, std::shared_ptr<Bone> parentBone, Animat
 			model.addBoneCount(1);
 			model.setRootBone(rootBone);
 			rootBone->setName(node->GetName());
-			parentBone = rootBone;
+			parentBone = rootBone.get();
 		}
 		else
 		{
 			if (parentBone)
 			{
-				std::shared_ptr<Bone> bone = std::make_shared<Bone>();
+				bone = new Bone();
 				bone->setId((int)node->GetUniqueID());
 				bone->setIndex(model.getBoneCount());
 				bone->setName(node->GetName());
@@ -268,7 +268,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				globalBindposeInverseMatrix = transformLinkMatrix.Inverse() * transformMatrix * geometryTransform;
 				
 				int boneIndex; //The index in the cbuffer bonematrix array
-				std::shared_ptr<Bone> bone = nullptr;
+				Bone* bone = nullptr;
 				bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
 				if (bone != nullptr)
 				{
@@ -303,7 +303,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				scene->SetCurrentAnimationStack(animationStack);
 				FbxTime start = animationData->mLocalTimeSpan.GetStart();
 				FbxTime end = animationData->mLocalTimeSpan.GetStop();
-				float animationLength = (float)end.GetSecondDouble() - (float)start.GetSecondDouble(); //end.GetFrameCount(FbxTime::eFrames30) - start.GetFrameCount(FbxTime::eFrames30)+1;
+				float animationLength = (float)end.GetSecondDouble() - (float)start.GetSecondDouble(); 
 				std::vector<Keyframe> keyframes;
 
 				Keyframe currentKeyframe;
@@ -327,7 +327,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 						FbxAMatrix transformOffset = node->EvaluateGlobalTransform(time) * geometryTransform;
 						float4x4 globalMatrix = get4x4Matrix(transformOffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time));
 						
-						std::shared_ptr<Bone> bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
+						Bone* bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
 						if (bone != nullptr)
 						{
 							int index = bone->getIndex();
@@ -354,18 +354,20 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 	}
 }
 
-std::shared_ptr<Bone> FbxLoader::getBoneFromIdRecursiveSearch(std::shared_ptr<Bone> parentBone, int id)
+Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentBone, int id)
 {
 	if (parentBone->getId() == id)
 	{
 		return parentBone;
 	}
-	for (std::shared_ptr<Bone> childBone : parentBone->getChildren())
+	
+	for (Bone* child : parentBone->getChildren())
 	{
-		std::shared_ptr<Bone> result = getBoneFromIdRecursiveSearch(childBone, id);
+		Bone* result = getBoneFromIdRecursiveSearch(child, id);
 		if (result != nullptr)
 			return result;
 	}
+	
 	return nullptr;
 }
 

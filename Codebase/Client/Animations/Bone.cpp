@@ -7,9 +7,13 @@ Bone::Bone()
 }
 Bone::~Bone()
 {
+	for (Bone* child : m_children)
+	{
+		delete child;
+	}
 }
 
-void Bone::addChild(std::shared_ptr<Bone> child)
+void Bone::addChild(Bone* child)
 {
 	m_children.push_back(child);
 }
@@ -44,12 +48,12 @@ std::string Bone::getName()
 	return m_name;
 }
 
-std::vector<std::shared_ptr<Bone>> Bone::getChildren()
+std::vector<Bone*>& Bone::getChildren()
 {
 	return m_children;
 }
 
-std::shared_ptr<Bone> Bone::getChild(int i)
+Bone* Bone::getChild(int i)
 {
 	return m_children[i];
 }

@@ -16,7 +16,8 @@ public:
 		int boneIndexes[MAX_BONE_COUNT]; //The bone ids of the bones affecting the vertex. 3 or 4?
 		float weights[MAX_BONE_COUNT]; //The weights for the 4 bones 
 	};
-	struct BoneBuffer {
+	struct BoneBuffer
+	{
 		float4x4 boneMatrices[MAX_BONE_MATRICES];
 	};
 	
@@ -30,7 +31,7 @@ private:
 	//Animations
 	std::vector<Animation> m_animations;
 	bool m_play = false;
-	Animation* m_currentAnimation = nullptr;
+	Animation * m_currentAnimation = nullptr;
 	float m_currentAnimationTime = 0.f;
 	int m_currentKeyframeIndex = 0; 
 	float m_currentTimeStamp = 0.f; 
@@ -40,8 +41,8 @@ public:
 	AnimatedModel();
 	~AnimatedModel();
 
-	std::shared_ptr<Bone> getRootBone();
-	void setRootBone(std::shared_ptr<Bone>);
+	Bone* getRootBone();
+	void setRootBone(std::shared_ptr<Bone>& root);
 	int getBoneCount();
 	void addBoneCount(int nrOfBones);
 

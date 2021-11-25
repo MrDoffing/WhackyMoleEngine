@@ -3,7 +3,7 @@
 struct Keyframe
 {
 	float timestamp = 0;
-	float4x4 transforms[41];
+	float4x4 transforms[41]; //Hardcoded after doc, need to fix 
 };
 
 class Animation
@@ -18,12 +18,11 @@ public:
 	Animation();
 	~Animation();
 
-	void addKeyframe(float timestamp, int id, float4x4 matrix);
-	void addTransform(int id, float4x4 matrix);
-	void addKeyframes(std::vector<Keyframe> keyframes);
+	void addKeyframe(float timestamp, int id, float4x4& matrix);
+	void addKeyframes(std::vector<Keyframe> &keyframes);
 	void setLength(float lenght);
 	float getLength();
-	std::vector<Keyframe> getKeyframes();
+	std::vector<Keyframe>& getKeyframes();
 	void setName(std::string name);
 	std::string getName();
 	void setId(int id);

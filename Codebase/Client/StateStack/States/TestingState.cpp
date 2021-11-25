@@ -279,7 +279,7 @@ void TestingState::update(double dt)
 	if (m_psButton->checkMouseClick())
 		push<ParticleCreationState>();
 
-	m_animation.update(dt);
+	m_animation.update((float)dt);
 }
 
 void TestingState::draw()
