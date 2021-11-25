@@ -708,7 +708,7 @@ void SceneManager::update(double dt)
 
 	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
 	int gameTimeSetting = Client::getInstance()->m_lobbySettings.gameTime * 60;
-	if (gameTimeLeft != gameTimeSetting && gameTimeLeft != 0)
+	if (gameTimeLeft != gameTimeSetting && gameTimeLeft > 0.f)
 	{
 		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
 		if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
