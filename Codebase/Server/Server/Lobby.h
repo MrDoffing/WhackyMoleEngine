@@ -41,6 +41,8 @@ private:
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
 	std::vector<NetShared::MineralDropData> m_mineralDrops;
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
+	std::mutex m_mineralShardsMutex;
+	std::vector<NetShared::MineralDropData> m_mineralShards;
 
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServer::CSM> m_packets;

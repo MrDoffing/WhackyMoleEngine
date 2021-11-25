@@ -144,8 +144,37 @@ struct ClientToServer
 		NetShared::DamageType damageType;
 	};
 
-};
+	struct PlayerBomb
+	{
+		int bombId = -1;
+		int ownerId = -1;
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool exploded = false;
+	};
 
+	struct MineralDropData
+	{
+		int mineralId = -1;
+		int ownerId = -1;
+		std::string modelName = "";
+		float3 color = float3(1, 1, 1);
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool claimed = false;
+	};
+
+	struct LobbySettings
+	{
+		int gameTime = -1;
+		int pointsGoal = -1;
+		int mineralDensity = -1;
+		float mapsize = -1.f;
+		uint32_t seed = rand();
+		bool teams = false;
+		int nrOfPlayers = 0;
+	};
+};
 
 struct ServerToClient
 {
@@ -468,6 +497,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.mapsize;
 	packet << data.seed;
 	packet << data.teams;
+	packet << data.nrOfPlayers;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
@@ -478,6 +508,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.mapsize;
 	packet >> data.seed;
 	packet >> data.teams;
+	packet >> data.nrOfPlayers;
 	return packet;
 }
 inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
