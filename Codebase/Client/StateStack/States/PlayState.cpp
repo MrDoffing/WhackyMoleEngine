@@ -157,11 +157,11 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	std::shared_ptr<TextFormat> textIconFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 
-
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+
 	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
