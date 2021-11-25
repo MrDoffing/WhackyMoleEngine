@@ -66,6 +66,7 @@ unsigned int AudioController::loadStream(std::shared_ptr<sf::InputSoundFile> fil
 
 	} while (loop && count < bufferSize);
 
+
 	ALenum format;
 	if (file->getChannelCount() == 1)
 		format = AL_FORMAT_MONO16;
@@ -568,6 +569,9 @@ void AudioController::timeOffset(SoundID id, float time)
 			for (unsigned int i = 0; i < numOfBuffers; i++)
 				loadStream(m_playlist[index].fileStream, m_playlist[index].buffers[i], m_playlist[index].looping);
 			alSourceQueueBuffers(m_playlist[index].source, numOfBuffers, &m_playlist[index].buffers.data()[0]);
+
+			// Rewind back the read cursor to the first buffer
+			alSourceRewind(m_playlist[index].source);
 
 			if (state == AL_PLAYING)
 				alSourcePlay(m_playlist[index].source);
