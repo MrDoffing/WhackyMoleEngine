@@ -683,26 +683,26 @@ bool Client::attemptConnection()
 
 void Client::simpleImgui()
 {
-	float winPosX = Graphics::getInstance()->getScreenSize().x / 2.0f - 170.0f;
-	float winPosY = Graphics::getInstance()->getScreenSize().y / 2.0f + 130.0f;
-	ImGui::SetNextWindowPos(ImVec2(winPosX, winPosY));
-	ImGui::SetNextWindowSize(ImVec2(240.0f, 60.0f));
+	//float winPosX = Graphics::getInstance()->getScreenSize().x / 2.0f - 170.0f;
+	//float winPosY = Graphics::getInstance()->getScreenSize().y / 2.0f + 130.0f;
+	//ImGui::SetNextWindowPos(ImVec2(winPosX, winPosY));
+	//ImGui::SetNextWindowSize(ImVec2(240.0f, 60.0f));
 
-	if (ImGui::Begin("Name Selector", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
-	{
-		static std::string newName;
-		ImGui::InputText("", &newName);
-		ImGui::SameLine();
-		if (ImGui::Button("Set Name"))
-		{
-			m_tcpPacket << ClientToServer::packageType::SetName;
-			m_tcpPacket << newName.substr(0, 12);
-			m_name = newName.substr(0, 12);
-			Settings::saveAllSettings();
-		}
+	//if (ImGui::Begin("Name Selector", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
+	//{
+	//	static std::string newName;
+	//	ImGui::InputText("", &newName);
+	//	ImGui::SameLine();
+	//	if (ImGui::Button("Set Name"))
+	//	{
+	//		m_tcpPacket << ClientToServer::packageType::SetName;
+	//		m_tcpPacket << newName.substr(0, 12);
+	//		m_name = newName.substr(0, 12);
+	//		Settings::saveAllSettings();
+	//	}
 
-	}
-	ImGui::End();
+	//}
+	//ImGui::End();
 }
 
 void Client::dealDamageToPlayer(int id, float dmg)

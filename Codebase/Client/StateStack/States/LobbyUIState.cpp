@@ -31,13 +31,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
 	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
 
-	m_nameInput = std::make_unique<Input>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 60.0f, GRID_POSITION_TYPE::CENTER), L"Player Name");
+	m_nameInput = std::make_unique<Input>(GridPosition(GRID_X::X9, GRID_Y::Y17, 300.0f, 60.0f, GRID_POSITION_TYPE::CENTER), L"Player Name");
 
-	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X11, GRID_Y::Y20, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), colorTextFormat, L"Team:");
-	m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 40.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorButtonFormat, L"", 10.0f);
+
+	m_setColorText = std::make_shared<Text>(GridPosition(GRID_X::X17, GRID_Y(22), 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorTextFormat, L"Team:");
+	m_toggleColorOptions = std::make_shared<Button>(GridPosition(GRID_X::X17, GRID_Y(22), 40.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorButtonFormat, L"", 10.0f);
 
 	int offsetY = 0;
 	int offsetX = 0;
@@ -51,7 +52,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			if (offsetX > 3)
 				offsetX = 0;
 		}
-		m_colorOptions.push_back(std::make_shared<Button>(GridPosition(static_cast<GRID_X>(static_cast<int>(GRID_X::X15) + offsetX * 2), static_cast<GRID_Y>(static_cast<int>(GRID_Y::YNONE) - offsetY * 2), 40.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorButtonFormat, L"", 10.0f));
+		m_colorOptions.push_back(std::make_shared<Button>(GridPosition(static_cast<GRID_X>(static_cast<int>(GRID_X::X17) + offsetX * 2), static_cast<GRID_Y>(static_cast<int>(GRID_Y(22)) - offsetY * 2), 40.0f, 30.0f, GRID_POSITION_TYPE::CENTER), colorButtonFormat, L"", 10.0f));
 	}
 
 	// Place out the player checkboxes, single coloumn
@@ -69,7 +70,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_playerNames[i].m_color = newEntryColorLeft;
 	}
 
-	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::YNONE, 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
+	m_readyButton = std::make_shared<Button>(GridPosition(GRID_X::X5, GRID_Y(22), 150.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"READY", 10.0f);
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
@@ -160,7 +161,7 @@ void LobbyUIState::update(double dt)
 	{
 		using convert_type = std::codecvt_utf8<wchar_t>;
 		std::wstring_convert<convert_type, wchar_t> converter;
-		Client::getInstance()->m_name = converter.to_bytes(m_nameInput->getInput());
+		Client::getInstance()->sendTCPData(ClientToServer::packageType::SetName, converter.to_bytes(m_nameInput->getInput()));
 	};
 
 	//Get the options from the server
