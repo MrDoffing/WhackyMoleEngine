@@ -3,6 +3,7 @@
 
 Bone::Bone()
 {
+	m_inverseBindTransform = float4x4();
 }
 Bone::~Bone()
 {

@@ -86,6 +86,7 @@ void AnimatedModel::addKeyframes(std::vector<Keyframe>& keyframes, float length,
 	animation.addKeyframes(keyframes);
 	animation.setLength(length);
 	animation.setName(name);
+	animation.setId(m_animations.size());
 	m_animations.push_back(animation);
 }
 
@@ -164,11 +165,22 @@ void AnimatedModel::playAnimation()
 
 void AnimatedModel::update(float dt)
 {
+	//int animationIndex = 0;
 	m_currentAnimationTime += dt;
 	std::vector<Keyframe> keyframes = m_currentAnimation->getKeyframes();
 	if (m_currentAnimationTime >= keyframes.back().timestamp)
 	{
 		m_currentAnimationTime -= keyframes.back().timestamp;
+		//if (animationIndex >= 9)
+		//{
+		//	animationIndex = -1;
+		//}
+		//if (animationIndex < 9)
+		//{
+		//	animationIndex = m_currentAnimation->getId() + 1;
+		//	setAnimation(animationIndex);
+		//	std::cout << "Currently playing animation nr: " << m_currentAnimation->getId() << std::endl;
+		//}
 	}
 
 	Keyframe* currentFrame = nullptr;
@@ -283,7 +295,7 @@ bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 	if (FbxLoader::loadAnimation(*this, path))
 	{
 		setupFromData();
-		checkWeights();
+		//checkWeights();
 		setupFromData();
 		return true;
 	}

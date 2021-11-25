@@ -173,7 +173,7 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 		getVertexData(rootNode, &model);
 		
 		getAnimationData(rootNode, &model, scene);
-		model.setAnimation(0);
+		model.setAnimation(5);
 	}
 	else
 	{
@@ -294,6 +294,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 					int* vertexIndices = cluster->GetControlPointIndices();
 					int nrOfIndices = cluster->GetControlPointIndicesCount();
 					double* weights = cluster->GetControlPointWeights();
+					std::cout << boneIndex << std::endl;
 
 					//For each bone in the cluster, pick out the weights and the controllPoint/vertexPoints the bone affects. 
 					for (int i = 0; i < nrOfIndices; i++)
@@ -310,13 +311,12 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 
 			//------------------------- Pick out keyframes -----------------------------------------------------------------------------------------
 			
-			
-			
 			for (int a = 0; a < scene->GetSrcObjectCount<FbxAnimStack>(); a++) //Pick out the animations from the animationstack
 			{
 				FbxAnimStack* animationStack = scene->GetSrcObject<FbxAnimStack>(a);
 				FbxString animationStackname = animationStack->GetName();
 				FbxTakeInfo* animationData = scene->GetTakeInfo(animationStackname);
+				scene->SetCurrentAnimationStack(animationStack);
 				FbxTime start = animationData->mLocalTimeSpan.GetStart();
 				FbxTime end = animationData->mLocalTimeSpan.GetStop();
 				float animationLength = end.GetSecondDouble() - start.GetSecondDouble(); //end.GetFrameCount(FbxTime::eFrames30) - start.GetFrameCount(FbxTime::eFrames30)+1;
@@ -343,7 +343,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 						FbxCluster* cluster = skin->GetCluster(c);
 						int boneId = (int)cluster->GetLink()->GetUniqueID();
 
-						FbxAMatrix transformOffset = mesh->GetNode()->EvaluateGlobalTransform(time) * geometryTransform;
+						FbxAMatrix transformOffset = node->EvaluateGlobalTransform(time) * geometryTransform;
 						//FbxAMatrix transformOffset = geometryTransform * mesh->GetNode()->EvaluateGlobalTransform(time);
 						float4x4 globalMatrix = get4x4Matrix(transformOffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time));
 						//float4x4 globalMatrix = get4x4Matrix(cluster->GetLink()->EvaluateGlobalTransform(time)*transformOffset.Inverse());
@@ -553,11 +553,13 @@ std::string FbxLoader::nodeTypeEnumDecoder(int number)
 
 float4x4 FbxLoader::get4x4Matrix(fbxsdk::FbxAMatrix aMatrix)
 {
-	float4x4 matrix((float)aMatrix[0][0], (float)aMatrix[0][1], (float)aMatrix[0][2], (float)aMatrix[0][3],
-					(float)aMatrix[1][0], (float)aMatrix[1][1], (float)aMatrix[1][2], (float)aMatrix[1][3],
-					(float)aMatrix[2][0], (float)aMatrix[2][1], (float)aMatrix[2][2], (float)aMatrix[2][3], 
-					(float)aMatrix[3][0], (float)aMatrix[3][1], (float)aMatrix[3][2], (float)aMatrix[3][3] );
-	
+	aMatrix = aMatrix.Transpose();
+	float4x4 matrix(
+		(float)aMatrix[0][0], (float)aMatrix[0][1], (float)aMatrix[0][2], (float)aMatrix[0][3],
+		(float)aMatrix[1][0], (float)aMatrix[1][1], (float)aMatrix[1][2], (float)aMatrix[1][3],
+		(float)aMatrix[2][0], (float)aMatrix[2][1], (float)aMatrix[2][2], (float)aMatrix[2][3],
+		(float)aMatrix[3][0], (float)aMatrix[3][1], (float)aMatrix[3][2], (float)aMatrix[3][3]
+	);
 
 	return matrix;
 }

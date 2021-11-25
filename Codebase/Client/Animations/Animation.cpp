@@ -50,3 +50,13 @@ std::string Animation::getName()
 {
 	return m_name;
 }
+
+void Animation::setId(int id)
+{
+	m_animationId = id;
+}
+
+int Animation::getId()
+{
+	return m_animationId;
+}
