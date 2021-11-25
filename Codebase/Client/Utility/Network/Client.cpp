@@ -329,44 +329,48 @@ void Client::handlePackages()
 				UpdateKillfeedEvent event;
 				event.murder = std::wstring(killfeedEntry.killer.begin(), killfeedEntry.killer.end());
 				event.victim = std::wstring(killfeedEntry.victim.begin(), killfeedEntry.victim.end());
-				if (killfeedEntry.damageType == NetShared::DamageType::Dynamite) 
+				if (killfeedEntry.damageType == NetShared::DamageType::Dynamite)
 				{
 					event.weapon = L"bomb.svg";
 				}
-				else {
+				else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe) {
 					event.weapon = L"pickaxe.svg";
+				}
+				else 
+				{
+					event.weapon = L"crown.svg";
 				}
 				event.dispatch();
 			}
 			else if (type == ServerToClient::packageType::MineralDropStream)
 			{
-			std::vector<NetShared::MineralDropData> vec;
-			incomingPacket >> temp;
-			incomingPacket >> vec;
+				std::vector<NetShared::MineralDropData> vec;
+				incomingPacket >> temp;
+				incomingPacket >> vec;
 
-			for (int i = 0; i < vec.size(); i++)
-			{
-				if (vec.at(i).ownerId == m_clientId)
+				for (int i = 0; i < vec.size(); i++)
 				{
-					if (vec.at(i).claimed)
+					if (vec.at(i).ownerId == m_clientId)
 					{
-						for (int j = 0; j < m_clientMineralStream.size(); j++)
+						if (vec.at(i).claimed)
 						{
-							if (m_clientMineralStream.at(j)->getDropId() == vec.at(i).mineralId)
+							for (int j = 0; j < m_clientMineralStream.size(); j++)
 							{
-								m_clientMineralStream.at(j)->markForDeletion();
-								m_clientMineralStream.erase(m_clientMineralStream.begin() + j);
+								if (m_clientMineralStream.at(j)->getDropId() == vec.at(i).mineralId)
+								{
+									m_clientMineralStream.at(j)->markForDeletion();
+									m_clientMineralStream.erase(m_clientMineralStream.begin() + j);
+								}
 							}
 						}
 					}
+					else
+					{
+						m_allMineralDropMutex->lock();
+						m_allMineralStream->push_back(vec.at(i));
+						m_allMineralDropMutex->unlock();
+					}
 				}
-				else
-				{
-					m_allMineralDropMutex->lock();
-					m_allMineralStream->push_back(vec.at(i));
-					m_allMineralDropMutex->unlock();
-				}
-			}
 			}
 		}
 
