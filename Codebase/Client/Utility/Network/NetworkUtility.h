@@ -56,7 +56,8 @@ struct ClientToServer
 		Bomb,
 		MineralDrop,
 		ClaimMineralDrop,
-		Dig
+		Dig,
+		Respawn
 	};
 
 	struct Header
@@ -134,6 +135,7 @@ struct NetShared
 		float mapsize = -1.f;
 		uint32_t seed = rand();
 		bool teams = false;
+		int nrOfPlayers = 0;
 	};
 };
 
@@ -240,6 +242,7 @@ public:
 	float3 directions;
 	float3 rotation;
 	float health = 0.0f;
+	bool dead = false;
 	int scoreInventory = 0;
 	int scoreBank = 0;
 	double pingTime = 0.0;
@@ -265,6 +268,7 @@ struct Enemy
 	int id = 0;
 	std::string name;
 	float health;
+	bool dead = false;
 	int scoreInventory;
 	int scoreBank;
 	float3 pos;
@@ -433,6 +437,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.mapsize;
 	packet << data.seed;
 	packet << data.teams;
+	packet << data.nrOfPlayers;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
@@ -443,6 +448,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.mapsize;
 	packet >> data.seed;
 	packet >> data.teams;
+	packet >> data.nrOfPlayers;
 	return packet;
 }
 inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
@@ -664,10 +670,10 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)
 {
-	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd; return packet;
+	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 {
 	int temp;
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> temp >> pd.bd; return packet;
+	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> temp >> pd.bd; return packet;
 }

@@ -241,9 +241,9 @@ bool Server::removeClient(int idToRemove)
 	for (size_t j = 0; j < m_lobbys.size(); j++)
 	{
 		if (m_lobbys.at(j)->removePlayer(idToRemove))
-		{
 			std::cout << "Player " << idToRemove << " removed!" << std::endl;
-		}
+		else if (m_lobbys.at(j)->removeSpectator(idToRemove))
+			std::cout << "Spectator " << idToRemove << " removed!" << std::endl;
 	}
 
 	for (size_t i = 0; i < m_clients.size(); i++)
@@ -251,17 +251,12 @@ bool Server::removeClient(int idToRemove)
 		if (m_clients.at(i)->clientId == idToRemove)
 		{
 			m_clients.at(i)->cConnected = false;
-			//std::cout << m_clients.at(i)->cThread.use_count() << std::endl;
 			m_clients.at(i)->cThread->join();
 			m_clients.at(i)->cThread.reset();
 			m_clients.at(i)->m_selector.remove(*m_clients.at(i)->cSocket);
 			m_clients.at(i)->m_selector.clear();
 			m_clients.at(i)->cSocket->disconnect();
-
-
-			//std::cout << "Before: " << m_clients.at(i).use_count() << std::endl;
 			m_clients.at(i).reset();
-			//std::cout << "After: " << m_clients.at(i).use_count() << std::endl;
 			m_clients.erase(m_clients.begin() + i);
 			removed = true;
 			std::cout << "Client " << idToRemove << " removed!" << std::endl;

@@ -3,6 +3,7 @@
 #include "IOHandler.h"
 #include "States.h"
 #include "Client.h"
+#include "Settings.h"
 
 #define NOMINMAX
 #include <windows.h>
@@ -42,7 +43,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_serverListDropDown = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), dropDownTitleFormat, dropDownBodyFormat, L"Server:", m_serverList.at(0).m_name, 150.0f);
 	for (int i = 1; i < m_serverList.size(); i++)
+	{
 		m_serverListDropDown->addDropDownOption(m_serverList.at(i).m_name, dropDownBodyFormat);
+
+		if (m_serverList.at(i).m_name == Client::getInstance()->m_serverName)
+		{
+			m_serverListDropDown->setSelectedOption(m_serverList.at(i).m_name);
+			Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+		}
+	}
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
@@ -109,13 +118,17 @@ void StartUIState::update(double dt)
 	{
 		pop_one(false);
 	}
-	
+
 	if (m_serverListDropDown->checkMouseClick())
 	{
 		for (int i = 0; i < m_serverList.size(); i++)
 		{
 			if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
+			{
 				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+				Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
+				Settings::saveAllSettings();
+			}
 		}
 	}
 
