@@ -46,11 +46,12 @@ public:
 	float3 getPickingVector(float2 screenCoords) const;
 
 	/* 
-	Returns normalized screen coordinate of world position. 
-	If the point is outside the frustum, this function returns the closest valid screen coordinate. 
-	Parameter 'edgeOffset' adds an offset to the screen coordinate if the point is outside the frustum.
+	Returns true if points is withing frustum boundaries. 
+	Out parameter 'hPos' returns homogenous screen position if point is infront of camera.
 	*/
-	float2 getScreenCoordinateFromWorldPosition(float3 position, float edgeOffset = 0, bool* insideFrustum = nullptr);
+	bool isPointInsideFrustum(float3 position, float4& hPos) const;
+
+	float2 getScreenEdgeCoordinateFromWorldPosition(float3 position, float edgeOffset, float& angle);
 
 	/* Get constant buffer containing view and projection matrices */
 	Microsoft::WRL::ComPtr<ID3D11Buffer> getConstantBuffer_CameraMatrices();
