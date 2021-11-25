@@ -7,7 +7,6 @@
 #include "Scene.h"
 #include "ImpenetrableBox.h"
 #include "MineralShard.h"
-#include "Powerup.h"
 
 PlayerClient::PlayerClient()
 {
@@ -32,6 +31,11 @@ PlayerClient::PlayerClient()
 	m_bedrockHitSound = ac->createSound("deposit_denied", true);
 	m_pickUpSound = ac->createSound("mineral_pickup", true);
 	m_regenHealthSound = ac->createSound("regenHum", true);
+	m_enemyHitSound = ac->createSound("bonk", true);
+
+	attach<Event_PowerupPickup_QuickPick>();
+	attach<Event_PowerupPickup_Cluster>();
+	attach<Event_PowerupPickup_QuickGrapple>();
 }
 
 PlayerClient::~PlayerClient()
@@ -42,6 +46,7 @@ PlayerClient::~PlayerClient()
 	ac->deleteSound(m_bedrockHitSound);
 	ac->deleteSound(m_pickUpSound);
 	ac->deleteSound(m_regenHealthSound);
+	ac->deleteSound(m_enemyHitSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -118,6 +123,23 @@ void PlayerClient::sendMineralsToHUD()
 	event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
 	event.mineralBank = Client::getInstance()->m_playerScoreBank;
 	event.dispatch();
+}
+
+void PlayerClient::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (Event_PowerupPickup_QuickPick::getEventID() == id)
+	{
+		m_powerupTimeQuickPick = m_powerupDurationQuickPick;
+	}
+	if (Event_PowerupPickup_Cluster::getEventID() == id)
+	{
+		m_powerupTimeCluster = m_powerupDurationCluster;
+	}
+	if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
+	{
+		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
+	}
 }
 
 void PlayerClient::initialize()
@@ -314,8 +336,9 @@ void PlayerClient::update(double dt)
 
 
 	// Pickaxe
+	float powerupMultiplier = isPowerupActive(Powerup::PowerTypes::QuickPick) ? m_quickPickMultiplier : 1;
 	m_pickaxe.setPosition(getPosition());
-	m_pickaxe.update(dt);
+	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
 	// Grappling Hook
@@ -325,8 +348,12 @@ void PlayerClient::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
+	if (isPowerupActive(Powerup::PowerTypes::QuickGrapple))
+		m_grapplingHook.setChangesToMax();
 	m_grapplingHook.update(dt);
 
+	// Update Powerup durations
+	updatePowerupTimes(dt);
 
 	// HUD information
 	sendHookCooldownToHUD();
@@ -501,6 +528,29 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxC
 physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxObstacle& obstacle)
 {
 	return physx::PxControllerBehaviorFlags();
+}
+
+bool PlayerClient::isPowerupActive(Powerup::PowerTypes type) const
+{
+	return getPowerupTimer(type) > 0;
+}
+
+double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
+{
+	switch (type)
+	{
+	case Powerup::PowerTypes::QuickPick:
+		return m_powerupTimeQuickPick;
+		break;
+	case Powerup::PowerTypes::Cluster:
+		return m_powerupTimeCluster;
+		break;
+	case Powerup::PowerTypes::QuickGrapple:
+		return m_powerupTimeQuickGrapple;
+		break;
+	}
+	std::cout << "warning: PlayerClient::getPowerupTimer: no type match\n";
+	return -1.0;
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()
@@ -745,6 +795,8 @@ void PlayerClient::sweepForEnemyPlayers()
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
 						event.dispatch();
+
+						AudioController::getInstance()->play(m_enemyHitSound);
 					}
 				}
 			}
@@ -826,8 +878,15 @@ void PlayerClient::regenerateHealth(double dt)
 			}
 		}
 	}
-	if (!playSound) 
+	if (!playSound)
 	{
 		ac->pause(m_regenHealthSound);
 	}
+}
+
+void PlayerClient::updatePowerupTimes(double dt)
+{
+	m_powerupTimeCluster -= dt;
+	m_powerupTimeQuickGrapple -= dt;
+	m_powerupTimeQuickPick -= dt;
 }

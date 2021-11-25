@@ -7,8 +7,10 @@
 #include "SceneItem.h"
 #include "Spotlight.h"
 #include "ParticleSystem.h"
+#include "EventListener.h"
+#include "Powerup.h"
 
-class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem
+class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem, public EventListener
 {
 private:
 	// Player information
@@ -32,6 +34,17 @@ private:
 	double m_regenTimer = 0.0;
 	const double m_regenTimerThreshold = 6.0;
 	const float m_regenRate = 100.f / 3.f;
+
+	// Powerups
+	double m_powerupDurationCluster = 20.f;
+	double m_powerupDurationQuickGrapple = 20.f;
+	double m_powerupDurationQuickPick = 20.f;
+
+	double m_powerupTimeCluster = 0.f;
+	double m_powerupTimeQuickGrapple = 0.f;
+	double m_powerupTimeQuickPick = 0.f;
+
+	const float m_quickPickMultiplier = 5;
 
 	// Camera
 	const int m_linkedCameraIndex = 0;
@@ -75,6 +88,7 @@ private:
 	SoundID m_bedrockHitSound = -1;
 	SoundID m_pickUpSound = -1;
 	SoundID m_regenHealthSound = -1;
+	SoundID m_enemyHitSound = -1;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
@@ -82,6 +96,7 @@ private:
 	void sendHookChargesToHUD();
 	void sendHealthFeedback();
 	void sendMineralsToHUD();
+	void onEvent(const Event* e);
 
 	void _draw(const float4x4& matrix) override;
 
@@ -99,6 +114,9 @@ private:
 
 	//Health regen functions
 	void regenerateHealth(double dt);
+
+	// Powerups
+	void updatePowerupTimes(double dt);
 
 public:
 	PlayerClient();
@@ -136,4 +154,7 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
+	// Powerups
+	bool isPowerupActive(Powerup::PowerTypes type) const;
+	double getPowerupTimer(Powerup::PowerTypes type) const;
 };

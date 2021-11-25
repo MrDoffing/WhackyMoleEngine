@@ -24,7 +24,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 120.0f);
 
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1500.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Mineral Madness");
+	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1500.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"MINERAL MADNESS");
 
 	// Create buttons
 	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);

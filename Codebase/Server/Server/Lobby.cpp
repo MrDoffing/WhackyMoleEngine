@@ -534,8 +534,8 @@ void Lobby::sendTcpPackage()
 
 			if (m_lobbyPlayers->at(i)->getSocket()->send(tcpPacket) == sf::Socket::Disconnected)
 				disconnectPlayer(i);
-
-			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+			else
+				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
 		}
 		m_playerMutex->unlock();
 
@@ -550,8 +550,8 @@ void Lobby::sendTcpPackage()
 
 			if (m_spectators->at(i)->m_socket->send(tcpPacket) == sf::Socket::Disconnected)
 				disconnectSpectator(i);
-
-			m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
+			else
+				m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
 		}
 		m_spectatorMutex->unlock();
 
@@ -726,7 +726,7 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 	return player;
 }
 
-std::shared_ptr<Lobby::Spectator> Lobby::getSpectator(int id) const
+std::shared_ptr<Spectator> Lobby::getSpectator(int id) const
 {
 	std::shared_ptr<Spectator> spectator(new Spectator());
 	

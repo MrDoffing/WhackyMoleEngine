@@ -4,16 +4,22 @@
 class PlainSquare : public UIComponent
 {
 private:
+	//Basics
 	D2D1_ROUNDED_RECT m_position;
-	WidgetColor m_color;
-	float m_roundness;
+	float m_roundness = 0.0f;
 
-	float m_outlineWidth;
-	bool m_renderOutline;
-	bool m_renderOutlineFeedback;
-	bool m_renderFeedback;
-	bool m_clicked;
-	bool m_hovering;
+	//Logic
+	float m_outlineSize = 2.5f;
+	bool m_renderOutline = false;
+	bool m_renderOutlineHover = false;
+	bool m_renderOutlineClick = false;
+
+	bool m_clicked = false;
+	bool m_hovering = false;
+
+	// Color
+	WidgetColor m_color;
+	WidgetColor m_outlineColor;
 
 	void scale() override;
 	void update() override;
@@ -25,9 +31,22 @@ public:
 	bool checkMouseClick();
 
 	void setRoundness(float roundness);
-	void setColor(WidgetColor color);
 	void setColor(UINT32 hexColor);
 	void setOpacity(float alpha);
+	void setOutlineSize(float size);
+
+	void setOutlineColor(WidgetColor color);
+	void setColor(WidgetColor color);
+
+	void setColor(Color color);
+	void setOutlineColor(Color color);
+	void setHoverColor(Color color);
+	void setHoverOutlineColor(Color color);
+	void setClickColor(Color color);
+	void setClickOutlineColor(Color color);
+
+	void setOutlineRender(bool render);
+	void setOutlineRender(bool renderOutline, bool renderHoverOutline, bool renderClickOutline);
 
 	void toggleOutline(bool render);
 

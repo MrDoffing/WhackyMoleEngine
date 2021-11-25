@@ -6,14 +6,6 @@
 class Lobby
 {
 private:
-	struct Spectator
-	{
-		std::shared_ptr<sf::TcpSocket> m_socket;
-		int m_clientId = -1;
-		sf::IpAddress m_ip;
-		unsigned short m_port = -1;
-	};
-
 	TeamColors m_teamColors;
 
 	/* Lobby Information */

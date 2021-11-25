@@ -10,6 +10,7 @@ class ControlsUIState : public StateItem
 private:
 	std::unique_ptr<Text> m_howToPlayTitle;
 	std::unique_ptr<Text> m_howToPlay;
+	std::unique_ptr<Text> m_actions;
 
 	std::unique_ptr<Text> m_controlsTitle;
 	std::unique_ptr<Text> m_controls;
@@ -19,10 +20,14 @@ private:
 
 	std::unique_ptr<DropDownSelection> m_presetSelector;
 
+	std::unique_ptr<PlainSquare> m_backgroundBoxInfo;
+	std::unique_ptr<PlainSquare> m_backgroundBoxControls;
+
 	std::wstring m_keyboardControls;
 	std::wstring m_controllerPreset1;
 	std::wstring m_controllerPreset2;
 	std::wstring m_controllerPreset3;
+	std::wstring m_actionsString;
 
 	MouseIcon m_mouse;
 public:

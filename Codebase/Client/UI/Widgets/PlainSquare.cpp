@@ -15,62 +15,46 @@ void PlainSquare::update()
 
 void PlainSquare::draw()
 {
-	if (this->m_renderFeedback)
+	// render based on what type of feedback stage the plain square is in
+	if (this->m_clicked)
 	{
-		if (this->m_clicked)
+		this->setBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
+		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		if (this->m_renderOutline)
 		{
-			this->setBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
-		}
-		else if (this->m_hovering)
-		{
-			this->setBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
-		}
-		else
-		{
-			this->setBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
-
-			if (this->m_renderOutline)
-			{
-				this->setBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
-				Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
-			}
+			this->setBrush(m_outlineColor.getClickColor().m_color, m_outlineColor.getClickColor().m_opacity);
+			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
 		}
 	}
-	else if (this->m_renderOutlineFeedback)
+	else if (this->m_hovering)
+	{
+		this->setBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
+		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		if (this->m_renderOutline)
+		{
+			this->setBrush(m_outlineColor.getHoverColor().m_color, m_outlineColor.getHoverColor().m_opacity);
+			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
+		}
+	}
+	else
 	{
 		this->setBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
 		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
-
-		if (this->m_clicked)
+		if (this->m_renderOutline)
 		{
-			this->setBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
-		}
-		else if (this->m_hovering)
-		{
-			this->setBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineWidth);
+			this->setBrush(m_outlineColor.getBaseColor().m_color, m_outlineColor.getBaseColor().m_opacity);
+			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
 		}
 	}
 }
 
 PlainSquare::PlainSquare(GridPosition position) noexcept
 {
-	this->m_clicked = false;
-	this->m_hovering = false;
-	this->m_renderOutline = true;
-	this->m_renderFeedback = true;
-	this->m_renderOutlineFeedback = true;
-	this->m_roundness = 0.0f;
-	this->m_outlineWidth = 2.5f;
 	this->m_gridPosition = position;
-
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
 	this->m_hitbox = this->m_position.rect;
-	this->m_color = WidgetColor(Color(0x905ea9, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
+	this->m_color = WidgetColor(Color(0x905ea9, 1.0f), Color(0xa884f3, 1.0f), Color(0x6b3e75, 1.0f));
+	this->m_outlineColor = WidgetColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 }
 
 bool PlainSquare::checkMouseHover()
@@ -114,9 +98,44 @@ void PlainSquare::setRoundness(float roundness)
 	this->update();
 }
 
+void PlainSquare::setOutlineColor(WidgetColor color)
+{
+	this->m_outlineColor = color;
+}
+
 void PlainSquare::setColor(WidgetColor color)
 {
 	this->m_color = color;
+}
+
+void PlainSquare::setColor(Color color)
+{
+	this->m_color.setBaseColor(color);
+}
+
+void PlainSquare::setOutlineColor(Color color)
+{
+	this->m_outlineColor.setBaseColor(color);
+}
+
+void PlainSquare::setHoverColor(Color color)
+{
+	this->m_color.setHoverColor(color);
+}
+
+void PlainSquare::setHoverOutlineColor(Color color)
+{
+	this->m_outlineColor.setHoverColor(color);
+}
+
+void PlainSquare::setClickColor(Color color)
+{
+	this->m_color.setClickColor(color);
+}
+
+void PlainSquare::setClickOutlineColor(Color color)
+{
+	this->m_outlineColor.setClickColor(color);
 }
 
 void PlainSquare::setColor(UINT32 hexColor)
@@ -129,7 +148,21 @@ void PlainSquare::setOpacity(float alpha)
 	this->m_color.setBaseColor(Color(this->m_color.getBaseColor().m_color, alpha));
 }
 
-void PlainSquare::toggleOutline(bool render)
+void PlainSquare::setOutlineSize(float size)
+{
+	this->m_outlineSize = size;
+}
+
+void PlainSquare::setOutlineRender(bool render)
 {
 	this->m_renderOutline = render;
+	this->m_renderOutlineHover = render;
+	this->m_renderOutlineClick = render;
+}
+
+void PlainSquare::setOutlineRender(bool renderOutline, bool renderHoverOutline, bool renderClickOutline)
+{
+	this->m_renderOutline = renderOutline;
+	this->m_renderOutlineHover = renderHoverOutline;
+	this->m_renderOutlineClick = renderClickOutline;
 }
