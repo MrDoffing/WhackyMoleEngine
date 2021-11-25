@@ -60,19 +60,7 @@ void PlayState::onEvent(const Event* e)
 		if (v->depositing)
 			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber));
 		else
-		{
-			if (Controls::usingGamePad())
-			{
-				if (GP::getInstance()->getControllerType() == ControllerType::XBOX)
-					m_nearDeposit->setText(L"[X] store minerals");
-				else if ((GP::getInstance()->getControllerType() == ControllerType::DS4) || (GP::getInstance()->getControllerType() == ControllerType::DS5))
-					m_nearDeposit->setText(L"[Square] store minerals");
-				else if ((GP::getInstance()->getControllerType() == ControllerType::JOY_CON) || (GP::getInstance()->getControllerType() == ControllerType::SWITCH_PRO))
-					m_nearDeposit->setText(L"[Y] store minerals");
-			}
-			else
-				m_nearDeposit->setText(L"[F] store minerals");
-		}
+			m_nearDeposit->setText(L"[" + Controls::getBinding(Controls::INTERACT) + L"] store minerals");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -106,7 +94,7 @@ void PlayState::onEvent(const Event* e)
 	else if (GrapplingChargeEvent::getEventID() == id)
 	{
 		const GrapplingChargeEvent* v = static_cast<const GrapplingChargeEvent*>(e);
-		m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
+		//m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
 		m_crosshair.setGrappleCharges(v->chargesRemaining);
 	}
 	else if (GrapplingReachabilityEvent::getEventID() == id)
@@ -173,6 +161,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -181,18 +170,40 @@ PlayState::PlayState() : StateItem("PlayState")
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textNetworkProtocol->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	// Bottom right corner of the HUD
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
 	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y4, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
 	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y7, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
+	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y10, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
+	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y13, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
+	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y16, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
 
-	// For later use
-	m_grappleCooldown->setChargeAmount(3);
+	// Texts describing controls
+	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y6, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::THROW) + L"]");
+	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y3, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
+	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y12, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCAN) + L"]");
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y9, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::DIG) + L"]");
+	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
 
+	// These do not use cooldown
+	m_scannerCooldown->updateCooldown(0.0f);
+	m_pickaxeCooldown->updateCooldown(0.0f);
+	m_scoreboardCooldown->updateCooldown(0.0f);
+
+	// Set skew of all bottom right elements
 	m_Healthbar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
+	m_pickaxeCooldown->setSkew(0.0f, 5.0f);
+	m_scannerCooldown->setSkew(0.0f, 5.0f);
+	m_scoreboardCooldown->setSkew(0.0f, 5.0f);
+	m_bombControl->setSkew(0.0f, 5.0f);
+	m_grappleControl->setSkew(0.0f, 5.0f);
+	m_scannerControl->setSkew(0.0f, 5.0f);
+	m_pickaxeControl->setSkew(0.0f, 5.0f);
+	m_scoreboardControl->setSkew(0.0f, 5.0f);
 
 	// Bottom left corner of the HUD
 	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
@@ -222,7 +233,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Waiting for players
 	m_waitingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 1000.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textTimeLimit, L"Waiting for players ...");
-	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");	
+	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 }
 
 void PlayState::init()
@@ -234,6 +245,12 @@ void PlayState::init()
 void PlayState::update(double dt)
 {
 	m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
+	m_bombControl->setText(L"[" + Controls::getBinding(Controls::THROW) + L"]");
+	m_grappleControl->setText(L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
+	m_scannerControl->setText(L"[" + Controls::getBinding(Controls::SCAN) + L"]");
+	m_pickaxeControl->setText(L"[" + Controls::getBinding(Controls::DIG) + L"]");
+	m_scoreboardControl->setText(L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
 
 	if (Controls::controlPressed(Controls::PAUSE))
 		m_inPauseMenu = !m_inPauseMenu;
@@ -495,9 +512,25 @@ void PlayState::drawUI()
 
 				m_bombCooldown->render();
 				m_grappleCooldown->render();
+				m_pickaxeCooldown->render();
+				m_scannerCooldown->render();
+				m_scoreboardCooldown->render();
+
+				m_bombControl->render();
+				m_grappleControl->render();
+				m_scannerControl->render();
+				m_pickaxeControl->render();
+				m_scoreboardControl->render();
+
 				m_Healthbar->render();
 				m_playerInformation->render();
 				m_killfeed->render();
+
+				m_minerals->render();
+				m_mineralsAmount->render();
+
+				m_depositStation->render();
+				m_depositStationAmount->render();
 
 				if (m_wasPickedUp)
 				{
