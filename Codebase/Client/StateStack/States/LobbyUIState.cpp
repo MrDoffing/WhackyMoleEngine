@@ -3,6 +3,7 @@
 #include "Client.h"
 #include "States.h"
 #include "GamePadHandler.h"
+#include "Settings.h"
 
 void LobbyUIState::nullifyPlayerNamesAndReady()
 {
@@ -168,6 +169,8 @@ void LobbyUIState::update(double dt)
 		using convert_type = std::codecvt_utf8<wchar_t>;
 		std::wstring_convert<convert_type, wchar_t> converter;
 		Client::getInstance()->sendTCPData(ClientToServer::packageType::SetName, converter.to_bytes(m_nameInput->getInput()));
+		Client::getInstance()->m_name = converter.to_bytes(m_nameInput->getInput());
+		Settings::saveAllSettings();
 	};
 
 	//Get the options from the server

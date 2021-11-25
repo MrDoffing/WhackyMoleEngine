@@ -181,11 +181,11 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y16, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
 
 	// Texts describing controls
-	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y6, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::THROW) + L"]");
-	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y3, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
-	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y12, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCAN) + L"]");
-	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y9, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::DIG) + L"]");
-	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
+	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y7, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::THROW) + L"]");
+	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y4, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
+	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y13, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCAN) + L"]");
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y10, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::DIG) + L"]");
+	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y16, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
 
 	// These do not use cooldown
 	m_scannerCooldown->updateCooldown(0.0f);
@@ -222,9 +222,9 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
-	m_fpsText->setColor(0xd5e04b, 1.0f);
+	//m_fpsText->setColor(0xd5e04b, 1.0f);
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
-	m_protocolText->setColor(0xd5e04b, 1.0f);
+	//m_protocolText->setColor(0xd5e04b, 1.0f);
 	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 450.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT));
 
 	// Event text at the center
@@ -430,6 +430,7 @@ void PlayState::update(double dt)
 	{
 		m_scoreBoard.clear();
 		m_scoreBoardColor.clear();
+		m_playerInformation->clearEntries();
 	}
 
 

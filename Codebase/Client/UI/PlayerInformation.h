@@ -21,6 +21,7 @@ private:
 		column name;
 		column inventory;
 		column deposit;
+		Color color;
 	};
 
 	// Scoreboard information
@@ -43,8 +44,6 @@ private:
 	// Color
 	Color m_barColor;
 	Color m_backgroundColor;
-	Color m_playerColor;
-	Color m_enemyColor;
 
 	D2D1_RECT_F calculatePosition(float left, float bottom, float width, float height);
 	void scale() override;
@@ -68,5 +67,7 @@ public:
 
 	void updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
 	void updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	
 	void createNewEntry(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void clearEntries();
 };
