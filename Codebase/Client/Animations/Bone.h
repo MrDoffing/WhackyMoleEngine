@@ -4,8 +4,9 @@ class Bone
 {
 public: 
 
-	std::string m_name;
+	
 private:
+	std::string m_name ="";
 	int m_id = NULL; //Unique id from fbx 
 	int m_index = NULL; // The index used in the shader constant buffer, index saved in vertexBoneData struct in animatedModel;
 	std::vector<Bone*> m_children;
@@ -21,6 +22,9 @@ public:
 
 	void setIndex(int index);
 	int getIndex();
+
+	void setName(std::string name);
+	std::string getName();
 	void addChild(Bone* child);
 	std::vector<Bone*> getChildren();
 	Bone* getChild(int index);

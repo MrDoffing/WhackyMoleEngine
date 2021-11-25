@@ -34,6 +34,16 @@ int Bone::getIndex()
 	return m_index;
 }
 
+void Bone::setName(std::string name)
+{
+	m_name = name;
+}
+
+std::string Bone::getName()
+{
+	return m_name;
+}
+
 std::vector<Bone*> Bone::getChildren()
 {
 	return m_children;

@@ -3,8 +3,8 @@
 #include "Bone.h"
 #include "Animation.h"
 #include "PipelineState.h"
-#define MAX_BONE_COUNT 4
 
+#define MAX_BONE_COUNT 4
 #define MAX_BONE_MATRICES 64
 
 class AnimatedModel : public Mesh
@@ -19,19 +19,16 @@ public:
 	struct BoneBuffer {
 		float4x4 boneMatrices[MAX_BONE_MATRICES];
 	};
-	std::vector< VertexBoneData> connections;
-	std::vector< BoneBuffer> transforms;
-
+	
 private:
-
 	VertexBuffer<VertexBoneData> m_boneVertexBuffer;
 	ConstantBuffer<BoneBuffer> m_cbuffer_boneMatrices;
+
 	Bone* m_root = nullptr;
 	int m_nrOfbones = 0;
 
-	
+	//Animations
 	std::vector<Animation> m_animations;
-
 	bool m_play = false;
 	Animation* m_currentAnimation = nullptr;
 	float m_currentAnimationTime = 0.f;
@@ -60,13 +57,6 @@ public:
 
 	void playAnimation();
 	void update(float dt);
-
-	void calculateCurrentPose();
-	void interpolate();
-	void calculateCurrentTime();
-	void getNextKeyframe();
-	void getLastKeyframe();
-	void applyTransform(float4x4& currentPose, Bone* childBone, float4x4& currentTransform);
 
 	bool load(std::string& fbxAnimationMeshName);
 	void updateCBufferMatrices(Keyframe& keyframe);

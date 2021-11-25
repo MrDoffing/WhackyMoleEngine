@@ -4,7 +4,6 @@ struct Keyframe
 {
 	float timestamp = 0;
 	float4x4 transforms[41];
-
 };
 
 class Animation

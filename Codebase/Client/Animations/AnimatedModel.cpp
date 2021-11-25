@@ -39,7 +39,6 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, int boneId)
 				break;
 			}
 		}
-		connections[index] = boneData;
 		m_boneVertexBuffer[index] = boneData;
 	}
 }
@@ -52,8 +51,6 @@ AnimatedModel::VertexBoneData AnimatedModel::getBoneData(int pos)
 void AnimatedModel::reserveBoneVertexBuffer(const int size)
 {
 	m_boneVertexBuffer.reserve(size);
-	connections.reserve(size);
-
 	for (int i = 0; i < size; i++)
 	{
 		VertexBoneData boneWeights;
@@ -63,8 +60,6 @@ void AnimatedModel::reserveBoneVertexBuffer(const int size)
 			boneWeights.weights[i] =  0;
 		}
 		m_boneVertexBuffer.push_back(boneWeights);
-		connections.push_back(boneWeights);
-
 	}
 }
 
@@ -102,16 +97,11 @@ void AnimatedModel::addBoneCount(int nrOfBones)
 
 void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe)
 {
-	/*Animation animation = m_animations[0];
-	std::vector<Keyframe> keyframes = animation.getKeyframes();*/
-	
 	BoneBuffer boneMatrices;
 	//Once matrix per bone in the model
 	for (int i = 0; i < m_nrOfbones; i++)
 	{
-		
 		boneMatrices.boneMatrices[i] = keyframe.transforms[i];
-		//boneMatrices.boneMatrices[i] = float4x4() ;
 	}
 
 	m_cbuffer_boneMatrices.set(boneMatrices);
@@ -202,91 +192,6 @@ void AnimatedModel::update(float dt)
 
 	}
 
-	//m_currentTimeStamp = keyframes[m_currentKeyframeIndex].timestamp;
-
-	//
-	//if (m_currentTimeStamp <= m_currentAnimationTime)
-	//{
-	//	m_currentKeyframeIndex++;
-	//	//std::cout << m_currentKeyframeIndex << std::endl;
-	//	m_currentTimeStamp = keyframes[m_currentKeyframeIndex].timestamp;
-
-	//	updateCBufferMatrices(keyframes[m_currentKeyframeIndex]);
-	//}
-	//if (m_currentAnimationTime >=  keyframes.back().timestamp/*m_currentAnimation->getLength()*/)
-	//{
-	//	float time = keyframes.back().timestamp;
-	//	m_currentAnimationTime = 0.f;
-	//	m_currentKeyframeIndex = 0;
-	//}
-
-	//
-
-}
-
-void AnimatedModel::calculateCurrentPose()
-{
-	//calculateCurrentAnimationPose
-	// 
-	////GetpreviousAndNextFrame
-	//KeyFrame[] frames =
-	// 	  
-	// 	   		KeyFrame[] allFrames = currentAnimation.getKeyFrames();
-	//KeyFrame previousFrame = allFrames[0];
-	//KeyFrame nextFrame = allFrames[0];
-	//for (int i = 1; i < allFrames.length; i++) {
-	//	nextFrame = allFrames[i];
-	//	if (nextFrame.getTimeStamp() > animationTime) {
-	//		break;
-	//	}
-	//	previousFrame = allFrames[i];
-	//}
-	//return new KeyFrame[]{ previousFrame, nextFrame };
-	// 
-	// 
-	// 
-	// Calculate progression
-	//float progression = 
-	// 	   float totalTime = nextFrame.getTimeStamp() - previousFrame.getTimeStamp();
-	//float currentTime = animationTime - previousFrame.getTimeStamp();
-	//return currentTime / totalTime;
-	// 
-	// 
-	// 
-	
-	//return 
-	// 
-	// 
-	// 
-	// 	   Interpolate poses
-	//Map<String, Matrix4f> currentPose = new HashMap<String, Matrix4f>();
-	//for (String jointName : previousFrame.getJointKeyFrames().keySet()) {
-	//	JointTransform previousTransform = previousFrame.getJointKeyFrames().get(jointName);
-	//	JointTransform nextTransform = nextFrame.getJointKeyFrames().get(jointName);
-	//	JointTransform currentTransform = JointTransform.interpolate(previousTransform, nextTransform, progression);
-	//	currentPose.put(jointName, currentTransform.getLocalTransform());
-	//}
-	//return currentPose;
-
-
-	/*float4x4 currentPose;
-
-	applyTransform(currentPose, m_root, m_root->getBindTransform());*/
-}
-
-void AnimatedModel::applyTransform(float4x4& currentPose, Bone* bone, float4x4& parentTransform)
-{
-
-	////Apply pose to joints
-	//float4x4 currentLocalTransform =  //= currentPose.get(joint.name);
-	//float4x4 currentTransform = parentTransform * currentLocalTransform;
-	//for (Bone child : bone.getChildren()) 
-	//{
-	//	applyTransform(currentPose, child, currentTransform);
-	//}
-	//currentTransform = currentTransform, bone.getBindTransform();
-	//bone.setAnimationTransform(currentTransform);
-
 }
 
 bool AnimatedModel::load(std::string& fbxAnimationMeshName)
@@ -296,7 +201,6 @@ bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 	{
 		setupFromData();
 		//checkWeights();
-		setupFromData();
 		return true;
 	}
 	return false;
