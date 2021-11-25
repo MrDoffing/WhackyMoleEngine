@@ -426,6 +426,9 @@ void Lobby::sendTcpPackage()
 		if (m_game->gameOver())
 		{
 			m_mineralShards.clear();
+			m_explosionHistory.clear();
+			m_mineralEventHistory.clear();
+			
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 
 			m_playerMutex->lock();

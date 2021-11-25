@@ -341,7 +341,7 @@ void SceneManager::updateNetworkTerrainDamage()
 
 	while (explosion->size() > 0)
 	{
-		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId)
+		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId || Client::getInstance()->m_spectator)
 		{
 			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
