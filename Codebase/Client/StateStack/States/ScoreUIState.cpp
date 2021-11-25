@@ -64,7 +64,7 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
 		m_playerBoard.at(i).playerColor->setRoundness(5.0f);
 		m_playerBoard.at(i).playerColor->setOpacity(1.0f);
-		m_playerBoard.at(i).playerColor->toggleOutline(true);
+		m_playerBoard.at(i).playerColor->setOutlineRender(true);
 	}
 }
 
