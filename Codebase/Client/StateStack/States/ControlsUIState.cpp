@@ -94,10 +94,20 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
 
-	m_backgroundBox = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y11, 500.0f, 600.0f, GRID_POSITION_TYPE::CENTER));
-	m_backgroundBox->setColor(0x374e4a);
-	m_backgroundBox->setOutlineColor(Color(0x000000, 1.f));
-	m_backgroundBox->setOpacity(0.85f);
+	m_backgroundBoxInfo = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y11, 500.0f, 600.0f, GRID_POSITION_TYPE::CENTER));
+	m_backgroundBoxInfo->setColor(0x374e4a);
+	m_backgroundBoxInfo->setOutlineRender(true, false, false);
+	m_backgroundBoxInfo->setOutlineColor(Color(0x7f708a, 1.0f));
+	m_backgroundBoxInfo->setOutlineSize(4.0f);
+	m_backgroundBoxInfo->setOpacity(0.85f);
+
+	m_backgroundBoxControls = std::make_unique<PlainSquare>(GridPosition(GRID_X::X19, GRID_Y::Y6, 280.0f, 360.0f, GRID_POSITION_TYPE::CENTER));
+	//m_backgroundBoxControls->setTranslation(0, -5);
+	m_backgroundBoxControls->setColor(0x374e4a);
+	m_backgroundBoxControls->setOutlineRender(true, false, false);
+	m_backgroundBoxControls->setOutlineColor(Color(0x7f708a, 1.0f));
+	m_backgroundBoxControls->setOutlineSize(4.0f);
+	m_backgroundBoxControls->setOpacity(0.85f);
 }
 
 void ControlsUIState::init()
@@ -151,7 +161,8 @@ void ControlsUIState::drawUI()
 	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
 	m_background->render();
 
-	m_backgroundBox->render();
+	m_backgroundBoxInfo->render();
+	m_backgroundBoxControls->render();
 
 	m_howToPlayTitle->render();
 	m_controlsTitle->render();
