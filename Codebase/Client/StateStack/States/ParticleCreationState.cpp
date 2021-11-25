@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "ParticleCreationState.h"
 #include "Graphics.h"
+#include "Graphics2D.h"
 
 ParticleCreationState::ParticleCreationState() : StateItem("ParticleCreation")
 {
@@ -47,11 +48,11 @@ void ParticleCreationState::draw()
 
 void ParticleCreationState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
 
 	m_sceneManager.drawUI();
 
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+	Graphics2D::EndDraw();
 }
 
 void ParticleCreationState::play()

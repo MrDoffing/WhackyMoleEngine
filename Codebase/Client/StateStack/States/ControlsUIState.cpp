@@ -2,6 +2,7 @@
 #include "ControlsUIState.h"
 #include "Controls.h"
 #include "Client.h"
+#include "Graphics2D.h"
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
@@ -120,7 +121,8 @@ void ControlsUIState::draw()
 
 void ControlsUIState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	m_background->render();
 
 	m_howToPlayTitle->render();
@@ -134,7 +136,8 @@ void ControlsUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void ControlsUIState::play()

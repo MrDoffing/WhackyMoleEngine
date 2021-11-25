@@ -81,11 +81,11 @@ void Healthbar::update()
 void Healthbar::draw()
 {
 	this->setBrush(m_emptyBarColor.m_color, m_emptyBarColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_bar, m_brush.Get());
+	Graphics2D::FillRoundedRectangle(this->m_bar, m_brush.Get());
 
 	this->setBrush(m_healthColor.m_color, m_healthColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_health, m_brush.Get());
+	Graphics2D::FillRoundedRectangle(this->m_health, m_brush.Get());
 
 	this->setBrush(0xffffff, m_barColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_bar, m_brush.Get(), 4.0f);
+	Graphics2D::DrawRoundedRectangle(this->m_bar, m_brush.Get(), 4.0f);
 }

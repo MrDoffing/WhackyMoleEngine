@@ -3,6 +3,7 @@
 #include "Client.h"
 #include "States.h"
 #include "GamePadHandler.h"
+#include "Graphics2D.h"
 
 LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 {
@@ -138,7 +139,8 @@ void LobbyListUIState::draw()
 
 void LobbyListUIState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	m_background->render();
@@ -167,7 +169,8 @@ void LobbyListUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void LobbyListUIState::play()

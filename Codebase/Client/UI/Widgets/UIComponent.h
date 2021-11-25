@@ -2,6 +2,7 @@
 #include "Events.h"
 #include "ErrorLogger.h"
 #include "graphics.h"
+#include "Graphics2D.h"
 #include "IOHandler.h"
 #include "GridPosition.h"
 

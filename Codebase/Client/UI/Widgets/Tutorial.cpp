@@ -37,10 +37,10 @@ void Tutorial::update()
 void Tutorial::draw()
 {
 	this->setBrush(this->m_backgroundColor.m_color, this->m_backgroundColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_background, this->m_brush.Get());
+	Graphics2D::FillRectangle(this->m_background, this->m_brush.Get());
 
 	this->setBrush(this->m_titleBackgroundColor.m_color, this->m_titleBackgroundColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_titleBackground, this->m_brush.Get());
+	Graphics2D::FillRectangle(this->m_titleBackground, this->m_brush.Get());
 
 	this->m_title.draw();
 	this->m_text.draw();

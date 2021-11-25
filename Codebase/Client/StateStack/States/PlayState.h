@@ -7,11 +7,13 @@
 #include "PauseMenu.h"
 #include "DamageFlash.h"
 #include "HotSpotEventNotice.h"
+#include "ThreadedResource.h"
 
 class PlayState : public StateItem, public EventListener
 {
 private:
-	SceneManager m_sceneManager;
+	//SceneManager m_sceneManager;
+	ThreadedResource<SceneManagerLoader> m_sceneManager;
 
 	// General UI components for the HUD
 	MouseIcon m_mouse;
@@ -70,6 +72,7 @@ private:
 
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
+
 public:
 	PlayState();
 

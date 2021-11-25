@@ -160,7 +160,7 @@ void Text::update()
 void Text::draw()
 {
 	this->setBrush(m_color.m_color, m_color.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->DrawTextW(
+	Graphics2D::DrawTextW(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_format.Get(),
@@ -170,7 +170,7 @@ void Text::draw()
 
 	if (this->m_renderTextBox) 
 	{
-		Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(this->m_position, this->m_brush.Get());
+		Graphics2D::DrawRectangle(this->m_position, this->m_brush.Get());
 	}
 }
 

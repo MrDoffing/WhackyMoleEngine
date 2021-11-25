@@ -364,7 +364,8 @@ void TestingState::draw()
 
 void TestingState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	m_backButton->render();
 	m_networkButton->render();
 	m_psButton->render();
@@ -372,7 +373,8 @@ void TestingState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void TestingState::play()

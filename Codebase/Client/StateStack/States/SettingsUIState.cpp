@@ -389,7 +389,8 @@ void SettingsUIState::draw()
 
 void SettingsUIState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	m_background->render();
 	m_buttonBackground->render();
 
@@ -436,7 +437,8 @@ void SettingsUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void SettingsUIState::play()
