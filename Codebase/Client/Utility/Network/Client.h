@@ -322,7 +322,7 @@ public:
 	// -- In-game variables --
 
 	//Time Limit for current active game session
-	float m_gameTimeLimit = -1.0f;
+	float m_gameTimeLimit = 0.0f;
 
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
 
