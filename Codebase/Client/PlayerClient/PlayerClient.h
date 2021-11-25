@@ -75,6 +75,7 @@ private:
 	SoundID m_bedrockHitSound = -1;
 	SoundID m_pickUpSound = -1;
 	SoundID m_regenHealthSound = -1;
+	SoundID m_enemyHitSound = -1;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();

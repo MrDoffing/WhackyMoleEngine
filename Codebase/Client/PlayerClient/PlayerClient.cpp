@@ -32,6 +32,7 @@ PlayerClient::PlayerClient()
 	m_bedrockHitSound = ac->createSound("deposit_denied", true);
 	m_pickUpSound = ac->createSound("mineral_pickup", true);
 	m_regenHealthSound = ac->createSound("regenHum", true);
+	m_enemyHitSound = ac->createSound("bonk", true);
 }
 
 PlayerClient::~PlayerClient()
@@ -42,6 +43,7 @@ PlayerClient::~PlayerClient()
 	ac->deleteSound(m_bedrockHitSound);
 	ac->deleteSound(m_pickUpSound);
 	ac->deleteSound(m_regenHealthSound);
+	ac->deleteSound(m_enemyHitSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -745,6 +747,8 @@ void PlayerClient::sweepForEnemyPlayers()
 						tempEnemy->setHit(true);
 						RenderHitMarker event;
 						event.dispatch();
+
+						AudioController::getInstance()->play(m_enemyHitSound);
 					}
 				}
 			}
