@@ -51,6 +51,11 @@ public:
 	*/
 	bool isPointInsideFrustum(float3 position, float4& hPos) const;
 
+	/* 
+	Returns normalized uv screen coordinate from world position that is outside the frustum.
+	In parameter 'edgeOffset' specifies offset from edge of screen. ( [0, 1], 0=no offset )
+	Out paremeter 'angle' returns angle of uv coordinate.
+	*/
 	float2 getScreenEdgeCoordinateFromWorldPosition(float3 position, float edgeOffset, float& angle);
 
 	/* Get constant buffer containing view and projection matrices */
