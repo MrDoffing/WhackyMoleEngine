@@ -15,19 +15,16 @@ private:
 		D2D1_RECT_F bottomBar;
 	};
 
-	// Player information
-	D2D1_RECT_F m_playerColorItem;
-	column m_playerName;
-	column m_playerInventory;
-	column m_playerDeposit;
+	struct row
+	{
+		D2D1_RECT_F colorItem;
+		column name;
+		column inventory;
+		column deposit;
+	};
 
-
-	// Enemy information
-	bool m_renderEnemyInformation;
-	D2D1_RECT_F m_enemyColorItem;
-	column m_enemyName;
-	column m_enemyInventory;
-	column m_enemyDeposit;
+	// Scoreboard information
+	std::vector<row> m_scoreBoardInfo;
 
 	// Icons
 	SVGLoader m_playerIcon;
@@ -71,4 +68,5 @@ public:
 
 	void updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
 	void updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void createNewEntry(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
 };

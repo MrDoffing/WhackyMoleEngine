@@ -395,7 +395,13 @@ void PlayState::update(double dt)
 				m_scoreBoardColor.at(colorIndex)->setColor(hex);
 			}
 			else
+			{
+				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
+				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
 				createNewEntry(entryIndex, stats, true);
+				m_playerInformation->createNewEntry(name, inventory, deposit, hex);
+			}
 
 			entryIndex++;
 			colorIndex++;
