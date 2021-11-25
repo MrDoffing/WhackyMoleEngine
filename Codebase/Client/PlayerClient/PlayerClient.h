@@ -156,4 +156,5 @@ public:
 
 	// Powerups
 	bool isPowerupActive(Powerup::PowerTypes type) const;
+	double getPowerupTimer(Powerup::PowerTypes type) const;
 };

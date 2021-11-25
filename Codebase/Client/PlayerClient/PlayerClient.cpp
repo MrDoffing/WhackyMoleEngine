@@ -348,6 +348,8 @@ void PlayerClient::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
+	if (isPowerupActive(Powerup::PowerTypes::QuickGrapple))
+		m_grapplingHook.setChangesToMax();
 	m_grapplingHook.update(dt);
 
 	// Update Powerup durations
@@ -530,20 +532,25 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 
 bool PlayerClient::isPowerupActive(Powerup::PowerTypes type) const
 {
+	return getPowerupTimer(type) > 0;
+}
+
+double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
+{
 	switch (type)
 	{
 	case Powerup::PowerTypes::QuickPick:
-		return m_powerupTimeQuickPick > 0.f;
+		return m_powerupTimeQuickPick;
 		break;
 	case Powerup::PowerTypes::Cluster:
-		return m_powerupTimeCluster > 0.f;
+		return m_powerupTimeCluster;
 		break;
 	case Powerup::PowerTypes::QuickGrapple:
-		return m_powerupTimeQuickGrapple > 0.f;
+		return m_powerupTimeQuickGrapple;
 		break;
 	}
-	std::cout << "warning: PlayerClient::isPowerupActive: no type match\n";
-	return false;
+	std::cout << "warning: PlayerClient::getPowerupTimer: no type match\n";
+	return -1.0;
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()

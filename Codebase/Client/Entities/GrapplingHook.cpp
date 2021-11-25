@@ -343,6 +343,11 @@ GrapplingHook::GrapplingHook()
 	setEnemy(false);
 }
 
+void GrapplingHook::setChangesToMax()
+{
+	m_grapplingCharges = m_grapplingMaxCharges;
+}
+
 GrapplingHook::~GrapplingHook()
 {
 	AudioController* ac = AudioController::getInstance();
