@@ -15,11 +15,11 @@ void PlayerInformation::updateBackground()
 		left = this->m_scoreBoardInfo.at(i).name.background.right + this->m_offset;
 		width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
 
+		m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
+
+		left = this->m_scoreBoardInfo.at(i).deposit.background.right + this->m_offset;
+
 		m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
-
-		left = this->m_scoreBoardInfo.at(i).inventory.background.right + this->m_offset;
-
-		this->m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
 	}
 }
 
@@ -177,7 +177,7 @@ void PlayerInformation::drawTextAndColor()
 void PlayerInformation::drawSVG()
 {
 	this->m_playerIcon.render();
-	this->m_enemyIcon.render();
+	//this->m_enemyIcon.render();
 	this->m_inventoryIcon.render();
 	this->m_depositIcon.render();
 }
@@ -248,11 +248,15 @@ void PlayerInformation::updatePlayerInformation(std::wstring name, std::wstring 
 		m_scoreBoardInfo.at(0).deposit.item.setText(depositAmount);
 		m_scoreBoardInfo.at(0).color.m_color = color;
 	}
+	else
+	{
+		this->createNewEntry(name, inventoryAmount, depositAmount, color);
+	}
 }
 
 void PlayerInformation::updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
 {
-	
+
 }
 
 void PlayerInformation::createNewEntry(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)

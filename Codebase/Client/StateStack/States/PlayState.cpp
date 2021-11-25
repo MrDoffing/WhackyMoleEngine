@@ -176,9 +176,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
 	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y4, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
 	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y7, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
-	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y10, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
-	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y13, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
-	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y16, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"todo.svg");
+	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y10, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"pickaxe.svg");
+	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y13, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"scan.svg");
+	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y16, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"podium.svg");
 
 	// Texts describing controls
 	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y7, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::THROW) + L"]");
@@ -413,11 +413,12 @@ void PlayState::update(double dt)
 			}
 			else
 			{
-				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+				createNewEntry(entryIndex, stats, true);
+
+				/*std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
 				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
 				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
-				createNewEntry(entryIndex, stats, true);
-				m_playerInformation->createNewEntry(name, inventory, deposit, hex);
+				m_playerInformation->createNewEntry(name, inventory, deposit, hex);*/
 			}
 
 			entryIndex++;
