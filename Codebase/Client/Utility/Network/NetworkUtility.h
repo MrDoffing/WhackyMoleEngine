@@ -22,6 +22,13 @@ struct TeamColors
 	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple"};
 };
 
+struct Spectator
+{
+	std::shared_ptr<sf::TcpSocket> m_socket;
+	int m_clientId = -1;
+	sf::IpAddress m_ip;
+	unsigned short m_port = -1;
+};
 
 struct ClientToServer
 {
