@@ -5,7 +5,7 @@
 
 void Powerup::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model("sphere.fbx", matrix, float3(1, 1, 1));
+	Graphics::getInstance()->debugDraw_model("sphere.fbx", matrix, m_color);
 
 }
 
@@ -29,8 +29,23 @@ void Powerup::update(double dt)
 		SoundID pickupSound = ac->createSound("mineral_pickup");	// todo: unikt ljud
 		ac->setPitch(pickupSound, 0.7f);
 		ac->play(pickupSound); // play pickup sound
-		// give player powerup
-		//todo
+		
+		// send pickup event
+		if (m_powerupType == Cluster)
+		{
+			Event_PowerupPickup_Cluster e;
+			e.dispatch();
+		}
+		else if (m_powerupType == QuickPick)
+		{
+			Event_PowerupPickup_QuickPick e;
+			e.dispatch();
+		}
+		else if (m_powerupType == QuickGrapple)
+		{
+			Event_PowerupPickup_QuickGrapple e;
+			e.dispatch();
+		}
 
 
 		//Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId); //todo
@@ -46,16 +61,38 @@ DirectX::BoundingBox Powerup::getLocalBoundingBox() const
 void Powerup::setPowerupType(int type)
 {
 	m_powerupType = (PowerTypes)type;
+	setColorByType();
 }
 
 void Powerup::setPowerupType(PowerTypes type)
 {
 	m_powerupType = type;
+	setColorByType();
 }
 
 Powerup::PowerTypes Powerup::getPowerupType() const
 {
 	return m_powerupType;
+}
+
+void Powerup::setColorByType()
+{
+	switch (m_powerupType)
+	{
+	case Cluster:
+		m_color = float3(1.f, 0.f, 0.f);
+		break;
+
+	case QuickPick:
+		m_color = float3(1.f, 1.f, 0.f);
+		break;
+
+	case QuickGrapple:
+		m_color = float3(0.f, 1.f, 0.f);
+		break;
+
+
+	}
 }
 
 /******************************************************/
