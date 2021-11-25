@@ -85,7 +85,7 @@ void StationLocaliser::drawUI()
 
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	float4x4 viewMat = camera.getViewMatrix();
-	float2 clientSize = float2(Graphics::getInstance()->getClientSize().x, Graphics::getInstance()->getClientSize().x);
+	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().x);
 
 	// filter icons types
 	const std::vector<std::shared_ptr<GameObject>>& locations = *scene->getGameObjects(Taggable::Tag::Tag_IconDrawable);
