@@ -170,6 +170,7 @@ public:
 	void createDrop(float3 pos, int score);
 	void removeDrop(int id);
 	void addExplosion(NetShared::Explosion exp);
+	void respawn();
 
 	//Atomic pushback of dynamites
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
@@ -244,6 +245,9 @@ public:
 	//What are we connecting to: Server or Lobby?
 	ConnectTo m_connectingTo = ConnectTo::Nothing;
 
+	//Server name
+	std::wstring m_serverName = L"Albin";
+
 	//True if the network active
 	bool m_networkActive = false;
 
@@ -296,6 +300,9 @@ public:
 	//Player health
 	float m_playerHealth = 100.0f;
 
+	//Is the player dead
+	bool m_dead = false;
+
 
 	// -- Game state --
 
@@ -315,7 +322,7 @@ public:
 	// -- In-game variables --
 
 	//Time Limit for current active game session
-	float m_gameTimeLimit = -1.0f;
+	float m_gameTimeLimit = 0.0f;
 
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
 

@@ -117,6 +117,8 @@ void Settings::loadAllSettings()
 			WinModeBorderlessEvent event;
 			event.dispatch();
 		}
+
+		Client::getInstance()->m_serverName = SimpleFilesystem::str2wstr(getSetting(&file));
 	}
 
 	file.close();
@@ -144,6 +146,11 @@ void Settings::saveAllSettings()
 		file << "ScreenMode\t" << (int)Graphics::getInstance()->getScreenMode() << "\n";
 		file << "ResolutionX\t" << Graphics::getInstance()->getScreenSize().x << "\n";
 		file << "ResolutionY\t" << Graphics::getInstance()->getScreenSize().y << "\n";
+
+		using convert_typeX = std::codecvt_utf8<wchar_t>;
+		std::wstring_convert<convert_typeX, wchar_t> converterX;
+
+		file << "Server\t" << converterX.to_bytes(Client::getInstance()->m_serverName);
 	}
 
 	file.close();

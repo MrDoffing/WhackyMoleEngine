@@ -34,6 +34,7 @@ private:
 
 	float m_blastRadius;
 	float m_blastForce;
+	int m_blastDamage;
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_explosionParticles;
@@ -79,7 +80,7 @@ public:
 	void setDynamiteId(int id);
 	int getDynamiteId();
 
-	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f);
+	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f, int blastDamage = 50);
 	~Dynamite();
 };
 

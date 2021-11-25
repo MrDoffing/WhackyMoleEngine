@@ -446,7 +446,7 @@ void LobbyUIState::play()
 	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->m_gameOver)
+	if (Client::getInstance()->m_gameOver && Client::getInstance()->m_playerStats.size() > 0)
 	{
 		push<ScoreUIState>();
 	}
