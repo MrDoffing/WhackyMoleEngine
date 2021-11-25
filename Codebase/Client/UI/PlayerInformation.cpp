@@ -437,12 +437,14 @@ void PlayerInformation::updatePlayerInformation(std::wstring name, std::wstring 
 	this->m_playerDeposit.item.setText(depositAmount);
 	this->m_playerColor.m_color = color;*/
 
-	
+	if (m_scoreBoardInfo.size() > 0)
+	{
 
-	//row newEntry;
-	m_scoreBoardInfo.at(0).name.item.setText(name);
-	m_scoreBoardInfo.at(0).inventory.item.setText(inventoryAmount);
-	m_scoreBoardInfo.at(0).deposit.item.setText(depositAmount);
+		//row newEntry;
+		m_scoreBoardInfo.at(0).name.item.setText(name);
+		m_scoreBoardInfo.at(0).inventory.item.setText(inventoryAmount);
+		m_scoreBoardInfo.at(0).deposit.item.setText(depositAmount);
+	}
 
 	//m_scoreBoardInfo.push_back(newEntry);
 
