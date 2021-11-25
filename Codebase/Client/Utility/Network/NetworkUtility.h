@@ -18,10 +18,17 @@ struct TeamColors
 	float3 orange = float3(.98f, .42f, .11f);
 	float3 pink = float3(.93f, .50f, .60f);
 	float3 purple = float3(.66f, .52f, .95f);
-	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple,};
-	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple"};
+	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple, };
+	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple" };
 };
 
+struct Spectator
+{
+	std::shared_ptr<sf::TcpSocket> m_socket;
+	int m_clientId = -1;
+	sf::IpAddress m_ip;
+	unsigned short m_port = -1;
+};
 
 struct ClientToServer
 {
@@ -56,7 +63,8 @@ struct ClientToServer
 		Bomb,
 		MineralDrop,
 		ClaimMineralDrop,
-		Dig
+		Dig,
+		Respawn
 	};
 
 	struct Header
@@ -134,6 +142,7 @@ struct NetShared
 		float mapsize = -1.f;
 		uint32_t seed = rand();
 		bool teams = false;
+		int nrOfPlayers = 0;
 	};
 };
 
@@ -240,6 +249,7 @@ public:
 	float3 directions;
 	float3 rotation;
 	float health = 0.0f;
+	bool dead = false;
 	int scoreInventory = 0;
 	int scoreBank = 0;
 	double pingTime = 0.0;
@@ -265,6 +275,7 @@ struct Enemy
 	int id = 0;
 	std::string name;
 	float health;
+	bool dead = false;
 	int scoreInventory;
 	int scoreBank;
 	float3 pos;
@@ -433,6 +444,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.mapsize;
 	packet << data.seed;
 	packet << data.teams;
+	packet << data.nrOfPlayers;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
@@ -443,50 +455,21 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.mapsize;
 	packet >> data.seed;
 	packet >> data.teams;
+	packet >> data.nrOfPlayers;
 	return packet;
-}
-inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
-{
-	bool same = false;
-	if (left.gameTime == right.gameTime)
-	{
-		if (left.mapsize == right.mapsize)
-		{
-			if (left.mineralDensity == right.mineralDensity)
-			{
-				if (left.pointsGoal == right.pointsGoal)
-				{
-					if (left.seed == right.seed)
-					{
-						if (left.teams == right.teams)
-						{
-						same = true;
-						}
-					}
-				}
-			}
-		}
-	}
-	return same;
 }
 inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
 {
-	bool different = true;
-	if (left.gameTime == right.gameTime)
+	bool different = false;
+	if (left.gameTime != right.gameTime ||
+		left.mapsize != right.mapsize ||
+		left.mineralDensity != right.mineralDensity ||
+		left.nrOfPlayers != right.nrOfPlayers ||
+		left.pointsGoal != right.pointsGoal ||
+		left.seed != right.seed ||
+		left.teams != right.teams)
 	{
-		if (left.mapsize == right.mapsize)
-		{
-			if (left.mineralDensity == right.mineralDensity)
-			{
-				if (left.pointsGoal == right.pointsGoal)
-				{
-					if (left.teams == right.teams)
-					{
-						different = false;
-					}
-				}
-			}
-		}
+		different = true;
 	}
 	return different;
 }
@@ -624,6 +607,20 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEnt
 	return packet;
 }
 
+inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::ScoreBoardEntry& right)
+{
+	bool different = false;
+	if (left.id != right.id ||
+		left.playerName != right.playerName ||
+		left.bankedScore != right.bankedScore ||
+		left.inventoryScore != right.inventoryScore ||
+		left.color != right.color)
+	{
+		different = true;
+	}
+	return different;
+}
+
 // ------------ UDP Operators -----------------------
 
 //Operator for grappleData
@@ -650,10 +647,10 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)
 {
-	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd; return packet;
+	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 {
 	int temp;
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> temp >> pd.bd; return packet;
+	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> temp >> pd.bd; return packet;
 }

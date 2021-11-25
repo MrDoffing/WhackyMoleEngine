@@ -8,7 +8,7 @@
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
-	initContrantBuffer();
+	initConstantBuffer();
 }
 
 Mineral::~Mineral()
@@ -26,10 +26,10 @@ void Mineral::_draw(const float4x4& matrix)
 
 	m_mesh.setPosition(this->getPosition() + m_shake);
 	m_mesh.setRotation(this->getRotation());
-
+	m_mesh.setScale(this->getScale());
 	// don't use m_mesh.draw(). That will call debug_draw which uses standard model shader. Here we want to use fancy mineralshader
 	DrawableObject::updateMatrixBuffer(m_mesh.getMatrix());
-	updateContantBuffer();
+	updateConstantBuffer();
 	//Graphics::getInstance()->pushPipelineInstance(m_pipelin eInstance, RenderingSection::OpaqueRendering);
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
@@ -47,18 +47,43 @@ void Mineral::fillPipelineInstances()
 	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }
 
-void Mineral::initContrantBuffer()
+void Mineral::initConstantBuffer()
 {
 	m_objectBuffer.init();
-	updateContantBuffer();
+	updateConstantBuffer();
 }
 
-void Mineral::updateContantBuffer()
+void Mineral::updateConstantBuffer()
 {
 	if (m_objectBuffer.cb_color == float4(m_color.x, m_color.y, m_color.z, 1))
 		return;
 	m_objectBuffer.cb_color = float4(m_color.x, m_color.y, m_color.z, 1);
 	m_objectBuffer.updateBuffer();
+}
+
+DrawableMesh& Mineral::getMesh()
+{
+	return m_mesh;
+}
+
+void Mineral::setMaxHealth(float health)
+{
+	m_maxHealth = health;
+}
+
+void Mineral::setMineralShardDropCount(int dropCount)
+{
+	m_mineralShardDropCount = dropCount;
+}
+
+float Mineral::getMaxHealth() const
+{
+	return m_maxHealth;
+}
+
+void Mineral::scaleLightIntensity(float scale)
+{
+	m_light.setDiffuseColor(m_light.getDiffuseColor() * scale);
 }
 
 DirectX::BoundingBox Mineral::getLocalBoundingBox() const
@@ -122,6 +147,11 @@ float3 Mineral::getColor() const
 	return m_color;
 }
 
+PointLight& Mineral::getLight()
+{
+	return m_light;
+}
+
 void Mineral::setNetworkId(int id)
 {
 	m_networkId = id;
@@ -139,7 +169,7 @@ int Mineral::getRemainingShards() const
 	return shards;
 }
 
-void Mineral::spawnShards(int count) const
+void Mineral::spawnShards(int count)
 {
 	// Spawn Shards
 	int shardsToSpawn = count;
@@ -147,7 +177,7 @@ void Mineral::spawnShards(int count) const
 	{
 		// spawn mineral shard
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
-		shard->setPosition(getPosition() + getForward() * 0.2f);
+		shard->setPosition(getPosition() + getForward() * 0.01f);
 		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
 		shard->setScale(float3(1.f) * 1.5f);
 		shard->init(m_particleMeshName, m_color);
@@ -156,7 +186,7 @@ void Mineral::spawnShards(int count) const
 		force *= 2.f;
 		shard->addForce(force);
 
-		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_networkId+i)));
+		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_networkId) + std::to_string(m_shardCount++)));
 		shard->setOwnerId(Client::getInstance()->m_clientId);
 		Client::getInstance()->addToClientMineralDropStream(shard);
 	}
@@ -169,8 +199,11 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 	if (m_soundNames.size() > 0) {
 		int nrOfSounds = (int)m_soundNames.size();
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
-		m_mineralSound = AudioController::getInstance()->play(m_soundNames[soundIdx], false);
-		AudioController::getInstance()->setPosition(m_mineralSound, getPosition());
+
+		AudioController* ac = AudioController::getInstance();
+		m_mineralSound = ac->createSound(m_soundNames[soundIdx]);
+		ac->setPosition(m_mineralSound, getPosition());
+		ac->play(m_mineralSound);
 	}
 
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
@@ -178,7 +211,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 
 	float healthFactor = (float)m_health / m_maxHealth;
 	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
-	m_light.setDiffuseColor(m_light.getDiffuseColor() * Map(healthFactor, 0, 1, 0.3f, 1));
+	scaleLightIntensity(Map(healthFactor, 0, 1, 0.3f, 1));
 	if (m_meshFrameNames.size() > 0) {
 		int nrOfFrames = (int)m_meshFrameNames.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
@@ -228,6 +261,11 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		hitParticles->burst();
 		hitParticles->markForDeletion(); // remove when done
 	}
+}
+
+void Mineral::setHealth(float health)
+{
+	m_health = health;
 }
 
 float Mineral::getHealth()

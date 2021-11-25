@@ -1259,6 +1259,9 @@ void Graphics::initilize(HWND handle)
 	m_handlePtr = handle;
 
 	fetchFont(L"gogono-cocoa-mochi.regular.ttf");
+	fetchFont(L"blok.heavy.ttf");
+	fetchFont(L"luckiest-guy.regular.ttf");
+	fetchFont(L"sofija.regular.ttf");
 	fetchFont(L"blogger-sans.regular.ttf");
 
 	createDirect3DContext(handle);
@@ -1413,6 +1416,9 @@ Graphics::~Graphics()
 {
 	removeFont(L"gogono-cocoa-mochi.regular.ttf");
 	removeFont(L"blogger-sans.regular.ttf");
+	removeFont(L"blok.heavy.ttf");
+	removeFont(L"luckiest-guy.regular.ttf");
+	removeFont(L"sofija.regular.ttf");
 	freeImGui();
 }
 
@@ -1468,6 +1474,16 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	// Draw
 	m_deviceContext->Draw(6, 0);
 
+}
+
+void Graphics::setFxaaEnabled(bool state)
+{
+	m_enableFXAA = state;
+}
+
+bool Graphics::getFxaaEnabled() const
+{
+	return m_enableFXAA;
 }
 
 void Graphics::setVsyncEnabled(bool state)
@@ -1529,6 +1545,14 @@ std::wstring Graphics::getSSAOquality() const
 	}
 
 	return setting;
+}
+
+void Graphics::setFov(float value)
+{
+	m_cameras[m_activeCamera].setProjection(value * 3.14159f / 180.0f,
+		m_cameras[m_activeCamera].projectionProperties().m_aspectRatio,
+		m_cameras[m_activeCamera].projectionProperties().m_nearPlane,
+		m_cameras[m_activeCamera].projectionProperties().m_farPlane);
 }
 
 void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive)
@@ -2441,12 +2465,20 @@ std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
 
 void Graphics::fetchFont(std::wstring fontFile)
 {
-	AddFontResource(this->GetFontFilePath(fontFile).c_str());
+	int amount = AddFontResource(this->GetFontFilePath(fontFile).c_str());
+	if (amount == 0)
+	{
+		ErrorLogger::logError("(Graphics::fetchFont) Failed adding a font file to windows!");
+	}
 }
 
 void Graphics::removeFont(std::wstring fontFile)
 {
-	RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
+	bool removed = RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
+	if (!removed) 
+	{
+		ErrorLogger::logError("(Graphics::removeFont) Failed removing a font file from windows!");
+	}
 }
 
 void Graphics::drawDeferredStepTwo()

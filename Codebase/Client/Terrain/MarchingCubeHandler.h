@@ -3,6 +3,7 @@
 #include "CullingTrees.h"
 #include "CaveCarver.h"
 #include "GameObject.h"
+#include "AudioController.h"
 
 // forward decarations
 class Physics;
@@ -35,6 +36,7 @@ private:
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 
 	std::vector<int3> m_marchingCubeQueue;
+	std::list<int3> m_oldIDs;	// last frame's active IDs
 
 	Octree<MarchingCube*> m_octree; // contains references to marching cube chunks
 	CubeRayCastInfo m_rayInfo;
@@ -62,6 +64,7 @@ private:
 	float m_scannerMaxDistance = 7; // scanner range
 	float m_scannerTransparencyFalloffThreshold = 0.7f; // threshold on animation when the hologram should start to fade
 	float m_scannerAnimationPower = 4; // scanner speed
+	SoundID m_scannerSound = -1;
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
@@ -141,7 +144,7 @@ public:
 	float getTerrainDataSize();
 
 	// Sets the physics of cubes near bombs active. 
-	void updateCubesPhysicsActive(std::vector<float3>& positions);
+	void updateCubesPhysicsActive();
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };

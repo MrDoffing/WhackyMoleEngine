@@ -4,13 +4,14 @@
 #include "Graphics.h"
 #include "Controls.h"
 #include "Events.h"
+#include "Settings.h"
 
 Client Client::m_this;
 
 Client::Client()
 {
 	m_clientId = NULL;
-	m_name = readNameFromFile();
+	m_name = "Player";
 	m_connected = false;
 	m_runThread = false;
 	m_chatText.clear();
@@ -82,7 +83,7 @@ void Client::handlePackages()
 		ServerToClient::packageType type;
 		while (incomingPacket >> type)
 		{
-			if (type == ServerToClient::packageType::Ping)
+			if (type == ServerToClient::packageType::Ping && m_lobbyId != UINT8_MAX)
 			{
 				ClientToServer::Header header;
 				header.clientId = m_clientId;
@@ -153,6 +154,7 @@ void Client::handlePackages()
 				{
 					//Start countdown
 					m_countDownStarted = true;
+					m_matchStarted = false;
 				}
 			}
 			else if (type == ServerToClient::packageType::PlayerData)
@@ -256,6 +258,14 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::Loaded)
 			{
+				m_clientMineralDropMutex->lock();
+				m_clientMineralStream.clear();
+				m_clientMineralDropMutex->unlock();
+
+				m_allMineralDropMutex->lock();
+				m_allMineralStream->clear();
+				m_allMineralDropMutex->unlock();
+
 				m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::Dig)
@@ -280,7 +290,9 @@ void Client::handlePackages()
 			{
 				incomingPacket >> m_lobbyId;
 				incomingPacket >> m_lobbySettings;
+
 				m_spectator = true;
+				m_teams = m_lobbySettings.teams;
 
 				ClientToServer::Header header;
 				header.clientId = m_clientId;
@@ -290,9 +302,12 @@ void Client::handlePackages()
 				packet << header;
 				packet << ClientToServer::packageType::GetHistory;
 				m_tcpSocket.send(packet);
+
+				m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::History)
 			{
+				std::cout << "History\n";
 				std::vector<NetShared::Explosion> expVec;
 				std::vector<NetShared::MineralDamage> minVec;
 				incomingPacket >> temp;
@@ -480,12 +495,14 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 
 					m_enemies.at(j).pos = playerData.at(i).positions;
 					m_enemies.at(j).health = playerData.at(i).health;
+					m_enemies.at(j).dead = playerData.at(i).dead;
 					m_enemies.at(j).scoreInventory = playerData.at(i).scoreInventory;
 					m_enemies.at(j).scoreBank = playerData.at(i).scoreBank;
 					m_enemies.at(j).dir = playerData.at(i).directions;
 					m_enemies.at(j).rot = playerData.at(i).rotation;
 					m_enemies.at(j).color = playerData.at(i).color;
 					m_enemies.at(j).gd = playerData.at(i).gd;
+					m_enemies.at(j).name = playerData.at(i).playerName;
 
 					break;
 				}
@@ -498,6 +515,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 				e.name = playerData.at(i).playerName;
 				e.pos = playerData.at(i).positions;
 				e.health = playerData.at(i).health;
+				e.dead = playerData.at(i).dead;
 				e.scoreInventory = playerData.at(i).scoreInventory;
 				e.scoreBank = playerData.at(i).scoreBank;
 				e.rot = playerData.at(i).rotation;
@@ -510,6 +528,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		else
 		{
 			m_playerHealth = playerData.at(i).health;
+			m_dead = playerData.at(i).dead;
 			m_playerScoreInventory = playerData.at(i).scoreInventory;
 			m_playerColor = playerData.at(i).color;
 			if(!m_teams)
@@ -678,7 +697,8 @@ void Client::simpleImgui()
 		{
 			m_tcpPacket << ClientToServer::packageType::SetName;
 			m_tcpPacket << newName.substr(0, 12);
-			saveNameToFile(newName.substr(0, 12));
+			m_name = newName.substr(0, 12);
+			Settings::saveAllSettings();
 		}
 
 	}
@@ -755,6 +775,14 @@ void Client::addExplosion(NetShared::Explosion exp)
 	}
 }
 
+void Client::respawn()
+{
+	if (m_connected)
+	{
+		m_tcpPacket << ClientToServer::packageType::Respawn;
+	}
+}
+
 void Client::resetClientInfo()
 {
 	std::cout << "resetClientInfo(): Disconnecting..." << std::endl;
@@ -764,6 +792,7 @@ void Client::resetClientInfo()
 	m_spectator = false;
 	m_connected = false;
 	m_gameOver = false;
+	m_networkActive = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
@@ -775,6 +804,8 @@ void Client::resetClientInfo()
 	m_allMineralDropMutex->lock();
 	m_allMineralStream->clear();
 	m_allMineralDropMutex->unlock();
+
+	m_enemies.clear();
 
 	clearTcpPacket();
 }
@@ -816,40 +847,6 @@ void Client::handleStatus(sf::Socket::Status _status)
 	default:
 		break;
 	}
-}
-
-std::string Client::readNameFromFile()
-{
-	std::ifstream file;
-	std::string in, word;
-
-
-	file.open(m_filePath);
-
-	if (file.is_open())
-	{
-		std::getline(file, in);
-		file.close();
-		return in.substr(5, in.size());
-	}
-	else
-	{
-		return "Player";
-	}
-}
-
-void Client::saveNameToFile(std::string name)
-{
-	m_name = name;
-	std::ofstream file;
-
-	file.open(m_filePath);
-
-	if (file.is_open())
-	{
-		file << "name=" << name << "\n";
-	}
-	file.close();
 }
 
 void Client::update()
@@ -987,7 +984,7 @@ void Client::tick()
 			}
 
 			//--UDP--
-			if (!m_spectator)
+			//if (!m_spectator)
 				sendClientInfoToServer();
 
 			//--TCP--
@@ -1039,7 +1036,6 @@ bool Client::isScoreBoardEmpty() const
 
 void Client::changecolor(float3 color)
 {
-	m_playerColor = color;
 	m_tcpPacket << ClientToServer::packageType::SetColor;
 	m_tcpPacket << color;
 }
@@ -1094,6 +1090,19 @@ void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
 		m_clientMineralStream.push_back(m);
 		m_clientMineralDropMutex->unlock();
 	}
+}
+
+void Client::claimMineralDrop(int id, int score)
+{
+	ClientToServer::Header header;
+	header.clientId = m_clientId;
+	header.lobbyId = m_lobbyId;
+	sf::Packet packet;
+	packet << header;
+	packet << ClientToServer::packageType::ClaimMineralDrop;
+	packet << id;
+	packet << score;
+	m_tcpSocket.send(packet);
 }
 
 void Client::setReady(bool status)

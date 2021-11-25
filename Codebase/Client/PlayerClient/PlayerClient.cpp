@@ -24,10 +24,29 @@ PlayerClient::PlayerClient()
 	setId();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_digSound = ac->createSound("rock_hit", true);
+	m_bedrockHitSound = ac->createSound("deposit_denied", true);
+	m_pickUpSound = ac->createSound("mineral_pickup", true);
+	m_regenHealthSound = ac->createSound("regenHum", true);
+	m_enemyHitSound = ac->createSound("bonk", true);
+
+	attach<Event_PowerupPickup_QuickPick>();
+	attach<Event_PowerupPickup_Cluster>();
+	attach<Event_PowerupPickup_QuickGrapple>();
 }
 
 PlayerClient::~PlayerClient()
 {
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_takeDamageSound);
+	ac->deleteSound(m_digSound);
+	ac->deleteSound(m_bedrockHitSound);
+	ac->deleteSound(m_pickUpSound);
+	ac->deleteSound(m_regenHealthSound);
+	ac->deleteSound(m_enemyHitSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -70,15 +89,24 @@ void PlayerClient::sendHookCooldownToHUD()
 	event.dispatch();
 }
 
+void PlayerClient::sendHookChargesToHUD()
+{
+	GrapplingChargeEvent event;
+	event.chargesRemaining = m_grapplingHook.getRemainingCharges();
+	event.dispatch();
+}
+
 // Whenever player health gets changed we have to send out that information 
 void PlayerClient::sendHealthFeedback()
 {
 	// If player took damage, send feedback to the user
 	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
-		m_takeDamageSound = AudioController::getInstance()->play("squeak");
+		AudioController::getInstance()->play(m_takeDamageSound);
 		RenderDamageFlash event;
 		event.dispatch();
+
+		m_regenTimer = 0.0;
 	}
 	// Set health and send event to update the HUD
 	this->m_currentHealth = Client::getInstance()->m_playerHealth;
@@ -95,6 +123,23 @@ void PlayerClient::sendMineralsToHUD()
 	event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
 	event.mineralBank = Client::getInstance()->m_playerScoreBank;
 	event.dispatch();
+}
+
+void PlayerClient::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (Event_PowerupPickup_QuickPick::getEventID() == id)
+	{
+		m_powerupTimeQuickPick = m_powerupDurationQuickPick;
+	}
+	if (Event_PowerupPickup_Cluster::getEventID() == id)
+	{
+		m_powerupTimeCluster = m_powerupDurationCluster;
+	}
+	if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
+	{
+		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
+	}
 }
 
 void PlayerClient::initialize()
@@ -146,13 +191,13 @@ void PlayerClient::update(double dt)
 			if (mouseMovement.x != 0 || mouseMovement.y != 0)
 			{
 				Controls::setUsingGamePad(false);
-				rotation.y += (mouseMovement.x * m_rotationSpeed);
-				rotation.x += (mouseMovement.y * m_rotationSpeed);
+				rotation.y += (mouseMovement.x * m_rotationSpeed * io->getMouseSensitivity());
+				rotation.x += (mouseMovement.y * m_rotationSpeed * io->getMouseSensitivity());
 			}
 			else if (gp->rightStickX() != 0.0f || gp->rightStickY() != 0.0f)
 			{
 				Controls::setUsingGamePad(true);
-				float controllerRotationSpeed = float(dt) * 6.0f;
+				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
 				rotation.y += (gp->rightStickX() * controllerRotationSpeed);
 				rotation.x += (gp->rightStickY() * -controllerRotationSpeed);
 			}
@@ -242,6 +287,10 @@ void PlayerClient::update(double dt)
 		}
 	}
 
+	sendHealthFeedback();
+	sendMineralsToHUD();
+	regenerateHealth(dt);
+
 	if (Client::getInstance()->m_playerHealth > 0)
 	{
 		m_respawned = false;
@@ -285,13 +334,11 @@ void PlayerClient::update(double dt)
 		}
 	}
 
-	sendHealthFeedback();
-	sendMineralsToHUD();
-
 
 	// Pickaxe
+	float powerupMultiplier = isPowerupActive(Powerup::PowerTypes::QuickPick) ? m_quickPickMultiplier : 1;
 	m_pickaxe.setPosition(getPosition());
-	m_pickaxe.update(dt);
+	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
 	// Grappling Hook
@@ -301,11 +348,16 @@ void PlayerClient::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
+	if (isPowerupActive(Powerup::PowerTypes::QuickGrapple))
+		m_grapplingHook.setChangesToMax();
 	m_grapplingHook.update(dt);
 
+	// Update Powerup durations
+	updatePowerupTimes(dt);
 
 	// HUD information
 	sendHookCooldownToHUD();
+	sendHookChargesToHUD();
 	sendHookReachabilityToHUD();
 	checkForMineralDrop();
 	m_headlamp.setPosition(getPosition());
@@ -361,7 +413,7 @@ bool PlayerClient::isAlive()
 
 void PlayerClient::respawn()
 {
-	Client::getInstance()->addHealth(m_maxHealth);
+	Client::getInstance()->respawn();
 	//m_minerals = 0;
 	setPosition(m_respawnPoint);
 
@@ -423,7 +475,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	{
 		if (m_airTime > m_airTimeLimit)
 			m_landed = true;
-		
+
 		m_airTime = 0.0f;
 		m_onGround = true;
 	}
@@ -476,6 +528,29 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxC
 physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxObstacle& obstacle)
 {
 	return physx::PxControllerBehaviorFlags();
+}
+
+bool PlayerClient::isPowerupActive(Powerup::PowerTypes type) const
+{
+	return getPowerupTimer(type) > 0;
+}
+
+double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
+{
+	switch (type)
+	{
+	case Powerup::PowerTypes::QuickPick:
+		return m_powerupTimeQuickPick;
+		break;
+	case Powerup::PowerTypes::Cluster:
+		return m_powerupTimeCluster;
+		break;
+	case Powerup::PowerTypes::QuickGrapple:
+		return m_powerupTimeQuickGrapple;
+		break;
+	}
+	std::cout << "warning: PlayerClient::getPowerupTimer: no type match\n";
+	return -1.0;
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()
@@ -553,7 +628,7 @@ void PlayerClient::onPickaxeSwing()
 		if (!m_haveAttacked)
 		{
 			//Do a raycast to identiy if minerals was hit
-			if (!raycastForMineral())
+			if (!raycastForHitables())
 			{
 				pickaxeDestroyTerrain();
 			}
@@ -621,7 +696,8 @@ void PlayerClient::pickaxeDestroyTerrain()
 	{
 	case 1: // terrain
 		// Place and start digging particles
-		m_digSound = AudioController::getInstance()->play("rock_hit");
+		AudioController::getInstance()->play(m_digSound);
+		AudioController::getInstance()->setPitch(m_digSound, RandomFloat(0.8f, 1.2f));
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
@@ -636,14 +712,14 @@ void PlayerClient::pickaxeDestroyTerrain()
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 		break;
 	case 2: // border
-		m_digSound = AudioController::getInstance()->play("deposit_denied");
+		AudioController::getInstance()->play(m_bedrockHitSound);
 		break;
 	default:
 		break;
 	}
 }
 
-bool PlayerClient::raycastForMineral()
+bool PlayerClient::raycastForHitables()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	float3 pos = camera.getPosition();
@@ -653,7 +729,7 @@ bool PlayerClient::raycastForMineral()
 	float3 intersectionPos;
 	float3 intersectionNorm;
 
-	bool mineralHit = false;
+	bool objectHit = false;
 
 	Scene* scene = SceneItem::getScene();
 	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
@@ -662,7 +738,7 @@ bool PlayerClient::raycastForMineral()
 		bool hit = minerals->at(m)->mineralRaycast(pos, dir, distance, intersectionPos, intersectionNorm);
 		if (hit)
 		{
-			mineralHit = true;
+			objectHit = true;
 
 			// calc score gained
 			int shardPre = minerals->at(m)->getRemainingShards();
@@ -681,7 +757,20 @@ bool PlayerClient::raycastForMineral()
 		}
 	}
 
-	return mineralHit;
+	const std::vector<std::shared_ptr<PowerupBox>>* boxes = scene->getGameObjects<PowerupBox>();
+	for (size_t i = 0; i < boxes->size(); i++)
+	{
+		bool hit = boxes->at(i)->raycast(pos, dir, distance, intersectionPos, intersectionNorm);
+		if (hit)
+		{
+			objectHit = true;
+			boxes->at(i)->takeDamage(11);
+
+			GP::getInstance()->startMineralVibration();
+		}
+	}
+
+	return objectHit;
 }
 
 void PlayerClient::sweepForEnemyPlayers()
@@ -706,6 +795,8 @@ void PlayerClient::sweepForEnemyPlayers()
 						tempEnemy->setHit(true);
 						RenderHitMarker event;
 						event.dispatch();
+
+						AudioController::getInstance()->play(m_enemyHitSound);
 					}
 				}
 			}
@@ -753,8 +844,8 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			m_pickUpSound = AudioController::getInstance()->play("mineral_pickup");
 			AudioController::getInstance()->setVolume(m_pickUpSound, 0.1f);
+			AudioController::getInstance()->play(m_pickUpSound);
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();
@@ -762,4 +853,40 @@ void PlayerClient::checkForMineralDrop()
 			mineraldrop->at(m)->markForDeletion();
 		}
 	}
+}
+
+void PlayerClient::regenerateHealth(double dt)
+{
+	AudioController* ac = AudioController::getInstance();
+	bool playSound = false;
+	if (!m_dead)
+	{
+		m_regenTimer += dt;
+		if (m_regenTimer >= m_regenTimerThreshold)
+		{
+			//Start regenerating health
+			if (m_currentHealth < m_maxHealth)
+			{
+				playSound = true;
+				Client::getInstance()->addHealth(float(m_regenRate * dt));
+
+				if (!ac->isPlaying(m_regenHealthSound))
+				{
+					ac->play(m_regenHealthSound);
+				}
+				ac->setPitch(m_regenHealthSound, m_currentHealth / m_maxHealth);
+			}
+		}
+	}
+	if (!playSound)
+	{
+		ac->pause(m_regenHealthSound);
+	}
+}
+
+void PlayerClient::updatePowerupTimes(double dt)
+{
+	m_powerupTimeCluster -= dt;
+	m_powerupTimeQuickGrapple -= dt;
+	m_powerupTimeQuickPick -= dt;
 }

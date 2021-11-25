@@ -85,6 +85,9 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 {
 	if (m_mesh.get())
 	{
+		if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+			return false;
+
 		// Get matrices
 		float4x4 mWorld = getMatrix();
 		float4x4 mInvWorld = mWorld.Invert();

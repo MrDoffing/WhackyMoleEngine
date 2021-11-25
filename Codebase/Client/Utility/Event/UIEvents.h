@@ -26,6 +26,11 @@ struct GrapplingCooldownEvent : TypedEvent<GrapplingCooldownEvent>
 	float percentage = 1.0f;
 };
 
+struct GrapplingChargeEvent : TypedEvent<GrapplingChargeEvent>
+{
+	int chargesRemaining = 0;
+};
+
 struct GrapplingReachabilityEvent : TypedEvent<GrapplingReachabilityEvent>
 {
 	bool reachability = false;
@@ -70,3 +75,8 @@ struct RenderDamageFlash : TypedEvent<RenderDamageFlash>
 struct RenderHitMarker : TypedEvent<RenderHitMarker>
 {
 };
+
+struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>
+{
+};
+

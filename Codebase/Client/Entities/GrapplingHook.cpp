@@ -4,6 +4,32 @@
 #include "Graphics.h"
 #include "IOHandler.h"
 #include "GamePadHandler.h"
+#include "ImpenetrableBox.h"
+#include "DepositStation.h"
+
+bool GrapplingHook::raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal)
+{
+	Scene* scene = getScene();
+	if (scene == nullptr)
+		return false;
+
+	bool collision = false;
+
+	// terrain
+	collision |= scene->m_mc->raycast(rayPosition, rayDirection, distance, intersectionPoint, intersectionNormal);
+
+	// bedrock
+	const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *scene->getGameObjects<ImpenetrableBox>();
+	for (size_t i = 0; i < boxes.size(); i++)
+		collision |= boxes[i]->raycast(rayPosition, rayDirection, distance, intersectionPoint, intersectionNormal);
+
+	// deposit stations
+	const std::vector<std::shared_ptr<DepositStation>>& stations = *scene->getGameObjects<DepositStation>();
+	for (size_t i = 0; i < stations.size(); i++)
+		collision |= stations[i]->raycast(rayPosition, rayDirection, distance, intersectionPoint, intersectionNormal);
+
+	return collision;
+}
 
 void GrapplingHook::_draw(const float4x4& matrix)
 {
@@ -25,6 +51,11 @@ float GrapplingHook::getCooldown() const
 	return m_hookCooldown / m_hookMaxCooldown;
 }
 
+int GrapplingHook::getRemainingCharges() const
+{
+	return m_grapplingCharges;
+}
+
 bool GrapplingHook::getHookGrabability() const
 {
 	return m_hookGrabability;
@@ -39,11 +70,12 @@ void GrapplingHook::retractHook()
 {
 	// release
 	m_hookState = HookState::Hook_Retract;
+	m_ignoreActivation = true;
 }
 
 void GrapplingHook::update(double dt)
 {
-	AudioController* AO = AudioController::getInstance();
+	AudioController* ac = AudioController::getInstance();
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
@@ -51,6 +83,8 @@ void GrapplingHook::update(double dt)
 	// check if activated this update call
 	bool activated = m_activated;
 	bool activatedThisCall = m_activated && !m_previousActivation;
+	if (activatedThisCall)
+		m_ignoreActivation = false;
 	m_previousActivation = m_activated;
 	m_activated = false; // reset
 
@@ -72,12 +106,12 @@ void GrapplingHook::update(double dt)
 		float3 intersectionPoint, intersectionNormal;
 
 		if (!m_enemy)
-			m_hookGrabability = scene->m_mc->raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
+			m_hookGrabability = raycastWorld(position, forward, rayDistance, intersectionPoint, intersectionNormal);
 		else
-			m_hookGrabability = scene->m_mc->raycast(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
+			m_hookGrabability = raycastWorld(m_startPos, m_startDir, rayDistance, intersectionPoint, intersectionNormal);
 
 		// Expects to be deactivated
-		if (activatedThisCall && m_hookCooldown == 0)
+		if (activated && !m_ignoreActivation && m_grapplingCharges > 0)
 		{
 			if (m_enemy)
 			{
@@ -92,14 +126,15 @@ void GrapplingHook::update(double dt)
 				m_startDir = forward;
 			}
 
-			m_reelInSoundID = AO->play("reel", false, true);
-			AO->fadeIn(m_reelInSoundID, 0.238f);
+			ac->timeOffset(m_reelInSoundID, 0.0f);
+			ac->play(m_reelInSoundID, true);
+			ac->fadeIn(m_reelInSoundID, 0.238f);
 
 			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
 			m_hookStart = ropeStart; // set start location
 			m_hookFactor = 0; // reset animation
 			m_hookState = HookState::Hook_Throw; // change state
-			m_hookCooldown = m_hookMaxCooldown; // apply cooldown
+
 			if (m_hookGrabability)
 			{
 				// terrain hit
@@ -120,8 +155,24 @@ void GrapplingHook::update(double dt)
 		}
 		else
 		{
-			m_hookCooldown = Clamp<float>(m_hookCooldown - (float)dt, 0, 1); // reduce cooldown when inactive
-			m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
+			// update hook cooldown
+			if (m_grapplingCharges < m_grapplingMaxCharges)
+			{
+				m_hookCooldown -= (float)dt; // decrease cooldown timer
+				if (m_hookCooldown <= 0)
+				{
+					// gain charge
+					m_grapplingCharges++;
+					if (m_grapplingCharges < m_grapplingMaxCharges)
+						m_hookCooldown += m_hookMaxCooldown;
+				}
+				m_hookCooldown = Clamp<float>(m_hookCooldown, 0, m_hookMaxCooldown);
+			}
+
+			if (m_grapplingCharges == 0)
+			{
+				m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
+			}
 		}
 
 		// transform to player view
@@ -146,12 +197,17 @@ void GrapplingHook::update(double dt)
 				if (m_hookGrab)
 				{
 					m_hookState = HookState::Hook_Grabbed;
-					m_hookHitSoundID = AO->play("hook", false);
-					AO->setPosition(m_hookHitSoundID, m_hook.getPosition());
+					ac->setPosition(m_hookHitSoundID, m_hook.getPosition());
+					ac->play(m_hookHitSoundID);
+
+					// use charge 
+					if (m_grapplingCharges == m_grapplingMaxCharges)
+						m_hookCooldown = m_hookMaxCooldown; // reset cooldown
+					m_grapplingCharges--; // reduce hook charge
 				}
 				else
 				{
-					m_hookState = HookState::Hook_Retract;
+					retractHook();
 				}
 			}
 
@@ -181,9 +237,9 @@ void GrapplingHook::update(double dt)
 		else
 		{
 			//Pitch sound for reeling in the hook
-			AO->setPosition(m_reelInSoundID, this->getPosition());
+			ac->setPosition(m_reelInSoundID, this->getPosition());
 			float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
-			AO->setPitch(m_reelInSoundID, pitch);
+			ac->setPitch(m_reelInSoundID, pitch);
 			// throw player
 			if (m_applyForce)
 			{
@@ -212,7 +268,7 @@ void GrapplingHook::update(double dt)
 	}
 	case HookState::Hook_Retract:
 	{
-		AudioController::getInstance()->stop(m_reelInSoundID);
+		ac->pause(m_reelInSoundID);
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
 		{
@@ -237,7 +293,7 @@ void GrapplingHook::update(double dt)
 		if (m_hookState != HookState::Hook_Inactive)
 		{
 			Client::getInstance()->startGrapple(true, m_startPos, m_startDir);
-			
+
 		}
 		else
 		{
@@ -251,9 +307,11 @@ void GrapplingHook::reset()
 	m_hook.setScale(m_hookBaseScale);
 	m_hookFactor = 0;
 	m_hookCooldown = 0;
+	m_grapplingCharges = m_grapplingMaxCharges;
 	m_hookState = Hook_Inactive;
 	m_previousActivation = false;
 	m_activated = false;
+	m_ignoreActivation = false;
 }
 
 void GrapplingHook::usePullForce(bool state)
@@ -278,5 +336,21 @@ GrapplingHook::GrapplingHook()
 	m_hook.load("grapplingHook.fbx");
 	m_hook.setScale(0.03f);
 
+	AudioController* ac = AudioController::getInstance();
+	m_hookHitSoundID = ac->createSound("hook", true);
+	m_reelInSoundID = ac->createSound("reel", true);
+
 	setEnemy(false);
+}
+
+void GrapplingHook::setChangesToMax()
+{
+	m_grapplingCharges = m_grapplingMaxCharges;
+}
+
+GrapplingHook::~GrapplingHook()
+{
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_hookHitSoundID);
+	ac->deleteSound(m_reelInSoundID);
 }

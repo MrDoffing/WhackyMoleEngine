@@ -3,6 +3,7 @@
 #include "IOHandler.h"
 #include "States.h"
 #include "Client.h"
+#include "Settings.h"
 
 #define NOMINMAX
 #include <windows.h>
@@ -20,15 +21,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 120.0f);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 120.0f);
 
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Mineral Madness");
+	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1500.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Mineral Madness");
 
 	// Create buttons
 	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
 	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
-	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"CONTROLS", 10.0f);
+	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"HOW TO PLAY", 10.0f);
 	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
 	m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 #if DEV_MODE
@@ -42,7 +43,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_serverListDropDown = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT), dropDownTitleFormat, dropDownBodyFormat, L"Server:", m_serverList.at(0).m_name, 150.0f);
 	for (int i = 1; i < m_serverList.size(); i++)
+	{
 		m_serverListDropDown->addDropDownOption(m_serverList.at(i).m_name, dropDownBodyFormat);
+
+		if (m_serverList.at(i).m_name == Client::getInstance()->m_serverName)
+		{
+			m_serverListDropDown->setSelectedOption(m_serverList.at(i).m_name);
+			Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+		}
+	}
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
@@ -103,13 +112,17 @@ void StartUIState::update(double dt)
 	{
 		pop_one(false);
 	}
-	
+
 	if (m_serverListDropDown->checkMouseClick())
 	{
 		for (int i = 0; i < m_serverList.size(); i++)
 		{
 			if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
+			{
 				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+				Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
+				Settings::saveAllSettings();
+			}
 		}
 	}
 }
@@ -135,7 +148,7 @@ void StartUIState::drawUI()
 #endif
 	m_exitButton->render();
 	m_serverListDropDown->render();
-	
+
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		m_mouse.render();

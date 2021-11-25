@@ -36,6 +36,10 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	}
 	else
 		setTeammate(false);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_deathSound = ac->createSound("dogtoy", true);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -55,10 +59,17 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.load("PlayerNeutral.fbx");
 	m_mesh_character.renderOutline(true);
 	setTeammate(false);
+
+	AudioController* ac = AudioController::getInstance();
+	m_takeDamageSound = ac->createSound("squeak", true);
+	m_deathSound = ac->createSound("dogtoy", true);
 }
 
 EnemyPlayer::~EnemyPlayer()
 {
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_takeDamageSound);
+	ac->deleteSound(m_deathSound);
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -114,17 +125,17 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	if (newHealth < m_health)
 	{
 		//Damage taken
-		AudioController* AO = AudioController::getInstance();
+		AudioController* ac = AudioController::getInstance();
 
 		if (newHealth <= 0.f)
 		{
-			m_deathSound = AO->play("dogtoy", false);
-			AO->setPosition(m_deathSound, getPosition());
+			ac->setPosition(m_deathSound, getPosition());
+			ac->play(m_deathSound);
 		}
 		else
 		{
-			m_takeDamageSound = AO->play("squeak", false);
-			AO->setPosition(m_takeDamageSound, getPosition());
+			ac->setPosition(m_takeDamageSound, getPosition());
+			ac->play(m_takeDamageSound);
 		}
 
 		//Create damage particles (should work in theory)
@@ -187,6 +198,8 @@ void EnemyPlayer::update(double dt)
 
 	if (m_grapplingData.startGrapple)
 	{
+		if (m_grappling == false)
+			m_grapplingHook.reset(); // reset grappling hook on throw (ensures the grapple doesn't go on cooldown for enemy players)
 		m_grappling = true;
 		m_grapplingHook.setStartData(m_grapplingData.grapplePos, m_grapplingData.grappleDir);
 	}

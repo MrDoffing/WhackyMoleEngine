@@ -31,44 +31,44 @@ Controls::Controls()
 	m_bindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
 	m_bindings[ControlFunction::SCOREBOARD].m_mouseButton = IO::MouseButton(-1);
 
-	m_preset1[ControlFunction::FORWARD] = GP::GamePadButton::D_UP;
-	m_preset1[ControlFunction::BACKWARD] = GP::GamePadButton::D_DOWN;
-	m_preset1[ControlFunction::LEFT] = GP::GamePadButton::D_LEFT;
-	m_preset1[ControlFunction::RIGHT] = GP::GamePadButton::D_RIGHT;
-	m_preset1[ControlFunction::JUMP] = GP::GamePadButton::A;
-	m_preset1[ControlFunction::GRAPPLE] = GP::GamePadButton::LB;
-	m_preset1[ControlFunction::THROW] = GP::GamePadButton::LT;
-	m_preset1[ControlFunction::DIG] = GP::GamePadButton::RT;
-	m_preset1[ControlFunction::SCAN] = GP::GamePadButton::RS;
-	m_preset1[ControlFunction::INTERACT] = GP::GamePadButton::X;
-	m_preset1[ControlFunction::PAUSE] = GP::GamePadButton::START;
-	m_preset1[ControlFunction::SCOREBOARD] = GP::GamePadButton::Y;
+	m_preset1[ControlFunction::FORWARD] = GamePadButton::D_UP;
+	m_preset1[ControlFunction::BACKWARD] = GamePadButton::D_DOWN;
+	m_preset1[ControlFunction::LEFT] = GamePadButton::D_LEFT;
+	m_preset1[ControlFunction::RIGHT] = GamePadButton::D_RIGHT;
+	m_preset1[ControlFunction::JUMP] = GamePadButton::A;
+	m_preset1[ControlFunction::GRAPPLE] = GamePadButton::LB;
+	m_preset1[ControlFunction::THROW] = GamePadButton::LT;
+	m_preset1[ControlFunction::DIG] = GamePadButton::RT;
+	m_preset1[ControlFunction::SCAN] = GamePadButton::RS;
+	m_preset1[ControlFunction::INTERACT] = GamePadButton::X;
+	m_preset1[ControlFunction::PAUSE] = GamePadButton::START;
+	m_preset1[ControlFunction::SCOREBOARD] = GamePadButton::Y;
 
-	m_preset2[ControlFunction::FORWARD] = GP::GamePadButton::D_UP;
-	m_preset2[ControlFunction::BACKWARD] = GP::GamePadButton::D_DOWN;
-	m_preset2[ControlFunction::LEFT] = GP::GamePadButton::D_LEFT;
-	m_preset2[ControlFunction::RIGHT] = GP::GamePadButton::D_RIGHT;
-	m_preset2[ControlFunction::JUMP] = GP::GamePadButton::A;
-	m_preset2[ControlFunction::GRAPPLE] = GP::GamePadButton::LT;
-	m_preset2[ControlFunction::THROW] = GP::GamePadButton::RB;
-	m_preset2[ControlFunction::DIG] = GP::GamePadButton::RT;
-	m_preset2[ControlFunction::SCAN] = GP::GamePadButton::RS;
-	m_preset2[ControlFunction::INTERACT] = GP::GamePadButton::X;
-	m_preset2[ControlFunction::PAUSE] = GP::GamePadButton::START;
-	m_preset2[ControlFunction::SCOREBOARD] = GP::GamePadButton::Y;
+	m_preset2[ControlFunction::FORWARD] = GamePadButton::D_UP;
+	m_preset2[ControlFunction::BACKWARD] = GamePadButton::D_DOWN;
+	m_preset2[ControlFunction::LEFT] = GamePadButton::D_LEFT;
+	m_preset2[ControlFunction::RIGHT] = GamePadButton::D_RIGHT;
+	m_preset2[ControlFunction::JUMP] = GamePadButton::A;
+	m_preset2[ControlFunction::GRAPPLE] = GamePadButton::LT;
+	m_preset2[ControlFunction::THROW] = GamePadButton::RB;
+	m_preset2[ControlFunction::DIG] = GamePadButton::RT;
+	m_preset2[ControlFunction::SCAN] = GamePadButton::RS;
+	m_preset2[ControlFunction::INTERACT] = GamePadButton::X;
+	m_preset2[ControlFunction::PAUSE] = GamePadButton::START;
+	m_preset2[ControlFunction::SCOREBOARD] = GamePadButton::Y;
 
-	m_preset3[ControlFunction::FORWARD] = GP::GamePadButton::D_UP;
-	m_preset3[ControlFunction::BACKWARD] = GP::GamePadButton::D_DOWN;
-	m_preset3[ControlFunction::LEFT] = GP::GamePadButton::D_LEFT;
-	m_preset3[ControlFunction::RIGHT] = GP::GamePadButton::D_RIGHT;
-	m_preset3[ControlFunction::JUMP] = GP::GamePadButton::A;
-	m_preset3[ControlFunction::GRAPPLE] = GP::GamePadButton::LT;
-	m_preset3[ControlFunction::THROW] = GP::GamePadButton::RB;
-	m_preset3[ControlFunction::DIG] = GP::GamePadButton::RT;
-	m_preset3[ControlFunction::SCAN] = GP::GamePadButton::LB;
-	m_preset3[ControlFunction::INTERACT] = GP::GamePadButton::X;
-	m_preset3[ControlFunction::PAUSE] = GP::GamePadButton::START;
-	m_preset3[ControlFunction::SCOREBOARD] = GP::GamePadButton::VIEW;
+	m_preset3[ControlFunction::FORWARD] = GamePadButton::D_UP;
+	m_preset3[ControlFunction::BACKWARD] = GamePadButton::D_DOWN;
+	m_preset3[ControlFunction::LEFT] = GamePadButton::D_LEFT;
+	m_preset3[ControlFunction::RIGHT] = GamePadButton::D_RIGHT;
+	m_preset3[ControlFunction::JUMP] = GamePadButton::A;
+	m_preset3[ControlFunction::GRAPPLE] = GamePadButton::LT;
+	m_preset3[ControlFunction::THROW] = GamePadButton::RB;
+	m_preset3[ControlFunction::DIG] = GamePadButton::RT;
+	m_preset3[ControlFunction::SCAN] = GamePadButton::LB;
+	m_preset3[ControlFunction::INTERACT] = GamePadButton::X;
+	m_preset3[ControlFunction::PAUSE] = GamePadButton::START;
+	m_preset3[ControlFunction::SCOREBOARD] = GamePadButton::VIEW;
 
 	setPreset(1);
 }
@@ -162,7 +162,7 @@ void Controls::reMapControl(ControlFunction function, IO::MouseButton mouseButto
 	m_this.m_bindings[function].m_mouseButton = mouseButton;
 }
 
-void Controls::reMapControl(ControlFunction function, GP::GamePadButton gamePadButton)
+void Controls::reMapControl(ControlFunction function, GamePadButton gamePadButton)
 {
 	m_this.m_bindings[function].m_gamePadButton = gamePadButton;
 }

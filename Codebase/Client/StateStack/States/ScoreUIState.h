@@ -6,6 +6,19 @@
 class ScoreUIState : public StateItem
 {
 private:
+	//ScoreBoard data
+	ServerToClient::ScoreBoardEntry m_scoreBoardEntries[MAX_PLAYERS_LOBBY];
+
+	struct teamScoreData //Locally generated
+	{
+		unsigned long teamColour = 0;
+		unsigned int score = 0;
+		unsigned int Inventoryscore = 0;
+		unsigned int teamPlacement = 0;
+		unsigned int playersInTeam = 0; //The number of players in the team
+		unsigned int playerCount = 0; //This counts the number of players in the team that have been put into the scoreboard
+	};
+
 	// Drawables
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_title;
@@ -14,6 +27,32 @@ private:
 	std::shared_ptr<Text> m_bankText;
 	std::shared_ptr<Text> m_inventoryText;
 	MouseIcon m_mouse;
+
+	//For teams
+
+	std::shared_ptr<TextFormat> m_teamScoreBoardFormat;
+	std::shared_ptr<TextFormat> m_teamPlacementFormat;
+	std::shared_ptr<Image> m_trophy;
+
+	struct teamBanner
+	{
+		std::shared_ptr<Text> teamText;
+		std::shared_ptr<PlainSquare> teamBackground;
+
+		teamBanner() {
+			teamText = std::make_shared<Text>();
+			teamBackground = std::make_shared<PlainSquare>();
+		};
+
+		teamBanner(std::shared_ptr<TextFormat> textFormat, std::shared_ptr<TextFormat> placementFormat) {
+			teamText = std::make_shared<Text>(GridPosition(), textFormat, L"");
+			teamBackground = std::make_shared<PlainSquare>();
+
+			teamBackground->setRoundness(10.f);
+		};
+	};
+
+	std::vector<teamBanner> m_teamBanner;
 
 	struct ScoreBoard
 	{
@@ -25,6 +64,12 @@ private:
 	std::vector<ScoreBoard> m_playerBoard;
 
 	std::unique_ptr<Image> m_background;
+
+	// offsets for the UI
+	int m_colorGridOffset = 21;
+	int m_nameGridOffset = 3;
+	int m_scoreGridOffset = 11;
+	int m_inventoryGridOffset = 17;
 
 	//Helper function to see if scoreBoard is sorted
 	bool checkIfSorted(ServerToClient::ScoreBoardEntry*, int numberOfEntries);

@@ -11,6 +11,7 @@
 #include "MeshRepository.h"
 #include "GPUProfiler.h"
 #include "GamePadHandler.h"
+#include "Settings.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -95,6 +96,8 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	IO::get()->initilize(m_hMainWnd);
 	GP::getInstance()->initialize();
 	Graphics::getInstance()->initilize(m_hMainWnd);
+
+	Settings::loadAllSettings();
 }
 
 int D3DGame::run()
@@ -103,7 +106,6 @@ int D3DGame::run()
 
 	m_timer.reset();
 
-
 	m_stateStack.push<MenuState>();
 	//m_stateStack.push<LobbyUIState>();
 
@@ -111,6 +113,7 @@ int D3DGame::run()
 	bool showTimings = false;
 	bool showRendering = false;
 	bool showGamePadSettings = false;
+	bool showAttenuationSettings = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -171,6 +174,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Profiler Timings", &showTimings);
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
+						ImGui::Checkbox("Attenuation", &showAttenuationSettings);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -184,7 +188,7 @@ int D3DGame::run()
 			if (showGraphs)
 			{
 				if (ImGui::Begin("Profiler Graphs", &showGraphs)) {
-				ImGui::SetWindowSize(ImVec2(320, 670));
+					ImGui::SetWindowSize(ImVec2(320, 670));
 					Profiler::getInstance()->imgui_graphs();
 				}
 				ImGui::End();
@@ -207,12 +211,18 @@ int D3DGame::run()
 						}
 						ImGui::EndTabBar();
 					}
-				}	
+				}
 			}
 			if (showGamePadSettings)
 			{
 				if (ImGui::Begin("GamePad Settings", &showGamePadSettings, ImGuiWindowFlags_AlwaysAutoResize))
 					GP::getInstance()->imgui_properties();
+				ImGui::End();
+			}
+			if (showAttenuationSettings)
+			{
+				if (ImGui::Begin("Attenuation", &showAttenuationSettings, ImGuiWindowFlags_AlwaysAutoResize))
+					AudioController::getInstance()->imgui_properties();
 				ImGui::End();
 			}
 			Profiler::stop();

@@ -85,10 +85,13 @@ MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<M
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
+
+	m_scannerSound = AudioController::getInstance()->createSound("scan", true);
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
 {
+	AudioController::getInstance()->deleteSound(m_scannerSound);
 }
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
@@ -187,7 +190,7 @@ void MarchingCubeHandler::update(double dt)
 		{
 			if (Controls::controlDown(Controls::ControlFunction::SCAN) && isLinked()) {
 				// Activated
-				AudioController::getInstance()->play("scan");
+				AudioController::getInstance()->play(m_scannerSound);
 				m_scannerAnimationTimer = 0; // reset animation
 				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
 				float3 vpos = float3::Transform(getScene()->m_player.getPosition(), Graphics::getInstance()->getActiveCamera().getViewMatrix());
@@ -893,50 +896,65 @@ float MarchingCubeHandler::getTerrainDataSize()
 	return (float)m_totalSize * sizeof(TERRAINDATATYPE);
 }
 
-void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& positions)
+void MarchingCubeHandler::updateCubesPhysicsActive()
 {
-	static std::list<int3> oldIDs;	// last frame's active IDs
-	std::list<int3> newIDs;			// this frame's active IDs
-
-	float borderValues[3] = { 0.5f / (0.1f / (getScale().x / s_nrCubes)), 0.5f / (0.1f / (getScale().y / s_nrCubes)), 0.5f / (0.1f / (getScale().z / s_nrCubes)) }; // assumes bombsize is 0.1f 
-
-		// Find relevant (near bomb) marchingcubes to fill newIDs and activate
-	for (size_t i = 0; i < positions.size(); i++)
+	// Gather dynamite positions
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = getScene()->getGameObjects<Dynamite>();
+	std::vector<float3> dynamitePositions(dynamites->size());
+	for (size_t i = 0; i < dynamites->size(); i++)
 	{
-		float3 pos = translateWorldToLocalSpace(positions[i]);	// Translate to local space
-		pos *= s_nrCubes;	// identify which cube the bomb is in
+		dynamitePositions[i] = dynamites->at(i)->getPosition();
+	}
+
+	std::list<int3> newIDs;			// this frame's active IDs
+	static float bombScale = 0.6f;
+
+	float borderValues[3] = { 0.5f - (bombScale / (getScale().x / s_nrCubes)), 0.5f - (bombScale / (getScale().y / s_nrCubes)), 0.5f - (bombScale / (getScale().z / s_nrCubes)) };
+	//float borderValues[3] = { 0.3 };
+	// Find relevant (near bomb) marchingcubes to fill newIDs and activate
+	for (size_t i = 0; i < dynamitePositions.size(); i++)
+	{
+		float3 pos = translateWorldToLocalSpace(dynamitePositions[i]);	// Translate to local space [0,1]
+		pos *= s_nrCubes;	// identify which cube the bomb is in	[0, s_nrcubes]
 		int3 id = int3((int)pos.x, (int)pos.y, (int)pos.z);
+		newIDs.push_back(id);
 
 		// TODO: find which cubes the bomb is near and wake them as well
-		int3 borderIDs[3];
-		float position[3] = { pos.x, pos.y, pos.z };
-		int count = 0;
+		float position[3] = { pos.x, pos.y, pos.z };	// for loopability
+		int3 borderIDs[3] = { int3(0,0,0) };	// offset for border cubes. Used for the corner
+		bool addedBorder[3] = { false };
 		for (size_t iElement = 0; iElement < 3; iElement++)
 		{
-			float e = position[i];
-
+			float e = position[iElement];		// [0, s_nrCubes]
 			// find which side is closer
-			e = fmodf(e, 1.f);
-			e -= 0.5f;
+			e = fmodf(e, 1.f);			// [0, 1[
+			e -= 0.5f;					// [-0.5, 0.5[
 			int side = (e < 0.f) ? -1 : 1;
 
 			// if bomb is close enough to a border
 			if (abs(e) > borderValues[iElement])
 			{
 				int3 borderID = int3(side * (iElement == 0 ? 1 : 0), side * (iElement == 1 ? 1 : 0), side * (iElement == 2 ? 1 : 0));
-				newIDs.push_back(id + borderID);
-				borderIDs[iElement] = borderID;
-				++count;
+				int3 newId = borderID + id;
+				if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				{
+					newIDs.push_back(newId);
+					borderIDs[iElement] = borderID;
+					addedBorder[iElement] = true;
+				}
 			}
 		}
 
 		// if bomb is in a corner
-		if (count == 3)
-		{
-			newIDs.push_back(id + borderIDs[0] + borderIDs[1] + borderIDs[2]);
-		}
-		newIDs.push_back(id);
+		if (addedBorder[0] && addedBorder[1])
+			newIDs.push_back(id + borderIDs[0] + borderIDs[1]);
+		if (addedBorder[0] && addedBorder[2])
+			newIDs.push_back(id + borderIDs[0] + borderIDs[2]);
+		if (addedBorder[1] && addedBorder[2])
+			newIDs.push_back(id + borderIDs[1] + borderIDs[2]);
 
+		if (addedBorder[0] && addedBorder[1] && addedBorder[2])
+			newIDs.push_back(id + borderIDs[0] + borderIDs[1] + borderIDs[2]);
 	}
 
 	// try to activate simulation on cubes in newIDs
@@ -948,16 +966,16 @@ void MarchingCubeHandler::updateCubesPhysicsActive(std::vector<float3>& position
 	// remove all elements in newIDs from oldIDs
 	for (int3 id : newIDs)
 	{
-		oldIDs.remove(id);
+		m_oldIDs.remove(id);
 	}
 
 	// deactivate simulation on the remaining marching cubes.
-	for (int3 id : oldIDs)
+	for (int3 id : m_oldIDs)
 	{
 		m_mcs[id.x][id.y][id.z].setPhysicsActive(false);
 	}
 
-	oldIDs = newIDs;
+	m_oldIDs = newIDs;
 }
 
 float MarchingCubeHandler::getScannerCooldown() const

@@ -64,11 +64,11 @@ void DepositStation::sendInteractUIEvent()
 
 void DepositStation::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(
-		m_model,
-		matrix,
-		m_color
-	);
+	m_mesh.setPosition(getPosition());
+	m_mesh.setRotation(getRotation());
+	m_mesh.setScale(getScale());
+	m_mesh.setColor(m_color);
+	m_mesh.draw();
 
 	for (size_t i = 0; i < 2; i++)
 	{
@@ -79,8 +79,9 @@ void DepositStation::_draw(const float4x4& matrix)
 
 DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
+	Taggable::attachTag(Tag_IconDrawable);
 	m_withinDistance = false;
-	m_model = "Bank.fbx";
+	m_mesh.load("Bank.fbx");
 	m_color = float3(0.49f, 0.44f, 0.54f);
 
 	m_storedMinerals = 0;
@@ -89,6 +90,15 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
 	this->setPosition(position);
 	initSpotLights();
 	attachBox(float3(0.0f, 0.14f, 0.0f), float3(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
+
+	AudioController* ac = AudioController::getInstance();
+	m_depositDeniedSound = ac->createSound("deposit_denied", true);
+}
+
+DepositStation::~DepositStation()
+{
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_depositDeniedSound);
 }
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
@@ -137,7 +147,9 @@ void DepositStation::update(double dt)
 				m_depositTimer = 0.0;
 				m_depositNumber++;
 				this->sendInteractUIEvent();
-				AudioController::getInstance()->play("deposit");
+				AudioController* ac = AudioController::getInstance();
+				SoundID m_depositSound = ac->createSound("deposit");
+				ac->play(m_depositSound);
 				Client::getInstance()->depositMinerals(1);
 			}
 
@@ -164,7 +176,7 @@ void DepositStation::update(double dt)
 		if (Controls::controlPressed(Controls::INTERACT) && mineralsInventory <= 0)
 		{
 			// Player could not deposit
-			AudioController::getInstance()->play("deposit_denied");
+			AudioController::getInstance()->play(m_depositDeniedSound);
 		}
 	}
 	else
@@ -189,4 +201,12 @@ int DepositStation::getMineralAmount() const
 void DepositStation::storeMinerals(int amount)
 {
 	m_storedMinerals = m_storedMinerals + amount;
+}
+
+bool DepositStation::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	m_mesh.setPosition(getPosition());
+	m_mesh.setRotation(getRotation());
+	m_mesh.setScale(getScale());
+	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }

@@ -26,7 +26,7 @@ void ConnectingUIState::update(double dt)
 	uint8_t lobbyID = Client::getInstance()->m_lobbyId;
 	m_connectionType = Client::getInstance()->m_connectingTo;
 
-	if (m_cancelButton->checkMouseClick() || m_timer > TIMEOUT || GP::getInstance()->gamePadPressed(GP::B)) //Return if timed out, display an error message TODO
+	if (m_cancelButton->checkMouseClick() || m_timer > TIMEOUT || GP::getInstance()->gamePadPressed(GamePadButton::B)) //Return if timed out, display an error message TODO
 	{
 		pop_one(false);
 	}

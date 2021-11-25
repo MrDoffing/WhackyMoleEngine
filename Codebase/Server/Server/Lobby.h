@@ -6,14 +6,6 @@
 class Lobby
 {
 private:
-	struct Spectator
-	{
-		std::shared_ptr<sf::TcpSocket> m_socket;
-		int m_clientId;
-		sf::IpAddress m_ip;
-		unsigned short m_port;
-	};
-
 	TeamColors m_teamColors;
 
 	/* Lobby Information */
@@ -26,7 +18,9 @@ private:
 	std::shared_ptr<Game> m_game;
 
 	/* Players and Spectators */
+	std::shared_ptr<std::mutex> m_playerMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
+	std::shared_ptr<std::mutex> m_spectatorMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Spectator>>> m_spectators;
 
 	/* Game Data */
@@ -37,7 +31,8 @@ private:
 	std::vector<int> m_playerDigAnimations;
 
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
-	std::vector<NetShared::MineralDropData> m_mineralDrops;
+	std::mutex m_mineralShardsMutex;
+	std::vector<NetShared::MineralDropData> m_mineralShards;
 
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServer::CSM> m_packets;
@@ -87,6 +82,8 @@ public:
 	void addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id);
 	bool removePlayer(int idToRemove);
 	bool removeSpectator(int idToRemove);
+	void disconnectPlayer(int id);
+	void disconnectSpectator(int id);
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(int id) const;

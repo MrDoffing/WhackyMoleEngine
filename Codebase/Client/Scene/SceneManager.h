@@ -2,18 +2,20 @@
 #include "Scene.h"
 #include "IOHandler.h"
 #include "StationLocaliser.h"
+#include "BombWarningHandler.h"
 
 /*
  Acts as an interface for a scene.
  Handles updating and drawing of the scene. 
  This interface shall specifically handle behavior and rendering of 3D gameplay.
 */
-class SceneManager
+class SceneManager : public EventListener
 {
 private:
 	Scene m_scene;
 
 	StationLocaliser m_stationLocaliser;
+	BombWarningHandler m_bombWarnings;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
@@ -29,7 +31,14 @@ private:
 	//Cave creation
 	bool m_syncedCaveCreated = false;
 	bool m_caveCreated = false;
+	int m_mineralNetIDCount = 0;
+	int m_nrOfHotSpotsPlaced = 0;
+	int m_srandTimesCalled = 0;
 
+	// Powerup creation
+	int m_powerupBoxesSpawned = 0;
+	int m_powerupsSpawned = 0;
+	
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
@@ -40,6 +49,9 @@ private:
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
+	void generateHotSpot(uint32_t seed);
+	void generatePowerupBoxes();
+	void generatePowerup(float3 pos);
 	float3 calcDynamitePos();
 
 	void drawUI_textAboveHeads();
@@ -49,7 +61,7 @@ private:
 
 	physx::PxRigidActor* m_ground = nullptr;
 
-	//Audio stuff
+	//Sounds
 	SoundID m_digSoundID = -1;
 
 	//FPS Timer
@@ -80,5 +92,9 @@ public:
 	void createCave();
 
 	SceneManager();
+	~SceneManager();
+
+	void onEvent(const Event* e);
+
 };
 

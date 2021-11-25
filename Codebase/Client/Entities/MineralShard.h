@@ -18,7 +18,7 @@ private:
 	float m_lightTimer = 0;
 	float m_lightWavesPerSec = 1.f;
 
-	const float m_friction = 0.5f;
+	const float m_friction = 0.8f;
 	float m_slowdown = 1.f;
 	double m_dtAccumulation = 0;
 
@@ -52,6 +52,8 @@ private:
 	void _draw(const float4x4& matrix) override;
 
 	void fillPipelineInstances();
+
+	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 public:
 	MineralShard(float3 pos = float3(0.f));

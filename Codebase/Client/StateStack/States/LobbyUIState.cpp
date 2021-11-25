@@ -57,7 +57,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	int nameAllignment = 12;
 	for (size_t i = 0; i < 8; i++)
 	{
-		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X(nameAllignment), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
+		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X(nameAllignment), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 256.3867035f);
 
 		std::shared_ptr<PlainSquare> newEntryColorLeft = std::make_unique<PlainSquare>(GridPosition(GRID_X(nameAllignment + 2), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
 		newEntryColorLeft->setRoundness(5.0f);
@@ -155,6 +155,7 @@ void LobbyUIState::update(double dt)
 
 	//Get the options from the server
 	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->m_lobbySettings;
+
 	m_gameRuleSliders.at(GameTime).ruleSlider->setCurrentValue((float)incomingLobbySettings.gameTime);
 	if (m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() != (float)incomingLobbySettings.mineralDensity)
 	{
@@ -166,7 +167,7 @@ void LobbyUIState::update(double dt)
 	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GP::B))
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		// Button was clicked!
 		// Do an event here (in this case pop)
@@ -202,8 +203,19 @@ void LobbyUIState::update(double dt)
 		{
 			TeamColors col;
 			float3 color = col.m_colorList[i];
-			unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
-			unsigned long hoverHex = (((int)(color.x * 200) & 0xff) << 16) + (((int)(color.y * 200) & 0xff) << 8) + ((int)(color.z * 200) & 0xff);
+
+			float colorMod = 1;
+
+			if (!Client::getInstance()->m_teams)
+			{
+				std::vector<Enemy> enemies = Client::getInstance()->m_enemies;
+				for (int j = 0; j < enemies.size(); j++)
+					if (enemies.at(j).color == color || Client::getInstance()->m_playerColor == color)
+						colorMod = 0.15f;
+			}
+
+			unsigned long colorHex = (((int)(color.x * 255 * colorMod) & 0xff) << 16) + (((int)(color.y * 255 * colorMod) & 0xff) << 8) + ((int)(color.z * 255 * colorMod) & 0xff);
+			unsigned long hoverHex = (((int)(color.x * 200 * colorMod) & 0xff) << 16) + (((int)(color.y * 200 * colorMod) & 0xff) << 8) + ((int)(color.z * 200 * colorMod) & 0xff);
 			m_colorOptions.at(i)->setButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
 
 			if (m_colorOptions.at(i)->checkMouseClick())
@@ -435,7 +447,7 @@ void LobbyUIState::play()
 	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->m_gameOver && !Client::getInstance()->isScoreBoardEmpty())
+	if (Client::getInstance()->m_gameOver && Client::getInstance()->m_playerStats.size() > 0)
 	{
 		push<ScoreUIState>();
 	}
