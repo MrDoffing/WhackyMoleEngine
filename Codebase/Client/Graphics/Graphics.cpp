@@ -1259,6 +1259,9 @@ void Graphics::initilize(HWND handle)
 	m_handlePtr = handle;
 
 	fetchFont(L"gogono-cocoa-mochi.regular.ttf");
+	fetchFont(L"blok.heavy.ttf");
+	fetchFont(L"luckiest-guy.regular.ttf");
+	fetchFont(L"sofija.regular.ttf");
 	fetchFont(L"blogger-sans.regular.ttf");
 
 	createDirect3DContext(handle);
@@ -1413,6 +1416,9 @@ Graphics::~Graphics()
 {
 	removeFont(L"gogono-cocoa-mochi.regular.ttf");
 	removeFont(L"blogger-sans.regular.ttf");
+	removeFont(L"blok.heavy.ttf");
+	removeFont(L"luckiest-guy.regular.ttf");
+	removeFont(L"sofija.regular.ttf");
 	freeImGui();
 }
 
@@ -2412,12 +2418,20 @@ std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
 
 void Graphics::fetchFont(std::wstring fontFile)
 {
-	AddFontResource(this->GetFontFilePath(fontFile).c_str());
+	int amount = AddFontResource(this->GetFontFilePath(fontFile).c_str());
+	if (amount == 0)
+	{
+		ErrorLogger::logError("(Graphics::fetchFont) Failed adding a font file to windows!");
+	}
 }
 
 void Graphics::removeFont(std::wstring fontFile)
 {
-	RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
+	bool removed = RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
+	if (!removed) 
+	{
+		ErrorLogger::logError("(Graphics::removeFont) Failed removing a font file from windows!");
+	}
 }
 
 void Graphics::drawDeferredStepTwo()

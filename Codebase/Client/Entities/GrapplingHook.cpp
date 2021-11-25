@@ -70,6 +70,7 @@ void GrapplingHook::retractHook()
 {
 	// release
 	m_hookState = HookState::Hook_Retract;
+	m_ignoreActivation = true;
 }
 
 void GrapplingHook::update(double dt)
@@ -148,7 +149,6 @@ void GrapplingHook::update(double dt)
 				m_hookDest = position + forward * m_hookMaxDistance;
 				m_hookGrabNormal = m_hookDest - m_hookStart;
 				m_hookGrabNormal.Normalize();
-				m_ignoreActivation = true;
 			}
 			m_hookForward = m_hookDest - m_hookStart;
 			m_hookForward.Normalize();
@@ -207,7 +207,7 @@ void GrapplingHook::update(double dt)
 				}
 				else
 				{
-					m_hookState = HookState::Hook_Retract;
+					retractHook();
 				}
 			}
 
@@ -311,6 +311,7 @@ void GrapplingHook::reset()
 	m_hookState = Hook_Inactive;
 	m_previousActivation = false;
 	m_activated = false;
+	m_ignoreActivation = false;
 }
 
 void GrapplingHook::usePullForce(bool state)
@@ -340,6 +341,11 @@ GrapplingHook::GrapplingHook()
 	m_reelInSoundID = ac->createSound("reel", true);
 
 	setEnemy(false);
+}
+
+void GrapplingHook::setChangesToMax()
+{
+	m_grapplingCharges = m_grapplingMaxCharges;
 }
 
 GrapplingHook::~GrapplingHook()

@@ -36,6 +36,7 @@ private:
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 
 	std::vector<int3> m_marchingCubeQueue;
+	std::list<int3> m_oldIDs;	// last frame's active IDs
 
 	Octree<MarchingCube*> m_octree; // contains references to marching cube chunks
 	CubeRayCastInfo m_rayInfo;
@@ -143,7 +144,7 @@ public:
 	float getTerrainDataSize();
 
 	// Sets the physics of cubes near bombs active. 
-	void updateCubesPhysicsActive(std::vector<float3>& positions);
+	void updateCubesPhysicsActive();
 
 	// Override Drawable
 	virtual DirectX::BoundingBox getLocalBoundingBox() const { return DirectX::BoundingBox(); };

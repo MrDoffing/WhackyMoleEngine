@@ -237,7 +237,7 @@ void PlayState::update(double dt)
 		}
 	}
 
-	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
+	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver)
 		pop_one(false);
 
 	if (m_inPauseMenu)
@@ -530,6 +530,9 @@ void PlayState::drawUI()
 	}
 	else
 	{
+		if (Client::getInstance()->m_gameOver)
+			pop_one(false);
+
 		m_waitingImage->render();
 		m_waitingText->render();
 

@@ -19,3 +19,19 @@ struct StartGameEvent : TypedEvent<StartGameEvent>
 {
 
 };
+
+struct SpawnPowerUp : TypedEvent<SpawnPowerUp>
+{
+	float3 position = float3(0.f);
+	SpawnPowerUp(float3 i) : position(i) { dispatch(); };
+};
+
+struct Event_PowerupPickup_QuickPick : TypedEvent<Event_PowerupPickup_QuickPick>
+{	
+};
+struct Event_PowerupPickup_Cluster : TypedEvent<Event_PowerupPickup_Cluster>
+{	
+};
+struct Event_PowerupPickup_QuickGrapple : TypedEvent<Event_PowerupPickup_QuickGrapple>
+{	
+};

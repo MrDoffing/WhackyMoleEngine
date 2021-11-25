@@ -57,7 +57,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	int nameAllignment = 12;
 	for (size_t i = 0; i < 8; i++)
 	{
-		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X(nameAllignment), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 200.0f);
+		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X(nameAllignment), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 256.3867035f);
 
 		std::shared_ptr<PlainSquare> newEntryColorLeft = std::make_unique<PlainSquare>(GridPosition(GRID_X(nameAllignment + 2), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
 		newEntryColorLeft->setRoundness(5.0f);
@@ -155,6 +155,7 @@ void LobbyUIState::update(double dt)
 
 	//Get the options from the server
 	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->m_lobbySettings;
+
 	m_gameRuleSliders.at(GameTime).ruleSlider->setCurrentValue((float)incomingLobbySettings.gameTime);
 	if (m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() != (float)incomingLobbySettings.mineralDensity)
 	{
@@ -446,7 +447,7 @@ void LobbyUIState::play()
 	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->m_gameOver)
+	if (Client::getInstance()->m_gameOver && Client::getInstance()->m_playerStats.size() > 0)
 	{
 		push<ScoreUIState>();
 	}

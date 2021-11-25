@@ -216,6 +216,7 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 		{
 			m_actor->userData = nullptr;
 			m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, true);
+			m_simulationActive = false;
 		}
 		mutex.unlock();
 	}

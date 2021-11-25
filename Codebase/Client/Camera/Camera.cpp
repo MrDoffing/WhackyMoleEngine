@@ -42,42 +42,38 @@ float3 Camera::getPickingVector(float2 screenCoords) const
 	return middleLerp;
 }
 
-float2 Camera::getScreenCoordinateFromWorldPosition(float3 position, float edgeOffset, bool* insideFrustum)
+bool Camera::isPointInsideFrustum(float3 position, float4& _hPos) const
 {
-	float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
-	float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
-	Camera::ProjectionProperties camProperties = Graphics::getInstance()->getActiveCamera().projectionProperties();
-	
+	float4x4 perspectiveMat = getPerspectiveMatrix();
 	float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
-	if (hPos.w > 0 && (hPos /= hPos.w).w && hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1) // hpos.w > 0 (if in front of camera), (hPos /= hPos.w).w (divide in 'if' statement, always returns true)
-	{
-		// coords is within screen space
-		// calc uv coord
-		float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-		if (insideFrustum != nullptr)
-			*insideFrustum = true;
-		return uv;
-	}
-	else
-	{
-		// coords are outside screen space.
-		// calc closest screen space coord.
-		float3 vPos = float3::Transform(position, viewMat); // transform to view space
-		float2 point = float2(vPos.x, vPos.y); // remove z axis
-		point.Normalize(); // normalize xy space
-		float angle = (point.y > 0 ? acos(point.x) : -acos(point.x)); // angle from camera
-		float2 uv = float2(cos(angle), sin(angle)); // circular position
-		float2 offset = float2(1.f) * edgeOffset;
-		float2 screenSize = float2(camProperties.m_aspectRatio, 1.f) - offset;
-		float2 t_f2 = screenSize / float2(abs(uv.x), abs(uv.y)); // calc screen edge intersection
-		float tmin = min(t_f2.x, t_f2.y); // take closest intersection
-		uv *= tmin; // set intersection point
-		uv.x /= camProperties.m_aspectRatio; // normalize to screen space
-		uv = float2(Map(uv.x, -1, 1, 0, 1), 1 - Map(uv.y, -1, 1, 0, 1)); // Map [-1, 1] -> [0, 1]
-		if (insideFrustum != nullptr)
-			*insideFrustum = false;
-		return uv;
-	}
+
+	if (hPos.w <= 0) // is behind camera
+		return false;
+	hPos /= hPos.w;
+	_hPos = hPos;
+	return (hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1); // inside screen space
+}
+
+float2 Camera::getScreenEdgeCoordinateFromWorldPosition(float3 position, float edgeOffset, float& angle)
+{
+	float4x4 viewMat = getViewMatrix();
+	float aspectRatio = projectionProperties().m_aspectRatio;
+
+	// calc uv position
+	float3 vPos = float3::Transform(position, viewMat); // transform to view space
+	float2 point = float2(vPos.x / aspectRatio, vPos.y); // remove z axis
+	point.Normalize(); // normalize xy space
+	float positionAngle = (point.y > 0 ? acos(point.x) : -acos(point.x)); // angle from camera
+	float2 uv = float2(cos(positionAngle), sin(positionAngle)); // circular position
+	uv *= (1 - edgeOffset);
+	uv = float2(Map(uv.x, -1, 1, 0, 1), 1 - Map(uv.y, -1, 1, 0, 1)); // Map [-1, 1] -> [0, 1]
+
+	// calc angle
+	point = float2(vPos.x, vPos.y); // remove z axis
+	point.Normalize(); // normalize xy space
+	angle = (point.y > 0 ? acos(point.x) : -acos(point.x)); // angle from camera
+
+	return uv;
 }
 
 Microsoft::WRL::ComPtr<ID3D11Buffer> Camera::getConstantBuffer_CameraMatrices()

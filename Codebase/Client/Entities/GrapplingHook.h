@@ -95,6 +95,9 @@ public:
 	//Only used for enemy hooks to help with network delay
 	void setStartData(float3 pos, float3 dir);
 
+	// Used when quick grapple powerup is active to keep charges at max
+	void setChangesToMax();
+
 	GrapplingHook();
 	~GrapplingHook();
 };
