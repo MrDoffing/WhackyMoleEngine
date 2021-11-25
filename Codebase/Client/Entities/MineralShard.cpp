@@ -171,7 +171,7 @@ void MineralShard::update(double dt)
 	}
 
 	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance)
+	if (distanceToPlayer < m_grabDistance && !Client::getInstance()->m_spectator)
 	{
 		// player
 		AudioController* ac = AudioController::getInstance();

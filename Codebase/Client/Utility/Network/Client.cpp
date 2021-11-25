@@ -290,7 +290,9 @@ void Client::handlePackages()
 			{
 				incomingPacket >> m_lobbyId;
 				incomingPacket >> m_lobbySettings;
+
 				m_spectator = true;
+				m_teams = m_lobbySettings.teams;
 
 				ClientToServer::Header header;
 				header.clientId = m_clientId;
@@ -300,9 +302,12 @@ void Client::handlePackages()
 				packet << header;
 				packet << ClientToServer::packageType::GetHistory;
 				m_tcpSocket.send(packet);
+
+				m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::History)
 			{
+				std::cout << "History\n";
 				std::vector<NetShared::Explosion> expVec;
 				std::vector<NetShared::MineralDamage> minVec;
 				incomingPacket >> temp;
