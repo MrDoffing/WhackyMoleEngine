@@ -976,7 +976,7 @@ void Client::tick()
 			}
 
 			//--UDP--
-			if (!m_spectator)
+			//if (!m_spectator)
 				sendClientInfoToServer();
 
 			//--TCP--

@@ -526,6 +526,10 @@ void Server::receiveUdpMessage()
 							player->setIpAndPort(sender, port);
 							player->startGrapple(clientInfo.gd.startGrapple, clientInfo.gd.grapplePos, clientInfo.gd.grappleDir);
 							player->stopGrapple(clientInfo.gd.stopGrapple);
+
+							std::shared_ptr<Spectator> spectator = m_lobbys.at(i)->getSpectator(clientInfo.clientId);
+							spectator->m_ip = sender;
+							spectator->m_port = port;
 							break;
 						}
 					}

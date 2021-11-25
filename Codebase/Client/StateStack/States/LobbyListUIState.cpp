@@ -44,7 +44,10 @@ void LobbyListUIState::update(double dt)
 				m_lobbies.at(iUi)->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
 				if (lobbyInfo->at(i).inLobby)
 				{
-					m_lobbies.at(iUi)->m_lobbyStatus.setText(L"IN LOBBY");
+					if (lobbyInfo->at(i).nrOfPlayers == 8)
+						m_lobbies.at(iUi)->m_lobbyStatus.setText(L"FULL");
+					else
+						m_lobbies.at(iUi)->m_lobbyStatus.setText(L"OPEN");
 				}
 				else
 				{
@@ -76,7 +79,10 @@ void LobbyListUIState::update(double dt)
 			newLobby->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
 			if (lobbyInfo->at(i).inLobby)
 			{
-				newLobby->m_lobbyStatus.setText(L"IN LOBBY");
+				if(lobbyInfo->at(i).nrOfPlayers == 8)
+					newLobby->m_lobbyStatus.setText(L"OPEN");
+				else
+					newLobby->m_lobbyStatus.setText(L"FULL");
 			}
 			else
 			{

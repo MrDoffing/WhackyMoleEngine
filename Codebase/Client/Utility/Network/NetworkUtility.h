@@ -18,10 +18,17 @@ struct TeamColors
 	float3 orange = float3(.98f, .42f, .11f);
 	float3 pink = float3(.93f, .50f, .60f);
 	float3 purple = float3(.66f, .52f, .95f);
-	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple,};
-	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple"};
+	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple, };
+	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple" };
 };
 
+struct Spectator
+{
+	std::shared_ptr<sf::TcpSocket> m_socket;
+	int m_clientId = -1;
+	sf::IpAddress m_ip;
+	unsigned short m_port = -1;
+};
 
 struct ClientToServer
 {
@@ -451,48 +458,18 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.nrOfPlayers;
 	return packet;
 }
-inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
-{
-	bool same = false;
-	if (left.gameTime == right.gameTime)
-	{
-		if (left.mapsize == right.mapsize)
-		{
-			if (left.mineralDensity == right.mineralDensity)
-			{
-				if (left.pointsGoal == right.pointsGoal)
-				{
-					if (left.seed == right.seed)
-					{
-						if (left.teams == right.teams)
-						{
-						same = true;
-						}
-					}
-				}
-			}
-		}
-	}
-	return same;
-}
 inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
 {
-	bool different = true;
-	if (left.gameTime == right.gameTime)
+	bool different = false;
+	if (left.gameTime != right.gameTime ||
+		left.mapsize != right.mapsize ||
+		left.mineralDensity != right.mineralDensity ||
+		left.nrOfPlayers != right.nrOfPlayers ||
+		left.pointsGoal != right.pointsGoal ||
+		left.seed != right.seed ||
+		left.teams != right.teams)
 	{
-		if (left.mapsize == right.mapsize)
-		{
-			if (left.mineralDensity == right.mineralDensity)
-			{
-				if (left.pointsGoal == right.pointsGoal)
-				{
-					if (left.teams == right.teams)
-					{
-						different = false;
-					}
-				}
-			}
-		}
+		different = true;
 	}
 	return different;
 }
@@ -630,7 +607,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEnt
 	return packet;
 }
 
-inline bool operator !=(ServerToClient::ScoreBoardEntry &left, ServerToClient::ScoreBoardEntry &right)
+inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::ScoreBoardEntry& right)
 {
 	bool different = false;
 	if (left.id != right.id ||
