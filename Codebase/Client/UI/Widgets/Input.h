@@ -23,26 +23,42 @@ private:
 	Text m_input;
 	bool m_empty = true;
 	float m_textPadding = 5.0f;
+	float m_textInputHeight = 30.0f;
 	
 	// Logic for typing
 	bool m_typing = false;
 	std::wstring m_displayedInput;
-	int m_inputLimit = 13;
+	int m_inputLimit = 13;			//Temp solution as anything more complicated would take time
+	float m_inputTimer = 0.5f;
 
+	// Logic for caret
+	float m_cadetTimer = 1.0f;
+	UINT32 m_caretPositon = UINT32_MAX;
+	UINT32 m_textPositon = UINT32_MAX;
+	bool m_renderCadet = true;
+	float m_caretX = 0.0f;
+	float m_caretY = 0.0f;
+	DWRITE_HIT_TEST_METRICS m_caretPositionMetrics;
+
+	// Color
 	Color m_inputColor;
+	Color m_typingColor;
 	Color m_emptyInputColor;
 	Color m_labelBackgroundColor;
 	Color m_errorBackgroundColor;
 	Color m_warningBackgroundColor;
 	WidgetColor m_feedbackColor;
 
+	void resetCadetTimer();
 	void turnOffMessageRender();
-	void drawMouseCaret();
+	void drawCaret();
 	void scale() override;
 	void draw() override;
 	void update() override;
 
-	void updateCaret(float dt);
+	void updateInputFeedback(bool remove);
+	void updateCaretPosition();
+	void updateCaretBlink(float dt);
 	void processMouseInput();
 	void processInput();
 public:

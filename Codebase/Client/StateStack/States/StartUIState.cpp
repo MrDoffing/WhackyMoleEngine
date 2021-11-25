@@ -60,7 +60,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//INPUT TESTING
-	m_inputTest = std::make_unique<Input>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"INPUT");
+	m_inputTest = std::make_unique<Input>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 60.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"INPUT");
 }
 
 void StartUIState::init()
