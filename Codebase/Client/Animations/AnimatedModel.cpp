@@ -25,20 +25,21 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, int boneId)
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
 	for (int index : bufferIndex)
 	{
-		VertexBoneData boneData; //= m_boneVertexBuffer[index];
+		VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 }}; //= m_boneVertexBuffer[index];
 	
 		for (int i = 0; i < MAX_BONE_COUNT; i++)
 		{
 			boneData.boneIndexes[i] = m_boneVertexBuffer[index].boneIndexes[i];
 			boneData.weights[i] = m_boneVertexBuffer[index].weights[i];
 			//If there is a bone weight that is not set yet, set this bone/cluster
-			if (boneData.weights[i] == -1)
+			if (boneData.boneIndexes[i] == -1)
 			{
 				boneData.weights[i] = weight;
 				boneData.boneIndexes[i] = boneId;
 				break;
 			}
 		}
+		connections[index] = boneData;
 		m_boneVertexBuffer[index] = boneData;
 	}
 }
@@ -48,10 +49,10 @@ AnimatedModel::VertexBoneData AnimatedModel::getBoneData(int pos)
 	return m_boneVertexBuffer[pos];
 }
 
-void AnimatedModel::reserveBoneVertexBuffer()
+void AnimatedModel::reserveBoneVertexBuffer(const int size)
 {
-	int size= this->getMappingSize();
 	m_boneVertexBuffer.reserve(size);
+	connections.reserve(size);
 
 	for (int i = 0; i < size; i++)
 	{
@@ -59,9 +60,11 @@ void AnimatedModel::reserveBoneVertexBuffer()
 		for (int i = 0; i < MAX_BONE_COUNT; i++)
 		{
 			boneWeights.boneIndexes[i] =  -1;
-			boneWeights.weights[i] =  -1.f;
+			boneWeights.weights[i] =  0;
 		}
 		m_boneVertexBuffer.push_back(boneWeights);
+		connections.push_back(boneWeights);
+
 	}
 }
 
@@ -70,11 +73,19 @@ Animation AnimatedModel::getAnimation()
 	return m_animations.back();
 }
 
-void AnimatedModel::addKeyframes(std::vector<Keyframe> keyframes, float length)
+void AnimatedModel::setAnimation(int index)
+{
+	m_currentAnimation = &m_animations[index];
+	m_currentAnimationTime = 0;
+	m_currentKeyframeIndex = 0;
+}
+
+void AnimatedModel::addKeyframes(std::vector<Keyframe>& keyframes, float length, std::string name)
 {
 	Animation animation;
 	animation.addKeyframes(keyframes);
 	animation.setLength(length);
+	animation.setName(name);
 	m_animations.push_back(animation);
 }
 
@@ -88,20 +99,22 @@ void AnimatedModel::addBoneCount(int nrOfBones)
 	m_nrOfbones += nrOfBones;
 }
 
-void AnimatedModel::updateCBufferMatrices(/*Keyframe keyframe*/)
+void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe)
 {
-	Animation animation = m_animations[10];
-	std::vector<Keyframe> keyframes = animation.getKeyframes();
+	/*Animation animation = m_animations[0];
+	std::vector<Keyframe> keyframes = animation.getKeyframes();*/
 	
 	BoneBuffer boneMatrices;
 	//Once matrix per bone in the model
 	for (int i = 0; i < m_nrOfbones; i++)
 	{
 		
-		boneMatrices.boneMatrices[i] = keyframes[2].transforms[i];
+		boneMatrices.boneMatrices[i] = keyframe.transforms[i];
+		//boneMatrices.boneMatrices[i] = float4x4() ;
 	}
 
 	m_cbuffer_boneMatrices.set(boneMatrices);
+	setupFromData();
 }
 
 void AnimatedModel::setupFromData()
@@ -109,6 +122,35 @@ void AnimatedModel::setupFromData()
 	Mesh::setupFromData();
 	m_boneVertexBuffer.updateBuffer();
 	m_cbuffer_boneMatrices.updateBuffer();
+}
+
+void AnimatedModel::checkWeights()
+{
+	float totalWeight; 
+	for (int i= 0; i < m_boneVertexBuffer.size(); i++)
+	{
+		totalWeight = 0;
+		for (int j = 0; j < MAX_BONE_COUNT; j++)
+		{
+			if(m_boneVertexBuffer[i].weights[j] >= 0)
+			totalWeight += m_boneVertexBuffer[i].weights[j];
+		}
+		
+		for (int j = 0; j < MAX_BONE_COUNT; j++)
+		{
+			if (m_boneVertexBuffer[i].weights[j] >= 0)
+			m_boneVertexBuffer[i].weights[j] /= totalWeight;
+		}
+
+		totalWeight = 0;
+		for (int j = 0; j < MAX_BONE_COUNT; j++)
+		{
+			if (m_boneVertexBuffer[i].weights[j] >= 0)
+				totalWeight += m_boneVertexBuffer[i].weights[j];
+		}
+		if(totalWeight < 0.99)
+			std::cout << totalWeight << std::endl;
+	}
 }
 
 void AnimatedModel::playAnimation()
@@ -122,16 +164,52 @@ void AnimatedModel::playAnimation()
 
 void AnimatedModel::update(float dt)
 {
-	//	if (m_play == true)
-	//	{
-	//		//Increse animation time
-	////animationTime += DisplayManager.getFrameTime();
-	////if (animationTime > currentAnimation.getLength()) {
-	////	this.animationTime %= currentAnimation.getLength();
-	////}
-	//		m_currentAnimationTime += dt;
-	//		calculateCurrentPose();
-	//	}
+	m_currentAnimationTime += dt;
+	std::vector<Keyframe> keyframes = m_currentAnimation->getKeyframes();
+	if (m_currentAnimationTime >= keyframes.back().timestamp)
+	{
+		m_currentAnimationTime -= keyframes.back().timestamp;
+	}
+
+	Keyframe* currentFrame = nullptr;
+	//for(Keyframe & frame : keyframes) {
+	int index = 0;
+	for (int i = 0; i < keyframes.size(); i++)
+	{
+		Keyframe& frame = keyframes[i];
+		if (frame.timestamp <= m_currentAnimationTime)
+		{
+			index = i;
+		}
+
+	}
+	if (m_currentKeyframeIndex != index)
+	{
+		m_currentKeyframeIndex = index;
+		updateCBufferMatrices(keyframes[m_currentKeyframeIndex]);
+
+	}
+
+	//m_currentTimeStamp = keyframes[m_currentKeyframeIndex].timestamp;
+
+	//
+	//if (m_currentTimeStamp <= m_currentAnimationTime)
+	//{
+	//	m_currentKeyframeIndex++;
+	//	//std::cout << m_currentKeyframeIndex << std::endl;
+	//	m_currentTimeStamp = keyframes[m_currentKeyframeIndex].timestamp;
+
+	//	updateCBufferMatrices(keyframes[m_currentKeyframeIndex]);
+	//}
+	//if (m_currentAnimationTime >=  keyframes.back().timestamp/*m_currentAnimation->getLength()*/)
+	//{
+	//	float time = keyframes.back().timestamp;
+	//	m_currentAnimationTime = 0.f;
+	//	m_currentKeyframeIndex = 0;
+	//}
+
+	//
+
 }
 
 void AnimatedModel::calculateCurrentPose()
@@ -184,7 +262,7 @@ void AnimatedModel::calculateCurrentPose()
 	applyTransform(currentPose, m_root, m_root->getBindTransform());*/
 }
 
-void AnimatedModel::applyTransform(float4x4 currentPose, Bone* bone, float4x4 parentTransform)
+void AnimatedModel::applyTransform(float4x4& currentPose, Bone* bone, float4x4& parentTransform)
 {
 
 	////Apply pose to joints
@@ -199,12 +277,13 @@ void AnimatedModel::applyTransform(float4x4 currentPose, Bone* bone, float4x4 pa
 
 }
 
-bool AnimatedModel::load(std::string fbxAnimationMeshName)
+bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 {
 	std::string path = "Assets/Models/" + fbxAnimationMeshName;
 	if (FbxLoader::loadAnimation(*this, path))
 	{
-		updateCBufferMatrices();
+		setupFromData();
+		checkWeights();
 		setupFromData();
 		return true;
 	}

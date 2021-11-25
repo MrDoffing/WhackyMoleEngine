@@ -40,3 +40,13 @@ std::vector<Keyframe> Animation::getKeyframes()
 {
 	return m_keyframes;
 }
+
+void Animation::setName(std::string name)
+{
+	m_name = name;
+}
+
+std::string Animation::getName()
+{
+	return m_name;
+}

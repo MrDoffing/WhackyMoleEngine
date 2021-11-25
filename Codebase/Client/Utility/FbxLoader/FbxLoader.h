@@ -16,8 +16,9 @@ private:
 	static void getBones(FbxNode* node, Bone* parentbone, AnimatedModel& model);
 	static void getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* scene);
 	static Bone* getBoneFromIdRecursiveSearch(Bone* parentNode, int id);
-	static void getRootBone(FbxNode* node, Bone* &rootbone);
-	static void printBones(Bone* parentBone);
+
+
+
 
 	static void getVertexData(FbxNode* node, Mesh* XMMesh); //Recursively extract the data from the fbx file
 	static bool loadFbx(Mesh& mesh, std::string name, std::string filepath);

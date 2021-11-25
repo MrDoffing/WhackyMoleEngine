@@ -19,6 +19,9 @@ public:
 	struct BoneBuffer {
 		float4x4 boneMatrices[MAX_BONE_MATRICES];
 	};
+	std::vector< VertexBoneData> connections;
+	std::vector< BoneBuffer> transforms;
+
 private:
 
 	VertexBuffer<VertexBoneData> m_boneVertexBuffer;
@@ -26,9 +29,14 @@ private:
 	Bone* m_root = nullptr;
 	int m_nrOfbones = 0;
 
-	bool m_play = false;
+	
 	std::vector<Animation> m_animations;
-	float m_currentAnimationTime = 0;
+
+	bool m_play = false;
+	Animation* m_currentAnimation = nullptr;
+	float m_currentAnimationTime = 0.f;
+	int m_currentKeyframeIndex = 0; 
+	float m_currentTimeStamp = 0.f; 
  
 
 public:
@@ -37,16 +45,18 @@ public:
 
 	Bone* getRootBone();
 	void setRootBone(Bone* root);
-	void addBoneData(int cpIndex, float weight, int boneId);
-	VertexBoneData getBoneData(int pos);
-	void reserveBoneVertexBuffer();
-	Animation getAnimation();
-	void setAnimation(Animation animation);
-	void addKeyframes(std::vector<Keyframe> keyframes, float length);
 	int getBoneCount();
 	void addBoneCount(int nrOfBones);
-	void updateCBufferMatrices(/*Keyframe keyframe*/);
-	void setupFromData() override;
+
+	void addBoneData(int cpIndex, float weight, int boneId);
+	VertexBoneData getBoneData(int pos);
+	void reserveBoneVertexBuffer(const int size);
+	void checkWeights();
+
+	Animation getAnimation();
+	void setAnimation(int index);
+
+	void addKeyframes(std::vector<Keyframe>& keyframes, float length, std::string name);
 
 	void playAnimation();
 	void update(float dt);
@@ -56,10 +66,11 @@ public:
 	void calculateCurrentTime();
 	void getNextKeyframe();
 	void getLastKeyframe();
-	void applyTransform(float4x4 currentPose, Bone* childBone, float4x4 currentTransform);
+	void applyTransform(float4x4& currentPose, Bone* childBone, float4x4& currentTransform);
 
-	bool load(std::string fbxAnimationMeshName);
-
+	bool load(std::string& fbxAnimationMeshName);
+	void updateCBufferMatrices(Keyframe& keyframe);
+	void setupFromData() override;
 	void fillPipelineInstance(PipelineInstance& instance);
 
 };

@@ -50,28 +50,28 @@ v2p main(input ip, materialColor mc, BoneData bd)
 {
     v2p output;
     float4 finalPos = float4(0.f, 0.f, 0.f, 0.f);
-    float3 finalNormal = float3(0.f, 0.f, 0.f);
+    float4 finalNormal = float4(0.f, 0.f, 0.f, 0.f);
+    float4x4 finalTransform = {
+        { 0, 0, 0, 0 },
+        { 0, 0, 0, 0 },
+        { 0, 0, 0, 0 },
+        { 0, 0, 0, 0 }
+    };
+    
     for (int i = 0; i < MAX_BONE_COUNT; i++)
     {
-         if(bd.boneIndex[i] != -1)
-         { 
-            float4 localPos = mul(float4(ip.pos, 1.0f), boneMatrices[bd.boneIndex[i]]);
-            finalPos += (localPos * bd.boneWeights[i]);
-            float3 localNormal = mul(ip.norm, boneMatrices[bd.boneIndex[i]]);
-            finalNormal += localNormal * bd.boneWeights[i];
-         }
-      
+        if(bd.boneIndex[i] > -1)
+            finalTransform += boneMatrices[bd.boneIndex[i]] * bd.boneWeights[i];
     }
-    if (finalPos.x == 0.f && finalPos.y == 0.f && finalPos.z == 0.f && finalPos.w == 0.f)
-    {
-        finalPos = float4(ip.pos, 1.0f);
-    }
+    finalPos = mul(float4(ip.pos,1.0f), finalTransform);
+    finalNormal = mul(float4(ip.norm, 0.0f), finalTransform);
+
     
     output.vPos = mul(finalPos, cb_worldMatrix); // world space
     output.vPos = mul(output.vPos, cb_viewMatrix); // view space
     output.hPos = mul(output.vPos, cb_projMatrix);
     output.uv = ip.uv;
-    output.vNormal = mul(float4(finalNormal, 0), cb_worldInvTransMatrix).xyz; // world space
+    output.vNormal = mul(finalNormal, cb_worldInvTransMatrix).xyz; // world space
     output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal.xyz);
     output.color = mc.color;

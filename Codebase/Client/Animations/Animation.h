@@ -12,6 +12,7 @@ class Animation
 private:
 	float m_animationLength = 0;
 	std::vector<Keyframe> m_keyframes;
+	std::string m_name ="";
 public:
 
 	Animation();
@@ -23,4 +24,6 @@ public:
 	void setLength(float lenght);
 	float getLength();
 	std::vector<Keyframe> getKeyframes();
+	void setName(std::string name);
+	std::string getName();
 };

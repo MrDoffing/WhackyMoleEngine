@@ -79,32 +79,39 @@ float3 Mesh::RandomPointOnTriangle(float3 p1, float3 p2, float3 p3)
 	return p1 + (p2 - p1) * v1 + (p3 - p1) * v2;
 }
 
+int Mesh::getVertexBufferSize()
+{
+	return m_vertexBuffer.size();
+}
+
 void Mesh::setControllPointMapping(int controllPointIndex, int bufferIndex)
 {
-	m_bufferIndexToControllPointIndex[bufferIndex] = controllPointIndex;
+	//m_bufferIndexToControllPointIndex[bufferIndex] = controllPointIndex;
+	m_bufferIndexToControllPointIndex[controllPointIndex].push_back(bufferIndex);
 }
 
 std::vector<int> Mesh::getControllPointMapping(int controllPointindex)
 {
-	std::vector<int> bufferIndexes;
+	/*std::vector<int> bufferIndexes;
 	for (int bufferIndex = 0; bufferIndex < m_bufferIndexToControllPointIndex.size(); bufferIndex++)
 	{
 		if (m_bufferIndexToControllPointIndex[bufferIndex] == controllPointindex)
 		{
 			bufferIndexes.push_back(bufferIndex);
 		}
-	}
-	return bufferIndexes;
+	}*/
+	return m_bufferIndexToControllPointIndex[controllPointindex];
 }
 
 void Mesh::setMappingSize(int size)
 {
+	m_bufferIndexToControllPointIndex.resize(size);
 	//m_bufferIndexToControllPointIndex.reserve(size+1);
 
-	for (int i = 0; i < size; i++)
-	{
-		m_bufferIndexToControllPointIndex.push_back(0);
-	}
+	//for (int i = 0; i < size; i++)
+	//{
+	//	m_bufferIndexToControllPointIndex.push_back(0);
+	//}
 }
 
 int Mesh::getMappingSize()

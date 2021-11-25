@@ -2,6 +2,9 @@
 
 class Bone
 {
+public: 
+
+	std::string m_name;
 private:
 	int m_id = NULL; //Unique id from fbx 
 	int m_index = NULL; // The index used in the shader constant buffer, index saved in vertexBoneData struct in animatedModel;
