@@ -124,7 +124,7 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"depositIcon.svg"));
-	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"minerals.svg"));
-	m_arrow = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 10.0f, 10.0f, GRID_POSITION_TYPE::NONE), L"arrow.svg");
+	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 500.0f, 500.0f, GRID_POSITION_TYPE::NONE), L"depositIcon.svg"));
+	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 500.0f, 500.0f, GRID_POSITION_TYPE::NONE), L"minerals.svg"));
+	m_arrow = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 200.0f, 200.0f, GRID_POSITION_TYPE::NONE), L"arrow.svg");
 }
