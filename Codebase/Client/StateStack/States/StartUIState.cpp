@@ -48,6 +48,11 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 }
 
+StartUIState::~StartUIState()
+{
+	
+}
+
 void StartUIState::init()
 {
 }
@@ -112,6 +117,7 @@ void StartUIState::update(double dt)
 				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
 		}
 	}
+
 }
 
 void StartUIState::draw()

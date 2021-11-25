@@ -1,6 +1,7 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "AudioController.h"
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem
@@ -35,11 +36,12 @@ private:
 	bool m_loadSandbox = false;
 	std::unique_ptr<Image> m_loadingImage;
 	std::unique_ptr<Text> m_loadingText;
-	
+
 	std::unique_ptr<DropDownSelection> m_serverListDropDown;
 	std::vector<ServerItem> m_serverList;
 public:
 	StartUIState();
+	~StartUIState();
 
 	void init() override;
 	void update(double dt) override;
