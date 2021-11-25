@@ -198,8 +198,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_playerInformation->setSkew(0.0f, -5.0f);
 
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X15, GRID_Y::Y2, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
-	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X15, GRID_Y::Y2, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
+	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
+	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
 	m_dropPickup->setSkew(0.0f, -5.0f);
 	m_dropOnDeath->setSkew(0.0f, -5.0f);
 
@@ -214,7 +214,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_fpsText->setColor(0xd5e04b, 1.0f);
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
 	m_protocolText->setColor(0xd5e04b, 1.0f);
-	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT));
+	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 450.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT));
 
 	// Event text at the center
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");

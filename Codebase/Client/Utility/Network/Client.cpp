@@ -885,7 +885,7 @@ void Client::update()
 			});
 
 #if DEV_MODE
-		imguiProperties();
+		//imguiProperties();
 #endif
 
 	}

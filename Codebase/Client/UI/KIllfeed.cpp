@@ -48,8 +48,8 @@ Killfeed::Killfeed(GridPosition position) noexcept
 void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, std::wstring victimName)
 {
 	// Create objects and place them out correctly based on the amount currently in the killfeed
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f);
-	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
+	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	int row = (int)this->m_killfeed.size();
 	//row = 0;
 	Kill killEvent;
@@ -70,7 +70,6 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	killEvent.background->setColor(0x2e222f);
 	killEvent.background->setOpacity(0.5f);
 	killEvent.background->toggleOutline(false);
-
 
 	this->m_killfeed.push_back(killEvent);
 }

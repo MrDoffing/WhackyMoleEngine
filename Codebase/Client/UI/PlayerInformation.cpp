@@ -6,7 +6,7 @@ void PlayerInformation::updateBackground()
 	// Player
 	float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 	float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom;
-	float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
+	float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 	float height = this->m_BlockHeight;
 
 	this->m_playerName.background = this->calculatePosition(left, bottom, width, height);
@@ -23,7 +23,7 @@ void PlayerInformation::updateBackground()
 	// Enemy
 	left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 	bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight;
-	width = this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
+	width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 
 	this->m_enemyName.background = this->calculatePosition(left, bottom, width, height);
 
@@ -42,7 +42,7 @@ void PlayerInformation::updateBars()
 	// Player bottom bar
 	float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 	float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom;
-	float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
+	float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 	float height = this->m_barHeight;
 
 	this->m_playerName.bottomBar = this->calculatePosition(left, bottom, width, height);
@@ -59,7 +59,7 @@ void PlayerInformation::updateBars()
 	// Player top bar
 	left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 	bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight + this->m_barHeight;
-	width = this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
+	width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 
 	this->m_playerName.topBar = this->calculatePosition(left, bottom, width, height);
 
@@ -75,7 +75,7 @@ void PlayerInformation::updateBars()
 	// Enemy bottom bar
 	left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 	bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight;
-	width = this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
+	width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 
 	this->m_enemyName.bottomBar = this->calculatePosition(left, bottom, width, height);
 
@@ -91,7 +91,7 @@ void PlayerInformation::updateBars()
 	// Enemy top bar
 	left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 	bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * 2.0f + this->m_barHeight;
-	width = this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
+	width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 
 	this->m_enemyName.topBar = this->calculatePosition(left, bottom, width, height);
 
@@ -299,7 +299,7 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->m_enemyColor.m_color = 0x905ea9;
 	this->m_enemyColor.m_opacity = 1.0f;
 	
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
 
 	m_playerName.item.setFormat(textFormat);
 	m_playerInventory.item.setFormat(textFormat);
