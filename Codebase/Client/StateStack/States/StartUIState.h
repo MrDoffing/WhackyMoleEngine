@@ -36,11 +36,6 @@ private:
 	
 	std::unique_ptr<DropDownSelection> m_serverListDropDown;
 	std::vector<ServerItem> m_serverList;
-
-
-	//INPUT TESTING
-	std::unique_ptr<Input> m_inputTest;
-
 public:
 	StartUIState();
 

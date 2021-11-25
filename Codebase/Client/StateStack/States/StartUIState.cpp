@@ -55,12 +55,6 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
-
-
-
-
-	//INPUT TESTING
-	m_inputTest = std::make_unique<Input>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 60.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"INPUT");
 }
 
 void StartUIState::init()
@@ -131,14 +125,6 @@ void StartUIState::update(double dt)
 			}
 		}
 	}
-
-
-	
-	//INPUT TESTING
-	if (m_inputTest->checkInput((float)dt))
-	{
-		m_playButton->setText(m_inputTest->getInput());
-	};
 }
 
 void StartUIState::draw()
@@ -174,12 +160,6 @@ void StartUIState::drawUI()
 		//m_loadingImage->render();
 		//m_loadingText->render();
 	}
-
-
-
-
-	//INPUT TESTING
-	m_inputTest->render();
 
 	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
 }

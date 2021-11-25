@@ -31,6 +31,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
 	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
 
+	m_nameInput = std::make_unique<Input>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 60.0f, GRID_POSITION_TYPE::CENTER), L"Player Name");
+
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -152,6 +154,14 @@ void LobbyUIState::update(double dt)
 			}
 		}
 	}
+
+	// Player uses widget to set thier name
+	if (m_nameInput->checkInput((float)dt))
+	{
+		using convert_type = std::codecvt_utf8<wchar_t>;
+		std::wstring_convert<convert_type, wchar_t> converter;
+		Client::getInstance()->m_name = converter.to_bytes(m_nameInput->getInput());
+	};
 
 	//Get the options from the server
 	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->m_lobbySettings;
@@ -375,6 +385,7 @@ void LobbyUIState::drawUI()
 	{
 		m_background->render();
 
+		m_nameInput->render();
 		m_backButton->render();
 		m_lobbyName->render();
 		for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
