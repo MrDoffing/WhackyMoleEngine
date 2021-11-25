@@ -67,7 +67,7 @@ private:
 
 	// offsets for the UI
 	int m_colorGridOffset = 21;
-	int m_nameGridOffset = 4;
+	int m_nameGridOffset = 3;
 	int m_scoreGridOffset = 11;
 	int m_inventoryGridOffset = 17;
 

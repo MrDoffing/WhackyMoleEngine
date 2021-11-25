@@ -37,8 +37,8 @@ void MenuState::init()
 
 void MenuState::update(double dt)
 {
-	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
-		pop_one(false);
+	/*if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
+		pop_one(false);*/
 	// Update UI state stack
 	m_UIstateStack.update(dt);
 	if (m_UIstateStack.isEmpty())
