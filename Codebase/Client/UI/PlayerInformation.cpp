@@ -116,8 +116,8 @@ void PlayerInformation::updateTextAndColor()
 	this->m_playerColorItem = this->calculatePosition(left, bottom, width, height);
 
 	this->m_playerName.item.setAbsolutePosition(this->m_playerName.background.left, this->m_playerName.background.right, this->m_playerName.background.top + this->m_padding, this->m_playerName.background.bottom - this->m_padding);
-	this->m_playerInventory.item.setAbsolutePosition(this->m_playerInventory.background.left, this->m_playerInventory.background.right, this->m_playerInventory.background.top + this->m_padding, this->m_playerInventory.background.bottom - this->m_padding);
-	this->m_playerDeposit.item.setAbsolutePosition(this->m_playerDeposit.background.left, this->m_playerDeposit.background.right, this->m_playerDeposit.background.top + this->m_padding, this->m_playerDeposit.background.bottom - this->m_padding);
+	this->m_playerDeposit.item.setAbsolutePosition(this->m_playerInventory.background.left, this->m_playerInventory.background.right, this->m_playerInventory.background.top + this->m_padding, this->m_playerInventory.background.bottom - this->m_padding);
+	this->m_playerInventory.item.setAbsolutePosition(this->m_playerDeposit.background.left, this->m_playerDeposit.background.right, this->m_playerDeposit.background.top + this->m_padding, this->m_playerDeposit.background.bottom - this->m_padding);
 
 	//Enemy
 	bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight;
@@ -125,28 +125,28 @@ void PlayerInformation::updateTextAndColor()
 	this->m_enemyColorItem = this->calculatePosition(left, bottom, width, height);
 
 	this->m_enemyName.item.setAbsolutePosition(this->m_enemyName.background.left, this->m_enemyName.background.right, this->m_enemyName.background.top + this->m_padding, this->m_enemyName.background.bottom - this->m_padding);
-	this->m_enemyInventory.item.setAbsolutePosition(this->m_enemyInventory.background.left, this->m_enemyInventory.background.right, this->m_enemyInventory.background.top + this->m_padding, this->m_enemyInventory.background.bottom - this->m_padding);
-	this->m_enemyDeposit.item.setAbsolutePosition(this->m_enemyDeposit.background.left, this->m_enemyDeposit.background.right, this->m_enemyDeposit.background.top + this->m_padding, this->m_enemyDeposit.background.bottom - this->m_padding);
+	this->m_enemyDeposit.item.setAbsolutePosition(this->m_enemyInventory.background.left, this->m_enemyInventory.background.right, this->m_enemyInventory.background.top + this->m_padding, this->m_enemyInventory.background.bottom - this->m_padding);
+	this->m_enemyInventory.item.setAbsolutePosition(this->m_enemyDeposit.background.left, this->m_enemyDeposit.background.right, this->m_enemyDeposit.background.top + this->m_padding, this->m_enemyDeposit.background.bottom - this->m_padding);
 }
 
 void PlayerInformation::updateSVG()
 {
-	float x = this->m_playerColorItem.left + this->m_BlockWidth * 0.5f;
+	float x = this->m_playerColorItem.left;
 	float y = this->m_playerColorItem.top + this->m_BlockHeight * 0.5f;
 	this->m_playerIcon.setAbsolutePosition(x, y);
 
-	x = this->m_enemyColorItem.left + this->m_BlockWidth * 0.5f;
+	x = this->m_enemyColorItem.left;
 	y = this->m_enemyColorItem.top + this->m_BlockHeight * 0.5f;
 	this->m_enemyIcon.setAbsolutePosition(x, y);
 
 	float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
 	x = this->m_enemyInventory.background.left + width * 0.5f;
 	y = this->m_enemyInventory.background.top - this->m_iconSize * 0.4f;
-	this->m_inventoryIcon.setAbsolutePosition(x, y);
+	this->m_depositIcon.setAbsolutePosition(x, y);
 
 	x = this->m_enemyDeposit.background.left + width * 0.5f;
 	y = this->m_enemyDeposit.background.top - this->m_iconSize * 0.4f;
-	this->m_depositIcon.setAbsolutePosition(x, y);
+	this->m_inventoryIcon.setAbsolutePosition(x, y);
 }
 
 D2D1_RECT_F PlayerInformation::calculatePosition(float left, float bottom, float width, float height)
@@ -226,7 +226,7 @@ void PlayerInformation::drawTextAndColor()
 {
 	//Player
 	this->setBrush(m_playerColor.m_color, m_playerColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_playerColorItem, m_brush.Get());
+	//Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_playerColorItem, m_brush.Get());
 
 	this->m_playerName.item.draw();
 	this->m_playerInventory.item.draw();
@@ -234,7 +234,7 @@ void PlayerInformation::drawTextAndColor()
 
 	//Enemy
 	this->setBrush(m_enemyColor.m_color, m_enemyColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_enemyColorItem, m_brush.Get());
+	//Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_enemyColorItem, m_brush.Get());
 
 	this->m_enemyName.item.draw();
 	this->m_enemyInventory.item.draw();
@@ -319,11 +319,11 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateTextAndColor();
 
 	//We still need to create the icons first to load in the correct file
-	m_playerIcon = SVGLoader(GridPosition(0.0f, this->m_BlockWidth, 0.0f, this->m_BlockWidth), L"informationArrow.svg");
-	m_enemyIcon = SVGLoader(GridPosition(0.0f, this->m_BlockWidth, 0.0f, this->m_BlockWidth), L"crown.svg");
+	m_playerIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"informationArrow.svg");
+	m_enemyIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"crown.svg");
 	m_inventoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"inventory.svg");
 	m_depositIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"depositIcon.svg");
-	//
+
 	this->updateSVG();
 }
 
