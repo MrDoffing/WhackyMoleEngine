@@ -66,6 +66,7 @@ struct NetShared
 		float mapsize = -1.f;
 		uint32_t seed = rand();
 		bool teams = false;
+		int nrOfPlayers = 0;
 	};
 
 	enum DamageType
@@ -162,17 +163,6 @@ struct ClientToServer
 		float3 position = float3(0, 0, 0);
 		float3 rotation = float3(0, 0, 0);
 		bool claimed = false;
-	};
-
-	struct LobbySettings
-	{
-		int gameTime = -1;
-		int pointsGoal = -1;
-		int mineralDensity = -1;
-		float mapsize = -1.f;
-		uint32_t seed = rand();
-		bool teams = false;
-		int nrOfPlayers = 0;
 	};
 };
 
