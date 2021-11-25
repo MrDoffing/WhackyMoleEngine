@@ -66,10 +66,10 @@ private:
 	std::unique_ptr<Image> m_background;
 
 	// offsets for the UI
-	int m_colorGridOffset = 20;
+	int m_colorGridOffset = 21;
 	int m_nameGridOffset = 4;
-	int m_scoreGridOffset = 10;
-	int m_inventoryGridOffset = 16;
+	int m_scoreGridOffset = 11;
+	int m_inventoryGridOffset = 17;
 
 	//Helper function to see if scoreBoard is sorted
 	bool checkIfSorted(ServerToClient::ScoreBoardEntry*, int numberOfEntries);
