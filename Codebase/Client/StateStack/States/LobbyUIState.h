@@ -38,18 +38,29 @@ private:
 		std::shared_ptr<PlainSquare> ruleExplainerBackground;
 		bool hovering = false;
 	};
-	std::vector<GameRuleSlider> m_gameRuleSliders;
 
 	enum GameRuleSliderTypes
 	{
 		GameTime,
 		PointsToWin,
-		MineralDensity,
-		MapSize,
 		Max
 	};
 
+	GameRuleSlider m_gameRuleSliders[GameRuleSliderTypes::Max];
+
+	enum DropDownTypes
+	{
+		MineralDensity,
+		MapSize,
+		HotSpotFreq,
+		PowerUpFreq,
+		Max
+	};
+	std::shared_ptr< DropDownSelection> m_dropDownOptions[DropDownTypes::Max];
+
 	std::shared_ptr<Text> m_seedOption;
+	std::unique_ptr<Input> m_seedInput;
+
 	std::shared_ptr<Button> m_resetOption;
 
 	std::shared_ptr<Text> m_teamsDescriptor;
