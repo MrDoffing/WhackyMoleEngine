@@ -290,10 +290,10 @@ void PlayState::update(double dt)
 			}
 		}
 
-	if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver) || Client::getInstance()->m_disconnected)
-	{
-		pop_one(false);
-	}
+		if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver) || Client::getInstance()->m_disconnected)
+		{
+			pop_one(false);
+		}
 
 		if (m_inPauseMenu)
 		{
@@ -331,8 +331,8 @@ void PlayState::update(double dt)
 				m_inPauseMenu = false;
 		}
 
-	Profiler::start("Update scoreboard");
-	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
+		Profiler::start("Update scoreboard");
+		std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
 
 		//Sort the list by score in bank + inventory
 		std::vector<ServerToClient::ScoreBoardData> sortedStats;
@@ -411,33 +411,35 @@ void PlayState::update(double dt)
 				stats.append("   ");
 				stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
 
-			//If we are checking the number one player, add them to the HUD as well
-			/*if (i == 0) 
-			{
+				//If we are checking the number one player, add them to the HUD as well
+				/*if (i == 0)
+				{
+					std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+					std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
+					std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
+					m_playerInformation->updateEnemyInformation(name, inventory, deposit, hex);
+				}*/
+
+				int id = sortedStatsGroupedByColor[col].at(i).id;
 				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
 				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
 				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
-				m_playerInformation->updateEnemyInformation(name, inventory, deposit, hex);
-			}*/
+				int ping = (int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping);
 
-			std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
-			std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
-			std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
+				if (entryIndex < m_scoreBoard.size())
+				{
+					TeamColors names;
+					m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
+					m_scoreBoardColor.at(colorIndex)->setColor(hex);
 
-			if (entryIndex < m_scoreBoard.size())
-			{
-				TeamColors names;
-				m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
-				m_scoreBoardColor.at(colorIndex)->setColor(hex);
+					m_playerInformation->updateEnemyInformation(id, entryIndex, name, inventory, deposit, hex, ping);
+				}
+				else
+				{
+					createNewEntry(entryIndex, stats, true);
 
-				m_playerInformation->updateEnemyInformation(entryIndex, name, inventory, deposit, hex);
-			}
-			else
-			{
-				createNewEntry(entryIndex, stats, true);
-
-				m_playerInformation->createNewEntry(entryIndex, name, inventory, deposit, hex);
-			}
+					m_playerInformation->createNewEntry(id, entryIndex, name, inventory, deposit, hex, ping);
+				}
 
 				entryIndex++;
 				colorIndex++;
@@ -452,20 +454,20 @@ void PlayState::update(double dt)
 			m_playerInformation->clearEntries();
 		}
 
-	m_playerInformation->setSkew(0.0f, -5.0f);
-	m_playerInformation->updatePickUpText(dt);
-	Profiler::stop();
+		m_playerInformation->setSkew(0.0f, -5.0f);
+		m_playerInformation->updatePickUpText(dt);
+		Profiler::stop();
 
-	// Should the pickup text be rendered
-	if (m_pickUpCooldown <= 0)
-	{
-		m_wasPickedUp = false;
-	}
-	else
-	{
-		m_pickUpCooldown -= (float)dt;
-		m_wasPickedUp = true;
-	}
+		// Should the pickup text be rendered
+		if (m_pickUpCooldown <= 0)
+		{
+			m_wasPickedUp = false;
+		}
+		else
+		{
+			m_pickUpCooldown -= (float)dt;
+			m_wasPickedUp = true;
+		}
 
 		// Should the damage flash be rendered
 		if (m_flashCooldown <= 0)
@@ -554,13 +556,13 @@ void PlayState::drawUI()
 					m_playerInformation->render();
 					m_killfeed->render();
 
-				if (m_playerDead)
-				{
-					int timer = (int)std::ceil(m_respawnCooldown);
-					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-					m_dead->setText(message);
-					m_dead->render();
-				}
+					if (m_playerDead)
+					{
+						int timer = (int)std::ceil(m_respawnCooldown);
+						std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+						m_dead->setText(message);
+						m_dead->render();
+					}
 
 					if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 					{

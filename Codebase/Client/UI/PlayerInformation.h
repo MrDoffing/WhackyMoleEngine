@@ -17,12 +17,14 @@ private:
 
 	struct row
 	{
+		int id;
 		int entryIndex;
 		D2D1_RECT_F colorItem;
 		column name;
 		column inventory;
 		column deposit;
 		Color color;
+		int ping;
 	};
 
 	// Scoreboard information
@@ -74,9 +76,9 @@ public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;
 
-	void updateEnemyInformation(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void updateEnemyInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	
-	void createNewEntry(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void createNewEntry(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	void clearEntries();
 
 	void inventoryChange(int change, float timer);

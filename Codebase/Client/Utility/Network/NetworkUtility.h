@@ -231,6 +231,7 @@ struct ServerToClient
 		float ping;
 		int inventory;
 		int bank;
+		int id;
 	};
 
 	struct ReadySet

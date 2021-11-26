@@ -11,7 +11,7 @@ void PlayerInformation::updateBackground()
 		{
 			float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 			float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (m_scoreBoardInfo.size() - 1 - i);
-			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.8f;
 			float height = this->m_BlockHeight;
 
 			m_scoreBoardInfo.at(i).name.background = this->calculatePosition(left, bottom, width, height);
@@ -84,7 +84,7 @@ void PlayerInformation::updateBars()
 			// Bottom bar
 			float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 			float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (m_scoreBoardInfo.size() - 1 - i);
-			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.8f;
 			float height = this->m_barHeight;
 
 			m_scoreBoardInfo.at(i).name.bottomBar = this->calculatePosition(left, bottom, width, height);
@@ -101,7 +101,7 @@ void PlayerInformation::updateBars()
 			// Top bar
 			left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 			bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * ((m_scoreBoardInfo.size() - 1 - i) + 1) + this->m_barHeight;
-			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.8f;
 
 			m_scoreBoardInfo.at(i).name.topBar = this->calculatePosition(left, bottom, width, height);
 
@@ -489,7 +489,7 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateSVG();
 }
 
-void PlayerInformation::updateEnemyInformation(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
+void PlayerInformation::updateEnemyInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
 {
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{
@@ -499,8 +499,9 @@ void PlayerInformation::updateEnemyInformation(int entryIndex, std::wstring name
 			m_scoreBoardInfo.at(i).inventory.item.setText(inventoryAmount);
 			m_scoreBoardInfo.at(i).deposit.item.setText(depositAmount);
 			m_scoreBoardInfo.at(i).color.m_color = color;
+			m_scoreBoardInfo.at(i).ping = ping;
 
-			if (name == SimpleFilesystem::str2wstr(Client::getInstance()->m_name)) // Should be ID
+			if (id == Client::getInstance()->m_clientId)
 				m_playerIndex = i;
 		}
 	}
@@ -511,11 +512,12 @@ void PlayerInformation::updateEnemyInformation(int entryIndex, std::wstring name
 	this->updateSVG();
 }
 
-void PlayerInformation::createNewEntry(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
+void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
 {
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
 
 	row newEntry;
+	newEntry.id = id;
 	newEntry.entryIndex = entryIndex;
 
 	newEntry.name.item.setText(name);
@@ -527,6 +529,7 @@ void PlayerInformation::createNewEntry(int entryIndex, std::wstring name, std::w
 	newEntry.deposit.item.setFormat(textFormat);
 
 	newEntry.color.m_color = color;
+	newEntry.ping = ping;
 
 	m_scoreBoardInfo.push_back(newEntry);
 

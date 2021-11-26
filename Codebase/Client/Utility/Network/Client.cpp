@@ -492,6 +492,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		sbd.ping = (float)playerData.at(i).pingTime;
 		sbd.inventory = playerData.at(i).scoreInventory;
 		sbd.bank = playerData.at(i).scoreBank;
+		sbd.id = playerData.at(i).playerId;
 		m_playerStats.push_back(sbd);
 	}
 
