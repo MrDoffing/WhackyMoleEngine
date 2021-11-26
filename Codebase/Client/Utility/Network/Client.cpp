@@ -30,6 +30,9 @@ Client::Client()
 	m_clientMineralDropMutex = std::make_shared<std::mutex>();
 	m_allMineralDropMutex = std::make_shared<std::mutex>();
 
+	m_animationEvents = std::make_shared<std::deque<NetShared::AnimationEvent>>();
+	m_animationMutex = std::make_shared<std::mutex>();
+
 	ClientToServer::Header header;
 	header.clientId = m_clientId;
 	header.lobbyId = m_lobbyId;
