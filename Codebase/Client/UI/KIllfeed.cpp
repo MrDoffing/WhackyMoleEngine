@@ -112,8 +112,3 @@ void Killfeed::updateKillfeed(double dt)
 		}
 	}
 }
-
-//for (std::vector<Kill>::iterator it = this->m_killfeed.begin(); it != this->m_killfeed.end();)
-//{
-//	++it;
-//}

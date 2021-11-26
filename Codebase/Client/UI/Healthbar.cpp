@@ -132,7 +132,4 @@ void Healthbar::draw()
 
 	this->setBrush(m_barColor.m_color, m_barColor.m_opacity);
 	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_bottomBar, m_brush.Get());
-
-	//this->setBrush(m_barColor.m_color, m_barColor.m_opacity);
-	//Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(this->m_heatlhBar, m_brush.Get(), 4.0f);
 }
