@@ -6,6 +6,8 @@
 #include "ParticleSystem.h"
 #include "PauseMenu.h"
 #include "DamageFlash.h"
+#include "Killfeed.h"
+#include "PlayerInformation.h"
 #include "HotSpotEventNotice.h"
 
 class PlayState : public StateItem, public EventListener
@@ -16,10 +18,25 @@ private:
 	// General UI components for the HUD
 	MouseIcon m_mouse;
 	Crosshair m_crosshair;
+
+	std::unique_ptr<Killfeed> m_killfeed;
+	std::unique_ptr<PlayerInformation> m_playerInformation;
+
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
+
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;
+	std::unique_ptr<Cooldown> m_pickaxeCooldown;
+	std::unique_ptr<Cooldown> m_scannerCooldown;
+	std::unique_ptr<Cooldown> m_scoreboardCooldown;
+
+	std::unique_ptr<Text> m_bombControl;
+	std::unique_ptr<Text> m_grappleControl;
+	std::unique_ptr<Text> m_scannerControl;
+	std::unique_ptr<Text> m_pickaxeControl;
+	std::unique_ptr<Text> m_scoreboardControl;
+
 	std::unique_ptr<Image> m_depositStation;
 	std::unique_ptr<Text> m_depositStationAmount;
 	std::unique_ptr<Image> m_minerals;
@@ -31,6 +48,9 @@ private:
 	std::unique_ptr<Text> m_timeLimitText;
 	std::unique_ptr<SVGLoader> m_timeLimitIcon;
 	int m_timeIntervalCounter = 7;
+
+	// Objective
+	std::unique_ptr<Text> m_objectiveText;
 
 	// Loading image
 	std::unique_ptr<Image> m_waitingImage;

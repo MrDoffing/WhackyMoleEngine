@@ -190,3 +190,28 @@ void Controls::setUsingGamePad(bool value)
 	m_this.m_usingGamePad = value;
 }
 
+std::wstring Controls::getBinding(ControlFunction function)
+{
+	GP* gp = GP::getInstance();
+
+	if (m_this.m_usingGamePad)
+	{
+		// Find the right string depending on function and current controller type
+		if (m_this.m_bindings[function].m_gamePadButton == -1)
+			return L"?";
+		else if (gp->getControllerType() == ControllerType::XBOX)
+			return m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton];
+		else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
+			return m_this.m_playstationButtons[m_this.m_bindings[function].m_gamePadButton];
+		else if ((gp->getControllerType() == ControllerType::JOY_CON) || (gp->getControllerType() == ControllerType::SWITCH_PRO))
+			return m_this.m_nintendoButtons[m_this.m_bindings[function].m_gamePadButton];
+	}
+	else
+	{
+		// Hardcoded for now since we do not have a list describing keyboard keys and mouse buttons
+		return m_this.m_keyboardAndMouseButtons[function];
+	}
+
+	return L"?";
+}
+

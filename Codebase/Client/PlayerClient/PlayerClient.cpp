@@ -103,7 +103,7 @@ void PlayerClient::sendHealthFeedback()
 	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
 		AudioController::getInstance()->play(m_takeDamageSound);
-		RenderDamageFlash event;
+		RenderDamageFlashEvent event;
 		event.dispatch();
 
 		m_regenTimer = 0.0;
@@ -139,6 +139,8 @@ void PlayerClient::onEvent(const Event* e)
 	if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
 	{
 		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
+		m_grapplingHook.setInfiniteRange(true);
+		m_grapplingHook.setChangesToMax();
 	}
 }
 
@@ -348,8 +350,6 @@ void PlayerClient::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
-	if (isPowerupActive(Powerup::PowerTypes::QuickGrapple))
-		m_grapplingHook.setChangesToMax();
 	m_grapplingHook.update(dt);
 
 	// Update Powerup durations
@@ -426,9 +426,9 @@ void PlayerClient::respawn()
 	sendMineralsToHUD();
 }
 
-void PlayerClient::takeDamage(float damage)
+void PlayerClient::takeDamage(float damage, int source, int target, NetShared::DamageType damageType)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage, source, damageType);
 	sendHealthFeedback();
 }
 
@@ -791,9 +791,9 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
-						Client::getInstance()->dealDamageToPlayer(id, 15);
+						Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
-						RenderHitMarker event;
+						RenderHitMarkerEvent event;
 						event.dispatch();
 
 						AudioController::getInstance()->play(m_enemyHitSound);
@@ -887,6 +887,12 @@ void PlayerClient::regenerateHealth(double dt)
 void PlayerClient::updatePowerupTimes(double dt)
 {
 	m_powerupTimeCluster -= dt;
-	m_powerupTimeQuickGrapple -= dt;
 	m_powerupTimeQuickPick -= dt;
+
+	if (m_powerupTimeQuickGrapple > 0.)
+	{
+		m_powerupTimeQuickGrapple -= dt;
+		if (m_powerupTimeQuickGrapple < 0.)
+			m_grapplingHook.setInfiniteRange(false);
+	}
 }
