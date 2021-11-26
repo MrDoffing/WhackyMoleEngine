@@ -36,7 +36,7 @@ sf::Packet Player::recieveMessage()
 	return packet;
 }
 
-void Player::takeDamage(float dmg)
+bool Player::takeDamage(float dmg)
 {
 	if (!m_dead)
 	{
@@ -44,6 +44,8 @@ void Player::takeDamage(float dmg)
 		if (m_health < 0.f)
 			m_dead = true;
 	}
+
+	return m_dead;
 }
 
 void Player::clampHealth()

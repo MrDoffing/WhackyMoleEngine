@@ -91,8 +91,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\BombWarningHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Killfeed.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\PlayerInformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GamePropertiesTab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GameSettingsTab.h" />
@@ -251,8 +253,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\BombWarningHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\KIllfeed.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\PlayerInformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GameSettingsTab.cpp" />

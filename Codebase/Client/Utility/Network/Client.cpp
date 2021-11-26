@@ -321,6 +321,27 @@ void Client::handlePackages()
 				for (int i = 0; i < minVec.size(); i++)
 					m_receivedMineralDamage.push_back(minVec.at(i));
 			}
+			else if (type == ServerToClient::packageType::KillfeedData)
+			{
+				ServerToClient::Killfeed killfeedEntry;
+				incomingPacket >> killfeedEntry;
+
+				UpdateKillfeedEvent event;
+				event.murder = std::wstring(killfeedEntry.killer.begin(), killfeedEntry.killer.end());
+				event.victim = std::wstring(killfeedEntry.victim.begin(), killfeedEntry.victim.end());
+				if (killfeedEntry.damageType == NetShared::DamageType::Dynamite)
+				{
+					event.weapon = L"bomb.svg";
+				}
+				else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe) {
+					event.weapon = L"pickaxe.svg";
+				}
+				else 
+				{
+					event.weapon = L"crown.svg";
+				}
+				event.dispatch();
+			}
 			else if (type == ServerToClient::packageType::MineralDropStream)
 			{
 				std::vector<NetShared::MineralDropData> vec;
@@ -531,7 +552,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			m_dead = playerData.at(i).dead;
 			m_playerScoreInventory = playerData.at(i).scoreInventory;
 			m_playerColor = playerData.at(i).color;
-			if(!m_teams)
+			if (!m_teams)
 				m_playerScoreBank = playerData.at(i).scoreBank;
 			m_placeInVector = i;
 		}
@@ -705,13 +726,15 @@ void Client::simpleImgui()
 	//ImGui::End();
 }
 
-void Client::dealDamageToPlayer(int id, float dmg)
+void Client::dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType)
 {
 	if (m_connected)
 	{
 		ClientToServer::PlayerDamage de;
 		de.dmg = dmg;
 		de.targetID = id;
+		de.damageSourceID = sourceID;
+		de.damageType = damageType;
 
 		m_tcpPacket << ClientToServer::packageType::Damage;
 		m_tcpPacket << de;
@@ -1003,7 +1026,7 @@ void Client::setServerIP(std::string ip)
 
 void Client::addHealth(float health)
 {
-	dealDamageToPlayer(m_clientId, -health);
+	dealDamageToPlayer(m_clientId, -health, m_clientId, NetShared::DamageType::Max);
 }
 
 void Client::depositMinerals(int nrOfMinerals)
