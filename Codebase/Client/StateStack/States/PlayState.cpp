@@ -287,8 +287,10 @@ void PlayState::update(double dt)
 			}
 		}
 
-		if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver)
-			pop_one(false);
+	if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver) || Client::getInstance()->m_disconnected)
+	{
+		pop_one(false);
+	}
 
 		if (m_inPauseMenu)
 		{
