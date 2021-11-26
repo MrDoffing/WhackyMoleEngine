@@ -117,6 +117,11 @@ bool EnemyPlayer::isTeammate() const
 	return m_isTeammate;
 }
 
+void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
+{
+	//Do stuff here
+}
+
 void EnemyPlayer::startDigAnimation()
 {
 	m_pickaxe.startAnimation(true);

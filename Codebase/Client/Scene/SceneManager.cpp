@@ -187,6 +187,27 @@ void SceneManager::updateEnemies(double dt)
 		if (!exists)
 			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
 	}
+
+
+	std::shared_ptr<std::deque<NetShared::AnimationEvent>> animations = Client::getInstance()->m_animationEvents;
+	std::shared_ptr<std::mutex> animationMutex = Client::getInstance()->m_animationMutex;
+
+	while (animations->size() > 0)
+	{
+		NetShared::AnimationEvent animation = animations->front();
+
+		animationMutex->lock();
+		animations->pop_front();
+		animationMutex->unlock();
+
+		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+		{
+			if (m_scene.m_enemyDummies.at(j)->getServerId() == animation.playerId)
+			{
+				m_scene.m_enemyDummies.at(j)->setAnimation(animation);
+			}
+		}
+	}
 }
 
 void SceneManager::updateBombs(double dt)

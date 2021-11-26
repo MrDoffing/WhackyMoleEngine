@@ -90,9 +90,12 @@ struct NetShared
 		float animationSpeed;
 		enum AnimationType 
 		{
+			Idle,
 			Sprint,
 			Jump,
 			Dig,
+			Throw,
+			Deposit,
 			Die
 		} type;
 	};

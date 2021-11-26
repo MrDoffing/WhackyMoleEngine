@@ -488,6 +488,11 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
+
+	NetShared::AnimationEvent animation;
+	animation.type = NetShared::AnimationEvent::AnimationType::Sprint;
+	animation.animationSpeed = 1.0f;
+	Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
 }
 
 void PlayerClient::setPosition(float3 position)

@@ -57,6 +57,8 @@ public:
 	void setTeammate(bool state);
 	bool isTeammate() const;
 
+	void setAnimation(NetShared::AnimationEvent animation);
+
 	void startDigAnimation();
 
 	void takeDamage(float newHealth, float distanceToPlayer);
