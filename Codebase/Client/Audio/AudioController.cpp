@@ -757,7 +757,6 @@ bool AudioController::isListed(SoundID id) const
 
 bool AudioController::isPlaying(SoundID id) const
 {
-	m_mtx.lock();
 	bool playing = false;
 
 	int index = findID(id);
@@ -770,6 +769,5 @@ bool AudioController::isPlaying(SoundID id) const
 			playing = true;
 	}
 
-	m_mtx.unlock();
 	return playing;
 }
