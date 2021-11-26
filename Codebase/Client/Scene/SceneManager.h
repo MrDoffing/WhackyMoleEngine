@@ -3,6 +3,7 @@
 #include "IOHandler.h"
 #include "StationLocaliser.h"
 #include "BombWarningHandler.h"
+#include "ThreadedResource.h"
 
 /*
  Acts as an interface for a scene.
@@ -78,6 +79,7 @@ private:
 	std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
+
 public:
 	Scene& getScene();
 
@@ -97,4 +99,13 @@ public:
 	void onEvent(const Event* e);
 
 };
+
+class SceneManagerLoader : public SceneManager, public ThreadedResourceItem {
+public:
+	void onLoad() override
+	{
+		createCave();
+	}
+};
+
 

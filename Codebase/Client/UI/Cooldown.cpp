@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Cooldown.h"
+#include "Graphics2D.h"
 
 void Cooldown::scale()
 {
@@ -26,38 +27,38 @@ void Cooldown::draw()
 {
 	// Draw icon background
 	this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_position, this->m_brush.Get());
+	Graphics2D::FillRectangle(this->m_position, this->m_brush.Get());
 
 	// Draw a outline
 	this->setBrush(m_chargeColor.m_color, m_chargeColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(this->m_position, this->m_brush.Get(), this->m_outlineSize);
+	Graphics2D::DrawRectangle(this->m_position, this->m_brush.Get(), this->m_outlineSize);
 }
 
 void Cooldown::drawFeedback()
 {
 	// Draw current cooldown on top of icon
 	this->setBrush(m_cooldownColor.m_color, m_cooldownColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_cooldown, this->m_brush.Get());
+	Graphics2D::FillRectangle(this->m_cooldown, this->m_brush.Get());
 
 	this->setBrush(m_cooldownColor.m_color, m_cooldownColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(this->m_cooldown, this->m_brush.Get(), this->m_outlineSize);
+	Graphics2D::DrawRectangle(this->m_cooldown, this->m_brush.Get(), this->m_outlineSize);
 
 	// Draw a outline for style
 	this->setBrush(m_chargeColor.m_color, m_chargeColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(this->m_position, this->m_brush.Get(), this->m_outlineSize);
+	Graphics2D::DrawRectangle(this->m_position, this->m_brush.Get(), this->m_outlineSize);
 
 	// Only draw the charges the user has left
 	this->setBrush(m_chargeColor.m_color, m_chargeColor.m_opacity);
 	for (size_t i = 0; i < this->m_chargesLeft; i++)
 	{
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_charges[i], this->m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(m_charges[i], this->m_brush.Get(), this->m_outlineSize * 0.5f);
+		Graphics2D::FillRectangle(m_charges[i], this->m_brush.Get());
+		Graphics2D::DrawRectangle(m_charges[i], this->m_brush.Get(), this->m_outlineSize * 0.5f);
 	}
 
 	// Draw outline as well on the charges witch has been already used
 	for (size_t i = this->m_chargesLeft; i < this->m_charges.size(); i++)
 	{
-		Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(m_charges[i], this->m_brush.Get(), this->m_outlineSize * 0.5f);
+		Graphics2D::DrawRectangle(m_charges[i], this->m_brush.Get(), this->m_outlineSize * 0.5f);
 	}
 }
 
@@ -135,7 +136,7 @@ void Cooldown::render()
 	if (this->m_transform)
 	{
 		// Set transformation for the widget before drawing
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
+		Graphics2D::SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
 		
 		this->draw();
 
@@ -143,12 +144,12 @@ void Cooldown::render()
 		this->m_icon.render();
 
 		// Set matrix again for the second renderpass
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
+		Graphics2D::SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
 		
 		this->drawFeedback();
 
 		// Reset the transformation so it does not affect the other widgets
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F::Identity());
+		Graphics2D::SetTransform(D2D1::Matrix3x2F::Identity());
 	}
 	else
 	{

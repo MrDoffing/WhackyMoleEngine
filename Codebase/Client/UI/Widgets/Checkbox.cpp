@@ -4,7 +4,7 @@
 
 void Checkbox::createCheckObject()
 {
-	HRESULT check = Graphics::getInstance()->get2Dfactory()->CreatePathGeometry(&m_checkGeometry);
+	HRESULT check = Graphics2DFactory::CreatePathGeometry(&m_checkGeometry);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Checkbox::createCheckObject) Failed using the 2Dfactory to create a pathGeometry!\n", check);
@@ -201,13 +201,13 @@ void Checkbox::draw()
 		this->setBrush(m_checkBoxColor->getBaseColor().m_color, m_checkBoxColor->getBaseColor().m_opacity);
 	}
 	// Draw base rectangle
-	Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(m_checkBoxPosition, m_brush.Get(), 2.0f);
+	Graphics2D::DrawRoundedRectangle(m_checkBoxPosition, m_brush.Get(), 2.0f);
 
 	// Draw checkmark
 	if (m_checked)
 	{
 		this->setBrush(m_checkColor.m_color, m_checkColor.m_opacity);
-		Graphics::getInstance()->get2DdeviceContext()->FillGeometry(m_checkGeometry.Get(), m_brush.Get());
+		Graphics2D::FillGeometry(m_checkGeometry.Get(), m_brush.Get());
 	}
 	this->m_text->draw();
 }

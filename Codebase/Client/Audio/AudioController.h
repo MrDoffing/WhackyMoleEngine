@@ -107,6 +107,7 @@ private:
 	// -- Private Variables --
 	static AudioController m_this;
 	SoundID m_idBank = 0;
+	std::mutex m_mtx;
 
 	const std::string m_pre_path = "Assets/Sounds/";
 	const std::string m_fileEnding = ".wav";

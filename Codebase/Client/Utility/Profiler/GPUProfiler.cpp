@@ -7,7 +7,6 @@ GPUProfiler GPUProfiler::m_this;
 
 void GPUProfiler::createTimestampQuery(ID3D11Query** queryBuffer, D3D11_QUERY queryType)
 {
-	ID3D11DeviceContext* cd = Graphics::getDeviceContext();
 	ID3D11Device* device = Graphics::getDevice();
 
 	D3D11_QUERY_DESC desc;
@@ -87,7 +86,6 @@ void GPUProfiler::record()
 
 void GPUProfiler::start(std::string name)
 {
-	ID3D11DeviceContext* dc = Graphics::getDeviceContext();
 	if (m_this.m_profiling) //Are we profiling
 	{
 		bool found = false;
@@ -115,8 +113,8 @@ void GPUProfiler::start(std::string name)
 				m_this.createTimestampQuery(newAfterQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
 				m_this.m_gpuQueries.at(i).queries.afterQuery.push(newAfterQuery);
 
-				dc->Begin(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
-				dc->End(m_this.m_gpuQueries.at(i).queries.beforeQuery.back().Get());
+				Graphics3D::Begin(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
+				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.beforeQuery.back().Get());
 
 				break;
 			}
@@ -137,8 +135,8 @@ void GPUProfiler::start(std::string name)
 			m_this.createTimestampQuery(newAfterQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
 			m_this.m_gpuQueries.back().queries.afterQuery.push(newAfterQuery);
 
-			dc->Begin(m_this.m_gpuQueries.back().queries.disjointQuery.back().Get());
-			dc->End(m_this.m_gpuQueries.back().queries.beforeQuery.back().Get());
+			Graphics3D::Begin(m_this.m_gpuQueries.back().queries.disjointQuery.back().Get());
+			Graphics3D::End(m_this.m_gpuQueries.back().queries.beforeQuery.back().Get());
 
 			m_this.m_gpuTimestamps.push_back(GPUTimestamps(name));
 		}
@@ -147,15 +145,14 @@ void GPUProfiler::start(std::string name)
 
 void GPUProfiler::stop(std::string name)
 {
-	ID3D11DeviceContext* dc = Graphics::getDeviceContext();
 	for (size_t i = 0; i < m_this.m_gpuQueries.size(); i++)
 	{
 		if (m_this.m_gpuQueries.at(i).name == name)
 		{
 			if (!m_this.m_gpuQueries.at(i).queries.afterQuery.empty() && !m_this.m_gpuQueries.at(i).queries.disjointQuery.empty())
 			{
-				dc->End(m_this.m_gpuQueries.at(i).queries.afterQuery.back().Get());
-				dc->End(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
+				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.afterQuery.back().Get());
+				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
 				m_this.m_gpuQueries.at(i).framesQueried++;
 
 				break;
@@ -166,7 +163,7 @@ void GPUProfiler::stop(std::string name)
 bool GPUProfiler::update()
 {
 	bool finished = true;
-	ID3D11DeviceContext* dc = Graphics::getDeviceContext();
+	
 	if (m_profiling && !m_gpuQueries.empty())
 	{
 		for (size_t i = 0; i < m_gpuQueries.size(); i++)
@@ -176,7 +173,7 @@ bool GPUProfiler::update()
 			{
 				finished = false;
 				D3D11_QUERY_DATA_TIMESTAMP_DISJOINT disjointData;
-				HRESULT hrDisjoint = dc->GetData(m_gpuQueries.at(i).queries.disjointQuery.front().Get(), &disjointData, sizeof(D3D11_QUERY_DATA_TIMESTAMP_DISJOINT), 0);
+				HRESULT hrDisjoint = Graphics3D::GetData(m_gpuQueries.at(i).queries.disjointQuery.front().Get(), &disjointData, sizeof(D3D11_QUERY_DATA_TIMESTAMP_DISJOINT), 0);
 				if (hrDisjoint == S_OK)
 				{
 					m_gpuQueries.at(i).queries.disjointQuery.front()->Release();
@@ -194,7 +191,7 @@ bool GPUProfiler::update()
 			{
 				finished = false;
 				UINT64 before;
-				HRESULT hrBefore = dc->GetData(m_gpuQueries.at(i).queries.beforeQuery.front().Get(), &before, sizeof(UINT64), 0);
+				HRESULT hrBefore = Graphics3D::GetData(m_gpuQueries.at(i).queries.beforeQuery.front().Get(), &before, sizeof(UINT64), 0);
 				if (hrBefore == S_OK)
 				{
 					m_gpuQueries.at(i).queries.beforeQuery.front()->Release();
@@ -212,7 +209,7 @@ bool GPUProfiler::update()
 			{
 				finished = false;
 				UINT64 after;
-				HRESULT hrAfter = dc->GetData(m_gpuQueries.at(i).queries.afterQuery.front().Get(), &after, sizeof(UINT64), 0);
+				HRESULT hrAfter = Graphics3D::GetData(m_gpuQueries.at(i).queries.afterQuery.front().Get(), &after, sizeof(UINT64), 0);
 				if (hrAfter == S_OK)
 				{
 					m_gpuQueries.at(i).queries.afterQuery.front()->Release();

@@ -8,26 +8,35 @@ Profiler Profiler::m_this;
 void Profiler::start(std::string identifier)
 {
 #if DEV_MODE
+	m_this.m_mtx.lock();
 	m_this.m_queue.push_back(TimeStamp(identifier));
 	m_this.m_queue.back().queryTime();
+	m_this.m_mtx.unlock();
 #endif
 }
 
 LONGLONG Profiler::stop()
 {
+	m_this.m_mtx.lock();
+	LONGLONG returnTime = 0;
 	Recording rec("", 0);
 #if DEV_MODE
 	if (m_this.m_queue.size() == 0)
 	{
 		ErrorLogger::logWarning("(Profiler::stop) Failed recording time: Queue empty!");
-		return 0;
 	}
-	rec = m_this.m_queue.back().record(m_this.m_frequency);
-	m_this.m_queue.pop_back();
-	std::vector<std::string> path = m_this.getPathFromQueue();
-	m_this.m_collection.add(path, rec);
+	else
+	{
+		rec = m_this.m_queue.back().record(m_this.m_frequency);
+		m_this.m_queue.pop_back();
+		std::vector<std::string> path = m_this.getPathFromQueue();
+		m_this.m_collection.add(path, rec);
+		returnTime = rec.getElapsedMilliseconds();
+	}
 #endif
-	return rec.getElapsedMilliseconds();
+
+	m_this.m_mtx.unlock();
+	return returnTime;
 }
 
 Profiler::Profiler()

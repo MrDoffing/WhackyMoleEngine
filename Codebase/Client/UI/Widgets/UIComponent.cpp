@@ -3,7 +3,7 @@
 
 void UIComponent::createBrush(UINT32 hexColor, float opacity)
 {
-	HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity), &m_brush);
+	HRESULT check = Graphics2D::CreateSolidColorBrush(D2D1::ColorF(hexColor, opacity), &m_brush);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(UIComponent::createBrush) Failed using the renderTarget to create a brush!\n", check);
@@ -17,7 +17,7 @@ void UIComponent::setBrush(UINT32 hexColor, float opacity)
 
 void UIComponent::createHitBox()
 {
-	Graphics::getInstance()->get2Dfactory()->CreateRectangleGeometry(m_gridPosition.getPosition(), &m_transformedWidget);
+	Graphics2DFactory::CreateRectangleGeometry(m_gridPosition.getPosition(), &m_transformedWidget);
 	m_transformedWidget->GetBounds((m_skew * m_translation * m_rotation * m_scale), &m_hitbox);
 }
 
@@ -204,12 +204,12 @@ void UIComponent::render()
 	if(this->m_transform)
 	{
 		// Set transformation for the widget before drawing
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(this->m_translation * this->m_skew * this->m_rotation * this->m_scale);
+		Graphics2D::SetTransform(this->m_translation * this->m_skew * this->m_rotation * this->m_scale);
 		this->draw();
 
 
 		// Reset the transformation so it does not affect the other widgets
-		Graphics::getInstance()->get2DdeviceContext()->SetTransform(D2D1::Matrix3x2F::Identity());
+		Graphics2D::SetTransform(D2D1::Matrix3x2F::Identity());
 	}
 	else
 	{
