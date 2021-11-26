@@ -18,6 +18,15 @@ MenuState::MenuState() : StateItem("MenuState")
 
 	// Push UI state to local state stack
 	m_UIstateStack.push<StartUIState>();
+
+	AudioController* ac = AudioController::getInstance();
+	m_menuMusic = ac->createSound("in_game", true, AudioController::SoundType::Music);
+}
+
+MenuState::~MenuState()
+{
+	AudioController* ac = AudioController::getInstance();
+	ac->deleteSound(m_menuMusic);
 }
 
 void MenuState::init()
@@ -59,10 +68,16 @@ void MenuState::play()
 	{
 		m_UIstateStack.CurrentState()->play();
 	}
+
+	AudioController* ac = AudioController::getInstance();
+	ac->timeOffset(m_menuMusic, 0.0f);
+	ac->play(m_menuMusic, true);
 }
 
 void MenuState::pause()
 {
+	AudioController* ac = AudioController::getInstance();
+	ac->pause(m_menuMusic);
 }
 
 void MenuState::restart()
