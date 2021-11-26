@@ -1,83 +1,254 @@
 #include "pch.h"
 #include "PlayerInformation.h"
+#include "Client.h"
+#include "Controls.h"
 
 void PlayerInformation::updateBackground()
 {
-	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	if (Controls::controlDown(Controls::SCOREBOARD))
 	{
-		float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
-		float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * i;
-		float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
-		float height = this->m_BlockHeight;
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+			float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (m_scoreBoardInfo.size() - 1 - i);
+			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+			float height = this->m_BlockHeight;
 
-		m_scoreBoardInfo.at(i).name.background = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).name.background = this->calculatePosition(left, bottom, width, height);
 
-		left = this->m_scoreBoardInfo.at(i).name.background.right + this->m_offset;
-		width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+			left = this->m_scoreBoardInfo.at(i).name.background.right + this->m_offset;
+			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
 
-		m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
 
-		left = this->m_scoreBoardInfo.at(i).deposit.background.right + this->m_offset;
+			left = this->m_scoreBoardInfo.at(i).deposit.background.right + this->m_offset;
 
-		m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
+		}
+	}
+	else
+	{
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			int enemy = 0;
+			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
+				enemy = 1;
+
+			if (m_scoreBoardInfo.at(i).entryIndex == enemy)
+			{
+				float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (1 - enemy);
+				float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+				float height = this->m_BlockHeight;
+
+				m_scoreBoardInfo.at(i).name.background = this->calculatePosition(left, bottom, width, height);
+
+				left = this->m_scoreBoardInfo.at(i).name.background.right + this->m_offset;
+				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+
+				m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
+
+				left = this->m_scoreBoardInfo.at(i).deposit.background.right + this->m_offset;
+
+				m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
+			}
+
+			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
+			{
+				float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * enemy;
+				float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+				float height = this->m_BlockHeight;
+
+				m_scoreBoardInfo.at(i).name.background = this->calculatePosition(left, bottom, width, height);
+
+				left = this->m_scoreBoardInfo.at(i).name.background.right + this->m_offset;
+				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+
+				m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
+
+				left = this->m_scoreBoardInfo.at(i).deposit.background.right + this->m_offset;
+
+				m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
+			}
+		}
 	}
 }
 
 void PlayerInformation::updateBars()
 {
-	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	if (Controls::controlDown(Controls::SCOREBOARD))
 	{
-		// Enemy bottom bar
-		float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
-		float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * i;
-		float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
-		float height = this->m_barHeight;
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			// Bottom bar
+			float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+			float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (m_scoreBoardInfo.size() - 1 - i);
+			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+			float height = this->m_barHeight;
 
-		m_scoreBoardInfo.at(i).name.bottomBar = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).name.bottomBar = this->calculatePosition(left, bottom, width, height);
 
-		left = m_scoreBoardInfo.at(i).name.bottomBar.right + this->m_offset;
-		width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+			left = m_scoreBoardInfo.at(i).name.bottomBar.right + this->m_offset;
+			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
 
-		m_scoreBoardInfo.at(i).inventory.bottomBar = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).inventory.bottomBar = this->calculatePosition(left, bottom, width, height);
 
-		left = m_scoreBoardInfo.at(i).inventory.bottomBar.right + this->m_offset;
+			left = m_scoreBoardInfo.at(i).inventory.bottomBar.right + this->m_offset;
 
-		m_scoreBoardInfo.at(i).deposit.bottomBar = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).deposit.bottomBar = this->calculatePosition(left, bottom, width, height);
 
-		// Enemy top bar
-		left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
-		bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (i + 1) + this->m_barHeight;
-		width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+			// Top bar
+			left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+			bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * ((m_scoreBoardInfo.size() - 1 - i) + 1) + this->m_barHeight;
+			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 
-		m_scoreBoardInfo.at(i).name.topBar = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).name.topBar = this->calculatePosition(left, bottom, width, height);
 
-		left = m_scoreBoardInfo.at(i).name.topBar.right + this->m_offset;
-		width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+			left = m_scoreBoardInfo.at(i).name.topBar.right + this->m_offset;
+			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
 
-		m_scoreBoardInfo.at(i).inventory.topBar = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).inventory.topBar = this->calculatePosition(left, bottom, width, height);
 
-		left = m_scoreBoardInfo.at(i).inventory.topBar.right + this->m_offset;
+			left = m_scoreBoardInfo.at(i).inventory.topBar.right + this->m_offset;
 
-		m_scoreBoardInfo.at(i).deposit.topBar = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).deposit.topBar = this->calculatePosition(left, bottom, width, height);
+		}
+	}
+	else
+	{
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			int enemy = 0;
+			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
+				enemy = 1;
+
+			if (m_scoreBoardInfo.at(i).entryIndex == enemy)
+			{
+				// Bottom bar
+				float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (1 - enemy);
+				float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+				float height = this->m_barHeight;
+
+				m_scoreBoardInfo.at(i).name.bottomBar = this->calculatePosition(left, bottom, width, height);
+
+				left = m_scoreBoardInfo.at(i).name.bottomBar.right + this->m_offset;
+				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+
+				m_scoreBoardInfo.at(i).inventory.bottomBar = this->calculatePosition(left, bottom, width, height);
+
+				left = m_scoreBoardInfo.at(i).inventory.bottomBar.right + this->m_offset;
+
+				m_scoreBoardInfo.at(i).deposit.bottomBar = this->calculatePosition(left, bottom, width, height);
+
+				// Top bar
+				left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+				bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (2 - enemy) + this->m_barHeight;
+				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+
+				m_scoreBoardInfo.at(i).name.topBar = this->calculatePosition(left, bottom, width, height);
+
+				left = m_scoreBoardInfo.at(i).name.topBar.right + this->m_offset;
+				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+
+				m_scoreBoardInfo.at(i).inventory.topBar = this->calculatePosition(left, bottom, width, height);
+
+				left = m_scoreBoardInfo.at(i).inventory.topBar.right + this->m_offset;
+
+				m_scoreBoardInfo.at(i).deposit.topBar = this->calculatePosition(left, bottom, width, height);
+			}
+
+			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
+			{
+				// Bottom bar
+				float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * enemy;
+				float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+				float height = this->m_barHeight;
+
+				m_scoreBoardInfo.at(i).name.bottomBar = this->calculatePosition(left, bottom, width, height);
+
+				left = m_scoreBoardInfo.at(i).name.bottomBar.right + this->m_offset;
+				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+
+				m_scoreBoardInfo.at(i).inventory.bottomBar = this->calculatePosition(left, bottom, width, height);
+
+				left = m_scoreBoardInfo.at(i).inventory.bottomBar.right + this->m_offset;
+
+				m_scoreBoardInfo.at(i).deposit.bottomBar = this->calculatePosition(left, bottom, width, height);
+
+				// Top bar
+				left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
+				bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (1 + enemy) + this->m_barHeight;
+				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
+
+				m_scoreBoardInfo.at(i).name.topBar = this->calculatePosition(left, bottom, width, height);
+
+				left = m_scoreBoardInfo.at(i).name.topBar.right + this->m_offset;
+				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
+
+				m_scoreBoardInfo.at(i).inventory.topBar = this->calculatePosition(left, bottom, width, height);
+
+				left = m_scoreBoardInfo.at(i).inventory.topBar.right + this->m_offset;
+
+				m_scoreBoardInfo.at(i).deposit.topBar = this->calculatePosition(left, bottom, width, height);
+			}
+		}
 	}
 }
 
 void PlayerInformation::updateTextAndColor()
 {
 	float left = this->m_gridPosition.getAbsolutePosition().m_left;
-	float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom;
 	float width = this->m_BlockWidth;
 	float height = this->m_BlockHeight;
 
-	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	if (Controls::controlDown(Controls::SCOREBOARD))
 	{
-		bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * i;
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (m_scoreBoardInfo.size() - 1 - i);
 
-		m_scoreBoardInfo.at(i).colorItem = this->calculatePosition(left, bottom, width, height);
+			m_scoreBoardInfo.at(i).colorItem = this->calculatePosition(left, bottom, width, height);
 
-		m_scoreBoardInfo.at(i).name.item.setAbsolutePosition(m_scoreBoardInfo.at(i).name.background.left, m_scoreBoardInfo.at(i).name.background.right, m_scoreBoardInfo.at(i).name.background.top + this->m_padding, m_scoreBoardInfo.at(i).name.background.bottom - this->m_padding);
-		m_scoreBoardInfo.at(i).deposit.item.setAbsolutePosition(m_scoreBoardInfo.at(i).deposit.background.left, m_scoreBoardInfo.at(i).deposit.background.right, m_scoreBoardInfo.at(i).deposit.background.top + this->m_padding, m_scoreBoardInfo.at(i).deposit.background.bottom - this->m_padding);
-		m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
+			m_scoreBoardInfo.at(i).name.item.setAbsolutePosition(m_scoreBoardInfo.at(i).name.background.left, m_scoreBoardInfo.at(i).name.background.right, m_scoreBoardInfo.at(i).name.background.top + this->m_padding, m_scoreBoardInfo.at(i).name.background.bottom - this->m_padding);
+			m_scoreBoardInfo.at(i).deposit.item.setAbsolutePosition(m_scoreBoardInfo.at(i).deposit.background.left, m_scoreBoardInfo.at(i).deposit.background.right, m_scoreBoardInfo.at(i).deposit.background.top + this->m_padding, m_scoreBoardInfo.at(i).deposit.background.bottom - this->m_padding);
+			m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
+		}
+	}
+	else
+	{
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			int enemy = 0;
+			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
+				enemy = 1;
+
+			if (m_scoreBoardInfo.at(i).entryIndex == enemy)
+			{
+				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (1 - enemy);
+
+				m_scoreBoardInfo.at(i).colorItem = this->calculatePosition(left, bottom, width, height);
+
+				m_scoreBoardInfo.at(i).name.item.setAbsolutePosition(m_scoreBoardInfo.at(i).name.background.left, m_scoreBoardInfo.at(i).name.background.right, m_scoreBoardInfo.at(i).name.background.top + this->m_padding, m_scoreBoardInfo.at(i).name.background.bottom - this->m_padding);
+				m_scoreBoardInfo.at(i).deposit.item.setAbsolutePosition(m_scoreBoardInfo.at(i).deposit.background.left, m_scoreBoardInfo.at(i).deposit.background.right, m_scoreBoardInfo.at(i).deposit.background.top + this->m_padding, m_scoreBoardInfo.at(i).deposit.background.bottom - this->m_padding);
+				m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
+			}
+
+			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
+			{
+				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * enemy;
+
+				m_scoreBoardInfo.at(i).colorItem = this->calculatePosition(left, bottom, width, height);
+
+				m_scoreBoardInfo.at(i).name.item.setAbsolutePosition(m_scoreBoardInfo.at(i).name.background.left, m_scoreBoardInfo.at(i).name.background.right, m_scoreBoardInfo.at(i).name.background.top + this->m_padding, m_scoreBoardInfo.at(i).name.background.bottom - this->m_padding);
+				m_scoreBoardInfo.at(i).deposit.item.setAbsolutePosition(m_scoreBoardInfo.at(i).deposit.background.left, m_scoreBoardInfo.at(i).deposit.background.right, m_scoreBoardInfo.at(i).deposit.background.top + this->m_padding, m_scoreBoardInfo.at(i).deposit.background.bottom - this->m_padding);
+				m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
+
+				m_pickUpText.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right + 120.0f, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
+			}
+		}
 	}
 }
 
@@ -85,8 +256,8 @@ void PlayerInformation::updateSVG()
 {
 	if (m_scoreBoardInfo.size() > 0)
 	{
-		float x = m_scoreBoardInfo.at(0).colorItem.left;
-		float y = m_scoreBoardInfo.at(0).colorItem.top + this->m_BlockHeight * 0.5f;
+		float x = m_scoreBoardInfo.at(m_playerIndex).colorItem.left;
+		float y = m_scoreBoardInfo.at(m_playerIndex).colorItem.top + this->m_BlockHeight * 0.5f;
 		this->m_playerIcon.setAbsolutePosition(x, y);
 
 		x = m_scoreBoardInfo.at(0).colorItem.left;
@@ -132,52 +303,127 @@ void PlayerInformation::draw()
 
 void PlayerInformation::drawBackground()
 {
-	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	if (Controls::controlDown(Controls::SCOREBOARD))
 	{
-		this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity); //TODO separate player brush
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-		this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f); //TODO separate player brush
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+		}
+	}
+	else
+	{
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			int enemy = 0;
+			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
+				enemy = 1;
+
+			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex || m_scoreBoardInfo.at(i).entryIndex == enemy)
+			{
+				this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+
+				this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+			}
+		}
 	}
 }
 
 void PlayerInformation::drawBars()
 {
-	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	if (Controls::controlDown(Controls::SCOREBOARD))
 	{
-		this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity); //TODO separate player brush
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
 
-		this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity); //TODO separate player brush
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
+			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
+			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
+		}
+	}
+	else
+	{
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			int enemy = 0;
+			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
+				enemy = 1;
+
+			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex || m_scoreBoardInfo.at(i).entryIndex == enemy)
+			{
+				this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
+
+				this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
+				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
+			}
+		}
 	}
 }
 
 void PlayerInformation::drawTextAndColor()
 {
-	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	if (Controls::controlDown(Controls::SCOREBOARD))
 	{
-		this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity); //TODO separate player brush
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
 
-		m_scoreBoardInfo.at(i).name.item.draw();
-		m_scoreBoardInfo.at(i).inventory.item.draw();
-		m_scoreBoardInfo.at(i).deposit.item.draw();
+			m_scoreBoardInfo.at(i).name.item.draw();
+			m_scoreBoardInfo.at(i).inventory.item.draw();
+			m_scoreBoardInfo.at(i).deposit.item.draw();
+		}
 	}
+	else
+	{
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			int enemy = 0;
+			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
+				enemy = 1;
+
+			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex || m_scoreBoardInfo.at(i).entryIndex == enemy)
+			{
+				this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
+
+				m_scoreBoardInfo.at(i).name.item.draw();
+				m_scoreBoardInfo.at(i).inventory.item.draw();
+				m_scoreBoardInfo.at(i).deposit.item.draw();
+			}
+		}
+	}
+
+	if (m_pickUpTimer > 0.0f)
+		m_pickUpText.draw();
 }
 
 void PlayerInformation::drawSVG()
 {
 	this->m_playerIcon.render();
-	//this->m_enemyIcon.render();
+	if (m_playerIndex != 0)
+		this->m_enemyIcon.render();
 	this->m_inventoryIcon.render();
 	this->m_depositIcon.render();
 }
@@ -230,6 +476,10 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateBars();
 	this->updateTextAndColor();
 
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 30.0f);
+	m_pickUpText.setFormat(textFormat);
+	m_pickUpText.setText(L"");
+
 	//We still need to create the icons first to load in the correct file
 	m_playerIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"informationArrow.svg");
 	m_enemyIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"crown.svg");
@@ -248,22 +498,37 @@ void PlayerInformation::updatePlayerInformation(std::wstring name, std::wstring 
 		m_scoreBoardInfo.at(0).deposit.item.setText(depositAmount);
 		m_scoreBoardInfo.at(0).color.m_color = color;
 	}
-	else
-	{
-		this->createNewEntry(name, inventoryAmount, depositAmount, color);
-	}
 }
 
-void PlayerInformation::updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
+void PlayerInformation::updateEnemyInformation(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
 {
+	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	{
+		if (m_scoreBoardInfo.at(i).entryIndex == entryIndex)
+		{
+			m_scoreBoardInfo.at(i).name.item.setText(name);
+			m_scoreBoardInfo.at(i).inventory.item.setText(inventoryAmount);
+			m_scoreBoardInfo.at(i).deposit.item.setText(depositAmount);
+			m_scoreBoardInfo.at(i).color.m_color = color;
 
+			if (name == SimpleFilesystem::str2wstr(Client::getInstance()->m_name)) // Should be ID
+				m_playerIndex = i;
+		}
+	}
+
+	this->updateBackground();
+	this->updateBars();
+	this->updateTextAndColor();
+	this->updateSVG();
 }
 
-void PlayerInformation::createNewEntry(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
+void PlayerInformation::createNewEntry(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
 {
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
 
 	row newEntry;
+	newEntry.entryIndex = entryIndex;
+
 	newEntry.name.item.setText(name);
 	newEntry.inventory.item.setText(inventoryAmount);
 	newEntry.deposit.item.setText(depositAmount);
@@ -271,6 +536,7 @@ void PlayerInformation::createNewEntry(std::wstring name, std::wstring inventory
 	newEntry.name.item.setFormat(textFormat);
 	newEntry.inventory.item.setFormat(textFormat);
 	newEntry.deposit.item.setFormat(textFormat);
+
 	newEntry.color.m_color = color;
 
 	m_scoreBoardInfo.push_back(newEntry);
@@ -284,4 +550,30 @@ void PlayerInformation::createNewEntry(std::wstring name, std::wstring inventory
 void PlayerInformation::clearEntries()
 {
 	m_scoreBoardInfo.clear();
+}
+
+void PlayerInformation::inventoryChange(int change, float timer)
+{
+	m_pickUpTimer = timer;
+	m_pickUpTimer2 = 0.0f;
+	m_pickUpText.setOpacity(1.0f);
+
+	if (change < 0)
+		m_pickUpText.setText(std::to_wstring(change));
+	else
+		m_pickUpText.setText(L"+" + std::to_wstring(change));
+}
+
+void PlayerInformation::updatePickUpText(double dt)
+{
+	if (m_pickUpTimer >= 0.0f)
+	{
+		m_pickUpTimer -= float(dt);
+		m_pickUpTimer2 += float(dt);
+
+		if (m_pickUpTimer < 0.4f)
+			m_pickUpText.setOpacity(m_pickUpTimer * 2.0f);
+		else if (m_pickUpTimer2 < 0.2f)
+			m_pickUpText.setOpacity(1.0f - m_pickUpTimer2);
+	}
 }

@@ -47,7 +47,7 @@ void PlayState::onEvent(const Event* e)
 		float3 temp = Client::getInstance()->m_playerColor;
 		unsigned long color = (((int)(temp.x * 255) & 0xff) << 16) + (((int)(temp.y * 255) & 0xff) << 8) + ((int)(temp.z * 255) & 0xff);
 
-		m_playerInformation->updatePlayerInformation(name, inventory, deposit, color);
+		//m_playerInformation->updatePlayerInformation(name, inventory, deposit, color);
 
 		//m_playerInformation->updateEnemyInformation(name, inventory, deposit);
 
@@ -67,7 +67,9 @@ void PlayState::onEvent(const Event* e)
 		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
-		m_dropOnDeath->setText(L"- " + std::to_wstring(v->inventoryScore));
+		//m_dropOnDeath->setText(L"- " + std::to_wstring(v->inventoryScore));
+
+		m_playerInformation->inventoryChange(-v->inventoryScore, v->timer);
 
 	}
 	else if (GameTimeEvent::getEventID() == id)
@@ -105,8 +107,10 @@ void PlayState::onEvent(const Event* e)
 	else if (DropAmountEvent::getEventID() == id)
 	{
 		const DropAmountEvent* v = static_cast<const DropAmountEvent*>(e);
-		m_dropPickup->setText(L"+ " + std::to_wstring(v->minerals));
-		m_pickUpCooldown = 1.5f;
+		//m_dropPickup->setText(L"+ " + std::to_wstring(v->minerals));
+		//m_pickUpCooldown = 1.5f;
+
+		m_playerInformation->inventoryChange(v->minerals, 1.0f);
 	}
 	else if (RenderDamageFlashEvent::getEventID() == id)
 	{
@@ -317,6 +321,7 @@ void PlayState::update(double dt)
 			m_inPauseMenu = false;
 	}
 
+	Profiler::start("Update scoreboard");
 	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
 
 	//Sort the list by score in bank + inventory
@@ -397,28 +402,31 @@ void PlayState::update(double dt)
 			stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
 
 			//If we are checking the number one player, add them to the HUD as well
-			if (i == 0) 
+			/*if (i == 0) 
 			{
 				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
 				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
 				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
 				m_playerInformation->updateEnemyInformation(name, inventory, deposit, hex);
-			}
+			}*/
+
+			std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+			std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
+			std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
 
 			if (entryIndex < m_scoreBoard.size())
 			{
 				TeamColors names;
 				m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
 				m_scoreBoardColor.at(colorIndex)->setColor(hex);
+
+				m_playerInformation->updateEnemyInformation(entryIndex, name, inventory, deposit, hex);
 			}
 			else
 			{
 				createNewEntry(entryIndex, stats, true);
 
-				/*std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
-				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
-				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
-				m_playerInformation->createNewEntry(name, inventory, deposit, hex);*/
+				m_playerInformation->createNewEntry(entryIndex, name, inventory, deposit, hex);
 			}
 
 			entryIndex++;
@@ -434,6 +442,9 @@ void PlayState::update(double dt)
 		m_playerInformation->clearEntries();
 	}
 
+	m_playerInformation->setSkew(0.0f, -5.0f);
+	m_playerInformation->updatePickUpText(dt);
+	Profiler::stop();
 
 	// Should the pickup text be rendered
 	if (m_pickUpCooldown <= 0)
@@ -528,14 +539,8 @@ void PlayState::drawUI()
 				m_playerInformation->render();
 				m_killfeed->render();
 
-				if (m_wasPickedUp)
-				{
-					m_dropPickup->render();
-				}
-
 				if (m_playerDead)
 				{
-					m_dropOnDeath->render();
 					int timer = (int)std::ceil(m_respawnCooldown);
 					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
 					m_dead->setText(message);

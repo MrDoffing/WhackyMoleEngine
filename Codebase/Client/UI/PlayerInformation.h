@@ -17,6 +17,7 @@ private:
 
 	struct row
 	{
+		int entryIndex;
 		D2D1_RECT_F colorItem;
 		column name;
 		column inventory;
@@ -45,6 +46,14 @@ private:
 	Color m_barColor;
 	Color m_backgroundColor;
 
+	// Player index
+	int m_playerIndex = 0;
+
+	// Inventory change
+	Text m_pickUpText;
+	float m_pickUpTimer = 0.0f;
+	float m_pickUpTimer2 = 0.0f;
+
 	D2D1_RECT_F calculatePosition(float left, float bottom, float width, float height);
 	void scale() override;
 
@@ -66,8 +75,11 @@ public:
 	virtual ~PlayerInformation() = default;
 
 	void updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
-	void updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void updateEnemyInformation(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
 	
-	void createNewEntry(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void createNewEntry(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
 	void clearEntries();
+
+	void inventoryChange(int change, float timer);
+	void updatePickUpText(double dt);
 };
