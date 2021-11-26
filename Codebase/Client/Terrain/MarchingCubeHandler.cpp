@@ -917,6 +917,11 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 		float3 pos = translateWorldToLocalSpace(dynamitePositions[i]);	// Translate to local space [0,1]
 		pos *= s_nrCubes;	// identify which cube the bomb is in	[0, s_nrcubes]
 		int3 id = int3((int)pos.x, (int)pos.y, (int)pos.z);
+		// if outside terrain cube, skip
+		if (id.minimum() < 0 || id.maximum() >= s_nrCubes)
+			continue;
+
+
 		newIDs.push_back(id);
 
 		// TODO: find which cubes the bomb is near and wake them as well
@@ -930,12 +935,13 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 			e = fmodf(e, 1.f);			// [0, 1[
 			e -= 0.5f;					// [-0.5, 0.5[
 			int side = (e < 0.f) ? -1 : 1;
-
 			// if bomb is close enough to a border
 			if (abs(e) > borderValues[iElement])
 			{
 				int3 borderID = int3(side * (iElement == 0 ? 1 : 0), side * (iElement == 1 ? 1 : 0), side * (iElement == 2 ? 1 : 0));
 				int3 newId = borderID + id;
+				if (newId.minimum() < 0)
+					int f = 5;
 				if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
 				{
 					newIDs.push_back(newId);
@@ -944,18 +950,37 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 				}
 			}
 		}
-
+		int3 newId;
 		// if bomb is in a corner
 		if (addedBorder[0] && addedBorder[1])
-			newIDs.push_back(id + borderIDs[0] + borderIDs[1]);
+		{
+			newId = id + borderIDs[0] + borderIDs[1];
+			if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				newIDs.push_back(newId);
+		}
 		if (addedBorder[0] && addedBorder[2])
-			newIDs.push_back(id + borderIDs[0] + borderIDs[2]);
+		{
+			newId = id + borderIDs[0] + borderIDs[2];
+			if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				newIDs.push_back(newId);
+		}
 		if (addedBorder[1] && addedBorder[2])
-			newIDs.push_back(id + borderIDs[1] + borderIDs[2]);
+		{
+			newId = id + borderIDs[1] + borderIDs[2];
+			if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				newIDs.push_back(newId);
+		}
 
 		if (addedBorder[0] && addedBorder[1] && addedBorder[2])
-			newIDs.push_back(id + borderIDs[0] + borderIDs[1] + borderIDs[2]);
+		{
+			newId = id + borderIDs[0] + borderIDs[1] + borderIDs[2];
+			if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				newIDs.push_back(newId);
+		}
 	}
+
+	// cull bad ids
+	//std::list<int3> culledIDs = std::remove_if(newIDs.begin(), newIDs.end(), [](int3 el) {return true; });
 
 	// try to activate simulation on cubes in newIDs
 	for (int3 id : newIDs)

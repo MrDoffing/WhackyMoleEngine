@@ -66,6 +66,11 @@ Dynamite::~Dynamite()
 	}
 }
 
+void Dynamite::setMeshName(std::string name)
+{
+	m_modelName = name;
+}
+
 void Dynamite::InitPhysics()
 {
 	attachSphere(float3(), float3(), m_scale * 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);

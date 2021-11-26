@@ -57,9 +57,11 @@ private:
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
-	void explode();
 	void giveMineralToPlayer(int amount);
 
+protected:
+	virtual void explode();
+	void setMeshName(std::string name);
 public:
 	void InitPhysics();
 
