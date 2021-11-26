@@ -10,7 +10,7 @@ bool DamageFlash::setGradientProperties()
 	gradientStops[1].color = D2D1::ColorF(0xae2334, 0.75f * this->m_opacity);
 	gradientStops[1].position = 1.0f;
 
-	HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateGradientStopCollection(gradientStops, 2, D2D1_GAMMA_1_0, D2D1_EXTEND_MODE_CLAMP, &this->m_gradientStops);
+	HRESULT check = Graphics2D::CreateGradientStopCollection(gradientStops, 2, D2D1_GAMMA_1_0, D2D1_EXTEND_MODE_CLAMP, &this->m_gradientStops);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(DamageFlash::changeGradientBrush) Failed creating a gradient stop collection!\n", check);
@@ -27,7 +27,7 @@ void DamageFlash::createGradientBrush()
 		float radiusX = m_position.right * 0.5f;
 		float radiusY = m_position.bottom * 0.5f;
 
-		HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateRadialGradientBrush(
+		HRESULT check = Graphics2D::CreateRadialGradientBrush(
 			D2D1::RadialGradientBrushProperties(
 				D2D1::Point2F(radiusX, radiusY),
 				D2D1::Point2F(0, 0),
@@ -60,7 +60,7 @@ void DamageFlash::update()
 
 void DamageFlash::draw()
 {
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_position, this->m_gradientBrush.Get());
+	Graphics2D::FillRectangle(this->m_position, this->m_gradientBrush.Get());
 }
 
 DamageFlash::DamageFlash() noexcept

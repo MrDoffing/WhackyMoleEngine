@@ -130,7 +130,9 @@ int D3DGame::run()
 			m_timer.update();
 			double dt = m_timer.getDt();
 
+			Profiler::start("Audio Controller update");
 			AudioController::getInstance()->update(dt);
+			Profiler::stop();
 			IO::get()->update();
 			GP::getInstance()->update(dt);
 
@@ -146,9 +148,11 @@ int D3DGame::run()
 
 			// start imgui frame
 			Profiler::start("Start ImGui frame");
+			lockDC();
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
+			unlockDC();
 			Profiler::stop();
 
 			// update active state
@@ -253,9 +257,13 @@ int D3DGame::run()
 			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
 			// imgui assemble draw data
+			lockDC();
 			ImGui::Render();
+			unlockDC();
 			// imgui Render Draw data
+			lockDC();
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+			unlockDC();
 			Profiler::stop();
 
 			Profiler::stop();

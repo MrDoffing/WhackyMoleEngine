@@ -324,6 +324,9 @@ public:
 	//Time Limit for current active game session
 	float m_gameTimeLimit = 0.0f;
 
+	//Used to help us know if we need to pop from play state if server dies.
+	bool m_disconnected = false;
+
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
 
 	//Vector of enemy players

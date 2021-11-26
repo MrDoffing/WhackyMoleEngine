@@ -117,19 +117,19 @@ void Healthbar::update()
 void Healthbar::draw()
 {
 	this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_heatlhBar, m_brush.Get());
+	Graphics2D::FillRectangle(this->m_heatlhBar, m_brush.Get());
 
 	this->setBrush(0xe83b3b, m_barColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->DrawRectangle(this->m_health, m_brush.Get(), 2.0f);
+	Graphics2D::DrawRectangle(this->m_health, m_brush.Get(), 2.0f);
 
 	this->setBrush(m_healthColor.m_color, m_healthColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_health, m_brush.Get());
+	Graphics2D::FillRectangle(this->m_health, m_brush.Get());
 
 	this->m_healthStatus.draw();
 
 	this->setBrush(m_barColor.m_color, m_barColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_topBar, m_brush.Get());
+	Graphics2D::FillRectangle(this->m_topBar, m_brush.Get());
 
 	this->setBrush(m_barColor.m_color, m_barColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_bottomBar, m_brush.Get());
+	Graphics2D::FillRectangle(this->m_bottomBar, m_brush.Get());
 }

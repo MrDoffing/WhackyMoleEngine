@@ -20,9 +20,9 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
-#if defined(DEBUG) || defined(_DEBUG)
-	flags |= D3D11_CREATE_DEVICE_DEBUG;
-#endif
+//#if defined(DEBUG) || defined(_DEBUG)
+////	flags |= D3D11_CREATE_DEVICE_DEBUG;
+//#endif
 
 	// Create devices
 	HRESULT hr = D3D11CreateDevice(nullptr,
@@ -246,53 +246,53 @@ void Graphics::freeImGui()
 void Graphics::drawDeferredAmbient()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
 	m_shader_deferredAmbient.bindShadersAndLayout();
 
 	// Bind Deferred Views
-	m_deviceContext->PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Albedo].GetAddressOf());
-	m_deviceContext->PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf());
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Albedo].GetAddressOf());
+	Graphics3D::PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf());
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
-	m_deviceContext->PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
+	Graphics3D::PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_ambient.bindPS(2); // ambient
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
-	m_deviceContext->PSSetSamplers(0, 1, samplers);
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
-	m_deviceContext->Draw(6, 0);
+	Graphics3D::Draw(6, 0);
 }
 
 void Graphics::drawDeferredPointLights()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
 	m_shader_deferredPointLight.bindShadersAndLayout();
@@ -301,11 +301,11 @@ void Graphics::drawDeferredPointLights()
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
-	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+	Graphics3D::PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
@@ -316,7 +316,7 @@ void Graphics::drawDeferredPointLights()
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
-	m_deviceContext->PSSetSamplers(0, 1, samplers);
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw light passes
 	Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
@@ -363,7 +363,7 @@ void Graphics::drawDeferredPointLights()
 					// update lightbatch buffer
 					m_cbuffer_light.updateBuffer();
 					// Draw
-					m_deviceContext->Draw(6, 0);
+					Graphics3D::Draw(6, 0);
 
 					// reset light batch
 					m_cbuffer_light.m_lightCount = 0;
@@ -380,24 +380,24 @@ void Graphics::drawDeferredPointLights()
 void Graphics::drawDeferredSpotlights()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
 		srvs[i] = m_deferredSRVs[i].Get();
-	m_deviceContext->PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+	Graphics3D::PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.bindVS(0);
@@ -406,7 +406,7 @@ void Graphics::drawDeferredSpotlights()
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
-	m_deviceContext->PSSetSamplers(0, 1, samplers);
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Calc UV Rects
 	Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
@@ -454,7 +454,7 @@ void Graphics::drawDeferredSpotlights()
 			for (size_t iTexture = 0; iTexture < textures.size(); iTexture++)
 			{
 				// bind texture
-				m_deviceContext->PSSetShaderResources(10, 1, textures[iTexture].GetAddressOf());
+				Graphics3D::PSSetShaderResources(10, 1, textures[iTexture].GetAddressOf());
 				// draw batch
 				m_cbuffer_spotlights.m_lightCount = 0;
 				for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
@@ -483,7 +483,7 @@ void Graphics::drawDeferredSpotlights()
 						// update lightbatch buffer
 						m_cbuffer_spotlights.updateBuffer();
 						// Draw
-						m_deviceContext->Draw(6, 0);
+						Graphics3D::Draw(6, 0);
 
 						// reset light batch
 						m_cbuffer_spotlights.m_lightCount = 0;
@@ -526,7 +526,7 @@ void Graphics::drawDeferredSpotlights()
 					// update lightbatch buffer
 					m_cbuffer_spotlights.updateBuffer();
 					// Draw
-					m_deviceContext->Draw(6, 0);
+					Graphics3D::Draw(6, 0);
 
 					// reset light batch
 					m_cbuffer_spotlights.m_lightCount = 0;
@@ -554,11 +554,11 @@ void Graphics::drawDeferredSpotlights()
 	//		float3(0, 1, 0))).Transpose();
 
 	//	// Set buffers
-	//	m_deviceContext->PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
+	//	Graphics3D::PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
 	//	m_cbuffer_spotlight.set(data);
 	//	m_cbuffer_spotlight.updateBuffer();
 	//	// Draw
-	//	m_deviceContext->Draw(6, 0);
+	//	Graphics3D::Draw(6, 0);
 	//}
 
 	//// reset
@@ -569,21 +569,21 @@ void Graphics::drawDeferredSpotlights()
 void Graphics::drawDeferredPointLightHeatmap()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
 	m_shader_pasteColor.bindShadersAndLayout();
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
@@ -629,7 +629,7 @@ void Graphics::drawDeferredPointLightHeatmap()
 			m_cbuffer_color.updateBuffer();
 
 			// Draw
-			m_deviceContext->Draw(6, 0);
+			Graphics3D::Draw(6, 0);
 		}
 	}
 }
@@ -637,21 +637,21 @@ void Graphics::drawDeferredPointLightHeatmap()
 void Graphics::drawDeferredSpotlightHeatmap()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
 	m_shader_pasteColor.bindShadersAndLayout();
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
@@ -697,15 +697,15 @@ void Graphics::drawDeferredSpotlightHeatmap()
 			m_cbuffer_color.updateBuffer();
 
 			// Draw
-			m_deviceContext->Draw(6, 0);
+			Graphics3D::Draw(6, 0);
 		}
 	}
 }
 
 void Graphics::bindBackAndDepthBuffer()
 {
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
 }
 
 void Graphics::updateResources(double dt)
@@ -751,18 +751,36 @@ ID3D11Device* Graphics::getDevice()
 	return getInstance()->m_device.Get();
 }
 
+void Graphics::lockDC()
+{
+	getInstance()->m_mtx_deviceContext.lock();
+	getInstance()->m_DCLocked = true;
+}
+
+void Graphics::unlockDC()
+{
+	getInstance()->m_DCLocked = false;
+	getInstance()->m_mtx_deviceContext.unlock();
+}
+
 ID3D11DeviceContext* Graphics::getDeviceContext()
 {
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::getDeviceContext) Device Context isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_deviceContext.Get();
 }
 
 ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 {
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::get2DdeviceContext) 2D Device Context isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2DdeviceContext.Get();
 }
 
 ID2D1Factory* Graphics::get2Dfactory()
 {
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::get2Dfactory) Factory isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2Dfactory.Get();
 }
 
@@ -1158,16 +1176,16 @@ void Graphics::resize(UINT width, UINT height)
 {
 	// 1. clear the existing references to the backbuffer
 	ID3D11ShaderResourceView* srvNULL[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = { nullptr };
-	m_deviceContext->PSSetShaderResources(0, ARRAYSIZE(srvNULL), srvNULL);
+	Graphics3D::PSSetShaderResources(0, ARRAYSIZE(srvNULL), srvNULL);
 	ID3D11RenderTargetView* nullView[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT] = { nullptr };
-	m_deviceContext->OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
+	Graphics3D::OMSetRenderTargets(ARRAYSIZE(nullView), nullView, nullptr);
 	m_backbufferRTV.Reset();
 	m_depthBufferDSV.Reset();
 	//m_2DdeviceContext.Reset();
 	//m_2Dsurface.Reset();
 	//m_2Dbitmap.Reset();
 	m_2DdeviceContext->SetTarget(nullptr);
-	m_deviceContext->Flush(); // Sends queued-up commands in the command buffer to the GPU
+	Graphics3D::Flush(); // Sends queued-up commands in the command buffer to the GPU
 	clearPipelineStates();
 
 	// 2. Resize the existing swapchain
@@ -1354,26 +1372,26 @@ void Graphics::clearRenderingResources(float4 color)
 {
 	// clear render target
 	float clearColor[] = { color.x,color.y,color.z,color.w };
-	m_deviceContext->ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
+	Graphics3D::ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
 	// clear depth
-	m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
-	m_deviceContext->ClearDepthStencilView(m_DSV_viewspace.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+	Graphics3D::ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+	Graphics3D::ClearDepthStencilView(m_DSV_viewspace.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
 	// clear deferred views
 	float clearDeferred[] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
 	{
 		if ((DeferredResource)i == DeferredResource::Deferred_Summarise)
 		{
-			m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearColor);
+			Graphics3D::ClearRenderTargetView(m_deferredRTVs[i].Get(), clearColor);
 		}
 		else if (m_deferredRTVs[i].Get() != nullptr)
 		{
-			m_deviceContext->ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
+			Graphics3D::ClearRenderTargetView(m_deferredRTVs[i].Get(), clearDeferred);
 		}
 	}
 	for (size_t i = 0; i < 2; i++)
 	{
-		m_deviceContext->ClearRenderTargetView(m_bloomRTV[i].Get(), clearDeferred);
+		Graphics3D::ClearRenderTargetView(m_bloomRTV[i].Get(), clearDeferred);
 	}
 }
 
@@ -1407,12 +1425,14 @@ void Graphics::newFrameBasic()
 {
 	float4 color = float4(0.2f, 0.4f, 0.4f, 1.0f);
 	float clearColor[] = { color.x,color.y,color.z,color.w };
-	m_deviceContext->ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
+	Graphics3D::ClearRenderTargetView(m_backbufferRTV.Get(), clearColor);
 }
 
 void Graphics::present()
 {
+	lockDC();
 	m_swapChain->Present(m_vsync ? 1 : 0, 0);
+	unlockDC();
 }
 
 Graphics::~Graphics()
@@ -1450,22 +1470,23 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	}
 
 	// Bind Back buffer (exclude depth buffer)
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), NULL);
+	Graphics3D::OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), NULL);
 	// Bind default viewport
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind Shader
 	m_shader_pasteSRV.bindShadersAndLayout();
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind vertex buffer and set primitive type
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind constant buffer (screen size)
 	m_cbuffer_screenCoords.set(float4(topLeftUV.x, topLeftUV.y, bottomRightUV.x, bottomRightUV.y));
@@ -1473,10 +1494,10 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	m_cbuffer_screenCoords.bindVS(0);
 
 	// Bind SRV
-	m_deviceContext->PSSetShaderResources(0, 1, srv.GetAddressOf());
+	Graphics3D::PSSetShaderResources(0, 1, srv.GetAddressOf());
 
 	// Draw
-	m_deviceContext->Draw(6, 0);
+	Graphics3D::Draw(6, 0);
 
 }
 
@@ -1562,24 +1583,24 @@ void Graphics::setFov(float value)
 void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive)
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
 	if (additive)
-		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+		Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
 	else
-		m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+		Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
 	m_shader_pasteColor.bindShadersAndLayout();
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.set(float4(uvBegin.x, uvBegin.y, uvEnd.x, uvEnd.y));
@@ -1590,7 +1611,7 @@ void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, 
 	m_cbuffer_color.bindPS(0);
 
 	// Draw
-	m_deviceContext->Draw(6, 0);
+	Graphics3D::Draw(6, 0);
 
 }
 
@@ -1626,7 +1647,7 @@ void Graphics::createShaders()
 		{"INVTRAWORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"INVTRAWORLD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"INVTRAWORLD", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
-		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 }
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
@@ -1639,6 +1660,28 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Filled].createShaders(
 		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
 		5);
+
+	D3D11_INPUT_ELEMENT_DESC inputLayout_Animation[] = {
+		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+		{"BONEINDEX", 0, DXGI_FORMAT_R32_SINT, 2, 0 , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEINDEX", 1, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEINDEX", 2, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEINDEX", 3, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+		{"BONEWEIGHT", 0, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEWEIGHT", 1, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEWEIGHT", 2, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEWEIGHT", 3, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+
+	m_shaderCollection[PipelineStateIdentifier::State_Animation].createShaders(
+		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
+		13);
 
 	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOn].createShaders(
 		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
@@ -2006,6 +2049,31 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Animation State
+	id = PipelineStateIdentifier::State_Animation;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
 		state->setViewport(m_viewport);
@@ -2432,7 +2500,7 @@ void Graphics::fetchFont(std::wstring fontFile)
 void Graphics::removeFont(std::wstring fontFile)
 {
 	bool removed = RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
-	if (!removed) 
+	if (!removed)
 	{
 		ErrorLogger::logError("(Graphics::removeFont) Failed removing a font file from windows!");
 	}
@@ -2465,19 +2533,18 @@ void Graphics::drawDeferredSSAO()
 	if (!m_ssao.isEnabled())
 	{
 		float white[] = { 1, 1, 1, 1 };
-		m_deviceContext.Get()->ClearRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get(), white);
+		Graphics3D::ClearRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get(), white);
 		return;
 	}
-
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].bindShadersAndLayout();
@@ -2488,15 +2555,15 @@ void Graphics::drawDeferredSSAO()
 	srvs[1] = m_deferredSRVs[Deferred_ViewPosition].Get();
 	srvs[2] = m_depthBufferSRV.Get();
 	srvs[3] = m_deferredSRVs[Deferred_SmallDepth].Get();
-	m_deviceContext->PSSetShaderResources(0, 4, srvs);
+	Graphics3D::PSSetShaderResources(0, 4, srvs);
 
 	// Bind other shader resource views
 	ID3D11ShaderResourceView* srvs_ssao[1] = { m_ssao.getTexture() };
-	m_deviceContext->PSSetShaderResources(6, 1, srvs_ssao);
+	Graphics3D::PSSetShaderResources(6, 1, srvs_ssao);
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
@@ -2504,57 +2571,70 @@ void Graphics::drawDeferredSSAO()
 	m_cbuffer_screenCoords.bindVS(0);
 	m_ssao.bind(3);
 
-	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
-	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+	Graphics3D::PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
+	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
-	m_deviceContext->PSSetSamplers(0, 1, samplers);
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
-	m_deviceContext->Draw(6, 0);
+	Graphics3D::Draw(6, 0);
 
 	// blur image	
-
 	// setup variables
+	lockDC();
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::GaussianBlur_5x5);
 	m_bpostProcess->SetGaussianParameter(1.f);
+	unlockDC();
 
 	// blur three times to remove artifacts
+	lockDC();
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	unlockDC();
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	lockDC();
 	m_bpostProcess->Process(m_deviceContext.Get());
+	unlockDC();
 
+	lockDC();
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get());
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
+	unlockDC();
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
+	lockDC();
 	m_bpostProcess->Process(m_deviceContext.Get());
+	unlockDC();
 
+	lockDC();
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	unlockDC();
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
+	lockDC();
 	m_bpostProcess->Process(m_deviceContext.Get());
+	unlockDC();
 }
 
 void Graphics::drawDeferredFXAA()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
 	m_shader_FXAA.bindShadersAndLayout();
 
 	// Bind Deferred Views
-	m_deviceContext->PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Summarise].GetAddressOf());
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Summarise].GetAddressOf());
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
@@ -2564,27 +2644,27 @@ void Graphics::drawDeferredFXAA()
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicClamp() };
-	m_deviceContext->PSSetSamplers(0, 1, samplers);
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
-	m_deviceContext->Draw(6, 0);
+	Graphics3D::Draw(6, 0);
 }
 
 void Graphics::drawDeferredSmallDepth()
 {
+	// Bind BackBuffer, DepthBuffer and viewport
 	D3D11_VIEWPORT tempView;
 	tempView = m_viewport;
 	tempView.Height = tempView.Height / SMALLDEPTHSIZE;
 	tempView.Width = tempView.Width / SMALLDEPTHSIZE;
-	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[Deferred_SmallDepth].GetAddressOf(), NULL);
-	m_deviceContext->RSSetViewports(1, &tempView);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[Deferred_SmallDepth].GetAddressOf(), NULL);
+	Graphics3D::RSSetViewports(1, &tempView);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
 	m_shaderCollection[PipelineStateIdentifier::State_CopyDepth].bindShadersAndLayout();
@@ -2592,24 +2672,23 @@ void Graphics::drawDeferredSmallDepth()
 	// Bind Deferred Views
 	ID3D11ShaderResourceView* srvs[1] = { nullptr };
 	srvs[0] = m_depthBufferSRV.Get();
-	m_deviceContext->PSSetShaderResources(0, 1, srvs);
+	Graphics3D::PSSetShaderResources(0, 1, srvs);
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
-	m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
 
-
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicWrap() };
-	m_deviceContext->PSSetSamplers(0, 1, samplers);
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
-	m_deviceContext->Draw(6, 0);
+	Graphics3D::Draw(6, 0);
 }
 
 void Graphics::drawOutlines()
@@ -2620,7 +2699,7 @@ void Graphics::drawOutlines()
 	for (size_t i = 0; i < m_outlineRequests.size(); i++)
 	{
 		// clear stencil for each outline effect (reusability)
-		m_deviceContext->ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
+		Graphics3D::ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
 		std::shared_ptr<OutlineRequest> obj = m_outlineRequests[i];
 		obj->m_draw = false;
 		if (obj->isHidingBehindDepth())
@@ -2671,20 +2750,24 @@ void Graphics::drawOutlines()
 void Graphics::drawDeferredRefraction()
 {
 	// Copy Refraction to Summarise	
+	lockDC();
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::Copy);
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Refraction].GetAddressOf(), NULL);
+	unlockDC();
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Refraction].GetAddressOf(), NULL);
+	lockDC();
 	m_bpostProcess->Process(m_deviceContext.Get());
+	unlockDC();
 
 	// Bind BackBuffer, DepthBuffer and viewport
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
-	m_deviceContext->RSSetViewports(1, &m_viewport);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
-	m_deviceContext->OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	m_deviceContext->OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	m_deviceContext->RSSetState(m_commonStates->CullCounterClockwise());
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader (individual objects should handle this)
 	//m_shaderCollection[PipelineStateIdentifier::State_Mineral].bindShadersAndLayout();
@@ -2693,64 +2776,81 @@ void Graphics::drawDeferredRefraction()
 	ID3D11ShaderResourceView* srvs[2] = { nullptr };
 	srvs[0] = m_deferredSRVs[Deferred_Refraction].Get();
 	srvs[1] = m_deferredSRVs[Deferred_SmallDepth].Get();
-	m_deviceContext->PSSetShaderResources(0, 2, srvs);
+	Graphics3D::PSSetShaderResources(0, 2, srvs);
 
-	GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
-	GetDeviceContext()->PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
-	//GetDeviceContext()->PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+	Graphics3D::PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
+	//Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 	m_cbuffer_screenSize.bindPS(0);
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
-	m_deviceContext->PSSetSamplers(0, 1, samplers);
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw minerals
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::RefractionRendering]);
-
-
 }
 
 void Graphics::drawDeferredBloom()
 {
 	//Extract bright spots from screen
+	lockDC();
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomExtract);
 	m_bpostProcess->SetBloomExtractParameter(m_bloomExtractParameter);
+	unlockDC();
 
-	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
+	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
 
+	lockDC();
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
+	unlockDC();
 
 	//Blur the new image, horisontally
+	lockDC();
 	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::BloomBlur);
 	m_bpostProcess->SetBloomBlurParameters(true, m_bloomBlurSize, m_bloomExtractParameter);
+	unlockDC();
 
-	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[1].GetAddressOf(), nullptr);
+	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[1].GetAddressOf(), nullptr);
 
+	lockDC();
 	m_bpostProcess->SetSourceTexture(m_bloomSRV[0].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
+	unlockDC();
 
 	//Blur the image again, vertically this time
+	lockDC();
 	m_bpostProcess->SetBloomBlurParameters(false, m_bloomBlurSize, m_bloomExtractParameter);
+	unlockDC();
 
 	ID3D11ShaderResourceView* nullsrv[] = { nullptr, nullptr };
-	m_deviceContext->PSSetShaderResources(0, 2, nullsrv); //No idea why this is needed
+	Graphics3D::PSSetShaderResources(0, 2, nullsrv); //No idea why this is needed
 
-	m_deviceContext->OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
+	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
 
+	lockDC();
 	m_bpostProcess->SetSourceTexture(m_bloomSRV[1].Get());
 	m_bpostProcess->Process(m_deviceContext.Get());
+	unlockDC();
 
 	//Apply to backbuffer
+	lockDC();
 	m_dualpostProcess->SetEffect(DirectX::DualPostProcess::BloomCombine);
 	m_dualpostProcess->SetBloomCombineParameters(m_bloomEffect, 1.f, m_bloomSaturation, 1.f);
+	unlockDC();
 
-	m_deviceContext->OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
 
+	lockDC();
 	m_dualpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
 	m_dualpostProcess->SetSourceTexture2(m_bloomSRV[0].Get());
+	unlockDC();
 
+	lockDC();
 	m_dualpostProcess->Process(m_deviceContext.Get(), m_setBlendStateFunction);
+	unlockDC();
+
 }
 
 void Graphics::createDepthStencilStates()
