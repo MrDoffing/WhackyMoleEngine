@@ -308,14 +308,14 @@ void PlayerInformation::drawBackground()
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 		}
 	}
 	else
@@ -329,14 +329,14 @@ void PlayerInformation::drawBackground()
 			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex || m_scoreBoardInfo.at(i).entryIndex == enemy)
 			{
 				this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
 				this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 			}
 		}
 	}
@@ -349,14 +349,14 @@ void PlayerInformation::drawBars()
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
-			Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
 		}
 	}
 	else
@@ -370,14 +370,14 @@ void PlayerInformation::drawBars()
 			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex || m_scoreBoardInfo.at(i).entryIndex == enemy)
 			{
 				this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
 
 				this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
-				Graphics::getInstance()->get2DdeviceContext()->FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
 			}
 		}
 	}
