@@ -68,15 +68,21 @@ struct DropAmountEvent : TypedEvent<DropAmountEvent>
 	int minerals = 0;
 };
 
-struct RenderDamageFlash : TypedEvent<RenderDamageFlash>
+struct RenderDamageFlashEvent : TypedEvent<RenderDamageFlashEvent>
 {
 };
 
-struct RenderHitMarker : TypedEvent<RenderHitMarker>
+struct RenderHitMarkerEvent : TypedEvent<RenderHitMarkerEvent>
 {
+};
+
+struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
+{
+	std::wstring murder = L"";
+	std::wstring weapon = L"";
+	std::wstring victim = L"";
 };
 
 struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>
 {
 };
-

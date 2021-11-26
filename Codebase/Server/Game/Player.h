@@ -45,7 +45,8 @@ public:
 	//Networking
 	sf::Packet recieveMessage();
 
-	void takeDamage(float dmg);
+	//Returns true if player died
+	bool takeDamage(float dmg);
 	void addScoreToInventory(int score);
 	void addScoreToBank(int amount);
 

@@ -3,6 +3,7 @@
 #include "Client.h"
 #include "States.h"
 #include "GamePadHandler.h"
+#include "Settings.h"
 
 void LobbyUIState::nullifyPlayerNamesAndReady()
 {
@@ -21,10 +22,12 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
 	std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
@@ -57,10 +60,10 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// Place out the player checkboxes, single coloumn
 	int nameHeight = 0;
-	int nameAllignment = 12;
+	int nameAllignment = 15;
 	for (size_t i = 0; i < 8; i++)
 	{
-		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X(nameAllignment), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 256.3867035f);
+		m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(GRID_X(nameAllignment), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), generalTextFormat, L"Open slot " + std::to_wstring(i), 300.0f);
 
 		std::shared_ptr<PlainSquare> newEntryColorLeft = std::make_unique<PlainSquare>(GridPosition(GRID_X(nameAllignment + 2), GRID_Y(nameHeight + (2 * i)), 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER));
 		newEntryColorLeft->setRoundness(5.0f);
@@ -84,8 +87,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		temp.ruleSlider = std::make_shared<Slider>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i)), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"");
 		temp.ruleDescriptor = std::make_shared<Text>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i) + 2), 300.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"");
 		temp.ruleExplainerButton = std::make_shared<Button>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i) + 2), 165.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"", 10.0f);
-		temp.ruleExplainer = std::make_shared<Text>(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * i) + 1), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"Explaination");
-		temp.ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * i) + 1), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+		temp.ruleExplainer = std::make_shared<Text>(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * i) + 1), 180.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), rulesTextFormat, L"Explaination");
+		temp.ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * i) + 1), 160.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 
 		m_gameRuleSliders.push_back(temp);
 	}
@@ -94,34 +97,38 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_gameRuleSliders.at(GameTime).ruleSlider->setCurrentValue(m_standardGameTime);
 	m_gameRuleSliders.at(GameTime).ruleDescriptor->setText(L"Game time");
 	m_gameRuleSliders.at(GameTime).ruleExplainer->setText(L"Time limit of the match, in minutes");
-	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * GameTime) - 1), 130.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * GameTime) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->setOutlineRender(false);
+	m_gameRuleSliders.at(GameTime).ruleExplainerBackground->setRoundness(5.0f);
 
 	m_gameRuleSliders.at(MineralDensity).ruleSlider->setSliderBoundries(4.f, 360.f);
 	m_gameRuleSliders.at(MineralDensity).ruleSlider->setCurrentValue(m_standardMineralDensity);
 	m_gameRuleSliders.at(MineralDensity).ruleDescriptor->setText(L"Mineral density");
 	m_gameRuleSliders.at(MineralDensity).ruleExplainer->setText(L"Number of minerals generated in the level per player");
-	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MineralDensity) - 3), 130.0f, 120.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MineralDensity)), 185.0f, 75.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->setOutlineRender(false);
+	m_gameRuleSliders.at(MineralDensity).ruleExplainerBackground->setRoundness(5.0f);
 
 	m_gameRuleSliders.at(PointsToWin).ruleSlider->setSliderBoundries(10.f, m_gameRuleSliders.at(MineralDensity).ruleSlider->getSliderValue() * 3);
 	m_gameRuleSliders.at(PointsToWin).ruleSlider->setCurrentValue(m_standardPointsToWin);
 	m_gameRuleSliders.at(PointsToWin).ruleDescriptor->setText(L"Points goal");
 	m_gameRuleSliders.at(PointsToWin).ruleExplainer->setText(L"Number of banked minerals required to win");
-	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * PointsToWin) - 2), 150.0f, 90.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * PointsToWin) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->setOutlineRender(false);
+	m_gameRuleSliders.at(PointsToWin).ruleExplainerBackground->setRoundness(5.0f);
 
 	m_gameRuleSliders.at(MapSize).ruleSlider->setSliderBoundries(3.f, 40.f);
 	m_gameRuleSliders.at(MapSize).ruleSlider->setCurrentValue(m_standardMapSize);
 	m_gameRuleSliders.at(MapSize).ruleDescriptor->setText(L"Map size");
 	m_gameRuleSliders.at(MapSize).ruleExplainer->setText(L"Size of the map, unkown measurement");
-	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MapSize) - 1), 150.0f, 70.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * MapSize) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->setOutlineRender(false);
+	m_gameRuleSliders.at(MapSize).ruleExplainerBackground->setRoundness(5.0f);
 
 	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"Seed: :)");
-	m_teamsDescriptor = std::make_shared<Text>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::Max) + 2), 300.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), colorTextFormat, L"Teams: ");
+	m_teamsDescriptor = std::make_shared<Text>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::Max) + 1), 300.0f, 25.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"Teams: ");
 	m_teamsCheck = std::make_shared<Checkbox>(GridPosition(GRID_X::X13, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::Max) + 1), 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"");
-	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::Max + 1)), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
+	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::Max) - 2), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
 }
 
 void LobbyUIState::init()
@@ -162,6 +169,8 @@ void LobbyUIState::update(double dt)
 		using convert_type = std::codecvt_utf8<wchar_t>;
 		std::wstring_convert<convert_type, wchar_t> converter;
 		Client::getInstance()->sendTCPData(ClientToServer::packageType::SetName, converter.to_bytes(m_nameInput->getInput()));
+		Client::getInstance()->m_name = converter.to_bytes(m_nameInput->getInput());
+		Settings::saveAllSettings();
 	};
 
 	//Get the options from the server
@@ -387,7 +396,7 @@ void LobbyUIState::drawUI()
 	{
 		m_background->render();
 
-		m_nameInput->render();
+		
 		m_backButton->render();
 		m_lobbyName->render();
 		for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
@@ -404,6 +413,25 @@ void LobbyUIState::drawUI()
 		else
 		{
 			m_readyButton->render();
+			m_nameInput->render();
+
+			m_setColorText->render();
+			m_toggleColorOptions->render();
+
+			if (showColorOptions)
+			{
+				int nrOfOptions;
+
+				if (Client::getInstance()->m_teams)
+					nrOfOptions = 4;
+				else
+					nrOfOptions = (int)m_colorOptions.size();
+
+				for (int i = 0; i < nrOfOptions; i++)
+				{
+					m_colorOptions.at(i)->render();
+				}
+			}
 		}
 
 		for (size_t i = 0; i < m_gameRuleSliders.size(); i++)
@@ -422,24 +450,6 @@ void LobbyUIState::drawUI()
 		m_seedOption->render();
 		m_teamsCheck->render();
 		m_teamsDescriptor->render();
-
-		m_setColorText->render();
-		m_toggleColorOptions->render();
-
-		if (showColorOptions)
-		{
-			int nrOfOptions;
-
-			if (Client::getInstance()->m_teams)
-				nrOfOptions = 4;
-			else
-				nrOfOptions = (int)m_colorOptions.size();
-
-			for (int i = 0; i < nrOfOptions; i++)
-			{
-				m_colorOptions.at(i)->render();
-			}
-		}
 	}
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

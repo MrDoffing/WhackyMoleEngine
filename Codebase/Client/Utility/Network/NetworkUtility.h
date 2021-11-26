@@ -30,6 +30,72 @@ struct Spectator
 	unsigned short m_port = -1;
 };
 
+struct NetShared
+{
+	struct PlayerDrop
+	{
+		float3 position = float3(0, 0, 0);
+		int score = 0;
+		int dropId = 0;
+		int sourceId = 0;
+		int recieverId = 0;
+		bool active = false;
+		bool remove = false;
+	};
+
+	struct Explosion
+	{
+		int explosionId = 0;
+		float3 position;
+		float radius = 0.1f;
+	};
+
+	struct MineralDamage
+	{
+		int playerId = 0;
+		int mineralId = 0;
+		int dmg = 0;
+	};
+
+	struct PlayerBomb
+	{
+		int bombId = -1;
+		int ownerId = -1;
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool exploded = false;
+	};
+
+	struct LobbySettings
+	{
+		int gameTime = -1;
+		int pointsGoal = -1;
+		int mineralDensity = -1;
+		float mapsize = -1.f;
+		uint32_t seed = rand();
+		bool teams = false;
+		int nrOfPlayers = 0;
+	};
+
+	enum DamageType
+	{
+		Pickaxe,
+		Dynamite,
+		Max
+	};
+
+	struct MineralDropData
+	{
+		int mineralId = -1;
+		int ownerId = -1;
+		std::string modelName = "";
+		float3 color = float3(1, 1, 1);
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool claimed = false;
+	};
+};
+
 struct ClientToServer
 {
 	enum packageType
@@ -83,35 +149,8 @@ struct ClientToServer
 	{
 		float dmg;
 		int targetID;
-	};
-
-};
-
-struct NetShared
-{
-	struct PlayerDrop
-	{
-		float3 position = float3(0, 0, 0);
-		int score = 0;
-		int dropId = 0;
-		int sourceId = 0;
-		int recieverId = 0;
-		bool active = false;
-		bool remove = false;
-	};
-
-	struct Explosion
-	{
-		int explosionId = 0;
-		float3 position;
-		float radius = 0.1f;
-	};
-
-	struct MineralDamage
-	{
-		int playerId = 0;
-		int mineralId = 0;
-		int dmg = 0;
+		int damageSourceID;
+		NetShared::DamageType damageType;
 	};
 
 	struct PlayerBomb
@@ -132,17 +171,6 @@ struct NetShared
 		float3 position = float3(0, 0, 0);
 		float3 rotation = float3(0, 0, 0);
 		bool claimed = false;
-	};
-
-	struct LobbySettings
-	{
-		int gameTime = -1;
-		int pointsGoal = -1;
-		int mineralDensity = -1;
-		float mapsize = -1.f;
-		uint32_t seed = rand();
-		bool teams = false;
-		int nrOfPlayers = 0;
 	};
 };
 
@@ -171,7 +199,8 @@ struct ServerToClient
 		ReadyData,
 		PlayerData,
 		Dig,
-		MineralDropStream
+		MineralDropStream,
+		KillfeedData
 	};
 
 	struct Header
@@ -227,6 +256,22 @@ struct ServerToClient
 		int inventoryScore = -1; //Tie breaker
 		int id = -1;
 		float3 color;
+	};
+
+	struct Killfeed
+	{
+		std::string killer;
+		std::string victim;
+		NetShared::DamageType damageType;
+		int mineralsDropped;
+		
+		Killfeed(std::string _killer = "killer", std::string _victim = "victim", NetShared::DamageType _damageType = NetShared::DamageType::Max, int _mineralsDropped  = 0)
+		{
+			killer = _killer;
+			victim = _victim;
+			damageType = _damageType;
+			mineralsDropped = _mineralsDropped;
+		}
 	};
 };
 
@@ -368,12 +413,18 @@ inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Player
 {
 	packet << data.dmg;
 	packet << data.targetID;
+	packet << data.damageSourceID;
+	packet << (UINT)data.damageType;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage& data)
 {
+	UINT temp;
 	packet >> data.dmg;
 	packet >> data.targetID;
+	packet >> data.damageSourceID;
+	packet >> temp;
+	data.damageType = (NetShared::DamageType)temp;
 	return packet;
 }
 
@@ -619,6 +670,26 @@ inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::Sc
 		different = true;
 	}
 	return different;
+}
+
+//Killfeed
+inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Killfeed& data)
+{
+	packet << data.killer;
+	packet << data.victim;
+	packet << (UINT)data.damageType;
+	packet << data.mineralsDropped;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Killfeed& data)
+{
+	UINT temp;
+	packet >> data.killer;
+	packet >> data.victim;
+	packet >> temp;
+	data.damageType = (NetShared::DamageType)temp;
+	packet >> data.mineralsDropped;
+	return packet;
 }
 
 // ------------ UDP Operators -----------------------

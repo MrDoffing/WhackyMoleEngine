@@ -48,5 +48,7 @@ public:
 	void setOutlineRender(bool render);
 	void setOutlineRender(bool renderOutline, bool renderHoverOutline, bool renderClickOutline);
 
+	void toggleOutline(bool render);
+
 	void draw() override;
 };

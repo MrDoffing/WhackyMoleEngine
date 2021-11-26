@@ -166,3 +166,8 @@ void PlainSquare::setOutlineRender(bool renderOutline, bool renderHoverOutline, 
 	this->m_renderOutlineHover = renderHoverOutline;
 	this->m_renderOutlineClick = renderClickOutline;
 }
+
+void PlainSquare::toggleOutline(bool render)
+{
+	this->m_renderOutline = render;
+}

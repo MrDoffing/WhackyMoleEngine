@@ -103,7 +103,7 @@ void PlayerClient::sendHealthFeedback()
 	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
 		AudioController::getInstance()->play(m_takeDamageSound);
-		RenderDamageFlash event;
+		RenderDamageFlashEvent event;
 		event.dispatch();
 
 		m_regenTimer = 0.0;
@@ -426,9 +426,9 @@ void PlayerClient::respawn()
 	sendMineralsToHUD();
 }
 
-void PlayerClient::takeDamage(float damage)
+void PlayerClient::takeDamage(float damage, int source, int target, NetShared::DamageType damageType)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage, source, damageType);
 	sendHealthFeedback();
 }
 
@@ -791,9 +791,9 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
-						Client::getInstance()->dealDamageToPlayer(id, 15);
+						Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
-						RenderHitMarker event;
+						RenderHitMarkerEvent event;
 						event.dispatch();
 
 						AudioController::getInstance()->play(m_enemyHitSound);
