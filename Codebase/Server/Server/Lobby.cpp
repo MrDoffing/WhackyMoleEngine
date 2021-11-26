@@ -173,6 +173,12 @@ void Lobby::handlePackages()
 				m_mineralEventQueue.push_back(mineral);
 				m_mineralEventHistory.push_back(mineral);
 			}
+			else if (type == ClientToServer::packageType::Animation)
+			{
+				NetShared::AnimationEvent event;
+				csm.packet >> event;
+				m_animationQueue.push_back(event);
+			}
 			else if (type == ClientToServer::packageType::Ping)
 			{
 				receivePing(csm.header.clientId);
@@ -401,6 +407,13 @@ void Lobby::sendTcpPackage()
 			packet << ServerToClient::packageType::Mineral;
 			packet << m_mineralEventQueue;
 			m_mineralEventQueue.clear();
+		}
+
+		if (m_animationQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::Animation;
+			packet << m_animationQueue;
+			m_animationQueue.clear();
 		}
 
 		if (m_dropQueue.size() > 0)

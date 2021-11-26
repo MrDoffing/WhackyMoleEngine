@@ -30,6 +30,9 @@ Client::Client()
 	m_clientMineralDropMutex = std::make_shared<std::mutex>();
 	m_allMineralDropMutex = std::make_shared<std::mutex>();
 
+	m_animationEvents = std::make_shared<std::deque<NetShared::AnimationEvent>>();
+	m_animationMutex = std::make_shared<std::mutex>();
+
 	ClientToServer::Header header;
 	header.clientId = m_clientId;
 	header.lobbyId = m_lobbyId;
@@ -371,6 +374,17 @@ void Client::handlePackages()
 						m_allMineralDropMutex->unlock();
 					}
 				}
+			}
+			else if (type == ServerToClient::packageType::Animation)
+			{
+				std::vector<NetShared::AnimationEvent> animations;
+				incomingPacket >> temp;
+				incomingPacket >> animations;
+
+				m_animationMutex->lock();
+				for (int i = 0; i < animations.size(); i++)
+					m_animationEvents->push_back(animations.at(i));
+				m_animationMutex->unlock();
 			}
 		}
 

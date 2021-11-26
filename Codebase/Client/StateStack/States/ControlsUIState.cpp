@@ -5,7 +5,7 @@
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
-	std::wstring instructions = L"Use your tools to collect minerals and become the number one mole digger.\n\n"
+	std::wstring instructions = L"Use your Pickaxe and Bombs to destroy and collect minerals.\n\n"
 		L"To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
 		L"To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
 		L"If you encounter another mole, try to take them out with your bombs to make them drop their minerals. You can also use your pickaxe up close.\n\n"
@@ -70,12 +70,16 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_howToPlayTitle = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"How to play");
 	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Controls");
+	m_iconsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y16, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Scanner Icons");
 
 	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
 	m_presetSelector = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X19, GRID_Y::Y12, 200.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDowTextFormat, L"", L"Keyboard", 175.0f);
 	m_presetSelector->addDropDownOption(L"Controller Preset 1", dropDowTextFormat);
 	m_presetSelector->addDropDownOption(L"Controller Preset 2", dropDowTextFormat);
 	m_presetSelector->addDropDownOption(L"Controller Preset 3", dropDowTextFormat);
+
+	m_presetSelector->changeOptionColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
+	m_presetSelector->changeSelectedColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
 
 	std::shared_ptr<TextFormat> mainTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
 	std::shared_ptr<TextFormat> controllerTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
@@ -91,6 +95,11 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_howToPlay = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y12, 450.0f, 500.0f, GRID_POSITION_TYPE::CENTER), mainTextFormatLeading, instructions);
 	m_controls = std::make_unique<Text>(GridPosition(GRID_X::XMAX, GRID_Y::Y12, 100.0f, 500.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, m_keyboardControls);
 	m_actions = std::make_unique<Text>(GridPosition(GRID_X::X15, GRID_Y::Y12, 160.0f, 500.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatTrailing, m_actionsString);
+
+	m_deposit = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y18, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, L"Deposit Station");
+	m_hotspot = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMAX, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, L"Mineral Hotspot");
+	m_deposit->setTranslation(20, 20);
+	m_hotspot->setTranslation(20, 20);
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
 
@@ -101,13 +110,26 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_backgroundBoxInfo->setOutlineSize(4.0f);
 	m_backgroundBoxInfo->setOpacity(0.85f);
 
-	m_backgroundBoxControls = std::make_unique<PlainSquare>(GridPosition(GRID_X::X19, GRID_Y::Y6, 280.0f, 360.0f, GRID_POSITION_TYPE::CENTER));
-	//m_backgroundBoxControls->setTranslation(0, -5);
+	m_backgroundBoxControls = std::make_unique<PlainSquare>(GridPosition(GRID_X::X19, GRID_Y::Y6, 300.0f, 360.0f, GRID_POSITION_TYPE::CENTER));
 	m_backgroundBoxControls->setColor(0x374e4a);
 	m_backgroundBoxControls->setOutlineRender(true, false, false);
 	m_backgroundBoxControls->setOutlineColor(Color(0x7f708a, 1.0f));
 	m_backgroundBoxControls->setOutlineSize(4.0f);
 	m_backgroundBoxControls->setOpacity(0.85f);
+
+	m_backgroundBoxIcons = std::make_unique<PlainSquare>(GridPosition(GRID_X::X19, GRID_Y::Y19, 300.0f, 220.0f, GRID_POSITION_TYPE::CENTER));
+	m_backgroundBoxIcons->setTranslation(0, -1);
+	m_backgroundBoxIcons->setColor(0x374e4a);
+	m_backgroundBoxIcons->setOutlineRender(true, false, false);
+	m_backgroundBoxIcons->setOutlineColor(Color(0x7f708a, 1.0f));
+	m_backgroundBoxIcons->setOutlineSize(4.0f);
+	m_backgroundBoxIcons->setOpacity(0.85f);
+	
+
+	m_info1 = std::make_shared<Image>(GridPosition(GRID_X::X16, GRID_Y::Y18, 50.0f, 50.0f, GRID_POSITION_TYPE::CENTER), L"depositIcon.png");
+	m_info1->setTranslation(-15, 10);
+	m_info2 = std::make_shared<Image>(GridPosition(GRID_X::X16, GRID_Y::YMAX, 50.0f, 50.0f, GRID_POSITION_TYPE::CENTER), L"Mineral.png");
+	m_info2->setTranslation(-15, 10);
 }
 
 void ControlsUIState::init()
@@ -163,13 +185,20 @@ void ControlsUIState::drawUI()
 
 	m_backgroundBoxInfo->render();
 	m_backgroundBoxControls->render();
+	m_backgroundBoxIcons->render();
 
 	m_howToPlayTitle->render();
 	m_controlsTitle->render();
+	m_iconsTitle->render();
 	m_howToPlay->render();
 	m_backButton->render();
 	m_controls->render();
 	m_actions->render();
+	m_deposit->render();
+	m_hotspot->render();
+	m_info1->render();
+	m_info2->render();
+
 	m_presetSelector->render();
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)

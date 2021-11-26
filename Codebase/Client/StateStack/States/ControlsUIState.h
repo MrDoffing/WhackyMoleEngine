@@ -22,6 +22,7 @@ private:
 
 	std::unique_ptr<PlainSquare> m_backgroundBoxInfo;
 	std::unique_ptr<PlainSquare> m_backgroundBoxControls;
+	std::unique_ptr<PlainSquare> m_backgroundBoxIcons;
 
 	std::wstring m_keyboardControls;
 	std::wstring m_controllerPreset1;
@@ -30,6 +31,12 @@ private:
 	std::wstring m_actionsString;
 
 	MouseIcon m_mouse;
+
+	std::unique_ptr<Text> m_iconsTitle;
+	std::shared_ptr<Image> m_info1;
+	std::unique_ptr<Text> m_deposit;
+	std::shared_ptr<Image> m_info2;
+	std::unique_ptr<Text> m_hotspot;
 public:
 	ControlsUIState();
 

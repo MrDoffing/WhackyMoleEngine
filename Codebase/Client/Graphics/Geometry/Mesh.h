@@ -38,7 +38,6 @@ private:
 	VertexBuffer<Material> m_materialsVertexBuffer;
 	DirectX::BoundingBox m_boundingBox;
 
-	//std::vector<int> m_bufferIndexToControllPointIndex;
 	std::vector<std::vector<int>> m_bufferIndexToControllPointIndex;
 
 private:
