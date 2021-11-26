@@ -2,6 +2,7 @@
 #include "AudioController.h"
 #include "ErrorLogger.h"
 #include "Graphics.h"
+#include "Profiler.h"
 
 AudioController AudioController::m_this;
 
@@ -88,7 +89,8 @@ void AudioController::updateStream(SoundInstance& instance)
 {
 	ALenum state;
 	alGetSourcei(instance.source, AL_SOURCE_STATE, &state);
-	if (instance.streamActive && state == AL_STOPPED) 
+
+	if (instance.streamActive && state == AL_STOPPED)
 	{
 		alSourcei(instance.source, AL_BUFFER, 0);
 
@@ -106,8 +108,6 @@ void AudioController::updateStream(SoundInstance& instance)
 
 		alSourceRewind(instance.source);
 		alSourcePlay(instance.source);
-		/*timeOffset(instance.id, getTimeOffset(instance.id));
-		play(instance.id, instance.looping);*/
 	}
 	else
 	{
@@ -391,6 +391,7 @@ void AudioController::update(double dt)
 	// Check if any errors have occurred
 	printAlError();
 
+	Profiler::start("Update listener");
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	float3 position = camera.getPosition();
 	float3 at = camera.getForward(), up = camera.getUp();
@@ -403,10 +404,24 @@ void AudioController::update(double dt)
 	alListener3f(AL_POSITION, position.x, position.y, -position.z);
 	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
 	alListenerfv(AL_ORIENTATION, data);
-
+	Profiler::stop();
 
 	// Delete sounds that have stopped playing and are not persistent
 	ALenum state;
+	Profiler::start("Clear playlist");
+	for (unsigned int i = 0; i < m_playlist.size(); i++)
+	{
+		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
+		if (!m_playlist[i].persistent && state != AL_PLAYING)
+		{
+			alDeleteSources(1, &m_playlist[i].source);
+			m_playlist.erase(m_playlist.begin() + i);
+			--i;
+		}
+	}
+	Profiler::stop();
+
+	Profiler::start("Update attenuation");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
 		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
@@ -414,20 +429,22 @@ void AudioController::update(double dt)
 		{
 			updateAttenuation(m_playlist[i]);
 		}
-		else if (!m_playlist[i].persistent && state != AL_PLAYING)
-		{
-			alDeleteSources(1, &m_playlist[i].source);
-			m_playlist.erase(m_playlist.begin() + i);
-			--i;
-		}
 	}
+	Profiler::stop();
 
 	// Update the music streams
+	Profiler::start("Update music streams");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
-		if (m_playlist[i].type == AudioController::SoundType::Music)
+	{
+		if (m_playlist[i].type == AudioController::SoundType::Music && m_playlist[i].streamActive)
+		{
 			updateStream(m_playlist[i]);
+		}
+	}
+	Profiler::stop();
 
 	// Handle events
+	Profiler::start("Handle sound event");
 	for (size_t i = 0; i < m_events.size(); i++)
 	{
 		if (m_events[i]->update(dt))
@@ -436,6 +453,7 @@ void AudioController::update(double dt)
 			i--;
 		}
 	}
+	Profiler::stop();
 }
 
 void AudioController::flush()
