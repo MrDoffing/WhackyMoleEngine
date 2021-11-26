@@ -39,13 +39,14 @@ private:
 	// Particles
 	std::shared_ptr<ParticleSystem> m_explosionParticles;
 	std::shared_ptr<ParticleSystem> m_fuseParticles;
+	std::string m_particleName = "explosionV2";
 
 	// fuse
 	DrawableMesh m_fuse;
 	const float3 m_fuseOffset = float3(0, 0.135f, 0);
 	const float3 m_fuseOffset2 = float3(0, 0.028f, 0);
-	const float3 m_fuseRotOffset = float3(0, 0, 54.5f/180.f*float(M_PI));
-	const float3 m_fuseTipOffset = float3(0.0895f , 0.195f, 0.01f) - m_fuseOffset;
+	const float3 m_fuseRotOffset = float3(0, 0, 54.5f / 180.f * float(M_PI));
+	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset;
 
 	//Audio stuff
 	SoundID m_explosionSoundID;
@@ -73,6 +74,13 @@ public:
 	bool haveExploded() const;
 	void setColor(float3 c);
 	float3 getColor() const;
+	void setParticleName(std::string name);
+	void setBlastRadius(float blastRadius);
+	void setBlastForce(float blastForce);
+	void setBlastDamage(float blastDamage);
+	float getBlastRadius() const;
+	float getBlastForce() const;
+	float getBlastDamage() const;
 
 	void setOwner(int id);
 	int getOwner() const;

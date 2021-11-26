@@ -78,7 +78,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				if (Controls::controlPressed(Controls::THROW))
 				{
 					float3 dynamitePos = calcDynamitePos();
-					if (m_scene.m_player.isPowerupActive(Powerup::PowerTypes::Cluster) || true)
+					if (m_scene.m_player.isPowerupActive(Powerup::PowerTypes::Cluster))
 						m_scene.m_heldDynamite = m_scene.createGameObject<ClusterBomb>();
 					else
 						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
@@ -725,13 +725,13 @@ void SceneManager::update(double dt)
 	}
 
 	// Uncomment to test pickups
-	//static double time = 0;
-	//time += dt;
-	//if (time > 1)
-	//{
-	//	generatePowerupBoxes();
-	//	time -= 1;
-	//}
+	static double time = 0;
+	time += dt;
+	if (time > 1)
+	{
+		generatePowerupBoxes();
+		time -= 1;
+	}
 }
 
 void SceneManager::draw()
