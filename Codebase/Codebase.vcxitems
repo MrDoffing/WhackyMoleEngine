@@ -42,6 +42,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2D.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2DFactory.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics3D.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Outline.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Spotlight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.h" />
@@ -146,9 +149,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_UIWidgets.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Healthbar.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HotSpotEventNotice.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Graphics2D.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Graphics2DFactory.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Graphics3D.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -203,6 +203,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2D.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2DFactory.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics3D.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Outline.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Spotlight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Geometry\Mesh.cpp" />
@@ -290,9 +293,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Healthbar.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HotSpotEventNotice.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Graphics2D.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Graphics2DFactory.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Graphics3D.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
