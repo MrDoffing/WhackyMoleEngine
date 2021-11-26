@@ -77,6 +77,7 @@ enum PipelineStateIdentifier
 	State_Outline_DepthOn,
 	State_Outline_DepthOff,
 	State_Mineral,
+	State_Animation,
 	NrOfStates
 };
 

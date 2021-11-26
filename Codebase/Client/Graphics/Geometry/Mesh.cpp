@@ -79,6 +79,31 @@ float3 Mesh::RandomPointOnTriangle(float3 p1, float3 p2, float3 p3)
 	return p1 + (p2 - p1) * v1 + (p3 - p1) * v2;
 }
 
+int Mesh::getVertexBufferSize()
+{
+	return (int)m_vertexBuffer.size();
+}
+
+void Mesh::setControllPointMapping(int controllPointIndex, int bufferIndex)
+{
+	m_bufferIndexToControllPointIndex[controllPointIndex].push_back(bufferIndex);
+}
+
+std::vector<int>& Mesh::getControllPointMapping(int controllPointindex)
+{
+	return m_bufferIndexToControllPointIndex[controllPointindex];
+}
+
+void Mesh::setMappingSize(int size)
+{
+	m_bufferIndexToControllPointIndex.resize(size);
+}
+
+int Mesh::getMappingSize()
+{
+	return (int)m_bufferIndexToControllPointIndex.size();
+}
+
 DirectX::BoundingBox Mesh::getLocalBoundingBox() const
 {
 	return m_boundingBox;
@@ -127,7 +152,7 @@ void Mesh::clear()
 
 void Mesh::fillPipelineInstance(PipelineInstance& instance)
 {
-	instance.m_vbufferResources.clear();
+	//instance.m_vbufferResources.clear();
 	instance.setVertexBuffer(0, m_vertexBuffer);
 	instance.setVertexBuffer(1, m_materialsVertexBuffer);
 	instance.setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());

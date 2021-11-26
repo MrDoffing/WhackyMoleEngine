@@ -212,6 +212,7 @@ private:
 	std::list<TimeStamp> m_queue;
 	RecordingCollection m_collection = RecordingCollection("PROGRAM");
 	std::vector<std::string> getPathFromQueue();
+	std::mutex m_mtx;
 
 	void plotMemory(float timeShown);
 	void plotCpuAndGpu(float timeShown);

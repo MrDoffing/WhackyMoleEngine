@@ -38,6 +38,8 @@ private:
 	VertexBuffer<Material> m_materialsVertexBuffer;
 	DirectX::BoundingBox m_boundingBox;
 
+	std::vector<std::vector<int>> m_bufferIndexToControllPointIndex;
+
 private:
 	static DirectX::BoundingBox calcBoundingBox(const std::vector<Mesh::Vertex>& points);
 	static void fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices);
@@ -50,6 +52,11 @@ private:
 	void setupTriangleOctree();
 
 public:
+	int  getVertexBufferSize();
+	void setControllPointMapping(int controllPointIndex, int bufferIndex);
+	std::vector<int>& getControllPointMapping(int controllPointindex);
+	void setMappingSize(int size);
+	int getMappingSize();
 	DirectX::BoundingBox getLocalBoundingBox() const;
 	std::vector<float3> getVertexPositions();
 	Octree<Triangle>& getMeshOctree();
@@ -61,7 +68,7 @@ public:
 	/* Appends material data point to material vertex list */
 	void addMatertial(const Mesh::Material& material);
 	/* Initilizes mesh structure from vertex data */
-	void setupFromData();
+	virtual void setupFromData();
 
 	/* Fills pipeline instance with mesh buffers */
 	void fillPipelineInstance(PipelineInstance& instance);

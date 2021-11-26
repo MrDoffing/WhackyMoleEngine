@@ -216,11 +216,11 @@ void Button::draw()
 	// Render based on the set colors
 	if (m_renderRounded)
 	{
-		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		Graphics2D::FillRoundedRectangle(this->m_position, m_brush.Get());
 	}
 	else
 	{
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_position.rect, m_brush.Get());
+		Graphics2D::FillRectangle(this->m_position.rect, m_brush.Get());
 	}
 
 	if (m_renderDropShadow)

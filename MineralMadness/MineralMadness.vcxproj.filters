@@ -32,5 +32,6 @@
     <FxCompile Include="Source\Shaders\hlsl\GeometryShader_Outline.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_mineral.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_mineral.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_Animation.hlsl" />
   </ItemGroup>
 </Project>

@@ -3,6 +3,16 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
+void lockDC()
+{
+	Graphics::lockDC();
+}
+
+void unlockDC()
+{
+	Graphics::unlockDC();
+}
+
 ID3D11Device* GetDevice()
 {
 	return Graphics::getDevice();
@@ -349,24 +359,24 @@ void IndexBuffer::updateBuffer()
 	}
 	else if (m_bufferElementCapacity != 0)
 	{
-		s_DCMutex.lock();
+		lockDC();
 		GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<UINT>::data(), 0, 0);
-		s_DCMutex.unlock();
+		unlockDC();
 	}
 }
 
 void IndexBuffer::bind()
 {
-	s_DCMutex.lock();
+	lockDC();
 	GetDeviceContext()->IASetIndexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), m_format, 0);
-	s_DCMutex.unlock();
+	unlockDC();
 }
 
 void IndexBuffer::drawCall()
 {
-	s_DCMutex.lock();
+	lockDC();
 	GetDeviceContext()->DrawIndexed((UINT)std::vector<UINT>::size(), (UINT)0, (INT)0);
-	s_DCMutex.unlock();
+	unlockDC();
 }
 
 bool Texture::create(DirectX::XMINT2 size, DXGI_FORMAT format) { return create(size, D3D11_BIND_SHADER_RESOURCE, format); }

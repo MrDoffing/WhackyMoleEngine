@@ -51,7 +51,7 @@ void Input::drawCaret()
 		{
 			this->setBrush(this->m_feedbackColor.getBaseColor().m_color, this->m_feedbackColor.getBaseColor().m_opacity);
 		}
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(&caretRect, this->m_brush.Get());
+		Graphics2D::FillRectangle(&caretRect, this->m_brush.Get());
 	}
 }
 
@@ -109,14 +109,14 @@ void Input::draw()
 	if(this->m_renderError)
 	{
 		this->setBrush(this->m_errorBackgroundColor.m_color, this->m_errorBackgroundColor.m_opacity);
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_bottomBackground, this->m_brush.Get());
+		Graphics2D::FillRectangle(this->m_bottomBackground, this->m_brush.Get());
 		this->m_message.draw();
 	}
 	// Otherwise render warning if there is one
 	else if (this->m_renderWarning)
 	{
 		this->setBrush(this->m_warningBackgroundColor.m_color, this->m_warningBackgroundColor.m_opacity);
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_bottomBackground, this->m_brush.Get());
+		Graphics2D::FillRectangle(this->m_bottomBackground, this->m_brush.Get());
 		this->m_message.draw();
 	}
 	// If there is neither, render feedback based on mouse and input
@@ -138,7 +138,7 @@ void Input::draw()
 		{
 			this->setBrush(this->m_feedbackColor.getBaseColor().m_color, this->m_feedbackColor.getBaseColor().m_opacity);
 		}
-		Graphics::getInstance()->get2DdeviceContext()->FillRectangle(this->m_bottomBackground, this->m_brush.Get());
+		Graphics2D::FillRectangle(this->m_bottomBackground, this->m_brush.Get());
 	}
 }
 

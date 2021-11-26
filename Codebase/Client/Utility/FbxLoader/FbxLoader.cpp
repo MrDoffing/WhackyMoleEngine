@@ -4,7 +4,7 @@
 
 bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
-	if(!loadFbx(mesh, "ImporterDefault", filepath))
+	if (!loadFbx(mesh, "ImporterDefault", filepath))
 		return false;
 	mesh.setupFromData();
 	return true;
@@ -41,6 +41,7 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	if (rootNode)
 	{
 		getVertexData(rootNode, &mesh);
+
 	}
 	else
 	{
@@ -48,10 +49,6 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 		return false;
 	}
 	return true;
-}
-
-FbxLoader::FbxLoader()
-{
 }
 
 void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
@@ -64,6 +61,7 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 	FbxMesh* mesh = node->GetMesh();
 	if (mesh) //If node has a mesh
 	{
+
 		//----------------- Variables ------------------------------------------------------------------------
 		Mesh::Vertex currentVertex;
 		Mesh::Material currentMaterial;
@@ -79,46 +77,29 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		elementUV = mesh->GetElementUV();
 		elementMaterial = mesh->GetElementMaterial();
 
-
-		//Should finish this to be able to read all kind of files but not necesary exactly right now
-		/*
-		fbxsdk::FbxLayerElement::EMappingMode mappingType = elementNormal->GetMappingMode();
-		if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByPolygonVertex) //There will be one mapping coordinate for each vertex, for every polygon of which it is a part.This means that a vertex will have as many mapping coordinates as polygons of which it is a part.
-		{
-			//mesh->GetPolygonVertexNormal();
-		}
-		else if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByControlPoint) //There will be one mapping coordinate for each surface control point / vertex.
-		{
-
-		}
-		else if (mappingType == fbxsdk::FbxLayerElement::EMappingMode::eByPolygon) //There can be only one mapping coordinate for the whole polygon.
-		{
-
-		}
-		else
-		{
-			ErrorLogger::log("Error: Cant parse this mesh' normals, unkown mapping mode");
-		}*/
-
 		//Get indices for vertex positions
 		int* indices = mesh->GetPolygonVertices();
 		int nrOfPolygons = mesh->GetPolygonCount();
 		int nrOfIndices = nrOfPolygons * 3;
-
+		XMMesh->setMappingSize(mesh->GetControlPointsCount());
 
 		//Pick out the data for each vertex and push to mesh
 		for (int i = 0; i < nrOfIndices; i++)
 		{
+			//Maps controllpoint indices to the index of the vertexBuffer. 
+			//Needed to put the correct weight paired with the correct vertex point/index in the shader. 
+			//Used in the weight set up in getAnimationData()
+			XMMesh->setControllPointMapping(indices[i], i);
+
 			//set vertex buffer (position, normal, UV)
 			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
 			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(i));
 			int UVIndex = elementUV->GetIndexArray().GetAt(i);
 			currentVertex.texCoord = getXMFLOAT2ref(elementUV->GetDirectArray().GetAt(UVIndex));
-
 			XMMesh->addVertex(currentVertex);
-			int poly = (int)floor((float)i / 3.f);
-			int materialIndex = elementMaterial->GetIndexArray().GetAt(poly); // if getAt(0) it will give me materialID for polygon 0?
 
+			int poly = (int)floor((float)i / 3.f);
+			int materialIndex = elementMaterial->GetIndexArray().GetAt(poly);
 
 			FbxSurfaceMaterial* material = mesh->GetNode()->GetMaterial(materialIndex);
 			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
@@ -146,6 +127,248 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 	{
 		getVertexData(node->GetChild(i), XMMesh);
 	}
+}
+
+bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
+{
+	if (!loadFbxAnimation(model, "ImporterDefault", filepath))
+		return false;
+	model.setupFromData();
+	return true;
+}
+
+bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::string filepath)
+{
+	//Create manager, empty scene and importer - Change to smart pointers?
+	FbxManager* fbxManager = FbxManager::Create();
+	FbxScene* scene = FbxScene::Create(fbxManager, "");
+	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
+
+	//Import the data from the fbx file and store in the scene
+	bool importStatus;
+	fbxImporter->Initialize(filepath.c_str());
+	importStatus = fbxImporter->Import(scene);
+	if (importStatus == false)
+	{
+		ErrorLogger::logWarning("Error: " + filepath + " fbx import failed");
+		return false;
+	}
+	//Clean up
+	fbxImporter->Destroy();
+
+	//Make sure there is no quads
+	FbxGeometryConverter geometryConverter(fbxManager);
+	geometryConverter.Triangulate(scene, true);
+	//Pick out the data 
+	FbxNode* rootNode = scene->GetRootNode();
+	if (rootNode)
+	{
+		getBones(rootNode,model.getRootBone(), model);
+		getVertexData(rootNode, &model);
+		getAnimationData(rootNode, &model, scene);
+		model.setAnimation(5);
+	}
+	else
+	{
+		ErrorLogger::log("Error: " + name + ": Root node not found ");
+		return false;
+	}
+
+	return true;
+}
+
+void FbxLoader::getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model)
+{
+	if (!node) //If no more children return
+	{
+		return;
+	}
+	Bone* bone = nullptr;
+	if (node->GetNodeAttribute() && node->GetNodeAttribute()->GetAttributeType() && node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton)
+	{
+		//If rootbone found
+		fbxsdk::FbxSkeleton* skeleton = (fbxsdk::FbxSkeleton*)node;
+		if (skeleton->IsSkeletonRoot() && model.getRootBone() == nullptr)
+		{
+			
+			std::shared_ptr<Bone> rootBone = std::make_shared<Bone>();
+			rootBone->setId((int)node->GetUniqueID());
+			rootBone->setIndex(model.getBoneCount());
+			model.addBoneCount(1);
+			model.setRootBone(rootBone);
+			rootBone->setName(node->GetName());
+			parentBone = rootBone.get();
+		}
+		else //Set the child bones
+		{
+			if (parentBone)
+			{
+				bone = new Bone();
+				bone->setId((int)node->GetUniqueID());
+				bone->setIndex(model.getBoneCount());
+				bone->setName(node->GetName());
+				model.addBoneCount(1);
+				parentBone->addChild(bone);
+			}	
+		}
+	}
+
+	for (int i = 0; i < node->GetChildCount(); i++)
+	{
+		if (bone == nullptr)
+		{
+			bone = parentBone;
+		}
+		getBones(node->GetChild(i), bone, model);
+	}
+}
+
+void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* scene)
+{
+	if (!node) //If no more children return
+	{
+		return;
+	}
+
+	FbxMesh* mesh = node->GetMesh();
+	if (mesh) //If node has a mesh
+	{
+		const FbxVector4 lT = mesh->GetNode()->GetGeometricTranslation(FbxNode::eSourcePivot);
+		const FbxVector4 lR = mesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
+		const FbxVector4 lS = mesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
+		FbxAMatrix geometryTransform = FbxAMatrix(lT, lR, lS);
+		
+		model->reserveBoneVertexBuffer(mesh->GetPolygonVertexCount());
+
+		//Deformer- Bound to act on the geometry changing its shape
+		int nrOfDeformers = mesh->GetDeformerCount();
+		for (int d = 0; d < nrOfDeformers; d++)
+		{
+			//The skin binds the geometry to the nodes( i.e bones)
+			FbxSkin* skin = reinterpret_cast<FbxSkin*>(mesh->GetDeformer(d, FbxDeformer::eSkin));
+			if (!skin)
+				continue;
+
+			//Go through the skin
+			int nrOfClusters = skin->GetClusterCount();
+			for (int c = 0; c < nrOfClusters; c++)
+			{
+				//1 cluster coresponds to one bone. 
+				//The cluster links which vertices are affected and by which weight. Get link gets the bone (i.e a node)
+				FbxCluster* cluster = skin->GetCluster(c);
+				fbxsdk::FbxNode* fbxBone = cluster->GetLink();
+				int boneId = (int)fbxBone->GetUniqueID();
+
+				FbxAMatrix transformMatrix;
+				FbxAMatrix transformLinkMatrix;
+				FbxAMatrix globalBindposeInverseMatrix;
+
+				cluster->GetTransformMatrix(transformMatrix);
+				cluster->GetTransformLinkMatrix(transformLinkMatrix);
+				globalBindposeInverseMatrix = transformLinkMatrix.Inverse() * transformMatrix * geometryTransform;
+				
+				int boneIndex; //The index in the cbuffer bonematrix array
+				Bone* bone = nullptr;
+				bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
+				if (bone != nullptr)
+				{
+					bone->setInverseBindTransform(get4x4Matrix(globalBindposeInverseMatrix));
+					boneIndex = bone->getIndex();
+				//-----------------------------Pick out the weights -------------------------------------------------------------------------------------------------------------------
+
+					//The controllpoints the cluster/bone affects
+					int* vertexIndices = cluster->GetControlPointIndices();
+					int nrOfIndices = cluster->GetControlPointIndicesCount();
+					double* weights = cluster->GetControlPointWeights();
+					
+					//For each bone in the cluster, pick out the weights and the controllPoint/vertexPoints the bone affects. 
+					for (int i = 0; i < nrOfIndices; i++)
+					{
+						double weight = weights[i];
+						model->addBoneData(vertexIndices[i], (float)weight, boneIndex);
+					}
+				}
+				else
+				{
+					std::cout << "Bone wasnt fond, " << fbxBone->GetName()<< std::endl;
+				}
+			}
+
+			//------------------------- Pick out keyframes -----------------------------------------------------------------------------------------
+			for (int a = 0; a < scene->GetSrcObjectCount<FbxAnimStack>(); a++) //Pick out the animations from the animationstack
+			{
+				FbxAnimStack* animationStack = scene->GetSrcObject<FbxAnimStack>(a);
+				FbxString animationStackname = animationStack->GetName();
+				FbxTakeInfo* animationData = scene->GetTakeInfo(animationStackname);
+				scene->SetCurrentAnimationStack(animationStack);
+				FbxTime start = animationData->mLocalTimeSpan.GetStart();
+				FbxTime end = animationData->mLocalTimeSpan.GetStop();
+				float animationLength = (float)end.GetSecondDouble() - (float)start.GetSecondDouble(); 
+				std::vector<Keyframe> keyframes;
+
+				Keyframe currentKeyframe;
+				//Fill the keyframe transform with default data 
+				for (int u = 0; u < model->getBoneCount(); u++)
+				{
+					currentKeyframe.transforms[u] = float4x4();
+				}
+				//Go through the keyframes
+				for (FbxLongLong i = start.GetFrameCount(FbxTime::eFrames30); i <= end.GetFrameCount(FbxTime::eFrames30); ++i)
+				{
+					FbxTime time;
+					//Get the timestamp
+					time.SetFrame(i, FbxTime::eFrames30);
+					
+					//Go through all the bones in the current deformer
+					for (int c = 0; c < nrOfClusters; c++)
+					{
+						FbxCluster* cluster = skin->GetCluster(c);
+						int boneId = (int)cluster->GetLink()->GetUniqueID();
+						FbxAMatrix transformOffset = node->EvaluateGlobalTransform(time) * geometryTransform;
+						float4x4 globalMatrix = get4x4Matrix(transformOffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time));
+						
+						Bone* bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
+						if (bone != nullptr)
+						{
+							int index = bone->getIndex();
+							currentKeyframe.transforms[index] = globalMatrix * bone->getInverseBindTransform();
+						}
+						else
+						{
+							std::cout << "Bone wasnt fond, " << cluster->GetLink()->GetName() << std::endl;
+						}
+					}
+
+					currentKeyframe.timestamp = (float)time.GetSecondDouble() - (float)start.GetSecondDouble();
+					keyframes.push_back(currentKeyframe);
+				}
+				model->addAnimation(keyframes, animationLength, (std::string)animationStackname);
+			}
+		}
+	}
+
+	//Recursion keep searching the children
+	for (int i = 0; i < node->GetChildCount(); i++)
+	{
+		getAnimationData(node->GetChild(i), model, scene);
+	}
+}
+
+Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentBone, int id)
+{
+	if (parentBone->getId() == id)
+	{
+		return parentBone;
+	}
+	
+	for (Bone* child : parentBone->getChildren())
+	{
+		Bone* result = getBoneFromIdRecursiveSearch(child, id);
+		if (result != nullptr)
+			return result;
+	}
+	
+	return nullptr;
 }
 
 //Translates a FbxVector2 to a DirectX XMFloat2 
@@ -306,6 +529,19 @@ std::string FbxLoader::nodeTypeEnumDecoder(int number)
 	}
 
 	return enumName;
+}
+
+float4x4 FbxLoader::get4x4Matrix(fbxsdk::FbxAMatrix aMatrix)
+{
+	aMatrix = aMatrix.Transpose();
+	float4x4 matrix(
+		(float)aMatrix[0][0], (float)aMatrix[0][1], (float)aMatrix[0][2], (float)aMatrix[0][3],
+		(float)aMatrix[1][0], (float)aMatrix[1][1], (float)aMatrix[1][2], (float)aMatrix[1][3],
+		(float)aMatrix[2][0], (float)aMatrix[2][1], (float)aMatrix[2][2], (float)aMatrix[2][3],
+		(float)aMatrix[3][0], (float)aMatrix[3][1], (float)aMatrix[3][2], (float)aMatrix[3][3]
+	);
+
+	return matrix;
 }
 
 

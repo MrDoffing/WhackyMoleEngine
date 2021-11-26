@@ -5,6 +5,7 @@
 #include "States.h"
 #include "Client.h"
 #include "NetworkState.h"
+#include "Graphics2D.h"
 
 NetworkState::NetworkState() : StateItem("NetworkState")
 {
@@ -150,11 +151,11 @@ void NetworkState::draw()
 
 void NetworkState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
 
 	m_backButton->render();
 
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+	Graphics2D::EndDraw();
 }
 
 void NetworkState::play()
