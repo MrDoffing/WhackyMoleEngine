@@ -386,8 +386,6 @@ float AudioController::getEffectsVolume() const
 
 void AudioController::update(double dt)
 {
-	//std::cout << m_playlist.size() << std::endl;;
-
 	// Check if any errors have occurred
 	printAlError();
 
