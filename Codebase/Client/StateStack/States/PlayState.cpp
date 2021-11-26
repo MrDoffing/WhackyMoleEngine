@@ -245,13 +245,12 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
-	static bool sceneLoaded = false;
 	if (m_sceneManager.isLoaded())
 	{
 		// check if done loading scene this frame
-		if (!sceneLoaded)
+		if (!m_loaded)
 		{
-			sceneLoaded = true;
+			m_loaded = true;
 			Client::getInstance()->doneLoadingMap();
 		}
 
