@@ -74,7 +74,6 @@ public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;
 
-	void updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
 	void updateEnemyInformation(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
 	
 	void createNewEntry(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);

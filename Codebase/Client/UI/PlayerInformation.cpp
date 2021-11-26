@@ -489,17 +489,6 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateSVG();
 }
 
-void PlayerInformation::updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
-{
-	if (m_scoreBoardInfo.size() > 0)
-	{
-		m_scoreBoardInfo.at(0).name.item.setText(name);
-		m_scoreBoardInfo.at(0).inventory.item.setText(inventoryAmount);
-		m_scoreBoardInfo.at(0).deposit.item.setText(depositAmount);
-		m_scoreBoardInfo.at(0).color.m_color = color;
-	}
-}
-
 void PlayerInformation::updateEnemyInformation(int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color)
 {
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
