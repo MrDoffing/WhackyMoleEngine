@@ -43,7 +43,7 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, int boneId)
 	}
 }
 
-AnimatedModel::VertexBoneData AnimatedModel::getBoneData(int pos)
+AnimatedModel::VertexBoneData& AnimatedModel::getBoneData(int pos)
 {
 	return m_boneVertexBuffer[pos];
 }
@@ -63,15 +63,15 @@ void AnimatedModel::reserveBoneVertexBuffer(const int size)
 	}
 }
 
-Animation AnimatedModel::getAnimation()
+Animation AnimatedModel::getAnimation(int index)
 {
-	return m_animations.back();
+	return m_animations[index];
 }
 
 void AnimatedModel::setAnimation(int index)
 {
 	m_currentAnimation = &m_animations[index];
-	m_currentAnimationTime = 0;
+	m_currentAnimationTime = 0.f;
 	m_currentKeyframeIndex = 0;
 }
 
@@ -99,7 +99,7 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe)
 {
 	BoneBuffer boneMatrices;
 	//Once matrix per bone in the model
-	for (int i = 0; i < m_nrOfbones; i++)
+	for (int i = 0; i < m_nrOfbones; i++) //Maybe change to memcpy
 	{
 		boneMatrices.boneMatrices[i] = keyframe.transforms[i];
 	}

@@ -31,7 +31,7 @@ private:
 	//Animations
 	std::vector<Animation> m_animations;
 	bool m_play = false;
-	Animation * m_currentAnimation = nullptr;
+	Animation* m_currentAnimation = nullptr;
 	float m_currentAnimationTime = 0.f;
 	int m_currentKeyframeIndex = 0; 
 	float m_currentTimeStamp = 0.f; 
@@ -47,11 +47,11 @@ public:
 	void addBoneCount(int nrOfBones);
 
 	void addBoneData(int cpIndex, float weight, int boneId);
-	VertexBoneData getBoneData(int pos);
+	VertexBoneData& getBoneData(int pos);
 	void reserveBoneVertexBuffer(const int size);
 	void checkWeights();
 
-	Animation getAnimation();
+	Animation getAnimation(int index);
 	void setAnimation(int index);
 
 	void addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name);

@@ -199,7 +199,7 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model)
 			rootBone->setName(node->GetName());
 			parentBone = rootBone.get();
 		}
-		else
+		else //Set the child bones
 		{
 			if (parentBone)
 			{

@@ -55,7 +55,7 @@ private:
 public:
 	int  getVertexBufferSize();
 	void setControllPointMapping(int controllPointIndex, int bufferIndex);
-	std::vector<int> getControllPointMapping(int controllPointindex);
+	std::vector<int>& getControllPointMapping(int controllPointindex);
 	void setMappingSize(int size);
 	int getMappingSize();
 	DirectX::BoundingBox getLocalBoundingBox() const;
