@@ -773,12 +773,14 @@ ID3D11DeviceContext* Graphics::getDeviceContext()
 ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 {
 	if (getInstance()->m_DCLocked == false)
-		ErrorLogger::logWarning("(Graphics::get2DdeviceContext) Device Context isn't mutex locked! (Not thread safe)");
+		ErrorLogger::logWarning("(Graphics::get2DdeviceContext) 2D Device Context isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2DdeviceContext.Get();
 }
 
 ID2D1Factory* Graphics::get2Dfactory()
 {
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::get2Dfactory) Factory isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2Dfactory.Get();
 }
 
