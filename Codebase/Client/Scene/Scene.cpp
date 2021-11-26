@@ -225,7 +225,6 @@ Scene::Scene()
 
 	m_player.link(this);
 	m_mc->link(this);
-	testEnemyAnimation.link(this);
 
 	m_heldDynamite = nullptr;
 
@@ -253,8 +252,6 @@ Scene::Scene()
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
-	testEnemyAnimation.setPosition(float3(2.f, 0.75f, 2.f));
-	testEnemyAnimation.setScale(float3(0.5f));
 }
 
 Scene::~Scene()

@@ -18,7 +18,7 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	this->setRotation(rot);
 	m_dir = dir;
 	m_color = color;
-	m_scale = 1.0f;
+	m_scale = 0.5f;
 	m_health = health;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
