@@ -7,6 +7,7 @@
 #include "UI/Widgets/Slider.h"
 #include "UI/Widgets/PlainSquare.h"
 #include "UI/Widgets/SVGLoader.h"
+#include "UI/Widgets/Input.h"
 #include "UI/Widgets/Tutorial.h"
 #include "UI/Crosshair.h"
 #include "UI/Healthbar.h"

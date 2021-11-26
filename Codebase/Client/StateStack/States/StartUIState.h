@@ -17,7 +17,6 @@ private:
 			m_ip = ip;
 		}
 	};
-
 	std::unique_ptr<Text> m_title;
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_sandboxButton;
