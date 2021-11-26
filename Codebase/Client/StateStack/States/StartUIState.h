@@ -17,7 +17,6 @@ private:
 			m_ip = ip;
 		}
 	};
-
 	std::unique_ptr<Text> m_title;
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_sandboxButton;
@@ -34,11 +33,12 @@ private:
 	bool m_loadSandbox = false;
 	std::unique_ptr<Image> m_loadingImage;
 	std::unique_ptr<Text> m_loadingText;
-	
+
 	std::unique_ptr<DropDownSelection> m_serverListDropDown;
 	std::vector<ServerItem> m_serverList;
 public:
 	StartUIState();
+	~StartUIState();
 
 	void init() override;
 	void update(double dt) override;

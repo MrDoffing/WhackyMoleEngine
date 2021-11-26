@@ -130,7 +130,9 @@ int D3DGame::run()
 			m_timer.update();
 			double dt = m_timer.getDt();
 
+			Profiler::start("Audio Controller update");
 			AudioController::getInstance()->update(dt);
+			Profiler::stop();
 			IO::get()->update();
 			GP::getInstance()->update(dt);
 

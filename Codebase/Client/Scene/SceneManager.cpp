@@ -341,7 +341,7 @@ void SceneManager::updateNetworkTerrainDamage()
 
 	while (explosion->size() > 0)
 	{
-		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId)
+		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId || Client::getInstance()->m_spectator)
 		{
 			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
@@ -452,6 +452,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 
 void SceneManager::generateHotSpot(uint32_t seed)
 {
+	seed += m_srandTimesCalled++;
 	srand(seed);
 	int nrExtraMinerals = 8; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
 	int nrOfMinerals = 1 + nrExtraMinerals;
@@ -698,18 +699,24 @@ void SceneManager::update(double dt)
 	}
 #endif
 
-	int timeInMatch = Client::getInstance()->m_lobbySettings.gameTime * 60 - (int)std::ceil(Client::getInstance()->m_gameTimeLimit);
-	if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
+	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
+	int gameTimeSetting = Client::getInstance()->m_lobbySettings.gameTime * 60;
+	if (gameTimeLeft != gameTimeSetting && gameTimeLeft > 0.f)
 	{
-		m_nrOfHotSpotsPlaced++;
-		HotspotSpawnedEvent event;
-		event.dispatch();
+		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
+		if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
+		{
+			std::cout << "Hotspot generated!\n";
+			m_nrOfHotSpotsPlaced++;
+			HotspotSpawnedEvent event;
+			event.dispatch();
 
-		Client* networkClient = Client::getInstance();
-		if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
-			generateHotSpot(Client::getInstance()->m_lobbySettings.seed + m_nrOfHotSpotsPlaced);
-		else
-			generateHotSpot(rand());
+			Client* networkClient = Client::getInstance();
+			if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
+				generateHotSpot(Client::getInstance()->m_lobbySettings.seed);
+			else
+				generateHotSpot(rand());
+		}
 	}
 
 	// Uncomment to test pickups
@@ -759,10 +766,13 @@ void SceneManager::load(std::string sceneName)
 void SceneManager::createCave()
 {
 	Client* networkClient = Client::getInstance();
+	m_mineralNetIDCount = 0;
+	m_nrOfHotSpotsPlaced = 0;
+	m_srandTimesCalled = 0;
 
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
-		generateCave((int)networkClient->m_readySet.size(), networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
+		generateCave(networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}
@@ -784,7 +794,7 @@ SceneManager::SceneManager()
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 300.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
+	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 400.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
 	attach<SpawnPowerUp>();
 }
 

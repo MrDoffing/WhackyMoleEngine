@@ -18,10 +18,83 @@ struct TeamColors
 	float3 orange = float3(.98f, .42f, .11f);
 	float3 pink = float3(.93f, .50f, .60f);
 	float3 purple = float3(.66f, .52f, .95f);
-	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple,};
-	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple"};
+	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple, };
+	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple" };
 };
 
+struct Spectator
+{
+	std::shared_ptr<sf::TcpSocket> m_socket;
+	int m_clientId = -1;
+	sf::IpAddress m_ip;
+	unsigned short m_port = -1;
+};
+
+struct NetShared
+{
+	struct PlayerDrop
+	{
+		float3 position = float3(0, 0, 0);
+		int score = 0;
+		int dropId = 0;
+		int sourceId = 0;
+		int recieverId = 0;
+		bool active = false;
+		bool remove = false;
+	};
+
+	struct Explosion
+	{
+		int explosionId = 0;
+		float3 position;
+		float radius = 0.1f;
+	};
+
+	struct MineralDamage
+	{
+		int playerId = 0;
+		int mineralId = 0;
+		int dmg = 0;
+	};
+
+	struct PlayerBomb
+	{
+		int bombId = -1;
+		int ownerId = -1;
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool exploded = false;
+	};
+
+	struct LobbySettings
+	{
+		int gameTime = -1;
+		int pointsGoal = -1;
+		int mineralDensity = -1;
+		float mapsize = -1.f;
+		uint32_t seed = rand();
+		bool teams = false;
+		int nrOfPlayers = 0;
+	};
+
+	enum DamageType
+	{
+		Pickaxe,
+		Dynamite,
+		Max
+	};
+
+	struct MineralDropData
+	{
+		int mineralId = -1;
+		int ownerId = -1;
+		std::string modelName = "";
+		float3 color = float3(1, 1, 1);
+		float3 position = float3(0, 0, 0);
+		float3 rotation = float3(0, 0, 0);
+		bool claimed = false;
+	};
+};
 
 struct ClientToServer
 {
@@ -76,35 +149,8 @@ struct ClientToServer
 	{
 		float dmg;
 		int targetID;
-	};
-
-};
-
-struct NetShared
-{
-	struct PlayerDrop
-	{
-		float3 position = float3(0, 0, 0);
-		int score = 0;
-		int dropId = 0;
-		int sourceId = 0;
-		int recieverId = 0;
-		bool active = false;
-		bool remove = false;
-	};
-
-	struct Explosion
-	{
-		int explosionId = 0;
-		float3 position;
-		float radius = 0.1f;
-	};
-
-	struct MineralDamage
-	{
-		int playerId = 0;
-		int mineralId = 0;
-		int dmg = 0;
+		int damageSourceID;
+		NetShared::DamageType damageType;
 	};
 
 	struct PlayerBomb
@@ -125,16 +171,6 @@ struct NetShared
 		float3 position = float3(0, 0, 0);
 		float3 rotation = float3(0, 0, 0);
 		bool claimed = false;
-	};
-
-	struct LobbySettings
-	{
-		int gameTime = -1;
-		int pointsGoal = -1;
-		int mineralDensity = -1;
-		float mapsize = -1.f;
-		uint32_t seed = rand();
-		bool teams = false;
 	};
 };
 
@@ -163,7 +199,8 @@ struct ServerToClient
 		ReadyData,
 		PlayerData,
 		Dig,
-		MineralDropStream
+		MineralDropStream,
+		KillfeedData
 	};
 
 	struct Header
@@ -219,6 +256,22 @@ struct ServerToClient
 		int inventoryScore = -1; //Tie breaker
 		int id = -1;
 		float3 color;
+	};
+
+	struct Killfeed
+	{
+		std::string killer;
+		std::string victim;
+		NetShared::DamageType damageType;
+		int mineralsDropped;
+		
+		Killfeed(std::string _killer = "killer", std::string _victim = "victim", NetShared::DamageType _damageType = NetShared::DamageType::Max, int _mineralsDropped  = 0)
+		{
+			killer = _killer;
+			victim = _victim;
+			damageType = _damageType;
+			mineralsDropped = _mineralsDropped;
+		}
 	};
 };
 
@@ -360,12 +413,18 @@ inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Player
 {
 	packet << data.dmg;
 	packet << data.targetID;
+	packet << data.damageSourceID;
+	packet << (UINT)data.damageType;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage& data)
 {
+	UINT temp;
 	packet >> data.dmg;
 	packet >> data.targetID;
+	packet >> data.damageSourceID;
+	packet >> temp;
+	data.damageType = (NetShared::DamageType)temp;
 	return packet;
 }
 
@@ -436,6 +495,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.mapsize;
 	packet << data.seed;
 	packet << data.teams;
+	packet << data.nrOfPlayers;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
@@ -446,50 +506,21 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.mapsize;
 	packet >> data.seed;
 	packet >> data.teams;
+	packet >> data.nrOfPlayers;
 	return packet;
-}
-inline bool operator==(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
-{
-	bool same = false;
-	if (left.gameTime == right.gameTime)
-	{
-		if (left.mapsize == right.mapsize)
-		{
-			if (left.mineralDensity == right.mineralDensity)
-			{
-				if (left.pointsGoal == right.pointsGoal)
-				{
-					if (left.seed == right.seed)
-					{
-						if (left.teams == right.teams)
-						{
-						same = true;
-						}
-					}
-				}
-			}
-		}
-	}
-	return same;
 }
 inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
 {
-	bool different = true;
-	if (left.gameTime == right.gameTime)
+	bool different = false;
+	if (left.gameTime != right.gameTime ||
+		left.mapsize != right.mapsize ||
+		left.mineralDensity != right.mineralDensity ||
+		left.nrOfPlayers != right.nrOfPlayers ||
+		left.pointsGoal != right.pointsGoal ||
+		left.seed != right.seed ||
+		left.teams != right.teams)
 	{
-		if (left.mapsize == right.mapsize)
-		{
-			if (left.mineralDensity == right.mineralDensity)
-			{
-				if (left.pointsGoal == right.pointsGoal)
-				{
-					if (left.teams == right.teams)
-					{
-						different = false;
-					}
-				}
-			}
-		}
+		different = true;
 	}
 	return different;
 }
@@ -627,7 +658,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEnt
 	return packet;
 }
 
-inline bool operator !=(ServerToClient::ScoreBoardEntry &left, ServerToClient::ScoreBoardEntry &right)
+inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::ScoreBoardEntry& right)
 {
 	bool different = false;
 	if (left.id != right.id ||
@@ -639,6 +670,26 @@ inline bool operator !=(ServerToClient::ScoreBoardEntry &left, ServerToClient::S
 		different = true;
 	}
 	return different;
+}
+
+//Killfeed
+inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Killfeed& data)
+{
+	packet << data.killer;
+	packet << data.victim;
+	packet << (UINT)data.damageType;
+	packet << data.mineralsDropped;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Killfeed& data)
+{
+	UINT temp;
+	packet >> data.killer;
+	packet >> data.victim;
+	packet >> temp;
+	data.damageType = (NetShared::DamageType)temp;
+	packet >> data.mineralsDropped;
+	return packet;
 }
 
 // ------------ UDP Operators -----------------------

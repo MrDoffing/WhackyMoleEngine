@@ -109,6 +109,13 @@ void UIComponent::setAbsolutePosition(float x, float y)
 	this->update();
 }
 
+void UIComponent::setAbsolutePosition(D2D1_RECT_F position)
+{
+	this->m_gridPosition.setAboslutePosition(position.left, position.right, position.top, position.bottom);
+	this->createHitBox();
+	this->update();
+}
+
 AbsolutePosition UIComponent::getAbsolutePositon()
 {
 	return this->m_gridPosition.getAbsolutePosition();

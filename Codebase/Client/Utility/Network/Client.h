@@ -154,7 +154,7 @@ public:
 	void tick();
 
 	//Imgui stuff
-	void imguiProperties();
+	//void imguiProperties();
 	void simpleImgui();
 
 
@@ -163,7 +163,7 @@ public:
 	//In-game events
 	void addScore(int score);
 	void startDigAnimation();
-	void dealDamageToPlayer(int id, float dmg);
+	void dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType);
 	void dealDamageToMineral(int id, int dmg);
 	void addHealth(float health);
 	void depositMinerals(int nrOfMinerals);
@@ -322,7 +322,7 @@ public:
 	// -- In-game variables --
 
 	//Time Limit for current active game session
-	float m_gameTimeLimit = -1.0f;
+	float m_gameTimeLimit = 0.0f;
 
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
 

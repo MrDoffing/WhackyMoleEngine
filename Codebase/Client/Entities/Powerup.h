@@ -7,11 +7,12 @@
 class Powerup : public GameObject
 {
 public:
-	enum PowerTypes { Cluster, SpiderMan, QuickPick, nr_powerups };
+	enum PowerTypes { Cluster, QuickGrapple, QuickPick, nr_powerups };
 
 private:
 	const float m_grabDistance = 0.6f;
 	PowerTypes m_powerupType = nr_powerups;
+	float3 m_color = float3(1.f, 1.f, 1.f);
 private:
 	void _draw(const float4x4& matrix) override;
 
@@ -24,6 +25,7 @@ public:
 	void setPowerupType(PowerTypes type);
 	void setPowerupType(int type);
 	PowerTypes getPowerupType() const;
+	void setColorByType();
 };
 
 class PowerupBox : public GameObject

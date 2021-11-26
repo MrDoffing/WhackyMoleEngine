@@ -15,6 +15,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\AnimatedModel.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\Animation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\Bone.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\DrawableAnimation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
@@ -90,8 +94,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\BombWarningHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Killfeed.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\PlayerInformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GamePropertiesTab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GameSettingsTab.h" />
@@ -107,6 +113,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridPosition.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Input.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\PlainSquare.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\SVGLoader.h" />
@@ -176,6 +183,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\AnimatedModel.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\Animation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\Bone.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\DrawableAnimation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioController.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
@@ -249,8 +260,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\BombWarningHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Cooldown.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\KIllfeed.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Mouse.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\PauseMenu.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\PlayerInformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GamePropertiesTab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\GameSettingsTab.cpp" />
@@ -266,6 +279,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridPosition.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\GridSystem\GridSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Image.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Input.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\PlainSquare.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\SVGLoader.cpp" />

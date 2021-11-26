@@ -22,7 +22,7 @@ void PlayState::calculateTimeLimit(int seconds)
 	float gameTime = (float)(Client::getInstance()->m_lobbySettings.gameTime * 60);
 	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
 	{
-		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X6, GRID_Y::Y1, 50.0f, 50.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));
+		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));
 		m_timeIntervalCounter--;
 	}
 
@@ -39,10 +39,19 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
-		// Later on we will fetch the win condition from the server and showcase it here
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
-		m_mineralsAmount->setText(std::to_wstring(v->mineralInventory));
-		m_depositStationAmount->setText(std::to_wstring(v->mineralBank) + L" / " + std::to_wstring(Client::getInstance()->m_lobbySettings.pointsGoal));
+
+		std::wstring name = std::wstring(Client::getInstance()->m_name.begin(), Client::getInstance()->m_name.end());
+		std::wstring inventory = std::to_wstring(v->mineralInventory);
+		std::wstring deposit = std::to_wstring(v->mineralBank);
+		float3 temp = Client::getInstance()->m_playerColor;
+		unsigned long color = (((int)(temp.x * 255) & 0xff) << 16) + (((int)(temp.y * 255) & 0xff) << 8) + ((int)(temp.z * 255) & 0xff);
+
+		m_playerInformation->updatePlayerInformation(name, inventory, deposit, color);
+
+		//m_playerInformation->updateEnemyInformation(name, inventory, deposit);
+
+		m_objectiveText->setText(L"Deposit  " + std::to_wstring(Client::getInstance()->m_lobbySettings.pointsGoal - v->mineralBank) + L" minerals");
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -51,19 +60,7 @@ void PlayState::onEvent(const Event* e)
 		if (v->depositing)
 			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber));
 		else
-		{
-			if (Controls::usingGamePad())
-			{
-				if (GP::getInstance()->getControllerType() == ControllerType::XBOX)
-					m_nearDeposit->setText(L"[X] store minerals");
-				else if ((GP::getInstance()->getControllerType() == ControllerType::DS4) || (GP::getInstance()->getControllerType() == ControllerType::DS5))
-					m_nearDeposit->setText(L"[Square] store minerals");
-				else if ((GP::getInstance()->getControllerType() == ControllerType::JOY_CON) || (GP::getInstance()->getControllerType() == ControllerType::SWITCH_PRO))
-					m_nearDeposit->setText(L"[Y] store minerals");
-			}
-			else
-				m_nearDeposit->setText(L"[F] store minerals");
-		}
+			m_nearDeposit->setText(L"[" + Controls::getBinding(Controls::INTERACT) + L"] store minerals");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -97,7 +94,7 @@ void PlayState::onEvent(const Event* e)
 	else if (GrapplingChargeEvent::getEventID() == id)
 	{
 		const GrapplingChargeEvent* v = static_cast<const GrapplingChargeEvent*>(e);
-		m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
+		//m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
 		m_crosshair.setGrappleCharges(v->chargesRemaining);
 	}
 	else if (GrapplingReachabilityEvent::getEventID() == id)
@@ -111,7 +108,7 @@ void PlayState::onEvent(const Event* e)
 		m_dropPickup->setText(L"+ " + std::to_wstring(v->minerals));
 		m_pickUpCooldown = 1.5f;
 	}
-	else if (RenderDamageFlash::getEventID() == id)
+	else if (RenderDamageFlashEvent::getEventID() == id)
 	{
 		m_flashCooldown = 1.0f;
 		m_damageFlash.setOpactiy(m_flashCooldown);
@@ -121,9 +118,14 @@ void PlayState::onEvent(const Event* e)
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
 		m_bombCooldown->updateCooldown(v->percentage);
 	}
-	else if (RenderHitMarker::getEventID() == id)
+	else if (RenderHitMarkerEvent::getEventID() == id)
 	{
 		m_crosshair.resetHitmarker();
+	}
+	else if (UpdateKillfeedEvent::getEventID() == id)
+	{
+		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
+		m_killfeed->addKill(v->murder, v->weapon, v->victim);
 	}
 }
 
@@ -143,56 +145,89 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<FPSEvent>();
 	EventListener::attach<NetworkProtocolEvent>();
 	EventListener::attach<DropAmountEvent>();
-	EventListener::attach<RenderDamageFlash>();
-	EventListener::attach<RenderHitMarker>();
+	EventListener::attach<RenderDamageFlashEvent>();
+	EventListener::attach<RenderHitMarkerEvent>();
+	EventListener::attach<UpdateKillfeedEvent>();
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> textIconFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 23.0f);
 	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 55.0f);
+
+	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 40.0f);
+	std::shared_ptr<TextFormat> textObjective = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
+
+	std::shared_ptr<TextFormat> textIconFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+
 	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textDeadMessage->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	textTimeLimit->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textTimeLimit->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	textObjective->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textNetworkProtocol->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	// Bottom right corner of the HUD
-	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y1, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f, 100.0f);
-	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y3, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
-	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y6, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
+	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
+	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y4, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
+	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y7, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
+	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y10, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"pickaxe.svg");
+	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y13, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"scan.svg");
+	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y16, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"podium.svg");
 
-	// For later use
-	m_grappleCooldown->setChargeAmount(3);
+	// Texts describing controls
+	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y7, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::THROW) + L"]");
+	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y4, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
+	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y13, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCAN) + L"]");
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y10, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::DIG) + L"]");
+	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y16, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
 
+	// These do not use cooldown
+	m_scannerCooldown->updateCooldown(0.0f);
+	m_pickaxeCooldown->updateCooldown(0.0f);
+	m_scoreboardCooldown->updateCooldown(0.0f);
+
+	// Set skew of all bottom right elements
 	m_Healthbar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
+	m_pickaxeCooldown->setSkew(0.0f, 5.0f);
+	m_scannerCooldown->setSkew(0.0f, 5.0f);
+	m_scoreboardCooldown->setSkew(0.0f, 5.0f);
+	m_bombControl->setSkew(0.0f, 5.0f);
+	m_grappleControl->setSkew(0.0f, 5.0f);
+	m_scannerControl->setSkew(0.0f, 5.0f);
+	m_pickaxeControl->setSkew(0.0f, 5.0f);
+	m_scoreboardControl->setSkew(0.0f, 5.0f);
 
 	// Bottom left corner of the HUD
-	m_minerals = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y3, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Mineral.png");
-	m_mineralsAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
+	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_playerInformation->setSkew(0.0f, -5.0f);
 
-	m_depositStation = std::make_unique<Image>(GridPosition(GRID_X::X1, GRID_Y::Y5, 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"DepositStation.png");
-	m_depositStationAmount = std::make_unique<Text>(GridPosition(GRID_X::X3, GRID_Y::Y5, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"0");
-
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
-	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X5, GRID_Y::Y3, 100.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
+	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
+	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
+	m_dropPickup->setSkew(0.0f, -5.0f);
+	m_dropOnDeath->setSkew(0.0f, -5.0f);
 
 	// Top of the HUD
-	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X11, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
-	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X6, GRID_Y::Y1, 50.0f, 50.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
-	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y4, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
+	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X13, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
+	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
+	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y5, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
+	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
+	//m_fpsText->setColor(0xd5e04b, 1.0f);
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
+	//m_protocolText->setColor(0xd5e04b, 1.0f);
+	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 450.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT));
 
 	// Event text at the center
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"[F] store minerals");
@@ -220,6 +255,12 @@ void PlayState::update(double dt)
 			Client::getInstance()->doneLoadingMap();
 		}
 
+		m_bombControl->setText(L"[" + Controls::getBinding(Controls::THROW) + L"]");
+		m_grappleControl->setText(L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
+		m_scannerControl->setText(L"[" + Controls::getBinding(Controls::SCAN) + L"]");
+		m_pickaxeControl->setText(L"[" + Controls::getBinding(Controls::DIG) + L"]");
+		m_scoreboardControl->setText(L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
+
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
 
@@ -246,8 +287,8 @@ void PlayState::update(double dt)
 			}
 		}
 
-		if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
-			pop_one(false);
+	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver)
+		pop_one(false);
 
 		if (m_inPauseMenu)
 		{
@@ -364,26 +405,43 @@ void PlayState::update(double dt)
 				stats.append("   ");
 				stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
 
-				if (entryIndex < m_scoreBoard.size())
-				{
-					TeamColors names;
-					m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
-					m_scoreBoardColor.at(colorIndex)->setColor(hex);
-				}
-				else
-					createNewEntry(entryIndex, stats, true);
-
-				entryIndex++;
-				colorIndex++;
+			//If we are checking the number one player, add them to the HUD as well
+			if (i == 0) 
+			{
+				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
+				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
+				m_playerInformation->updateEnemyInformation(name, inventory, deposit, hex);
 			}
-		}
 
-		//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
-		if (m_scoreBoard.size() > entryIndex)
-		{
-			m_scoreBoard.clear();
-			m_scoreBoardColor.clear();
+			if (entryIndex < m_scoreBoard.size())
+			{
+				TeamColors names;
+				m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
+				m_scoreBoardColor.at(colorIndex)->setColor(hex);
+			}
+			else
+			{
+				createNewEntry(entryIndex, stats, true);
+
+				/*std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
+				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
+				m_playerInformation->createNewEntry(name, inventory, deposit, hex);*/
+			}
+
+			entryIndex++;
+			colorIndex++;
 		}
+	}
+
+	//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
+	if (m_scoreBoard.size() > entryIndex)
+	{
+		m_scoreBoard.clear();
+		m_scoreBoardColor.clear();
+		m_playerInformation->clearEntries();
+	}
 
 		// Should the pickup text be rendered
 		if (m_pickUpCooldown <= 0)
@@ -408,12 +466,11 @@ void PlayState::update(double dt)
 			m_renderDamageFlash = true;
 		}
 
-		// Update hitmarker feedback
-		m_crosshair.updateHitmarker(dt);
+	// Update UI animation and feedback
+	m_crosshair.updateHitmarker(dt);
 
-		m_hotspotNotice->update(dt);
-
-	}
+	m_hotspotNotice->update(dt);
+	m_killfeed->updateKillfeed(dt);
 }
 
 void PlayState::createNewEntry(int i, std::string stats, bool box)
@@ -423,7 +480,7 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
-		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
+		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT), format, std::wstring(stats.begin(), stats.end()));
 		m_scoreBoard.push_back(newEntry);
 	}
 	else
@@ -431,12 +488,12 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
-		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 1000.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
+		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT), format, std::wstring(stats.begin(), stats.end()));
 		m_scoreBoard.push_back(newEntry);
-		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
+		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X10, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT));
 		newEntryColor->setRoundness(5.0f);
 		newEntryColor->setOpacity(1.0f);
-		newEntryColor->toggleOutline(true);
+		newEntryColor->setOutlineRender(true);
 		m_scoreBoardColor.push_back(newEntryColor);
 	}
 }
@@ -467,14 +524,21 @@ void PlayState::drawUI()
 						m_damageFlash.render();
 					}
 
-					m_bombCooldown->render();
-					m_grappleCooldown->render();
-					m_Healthbar->render();
-					m_minerals->render();
-					m_mineralsAmount->render();
+				m_bombCooldown->render();
+				m_grappleCooldown->render();
+				m_pickaxeCooldown->render();
+				m_scannerCooldown->render();
+				m_scoreboardCooldown->render();
 
-					m_depositStation->render();
-					m_depositStationAmount->render();
+				m_bombControl->render();
+				m_grappleControl->render();
+				m_scannerControl->render();
+				m_pickaxeControl->render();
+				m_scoreboardControl->render();
+
+				m_Healthbar->render();
+				m_playerInformation->render();
+				m_killfeed->render();
 
 					if (m_wasPickedUp)
 					{
@@ -499,9 +563,10 @@ void PlayState::drawUI()
 					}
 				}
 
-				calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
-				m_timeLimitText->render();
-				m_timeLimitIcon->render();
+			calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
+			m_timeLimitText->render();
+			m_timeLimitIcon->render();
+			m_objectiveText->render();
 
 				if (Controls::controlDown(Controls::SCOREBOARD))
 				{
@@ -540,14 +605,17 @@ void PlayState::drawUI()
 			m_protocolText->setText(wstr);
 			m_protocolText->render();
 #endif
-			m_hotspotNotice->render();
-		}
-		else
-		{
-			m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
-			m_waitingImage->render();
-			m_waitingText->setText(L"Waiting For Players...");
-			m_waitingText->render();
+		m_hotspotNotice->render();
+	}
+	else
+	{
+		if (Client::getInstance()->m_gameOver)
+			pop_one(false);
+
+		m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+		m_waitingImage->render();
+		m_waitingText->setText(L"Waiting For Players...");
+		m_waitingText->render();
 
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 				m_pauseMenu.drawUI();

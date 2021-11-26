@@ -17,12 +17,19 @@ private:
 	DrawableMesh m_hook;
 
 	// Grappling Hook Settings
+	// Base settings
+	const float m_hookBaseMaxDistance = 5.f; // hook grab distance reset value // 6.5f
+	const float m_hookBaseThrowSpeed = 20; // velocity of hook when throwing
+	const float m_hookBaseRetractSpeed = -20; // velocity of hook when retracting
+	const float m_hookBaseMaxVelocity = 7; // maximum velocity of target
+
+	// variables
 	float3 m_hookLocalBasePosition = float3(-0.2f, -0.2f, 0.2f);
 	float m_hookBaseScale = 0.03f;
-	float m_hookThrowSpeed = 20; // velocity of hook when throwing
-	float m_hookRetractSpeed = -20; // velocity of hook when retracting
-	float m_hookMaxDistance = 5.f; // hook grab distance // 6.5f
-	float m_hookMaxVelocity = 7; // maximum velocity of target
+	float m_hookThrowSpeed = m_hookBaseThrowSpeed; // velocity of hook when throwing
+	float m_hookRetractSpeed = m_hookBaseRetractSpeed; // velocity of hook when retracting
+	float m_hookMaxDistance = m_hookBaseMaxDistance; // hook grab distance 
+	float m_hookMaxVelocity = m_hookBaseMaxVelocity; // maximum velocity of target
 	float m_pullAcceleration = 0.0001f; // targets acceleration. 0=instant, 1=none (0.0001f)
 	float m_hookRopeMinLength = 0.5f; // minimum distance until no force is applied to target
 	float m_hookForceFalloffDistance = 1.f; // distance between full force and no force (used to smooth rope pull force when at minimum rope length)
@@ -57,6 +64,9 @@ private:
 	//Sound
 	SoundID m_hookHitSoundID = -1;
 	SoundID m_reelInSoundID = -1;
+
+	// Powerup setting
+	bool m_infinitePowerupActive = false;
 
 private:
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal);
@@ -94,6 +104,10 @@ public:
 	
 	//Only used for enemy hooks to help with network delay
 	void setStartData(float3 pos, float3 dir);
+
+	// Used when quick grapple powerup is active to keep charges at max
+	void setChangesToMax();
+	void setInfiniteRange(bool active);
 
 	GrapplingHook();
 	~GrapplingHook();

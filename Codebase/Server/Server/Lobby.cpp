@@ -50,6 +50,8 @@ void Lobby::handlePackages()
 	{
 		ClientToServer::CSM csm;
 		csm = m_packets.front();
+
+		//Who the packet comes from
 		std::shared_ptr<Player> player = getPlayer(csm.header.clientId);
 
 		ClientToServer::packageType type;
@@ -77,7 +79,11 @@ void Lobby::handlePackages()
 			{
 				ClientToServer::PlayerDamage damage;
 				csm.packet >> damage;
-				getPlayer(damage.targetID)->takeDamage(damage.dmg);
+				if (getPlayer(damage.targetID)->takeDamage(damage.dmg))
+				{
+					//Target died, add a event for the kill feed
+					m_killfeedQueue.push(ServerToClient::Killfeed(getPlayer(damage.damageSourceID)->getName(), getPlayer(damage.targetID)->getName(), damage.damageType, getPlayer(damage.targetID)->getScoreInInventory()));
+				}
 			}
 			else if (type == ClientToServer::packageType::Deposit)
 			{
@@ -121,12 +127,12 @@ void Lobby::handlePackages()
 				csm.packet >> mineralId;
 				csm.packet >> amount;
 
-				for (int i = 0; i < m_mineralDrops.size(); i++)
+				for (int i = 0; i < m_mineralShards.size(); i++)
 				{
-					if (m_mineralDrops.at(i).mineralId == mineralId && !m_mineralDrops.at(i).claimed)
+					if (m_mineralShards.at(i).mineralId == mineralId && !m_mineralShards.at(i).claimed)
 					{
 						getPlayer(csm.header.clientId)->addScoreToInventory(amount);
-						m_mineralDrops.at(i).claimed = true;
+						m_mineralShards.at(i).claimed = true;
 					}
 				}
 			}
@@ -137,18 +143,20 @@ void Lobby::handlePackages()
 
 				int index = -1;
 
-				for (int j = 0; j < m_mineralDrops.size(); j++)
-					if (drop.mineralId == m_mineralDrops.at(j).mineralId)
+				for (int j = 0; j < m_mineralShards.size(); j++)
+					if (drop.mineralId == m_mineralShards.at(j).mineralId)
 						index = j;
 
 				if (index != -1)
 				{
-					m_mineralDrops.at(index).position = drop.position;
-					m_mineralDrops.at(index).rotation = drop.rotation;
+					m_mineralShards.at(index).position = drop.position;
+					m_mineralShards.at(index).rotation = drop.rotation;
 				}
 				else
 				{
-					m_mineralDrops.push_back(drop);
+					m_mineralShardsMutex.lock();
+					m_mineralShards.push_back(drop);
+					m_mineralShardsMutex.unlock();
 				}
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
@@ -319,7 +327,7 @@ void Lobby::updateGameLogic()
 
 			if (allLoaded)
 			{
-				m_mineralDrops.clear();
+				m_mineralShards.clear();
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
 				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
@@ -402,10 +410,10 @@ void Lobby::sendTcpPackage()
 			m_dropQueue.clear();
 		}
 
-		if (m_mineralDrops.size() > 0)
+		if (m_mineralShards.size() > 0)
 		{
 			packet << ServerToClient::packageType::MineralDropStream;
-			packet << m_mineralDrops;
+			packet << m_mineralShards;
 		}
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
@@ -421,8 +429,19 @@ void Lobby::sendTcpPackage()
 			m_playerMutex->unlock();
 		}
 
+		while(!m_killfeedQueue.empty())
+		{
+			packet << ServerToClient::packageType::KillfeedData;
+			packet << m_killfeedQueue.front();
+			m_killfeedQueue.pop();
+		}
+
 		if (m_game->gameOver())
 		{
+			m_mineralShards.clear();
+			m_explosionHistory.clear();
+			m_mineralEventHistory.clear();
+			
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 
 			m_playerMutex->lock();
@@ -467,6 +486,7 @@ void Lobby::sendTcpPackage()
 
 			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfPlayers != m_lobbyPlayers->size())
 			{
+				m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
 				packet << ServerToClient::packageType::LobbySettings;
 				packet << m_lobbySettings;
 				m_oldLobbySettings = m_lobbySettings;
@@ -478,6 +498,7 @@ void Lobby::sendTcpPackage()
 
 		/* Playerdata streaming*/
 		std::vector<PlayerData> pdVec;
+		m_playerMutex->lock();
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			PlayerData pd;
@@ -496,6 +517,7 @@ void Lobby::sendTcpPackage()
 			pd.bd = bd;
 			pdVec.push_back(pd);
 		}
+		m_playerMutex->unlock();
 
 		//UDP
 		sf::Packet udpPacket;
@@ -512,8 +534,8 @@ void Lobby::sendTcpPackage()
 
 			if (m_lobbyPlayers->at(i)->getSocket()->send(tcpPacket) == sf::Socket::Disconnected)
 				disconnectPlayer(i);
-
-			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+			else
+				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
 		}
 		m_playerMutex->unlock();
 
@@ -528,12 +550,12 @@ void Lobby::sendTcpPackage()
 
 			if (m_spectators->at(i)->m_socket->send(tcpPacket) == sf::Socket::Disconnected)
 				disconnectSpectator(i);
-
-			m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
+			else
+				m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
 		}
 		m_spectatorMutex->unlock();
 
-		if (!m_inGame)
+		if (m_inLobby)
 			m_spectators->clear();
 	}
 }
@@ -592,7 +614,6 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 			}
 		}
 	}
-		
 
 	m_playerMutex->lock();
 	m_lobbyPlayers->push_back(player);
@@ -613,10 +634,8 @@ void Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
 bool Lobby::removePlayer(int idToRemove)
 {
 	bool result = false;
-	size_t nrOfPlayers = m_lobbyPlayers->size();
-
 	m_playerMutex->lock();
-	for (int i = 0; i < nrOfPlayers; i++)
+	for (int i = 0; i < m_lobbyPlayers->size(); i++)
 	{
 		if (m_lobbyPlayers->at(i)->getId() == idToRemove)
 		{
@@ -633,10 +652,8 @@ bool Lobby::removePlayer(int idToRemove)
 bool Lobby::removeSpectator(int idToRemove)
 {
 	bool result = false;
-	size_t nrOfPlayers = m_spectators->size();
-
 	m_spectatorMutex->lock();
-	for (int i = 0; i < nrOfPlayers; i++)
+	for (int i = 0; i < m_spectators->size(); i++)
 	{
 		if (m_spectators->at(i)->m_clientId == idToRemove)
 		{
@@ -709,7 +726,7 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 	return player;
 }
 
-std::shared_ptr<Lobby::Spectator> Lobby::getSpectator(int id) const
+std::shared_ptr<Spectator> Lobby::getSpectator(int id) const
 {
 	std::shared_ptr<Spectator> spectator(new Spectator());
 	

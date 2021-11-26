@@ -5,71 +5,131 @@
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
-	std::wstring instructions = L"1. Use your bombs or pickaxe to collect the most minerals and become the number one mole digger! Minerals can exist both inside the caves and in the terrain.\n\n"
-		L"2. To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
-		L"3. But watch out! You are not the only hired mole digger in the cave, be careful so they do not steal your minerals.\n\n"
-		L"4. To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
-		L"5. If you encounter another mole, try to scare them with your bombs to make them drop their minerals. If a mole is too close you can also use your pickaxe.\n\n"
-		L"6. Let the best mineral collector win!\n";
+	std::wstring instructions = L"Use your Pickaxe and Bombs to destroy and collect minerals.\n\n"
+		L"To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
+		L"To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
+		L"If you encounter another mole, try to take them out with your bombs to make them drop their minerals. You can also use your pickaxe up close.\n\n"
+		L"Keep a lookout for powerups. They can be found scattered across the level and conatins some very usefull upgrades.\n\n"
+		L"First mole to deposit enough minerals or the one with highest mineral count when the time runs out wins!\n";
 
 	// At the moment there is no easy way to translate enum to string, so currently we do not fetch the data from controller.
 	// Even if manually matched the current controlers to string, we would still have the problem later if we where to do keybinds, as there is alot of keys which would have to be manually matched.
 	// So for the MVP, we just have a string here.
-	m_keyboardControls = L"Forward: [W]\n\n"
-		L"Backward: [S]\n\n"
-		L"Left: [A]\n\n"
-		L"Right: [D]\n\n"
-		L"Jump: [Space]\n\n"
-		L"Grapple: [Middle Mouse Button] or [E]\n\n"
-		L"Throw bomb: [Right Mouse Button]\n\n"
-		L"Dig: [Left Mouse Button]\n\n"
-		L"Scan: [Q]\n\n"
-		L"Interact: [F]\n\n"
-		L"Pause: [Esc]\n\n"
-		L"Scoreboard: [Tab]\n\n";
 
-	m_controllerPreset1 = L"Jump: [A]\n\n"
-		L"Grapple: [LB]\n\n"
-		L"Throw bomb: [LT]\n\n"
-		L"Dig: [RT]\n\n"
-		L"Scan: [RS]\n\n"
-		L"Interact: [X]\n\n"
-		L"Scoreboard [Y]\n\n";
+	m_actionsString = L"Move:\n"
+		L"Jump:\n"
+		L"Grapple:\n"
+		L"Throw bomb:\n"
+		L"Dig:\n"
+		L"Scan:\n"
+		L"Interact:\n"
+		L"Pause:\n"
+		L"Scoreboard:\n";
 
-	m_controllerPreset2 = L"Jump: [A]\n\n"
-		L"Grapple: [LT]\n\n"
-		L"Throw bomb: [RB]\n\n"
-		L"Dig: [RT]\n\n"
-		L"Scan: [RS]\n\n"
-		L"Interact: [X]\n\n"
-		L"Scoreboard [Y]\n\n";
+	m_keyboardControls = L"[W][A][S][D]\n"
+		L"[Space]\n"
+		L"[MMB] / [E]\n"
+		L"[RMB]\n"
+		L"[LMB]\n"
+		L"[Q]\n"
+		L"[F]\n"
+		L"[Esc]\n"
+		L"[Tab]\n";
 
-	m_controllerPreset3 = L"Jump: [A]\n\n"
-		L"Grapple: [LT]\n\n"
-		L"Throw bomb: [RB]\n\n"
-		L"Dig: [RT]\n\n"
-		L"Scan: [LB]\n\n"
-		L"Interact: [X]\n\n"
-		L"Scoreboard [Select]\n\n";
+	m_controllerPreset1 = L"[Left Stick]\n"
+		L"[A]\n"
+		L"[LB]\n"
+		L"[LT]\n"
+		L"[RT]\n"
+		L"[RS]\n"
+		L"[X]\n"
+		L"[START]\n"
+		L"[Y]\n";
+
+	m_controllerPreset2 = L"[Left Stick]\n"
+		L"[A]\n"
+		L"[LT]\n"
+		L"[RB]\n"
+		L"[RT]\n"
+		L"[RS]\n"
+		L"[X]\n"
+		L"[START]\n"
+		L"[Y]\n";
+
+	m_controllerPreset3 = L"[Left Stick]\n"
+		L"[A]\n"
+		L"[LT]\n"
+		L"[RB]\n"
+		L"[RT]\n"
+		L"[LB]\n"
+		L"[X]\n"
+		L"[START]\n"
+		L"[Select]\n";
 
 	// UI
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_howToPlayTitle = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"How to play");
-	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X18, GRID_Y::Y1, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Controls");
+	m_howToPlayTitle = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"How to play");
+	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Controls");
+	m_iconsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y16, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Scanner Icons");
 
 	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
-	m_presetSelector = std::make_unique<DropDownSelection>(GridPosition(GRID_X::XMAX, GRID_Y::Y1, 200.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDowTextFormat, L"Controls", L"Keyboard", 150.0f);
+	m_presetSelector = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X19, GRID_Y::Y12, 200.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDowTextFormat, L"", L"Keyboard", 175.0f);
 	m_presetSelector->addDropDownOption(L"Controller Preset 1", dropDowTextFormat);
 	m_presetSelector->addDropDownOption(L"Controller Preset 2", dropDowTextFormat);
 	m_presetSelector->addDropDownOption(L"Controller Preset 3", dropDowTextFormat);
 
-	std::shared_ptr<TextFormat> mainTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 16.0f);
-	mainTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_howToPlay = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y13, 350.0f, 500.0f, GRID_POSITION_TYPE::CENTER), mainTextFormat, instructions);
-	m_controls = std::make_unique<Text>(GridPosition(GRID_X::X18, GRID_Y::Y13, 250.0f, 500.0f, GRID_POSITION_TYPE::CENTER), mainTextFormat, m_keyboardControls);
+	m_presetSelector->changeOptionColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
+	m_presetSelector->changeSelectedColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
 
+	std::shared_ptr<TextFormat> mainTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
+	std::shared_ptr<TextFormat> controllerTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
+	std::shared_ptr<TextFormat> controllerTextFormatTrailing = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
+
+	mainTextFormatLeading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	mainTextFormatLeading->setFontWeight(DWRITE_FONT_WEIGHT_MEDIUM);
+	controllerTextFormatTrailing->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+	controllerTextFormatTrailing->setFontWeight(DWRITE_FONT_WEIGHT_MEDIUM);
+	controllerTextFormatLeading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	controllerTextFormatLeading->setFontWeight(DWRITE_FONT_WEIGHT_MEDIUM);
+
+	m_howToPlay = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y12, 450.0f, 500.0f, GRID_POSITION_TYPE::CENTER), mainTextFormatLeading, instructions);
+	m_controls = std::make_unique<Text>(GridPosition(GRID_X::XMAX, GRID_Y::Y12, 100.0f, 500.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, m_keyboardControls);
+	m_actions = std::make_unique<Text>(GridPosition(GRID_X::X15, GRID_Y::Y12, 160.0f, 500.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatTrailing, m_actionsString);
+
+	m_deposit = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y18, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, L"Deposit Station");
+	m_hotspot = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMAX, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, L"Mineral Hotspot");
+	m_deposit->setTranslation(20, 20);
+	m_hotspot->setTranslation(20, 20);
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"BACK", 10.0f);
+	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
+
+	m_backgroundBoxInfo = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y11, 500.0f, 600.0f, GRID_POSITION_TYPE::CENTER));
+	m_backgroundBoxInfo->setColor(0x374e4a);
+	m_backgroundBoxInfo->setOutlineRender(true, false, false);
+	m_backgroundBoxInfo->setOutlineColor(Color(0x7f708a, 1.0f));
+	m_backgroundBoxInfo->setOutlineSize(4.0f);
+	m_backgroundBoxInfo->setOpacity(0.85f);
+
+	m_backgroundBoxControls = std::make_unique<PlainSquare>(GridPosition(GRID_X::X19, GRID_Y::Y6, 300.0f, 360.0f, GRID_POSITION_TYPE::CENTER));
+	m_backgroundBoxControls->setColor(0x374e4a);
+	m_backgroundBoxControls->setOutlineRender(true, false, false);
+	m_backgroundBoxControls->setOutlineColor(Color(0x7f708a, 1.0f));
+	m_backgroundBoxControls->setOutlineSize(4.0f);
+	m_backgroundBoxControls->setOpacity(0.85f);
+
+	m_backgroundBoxIcons = std::make_unique<PlainSquare>(GridPosition(GRID_X::X19, GRID_Y::Y19, 300.0f, 220.0f, GRID_POSITION_TYPE::CENTER));
+	m_backgroundBoxIcons->setTranslation(0, -1);
+	m_backgroundBoxIcons->setColor(0x374e4a);
+	m_backgroundBoxIcons->setOutlineRender(true, false, false);
+	m_backgroundBoxIcons->setOutlineColor(Color(0x7f708a, 1.0f));
+	m_backgroundBoxIcons->setOutlineSize(4.0f);
+	m_backgroundBoxIcons->setOpacity(0.85f);
+	
+
+	m_info1 = std::make_shared<Image>(GridPosition(GRID_X::X16, GRID_Y::Y18, 50.0f, 50.0f, GRID_POSITION_TYPE::CENTER), L"depositIcon.png");
+	m_info1->setTranslation(-15, 10);
+	m_info2 = std::make_shared<Image>(GridPosition(GRID_X::X16, GRID_Y::YMAX, 50.0f, 50.0f, GRID_POSITION_TYPE::CENTER), L"Mineral.png");
+	m_info2->setTranslation(-15, 10);
 }
 
 void ControlsUIState::init()
@@ -124,11 +184,22 @@ void ControlsUIState::drawUI()
 
 	m_background->render();
 
+	m_backgroundBoxInfo->render();
+	m_backgroundBoxControls->render();
+	m_backgroundBoxIcons->render();
+
 	m_howToPlayTitle->render();
-	//m_controlsTitle->render();
+	m_controlsTitle->render();
+	m_iconsTitle->render();
 	m_howToPlay->render();
 	m_backButton->render();
 	m_controls->render();
+	m_actions->render();
+	m_deposit->render();
+	m_hotspot->render();
+	m_info1->render();
+	m_info2->render();
+
 	m_presetSelector->render();
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)

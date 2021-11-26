@@ -44,7 +44,10 @@ void LobbyListUIState::update(double dt)
 				m_lobbies.at(iUi)->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
 				if (lobbyInfo->at(i).inLobby)
 				{
-					m_lobbies.at(iUi)->m_lobbyStatus.setText(L"IN LOBBY");
+					if (lobbyInfo->at(i).nrOfPlayers == 8)
+						m_lobbies.at(iUi)->m_lobbyStatus.setText(L"FULL");
+					else
+						m_lobbies.at(iUi)->m_lobbyStatus.setText(L"OPEN");
 				}
 				else
 				{
@@ -65,7 +68,7 @@ void LobbyListUIState::update(double dt)
 			newLobby->m_lobbyName.setGridPosition(GridPosition(GRID_X::X6, row, 200.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
 			newLobby->m_nrOfPlayers.setGridPosition(GridPosition(GRID_X::X10, row, 100.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
 			newLobby->m_lobbyStatus.setGridPosition(GridPosition(GRID_X::X15, row, 150.0f, 40.0f, GRID_POSITION_TYPE::CENTER));
-			newLobby->m_joinButton.setGridPosition(GridPosition(GRID_X::XMAX, row, 170.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
+			newLobby->m_joinButton.setGridPosition(GridPosition(GRID_X::XMAX, row, 170.0f, 45.0f, GRID_POSITION_TYPE::CENTER));
 
 			newLobby->m_lobbyName.setFormat(m_generalTextFormat);
 			newLobby->m_nrOfPlayers.setFormat(m_generalTextFormat);
@@ -76,7 +79,10 @@ void LobbyListUIState::update(double dt)
 			newLobby->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
 			if (lobbyInfo->at(i).inLobby)
 			{
-				newLobby->m_lobbyStatus.setText(L"IN LOBBY");
+				if(lobbyInfo->at(i).nrOfPlayers == 8)
+					newLobby->m_lobbyStatus.setText(L"OPEN");
+				else
+					newLobby->m_lobbyStatus.setText(L"FULL");
 			}
 			else
 			{

@@ -147,7 +147,7 @@ void Dynamite::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = m_blastRadius - bombDistanceToPlayer;
-		scene->m_player.takeDamage(damage * m_blastDamage * 2);
+		scene->m_player.takeDamage(damage * m_blastDamage * 2, m_owner, Client::getInstance()->m_clientId, NetShared::DamageType::Dynamite);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius

@@ -22,11 +22,18 @@ private:
 
 	struct SoundInstance
 	{
+		// General
 		ALuint source = 0;
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
 		float volume = 1;
 		bool persistent = false;
+
+		// Streaming buffers
+		bool streamActive = false;
+		std::shared_ptr<sf::InputSoundFile> fileStream;
+		std::vector<ALuint> buffers;
+		bool looping = false;
 
 		// Attenuation
 		atnFuncPtr attenuationModel = linearAttenuation;
@@ -111,6 +118,9 @@ private:
 	const float m_maxGain = 2.0f;
 	const float m_minGain = 0.0f;
 
+	static const unsigned int numOfBuffers = 4;
+	static const unsigned int bufferSize = 65536;
+
 	float m_masterVolume = 1.0f;
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
@@ -134,6 +144,8 @@ private:
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
 	bool load(std::string sound);
+	unsigned int loadStream(std::shared_ptr<sf::InputSoundFile> file, ALuint buffer, bool loop);
+	void updateStream(SoundInstance& instance);
 	ALuint readFile(const std::string& path);
 
 	float getVolume(SoundType type) const;
@@ -142,6 +154,9 @@ private:
 	void updateAttenuation(SoundInstance& instance);
 
 	SoundID genID();
+
+	std::string convertErrorCode(ALenum errorCode);
+	void printAlError();
 
 	AudioController();
 
@@ -175,6 +190,7 @@ public:
 
 	/* Offset sets the time (in seconds) where the audio will start playing from */
 	void timeOffset(SoundID id, float time);
+	float getTimeOffset(SoundID id) const;
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
 
@@ -191,6 +207,6 @@ public:
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
 	bool isListed(SoundID id) const;
-	bool isPlaying(SoundID id);
+	bool isPlaying(SoundID id) const;
 
 };

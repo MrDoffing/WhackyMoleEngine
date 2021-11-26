@@ -64,7 +64,7 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 		m_playerBoard.at(i).inventoryScore = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"");
 		m_playerBoard.at(i).playerColor->setRoundness(5.0f);
 		m_playerBoard.at(i).playerColor->setOpacity(1.0f);
-		m_playerBoard.at(i).playerColor->toggleOutline(true);
+		m_playerBoard.at(i).playerColor->setOutlineRender(true);
 	}
 }
 
@@ -276,9 +276,9 @@ void ScoreUIState::update(double dt)
 		}
 		else
 		{
-			m_nameText->setGridPosition(GridPosition((GRID_X)m_nameGridOffset, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
-			m_bankText->setGridPosition(GridPosition((GRID_X)m_scoreGridOffset, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
-			m_inventoryText->setGridPosition(GridPosition((GRID_X)m_inventoryGridOffset, GRID_Y::Y5, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
+			m_nameText->setGridPosition(GridPosition((GRID_X)m_nameGridOffset, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
+			m_bankText->setGridPosition(GridPosition((GRID_X)m_scoreGridOffset, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
+			m_inventoryText->setGridPosition(GridPosition((GRID_X)m_inventoryGridOffset, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
 
 			for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
 			{
@@ -286,7 +286,8 @@ void ScoreUIState::update(double dt)
 
 				if (i == 0)
 				{
-					m_trophy->setGridPosition(GridPosition((GRID_X)(m_nameGridOffset - 3), (GRID_Y)(offset - 1), 50.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
+					unsigned int nameOffset = unsigned int(m_scoreBoardEntries[i].playerName.size() / 2) + 2;
+					m_trophy->setGridPosition(GridPosition((GRID_X)(m_nameGridOffset - nameOffset), (GRID_Y)(offset - 1), 50.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
 				}
 
 				m_playerBoard.at(i).playerName->setGridPosition(GridPosition((GRID_X)m_nameGridOffset, (GRID_Y)offset, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER));

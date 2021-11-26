@@ -254,8 +254,8 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_buttonBackground->setOpacity(0.0f);
 
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Settings");
-	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"Back", 10.0f);
-	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X15, GRID_Y::Y20, 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Reset", 10.0f);
+	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Back", 10.0f);
+	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Reset", 10.0f);
 
 	//Tab buttons
 	m_videoButton = std::make_unique<Button>(GridPosition(GRID_X::XMIN, GRID_Y::Y6, 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Video", 10.0f);
