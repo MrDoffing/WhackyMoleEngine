@@ -51,12 +51,14 @@ public:
 	void reserveBoneVertexBuffer(const int size);
 	void checkWeights();
 
-	Animation getAnimation(int index);
-	void setAnimation(int index);
-
 	void addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name);
 
+	Animation getAnimation(int index);
+	void setAnimation(int index);
+	Animation* getCurrentAnimation();
+
 	void playAnimation();
+	void playAnimation(int index);
 	void update(float dt);
 
 	bool load(std::string& fbxAnimationMeshName);

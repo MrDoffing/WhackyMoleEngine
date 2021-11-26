@@ -7,11 +7,13 @@
 #include "Spotlight.h"
 #include "ParticleSystem.h"
 #include "DrawableMesh.h"
+#include "DrawableAnimation.h"
 
 class EnemyPlayer : public GameObject
 {
 private:
-	DrawableMesh m_mesh_character;
+	DrawableAnimation m_animated_character;
+	//DrawableMesh m_mesh_character;
 	int m_serverId;
 	std::string m_name = "NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here

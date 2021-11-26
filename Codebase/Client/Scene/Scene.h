@@ -36,7 +36,7 @@ public:
 
 	// Player
 	PlayerClient m_player;
-
+	EnemyPlayer testEnemyAnimation;
 	std::shared_ptr<SceneID> m_sceneId;
 
 

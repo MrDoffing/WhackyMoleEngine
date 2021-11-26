@@ -633,6 +633,7 @@ void SceneManager::update(double dt)
 	gameModeUpdate(io, (float)dt);
 	Profiler::stop();
 
+	m_scene.testEnemyAnimation.update(dt);
 	Profiler::start("Update network objects");
 	updateEnemies(dt);
 	updateBombs(dt);
@@ -735,7 +736,7 @@ void SceneManager::draw()
 	m_scene.m_mc->draw();
 	Profiler::stop();
 	m_scene.m_player.draw();
-
+	m_scene.testEnemyAnimation.draw();
 	if (m_scene.m_heldDynamite != nullptr)
 		m_scene.m_heldDynamite->draw();
 

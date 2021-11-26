@@ -75,6 +75,11 @@ void AnimatedModel::setAnimation(int index)
 	m_currentKeyframeIndex = 0;
 }
 
+Animation* AnimatedModel::getCurrentAnimation()
+{
+	return m_currentAnimation;
+}
+
 void AnimatedModel::addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name)
 {
 	Animation animation;
@@ -147,6 +152,12 @@ void AnimatedModel::checkWeights()
 
 void AnimatedModel::playAnimation()
 {
+
+}
+
+void AnimatedModel::playAnimation(int index)
+{
+
 }
 
 void AnimatedModel::update(float dt)
@@ -174,7 +185,6 @@ void AnimatedModel::update(float dt)
 		m_currentKeyframeIndex = index;
 		updateCBufferMatrices(keyframes[m_currentKeyframeIndex]);
 	}
-
 }
 
 bool AnimatedModel::load(std::string& fbxAnimationMeshName)
