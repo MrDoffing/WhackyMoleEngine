@@ -539,6 +539,7 @@ void PlayerInformation::createNewEntry(int entryIndex, std::wstring name, std::w
 void PlayerInformation::clearEntries()
 {
 	m_scoreBoardInfo.clear();
+	m_playerIndex = 0;
 }
 
 void PlayerInformation::inventoryChange(int change, float timer)
