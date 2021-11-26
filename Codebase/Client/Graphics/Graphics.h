@@ -11,6 +11,7 @@
 #include "CullingTrees.h"
 #include "SSAO.h"
 #include "Outline.h"
+#include "Graphics3D.h"
 
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
@@ -25,6 +26,9 @@ private: // --- PRIVATE VARIABLES ---
 	static Graphics m_this;
 	HWND m_handlePtr = nullptr; // Window Handle
 	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
+
+	std::mutex m_mtx_deviceContext; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
+	bool m_DCLocked = false;
 
 	// DirectX Resources
 	Microsoft::WRL::ComPtr<ID3D11Device> m_device;
@@ -255,6 +259,8 @@ private: /* --- PRIVATE FUNCTIONS --- */
 public: // --- PUBLIC FUNCTIONS ---
 	static Graphics* getInstance();
 	static ID3D11Device* getDevice();
+	static void lockDC();
+	static void unlockDC();
 	static ID3D11DeviceContext* getDeviceContext();
 	static ID2D1DeviceContext6* get2DdeviceContext();
 	static ID2D1Factory* get2Dfactory();

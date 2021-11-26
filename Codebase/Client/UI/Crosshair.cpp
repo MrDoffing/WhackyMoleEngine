@@ -4,7 +4,7 @@
 void Crosshair::renderLines()
 {
 	// The horizontal lines
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding,
 			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
@@ -15,7 +15,7 @@ void Crosshair::renderLines()
 		this->m_lineSize
 	);
 
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding,
 			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
@@ -27,7 +27,7 @@ void Crosshair::renderLines()
 	);
 
 	// The vertical lines on the left side
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding,
 			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
@@ -38,7 +38,7 @@ void Crosshair::renderLines()
 		this->m_lineSize
 	);
 
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding,
 			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
@@ -50,7 +50,7 @@ void Crosshair::renderLines()
 	);
 
 	// The vertical lines on the right side
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding,
 			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
@@ -61,7 +61,7 @@ void Crosshair::renderLines()
 		this->m_lineSize
 	);
 
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding,
 			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
@@ -91,14 +91,14 @@ void Crosshair::renderGrappleCharges()
 		this->setBrush(col.m_color, col.m_opacity);
 
 		// circle lines
-		Graphics::getInstance()->get2DdeviceContext()->DrawEllipse(
+		Graphics2D::DrawEllipse(
 			D2D1::Ellipse(
 				D2D1::Point2F(m_screenCenter.x + (basePadding + stepPadding * i), m_screenCenter.y),
 				circleRadius_outer,
 				circleRadius_outer
 			),
 			this->m_brush.Get());
-		Graphics::getInstance()->get2DdeviceContext()->DrawEllipse(
+		Graphics2D::DrawEllipse(
 			D2D1::Ellipse(
 				D2D1::Point2F(m_screenCenter.x - (basePadding + stepPadding * i), m_screenCenter.y),
 				circleRadius_outer,
@@ -123,7 +123,7 @@ void Crosshair::renderGrappleCharges()
 		}
 		if (drawFilledCircle)
 		{
-			Graphics::getInstance()->get2DdeviceContext()->FillEllipse(
+			Graphics2D::FillEllipse(
 				D2D1::Ellipse(
 					D2D1::Point2F(m_screenCenter.x + (basePadding + stepPadding * i), m_screenCenter.y),
 					circleRadius_inner,
@@ -131,7 +131,7 @@ void Crosshair::renderGrappleCharges()
 				),
 				this->m_brush.Get());
 
-			Graphics::getInstance()->get2DdeviceContext()->FillEllipse(
+			Graphics2D::FillEllipse(
 				D2D1::Ellipse(
 					D2D1::Point2F(m_screenCenter.x - (basePadding + stepPadding * i), m_screenCenter.y),
 					circleRadius_inner,
@@ -266,9 +266,9 @@ void Crosshair::update()
 void Crosshair::draw()
 {
 	this->setBrush(this->m_circleColor.m_color, this->m_circleColor.m_opacity);
-	Graphics::getInstance()->get2DdeviceContext()->FillEllipse(this->m_crosshairDot, this->m_brush.Get());
-	Graphics::getInstance()->get2DdeviceContext()->DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
-	Graphics::getInstance()->get2DdeviceContext()->DrawEllipse(this->m_crosshairCircle, this->m_brush.Get());
+	Graphics2D::FillEllipse(this->m_crosshairDot, this->m_brush.Get());
+	Graphics2D::DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
+	Graphics2D::DrawEllipse(this->m_crosshairCircle, this->m_brush.Get());
 
 	renderGrappleCharges();
 
@@ -286,7 +286,7 @@ void Crosshair::renderHitmarker()
 	float length = 10;
 
 	// Top
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x,
 			this->m_screenCenter.y - distance),
@@ -298,7 +298,7 @@ void Crosshair::renderHitmarker()
 	);
 
 	// Left
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x - distance,
 			this->m_screenCenter.y),
@@ -310,7 +310,7 @@ void Crosshair::renderHitmarker()
 	);
 
 	// Right
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x + distance,
 			this->m_screenCenter.y),
@@ -322,7 +322,7 @@ void Crosshair::renderHitmarker()
 	);
 
 	// Bottom
-	Graphics::getInstance()->get2DdeviceContext()->DrawLine(
+	Graphics2D::DrawLine(
 		D2D1::Point2F(
 			this->m_screenCenter.x,
 			this->m_screenCenter.y + distance),

@@ -383,7 +383,8 @@ void LobbyUIState::draw()
 
 void LobbyUIState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	if (Client::getInstance()->m_countDownStarted && Client::getInstance()->m_matchStartTimer < 1.0 && !Client::getInstance()->m_gameOver)
 	{
 		IO::get()->setMouseModeRelative();
@@ -453,7 +454,8 @@ void LobbyUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void LobbyUIState::play()

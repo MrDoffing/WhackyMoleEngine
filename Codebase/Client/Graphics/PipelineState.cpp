@@ -71,8 +71,9 @@ void PipelineInstance::setVertexDrawCall(UINT vertexCount, UINT vertexOffset)
 
 void PipelineInstance::call()
 {
-	auto deviceContext = GetDeviceContext();
-	deviceContext->Draw(m_vertexCount, m_vertexOffset);
+	lockDC();
+	GetDeviceContext()->Draw(m_vertexCount, m_vertexOffset);
+	unlockDC();
 }
 
 PipelineInstance::PipelineInstance(PipelineStateIdentifier stateIdentifier) : PipelineInstanceBase(stateIdentifier) {}
@@ -136,6 +137,7 @@ void PipelineState::reset()
 
 void PipelineState::bind()
 {
+	lockDC();
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
@@ -184,6 +186,8 @@ void PipelineState::bind()
 	deviceContext->DSSetShader(m_shader_domain.Get(), nullptr, 0);
 	deviceContext->GSSetShader(m_shader_geometry.Get(), nullptr, 0);
 	deviceContext->PSSetShader(m_shader_pixel.Get(), nullptr, 0);
+
+	unlockDC();
 }
 
 void PipelineState::bind(PipelineState* previousState)
@@ -194,6 +198,7 @@ void PipelineState::bind(PipelineState* previousState)
 		return;
 	}
 
+	lockDC();
 	auto deviceContext = GetDeviceContext();
 
 	// RenderTarget & DepthStencilView
@@ -264,6 +269,8 @@ void PipelineState::bind(PipelineState* previousState)
 
 	if (m_shader_pixel.Get() != previousState->m_shader_pixel.Get())
 		deviceContext->PSSetShader(m_shader_pixel.Get(), nullptr, 0);
+
+	unlockDC();
 }
 
 std::string toString(PipelineStage stage)
@@ -276,6 +283,7 @@ std::string toString(PipelineStage stage)
 
 void PipelineInstanceBase::bind()
 {
+	lockDC();
 	auto deviceContext = GetDeviceContext();
 
 	// Constant Buffers
@@ -298,6 +306,8 @@ void PipelineInstanceBase::bind()
 
 	// Index Buffer
 	deviceContext->IASetIndexBuffer(m_ibufferResource.ibuffer.Get(), m_ibufferResource.format, m_ibufferResource.offset);
+	
+	unlockDC();
 }
 
 void PipelineInstanceBase::bind(PipelineInstanceBase* previousState)
@@ -308,6 +318,7 @@ void PipelineInstanceBase::bind(PipelineInstanceBase* previousState)
 		return;
 	}
 
+	lockDC();
 	auto deviceContext = GetDeviceContext();
 
 	// Constant Buffers
@@ -336,6 +347,7 @@ void PipelineInstanceBase::bind(PipelineInstanceBase* previousState)
 	// Index Buffer
 	if (!(m_ibufferResource == previousState->m_ibufferResource))
 		deviceContext->IASetIndexBuffer(m_ibufferResource.ibuffer.Get(), m_ibufferResource.format, m_ibufferResource.offset);
+	unlockDC();
 }
 
 PipelineInstanceBase::PipelineInstanceBase(PipelineStateIdentifier stateIdentifier)
@@ -367,7 +379,9 @@ void PipelineIndexInstance::setIndexDrawCall(UINT indexCount, UINT startIndexLoc
 
 void PipelineIndexInstance::call()
 {
+	lockDC();
 	GetDeviceContext()->DrawIndexed(m_indexCount, m_startIndexLocation, m_baseVertexLocation);
+	unlockDC();
 }
 
 PipelineIndexInstance::PipelineIndexInstance(PipelineStateIdentifier stateIdentifier) : PipelineInstanceBase(stateIdentifier)
@@ -385,7 +399,9 @@ void PipelineInstancingInstance::setInstancedDrawCall(UINT vertexCountPerInstanc
 
 void PipelineInstancingInstance::call()
 {
+	lockDC();
 	GetDeviceContext()->DrawInstanced(m_vertexCountPerInstance, m_instanceCount, m_startVertexLocation, m_startInstanceLocation);
+	unlockDC();
 }
 
 PipelineInstancingInstance::PipelineInstancingInstance(PipelineStateIdentifier stateIdentifier) : PipelineInstanceBase(stateIdentifier)

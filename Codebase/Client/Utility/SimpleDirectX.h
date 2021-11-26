@@ -1,10 +1,10 @@
 #pragma once
 #include "ErrorLogger.h"
 
+void lockDC();
+void unlockDC();
 ID3D11Device* GetDevice();
 ID3D11DeviceContext* GetDeviceContext();
-
-static std::mutex s_DCMutex; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
 
 /* Transform LPCSWTR to string and returns it */
 std::string toString(LPCWSTR LPCWstring);
@@ -24,7 +24,7 @@ static bool CreateVertexBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer>& buffer, D3D
 	buffDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 	buffDesc.Usage = usage;
 	buffDesc.ByteWidth = (UINT)(sizeof(STRUCT) * count);
-	buffDesc.CPUAccessFlags = (usage == D3D11_USAGE_DYNAMIC ? D3D10_CPU_ACCESS_FLAG::D3D10_CPU_ACCESS_WRITE : 0);
+	buffDesc.CPUAccessFlags = (usage == D3D11_USAGE_DYNAMIC ? D3D11_CPU_ACCESS_FLAG::D3D11_CPU_ACCESS_WRITE : 0);
 
 	D3D11_SUBRESOURCE_DATA buffData;
 	buffData.pSysMem = data;
@@ -288,7 +288,7 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 	else
 	{
 		STRUCT* data = this;
-		s_DCMutex.lock();
+		lockDC();
 
 		D3D11_MAPPED_SUBRESOURCE mappedResource;
 		HRESULT hr = GetDeviceContext()->Map(Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
@@ -299,7 +299,7 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::updateBuffer()
 
 		//GetDeviceContext()->UpdateSubresource(Get(), 0, 0, data, 0, 0);
 
-		s_DCMutex.unlock();
+		unlockDC();
 	}
 }
 
@@ -314,19 +314,18 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindVS(UINT slot)
 	if (!isInitilized())
 		createBuffer();
 
-	s_DCMutex.lock();
+	lockDC();
 	GetDeviceContext()->VSSetConstantBuffers(slot, 1, GetAddressOf());
-	s_DCMutex.unlock();
+	unlockDC();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindGS(UINT slot)
 {
 	if (!isInitilized())
 		createBuffer();
-
-	s_DCMutex.lock();
+	lockDC();
 	GetDeviceContext()->GSSetConstantBuffers(slot, 1, GetAddressOf());
-	s_DCMutex.unlock();
+	unlockDC();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindPS(UINT slot)
@@ -334,9 +333,9 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindPS(UINT slot)
 	if (!isInitilized())
 		createBuffer();
 
-	s_DCMutex.lock();
+	lockDC();
 	GetDeviceContext()->PSSetConstantBuffers(slot, 1, GetAddressOf());
-	s_DCMutex.unlock();
+	unlockDC();
 }
 
 template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindCS(UINT slot)
@@ -344,9 +343,9 @@ template <typename STRUCT> inline void ConstantBuffer<STRUCT>::bindCS(UINT slot)
 	if (!isInitilized())
 		createBuffer();
 
-	s_DCMutex.lock();
+	lockDC();
 	GetDeviceContext()->CSSetConstantBuffers(slot, 1, GetAddressOf());
-	s_DCMutex.unlock();
+	unlockDC();
 }
 
 template <typename STRUCT> inline bool VertexBuffer<STRUCT>::createBuffer()
@@ -384,7 +383,7 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer()
 	}
 	else if (m_bufferElementCapacity != 0)
 	{
-		s_DCMutex.lock();
+		lockDC();
 		if (m_buffUsage == D3D11_USAGE_DYNAMIC)
 		{
 			D3D11_MAPPED_SUBRESOURCE mappedResource;
@@ -398,7 +397,7 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer()
 		{
 			GetDeviceContext()->UpdateSubresource(Microsoft::WRL::ComPtr<ID3D11Buffer>::Get(), 0, 0, std::vector<STRUCT>::data(), 0, 0);
 		}
-		s_DCMutex.unlock();
+		unlockDC();
 	}
 }
 
@@ -406,14 +405,14 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::bind(UINT register_
 {
 	UINT strides = sizeof(STRUCT);
 	UINT offset = 0;
-	s_DCMutex.lock();
+	lockDC();
 	GetDeviceContext()->IASetVertexBuffers(register_slot, 1, GetAddressOf(), &strides, &offset);
-	s_DCMutex.unlock();
+	unlockDC();
 }
 
 template <typename STRUCT> inline void VertexBuffer<STRUCT>::drawCall()
 {
-	s_DCMutex.lock();
+	lockDC();
 	GetDeviceContext()->Draw(std::vector<STRUCT>::size(), 0);
-	s_DCMutex.unlock();
+	unlockDC();
 }
