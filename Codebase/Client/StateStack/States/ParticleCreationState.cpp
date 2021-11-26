@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "ParticleCreationState.h"
 #include "Graphics.h"
-#include "Graphics2D.h"
 
 ParticleCreationState::ParticleCreationState() : StateItem("ParticleCreation")
 {

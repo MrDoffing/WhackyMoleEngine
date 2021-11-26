@@ -4,7 +4,7 @@
 
 void Checkbox::createCheckObject()
 {
-	HRESULT check = Graphics::getInstance()->get2Dfactory()->CreatePathGeometry(&m_checkGeometry);
+	HRESULT check = Graphics2DFactory::CreatePathGeometry(&m_checkGeometry);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Checkbox::createCheckObject) Failed using the 2Dfactory to create a pathGeometry!\n", check);

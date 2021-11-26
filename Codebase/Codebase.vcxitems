@@ -147,6 +147,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Healthbar.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HotSpotEventNotice.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Graphics2D.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Graphics2DFactory.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Graphics3D.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
@@ -290,6 +291,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Healthbar.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HotSpotEventNotice.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Graphics2D.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Graphics2DFactory.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Graphics3D.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>

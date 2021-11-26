@@ -100,6 +100,7 @@ private:
 	// -- Private Variables --
 	static AudioController m_this;
 	SoundID m_idBank = 0;
+	std::mutex m_mtx;
 
 	const std::string m_pre_path = "Assets/Sounds/";
 	const std::string m_fileEnding = ".wav";
@@ -130,8 +131,8 @@ private:
 	float m_plotZoom = 2.0f;
 
 	// -- Private Functions --
-	int findID(SoundID id);
-	int findEffect(std::string sound);
+	int findID(SoundID id) const;
+	int findEffect(std::string sound) const;
 	bool load(std::string sound);
 	ALuint readFile(const std::string& path);
 
@@ -189,7 +190,7 @@ public:
 		bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 30.0f);
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
-	bool isListed(SoundID id);
+	bool isListed(SoundID id) const;
 	bool isPlaying(SoundID id);
 
 };

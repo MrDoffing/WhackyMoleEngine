@@ -5,7 +5,7 @@
 
 AudioController AudioController::m_this;
 
-int AudioController::findID(SoundID id)
+int AudioController::findID(SoundID id) const
 {
 	for (int i = 0; i < m_playlist.size(); i++)
 	{
@@ -15,7 +15,7 @@ int AudioController::findID(SoundID id)
 	return -1;
 }
 
-int AudioController::findEffect(std::string sound)
+int AudioController::findEffect(std::string sound) const
 {
 	for (int i = 0; i < m_library.size(); i++)
 	{
@@ -199,6 +199,7 @@ AudioController* AudioController::getInstance()
 
 void AudioController::imgui_properties()
 {
+	m_mtx.lock();
 	ImGui::Combo("Distance Model", &m_selectedModel, m_modelNames, IM_ARRAYSIZE(m_modelNames));
 	ImGui::SliderFloat("Rolloff", &m_rolloff, 0.0f, 1.0f);
 	ImGui::SliderFloat("Offset", &m_offset, 0.0f, 10.0f);
@@ -235,12 +236,15 @@ void AudioController::imgui_properties()
 	}
 
 	ImGui::SliderFloat("Zoom", &m_plotZoom, 1.0f, 50.0f);
+	m_mtx.unlock();
 }
 
 void AudioController::setMasterVolume(float value)
 {
+	m_mtx.lock();
 	m_masterVolume = value;
 	updatePlaylistVolumes();
+	m_mtx.unlock();
 }
 
 float AudioController::getMasterVolume() const
@@ -250,8 +254,10 @@ float AudioController::getMasterVolume() const
 
 void AudioController::setMusicVolume(float value)
 {
+	m_mtx.lock();
 	m_musicVolume = value;
 	updatePlaylistVolumes();
+	m_mtx.unlock();
 }
 
 float AudioController::getMusicVolume() const
@@ -261,8 +267,10 @@ float AudioController::getMusicVolume() const
 
 void AudioController::setEffectsVolume(float value)
 {
+	m_mtx.lock();
 	m_effectsVolume = value;
 	updatePlaylistVolumes();
+	m_mtx.unlock();
 }
 
 float AudioController::getEffectsVolume() const
@@ -272,6 +280,7 @@ float AudioController::getEffectsVolume() const
 
 void AudioController::update(double dt)
 {
+	m_mtx.lock();
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	float3 position = camera.getPosition();
 	float3 at = camera.getForward(), up = camera.getUp();
@@ -313,18 +322,22 @@ void AudioController::update(double dt)
 			i--;
 		}
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::flush()
 {
+	m_mtx.lock();
 	for (int i = 0; i < m_playlist.size(); i++)
 		alDeleteSources(1, &m_playlist[i].source);
 
 	m_playlist.clear();
+	m_mtx.unlock();
 }
 
 SoundID AudioController::createSound(std::string sound, bool persist, AudioController::SoundType type)
 {
+	m_mtx.lock();
 	int effectIndex = findEffect(sound);
 	if (effectIndex == -1)
 	{
@@ -360,21 +373,25 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 	float gain = Map(getVolume(type), 0.0f, 1.0f, m_minGain, m_maxGain);
 	alSourcef(m_playlist.back().source, AL_GAIN, gain);
 
+	m_mtx.unlock();
 	return id;
 }
 
 void AudioController::deleteSound(SoundID id)
 {
+	m_mtx.lock();
 	int index = findID(id);
 	if (index != -1)
 	{
 		alDeleteSources(1, &m_playlist[index].source);
 		m_playlist.erase(m_playlist.begin() + index);
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::play(SoundID id, bool repeat)
 {
+	m_mtx.lock();
 	int index = findID(id);
 	if (index != -1)
 	{
@@ -382,28 +399,34 @@ void AudioController::play(SoundID id, bool repeat)
 		alSourcei(m_playlist[index].source, AL_LOOPING, repeat);
 		alSourcePlay(m_playlist[index].source);
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::pause(SoundID id)
 {
+	m_mtx.lock();
 	int index = findID(id);
 	if (index != -1)
 	{
 		alSourcePause(m_playlist[index].source);
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::timeOffset(SoundID id, float time)
 {
+	m_mtx.lock();
 	int index = findID(id);
 	if (index != -1)
 	{
 		alSourcef(m_playlist[index].source, AL_SEC_OFFSET, time);
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::setVolume(SoundID id, float value)
 {
+	m_mtx.lock();
 	int index = findID(id);
 	if (index != -1)
 	{
@@ -411,29 +434,35 @@ void AudioController::setVolume(SoundID id, float value)
 		float gain = Map(value, 0.0f, 1.0f, m_minGain, m_maxGain);
 		alSourcef(m_playlist[index].source, AL_GAIN, gain);
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::setPitch(SoundID id, float value)
 {
+	m_mtx.lock();
 	int index = findID(id);
 	if (index != -1)
 	{
 		alSourcef(m_playlist[index].source, AL_PITCH, value);
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::setPosition(SoundID id, float3 position, bool relative)
 {
+	m_mtx.lock();
 	int index = findID(id);
 	if (index != -1)
 	{
 		alSourcei(m_playlist[index].source, AL_SOURCE_RELATIVE, relative);
 		alSource3f(m_playlist[index].source, AL_POSITION, position.x, position.y, -position.z);
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::setAttenuation(SoundID id, atnFuncPtr attenuationModel, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart)
 {
+	m_mtx.lock();
 	int index = findID(id);
 	if (index != -1)
 	{
@@ -446,22 +475,28 @@ void AudioController::setAttenuation(SoundID id, atnFuncPtr attenuationModel, fl
 		m_playlist[index].clampMaxEnd = maxClampEnd;
 		m_playlist[index].clampMinStart = minClampStart;
 	}
+	m_mtx.unlock();
 }
 
 void AudioController::fadeOut(SoundID id, double time)
 {
+	m_mtx.lock();
 	m_events.push_back(std::make_shared<EventFadeOut>(id, time));
+	m_mtx.unlock();
 }
 
 void AudioController::fadeIn(SoundID id, double time)
 {
+	m_mtx.lock();
 	m_events.push_back(std::make_shared<EventFadeIn>(id, time));
+	m_mtx.unlock();
 }
 
-bool AudioController::isListed(SoundID id) { return (findID(id) != -1); }
+bool AudioController::isListed(SoundID id) const { return (findID(id) != -1); }
 
 bool AudioController::isPlaying(SoundID id)
 {
+	m_mtx.lock();
 	bool playing = false;
 
 	int index = findID(id);
@@ -474,5 +509,6 @@ bool AudioController::isPlaying(SoundID id)
 			playing = true;
 	}
 
+	m_mtx.unlock();
 	return playing;
 }

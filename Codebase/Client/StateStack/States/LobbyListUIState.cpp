@@ -3,7 +3,6 @@
 #include "Client.h"
 #include "States.h"
 #include "GamePadHandler.h"
-#include "Graphics2D.h"
 
 LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 {

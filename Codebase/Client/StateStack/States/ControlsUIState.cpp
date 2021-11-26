@@ -2,7 +2,6 @@
 #include "ControlsUIState.h"
 #include "Controls.h"
 #include "Client.h"
-#include "Graphics2D.h"
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {

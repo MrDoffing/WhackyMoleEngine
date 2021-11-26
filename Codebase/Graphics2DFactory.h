@@ -1,0 +1,20 @@
+#pragma once
+class Graphics2DFactory
+{
+public:
+
+	static HRESULT CreatePathGeometry(
+		ID2D1PathGeometry** pathGeometry
+	);
+
+	static HRESULT CreateRectangleGeometry(
+		const D2D1_RECT_F& rectangle,
+		ID2D1RectangleGeometry** rectangleGeometry
+	);
+	static HRESULT CreateRectangleGeometry(
+		const D2D1_RECT_F* rectangle,
+		ID2D1RectangleGeometry** rectangleGeometry
+	);
+
+};
+

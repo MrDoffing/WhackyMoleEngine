@@ -31,9 +31,9 @@ template<typename STRUCT>
 inline bool ThreadedResource<STRUCT>::isLoaded()
 {
 	bool loaded = false;
-	//m_mtx.lock();
+	m_mtx.lock();
 	loaded = m_loaded;
-	//m_mtx.unlock();
+	m_mtx.unlock();
 	return loaded;
 }
 

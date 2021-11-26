@@ -6,10 +6,11 @@ class EventManager
 {
 private:
 	static EventManager m_this;
+	std::recursive_mutex m_mtx; // recursive lock is needed for dispatch method
 
 	std::vector<std::vector<EventListener*>> m_eventLists;
 
-	bool containsEventID(EventID id);
+	bool containsEventID(EventID id) const;
 public:
 	static EventManager* getInstance();
 
