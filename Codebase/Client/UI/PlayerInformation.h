@@ -23,8 +23,8 @@ private:
 		column name;
 		column inventory;
 		column deposit;
+		column ping;
 		Color color;
-		int ping;
 	};
 
 	// Scoreboard information
@@ -35,6 +35,7 @@ private:
 	SVGLoader m_enemyIcon;
 	SVGLoader m_inventoryIcon;
 	SVGLoader m_depositIcon;
+	SVGLoader m_pingIcon;
 
 	// Object creation logic
 	float m_offset = 5.0f;

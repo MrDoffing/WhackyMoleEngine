@@ -11,19 +11,20 @@ void PlayerInformation::updateBackground()
 		{
 			float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 			float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (m_scoreBoardInfo.size() - 1 - i);
-			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.8f;
+			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 			float height = this->m_BlockHeight;
 
 			m_scoreBoardInfo.at(i).name.background = this->calculatePosition(left, bottom, width, height);
 
 			left = this->m_scoreBoardInfo.at(i).name.background.right + this->m_offset;
 			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
-
 			m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
 
 			left = this->m_scoreBoardInfo.at(i).deposit.background.right + this->m_offset;
-
 			m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
+
+			left = this->m_scoreBoardInfo.at(i).inventory.background.right + this->m_offset;
+			m_scoreBoardInfo.at(i).ping.background = this->calculatePosition(left, bottom, width, height);
 		}
 	}
 	else
@@ -40,16 +41,13 @@ void PlayerInformation::updateBackground()
 				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (1 - enemy);
 				float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 				float height = this->m_BlockHeight;
-
 				m_scoreBoardInfo.at(i).name.background = this->calculatePosition(left, bottom, width, height);
 
 				left = this->m_scoreBoardInfo.at(i).name.background.right + this->m_offset;
 				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
-
 				m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
 
 				left = this->m_scoreBoardInfo.at(i).deposit.background.right + this->m_offset;
-
 				m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
 			}
 
@@ -59,16 +57,13 @@ void PlayerInformation::updateBackground()
 				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * enemy;
 				float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 				float height = this->m_BlockHeight;
-
 				m_scoreBoardInfo.at(i).name.background = this->calculatePosition(left, bottom, width, height);
 
 				left = this->m_scoreBoardInfo.at(i).name.background.right + this->m_offset;
 				width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
-
 				m_scoreBoardInfo.at(i).deposit.background = this->calculatePosition(left, bottom, width, height);
 
 				left = this->m_scoreBoardInfo.at(i).deposit.background.right + this->m_offset;
-
 				m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
 			}
 		}
@@ -84,35 +79,35 @@ void PlayerInformation::updateBars()
 			// Bottom bar
 			float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 			float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (m_scoreBoardInfo.size() - 1 - i);
-			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.8f;
+			float width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 			float height = this->m_barHeight;
-
 			m_scoreBoardInfo.at(i).name.bottomBar = this->calculatePosition(left, bottom, width, height);
 
 			left = m_scoreBoardInfo.at(i).name.bottomBar.right + this->m_offset;
 			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
-
 			m_scoreBoardInfo.at(i).inventory.bottomBar = this->calculatePosition(left, bottom, width, height);
 
 			left = m_scoreBoardInfo.at(i).inventory.bottomBar.right + this->m_offset;
-
 			m_scoreBoardInfo.at(i).deposit.bottomBar = this->calculatePosition(left, bottom, width, height);
+
+			left = m_scoreBoardInfo.at(i).deposit.bottomBar.right + this->m_offset;
+			m_scoreBoardInfo.at(i).ping.bottomBar = this->calculatePosition(left, bottom, width, height);
 
 			// Top bar
 			left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
 			bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * ((m_scoreBoardInfo.size() - 1 - i) + 1) + this->m_barHeight;
-			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.8f;
-
+			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.6f;
 			m_scoreBoardInfo.at(i).name.topBar = this->calculatePosition(left, bottom, width, height);
 
 			left = m_scoreBoardInfo.at(i).name.topBar.right + this->m_offset;
 			width = this->m_gridPosition.getAbsolutePosition().m_width * 0.25f;
-
 			m_scoreBoardInfo.at(i).inventory.topBar = this->calculatePosition(left, bottom, width, height);
 
 			left = m_scoreBoardInfo.at(i).inventory.topBar.right + this->m_offset;
-
 			m_scoreBoardInfo.at(i).deposit.topBar = this->calculatePosition(left, bottom, width, height);
+
+			left = m_scoreBoardInfo.at(i).deposit.topBar.right + this->m_offset;
+			m_scoreBoardInfo.at(i).ping.topBar = this->calculatePosition(left, bottom, width, height);
 		}
 	}
 	else
@@ -215,6 +210,7 @@ void PlayerInformation::updateTextAndColor()
 			m_scoreBoardInfo.at(i).name.item.setAbsolutePosition(m_scoreBoardInfo.at(i).name.background.left, m_scoreBoardInfo.at(i).name.background.right, m_scoreBoardInfo.at(i).name.background.top + this->m_padding, m_scoreBoardInfo.at(i).name.background.bottom - this->m_padding);
 			m_scoreBoardInfo.at(i).deposit.item.setAbsolutePosition(m_scoreBoardInfo.at(i).deposit.background.left, m_scoreBoardInfo.at(i).deposit.background.right, m_scoreBoardInfo.at(i).deposit.background.top + this->m_padding, m_scoreBoardInfo.at(i).deposit.background.bottom - this->m_padding);
 			m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
+			m_scoreBoardInfo.at(i).ping.item.setAbsolutePosition(m_scoreBoardInfo.at(i).ping.background.left, m_scoreBoardInfo.at(i).ping.background.right, m_scoreBoardInfo.at(i).ping.background.top + this->m_padding, m_scoreBoardInfo.at(i).ping.background.bottom - this->m_padding);
 		}
 	}
 	else
@@ -272,6 +268,10 @@ void PlayerInformation::updateSVG()
 		x = m_scoreBoardInfo.at(0).inventory.background.left + width * 0.5f;
 		y = m_scoreBoardInfo.at(0).inventory.background.top - this->m_iconSize * 0.4f;
 		this->m_inventoryIcon.setAbsolutePosition(x, y);
+
+		x = m_scoreBoardInfo.at(0).ping.background.left + width * 0.5f;
+		y = m_scoreBoardInfo.at(0).ping.background.top - this->m_iconSize * 0.4f;
+		this->m_pingIcon.setAbsolutePosition(x, y);
 	}
 }
 
@@ -311,11 +311,13 @@ void PlayerInformation::drawBackground()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 		}
 	}
 	else
@@ -352,11 +354,13 @@ void PlayerInformation::drawBars()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.bottomBar, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
+			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.topBar, m_brush.Get());
 		}
 	}
 	else
@@ -394,6 +398,7 @@ void PlayerInformation::drawTextAndColor()
 			m_scoreBoardInfo.at(i).name.item.draw();
 			m_scoreBoardInfo.at(i).inventory.item.draw();
 			m_scoreBoardInfo.at(i).deposit.item.draw();
+			m_scoreBoardInfo.at(i).ping.item.draw();
 		}
 	}
 	else
@@ -413,10 +418,10 @@ void PlayerInformation::drawTextAndColor()
 				m_scoreBoardInfo.at(i).deposit.item.draw();
 			}
 		}
-	}
 
-	if (m_pickUpTimer > 0.0f)
-		m_pickUpText.draw();
+		if (m_pickUpTimer > 0.0f)
+			m_pickUpText.draw();
+	}
 }
 
 void PlayerInformation::drawSVG()
@@ -426,6 +431,9 @@ void PlayerInformation::drawSVG()
 		this->m_enemyIcon.render();
 	this->m_inventoryIcon.render();
 	this->m_depositIcon.render();
+
+	if (Controls::controlDown(Controls::SCOREBOARD))
+		this->m_pingIcon.render();
 }
 
 void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
@@ -437,12 +445,14 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_enemyIcon.setRotation(matrix);
 		this->m_inventoryIcon.setRotation(matrix);
 		this->m_depositIcon.setRotation(matrix);
+		this->m_pingIcon.setRotation(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::SCALE:
 		this->m_playerIcon.setScale(matrix);
 		this->m_enemyIcon.setScale(matrix);
 		this->m_inventoryIcon.setScale(matrix);
 		this->m_depositIcon.setScale(matrix);
+		this->m_pingIcon.setScale(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::TRANSLATION:
 		// We kinda need a special case for translation where we add the previous values togehter with the new ones
@@ -450,12 +460,14 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_enemyIcon.setTranslation(matrix);
 		this->m_inventoryIcon.setTranslation(matrix);
 		this->m_depositIcon.setTranslation(matrix);
+		this->m_pingIcon.setTranslation(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::SKEW:
 		this->m_playerIcon.setSkew(matrix);
 		this->m_enemyIcon.setSkew(matrix);
 		this->m_inventoryIcon.setSkew(matrix);
 		this->m_depositIcon.setSkew(matrix);
+		this->m_pingIcon.setSkew(matrix);
 		break;
 	default:
 		break;
@@ -485,6 +497,7 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	m_enemyIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"crown.svg");
 	m_inventoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"inventory.svg");
 	m_depositIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"depositIcon.svg");
+	m_pingIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"ping.svg");
 
 	this->updateSVG();
 }
@@ -499,7 +512,7 @@ void PlayerInformation::updateEnemyInformation(int id, int entryIndex, std::wstr
 			m_scoreBoardInfo.at(i).inventory.item.setText(inventoryAmount);
 			m_scoreBoardInfo.at(i).deposit.item.setText(depositAmount);
 			m_scoreBoardInfo.at(i).color.m_color = color;
-			m_scoreBoardInfo.at(i).ping = ping;
+			m_scoreBoardInfo.at(i).ping.item.setText(std::to_wstring(ping) + L" ms");
 
 			if (id == Client::getInstance()->m_clientId)
 				m_playerIndex = i;
@@ -515,6 +528,8 @@ void PlayerInformation::updateEnemyInformation(int id, int entryIndex, std::wstr
 void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
 {
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
+	std::shared_ptr<TextFormat> pingFormat = std::make_shared<TextFormat>(L"Blogger Sans", 20.0f);
+	pingFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	row newEntry;
 	newEntry.id = id;
@@ -523,13 +538,14 @@ void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name
 	newEntry.name.item.setText(name);
 	newEntry.inventory.item.setText(inventoryAmount);
 	newEntry.deposit.item.setText(depositAmount);
+	newEntry.ping.item.setText(std::to_wstring(ping) + L" ms");
 
 	newEntry.name.item.setFormat(textFormat);
 	newEntry.inventory.item.setFormat(textFormat);
 	newEntry.deposit.item.setFormat(textFormat);
+	newEntry.ping.item.setFormat(pingFormat);
 
 	newEntry.color.m_color = color;
-	newEntry.ping = ping;
 
 	m_scoreBoardInfo.push_back(newEntry);
 
