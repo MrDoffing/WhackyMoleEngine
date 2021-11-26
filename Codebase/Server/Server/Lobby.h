@@ -36,6 +36,8 @@ private:
 	std::mutex m_mineralShardsMutex;
 	std::vector<NetShared::MineralDropData> m_mineralShards;
 
+	std::vector<NetShared::AnimationEvent> m_animationQueue;
+
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServer::CSM> m_packets;
 

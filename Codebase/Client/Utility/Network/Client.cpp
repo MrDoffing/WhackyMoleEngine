@@ -372,6 +372,17 @@ void Client::handlePackages()
 					}
 				}
 			}
+			else if (type == ServerToClient::packageType::Animation)
+			{
+				std::vector<NetShared::AnimationEvent> animations;
+				incomingPacket >> temp;
+				incomingPacket >> animations;
+
+				m_animationMutex->lock();
+				for (int i = 0; i < animations.size(); i++)
+					m_animationEvents->push_back(animations.at(i));
+				m_animationMutex->unlock();
+			}
 		}
 
 		m_receivedPacketsMutex.lock();

@@ -332,6 +332,10 @@ public:
 	//Vector of positions of explosions
 	std::vector<NetShared::Explosion> m_explosions;
 
+	//Deque of animations to be played
+	std::shared_ptr<std::deque<NetShared::AnimationEvent>> m_animationEvents;
+	std::shared_ptr<std::mutex> m_animationMutex;
+
 	//Vector with information about minerals that have taken damage
 	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
 
