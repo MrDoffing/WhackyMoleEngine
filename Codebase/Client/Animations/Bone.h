@@ -15,7 +15,6 @@ private:
 public:
 	Bone();
 	~Bone();
-	//void calculateInverseBindTransform(float4x4 parentBindtransform);
 
 	void setId(int id);
 	int getId();
