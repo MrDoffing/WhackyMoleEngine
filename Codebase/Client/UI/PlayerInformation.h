@@ -49,7 +49,7 @@ private:
 	Color m_barColor;
 	Color m_backgroundColor;
 
-	// Player index
+	// Match info
 	int m_playerIndex = 0;
 
 	// Inventory change
@@ -77,7 +77,7 @@ public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;
 
-	void updateEnemyInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
+	void updateInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	
 	void createNewEntry(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	void clearEntries();

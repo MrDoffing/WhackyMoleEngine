@@ -311,13 +311,17 @@ void PlayerInformation::drawBackground()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
-			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
+
+			if (!Client::getInstance()->m_teams)
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
-			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
+
+			if (!Client::getInstance()->m_teams)
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 		}
 	}
 	else
@@ -354,13 +358,17 @@ void PlayerInformation::drawBars()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.bottomBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
-			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.bottomBar, m_brush.Get());
+
+			if (!Client::getInstance()->m_teams)
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.bottomBar, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).name.topBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
-			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.topBar, m_brush.Get());
+
+			if (!Client::getInstance()->m_teams)
+				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.topBar, m_brush.Get());
 		}
 	}
 	else
@@ -398,7 +406,9 @@ void PlayerInformation::drawTextAndColor()
 			m_scoreBoardInfo.at(i).name.item.draw();
 			m_scoreBoardInfo.at(i).inventory.item.draw();
 			m_scoreBoardInfo.at(i).deposit.item.draw();
-			m_scoreBoardInfo.at(i).ping.item.draw();
+
+			if (!Client::getInstance()->m_teams)
+				m_scoreBoardInfo.at(i).ping.item.draw();
 		}
 	}
 	else
@@ -432,7 +442,7 @@ void PlayerInformation::drawSVG()
 	this->m_inventoryIcon.render();
 	this->m_depositIcon.render();
 
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 		this->m_pingIcon.render();
 }
 
@@ -502,7 +512,7 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateSVG();
 }
 
-void PlayerInformation::updateEnemyInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
+void PlayerInformation::updateInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
 {
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{

@@ -47,7 +47,7 @@ void PlayState::onEvent(const Event* e)
 		float3 temp = Client::getInstance()->m_playerColor;
 		unsigned long color = (((int)(temp.x * 255) & 0xff) << 16) + (((int)(temp.y * 255) & 0xff) << 8) + ((int)(temp.z * 255) & 0xff);
 
-		//m_playerInformation->updatePlayerInformation(name, inventory, deposit, color);
+		m_playerInformation->updateInformation(0, 0, name, inventory, deposit, color, 0);
 
 		//m_playerInformation->updateEnemyInformation(name, inventory, deposit);
 
@@ -401,9 +401,8 @@ void PlayState::update(double dt)
 					+ (((int)(color.y * 255) & 0xff) << 8)
 					+ ((int)(color.z * 255) & 0xff);
 
-				if (Client::getInstance()->m_teams)
-					if (color == Client::getInstance()->m_playerColor)
-						Client::getInstance()->m_playerScoreBank += sortedStatsGroupedByColor[col].at(i).bank;
+				if (Client::getInstance()->m_teams && color == Client::getInstance()->m_playerColor)
+					Client::getInstance()->m_playerScoreBank += sortedStatsGroupedByColor[col].at(i).bank;
 
 				std::string stats = sortedStatsGroupedByColor[col].at(i).name;
 				stats.append(" [" + std::to_string((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + "ms]\n");
@@ -411,15 +410,7 @@ void PlayState::update(double dt)
 				stats.append("   ");
 				stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
 
-				//If we are checking the number one player, add them to the HUD as well
-				/*if (i == 0)
-				{
-					std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
-					std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
-					std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
-					m_playerInformation->updateEnemyInformation(name, inventory, deposit, hex);
-				}*/
-
+				// Information for playerInformation widget
 				int id = sortedStatsGroupedByColor[col].at(i).id;
 				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
 				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
@@ -432,13 +423,15 @@ void PlayState::update(double dt)
 					m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
 					m_scoreBoardColor.at(colorIndex)->setColor(hex);
 
-					m_playerInformation->updateEnemyInformation(id, entryIndex, name, inventory, deposit, hex, ping);
+					if (!Client::getInstance()->m_teams)
+						m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, hex, ping);
 				}
 				else
 				{
 					createNewEntry(entryIndex, stats, true);
 
-					m_playerInformation->createNewEntry(id, entryIndex, name, inventory, deposit, hex, ping);
+					if (!Client::getInstance()->m_teams)
+						m_playerInformation->createNewEntry(id, entryIndex, name, inventory, deposit, hex, ping);
 				}
 
 				entryIndex++;
@@ -495,18 +488,18 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 	{
 		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
-		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT), format, std::wstring(stats.begin(), stats.end()));
+		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
+		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
 		m_scoreBoard.push_back(newEntry);
 	}
 	else
 	{
 		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 15.0f);
 		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-		GRID_Y row = static_cast<GRID_Y>(2 + i * 2);
-		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X1, row, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT), format, std::wstring(stats.begin(), stats.end()));
+		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
+		std::shared_ptr<Text> newEntry = std::make_unique<Text>(GridPosition(GRID_X::X3, row, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
 		m_scoreBoard.push_back(newEntry);
-		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X10, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_RIGHT));
+		std::shared_ptr<PlainSquare> newEntryColor = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, row, 30.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT));
 		newEntryColor->setRoundness(5.0f);
 		newEntryColor->setOpacity(1.0f);
 		newEntryColor->setOutlineRender(true);
@@ -578,7 +571,7 @@ void PlayState::drawUI()
 				m_timeLimitIcon->render();
 				m_objectiveText->render();
 
-				if (Controls::controlDown(Controls::SCOREBOARD))
+				if (Controls::controlDown(Controls::SCOREBOARD) && Client::getInstance()->m_teams)
 				{
 					for (int i = 0; i < m_scoreBoard.size(); i++)
 						m_scoreBoard.at(i)->render();
@@ -645,6 +638,9 @@ void PlayState::drawUI()
 void PlayState::play()
 {
 	IO::get()->setMouseModeRelative();
+
+	if (Client::getInstance()->m_teams)
+		m_playerInformation->createNewEntry(0, 0, L"", L"", L"", 0xffffff, 0);
 }
 
 void PlayState::pause()
