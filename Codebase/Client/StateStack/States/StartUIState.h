@@ -36,6 +36,8 @@ private:
 
 	std::unique_ptr<DropDownSelection> m_serverListDropDown;
 	std::vector<ServerItem> m_serverList;
+
+	std::shared_ptr<Tutorial> disconnectedPopup;
 public:
 	StartUIState();
 	~StartUIState();

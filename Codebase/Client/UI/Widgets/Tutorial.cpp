@@ -53,7 +53,6 @@ Tutorial::Tutorial(GridPosition position, std::wstring title, std::wstring text,
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	this->m_opacity = 1.0f;
 	this->m_timeVisiable = secondsVisiable;
 
 	this->m_gridPosition = position;

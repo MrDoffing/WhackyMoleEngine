@@ -280,7 +280,6 @@ void PlayState::update(double dt)
 
 	if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver) || Client::getInstance()->m_disconnected)
 	{
-		Client::getInstance()->m_disconnected = false;
 		pop_one(false);
 	}
 
