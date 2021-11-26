@@ -203,7 +203,8 @@ void GrapplingHook::update(double dt)
 					// use charge 
 					if (m_grapplingCharges == m_grapplingMaxCharges)
 						m_hookCooldown = m_hookMaxCooldown; // reset cooldown
-					m_grapplingCharges--; // reduce hook charge
+					if (!m_infinitePowerupActive)
+						m_grapplingCharges--; // reduce hook charge
 				}
 				else
 				{
@@ -347,6 +348,26 @@ void GrapplingHook::setChangesToMax()
 {
 	m_grapplingCharges = m_grapplingMaxCharges;
 }
+
+void GrapplingHook::setInfiniteRange(bool active)
+{
+	if (active)
+	{
+		m_hookMaxDistance = 100.f;
+		m_hookThrowSpeed = m_hookBaseThrowSpeed * 5;
+		m_hookRetractSpeed = m_hookBaseRetractSpeed * 5;
+		m_hookMaxVelocity = m_hookBaseMaxVelocity * 1.5f;
+	}
+	else
+	{
+		m_hookMaxDistance = m_hookBaseMaxDistance;
+		m_hookThrowSpeed = m_hookBaseThrowSpeed;
+		m_hookRetractSpeed = m_hookBaseRetractSpeed;
+		m_hookMaxVelocity = m_hookBaseMaxVelocity;
+	}
+	m_infinitePowerupActive = active;
+}
+
 
 GrapplingHook::~GrapplingHook()
 {

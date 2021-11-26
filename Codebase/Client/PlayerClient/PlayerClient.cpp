@@ -139,6 +139,8 @@ void PlayerClient::onEvent(const Event* e)
 	if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
 	{
 		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
+		m_grapplingHook.setInfiniteRange(true);
+		m_grapplingHook.setChangesToMax();
 	}
 }
 
@@ -348,8 +350,6 @@ void PlayerClient::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
-	if (isPowerupActive(Powerup::PowerTypes::QuickGrapple))
-		m_grapplingHook.setChangesToMax();
 	m_grapplingHook.update(dt);
 
 	// Update Powerup durations
@@ -887,6 +887,12 @@ void PlayerClient::regenerateHealth(double dt)
 void PlayerClient::updatePowerupTimes(double dt)
 {
 	m_powerupTimeCluster -= dt;
-	m_powerupTimeQuickGrapple -= dt;
 	m_powerupTimeQuickPick -= dt;
+
+	if (m_powerupTimeQuickGrapple > 0.)
+	{
+		m_powerupTimeQuickGrapple -= dt;
+		if (m_powerupTimeQuickGrapple < 0.)
+			m_grapplingHook.setInfiniteRange(false);
+	}
 }
