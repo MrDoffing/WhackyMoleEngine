@@ -43,10 +43,10 @@ private:
 	{
 		GameTime,
 		PointsToWin,
-		Max
+		SliderMax
 	};
 
-	GameRuleSlider m_gameRuleSliders[GameRuleSliderTypes::Max];
+	GameRuleSlider m_gameRuleSliders[GameRuleSliderTypes::SliderMax];
 
 	enum DropDownTypes
 	{
@@ -54,9 +54,18 @@ private:
 		MapSize,
 		HotSpotFreq,
 		PowerUpFreq,
-		Max
+		DropDownMax
 	};
-	std::shared_ptr< DropDownSelection> m_dropDownOptions[DropDownTypes::Max];
+	enum DropDownOptions
+	{
+		Lowest,
+		Low,
+		Medium,
+		High,
+		Highest,
+		DropDownOptionsMax
+	};
+	std::shared_ptr< DropDownSelection> m_dropDownOptions[DropDownTypes::DropDownMax];
 
 	std::shared_ptr<Text> m_seedOption;
 	std::unique_ptr<Input> m_seedInput;
