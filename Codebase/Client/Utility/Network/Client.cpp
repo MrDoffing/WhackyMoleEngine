@@ -862,6 +862,8 @@ void Client::handleStatus(sf::Socket::Status _status)
 	case sf::Socket::Disconnected:
 		m_chatText.append("Disconnected while connecting to server\n");
 		resetClientInfo();
+		if(m_inMatch)
+			m_disconnected = true;
 		break;
 	case sf::Socket::Error:
 		m_chatText.append("Error connecting to server\n");
