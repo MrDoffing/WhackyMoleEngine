@@ -4,6 +4,7 @@
 #include "Camera.h"
 #include "Physics.h"
 #include "Scene.h"
+#include "AnimatedModel.h"
 
 EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
@@ -119,6 +120,22 @@ bool EnemyPlayer::isTeammate() const
 
 void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 {
+	int currentId = m_animated_character.getCurrentAnimationId();
+	int id = 0;
+	if (animation.type == NetShared::AnimationEvent::AnimationType::Sprint)
+	{
+		id = 9;
+	}
+	else if (animation.type == NetShared::AnimationEvent::AnimationType::Idle)
+	{
+		id = 0;
+	}
+	
+	if (currentId != id)
+	{
+		m_animated_character.setAnimation(id);
+	}
+	
 	//Do stuff here
 }
 

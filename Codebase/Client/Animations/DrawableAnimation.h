@@ -25,5 +25,8 @@ public:
 	bool load(std::string fbxAnimationMeshName);
 
 	DrawableAnimation();
+
+	void setAnimation(int id);
+	int getCurrentAnimationId();
 };
 

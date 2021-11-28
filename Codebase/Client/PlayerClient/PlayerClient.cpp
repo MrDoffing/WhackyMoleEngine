@@ -276,6 +276,15 @@ void PlayerClient::update(double dt)
 
 		}
 
+		if (m_velocity.x <= 0.05 && m_velocity.z <= 0.05)
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+		}
+		else
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+		}
+	
 		// apply velocity to movement
 		if (!m_dead)
 			move(m_velocity * (float)dt, (float)dt);
@@ -489,10 +498,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
 
-	NetShared::AnimationEvent animation;
-	animation.type = NetShared::AnimationEvent::AnimationType::Sprint;
-	animation.animationSpeed = 1.0f;
-	Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+
 }
 
 void PlayerClient::setPosition(float3 position)
@@ -556,6 +562,14 @@ double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
 	}
 	std::cout << "warning: PlayerClient::getPowerupTimer: no type match\n";
 	return -1.0;
+}
+
+void PlayerClient::changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed )
+{
+	NetShared::AnimationEvent animation;
+	animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+	animation.animationSpeed = speed;
+	Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()

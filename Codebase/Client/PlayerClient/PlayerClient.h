@@ -157,4 +157,7 @@ public:
 	// Powerups
 	bool isPowerupActive(Powerup::PowerTypes type) const;
 	double getPowerupTimer(Powerup::PowerTypes type) const;
+
+	//Animations
+	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
 };

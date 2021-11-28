@@ -40,3 +40,26 @@ DrawableAnimation::DrawableAnimation()
 {
 	m_cbuffer_color.set(float4(1.f));
 }
+
+void DrawableAnimation::setAnimation(int id)
+{
+	m_meshAnimation.setAnimation(id);
+}
+
+int DrawableAnimation::getCurrentAnimationId()
+{
+	int returnId = 0;
+	int id = m_meshAnimation.getCurrentAnimation()->getId();
+	//If we want 
+	//if (id == 0)
+	//{
+	//	returnId = 0;
+	//}
+	//else if(id == 9)
+	//{
+	//	returnId = 1;
+	//}
+	return returnId;
+}
+
+
