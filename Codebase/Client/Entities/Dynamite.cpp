@@ -208,6 +208,11 @@ void Dynamite::explode()
 	ac->deleteSound(m_fuseSoundID);
 	m_explosionSoundID = ac->createSound("small_explosion");
 	ac->setPosition(m_explosionSoundID, getPosition());
+
+	float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+	float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+	ac->setObstruction(m_explosionSoundID, obstruction);
+
 	ac->play(m_explosionSoundID);
 	setExplosionParticles();
 }
@@ -230,7 +235,15 @@ void Dynamite::update(double dt)
 
 	if (m_ignited)
 	{
-		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
+		Scene* scene = SceneItem::getScene();
+		AudioController* ac = AudioController::getInstance();
+
+		ac->setPosition(m_fuseSoundID, getPosition());
+
+		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+		ac->setObstruction(m_fuseSoundID, obstruction);
+
 		m_detonationCountDown -= dt;
 		
 

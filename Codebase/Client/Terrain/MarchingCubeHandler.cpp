@@ -990,3 +990,17 @@ MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const
 {
 	return m_rayInfo;
 }
+
+float MarchingCubeHandler::measureWallThickness(float3 point1, float3 point2)
+{
+	float3 rayDir = float3(point2 - point1);
+	float distance1 = rayDir.Length(), distance2 = rayDir.Length();
+	rayDir.Normalize();
+	float3 intersectionPos1, intersectionNormal1, intersectionPos2, intersectionNormal2;
+
+	raycast(point1, rayDir, distance1, intersectionPos1, intersectionNormal1);
+	raycast(point2, -rayDir, distance2, intersectionPos2, intersectionNormal2);
+	float3 wallThickness = intersectionPos2 - intersectionPos1;
+
+	return wallThickness.Length();
+}
