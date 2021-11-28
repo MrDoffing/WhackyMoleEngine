@@ -452,8 +452,6 @@ void AudioController::update(double dt)
 
 			alSourcef(m_playlist[i].source, AL_PITCH, pitch);
 			alSourcef(m_playlist[i].source, AL_GAIN, gain);
-
-			std::cout << "Pitch: " << pitch << " Volume: " << volumeDecrease << std::endl;
 		}
 	}
 	Profiler::stop();
