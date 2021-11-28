@@ -567,6 +567,7 @@ double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
 void PlayerClient::changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed )
 {
 	NetShared::AnimationEvent animation;
+	animation.playerId = Client::getInstance()->m_clientId;
 	animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
 	animation.animationSpeed = speed;
 	Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);

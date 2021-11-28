@@ -71,6 +71,7 @@ Animation AnimatedModel::getAnimation(int index)
 void AnimatedModel::setAnimation(int index)
 {
 	m_currentAnimation = &m_animations[index];
+	m_currentAnimation->setId(index);
 	m_currentAnimationTime = 0.f;
 	m_currentKeyframeIndex = 0;
 }
@@ -78,6 +79,11 @@ void AnimatedModel::setAnimation(int index)
 Animation* AnimatedModel::getCurrentAnimation()
 {
 	return m_currentAnimation;
+}
+
+int AnimatedModel::getCurrentAnimationId()
+{
+	return m_currentAnimation->getId();
 }
 
 void AnimatedModel::addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name)

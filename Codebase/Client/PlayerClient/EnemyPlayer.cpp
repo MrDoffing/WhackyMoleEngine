@@ -120,8 +120,9 @@ bool EnemyPlayer::isTeammate() const
 
 void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 {
+
 	int currentId = m_animated_character.getCurrentAnimationId();
-	int id = 0;
+	int id = -1;
 	if (animation.type == NetShared::AnimationEvent::AnimationType::Sprint)
 	{
 		id = 9;
@@ -130,8 +131,8 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	{
 		id = 0;
 	}
-	
-	if (currentId != id)
+
+	if (currentId != id && id != -1)
 	{
 		m_animated_character.setAnimation(id);
 	}

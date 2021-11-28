@@ -56,6 +56,7 @@ public:
 	Animation getAnimation(int index);
 	void setAnimation(int index);
 	Animation* getCurrentAnimation();
+	int getCurrentAnimationId();
 
 	void playAnimation();
 	void playAnimation(int index);

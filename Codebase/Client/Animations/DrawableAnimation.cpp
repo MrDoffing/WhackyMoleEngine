@@ -49,7 +49,7 @@ void DrawableAnimation::setAnimation(int id)
 int DrawableAnimation::getCurrentAnimationId()
 {
 	int returnId = 0;
-	int id = m_meshAnimation.getCurrentAnimation()->getId();
+	int id = m_meshAnimation.getCurrentAnimationId();
 	//If we want 
 	//if (id == 0)
 	//{
@@ -59,7 +59,7 @@ int DrawableAnimation::getCurrentAnimationId()
 	//{
 	//	returnId = 1;
 	//}
-	return returnId;
+	return id;
 }
 
 
