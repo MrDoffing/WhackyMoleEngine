@@ -649,7 +649,6 @@ void SceneManager::update(double dt)
 
 	Profiler::start("Update physics");
 	physics->update(dt);
-	physics->updatePvdInterface();
 	Profiler::stop();
 
 	GameTimeEvent event;
