@@ -58,6 +58,24 @@ private:
 	// Loading image
 	std::unique_ptr<Image> m_waitingImage;
 	std::unique_ptr<Text> m_waitingText;
+	std::unique_ptr<Text> m_tipsText;
+	std::vector<std::wstring> m_tipsLibrary;
+	enum TipsState {
+		Tips_FadeIn,
+		Tips_Visible,
+		Tips_FadeOut,
+		Tips_Hidden
+	} m_tipsState = Tips_FadeIn;
+	float m_tipsTimer = 0;
+	const float m_tipsFadeTime = 1.f;
+	const float m_tipsHiddenTime = 0.5f;
+	const float m_tipsFadeOffset = 20;
+
+	// Animated Loading Screen Resources
+	bool m_inLoadingScreen = true;
+	std::unique_ptr<SVGLoader> m_svg_pickaxe;
+	std::unique_ptr<SVGLoader> m_svg_mineral;
+	float m_loadingScreenAnimationTimer = 0;
 
 	// Pop up text if mineral was picked up
 	bool m_wasPickedUp = false;
@@ -93,6 +111,8 @@ private:
 
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
+
+	void drawLoadingScreen();
 
 public:
 	PlayState();
