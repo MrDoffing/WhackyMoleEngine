@@ -65,11 +65,11 @@ private:
 		Tips_Visible,
 		Tips_FadeOut,
 		Tips_Hidden
-	} m_tipsState = Tips_FadeIn;
+	} m_tipsState = Tips_FadeIn; // specifies state of tip
 	float m_tipsTimer = 0;
-	const float m_tipsFadeTime = 1.f;
-	const float m_tipsHiddenTime = 0.5f;
-	const float m_tipsFadeOffset = 20;
+	const float m_tipsFadeTime = 1.f; // time in seconds the tip fade
+	const float m_tipsHiddenTime = 0.5f; // time in seconds the tip is invisible
+	const float m_tipsFadeOffset = 20; // number of pixels the tip moves on fade animation
 
 	// Animated Loading Screen Resources
 	bool m_inLoadingScreen = true;

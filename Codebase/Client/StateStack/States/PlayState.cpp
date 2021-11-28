@@ -132,18 +132,12 @@ void PlayState::onEvent(const Event* e)
 void PlayState::drawLoadingScreen()
 {
 	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-	float animLoop = 0.5f;
-	float anim = Map(fmod(m_loadingScreenAnimationTimer, animLoop), 0, animLoop, 0, 1);
 
-	float2 center = float2(clientSize.x - 150, clientSize.y - 60);
-	float2 pickaxePosition = center + float2(-35, 0);
-	float2 mineralPosition = center + float2(30, -45);
-
+	// background image
 	m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	m_waitingImage->render();
-	m_waitingText->setAbsolutePosition(clientSize.x - 150, clientSize.y - 30);
-	m_waitingText->render();
 
+	// tips text
 	float tipsOpacity = 0;
 	float tipsOffset = 0;
 	float tipsAnim = 0;
@@ -152,7 +146,7 @@ void PlayState::drawLoadingScreen()
 	case PlayState::Tips_FadeIn:
 		tipsAnim = Map(m_tipsTimer, 0, m_tipsFadeTime, 0, 0.5f);
 		tipsOpacity = 1 - abs((float)pow(tipsAnim * 2 - 1, 3));
-		tipsOffset = pow(tipsAnim * 2 - 1, 3);
+		tipsOffset = (float)pow(tipsAnim * 2 - 1, 3);
 		break;
 	case PlayState::Tips_Visible:
 		tipsOpacity = 1.f;
@@ -161,7 +155,7 @@ void PlayState::drawLoadingScreen()
 	case PlayState::Tips_FadeOut:
 		tipsAnim = Map(m_tipsTimer, 0, m_tipsFadeTime, 0.5f, 1.f);
 		tipsOpacity = 1 - abs((float)pow(tipsAnim * 2 - 1, 3));
-		tipsOffset = pow(tipsAnim * 2 - 1, 3);
+		tipsOffset = (float)pow(tipsAnim * 2 - 1, 3);
 		break;
 	case PlayState::Tips_Hidden:
 		tipsOpacity = 0.f;
@@ -174,6 +168,14 @@ void PlayState::drawLoadingScreen()
 	m_tipsText->setTranslation(tipsOffset * m_tipsFadeOffset, 0);
 	m_tipsText->setOpacity(tipsOpacity);
 	m_tipsText->render();
+
+	// icon animation
+	float animLoop = 0.5f;
+	float anim = Map(fmod(m_loadingScreenAnimationTimer, animLoop), 0, animLoop, 0, 1);
+
+	float2 center = float2(clientSize.x - 150, clientSize.y - 60);
+	float2 pickaxePosition = center + float2(-35, 0);
+	float2 mineralPosition = center + float2(30, -45);
 
 	float pickSpeed = 1.f;
 	float pickAnim = anim * DirectX::XM_PI * 1.f * pickSpeed;
@@ -192,11 +194,15 @@ void PlayState::drawLoadingScreen()
 	m_svg_mineral->setTranslation(D2D1::Matrix3x2F::Translation(mineralPosition.x - 40, mineralPosition.y - 40));
 	float mineralRot = sin(mineralAnim * DirectX::XM_PI * 2 * 1) * 10;
 	m_svg_mineral->setRotation(mineralRot);
-	//float mineralScale = Map(-cos(mineralAnim * DirectX::XM_PI * 2), -1, 1, 1, 1.2f);
 	float mineralScale = Map(-sin(mineralAnim * DirectX::XM_PI * 4), -1, 1, 0.9f, 1.1f);
 	m_svg_mineral->setScale(mineralScale);
 	m_svg_mineral->render();
 
+	// loading state text
+	m_waitingText->setAbsolutePosition(center.x, center.y + 30);
+	m_waitingText->render();
+
+	// mouse
 	m_mouse.render();
 }
 
@@ -594,10 +600,10 @@ void PlayState::update(double dt)
 			break;
 		}
 		case PlayState::Tips_Visible: {
-			bool activated = IO::get()->keyPressed(DirectX::Keyboard::Space) ||
-				IO::get()->keyPressed(DirectX::Keyboard::Enter) ||
-				IO::get()->mousePressed(IO::MouseButton::LEFT) ||
-				IO::get()->mousePressed(IO::MouseButton::RIGHT);
+			bool activated = Controls::controlPressed(Controls::ControlFunction::DIG) ||
+				Controls::controlPressed(Controls::ControlFunction::GRAPPLE) ||
+				Controls::controlPressed(Controls::ControlFunction::INTERACT) ||
+				Controls::controlPressed(Controls::ControlFunction::JUMP);
 			if (activated) {
 				m_tipsTimer = 0;
 				m_tipsState = Tips_FadeOut;
