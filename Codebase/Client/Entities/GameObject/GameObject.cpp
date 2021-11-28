@@ -3,8 +3,36 @@
 #include "MeshRepository.h"
 #include "Physics.h"
 
+void GameObject::_update(double dt)
+{
+}
+
+Animation3D& GameObject::getAnimation()
+{
+	return m_animation;
+}
+
+const Animation3D& GameObject::getAnimation() const
+{
+	return m_animation;
+}
+
 void GameObject::update(double dt)
 {
+	m_animation.update(dt);
+	_update(dt);
+}
+
+void GameObject::draw()
+{
+	if (isVisible())
+		_draw(m_animation.getAnimationMatrix() * getMatrix());
+}
+
+void GameObject::draw(const float4x4& matrix)
+{
+	if (isVisible())
+		_draw(m_animation.getAnimationMatrix() * getMatrix() * matrix);
 }
 
 bool GameObject::isMarkedForDeletion() const
@@ -23,7 +51,7 @@ void GameObject::setPosition(float3 position)
 	setActorPosition(position);
 }
 
-void GameObject::setRotation(float3 rotation)
+void GameObject::setRotation(DirectX::SimpleMath::Quaternion rotation)
 {
 	Transformation::setRotation(rotation);
 	setActorRotation(rotation);

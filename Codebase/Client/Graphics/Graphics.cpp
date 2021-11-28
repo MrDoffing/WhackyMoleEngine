@@ -2165,7 +2165,7 @@ void Graphics::pushLight(std::shared_ptr<DrawableSpotlight> light)
 	}
 }
 
-bool Graphics::debugDraw_model(std::string fbxName, float3 position, float3 rotation, float3 scale, float3 color)
+bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color)
 {
 	Transformation transformation;
 	transformation.setPosition(position);
@@ -2255,7 +2255,7 @@ void Graphics::debugDraw_frustum(const DirectX::BoundingFrustum& bf, float3 colo
 	bf.GetCorners(corners);
 	// spheres
 	for (size_t i = 0; i < DirectX::BoundingFrustum::CORNER_COUNT; i++)
-		Graphics::getInstance()->debugDraw_model("sphere.fbx", corners[i], float3(), float3(0.1f), color);
+		Graphics::getInstance()->debugDraw_model("sphere.fbx", corners[i], DirectX::SimpleMath::Quaternion(), float3(0.1f), color);
 	// front
 	Graphics::getInstance()->debugDraw_line(corners[0], corners[1], color);
 	Graphics::getInstance()->debugDraw_line(corners[1], corners[2], color);

@@ -91,7 +91,7 @@ DirectX::BoundingBox Mineral::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
-void Mineral::update(double dt)
+void Mineral::_update(double dt)
 {
 	if (m_shakeDuration > 0)
 	{
@@ -178,7 +178,7 @@ void Mineral::spawnShards(int count)
 		// spawn mineral shard
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
 		shard->setPosition(getPosition() + getForward() * 0.01f);
-		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shard->setScale(float3(1.f) * 1.5f);
 		shard->init(m_particleMeshName, m_color);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));

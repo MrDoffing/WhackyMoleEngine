@@ -29,9 +29,9 @@ protected:
 	void attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 
 	float3 getActorPosition() const;
-	float3 getActorRotation() const;
+	DirectX::SimpleMath::Quaternion getActorRotation() const;
 	void setActorPosition(float3 position);
-	void setActorRotation(float3 rotation);
+	void setActorRotation(DirectX::SimpleMath::Quaternion rotation);
 	void setActorScale(float scale);
 	void setActorName(std::string name);
 

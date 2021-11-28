@@ -342,7 +342,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			placePos = intersectPosition;
 
 			outObjects[i]->lookTo(intersectNormal);
-			outObjects[i]->rotateZ((float)random);
+			outObjects[i]->rotateByAxis(float3(0, 0, 1), (float)random);
 			outObjects[i]->setPosition(placePos);
 
 			outObjects[i]->setScale(float3(1.f));
@@ -429,7 +429,7 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 		outObjects[i]->setModelDestructionSteps(s_mineralSets[random % nrOfSets]);
 		outObjects[i]->setParticleMesh(s_mineralParticles[random % nrOfSets]);
 		outObjects[i]->setColor(s_colors[colorIndex]);
-		outObjects[i]->setScale(float3(1.f));		
+		outObjects[i]->setScale(float3(1.f));
 	}
 	// scale hotspot
 	outObjects[0]->setScale(float3(3.f));
@@ -459,7 +459,7 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 			placePos = intersectPosition;
 
 			outObjects[i]->lookTo(intersectNormal);
-			outObjects[i]->rotateZ((float)random);
+			outObjects[i]->rotateByAxis(float3(0, 0, 1), (float)random);
 			outObjects[i]->setPosition(placePos);
 
 			outObjects[i]->setHitbox();

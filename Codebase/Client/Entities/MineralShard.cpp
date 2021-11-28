@@ -89,7 +89,7 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 }
 
 #include "IOHandler.h"
-void MineralShard::update(double dt)
+void MineralShard::_update(double dt)
 {
 	if (m_ownerId != Client::getInstance()->m_clientId)
 		m_useCollision = false;

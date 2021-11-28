@@ -217,7 +217,7 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void Dynamite::update(double dt)
+void Dynamite::_update(double dt)
 {
 	if (m_owner == Client::getInstance()->m_clientId)
 	{
@@ -262,7 +262,7 @@ void Dynamite::update(double dt)
 		// fuse updating
 		float lerpFactor = 1.f - (float)m_detonationCountDown / (float)m_detonationTime;
 		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
-		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
+		m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, lerpFactor));
 
 		// fuse particles
 		if (m_fuseParticles.get()) {

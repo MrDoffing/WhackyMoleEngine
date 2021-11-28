@@ -52,6 +52,7 @@ private:
 	void updateConstantBuffer();
 protected:
 	virtual void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 	void setMaxHealth(float health);
 	void setMineralShardDropCount(int dropCount);
 	float getMaxHealth() const;
@@ -62,7 +63,6 @@ public:
 	~Mineral();
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
-	void update(double dt) override;
 
 	virtual void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);

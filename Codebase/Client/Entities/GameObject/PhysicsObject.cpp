@@ -87,12 +87,12 @@ float3 PhysicsObject::getActorPosition() const
 	return float3(position.x, position.y, position.z);
 }
 
-float3 PhysicsObject::getActorRotation() const
+DirectX::SimpleMath::Quaternion PhysicsObject::getActorRotation() const
 {
 	physx::PxTransform transform = m_actor->getGlobalPose();
 	physx::PxQuat pxQuat = transform.q;
-	float4 quat(pxQuat.x, pxQuat.y, pxQuat.z, pxQuat.w);
-	return ToEulerAngles(quat);
+	DirectX::SimpleMath::Quaternion quat(pxQuat.x, pxQuat.y, pxQuat.z, pxQuat.w);
+	return quat;
 }
 
 void PhysicsObject::setActorPosition(float3 position)
@@ -103,10 +103,9 @@ void PhysicsObject::setActorPosition(float3 position)
 	m_actor->setGlobalPose(transform);
 }
 
-void PhysicsObject::setActorRotation(float3 rotation)
+void PhysicsObject::setActorRotation(DirectX::SimpleMath::Quaternion rotation)
 {
-	float4 quat = ToQuaternion(rotation);
-	physx::PxQuat pxQuat(quat.x, quat.y, quat.z, quat.w);
+	physx::PxQuat pxQuat(rotation.x, rotation.y, rotation.z, rotation.w);
 	physx::PxTransform transform = m_actor->getGlobalPose();
 	transform.q = pxQuat;
 	m_actor->setGlobalPose(physx::PxTransform(transform));

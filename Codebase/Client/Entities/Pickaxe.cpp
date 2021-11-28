@@ -11,17 +11,23 @@ void Pickaxe::_draw(const float4x4& matrix)
 Pickaxe::Pickaxe()
 {
 	m_nodeIndex = 0;
-	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 3.0f });
+	//m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 3.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion(), 3.0f });
 
 	// This animation have a bug, looks differente when looking up or down 
-	m_swingAnimation.nodes.push_back({ float3(-7.0f, -0.5f, 0.f), 7.0f });
-	m_swingAnimation.nodes.push_back({ float3(-4.0f, -0.5f, 0.f), 5.0f });
+	//m_swingAnimation.nodes.push_back({ float3(-7.0f, -0.5f, 0.f), 7.0f });
+	//m_swingAnimation.nodes.push_back({ float3(-4.0f, -0.5f, 0.f), 5.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion(), 7.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion(), 5.0f });
 
 	// This animation does not have this bug but is a bit more boring
 	//m_swingAnimation.nodes.push_back({ float3(-7.0f, 0.f, 0.f), 7.0f });
 	//m_swingAnimation.nodes.push_back({ float3(-4.0f, 0.f, 0.f), 5.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion(), 7.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion(), 5.0f });
 
-	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 1.0f });
+	//m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 1.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion(), 1.0f });
 
 	m_currentNode = m_swingAnimation.nodes[0];
 	m_nextNode = m_swingAnimation.nodes[1];
@@ -46,7 +52,7 @@ void Pickaxe::update(double dt)
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	float3 position = this->getPosition();
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 
 	if (m_enemy)
 	{
@@ -64,7 +70,8 @@ void Pickaxe::update(double dt)
 
 	if (m_swingAnimation.playing == false)
 	{
-		this->setRotation(float3(-5.5f, 0.f, 0.f) + rotation);
+		//this->setRotation(float3(-5.5f, 0.f, 0.f) + rotation);
+		this->setRotation(DirectX::SimpleMath::Quaternion() + rotation);
 	}
 	else //Play hit animation
 	{
@@ -89,12 +96,12 @@ void Pickaxe::update(double dt)
 		}
 
 		m_swingAnimation.t += (float)dt * m_currentNode.speed * m_swingAnimation.speed;
-		float3 currentRot = Lerp<float3>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t) + rotation;	// Lerp movement between two animation nodes
+		DirectX::SimpleMath::Quaternion currentRot = Lerp<DirectX::SimpleMath::Quaternion>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t) + rotation;	// Lerp movement between two animation nodes
 		this->setRotation(currentRot);
 	}
 }
 
-void Pickaxe::setTransform(float3 pos, float3 rot, float3 scale)
+void Pickaxe::setTransform(float3 pos, DirectX::SimpleMath::Quaternion rot, float3 scale)
 {
 	this->setPosition(pos);
 	this->setRotation(rot);

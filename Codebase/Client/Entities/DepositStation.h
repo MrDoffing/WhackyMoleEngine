@@ -34,12 +34,12 @@ private:
 	void updateSpotlights(double dt);
 	void sendInteractUIEvent();
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f));
 	~DepositStation();
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
-	void update(double dt) override;
 
 	int getMineralAmount() const;
 

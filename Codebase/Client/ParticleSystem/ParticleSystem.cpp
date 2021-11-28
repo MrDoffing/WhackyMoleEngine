@@ -170,7 +170,7 @@ bool ParticleSystem::isEmiting() const
 	return m_isEmitting;
 }
 
-void ParticleSystem::update(double dt)
+void ParticleSystem::_update(double dt)
 {
 	Profiler::start("ParticleSystem");
 	// calculate velocity

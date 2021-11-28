@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Animation3D.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\AnimatedModel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\Animation.h" />
@@ -180,8 +181,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Player.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)SimpleObject.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Animation3D.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\AnimatedModel.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\Animation.cpp" />
@@ -372,5 +375,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Player.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)SimpleObject.cpp" />
   </ItemGroup>
 </Project>

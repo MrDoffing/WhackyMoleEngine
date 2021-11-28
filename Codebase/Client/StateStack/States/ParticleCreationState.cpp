@@ -9,6 +9,8 @@ ParticleCreationState::ParticleCreationState() : StateItem("ParticleCreation")
 void ParticleCreationState::init()
 {
 	m_ps = m_sceneManager.getScene().createGameObject<ParticleSystem>();
+	m_obj = m_sceneManager.getScene().createGameObject<SimpleObject>();
+	m_obj->load("cube.fbx");
 
 	m_sceneManager.createCave();
 }
@@ -34,6 +36,16 @@ void ParticleCreationState::update(double dt)
 		}
 		ImGui::Separator();
 		m_ps->imgui_properties();
+	}
+	ImGui::End();
+
+	if (ImGui::Begin("Animation"))
+	{
+		if (ImGui::Button("Move To Player"))
+		{
+			m_obj->setPosition(m_sceneManager.getScene().m_player.getPosition());
+		}
+		m_obj->getAnimation().imgui_animationData();
 	}
 	ImGui::End();
 

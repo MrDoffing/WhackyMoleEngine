@@ -42,12 +42,12 @@ private:
 	void _draw(const float4x4& matrix)override;
 
 public:
-	EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health);
+	EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
 	~EnemyPlayer();
 
 	void setServerId(int id);
-	void setData(int id, float3 pos, float3 rot, float3 dir, float3 color);
+	void setData(int id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color);
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
