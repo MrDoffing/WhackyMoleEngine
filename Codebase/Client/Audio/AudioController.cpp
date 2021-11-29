@@ -224,14 +224,15 @@ void AudioController::updateAttenuation(SoundData& instance)
 	}
 
 	float distance = float3(listenerPos - sourcePos).Length();
-	float attenuationVolume = instance.attenuationModel(distance, instance.rolloff, instance.offset);
+	AttenuationModel* soundAttenuation = &instance.soundAttenuation;
+	float attenuationVolume = soundAttenuation->function(distance, soundAttenuation->rolloff, soundAttenuation->offset);
 
-	if (instance.clamp)
+	if (soundAttenuation->clamp)
 	{
-		if (distance <= instance.clampMaxEnd)
-			attenuationVolume = instance.clampMax;
-		else if (distance >= instance.clampMinStart)
-			attenuationVolume = instance.clampMin;
+		if (distance <= soundAttenuation->clampMaxEnd)
+			attenuationVolume = soundAttenuation->clampMax;
+		else if (distance >= soundAttenuation->clampMinStart)
+			attenuationVolume = soundAttenuation->clampMin;
 	}
 
 	float volume = instance.volume * getVolume(instance.type) * m_masterVolume * attenuationVolume;
@@ -547,14 +548,16 @@ SoundID AudioController::createSound(std::string sound, bool persist, SoundType 
 
 	// create instance
 	m_playlist.push_back(SoundData());
-	m_playlist.back().attenuationModel = m_modelFunctions[m_selectedModel];
-	m_playlist.back().rolloff = m_rolloff;
-	m_playlist.back().offset = m_offset;
-	m_playlist.back().clamp = m_clamp;
-	m_playlist.back().clampMax = m_clampMax;
-	m_playlist.back().clampMaxEnd = m_clampMaxEnd;
-	m_playlist.back().clampMin = m_clampMin;
-	m_playlist.back().clampMinStart = m_clampMinStart;
+	AttenuationModel model;
+	model.function = m_modelFunctions[m_selectedModel];
+	model.rolloff = m_rolloff;
+	model.offset = m_offset;
+	model.clamp = m_clamp;
+	model.clampMax = m_clampMax;
+	model.clampMaxEnd = m_clampMaxEnd;
+	model.clampMin = m_clampMin;
+	model.clampMinStart = m_clampMinStart;
+	m_playlist.back().soundAttenuation = model;
 
 	alGenSources(1, &m_playlist.back().source);
 
@@ -755,14 +758,17 @@ void AudioController::setAttenuation(SoundID id, AttenuationFunction attenuation
 	int index = findID(id);
 	if (index != -1)
 	{
-		m_playlist[index].attenuationModel = attenuationModel;
-		m_playlist[index].rolloff = rolloff;
-		m_playlist[index].offset = offset;
-		m_playlist[index].clamp = clamp;
-		m_playlist[index].clampMax = maxClamp;
-		m_playlist[index].clampMin = minClamp;
-		m_playlist[index].clampMaxEnd = maxClampEnd;
-		m_playlist[index].clampMinStart = minClampStart;
+		AttenuationModel model;
+		model.function = attenuationModel;
+		model.rolloff = rolloff;
+		model.offset = offset;
+		model.clamp = clamp;
+		model.clampMax = maxClamp;
+		model.clampMin = minClamp;
+		model.clampMaxEnd = maxClampEnd;
+		model.clampMinStart = minClampStart;
+
+		m_playlist[index].soundAttenuation = model;
 	}
 	m_mtx.unlock();
 }

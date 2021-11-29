@@ -19,7 +19,7 @@ float reciprocalExponentialAttenuation(float distance, float rolloff, float offs
 
 struct AttenuationModel
 {
-	AttenuationFunction attenuationFunction = linearAttenuation;
+	AttenuationFunction function = linearAttenuation;
 	float rolloff = 0.0f, offset = 1.0f;
 	bool clamp = false;
 	float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;

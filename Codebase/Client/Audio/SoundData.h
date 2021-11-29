@@ -29,8 +29,5 @@ struct SoundData
 	float obstruction = 0.0f;
 
 	// Attenuation
-	AttenuationFunction attenuationModel = linearAttenuation;
-	float rolloff = 0.0f, offset = 1.0f;
-	bool clamp = false;
-	float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;
+	AttenuationModel soundAttenuation;
 };
