@@ -77,22 +77,26 @@ Powerup::PowerTypes Powerup::getPowerupType() const
 
 void Powerup::setColorByType()
 {
-	switch (m_powerupType)
+	m_color = getColorByType(m_powerupType);
+}
+
+float3 Powerup::getColorByType(PowerTypes type)
+{
+	switch (type)
 	{
 	case Cluster:
-		m_color = float3(1.f, 0.f, 0.f);
+		return float3(1.f, 0.f, 0.f);
 		break;
 
 	case QuickPick:
-		m_color = float3(1.f, 1.f, 0.f);
+		return float3(1.f, 1.f, 0.f);
 		break;
 
 	case QuickGrapple:
-		m_color = float3(0.f, 1.f, 0.f);
+		return float3(0.f, 1.f, 0.f);
 		break;
-
-
 	}
+	return float3(0.f);
 }
 
 /******************************************************/
@@ -105,6 +109,7 @@ void PowerupBox::_draw(const float4x4& matrix)
 
 	// draw shell
 	m_meshShell.draw();
+	m_meshPowerup.draw();
 
 	// draw Mineral
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
@@ -121,7 +126,11 @@ void PowerupBox::onTransformChange()
 	m_meshMineral.setPosition(position);
 	m_meshMineral.setScale(getScale());
 	m_meshMineral.setRotation(getRotation());
-	setActorPosition(position);
+
+	float3 center = position + getForward() * 0.27f * getScale().x;
+	m_meshPowerup.setPosition(center);
+
+	setActorPosition(center);
 }
 
 void PowerupBox::fillPipeLineInstances()
@@ -146,6 +155,10 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_meshShell.load(m_meshFrameNamesShell[0]);
 	m_meshMineral.load(m_meshFrameNamesMineral[0]);
+	
+	m_meshPowerup.setScale(float3(0.1f));
+	setPowerupType(Powerup::PowerTypes::QuickGrapple);
+
 	setScale(float3(1.f));
 	attachSphere(float3(), float3(), getScale().x * 0.27f, float3(0.5f));
 	initConstantBuffer();
@@ -155,6 +168,19 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 PowerupBox::~PowerupBox()
 {
 }
+
+void PowerupBox::setPowerupType(Powerup::PowerTypes type)
+{
+	m_pickupType = type;
+	m_meshPowerup.load(m_meshFrameNamesPowerup[type]);
+	m_meshPowerup.setColor(Powerup::getColorByType(type));
+}
+
+Powerup::PowerTypes PowerupBox::getPowerupType() const
+{
+	return m_pickupType;
+}
+
 
 void PowerupBox::takeDamage(int damage, bool networkDamage)
 {

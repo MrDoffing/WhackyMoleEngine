@@ -505,6 +505,7 @@ void SceneManager::generatePowerupBoxes()
 		}
 
 		tempBoxes[i]->setPosition(pos);
+		tempBoxes[i]->lookTo(intersectNormal);
 	}
 	m_powerupBoxesSpawned += boxesToSpawn;
 }

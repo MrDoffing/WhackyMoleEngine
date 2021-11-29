@@ -111,6 +111,13 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("Bank.fbx");
 	MeshRepository::getInstance()->get("BankSpotlight.fbx");
 	MeshRepository::getInstance()->get("Pickaxe.fbx");
+	MeshRepository::getInstance()->get("Geode_shell_0.fbx");
+	MeshRepository::getInstance()->get("Geode_shell_1.fbx");
+	MeshRepository::getInstance()->get("Geode_shell_2.fbx");
+	MeshRepository::getInstance()->get("Geode_mineral_0.fbx");
+	MeshRepository::getInstance()->get("Geode_mineral_1.fbx");	// remove if decide to not change mineral
+	MeshRepository::getInstance()->get("Geode_mineral_2.fbx");
+	MeshRepository::getInstance()->get("Pickaxe.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
 }

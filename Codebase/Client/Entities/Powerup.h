@@ -28,6 +28,7 @@ public:
 	void setPowerupType(int type);
 	PowerTypes getPowerupType() const;
 	void setColorByType();
+	static float3 getColorByType(PowerTypes type);
 };
 
 class PowerupBox : public GameObject
@@ -37,7 +38,7 @@ private:
 	{
 		float4 cb_color;
 	};
-
+	Powerup::PowerTypes m_pickupType;
 	const float m_maxHealth = 60;
 	float m_health = m_maxHealth;
 	
@@ -47,6 +48,7 @@ private:
 
 	std::vector<std::string> m_meshFrameNamesShell = { "Geode_shell_0.fbx","Geode_shell_1.fbx","Geode_shell_2.fbx" };
 	std::vector<std::string> m_meshFrameNamesMineral = { "Geode_mineral_0.fbx","Geode_mineral_1.fbx","Geode_mineral_2.fbx" };
+	std::vector<std::string> m_meshFrameNamesPowerup = { "Sphere.fbx","Sphere.fbx","Sphere.fbx" };
 
 	// Graphics
 	std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");
@@ -69,6 +71,8 @@ public:
 	PowerupBox();
 	~PowerupBox();
 
+	void setPowerupType(Powerup::PowerTypes type);
+	Powerup::PowerTypes getPowerupType() const;
 	void takeDamage(int damage, bool networkDamage = false);
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
