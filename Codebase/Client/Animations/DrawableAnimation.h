@@ -27,6 +27,7 @@ public:
 	DrawableAnimation();
 
 	void setAnimation(int id);
+	void setNextAnimation(int id);
 	int getCurrentAnimationId();
 };
 

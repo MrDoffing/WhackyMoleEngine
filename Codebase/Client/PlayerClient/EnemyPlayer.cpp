@@ -134,7 +134,7 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 
 	if (currentId != id && id != -1)
 	{
-		m_animated_character.setAnimation(id);
+		m_animated_character.setNextAnimation(id);
 	}
 	
 	//Do stuff here

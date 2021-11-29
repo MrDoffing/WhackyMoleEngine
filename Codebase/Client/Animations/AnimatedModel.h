@@ -34,10 +34,12 @@ private:
 	Animation* m_currentAnimation = nullptr;
 	float m_currentAnimationTime = 0.f;
 	int m_currentKeyframeIndex = 0; 
-	float m_currentTimeStamp = 0.f; 
 	
 	Animation* m_blendAnimation = nullptr;
+	float m_blendAnimationTime = 0.0f;
 	int m_blendKeyframeIndex = 0;
+	float m_blendMaxTime = 0.2f;
+
 	bool m_blend = false;
 	int m_nrOfFramesToBlend = 10;
 	int m_framesBlended = 0;
@@ -61,6 +63,7 @@ public:
 
 	Animation getAnimation(int index);
 	void setAnimation(int index);
+	void setNextAnimation(const int index);
 	Animation* getCurrentAnimation();
 	int getCurrentAnimationId();
 
@@ -70,10 +73,14 @@ public:
 
 	bool load(std::string& fbxAnimationMeshName);
 	void updateCBufferMatrices(Keyframe& keyframe);
+	void updateCBufferMatrices(BoneBuffer& buffer);
 	void setupFromData() override;
 	void fillPipelineInstance(PipelineInstance& instance);
 
 	void blendAnimation();
+	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight);
+
+	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 
 
 };

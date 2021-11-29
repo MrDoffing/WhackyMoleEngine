@@ -46,6 +46,11 @@ void DrawableAnimation::setAnimation(int id)
 	m_meshAnimation.setAnimation(id);
 }
 
+void DrawableAnimation::setNextAnimation(int id)
+{
+	m_meshAnimation.setNextAnimation(id);
+}
+
 int DrawableAnimation::getCurrentAnimationId()
 {
 	int returnId = 0;
