@@ -342,7 +342,9 @@ void SceneManager::updateDrops()
 			}
 		}
 
+		Client::getInstance()->m_dropEventsMutex->lock();
 		dropEvents->pop_front();
+		Client::getInstance()->m_dropEventsMutex->unlock();
 	}
 }
 

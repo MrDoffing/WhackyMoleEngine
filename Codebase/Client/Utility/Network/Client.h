@@ -328,6 +328,7 @@ public:
 	bool m_disconnected = false;
 
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
+	std::shared_ptr<std::mutex> m_dropEventsMutex;
 
 
 	std::shared_ptr<std::deque<NetworkPowerup>> m_powerupEvents;

@@ -25,6 +25,7 @@ Client::Client()
 	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
 	m_allMineralStream = std::make_shared<std::deque<NetShared::MineralDropData>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
+	m_dropEventsMutex = std::make_shared<std::mutex>();
 	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
 	m_powerupBoxEvents = std::make_shared<std::deque<NetworkPowerupBox>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
@@ -132,7 +133,9 @@ void Client::handlePackages()
 
 				for (int i = 0; i < vec.size(); i++)
 				{
+					m_dropEventsMutex->lock();
 					m_dropEvents->push_back(vec.at(i));
+					m_dropEventsMutex->unlock();
 				}
 			}
 			else if (type == ServerToClient::packageType::PowerupEvent)
