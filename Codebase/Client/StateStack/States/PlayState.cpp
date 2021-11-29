@@ -131,6 +131,8 @@ void PlayState::onEvent(const Event* e)
 
 PlayState::PlayState() : StateItem("PlayState")
 {
+	m_sceneManager.load();
+
 	EventListener::attach<DelegatePlayerHealthEvent>();
 	EventListener::attach<DelegatePlayerInventoryEvent>();
 	EventListener::attach<PlayerNearDepositStationEvent>();
@@ -238,231 +240,239 @@ PlayState::PlayState() : StateItem("PlayState")
 
 void PlayState::init()
 {
-	m_sceneManager.createCave();
-	Client::getInstance()->doneLoadingMap();
+
 }
 
 void PlayState::update(double dt)
 {
-	m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	if (m_sceneManager.isLoaded())
+	{
+		// check if done loading scene this frame
+		if (!m_loaded)
+		{
+			m_loaded = true;
+			Client::getInstance()->doneLoadingMap();
+		}
 
-	m_bombControl->setText(L"[" + Controls::getBinding(Controls::THROW) + L"]");
-	m_grappleControl->setText(L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
-	m_scannerControl->setText(L"[" + Controls::getBinding(Controls::SCAN) + L"]");
-	m_pickaxeControl->setText(L"[" + Controls::getBinding(Controls::DIG) + L"]");
-	m_scoreboardControl->setText(L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
+		m_bombControl->setText(L"[" + Controls::getBinding(Controls::THROW) + L"]");
+		m_grappleControl->setText(L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
+		m_scannerControl->setText(L"[" + Controls::getBinding(Controls::SCAN) + L"]");
+		m_pickaxeControl->setText(L"[" + Controls::getBinding(Controls::DIG) + L"]");
+		m_scoreboardControl->setText(L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
 
-	if (Controls::controlPressed(Controls::PAUSE))
-		m_inPauseMenu = !m_inPauseMenu;
+		if (Controls::controlPressed(Controls::PAUSE))
+			m_inPauseMenu = !m_inPauseMenu;
 
-	if (m_inPauseMenu)
-		IO::get()->setMouseModeAbsolute();
-	else
-		IO::get()->setMouseModeRelative();
+		if (m_inPauseMenu)
+			IO::get()->setMouseModeAbsolute();
+		else
+			IO::get()->setMouseModeRelative();
 
 #if DEV_MODE
-	if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
-		pop_one(false);
+		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
+			pop_one(false);
 #endif
 
-	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive) //If we are online only run if we have started a match, if not, then hop-and-play
-	{
-		Profiler::start("SceneManager");
-		m_sceneManager.update(dt);
-		Profiler::stop();
-
-		if (Client::getInstance()->m_gameOver)
+		if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive) //If we are online only run if we have started a match, if not, then hop-and-play
 		{
-			pop_one(false);
-			Client::getInstance()->resetReadySet();
-		}
-	}
+			Profiler::start("SceneManager");
+			m_sceneManager->update(dt);
+			Profiler::stop();
 
-	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver)
+			if (Client::getInstance()->m_gameOver)
+			{
+				pop_one(false);
+				Client::getInstance()->resetReadySet();
+			}
+		}
+
+	if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver) || Client::getInstance()->m_disconnected)
+	{
 		pop_one(false);
+	}
 
-	if (m_inPauseMenu)
-	{
-		if (m_pauseMenu.settingsButtonPressed())
+		if (m_inPauseMenu)
 		{
-			if (Client::getInstance()->m_matchStarted)
+			if (m_pauseMenu.settingsButtonPressed())
 			{
-				if (Client::getInstance()->m_gameTimeLimit > 1.0f)
+				if (Client::getInstance()->m_matchStarted)
+				{
+					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
+						push<SettingsUIState>();
+				}
+				else
+				{
 					push<SettingsUIState>();
+				}
 			}
-			else
+			if (m_pauseMenu.controlsButtonPressed())
 			{
-				push<SettingsUIState>();
-			}
-		}
-		if (m_pauseMenu.controlsButtonPressed())
-		{
-			if (Client::getInstance()->m_matchStarted)
-			{
-				if (Client::getInstance()->m_gameTimeLimit > 1.0f)
+				if (Client::getInstance()->m_matchStarted)
+				{
+					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
+						push<ControlsUIState>();
+				}
+				else
+				{
 					push<ControlsUIState>();
+				}
 			}
-			else
+			if (m_pauseMenu.backButtonPressed())
 			{
-				push<ControlsUIState>();
+				Client::getInstance()->resetClientInfo();
+				pop_one(false);
 			}
-		}
-		if (m_pauseMenu.backButtonPressed())
-		{
-			Client::getInstance()->resetClientInfo();
-			pop_one(false);
+
+			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+				m_inPauseMenu = false;
 		}
 
-		if (GP::getInstance()->gamePadPressed(GamePadButton::B))
-			m_inPauseMenu = false;
-	}
+		std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
 
-	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
-
-	//Sort the list by score in bank + inventory
-	std::vector<ServerToClient::ScoreBoardData> sortedStats;
-	while (playerStats.size() > 0)
-	{
-		int max = (int)playerStats.size() - 1;
-		for (int i = 0; i < playerStats.size(); i++)
+		//Sort the list by score in bank + inventory
+		std::vector<ServerToClient::ScoreBoardData> sortedStats;
+		while (playerStats.size() > 0)
 		{
-			if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
+			int max = (int)playerStats.size() - 1;
+			for (int i = 0; i < playerStats.size(); i++)
 			{
-				max = i;
+				if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
+				{
+					max = i;
+				}
 			}
+			sortedStats.push_back(playerStats.at(max));
+			playerStats.erase(playerStats.begin() + max);
 		}
-		sortedStats.push_back(playerStats.at(max));
-		playerStats.erase(playerStats.begin() + max);
-	}
 
-	//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
-	std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
-	if (Client::getInstance()->m_teams)
-	{
-		TeamColors col;
-
-		for (int i = 0; i < 8; i++)
-			for (int j = 0; j < sortedStats.size(); j++)
-				if (sortedStats.at(j).color == col.m_colorList[i])
-					sortedStatsGroupedByColor[i].push_back(sortedStats.at(j));
-
-		Client::getInstance()->m_playerScoreBank = 0;
-	}
-	else
-		sortedStatsGroupedByColor[0] = sortedStats;
-
-	//Update info in scoreboard
-	int teamScore[8] = { 0 };
-	int entryIndex = 0;
-	int colorIndex = 0;
-	for (int col = 0; col < 8; col++)
-	{
-		if (sortedStatsGroupedByColor[col].size() == 0) //If noone is in this team -> skip to next iteration.
-			continue;
-
-		for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
-			teamScore[col] += sortedStatsGroupedByColor[col].at(i).bank;
-
-		//Display team name and total score if teams=true
+		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
+		std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
 		if (Client::getInstance()->m_teams)
 		{
-			TeamColors names;
-			if (entryIndex < m_scoreBoard.size())
-			{
-				std::string team = names.m_teamNames[col] + ": " + std::to_string(teamScore[col]);
-				m_scoreBoard.at(entryIndex)->setText(std::wstring(team.begin(), team.end()));
-			}
-			else
-				createNewEntry(entryIndex, names.m_teamNames[col], false);
+			TeamColors col;
 
-			entryIndex++;
+			for (int i = 0; i < 8; i++)
+				for (int j = 0; j < sortedStats.size(); j++)
+					if (sortedStats.at(j).color == col.m_colorList[i])
+						sortedStatsGroupedByColor[i].push_back(sortedStats.at(j));
+
+			Client::getInstance()->m_playerScoreBank = 0;
 		}
+		else
+			sortedStatsGroupedByColor[0] = sortedStats;
 
-		//Display players + stats
-		for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
+		//Update info in scoreboard
+		int teamScore[8] = { 0 };
+		int entryIndex = 0;
+		int colorIndex = 0;
+		for (int col = 0; col < 8; col++)
 		{
-			float3 color = sortedStatsGroupedByColor[col].at(i).color;
-			unsigned long hex = (((int)(color.x * 255) & 0xff) << 16)
-				+ (((int)(color.y * 255) & 0xff) << 8)
-				+ ((int)(color.z * 255) & 0xff);
+			if (sortedStatsGroupedByColor[col].size() == 0) //If noone is in this team -> skip to next iteration.
+				continue;
 
+			for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
+				teamScore[col] += sortedStatsGroupedByColor[col].at(i).bank;
+
+			//Display team name and total score if teams=true
 			if (Client::getInstance()->m_teams)
-				if (color == Client::getInstance()->m_playerColor)
-					Client::getInstance()->m_playerScoreBank += sortedStatsGroupedByColor[col].at(i).bank;
-
-			std::string stats = sortedStatsGroupedByColor[col].at(i).name;
-			stats.append(" [" + std::to_string((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + "ms]\n");
-			stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
-			stats.append("   ");
-			stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
-
-			//If we are checking the number one player, add them to the HUD as well
-			if (i == 0) 
-			{
-				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
-				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
-				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
-				m_playerInformation->updateEnemyInformation(name, inventory, deposit, hex);
-			}
-
-			if (entryIndex < m_scoreBoard.size())
 			{
 				TeamColors names;
-				m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
-				m_scoreBoardColor.at(colorIndex)->setColor(hex);
+				if (entryIndex < m_scoreBoard.size())
+				{
+					std::string team = names.m_teamNames[col] + ": " + std::to_string(teamScore[col]);
+					m_scoreBoard.at(entryIndex)->setText(std::wstring(team.begin(), team.end()));
+				}
+				else
+					createNewEntry(entryIndex, names.m_teamNames[col], false);
+
+				entryIndex++;
 			}
-			else
+
+			//Display players + stats
+			for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
 			{
-				createNewEntry(entryIndex, stats, true);
+				float3 color = sortedStatsGroupedByColor[col].at(i).color;
+				unsigned long hex = (((int)(color.x * 255) & 0xff) << 16)
+					+ (((int)(color.y * 255) & 0xff) << 8)
+					+ ((int)(color.z * 255) & 0xff);
 
-				/*std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
-				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
-				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
-				m_playerInformation->createNewEntry(name, inventory, deposit, hex);*/
+				if (Client::getInstance()->m_teams)
+					if (color == Client::getInstance()->m_playerColor)
+						Client::getInstance()->m_playerScoreBank += sortedStatsGroupedByColor[col].at(i).bank;
+
+				std::string stats = sortedStatsGroupedByColor[col].at(i).name;
+				stats.append(" [" + std::to_string((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + "ms]\n");
+				stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
+				stats.append("   ");
+				stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
+
+				//If we are checking the number one player, add them to the HUD as well
+				if (i == 0)
+				{
+					std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+					std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
+					std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
+					m_playerInformation->updateEnemyInformation(name, inventory, deposit, hex);
+				}
+
+				if (entryIndex < m_scoreBoard.size())
+				{
+					TeamColors names;
+					m_scoreBoard.at(entryIndex)->setText(std::wstring(stats.begin(), stats.end()));
+					m_scoreBoardColor.at(colorIndex)->setColor(hex);
+				}
+				else
+				{
+					createNewEntry(entryIndex, stats, true);
+
+					/*std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
+					std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
+					std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
+					m_playerInformation->createNewEntry(name, inventory, deposit, hex);*/
+				}
+
+				entryIndex++;
+				colorIndex++;
 			}
-
-			entryIndex++;
-			colorIndex++;
 		}
-	}
 
-	//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
-	if (m_scoreBoard.size() > entryIndex)
-	{
-		m_scoreBoard.clear();
-		m_scoreBoardColor.clear();
-		m_playerInformation->clearEntries();
-	}
+		//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
+		if (m_scoreBoard.size() > entryIndex)
+		{
+			m_scoreBoard.clear();
+			m_scoreBoardColor.clear();
+			m_playerInformation->clearEntries();
+		}
 
+		// Should the pickup text be rendered
+		if (m_pickUpCooldown <= 0)
+		{
+			m_wasPickedUp = false;
+		}
+		else
+		{
+			m_pickUpCooldown -= (float)dt;
+			m_wasPickedUp = true;
+		}
 
-	// Should the pickup text be rendered
-	if (m_pickUpCooldown <= 0)
-	{
-		m_wasPickedUp = false;
-	}
-	else
-	{
-		m_pickUpCooldown -= (float)dt;
-		m_wasPickedUp = true;
-	}
+		// Should the damage flash be rendered
+		if (m_flashCooldown <= 0)
+		{
+			m_renderDamageFlash = false;
+		}
+		else
+		{
+			m_flashCooldown -= (float)dt;
+			m_damageFlash.setOpactiy(m_flashCooldown);
+			m_renderDamageFlash = true;
+		}
 
-	// Should the damage flash be rendered
-	if (m_flashCooldown <= 0)
-	{
-		m_renderDamageFlash = false;
-	}
-	else
-	{
-		m_flashCooldown -= (float)dt;
-		m_damageFlash.setOpactiy(m_flashCooldown);
-		m_renderDamageFlash = true;
-	}
+		// Update UI animation and feedback
+		m_crosshair.updateHitmarker(dt);
 
-	// Update UI animation and feedback
-	m_crosshair.updateHitmarker(dt);
-
-	m_hotspotNotice->update(dt);
-	m_killfeed->updateKillfeed(dt);
+		m_hotspotNotice->update(dt);
+		m_killfeed->updateKillfeed(dt);
+	}
 }
 
 void PlayState::createNewEntry(int i, std::string stats, bool box)
@@ -492,121 +502,136 @@ void PlayState::createNewEntry(int i, std::string stats, bool box)
 
 void PlayState::draw()
 {
-	m_sceneManager.draw();
+	if (m_sceneManager.isLoaded())
+		m_sceneManager->draw();
 }
 
 void PlayState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
 
-	if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive)
+	if (m_sceneManager.isLoaded())
 	{
-		m_sceneManager.drawUI();
 
-		if (Client::getInstance()->m_connected)
+		if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive)
 		{
-			if (!Client::getInstance()->m_spectator)
+			m_sceneManager->drawUI();
+
+			if (Client::getInstance()->m_connected)
 			{
-				if (m_renderDamageFlash)
+				if (!Client::getInstance()->m_spectator)
 				{
-					m_damageFlash.render();
-				}
-
-				m_bombCooldown->render();
-				m_grappleCooldown->render();
-				m_pickaxeCooldown->render();
-				m_scannerCooldown->render();
-				m_scoreboardCooldown->render();
-
-				m_bombControl->render();
-				m_grappleControl->render();
-				m_scannerControl->render();
-				m_pickaxeControl->render();
-				m_scoreboardControl->render();
-
-				m_Healthbar->render();
-				m_playerInformation->render();
-				m_killfeed->render();
-
-				if (m_wasPickedUp)
-				{
-					m_dropPickup->render();
-				}
-
-				if (m_playerDead)
-				{
-					m_dropOnDeath->render();
-					int timer = (int)std::ceil(m_respawnCooldown);
-					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-					m_dead->setText(message);
-					m_dead->render();
-				}
-
-				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-				{
-					if (m_renderNearDeposit)
+					if (m_renderDamageFlash)
 					{
-						m_nearDeposit->render();
+						m_damageFlash.render();
+					}
+
+					m_bombCooldown->render();
+					m_grappleCooldown->render();
+					m_pickaxeCooldown->render();
+					m_scannerCooldown->render();
+					m_scoreboardCooldown->render();
+
+					m_bombControl->render();
+					m_grappleControl->render();
+					m_scannerControl->render();
+					m_pickaxeControl->render();
+					m_scoreboardControl->render();
+
+					m_Healthbar->render();
+					m_playerInformation->render();
+					m_killfeed->render();
+
+					if (m_wasPickedUp)
+					{
+						m_dropPickup->render();
+					}
+
+					if (m_playerDead)
+					{
+						m_dropOnDeath->render();
+						int timer = (int)std::ceil(m_respawnCooldown);
+						std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+						m_dead->setText(message);
+						m_dead->render();
+					}
+
+					if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+					{
+						if (m_renderNearDeposit)
+						{
+							m_nearDeposit->render();
+						}
 					}
 				}
+
+				calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
+				m_timeLimitText->render();
+				m_timeLimitIcon->render();
+				m_objectiveText->render();
+
+				if (Controls::controlDown(Controls::SCOREBOARD))
+				{
+					for (int i = 0; i < m_scoreBoard.size(); i++)
+						m_scoreBoard.at(i)->render();
+
+					for (int i = 0; i < m_scoreBoardColor.size(); i++)
+						m_scoreBoardColor.at(i)->render();
+				}
+
 			}
 
-			calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
-			m_timeLimitText->render();
-			m_timeLimitIcon->render();
-			m_objectiveText->render();
-
-			if (Controls::controlDown(Controls::SCOREBOARD))
+			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			{
-				for (int i = 0; i < m_scoreBoard.size(); i++)
-					m_scoreBoard.at(i)->render();
-
-				for (int i = 0; i < m_scoreBoardColor.size(); i++)
-					m_scoreBoardColor.at(i)->render();
+				if (!Client::getInstance()->m_spectator)
+					m_crosshair.render();
+			}
+			else
+			{
+				m_pauseMenu.drawUI();
+				m_mouse.render();
 			}
 
-		}
+			m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
+			m_fpsText->render();
 
-		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-		{
-			if (!Client::getInstance()->m_spectator)
-				m_crosshair.render();
+#if DEV_MODE
+			std::wstring wstr = L"offline";
+			if (Client::getInstance()->m_connected)
+			{
+				if (Client::getInstance()->m_useUdp)
+					wstr = L"UDP";
+				else
+					wstr = L"TCP";
+			}
+			m_protocolText->setText(wstr);
+			m_protocolText->render();
+#endif
+			m_hotspotNotice->render();
 		}
 		else
 		{
-			m_pauseMenu.drawUI();
-			m_mouse.render();
+			if (Client::getInstance()->m_gameOver)
+				pop_one(false);
+
+			m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+			m_waitingImage->render();
+			m_waitingText->setText(L"Waiting For Players...");
+			m_waitingText->render();
+
+			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+				m_pauseMenu.drawUI();
 		}
 
-		m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
-		m_fpsText->render();
-
-#if DEV_MODE
-		std::wstring wstr = L"offline";
-		if (Client::getInstance()->m_connected)
-		{
-			if (Client::getInstance()->m_useUdp)
-				wstr = L"UDP";
-			else
-				wstr = L"TCP";
-		}
-		m_protocolText->setText(wstr);
-		m_protocolText->render();
-#endif
-		m_hotspotNotice->render();
 	}
-	else
-	{
-		if (Client::getInstance()->m_gameOver)
-			pop_one(false);
-
+	else {
+		m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 		m_waitingImage->render();
+		m_waitingText->setText(L"Loading...");
 		m_waitingText->render();
-
-		if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-			m_pauseMenu.drawUI();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void PlayState::play()

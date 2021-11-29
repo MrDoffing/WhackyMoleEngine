@@ -40,7 +40,7 @@ HRESULT SVGLoader::createSVGdocument()
         height = 512.0f;
     }
     // Once we have the file stored in a stream we can the parse it into an SVG object
-    HRESULT check = Graphics::getInstance()->get2DdeviceContext()->CreateSvgDocument(
+    HRESULT check = Graphics2D::CreateSvgDocument(
         m_stream.Get(),
         D2D1::SizeF(width, height),
         &m_svgDocument
@@ -86,7 +86,7 @@ void SVGLoader::draw()
 {
     if (this->m_svgDocument)
     {
-        Graphics::getInstance()->get2DdeviceContext()->DrawSvgDocument(this->m_svgDocument.Get());
+        Graphics2D::DrawSvgDocument(this->m_svgDocument.Get());
     }
 }
 

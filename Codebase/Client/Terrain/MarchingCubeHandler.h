@@ -39,7 +39,7 @@ private:
 	std::list<int3> m_oldIDs;	// last frame's active IDs
 
 	Octree<MarchingCube*> m_octree; // contains references to marching cube chunks
-	CubeRayCastInfo m_rayInfo;
+	CubeRayCastInfo m_rayInfo = { 0 };
 
 	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;

@@ -26,6 +26,13 @@ void LobbyListUIState::init()
 
 void LobbyListUIState::update(double dt)
 {
+	if (Client::getInstance()->m_disconnected || m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	{
+		Client::getInstance()->resetClientInfo();
+		pop_one(false);
+	}
+		
+
 	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
@@ -94,18 +101,6 @@ void LobbyListUIState::update(double dt)
 		}
 	}
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
-	{
-		Client::getInstance()->resetClientInfo();
-		pop_one(false);
-	}
-	else if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected) 
-	{
-		Client::getInstance()->resetClientInfo();
-		pop_one(false);
-	}
-
-
 	for (size_t i = 0; i < m_lobbies.size(); i++)
 	{
 		if (i < lobbyInfo->size())
@@ -144,7 +139,8 @@ void LobbyListUIState::draw()
 
 void LobbyListUIState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	m_background->render();
@@ -173,7 +169,8 @@ void LobbyListUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void LobbyListUIState::play()

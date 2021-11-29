@@ -19,31 +19,31 @@ void PlainSquare::draw()
 	if (this->m_clicked)
 	{
 		this->setBrush(m_color.getClickColor().m_color, m_color.getClickColor().m_opacity);
-		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		Graphics2D::FillRoundedRectangle(this->m_position, m_brush.Get());
 		if (this->m_renderOutline)
 		{
 			this->setBrush(m_outlineColor.getClickColor().m_color, m_outlineColor.getClickColor().m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
+			Graphics2D::DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
 		}
 	}
 	else if (this->m_hovering)
 	{
 		this->setBrush(m_color.getHoverColor().m_color, m_color.getHoverColor().m_opacity);
-		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		Graphics2D::FillRoundedRectangle(this->m_position, m_brush.Get());
 		if (this->m_renderOutline)
 		{
 			this->setBrush(m_outlineColor.getHoverColor().m_color, m_outlineColor.getHoverColor().m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
+			Graphics2D::DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
 		}
 	}
 	else
 	{
 		this->setBrush(m_color.getBaseColor().m_color, m_color.getBaseColor().m_opacity);
-		Graphics::getInstance()->get2DdeviceContext()->FillRoundedRectangle(this->m_position, m_brush.Get());
+		Graphics2D::FillRoundedRectangle(this->m_position, m_brush.Get());
 		if (this->m_renderOutline)
 		{
 			this->setBrush(m_outlineColor.getBaseColor().m_color, m_outlineColor.getBaseColor().m_opacity);
-			Graphics::getInstance()->get2DdeviceContext()->DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
+			Graphics2D::DrawRoundedRectangle(this->m_position, m_brush.Get(), this->m_outlineSize);
 		}
 	}
 }
