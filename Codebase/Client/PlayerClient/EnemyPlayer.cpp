@@ -21,7 +21,9 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	m_scale = 1.0f;
 	m_health = health;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.setRotation(getRotation());
+	m_pickaxe.setScale(getScale());
 	m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
@@ -52,7 +54,9 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.setRotation(getRotation());
+	m_pickaxe.setScale(getScale());
 	m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
@@ -184,6 +188,7 @@ void EnemyPlayer::update(double dt)
 	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
 	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
 	m_pickaxe.setRotation(getRotation());
+	m_pickaxe.setScale(getScale());
 
 	if (m_digging && !m_pickaxe.isAnimationPlaying())
 	{

@@ -340,6 +340,7 @@ void PlayerClient::update(double dt)
 	// Pickaxe
 	float powerupMultiplier = isPowerupActive(Powerup::PowerTypes::QuickPick) ? m_quickPickMultiplier : 1;
 	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.setRotation(getRotation());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
