@@ -88,7 +88,7 @@ void Dynamite::setBlastForce(float blastForce)
 
 void Dynamite::setBlastDamage(float blastDamage)
 {
-	m_blastDamage = blastDamage;
+	m_blastDamage = (int)blastDamage;
 }
 
 float Dynamite::getBlastRadius() const
@@ -103,7 +103,7 @@ float Dynamite::getBlastForce() const
 
 float Dynamite::getBlastDamage() const
 {
-	return m_blastDamage;
+	return (float)m_blastDamage;
 }
 
 void Dynamite::InitPhysics()

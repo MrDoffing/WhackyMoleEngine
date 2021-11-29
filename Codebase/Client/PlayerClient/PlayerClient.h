@@ -155,6 +155,6 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 	// Powerups
-	bool isPowerupActive(int type) const;
-	double getPowerupTimer(int type) const;
+	bool isPowerupActive(PowerupType type) const;
+	double getPowerupTimer(PowerupType type) const;
 };

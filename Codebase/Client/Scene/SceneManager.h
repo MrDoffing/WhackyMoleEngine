@@ -52,7 +52,7 @@ private:
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
 	void generateHotSpot(uint32_t seed);
-	void generatePowerupBox(int id, float3 pos, int type);
+	void generatePowerupBox(int id, float3 pos, PowerupType type);
 	void generatePowerup(float3 pos);
 	float3 calcDynamitePos();
 

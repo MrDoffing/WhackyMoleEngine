@@ -78,7 +78,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				if (Controls::controlPressed(Controls::THROW))
 				{
 					float3 dynamitePos = calcDynamitePos();
-					if (m_scene.m_player.isPowerupActive(Powerup::PowerTypes::Cluster))
+					if (m_scene.m_player.isPowerupActive(PowerupType::Cluster))
 						m_scene.m_heldDynamite = m_scene.createGameObject<ClusterBomb>();
 					else
 						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
@@ -349,7 +349,7 @@ void SceneManager::updatePowerups()
 		NetworkPowerupBox b = boxes->front();
 		if (b.dmg == 0)
 		{
-			generatePowerupBox(b.networkId, b.position, b.type);
+			generatePowerupBox(b.networkId, b.position, (PowerupType)b.type);
 		}
 		else
 		{
@@ -381,7 +381,7 @@ void SceneManager::updatePowerups()
 			std::cout << "Create powerup on pos: " << p.position.x << ", " << p.position.y << ", " << p.position.z << "\n";
 
 			std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
-			pu->setPowerupType(static_cast<int>(p.type));
+			pu->setPowerupType((PowerupType)p.type);
 			pu->setPosition(p.position);
 			pu->setNetworkId(p.networkId);
 			
@@ -400,21 +400,18 @@ void SceneManager::updatePowerups()
 
 			if (p.claimId == Client::getInstance()->m_clientId)
 			{
-				if (p.type == 0)
+				if ((PowerupType)p.type == PowerupType::Cluster)
 				{
-					std::cout << "BOMBS!!!\n";
 					Event_PowerupPickup_Cluster e;
 					e.dispatch();
 				}
-				else if (p.type == 1)
+				else if ((PowerupType)p.type == PowerupType::FastPick)
 				{
-					std::cout << "PICKAXE!!!\n";
 					Event_PowerupPickup_QuickPick e;
 					e.dispatch();
 				}
-				else if (p.type == 2)
+				else if ((PowerupType)p.type == PowerupType::QuickGrapple)
 				{
-					std::cout << "HOOK!!!\n";
 					Event_PowerupPickup_QuickGrapple e;
 					e.dispatch();
 				}
@@ -561,7 +558,7 @@ void SceneManager::generateHotSpot(uint32_t seed)
 	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
-void SceneManager::generatePowerupBox(int id, float3 pos, int type)
+void SceneManager::generatePowerupBox(int id, float3 pos, PowerupType type)
 {
 	std::shared_ptr<PowerupBox> box = m_scene.createGameObject<PowerupBox>();
 

@@ -338,7 +338,7 @@ void PlayerClient::update(double dt)
 
 
 	// Pickaxe
-	float powerupMultiplier = isPowerupActive(1) ? m_quickPickMultiplier : 1;
+	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
 	m_pickaxe.setPosition(getPosition());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
@@ -530,22 +530,22 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 	return physx::PxControllerBehaviorFlags();
 }
 
-bool PlayerClient::isPowerupActive(int type) const
+bool PlayerClient::isPowerupActive(PowerupType type) const
 {
 	return getPowerupTimer(type) > 0;
 }
 
-double PlayerClient::getPowerupTimer(int type) const
+double PlayerClient::getPowerupTimer(PowerupType type) const
 {
 	switch (type)
 	{
-	case 0:
+	case PowerupType::Cluster:
 		return m_powerupTimeCluster;
 		break;
-	case 1:
+	case PowerupType::FastPick:
 		return m_powerupTimeQuickPick;
 		break;
-	case 2:
+	case PowerupType::QuickGrapple:
 		return m_powerupTimeQuickGrapple;
 		break;
 	}

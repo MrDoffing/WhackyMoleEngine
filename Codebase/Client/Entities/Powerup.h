@@ -1,6 +1,7 @@
 #include "GameObject.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
+#include "NetworkUtility.h"
 
 #pragma once
 
@@ -11,7 +12,7 @@ public:
 
 private:
 	const float m_grabDistance = 0.6f;
-	int m_powerupType = 0;
+	PowerupType m_powerupType = PowerupType::FastPick;
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
 	int m_networkId = -1;
@@ -27,8 +28,8 @@ public:
 	int getNetworkId();
 	void setNetworkId(int id);
 
-	void setPowerupType(int type);
-	int getPowerupType() const;
+	void setPowerupType(PowerupType type);
+	PowerupType getPowerupType() const;
 	void setColorByType();
 };
 
@@ -46,7 +47,7 @@ private:
 
 	int m_networkId = -1;
 
-	int m_type;
+	PowerupType m_type = PowerupType::FastPick;
 
 
 private:
@@ -59,8 +60,8 @@ public:
 	int getNetworkId();
 	void setNetworkId(int id);
 
-	int getPowerupType();
-	void setType(int type);
+	PowerupType getPowerupType();
+	void setType(PowerupType type);
 
 
 	void takeDamage(int damage, bool networkDamage = false);

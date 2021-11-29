@@ -45,7 +45,7 @@ DirectX::BoundingBox Powerup::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void Powerup::setPowerupType(int type)
+void Powerup::setPowerupType(PowerupType type)
 {
 	m_powerupType = type;
 	setColorByType();
@@ -61,7 +61,7 @@ void Powerup::setNetworkId(int id)
 	m_networkId = id;
 }
 
-int Powerup::getPowerupType() const
+PowerupType Powerup::getPowerupType() const
 {
 	return m_powerupType;
 }
@@ -128,12 +128,12 @@ void PowerupBox::setNetworkId(int id)
 	m_networkId = id;
 }
 
-int PowerupBox::getPowerupType()
+PowerupType PowerupBox::getPowerupType()
 {
 	return m_type;
 }
 
-void PowerupBox::setType(int type)
+void PowerupBox::setType(PowerupType type)
 {
 	m_type = type;
 }

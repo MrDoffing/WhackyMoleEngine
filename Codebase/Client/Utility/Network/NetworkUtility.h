@@ -47,6 +47,13 @@ struct NetworkPowerupBox
 	int type = 0;
 };
 
+enum PowerupType
+{
+	Cluster,
+	FastPick,
+	QuickGrapple
+};
+
 struct NetShared
 {
 	struct PlayerDrop
