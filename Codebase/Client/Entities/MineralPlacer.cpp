@@ -336,13 +336,12 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
 		rayDir.Normalize();
 		float3 placePos;
-		random = rand();
 		if (mc.raycast(outObjects[i]->getPosition(), rayDir, dist, intersectPosition, intersectNormal))
 		{
 			placePos = intersectPosition;
 
 			outObjects[i]->lookTo(intersectNormal);
-			outObjects[i]->rotateByAxis(float3(0, 0, 1), (float)random);
+			outObjects[i]->rotateByAxis(intersectNormal, RandomFloat(0, DirectX::XM_2PI));
 			outObjects[i]->setPosition(placePos);
 
 			outObjects[i]->setScale(float3(1.f));
