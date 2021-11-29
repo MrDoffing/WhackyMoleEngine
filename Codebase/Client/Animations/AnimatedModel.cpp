@@ -198,8 +198,11 @@ void AnimatedModel::update(float dt)
 		if (m_blend)
 		{
 			m_framesBlended++;
+	
+			
 		}
 		m_currentKeyframeIndex = index;
+		
 		updateCBufferMatrices(keyframes[m_currentKeyframeIndex]);
 	}
 
@@ -230,13 +233,45 @@ void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
 
 void AnimatedModel::blendAnimation()
 {
+	float weight = m_framesBlended * (1/m_nrOfFramesToBlend);
+
 	Keyframe& currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
 	Keyframe& blendKeyframe = m_blendAnimation->getKeyframe(m_blendKeyframeIndex);
 
 	Keyframe resultingKeyframe; 
 	for (int i = 0; i < m_nrOfbones; i++)
 	{
-		DirectX::SimpleMath::Matrix::Lerp(currentKeyframe.transforms[i], blendKeyframe.transforms[i], 1.0f, resultingKeyframe.transforms[i]);
+		float4x4 resultMat;
+		float3 scale;
+		float3 pos;
+		DirectX::SimpleMath::Quaternion rot;
+		currentKeyframe.transforms[i].Decompose(scale, rot, pos);
+
+		float3 scale2;
+		float3 pos2;
+		DirectX::SimpleMath::Quaternion rot2;
+		blendKeyframe.transforms[i].Decompose(scale2, rot2, pos2);
+
+		float3 scaleResult;
+		float3 posResult;
+		DirectX::SimpleMath::Quaternion rotResult;
+		DirectX::SimpleMath::Vector3::Lerp(scale, scale2, weight, scaleResult );
+		DirectX::SimpleMath::Vector3::Lerp(pos, pos2, weight, posResult);
+		DirectX::SimpleMath::Quaternion::Slerp(rot, rot2, weight, rotResult);
+		//DirectX::SimpleMath::Matrix::Lerp(, blendKeyframe.transforms[i], 1.0f, resultingKeyframe.transforms[i]);
+
+		float4x4 scaleMat;
+		scaleMat.CreateScale(scaleResult);
+		
+		float4x4 rotMat; 
+		rotMat.CreateFromQuaternion(rotResult);
+
+		float4x4 posMat;
+		posMat.CreateTranslation(posResult);
+
+		resultMat = scaleMat * rotMat * posMat;
+		
+		resultingKeyframe.transforms[i] = resultMat;
 	}
 	
 	updateCBufferMatrices(resultingKeyframe);

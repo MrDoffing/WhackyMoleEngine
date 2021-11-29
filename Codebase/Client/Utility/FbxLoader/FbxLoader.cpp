@@ -166,7 +166,7 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 		getBones(rootNode,model.getRootBone(), model);
 		getVertexData(rootNode, &model);
 		getAnimationData(rootNode, &model, scene);
-		model.setAnimation(0);
+		model.setAnimation(1);
 	}
 	else
 	{

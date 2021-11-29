@@ -67,7 +67,7 @@ void TestingState::init()
 	m_terrainLights[0].setPosition(float3(0.5f) * 10 + m_mc.getPosition());
 	m_terrainLights[0].setRadius(3);
 
-	m_animation.load("Doc.fbx");
+	m_animation.load("MoleSkeletonAnimation.fbx");
 	m_animation.setPosition(float3(0.f, -1.f , 0.f));
 }
 
