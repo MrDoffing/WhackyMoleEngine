@@ -339,15 +339,14 @@ void SceneManager::updatePowerups()
 {
 	// BOXES
 	std::shared_ptr<std::deque<NetworkPowerupBox>> boxes = Client::getInstance()->m_powerupBoxEvents;
-
 	while (boxes->size() > 0)
 	{
 		NetworkPowerupBox b = boxes->front();
-
 		if (b.dmg == 0)
 		{
-			//Create a powerup box here!
 			std::cout << "Create New Powerup Box!\n";
+
+			generatePowerupBox(b.position, b.type);
 		}
 		else
 		{
@@ -519,44 +518,23 @@ void SceneManager::generateHotSpot(uint32_t seed)
 	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
-void SceneManager::generatePowerupBoxes()
+void SceneManager::generatePowerupBox(float3 pos, NetworkPowerupBox::PowerupType)
 {
-	Client* networkClient = Client::getInstance();
-	if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
-		srand(networkClient->m_lobbySettings.seed + m_powerupBoxesSpawned);
+	std::shared_ptr<PowerupBox> box = m_scene.createGameObject<PowerupBox>();
 
-	// todo: decide how many to spawn
-	int boxesToSpawn = 8;
-	std::vector<std::shared_ptr<PowerupBox>> tempBoxes(boxesToSpawn);
-	for (int i = 0; i < boxesToSpawn; i++)
-	{
-		tempBoxes[i] = m_scene.createGameObject<PowerupBox>();
-		//tempMinerals[i]->setNetworkId(i);
-	}
+	if (m_scene.m_mc->isInGround(pos))
+		m_scene.m_mc->destroySphere(pos, 0.5f);
 
+	float dist = 10;
+	float3 intersectPosition, intersectNormal;
+	float3 rayDir = float3(0, -1, 0);
 
-	for (size_t i = 0; i < boxesToSpawn; i++)
-	{
-		float3 scale = m_scene.m_mc->getScale();
-		float3 pos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
-		pos *= scale;
-		if (m_scene.m_mc->isInGround(pos))
-		{
-			m_scene.m_mc->destroySphere(pos, 0.5f);
-		}
+	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+		pos = intersectPosition;
 
-		float dist = 10;
-		float3 intersectPosition, intersectNormal;
-		float3 rayDir = float3(0, -1, 0);
+	std::cout << "X: " << pos.x << ", Y: " << pos.y << ", Z: " << pos.z << std::endl;
 
-		if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
-		{
-			pos = intersectPosition;
-		}
-
-		tempBoxes[i]->setPosition(pos);
-	}
-	m_powerupBoxesSpawned += boxesToSpawn;
+	box->setPosition(pos);
 }
 
 void SceneManager::generatePowerup(float3 pos)

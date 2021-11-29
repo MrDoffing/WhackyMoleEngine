@@ -428,6 +428,21 @@ void Lobby::sendTcpPackage()
 			m_powerUpEventQueue.clear();
 		}
 
+		if (m_powerupTimer.getTimePassed() > 10 && m_inGame)
+		{
+			m_powerupTimer.reset();
+
+			NetworkPowerupBox box;
+			box.networkId = m_powerupCounter++;
+			box.dmg = 0;
+			box.health = 6;
+			box.position = float3(rand() % (int)m_lobbySettings.mapsize, rand() % (int)m_lobbySettings.mapsize, rand() % (int)m_lobbySettings.mapsize);
+			box.type = static_cast<NetworkPowerupBox::PowerupType>(rand()%3);
+			std::cout << "Powerup created!\n";
+			m_game->addPowerUpBox(box);
+			m_powerUpBoxEventQueue.push_back(box);
+		}
+
 		if (m_powerUpBoxEventQueue.size() > 0)
 		{
 			packet << ServerToClient::packageType::PowerupBoxEvent;
@@ -461,22 +476,6 @@ void Lobby::sendTcpPackage()
 			packet << ServerToClient::packageType::MineralDropStream;
 			packet << m_mineralShards;
 		}
-
-		if (m_powerupTimer.getTimePassed() > 20)
-		{
-			m_powerupTimer.reset();
-
-			NetworkPowerupBox box;
-			box.networkId = m_powerupCounter++;
-			box.dmg = 0;
-			box.health = 6;
-			box.position = float3(0, 0, 0);
-			box.type = NetworkPowerupBox::PowerupType::ClusterBombs;
-			std::cout << "Powerup created!\n";
-			m_game->addPowerUpBox(box);
-			m_powerUpBoxEventQueue.push_back(box);
-		}
-		
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{
