@@ -344,15 +344,18 @@ void SceneManager::updatePowerups()
 		NetworkPowerupBox b = boxes->front();
 		if (b.dmg == 0)
 		{
-			std::cout << "Create New Powerup Box!\n";
-
-			generatePowerupBox(b.position, b.type);
+			generatePowerupBox(b.networkId, b.position, b.type);
 		}
 		else
 		{
-			//Find box with id == b.networkId;
-			//Lower its hp from b.dmg value;
-			//If 0 -> mark for deletion; 
+			const std::vector<std::shared_ptr<PowerupBox>>* vec = m_scene.getGameObjects<PowerupBox>();
+			for (int i = 0; i < vec->size(); i++)
+			{
+				if (vec->at(i)->getNetworkId() == b.networkId)
+				{
+					vec->at(i)->takeDamage(b.dmg);
+				}
+			}
 		}
 
 		Client::getInstance()->m_powerupBoxMutex->lock();
@@ -370,12 +373,47 @@ void SceneManager::updatePowerups()
 
 		if (p.claimId == -1) 
 		{
-			//Create a new powerup with given data (position, type)
+			std::cout << "Create powerup on pos: " << p.position.x << ", " << p.position.y << ", " << p.position.z << "\n";
+
+			std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
+			pu->setPowerupType(static_cast<int>(p.type));
+			pu->setPosition(p.position);
+			pu->setNetworkId(p.networkId);
+			
 		}
 		else
 		{
-			//Remove powerup with networkId == p.networkId
-			//If powerup.claimId == Client::getInstance()->m_clientId -> Add powerup to yourself. (Doing it here fixes the issue with 2 player claiming at the same time.)
+			const std::vector<std::shared_ptr<Powerup>>* vec = m_scene.getGameObjects<Powerup>();
+
+			for (int i = 0; i < vec->size(); i++)
+			{
+				if (vec->at(i)->getNetworkId() == p.networkId)
+				{
+					vec->at(i)->markForDeletion();
+				}
+			}
+
+			if (p.claimId == Client::getInstance()->m_clientId)
+			{
+				if (p.type == 0)
+				{
+					std::cout << "BOMBS!!!\n";
+					Event_PowerupPickup_Cluster e;
+					e.dispatch();
+				}
+				else if (p.type == 1)
+				{
+					std::cout << "PICKAXE!!!\n";
+					Event_PowerupPickup_QuickPick e;
+					e.dispatch();
+				}
+				else if (p.type == 2)
+				{
+					std::cout << "HOOK!!!\n";
+					Event_PowerupPickup_QuickGrapple e;
+					e.dispatch();
+				}
+			}
 		}
 
 		Client::getInstance()->m_powerupMutex->lock();
@@ -518,7 +556,7 @@ void SceneManager::generateHotSpot(uint32_t seed)
 	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
-void SceneManager::generatePowerupBox(float3 pos, NetworkPowerupBox::PowerupType)
+void SceneManager::generatePowerupBox(int id, float3 pos, int type)
 {
 	std::shared_ptr<PowerupBox> box = m_scene.createGameObject<PowerupBox>();
 
@@ -532,26 +570,28 @@ void SceneManager::generatePowerupBox(float3 pos, NetworkPowerupBox::PowerupType
 	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
 		pos = intersectPosition;
 
-	std::cout << "X: " << pos.x << ", Y: " << pos.y << ", Z: " << pos.z << std::endl;
-
+	box->setNetworkId(id);
 	box->setPosition(pos);
+	box->setType(type);
+
+	std::cout << "Powerup Box Created at (" << pos.x << ", " << pos.y << ", " << pos.z << ")\n";
 }
 
 void SceneManager::generatePowerup(float3 pos)
 {
-	Client* networkClient = Client::getInstance();
-	if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
-		srand(networkClient->m_lobbySettings.seed + m_powerupsSpawned);
-	int random = rand() % Powerup::PowerTypes::nr_powerups;
+	//Client* networkClient = Client::getInstance();
+	//if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
+		//srand(networkClient->m_lobbySettings.seed + m_powerupsSpawned);
+	//int random = rand() % Powerup::PowerTypes::nr_powerups;
 
 	// set powerup type, either with subclasses or power id
-	std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
-	pu->setPowerupType(random);
-	pu->setPosition(pos);
+	//std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
+	//pu->setPowerupType(random);
+	//pu->setPosition(pos);
 
 	//todo: set networkID
 
-	m_powerupsSpawned++;
+	//m_powerupsSpawned++;
 }
 
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)

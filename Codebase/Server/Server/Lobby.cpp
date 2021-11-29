@@ -293,8 +293,7 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::ClaimPowerUp)
 			{
 				NetworkPowerup p;
-				sf::Packet packet;
-				packet >> p;
+				csm.packet >> p;
 
 				if (m_game->removePowerup(p))
 					m_powerUpEventQueue.push_back(p);
@@ -302,9 +301,7 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::DamagePowerupBox)
 			{
 				NetworkPowerupBox p;
-				sf::Packet packet;
-				packet >> p;
-
+				csm.packet >> p;
 				m_powerUpBoxEventQueue.push_back(p);
 
 				if (m_game->damagePowerupBox(p)) // True if it was destroyed
@@ -313,7 +310,7 @@ void Lobby::handlePackages()
 					pow.claimId = -1;
 					pow.networkId = m_powerupCounter++;
 					pow.position = p.position;
-					pow.type = static_cast<NetworkPowerup::PowerupType>(static_cast<int>(p.type));
+					pow.type = p.type;
 
 					m_game->addPowerUp(pow);
 					m_powerUpEventQueue.push_back(pow);
@@ -428,17 +425,16 @@ void Lobby::sendTcpPackage()
 			m_powerUpEventQueue.clear();
 		}
 
-		if (m_powerupTimer.getTimePassed() > 10 && m_inGame)
+		if (m_powerupTimer.getTimePassed() > 5 && m_inGame)
 		{
 			m_powerupTimer.reset();
 
 			NetworkPowerupBox box;
 			box.networkId = m_powerupCounter++;
 			box.dmg = 0;
-			box.health = 6;
+			box.health = 60;
 			box.position = float3(rand() % (int)m_lobbySettings.mapsize, rand() % (int)m_lobbySettings.mapsize, rand() % (int)m_lobbySettings.mapsize);
-			box.type = static_cast<NetworkPowerupBox::PowerupType>(rand()%3);
-			std::cout << "Powerup created!\n";
+			box.type = rand() % 3;
 			m_game->addPowerUpBox(box);
 			m_powerUpBoxEventQueue.push_back(box);
 		}

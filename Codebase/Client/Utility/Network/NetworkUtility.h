@@ -35,26 +35,16 @@ struct NetworkPowerup
 	int networkId = -1;
 	int claimId = -1;
 	float3 position;
-	enum PowerupType
-	{
-		Pickaxe,
-		ClusterBombs,
-		GrapplingHook
-	}type;
+	int type = 0;
 };
 
 struct NetworkPowerupBox
 {
 	int networkId = -1;
 	int dmg = 0;
-	int health = 6;
-	float3 position;
-	enum PowerupType
-	{
-		Pickaxe,
-		ClusterBombs,
-		GrapplingHook
-	}type;
+	int health = 60;
+	float3 position = float3(0,0,0);
+	int type = 0;
 };
 
 struct NetShared
@@ -624,9 +614,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerup& data)
 	packet >> data.networkId;
 	packet >> data.claimId;
 	packet >> data.position;
-	int i;
-	packet >> i;
-	data.type = static_cast<NetworkPowerup::PowerupType>(i);
+	packet >> data.type;
 	return packet;
 }
 
@@ -637,7 +625,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerupBox& dat
 	packet << data.dmg;
 	packet << data.health;
 	packet << data.position;
-	packet << static_cast<int>(data.type);
+	packet << data.type;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
@@ -646,9 +634,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
 	packet >> data.dmg;
 	packet >> data.health;
 	packet >> data.position;
-	int i;
-	packet >> i;
-	data.type = static_cast<NetworkPowerupBox::PowerupType>(i);
+	packet >> data.type;
 	return packet;
 }
 

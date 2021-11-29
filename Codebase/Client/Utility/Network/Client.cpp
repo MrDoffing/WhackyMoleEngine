@@ -618,6 +618,8 @@ void Client::startReceivingThread()
 	m_runUdpThread = true;
 	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 	std::cout << "UDP thread ID :" << std::hex << m_udpReceiverThread->get_id() << std::endl;
+
+	std::cout << std::dec;
 }
 
 void Client::sendClientInfoToServer() //UDP

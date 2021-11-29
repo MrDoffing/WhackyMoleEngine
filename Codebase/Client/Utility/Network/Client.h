@@ -50,10 +50,7 @@ private:
 	Client();
 	~Client();
 
-	// -- General networking variables -- 
-	// 
-	//TCP socket that sends to the server
-	sf::TcpSocket m_tcpSocket;
+	// -- General networking variables -
 
 	//TCP packet that is sent to the server
 	sf::Packet m_tcpPacket;
@@ -238,6 +235,9 @@ public:
 
 
 	// -- General network variables --
+
+	//TCP socket that sends to the server
+	sf::TcpSocket m_tcpSocket;
 
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
