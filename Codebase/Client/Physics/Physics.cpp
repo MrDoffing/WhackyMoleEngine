@@ -341,7 +341,7 @@ physx::PxShape* Physics::createTriangulatedShape(const std::vector<float3>& vert
 	return meshShape;
 }
 
-physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
+physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale, float staticFriction, float dynamicFriction, float restitution)
 {
 	if (vertexData.size() == 0)
 		return nullptr;
@@ -394,10 +394,10 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 
 	physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
 	meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
-	//physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
+	physx::PxMaterial* mat = m_physicsBase->createMaterial(staticFriction, dynamicFriction, restitution);
 
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
-	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial);
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *mat);
 	// These flags are on by dafault
 	//meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true);	// Needed for simulation with bombs and other dynamic shapes
 	//meshShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true); // Needed for character controller interaction

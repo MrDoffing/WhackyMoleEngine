@@ -112,7 +112,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 
-					m_scene.m_heldDynamite->addForce(throwVec * 50.0f);
+					m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
 
 					// clear held dynamite
 					m_scene.m_heldDynamite = nullptr;

@@ -68,8 +68,9 @@ Dynamite::~Dynamite()
 
 void Dynamite::InitPhysics()
 {
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
-	setMass(10.0f);
+	float3 material(5, 5, 0.7f);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * 0.1f, material, false, true);
+	setMass(100);
 }
 
 void Dynamite::setExplosionParticles()
@@ -182,8 +183,8 @@ void Dynamite::explode()
 		{
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_blastRadius)
-			{	
-				powerupBoxes->at(m)->takeDamage(m_blastDamage); 
+			{
+				powerupBoxes->at(m)->takeDamage(m_blastDamage);
 			}
 		}
 		Profiler::stop();
@@ -232,7 +233,6 @@ void Dynamite::update(double dt)
 	{
 		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
 		m_detonationCountDown -= dt;
-		
 
 		if (m_flashingWarningColor)
 		{
