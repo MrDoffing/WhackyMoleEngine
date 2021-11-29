@@ -368,7 +368,6 @@ void ScoreUIState::drawUI()
 void ScoreUIState::play()
 {
 	Client::getInstance()->m_gameOver = false;
-	AudioController::getInstance()->flush();
 
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
