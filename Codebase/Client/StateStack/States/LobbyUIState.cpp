@@ -79,6 +79,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	//Options
+	//Sliders
 	uint8_t sliderHeight = 22;
 	uint8_t spacing = 4;
 	for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
@@ -106,7 +107,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	//m_gameRuleSliders[MineralDensity).ruleExplainerBackground->setOutlineRender(false);
 	//m_gameRuleSliders[MineralDensity).ruleExplainerBackground->setRoundness(5.0f);
 
-	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(10.f, m_gameRuleSliders[MineralDensity].ruleSlider->getSliderValue() * 3);
+	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(10.f, 360.f);
 	m_gameRuleSliders[PointsToWin].ruleSlider->setCurrentValue(m_standardPointsToWin);
 	m_gameRuleSliders[PointsToWin].ruleDescriptor->setText(L"Points goal");
 	m_gameRuleSliders[PointsToWin].ruleExplainer->setText(L"Number of banked minerals required to win");
@@ -122,43 +123,54 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	//m_gameRuleSliders[MapSize).ruleExplainerBackground->setOutlineRender(false);
 	//m_gameRuleSliders[MapSize).ruleExplainerBackground->setRoundness(5.0f);
 
-	const float dropDownWidth = 150.f;
-	const float dropDownHeight = 30.f;
+	//Flip through options
 
-	m_dropDownOptions[DropDownTypes::HotSpotFreq] = std::make_shared<DropDownSelection>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * (SliderMax + HotSpotFreq))), dropDownWidth, dropDownHeight, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, rulesTextFormat, L"Hotspot frequency", L"Medium");
-	m_dropDownOptions[DropDownTypes::HotSpotFreq]->addDropDownOption(L"None", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::HotSpotFreq]->addDropDownOption(L"Low", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::HotSpotFreq]->addDropDownOption(L"Medium", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::HotSpotFreq]->addDropDownOption(L"High", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::HotSpotFreq]->addDropDownOption(L"Too high", rulesTextFormat);
+	m_dropDownTypeOptions[MineralDensity][0] = L"None";
+	m_dropDownTypeOptions[MineralDensity][1] = L"Low";
+	m_dropDownTypeOptions[MineralDensity][2] = L"Medium";
+	m_dropDownTypeOptions[MineralDensity][3] = L"High";
+	m_dropDownTypeOptions[MineralDensity][4] = L"Too high";
 
-	m_dropDownOptions[DropDownTypes::MapSize] = std::make_shared<DropDownSelection>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * (SliderMax + MapSize))), dropDownWidth, dropDownHeight, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, rulesTextFormat, L"Map size", L"Medium");
-	m_dropDownOptions[DropDownTypes::MapSize]->addDropDownOption(L"Tiny", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::MapSize]->addDropDownOption(L"Small", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::MapSize]->addDropDownOption(L"Medium", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::MapSize]->addDropDownOption(L"Large", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::MapSize]->addDropDownOption(L"Huge", rulesTextFormat);
+	m_dropDownTypeOptions[MapSize][0] = L"Tiny";
+	m_dropDownTypeOptions[MapSize][1] = L"Small";
+	m_dropDownTypeOptions[MapSize][2] = L"Medium";
+	m_dropDownTypeOptions[MapSize][3] = L"Large";
+	m_dropDownTypeOptions[MapSize][4] = L"Huge";
 
-	m_dropDownOptions[DropDownTypes::MineralDensity] = std::make_shared<DropDownSelection>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * (SliderMax + MineralDensity))), dropDownWidth, dropDownHeight, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, rulesTextFormat, L"Mineral density", L"Medium");
-	m_dropDownOptions[DropDownTypes::MineralDensity]->addDropDownOption(L"None", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::MineralDensity]->addDropDownOption(L"Low", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::MineralDensity]->addDropDownOption(L"Medium", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::MineralDensity]->addDropDownOption(L"High", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::MineralDensity]->addDropDownOption(L"Too high", rulesTextFormat);
+	m_dropDownTypeOptions[HotSpotFreq][0] = L"None";
+	m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
+	m_dropDownTypeOptions[HotSpotFreq][2] = L"Medium";
+	m_dropDownTypeOptions[HotSpotFreq][3] = L"High";
+	m_dropDownTypeOptions[HotSpotFreq][4] = L"Too high";
 
-	m_dropDownOptions[DropDownTypes::PowerUpFreq] = std::make_shared<DropDownSelection>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * (SliderMax + PowerUpFreq))), dropDownWidth, dropDownHeight, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, rulesTextFormat, L"Power up frequency", L"Medium");
-	m_dropDownOptions[DropDownTypes::PowerUpFreq]->addDropDownOption(L"None", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::PowerUpFreq]->addDropDownOption(L"Low", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::PowerUpFreq]->addDropDownOption(L"Medium", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::PowerUpFreq]->addDropDownOption(L"High", rulesTextFormat);
-	m_dropDownOptions[DropDownTypes::PowerUpFreq]->addDropDownOption(L"Too high", rulesTextFormat);
+	m_dropDownTypeOptions[PowerUpFreq][0] = L"None";
+	m_dropDownTypeOptions[PowerUpFreq][1] = L"Low";
+	m_dropDownTypeOptions[PowerUpFreq][2] = L"Medium";
+	m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
+	m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
+
+	for (size_t i = 0; i < DropDownTypes::DropDownMax; i++)
+	{
+		m_flipThroughOptions[i].move(9, sliderHeight - (spacing * (SliderMax + i)));
+		for (size_t j = 0; j < DropDownOptionsMax; j++)
+		{
+			m_flipThroughOptions[i].optionStrings.push_back(m_dropDownTypeOptions[i][j]);
+		}
+		m_flipThroughOptions[i].flipLeft();
+		m_flipThroughOptions[i].flipRight();
+	}
+
+	m_flipThroughOptions[MineralDensity].optionTitle->setText(L"Mineral");
+	m_flipThroughOptions[MapSize].optionTitle->setText(L"Map size");
+	m_flipThroughOptions[HotSpotFreq].optionTitle->setText(L"Hot spots");
+	m_flipThroughOptions[PowerUpFreq].optionTitle->setText(L"Power ups");
 
 	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X::X20, GRID_Y::Y20, 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Seed: :)");
 	m_seedInput = std::make_unique<Input>(GridPosition(GRID_X::X20, GRID_Y::Y20, 300.0f, 60.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), L"Seed input");
 
 	m_teamsDescriptor = std::make_shared<Text>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::SliderMax) + 1), 300.0f, 25.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"Teams: ");
 	m_teamsCheck = std::make_shared<Checkbox>(GridPosition(GRID_X::X13, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::SliderMax) + 1), 30.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"");
-	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::SliderMax) - 2), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
+	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X20, GRID_Y(sliderHeight - (spacing * GameRuleSliderTypes::SliderMax) - 2), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
 }
 
 void LobbyUIState::init()
@@ -216,15 +228,33 @@ void LobbyUIState::update(double dt)
 	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->m_lobbySettings;
 
 	m_gameRuleSliders[GameTime].ruleSlider->setCurrentValue((float)incomingLobbySettings.gameTime);
-	if (m_gameRuleSliders[MineralDensity].ruleSlider->getSliderValue() != (float)incomingLobbySettings.mineralDensity)
-	{
-		m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderMinValue(), min((float)incomingLobbySettings.mineralDensity * 3, 3600));
-	}
-	m_gameRuleSliders[MineralDensity].ruleSlider->setCurrentValue((float)incomingLobbySettings.mineralDensity);
 	m_gameRuleSliders[PointsToWin].ruleSlider->setCurrentValue((float)incomingLobbySettings.pointsGoal);
-	m_gameRuleSliders[MapSize].ruleSlider->setCurrentValue(incomingLobbySettings.mapsize);
 	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
+
+	for (size_t i = 0; i < DropDownOptionsMax; i++) //You were here! Make this a seperate function
+	{
+		if (m_options[MineralDensity][i] == incomingLobbySettings.mineralDensity)
+		{
+			//Figure out how many times we need to flip right
+			int steps = i - m_flipThroughOptions[MineralDensity].vectorIndex;
+			if (steps > 0)
+			{
+				for (size_t iSteps = 0; iSteps < steps; iSteps++)
+				{
+					m_flipThroughOptions[MineralDensity].flipRight();
+				}
+			}
+			if (steps < 0)
+			{
+				for (size_t iSteps = 0; iSteps < abs(steps); iSteps++)
+				{
+					m_flipThroughOptions[MineralDensity].flipLeft();
+				}
+			}
+		}
+	}
+
 
 	float3 color = Client::getInstance()->m_playerColor;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
@@ -302,18 +332,22 @@ void LobbyUIState::update(double dt)
 
 	// -- Options --
 	bool optionsChanged = false;
+
 	//Cant change options after count down started
 	if (!Client::getInstance()->m_countDownStarted)
 	{
+
 		if (m_resetOption->checkMouseClick())
 		{
+			//Set standard settings
 			m_gameRuleSliders[GameTime].ruleSlider->setCurrentValue(m_standardGameTime);
 			m_gameRuleSliders[PointsToWin].ruleSlider->setCurrentValue(m_standardPointsToWin);
 			m_teamsCheck->setCheckedStatus(false);
 
+			//Stream settings
 			Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders[GameTime].ruleSlider->getSliderValue()));
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
-			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, int(m_gameRuleSliders[MineralDensity].ruleSlider->getSliderValue()));
+			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, 1);
 			Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, m_gameRuleSliders[MapSize].ruleSlider->getSliderValue());
 			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
 
@@ -329,42 +363,6 @@ void LobbyUIState::update(double dt)
 		if (m_gameRuleSliders[PointsToWin].ruleSlider->checkMouseHold())
 		{
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
-			optionsChanged = true;
-		}
-
-		if (m_dropDownOptions[MineralDensity]->checkMouseClick())
-		{
-			/*if (m_serverListDropDown->checkMouseClick())
-	{
-		for (int i = 0; i < m_serverList.size(); i++)
-		{
-			if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
-			{
-				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
-				Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
-				Settings::saveAllSettings();
-			}
-		}
-	}*/
-			for (size_t i = 0; i < DropDownOptionsMax; i++)
-			{
-				m_dropDownOptions[i]->getSelectedTextOption() == L"?"; //You were here!
-			}
-			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, int(m_gameRuleSliders[MineralDensity].ruleSlider->getSliderValue()));
-			optionsChanged = true;
-
-
-			//Make sure the goal is reachable by mineralDensity * 3 >= pointsToWin
-			m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderMinValue(), min(m_gameRuleSliders[MineralDensity].ruleSlider->getSliderValue() * 3, 3600));
-			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
-
-		}
-
-		if (m_gameRuleSliders[MapSize].ruleSlider->checkMouseHold())
-		{
-
-			Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, m_gameRuleSliders[MapSize].ruleSlider->getSliderValue());
-
 			optionsChanged = true;
 		}
 
@@ -401,22 +399,49 @@ void LobbyUIState::update(double dt)
 		}
 	}
 
-	for (size_t i = 0; i < DropDownTypes::DropDownMax; i++)
-	{
-		m_dropDownOptions[i];
-	}
+	// Update drop down menus
 
+	for (size_t i = 0; i < DropDownMax; i++)
+	{
+		if (m_flipThroughOptions[i].update())
+		{
+			optionsChanged = true;
+			m_currentSetOption[i] = m_options[i][m_flipThroughOptions[i].vectorIndex];
+
+			switch (i)
+			{
+			case MineralDensity:
+				Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentSetOption[MineralDensity]);
+				break;
+			case MapSize:
+				Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, m_currentSetOption[MapSize]);
+				break;
+			case HotSpotFreq:
+				//Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentSetOption[MineralDensity]);
+				break;
+			case PowerUpFreq:
+				//Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentSetOption[MineralDensity]);
+				break;
+			default:
+				break;
+			}
+		}
+	}
 	if (optionsChanged)
 	{
+		//Set upper limit for score goal
+
 		//Smooths out setting settings
 		Client::getInstance()->setLobbySettings(
 			(int)m_gameRuleSliders[GameTime].ruleSlider->getSliderValue(),
 			(int)m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue(),
-			(int)m_gameRuleSliders[MineralDensity].ruleSlider->getSliderValue(),
-			m_gameRuleSliders[MapSize].ruleSlider->getSliderValue(),
+			m_currentSetOption[MineralDensity],
+			m_currentSetOption[MapSize],
 			Client::getInstance()->m_lobbySettings.seed,
 			Client::getInstance()->m_lobbySettings.teams
 		);
+
+		//Stream changes
 	}
 
 	m_gameRuleSliders[GameTime].ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime].ruleSlider->getSliderValue()) + L" min");
@@ -493,7 +518,7 @@ void LobbyUIState::drawUI()
 
 		for (size_t i = 0; i < DropDownMax; i++)
 		{
-			m_dropDownOptions[i]->render();
+			m_flipThroughOptions[i].render();
 		}
 
 		m_resetOption->render();
