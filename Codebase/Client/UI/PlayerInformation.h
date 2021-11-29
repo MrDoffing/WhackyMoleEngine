@@ -51,6 +51,7 @@ private:
 
 	// Match info
 	int m_playerIndex = 0;
+	int m_localInventory = 0;
 
 	// Inventory change
 	Text m_pickUpText;
@@ -83,5 +84,5 @@ public:
 	void clearEntries();
 
 	void inventoryChange(int change, float timer);
-	void updatePickUpText(double dt);
+	void update(double dt);
 };

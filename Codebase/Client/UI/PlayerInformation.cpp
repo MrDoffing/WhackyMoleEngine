@@ -528,11 +528,6 @@ void PlayerInformation::updateInformation(int id, int entryIndex, std::wstring n
 				m_playerIndex = i;
 		}
 	}
-
-	this->updateBackground();
-	this->updateBars();
-	this->updateTextAndColor();
-	this->updateSVG();
 }
 
 void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
@@ -581,9 +576,15 @@ void PlayerInformation::inventoryChange(int change, float timer)
 		m_pickUpText.setText(std::to_wstring(change));
 	else
 		m_pickUpText.setText(L"+" + std::to_wstring(change));
+
+	if (!Client::getInstance()->m_connected)
+	{
+		m_localInventory += change;
+		m_scoreBoardInfo.at(0).inventory.item.setText(std::to_wstring(m_localInventory));
+	}
 }
 
-void PlayerInformation::updatePickUpText(double dt)
+void PlayerInformation::update(double dt)
 {
 	if (m_pickUpTimer >= 0.0f)
 	{
@@ -595,4 +596,9 @@ void PlayerInformation::updatePickUpText(double dt)
 		else if (m_pickUpTimer2 < 0.2f)
 			m_pickUpText.setOpacity(1.0f - m_pickUpTimer2);
 	}
+
+	this->updateBackground();
+	this->updateBars();
+	this->updateTextAndColor();
+	this->updateSVG();
 }

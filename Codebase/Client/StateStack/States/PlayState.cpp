@@ -410,9 +410,9 @@ void PlayState::update(double dt)
 
 				std::string stats = sortedStatsGroupedByColor[col].at(i).name;
 				stats.append(" [" + std::to_string((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + " ms]\n");
-				stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
-				stats.append("   ");
 				stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
+				stats.append("   ");
+				stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
 
 				// Information for playerInformation widget
 				int id = sortedStatsGroupedByColor[col].at(i).id;
@@ -451,7 +451,7 @@ void PlayState::update(double dt)
 		}
 
 		m_playerInformation->setSkew(0.0f, -5.0f);
-		m_playerInformation->updatePickUpText(dt);
+		m_playerInformation->update(dt);
 		Profiler::stop();
 
 		// Should the pickup text be rendered
@@ -493,7 +493,7 @@ void PlayState::createNewEntry(int i, std::string stats, bool header)
 		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		format->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
-		
+
 		TeamEntry newEntry;
 		newEntry.text = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
 		newEntry.background = std::make_shared<PlainSquare>(GridPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
@@ -533,29 +533,30 @@ void PlayState::drawUI()
 		{
 			m_sceneManager->drawUI();
 
-			if (Client::getInstance()->m_connected)
+			if (!Client::getInstance()->m_spectator)
 			{
-				if (!Client::getInstance()->m_spectator)
+				if (m_renderDamageFlash)
 				{
-					if (m_renderDamageFlash)
-					{
-						m_damageFlash.render();
-					}
+					m_damageFlash.render();
+				}
 
-					m_bombCooldown->render();
-					m_grappleCooldown->render();
-					m_pickaxeCooldown->render();
-					m_scannerCooldown->render();
+				m_bombCooldown->render();
+				m_grappleCooldown->render();
+				m_pickaxeCooldown->render();
+				m_scannerCooldown->render();
+				
+				m_bombControl->render();
+				m_grappleControl->render();
+				m_scannerControl->render();
+				m_pickaxeControl->render();
+	
+				m_Healthbar->render();
+				m_playerInformation->render();
+				
+				if (Client::getInstance()->m_connected)
+				{
 					m_scoreboardCooldown->render();
-
-					m_bombControl->render();
-					m_grappleControl->render();
-					m_scannerControl->render();
-					m_pickaxeControl->render();
 					m_scoreboardControl->render();
-
-					m_Healthbar->render();
-					m_playerInformation->render();
 					m_killfeed->render();
 
 					if (m_playerDead)
@@ -574,7 +575,11 @@ void PlayState::drawUI()
 						}
 					}
 				}
+				
+			}
 
+			if (Client::getInstance()->m_connected)
+			{
 				calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
 				m_timeLimitText->render();
 				m_timeLimitIcon->render();
@@ -589,7 +594,6 @@ void PlayState::drawUI()
 
 					}
 				}
-
 			}
 
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
@@ -649,8 +653,8 @@ void PlayState::play()
 {
 	IO::get()->setMouseModeRelative();
 
-	if (Client::getInstance()->m_teams)
-		m_playerInformation->createNewEntry(0, 0, L"", L"", L"", 0xffffff, 0);
+	if (Client::getInstance()->m_teams || !Client::getInstance()->m_connected)
+		m_playerInformation->createNewEntry(0, 0, SimpleFilesystem::str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
 }
 
 void PlayState::pause()

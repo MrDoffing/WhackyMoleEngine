@@ -153,11 +153,6 @@ public:
 	//Runs if we have passed a certain time threshold
 	void tick();
 
-	//Imgui stuff
-	//void imguiProperties();
-	void simpleImgui();
-
-
 	// -- Game specific network functions --
 
 	//In-game events
