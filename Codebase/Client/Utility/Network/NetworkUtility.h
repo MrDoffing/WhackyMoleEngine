@@ -88,6 +88,9 @@ struct NetShared
 		float3 position = float3(0, 0, 0);
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
+		float scale = 1;
+		float fuseTime = 0;
+		bool cluster = false;
 	};
 
 	struct LobbySettings
@@ -179,7 +182,8 @@ struct ClientToServer
 		NetShared::DamageType damageType;
 	};
 
-	struct PlayerBomb
+	/*
+	* struct PlayerBomb
 	{
 		int bombId = -1;
 		int ownerId = -1;
@@ -187,7 +191,9 @@ struct ClientToServer
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
 	};
-
+	*/
+	
+	/*
 	struct MineralDropData
 	{
 		int mineralId = -1;
@@ -198,6 +204,8 @@ struct ClientToServer
 		float3 rotation = float3(0, 0, 0);
 		bool claimed = false;
 	};
+	*/
+	
 };
 
 struct ServerToClient
@@ -480,6 +488,9 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb&
 	packet << data.position;
 	packet << data.rotation;
 	packet << data.exploded;
+	packet << data.scale;
+	packet << data.fuseTime;
+	packet << data.cluster;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
@@ -489,6 +500,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	packet >> data.position;
 	packet >> data.rotation;
 	packet >> data.exploded;
+	packet >> data.scale;
+	packet >> data.fuseTime;
+	packet >> data.cluster;
 	return packet;
 }
 //--MineralDropStream

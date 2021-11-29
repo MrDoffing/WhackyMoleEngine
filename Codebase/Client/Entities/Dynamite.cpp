@@ -338,6 +338,11 @@ int Dynamite::getOwner() const
 	return m_owner;
 }
 
+float Dynamite::getDetonationTime()
+{
+	return (float)m_detonationTime;
+}
+
 void Dynamite::igniteFuse(double detonationTime)
 {
 	m_detonationTime = detonationTime;

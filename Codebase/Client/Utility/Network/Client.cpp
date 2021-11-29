@@ -994,6 +994,9 @@ void Client::tick()
 					bomb.position = m_clientDynamites.at(i)->getPosition();
 					bomb.rotation = m_clientDynamites.at(i)->getRotation();
 					bomb.exploded = m_clientDynamites.at(i)->haveExploded();
+					bomb.scale = m_clientDynamites.at(i)->getScale().x;
+					bomb.fuseTime = m_clientDynamites.at(i)->getDetonationTime();
+					bomb.cluster = m_clientDynamites.at(i)->isClusterBomb();
 
 					if (m_clientDynamites.at(i)->haveExploded())
 					{

@@ -229,12 +229,18 @@ void SceneManager::updateBombs(double dt)
 
 		if (!exists && !bd.exploded)
 		{
-			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
+			std::shared_ptr<Dynamite> tempBomb;
+			if(bd.cluster)
+				tempBomb = m_scene.createGameObject<ClusterBomb>();
+			else
+				tempBomb = m_scene.createGameObject<Dynamite>();
+
 			tempBomb->setPosition(bd.position);
 			tempBomb->physicsActive(false);
 			tempBomb->setOwner(bd.ownerId);
 			tempBomb->setDynamiteId(bd.bombId);
-			tempBomb->igniteFuse(m_bombFuseTime);
+			tempBomb->igniteFuse(bd.fuseTime);
+			tempBomb->setScale(float3(1) * bd.scale);
 			m_activeEnemyDynamites.push_back(tempBomb);
 		}
 	}
