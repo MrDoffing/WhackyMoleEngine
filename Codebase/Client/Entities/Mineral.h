@@ -52,7 +52,6 @@ private:
 	void updateConstantBuffer();
 protected:
 	virtual void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
 	void setMaxHealth(float health);
 	void setMineralShardDropCount(int dropCount);
 	float getMaxHealth() const;
@@ -61,6 +60,8 @@ protected:
 public:
 	Mineral();
 	~Mineral();
+
+	void update(double dt) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 

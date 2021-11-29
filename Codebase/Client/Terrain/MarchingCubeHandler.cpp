@@ -115,7 +115,7 @@ void MarchingCubeHandler::initTerrainColorData()
 
 }
 
-void MarchingCubeHandler::_update(double dt)
+void MarchingCubeHandler::update(double dt)
 {
 	// Scanner imgui properties
 	/*if (ImGui::Begin("Scanner Properties")) {

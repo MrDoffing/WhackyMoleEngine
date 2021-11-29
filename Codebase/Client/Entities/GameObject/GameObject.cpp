@@ -3,36 +3,21 @@
 #include "MeshRepository.h"
 #include "Physics.h"
 
-void GameObject::_update(double dt)
-{
-}
-
-Animation3D& GameObject::getAnimation()
-{
-	return m_animation;
-}
-
-const Animation3D& GameObject::getAnimation() const
-{
-	return m_animation;
-}
-
 void GameObject::update(double dt)
 {
-	m_animation.update(dt);
-	_update(dt);
+
 }
 
 void GameObject::draw()
 {
 	if (isVisible())
-		_draw(m_animation.getAnimationMatrix() * getMatrix());
+		_draw(getMatrix());
 }
 
 void GameObject::draw(const float4x4& matrix)
 {
 	if (isVisible())
-		_draw(m_animation.getAnimationMatrix() * getMatrix() * matrix);
+		_draw(getMatrix() * matrix);
 }
 
 bool GameObject::isMarkedForDeletion() const

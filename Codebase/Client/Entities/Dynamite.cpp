@@ -217,7 +217,7 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void Dynamite::_update(double dt)
+void Dynamite::update(double dt)
 {
 	if (m_owner == Client::getInstance()->m_clientId)
 	{

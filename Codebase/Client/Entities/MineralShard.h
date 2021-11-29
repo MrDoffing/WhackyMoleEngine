@@ -50,7 +50,6 @@ private:
 	std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
 
 	void fillPipelineInstances();
 
@@ -59,6 +58,8 @@ private:
 public:
 	MineralShard(float3 pos = float3(0.f));
 	~MineralShard();
+
+	void update(double dt) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 

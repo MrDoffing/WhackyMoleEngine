@@ -57,12 +57,13 @@ private:
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
 	void explode();
 	void giveMineralToPlayer(int amount);
 
 public:
 	void InitPhysics();
+
+	void update(double dt) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 

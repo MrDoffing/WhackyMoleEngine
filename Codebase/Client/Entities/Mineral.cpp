@@ -91,7 +91,7 @@ DirectX::BoundingBox Mineral::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
-void Mineral::_update(double dt)
+void Mineral::update(double dt)
 {
 	if (m_shakeDuration > 0)
 	{

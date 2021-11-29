@@ -6,7 +6,6 @@
 #include "SceneItem.h"
 #include "Taggable.h"
 #include "PhysicsObject.h"
-#include "Animation3D.h"
 
 /* 
 Base class for common features. 
@@ -20,18 +19,14 @@ Inherit this class for game entities.
 class GameObject : public Identifier, public DrawableObject, public Updatable, public SceneItem, public Taggable, public PhysicsObject
 {
 private:
-	Animation3D m_animation;
 	bool m_markedForDeletion = false;
 	virtual void _draw(const float4x4& matrix) override = 0;
-	virtual void _update(double dt);
 
 protected:
 
 public:
 	virtual ~GameObject() {};
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
-	Animation3D& getAnimation();
-	const Animation3D& getAnimation() const;
 
 	void update(double dt) override;
 

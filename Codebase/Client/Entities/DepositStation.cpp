@@ -106,7 +106,7 @@ DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void DepositStation::_update(double dt)
+void DepositStation::update(double dt)
 {
 	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!
 

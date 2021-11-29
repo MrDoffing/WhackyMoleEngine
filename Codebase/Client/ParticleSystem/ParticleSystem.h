@@ -39,7 +39,6 @@ private:
 	void write(std::ofstream& file);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
 
 public:
 	/* Returns reference to cache with specific identifier */
@@ -51,6 +50,7 @@ public:
 	void setEmitingState(bool state);
 	bool isEmiting() const;
 
+	void update(double dt) override;
 
 	void burst();
 
