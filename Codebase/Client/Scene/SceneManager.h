@@ -45,6 +45,7 @@ private:
 	void updateBombs(double dt);
 	void updateMineralDrops(double dt);
 	void updateDrops();
+	void updatePowerups();
 	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();
 

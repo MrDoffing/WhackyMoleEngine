@@ -30,6 +30,33 @@ struct Spectator
 	unsigned short m_port = -1;
 };
 
+struct NetworkPowerup
+{
+	int networkId = -1;
+	int claimId = -1;
+	float3 position;
+	enum PowerupType
+	{
+		Pickaxe,
+		ClusterBombs,
+		GrapplingHook
+	}type;
+};
+
+struct NetworkPowerupBox
+{
+	int networkId = -1;
+	int dmg = 0;
+	int health = 6;
+	float3 position;
+	enum PowerupType
+	{
+		Pickaxe,
+		ClusterBombs,
+		GrapplingHook
+	}type;
+};
+
 struct NetShared
 {
 	struct PlayerDrop
@@ -130,7 +157,9 @@ struct ClientToServer
 		MineralDrop,
 		ClaimMineralDrop,
 		Dig,
-		Respawn
+		Respawn,
+		DamagePowerupBox,
+		ClaimPowerUp
 	};
 
 	struct Header
@@ -200,7 +229,9 @@ struct ServerToClient
 		PlayerData,
 		Dig,
 		MineralDropStream,
-		KillfeedData
+		KillfeedData,
+		PowerupBoxEvent,
+		PowerupEvent
 	};
 
 	struct Header
@@ -576,6 +607,48 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
 {
 	packet >> data.lobbyId;
 	packet >> data.clientId;
+	return packet;
+}
+
+//PowerupEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerup& data)
+{
+	packet << data.networkId;
+	packet << data.claimId;
+	packet << data.position;
+	packet << static_cast<int>(data.type);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerup& data)
+{
+	packet >> data.networkId;
+	packet >> data.claimId;
+	packet >> data.position;
+	int i;
+	packet >> i;
+	data.type = static_cast<NetworkPowerup::PowerupType>(i);
+	return packet;
+}
+
+//PowerupEventBox
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerupBox& data)
+{
+	packet << data.networkId;
+	packet << data.dmg;
+	packet << data.health;
+	packet << data.position;
+	packet << static_cast<int>(data.type);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
+{
+	packet >> data.networkId;
+	packet >> data.dmg;
+	packet >> data.health;
+	packet >> data.position;
+	int i;
+	packet >> i;
+	data.type = static_cast<NetworkPowerupBox::PowerupType>(i);
 	return packet;
 }
 

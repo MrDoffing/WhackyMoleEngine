@@ -290,6 +290,37 @@ void Lobby::handlePackages()
 				packet << m_mineralEventHistory;
 				getSpectator(csm.header.clientId)->m_socket->send(packet);
 			}
+			else if (type == ClientToServer::packageType::ClaimPowerUp)
+			{
+				NetworkPowerup p;
+				sf::Packet packet;
+				packet >> p;
+
+				if (m_game->removePowerup(p))
+					m_powerUpEventQueue.push_back(p);
+			}
+			else if (type == ClientToServer::packageType::DamagePowerupBox)
+			{
+				NetworkPowerupBox p;
+				sf::Packet packet;
+				packet >> p;
+
+				m_powerUpBoxEventQueue.push_back(p);
+
+				if (m_game->damagePowerupBox(p)) // True if it was destroyed
+				{
+					NetworkPowerup pow;
+					pow.claimId = -1;
+					pow.networkId = m_powerupCounter++;
+					pow.position = p.position;
+					pow.type = static_cast<NetworkPowerup::PowerupType>(static_cast<int>(p.type));
+
+					m_game->addPowerUp(pow);
+					m_powerUpEventQueue.push_back(pow);
+				}
+
+				
+			}
 			else
 			{
 				std::cout << "Unknown enum! :" << static_cast<int>(type) << std::endl;
@@ -359,6 +390,7 @@ void Lobby::updateGameLogic()
 
 void Lobby::sendTcpPackage()
 {
+	m_powerupTimer.update();
 	m_timer.update();
 	if (m_timer.getTimePassed() > m_ticktime)
 	{
@@ -389,6 +421,20 @@ void Lobby::sendTcpPackage()
 			m_explosionQueue.clear();
 		}
 
+		if (m_powerUpEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::PowerupEvent;
+			packet << m_powerUpEventQueue;
+			m_powerUpEventQueue.clear();
+		}
+
+		if (m_powerUpBoxEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::PowerupBoxEvent;
+			packet << m_powerUpBoxEventQueue;
+			m_powerUpBoxEventQueue.clear();
+		}
+
 		if (m_playerDigAnimations.size() > 0)
 		{
 			packet << ServerToClient::packageType::Dig;
@@ -415,6 +461,22 @@ void Lobby::sendTcpPackage()
 			packet << ServerToClient::packageType::MineralDropStream;
 			packet << m_mineralShards;
 		}
+
+		if (m_powerupTimer.getTimePassed() > 20)
+		{
+			m_powerupTimer.reset();
+
+			NetworkPowerupBox box;
+			box.networkId = m_powerupCounter++;
+			box.dmg = 0;
+			box.health = 6;
+			box.position = float3(0, 0, 0);
+			box.type = NetworkPowerupBox::PowerupType::ClusterBombs;
+			std::cout << "Powerup created!\n";
+			m_game->addPowerUpBox(box);
+			m_powerUpBoxEventQueue.push_back(box);
+		}
+		
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{

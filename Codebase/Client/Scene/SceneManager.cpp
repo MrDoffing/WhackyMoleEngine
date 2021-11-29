@@ -335,6 +335,55 @@ void SceneManager::updateDrops()
 	}
 }
 
+void SceneManager::updatePowerups()
+{
+	// BOXES
+	std::shared_ptr<std::deque<NetworkPowerupBox>> boxes = Client::getInstance()->m_powerupBoxEvents;
+
+	while (boxes->size() > 0)
+	{
+		NetworkPowerupBox b = boxes->front();
+
+		if (b.dmg == 0)
+		{
+			//Create a powerup box here!
+		}
+		else
+		{
+			//Find box with id == b.networkId;
+			//Lower its hp from b.dmg value;
+			//If 0 -> mark for deletion; 
+		}
+
+		Client::getInstance()->m_powerupBoxMutex->lock();
+		boxes->pop_front();
+		Client::getInstance()->m_powerupBoxMutex->unlock();
+	}
+
+
+	// POWERUPS
+	std::shared_ptr<std::deque<NetworkPowerup>> powerUps = Client::getInstance()->m_powerupEvents;
+
+	while (powerUps->size() > 0)
+	{
+		NetworkPowerup p = powerUps->front();
+
+		if (!p.claimId == -1) 
+		{
+			//Create a new powerup with given data (position, type)
+		}
+		else
+		{
+			//Remove powerup with networkId == p.networkId
+			//If powerup.claimId == Client::getInstance()->m_clientId -> Add powerup to yourself. (Doing it here fixes the issue with 2 player claiming at the same time.)
+		}
+
+		Client::getInstance()->m_powerupMutex->lock();
+		powerUps->pop_front();
+		Client::getInstance()->m_powerupMutex->unlock();
+	}
+}
+
 void SceneManager::updateNetworkTerrainDamage()
 {
 	std::vector<NetShared::Explosion>* explosion = &Client::getInstance()->m_explosions;
@@ -638,6 +687,7 @@ void SceneManager::update(double dt)
 	updateBombs(dt);
 	updateMineralDrops(dt);
 	updateDrops();
+	updatePowerups();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
 	Profiler::stop();

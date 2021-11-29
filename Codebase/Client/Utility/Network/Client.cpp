@@ -25,8 +25,12 @@ Client::Client()
 	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
 	m_allMineralStream = std::make_shared<std::deque<NetShared::MineralDropData>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
+	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
+	m_powerupBoxEvents = std::make_shared<std::deque<NetworkPowerupBox>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
+	m_powerupMutex = std::make_shared<std::mutex>();
+	m_powerupBoxMutex = std::make_shared<std::mutex>();
 	m_clientMineralDropMutex = std::make_shared<std::mutex>();
 	m_allMineralDropMutex = std::make_shared<std::mutex>();
 
@@ -129,6 +133,32 @@ void Client::handlePackages()
 				for (int i = 0; i < vec.size(); i++)
 				{
 					m_dropEvents->push_back(vec.at(i));
+				}
+			}
+			else if (type == ServerToClient::packageType::PowerupEvent)
+			{
+				std::vector<NetworkPowerup> vec;
+				incomingPacket >> temp;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
+				{
+					m_powerupMutex->lock();
+					m_powerupEvents->push_back(vec.at(i));
+					m_powerupMutex->unlock();
+				}
+			}
+			else if (type == ServerToClient::packageType::PowerupBoxEvent)
+			{
+				std::vector<NetworkPowerupBox> vec;
+				incomingPacket >> temp;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
+				{
+					m_powerupBoxMutex->lock();
+					m_powerupBoxEvents->push_back(vec.at(i));
+					m_powerupBoxMutex->unlock();
 				}
 			}
 			else if (type == ServerToClient::packageType::ReadyData)
