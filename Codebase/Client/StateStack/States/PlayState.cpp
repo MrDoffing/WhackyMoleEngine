@@ -335,7 +335,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_tipsLibrary.push_back(L"Because of moles competitive nature, they have a hard time sharing with others");
 	m_tipsLibrary.push_back(L"Because of global warming, unstable mineral deposits may explode and generate a high density bubble of minerals");
 	m_tipsLibrary.push_back(L"Moles are stress sensitive animals which is why mining sessions are done in short intervals");
-	m_tipsLibrary.push_back(L"Moles desire for minerals have always been one of the world greatest mysteries");
+	m_tipsLibrary.push_back(L"Moles' desire for minerals have always been one of the world's greatest mysteries");
 
 	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
 }
