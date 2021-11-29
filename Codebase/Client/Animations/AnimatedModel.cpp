@@ -211,3 +211,20 @@ void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
 
 	Mesh::fillPipelineInstance(instance);
 }
+
+void AnimatedModel::blendAnimation(int newIndex)
+{
+	Keyframe& currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
+
+	Animation newAnimation = m_animations[newIndex];
+	Keyframe &newKeyframe = newAnimation.getKeyframe(0);
+
+	Keyframe resultingKeyframe; 
+	for (int i = 0; i < m_nrOfbones; i++)
+	{
+		DirectX::SimpleMath::Matrix::Lerp(currentKeyframe.transforms[i], newKeyframe.transforms[i], 1.0f, resultingKeyframe.transforms[i]);
+	}
+	
+	updateCBufferMatrices(resultingKeyframe);
+
+}

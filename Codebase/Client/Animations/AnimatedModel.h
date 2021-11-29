@@ -67,4 +67,6 @@ public:
 	void setupFromData() override;
 	void fillPipelineInstance(PipelineInstance& instance);
 
+	void blendAnimation(int newIndex);
+
 };

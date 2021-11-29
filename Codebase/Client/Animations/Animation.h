@@ -23,6 +23,7 @@ public:
 	void setLength(float lenght);
 	float getLength();
 	std::vector<Keyframe>& getKeyframes();
+	Keyframe& getKeyframe(int index);
 	void setName(std::string name);
 	std::string getName();
 	void setId(int id);

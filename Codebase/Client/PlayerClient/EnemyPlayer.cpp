@@ -177,7 +177,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	m_animated_character.setPosition(this->getPosition() + (float3(0, -0.28f, 0)));
 	m_animated_character.setRotation(getRotation());
-	m_animated_character.setScale(getScale());
+	m_animated_character.setScale(m_scale);
 	m_animated_character.setColor(m_color);
 	m_animated_character.draw();
 
