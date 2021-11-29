@@ -77,10 +77,10 @@ public:
 	void setParticleName(std::string name);
 	void setBlastRadius(float blastRadius);
 	void setBlastForce(float blastForce);
-	void setBlastDamage(float blastDamage);
+	void setBlastDamage(int blastDamage);
 	float getBlastRadius() const;
 	float getBlastForce() const;
-	float getBlastDamage() const;
+	int getBlastDamage() const;
 
 	void setOwner(int id);
 	int getOwner() const;
