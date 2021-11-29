@@ -29,7 +29,7 @@ void ClusterBomb::explode()
 		bomb->igniteFuse(igniteTime);
 		bomb->setOwner(getOwner());
 		bomb->setParticleName("explosion_clusterOffShoots");
-		bomb->setBlastDamage(getBlastDamage() * 0.2f);
+		bomb->setBlastDamage((int)(getBlastDamage() * 0.2f));
 		bomb->setBlastRadius(getBlastRadius() * 0.4f);
 		bomb->setBlastForce(getBlastForce() * 0.5f);
 		//m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_dynamiteCounter++)));

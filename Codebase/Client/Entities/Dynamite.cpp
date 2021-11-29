@@ -86,7 +86,7 @@ void Dynamite::setBlastForce(float blastForce)
 	m_blastForce = blastForce;
 }
 
-void Dynamite::setBlastDamage(float blastDamage)
+void Dynamite::setBlastDamage(int blastDamage)
 {
 	m_blastDamage = (int)blastDamage;
 }
@@ -101,7 +101,7 @@ float Dynamite::getBlastForce() const
 	return m_blastForce;
 }
 
-float Dynamite::getBlastDamage() const
+int Dynamite::getBlastDamage() const
 {
 	return (float)m_blastDamage;
 }
