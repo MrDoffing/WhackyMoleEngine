@@ -347,6 +347,7 @@ void SceneManager::updatePowerups()
 		if (b.dmg == 0)
 		{
 			//Create a powerup box here!
+			std::cout << "Create New Powerup Box!\n";
 		}
 		else
 		{
@@ -368,7 +369,7 @@ void SceneManager::updatePowerups()
 	{
 		NetworkPowerup p = powerUps->front();
 
-		if (!p.claimId == -1) 
+		if (p.claimId == -1) 
 		{
 			//Create a new powerup with given data (position, type)
 		}
