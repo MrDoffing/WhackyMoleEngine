@@ -146,7 +146,7 @@ private:
 
 	// Obstruction muffle
 	float m_maxObstructionDistance = 5.0f;
-	float m_pitchMuffleMin = 0.45f;
+	float m_pitchMuffleMin = 0.5f;
 	float m_volumeMuffleMin = 0.5f;
 
 	// -- Private Functions --

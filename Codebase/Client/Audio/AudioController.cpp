@@ -519,7 +519,10 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 		{
 			// not found in library
 			if (load(sound) == false)
+			{
+				m_mtx.unlock();
 				return NULL; // failed
+			}
 
 			effectIndex = (int)m_library.size() - 1;
 		}
@@ -532,6 +535,7 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 		if (!fileStream->openFromFile(m_pre_path + sound + m_fileEnding))
 		{
 			ErrorLogger::logError("(AudioController) failed opeing stream to sound: " + m_pre_path + sound + m_fileEnding);
+			m_mtx.unlock();
 			return NULL;
 		}
 
