@@ -111,7 +111,7 @@ void Mineral::setHitbox()
 	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
 	position += (up * 0.10f);
 
-	attachSphere(float3(), float3(), 0.14f, float3(0.5f, 0.5f, 0.5f));
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f));
 	setActorPosition(position);
 }
 

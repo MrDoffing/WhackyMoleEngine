@@ -12,7 +12,7 @@ MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Ide
 	m_color = float3(1000.f,1000.f,0.f);
 	this->setPosition(pos);
 	this->setScale(float3(scale, scale, scale));
-	attachBox(float3(),float3(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
+	attachBox(float3(), DirectX::SimpleMath::Quaternion(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
 }
 

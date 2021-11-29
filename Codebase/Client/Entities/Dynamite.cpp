@@ -68,7 +68,7 @@ Dynamite::~Dynamite()
 
 void Dynamite::InitPhysics()
 {
-	attachSphere(float3(), float3(), m_scale * 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
 	setMass(10.0f);
 }
 

@@ -119,7 +119,7 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_mesh.load(m_meshFrameNames[0]);
 	setScale(float3(0.2f));
-	attachBox(float3(), float3(), getScale(), float3(0.5f));
+	attachBox(float3(), DirectX::SimpleMath::Quaternion(), getScale(), float3(0.5f));
 
 }
 

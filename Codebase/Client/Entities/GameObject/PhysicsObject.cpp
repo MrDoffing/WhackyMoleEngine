@@ -2,12 +2,11 @@
 #include "PhysicsObject.h"
 #include "Physics.h"
 
-void PhysicsObject::attachSphere(float3 localPos, float3 localRot, float radius, float3 material, bool queryShape, bool simulation)
+void PhysicsObject::attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape, bool simulation)
 {
 	physx::PxShape* shape = Physics::get()->createSphere(radius, material);
-	float4 localQuat = ToQuaternion(localRot);
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
-	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxQuat pxLocalRotation(localRot.x, localRot.y, localRot.z, localRot.w);
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
@@ -20,13 +19,12 @@ void PhysicsObject::attachSphere(float3 localPos, float3 localRot, float radius,
 
 
 
-void PhysicsObject::attachCapsule(float3 localPos, float3 localRot, float radius, float halfHeight, float3 material)
+void PhysicsObject::attachCapsule(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float halfHeight, float3 material)
 {
 	physx::PxShape* shape = Physics::get()->createCapsule(radius, halfHeight, material);
 
-	float4 localQuat = ToQuaternion(localRot);
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
-	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxQuat pxLocalRotation(localRot.x, localRot.y, localRot.z, localRot.w);
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
@@ -35,13 +33,12 @@ void PhysicsObject::attachCapsule(float3 localPos, float3 localRot, float radius
 	shape->release();
 }
 
-void PhysicsObject::attachBox(float3 localPos, float3 localRot, float3 halfWidths, float3 material)
+void PhysicsObject::attachBox(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float3 halfWidths, float3 material)
 {
 	physx::PxShape* shape = Physics::get()->createBox(halfWidths, material);
 
-	float4 localQuat = ToQuaternion(localRot);
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
-	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxQuat pxLocalRotation(localRot.x, localRot.y, localRot.z, localRot.w);
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
@@ -50,13 +47,12 @@ void PhysicsObject::attachBox(float3 localPos, float3 localRot, float3 halfWidth
 	shape->release();
 }
 
-void PhysicsObject::attachPlane(float3 localPos, float3 localRot, float4 planeDef, float3 material)
+void PhysicsObject::attachPlane(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float4 planeDef, float3 material)
 {
 	physx::PxShape* shape = Physics::get()->createPlane(planeDef, material);
 
-	float4 localQuat = ToQuaternion(localRot);
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
-	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxQuat pxLocalRotation(localRot.x, localRot.y, localRot.z, localRot.w);
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
@@ -65,13 +61,12 @@ void PhysicsObject::attachPlane(float3 localPos, float3 localRot, float4 planeDe
 	shape->release();
 }
 
-void PhysicsObject::attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material, float3 scale)
+void PhysicsObject::attachTriangulatedShape(float3 localPos, DirectX::SimpleMath::Quaternion localRot, const std::vector<float3>& vertexData, float3 material, float3 scale)
 {
 	physx::PxShape* shape = Physics::get()->createTriangulatedShape(vertexData, material, scale);
 
-	float4 localQuat = ToQuaternion(localRot);
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
-	physx::PxQuat pxLocalRotation(localQuat.x, localQuat.y, localQuat.z, localQuat.w);
+	physx::PxQuat pxLocalRotation(localRot.x, localRot.y, localRot.z, localRot.w);
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
