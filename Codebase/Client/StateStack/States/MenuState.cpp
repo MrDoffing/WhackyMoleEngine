@@ -20,7 +20,7 @@ MenuState::MenuState() : StateItem("MenuState")
 	m_UIstateStack.push<StartUIState>();
 
 	AudioController* ac = AudioController::getInstance();
-	m_menuMusic = ac->createSound("in_game", true, AudioController::SoundType::Music);
+	m_menuMusic = ac->createSound("in_game", true, SoundType::Music);
 }
 
 MenuState::~MenuState()

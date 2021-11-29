@@ -85,7 +85,7 @@ unsigned int AudioController::loadStream(std::shared_ptr<sf::InputSoundFile> fil
 	return (unsigned int)count;
 }
 
-void AudioController::updateStream(SoundInstance& instance)
+void AudioController::updateStream(SoundData& instance)
 {
 	ALenum state;
 	alGetSourcei(instance.source, AL_SOURCE_STATE, &state);
@@ -198,7 +198,7 @@ void AudioController::updatePlaylistVolumes()
 	}
 }
 
-void AudioController::updateInstanceVolume(SoundInstance* instance)
+void AudioController::updateInstanceVolume(SoundData* instance)
 {
 	if (instance)
 	{
@@ -207,7 +207,7 @@ void AudioController::updateInstanceVolume(SoundInstance* instance)
 	}
 }
 
-void AudioController::updateAttenuation(SoundInstance& instance)
+void AudioController::updateAttenuation(SoundData& instance)
 {
 	ALint relative;
 	alGetSourcei(instance.source, AL_SOURCE_RELATIVE, &relative);
@@ -469,7 +469,7 @@ void AudioController::update(double dt)
 	Profiler::start("Update music streams");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		if (m_playlist[i].type == AudioController::SoundType::Music && m_playlist[i].streamActive)
+		if (m_playlist[i].type == SoundType::Music && m_playlist[i].streamActive)
 		{
 			updateStream(m_playlist[i]);
 		}
@@ -499,7 +499,7 @@ void AudioController::flush()
 		alSourcei(m_playlist[i].source, AL_BUFFER, 0);
 		alDeleteSources(1, &m_playlist[i].source);
 
-		if (m_playlist[i].type == AudioController::SoundType::Music)
+		if (m_playlist[i].type == SoundType::Music)
 			alDeleteBuffers((ALsizei)m_playlist[i].buffers.size(), &m_playlist[i].buffers.data()[0]);
 	}
 
@@ -507,13 +507,13 @@ void AudioController::flush()
 	m_mtx.unlock();
 }
 
-SoundID AudioController::createSound(std::string sound, bool persist, AudioController::SoundType type)
+SoundID AudioController::createSound(std::string sound, bool persist, SoundType type)
 {
 	m_mtx.lock();
 	ALuint streamingBuffers[numOfBuffers];
 	std::shared_ptr<sf::InputSoundFile> fileStream = std::make_shared<sf::InputSoundFile>();
 	int effectIndex = findEffect(sound);
-	if (type == AudioController::SoundType::Effect)
+	if (type == SoundType::Effect)
 	{
 		if (effectIndex == -1)
 		{
@@ -546,7 +546,7 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 
 
 	// create instance
-	m_playlist.push_back(SoundInstance());
+	m_playlist.push_back(SoundData());
 	m_playlist.back().attenuationModel = m_modelFunctions[m_selectedModel];
 	m_playlist.back().rolloff = m_rolloff;
 	m_playlist.back().offset = m_offset;
@@ -558,7 +558,7 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 
 	alGenSources(1, &m_playlist.back().source);
 
-	if (type == AudioController::SoundType::Effect)
+	if (type == SoundType::Effect)
 	{
 		m_playlist.back().buffers.push_back(m_library[effectIndex].buffer);
 		alSourcei(m_playlist.back().source, AL_BUFFER, m_library[effectIndex].buffer);
@@ -598,7 +598,7 @@ void AudioController::deleteSound(SoundID id)
 		alSourcei(m_playlist[index].source, AL_BUFFER, 0);
 		alDeleteSources(1, &m_playlist[index].source);
 
-		if (m_playlist[index].type == AudioController::SoundType::Music)
+		if (m_playlist[index].type == SoundType::Music)
 			alDeleteBuffers((ALsizei)m_playlist[index].buffers.size(), &m_playlist[index].buffers.data()[0]);
 
 		m_playlist.erase(m_playlist.begin() + index);
@@ -619,11 +619,11 @@ void AudioController::play(SoundID id, bool repeat)
 		{
 			updateAttenuation(m_playlist[index]);
 
-			if (m_playlist[index].type == AudioController::SoundType::Effect)
+			if (m_playlist[index].type == SoundType::Effect)
 				alSourcei(m_playlist[index].source, AL_LOOPING, repeat);
 			m_playlist[index].looping = repeat;
 
-			if (m_playlist[index].type == AudioController::SoundType::Music)
+			if (m_playlist[index].type == SoundType::Music)
 			{
 				m_playlist[index].streamActive = true;
 				updateStream(m_playlist[index]);
@@ -653,7 +653,7 @@ void AudioController::timeOffset(SoundID id, float time)
 	int index = findID(id);
 	if (index != -1)
 	{
-		if (m_playlist[index].type == AudioController::SoundType::Effect)
+		if (m_playlist[index].type == SoundType::Effect)
 			alSourcef(m_playlist[index].source, AL_SEC_OFFSET, time);
 		else
 		{
@@ -698,7 +698,7 @@ float AudioController::getTimeOffset(SoundID id) const
 	int index = findID(id);
 	if (index != -1)
 	{
-		if (m_playlist[index].type == AudioController::SoundType::Effect)
+		if (m_playlist[index].type == SoundType::Effect)
 		{
 			alSourcef(m_playlist[index].source, AL_SEC_OFFSET, time);
 		}
@@ -749,7 +749,7 @@ void AudioController::setPosition(SoundID id, float3 position, bool relative)
 	m_mtx.unlock();
 }
 
-void AudioController::setAttenuation(SoundID id, atnFuncPtr attenuationModel, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart)
+void AudioController::setAttenuation(SoundID id, AttenuationFunction attenuationModel, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart)
 {
 	m_mtx.lock();
 	int index = findID(id);

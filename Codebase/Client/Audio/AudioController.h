@@ -1,50 +1,15 @@
 #pragma once
 #include "AttenuationFunctions.h"
-
-typedef size_t SoundID;
+#include "SoundData.h"
 
 class AudioController 
 {
-public:
-	enum SoundType 
-	{
-		Music,
-		Effect
-	};
-
 private:
 	// -- Private Structs --
 	struct SoundTemplate
 	{
 		ALuint buffer = 0;
 		std::string name;
-	};
-
-	struct SoundInstance
-	{
-		// General
-		ALuint source = 0;
-		SoundType type = SoundType::Effect;
-		SoundID id = 0;
-		float volume = 1.0f;
-		float pitch = 1.0f;
-		bool persistent = false;
-
-		// Streaming buffers
-		bool streamActive = false;
-		std::shared_ptr<sf::InputSoundFile> fileStream;
-		std::vector<ALuint> buffers;
-		bool looping = false;
-
-		// Sound obstruction
-		float obstruction = 0.0f;
-
-		// Attenuation
-		atnFuncPtr attenuationModel = linearAttenuation;
-		float rolloff = 0.0f, offset = 1.0f;
-		bool clamp = false;
-		float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;
-
 	};
 
 	struct SoundEvent
@@ -59,14 +24,14 @@ private:
 			else
 				return true;
 		}
-		virtual bool update_event(double dt, SoundInstance* instance) = 0;
+		virtual bool update_event(double dt, SoundData* instance) = 0;
 	};
 
 	struct EventFadeIn : SoundEvent
 	{
 		double timer = 0;
 		double timerMax = 0;
-		bool update_event(double dt, SoundInstance* instance)
+		bool update_event(double dt, SoundData* instance)
 		{
 			AudioController* ac = AudioController::getInstance();
 			timer = Clamp<double>(timer - dt, 0, timerMax);
@@ -86,7 +51,7 @@ private:
 	{
 		double timer = 0;
 		double timerMax = 0;
-		bool update_event(double dt, SoundInstance* instance)
+		bool update_event(double dt, SoundData* instance)
 		{
 			AudioController* ac = AudioController::getInstance();
 			timer = Clamp<double>(timer - dt, 0, timerMax);
@@ -132,11 +97,11 @@ private:
 	float test = 0.0f;
 
 	std::vector<SoundTemplate> m_library;
-	std::vector<SoundInstance> m_playlist;
+	std::vector<SoundData> m_playlist;
 	std::vector<std::shared_ptr<SoundEvent>> m_events;
 
 	// Attenuation
-	atnFuncPtr m_modelFunctions[3] = {reciprocalExponentialAttenuation, exponentialAttenuation, linearAttenuation};
+	AttenuationFunction m_modelFunctions[3] = {reciprocalExponentialAttenuation, exponentialAttenuation, linearAttenuation};
 	const char* m_modelNames[3] = {"Reciprocal Exponential", "Exponential" , "Linear"};
 	float m_distance = 0.0f, m_rolloff = 0.02f, m_offset = 0.0f;
 	float m_clampMax = 1.0f, m_clampMin = 0.0f, m_clampMaxEnd = 1.0f, m_clampMinStart = 15.0f;
@@ -154,13 +119,13 @@ private:
 	int findEffect(std::string sound) const;
 	bool load(std::string sound);
 	unsigned int loadStream(std::shared_ptr<sf::InputSoundFile> file, ALuint buffer, bool loop);
-	void updateStream(SoundInstance& instance);
+	void updateStream(SoundData& instance);
 	ALuint readFile(const std::string& path);
 
 	float getVolume(SoundType type) const;
 	void updatePlaylistVolumes();
-	void updateInstanceVolume(SoundInstance* instance);
-	void updateAttenuation(SoundInstance& instance);
+	void updateInstanceVolume(SoundData* instance);
+	void updateAttenuation(SoundData& instance);
 
 	SoundID genID();
 
@@ -192,7 +157,7 @@ public:
 	If persist is false the sound will be deleted when it have stoped playing, while if it is true
 	the sound will keep existing and can be replayed with the ID untile deleteSound or flush is 
 	called. */
-	SoundID createSound(std::string sound, bool persist = false, AudioController::SoundType type = SoundType::Effect);
+	SoundID createSound(std::string sound, bool persist = false, SoundType type = SoundType::Effect);
 	void deleteSound(SoundID id);
 	void play(SoundID id, bool repeat = false);
 	void pause(SoundID id);
@@ -211,7 +176,7 @@ public:
 	pointing to a function that will be used to calculate the attenuation. The attenuationModel 
 	takes two values; rolloff and offset which define how fast the sound dissipates and some offset 
 	from the y-axis. */
-	void setAttenuation(SoundID id, atnFuncPtr attenuationModel, float rolloff, float offset, 
+	void setAttenuation(SoundID id, AttenuationFunction attenuationModel, float rolloff, float offset,
 		bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 30.0f);
 
 	void setObstruction(SoundID id, float obstruction);

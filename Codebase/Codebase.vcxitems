@@ -25,6 +25,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundData.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
@@ -180,6 +181,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Player.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
@@ -372,5 +374,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Player.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.cpp" />
   </ItemGroup>
 </Project>

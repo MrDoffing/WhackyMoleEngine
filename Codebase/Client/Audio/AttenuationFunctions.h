@@ -11,8 +11,16 @@
 /* Attenuation function pointer
 *  Input: distance [0, inf), rolloff  [0, 1], offset   [0, inf)
 */
-typedef float(*atnFuncPtr)(float distance, float rolloff, float offset);
+typedef float(*AttenuationFunction)(float distance, float rolloff, float offset);
 
 float linearAttenuation(float distance, float rolloff, float offset);
 float exponentialAttenuation(float distance, float rolloff, float offset);
 float reciprocalExponentialAttenuation(float distance, float rolloff, float offset);
+
+struct AttenuationModel
+{
+	AttenuationFunction attenuationFunction = linearAttenuation;
+	float rolloff = 0.0f, offset = 1.0f;
+	bool clamp = false;
+	float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;
+};
