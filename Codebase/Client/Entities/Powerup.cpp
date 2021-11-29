@@ -29,7 +29,7 @@ void Powerup::update(double dt)
 		SoundID pickupSound = ac->createSound("mineral_pickup");	// todo: unikt ljud
 		ac->setPitch(pickupSound, 0.7f);
 		ac->play(pickupSound); // play pickup sound
-		
+
 		// send pickup event
 		if (m_powerupType == Cluster)
 		{
@@ -101,26 +101,55 @@ void Powerup::setColorByType()
 
 void PowerupBox::_draw(const float4x4& matrix)
 {
-	m_mesh.draw();
+	DrawableObject::updateMatrixBuffer(m_meshShell.getMatrix());
+
+	// draw shell
+	m_meshShell.draw();
+
+	// draw Mineral
+	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
+	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
 }
 
 void PowerupBox::onTransformChange()
 {
 	float3 position = getPosition();
-	m_mesh.setPosition(position);
-	m_mesh.setScale(getScale());
-	m_mesh.setRotation(getRotation());
-	setActorPosition(position);
+	m_meshShell.setPosition(position);
+	m_meshShell.setScale(getScale());
+	m_meshShell.setRotation(getRotation());
 
+	m_meshMineral.setPosition(position);
+	m_meshMineral.setScale(getScale());
+	m_meshMineral.setRotation(getRotation());
+	setActorPosition(position);
+}
+
+void PowerupBox::fillPipeLineInstances()
+{
+	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
+	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Vertex);
+	m_meshMineral.getMesh()->fillPipelineInstance(*m_pipelineInstance);
+	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
+}
+
+void PowerupBox::initConstantBuffer()
+{
+	m_objectBuffer.init();
+	float3 color = float3(0.24f, 0.02f, 0.47f);
+	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
+	m_objectBuffer.updateBuffer();
 }
 
 PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
-	m_mesh.load(m_meshFrameNames[0]);
-	setScale(float3(0.2f));
-	attachBox(float3(), float3(), getScale(), float3(0.5f));
-
+	m_meshShell.load(m_meshFrameNamesShell[0]);
+	m_meshMineral.load(m_meshFrameNamesMineral[0]);
+	setScale(float3(1.f));
+	attachSphere(float3(), float3(), getScale().x * 0.27f, float3(0.5f));
+	initConstantBuffer();
+	fillPipeLineInstances();
 }
 
 PowerupBox::~PowerupBox()
@@ -147,11 +176,12 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 	//todo shake
 
 	float healthFactor = (float)m_health / m_maxHealth;
-	m_mesh.setColor(m_mesh.getColor() * Map(healthFactor, 0, 1, 0.3f, 1));
-	if (m_meshFrameNames.size() > 0) {
-		int nrOfFrames = (int)m_meshFrameNames.size();
+	if (m_meshFrameNamesShell.size() > 0) {
+		int nrOfFrames = (int)m_meshFrameNamesShell.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
-		m_mesh.load(m_meshFrameNames[meshIdx]);
+		m_meshShell.load(m_meshFrameNamesShell[meshIdx]);
+		m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
+		fillPipeLineInstances();
 	}
 
 	//todo network damage
@@ -170,12 +200,13 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 
 DirectX::BoundingBox PowerupBox::getLocalBoundingBox() const
 {
-	return m_mesh.getLocalBoundingBox();
+	return m_meshShell.getLocalBoundingBox();
 }
 
 bool PowerupBox::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return m_meshMineral.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal) ||
+		m_meshMineral.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }
 
 

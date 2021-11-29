@@ -720,13 +720,13 @@ void SceneManager::update(double dt)
 	}
 
 	// Uncomment to test pickups
-	//static double time = 0;
-	//time += dt;
-	//if (time > 1)
-	//{
-	//	generatePowerupBoxes();
-	//	time -= 1;
-	//}
+	static double time = 0;
+	time += dt;
+	if (time > 1)
+	{
+		generatePowerupBoxes();
+		time -= 1;
+	}
 }
 
 void SceneManager::draw()
