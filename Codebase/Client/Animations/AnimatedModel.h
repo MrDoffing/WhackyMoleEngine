@@ -35,6 +35,12 @@ private:
 	float m_currentAnimationTime = 0.f;
 	int m_currentKeyframeIndex = 0; 
 	float m_currentTimeStamp = 0.f; 
+	
+	Animation* m_blendAnimation = nullptr;
+	int m_blendKeyframeIndex = 0;
+	bool m_blend = false;
+	int m_nrOfFramesToBlend = 10;
+	int m_framesBlended = 0;
  
 
 public:
@@ -67,6 +73,7 @@ public:
 	void setupFromData() override;
 	void fillPipelineInstance(PipelineInstance& instance);
 
-	void blendAnimation(int newIndex);
+	void blendAnimation();
+
 
 };

@@ -70,6 +70,13 @@ Animation AnimatedModel::getAnimation(int index)
 
 void AnimatedModel::setAnimation(int index)
 {
+	m_blend = true;
+	if (m_currentAnimation != nullptr)
+	{
+		m_blendAnimation = m_currentAnimation;
+		m_blendKeyframeIndex = m_currentKeyframeIndex;
+	}
+
 	m_currentAnimation = &m_animations[index];
 	m_currentAnimation->setId(index);
 	m_currentAnimationTime = 0.f;
@@ -188,8 +195,17 @@ void AnimatedModel::update(float dt)
 	}
 	if (m_currentKeyframeIndex != index)
 	{
+		if (m_blend)
+		{
+			m_framesBlended++;
+		}
 		m_currentKeyframeIndex = index;
 		updateCBufferMatrices(keyframes[m_currentKeyframeIndex]);
+	}
+
+	if (m_blend == true && m_blendAnimation != nullptr)
+	{
+		blendAnimation();
 	}
 }
 
@@ -212,19 +228,23 @@ void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
 	Mesh::fillPipelineInstance(instance);
 }
 
-void AnimatedModel::blendAnimation(int newIndex)
+void AnimatedModel::blendAnimation()
 {
 	Keyframe& currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
-
-	Animation newAnimation = m_animations[newIndex];
-	Keyframe &newKeyframe = newAnimation.getKeyframe(0);
+	Keyframe& blendKeyframe = m_blendAnimation->getKeyframe(m_blendKeyframeIndex);
 
 	Keyframe resultingKeyframe; 
 	for (int i = 0; i < m_nrOfbones; i++)
 	{
-		DirectX::SimpleMath::Matrix::Lerp(currentKeyframe.transforms[i], newKeyframe.transforms[i], 1.0f, resultingKeyframe.transforms[i]);
+		DirectX::SimpleMath::Matrix::Lerp(currentKeyframe.transforms[i], blendKeyframe.transforms[i], 1.0f, resultingKeyframe.transforms[i]);
 	}
 	
 	updateCBufferMatrices(resultingKeyframe);
 
+	if (m_framesBlended >= m_nrOfFramesToBlend)
+	{
+		m_blend = false;
+	}
+
 }
+
