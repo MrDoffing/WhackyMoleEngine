@@ -180,7 +180,8 @@ void ControlsUIState::draw()
 
 void ControlsUIState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	m_background->render();
 
 	m_backgroundBoxInfo->render();
@@ -205,7 +206,8 @@ void ControlsUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void ControlsUIState::play()

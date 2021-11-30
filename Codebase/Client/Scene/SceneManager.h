@@ -3,6 +3,7 @@
 #include "IOHandler.h"
 #include "StationLocaliser.h"
 #include "BombWarningHandler.h"
+#include "ThreadedResource.h"
 
 /*
  Acts as an interface for a scene.
@@ -61,9 +62,6 @@ private:
 
 	physx::PxRigidActor* m_ground = nullptr;
 
-	//Sounds
-	SoundID m_digSoundID = -1;
-
 	//FPS Timer
 	Timer m_fpsTimer;
 	float m_frameCounter = 0;
@@ -78,6 +76,7 @@ private:
 	std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
+
 public:
 	Scene& getScene();
 
@@ -92,9 +91,17 @@ public:
 	void createCave();
 
 	SceneManager();
-	~SceneManager();
 
 	void onEvent(const Event* e);
 
 };
+
+class SceneManagerLoader : public SceneManager, public ThreadedResourceItem {
+public:
+	void onLoad() override
+	{
+		createCave();
+	}
+};
+
 

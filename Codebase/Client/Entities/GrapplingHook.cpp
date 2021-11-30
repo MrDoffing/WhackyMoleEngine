@@ -127,8 +127,8 @@ void GrapplingHook::update(double dt)
 			}
 
 			ac->timeOffset(m_reelInSoundID, 0.0f);
-			ac->play(m_reelInSoundID, true);
 			ac->fadeIn(m_reelInSoundID, 0.238f);
+			ac->play(m_reelInSoundID, true);
 
 			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
 			m_hookStart = ropeStart; // set start location
@@ -197,8 +197,14 @@ void GrapplingHook::update(double dt)
 				if (m_hookGrab)
 				{
 					m_hookState = HookState::Hook_Grabbed;
+
+					float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+					float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+
+					ac->setObstruction(m_hookHitSoundID, obstruction);
 					ac->setPosition(m_hookHitSoundID, m_hook.getPosition());
 					ac->play(m_hookHitSoundID);
+
 
 					// use charge 
 					if (m_grapplingCharges == m_grapplingMaxCharges)
@@ -241,6 +247,11 @@ void GrapplingHook::update(double dt)
 			ac->setPosition(m_reelInSoundID, this->getPosition());
 			float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
 			ac->setPitch(m_reelInSoundID, pitch);
+
+			float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+			float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+			ac->setObstruction(m_reelInSoundID, obstruction);
+
 			// throw player
 			if (m_applyForce)
 			{

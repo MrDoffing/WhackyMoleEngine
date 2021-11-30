@@ -54,8 +54,12 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 		}
 	}
 
-	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
-	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+	disconnectedPopup = std::make_shared<Tutorial>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Error", L"Connection to server was lost.", 0.0f);
+}
+
+StartUIState::~StartUIState()
+{
+	
 }
 
 void StartUIState::init()
@@ -84,7 +88,6 @@ void StartUIState::update(double dt)
 	if (m_sandboxButton->checkMouseClick())
 	{
 		m_loadSandbox = true;
-		m_loadingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	}
 
 	if (m_settingsButton->checkMouseClick())
@@ -95,6 +98,13 @@ void StartUIState::update(double dt)
 	if (m_controlsButton->checkMouseClick())
 	{
 		push<ControlsUIState>();
+	}
+
+	disconnectedPopup->updateTimeVisiable((float)dt);
+	if (Client::getInstance()->m_disconnected)
+	{
+		Client::getInstance()->m_disconnected = false;
+		disconnectedPopup->setTimeVisiable(3.0f);
 	}
 
 	if (m_feedbackButton->checkMouseClick())
@@ -126,6 +136,7 @@ void StartUIState::update(double dt)
 			}
 		}
 	}
+
 }
 
 void StartUIState::draw()
@@ -135,7 +146,8 @@ void StartUIState::draw()
 
 void StartUIState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	m_background->render();
 
 	m_title->render();
@@ -150,19 +162,14 @@ void StartUIState::drawUI()
 	m_exitButton->render();
 	m_serverListDropDown->render();
 
+	disconnectedPopup->render();
+
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		m_mouse.render();
 	}
 
-	if (m_loadSandbox)
-	{
-		IO::get()->setMouseModeRelative();
-		//m_loadingImage->render();
-		//m_loadingText->render();
-	}
-
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+	Graphics2D::EndDraw();
 }
 
 void StartUIState::play()

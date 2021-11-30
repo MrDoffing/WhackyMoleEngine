@@ -22,11 +22,22 @@ private:
 
 	struct SoundInstance
 	{
+		// General
 		ALuint source = 0;
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
-		float volume = 1;
+		float volume = 1.0f;
+		float pitch = 1.0f;
 		bool persistent = false;
+
+		// Streaming buffers
+		bool streamActive = false;
+		std::shared_ptr<sf::InputSoundFile> fileStream;
+		std::vector<ALuint> buffers;
+		bool looping = false;
+
+		// Sound obstruction
+		float obstruction = 0.0f;
 
 		// Attenuation
 		atnFuncPtr attenuationModel = linearAttenuation;
@@ -100,6 +111,7 @@ private:
 	// -- Private Variables --
 	static AudioController m_this;
 	SoundID m_idBank = 0;
+	std::mutex m_mtx;
 
 	const std::string m_pre_path = "Assets/Sounds/";
 	const std::string m_fileEnding = ".wav";
@@ -109,6 +121,9 @@ private:
 
 	const float m_maxGain = 2.0f;
 	const float m_minGain = 0.0f;
+
+	static const unsigned int numOfBuffers = 4;
+	static const unsigned int bufferSize = 65536;
 
 	float m_masterVolume = 1.0f;
 	float m_musicVolume = 0.5f;
@@ -129,10 +144,17 @@ private:
 	int m_selectedModel = 0;
 	float m_plotZoom = 2.0f;
 
+	// Obstruction muffle
+	float m_maxObstructionDistance = 5.0f;
+	float m_pitchMuffleMin = 0.5f;
+	float m_volumeMuffleMin = 0.5f;
+
 	// -- Private Functions --
-	int findID(SoundID id);
-	int findEffect(std::string sound);
+	int findID(SoundID id) const;
+	int findEffect(std::string sound) const;
 	bool load(std::string sound);
+	unsigned int loadStream(std::shared_ptr<sf::InputSoundFile> file, ALuint buffer, bool loop);
+	void updateStream(SoundInstance& instance);
 	ALuint readFile(const std::string& path);
 
 	float getVolume(SoundType type) const;
@@ -141,6 +163,9 @@ private:
 	void updateAttenuation(SoundInstance& instance);
 
 	SoundID genID();
+
+	std::string convertErrorCode(ALenum errorCode);
+	void printAlError();
 
 	AudioController();
 
@@ -174,6 +199,7 @@ public:
 
 	/* Offset sets the time (in seconds) where the audio will start playing from */
 	void timeOffset(SoundID id, float time);
+	float getTimeOffset(SoundID id) const;
 	void setVolume(SoundID id, float value);
 	void setPitch(SoundID id, float value);
 
@@ -187,9 +213,12 @@ public:
 	from the y-axis. */
 	void setAttenuation(SoundID id, atnFuncPtr attenuationModel, float rolloff, float offset, 
 		bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 30.0f);
+
+	void setObstruction(SoundID id, float obstruction);
+
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
-	bool isListed(SoundID id);
-	bool isPlaying(SoundID id);
+	bool isListed(SoundID id) const;
+	bool isPlaying(SoundID id) const;
 
 };

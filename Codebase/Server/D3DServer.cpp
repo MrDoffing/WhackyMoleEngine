@@ -160,6 +160,7 @@ void D3DServer::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeig
 
 	// Singelton Init
 	IO::get()->initilize(m_hMainWnd);
+	IO::get()->setShowMouse(true);
 	Graphics::getInstance()->initialiseBasic(m_hMainWnd);
 }
 

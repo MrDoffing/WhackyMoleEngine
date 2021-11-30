@@ -39,7 +39,7 @@ private:
 	std::list<int3> m_oldIDs;	// last frame's active IDs
 
 	Octree<MarchingCube*> m_octree; // contains references to marching cube chunks
-	CubeRayCastInfo m_rayInfo;
+	CubeRayCastInfo m_rayInfo = { 0 };
 
 	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;
@@ -104,6 +104,8 @@ public:
 	bool shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	/* Returns information on latest raycast call */
 	CubeRayCastInfo getRayCastInfo() const;
+	/* Returns the distance between two points that is obstructed by the terrain */
+	float measureWallThickness(float3 point1, float3 point2);
 
 	// MC handling
 	void initCubes();

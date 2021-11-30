@@ -15,7 +15,7 @@ private:
 
 	// Logic
 	float m_timeVisiable = 20.0f;
-	float m_opacity = 1.0f;
+	float m_opacity = 0.0f;
 	bool m_fade = true;
 
 	// Color

@@ -114,6 +114,7 @@ int D3DGame::run()
 	bool showRendering = false;
 	bool showGamePadSettings = false;
 	bool showAttenuationSettings = false;
+	bool showPvdConnctor = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -130,7 +131,9 @@ int D3DGame::run()
 			m_timer.update();
 			double dt = m_timer.getDt();
 
+			Profiler::start("Audio Controller update");
 			AudioController::getInstance()->update(dt);
+			Profiler::stop();
 			IO::get()->update();
 			GP::getInstance()->update(dt);
 
@@ -146,9 +149,11 @@ int D3DGame::run()
 
 			// start imgui frame
 			Profiler::start("Start ImGui frame");
+			lockDC();
 			ImGui_ImplDX11_NewFrame();
 			ImGui_ImplWin32_NewFrame();
 			ImGui::NewFrame();
+			unlockDC();
 			Profiler::stop();
 
 			// update active state
@@ -175,6 +180,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::Checkbox("Attenuation", &showAttenuationSettings);
+						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -225,6 +231,12 @@ int D3DGame::run()
 					AudioController::getInstance()->imgui_properties();
 				ImGui::End();
 			}
+			if (showPvdConnctor)
+			{
+				if (ImGui::Begin("Pvd Connector", &showPvdConnctor, ImGuiWindowFlags_AlwaysAutoResize))
+					Physics::get()->updatePvdInterface();
+				ImGui::End();
+			}
 			Profiler::stop();
 #endif
 			Profiler::stop();
@@ -253,9 +265,13 @@ int D3DGame::run()
 			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
 			// imgui assemble draw data
+			lockDC();
 			ImGui::Render();
+			unlockDC();
 			// imgui Render Draw data
+			lockDC();
 			ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+			unlockDC();
 			Profiler::stop();
 
 			Profiler::stop();

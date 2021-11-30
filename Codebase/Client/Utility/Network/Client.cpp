@@ -506,6 +506,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		sbd.ping = (float)playerData.at(i).pingTime;
 		sbd.inventory = playerData.at(i).scoreInventory;
 		sbd.bank = playerData.at(i).scoreBank;
+		sbd.id = playerData.at(i).playerId;
 		m_playerStats.push_back(sbd);
 	}
 
@@ -649,97 +650,6 @@ bool Client::attemptConnection()
 	return connected;
 }
 
-//void Client::imguiProperties()
-//{
-//	static std::string inputStr = "";
-//	if (ImGui::Begin("Server Chat Window", NULL, ImGuiWindowFlags_AlwaysAutoResize))
-//	{
-//		ImGui::InputTextMultiline("#420", &m_chatText, ImVec2(300, 250), ImGuiInputTextFlags_ReadOnly);
-//		ImGui::SetNextItemWidth(200);
-//		bool updated = ImGui::InputText("##69", &inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
-//		ImGui::SameLine();
-//		ImGui::SetNextItemWidth(50);
-//		if ((ImGui::Button("Send") || updated) && m_connected)
-//		{
-//			m_tcpPacket << ClientToServer::packageType::Chat;
-//			m_tcpPacket << inputStr;
-//
-//			inputStr.clear();
-//		}
-//	}
-//	ImGui::End();
-//
-//	if (ImGui::Begin("Lobby list"))
-//	{
-//		if (m_lobbyId < UINT8_MAX)
-//		{
-//			static std::string newName;
-//			ImGui::InputText("Name", &newName);
-//			static float3 newColor = m_playerColor;
-//			ImGui::ColorEdit3("Color", &newColor.x);
-//
-//			if (ImGui::Button("Set Name"))
-//			{
-//				m_tcpPacket << ClientToServer::packageType::SetName;
-//				m_tcpPacket << newName;
-//			}
-//
-//			ImGui::SameLine();
-//			if (ImGui::Button("Set Color"))
-//			{
-//				m_playerColor = newColor;
-//				m_tcpPacket << ClientToServer::packageType::SetColor;
-//				m_tcpPacket << newColor;
-//			}
-//
-//			for (int i = 0; i < m_playerStats.size(); i++)
-//			{
-//				//ImGui::BulletText(m_playersInfoString.at(i).data.c_str());
-//			}
-//		}
-//		else
-//		{
-//			for (size_t i = 0; i < m_lobbys.size(); i++)
-//			{
-//				std::string buttonName = "Join lobby ";
-//				std::string lobbyId = std::to_string(m_lobbys.at(i).lobbyID);
-//
-//				buttonName.append(lobbyId.c_str());
-//				if (ImGui::Button(buttonName.c_str()))
-//				{
-//					joinLobby(m_lobbys.at(i).lobbyID);
-//				}
-//				ImGui::Text("Current players: %i", m_lobbys.at(i).nrOfPlayers);
-//			}
-//		}
-//	}
-//	ImGui::End();
-//}
-
-void Client::simpleImgui()
-{
-	//float winPosX = Graphics::getInstance()->getScreenSize().x / 2.0f - 170.0f;
-	//float winPosY = Graphics::getInstance()->getScreenSize().y / 2.0f + 130.0f;
-	//ImGui::SetNextWindowPos(ImVec2(winPosX, winPosY));
-	//ImGui::SetNextWindowSize(ImVec2(240.0f, 60.0f));
-
-	//if (ImGui::Begin("Name Selector", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
-	//{
-	//	static std::string newName;
-	//	ImGui::InputText("", &newName);
-	//	ImGui::SameLine();
-	//	if (ImGui::Button("Set Name"))
-	//	{
-	//		m_tcpPacket << ClientToServer::packageType::SetName;
-	//		m_tcpPacket << newName.substr(0, 12);
-	//		m_name = newName.substr(0, 12);
-	//		Settings::saveAllSettings();
-	//	}
-
-	//}
-	//ImGui::End();
-}
-
 void Client::dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType)
 {
 	if (m_connected)
@@ -876,6 +786,7 @@ void Client::handleStatus(sf::Socket::Status _status)
 	case sf::Socket::Disconnected:
 		m_chatText.append("Disconnected while connecting to server\n");
 		resetClientInfo();
+		m_disconnected = true;
 		break;
 	case sf::Socket::Error:
 		m_chatText.append("Error connecting to server\n");

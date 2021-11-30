@@ -151,14 +151,20 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	{
 		//Damage taken
 		AudioController* ac = AudioController::getInstance();
+		Scene* scene = getScene();
+
+		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
 
 		if (newHealth <= 0.f)
 		{
+			ac->setObstruction(m_deathSound, obstruction);
 			ac->setPosition(m_deathSound, getPosition());
 			ac->play(m_deathSound);
 		}
 		else
 		{
+			ac->setObstruction(m_takeDamageSound, obstruction);
 			ac->setPosition(m_takeDamageSound, getPosition());
 			ac->play(m_takeDamageSound);
 		}

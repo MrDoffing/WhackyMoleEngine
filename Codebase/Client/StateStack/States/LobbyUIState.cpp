@@ -138,6 +138,15 @@ void LobbyUIState::init()
 
 void LobbyUIState::update(double dt)
 {
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	{
+		Client::getInstance()->leaveLobby();
+		pop_one(false);
+	}
+
+	if (Client::getInstance()->m_disconnected)
+		pop_one(false);
+
 	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
@@ -186,14 +195,6 @@ void LobbyUIState::update(double dt)
 	m_gameRuleSliders.at(MapSize).ruleSlider->setCurrentValue(incomingLobbySettings.mapsize);
 	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
-
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
-	{
-		// Button was clicked!
-		// Do an event here (in this case pop)
-		Client::getInstance()->leaveLobby();
-		pop_one(false);
-	}
 
 	float3 color = Client::getInstance()->m_playerColor;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
@@ -246,9 +247,6 @@ void LobbyUIState::update(double dt)
 		}
 	}
 
-	if (Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected)
-		pop_one(false);
-
 	if (m_readyButton->checkMouseClick())
 	{
 		//Send ready check to internet
@@ -266,10 +264,6 @@ void LobbyUIState::update(double dt)
 	{
 		m_loadingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 		m_countDown->setText((std::to_wstring(int(Client::getInstance()->m_matchStartTimer))));
-	}
-	else
-	{
-		Client::getInstance()->simpleImgui();
 	}
 
 	// -- Options --
@@ -385,7 +379,8 @@ void LobbyUIState::draw()
 
 void LobbyUIState::drawUI()
 {
-	Graphics::getInstance()->get2DdeviceContext()->BeginDraw();
+	Graphics2D::BeginDraw();
+
 	if (Client::getInstance()->m_countDownStarted && Client::getInstance()->m_matchStartTimer < 1.0 && !Client::getInstance()->m_gameOver)
 	{
 		IO::get()->setMouseModeRelative();
@@ -455,7 +450,8 @@ void LobbyUIState::drawUI()
 	{
 		m_mouse.render();
 	}
-	Graphics::getInstance()->get2DdeviceContext()->EndDraw();
+
+	Graphics2D::EndDraw();
 }
 
 void LobbyUIState::play()

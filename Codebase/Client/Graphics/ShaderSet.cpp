@@ -62,6 +62,7 @@ bool ShaderSet::createShaders(std::string vertexName, std::string geometryName, 
 
 void ShaderSet::bindShadersAndLayout()
 {
+	Graphics::lockDC();
 	ID3D11DeviceContext* deviceContext = Graphics::getDeviceContext();
 
 	deviceContext->VSSetShader((m_vertexReference.get() ? m_vertexReference->m_vertexShader.Get() : nullptr), nullptr, 0);
@@ -71,10 +72,12 @@ void ShaderSet::bindShadersAndLayout()
 	deviceContext->PSSetShader((m_pixelReference.get() ? m_pixelReference->m_pixelShader.Get() : nullptr), nullptr, 0);
 
 	deviceContext->IASetInputLayout(m_vertexLayout.Get());
+	Graphics::unlockDC();
 }
 
 void ShaderSet::clearShaderBindings()
 {
+	Graphics::lockDC();
 	ID3D11DeviceContext* deviceContext = Graphics::getDeviceContext();
 
 	deviceContext->VSSetShader(nullptr, nullptr, 0);
@@ -82,6 +85,7 @@ void ShaderSet::clearShaderBindings()
 	deviceContext->DSSetShader(nullptr, nullptr, 0);
 	deviceContext->GSSetShader(nullptr, nullptr, 0);
 	deviceContext->PSSetShader(nullptr, nullptr, 0);
+	Graphics::unlockDC();
 }
 
 std::shared_ptr<VertexShaderResource> ShaderSet::getVertexResource(std::string shaderName)
