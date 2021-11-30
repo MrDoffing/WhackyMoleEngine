@@ -68,41 +68,6 @@ Animation* AnimatedModel::getAnimation(int index)
 	return &m_animations[index];
 }
 
-void AnimatedModel::setAnimation(int index)
-{
-	/*m_currentAnimation = &m_animations[index];
-	m_currentAnimationTime = 0.f;
-	m_currentKeyframeIndex = 0;*/
-}
-
-void AnimatedModel::setNextAnimation(const int index)
-{
-	/*if (m_blendAnimation == &m_animations[index]) return;
-	
-	if (m_blendAnimation != nullptr)
-	{
-		if (index == m_blendAnimation->getId()) 
-			return;
-		m_currentAnimation = m_blendAnimation;
-		m_currentAnimationTime = m_blendAnimationTime;
-		m_currentKeyframeIndex = m_blendKeyframeIndex;
-	}
-
-	m_blendAnimation = &m_animations[index];
-	m_blendAnimationTime = 0.0f;
-	m_blendKeyframeIndex = 0;*/
-}
-
-Animation* AnimatedModel::getCurrentAnimation()
-{
-	return nullptr;//m_currentAnimation;
-}
-
-int AnimatedModel::getCurrentAnimationId()
-{
-	return -1; //m_currentAnimation->getId();
-}
-
 void AnimatedModel::addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name)
 {
 	Animation animation;
@@ -173,81 +138,8 @@ void AnimatedModel::checkWeights()
 	}
 }
 
-void AnimatedModel::playAnimation()
+void AnimatedModel::update(double dt)
 {
-
-}
-
-void AnimatedModel::playAnimation(int index)
-{
-
-}
-
-void AnimatedModel::update(float dt)
-{
-	//// UPDATE ANIMATION TIME
-	//m_currentAnimationTime += dt;
-	//std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
-	//if (m_currentAnimationTime >= keyframes.back().timestamp)
-	//{
-	//	m_currentAnimationTime -= keyframes.back().timestamp;
-	//	m_currentKeyframeIndex = 0;
-
-	//}
-
-	//// CURRENT FRAME SHITE
-	//Keyframe* currentFrame = nullptr;
-	//int index = 0;
-	//for (int i = m_currentKeyframeIndex; i < keyframes.size(); i++)
-	//{
-	//	Keyframe& frame = keyframes[i];
-	//	if (frame.timestamp <= m_currentAnimationTime)
-	//	{
-	//		index = i;
-	//		currentFrame = &frame;
-	//	}
-	//}
-	//
-
-	//// BLEND ANIMATIONS IF EXISTS
-	//if (m_blendAnimation) 
-	//{
-	//	m_blendAnimationTime += dt;
-	//	std::vector<Keyframe>& keyframesBlend = m_blendAnimation->getKeyframes();
-	//	int blendIndex = 0;
-	//	Keyframe* currentBlendFrame = nullptr;
-	//	for (int i = m_blendKeyframeIndex; i < keyframesBlend.size(); i++) 
-	//	{
-	//		Keyframe& frame = keyframesBlend[i];
-	//		if (frame.timestamp <= m_blendAnimationTime) 
-	//		{
-	//			blendIndex = i;
-	//			currentBlendFrame = &frame;
-	//		}
-	//	}
-	//	m_blendKeyframeIndex = blendIndex;
-
-	//	float weight = m_blendAnimationTime * (1.0f / m_blendMaxTime);
-
-	//	blendAnimation(*currentFrame, *currentBlendFrame, weight);
-	//	if (m_blendAnimationTime >= m_blendMaxTime)
-	//	{
-	//	
-	//		m_currentAnimation = m_blendAnimation;
-	//		m_currentAnimationTime = m_blendAnimationTime;
-	//		m_currentKeyframeIndex = m_blendKeyframeIndex;
-	//		m_blendAnimation = nullptr;
-	//		m_blendAnimationTime = 0.0f;
-	//		m_blendKeyframeIndex = 0;
-	//	}
-	//
-	//}
-	//// UPDATE BUFFER WITH NORMAL ANIMATION
-	//else if (m_currentKeyframeIndex != index)
-	//{
-	//	updateCBufferMatrices(*currentFrame);
-	//	m_currentKeyframeIndex = index;
-	//}
 }
 
 bool AnimatedModel::load(std::string& fbxAnimationMeshName)
@@ -256,7 +148,6 @@ bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 	if (FbxLoader::loadAnimation(*this, path))
 	{
 		setupFromData();
-		setAnimation(1);
 		return true;
 	}
 	return false;
@@ -271,22 +162,9 @@ void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
 }
 
 
-
-void AnimatedModel::blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight)
-{
-	/*Keyframe resultingKeyframe;
-	float4x4 resultMat;
-	for (int i = 0; i < m_nrOfbones; i++)
-	{
-		resultMat = blendMatrix(currentFrame.transforms[i], blendFrame.transforms[i], weight);
-		resultingKeyframe.transforms[i] = resultMat;
-	}
-
-	updateCBufferMatrices(resultingKeyframe);*/
-}
-
 float4x4 AnimatedModel::blendMatrix(float4x4& a, float4x4& b, float weight)
 {
+	//Will possibly need this, lerp shoudlnt work but it does
 	//float3 scale;
 	//float3 pos;
 	//DirectX::SimpleMath::Quaternion rot;
@@ -310,9 +188,9 @@ float4x4 AnimatedModel::blendMatrix(float4x4& a, float4x4& b, float weight)
 	//
 	//float4x4 resultMat = float4x4() * scaleMat * rotMat * posMat;
 
-	//float4x4 resultMat; 
+	float4x4 resultMat; 
 	//DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
 
-	//return   resultMat;
+	return   resultMat;
 }
 

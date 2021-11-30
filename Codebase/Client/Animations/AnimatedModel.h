@@ -31,18 +31,6 @@ private:
 	//Animations
 	std::vector<Animation> m_animations;
 
-	//Animation* m_currentAnimation = nullptr;
-	//float m_currentAnimationTime = 0.f;
-	//int m_currentKeyframeIndex = 0; 
-	//
-	//Animation* m_blendAnimation = nullptr;
-	//float m_blendAnimationTime = 0.0f;
-	//int m_blendKeyframeIndex = 0;
-	//float m_blendMaxTime = 0.2f;
-
-	
- 
-
 public:
 	AnimatedModel();
 	~AnimatedModel();
@@ -58,24 +46,14 @@ public:
 	void checkWeights();
 
 	void addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name);
-
 	Animation* getAnimation(int index);
-	void setAnimation(int index);
-	void setNextAnimation(const int index);
-	Animation* getCurrentAnimation();
-	int getCurrentAnimationId();
 
-	void playAnimation();
-	void playAnimation(int index);
-	void update(float dt);
+	void update(double dt);
 
 	bool load(std::string& fbxAnimationMeshName);
 	void updateCBufferMatrices(Keyframe& keyframe);
 	void setupFromData() override;
 	void fillPipelineInstance(PipelineInstance& instance);
-
-
-	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight);
 
 	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 

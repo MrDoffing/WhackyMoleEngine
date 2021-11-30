@@ -24,13 +24,13 @@ void DrawableAnimation::setColor(float3 color)
 	m_cbuffer_color.updateBuffer();
 }
 
-void DrawableAnimation::update(float dt)
+void DrawableAnimation::update(double dt)
 {
 	//Animator
 	if (m_currentAnimation != nullptr)
 	{
 		//------------------- Update animationtime ------------------------------------------------
-		m_currentAnimationTime += dt;
+		m_currentAnimationTime += (float)dt;
 		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
@@ -40,7 +40,7 @@ void DrawableAnimation::update(float dt)
 		}
 
 		//------------------- Update current frame ---------------------------------------------
-		Keyframe* currentFrame = nullptr;
+		Keyframe* currentFrame = &keyframes[m_currentKeyframeIndex];
 		int index = 0;
 		for (int i = m_currentKeyframeIndex; i < keyframes.size(); i++)
 		{
@@ -55,10 +55,10 @@ void DrawableAnimation::update(float dt)
 		//-------------------- Blend animation ---------------------------------------------
 		if (m_blendAnimation)
 		{
-			m_blendAnimationTime += dt;
+			m_blendAnimationTime += (float)dt;
 			std::vector<Keyframe>& keyframesBlend = m_blendAnimation->getKeyframes();
 			int blendIndex = 0;
-			Keyframe* currentBlendFrame = nullptr;
+			Keyframe* currentBlendFrame = &keyframesBlend[m_blendKeyframeIndex];
 			for (int i = m_blendKeyframeIndex; i < keyframesBlend.size(); i++)
 			{
 				Keyframe& frame = keyframesBlend[i];
@@ -98,6 +98,7 @@ void DrawableAnimation::update(float dt)
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
 	bool success = m_meshAnimation.load(fbxAnimationMeshName);
+	setAnimation(1);
 	fillPipelineInstance();
 	return success;
 }
@@ -166,16 +167,8 @@ float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
 int DrawableAnimation::getCurrentAnimationId()
 {
 	int returnId = 0;
-	int id = m_meshAnimation.getCurrentAnimationId();
-	//If we want 
-	//if (id == 0)
-	//{
-	//	returnId = 0;
-	//}
-	//else if(id == 9)
-	//{
-	//	returnId = 1;
-	//}
+	int id = m_currentAnimation->getId();
+
 	return id;
 }
 
