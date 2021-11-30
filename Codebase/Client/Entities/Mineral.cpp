@@ -111,7 +111,7 @@ void Mineral::setHitbox()
 	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
 	position += (up * 0.10f);
 
-	attachSphere(float3(), float3(), 0.14f, float3(0.5f, 0.5f, 0.5f));
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f));
 	setActorPosition(position);
 }
 
@@ -178,7 +178,7 @@ void Mineral::spawnShards(int count)
 		// spawn mineral shard
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
 		shard->setPosition(getPosition() + getForward() * 0.01f);
-		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shard->setScale(float3(1.f) * 1.5f);
 		shard->init(m_particleMeshName, m_color);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));

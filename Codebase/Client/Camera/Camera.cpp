@@ -22,7 +22,7 @@ DirectX::BoundingFrustum Camera::getBoundingFrustum() const
 {
 	float height = tan(m_properties.m_fieldOfView / 2.f);
 	float width = height * m_properties.m_aspectRatio;
-	DirectX::BoundingFrustum bf(getPosition() + m_shake, ToQuaternion(getRotation()), width, -width, height, -height, m_properties.m_nearPlane, m_properties.m_farPlane);
+	DirectX::BoundingFrustum bf(getPosition() + m_shake, getRotation(), width, -width, height, -height, m_properties.m_nearPlane, m_properties.m_farPlane);
 	return bf;
 }
 

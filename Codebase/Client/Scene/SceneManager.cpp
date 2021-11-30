@@ -54,12 +54,12 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-			float3 rotation = camera.getRotation();
+			float3 rotation = VectorToEulerAngles(camera.getForward());
 			float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
 			rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
 			rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-			camera.setRotation(rotation);
+			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
 			//Player movment - Player model moves after camera atm
 			m_scene.m_player.setPosition(camera.getPosition());
@@ -117,7 +117,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 
-					m_scene.m_heldDynamite->addForce(throwVec * 50.0f);
+					m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
 
 					// clear held dynamite
 					m_scene.m_heldDynamite = nullptr;

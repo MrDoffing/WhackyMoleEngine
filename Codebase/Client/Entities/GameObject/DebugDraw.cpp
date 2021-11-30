@@ -25,7 +25,7 @@ bool DebugDrawModelBatch::load(std::string fbxName)
 	return true;
 }
 
-void DebugDrawModelBatch::add(float3 position, float3 rotation, float3 scale, float3 color)
+void DebugDrawModelBatch::add(float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color)
 {
 	Transformation transformation;
 	transformation.setPosition(position);

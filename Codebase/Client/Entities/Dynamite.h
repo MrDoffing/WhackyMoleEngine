@@ -45,7 +45,7 @@ private:
 	DrawableMesh m_fuse;
 	const float3 m_fuseOffset = float3(0, 0.135f, 0);
 	const float3 m_fuseOffset2 = float3(0, 0.028f, 0);
-	const float3 m_fuseRotOffset = float3(0, 0, 54.5f / 180.f * float(M_PI));
+	const DirectX::SimpleMath::Quaternion m_fuseRotOffset = DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(float3(0, 0, 1), 54.5f / 180.f * float(M_PI));
 	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset;
 
 	//Audio stuff
@@ -66,9 +66,10 @@ protected:
 public:
 	void InitPhysics();
 
+	void update(double dt) override;
+
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	void update(double dt) override;
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);
 	bool haveExploded() const;
@@ -94,7 +95,7 @@ public:
 	void setDynamiteId(int id);
 	int getDynamiteId();
 
-	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f, int blastDamage = 50);
+	Dynamite(float blastForce = 700.0f, float blastRadius = 1.0f, int blastDamage = 50);
 	~Dynamite();
 };
 

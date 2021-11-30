@@ -27,7 +27,7 @@ private:
 
 	float3 m_pos;
 	float3 m_dir;
-	float3 m_rot;
+	DirectX::SimpleMath::Quaternion m_rot;
 
 	bool m_digging = false;
 	GrappleData m_grapplingData;
@@ -63,7 +63,7 @@ public:
 	void setReadyStatus(bool status);
 	void setLoaded(bool status);
 	void setPos(float3 pos);
-	void setRot(float3 rot);
+	void setRot(DirectX::SimpleMath::Quaternion rot);
 	void setColor(float3 color);
 	void setPing(double ping);
 	void setDig(bool state);
@@ -79,7 +79,7 @@ public:
 	bool getReadyStatus() const;
 	bool getLoaded() const;
 	float3 getPos() const;
-	float3 getRot() const;
+	DirectX::SimpleMath::Quaternion getRot() const;
 	float3 getDir() const;
 	float3 getColor() const;
 	double getPing() const;

@@ -149,7 +149,7 @@ float3 Player::getPos() const
 	return m_pos;
 }
 
-float3 Player::getRot() const
+DirectX::SimpleMath::Quaternion Player::getRot() const
 {
 	return m_rot;
 }
@@ -165,7 +165,7 @@ void Player::setPos(float3 pos)
 	m_pos = pos;
 }
 
-void Player::setRot(float3 rot)
+void Player::setRot(DirectX::SimpleMath::Quaternion rot)
 {
 	m_rot = rot;
 }

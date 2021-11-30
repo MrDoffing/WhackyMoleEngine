@@ -186,7 +186,7 @@ void PlayerClient::update(double dt)
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-			float3 rotation = camera.getRotation();
+			float3 rotation = VectorToEulerAngles(camera.getForward());
 
 			if (mouseMovement.x != 0 || mouseMovement.y != 0)
 			{
@@ -203,8 +203,8 @@ void PlayerClient::update(double dt)
 			}
 
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-			setRotation(rotation);
-			camera.setRotation(rotation);
+			setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 		}
 
 		float3 forward = camera.getForward();
@@ -330,7 +330,7 @@ void PlayerClient::update(double dt)
 			event.dispatch();
 
 			setPosition(float3(10, 10, -5));
-			Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
+			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}
 
@@ -338,6 +338,7 @@ void PlayerClient::update(double dt)
 	// Pickaxe
 	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
 	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.setRotation(getRotation());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
@@ -838,7 +839,7 @@ void PlayerClient::dropMinerals()
 		// spawn mineral shard
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
 		shard->setPosition(getPosition() + getForward() * 0.2f);
-		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shard->setScale(float3(1.f) * 1.3f);
 		shard->init("Mineral_type0_particle.fbx", float3((rand() % 100) * .01f, (rand() % 100) * .01f, (rand() % 100) * .01f));
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
