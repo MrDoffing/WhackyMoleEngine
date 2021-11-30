@@ -20,6 +20,7 @@ Powerup::~Powerup()
 
 void Powerup::update(double dt)
 {
+	rotateByAxis(float3(0, 1, 0), (float)dt);
 	Scene* scene = getScene();
 	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
 	if (distanceToPlayer < m_grabDistance)
