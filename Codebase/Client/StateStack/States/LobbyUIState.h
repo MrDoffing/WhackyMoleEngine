@@ -69,10 +69,10 @@ private:
 	std::wstring m_dropDownTypeOptions[FlipThroughTypesMax][DropDownOptionsMax];
 
 	const int m_options[FlipThroughTypesMax][DropDownOptionsMax] = {
-	0,	80, 160, 240,320,
-	3,	10, 20, 30,	40,
-	0,	1,	2,	3,	4,
-	0,	1,	2,	3,	4
+	0,	80, 160, 240,320, //Mineral density
+	3,	10, 20, 30,	40, //Map size
+	0,	1,	2,	3,	4, //Hot spot frequency
+	0,	1,	2,	3,	4 // Power up frequency
 	};
 
 	struct FlipThroughOptions
