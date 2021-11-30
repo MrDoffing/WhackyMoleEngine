@@ -108,11 +108,11 @@ void EnemyPlayer::stopGrapple(bool state)
 
 void EnemyPlayer::setTeammate(bool state)
 {
-	/*m_isTeammate = state;
-	m_mesh_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
-	m_mesh_character.getOutline()->setThickness(0.005f);
-	m_mesh_character.getOutline()->hideBehindDepth(!state);
-	m_mesh_character.getOutline()->setFilledState(false);*/
+	m_isTeammate = state;
+	m_animated_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
+	m_animated_character.getOutline()->setThickness(0.005f);
+	m_animated_character.getOutline()->hideBehindDepth(!state);
+	m_animated_character.getOutline()->setFilledState(false);
 }
 
 bool EnemyPlayer::isTeammate() const
