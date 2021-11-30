@@ -28,10 +28,11 @@ private:
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
 
-	//Power-Up timers
+	//Power-Up timers and text
 	double m_clusterTimer = 0.0;
 	double m_quickPickTimer = 0.0;
 	double m_quickGrappleTimer = 0.0;
+	std::unique_ptr<Text> m_powerUpText;
 	
 	//Cooldown widgets
 	std::unique_ptr<Cooldown> m_bombCooldown;

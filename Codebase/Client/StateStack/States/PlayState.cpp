@@ -134,18 +134,21 @@ void PlayState::onEvent(const Event* e)
 		m_pickaxeCooldown->updateCooldown(1.0f);
 		m_quickPickTimer = m_sceneManager->getScene().m_player.getQuickPickDuration();
 		m_pickaxeCooldown->setCooldownColor(0xf9c22b);
+		m_powerUpText->setText(L"Infinite pickaxe picked up!");
 	}
 	else  if (Event_PowerupPickup_Cluster::getEventID() == id)
 	{
 		m_bombCooldown->updateCooldown(1.0f);
 		m_clusterTimer = m_sceneManager->getScene().m_player.getClusterDuration();
-		m_bombCooldown->setCooldownColor(0xb33831);
+		m_bombCooldown->setCooldownColor(0xf9c22b);
+		m_powerUpText->setText(L"Cluster bombs picked up!");
 	}
 	else  if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
 	{
 		m_grappleCooldown->updateCooldown(1.0f);
 		m_quickGrappleTimer = m_sceneManager->getScene().m_player.getQuickGrappleDuration();
-		m_grappleCooldown->setCooldownColor(0x91db69);
+		m_grappleCooldown->setCooldownColor(0xf9c22b);
+		m_powerUpText->setText(L"Quick grapple picked up!");
 
 	}
 }
@@ -328,6 +331,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
 	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y5, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
+
+	// Botton of the HUD
+	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textHotspotSpawnNotice, L":");
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
@@ -777,6 +783,13 @@ void PlayState::drawUI()
 						std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
 						m_dead->setText(message);
 						m_dead->render();
+					}
+
+					if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
+						(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
+						(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0))
+					{
+						m_powerUpText->draw();
 					}
 
 					if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
