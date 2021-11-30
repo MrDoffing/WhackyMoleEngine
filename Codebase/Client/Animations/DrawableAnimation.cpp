@@ -1,13 +1,16 @@
 #include "pch.h"
 #include "DrawableAnimation.h"
 #include "Graphics.h"
+#include "AnimationRepository.h"
 
 void DrawableAnimation::fillPipelineInstance()
 {
 	m_cbuffer_color.init();
+	m_cbuffer_boneMatrices.init();
 
 	m_pipeInstance->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipeInstance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+	m_pipeInstance->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
 	m_meshAnimation->fillPipelineInstance(*m_pipeInstance.get());
 }
 
@@ -94,7 +97,7 @@ void DrawableAnimation::update(double dt)
 		//------ If no blend needed, just update current animation -----------------------------------
 		else if (m_currentKeyframeIndex != index)
 		{
-			m_meshAnimation->updateCBufferMatrices(*currentFrame);
+			m_meshAnimation->updateCBufferMatrices(*currentFrame, m_cbuffer_boneMatrices);
 			m_currentKeyframeIndex = index;
 		}
 	}
@@ -103,13 +106,19 @@ void DrawableAnimation::update(double dt)
 
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
-	bool success = m_meshAnimation->load(fbxAnimationMeshName);
-	setAnimation(1);
-	fillPipelineInstance();
+	std::shared_ptr<AnimationResource> resource = AnimationRepository::getInstance()->get(fbxAnimationMeshName);
+	if (resource.get() != nullptr)
+	{
+		m_meshAnimation = resource->animation;
+		setAnimation(1);
+		fillPipelineInstance();
 
-	m_outlineRequest->setMesh(m_meshAnimation);
+		m_outlineRequest->setMesh(m_meshAnimation);
 
-	return success;
+		return true;
+	}
+	else
+		return false;
 }
 
 DrawableAnimation::DrawableAnimation()
@@ -162,7 +171,7 @@ void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFr
 		resultingKeyframe.transforms[i] = resultMat;
 	}
 
-	m_meshAnimation->updateCBufferMatrices(resultingKeyframe);
+	m_meshAnimation->updateCBufferMatrices(resultingKeyframe, m_cbuffer_boneMatrices);
 }
 
 float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)

@@ -23,7 +23,7 @@ public:
 	
 private:
 	VertexBuffer<VertexBoneData> m_boneVertexBuffer;
-	ConstantBuffer<BoneBuffer> m_cbuffer_boneMatrices;
+	//ConstantBuffer<BoneBuffer> m_cbuffer_boneMatrices;
 
 	std::shared_ptr<Bone> m_root = nullptr;
 	int m_nrOfbones = 0;
@@ -51,7 +51,7 @@ public:
 	void update(double dt);
 
 	bool load(std::string& fbxAnimationMeshName);
-	void updateCBufferMatrices(Keyframe& keyframe);
+	void updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<AnimatedModel::BoneBuffer>& cbuffer_boneMatrices);
 	void setupFromData() override;
 	void fillPipelineInstance(PipelineInstance& instance);
 

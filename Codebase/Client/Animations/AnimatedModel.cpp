@@ -88,7 +88,7 @@ void AnimatedModel::addBoneCount(int nrOfBones)
 	m_nrOfbones += nrOfBones;
 }
 
-void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe)
+void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<AnimatedModel::BoneBuffer>& cbuffer_boneMatrices)
 {
 	BoneBuffer boneMatrices;
 	//Once matrix per bone in the model
@@ -97,7 +97,8 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe)
 		boneMatrices.boneMatrices[i] = keyframe.transforms[i];
 	}
 
-	m_cbuffer_boneMatrices.set(boneMatrices);
+	cbuffer_boneMatrices.set(boneMatrices);
+	cbuffer_boneMatrices.updateBuffer();
 	setupFromData();
 }
 
@@ -105,7 +106,7 @@ void AnimatedModel::setupFromData()
 {
 	Mesh::setupFromData();
 	m_boneVertexBuffer.updateBuffer();
-	m_cbuffer_boneMatrices.updateBuffer();
+	//m_cbuffer_boneMatrices.updateBuffer();
 }
 
 void AnimatedModel::checkWeights()
@@ -144,7 +145,8 @@ void AnimatedModel::update(double dt)
 
 bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 {
-	std::string path = "Assets/Models/" + fbxAnimationMeshName;
+	//std::string path = "Assets/Models/" + fbxAnimationMeshName;
+	std::string path = fbxAnimationMeshName;
 	if (FbxLoader::loadAnimation(*this, path))
 	{
 		setupFromData();
@@ -156,7 +158,6 @@ bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
 {
 	instance.setVertexBuffer(2, m_boneVertexBuffer);
-	instance.setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
 
 	Mesh::fillPipelineInstance(instance);
 }
