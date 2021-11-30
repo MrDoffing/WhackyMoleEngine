@@ -10,6 +10,18 @@ private:
 	ConstantBuffer<float4> m_cbuffer_color;
 
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Animation);
+	
+	//Animator variables
+	
+	Animation* m_currentAnimation = nullptr;
+	float m_currentAnimationTime = 0.f;
+	int m_currentKeyframeIndex = 0;
+
+	Animation* m_blendAnimation = nullptr;
+	float m_blendAnimationTime = 0.0f;
+	int m_blendKeyframeIndex = 0;
+	float m_blendMaxTime = 0.2f;
+
 
 private:
 
@@ -26,8 +38,11 @@ public:
 
 	DrawableAnimation();
 
+	//Animator functions
 	void setAnimation(int id);
 	void setNextAnimation(int id);
+	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight);
+	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 	int getCurrentAnimationId();
 };
 

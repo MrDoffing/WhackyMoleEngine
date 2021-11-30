@@ -63,21 +63,21 @@ void AnimatedModel::reserveBoneVertexBuffer(const int size)
 	}
 }
 
-Animation AnimatedModel::getAnimation(int index)
+Animation* AnimatedModel::getAnimation(int index)
 {
-	return m_animations[index];
+	return &m_animations[index];
 }
 
 void AnimatedModel::setAnimation(int index)
 {
-	m_currentAnimation = &m_animations[index];
+	/*m_currentAnimation = &m_animations[index];
 	m_currentAnimationTime = 0.f;
-	m_currentKeyframeIndex = 0;
+	m_currentKeyframeIndex = 0;*/
 }
 
 void AnimatedModel::setNextAnimation(const int index)
 {
-	if (m_blendAnimation == &m_animations[index]) return;
+	/*if (m_blendAnimation == &m_animations[index]) return;
 	
 	if (m_blendAnimation != nullptr)
 	{
@@ -90,20 +90,17 @@ void AnimatedModel::setNextAnimation(const int index)
 
 	m_blendAnimation = &m_animations[index];
 	m_blendAnimationTime = 0.0f;
-	m_blendKeyframeIndex = 0;
-
-
-
+	m_blendKeyframeIndex = 0;*/
 }
 
 Animation* AnimatedModel::getCurrentAnimation()
 {
-	return m_currentAnimation;
+	return nullptr;//m_currentAnimation;
 }
 
 int AnimatedModel::getCurrentAnimationId()
 {
-	return m_currentAnimation->getId();
+	return -1; //m_currentAnimation->getId();
 }
 
 void AnimatedModel::addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name)
@@ -138,8 +135,6 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe)
 	m_cbuffer_boneMatrices.set(boneMatrices);
 	setupFromData();
 }
-
-
 
 void AnimatedModel::setupFromData()
 {
@@ -190,69 +185,69 @@ void AnimatedModel::playAnimation(int index)
 
 void AnimatedModel::update(float dt)
 {
-	// UPDATE ANIMATION TIME
-	m_currentAnimationTime += dt;
-	std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
-	if (m_currentAnimationTime >= keyframes.back().timestamp)
-	{
-		m_currentAnimationTime -= keyframes.back().timestamp;
-		m_currentKeyframeIndex = 0;
+	//// UPDATE ANIMATION TIME
+	//m_currentAnimationTime += dt;
+	//std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
+	//if (m_currentAnimationTime >= keyframes.back().timestamp)
+	//{
+	//	m_currentAnimationTime -= keyframes.back().timestamp;
+	//	m_currentKeyframeIndex = 0;
 
-	}
+	//}
 
-	// CURRENT FRAME SHITE
-	Keyframe* currentFrame = nullptr;
-	int index = 0;
-	for (int i = m_currentKeyframeIndex; i < keyframes.size(); i++)
-	{
-		Keyframe& frame = keyframes[i];
-		if (frame.timestamp <= m_currentAnimationTime)
-		{
-			index = i;
-			currentFrame = &frame;
-		}
-	}
-	
+	//// CURRENT FRAME SHITE
+	//Keyframe* currentFrame = nullptr;
+	//int index = 0;
+	//for (int i = m_currentKeyframeIndex; i < keyframes.size(); i++)
+	//{
+	//	Keyframe& frame = keyframes[i];
+	//	if (frame.timestamp <= m_currentAnimationTime)
+	//	{
+	//		index = i;
+	//		currentFrame = &frame;
+	//	}
+	//}
+	//
 
-	// BLEND ANIMATIONS IF EXISTS
-	if (m_blendAnimation) 
-	{
-		m_blendAnimationTime += dt;
-		std::vector<Keyframe>& keyframesBlend = m_blendAnimation->getKeyframes();
-		int blendIndex = 0;
-		Keyframe* currentBlendFrame = nullptr;
-		for (int i = m_blendKeyframeIndex; i < keyframesBlend.size(); i++) 
-		{
-			Keyframe& frame = keyframesBlend[i];
-			if (frame.timestamp <= m_blendAnimationTime) 
-			{
-				blendIndex = i;
-				currentBlendFrame = &frame;
-			}
-		}
-		m_blendKeyframeIndex = blendIndex;
+	//// BLEND ANIMATIONS IF EXISTS
+	//if (m_blendAnimation) 
+	//{
+	//	m_blendAnimationTime += dt;
+	//	std::vector<Keyframe>& keyframesBlend = m_blendAnimation->getKeyframes();
+	//	int blendIndex = 0;
+	//	Keyframe* currentBlendFrame = nullptr;
+	//	for (int i = m_blendKeyframeIndex; i < keyframesBlend.size(); i++) 
+	//	{
+	//		Keyframe& frame = keyframesBlend[i];
+	//		if (frame.timestamp <= m_blendAnimationTime) 
+	//		{
+	//			blendIndex = i;
+	//			currentBlendFrame = &frame;
+	//		}
+	//	}
+	//	m_blendKeyframeIndex = blendIndex;
 
-		float weight = m_blendAnimationTime * (1.0f / m_blendMaxTime);
+	//	float weight = m_blendAnimationTime * (1.0f / m_blendMaxTime);
 
-		blendAnimation(*currentFrame, *currentBlendFrame, weight);
-		if (m_blendAnimationTime >= m_blendMaxTime)
-		{
-		
-			m_currentAnimation = m_blendAnimation;
-			m_currentAnimationTime = m_blendAnimationTime;
-			m_currentKeyframeIndex = m_blendKeyframeIndex;
-			m_blendAnimation = nullptr;
-			m_blendAnimationTime = 0.0f;
-			m_blendKeyframeIndex = 0;
-		}
-	
-	}
-	// UPDATE BUFFER WITH NORMAL ANIMATION
-	else if (m_currentKeyframeIndex != index)
-	{
-		updateCBufferMatrices(*currentFrame);
-		m_currentKeyframeIndex = index;
-	}
+	//	blendAnimation(*currentFrame, *currentBlendFrame, weight);
+	//	if (m_blendAnimationTime >= m_blendMaxTime)
+	//	{
+	//	
+	//		m_currentAnimation = m_blendAnimation;
+	//		m_currentAnimationTime = m_blendAnimationTime;
+	//		m_currentKeyframeIndex = m_blendKeyframeIndex;
+	//		m_blendAnimation = nullptr;
+	//		m_blendAnimationTime = 0.0f;
+	//		m_blendKeyframeIndex = 0;
+	//	}
+	//
+	//}
+	//// UPDATE BUFFER WITH NORMAL ANIMATION
+	//else if (m_currentKeyframeIndex != index)
+	//{
+	//	updateCBufferMatrices(*currentFrame);
+	//	m_currentKeyframeIndex = index;
+	//}
 }
 
 bool AnimatedModel::load(std::string& fbxAnimationMeshName)
@@ -275,34 +270,11 @@ void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
 	Mesh::fillPipelineInstance(instance);
 }
 
-void AnimatedModel::blendAnimation()
-{
-	float weight = m_framesBlended * (1.0f/m_nrOfFramesToBlend);
 
-	Keyframe& currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
-	Keyframe& blendKeyframe = m_blendAnimation->getKeyframe(m_blendKeyframeIndex);
-
-	Keyframe resultingKeyframe;
-	float4x4 resultMat;
-	for (int i = 0; i < m_nrOfbones; i++)
-	{
-		//blendMatrix(resultMat, currentKeyframe.transforms[i], blendKeyframe.transforms[i], weight);
-		resultMat = blendMatrix(currentKeyframe.transforms[i], blendKeyframe.transforms[i], weight);
-		resultingKeyframe.transforms[i] = resultMat;
-	}
-	
-	updateCBufferMatrices(resultingKeyframe);
-
-	if (m_framesBlended >= m_nrOfFramesToBlend)
-	{
-		m_blend = false;
-	}
-
-}
 
 void AnimatedModel::blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight)
 {
-	Keyframe resultingKeyframe;
+	/*Keyframe resultingKeyframe;
 	float4x4 resultMat;
 	for (int i = 0; i < m_nrOfbones; i++)
 	{
@@ -310,7 +282,7 @@ void AnimatedModel::blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame,
 		resultingKeyframe.transforms[i] = resultMat;
 	}
 
-	updateCBufferMatrices(resultingKeyframe);
+	updateCBufferMatrices(resultingKeyframe);*/
 }
 
 float4x4 AnimatedModel::blendMatrix(float4x4& a, float4x4& b, float weight)
@@ -338,9 +310,9 @@ float4x4 AnimatedModel::blendMatrix(float4x4& a, float4x4& b, float weight)
 	//
 	//float4x4 resultMat = float4x4() * scaleMat * rotMat * posMat;
 
-	float4x4 resultMat; 
-	DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
+	//float4x4 resultMat; 
+	//DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
 
-	return   resultMat;
+	//return   resultMat;
 }
 
