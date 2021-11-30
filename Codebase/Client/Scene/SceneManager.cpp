@@ -386,8 +386,6 @@ void SceneManager::updatePowerups()
 
 		if (p.claimId == -1) 
 		{
-			std::cout << "Create powerup on pos: " << p.position.x << ", " << p.position.y << ", " << p.position.z << "\n";
-
 			std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
 			pu->setPowerupType((PowerupType)p.type);
 			pu->setPosition(p.position);
@@ -588,8 +586,6 @@ void SceneManager::generatePowerupBox(int id, float3 pos, PowerupType type)
 	box->setNetworkId(id);
 	box->setPosition(pos);
 	box->setType(type);
-
-	std::cout << "Powerup Box Created at (" << pos.x << ", " << pos.y << ", " << pos.z << ")\n";
 }
 
 void SceneManager::generatePowerup(float3 pos)
@@ -789,7 +785,6 @@ void SceneManager::update(double dt)
 		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
 		if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
 		{
-			std::cout << "Hotspot generated!\n";
 			m_nrOfHotSpotsPlaced++;
 			HotspotSpawnedEvent event;
 			event.dispatch();
