@@ -33,7 +33,7 @@ public:
 	void setPowerupType(PowerupType type);
 	PowerupType getPowerupType() const;
 	void setColorByType();
-	static float3 getColorByType(PowerTypes type);
+	static float3 getColorByType(PowerupType type);
 };
 
 class PowerupBox : public GameObject
@@ -44,7 +44,7 @@ private:
 		float4 cb_color;
 		float4 cb_refractionSettings;
 	};
-	Powerup::PowerTypes m_pickupType;
+	PowerupType m_pickupType;
 	const float m_maxHealth = 60;
 	float m_health = m_maxHealth;
 	

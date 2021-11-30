@@ -3,11 +3,11 @@
 #include "Graphics.h"
 #include "Scene.h"
 
-const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_infGrapple.fbx","powerup_quickpick.fbx" };
+const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx" };
 
 void Powerup::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(m_meshFrameNamesPowerup[m_powerupType], matrix, m_color);
+	Graphics::getInstance()->debugDraw_model(m_meshFrameNamesPowerup[m_powerupType], matrix, float3(1.f));
 }
 
 Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::Static)
@@ -71,7 +71,7 @@ void Powerup::setColorByType()
 	m_color = getColorByType(m_powerupType);
 }
 
-float3 Powerup::getColorByType(PowerTypes type)
+float3 Powerup::getColorByType(PowerupType type)
 {
 	switch (type)
 	{
@@ -79,7 +79,7 @@ float3 Powerup::getColorByType(PowerTypes type)
 		return float3(1.f, 0.f, 0.f);
 		break;
 
-	case QuickPick:
+	case FastPick:
 		return float3(1.f, 1.f, 0.f);
 		break;
 
@@ -149,10 +149,10 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	m_meshMineral.load(m_meshFrameNamesMineral[0]);
 	
 	m_meshPowerup.setScale(float3(0.6f));
-	setPowerupType(Powerup::PowerTypes::QuickGrapple);
+	setType(PowerupType::QuickGrapple);
 
 	setScale(float3(1.f));
-	attachSphere(float3(), float3(), getScale().x * 0.27f, float3(0.5f));
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), getScale().x * 0.27f, float3(0.5f));
 	initConstantBuffer();
 	fillPipeLineInstances();
 }
@@ -179,6 +179,7 @@ PowerupType PowerupBox::getPowerupType()
 void PowerupBox::setType(PowerupType type)
 {
 	m_type = type;
+	m_meshPowerup.load(Powerup::m_meshFrameNamesPowerup[type]);
 }
 
 
