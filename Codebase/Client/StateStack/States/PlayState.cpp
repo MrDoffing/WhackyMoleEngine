@@ -133,20 +133,20 @@ void PlayState::onEvent(const Event* e)
 	{
 		m_pickaxeCooldown->updateCooldown(1.0f);
 		m_quickPickTimer = m_sceneManager->getScene().m_player.getQuickPickDuration();
-		m_pickaxeCooldown->setCooldownColor(0xffff00);
+		m_pickaxeCooldown->setCooldownColor(0xf9c22b);
 	}
 	else  if (Event_PowerupPickup_Cluster::getEventID() == id)
 	{
 		m_bombCooldown->updateCooldown(1.0f);
 		m_clusterTimer = m_sceneManager->getScene().m_player.getClusterDuration();
-		m_bombCooldown->setCooldownColor(0xff0000);
+		m_bombCooldown->setCooldownColor(0xb33831);
 	}
 	else  if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
 	{
 		m_grappleCooldown->updateCooldown(1.0f);
 		m_quickGrappleTimer = m_sceneManager->getScene().m_player.getQuickGrappleDuration();
-		m_grappleCooldown->setCooldownColor(0x00ff00);
-		
+		m_grappleCooldown->setCooldownColor(0x91db69);
+
 	}
 }
 
@@ -613,34 +613,39 @@ void PlayState::update(double dt)
 
 		// Update UI animation and feedback
 		m_crosshair.updateHitmarker(dt);
-
 		m_hotspotNotice->update(dt);
 		m_killfeed->updateKillfeed(dt);
 
 		// Update cooldowns for powerups
 		if (m_clusterTimer >= 0.0)
 		{
-			m_bombCooldown->updateCooldown(m_clusterTimer / m_sceneManager->getScene().m_player.getClusterDuration());
+			m_bombCooldown->updateCooldown(float(m_clusterTimer / m_sceneManager->getScene().m_player.getClusterDuration()));
 			m_clusterTimer -= dt;
 		}
 		else
+		{
 			m_bombCooldown->setCooldownColor(0x8d8e9e);
+		}
 
 		if (m_quickPickTimer >= 0.0)
 		{
-			m_pickaxeCooldown->updateCooldown(m_quickPickTimer / m_sceneManager->getScene().m_player.getQuickPickDuration());
+			m_pickaxeCooldown->updateCooldown(float(m_quickPickTimer / m_sceneManager->getScene().m_player.getQuickPickDuration()));
 			m_quickPickTimer -= dt;
 		}
 		else
+		{
 			m_pickaxeCooldown->setCooldownColor(0x8d8e9e);
+		}
 
 		if (m_quickGrappleTimer >= 0.0)
 		{
-			m_grappleCooldown->updateCooldown(m_quickGrappleTimer / m_sceneManager->getScene().m_player.getQuickGrappleDuration());
+			m_grappleCooldown->updateCooldown(float(m_quickGrappleTimer / m_sceneManager->getScene().m_player.getQuickGrappleDuration()));
 			m_quickGrappleTimer -= dt;
 		}
 		else
+		{
 			m_grappleCooldown->setCooldownColor(0x8d8e9e);
+		}
 	}
 
 	// update loading screen
@@ -751,15 +756,15 @@ void PlayState::drawUI()
 				m_grappleCooldown->render();
 				m_pickaxeCooldown->render();
 				m_scannerCooldown->render();
-				
+
 				m_bombControl->render();
 				m_grappleControl->render();
 				m_scannerControl->render();
 				m_pickaxeControl->render();
-	
+
 				m_Healthbar->render();
 				m_playerInformation->render();
-				
+
 				if (Client::getInstance()->m_connected)
 				{
 					m_scoreboardCooldown->render();
@@ -782,7 +787,7 @@ void PlayState::drawUI()
 						}
 					}
 				}
-				
+
 			}
 
 			if (Client::getInstance()->m_connected)
