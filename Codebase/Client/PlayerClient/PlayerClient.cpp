@@ -552,6 +552,21 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 	return -1.0;
 }
 
+double PlayerClient::getClusterDuration()
+{
+	return m_powerupDurationCluster;
+}
+
+double PlayerClient::getQuickGrappleDuration()
+{
+	return m_powerupDurationQuickGrapple;
+}
+
+double PlayerClient::getQuickPickDuration()
+{
+	return m_powerupDurationQuickPick;
+}
+
 physx::PxRaycastBuffer PlayerClient::hitscanRay()
 {
 	physx::PxScene* scene = Physics::get()->getScene();

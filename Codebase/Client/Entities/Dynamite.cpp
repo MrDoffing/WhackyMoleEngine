@@ -224,7 +224,22 @@ void Dynamite::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_blastRadius)
 			{
-				powerupBoxes->at(m)->takeDamage(m_blastDamage);
+				//powerupBoxes->at(m)->takeDamage(m_blastDamage);
+
+				NetworkPowerupBox box;
+				box.networkId = powerupBoxes->at(m)->getNetworkId();
+				box.dmg = m_blastDamage;
+				box.position = powerupBoxes->at(m)->getPosition();
+				box.type = powerupBoxes->at(m)->getPowerupType();
+
+				sf::Packet packet;
+				ClientToServer::Header header;
+				header.clientId = Client::getInstance()->m_clientId;
+				header.lobbyId = Client::getInstance()->m_lobbyId;
+				packet << header;
+				packet << ClientToServer::packageType::DamagePowerupBox;
+				packet << box;
+				Client::getInstance()->m_tcpSocket.send(packet);
 			}
 		}
 		Profiler::stop();

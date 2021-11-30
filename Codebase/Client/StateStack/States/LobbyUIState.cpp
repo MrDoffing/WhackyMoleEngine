@@ -551,6 +551,9 @@ void LobbyUIState::drawUI()
 					m_colorOptions.at(i)->render();
 				}
 			}
+
+			m_teamsCheck->render();
+			m_teamsDescriptor->render();
 		}
 
 		//Render options
@@ -575,8 +578,6 @@ void LobbyUIState::drawUI()
 		m_resetOption->render();
 		m_seedOption->render();
 		m_seedInput->render();
-		m_teamsCheck->render();
-		m_teamsDescriptor->render();
 	}
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
