@@ -87,6 +87,13 @@ public:
 	void setEffectsVolume(float value);
 	float getEffectsVolume() const;
 
+	float getMaxGain() const;
+	float getMinGain() const;
+
+	float3 getListenerPosition() const;
+	float3 getListenerForward() const;
+	float3 getListenerUp() const;
+
 	void update(double dt);
 
 	/* Clears playlist */

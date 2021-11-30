@@ -393,6 +393,52 @@ float AudioController::getEffectsVolume() const
 	return m_effectsVolume;
 }
 
+float AudioController::getMaxGain() const
+{
+	return m_maxGain;
+}
+
+float AudioController::getMinGain() const
+{
+	return m_minGain;
+}
+
+float3 AudioController::getListenerPosition() const
+{
+	float3 position;
+
+	alGetListener3f(AL_POSITION, &position.x, &position.y, &position.z);
+	position.z = -position.z;
+
+	return position;
+}
+
+float3 AudioController::getListenerForward() const
+{
+	float orentation[6];
+	float3 forward;
+
+	alGetListenerfv(AL_ORIENTATION, orentation);
+	forward.x = orentation[0];
+	forward.y = orentation[1];
+	forward.z = -orentation[2];
+
+	return forward;
+}
+
+float3 AudioController::getListenerUp() const
+{
+	float orentation[6];
+	float3 up;
+
+	alGetListenerfv(AL_ORIENTATION, orentation);
+	up.x = orentation[3];
+	up.y = orentation[4];
+	up.z = -orentation[5];
+
+	return up;
+}
+
 void AudioController::update(double dt)
 {
 	m_mtx.lock();

@@ -1,14 +1,51 @@
 #include "pch.h"
 #include "Sound.h"
+#include "AudioController.h"
+
+void Sound::resetValues()
+{
+	AudioController* ac = AudioController::getInstance();
+	float volume = data->instanceVolume * ac->getMasterVolume();
+
+	if (data->type == SoundType::Effect)
+		volume *= ac->getEffectsVolume();
+	else
+		volume *= ac->getMusicVolume();
+
+	float gain = Map(volume, 0.0f, 1.0f, ac->getMinGain(), ac->getMaxGain());
+	alSourcef(data->source, AL_GAIN, gain);
+	alSourcef(data->source, AL_PITCH, data->instancePitch);
+}
+
+void Sound::updateSoundAttenuation()
+{
+}
+
+void Sound::updateObstruction()
+{
+}
 
 Sound::Sound(std::shared_ptr<SoundData> data)
 {
+	data->soundUpdate = this;
 	data = data;
 }
 
 Sound::~Sound()
 {
 	data->deleteSound = true;
+}
+
+void Sound::update(double dt)
+{
+	// Reset Volume and Pitch
+	resetValues();
+
+	// Update sound volume based on distance from listener
+	updateSoundAttenuation();
+	// Update sound volume/pitch based on how much terrain is between
+	// sound source and listener
+	updateObstruction();
 }
 
 void Sound::play(bool loop)
