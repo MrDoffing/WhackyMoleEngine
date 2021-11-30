@@ -66,6 +66,46 @@ Dynamite::~Dynamite()
 	}
 }
 
+void Dynamite::setMeshName(std::string name)
+{
+	m_modelName = name;
+}
+
+void Dynamite::setParticleName(std::string name)
+{
+	m_particleName = name;
+}
+
+void Dynamite::setBlastRadius(float blastRadius)
+{
+	m_blastRadius = blastRadius;
+}
+
+void Dynamite::setBlastForce(float blastForce)
+{
+	m_blastForce = blastForce;
+}
+
+void Dynamite::setBlastDamage(int blastDamage)
+{
+	m_blastDamage = blastDamage;
+}
+
+float Dynamite::getBlastRadius() const
+{
+	return m_blastRadius;
+}
+
+float Dynamite::getBlastForce() const
+{
+	return m_blastForce;
+}
+
+int Dynamite::getBlastDamage() const
+{
+	return m_blastDamage;
+}
+
 void Dynamite::InitPhysics()
 {
 	attachSphere(float3(), float3(), m_scale * 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
@@ -77,7 +117,7 @@ void Dynamite::setExplosionParticles()
 	if (m_explosionParticles == nullptr)
 	{
 		m_explosionParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
-		m_explosionParticles->loadPreset("explosionV2");
+		m_explosionParticles->loadPreset(m_particleName);
 	}
 	m_explosionParticles->setPosition(getPosition());
 	m_explosionParticles->burst();
@@ -208,6 +248,11 @@ void Dynamite::explode()
 	ac->deleteSound(m_fuseSoundID);
 	m_explosionSoundID = ac->createSound("small_explosion");
 	ac->setPosition(m_explosionSoundID, getPosition());
+
+	float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+	float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+	ac->setObstruction(m_explosionSoundID, obstruction);
+
 	ac->play(m_explosionSoundID);
 	setExplosionParticles();
 }
@@ -230,7 +275,15 @@ void Dynamite::update(double dt)
 
 	if (m_ignited)
 	{
-		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
+		Scene* scene = SceneItem::getScene();
+		AudioController* ac = AudioController::getInstance();
+
+		ac->setPosition(m_fuseSoundID, getPosition());
+
+		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+		ac->setObstruction(m_fuseSoundID, obstruction);
+
 		m_detonationCountDown -= dt;
 		
 

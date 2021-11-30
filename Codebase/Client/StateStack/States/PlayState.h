@@ -83,9 +83,6 @@ private:
 	std::unique_ptr<Text> m_dropPickup;
 	std::unique_ptr<Text> m_dropOnDeath;
 
-	std::vector<std::shared_ptr<Text>> m_scoreBoard;
-	std::vector<std::shared_ptr<PlainSquare>> m_scoreBoardColor;
-
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
 	float m_flashCooldown;
@@ -109,6 +106,18 @@ private:
 	// Mineral hotspot notice
 	std::unique_ptr<HotspotEventNotice> m_hotspotNotice;
 
+	//Teams scoreboard
+	struct TeamEntry
+	{
+		std::shared_ptr<Text> text;
+		std::shared_ptr<PlainSquare> background;
+	};
+
+	std::vector<TeamEntry> m_scoreBoard;
+
+
+
+
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 
@@ -119,7 +128,7 @@ public:
 
 	void init() override;
 	void update(double dt) override;
-	void createNewEntry(int i, std::string stats, bool box);
+	void createNewEntry(int i, std::string stats, bool header);
 	void draw() override;
 	void drawUI() override;
 	void play() override;

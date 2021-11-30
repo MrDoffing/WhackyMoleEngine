@@ -87,6 +87,7 @@ void Scene::preloadMeshes()
 {
 	MeshRepository::getInstance()->get("Bomb.fbx");
 	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
+	MeshRepository::getInstance()->get("Bomb_cluster.fbx");
 	MeshRepository::getInstance()->get("Bag.fbx");
 	MeshRepository::getInstance()->get("Particle1.fbx");
 	std::vector<std::vector<std::string>> mineralSets = {
