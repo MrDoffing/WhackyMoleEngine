@@ -8,12 +8,18 @@ void DrawableAnimation::fillPipelineInstance()
 
 	m_pipeInstance->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipeInstance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
-	m_meshAnimation.fillPipelineInstance(*m_pipeInstance.get());
+	m_meshAnimation->fillPipelineInstance(*m_pipeInstance.get());
 }
 
 void DrawableAnimation::_draw(const float4x4& matrix)
 {
 	DrawableObject::updateMatrixBuffer(matrix);
+
+	if (m_renderOutline)
+	{
+		m_outlineRequest->fillPipelineInstances(DrawableObject::getMatrixBuffer());
+		Graphics::getInstance()->pushOutlineRequest(m_outlineRequest);
+	}
 
 	Graphics::getInstance()->pushPipelineInstance(m_pipeInstance, RenderingSection::OpaqueRendering);
 }
@@ -100,6 +106,9 @@ bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 	bool success = m_meshAnimation.load(fbxAnimationMeshName);
 	setAnimation(1);
 	fillPipelineInstance();
+
+	m_outlineRequest->setMesh(m_meshAnimation);
+
 	return success;
 }
 
@@ -170,6 +179,16 @@ int DrawableAnimation::getCurrentAnimationId()
 	int id = m_currentAnimation->getId();
 
 	return id;
+}
+
+std::shared_ptr<OutlineRequest> DrawableAnimation::getOutline()
+{
+	return m_outlineRequest;
+}
+
+void DrawableAnimation::renderOutline(bool state)
+{
+	m_renderOutline = state;
 }
 
 

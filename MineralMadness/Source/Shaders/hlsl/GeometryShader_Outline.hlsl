@@ -1,8 +1,6 @@
-struct Input
+struct v2g
 {
-    float3 pos : POSITION;
-    float2 uv : TEXCOORD;
-    float3 norm : NORMAL;
+    float4 hPos : SV_POSITION;
 };
 
 struct g2p
@@ -10,18 +8,6 @@ struct g2p
     float4 hPos : SV_POSITION;
 };
 
-cbuffer matrixBuffer : register(b0)
-{
-    float4x4 cb_worldMatrix;
-    float4x4 cb_worldInvTransMatrix;
-};
-
-cbuffer camBuffer : register(b1)
-{
-    float4x4 cb_viewMatrix;
-    float4x4 cb_projMatrix;
-    float4x4 cb_viewProjMatrix;
-};
 
 cbuffer outlineSetting : register(b2)
 {
@@ -36,30 +22,18 @@ cbuffer ClientSize : register(b3)
 
 [maxvertexcount(18)]
 void main(
-	triangle Input ips[3],
+	triangle v2g ips[3],
 	inout TriangleStream<g2p> output
 )
 {
     float aspectRatio = cb_size.x / cb_size.y;
-    
-    g2p outs[3];
-    for (uint i = 0; i < 3; i++)
-    {
-        Input ip = ips[i];
-        g2p element;
-        element.hPos = mul(float4(ip.pos, 1), cb_worldMatrix); // world space
-        element.hPos = mul(element.hPos, cb_viewMatrix); // view space
-        element.hPos = mul(element.hPos, cb_projMatrix);
-        outs[i] = element;
-    }
-    
     float thickness = cb_outlineThickness;
     g2p linePoints[3][4];
     for (uint j = 0; j < 3; j++)
     {
-        g2p p1 = outs[(j + 0) % 3];
-        g2p p2 = outs[(j + 1) % 3];
-        g2p pEx = outs[(j + 2) % 3];
+        v2g p1 = ips[(j + 0) % 3];
+        v2g p2 = ips[(j + 1) % 3];
+        v2g pEx = ips[(j + 2) % 3];
         
         float2 dir = normalize(p2.hPos.xy - p1.hPos.xy);
         float2 dir90 = float2(-dir.y, dir.x); // rotate 90 degrees

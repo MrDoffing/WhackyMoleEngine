@@ -188,12 +188,6 @@ void Scene::cleanGameObjectList()
 std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
 	std::shared_ptr<GameObject> obj;
-	// enemy players
-	for (size_t i = 0; i < m_enemyDummies.size(); i++)
-	{
-		if (m_enemyDummies[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
-			obj = m_enemyDummies[i];
-	}
 
 	// terrain
 	if(m_mc->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))

@@ -2,13 +2,13 @@
 #include "AnimatedModel.h"
 #include "Drawable.h"
 #include "PipelineState.h"
+#include "Outline.h"
 
 class DrawableAnimation : public DrawableObject
 {
 private:
-	AnimatedModel m_meshAnimation;
+	std::shared_ptr<AnimatedModel> m_meshAnimation = std::make_shared<AnimatedModel>();
 	ConstantBuffer<float4> m_cbuffer_color;
-
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Animation);
 	
 	//Animator variables
@@ -23,6 +23,9 @@ private:
 	float m_blendMaxTime = 0.2f;
 
 
+	std::shared_ptr<OutlineRequest> m_outlineRequest = std::make_shared<OutlineRequest>();
+	bool m_renderOutline = false;
+
 private:
 
 	void fillPipelineInstance();
@@ -36,13 +39,15 @@ public:
 
 	bool load(std::string fbxAnimationMeshName);
 
-	DrawableAnimation();
-
-	//Animator functions
 	void setAnimation(int id);
 	void setNextAnimation(int id);
 	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight);
 	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 	int getCurrentAnimationId();
+
+	std::shared_ptr<OutlineRequest> getOutline();
+	void renderOutline(bool state);
+
+	DrawableAnimation();
 };
 
