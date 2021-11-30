@@ -433,7 +433,17 @@ void Lobby::sendTcpPackage()
 			box.networkId = m_powerupCounter++;
 			box.dmg = 0;
 			box.health = 60;
-			box.position = float3((float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize));
+			if((int)m_lobbySettings.mapsize >= 0)
+			{
+				box.position = float3((float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize));
+			}
+			else
+			{
+				box.position = float3(0, 0, 0);
+				std::cout << "Warning: Lobby Settings Map Size < 0\n";
+			}
+
+			
 			box.type = rand() % 3;
 			m_game->addPowerUpBox(box);
 			m_powerUpBoxEventQueue.push_back(box);
