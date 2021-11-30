@@ -88,7 +88,7 @@ void Dynamite::setBlastForce(float blastForce)
 
 void Dynamite::setBlastDamage(int blastDamage)
 {
-	m_blastDamage = blastDamage;
+	m_blastDamage = (int)blastDamage;
 }
 
 float Dynamite::getBlastRadius() const
@@ -108,8 +108,9 @@ int Dynamite::getBlastDamage() const
 
 void Dynamite::InitPhysics()
 {
-	attachSphere(float3(), float3(), m_scale * 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
-	setMass(10.0f);
+	float3 material(5, 5, 0.7f);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * 0.1f, material, false, true);
+	setMass(100);
 }
 
 void Dynamite::setExplosionParticles()
@@ -222,8 +223,8 @@ void Dynamite::explode()
 		{
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_blastRadius)
-			{	
-				powerupBoxes->at(m)->takeDamage(m_blastDamage); 
+			{
+				powerupBoxes->at(m)->takeDamage(m_blastDamage);
 			}
 		}
 		Profiler::stop();
@@ -248,6 +249,11 @@ void Dynamite::explode()
 	ac->deleteSound(m_fuseSoundID);
 	m_explosionSoundID = ac->createSound("small_explosion");
 	ac->setPosition(m_explosionSoundID, getPosition());
+
+	float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+	float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+	ac->setObstruction(m_explosionSoundID, obstruction);
+
 	ac->play(m_explosionSoundID);
 	setExplosionParticles();
 }
@@ -270,9 +276,16 @@ void Dynamite::update(double dt)
 
 	if (m_ignited)
 	{
-		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
+		Scene* scene = SceneItem::getScene();
+		AudioController* ac = AudioController::getInstance();
+
+		ac->setPosition(m_fuseSoundID, getPosition());
+
+		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+		ac->setObstruction(m_fuseSoundID, obstruction);
+
 		m_detonationCountDown -= dt;
-		
 
 		if (m_flashingWarningColor)
 		{
@@ -302,7 +315,7 @@ void Dynamite::update(double dt)
 		// fuse updating
 		float lerpFactor = 1.f - (float)m_detonationCountDown / (float)m_detonationTime;
 		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
-		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
+		m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, lerpFactor));
 
 		// fuse particles
 		if (m_fuseParticles.get()) {
@@ -336,6 +349,11 @@ void Dynamite::setOwner(int id)
 int Dynamite::getOwner() const
 {
 	return m_owner;
+}
+
+float Dynamite::getDetonationTime()
+{
+	return (float)m_detonationTime;
 }
 
 void Dynamite::igniteFuse(double detonationTime)

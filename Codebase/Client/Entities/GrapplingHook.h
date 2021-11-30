@@ -72,6 +72,7 @@ private:
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal);
 
 	void _draw(const float4x4& matrix);
+
 public:
 	/* Returns current hook state (inactive, throwing, grabbed or retracting) */
 	HookState getHookState() const;
@@ -82,6 +83,9 @@ public:
 	/* Returns true or false depending on if hook can reach a surface */
 	bool getHookGrabability() const;
 
+	/* Update the grappling hook behavior */
+	void update(double dt);
+
 	/*
 	Activate grappling hook.
 	Need to continously call method to grab terrain.
@@ -90,8 +94,6 @@ public:
 	void activate();
 	/* Force hook to retract */
 	void retractHook();
-	/* Update the grappling hook behavior */
-	void update(double dt);
 
 	/* Restarts behavior to original state */
 	void reset();

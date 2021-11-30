@@ -27,7 +27,6 @@ PlayerClient::PlayerClient()
 
 	AudioController* ac = AudioController::getInstance();
 	m_takeDamageSound = ac->createSound("squeak", true);
-	m_digSound = ac->createSound("rock_hit", true);
 	m_bedrockHitSound = ac->createSound("deposit_denied", true);
 	m_pickUpSound = ac->createSound("mineral_pickup", true);
 	m_regenHealthSound = ac->createSound("regenHum", true);
@@ -42,7 +41,6 @@ PlayerClient::~PlayerClient()
 {
 	AudioController* ac = AudioController::getInstance();
 	ac->deleteSound(m_takeDamageSound);
-	ac->deleteSound(m_digSound);
 	ac->deleteSound(m_bedrockHitSound);
 	ac->deleteSound(m_pickUpSound);
 	ac->deleteSound(m_regenHealthSound);
@@ -188,7 +186,7 @@ void PlayerClient::update(double dt)
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-			float3 rotation = camera.getRotation();
+			float3 rotation = VectorToEulerAngles(camera.getForward());
 
 			if (mouseMovement.x != 0 || mouseMovement.y != 0)
 			{
@@ -205,8 +203,8 @@ void PlayerClient::update(double dt)
 			}
 
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-			setRotation(rotation);
-			camera.setRotation(rotation);
+			setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 		}
 
 		float3 forward = camera.getForward();
@@ -332,14 +330,15 @@ void PlayerClient::update(double dt)
 			event.dispatch();
 
 			setPosition(float3(10, 10, -5));
-			Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
+			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}
 
 
 	// Pickaxe
-	float powerupMultiplier = isPowerupActive(Powerup::PowerTypes::QuickPick) ? m_quickPickMultiplier : 1;
+	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
 	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.setRotation(getRotation());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
@@ -530,22 +529,22 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 	return physx::PxControllerBehaviorFlags();
 }
 
-bool PlayerClient::isPowerupActive(Powerup::PowerTypes type) const
+bool PlayerClient::isPowerupActive(PowerupType type) const
 {
 	return getPowerupTimer(type) > 0;
 }
 
-double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
+double PlayerClient::getPowerupTimer(PowerupType type) const
 {
 	switch (type)
 	{
-	case Powerup::PowerTypes::QuickPick:
-		return m_powerupTimeQuickPick;
-		break;
-	case Powerup::PowerTypes::Cluster:
+	case PowerupType::Cluster:
 		return m_powerupTimeCluster;
 		break;
-	case Powerup::PowerTypes::QuickGrapple:
+	case PowerupType::FastPick:
+		return m_powerupTimeQuickPick;
+		break;
+	case PowerupType::QuickGrapple:
 		return m_powerupTimeQuickGrapple;
 		break;
 	}
@@ -648,6 +647,7 @@ void PlayerClient::onPickaxeSwing()
 // This function should propably be redone a bit to only run whenever the player hits something
 void PlayerClient::pickaxeDestroyTerrain()
 {
+	AudioController* ac = AudioController::getInstance();
 	Scene* scene = SceneItem::getScene();
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
@@ -694,28 +694,37 @@ void PlayerClient::pickaxeDestroyTerrain()
 	// do behavior depending on closest raycast
 	switch (closestType)
 	{
-	case 1: // terrain
-		// Place and start digging particles
-		AudioController::getInstance()->play(m_digSound);
-		AudioController::getInstance()->setPitch(m_digSound, RandomFloat(0.8f, 1.2f));
-		m_diggingParticles->setPosition(intersectionPoint);
-		m_diggingParticles->lookTo(intersectionNormal);
-		m_diggingParticles->burst();
-
-		//GamePad vibration
-		GP::getInstance()->startDigVibration();
-
-		// Destroy the terrain
-		scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
-
-		pickaxeDestruction.position = intersectionPoint;
-		Client::getInstance()->addExplosion(pickaxeDestruction);
-		break;
-	case 2: // border
-		AudioController::getInstance()->play(m_bedrockHitSound);
-		break;
-	default:
-		break;
+		case 1: // terrain
+		{
+			// Place and start digging particles
+			SoundID digSound = ac->createSound("rock_hit");
+			
+			ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
+			ac->play(digSound);
+			
+			m_diggingParticles->setPosition(intersectionPoint);
+			m_diggingParticles->lookTo(intersectionNormal);
+			m_diggingParticles->burst();
+			
+			//GamePad vibration
+			GP::getInstance()->startDigVibration();
+			
+			// Destroy the terrain
+			scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
+			
+			pickaxeDestruction.position = intersectionPoint;
+			Client::getInstance()->addExplosion(pickaxeDestruction);
+			break;
+		}
+		case 2: // border
+		{
+			ac->play(m_bedrockHitSound);
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 }
 
@@ -764,7 +773,22 @@ bool PlayerClient::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
-			boxes->at(i)->takeDamage(11);
+			//boxes->at(i)->takeDamage(11);
+
+			NetworkPowerupBox box;
+			box.networkId = boxes->at(i)->getNetworkId();
+			box.dmg = 11;
+			box.position = boxes->at(i)->getPosition();
+			box.type = boxes->at(i)->getPowerupType();
+
+			sf::Packet packet;
+			ClientToServer::Header header;
+			header.clientId = Client::getInstance()->m_clientId;
+			header.lobbyId = Client::getInstance()->m_lobbyId;
+			packet << header;
+			packet << ClientToServer::packageType::DamagePowerupBox;
+			packet << box;
+			Client::getInstance()->m_tcpSocket.send(packet);
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -815,7 +839,7 @@ void PlayerClient::dropMinerals()
 		// spawn mineral shard
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
 		shard->setPosition(getPosition() + getForward() * 0.2f);
-		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shard->setScale(float3(1.f) * 1.3f);
 		shard->init("Mineral_type0_particle.fbx", float3((rand() % 100) * .01f, (rand() % 100) * .01f, (rand() % 100) * .01f));
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));

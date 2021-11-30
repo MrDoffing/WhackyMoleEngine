@@ -453,7 +453,7 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 				}
 				break;
 			case sf::Socket::NotReady:
-				std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;
+				//std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;
 				break;
 			case sf::Socket::Partial:
 				std::cout << "Error receiving packet from " << client->clientId << "Partial" << std::endl;

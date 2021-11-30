@@ -26,7 +26,8 @@ private:
 		ALuint source = 0;
 		SoundType type = SoundType::Effect;
 		SoundID id = 0;
-		float volume = 1;
+		float volume = 1.0f;
+		float pitch = 1.0f;
 		bool persistent = false;
 
 		// Streaming buffers
@@ -34,6 +35,9 @@ private:
 		std::shared_ptr<sf::InputSoundFile> fileStream;
 		std::vector<ALuint> buffers;
 		bool looping = false;
+
+		// Sound obstruction
+		float obstruction = 0.0f;
 
 		// Attenuation
 		atnFuncPtr attenuationModel = linearAttenuation;
@@ -140,6 +144,11 @@ private:
 	int m_selectedModel = 0;
 	float m_plotZoom = 2.0f;
 
+	// Obstruction muffle
+	float m_maxObstructionDistance = 5.0f;
+	float m_pitchMuffleMin = 0.5f;
+	float m_volumeMuffleMin = 0.5f;
+
 	// -- Private Functions --
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
@@ -204,6 +213,9 @@ public:
 	from the y-axis. */
 	void setAttenuation(SoundID id, atnFuncPtr attenuationModel, float rolloff, float offset, 
 		bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 30.0f);
+
+	void setObstruction(SoundID id, float obstruction);
+
 	void fadeOut(SoundID id, double time);
 	void fadeIn(SoundID id, double time);
 	bool isListed(SoundID id) const;

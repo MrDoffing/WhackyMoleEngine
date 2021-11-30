@@ -89,7 +89,7 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
 	m_animationTime = 0.f;
 	this->setPosition(position);
 	initSpotLights();
-	attachBox(float3(0.0f, 0.14f, 0.0f), float3(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
+	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
 
 	AudioController* ac = AudioController::getInstance();
 	m_depositDeniedSound = ac->createSound("deposit_denied", true);

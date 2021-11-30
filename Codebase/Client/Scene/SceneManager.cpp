@@ -54,12 +54,12 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-			float3 rotation = camera.getRotation();
+			float3 rotation = VectorToEulerAngles(camera.getForward());
 			float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
 			rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
 			rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-			camera.setRotation(rotation);
+			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
 			//Player movment - Player model moves after camera atm
 			m_scene.m_player.setPosition(camera.getPosition());
@@ -78,7 +78,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				if (Controls::controlPressed(Controls::THROW))
 				{
 					float3 dynamitePos = calcDynamitePos();
-					if (m_scene.m_player.isPowerupActive(Powerup::PowerTypes::Cluster))
+					if (m_scene.m_player.isPowerupActive(PowerupType::Cluster))
 						m_scene.m_heldDynamite = m_scene.createGameObject<ClusterBomb>();
 					else
 						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
@@ -117,7 +117,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 
-					m_scene.m_heldDynamite->addForce(throwVec * 50.0f);
+					m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
 
 					// clear held dynamite
 					m_scene.m_heldDynamite = nullptr;
@@ -229,12 +229,18 @@ void SceneManager::updateBombs(double dt)
 
 		if (!exists && !bd.exploded)
 		{
-			std::shared_ptr<Dynamite> tempBomb = m_scene.createGameObject<Dynamite>();
+			std::shared_ptr<Dynamite> tempBomb;
+			if(bd.cluster)
+				tempBomb = m_scene.createGameObject<ClusterBomb>();
+			else
+				tempBomb = m_scene.createGameObject<Dynamite>();
+
 			tempBomb->setPosition(bd.position);
 			tempBomb->physicsActive(false);
 			tempBomb->setOwner(bd.ownerId);
 			tempBomb->setDynamiteId(bd.bombId);
-			tempBomb->igniteFuse(m_bombFuseTime);
+			tempBomb->igniteFuse(bd.fuseTime);
+			tempBomb->setScale(float3(1) * bd.scale);
 			m_activeEnemyDynamites.push_back(tempBomb);
 		}
 	}
@@ -336,7 +342,91 @@ void SceneManager::updateDrops()
 			}
 		}
 
+		Client::getInstance()->m_dropEventsMutex->lock();
 		dropEvents->pop_front();
+		Client::getInstance()->m_dropEventsMutex->unlock();
+	}
+}
+
+void SceneManager::updatePowerups()
+{
+	// BOXES
+	std::shared_ptr<std::deque<NetworkPowerupBox>> boxes = Client::getInstance()->m_powerupBoxEvents;
+	while (boxes->size() > 0)
+	{
+		NetworkPowerupBox b = boxes->front();
+		if (b.dmg == 0)
+		{
+			generatePowerupBox(b.networkId, b.position, (PowerupType)b.type);
+		}
+		else
+		{
+			const std::vector<std::shared_ptr<PowerupBox>>* vec = m_scene.getGameObjects<PowerupBox>();
+			for (int i = 0; i < vec->size(); i++)
+			{
+				if (vec->at(i)->getNetworkId() == b.networkId)
+				{
+					vec->at(i)->takeDamage(b.dmg);
+				}
+			}
+		}
+
+		Client::getInstance()->m_powerupBoxMutex->lock();
+		boxes->pop_front();
+		Client::getInstance()->m_powerupBoxMutex->unlock();
+	}
+
+
+	// POWERUPS
+	std::shared_ptr<std::deque<NetworkPowerup>> powerUps = Client::getInstance()->m_powerupEvents;
+
+	while (powerUps->size() > 0)
+	{
+		NetworkPowerup p = powerUps->front();
+
+		if (p.claimId == -1) 
+		{
+			std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
+			pu->setPowerupType((PowerupType)p.type);
+			pu->setPosition(p.position);
+			pu->setNetworkId(p.networkId);
+			
+		}
+		else
+		{
+			const std::vector<std::shared_ptr<Powerup>>* vec = m_scene.getGameObjects<Powerup>();
+
+			for (int i = 0; i < vec->size(); i++)
+			{
+				if (vec->at(i)->getNetworkId() == p.networkId)
+				{
+					vec->at(i)->markForDeletion();
+				}
+			}
+
+			if (p.claimId == Client::getInstance()->m_clientId)
+			{
+				if ((PowerupType)p.type == PowerupType::Cluster)
+				{
+					Event_PowerupPickup_Cluster e;
+					e.dispatch();
+				}
+				else if ((PowerupType)p.type == PowerupType::FastPick)
+				{
+					Event_PowerupPickup_QuickPick e;
+					e.dispatch();
+				}
+				else if ((PowerupType)p.type == PowerupType::QuickGrapple)
+				{
+					Event_PowerupPickup_QuickGrapple e;
+					e.dispatch();
+				}
+			}
+		}
+
+		Client::getInstance()->m_powerupMutex->lock();
+		powerUps->pop_front();
+		Client::getInstance()->m_powerupMutex->unlock();
 	}
 }
 
@@ -351,9 +441,14 @@ void SceneManager::updateNetworkTerrainDamage()
 			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
 			AudioController* ac = AudioController::getInstance();
-			ac->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
-			ac->play(m_digSoundID);
-			ac->setPitch(m_digSoundID, RandomFloat(0.8f, 1.2f));
+			float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+			float3 explosionPos = explosion->at(explosion->size() - 1).position;
+
+			SoundID digSound = ac->createSound("rock_hit");
+			ac->setObstruction(digSound, m_scene.m_mc->measureWallThickness(explosionPos, cameraPos));
+			ac->setPosition(digSound, explosionPos);
+			ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
+			ac->play(digSound);
 		}
 		explosion->pop_back();
 	}
@@ -474,62 +569,40 @@ void SceneManager::generateHotSpot(uint32_t seed)
 	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
-void SceneManager::generatePowerupBoxes()
+void SceneManager::generatePowerupBox(int id, float3 pos, PowerupType type)
 {
-	Client* networkClient = Client::getInstance();
-	if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
-		srand(networkClient->m_lobbySettings.seed + m_powerupBoxesSpawned);
+	std::shared_ptr<PowerupBox> box = m_scene.createGameObject<PowerupBox>();
 
-	// todo: decide how many to spawn
-	int boxesToSpawn = 8;
-	std::vector<std::shared_ptr<PowerupBox>> tempBoxes(boxesToSpawn);
-	for (int i = 0; i < boxesToSpawn; i++)
-	{
-		tempBoxes[i] = m_scene.createGameObject<PowerupBox>();
-		//tempMinerals[i]->setNetworkId(i);
-	}
+	if (m_scene.m_mc->isInGround(pos))
+		m_scene.m_mc->destroySphere(pos, 0.5f);
 
+	float dist = 10;
+	float3 intersectPosition, intersectNormal;
+	float3 rayDir = float3(0, -1, 0);
 
-	for (size_t i = 0; i < boxesToSpawn; i++)
-	{
-		float3 scale = m_scene.m_mc->getScale();
-		float3 pos = float3(RandomFloat(0, 1), RandomFloat(0, 1), RandomFloat(0, 1));
-		pos *= scale;
-		if (m_scene.m_mc->isInGround(pos))
-		{
-			m_scene.m_mc->destroySphere(pos, 0.5f);
-		}
+	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+		pos = intersectPosition;
 
-		float dist = 10;
-		float3 intersectPosition, intersectNormal;
-		float3 rayDir = float3(0, -1, 0);
-
-		if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
-		{
-			pos = intersectPosition;
-		}
-
-		tempBoxes[i]->setPosition(pos);
-		tempBoxes[i]->lookTo(intersectNormal);
-	}
-	m_powerupBoxesSpawned += boxesToSpawn;
+	box->setNetworkId(id);
+	box->setPosition(pos);
+	box->setType(type);
 }
 
 void SceneManager::generatePowerup(float3 pos)
 {
-	Client* networkClient = Client::getInstance();
-	if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
-		srand(networkClient->m_lobbySettings.seed + m_powerupsSpawned);
-	int random = rand() % Powerup::PowerTypes::nr_powerups;
+	//Client* networkClient = Client::getInstance();
+	//if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
+		//srand(networkClient->m_lobbySettings.seed + m_powerupsSpawned);
+	//int random = rand() % Powerup::PowerTypes::nr_powerups;
 
 	// set powerup type, either with subclasses or power id
-	std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
-	pu->setPowerupType(random);
-	pu->setPosition(pos);
+	//std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
+	//pu->setPowerupType(random);
+	//pu->setPosition(pos);
 
 	//todo: set networkID
 
-	m_powerupsSpawned++;
+	//m_powerupsSpawned++;
 }
 
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
@@ -644,13 +717,13 @@ void SceneManager::update(double dt)
 	updateBombs(dt);
 	updateMineralDrops(dt);
 	updateDrops();
+	updatePowerups();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
 	Profiler::stop();
 
 	Profiler::start("Update physics");
 	physics->update(dt);
-	physics->updatePvdInterface();
 	Profiler::stop();
 
 	GameTimeEvent event;
@@ -712,7 +785,6 @@ void SceneManager::update(double dt)
 		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
 		if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
 		{
-			std::cout << "Hotspot generated!\n";
 			m_nrOfHotSpotsPlaced++;
 			HotspotSpawnedEvent event;
 			event.dispatch();
@@ -795,18 +867,10 @@ SceneManager::SceneManager()
 	m_stationLocaliser.link(&m_scene);
 	m_bombWarnings.link(&m_scene);
 
-	AudioController* ac = AudioController::getInstance();
-	m_digSoundID = ac->createSound("rock_hit", true);
-
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 400.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
 	attach<SpawnPowerUp>();
-}
-
-SceneManager::~SceneManager()
-{
-	AudioController::getInstance()->deleteSound(m_digSoundID);
 }
 
 void SceneManager::onEvent(const Event* e)

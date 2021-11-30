@@ -149,7 +149,7 @@ float3 Player::getPos() const
 	return m_pos;
 }
 
-float3 Player::getRot() const
+DirectX::SimpleMath::Quaternion Player::getRot() const
 {
 	return m_rot;
 }
@@ -165,7 +165,7 @@ void Player::setPos(float3 pos)
 	m_pos = pos;
 }
 
-void Player::setRot(float3 rot)
+void Player::setRot(DirectX::SimpleMath::Quaternion rot)
 {
 	m_rot = rot;
 }
@@ -300,6 +300,9 @@ void Player::handleBombs(NetShared::PlayerBomb bd)
 			m_bombs->at(index).position = bd.position;
 			m_bombs->at(index).rotation = bd.rotation;
 			m_bombs->at(index).exploded = bd.exploded;
+			m_bombs->at(index).scale = bd.scale;
+			m_bombs->at(index).fuseTime = bd.fuseTime;
+			m_bombs->at(index).cluster = bd.cluster;
 		}
 	}
 	else
@@ -310,6 +313,9 @@ void Player::handleBombs(NetShared::PlayerBomb bd)
 		temp.position = bd.position;
 		temp.rotation = bd.rotation;
 		temp.exploded = bd.exploded;
+		temp.scale = bd.scale;
+		temp.fuseTime = bd.fuseTime;
+		temp.cluster = bd.cluster;
 
 		m_bombs->push_back(temp);
 	}

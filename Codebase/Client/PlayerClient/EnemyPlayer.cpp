@@ -5,9 +5,9 @@
 #include "Physics.h"
 #include "Scene.h"
 
-EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 	physicsActive(false);
@@ -21,7 +21,9 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	m_scale = 1.0f;
 	m_health = health;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.setRotation(getRotation());
+	m_pickaxe.setScale(getScale());
 	m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
@@ -44,7 +46,7 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 	physicsActive(false);
@@ -52,7 +54,9 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.setRotation(getRotation());
+	m_pickaxe.setScale(getScale());
 	m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
@@ -77,7 +81,7 @@ void EnemyPlayer::setServerId(int id)
 	m_serverId = id;
 }
 
-void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 color)
+void EnemyPlayer::setData(int id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color)
 {
 	m_serverId = id;
 	this->setPosition(pos);
@@ -126,14 +130,20 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	{
 		//Damage taken
 		AudioController* ac = AudioController::getInstance();
+		Scene* scene = getScene();
+
+		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
 
 		if (newHealth <= 0.f)
 		{
+			ac->setObstruction(m_deathSound, obstruction);
 			ac->setPosition(m_deathSound, getPosition());
 			ac->play(m_deathSound);
 		}
 		else
 		{
+			ac->setObstruction(m_takeDamageSound, obstruction);
 			ac->setPosition(m_takeDamageSound, getPosition());
 			ac->play(m_takeDamageSound);
 		}
@@ -184,6 +194,7 @@ void EnemyPlayer::update(double dt)
 	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
 	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
 	m_pickaxe.setRotation(getRotation());
+	m_pickaxe.setScale(getScale());
 
 	if (m_digging && !m_pickaxe.isAnimationPlaying())
 	{

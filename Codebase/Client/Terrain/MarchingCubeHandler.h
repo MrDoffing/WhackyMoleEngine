@@ -78,12 +78,14 @@ private:
 
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
+
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
 	void initTerrainColorData();
+
 	void update(double dt) override;
 
 	// Octree
@@ -104,6 +106,8 @@ public:
 	bool shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	/* Returns information on latest raycast call */
 	CubeRayCastInfo getRayCastInfo() const;
+	/* Returns the distance between two points that is obstructed by the terrain */
+	float measureWallThickness(float3 point1, float3 point2);
 
 	// MC handling
 	void initCubes();

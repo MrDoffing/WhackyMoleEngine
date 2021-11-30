@@ -12,7 +12,7 @@ void ImpenetrableBox::_draw(const float4x4& matrix)
 
 void ImpenetrableBox::createCollisionShape(float3 scale)
 {
-	attachBox(float3(0.f), float3(0.f), scale * 0.5f, float3(0.5f));
+	attachBox(float3(0.f), DirectX::SimpleMath::Quaternion(), scale * 0.5f, float3(0.5f));
 }
 
 DirectX::BoundingBox ImpenetrableBox::getLocalBoundingBox() const

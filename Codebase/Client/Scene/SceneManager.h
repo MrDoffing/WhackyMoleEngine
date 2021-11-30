@@ -45,13 +45,14 @@ private:
 	void updateBombs(double dt);
 	void updateMineralDrops(double dt);
 	void updateDrops();
+	void updatePowerups();
 	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
 	void generateHotSpot(uint32_t seed);
-	void generatePowerupBoxes();
+	void generatePowerupBox(int id, float3 pos, PowerupType type);
 	void generatePowerup(float3 pos);
 	float3 calcDynamitePos();
 
@@ -61,9 +62,6 @@ private:
 	int m_dynamiteCounter = 0;
 
 	physx::PxRigidActor* m_ground = nullptr;
-
-	//Sounds
-	SoundID m_digSoundID = -1;
 
 	//FPS Timer
 	Timer m_fpsTimer;
@@ -94,7 +92,6 @@ public:
 	void createCave();
 
 	SceneManager();
-	~SceneManager();
 
 	void onEvent(const Event* e);
 

@@ -84,7 +84,6 @@ private:
 
 	//Sounds
 	SoundID m_takeDamageSound = -1;
-	SoundID m_digSound = -1;
 	SoundID m_bedrockHitSound = -1;
 	SoundID m_pickUpSound = -1;
 	SoundID m_regenHealthSound = -1;
@@ -155,6 +154,6 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 	// Powerups
-	bool isPowerupActive(Powerup::PowerTypes type) const;
-	double getPowerupTimer(Powerup::PowerTypes type) const;
+	bool isPowerupActive(PowerupType type) const;
+	double getPowerupTimer(PowerupType type) const;
 };

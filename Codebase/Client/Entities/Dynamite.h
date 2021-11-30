@@ -45,30 +45,31 @@ private:
 	DrawableMesh m_fuse;
 	const float3 m_fuseOffset = float3(0, 0.135f, 0);
 	const float3 m_fuseOffset2 = float3(0, 0.028f, 0);
-	const float3 m_fuseRotOffset = float3(0, 0, 54.5f / 180.f * float(M_PI));
+	const DirectX::SimpleMath::Quaternion m_fuseRotOffset = DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(float3(0, 0, 1), 54.5f / 180.f * float(M_PI));
 	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset;
 
 	//Audio stuff
 	SoundID m_explosionSoundID;
 	SoundID m_fuseSoundID;
 
-	//Network ID of client throwing the bomb
-	int m_owner = 0;
-	int m_dynamiteId = 0;
-
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
 	void giveMineralToPlayer(int amount);
 
 protected:
+	//Network ID of client throwing the bomb
+	int m_owner = 0;
+	int m_dynamiteId = 0;
+
 	virtual void explode();
 	void setMeshName(std::string name);
 public:
 	void InitPhysics();
 
+	void update(double dt) override;
+
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	void update(double dt) override;
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);
 	bool haveExploded() const;
@@ -82,15 +83,19 @@ public:
 	float getBlastForce() const;
 	int getBlastDamage() const;
 
+	virtual bool isClusterBomb() { return false; }
+
 	void setOwner(int id);
 	int getOwner() const;
+
+	float getDetonationTime();
 
 	void setHeld(bool held);
 
 	void setDynamiteId(int id);
 	int getDynamiteId();
 
-	Dynamite(float blastForce = 70.0f, float blastRadius = 1.0f, int blastDamage = 50);
+	Dynamite(float blastForce = 700.0f, float blastRadius = 1.0f, int blastDamage = 50);
 	~Dynamite();
 };
 
