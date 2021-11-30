@@ -48,13 +48,13 @@ private:
 
 	GameRuleSlider m_gameRuleSliders[GameRuleSliderTypes::SliderMax];
 
-	enum DropDownTypes
+	enum FlipThroughTypes
 	{
 		MineralDensity,
 		MapSize,
 		HotSpotFreq,
 		PowerUpFreq,
-		DropDownMax
+		FlipThroughTypesMax
 	};
 	enum DropDownOptions
 	{
@@ -66,9 +66,9 @@ private:
 		DropDownOptionsMax
 	};
 
-	std::wstring m_dropDownTypeOptions[DropDownMax][DropDownOptionsMax];
-	
-	const int m_options[DropDownMax][DropDownOptionsMax] = {
+	std::wstring m_dropDownTypeOptions[FlipThroughTypesMax][DropDownOptionsMax];
+
+	const int m_options[FlipThroughTypesMax][DropDownOptionsMax] = {
 	0,	80, 160, 240,320,
 	3,	10, 20, 30,	40,
 	0,	1,	2,	3,	4,
@@ -87,13 +87,17 @@ private:
 
 		FlipThroughOptions()
 		{
-			std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-			std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+			std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
+			std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 21.0f);
 			std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 
 			buttonFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 			titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 			optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
+
+			buttonFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+			titleFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+			optionsTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 			optionText = std::make_shared<Text>(GridPosition(), optionsTextFormat, L"Text");
 			optionBackground = std::make_shared<PlainSquare>(GridPosition());
@@ -108,12 +112,13 @@ private:
 		{
 			const int width = 150;
 			const int height = 30;
+			const int buttonPadding = 5;
 
 			optionText->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
 			optionBackground->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
 			optionTitle->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy + 1), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
-			leftButton->setGridPosition(GridPosition(GRID_X(gridx - 3), GRID_Y(gridy), 50.f, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
-			rightButton->setGridPosition(GridPosition(GRID_X(gridx + 7), GRID_Y(gridy), 50.f, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
+			leftButton->setGridPosition(GridPosition(GRID_X(gridx - 2), GRID_Y(gridy), height + buttonPadding, height + buttonPadding, GRID_POSITION_TYPE::BOTTOM_LEFT));
+			rightButton->setGridPosition(GridPosition(GRID_X(gridx + 7), GRID_Y(gridy), height + buttonPadding, height + buttonPadding, GRID_POSITION_TYPE::BOTTOM_LEFT));
 		}
 
 		void flipRight()
@@ -163,9 +168,9 @@ private:
 		}
 	};
 
-	FlipThroughOptions m_flipThroughOptions[DropDownTypes::DropDownMax];
+	FlipThroughOptions m_flipThroughOptions[FlipThroughTypes::FlipThroughTypesMax];
 
-	int m_currentSetOption[DropDownMax] = { 0,0,0,0 }; //Currently not in use
+	int m_currentFlipThroughSetOption[FlipThroughTypesMax] = { 0,0,0,0 }; //Currently not in use
 
 	std::shared_ptr<Text> m_seedOption;
 	std::unique_ptr<Input> m_seedInput;
@@ -185,7 +190,7 @@ private:
 	const float m_standardMineralDensity = 80.0f;
 	const float m_standardMapSize = 20.f;
 
-	void syncFlipThroughSetting(DropDownTypes type, int newSetting);
+	void syncFlipThroughSetting(FlipThroughTypes type, int newSetting);
 	bool isNumber(const std::wstring& str);
 
 public:
