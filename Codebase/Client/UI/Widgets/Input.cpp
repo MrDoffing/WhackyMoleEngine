@@ -397,6 +397,7 @@ bool Input::checkInput(float dt)
 			}
 			else
 			{
+				finishTyping = true;
 				this->m_empty = false;
 			}
 		}
