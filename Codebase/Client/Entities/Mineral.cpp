@@ -201,8 +201,13 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
 		AudioController* ac = AudioController::getInstance();
+		Scene* scene = getScene();
+		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+
 		m_mineralSound = ac->createSound(m_soundNames[soundIdx]);
 		ac->setPosition(m_mineralSound, getPosition());
+		ac->setObstruction(m_mineralSound, obstruction);
 		ac->play(m_mineralSound);
 	}
 
