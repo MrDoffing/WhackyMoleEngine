@@ -33,10 +33,6 @@ cbuffer ModelMatrixBuffer : register(b0)
     float4x4 cb_worldMatrix;
     float4x4 cb_invTraWorldMatrix;
 }
-cbuffer objectBuffer : register(b2)
-{
-    float4 cb_color;
-}
 
 cbuffer camBuffer : register(b1)
 {
@@ -55,7 +51,7 @@ v2p main(Vertex ip, Material mc /*, PerInstance instanceData*/)
     output.vNormal = mul(float4(ip.norm, 0), cb_invTraWorldMatrix).xyz; // world space
     output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal.xyz);
-    output.color = mc.color * cb_color;
+    output.color = mc.color;
     output.specular = mc.specular;
 
     return output;

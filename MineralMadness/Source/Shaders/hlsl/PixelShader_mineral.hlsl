@@ -20,6 +20,11 @@ cbuffer screenSize : register(b0)
 {
     float4 cb_screenSizes;
 }
+cbuffer objectBuffer : register(b2)
+{
+    float4 cb_color;
+    float4 cb_refracSetting;    // uv multiplier, sampleColorMultiplier, 
+}
 cbuffer ProjectionProperties : register(b4)
 {
     float cb_fieldOfView;
@@ -50,13 +55,13 @@ float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
     float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 2).xyz * 2 - 0.5; // Sample from normal map
-    uvBump = normalize(uvBump) * 0.2;
+    uvBump = normalize(uvBump) * cb_refracSetting.x;
     if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uv + uvBump.xy).x))  // if sample offset is behind origin, it's safe to use
         uv += uvBump.xy;
     
     float3 color = tex_maps[0].Sample(smp, uv).xyz * 2;
-    
+    float3 modelColor = cb_color.xyz * ip.color.xyz;
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
-    color = lerp(ip.color.xyz, lerp(ip.color.xyz * color, color, 0.2), lerpValue * lerpValue * 0.75);
+    color = lerp(modelColor, lerp(modelColor * color, color, 0.2f), lerpValue * lerpValue * 0.75f);
     return float4(color, 1.f);
 }

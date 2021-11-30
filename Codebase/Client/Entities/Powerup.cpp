@@ -137,7 +137,7 @@ void PowerupBox::fillPipeLineInstances()
 {
 	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Vertex);
+	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
 	m_meshMineral.getMesh()->fillPipelineInstance(*m_pipelineInstance);
 	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }
@@ -147,6 +147,7 @@ void PowerupBox::initConstantBuffer()
 	m_objectBuffer.init();
 	float3 color = float3(0.24f, 0.02f, 0.47f);
 	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
+	m_objectBuffer.cb_refractionSettings = float4(0.1f, 0.f, 0.f, 0.f);
 	m_objectBuffer.updateBuffer();
 }
 

@@ -13,6 +13,7 @@ private:
 	struct ObjectBufferData
 	{
 		float4 cb_color;
+		float4 cb_refractionSettings;
 	};
 
 	float m_maxHealth = 30;

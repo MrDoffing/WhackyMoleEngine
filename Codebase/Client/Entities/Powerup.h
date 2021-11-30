@@ -37,6 +37,7 @@ private:
 	struct ObjectBufferData
 	{
 		float4 cb_color;
+		float4 cb_refractionSettings;
 	};
 	Powerup::PowerTypes m_pickupType;
 	const float m_maxHealth = 60;
@@ -47,7 +48,7 @@ private:
 	DrawableMesh m_meshPowerup;
 
 	std::vector<std::string> m_meshFrameNamesShell = { "Geode_shell_0.fbx","Geode_shell_1.fbx","Geode_shell_2.fbx" };
-	std::vector<std::string> m_meshFrameNamesMineral = { "Geode_mineral_0.fbx","Geode_mineral_1.fbx","Geode_mineral_2.fbx" };
+	std::vector<std::string> m_meshFrameNamesMineral = { "Geode_mineral_0.fbx","Geode_mineral_0.fbx","Geode_mineral_0.fbx" };
 	std::vector<std::string> m_meshFrameNamesPowerup = { "Sphere.fbx","Sphere.fbx","Sphere.fbx" };
 
 	// Graphics
