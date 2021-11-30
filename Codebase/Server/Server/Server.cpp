@@ -380,6 +380,7 @@ void Server::acceptClient()
 				client->cSocket = cSocket;
 				client->clientId = createNewClientID();
 				client->cConnected = true;
+				client->cSocket->setBlocking(false);
 
 				//Add the client to our list of clients
 				m_clients.push_back(client);

@@ -439,6 +439,32 @@ void AudioController::update(double dt)
 	}
 	Profiler::stop();
 
+	// Reset pitch
+	for (unsigned int i = 0; i < m_playlist.size(); i++)
+	{
+		alSourcef(m_playlist[i].source, AL_PITCH, m_playlist[i].pitch);
+	}
+
+	Profiler::start("Set obstruction muffle");
+	for (unsigned int i = 0; i < m_playlist.size(); i++)
+	{
+		alGetSourcei(m_playlist[i].source, AL_SOURCE_STATE, &state);
+		if (state == AL_PLAYING && m_playlist[i].obstruction > 0.0f)
+		{
+			float obstruction = Clamp<float>(m_playlist[i].obstruction, 0.0f, m_maxObstructionDistance);
+			float pitch = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_pitchMuffleMin);
+			float volumeDecrease = 1.0f - Map(obstruction, 0.0f, 5.0f, 0.0f, 1.0f - m_volumeMuffleMin);
+			float gain = 1.0f;
+
+			alGetSourcef(m_playlist[i].source, AL_GAIN, &gain);
+			gain *= volumeDecrease;
+
+			alSourcef(m_playlist[i].source, AL_PITCH, pitch);
+			alSourcef(m_playlist[i].source, AL_GAIN, gain);
+		}
+	}
+	Profiler::stop();
+
 	// Update the music streams
 	Profiler::start("Update music streams");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
@@ -493,7 +519,10 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 		{
 			// not found in library
 			if (load(sound) == false)
+			{
+				m_mtx.unlock();
 				return NULL; // failed
+			}
 
 			effectIndex = (int)m_library.size() - 1;
 		}
@@ -506,6 +535,7 @@ SoundID AudioController::createSound(std::string sound, bool persist, AudioContr
 		if (!fileStream->openFromFile(m_pre_path + sound + m_fileEnding))
 		{
 			ErrorLogger::logError("(AudioController) failed opeing stream to sound: " + m_pre_path + sound + m_fileEnding);
+			m_mtx.unlock();
 			return NULL;
 		}
 
@@ -701,6 +731,7 @@ void AudioController::setPitch(SoundID id, float value)
 	int index = findID(id);
 	if (index != -1)
 	{
+		m_playlist[index].pitch = value;
 		alSourcef(m_playlist[index].source, AL_PITCH, value);
 	}
 	m_mtx.unlock();
@@ -734,6 +765,15 @@ void AudioController::setAttenuation(SoundID id, atnFuncPtr attenuationModel, fl
 		m_playlist[index].clampMinStart = minClampStart;
 	}
 	m_mtx.unlock();
+}
+
+void AudioController::setObstruction(SoundID id, float obstruction)
+{
+	int index = findID(id);
+	if (index != -1)
+	{
+		m_playlist[index].obstruction = obstruction;
+	}
 }
 
 void AudioController::fadeOut(SoundID id, double time)

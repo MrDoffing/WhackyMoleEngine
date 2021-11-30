@@ -58,15 +58,30 @@ private:
 	// Loading image
 	std::unique_ptr<Image> m_waitingImage;
 	std::unique_ptr<Text> m_waitingText;
+	std::unique_ptr<Text> m_tipsText;
+	std::vector<std::wstring> m_tipsLibrary;
+	enum TipsState {
+		Tips_FadeIn,
+		Tips_Visible,
+		Tips_FadeOut,
+		Tips_Hidden
+	} m_tipsState = Tips_FadeIn; // specifies state of tip
+	float m_tipsTimer = 0;
+	const float m_tipsFadeTime = 1.f; // time in seconds the tip fade
+	const float m_tipsHiddenTime = 0.5f; // time in seconds the tip is invisible
+	const float m_tipsFadeOffset = 20; // number of pixels the tip moves on fade animation
+
+	// Animated Loading Screen Resources
+	bool m_inLoadingScreen = true;
+	std::unique_ptr<SVGLoader> m_svg_pickaxe;
+	std::unique_ptr<SVGLoader> m_svg_mineral;
+	float m_loadingScreenAnimationTimer = 0;
 
 	// Pop up text if mineral was picked up
 	bool m_wasPickedUp = false;
 	float m_pickUpCooldown;
 	std::unique_ptr<Text> m_dropPickup;
 	std::unique_ptr<Text> m_dropOnDeath;
-
-	std::vector<std::shared_ptr<Text>> m_scoreBoard;
-	std::vector<std::shared_ptr<PlainSquare>> m_scoreBoardColor;
 
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
@@ -91,15 +106,29 @@ private:
 	// Mineral hotspot notice
 	std::unique_ptr<HotspotEventNotice> m_hotspotNotice;
 
+	//Teams scoreboard
+	struct TeamEntry
+	{
+		std::shared_ptr<Text> text;
+		std::shared_ptr<PlainSquare> background;
+	};
+
+	std::vector<TeamEntry> m_scoreBoard;
+
+
+
+
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
+
+	void drawLoadingScreen();
 
 public:
 	PlayState();
 
 	void init() override;
 	void update(double dt) override;
-	void createNewEntry(int i, std::string stats, bool box);
+	void createNewEntry(int i, std::string stats, bool header);
 	void draw() override;
 	void drawUI() override;
 	void play() override;

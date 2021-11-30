@@ -2371,6 +2371,8 @@ void Graphics::drawPipelineStates()
 	GPUProfiler::start("FXAA");
 	if (m_enableFXAA)
 		drawDeferredFXAA();
+	else
+		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
 	GPUProfiler::stop("FXAA");
 
 	if (m_renderingOverview != -1)
