@@ -94,7 +94,7 @@ void DrawableAnimation::update(double dt)
 		//------ If no blend needed, just update current animation -----------------------------------
 		else if (m_currentKeyframeIndex != index)
 		{
-			m_meshAnimation.updateCBufferMatrices(*currentFrame);
+			m_meshAnimation->updateCBufferMatrices(*currentFrame);
 			m_currentKeyframeIndex = index;
 		}
 	}
@@ -103,7 +103,7 @@ void DrawableAnimation::update(double dt)
 
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
-	bool success = m_meshAnimation.load(fbxAnimationMeshName);
+	bool success = m_meshAnimation->load(fbxAnimationMeshName);
 	setAnimation(1);
 	fillPipelineInstance();
 
@@ -120,7 +120,7 @@ DrawableAnimation::DrawableAnimation()
 void DrawableAnimation::setAnimation(int id)
 {
 	
-	m_currentAnimation = m_meshAnimation.getAnimation(id);
+	m_currentAnimation = m_meshAnimation->getAnimation(id);
 	m_currentAnimationTime = 0.f;
 	m_currentKeyframeIndex = 0;
 
@@ -130,7 +130,7 @@ void DrawableAnimation::setAnimation(int id)
 void DrawableAnimation::setNextAnimation(int id)
 {
 	
-	if (m_blendAnimation == m_meshAnimation.getAnimation(id))
+	if (m_blendAnimation == m_meshAnimation->getAnimation(id))
 	{
 		return;
 	}
@@ -145,7 +145,7 @@ void DrawableAnimation::setNextAnimation(int id)
 	}
 
 	
-	m_blendAnimation = m_meshAnimation.getAnimation(id);
+	m_blendAnimation = m_meshAnimation->getAnimation(id);
 	m_blendAnimationTime = 0.0f;
 	m_blendKeyframeIndex = 0;
 
@@ -156,13 +156,13 @@ void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFr
 {
 	Keyframe resultingKeyframe;
 	float4x4 resultMat;
-	for (int i = 0; i < m_meshAnimation.getBoneCount(); i++)
+	for (int i = 0; i < m_meshAnimation->getBoneCount(); i++)
 	{
 		resultMat = blendMatrix(currentFrame.transforms[i], blendFrame.transforms[i], weight);
 		resultingKeyframe.transforms[i] = resultMat;
 	}
 
-	m_meshAnimation.updateCBufferMatrices(resultingKeyframe);
+	m_meshAnimation->updateCBufferMatrices(resultingKeyframe);
 }
 
 float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
