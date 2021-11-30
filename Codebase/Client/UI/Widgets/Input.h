@@ -40,6 +40,9 @@ private:
 	float m_caretY = 0.0f;
 	DWRITE_HIT_TEST_METRICS m_caretPositionMetrics;
 
+	//Options
+	bool m_renderLabel = true;
+
 	// Color
 	Color m_inputColor;
 	Color m_typingColor;
@@ -62,11 +65,13 @@ private:
 	void processMouseInput();
 	void processInput();
 public:
-	Input(GridPosition position = GridPosition(), std::wstring label = L"input") noexcept;
+	Input(GridPosition position = GridPosition(), std::wstring label = L"input", float textScale = 1.0f) noexcept;
 	virtual ~Input() = default;
 
 	void setWarning(std::wstring warning);
 	void setError(std::wstring error);
 	std::wstring getInput();
 	bool checkInput(float dt);
+
+	void setRenderLabel(bool state);
 };

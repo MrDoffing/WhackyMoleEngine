@@ -143,6 +143,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_gameRuleSliders[i].ruleExplainerButton = std::make_shared<Button>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y(sliderHeight - (spacing * i) + 1), 165.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"", 10.0f);
 		m_gameRuleSliders[i].ruleExplainer = std::make_shared<Text>(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * i) + 1), 180.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), rulesTextFormat, L"Explaination");
 		m_gameRuleSliders[i].ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * i) + 1), 160.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+		m_gameRuleSliders[i].ruleSlider->setShowHoverText(false);
 	}
 
 	m_gameRuleSliders[GameTime].ruleSlider->setSliderBoundries(1.f, 60.f);
@@ -213,7 +214,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_flipThroughOptions[PowerUpFreq].optionTitle->setText(L"Power ups");
 
 	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X(settingsAlignmentX - 3), GRID_Y::Y2, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"Seed: :)");
-	m_seedInput = std::make_unique<Input>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y::Y4, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Seed input");
+	m_seedInput = std::make_unique<Input>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y::Y4, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Seed input", 0.75f);
+	m_seedInput->setRenderLabel(false);
 
 	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y(sliderHeight - (spacing * (int(SliderMax) + int(FlipThroughTypesMax)))), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
 }
