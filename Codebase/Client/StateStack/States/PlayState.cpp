@@ -134,13 +134,17 @@ void PlayState::onEvent(const Event* e)
 		m_pickaxeCooldown->updateCooldown(1.0f);
 		m_quickPickTimer = m_sceneManager->getScene().m_player.getQuickPickDuration();
 		m_pickaxeCooldown->setCooldownColor(0xf9c22b);
-		m_powerUpText->setText(L"Infinite pickaxe picked up!");
+		m_pickaxeCooldown->setOutlineColor(0xf9c22b);
+		m_pickaxeCooldown->setIcon(L"pickaxeSpeed.svg");
+		m_powerUpText->setText(L"Quick pickaxe picked up!");
 	}
 	else  if (Event_PowerupPickup_Cluster::getEventID() == id)
 	{
 		m_bombCooldown->updateCooldown(1.0f);
 		m_clusterTimer = m_sceneManager->getScene().m_player.getClusterDuration();
 		m_bombCooldown->setCooldownColor(0xf9c22b);
+		m_bombCooldown->setOutlineColor(0xf9c22b);
+		m_bombCooldown->setIcon(L"clusterBombs.svg");
 		m_powerUpText->setText(L"Cluster bombs picked up!");
 	}
 	else  if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
@@ -148,7 +152,9 @@ void PlayState::onEvent(const Event* e)
 		m_grappleCooldown->updateCooldown(1.0f);
 		m_quickGrappleTimer = m_sceneManager->getScene().m_player.getQuickGrappleDuration();
 		m_grappleCooldown->setCooldownColor(0xf9c22b);
-		m_powerUpText->setText(L"Quick grapple picked up!");
+		m_grappleCooldown->setOutlineColor(0xf9c22b);
+		m_grappleCooldown->setIcon(L"grappleInfinity.svg");
+		m_powerUpText->setText(L"Infinite grapple picked up!");
 
 	}
 }
@@ -631,6 +637,8 @@ void PlayState::update(double dt)
 		else
 		{
 			m_bombCooldown->setCooldownColor(0x8d8e9e);
+			m_bombCooldown->setOutlineColor(0xffffff);
+			m_bombCooldown->setIcon(L"bomb.svg");
 		}
 
 		if (m_quickPickTimer >= 0.0)
@@ -641,6 +649,8 @@ void PlayState::update(double dt)
 		else
 		{
 			m_pickaxeCooldown->setCooldownColor(0x8d8e9e);
+			m_pickaxeCooldown->setOutlineColor(0xffffff);
+			m_pickaxeCooldown->setIcon(L"pickaxe.svg");
 		}
 
 		if (m_quickGrappleTimer >= 0.0)
@@ -651,6 +661,8 @@ void PlayState::update(double dt)
 		else
 		{
 			m_grappleCooldown->setCooldownColor(0x8d8e9e);
+			m_grappleCooldown->setOutlineColor(0xffffff);
+			m_grappleCooldown->setIcon(L"grapple.svg");
 		}
 	}
 
