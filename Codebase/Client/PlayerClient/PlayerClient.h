@@ -84,7 +84,6 @@ private:
 
 	//Sounds
 	SoundID m_takeDamageSound = -1;
-	SoundID m_digSound = -1;
 	SoundID m_bedrockHitSound = -1;
 	SoundID m_pickUpSound = -1;
 	SoundID m_regenHealthSound = -1;

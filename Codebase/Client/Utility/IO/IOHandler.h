@@ -21,6 +21,8 @@ private:
 
 	float m_mouseSensitivity = 1.0f;
 
+	bool m_showMouse = false;
+
 	void enableImguiInput();
 	void disableImguiInput();
 
@@ -75,6 +77,7 @@ public:
 	const DirectX::Mouse::Mode getMouseMode();
 	void setMouseModeRelative();
 	void setMouseModeAbsolute();
+	void setShowMouse(bool state);
 
 	float getMouseSensitivity();
 	void setMouseSensitivity(float value);

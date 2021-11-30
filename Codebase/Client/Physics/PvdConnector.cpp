@@ -11,7 +11,6 @@ PvdConnector::PvdConnector()
 	m_timeout = 1000;
 
 	m_inputStr = "127.0.0.1";
-	m_ImGuiActive = false;
 }
 
 PvdConnector::~PvdConnector()
@@ -20,21 +19,11 @@ PvdConnector::~PvdConnector()
 
 void PvdConnector::updateImGui()
 {
-	if (IO::keyPressed(DirectX::Keyboard::D1))
-		m_ImGuiActive = !m_ImGuiActive;
-
-	if (m_ImGuiActive)
-	{
-		if (ImGui::Begin("Pvd Connector"))
-		{
-			ImGui::InputText("Pvd Host", &m_inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
-			if (ImGui::Button("Connect"))
-				connect(m_inputStr);
-			if (ImGui::Button("Disconnect"))
-				disconnect();
-		}
-		ImGui::End();
-	}
+	ImGui::InputText("Pvd Host", &m_inputStr, ImGuiInputTextFlags_EnterReturnsTrue);
+	if (ImGui::Button("Connect"))
+		connect(m_inputStr);
+	if (ImGui::Button("Disconnect"))
+		disconnect();
 }
 
 physx::PxPvd* PvdConnector::getPvd() const

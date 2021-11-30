@@ -56,6 +56,11 @@ void TextFormat::setTextAlignment(DWRITE_TEXT_ALIGNMENT alignment)
 	m_textFormat->SetTextAlignment(this->m_textAlignment);
 }
 
+void TextFormat::setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT alignment)
+{
+	m_textFormat->SetParagraphAlignment(alignment);
+}
+
 void TextFormat::setFontStyle(DWRITE_FONT_STYLE style)
 {
 	this->m_fontStyle = style;
