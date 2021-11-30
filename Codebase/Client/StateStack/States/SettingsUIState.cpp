@@ -193,7 +193,7 @@ void SettingsUIState::updateScreenMode()
 	RECT desktop;
 	HWND hDesktop;
 
-	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
+	/*if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
 	{
 		m_windowed = false;
 
@@ -203,8 +203,8 @@ void SettingsUIState::updateScreenMode()
 
 		WinModeFullscreenEvent event;
 		event.dispatch();
-	}
-	else if (m_screenModeList->getSelectedTextOption() == L"Borderless")
+	}*/
+	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
 	{
 		m_windowed = false;
 
@@ -307,8 +307,8 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	//Create list of display modes
 	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y15, 150.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 150.0f);
-	m_screenModeList->addDropDownOption(L"Borderless", dropDownBodyFormat);
 	m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
+	//m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
 
 	//Get current display mode
 	if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Windowed)
@@ -319,13 +319,13 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Borderless)
 	{
 		m_windowed = false;
-		m_screenModeList->setSelectedOption(L"Borderless");
+		m_screenModeList->setSelectedOption(L"Fullscreen");
 	}
-	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen)
+	/*else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen)
 	{
 		m_windowed = false;
 		m_screenModeList->setSelectedOption(L"Fullscreen");
-	}
+	}*/
 
 	//Create list of common resolutions
 	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y17, 150.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 150.0f);
