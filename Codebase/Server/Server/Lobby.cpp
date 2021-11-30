@@ -433,14 +433,14 @@ void Lobby::sendTcpPackage()
 			box.networkId = m_powerupCounter++;
 			box.dmg = 0;
 			box.health = 60;
-			if((int)m_lobbySettings.mapsize >= 0)
+			if((int)m_lobbySettings.mapsize > 0)
 			{
 				box.position = float3((float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize));
 			}
 			else
 			{
 				box.position = float3(0, 0, 0);
-				std::cout << "Warning: Lobby Settings Map Size < 0\n";
+				std::cout << "Warning: Lobby Settings Map Size <= 0\n";
 			}
 
 			
