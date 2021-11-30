@@ -28,13 +28,16 @@ public:
 	virtual ~GameObject() {};
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 
-	virtual void update(double dt) override;
+	void update(double dt) override;
+
+	void draw() override;
+	void draw(const float4x4& matrix) override;
 
 	virtual bool isMarkedForDeletion() const;
 	virtual void markForDeletion();
 
 	virtual void setPosition(float3 position) override;
-	virtual void setRotation(float3 rotation) override;
+	virtual void setRotation(DirectX::SimpleMath::Quaternion rotation) override;
 	virtual void setScale(float3 scale) override;
 
 	// Object Event Functions

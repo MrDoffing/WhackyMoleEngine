@@ -151,7 +151,6 @@ void Game::addPowerUpBox(NetworkPowerupBox p)
 
 bool Game::damagePowerupBox(NetworkPowerupBox p)
 {
-	std::cout << "Damage powerup.\n";
 	bool destroyed = false;
 	for (int i = 0; i < m_powerupBox.size(); i++)
 	{
@@ -160,7 +159,6 @@ bool Game::damagePowerupBox(NetworkPowerupBox p)
 			m_powerupBox.at(i).health -= p.dmg;
 			if (m_powerupBox.at(i).health <= 0)
 			{
-				std::cout << "Powerup destroyed.\n";
 				m_powerupBox.erase(m_powerupBox.begin() + i);
 				destroyed = true;
 			}

@@ -74,16 +74,16 @@ void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 
 			m_structurePoints.push_back(StructurePoint(turtle.transform.getPosition(), turtle.speed));
 			break;
 		case 'R':
-			turtle.transform.rotateY(turtle.angle);
+			turtle.transform.rotateByAxis(float3::Up, turtle.angle);
 			break;
 		case 'L':
-			turtle.transform.rotateY(-turtle.angle);
+			turtle.transform.rotateByAxis(float3::Up, -turtle.angle);
 			break;
 		case 'U':
-			turtle.transform.rotateX(-turtle.angle);
+			turtle.transform.rotateByAxis(float3(1, 0, 0), - turtle.angle);
 			break;
 		case 'D':
-			turtle.transform.rotateX(turtle.angle);
+			turtle.transform.rotateByAxis(float3(1, 0, 0), turtle.angle);
 			break;
 		case 'O':
 			turtle.angle += angleIncrement;

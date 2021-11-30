@@ -59,8 +59,9 @@ public:
 	MineralShard(float3 pos = float3(0.f));
 	~MineralShard();
 
-	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void addForce(float3 force);
 	void setVelocity(float3 velocity);

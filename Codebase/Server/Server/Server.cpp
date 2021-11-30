@@ -380,7 +380,6 @@ void Server::acceptClient()
 				client->cSocket = cSocket;
 				client->clientId = createNewClientID();
 				client->cConnected = true;
-				client->cSocket->setBlocking(false);
 
 				//Add the client to our list of clients
 				m_clients.push_back(client);
@@ -454,7 +453,7 @@ void Server::receiveMessage(std::shared_ptr<Client> client)
 				}
 				break;
 			case sf::Socket::NotReady:
-				std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;
+				//std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;
 				break;
 			case sf::Socket::Partial:
 				std::cout << "Error receiving packet from " << client->clientId << "Partial" << std::endl;

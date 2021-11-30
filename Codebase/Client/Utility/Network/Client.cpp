@@ -264,6 +264,7 @@ void Client::handlePackages()
 			{
 				resetReadySet();
 				m_gameOver = true;
+				m_matchStarted = false;
 
 				m_clientMineralDropMutex->lock();
 				m_clientMineralStream.clear();
@@ -642,7 +643,7 @@ void Client::sendClientInfoToServer() //UDP
 	else
 	{
 		clientInfo.position = float3(0, 0, 0);
-		clientInfo.rotation = float3(0, 0, 0);
+		clientInfo.rotation = DirectX::SimpleMath::Quaternion();
 	}
 
 	sf::Packet packet;

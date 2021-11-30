@@ -211,7 +211,7 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 	if (m_vertexBuffer.size() > 0)
 	{
 		mutex.lock();
-		m_actor = physics.generateTriangleMeshCollider(getVertexPositions(), float3::Transform(getPosition(), matrix), getScale() * scale);
+		m_actor = physics.generateTriangleMeshCollider(getVertexPositions(), float3::Transform(getPosition(), matrix), getScale() * scale, float3(5, 5, 0.1f));
 		if (m_actor != nullptr)
 		{
 			m_actor->userData = nullptr;

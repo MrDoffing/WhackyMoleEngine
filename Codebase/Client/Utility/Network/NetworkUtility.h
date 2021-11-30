@@ -86,7 +86,7 @@ struct NetShared
 		int bombId = -1;
 		int ownerId = -1;
 		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
+		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool exploded = false;
 		float scale = 1;
 		float fuseTime = 0;
@@ -118,7 +118,7 @@ struct NetShared
 		std::string modelName = "";
 		float3 color = float3(1, 1, 1);
 		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
+		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool claimed = false;
 	};
 };
@@ -329,7 +329,7 @@ public:
 	std::string playerName;
 	float3 positions;
 	float3 directions;
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 	float health = 0.0f;
 	bool dead = false;
 	int scoreInventory = 0;
@@ -346,7 +346,7 @@ struct ClientInformation
 	uint8_t lobbyIndex = UINT8_MAX;
 	int clientId = 0;
 	float3 position;
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 	float3 color;
 	GrappleData gd;
 };
@@ -361,7 +361,7 @@ struct Enemy
 	int scoreInventory;
 	int scoreBank;
 	float3 pos;
-	float3 rot;
+	DirectX::SimpleMath::Quaternion rot;
 	float3 dir;
 	float3 color;
 	bool digging = false;
@@ -371,6 +371,8 @@ struct Enemy
 //Operator for float3
 inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
+inline sf::Packet& operator <<(sf::Packet& packet, const DirectX::SimpleMath::Quaternion& q) { packet << q.x << q.y << q.z << q.w; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, DirectX::SimpleMath::Quaternion& q) { packet >> q.x >> q.y >> q.z >> q.w; return packet; }
 
 //Operator for packing vector in packets
 template<class T>

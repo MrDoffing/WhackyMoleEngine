@@ -61,8 +61,9 @@ public:
 	Mineral();
 	~Mineral();
 
-	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	virtual void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);

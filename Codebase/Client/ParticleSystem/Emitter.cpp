@@ -38,7 +38,7 @@ void Emitter::onMovement(const ParticleProperties& particle, const Transformatio
 				interpolatedParticle.velocity = Lerp<float3>(m_previousParticle.velocity, particle.velocity, f);
 				interpolatedParticle.color = Lerp<float3>(m_previousParticle.color, particle.color, f);
 				interpolatedTransform.setPosition(Lerp<float3>(m_previousTransform.getPosition(), transform.getPosition(), f));
-				interpolatedTransform.setRotation(Lerp<float3>(m_previousTransform.getRotation(), transform.getRotation(), f));
+				interpolatedTransform.setRotation(Lerp<DirectX::SimpleMath::Quaternion>(m_previousTransform.getRotation(), transform.getRotation(), f));
 				interpolatedTransform.setScale(Lerp<float3>(m_previousTransform.getScale(), transform.getScale(), f));
 				m_cache->emit(interpolatedParticle, interpolatedTransform);
 			}
