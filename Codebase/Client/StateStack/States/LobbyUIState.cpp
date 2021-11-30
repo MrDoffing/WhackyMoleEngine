@@ -278,9 +278,9 @@ void LobbyUIState::update(double dt)
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
 	syncFlipThroughSetting(MineralDensity, incomingLobbySettings.mineralDensity);
 	syncFlipThroughSetting(MapSize, int(incomingLobbySettings.mapsize));
-	
-	
-	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1, max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1));
+
+
+	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1)));
 
 	float3 color = Client::getInstance()->m_playerColor;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
@@ -484,7 +484,7 @@ void LobbyUIState::update(double dt)
 	if (optionsChanged)
 	{
 		//Set upper limit for score goal
-		m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1, max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1));
+		m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1)));
 		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
 
 		//Smooths out setting settings
