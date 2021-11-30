@@ -29,6 +29,7 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
 	m_animated_character.load("Doc.fbx");
+	m_animated_character.renderOutline(true);
 	//m_mesh_character.load("PlayerNeutral.fbx");
 	//m_mesh_character.renderOutline(true);
 
@@ -59,6 +60,7 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_grapplingHook.setEnemy();
 
 	m_animated_character.load("Doc.fbx");
+	m_animated_character.renderOutline(true);
 	/*m_mesh_character.load("PlayerNeutral.fbx");
 	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
