@@ -13,7 +13,6 @@ private:
 	// --- PRIVATE VARIABLES ---
 	// Window
 	HWND m_hMainWnd = nullptr; // main window handle
-	UINT m_clientWidth = 0, m_clientHeight = 0;
 	std::wstring m_MainWndCaption = L"Mineral Madness";
 
 	Timer m_timer;
@@ -26,9 +25,6 @@ private: // --- PRIVATE FUNCTIONS ---
 
 	/* Setup application window */
 	HWND initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight);
-
-	/* Changes application window size */
-	void resizeWindow(UINT width, UINT height);
 
 	/* Displays imgui window for changing window settings */
 	void imgui_properties();

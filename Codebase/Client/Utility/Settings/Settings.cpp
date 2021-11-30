@@ -92,29 +92,46 @@ void Settings::loadAllSettings()
 		int x = std::stoi(getSetting(&file));
 		int y = std::stoi(getSetting(&file));
 
+		RECT desktop;
+		HWND hDesktop;
 		if (ScreenMode(screenMode) == ScreenMode::Screen_Windowed)
 		{
-			WinResizeEvent resizeEvent;
+			/*WinResizeEvent resizeEvent;
 			resizeEvent.width = x;
 			resizeEvent.height = y;
-			resizeEvent.dispatch();
+			resizeEvent.dispatch();*/
 
-			WinModeWindowedEvent event;
+			WinModeEvent event;
+			event.width = x;
+			event.height = y;
+			event.mode = WinModeEvent::Mode_Windowed;
 			event.dispatch();
 		}
 		else if (ScreenMode(screenMode) == ScreenMode::Screen_Fullscreen)
 		{
-			WinResizeEvent resizeEvent;
-			resizeEvent.width = x;
-			resizeEvent.height = y;
-			resizeEvent.dispatch();
+			//WinResizeEvent resizeEvent;
+			//resizeEvent.width = x;
+			//resizeEvent.height = y;
+			//resizeEvent.dispatch();
 
-			WinModeFullscreenEvent event;
+			hDesktop = GetDesktopWindow();
+			GetWindowRect(hDesktop, &desktop);
+
+			WinModeEvent event;
+			event.width = desktop.right;
+			event.height = desktop.bottom;
+			event.mode = WinModeEvent::Mode_Fullscreen;
 			event.dispatch();
 		}
 		else if (ScreenMode(screenMode) == ScreenMode::Screen_Borderless)
 		{
-			WinModeBorderlessEvent event;
+			hDesktop = GetDesktopWindow();
+			GetWindowRect(hDesktop, &desktop);
+
+			WinModeEvent event;
+			event.width = desktop.right;
+			event.height = desktop.bottom;
+			event.mode = WinModeEvent::Mode_Borderless;
 			event.dispatch();
 		}
 

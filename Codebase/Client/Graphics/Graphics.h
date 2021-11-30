@@ -223,21 +223,19 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	void initialiseBasic(HWND handle);
 
 	// --- Window settings ---
-	/* Resizes swapchain and recreates back buffer and depth buffer */
-	void resize(UINT width, UINT height);
 	/*
 	* General method for switching screen mode.
 	* 'width' and 'height' parameters sets screen size but may be overrided by method.
 	*/
-	void setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height);
+	void setScreenMode(HWND handle, ScreenMode mode, UINT width, UINT height);
 	/* Sets swapchains fullscreen state */
 	void setFullscreen(bool state);
 	/* Returns swapchains fullscreen state */
 	bool isFullscreen() const;
 	/* Changes window to borderless style */
-	bool SetWindowStyle_Borderless(HWND handle);
+	bool SetWindowStyle_Borderless(HWND handle, UINT width, UINT height);
 	/* Changes window to windowed style */
-	bool SetWindowStyle_Windowed(HWND handle);
+	bool SetWindowStyle_Windowed(HWND handle, UINT width, UINT height);
 
 	// --- Rendering ---
 	/* Clears back buffer, depthstencil buffer and all deferred views */
@@ -266,6 +264,13 @@ public: // --- PUBLIC FUNCTIONS ---
 	static ID2D1Factory* get2Dfactory();
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
+
+	/* 
+	Resizes swapchain and recreates back buffer and depth buffer 
+	Only call this method when in window event message WM_SIZE.
+	*/
+	void resize(UINT width, UINT height);
+	void requestResize(UINT width, UINT height);
 
 	/* Returns current screen mode */
 	ScreenMode getScreenMode() const;

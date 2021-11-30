@@ -199,9 +199,15 @@ void SettingsUIState::updateScreenMode()
 
 		hDesktop = GetDesktopWindow();
 		GetWindowRect(hDesktop, &desktop);
-		createResizeEvent(desktop.right, desktop.bottom);
+		//createResizeEvent(desktop.right, desktop.bottom);
 
-		WinModeFullscreenEvent event;
+		m_windowWidth = desktop.right;
+		m_windowHeight = desktop.bottom;
+
+		WinModeEvent event;
+		event.width = desktop.right;
+		event.height = desktop.bottom;
+		event.mode = WinModeEvent::Mode_Fullscreen;
 		event.dispatch();
 	}
 	else if (m_screenModeList->getSelectedTextOption() == L"Borderless")
@@ -213,7 +219,10 @@ void SettingsUIState::updateScreenMode()
 		m_windowWidth = desktop.right;
 		m_windowHeight = desktop.bottom;
 
-		WinModeBorderlessEvent event;
+		WinModeEvent event;
+		event.width = desktop.right;
+		event.height = desktop.bottom;
+		event.mode = WinModeEvent::Mode_Borderless;
 		event.dispatch();
 	}
 	else if (m_screenModeList->getSelectedTextOption() == L"Windowed")
@@ -221,9 +230,12 @@ void SettingsUIState::updateScreenMode()
 		m_windowed = true;
 
 		setCurrentResolution();
-		createResizeEvent(m_windowWidth, m_windowHeight);
+		//createResizeEvent(m_windowWidth, m_windowHeight);
 
-		WinModeWindowedEvent event;
+		WinModeEvent event;
+		event.width = m_windowWidth;
+		event.height = m_windowHeight;
+		event.mode = WinModeEvent::Mode_Windowed;
 		event.dispatch();
 	}
 }
