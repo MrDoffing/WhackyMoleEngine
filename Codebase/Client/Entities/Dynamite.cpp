@@ -88,7 +88,7 @@ void Dynamite::setBlastForce(float blastForce)
 
 void Dynamite::setBlastDamage(int blastDamage)
 {
-	m_blastDamage = blastDamage;
+	m_blastDamage = (int)blastDamage;
 }
 
 float Dynamite::getBlastRadius() const
@@ -349,6 +349,11 @@ void Dynamite::setOwner(int id)
 int Dynamite::getOwner() const
 {
 	return m_owner;
+}
+
+float Dynamite::getDetonationTime()
+{
+	return (float)m_detonationTime;
 }
 
 void Dynamite::igniteFuse(double detonationTime)

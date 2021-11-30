@@ -30,6 +30,30 @@ struct Spectator
 	unsigned short m_port = -1;
 };
 
+struct NetworkPowerup
+{
+	int networkId = -1;
+	int claimId = -1;
+	float3 position;
+	int type = 0;
+};
+
+struct NetworkPowerupBox
+{
+	int networkId = -1;
+	int dmg = 0;
+	int health = 60;
+	float3 position = float3(0,0,0);
+	int type = 0;
+};
+
+enum PowerupType
+{
+	Cluster,
+	FastPick,
+	QuickGrapple
+};
+
 struct NetShared
 {
 	struct PlayerDrop
@@ -64,6 +88,9 @@ struct NetShared
 		float3 position = float3(0, 0, 0);
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
+		float scale = 1;
+		float fuseTime = 0;
+		bool cluster = false;
 	};
 
 	struct LobbySettings
@@ -130,7 +157,9 @@ struct ClientToServer
 		MineralDrop,
 		ClaimMineralDrop,
 		Dig,
-		Respawn
+		Respawn,
+		DamagePowerupBox,
+		ClaimPowerUp
 	};
 
 	struct Header
@@ -153,7 +182,8 @@ struct ClientToServer
 		NetShared::DamageType damageType;
 	};
 
-	struct PlayerBomb
+	/*
+	* struct PlayerBomb
 	{
 		int bombId = -1;
 		int ownerId = -1;
@@ -161,7 +191,9 @@ struct ClientToServer
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
 	};
-
+	*/
+	
+	/*
 	struct MineralDropData
 	{
 		int mineralId = -1;
@@ -172,6 +204,8 @@ struct ClientToServer
 		float3 rotation = float3(0, 0, 0);
 		bool claimed = false;
 	};
+	*/
+	
 };
 
 struct ServerToClient
@@ -200,7 +234,9 @@ struct ServerToClient
 		PlayerData,
 		Dig,
 		MineralDropStream,
-		KillfeedData
+		KillfeedData,
+		PowerupBoxEvent,
+		PowerupEvent
 	};
 
 	struct Header
@@ -453,6 +489,9 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb&
 	packet << data.position;
 	packet << data.rotation;
 	packet << data.exploded;
+	packet << data.scale;
+	packet << data.fuseTime;
+	packet << data.cluster;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
@@ -462,6 +501,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	packet >> data.position;
 	packet >> data.rotation;
 	packet >> data.exploded;
+	packet >> data.scale;
+	packet >> data.fuseTime;
+	packet >> data.cluster;
 	return packet;
 }
 //--MineralDropStream
@@ -577,6 +619,44 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
 {
 	packet >> data.lobbyId;
 	packet >> data.clientId;
+	return packet;
+}
+
+//PowerupEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerup& data)
+{
+	packet << data.networkId;
+	packet << data.claimId;
+	packet << data.position;
+	packet << static_cast<int>(data.type);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerup& data)
+{
+	packet >> data.networkId;
+	packet >> data.claimId;
+	packet >> data.position;
+	packet >> data.type;
+	return packet;
+}
+
+//PowerupEventBox
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerupBox& data)
+{
+	packet << data.networkId;
+	packet << data.dmg;
+	packet << data.health;
+	packet << data.position;
+	packet << data.type;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
+{
+	packet >> data.networkId;
+	packet >> data.dmg;
+	packet >> data.health;
+	packet >> data.position;
+	packet >> data.type;
 	return packet;
 }
 

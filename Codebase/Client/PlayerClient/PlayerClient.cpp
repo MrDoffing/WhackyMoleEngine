@@ -336,7 +336,7 @@ void PlayerClient::update(double dt)
 
 
 	// Pickaxe
-	float powerupMultiplier = isPowerupActive(Powerup::PowerTypes::QuickPick) ? m_quickPickMultiplier : 1;
+	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
 	m_pickaxe.setPosition(getPosition());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
@@ -528,22 +528,22 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 	return physx::PxControllerBehaviorFlags();
 }
 
-bool PlayerClient::isPowerupActive(Powerup::PowerTypes type) const
+bool PlayerClient::isPowerupActive(PowerupType type) const
 {
 	return getPowerupTimer(type) > 0;
 }
 
-double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
+double PlayerClient::getPowerupTimer(PowerupType type) const
 {
 	switch (type)
 	{
-	case Powerup::PowerTypes::QuickPick:
-		return m_powerupTimeQuickPick;
-		break;
-	case Powerup::PowerTypes::Cluster:
+	case PowerupType::Cluster:
 		return m_powerupTimeCluster;
 		break;
-	case Powerup::PowerTypes::QuickGrapple:
+	case PowerupType::FastPick:
+		return m_powerupTimeQuickPick;
+		break;
+	case PowerupType::QuickGrapple:
 		return m_powerupTimeQuickGrapple;
 		break;
 	}
@@ -772,7 +772,22 @@ bool PlayerClient::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
-			boxes->at(i)->takeDamage(11);
+			//boxes->at(i)->takeDamage(11);
+
+			NetworkPowerupBox box;
+			box.networkId = boxes->at(i)->getNetworkId();
+			box.dmg = 11;
+			box.position = boxes->at(i)->getPosition();
+			box.type = boxes->at(i)->getPowerupType();
+
+			sf::Packet packet;
+			ClientToServer::Header header;
+			header.clientId = Client::getInstance()->m_clientId;
+			header.lobbyId = Client::getInstance()->m_lobbyId;
+			packet << header;
+			packet << ClientToServer::packageType::DamagePowerupBox;
+			packet << box;
+			Client::getInstance()->m_tcpSocket.send(packet);
 
 			GP::getInstance()->startMineralVibration();
 		}

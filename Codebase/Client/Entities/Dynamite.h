@@ -52,15 +52,15 @@ private:
 	SoundID m_explosionSoundID;
 	SoundID m_fuseSoundID;
 
-	//Network ID of client throwing the bomb
-	int m_owner = 0;
-	int m_dynamiteId = 0;
-
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
 	void giveMineralToPlayer(int amount);
 
 protected:
+	//Network ID of client throwing the bomb
+	int m_owner = 0;
+	int m_dynamiteId = 0;
+
 	virtual void explode();
 	void setMeshName(std::string name);
 public:
@@ -82,8 +82,12 @@ public:
 	float getBlastForce() const;
 	int getBlastDamage() const;
 
+	virtual bool isClusterBomb() { return false; }
+
 	void setOwner(int id);
 	int getOwner() const;
+
+	float getDetonationTime();
 
 	void setHeld(bool held);
 

@@ -50,10 +50,7 @@ private:
 	Client();
 	~Client();
 
-	// -- General networking variables -- 
-	// 
-	//TCP socket that sends to the server
-	sf::TcpSocket m_tcpSocket;
+	// -- General networking variables -
 
 	//TCP packet that is sent to the server
 	sf::Packet m_tcpPacket;
@@ -234,6 +231,9 @@ public:
 
 	// -- General network variables --
 
+	//TCP socket that sends to the server
+	sf::TcpSocket m_tcpSocket;
+
 	//Are we connected to a server?
 	std::atomic_bool m_connected = false;
 
@@ -323,6 +323,14 @@ public:
 	bool m_disconnected = false;
 
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
+	std::shared_ptr<std::mutex> m_dropEventsMutex;
+
+
+	std::shared_ptr<std::deque<NetworkPowerup>> m_powerupEvents;
+	std::shared_ptr<std::mutex> m_powerupMutex;
+
+	std::shared_ptr<std::deque<NetworkPowerupBox>> m_powerupBoxEvents;
+	std::shared_ptr<std::mutex> m_powerupBoxMutex;
 
 	//Vector of enemy players
 	std::vector<Enemy> m_enemies;
