@@ -3,15 +3,15 @@
 #include "Graphics.h"
 #include "Scene.h"
 
+const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_infGrapple.fbx","powerup_quickpick.fbx" };
+
 void Powerup::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model("sphere.fbx", matrix, m_color);
-
+	Graphics::getInstance()->debugDraw_model(m_meshFrameNamesPowerup[m_powerupType], matrix, m_color);
 }
 
 Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::Static)
 {
-	setScale(float3(0.2f));
 }
 
 Powerup::~Powerup()
@@ -137,7 +137,7 @@ void PowerupBox::fillPipeLineInstances()
 {
 	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
+	m_pipelineInstance->setConstantBuffer(3, m_objectBuffer, PipelineStage::Stage_Fragment);
 	m_meshMineral.getMesh()->fillPipelineInstance(*m_pipelineInstance);
 	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }
@@ -157,7 +157,7 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	m_meshShell.load(m_meshFrameNamesShell[0]);
 	m_meshMineral.load(m_meshFrameNamesMineral[0]);
 	
-	m_meshPowerup.setScale(float3(0.1f));
+	m_meshPowerup.setScale(float3(0.6f));
 	setPowerupType(Powerup::PowerTypes::QuickGrapple);
 
 	setScale(float3(1.f));
@@ -173,7 +173,7 @@ PowerupBox::~PowerupBox()
 void PowerupBox::setPowerupType(Powerup::PowerTypes type)
 {
 	m_pickupType = type;
-	m_meshPowerup.load(m_meshFrameNamesPowerup[type]);
+	m_meshPowerup.load(Powerup::m_meshFrameNamesPowerup[type]);
 	m_meshPowerup.setColor(Powerup::getColorByType(type));
 }
 
@@ -221,7 +221,8 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 		//todo sparkly sparkly particles
 
 		// spawn pickup
-		SpawnPowerUp e(getPosition());
+		float3 center = getPosition() + getForward() * 0.27f * getScale().x;
+		SpawnPowerUp e(center);
 	}
 }
 

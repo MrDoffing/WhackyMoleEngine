@@ -115,9 +115,10 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("Geode_shell_1.fbx");
 	MeshRepository::getInstance()->get("Geode_shell_2.fbx");
 	MeshRepository::getInstance()->get("Geode_mineral_0.fbx");
-	MeshRepository::getInstance()->get("Geode_mineral_1.fbx");	// remove if decide to not change mineral
-	MeshRepository::getInstance()->get("Geode_mineral_2.fbx");
 	MeshRepository::getInstance()->get("Pickaxe.fbx");
+	MeshRepository::getInstance()->get("powerup_cluster.fbx");
+	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
+	MeshRepository::getInstance()->get("powerup_quickpick.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
 }

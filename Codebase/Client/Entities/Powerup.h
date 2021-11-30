@@ -10,6 +10,7 @@ class Powerup : public GameObject
 {
 public:
 	enum PowerTypes { Cluster, QuickGrapple, QuickPick, nr_powerups };
+	static const std::vector<std::string> m_meshFrameNamesPowerup;
 
 private:
 	const float m_grabDistance = 0.6f;
@@ -49,7 +50,6 @@ private:
 
 	std::vector<std::string> m_meshFrameNamesShell = { "Geode_shell_0.fbx","Geode_shell_1.fbx","Geode_shell_2.fbx" };
 	std::vector<std::string> m_meshFrameNamesMineral = { "Geode_mineral_0.fbx","Geode_mineral_0.fbx","Geode_mineral_0.fbx" };
-	std::vector<std::string> m_meshFrameNamesPowerup = { "Sphere.fbx","Sphere.fbx","Sphere.fbx" };
 
 	// Graphics
 	std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");

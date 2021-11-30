@@ -42,7 +42,7 @@ void Mineral::fillPipelineInstances()
 {
 	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
+	m_pipelineInstance->setConstantBuffer(3, m_objectBuffer, PipelineStage::Stage_Fragment);
 	m_mesh.getMesh()->fillPipelineInstance(*m_pipelineInstance);
 	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }

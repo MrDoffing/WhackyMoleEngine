@@ -20,7 +20,7 @@ cbuffer screenSize : register(b0)
 {
     float4 cb_screenSizes;
 }
-cbuffer objectBuffer : register(b2)
+cbuffer objectBuffer : register(b3)
 {
     float4 cb_color;
     float4 cb_refracSetting;    // uv multiplier, sampleColorMultiplier, 
