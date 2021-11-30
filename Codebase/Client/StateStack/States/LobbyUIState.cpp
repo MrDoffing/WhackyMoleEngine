@@ -269,6 +269,8 @@ void LobbyUIState::update(double dt)
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
 	syncFlipThroughSetting(MineralDensity, incomingLobbySettings.mineralDensity);
 	syncFlipThroughSetting(MapSize, int(incomingLobbySettings.mapsize));
+	syncFlipThroughSetting(HotSpotFreq, incomingLobbySettings.hotSpotFrequency);
+	syncFlipThroughSetting(PowerUpFreq, incomingLobbySettings.powerUpFrequency);
 
 
 	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1)));
@@ -368,8 +370,8 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
 			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
 			Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
-			Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, float(m_currentFlipThroughSetOption[HotSpotFreq]));
-			Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, float(m_currentFlipThroughSetOption[HotSpotFreq]));
+			Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+			Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
 			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
 
 			optionsChanged = true;

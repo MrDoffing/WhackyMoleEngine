@@ -19,7 +19,9 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
-	m_lobbySettings.mineralDensity = 80;
+	m_lobbySettings.mineralDensity = 160;
+	m_lobbySettings.hotSpotFrequency = 60;
+	m_lobbySettings.powerUpFrequency = 5;
 	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
 	m_lobbySettings.teams = false;
@@ -445,7 +447,7 @@ void Lobby::sendTcpPackage()
 			m_powerUpEventQueue.clear();
 		}
 
-		if (m_powerupTimer.getTimePassed() > 1 && m_inGame)
+		if (m_powerupTimer.getTimePassed() > m_lobbySettings.powerUpFrequency && m_inGame && m_lobbySettings.powerUpFrequency != 0)
 		{
 			m_powerupTimer.reset();
 
