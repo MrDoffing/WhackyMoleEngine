@@ -8,6 +8,7 @@
 #include "ImpenetrableBox.h"
 #include "Mineralhotspot.h"
 #include "Powerup.h"
+#include "ClusterBomb.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -77,7 +78,11 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				if (Controls::controlPressed(Controls::THROW))
 				{
 					float3 dynamitePos = calcDynamitePos();
-					m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
+					if (m_scene.m_player.isPowerupActive(Powerup::PowerTypes::Cluster))
+						m_scene.m_heldDynamite = m_scene.createGameObject<ClusterBomb>();
+					else
+						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
+
 					m_scene.m_heldDynamite->InitPhysics();
 					m_scene.m_heldDynamite->physicsActive(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());

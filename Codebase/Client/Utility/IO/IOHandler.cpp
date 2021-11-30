@@ -38,7 +38,7 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 		if (!imguiBlockMouse())
 		{
 			DirectX::Mouse::ProcessMessage(message, wParam, lParam);
-			m_mouse.get()->SetVisible(false);
+			m_mouse.get()->SetVisible(m_showMouse);
 		}
 		else
 			m_mouse.get()->SetVisible(true);
@@ -295,6 +295,11 @@ void IO::setMouseModeAbsolute()
 	enableImguiInput();
 	m_mouseMode = DirectX::Mouse::MODE_ABSOLUTE;
 	m_mouse.get()->SetMode(DirectX::Mouse::MODE_ABSOLUTE);
+}
+
+void IO::setShowMouse(bool state)
+{
+	m_showMouse = state;
 }
 
 float IO::getMouseSensitivity()
