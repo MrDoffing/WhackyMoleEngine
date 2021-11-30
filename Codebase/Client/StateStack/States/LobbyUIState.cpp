@@ -176,25 +176,16 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_dropDownTypeOptions[MapSize][4] = L"Huge";
 
 	m_dropDownTypeOptions[HotSpotFreq][0] = L"None";
-	//m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
-	m_dropDownTypeOptions[HotSpotFreq][1] = L"Nothing";
-	//m_dropDownTypeOptions[HotSpotFreq][2] = L"Medium";
-	m_dropDownTypeOptions[HotSpotFreq][2] = L"Null";
-	//m_dropDownTypeOptions[HotSpotFreq][3] = L"High";
-	m_dropDownTypeOptions[HotSpotFreq][3] = L"void";
-	//m_dropDownTypeOptions[HotSpotFreq][4] = L"Too high";
-	m_dropDownTypeOptions[HotSpotFreq][4] = L"Empty";
+	m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
+	m_dropDownTypeOptions[HotSpotFreq][2] = L"Medium";
+	m_dropDownTypeOptions[HotSpotFreq][3] = L"High";
+	m_dropDownTypeOptions[HotSpotFreq][4] = L"Too high";
 
 	m_dropDownTypeOptions[PowerUpFreq][0] = L"None";
-	//m_dropDownTypeOptions[PowerUpFreq][0] = L"None";
-	m_dropDownTypeOptions[PowerUpFreq][1] = L"Not set";
-	//m_dropDownTypeOptions[PowerUpFreq][1] = L"Low";
-	m_dropDownTypeOptions[PowerUpFreq][2] = L"Undefined";
-	//m_dropDownTypeOptions[PowerUpFreq][2] = L"Medium";
-	m_dropDownTypeOptions[PowerUpFreq][3] = L"Nope";
-	//m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
-	m_dropDownTypeOptions[PowerUpFreq][4] = L"Classified";
-	//m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
+	m_dropDownTypeOptions[PowerUpFreq][1] = L"Low";
+	m_dropDownTypeOptions[PowerUpFreq][2] = L"Medium";
+	m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
+	m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
 
 	for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++)
 	{
@@ -377,6 +368,8 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
 			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
 			Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+			Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, float(m_currentFlipThroughSetOption[HotSpotFreq]));
+			Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, float(m_currentFlipThroughSetOption[HotSpotFreq]));
 			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
 
 			optionsChanged = true;
@@ -470,10 +463,10 @@ void LobbyUIState::update(double dt)
 					Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
 					break;
 				case HotSpotFreq:
-					//Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]); TODO
+					Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
 					break;
 				case PowerUpFreq:
-					//Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]); TODO
+					Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
 					break;
 				default:
 					break;

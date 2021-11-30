@@ -202,7 +202,7 @@ void Lobby::handlePackages()
 						inUse = true;
 				}
 
-				if(!inUse || m_game->getTeams())
+				if (!inUse || m_game->getTeams())
 					player->setColor(color);
 				else
 					std::cout << "Unable to change color! Already in use.\n" << std::endl;
@@ -265,6 +265,26 @@ void Lobby::handlePackages()
 					m_lobbySettings.mapsize = newMapSize;
 				}
 			}
+			else if (type == ClientToServer::packageType::SetHotSpotFrequency)
+			{
+				int newHotSpotFrequency;
+				csm.packet >> newHotSpotFrequency;
+
+				if (newHotSpotFrequency != -1)
+				{
+					m_lobbySettings.hotSpotFrequency = newHotSpotFrequency;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetPowerUpFrequency)
+			{
+				int newPowerUpFrequency;
+				csm.packet >> newPowerUpFrequency;
+
+				if (newPowerUpFrequency != -1)
+				{
+					m_lobbySettings.powerUpFrequency = newPowerUpFrequency;
+				}
+			}
 			else if (type == ClientToServer::packageType::SetSeed)
 			{
 				//Currently not in use
@@ -316,7 +336,7 @@ void Lobby::handlePackages()
 					m_powerUpEventQueue.push_back(pow);
 				}
 
-				
+
 			}
 			else
 			{
@@ -433,7 +453,7 @@ void Lobby::sendTcpPackage()
 			box.networkId = m_powerupCounter++;
 			box.dmg = 0;
 			box.health = 60;
-			if((int)m_lobbySettings.mapsize > 0)
+			if ((int)m_lobbySettings.mapsize > 0)
 			{
 				box.position = float3((float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize));
 			}
@@ -443,7 +463,7 @@ void Lobby::sendTcpPackage()
 				std::cout << "Warning: Lobby Settings Map Size <= 0\n";
 			}
 
-			
+
 			box.type = rand() % 3;
 			m_game->addPowerUpBox(box);
 			m_powerUpBoxEventQueue.push_back(box);
@@ -496,7 +516,7 @@ void Lobby::sendTcpPackage()
 			m_playerMutex->unlock();
 		}
 
-		while(!m_killfeedQueue.empty())
+		while (!m_killfeedQueue.empty())
 		{
 			packet << ServerToClient::packageType::KillfeedData;
 			packet << m_killfeedQueue.front();
@@ -508,7 +528,7 @@ void Lobby::sendTcpPackage()
 			m_mineralShards.clear();
 			m_explosionHistory.clear();
 			m_mineralEventHistory.clear();
-			
+
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 
 			m_playerMutex->lock();
@@ -797,7 +817,7 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 std::shared_ptr<Spectator> Lobby::getSpectator(int id) const
 {
 	std::shared_ptr<Spectator> spectator(new Spectator());
-	
+
 	m_spectatorMutex->lock();
 	for (int i = 0; i < m_spectators->size(); i++)
 	{
