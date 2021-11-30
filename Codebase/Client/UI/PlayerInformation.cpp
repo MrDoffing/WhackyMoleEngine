@@ -602,3 +602,8 @@ void PlayerInformation::update(double dt)
 	this->updateTextAndColor();
 	this->updateSVG();
 }
+
+int PlayerInformation::getSize() const
+{
+	return (int)m_scoreBoardInfo.size();;
+}

@@ -124,6 +124,51 @@ void Game::removeDrop(NetShared::PlayerDrop de)
 	}
 }
 
+void Game::addPowerUp(NetworkPowerup p)
+{
+	m_powerups.push_back(p);
+}
+
+bool Game::removePowerup(NetworkPowerup p)
+{
+	bool res = false;
+	for (int i = 0; i < m_powerups.size(); i++)
+	{
+		if (m_powerups.at(i).networkId == p.networkId)
+		{
+			m_powerups.erase(m_powerups.begin() + i);
+			res = true;
+			break;
+		}
+	}
+	return res;
+}
+
+void Game::addPowerUpBox(NetworkPowerupBox p)
+{
+	m_powerupBox.push_back(p);
+}
+
+bool Game::damagePowerupBox(NetworkPowerupBox p)
+{
+	bool destroyed = false;
+	for (int i = 0; i < m_powerupBox.size(); i++)
+	{
+		if (m_powerupBox.at(i).networkId == p.networkId)
+		{
+			m_powerupBox.at(i).health -= p.dmg;
+			if (m_powerupBox.at(i).health <= 0)
+			{
+				m_powerupBox.erase(m_powerupBox.begin() + i);
+				destroyed = true;
+			}
+			break;
+		}
+	}
+
+	return destroyed;
+}
+
 
 bool Game::isActive() const
 {

@@ -5,6 +5,19 @@
 
 void GameObject::update(double dt)
 {
+
+}
+
+void GameObject::draw()
+{
+	if (isVisible())
+		_draw(getMatrix());
+}
+
+void GameObject::draw(const float4x4& matrix)
+{
+	if (isVisible())
+		_draw(getMatrix() * matrix);
 }
 
 bool GameObject::isMarkedForDeletion() const
@@ -23,7 +36,7 @@ void GameObject::setPosition(float3 position)
 	setActorPosition(position);
 }
 
-void GameObject::setRotation(float3 rotation)
+void GameObject::setRotation(DirectX::SimpleMath::Quaternion rotation)
 {
 	Transformation::setRotation(rotation);
 	setActorRotation(rotation);

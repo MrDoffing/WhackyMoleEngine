@@ -256,7 +256,7 @@ void Physics::removeActor(physx::PxActor* actor)
 
 physx::PxShape* Physics::createSphere(float radius, float3 material)
 {
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxSphereGeometry(radius), *tempMat);
 	tempMat->release();
 
@@ -265,7 +265,7 @@ physx::PxShape* Physics::createSphere(float radius, float3 material)
 
 physx::PxShape* Physics::createCapsule(float radius, float halfHight, float3 material)
 {
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxCapsuleGeometry(radius, halfHight), *tempMat);
 	tempMat->release();
 
@@ -274,7 +274,7 @@ physx::PxShape* Physics::createCapsule(float radius, float halfHight, float3 mat
 
 physx::PxShape* Physics::createBox(float3 halfWidths, float3 material)
 {
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxBoxGeometry(halfWidths.x, halfWidths.y, halfWidths.z), *tempMat);
 	tempMat->release();
 
@@ -283,7 +283,7 @@ physx::PxShape* Physics::createBox(float3 halfWidths, float3 material)
 
 physx::PxShape* Physics::createPlane(float4 planeDef, float3 material)
 {
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxPlaneGeometry(), *tempMat);
 	physx::PxTransform transform = physx::PxTransformFromPlaneEquation(physx::PxPlane(planeDef.x, planeDef.y, planeDef.z, planeDef.w));
 	shape->setLocalPose(transform);
@@ -331,17 +331,17 @@ physx::PxShape* Physics::createTriangulatedShape(const std::vector<float3>& vert
 	physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
 
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
-	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial, true);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *tempMat, true);
 	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
-
 	tempMat->release();
+
 	delete[] indices;
 
 	return meshShape;
 }
 
-physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
+physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale, float3 material)
 {
 	if (vertexData.size() == 0)
 		return nullptr;
@@ -394,10 +394,11 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 
 	physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
 	meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
-	//physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
 
+	physx::PxMaterial* mat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
-	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial);
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *mat);
+	mat->release();
 	// These flags are on by dafault
 	//meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true);	// Needed for simulation with bombs and other dynamic shapes
 	//meshShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true); // Needed for character controller interaction
@@ -406,7 +407,6 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	meshActor->setName("TriangleMesh");
 	meshActor->userData = nullptr;
 	m_scenes[m_activeSceneId]->addActor(*meshActor);
-	//tempMat->release();
 
 	delete[]indices;
 

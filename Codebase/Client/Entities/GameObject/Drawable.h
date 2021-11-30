@@ -33,6 +33,6 @@ public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const;
 	DirectX::BoundingBox getBoundingBox();
 
-	void draw();
-	void draw(const float4x4& matrix);
+	virtual void draw();
+	virtual void draw(const float4x4& matrix);
 };

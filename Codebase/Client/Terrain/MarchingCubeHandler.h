@@ -78,12 +78,14 @@ private:
 
 	// override Drawable
 	virtual void _draw(const float4x4& matrix);
+
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
 	void initTerrainColorData();
+
 	void update(double dt) override;
 
 	// Octree

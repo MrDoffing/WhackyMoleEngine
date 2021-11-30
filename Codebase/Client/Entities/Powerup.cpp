@@ -29,26 +29,13 @@ void Powerup::update(double dt)
 		SoundID pickupSound = ac->createSound("mineral_pickup");	// todo: unikt ljud
 		ac->setPitch(pickupSound, 0.7f);
 		ac->play(pickupSound); // play pickup sound
-		
-		// send pickup event
-		if (m_powerupType == Cluster)
-		{
-			Event_PowerupPickup_Cluster e;
-			e.dispatch();
-		}
-		else if (m_powerupType == QuickPick)
-		{
-			Event_PowerupPickup_QuickPick e;
-			e.dispatch();
-		}
-		else if (m_powerupType == QuickGrapple)
-		{
-			Event_PowerupPickup_QuickGrapple e;
-			e.dispatch();
-		}
 
+		NetworkPowerup p;
+		p.claimId = Client::getInstance()->m_clientId;
+		p.networkId = m_networkId;
+		p.type = m_powerupType;
+		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimPowerUp, p);
 
-		//Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimMineralDrop, m_dropId); //todo
 		markForDeletion();
 	}
 }
@@ -58,19 +45,23 @@ DirectX::BoundingBox Powerup::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void Powerup::setPowerupType(int type)
-{
-	m_powerupType = (PowerTypes)type;
-	setColorByType();
-}
-
-void Powerup::setPowerupType(PowerTypes type)
+void Powerup::setPowerupType(PowerupType type)
 {
 	m_powerupType = type;
 	setColorByType();
 }
 
-Powerup::PowerTypes Powerup::getPowerupType() const
+int Powerup::getNetworkId()
+{
+	return m_networkId;
+}
+
+void Powerup::setNetworkId(int id)
+{
+	m_networkId = id;
+}
+
+PowerupType Powerup::getPowerupType() const
 {
 	return m_powerupType;
 }
@@ -79,15 +70,15 @@ void Powerup::setColorByType()
 {
 	switch (m_powerupType)
 	{
-	case Cluster:
+	case 0:
 		m_color = float3(1.f, 0.f, 0.f);
 		break;
 
-	case QuickPick:
+	case 1:
 		m_color = float3(1.f, 1.f, 0.f);
 		break;
 
-	case QuickGrapple:
+	case 2:
 		m_color = float3(0.f, 1.f, 0.f);
 		break;
 
@@ -119,12 +110,32 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_mesh.load(m_meshFrameNames[0]);
 	setScale(float3(0.2f));
-	attachBox(float3(), float3(), getScale(), float3(0.5f));
+	attachBox(float3(), DirectX::SimpleMath::Quaternion(), getScale(), float3(0.5f));
 
 }
 
 PowerupBox::~PowerupBox()
 {
+}
+
+int PowerupBox::getNetworkId()
+{
+	return m_networkId;
+}
+
+void PowerupBox::setNetworkId(int id)
+{
+	m_networkId = id;
+}
+
+PowerupType PowerupBox::getPowerupType()
+{
+	return m_type;
+}
+
+void PowerupBox::setType(PowerupType type)
+{
+	m_type = type;
 }
 
 void PowerupBox::takeDamage(int damage, bool networkDamage)
@@ -164,7 +175,7 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 		//todo sparkly sparkly particles
 
 		// spawn pickup
-		SpawnPowerUp e(getPosition());
+		//SpawnPowerUp e(getPosition()); //Let server handle this
 	}
 }
 

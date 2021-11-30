@@ -25,8 +25,13 @@ Client::Client()
 	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
 	m_allMineralStream = std::make_shared<std::deque<NetShared::MineralDropData>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
+	m_dropEventsMutex = std::make_shared<std::mutex>();
+	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
+	m_powerupBoxEvents = std::make_shared<std::deque<NetworkPowerupBox>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
+	m_powerupMutex = std::make_shared<std::mutex>();
+	m_powerupBoxMutex = std::make_shared<std::mutex>();
 	m_clientMineralDropMutex = std::make_shared<std::mutex>();
 	m_allMineralDropMutex = std::make_shared<std::mutex>();
 
@@ -128,7 +133,35 @@ void Client::handlePackages()
 
 				for (int i = 0; i < vec.size(); i++)
 				{
+					m_dropEventsMutex->lock();
 					m_dropEvents->push_back(vec.at(i));
+					m_dropEventsMutex->unlock();
+				}
+			}
+			else if (type == ServerToClient::packageType::PowerupEvent)
+			{
+				std::vector<NetworkPowerup> vec;
+				incomingPacket >> temp;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
+				{
+					m_powerupMutex->lock();
+					m_powerupEvents->push_back(vec.at(i));
+					m_powerupMutex->unlock();
+				}
+			}
+			else if (type == ServerToClient::packageType::PowerupBoxEvent)
+			{
+				std::vector<NetworkPowerupBox> vec;
+				incomingPacket >> temp;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
+				{
+					m_powerupBoxMutex->lock();
+					m_powerupBoxEvents->push_back(vec.at(i));
+					m_powerupBoxMutex->unlock();
 				}
 			}
 			else if (type == ServerToClient::packageType::ReadyData)
@@ -231,6 +264,7 @@ void Client::handlePackages()
 			{
 				resetReadySet();
 				m_gameOver = true;
+				m_matchStarted = false;
 
 				m_clientMineralDropMutex->lock();
 				m_clientMineralStream.clear();
@@ -589,6 +623,8 @@ void Client::startReceivingThread()
 	m_runUdpThread = true;
 	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
 	std::cout << "UDP thread ID :" << std::hex << m_udpReceiverThread->get_id() << std::endl;
+
+	std::cout << std::dec;
 }
 
 void Client::sendClientInfoToServer() //UDP
@@ -607,7 +643,7 @@ void Client::sendClientInfoToServer() //UDP
 	else
 	{
 		clientInfo.position = float3(0, 0, 0);
-		clientInfo.rotation = float3(0, 0, 0);
+		clientInfo.rotation = DirectX::SimpleMath::Quaternion();
 	}
 
 	sf::Packet packet;
@@ -872,6 +908,9 @@ void Client::tick()
 					bomb.position = m_clientDynamites.at(i)->getPosition();
 					bomb.rotation = m_clientDynamites.at(i)->getRotation();
 					bomb.exploded = m_clientDynamites.at(i)->haveExploded();
+					bomb.scale = m_clientDynamites.at(i)->getScale().x;
+					bomb.fuseTime = m_clientDynamites.at(i)->getDetonationTime();
+					bomb.cluster = m_clientDynamites.at(i)->isClusterBomb();
 
 					if (m_clientDynamites.at(i)->haveExploded())
 					{

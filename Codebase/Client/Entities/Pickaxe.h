@@ -12,7 +12,7 @@ struct meleeWeaponSettings
 struct AnimationNode
 {
 	//float3 position;
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 	float speed = 1.0f;
 };
 
@@ -36,14 +36,14 @@ private:
 	bool m_enemy; // (Default: false)
 
 	void _draw(const float4x4& matrix) override;
+
 public:
 	Pickaxe();
 	~Pickaxe();
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
-	void update(double dt);
 
-	void setTransform(float3 pos, float3 rot, float3 scale);
+	void setTransform(float3 pos, DirectX::SimpleMath::Quaternion rot, float3 scale);
 	void startAnimation(bool start);
 	bool isAnimationPlaying() const;
 	bool isAttacking() const;
@@ -61,4 +61,5 @@ public:
 	//Mark that the pickaxe belongs to an enemy
 	void setEnemy(bool state = true);
 
+	void update(double dt);
 };

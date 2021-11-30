@@ -193,7 +193,7 @@ void SettingsUIState::updateScreenMode()
 	RECT desktop;
 	HWND hDesktop;
 
-	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
+	/*if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
 	{
 		m_windowed = false;
 
@@ -203,8 +203,8 @@ void SettingsUIState::updateScreenMode()
 
 		WinModeFullscreenEvent event;
 		event.dispatch();
-	}
-	else if (m_screenModeList->getSelectedTextOption() == L"Borderless")
+	}*/
+	if (m_screenModeList->getSelectedTextOption() == L"Borderless Fullscreen")
 	{
 		m_windowed = false;
 
@@ -248,6 +248,9 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
 	std::shared_ptr<TextFormat> sliderBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 14.0f);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
+
+	titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	dropDownBodyFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	m_buttonBackground = std::make_unique<PlainSquare>(GridPosition(GRID_X::XMIN, GRID_Y::Y6, 202.0f, 47.0f, GRID_POSITION_TYPE::CENTER));
 	m_buttonBackground->setRoundness(4.0f);
@@ -300,15 +303,15 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_bloomBox->setCheckedStatus(Graphics::getInstance()->getBloomEnabled());
 
 	//Create list of SSAO options and set current option
-	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y13, 100.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"OFF", 150.0f);
+	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y14, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"OFF", 130.0f);
 	m_ssaoList->addDropDownOption(L"LOW", dropDownBodyFormat);
 	m_ssaoList->addDropDownOption(L"HIGH", dropDownBodyFormat);
 	m_ssaoList->setSelectedOption(Graphics::getInstance()->getSSAOquality());
 
 	//Create list of display modes
-	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y15, 150.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 150.0f);
-	m_screenModeList->addDropDownOption(L"Borderless", dropDownBodyFormat);
-	m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
+	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y17, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 130.0f);
+	m_screenModeList->addDropDownOption(L"Borderless Fullscreen", dropDownBodyFormat);
+	//m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
 
 	//Get current display mode
 	if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Windowed)
@@ -319,16 +322,16 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Borderless)
 	{
 		m_windowed = false;
-		m_screenModeList->setSelectedOption(L"Borderless");
+		m_screenModeList->setSelectedOption(L"Borderless Fullscreen");
 	}
-	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen)
+	/*else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen)
 	{
 		m_windowed = false;
 		m_screenModeList->setSelectedOption(L"Fullscreen");
-	}
+	}*/
 
 	//Create list of common resolutions
-	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y17, 150.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 150.0f);
+	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y20, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 130.0f);
 	m_resolutionList->addDropDownOption(L"1920x1080", dropDownBodyFormat);
 	m_resolutionList->addDropDownOption(L"2560x1440", dropDownBodyFormat);
 	m_resolutionList->addDropDownOption(L"3840x2160", dropDownBodyFormat);

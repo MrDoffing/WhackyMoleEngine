@@ -9,7 +9,7 @@ void ParticleCache::killParticle(Particle& particle)
 {
 	Transformation killTransform;
 	killTransform.setPosition(particle.m_properties.position);
-	killTransform.setRotation(VectorToEulerAngles(particle.m_properties.velocity));
+	killTransform.lookTo(particle.m_properties.velocity);
 	killTransform.setScale(particle.m_properties.scale);
 	// kill particle
 	m_mlock.lock();
@@ -171,7 +171,7 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 					// emit collision particles
 					Transformation collisionTransform;
 					collisionTransform.setPosition(intersectionPoint);
-					collisionTransform.setRotation(VectorToEulerAngles(intersectionNormal));
+					collisionTransform.lookTo(intersectionNormal);
 					collisionTransform.setScale(p->m_properties.scale);
 					for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++)
 						p->m_emitters[iEmitter].onCollision(p->m_properties, collisionTransform);
@@ -202,7 +202,7 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			{
 				Transformation transform;
 				transform.setPosition(p->m_properties.position);
-				transform.setRotation(VectorToEulerAngles(p->m_properties.velocity));
+				transform.lookTo(p->m_properties.velocity);
 				transform.setScale(p->m_properties.scale);
 				// update emitters
 				for (size_t iEmitter = 0; iEmitter < p->m_emitters.size(); iEmitter++)

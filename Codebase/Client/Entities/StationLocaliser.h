@@ -30,9 +30,11 @@ private:
 	void drawStationIcon(float2 position, float scale, float alpha, int index);
 	void drawArrowIcon(float2 position, float rotation, float scale, float alpha);
 
+
 public:
 
 	void update(double dt);
+
 	void drawUI();
 
 	StationLocaliser();

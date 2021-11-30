@@ -51,7 +51,7 @@ void TestingState::init()
 
 	m_rayTestMesh.load("dumbell.fbx");
 	m_rayTestMesh.setScale(0.025f);
-	m_rayTestMesh.setRotation(float3(0, 1, 0));
+	m_rayTestMesh.setRotation(DirectX::SimpleMath::Quaternion());
 	m_rayTestMesh.setPosition(float3(-3, -3, -3));
 
 	int size = 60;
@@ -68,7 +68,7 @@ void TestingState::init()
 	m_terrainLights[0].setRadius(3);
 
 	m_animation.load("Doc.fbx");
-	m_animation.setPosition(float3(0.f, -1.f , 0.f));
+	m_animation.setPosition(float3(0.f, -1.f, 0.f));
 }
 
 void TestingState::update(double dt)
@@ -145,21 +145,21 @@ void TestingState::update(double dt)
 		Graphics::getInstance()->debugDraw_model(
 			"cube.fbx",
 			natnatArtPos,
-			float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal)),
+			DirectX::SimpleMath::Quaternion((float)cos(m_timeTotal), (float)sin(m_timeTotal), (float)cos(m_timeTotal), 1.f),
 			float3(0.6f),
 			float3(0.2f, 0.2f, 1));
 
 		Graphics::getInstance()->debugDraw_model(
 			"sphere.fbx",
 			natnatArtPos + float3((float)cos(m_timeTotal), (float)sin(m_timeTotal), 0),
-			float3(0, 0, 0),
+			DirectX::SimpleMath::Quaternion(),
 			float3(0.3f),
 			float3(0.2f, 1, 0.2f));
 
 		Graphics::getInstance()->debugDraw_model(
 			"sphere.fbx",
 			m_light.getPosition(),
-			float3(0, 0, 0),
+			DirectX::SimpleMath::Quaternion(),
 			float3(0.1f),
 			float3(1, 1, 1));
 
@@ -171,7 +171,7 @@ void TestingState::update(double dt)
 			Graphics::getInstance()->debugDraw_model(
 				"sphere.fbx",
 				natnatArtPos + float3((float)cos(f), (float)sin(f), 0.05f * (float)cos(m_timeTotal + f * 10.)),
-				float3(0.f),
+				DirectX::SimpleMath::Quaternion(),
 				float3(0.03f),
 				float3(1, (float)cos(f * pi2 - m_timeTotal), (float)sin((1. - f) * pi2 - m_timeTotal)));
 		}
@@ -209,11 +209,11 @@ void TestingState::update(double dt)
 		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 		// Rotation (delta time should not be applied here)
 		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-		float3 rotation = camera.getRotation();
+		float3 rotation = VectorToEulerAngles(camera.getForward());
 		rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
 		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-		camera.setRotation(rotation);
+		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 	}
 
 	// ray casting
@@ -299,7 +299,7 @@ void TestingState::draw()
 		//Graphics::getInstance()->debugDraw_model("sphere.fbx", m_terrainLights[i].getPosition(), float3(), float3(1.f) * m_terrainLights[i].getRadius(), m_terrainLights[i].getDiffuseColor());
 	}
 
-	Graphics::getInstance()->debugDraw_model("sphere.fbx", ray_pos, float3(), float3(0.1f), float3(1, 0, 0));
+	Graphics::getInstance()->debugDraw_model("sphere.fbx", ray_pos, DirectX::SimpleMath::Quaternion(), float3(0.1f), float3(1, 0, 0));
 	Graphics::getInstance()->debugDraw_line(ray_pos, ray_pos + ray_dir * 1.f, float3(1, 0, 0));
 
 	Graphics::getInstance()->debugDraw_srv(m_texture_doge->m_texture.getSRV(), float2(0.9f), float2(1.f));
