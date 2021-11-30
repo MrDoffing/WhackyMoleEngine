@@ -425,7 +425,7 @@ void Lobby::sendTcpPackage()
 			m_powerUpEventQueue.clear();
 		}
 
-		if (m_powerupTimer.getTimePassed() > 1 && m_inGame)
+		if (m_powerupTimer.getTimePassed() > 0.1 && m_inGame)
 		{
 			m_powerupTimer.reset();
 

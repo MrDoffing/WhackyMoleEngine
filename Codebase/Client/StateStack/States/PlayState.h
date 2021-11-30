@@ -28,18 +28,27 @@ private:
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
 
+	//Power-Up timers and text
+	double m_clusterTimer = 0.0;
+	double m_quickPickTimer = 0.0;
+	double m_quickGrappleTimer = 0.0;
+	std::unique_ptr<Text> m_powerUpText;
+	
+	//Cooldown widgets
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;
 	std::unique_ptr<Cooldown> m_pickaxeCooldown;
 	std::unique_ptr<Cooldown> m_scannerCooldown;
 	std::unique_ptr<Cooldown> m_scoreboardCooldown;
 
+	//Control texts
 	std::unique_ptr<Text> m_bombControl;
 	std::unique_ptr<Text> m_grappleControl;
 	std::unique_ptr<Text> m_scannerControl;
 	std::unique_ptr<Text> m_pickaxeControl;
 	std::unique_ptr<Text> m_scoreboardControl;
 
+	//HUD elements
 	std::unique_ptr<Image> m_depositStation;
 	std::unique_ptr<Text> m_depositStationAmount;
 	std::unique_ptr<Image> m_minerals;
