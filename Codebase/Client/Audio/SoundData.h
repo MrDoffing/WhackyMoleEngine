@@ -17,7 +17,7 @@ struct SoundData
 	SoundType type = SoundType::Effect;
 	float instanceVolume = 1.0f, volume = 1.0f;
 	float instancePitch = 1.0f, pitch = 1.0f;
-	bool playing = false, looping = false;
+	bool startPlaying = false, looping = false;
 	bool persistent = false, deleteSound = false;
 
 	// Streaming buffers

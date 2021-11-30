@@ -13,16 +13,22 @@ Sound::~Sound()
 
 void Sound::play(bool loop)
 {
+	ALint state;
+	alGetSourcei(data->source, AL_SOURCE_STATE, &state);
+
 	data->looping = loop;
-	data->playing = play;
+
+	if (state != AL_PLAYING)
+		data->startPlaying = true;
 }
 
 void Sound::pause()
 {
-	data->playing = false;
+	data->startPlaying = false;
+	alSourcePause(data->source);
 }
 
-void Sound::setTimeOffset(double time)
+void Sound::setTimeOffset(float time)
 {
 	if (data->streamingData)
 	{
@@ -30,7 +36,7 @@ void Sound::setTimeOffset(double time)
 	}
 	else 
 	{
-		bool streamActive = data->streamActive, playing = data->playing;
+		bool streamActive = data->streamActive, playing = data->startPlaying;
 
 		/*
 		** This might be a problem if a a reading thread sets streamingActive to
@@ -38,7 +44,7 @@ void Sound::setTimeOffset(double time)
 		*/
 
 		data->streamActive = false;
-		data->playing = false;
+		data->startPlaying = false;
 
 		/*
 		** In the future, somthing more might need to be done to tell the streaming
@@ -75,22 +81,20 @@ void Sound::setTimeOffset(double time)
 
 
 		data->streamActive = streamActive;
-		data->playing = playing;
+		data->startPlaying = playing;
 
 		//if (data->playing)
 		//	alSourcePlay(data->source);
 	}
 }
 
-double Sound::getTimeOffset() const
+float Sound::getTimeOffset() const
 {
-	double time = 0.0;
+	float time = 0.0;
 
 	if (data->streamingData)
 	{
-		ALfloat alTime = 0.0f;
-		alGetSourcef(data->source, AL_SEC_OFFSET, &alTime);
-		time = alTime;
+		alGetSourcef(data->source, AL_SEC_OFFSET, &time);
 	}
 	else
 	{
@@ -159,7 +163,15 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 
 bool Sound::isPlaying() const
 {
-	return data->playing;
+	ALint state;
+	bool playing = false;
+
+	alGetSourcei(data->source, AL_SOURCE_STATE, &state);
+
+	if (state == AL_PLAYING)
+		playing = true;
+
+	return playing;
 }
 
 bool Sound::isLooping() const

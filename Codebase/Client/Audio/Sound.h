@@ -13,8 +13,8 @@ public:
 	void play(bool loop = false);
 	void pause();
 
-	void setTimeOffset(double time);
-	double getTimeOffset() const;
+	void setTimeOffset(float time);
+	float getTimeOffset() const;
 	void setVolume(float volume);
 	float getVolume() const;
 	void setPitch(float pitch);
