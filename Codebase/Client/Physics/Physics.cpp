@@ -14,7 +14,7 @@ Physics::Physics()
 	m_foundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_defaultAllocatorCallback, m_defaultErrorCallback);
 	if (!m_foundation)
 	{
-		ErrorLogger::log("PxCreateFoundation failed!");
+		ErrorLogger::logError("(Physics) PxCreateFoundation failed!");
 		return;
 	}
 
@@ -28,14 +28,14 @@ Physics::Physics()
 	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale, false, m_pvdConnector.getPvd());
 	if (!m_physicsBase)
 	{
-		ErrorLogger::log("PxCreatePhysics failed!");
+		ErrorLogger::logError("(Physics) PxCreatePhysics failed!");
 		return;
 	}
 
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
 	if (!m_cooking)
 	{
-		ErrorLogger::log("PxCreateCooking failed!");
+		ErrorLogger::logError("(Physics) PxCreateCooking failed!");
 		return;
 	}
 
@@ -135,7 +135,7 @@ void Physics::setActiveScene(std::shared_ptr<SceneID> sceneId)
 	int id = sceneId->getID();
 
 	if (id == -1)
-		ErrorLogger::log("Invalid ID used for setting active scene");
+		ErrorLogger::logWarning("(Physics) Invalid ID used for setting active scene");
 	else
 		m_activeSceneId = id;
 }
@@ -174,7 +174,7 @@ void Physics::destroyScene(std::shared_ptr<SceneID> sceneId)
 	int id = sceneId->getID();
 
 	if (id == -1)
-		ErrorLogger::log("Invalid ID used for destroying scene");
+		ErrorLogger::logWarning("(Physics) Invalid ID used for destroying scene");
 	else
 	{
 		if (m_controlManagers[id] != nullptr)
@@ -235,7 +235,7 @@ void Physics::updatePvdInterface()
 void Physics::addActor(physx::PxActor* actor)
 {
 	if (m_activeSceneId == -1)
-		ErrorLogger::log("Can't add actor, no scene selected");
+		ErrorLogger::logWarning("(Physics) Can't add actor, no scene selected");
 	else
 		m_scenes[m_activeSceneId]->addActor(*actor);
 }
@@ -443,7 +443,7 @@ physx::PxController* Physics::createCharacterController(physx::PxUserControllerH
 
 		if (desc.isValid() != true)
 		{
-			ErrorLogger::logError("Character controller description was not valid");
+			ErrorLogger::logError("(Physics) Character controller description was not valid");
 			return NULL;
 		}
 

@@ -10,7 +10,6 @@ private:
 
 	// ImGui related variables
 	std::string m_inputStr;
-	bool m_ImGuiActive;
 
 public:
 	PvdConnector();

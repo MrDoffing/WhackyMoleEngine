@@ -39,6 +39,7 @@ private:
 	// Particles
 	std::shared_ptr<ParticleSystem> m_explosionParticles;
 	std::shared_ptr<ParticleSystem> m_fuseParticles;
+	std::string m_particleName = "explosionV2";
 
 	// fuse
 	DrawableMesh m_fuse;
@@ -57,9 +58,11 @@ private:
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
-	void explode();
 	void giveMineralToPlayer(int amount);
 
+protected:
+	virtual void explode();
+	void setMeshName(std::string name);
 public:
 	void InitPhysics();
 
@@ -72,6 +75,13 @@ public:
 	bool haveExploded() const;
 	void setColor(float3 c);
 	float3 getColor() const;
+	void setParticleName(std::string name);
+	void setBlastRadius(float blastRadius);
+	void setBlastForce(float blastForce);
+	void setBlastDamage(int blastDamage);
+	float getBlastRadius() const;
+	float getBlastForce() const;
+	int getBlastDamage() const;
 
 	void setOwner(int id);
 	int getOwner() const;

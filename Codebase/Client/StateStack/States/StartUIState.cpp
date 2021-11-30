@@ -54,9 +54,6 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 		}
 	}
 
-	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Loading ...");
-	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
-
 	disconnectedPopup = std::make_shared<Tutorial>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Error", L"Connection to server was lost.", 0.0f);
 }
 
@@ -91,7 +88,6 @@ void StartUIState::update(double dt)
 	if (m_sandboxButton->checkMouseClick())
 	{
 		m_loadSandbox = true;
-		m_loadingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 	}
 
 	if (m_settingsButton->checkMouseClick())
@@ -171,13 +167,6 @@ void StartUIState::drawUI()
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		m_mouse.render();
-	}
-
-	if (m_loadSandbox)
-	{
-		IO::get()->setMouseModeRelative();
-		m_loadingImage->render();
-		m_loadingText->render();
 	}
 
 	Graphics2D::EndDraw();

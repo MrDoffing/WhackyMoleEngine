@@ -8,6 +8,7 @@
 #include "ImpenetrableBox.h"
 #include "Mineralhotspot.h"
 #include "Powerup.h"
+#include "ClusterBomb.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -77,7 +78,11 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				if (Controls::controlPressed(Controls::THROW))
 				{
 					float3 dynamitePos = calcDynamitePos();
-					m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
+					if (m_scene.m_player.isPowerupActive(Powerup::PowerTypes::Cluster))
+						m_scene.m_heldDynamite = m_scene.createGameObject<ClusterBomb>();
+					else
+						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
+
 					m_scene.m_heldDynamite->InitPhysics();
 					m_scene.m_heldDynamite->physicsActive(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
@@ -346,9 +351,14 @@ void SceneManager::updateNetworkTerrainDamage()
 			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
 			AudioController* ac = AudioController::getInstance();
-			ac->setPosition(m_digSoundID, explosion->at(explosion->size() - 1).position);
-			ac->play(m_digSoundID);
-			ac->setPitch(m_digSoundID, RandomFloat(0.8f, 1.2f));
+			float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+			float3 explosionPos = explosion->at(explosion->size() - 1).position;
+
+			SoundID digSound = ac->createSound("rock_hit");
+			ac->setObstruction(digSound, m_scene.m_mc->measureWallThickness(explosionPos, cameraPos));
+			ac->setPosition(digSound, explosionPos);
+			ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
+			ac->play(digSound);
 		}
 		explosion->pop_back();
 	}
@@ -644,7 +654,6 @@ void SceneManager::update(double dt)
 
 	Profiler::start("Update physics");
 	physics->update(dt);
-	physics->updatePvdInterface();
 	Profiler::stop();
 
 	GameTimeEvent event;
@@ -789,18 +798,10 @@ SceneManager::SceneManager()
 	m_stationLocaliser.link(&m_scene);
 	m_bombWarnings.link(&m_scene);
 
-	AudioController* ac = AudioController::getInstance();
-	m_digSoundID = ac->createSound("rock_hit", true);
-
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 400.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
 	attach<SpawnPowerUp>();
-}
-
-SceneManager::~SceneManager()
-{
-	AudioController::getInstance()->deleteSound(m_digSoundID);
 }
 
 void SceneManager::onEvent(const Event* e)
