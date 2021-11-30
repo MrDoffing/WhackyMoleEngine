@@ -688,25 +688,25 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	srand(seed);
 	ls.createBasicRuleSet();
 
-	int tunnelKind = 1;
 	std::vector<CaveCarver::StructurePoint> newPoints;
-	if (tunnelKind == 0)	// one huge and some smaller
-	{
-		// Create main cave
-		str = ls.runSentence("K", 4);
-		cc.createStructurePoints(str, getPosition() + float3(sx * 0.5f, sy * 0.05f, sz * 0.5f), float3(1, 0, 1));
 
-		// Create more caves
-		str = ls.runSentence("K", 3);
-		cc.createStructurePoints(str, getPosition() + float3(sx * 0.9f, sy * 0.1f, sz * 0.9f), float3(-1, 0, -1));
-	}
-	else if (tunnelKind == 1) // plenty smaller caves
+	int nrOfCaves[] = { 10,0,0 };	// caveSize 3,4,5
+
+	if (sx > 21.f)
 	{
-		int nrOfCaves = 10;
-		for (size_t i = 0; i < nrOfCaves; i++)
+		nrOfCaves[1] += 2;
+	}
+	if (sx > 41.f)
+	{
+		nrOfCaves[2] += 2;
+	}
+
+	for (int iCaveSize = 0; iCaveSize < 3; iCaveSize++)
+	{
+		for (size_t i = 0; i < nrOfCaves[iCaveSize]; i++)
 		{
-			str = ls.runSentence("K", 3);
-			float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.3f), RandomFloat(0, 1)) * getScale();;
+			str = ls.runSentence("K", iCaveSize + 3);
+			float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.4f), RandomFloat(0, 1)) * getScale();
 			cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
 		}
 	}
@@ -917,6 +917,11 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 		float3 pos = translateWorldToLocalSpace(dynamitePositions[i]);	// Translate to local space [0,1]
 		pos *= s_nrCubes;	// identify which cube the bomb is in	[0, s_nrcubes]
 		int3 id = int3((int)pos.x, (int)pos.y, (int)pos.z);
+		// if outside terrain cube, skip
+		if (id.minimum() < 0 || id.maximum() >= s_nrCubes)
+			continue;
+
+
 		newIDs.push_back(id);
 
 		// TODO: find which cubes the bomb is near and wake them as well
@@ -930,12 +935,13 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 			e = fmodf(e, 1.f);			// [0, 1[
 			e -= 0.5f;					// [-0.5, 0.5[
 			int side = (e < 0.f) ? -1 : 1;
-
 			// if bomb is close enough to a border
 			if (abs(e) > borderValues[iElement])
 			{
 				int3 borderID = int3(side * (iElement == 0 ? 1 : 0), side * (iElement == 1 ? 1 : 0), side * (iElement == 2 ? 1 : 0));
 				int3 newId = borderID + id;
+				if (newId.minimum() < 0)
+					int f = 5;
 				if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
 				{
 					newIDs.push_back(newId);
@@ -944,18 +950,37 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 				}
 			}
 		}
-
+		int3 newId;
 		// if bomb is in a corner
 		if (addedBorder[0] && addedBorder[1])
-			newIDs.push_back(id + borderIDs[0] + borderIDs[1]);
+		{
+			newId = id + borderIDs[0] + borderIDs[1];
+			if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				newIDs.push_back(newId);
+		}
 		if (addedBorder[0] && addedBorder[2])
-			newIDs.push_back(id + borderIDs[0] + borderIDs[2]);
+		{
+			newId = id + borderIDs[0] + borderIDs[2];
+			if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				newIDs.push_back(newId);
+		}
 		if (addedBorder[1] && addedBorder[2])
-			newIDs.push_back(id + borderIDs[1] + borderIDs[2]);
+		{
+			newId = id + borderIDs[1] + borderIDs[2];
+			if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				newIDs.push_back(newId);
+		}
 
 		if (addedBorder[0] && addedBorder[1] && addedBorder[2])
-			newIDs.push_back(id + borderIDs[0] + borderIDs[1] + borderIDs[2]);
+		{
+			newId = id + borderIDs[0] + borderIDs[1] + borderIDs[2];
+			if (0 <= newId.minimum() && newId.maximum() < s_nrCubes)
+				newIDs.push_back(newId);
+		}
 	}
+
+	// cull bad ids
+	//std::list<int3> culledIDs = std::remove_if(newIDs.begin(), newIDs.end(), [](int3 el) {return true; });
 
 	// try to activate simulation on cubes in newIDs
 	for (int3 id : newIDs)

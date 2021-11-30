@@ -26,6 +26,7 @@ public:
 	virtual ~TextFormat() = default;
 
 	void setTextAlignment(DWRITE_TEXT_ALIGNMENT alignment);
+	void setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT alignment);
 	void setFontStyle(DWRITE_FONT_STYLE style);
 	void setFontWeight(DWRITE_FONT_WEIGHT weight);
 	void setFontStrech(DWRITE_FONT_STRETCH strech);

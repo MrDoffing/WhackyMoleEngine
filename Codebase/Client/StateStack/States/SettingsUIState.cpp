@@ -252,6 +252,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_buttonBackground = std::make_unique<PlainSquare>(GridPosition(GRID_X::XMIN, GRID_Y::Y6, 202.0f, 47.0f, GRID_POSITION_TYPE::CENTER));
 	m_buttonBackground->setRoundness(4.0f);
 	m_buttonBackground->setOpacity(0.0f);
+	m_buttonBackground->setOutlineRender(true);
 
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Settings");
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Back", 10.0f);

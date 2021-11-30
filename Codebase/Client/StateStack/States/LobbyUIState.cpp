@@ -332,10 +332,6 @@ void LobbyUIState::update(double dt)
 		m_loadingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
 		m_countDown->setText((std::to_wstring(int(Client::getInstance()->m_matchStartTimer))));
 	}
-	else
-	{
-		Client::getInstance()->simpleImgui();
-	}
 
 	// -- Options --
 	bool optionsChanged = false;
