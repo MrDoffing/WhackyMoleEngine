@@ -69,7 +69,7 @@ private:
 	std::wstring m_dropDownTypeOptions[DropDownMax][DropDownOptionsMax];
 	
 	const int m_options[DropDownMax][DropDownOptionsMax] = {
-	0,	40, 80, 160,320,
+	0,	80, 160, 240,320,
 	3,	10, 20, 30,	40,
 	0,	1,	2,	3,	4,
 	0,	1,	2,	3,	4
@@ -186,6 +186,7 @@ private:
 	const float m_standardMapSize = 20.f;
 
 	void syncFlipThroughSetting(DropDownTypes type, int newSetting);
+	bool isNumber(const std::wstring& str);
 
 public:
 	LobbyUIState();

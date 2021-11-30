@@ -42,6 +42,12 @@ void LobbyUIState::syncFlipThroughSetting(DropDownTypes type, int newSetting)
 	}
 }
 
+bool LobbyUIState::isNumber(const std::wstring& str)
+{
+	return !str.empty() && std::find_if(str.begin(),
+		str.end(), [](unsigned char c) { return !std::isdigit(c); }) == str.end();
+}
+
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
 	// Create the most common formats we will use
@@ -58,10 +64,10 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
-	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X5, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
+	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
 	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
 
-	m_nameInput = std::make_unique<Input>(GridPosition(GRID_X::X9, GRID_Y::Y17, 300.0f, 60.0f, GRID_POSITION_TYPE::CENTER), L"Player Name");
+	m_nameInput = std::make_unique<Input>(GridPosition(GRID_X::X8, GRID_Y::Y17, 300.0f, 60.0f, GRID_POSITION_TYPE::CENTER), L"Player Name");
 
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
@@ -113,20 +119,21 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	//Sliders
 	uint8_t sliderHeight = 22;
 	uint8_t spacing = 3;
+	int settingsAlignmentX = 6;
 	for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
 	{
-		m_gameRuleSliders[i].ruleSlider = std::make_shared<Slider>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i)), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"");
-		m_gameRuleSliders[i].ruleDescriptor = std::make_shared<Text>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i) + 1), 300.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"");
-		m_gameRuleSliders[i].ruleExplainerButton = std::make_shared<Button>(GridPosition(GRID_X::X9, GRID_Y(sliderHeight - (spacing * i) + 2), 165.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"", 10.0f);
-		m_gameRuleSliders[i].ruleExplainer = std::make_shared<Text>(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * i) + 1), 180.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), rulesTextFormat, L"Explaination");
-		m_gameRuleSliders[i].ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * i) + 1), 160.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+		m_gameRuleSliders[i].ruleSlider = std::make_shared<Slider>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y(sliderHeight - (spacing * i)), 150.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, sliderFormat, L"");
+		m_gameRuleSliders[i].ruleDescriptor = std::make_shared<Text>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y(sliderHeight - (spacing * i) + 1), 300.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), optionsTextFormat, L"");
+		m_gameRuleSliders[i].ruleExplainerButton = std::make_shared<Button>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y(sliderHeight - (spacing * i) + 2), 165.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"", 10.0f);
+		m_gameRuleSliders[i].ruleExplainer = std::make_shared<Text>(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * i) + 1), 180.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), rulesTextFormat, L"Explaination");
+		m_gameRuleSliders[i].ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * i) + 1), 160.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	}
 
 	m_gameRuleSliders[GameTime].ruleSlider->setSliderBoundries(1.f, 60.f);
 	m_gameRuleSliders[GameTime].ruleSlider->setCurrentValue(m_standardGameTime);
 	m_gameRuleSliders[GameTime].ruleDescriptor->setText(L"Game time");
 	m_gameRuleSliders[GameTime].ruleExplainer->setText(L"Time limit of the match, in minutes");
-	m_gameRuleSliders[GameTime].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * GameTime) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders[GameTime].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * GameTime) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders[GameTime].ruleExplainerBackground->setOutlineRender(false);
 	m_gameRuleSliders[GameTime].ruleExplainerBackground->setRoundness(5.0f);
 
@@ -134,7 +141,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_gameRuleSliders[PointsToWin].ruleSlider->setCurrentValue(m_standardPointsToWin);
 	m_gameRuleSliders[PointsToWin].ruleDescriptor->setText(L"Points goal");
 	m_gameRuleSliders[PointsToWin].ruleExplainer->setText(L"Number of banked minerals required to win");
-	m_gameRuleSliders[PointsToWin].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X::X17, GRID_Y(sliderHeight - (spacing * PointsToWin) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders[PointsToWin].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * PointsToWin) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders[PointsToWin].ruleExplainerBackground->setOutlineRender(false);
 	m_gameRuleSliders[PointsToWin].ruleExplainerBackground->setRoundness(5.0f);
 
@@ -175,7 +182,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	for (size_t i = 0; i < DropDownTypes::DropDownMax; i++)
 	{
-		m_flipThroughOptions[i].move(9, sliderHeight - (spacing * (int(SliderMax) + int(i))));
+		m_flipThroughOptions[i].move(settingsAlignmentX, sliderHeight - (spacing * (int(SliderMax) + int(i))));
 		for (size_t j = 0; j < DropDownOptionsMax; j++)
 		{
 			m_flipThroughOptions[i].optionStrings.push_back(m_dropDownTypeOptions[i][j]);
@@ -189,10 +196,10 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_flipThroughOptions[HotSpotFreq].optionTitle->setText(L"Hot spots");
 	m_flipThroughOptions[PowerUpFreq].optionTitle->setText(L"Power ups");
 
-	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"Seed: :)");
-	m_seedInput = std::make_unique<Input>(GridPosition(GRID_X::X4, GRID_Y::Y3, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Seed input");
+	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X(settingsAlignmentX - 3), GRID_Y::Y2, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"Seed: :)");
+	m_seedInput = std::make_unique<Input>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y::Y4, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Seed input");
 
-	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X::X9, GRID_Y::Y2, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
+	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y(sliderHeight - (spacing * (int(SliderMax) + int(DropDownMax)))), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
 }
 
 void LobbyUIState::init()
@@ -359,6 +366,20 @@ void LobbyUIState::update(double dt)
 
 			optionsChanged = true;
 		}
+
+		if (m_seedInput->checkInput((float)dt))
+		{
+
+			if (isNumber(m_seedInput->getInput()))
+			{
+				int input = stoi(m_seedInput->getInput());
+				Client::getInstance()->sendTCPData(ClientToServer::packageType::SetSeed, input);
+			}
+			else
+			{
+				m_seedInput->setError(L"Please enter a number");
+			}
+		};
 
 		if (m_gameRuleSliders[GameTime].ruleSlider->checkMouseHold())
 		{
