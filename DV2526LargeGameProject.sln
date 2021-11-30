@@ -9,6 +9,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MineralMadness_Server", "Mi
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Codebase", "Codebase\Codebase.vcxitems", "{650B494E-A5D1-46C2-A734-A6AF7FE608FB}"
 EndProject
+Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "MineralMadnessInstaller", "MineralMadnessInstaller\MineralMadnessInstaller.vdproj", "{A500BACB-E291-4108-9A97-1DD2EB73B864}"
+EndProject
 Global
 	GlobalSection(SharedMSBuildProjectFiles) = preSolution
 		Codebase\Codebase.vcxitems*{650b494e-a5d1-46c2-a734-a6af7fe608fb}*SharedItemsImports = 9
@@ -38,6 +40,10 @@ Global
 		{74408F63-AFAE-46DD-B7FB-319985A3BEF4}.Release|x64.Build.0 = Release|x64
 		{74408F63-AFAE-46DD-B7FB-319985A3BEF4}.Release|x86.ActiveCfg = Release|Win32
 		{74408F63-AFAE-46DD-B7FB-319985A3BEF4}.Release|x86.Build.0 = Release|Win32
+		{A500BACB-E291-4108-9A97-1DD2EB73B864}.Debug|x64.ActiveCfg = Debug
+		{A500BACB-E291-4108-9A97-1DD2EB73B864}.Debug|x86.ActiveCfg = Debug
+		{A500BACB-E291-4108-9A97-1DD2EB73B864}.Release|x64.ActiveCfg = Release
+		{A500BACB-E291-4108-9A97-1DD2EB73B864}.Release|x86.ActiveCfg = Release
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
