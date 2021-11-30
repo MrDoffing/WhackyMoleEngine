@@ -43,8 +43,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	m_scale = 1.0f;
 	m_health = health;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
-	m_pickaxe.setEnemy();
+	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
@@ -77,8 +77,8 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
-	m_pickaxe.setEnemy();
+	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
 	m_animated_character.load("Doc.fbx");
@@ -147,16 +147,16 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int currentId = m_animated_character.getCurrentAnimationId();
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
-
-	if (currentId != id && id != -1)
+	
+	if (currentId != id && id != -1 && currentId != 2)
 	{
-		m_animated_character.setNextAnimation(id);
+		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
 }
 
 void EnemyPlayer::startDigAnimation()
 {
-	m_pickaxe.startAnimation(true);
+	//m_pickaxe.startAnimation(true);
 }
 
 void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
@@ -201,7 +201,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	m_animated_character.setColor(m_color);
 	m_animated_character.draw();
 
-	m_pickaxe.draw();
+	//m_pickaxe.draw();
 	m_grapplingHook.draw();
 	m_headlamp.draw();
 }
@@ -229,15 +229,15 @@ void EnemyPlayer::update(double dt)
 
 	//Pickaxe
 	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
-	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
-	m_pickaxe.setRotation(getRotation());
+	//m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
+	//m_pickaxe.setRotation(getRotation());
 
-	if (m_digging && !m_pickaxe.isAnimationPlaying())
+	/*if (m_digging && !m_pickaxe.isAnimationPlaying())
 	{
 		m_pickaxe.startAnimation(true);
 	}
 
-	m_pickaxe.update(dt);
+	m_pickaxe.update(dt);*/
 
 	// Grappling Hook
 	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);

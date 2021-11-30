@@ -23,7 +23,7 @@ private:
 	float m_timer = 1.f;
 	float m_health = 0.f;
 
-	Pickaxe m_pickaxe;
+	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
 	bool m_digging = false;

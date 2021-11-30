@@ -19,11 +19,13 @@ private:
 	Animation* m_currentAnimation = nullptr;
 	float m_currentAnimationTime = 0.f;
 	int m_currentKeyframeIndex = 0;
+	float m_animationSpeed = 1.0f;
 
 	Animation* m_blendAnimation = nullptr;
 	float m_blendAnimationTime = 0.0f;
 	int m_blendKeyframeIndex = 0;
 	float m_blendMaxTime = 0.2f;
+
 
 
 	std::shared_ptr<OutlineRequest> m_outlineRequest = std::make_shared<OutlineRequest>();
@@ -42,8 +44,8 @@ public:
 
 	bool load(std::string fbxAnimationMeshName);
 
-	void setAnimation(int id);
-	void setNextAnimation(int id);
+	void setAnimation(int id, float speed);
+	void setNextAnimation(int id, float speed);
 	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight);
 	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 	int getCurrentAnimationId();

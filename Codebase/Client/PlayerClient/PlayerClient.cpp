@@ -638,8 +638,8 @@ void PlayerClient::onPickaxeSwing()
 	//Swing pixaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
-		changeAnimation(NetShared::AnimationEvent::AnimationType::Dig);
-		//m_pickaxe.startAnimation(true);
+		changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
+		m_pickaxe.startAnimation(true);
 		//Client::getInstance()->startDigAnimation();
 	}
 

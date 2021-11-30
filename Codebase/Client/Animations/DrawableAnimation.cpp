@@ -39,12 +39,17 @@ void DrawableAnimation::update(double dt)
 	if (m_currentAnimation != nullptr)
 	{
 		//------------------- Update animationtime ------------------------------------------------
-		m_currentAnimationTime += (float)dt;
+		m_currentAnimationTime += (float)dt * m_animationSpeed;
 		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
 			m_currentAnimationTime -= keyframes.back().timestamp;
 			m_currentKeyframeIndex = 0;
+
+			if (m_currentAnimation->getId() == 2)
+			{
+				setNextAnimation(1, 1.f);
+			}
 
 		}
 
@@ -64,7 +69,7 @@ void DrawableAnimation::update(double dt)
 		//-------------------- Blend animation ---------------------------------------------
 		if (m_blendAnimation)
 		{
-			m_blendAnimationTime += (float)dt;
+			m_blendAnimationTime += (float)dt* m_animationSpeed;
 			std::vector<Keyframe>& keyframesBlend = m_blendAnimation->getKeyframes();
 			int blendIndex = 0;
 			Keyframe* currentBlendFrame = &keyframesBlend[m_blendKeyframeIndex];
@@ -110,7 +115,7 @@ bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 	if (resource.get() != nullptr)
 	{
 		m_meshAnimation = resource->animation;
-		setAnimation(1);
+		setAnimation(1, 1.0);
 		fillPipelineInstance();
 
 		m_outlineRequest->setMesh(m_meshAnimation);
@@ -126,17 +131,17 @@ DrawableAnimation::DrawableAnimation()
 	m_cbuffer_color.set(float4(1.f));
 }
 
-void DrawableAnimation::setAnimation(int id)
+void DrawableAnimation::setAnimation(int id, float speed)
 {
 	
 	m_currentAnimation = m_meshAnimation->getAnimation(id);
 	m_currentAnimationTime = 0.f;
 	m_currentKeyframeIndex = 0;
-
-	//m_meshAnimation.setAnimation(id);
+	m_animationSpeed = speed;
+	
 }
 
-void DrawableAnimation::setNextAnimation(int id)
+void DrawableAnimation::setNextAnimation(int id, float speed)
 {
 	
 	if (m_blendAnimation == m_meshAnimation->getAnimation(id))
@@ -151,12 +156,14 @@ void DrawableAnimation::setNextAnimation(int id)
 		m_currentAnimation = m_blendAnimation;
 		m_currentAnimationTime = m_blendAnimationTime;
 		m_currentKeyframeIndex = m_blendKeyframeIndex;
+		m_animationSpeed = speed;
 	}
 
 	
 	m_blendAnimation = m_meshAnimation->getAnimation(id);
 	m_blendAnimationTime = 0.0f;
 	m_blendKeyframeIndex = 0;
+	m_animationSpeed = speed;
 
 	//m_meshAnimation.setNextAnimation(id);
 }
@@ -184,7 +191,7 @@ float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
 
 int DrawableAnimation::getCurrentAnimationId()
 {
-	int returnId = 0;
+	
 	int id = m_currentAnimation->getId();
 
 	return id;
