@@ -174,3 +174,8 @@ void Cooldown::updateCooldown(float percentage)
 		this->m_position.bottom
 	);
 }
+
+void Cooldown::setCooldownColor(Color color)
+{
+	m_cooldownColor = color;
+}

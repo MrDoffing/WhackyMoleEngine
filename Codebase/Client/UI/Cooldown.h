@@ -32,4 +32,6 @@ public:
 
 	void updateChargeFeedback(int amount);
 	void updateCooldown(float percentage);
+
+	void setCooldownColor(Color color);
 };

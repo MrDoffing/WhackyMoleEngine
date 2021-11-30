@@ -157,4 +157,8 @@ public:
 	// Powerups
 	bool isPowerupActive(PowerupType type) const;
 	double getPowerupTimer(PowerupType type) const;
+
+	double getClusterDuration();
+	double getQuickGrappleDuration();
+	double getQuickPickDuration();
 };

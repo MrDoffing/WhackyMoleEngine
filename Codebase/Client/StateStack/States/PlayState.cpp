@@ -89,7 +89,8 @@ void PlayState::onEvent(const Event* e)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
 		m_crosshair.updateFeedback(v->percentage);
-		m_grappleCooldown->updateCooldown(v->percentage);
+		if (m_quickGrappleTimer <= 0.0)
+			m_grappleCooldown->updateCooldown(v->percentage);
 	}
 	else if (GrapplingChargeEvent::getEventID() == id)
 	{
@@ -116,7 +117,8 @@ void PlayState::onEvent(const Event* e)
 	else if (BombCooldownEvent::getEventID() == id)
 	{
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
-		m_bombCooldown->updateCooldown(v->percentage);
+		if (m_clusterTimer <= 0.0)
+			m_bombCooldown->updateCooldown(v->percentage);
 	}
 	else if (RenderHitMarkerEvent::getEventID() == id)
 	{
@@ -126,6 +128,25 @@ void PlayState::onEvent(const Event* e)
 	{
 		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
 		m_killfeed->addKill(v->murder, v->weapon, v->victim);
+	}
+	else  if (Event_PowerupPickup_QuickPick::getEventID() == id)
+	{
+		m_pickaxeCooldown->updateCooldown(1.0f);
+		m_quickPickTimer = m_sceneManager->getScene().m_player.getQuickPickDuration();
+		m_pickaxeCooldown->setCooldownColor(0xffff00);
+	}
+	else  if (Event_PowerupPickup_Cluster::getEventID() == id)
+	{
+		m_bombCooldown->updateCooldown(1.0f);
+		m_clusterTimer = m_sceneManager->getScene().m_player.getClusterDuration();
+		m_bombCooldown->setCooldownColor(0xff0000);
+	}
+	else  if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
+	{
+		m_grappleCooldown->updateCooldown(1.0f);
+		m_quickGrappleTimer = m_sceneManager->getScene().m_player.getQuickGrappleDuration();
+		m_grappleCooldown->setCooldownColor(0x00ff00);
+		
 	}
 }
 
@@ -148,6 +169,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<RenderDamageFlashEvent>();
 	EventListener::attach<RenderHitMarkerEvent>();
 	EventListener::attach<UpdateKillfeedEvent>();
+	EventListener::attach<Event_PowerupPickup_QuickPick>();
+	EventListener::attach<Event_PowerupPickup_Cluster>();
+	EventListener::attach<Event_PowerupPickup_QuickGrapple>();
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -286,10 +310,10 @@ void PlayState::update(double dt)
 			}
 		}
 
-	if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver) || Client::getInstance()->m_disconnected)
-	{
-		pop_one(false);
-	}
+		if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver) || Client::getInstance()->m_disconnected)
+		{
+			pop_one(false);
+		}
 
 		if (m_inPauseMenu)
 		{
@@ -472,6 +496,31 @@ void PlayState::update(double dt)
 
 		m_hotspotNotice->update(dt);
 		m_killfeed->updateKillfeed(dt);
+
+		// Update cooldowns for powerups
+		if (m_clusterTimer >= 0.0)
+		{
+			m_bombCooldown->updateCooldown(m_clusterTimer / m_sceneManager->getScene().m_player.getClusterDuration());
+			m_clusterTimer -= dt;
+		}
+		else
+			m_bombCooldown->setCooldownColor(0x8d8e9e);
+
+		if (m_quickPickTimer >= 0.0)
+		{
+			m_pickaxeCooldown->updateCooldown(m_quickPickTimer / m_sceneManager->getScene().m_player.getQuickPickDuration());
+			m_quickPickTimer -= dt;
+		}
+		else
+			m_pickaxeCooldown->setCooldownColor(0x8d8e9e);
+
+		if (m_quickGrappleTimer >= 0.0)
+		{
+			m_grappleCooldown->updateCooldown(m_quickGrappleTimer / m_sceneManager->getScene().m_player.getQuickGrappleDuration());
+			m_quickGrappleTimer -= dt;
+		}
+		else
+			m_grappleCooldown->setCooldownColor(0x8d8e9e);
 	}
 }
 
