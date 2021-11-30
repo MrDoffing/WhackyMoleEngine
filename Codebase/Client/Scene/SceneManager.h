@@ -73,6 +73,7 @@ private:
 	float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
 	float3 m_hoveringText_offset = float3(0, 0.17f, 0);
 	float m_hoveringText_visibleRadius = 3.f;
+	float m_hoveringText_lookAtVisibilityThreshold = 1.f;
 
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
 	std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;

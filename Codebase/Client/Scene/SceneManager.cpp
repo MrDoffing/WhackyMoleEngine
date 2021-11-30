@@ -581,40 +581,24 @@ float3 SceneManager::calcDynamitePos()
 void SceneManager::drawUI_textAboveHeads()
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	// enemy player middle on screen
-	{
-		float3 camPoint = camera.getPosition();
-		float3 camDir = camera.getForward();
-		float rayLength = 999;
-		float3 intersectionPoint, intersectionNormal;
-		std::shared_ptr<GameObject> obj = m_scene.raycast(camPoint, camDir, rayLength, intersectionPoint, intersectionNormal);
-		if (obj.get())
-		{
-			ClassID id = obj->getClassID();
-			float distance = (obj->getPosition() - camera.getPosition()).Length();
-			if (id == Identifier::GetClassID<EnemyPlayer>()) // is looking at enemy player
-			{
-				std::shared_ptr<EnemyPlayer> enemy = *(std::shared_ptr<EnemyPlayer>*) & obj;
-				drawTextAboveEnemy(enemy);
-			}
-		}
-	}
 	// enemy player within radius
 	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
 	for (size_t i = 0; i < enemies->size(); i++)
 	{
 		float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
-		if (distance < m_hoveringText_visibleRadius) // is withing radius
-		{
-			float3 rayPoint = camera.getPosition();
-			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
-			rayDir.Normalize();
-			float3 intersectionPoint, intersectionNormal;
-			float rayLength = distance;
-			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-			if (!occluded)
-				drawTextAboveEnemy(enemies->at(i));
-		}
+		float3 rayPoint = camera.getPosition();
+		float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+		rayDir.Normalize();
+		float3 intersectionPoint, intersectionNormal;
+		float rayLength = distance;
+		bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+		if (occluded)
+			continue;
+		if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+			drawTextAboveEnemy(enemies->at(i));
+		float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+		if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+			drawTextAboveEnemy(enemies->at(i));
 	}
 }
 

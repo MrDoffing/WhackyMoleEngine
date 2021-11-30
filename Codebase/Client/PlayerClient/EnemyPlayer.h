@@ -71,6 +71,4 @@ public:
 	std::string getPlayerName() const;
 	int getServerId();
 	void setHit(bool hit);
-
-	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 };

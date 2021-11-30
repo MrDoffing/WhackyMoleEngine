@@ -275,9 +275,4 @@ void EnemyPlayer::setHit(bool hit)
 	m_hit = hit;
 }
 
-bool EnemyPlayer::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
-{
-	return false; //m_mesh_character.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
-}
-
 
