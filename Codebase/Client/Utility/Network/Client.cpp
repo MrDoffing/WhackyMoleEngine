@@ -264,6 +264,7 @@ void Client::handlePackages()
 			{
 				resetReadySet();
 				m_gameOver = true;
+				m_matchStarted = false;
 
 				m_clientMineralDropMutex->lock();
 				m_clientMineralStream.clear();
