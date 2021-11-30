@@ -103,7 +103,7 @@ float Dynamite::getBlastForce() const
 
 int Dynamite::getBlastDamage() const
 {
-	return (float)m_blastDamage;
+	return m_blastDamage;
 }
 
 void Dynamite::InitPhysics()
