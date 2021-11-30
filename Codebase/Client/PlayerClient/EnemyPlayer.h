@@ -43,6 +43,10 @@ private:
 
 	void _draw(const float4x4& matrix)override;
 
+	//AnimationMapping 
+	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId; 
+	void setUpAnimationIds();
+
 public:
 	EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health);
 	EnemyPlayer();

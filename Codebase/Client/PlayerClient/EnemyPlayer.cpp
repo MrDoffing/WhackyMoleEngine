@@ -6,6 +6,27 @@
 #include "Scene.h"
 #include "AnimatedModel.h"
 
+void EnemyPlayer::setUpAnimationIds()
+{
+	//Docs mapping 
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 0;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 9;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = -1;
+
+	////Mole mapping 
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 4;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 2;
+}
+
 EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
 	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
@@ -19,7 +40,7 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	this->setRotation(rot);
 	m_dir = dir;
 	m_color = color;
-	m_scale = 0.5f;
+	m_scale = 1.0f;
 	m_health = health;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
@@ -28,7 +49,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_animated_character.load("Doc.fbx");
+	m_animated_character.load("Mole.fbx");
+	setUpAnimationIds();
 	m_animated_character.renderOutline(true);
 	//m_mesh_character.load("PlayerNeutral.fbx");
 	//m_mesh_character.renderOutline(true);
@@ -122,24 +144,14 @@ bool EnemyPlayer::isTeammate() const
 
 void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 {
-
 	int currentId = m_animated_character.getCurrentAnimationId();
 	int id = -1;
-	if (animation.type == NetShared::AnimationEvent::AnimationType::Sprint)
-	{
-		id = 9;
-	}
-	else if (animation.type == NetShared::AnimationEvent::AnimationType::Idle)
-	{
-		id = 0;
-	}
+	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
 	if (currentId != id && id != -1)
 	{
 		m_animated_character.setNextAnimation(id);
 	}
-	
-	//Do stuff here
 }
 
 void EnemyPlayer::startDigAnimation()

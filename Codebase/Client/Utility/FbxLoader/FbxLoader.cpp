@@ -150,7 +150,7 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 	importStatus = fbxImporter->Import(scene);
 	if (importStatus == false)
 	{
-		ErrorLogger::logWarning("Error: " + filepath + " fbx import failed");
+		ErrorLogger::logWarning("(FBxLoader/loadFbxAnimation)Error: " + filepath + " fbx import failed");
 		return false;
 	}
 	//Clean up

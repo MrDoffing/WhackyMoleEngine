@@ -16,7 +16,6 @@ private:
 	ConstantBuffer<AnimatedModel::BoneBuffer> m_cbuffer_boneMatrices;
 	
 	//Animator variables
-	
 	Animation* m_currentAnimation = nullptr;
 	float m_currentAnimationTime = 0.f;
 	int m_currentKeyframeIndex = 0;

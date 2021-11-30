@@ -94,6 +94,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
 
 					Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
+					
 				}
 				// Cook dynamite
 				else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
@@ -121,6 +122,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 					// clear held dynamite
 					m_scene.m_heldDynamite = nullptr;
+					
 				}
 			}
 			BombCooldownEvent event;
