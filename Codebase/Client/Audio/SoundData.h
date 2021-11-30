@@ -17,13 +17,14 @@ struct SoundData
 	SoundType type = SoundType::Effect;
 	float instanceVolume = 1.0f, volume = 1.0f;
 	float instancePitch = 1.0f, pitch = 1.0f;
-	bool persistent = false;
+	bool playing = false, looping = false;
+	bool persistent = false, deleteSound = false;
 
 	// Streaming buffers
+	bool streamingData = false;
 	bool streamActive = false;
 	std::shared_ptr<sf::InputSoundFile> fileStream;
 	std::vector<ALuint> buffers;
-	bool looping = false;
 
 	// Sound obstruction
 	float obstruction = 0.0f;

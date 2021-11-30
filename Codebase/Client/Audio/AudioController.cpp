@@ -477,17 +477,6 @@ void AudioController::update(double dt)
 	}
 	Profiler::stop();
 
-	// Handle events
-	Profiler::start("Handle sound event");
-	for (size_t i = 0; i < m_events.size(); i++)
-	{
-		if (m_events[i]->update(dt))
-		{
-			m_events.erase(m_events.begin() + i);
-			i--;
-		}
-	}
-	Profiler::stop();
 	m_mtx.unlock();
 }
 
@@ -703,7 +692,7 @@ float AudioController::getTimeOffset(SoundID id) const
 	{
 		if (m_playlist[index].type == SoundType::Effect)
 		{
-			alSourcef(m_playlist[index].source, AL_SEC_OFFSET, time);
+			alGetSourcef(m_playlist[index].source, AL_SEC_OFFSET, &time);
 		}
 		else
 		{
@@ -780,20 +769,6 @@ void AudioController::setObstruction(SoundID id, float obstruction)
 	{
 		m_playlist[index].obstruction = obstruction;
 	}
-}
-
-void AudioController::fadeOut(SoundID id, double time)
-{
-	m_mtx.lock();
-	m_events.push_back(std::make_shared<EventFadeOut>(id, time));
-	m_mtx.unlock();
-}
-
-void AudioController::fadeIn(SoundID id, double time)
-{
-	m_mtx.lock();
-	m_events.push_back(std::make_shared<EventFadeIn>(id, time));
-	m_mtx.unlock();
 }
 
 bool AudioController::isListed(SoundID id) const

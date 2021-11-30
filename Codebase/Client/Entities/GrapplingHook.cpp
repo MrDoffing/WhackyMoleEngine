@@ -127,7 +127,7 @@ void GrapplingHook::update(double dt)
 			}
 
 			ac->timeOffset(m_reelInSoundID, 0.0f);
-			ac->fadeIn(m_reelInSoundID, 0.238f);
+			//ac->fadeIn(m_reelInSoundID, 0.238f);
 			ac->play(m_reelInSoundID, true);
 
 			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook

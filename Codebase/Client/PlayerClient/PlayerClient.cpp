@@ -880,8 +880,8 @@ void PlayerClient::regenerateHealth(double dt)
 
 				if (!ac->isPlaying(m_regenHealthSound))
 				{
+					//ac->fadeIn(m_regenHealthSound, 1.0);
 					ac->play(m_regenHealthSound);
-					ac->fadeIn(m_regenHealthSound, 1.0);
 				}
 				ac->setPitch(m_regenHealthSound, m_currentHealth / m_maxHealth);
 			}

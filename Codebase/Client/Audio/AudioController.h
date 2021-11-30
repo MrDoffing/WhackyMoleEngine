@@ -12,66 +12,6 @@ private:
 		std::string name;
 	};
 
-	struct SoundEvent
-	{
-		SoundID id = 0;
-		bool update(double dt)
-		{
-			AudioController* ac = AudioController::getInstance();
-			int index = ac->findID(id);
-			if (index != -1)
-				return update_event(dt, &ac->m_playlist[index]);
-			else
-				return true;
-		}
-		virtual bool update_event(double dt, SoundData* instance) = 0;
-	};
-
-	struct EventFadeIn : SoundEvent
-	{
-		double timer = 0;
-		double timerMax = 0;
-		bool update_event(double dt, SoundData* instance)
-		{
-			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<double>(timer - dt, 0, timerMax);
-			instance->volume = 1 - (float)(timer / timerMax);
-			ac->updateInstanceVolume(instance);
-			return (timer == 0);
-		}
-		EventFadeIn(SoundID _id, double time)
-		{
-			id = _id;
-			timerMax = time;
-			timer = timerMax;
-		}
-	};
-
-	struct EventFadeOut : SoundEvent
-	{
-		double timer = 0;
-		double timerMax = 0;
-		bool update_event(double dt, SoundData* instance)
-		{
-			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<double>(timer - dt, 0, timerMax);
-			instance->volume = (float)(timer / timerMax);
-			ac->updateInstanceVolume(instance);
-			if (timer == 0)
-			{
-				ac->pause(id);
-				return true;
-			}
-			return false;
-		}
-		EventFadeOut(SoundID _id, double time)
-		{
-			id = _id;
-			timerMax = time;
-			timer = timerMax;
-		}
-	};
-
 private:
 	// -- Private Variables --
 	static AudioController m_this;
@@ -98,7 +38,6 @@ private:
 
 	std::vector<SoundTemplate> m_library;
 	std::vector<SoundData> m_playlist;
-	std::vector<std::shared_ptr<SoundEvent>> m_events;
 
 	// Attenuation
 	AttenuationFunction m_modelFunctions[3] = {reciprocalExponentialAttenuation, exponentialAttenuation, linearAttenuation};
@@ -181,8 +120,6 @@ public:
 
 	void setObstruction(SoundID id, float obstruction);
 
-	void fadeOut(SoundID id, double time);
-	void fadeIn(SoundID id, double time);
 	bool isListed(SoundID id) const;
 	bool isPlaying(SoundID id) const;
 
