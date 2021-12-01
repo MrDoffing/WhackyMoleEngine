@@ -175,7 +175,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_dropDownTypeOptions[MapSize][1] = L"Small";
 	m_dropDownTypeOptions[MapSize][2] = L"Medium";
 	m_dropDownTypeOptions[MapSize][3] = L"Large";
-	m_dropDownTypeOptions[MapSize][4] = L"Huge";
+	m_dropDownTypeOptions[MapSize][4] = L"Too big";
 
 	m_dropDownTypeOptions[HotSpotFreq][0] = L"None";
 	m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
