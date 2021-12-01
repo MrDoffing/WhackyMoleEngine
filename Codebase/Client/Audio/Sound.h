@@ -1,11 +1,12 @@
 #pragma once
 #include "SoundData.h"
+#include "MarchingCubeHandler.h"
 
 class Sound : public Updatable
 {
 private:
 	std::shared_ptr<SoundData> m_data;
-	std::shared_ptr<MarchingCubeHandler> m_terrain;
+	MarchingCubeHandler* m_terrain = nullptr;
 
 	void resetValues();
 	void updateSoundAttenuation();
@@ -49,7 +50,7 @@ public:
 	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart);
 	/* Send in a pointer to MarchingCubeHandler to enable the sound to take the envierment
 	into account */
-	void setTerrain(std::shared_ptr<MarchingCubeHandler> terrain);
+	void setTerrain(MarchingCubeHandler* terrain);
 
 	bool isPlaying() const;
 	bool isLooping() const;

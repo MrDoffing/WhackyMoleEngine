@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "Sound.h"
 #include "AudioController.h"
-#include "MarchingCubeHandler.h"
 
 void Sound::resetValues()
 {
@@ -49,7 +48,7 @@ void Sound::updateSoundAttenuation()
 
 void Sound::updateObstruction()
 {
-	if (m_terrain == nullptr)
+	if (m_terrain != nullptr)
 	{
 
 	}
@@ -228,7 +227,7 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 	m_data->soundAttenuation = model;
 }
 
-void Sound::setTerrain(std::shared_ptr<MarchingCubeHandler> terrain)
+void Sound::setTerrain(MarchingCubeHandler* terrain)
 {
 	m_terrain = terrain;
 }
