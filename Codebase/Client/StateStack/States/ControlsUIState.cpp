@@ -9,7 +9,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
 		L"To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
 		L"If you encounter another mole, try to take them out with your bombs to make them drop their minerals. You can also use your pickaxe up close.\n\n"
-		L"Keep a lookout for powerups. They can be found scattered across the level and conatins some very usefull upgrades.\n\n"
+		L"Keep a lookout for powerups. They can be found scattered across the level and contains some very useful upgrades.\n\n"
 		L"First mole to deposit enough minerals or the one with highest mineral count when the time runs out wins!\n";
 
 	// At the moment there is no easy way to translate enum to string, so currently we do not fetch the data from controller.
