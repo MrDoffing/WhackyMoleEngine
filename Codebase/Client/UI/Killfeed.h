@@ -21,6 +21,7 @@ private:
 	float m_visability = 5.0f;
 	float m_height = 30.0f;
 	float m_fontSize = 15.0f;
+	float m_textPadding = 10.0f;
 
 	D2D1_RECT_F calculatePosition(float width, float left, int row);
 	void scale() override;
