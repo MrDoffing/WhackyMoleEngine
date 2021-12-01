@@ -219,7 +219,7 @@ void ScoreUIState::update(double dt)
 			m_nameText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth), float(baseoffsetx + colourWidth + nameWidth), float(baseoffsety - 50), float(baseoffsety)));
 			m_bankText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + bankOffset), float(baseoffsetx + colourWidth + nameWidth + bankOffset), float(baseoffsety - 50), float(baseoffsety)));
 			m_inventoryText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + invOffset), float(baseoffsetx + colourWidth + nameWidth + invOffset), float(baseoffsety - 50), float(baseoffsety)));
-			m_trophy->setGridPosition(GridPosition(float(baseoffsetx - 40), float(baseoffsetx - 20), float(baseoffsety + 10), float(baseoffsety + 30)));
+			m_trophy->setGridPosition(GridPosition(float(baseoffsetx - 55), float(baseoffsetx - 5), float(baseoffsety), float(baseoffsety + 50)));
 
 			//For each player, find out which team it belongs to, we know they come in sorted
 			for (size_t playerIndex = 0; playerIndex < nrOfPlayers; playerIndex++)
