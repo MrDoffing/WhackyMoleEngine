@@ -241,7 +241,7 @@ void EnemyPlayer::update(double dt)
 	m_pickaxe.update(dt);*/
 
 
-	m_animated_character.setPosition(this->getPosition() + float3(0, -0.22f, 0));
+	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
 	float3 euler = VectorToEulerAngles(getForward());
 	float limitXRotation = 0.35f;
 	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
