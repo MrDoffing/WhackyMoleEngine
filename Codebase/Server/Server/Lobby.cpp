@@ -19,10 +19,10 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
-	m_lobbySettings.mineralDensity = 16;
+	m_lobbySettings.mineralDensity = 32;
 	m_lobbySettings.hotSpotFrequency = 60;
 	m_lobbySettings.powerUpFrequency = 5;
-	m_lobbySettings.mapsize = 5.f;
+	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
 	m_lobbySettings.teams = false;
 
@@ -472,7 +472,7 @@ void Lobby::sendTcpPackage()
 			box.health = 60;
 			if ((int)m_lobbySettings.mapsize > 0)
 			{
-				box.position = float3((float)(rand() % int(m_lobbySettings.mapsize * m_lobbySettings.nrOfPlayers)), (float)(rand() % int(m_lobbySettings.mapsize * m_lobbySettings.nrOfPlayers)), (float)(rand() % int(m_lobbySettings.mapsize * m_lobbySettings.nrOfPlayers)));
+				box.position = float3((float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)));
 			}
 			else
 			{
