@@ -286,7 +286,7 @@ void PlayerClient::update(double dt)
 		if (!m_dead)
 			move(m_velocity * (float)dt, (float)dt);
 
-		camera.setPosition(getPosition());
+		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
 
 		if (isOnGround())
 		{
