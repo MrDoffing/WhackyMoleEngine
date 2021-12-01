@@ -336,8 +336,8 @@ void PlayerClient::update(double dt)
 			event.timer = m_respawnCooldown;
 			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
-
-			setPosition(float3(10, 10, -5));
+			
+			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}

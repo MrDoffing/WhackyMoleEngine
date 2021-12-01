@@ -195,15 +195,18 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
-	m_animated_character.setPosition(this->getPosition() + (float3(0, -0.28f, 0)));
-	m_animated_character.setRotation(getRotation());
-	m_animated_character.setScale(m_scale);
-	m_animated_character.setColor(m_color);
-	m_animated_character.draw();
+	if (getPosition().z >= 0)
+	{
+		m_animated_character.setPosition(this->getPosition() + (float3(0, -0.28f, 0)));
+		m_animated_character.setRotation(getRotation());
+		m_animated_character.setScale(m_scale);
+		m_animated_character.setColor(m_color);
+		m_animated_character.draw();
 
-	//m_pickaxe.draw();
-	m_grapplingHook.draw();
-	m_headlamp.draw();
+		//m_pickaxe.draw();
+		m_grapplingHook.draw();
+		m_headlamp.draw();
+	}
 }
 
 void EnemyPlayer::initialize(Scene* sc)
