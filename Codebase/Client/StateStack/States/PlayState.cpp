@@ -838,7 +838,6 @@ void PlayState::drawUI()
 					{
 						m_scoreBoard.at(i).background->render();
 						m_scoreBoard.at(i).text->render();
-
 					}
 				}
 			}
@@ -891,8 +890,12 @@ void PlayState::drawUI()
 void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+
+	m_playerInformation->clearEntries();
 	if ((Client::getInstance()->m_teams || !Client::getInstance()->m_connected) && m_playerInformation->getSize() == 0)
 		m_playerInformation->createNewEntry(0, 0, SimpleFilesystem::str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
+
+	
 }
 
 void PlayState::pause()
