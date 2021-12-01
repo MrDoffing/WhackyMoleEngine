@@ -780,10 +780,17 @@ void SceneManager::update(double dt)
 
 	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
 	int gameTimeSetting = Client::getInstance()->m_lobbySettings.gameTime * 60;
-	if (gameTimeLeft != gameTimeSetting && gameTimeLeft > 0.f)
+	int spawnInterval = 60;
+
+	if (Client::getInstance()->m_connected)
+	{
+		spawnInterval = Client::getInstance()->m_lobbySettings.hotSpotFrequency;
+	}
+
+	if (gameTimeLeft != gameTimeSetting && gameTimeLeft > 0.f && spawnInterval != 0)
 	{
 		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
-		if (m_nrOfHotSpotsPlaced < timeInMatch / 60)
+		if (m_nrOfHotSpotsPlaced < timeInMatch / spawnInterval)
 		{
 			m_nrOfHotSpotsPlaced++;
 			HotspotSpawnedEvent event;
