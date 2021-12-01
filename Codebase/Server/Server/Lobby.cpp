@@ -384,13 +384,13 @@ void Lobby::updateGameLogic()
 				m_inGame = true;
 
 #if DEV_MODE
-				std::cout << "Seed" << m_lobbySettings.seed << std::endl;
-				std::cout << "Game time" << m_lobbySettings.gameTime << std::endl;
-				std::cout << "Points goal" << m_lobbySettings.pointsGoal << std::endl;
-				std::cout << "Mineral density" << m_lobbySettings.mineralDensity << std::endl;
-				std::cout << "Map size" << m_lobbySettings.mapsize << std::endl;
-				std::cout << "Hot spots" << m_lobbySettings.hotSpotFrequency << std::endl;
-				std::cout << "Power ups" << m_lobbySettings.powerUpFrequency << std::endl;
+				std::cout << "Seed " << m_lobbySettings.seed << std::endl;
+				std::cout << "Game time " << m_lobbySettings.gameTime << std::endl;
+				std::cout << "Points goal " << m_lobbySettings.pointsGoal << std::endl;
+				std::cout << "Mineral density " << m_lobbySettings.mineralDensity << std::endl;
+				std::cout << "Map size " << m_lobbySettings.mapsize << std::endl;
+				std::cout << "Hot spots " << m_lobbySettings.hotSpotFrequency << std::endl;
+				std::cout << "Power ups " << m_lobbySettings.powerUpFrequency << std::endl;
 #endif
 				sf::Packet packet;
 				packet << ServerToClient::packageType::Loaded;
