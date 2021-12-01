@@ -19,7 +19,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
-	m_lobbySettings.mineralDensity = 4;
+	m_lobbySettings.mineralDensity = 16;
 	m_lobbySettings.hotSpotFrequency = 60;
 	m_lobbySettings.powerUpFrequency = 5;
 	m_lobbySettings.mapsize = 5.f;
