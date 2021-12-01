@@ -201,7 +201,8 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		m_animated_character.draw();
 
 		//m_pickaxe.draw();
-		m_grapplingHook.draw();
+		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
+			m_grapplingHook.draw();
 		m_headlamp.draw();
 	}
 }
