@@ -834,36 +834,38 @@ bool PlayerClient::raycastForHitables()
 
 void PlayerClient::sweepForEnemyPlayers()
 {
-	//physx::PxSweepBuffer hitInfo = hitscanSphere();
-	//if (hitInfo.hasAnyHits())// If anything was hit
-	//{
-	//	for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
-	//	{
-	//		auto* actor = hitInfo.getTouch(i).actor; //Maybe we can skip this check and only check if userdata is nullptr
-	//		if (actor != nullptr)
-	//		{
-	//			void* data = actor->userData;
-	//			if (data != nullptr) // If nullptr, actor is not a gameObjet
-	//			{
-	//				GameObject* temp = reinterpret_cast<GameObject*>(data);
-	//				if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
-	//				{
-	//					EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-	//					int id = tempEnemy->getServerId();
-	//					Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
-	//					tempEnemy->setHit(true);
-	//					RenderHitMarkerEvent event;
-	//					event.dispatch();
+	physx::PxSweepBuffer hitInfo = hitscanSphere();
+	if (hitInfo.hasAnyHits())// If anything was hit
+	{
+		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
+		{
+			auto* actor = hitInfo.getTouch(i).actor; //Maybe we can skip this check and only check if userdata is nullptr
+			if (actor != nullptr)
+			{
+				void* data = actor->userData;
+				if (data != nullptr) // If nullptr, actor is not a gameObjet
+				{
+					GameObject* temp = reinterpret_cast<GameObject*>(data);
+					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
+					{
+						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
+						int id = tempEnemy->getServerId();
+						Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+						tempEnemy->setHit(true);
+						RenderHitMarkerEvent event;
+						event.dispatch();
 
-	//					AudioController* ac = AudioController::getInstance();
-	//					SoundID enemyHitSound = ac->createSound("bonk");
-	//					ac->play(enemyHitSound);
-	//				}
-	//			}
-	//		}
-	//	}
-	//}
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
+						AudioController* ac = AudioController::getInstance();
+						SoundID enemyHitSound = ac->createSound("bonk");
+						ac->play(enemyHitSound);
+
+						break;
+					}
+				}
+			}
+		}
+	}
+	/*Camera& camera = Graphics::getInstance()->getActiveCamera();
 	Scene* scene = SceneItem::getScene();
 	float3 rayPoint = camera.getPosition();
 	float3 rayDirection = camera.getForward();
@@ -885,7 +887,7 @@ void PlayerClient::sweepForEnemyPlayers()
 			SoundID enemyHitSound = ac->createSound("bonk");
 			ac->play(enemyHitSound);
 		}
-	}	
+	}	*/
 }
 
 void PlayerClient::dropMinerals()
