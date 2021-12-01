@@ -69,7 +69,7 @@ private:
 	std::wstring m_dropDownTypeOptions[FlipThroughTypesMax][DropDownOptionsMax];
 
 	const int m_options[FlipThroughTypesMax][DropDownOptionsMax] = {
-	0,	80, 160, 240,320, //Mineral density
+	0,	2, 4, 8, 16, //Mineral density
 	3,	10, 20, 30,	40, //Map size
 	0,	300,60,	30,	15, //Hot spot frequency (interval)
 	0,	60,	5,	2,	1 // Power up frequency (threshold)
