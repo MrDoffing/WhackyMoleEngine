@@ -51,7 +51,7 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 	m_bankText = std::make_shared<Text>(GridPosition((GRID_X)m_scoreGridOffset, GRID_Y::Y1, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"SCORE");
 	m_inventoryText = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, GRID_Y::Y1, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"INVENTORY");
 
-	m_trophy = std::make_shared<Image>();
+	m_trophy = std::make_shared<Image>(GridPosition(),L"trophy.png");
 
 	m_playerBoard.reserve(MAX_PLAYERS_LOBBY);
 	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)

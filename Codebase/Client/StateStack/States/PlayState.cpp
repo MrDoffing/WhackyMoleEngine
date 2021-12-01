@@ -361,15 +361,15 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0, 80.0f, 0, 80.0f), L"pickaxe.svg");
 	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
 
-	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, and grubs and insects each day");
+	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day");
 	m_tipsLibrary.push_back(L"Moles can dig up to 18 feet in one hour");
 	m_tipsLibrary.push_back(L"Unfortunately, though adorable in appearance, moles should not be kept as pets");
 	m_tipsLibrary.push_back(L"With a grappling hook and couple of dynamites, moles become deadly miners");
 	m_tipsLibrary.push_back(L"Deep underground, moles mostly live on blood, sweat and tears from their enemies");
-	m_tipsLibrary.push_back(L"Powerups can be found underground in locked caches that give moles various boosts");
+	m_tipsLibrary.push_back(L"Power-ups that give moles various boosts can be found underground in geodes");
 	m_tipsLibrary.push_back(L"Deposit stations are used to store all minerals collected by moles");
 	m_tipsLibrary.push_back(L"Because of moles competitive nature, they have a hard time sharing with others");
-	m_tipsLibrary.push_back(L"Because of global warming, unstable mineral deposits may explode and generate a high density bubble of minerals");
+	m_tipsLibrary.push_back(L"Because of global warming, unstable mineral deposits may explode and generate a high-density bubble of minerals");
 	m_tipsLibrary.push_back(L"Moles are stress sensitive animals which is why mining sessions are done in short intervals");
 	m_tipsLibrary.push_back(L"Moles' desire for minerals have always been one of the world's greatest mysteries");
 
