@@ -187,8 +187,18 @@ void Dynamite::explode()
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
-		float damage = m_blastRadius - bombDistanceToPlayer;
-		scene->m_player.takeDamage(damage * m_blastDamage * 2, m_owner, Client::getInstance()->m_clientId, NetShared::DamageType::Dynamite);
+		float radius_inner = m_blastRadius * 0.5f;
+		float radius_middle = m_blastRadius * 0.75f;
+		float radius_outer = m_blastRadius * 1.f;
+		float damage = 0;
+		if (bombDistanceToPlayer < radius_inner)
+			damage = m_blastDamage * m_blastDamage_fatal;
+		else if (bombDistanceToPlayer < radius_middle)
+			damage = m_blastDamage * m_blastDamage_heavy;
+		else if (bombDistanceToPlayer < radius_outer)
+			damage = m_blastDamage * m_blastDamage_light;
+
+		scene->m_player.takeDamage(damage, m_owner, Client::getInstance()->m_clientId, NetShared::DamageType::Dynamite);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
@@ -228,7 +238,7 @@ void Dynamite::explode()
 
 				NetworkPowerupBox box;
 				box.networkId = powerupBoxes->at(m)->getNetworkId();
-				box.dmg = m_blastDamage;
+				box.dmg = 50; // hardcoded damage
 				box.position = powerupBoxes->at(m)->getPosition();
 				box.type = powerupBoxes->at(m)->getPowerupType();
 
