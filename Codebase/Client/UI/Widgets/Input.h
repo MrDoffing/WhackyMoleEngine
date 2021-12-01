@@ -74,4 +74,5 @@ public:
 	bool checkInput(float dt);
 
 	void setRenderLabel(bool state);
+	void setInputLimit(int limit);
 };
