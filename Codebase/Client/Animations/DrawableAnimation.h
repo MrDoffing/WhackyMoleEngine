@@ -9,6 +9,7 @@ class DrawableAnimation : public DrawableObject
 private:
 
 private:
+	std::shared_ptr<AnimatedModel> m_meshAnimation = std::make_shared<AnimatedModel>();
 	
 	ConstantBuffer<float4> m_cbuffer_color;
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Animation);
@@ -38,7 +39,6 @@ private:
 	void _draw(const float4x4& matrix);
 public:
 
-	std::shared_ptr<AnimatedModel> m_meshAnimation = std::make_shared<AnimatedModel>();
 
 	void setColor(float3 color);
 

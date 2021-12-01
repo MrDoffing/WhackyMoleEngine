@@ -70,6 +70,10 @@ void TestingState::init()
 	m_animation.load("MoleSkeletonAnimation.fbx");
 	m_animation.renderOutline(true);
 	m_animation.setPosition(float3(0.f, -1.f , 0.f));
+
+	m_animation2.load("MoleSkeletonAnimation.fbx");
+	m_animation2.renderOutline(true);
+	m_animation2.setPosition(float3(1.5f, -1.f, 0.f));
 }
 
 void TestingState::update(double dt)
@@ -281,11 +285,13 @@ void TestingState::update(double dt)
 		push<ParticleCreationState>();
 
 	m_animation.update((float)dt);
+	m_animation2.update((float)dt*2);
 }
 
 void TestingState::draw()
 {
 	m_animation.draw();
+	m_animation2.draw();
 
 	m_light.draw();
 	m_spotlight.draw();

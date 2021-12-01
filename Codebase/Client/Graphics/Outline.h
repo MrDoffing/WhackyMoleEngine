@@ -34,7 +34,8 @@ public:
 	void setMesh(std::shared_ptr<AnimatedModel> animatedMesh);
 	OutlineMeshType getMeshType() const;
 
-	void fillPipelineInstances(Microsoft::WRL::ComPtr<ID3D11Buffer> worldMatrix);
+	void fillPipelineInstances_mesh(Microsoft::WRL::ComPtr<ID3D11Buffer> worldMatrix);
+	void fillPipelineInstances_animation(Microsoft::WRL::ComPtr<ID3D11Buffer> worldMatrix, ConstantBuffer<AnimatedModel::BoneBuffer> cbuffer_boneMatrices);
 	PipelineInstance& getPipelineInstance_preOutline();
 	PipelineInstance& getPipelineInstance_outline();
 

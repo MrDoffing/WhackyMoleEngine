@@ -12,6 +12,7 @@
 class EnemyPlayer : public GameObject
 {
 private:
+	DrawableAnimation m_animated_character;
 	
 	//DrawableMesh m_mesh_character;
 	int m_serverId;
@@ -48,7 +49,6 @@ private:
 	void setUpAnimationIds();
 
 public:
-	DrawableAnimation m_animated_character;
 	EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
 	~EnemyPlayer();

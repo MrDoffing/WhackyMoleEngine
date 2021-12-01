@@ -20,7 +20,7 @@ void DrawableAnimation::_draw(const float4x4& matrix)
 
 	if (m_renderOutline)
 	{
-		m_outlineRequest->fillPipelineInstances(DrawableObject::getMatrixBuffer());
+		m_outlineRequest->fillPipelineInstances_animation(DrawableObject::getMatrixBuffer(), m_cbuffer_boneMatrices);
 		Graphics::getInstance()->pushOutlineRequest(m_outlineRequest);
 	}
 

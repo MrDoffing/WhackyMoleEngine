@@ -99,14 +99,12 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<Ani
 
 	cbuffer_boneMatrices.set(boneMatrices);
 	cbuffer_boneMatrices.updateBuffer();
-	setupFromData();
 }
 
 void AnimatedModel::setupFromData()
 {
 	Mesh::setupFromData();
 	m_boneVertexBuffer.updateBuffer();
-	//m_cbuffer_boneMatrices.updateBuffer();
 }
 
 void AnimatedModel::checkWeights()
