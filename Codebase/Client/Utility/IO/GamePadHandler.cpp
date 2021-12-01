@@ -452,6 +452,11 @@ void GP::stopGrappleVibration()
 	m_grappleVibration = false;
 }
 
+void GP::stopAllVibrations()
+{
+	m_grappleVibration = false;
+}
+
 void GP::imgui_properties()
 {
 	switch (m_controllerType)
