@@ -189,7 +189,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
 
 	m_flipThroughOptions[FlipThroughTypes::MineralDensity].setExplaination(L"Amount of minerals placed on the map. Scales with number of players & map size", 185, 90);
-	m_flipThroughOptions[FlipThroughTypes::MapSize].setExplaination(L"Size of map", 185, 25);
+	m_flipThroughOptions[FlipThroughTypes::MapSize].setExplaination(L"Size of map. Scales with number of players", 185, 50);
 	m_flipThroughOptions[FlipThroughTypes::HotSpotFreq].setExplaination(L"Spawn rate of mineral hot spots", 185, 50);
 	m_flipThroughOptions[FlipThroughTypes::PowerUpFreq].setExplaination(L"Spawn rate of power ups", 185, 25);
 

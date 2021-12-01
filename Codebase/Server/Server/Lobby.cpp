@@ -472,7 +472,7 @@ void Lobby::sendTcpPackage()
 			box.health = 60;
 			if ((int)m_lobbySettings.mapsize > 0)
 			{
-				box.position = float3((float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize));
+				box.position = float3((float)(rand() % int(m_lobbySettings.mapsize * m_lobbySettings.nrOfPlayers)), (float)(rand() % int(m_lobbySettings.mapsize * m_lobbySettings.nrOfPlayers)), (float)(rand() % int(m_lobbySettings.mapsize * m_lobbySettings.nrOfPlayers)));
 			}
 			else
 			{

@@ -191,6 +191,7 @@ void Client::handlePackages()
 					//Start countdown
 					m_countDownStarted = true;
 					m_matchStarted = false;
+					m_trueMapSize = Clamp(m_lobbySettings.mapsize * m_lobbySettings.nrOfPlayers, 3.f, 40.f);
 				}
 			}
 			else if (type == ServerToClient::packageType::PlayerData)
