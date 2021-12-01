@@ -6,16 +6,16 @@
 void Sound::resetValues()
 {
 	AudioController* ac = AudioController::getInstance();
-	float volume = data->instanceVolume * ac->getMasterVolume();
+	float volume = m_data->instanceVolume * ac->getMasterVolume();
 
-	if (data->type == SoundType::Effect)
+	if (m_data->type == SoundType::Effect)
 		volume *= ac->getEffectsVolume();
 	else
 		volume *= ac->getMusicVolume();
 
 	float gain = Map(volume, 0.0f, 1.0f, ac->getMinGain(), ac->getMaxGain());
-	alSourcef(data->source, AL_GAIN, gain);
-	alSourcef(data->source, AL_PITCH, data->instancePitch);
+	alSourcef(m_data->source, AL_GAIN, gain);
+	alSourcef(m_data->source, AL_PITCH, m_data->instancePitch);
 }
 
 void Sound::updateSoundAttenuation()
@@ -24,14 +24,14 @@ void Sound::updateSoundAttenuation()
 
 	float3 sourcePos, listenerPos;
 	
-	alGetSource3f(data->source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
+	alGetSource3f(m_data->source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
 	sourcePos.z = -sourcePos.z;
 
 	if (!isRelative())
 		listenerPos = ac->getListenerPosition();
 
 	float distance = float3(listenerPos - sourcePos).Length();
-	AttenuationModel* model = &data->soundAttenuation;
+	AttenuationModel* model = &m_data->soundAttenuation;
 	float attenuationVolume = model->function(distance, model->rolloff, model->offset);
 
 	if (model->clamp)
@@ -43,13 +43,16 @@ void Sound::updateSoundAttenuation()
 	}
 
 	float gain = 0.0f;
-	alGetSourcef(data->source, AL_GAIN, &gain);
-	alSourcef(data->source, AL_GAIN, gain * attenuationVolume);
+	alGetSourcef(m_data->source, AL_GAIN, &gain);
+	alSourcef(m_data->source, AL_GAIN, gain * attenuationVolume);
 }
 
 void Sound::updateObstruction()
 {
+	if (m_terrain == nullptr)
+	{
 
+	}
 }
 
 Sound::Sound(std::shared_ptr<SoundData> data)
@@ -60,7 +63,7 @@ Sound::Sound(std::shared_ptr<SoundData> data)
 
 Sound::~Sound()
 {
-	data->deleteSound = true;
+	m_data->deleteSound = true;
 }
 
 void Sound::update(double dt)
@@ -78,37 +81,37 @@ void Sound::update(double dt)
 void Sound::play(bool loop)
 {
 	ALint state;
-	alGetSourcei(data->source, AL_SOURCE_STATE, &state);
+	alGetSourcei(m_data->source, AL_SOURCE_STATE, &state);
 
-	data->looping = loop;
+	m_data->looping = loop;
 
 	if (state != AL_PLAYING)
-		data->startPlaying = true;
+		m_data->startPlaying = true;
 }
 
 void Sound::pause()
 {
-	data->startPlaying = false;
-	alSourcePause(data->source);
+	m_data->startPlaying = false;
+	alSourcePause(m_data->source);
 }
 
 void Sound::setTimeOffset(float time)
 {
-	if (data->streamingData)
+	if (m_data->streamingData)
 	{
-		alSourcef(data->source, AL_SEC_OFFSET, time);
+		alSourcef(m_data->source, AL_SEC_OFFSET, time);
 	}
 	else 
 	{
-		bool streamActive = data->streamActive, playing = data->startPlaying;
+		bool streamActive = m_data->streamActive, playing = m_data->startPlaying;
 
 		/*
 		** This might be a problem if a a reading thread sets streamingActive to
 		** false.
 		*/
 
-		data->streamActive = false;
-		data->startPlaying = false;
+		m_data->streamActive = false;
+		m_data->startPlaying = false;
 
 		/*
 		** In the future, somthing more might need to be done to tell the streaming
@@ -116,12 +119,12 @@ void Sound::setTimeOffset(float time)
 		*/
 
 		// Stop the music and clear the buffers
-		alSourceStop(data->source);
-		alSourcei(data->source, AL_BUFFER, 0);
+		alSourceStop(m_data->source);
+		alSourcei(m_data->source, AL_BUFFER, 0);
 
 		// Forward the file reader to the right offset
 		sf::Time sfTime = sf::seconds(time);
-		data->fileStream->seek(sfTime);
+		m_data->fileStream->seek(sfTime);
 
 		/*
 		**	Instead of loading in a new buffer here, load them in AudioController by 
@@ -141,11 +144,11 @@ void Sound::setTimeOffset(float time)
 
 
 		// Rewind back the read cursor to the first buffer
-		alSourceRewind(data->source);
+		alSourceRewind(m_data->source);
 
 
-		data->streamActive = streamActive;
-		data->startPlaying = playing;
+		m_data->streamActive = streamActive;
+		m_data->startPlaying = playing;
 
 		//if (data->playing)
 		//	alSourcePlay(data->source);
@@ -156,13 +159,13 @@ float Sound::getTimeOffset() const
 {
 	float time = 0.0;
 
-	if (data->streamingData)
+	if (m_data->streamingData)
 	{
-		alGetSourcef(data->source, AL_SEC_OFFSET, &time);
+		alGetSourcef(m_data->source, AL_SEC_OFFSET, &time);
 	}
 	else
 	{
-		sf::Time sfTime = data->fileStream->getTimeOffset();
+		sf::Time sfTime = m_data->fileStream->getTimeOffset();
 		time = sfTime.asSeconds();
 	}
 
@@ -171,35 +174,35 @@ float Sound::getTimeOffset() const
 
 void Sound::setVolume(float volume)
 {
-	data->instanceVolume = volume;
+	m_data->instanceVolume = volume;
 }
 
 float Sound::getVolume() const
 {
-	return data->instanceVolume;
+	return m_data->instanceVolume;
 }
 
 void Sound::setPitch(float pitch)
 {
-	data->instancePitch = pitch;
+	m_data->instancePitch = pitch;
 }
 
 float Sound::getPitch() const
 {
-	return data->instancePitch;
+	return m_data->instancePitch;
 }
 
 void Sound::setPosition(float3 position, bool relative)
 {
-	alSourcei(data->source, AL_SOURCE_RELATIVE, relative);
-	alSource3f(data->source, AL_POSITION, position.x, position.y, -position.z);
+	alSourcei(m_data->source, AL_SOURCE_RELATIVE, relative);
+	alSource3f(m_data->source, AL_POSITION, position.x, position.y, -position.z);
 }
 
 float3 Sound::getPosition() const
 {
 	float3 position;
 
-	alGetSource3f(data->source, AL_POSITION, &position.x, &position.y, &position.z);
+	alGetSource3f(m_data->source, AL_POSITION, &position.x, &position.y, &position.z);
 	position.z = -position.z;
 
 	return position;
@@ -207,7 +210,7 @@ float3 Sound::getPosition() const
 
 void Sound::setSoundAttenuation(AttenuationModel model)
 {
-	data->soundAttenuation = model;
+	m_data->soundAttenuation = model;
 }
 
 void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart)
@@ -222,7 +225,12 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 	model.clampMaxEnd = maxClampEnd;
 	model.clampMinStart = minClampStart;
 
-	data->soundAttenuation = model;
+	m_data->soundAttenuation = model;
+}
+
+void Sound::setTerrain(std::shared_ptr<MarchingCubeHandler> terrain)
+{
+	m_terrain = terrain;
 }
 
 bool Sound::isPlaying() const
@@ -230,7 +238,7 @@ bool Sound::isPlaying() const
 	ALint state;
 	bool playing = false;
 
-	alGetSourcei(data->source, AL_SOURCE_STATE, &state);
+	alGetSourcei(m_data->source, AL_SOURCE_STATE, &state);
 
 	if (state == AL_PLAYING)
 		playing = true;
@@ -240,14 +248,14 @@ bool Sound::isPlaying() const
 
 bool Sound::isLooping() const
 {
-	return data->looping;
+	return m_data->looping;
 }
 
 bool Sound::isRelative() const
 {
 	ALint relative = 0;
 
-	alGetSourcei(data->source, AL_SOURCE_RELATIVE, &relative);
+	alGetSourcei(m_data->source, AL_SOURCE_RELATIVE, &relative);
 
 	return relative;
 }
