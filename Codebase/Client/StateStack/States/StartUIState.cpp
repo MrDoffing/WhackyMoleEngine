@@ -153,7 +153,7 @@ void StartUIState::update(double dt)
 		}
 	}
 
-	if (m_ipInput->checkInput(float(dt)))
+	if (m_drawIpInput && m_ipInput->checkInput(float(dt)))
 	{
 		using convert_type = std::codecvt_utf8<wchar_t>;
 		std::wstring_convert<convert_type, wchar_t> converter;
