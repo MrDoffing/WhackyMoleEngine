@@ -25,9 +25,9 @@ private:
 	std::unique_ptr<PlainSquare> m_backgroundBoxIcons;
 
 	std::wstring m_keyboardControls;
-	std::wstring m_controllerPreset1;
-	std::wstring m_controllerPreset2;
-	std::wstring m_controllerPreset3;
+	std::wstring m_xboxController;
+	std::wstring m_playstationController;
+	std::wstring m_nintendoController;
 	std::wstring m_actionsString;
 
 	MouseIcon m_mouse;
