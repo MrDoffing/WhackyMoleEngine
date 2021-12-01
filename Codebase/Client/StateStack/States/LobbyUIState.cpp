@@ -177,25 +177,21 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_dropDownTypeOptions[MapSize][4] = L"Huge";
 
 	m_dropDownTypeOptions[HotSpotFreq][0] = L"None";
-	//m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
-	m_dropDownTypeOptions[HotSpotFreq][1] = L"Nothing";
-	//m_dropDownTypeOptions[HotSpotFreq][2] = L"Medium";
-	m_dropDownTypeOptions[HotSpotFreq][2] = L"Null";
-	//m_dropDownTypeOptions[HotSpotFreq][3] = L"High";
-	m_dropDownTypeOptions[HotSpotFreq][3] = L"void";
-	//m_dropDownTypeOptions[HotSpotFreq][4] = L"Too high";
-	m_dropDownTypeOptions[HotSpotFreq][4] = L"Empty";
+	m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
+	m_dropDownTypeOptions[HotSpotFreq][2] = L"Medium";
+	m_dropDownTypeOptions[HotSpotFreq][3] = L"High";
+	m_dropDownTypeOptions[HotSpotFreq][4] = L"Too high";
 
 	m_dropDownTypeOptions[PowerUpFreq][0] = L"None";
-	//m_dropDownTypeOptions[PowerUpFreq][0] = L"None";
-	m_dropDownTypeOptions[PowerUpFreq][1] = L"Not set";
-	//m_dropDownTypeOptions[PowerUpFreq][1] = L"Low";
-	m_dropDownTypeOptions[PowerUpFreq][2] = L"Undefined";
-	//m_dropDownTypeOptions[PowerUpFreq][2] = L"Medium";
-	m_dropDownTypeOptions[PowerUpFreq][3] = L"Nope";
-	//m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
-	m_dropDownTypeOptions[PowerUpFreq][4] = L"Classified";
-	//m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
+	m_dropDownTypeOptions[PowerUpFreq][1] = L"Low";
+	m_dropDownTypeOptions[PowerUpFreq][2] = L"Medium";
+	m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
+	m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
+
+	m_flipThroughOptions[FlipThroughTypes::MineralDensity].setExplaination(L"Amount of minerals placed on the map. Scales with number of players", 185, 90);
+	m_flipThroughOptions[FlipThroughTypes::MapSize].setExplaination(L"Size of map", 185, 25);
+	m_flipThroughOptions[FlipThroughTypes::HotSpotFreq].setExplaination(L"Spawn rate of mineral hot spots", 185, 50);
+	m_flipThroughOptions[FlipThroughTypes::PowerUpFreq].setExplaination(L"Spawn rate of power ups", 185, 25);
 
 	for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++)
 	{
@@ -280,6 +276,8 @@ void LobbyUIState::update(double dt)
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
 	syncFlipThroughSetting(MineralDensity, incomingLobbySettings.mineralDensity);
 	syncFlipThroughSetting(MapSize, int(incomingLobbySettings.mapsize));
+	syncFlipThroughSetting(HotSpotFreq, incomingLobbySettings.hotSpotFrequency);
+	syncFlipThroughSetting(PowerUpFreq, incomingLobbySettings.powerUpFrequency);
 
 
 	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1)));
@@ -379,6 +377,8 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
 			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
 			Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+			Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+			Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
 			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
 
 			optionsChanged = true;
@@ -472,10 +472,10 @@ void LobbyUIState::update(double dt)
 					Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
 					break;
 				case HotSpotFreq:
-					//Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]); TODO
+					Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
 					break;
 				case PowerUpFreq:
-					//Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]); TODO
+					Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
 					break;
 				default:
 					break;
@@ -558,6 +558,9 @@ void LobbyUIState::drawUI()
 					m_colorOptions.at(i)->render();
 				}
 			}
+
+			m_teamsCheck->render();
+			m_teamsDescriptor->render();
 		}
 
 		//Render options
@@ -582,8 +585,6 @@ void LobbyUIState::drawUI()
 		m_resetOption->render();
 		m_seedOption->render();
 		m_seedInput->render();
-		m_teamsCheck->render();
-		m_teamsDescriptor->render();
 	}
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

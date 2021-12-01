@@ -99,6 +99,8 @@ struct NetShared
 		int pointsGoal = -1;
 		int mineralDensity = -1;
 		float mapsize = -1.f;
+		int hotSpotFrequency = -1;
+		int powerUpFrequency = -1;
 		uint32_t seed = rand();
 		bool teams = false;
 		int nrOfPlayers = 0;
@@ -143,6 +145,8 @@ struct ClientToServer
 		SetMapSize,
 		SetSeed,
 		SetTeams,
+		SetPowerUpFrequency,
+		SetHotSpotFrequency,
 		GetHistory,
 		//IN_GAME
 		Chat,
@@ -538,6 +542,8 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.pointsGoal;
 	packet << data.mineralDensity;
 	packet << data.mapsize;
+	packet << data.hotSpotFrequency;
+	packet << data.powerUpFrequency;
 	packet << data.seed;
 	packet << data.teams;
 	packet << data.nrOfPlayers;
@@ -549,6 +555,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.pointsGoal;
 	packet >> data.mineralDensity;
 	packet >> data.mapsize;
+	packet >> data.hotSpotFrequency;
+	packet >> data.powerUpFrequency;
 	packet >> data.seed;
 	packet >> data.teams;
 	packet >> data.nrOfPlayers;
@@ -559,6 +567,8 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 	bool different = false;
 	if (left.gameTime != right.gameTime ||
 		left.mapsize != right.mapsize ||
+		left.hotSpotFrequency != right.hotSpotFrequency ||
+		left.powerUpFrequency != right.powerUpFrequency ||
 		left.mineralDensity != right.mineralDensity ||
 		left.nrOfPlayers != right.nrOfPlayers ||
 		left.pointsGoal != right.pointsGoal ||

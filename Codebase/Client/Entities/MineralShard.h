@@ -44,6 +44,7 @@ private:
 	struct ObjectBufferData
 	{
 		float4 cb_color;
+		float4 cb_refractionSetting;
 	};
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
