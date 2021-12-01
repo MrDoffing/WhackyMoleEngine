@@ -229,7 +229,7 @@ void EnemyPlayer::update(double dt)
 	}
 
 	//Pickaxe
-	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
+	//float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
 	//m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
 	//m_pickaxe.setRotation(getRotation());
 
@@ -240,9 +240,6 @@ void EnemyPlayer::update(double dt)
 
 	m_pickaxe.update(dt);*/
 
-	// Grappling Hook
-	//m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
-	//m_grapplingHook.setRotation(getRotation());
 
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.22f, 0));
 	float3 euler = VectorToEulerAngles(getForward());
@@ -251,11 +248,8 @@ void EnemyPlayer::update(double dt)
 	m_animated_character.setYawPitchRoll(euler.y, euler.x, euler.z);
 	m_animated_character.setScale(m_scale);
 
-	static float3 grapplingLocalPosition = float3(0.32f, 0.35f, -0.12f);
-	if (ImGui::Begin("Test")) {
-		ImGui::InputFloat3("position", (float*)&grapplingLocalPosition);
-	}
-	ImGui::End();
+	// Grappling Hook
+	float3 grapplingLocalPosition = float3(0.32f, 0.35f, -0.12f);
 	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
 	m_grapplingHook.setPosition(grapplingPosition);
 	m_grapplingHook.setRotation(m_animated_character.getRotation());
