@@ -36,7 +36,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"[Esc]\n"
 		L"[Tab]\n";
 
-	m_controllerPreset1 = L"[Left Stick]\n"
+	m_xboxController = L"[Left Stick]\n"
 		L"[A]\n"
 		L"[LB]\n"
 		L"[LT]\n"
@@ -46,25 +46,25 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"[START]\n"
 		L"[Y]\n";
 
-	m_controllerPreset2 = L"[Left Stick]\n"
-		L"[A]\n"
-		L"[LT]\n"
-		L"[RB]\n"
-		L"[RT]\n"
-		L"[RS]\n"
+	m_playstationController = L"[Left Stick]\n"
 		L"[X]\n"
-		L"[START]\n"
-		L"[Y]\n";
+		L"[L1]\n"
+		L"[L2]\n"
+		L"[R2]\n"
+		L"[R3]\n"
+		L"[SQUARE]\n"
+		L"[OPTIONS]\n"
+		L"[TRIANGLE]\n";
 
-	m_controllerPreset3 = L"[Left Stick]\n"
-		L"[A]\n"
-		L"[LT]\n"
-		L"[RB]\n"
-		L"[RT]\n"
-		L"[LB]\n"
-		L"[X]\n"
-		L"[START]\n"
-		L"[Select]\n";
+	m_nintendoController = L"[Left Stick]\n"
+		L"[B]\n"
+		L"[L]\n"
+		L"[ZL]\n"
+		L"[ZR]\n"
+		L"[RS]\n"
+		L"[Y]\n"
+		L"[PLUS]\n"
+		L"[X]\n";
 
 	// UI
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -73,10 +73,11 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_iconsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y16, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Scanner Icons");
 
 	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
+	dropDowTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_presetSelector = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X19, GRID_Y::Y12, 200.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDowTextFormat, L"", L"Keyboard", 175.0f);
-	m_presetSelector->addDropDownOption(L"Controller Preset 1", dropDowTextFormat);
-	m_presetSelector->addDropDownOption(L"Controller Preset 2", dropDowTextFormat);
-	m_presetSelector->addDropDownOption(L"Controller Preset 3", dropDowTextFormat);
+	m_presetSelector->addDropDownOption(L"Xbox Controller", dropDowTextFormat);
+	m_presetSelector->addDropDownOption(L"Playstation Controller", dropDowTextFormat);
+	m_presetSelector->addDropDownOption(L"Nintendo Controller", dropDowTextFormat);
 
 	m_presetSelector->changeOptionColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
 	m_presetSelector->changeSelectedColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
@@ -151,20 +152,17 @@ void ControlsUIState::update(double dt)
 		{
 			m_controls->setText(m_keyboardControls);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 1")
+		else if (m_presetSelector->getSelectedTextOption() == L"Xbox Controller")
 		{
-			m_controls->setText(m_controllerPreset1);
-			Controls::setPreset(1);
+			m_controls->setText(m_xboxController);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 2")
+		else if (m_presetSelector->getSelectedTextOption() == L"Playstation Controller")
 		{
-			m_controls->setText(m_controllerPreset2);
-			Controls::setPreset(2);
+			m_controls->setText(m_playstationController);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 3")
+		else if (m_presetSelector->getSelectedTextOption() == L"Nintendo Controller")
 		{
-			m_controls->setText(m_controllerPreset3);
-			Controls::setPreset(3);
+			m_controls->setText(m_nintendoController);
 		}
 	}
 

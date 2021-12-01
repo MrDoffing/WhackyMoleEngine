@@ -19,7 +19,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
-	m_lobbySettings.mineralDensity = 160;
+	m_lobbySettings.mineralDensity = 4;
 	m_lobbySettings.hotSpotFrequency = 60;
 	m_lobbySettings.powerUpFrequency = 5;
 	m_lobbySettings.mapsize = 20.f;
@@ -389,6 +389,15 @@ void Lobby::updateGameLogic()
 				m_game->startGame();
 				m_inGame = true;
 
+#if DEV_MODE
+				std::cout << "Seed " << m_lobbySettings.seed << std::endl;
+				std::cout << "Game time " << m_lobbySettings.gameTime << std::endl;
+				std::cout << "Points goal " << m_lobbySettings.pointsGoal << std::endl;
+				std::cout << "Mineral density " << m_lobbySettings.mineralDensity << std::endl;
+				std::cout << "Map size " << m_lobbySettings.mapsize << std::endl;
+				std::cout << "Hot spots " << m_lobbySettings.hotSpotFrequency << std::endl;
+				std::cout << "Power ups " << m_lobbySettings.powerUpFrequency << std::endl;
+#endif
 				sf::Packet packet;
 				packet << ServerToClient::packageType::Loaded;
 				for (int i = 0; i < m_lobbyPlayers->size(); i++)
