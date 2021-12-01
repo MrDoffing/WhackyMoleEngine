@@ -346,7 +346,7 @@ float GP::leftStickX()
 		return m_dualSenseController->lsX();
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		return m_joyShockController->lsX();
-	else if (m_controllerType == ControllerType::XBOX)
+	else
 		return m_gamePadState.thumbSticks.leftX;
 
 	return 0.0f;
@@ -358,7 +358,7 @@ float GP::leftStickY()
 		return m_dualSenseController->lsY();
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		return m_joyShockController->lsY();
-	else if (m_controllerType == ControllerType::XBOX)
+	else
 		return m_gamePadState.thumbSticks.leftY;
 
 	return 0.0f;
@@ -370,7 +370,7 @@ float GP::rightStickX()
 		return m_dualSenseController->rsX();
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		return m_joyShockController->rsX();
-	else if (m_controllerType == ControllerType::XBOX)
+	else
 		return m_gamePadState.thumbSticks.rightX;
 
 	return 0.0f;
@@ -382,7 +382,7 @@ float GP::rightStickY()
 		return m_dualSenseController->rsY();
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		return m_joyShockController->rsY();
-	else if (m_controllerType == ControllerType::XBOX)
+	else
 		return m_gamePadState.thumbSticks.rightY;
 
 	return 0.0f;
