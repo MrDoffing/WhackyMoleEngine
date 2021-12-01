@@ -156,10 +156,10 @@ void PlayerClient::update(double dt)
 {
 	IO* io = IO::get();
 	GP* gp = GP::getInstance();
+	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
-		Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
 		float3 horizontalMovement = float3(0.0f);
 		bool jump = false;
@@ -272,21 +272,21 @@ void PlayerClient::update(double dt)
 
 		}
 
-		if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05 )
+		if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
 		}
 		else
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
-			
+
 		}
-	
+
 		// apply velocity to movement
 		if (!m_dead)
 			move(m_velocity * (float)dt, (float)dt);
 
-		camera.setPosition(getPosition());
+		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
 
 		if (isOnGround())
 		{
@@ -345,14 +345,15 @@ void PlayerClient::update(double dt)
 
 	// Pickaxe
 	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
-	m_pickaxe.setPosition(getPosition());
-	m_pickaxe.setRotation(getRotation());
+
+	m_pickaxe.setPosition(camera.getPosition());
+	m_pickaxe.setRotation(camera.getRotation());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
 	// Grappling Hook
-	m_grapplingHook.setPosition(getPosition());
-	m_grapplingHook.setRotation(getRotation());
+	m_grapplingHook.setPosition(camera.getPosition());
+	m_grapplingHook.setRotation(camera.getRotation());
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapplingHook.activate();
@@ -562,7 +563,7 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 	return -1.0;
 }
 
-void PlayerClient::changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed )
+void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
 {
 	NetShared::AnimationEvent animation;
 	animation.playerId = Client::getInstance()->m_clientId;
@@ -729,37 +730,37 @@ void PlayerClient::pickaxeDestroyTerrain()
 	// do behavior depending on closest raycast
 	switch (closestType)
 	{
-		case 1: // terrain
-		{
-			// Place and start digging particles
-			SoundID digSound = ac->createSound("rock_hit");
-			
-			ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
-			ac->play(digSound);
-			
-			m_diggingParticles->setPosition(intersectionPoint);
-			m_diggingParticles->lookTo(intersectionNormal);
-			m_diggingParticles->burst();
-			
-			//GamePad vibration
-			GP::getInstance()->startDigVibration();
-			
-			// Destroy the terrain
-			scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
-			
-			pickaxeDestruction.position = intersectionPoint;
-			Client::getInstance()->addExplosion(pickaxeDestruction);
-			break;
-		}
-		case 2: // border
-		{
-			ac->play(m_bedrockHitSound);
-			break;
-		}
-		default:
-		{
-			break;
-		}
+	case 1: // terrain
+	{
+		// Place and start digging particles
+		SoundID digSound = ac->createSound("rock_hit");
+
+		ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
+		ac->play(digSound);
+
+		m_diggingParticles->setPosition(intersectionPoint);
+		m_diggingParticles->lookTo(intersectionNormal);
+		m_diggingParticles->burst();
+
+		//GamePad vibration
+		GP::getInstance()->startDigVibration();
+
+		// Destroy the terrain
+		scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
+
+		pickaxeDestruction.position = intersectionPoint;
+		Client::getInstance()->addExplosion(pickaxeDestruction);
+		break;
+	}
+	case 2: // border
+	{
+		ac->play(m_bedrockHitSound);
+		break;
+	}
+	default:
+	{
+		break;
+	}
 	}
 }
 
