@@ -51,7 +51,7 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 	m_bankText = std::make_shared<Text>(GridPosition((GRID_X)m_scoreGridOffset, GRID_Y::Y1, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"SCORE");
 	m_inventoryText = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, GRID_Y::Y1, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"INVENTORY");
 
-	m_trophy = std::make_shared<Image>(GridPosition(),L"trophy.png");
+	m_trophy = std::make_shared<Image>(GridPosition(), L"trophy.png");
 
 	m_playerBoard.reserve(MAX_PLAYERS_LOBBY);
 	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
@@ -172,7 +172,7 @@ void ScoreUIState::update(double dt)
 						{
 							teams.at(teamIndex).teamPlacement++;
 						}
-						else if (teams.at(teamIndex).Inventoryscore == teams.at(teamIndexOther).Inventoryscore) 
+						else if (teams.at(teamIndex).Inventoryscore == teams.at(teamIndexOther).Inventoryscore)
 						{
 							if (teams.at(teamIndex).teamColour < teams.at(teamIndexOther).teamColour) //Weird tie breaker, thanks Simon
 							{
@@ -181,6 +181,9 @@ void ScoreUIState::update(double dt)
 						}
 					}
 				}
+			}
+			for (size_t teamIndex = 0; teamIndex < teams.size(); teamIndex++)
+			{
 				unsigned int tempOffsetx = baseoffsetx;
 				unsigned int tempOffsety = (baseoffsety + (teams.at(teamIndex).teamPlacement * 50));
 
