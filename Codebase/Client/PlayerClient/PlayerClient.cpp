@@ -30,7 +30,6 @@ PlayerClient::PlayerClient()
 	m_bedrockHitSound = ac->createSound("deposit_denied", true);
 	m_pickUpSound = ac->createSound("mineral_pickup", true);
 	m_regenHealthSound = ac->createSound("regenHum", true);
-	m_enemyHitSound = ac->createSound("bonk", true);
 
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
@@ -44,7 +43,6 @@ PlayerClient::~PlayerClient()
 	ac->deleteSound(m_bedrockHitSound);
 	ac->deleteSound(m_pickUpSound);
 	ac->deleteSound(m_regenHealthSound);
-	ac->deleteSound(m_enemyHitSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -186,7 +184,7 @@ void PlayerClient::update(double dt)
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-			float3 rotation = camera.getRotation();
+			float3 rotation = VectorToEulerAngles(camera.getForward());
 
 			if (mouseMovement.x != 0 || mouseMovement.y != 0)
 			{
@@ -203,8 +201,8 @@ void PlayerClient::update(double dt)
 			}
 
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-			setRotation(rotation);
-			camera.setRotation(rotation);
+			setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 		}
 
 		float3 forward = camera.getForward();
@@ -340,14 +338,15 @@ void PlayerClient::update(double dt)
 			event.dispatch();
 
 			setPosition(float3(10, 10, -5));
-			Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
+			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}
 
 
 	// Pickaxe
-	float powerupMultiplier = isPowerupActive(Powerup::PowerTypes::QuickPick) ? m_quickPickMultiplier : 1;
+	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
 	m_pickaxe.setPosition(getPosition());
+	m_pickaxe.setRotation(getRotation());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
@@ -540,22 +539,22 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 	return physx::PxControllerBehaviorFlags();
 }
 
-bool PlayerClient::isPowerupActive(Powerup::PowerTypes type) const
+bool PlayerClient::isPowerupActive(PowerupType type) const
 {
 	return getPowerupTimer(type) > 0;
 }
 
-double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
+double PlayerClient::getPowerupTimer(PowerupType type) const
 {
 	switch (type)
 	{
-	case Powerup::PowerTypes::QuickPick:
-		return m_powerupTimeQuickPick;
-		break;
-	case Powerup::PowerTypes::Cluster:
+	case PowerupType::Cluster:
 		return m_powerupTimeCluster;
 		break;
-	case Powerup::PowerTypes::QuickGrapple:
+	case PowerupType::FastPick:
+		return m_powerupTimeQuickPick;
+		break;
+	case PowerupType::QuickGrapple:
 		return m_powerupTimeQuickGrapple;
 		break;
 	}
@@ -570,6 +569,21 @@ void PlayerClient::changeAnimation( NetShared::AnimationEvent::AnimationType enu
 	animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
 	animation.animationSpeed = speed;
 	Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+}
+
+double PlayerClient::getClusterDuration()
+{
+	return m_powerupDurationCluster;
+}
+
+double PlayerClient::getQuickGrappleDuration()
+{
+	return m_powerupDurationQuickGrapple;
+}
+
+double PlayerClient::getQuickPickDuration()
+{
+	return m_powerupDurationQuickPick;
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()
@@ -794,7 +808,22 @@ bool PlayerClient::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
-			boxes->at(i)->takeDamage(11);
+			//boxes->at(i)->takeDamage(11);
+
+			NetworkPowerupBox box;
+			box.networkId = boxes->at(i)->getNetworkId();
+			box.dmg = 11;
+			box.position = boxes->at(i)->getPosition();
+			box.type = boxes->at(i)->getPowerupType();
+
+			sf::Packet packet;
+			ClientToServer::Header header;
+			header.clientId = Client::getInstance()->m_clientId;
+			header.lobbyId = Client::getInstance()->m_lobbyId;
+			packet << header;
+			packet << ClientToServer::packageType::DamagePowerupBox;
+			packet << box;
+			Client::getInstance()->m_tcpSocket.send(packet);
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -826,7 +855,9 @@ void PlayerClient::sweepForEnemyPlayers()
 						RenderHitMarkerEvent event;
 						event.dispatch();
 
-						AudioController::getInstance()->play(m_enemyHitSound);
+						AudioController* ac = AudioController::getInstance();
+						SoundID enemyHitSound = ac->createSound("bonk");
+						ac->play(enemyHitSound);
 					}
 				}
 			}
@@ -845,7 +876,7 @@ void PlayerClient::dropMinerals()
 		// spawn mineral shard
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
 		shard->setPosition(getPosition() + getForward() * 0.2f);
-		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shard->setScale(float3(1.f) * 1.3f);
 		shard->init("Mineral_type0_particle.fbx", float3((rand() % 100) * .01f, (rand() % 100) * .01f, (rand() % 100) * .01f));
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));

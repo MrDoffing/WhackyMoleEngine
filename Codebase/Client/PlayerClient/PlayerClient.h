@@ -87,7 +87,6 @@ private:
 	SoundID m_bedrockHitSound = -1;
 	SoundID m_pickUpSound = -1;
 	SoundID m_regenHealthSound = -1;
-	SoundID m_enemyHitSound = -1;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
@@ -154,9 +153,11 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 	// Powerups
-	bool isPowerupActive(Powerup::PowerTypes type) const;
-	double getPowerupTimer(Powerup::PowerTypes type) const;
+	bool isPowerupActive(PowerupType type) const;
+	double getPowerupTimer(PowerupType type) const;
 
-	//Animations
+	double getClusterDuration();
+	double getQuickGrappleDuration();
+	double getQuickPickDuration();
 	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
 };

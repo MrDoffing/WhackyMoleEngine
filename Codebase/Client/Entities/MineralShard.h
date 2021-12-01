@@ -44,6 +44,7 @@ private:
 	struct ObjectBufferData
 	{
 		float4 cb_color;
+		float4 cb_refractionSetting;
 	};
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
@@ -59,8 +60,9 @@ public:
 	MineralShard(float3 pos = float3(0.f));
 	~MineralShard();
 
-	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void addForce(float3 force);
 	void setVelocity(float3 velocity);

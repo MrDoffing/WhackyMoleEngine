@@ -85,4 +85,6 @@ public:
 
 	void inventoryChange(int change, float timer);
 	void update(double dt);
+
+	int getSize() const;
 };

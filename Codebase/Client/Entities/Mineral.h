@@ -13,6 +13,7 @@ private:
 	struct ObjectBufferData
 	{
 		float4 cb_color;
+		float4 cb_refractionSettings;
 	};
 
 	float m_maxHealth = 30;
@@ -61,8 +62,9 @@ public:
 	Mineral();
 	~Mineral();
 
-	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	virtual void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);

@@ -19,7 +19,9 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
-	m_lobbySettings.mineralDensity = 80;
+	m_lobbySettings.mineralDensity = 160;
+	m_lobbySettings.hotSpotFrequency = 60;
+	m_lobbySettings.powerUpFrequency = 5;
 	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
 	m_lobbySettings.teams = false;
@@ -208,7 +210,7 @@ void Lobby::handlePackages()
 						inUse = true;
 				}
 
-				if(!inUse || m_game->getTeams())
+				if (!inUse || m_game->getTeams())
 					player->setColor(color);
 				else
 					std::cout << "Unable to change color! Already in use.\n" << std::endl;
@@ -271,6 +273,26 @@ void Lobby::handlePackages()
 					m_lobbySettings.mapsize = newMapSize;
 				}
 			}
+			else if (type == ClientToServer::packageType::SetHotSpotFrequency)
+			{
+				int newHotSpotFrequency;
+				csm.packet >> newHotSpotFrequency;
+
+				if (newHotSpotFrequency != -1)
+				{
+					m_lobbySettings.hotSpotFrequency = newHotSpotFrequency;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetPowerUpFrequency)
+			{
+				int newPowerUpFrequency;
+				csm.packet >> newPowerUpFrequency;
+
+				if (newPowerUpFrequency != -1)
+				{
+					m_lobbySettings.powerUpFrequency = newPowerUpFrequency;
+				}
+			}
 			else if (type == ClientToServer::packageType::SetSeed)
 			{
 				//Currently not in use
@@ -295,6 +317,34 @@ void Lobby::handlePackages()
 				packet << m_explosionHistory;
 				packet << m_mineralEventHistory;
 				getSpectator(csm.header.clientId)->m_socket->send(packet);
+			}
+			else if (type == ClientToServer::packageType::ClaimPowerUp)
+			{
+				NetworkPowerup p;
+				csm.packet >> p;
+
+				if (m_game->removePowerup(p))
+					m_powerUpEventQueue.push_back(p);
+			}
+			else if (type == ClientToServer::packageType::DamagePowerupBox)
+			{
+				NetworkPowerupBox p;
+				csm.packet >> p;
+				m_powerUpBoxEventQueue.push_back(p);
+
+				if (m_game->damagePowerupBox(p)) // True if it was destroyed
+				{
+					NetworkPowerup pow;
+					pow.claimId = -1;
+					pow.networkId = m_powerupCounter++;
+					pow.position = p.position;
+					pow.type = p.type;
+
+					m_game->addPowerUp(pow);
+					m_powerUpEventQueue.push_back(pow);
+				}
+
+
 			}
 			else
 			{
@@ -365,6 +415,7 @@ void Lobby::updateGameLogic()
 
 void Lobby::sendTcpPackage()
 {
+	m_powerupTimer.update();
 	m_timer.update();
 	if (m_timer.getTimePassed() > m_ticktime)
 	{
@@ -393,6 +444,44 @@ void Lobby::sendTcpPackage()
 			packet << ServerToClient::packageType::Explosion;
 			packet << m_explosionQueue;
 			m_explosionQueue.clear();
+		}
+
+		if (m_powerUpEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::PowerupEvent;
+			packet << m_powerUpEventQueue;
+			m_powerUpEventQueue.clear();
+		}
+
+		if (m_powerupTimer.getTimePassed() > m_lobbySettings.powerUpFrequency && m_inGame && m_lobbySettings.powerUpFrequency != 0)
+		{
+			m_powerupTimer.reset();
+
+			NetworkPowerupBox box;
+			box.networkId = m_powerupCounter++;
+			box.dmg = 0;
+			box.health = 60;
+			if ((int)m_lobbySettings.mapsize > 0)
+			{
+				box.position = float3((float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize));
+			}
+			else
+			{
+				box.position = float3(0, 0, 0);
+				std::cout << "Warning: Lobby Settings Map Size <= 0\n";
+			}
+
+
+			box.type = rand() % 3;
+			m_game->addPowerUpBox(box);
+			m_powerUpBoxEventQueue.push_back(box);
+		}
+
+		if (m_powerUpBoxEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::PowerupBoxEvent;
+			packet << m_powerUpBoxEventQueue;
+			m_powerUpBoxEventQueue.clear();
 		}
 
 		if (m_playerDigAnimations.size() > 0)
@@ -442,7 +531,7 @@ void Lobby::sendTcpPackage()
 			m_playerMutex->unlock();
 		}
 
-		while(!m_killfeedQueue.empty())
+		while (!m_killfeedQueue.empty())
 		{
 			packet << ServerToClient::packageType::KillfeedData;
 			packet << m_killfeedQueue.front();
@@ -454,7 +543,7 @@ void Lobby::sendTcpPackage()
 			m_mineralShards.clear();
 			m_explosionHistory.clear();
 			m_mineralEventHistory.clear();
-			
+
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 
 			m_playerMutex->lock();
@@ -600,7 +689,7 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 {
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 	player->setPingSendTime(std::chrono::steady_clock::now());
-
+	player->getSocket()->setBlocking(false);
 	if (m_game->getTeams())
 	{
 		if (id % 2 == 0)
@@ -638,6 +727,7 @@ void Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
 	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>();
 	spec->m_clientId = id;
 	spec->m_socket = socket;
+	spec->m_socket->setBlocking(false);
 
 	m_spectatorMutex->lock();
 	m_spectators->push_back(spec);
@@ -742,7 +832,7 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 std::shared_ptr<Spectator> Lobby::getSpectator(int id) const
 {
 	std::shared_ptr<Spectator> spectator(new Spectator());
-	
+
 	m_spectatorMutex->lock();
 	for (int i = 0; i < m_spectators->size(); i++)
 	{

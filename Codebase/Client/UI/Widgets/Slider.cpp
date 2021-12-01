@@ -65,6 +65,7 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 	this->m_currentPercentage = (static_cast<float>(this->m_sliderValue) - this->m_minValue) / (this->m_range);
 	this->m_gridPosition = position;
 	this->m_hovering = false;
+	this->m_showHoverText = true;
 
 	// Prepare values for render calculations
 	this->m_sliderBox = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
@@ -247,6 +248,11 @@ void Slider::setSliderBoundries(float min, float max)
 
 }
 
+void Slider::setShowHoverText(bool state)
+{
+	m_showHoverText = state;
+}
+
 float Slider::getSliderValue() const
 {
 	return m_sliderValue;
@@ -337,7 +343,7 @@ void Slider::draw()
 	this->m_minText->draw();
 	this->m_maxText->draw();
 
-	if (m_hovering || m_mouseHolding)
+	if ((m_hovering || m_mouseHolding) && m_showHoverText)
 	{
 		this->m_currentText->render();
 	}

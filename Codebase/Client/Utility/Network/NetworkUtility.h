@@ -30,6 +30,30 @@ struct Spectator
 	unsigned short m_port = -1;
 };
 
+struct NetworkPowerup
+{
+	int networkId = -1;
+	int claimId = -1;
+	float3 position;
+	int type = 0;
+};
+
+struct NetworkPowerupBox
+{
+	int networkId = -1;
+	int dmg = 0;
+	int health = 60;
+	float3 position = float3(0,0,0);
+	int type = 0;
+};
+
+enum PowerupType
+{
+	Cluster,
+	FastPick,
+	QuickGrapple
+};
+
 struct NetShared
 {
 	struct PlayerDrop
@@ -62,8 +86,11 @@ struct NetShared
 		int bombId = -1;
 		int ownerId = -1;
 		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
+		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool exploded = false;
+		float scale = 1;
+		float fuseTime = 0;
+		bool cluster = false;
 	};
 
 	struct LobbySettings
@@ -72,6 +99,8 @@ struct NetShared
 		int pointsGoal = -1;
 		int mineralDensity = -1;
 		float mapsize = -1.f;
+		int hotSpotFrequency = -1;
+		int powerUpFrequency = -1;
 		uint32_t seed = rand();
 		bool teams = false;
 		int nrOfPlayers = 0;
@@ -107,7 +136,7 @@ struct NetShared
 		std::string modelName = "";
 		float3 color = float3(1, 1, 1);
 		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
+		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool claimed = false;
 	};
 };
@@ -132,6 +161,8 @@ struct ClientToServer
 		SetMapSize,
 		SetSeed,
 		SetTeams,
+		SetPowerUpFrequency,
+		SetHotSpotFrequency,
 		GetHistory,
 		//IN_GAME
 		Chat,
@@ -147,6 +178,8 @@ struct ClientToServer
 		ClaimMineralDrop,
 		Dig,
 		Respawn,
+		DamagePowerupBox,
+		ClaimPowerUp,
 		Animation
 	};
 
@@ -170,7 +203,8 @@ struct ClientToServer
 		NetShared::DamageType damageType;
 	};
 
-	struct PlayerBomb
+	/*
+	* struct PlayerBomb
 	{
 		int bombId = -1;
 		int ownerId = -1;
@@ -178,7 +212,9 @@ struct ClientToServer
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
 	};
-
+	*/
+	
+	/*
 	struct MineralDropData
 	{
 		int mineralId = -1;
@@ -189,6 +225,8 @@ struct ClientToServer
 		float3 rotation = float3(0, 0, 0);
 		bool claimed = false;
 	};
+	*/
+	
 };
 
 struct ServerToClient
@@ -218,6 +256,8 @@ struct ServerToClient
 		Dig,
 		MineralDropStream,
 		KillfeedData,
+		PowerupBoxEvent,
+		PowerupEvent,
 		Animation
 	};
 
@@ -311,7 +351,7 @@ public:
 	std::string playerName;
 	float3 positions;
 	float3 directions;
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 	float health = 0.0f;
 	bool dead = false;
 	int scoreInventory = 0;
@@ -328,7 +368,7 @@ struct ClientInformation
 	uint8_t lobbyIndex = UINT8_MAX;
 	int clientId = 0;
 	float3 position;
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 	float3 color;
 	GrappleData gd;
 };
@@ -343,7 +383,7 @@ struct Enemy
 	int scoreInventory;
 	int scoreBank;
 	float3 pos;
-	float3 rot;
+	DirectX::SimpleMath::Quaternion rot;
 	float3 dir;
 	float3 color;
 	bool digging = false;
@@ -353,6 +393,8 @@ struct Enemy
 //Operator for float3
 inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
+inline sf::Packet& operator <<(sf::Packet& packet, const DirectX::SimpleMath::Quaternion& q) { packet << q.x << q.y << q.z << q.w; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, DirectX::SimpleMath::Quaternion& q) { packet >> q.x >> q.y >> q.z >> q.w; return packet; }
 
 //Operator for packing vector in packets
 template<class T>
@@ -489,6 +531,9 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb&
 	packet << data.position;
 	packet << data.rotation;
 	packet << data.exploded;
+	packet << data.scale;
+	packet << data.fuseTime;
+	packet << data.cluster;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
@@ -498,6 +543,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	packet >> data.position;
 	packet >> data.rotation;
 	packet >> data.exploded;
+	packet >> data.scale;
+	packet >> data.fuseTime;
+	packet >> data.cluster;
 	return packet;
 }
 //--MineralDropStream
@@ -530,6 +578,8 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.pointsGoal;
 	packet << data.mineralDensity;
 	packet << data.mapsize;
+	packet << data.hotSpotFrequency;
+	packet << data.powerUpFrequency;
 	packet << data.seed;
 	packet << data.teams;
 	packet << data.nrOfPlayers;
@@ -541,6 +591,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.pointsGoal;
 	packet >> data.mineralDensity;
 	packet >> data.mapsize;
+	packet >> data.hotSpotFrequency;
+	packet >> data.powerUpFrequency;
 	packet >> data.seed;
 	packet >> data.teams;
 	packet >> data.nrOfPlayers;
@@ -551,6 +603,8 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 	bool different = false;
 	if (left.gameTime != right.gameTime ||
 		left.mapsize != right.mapsize ||
+		left.hotSpotFrequency != right.hotSpotFrequency ||
+		left.powerUpFrequency != right.powerUpFrequency ||
 		left.mineralDensity != right.mineralDensity ||
 		left.nrOfPlayers != right.nrOfPlayers ||
 		left.pointsGoal != right.pointsGoal ||
@@ -613,6 +667,44 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
 {
 	packet >> data.lobbyId;
 	packet >> data.clientId;
+	return packet;
+}
+
+//PowerupEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerup& data)
+{
+	packet << data.networkId;
+	packet << data.claimId;
+	packet << data.position;
+	packet << static_cast<int>(data.type);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerup& data)
+{
+	packet >> data.networkId;
+	packet >> data.claimId;
+	packet >> data.position;
+	packet >> data.type;
+	return packet;
+}
+
+//PowerupEventBox
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerupBox& data)
+{
+	packet << data.networkId;
+	packet << data.dmg;
+	packet << data.health;
+	packet << data.position;
+	packet << data.type;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
+{
+	packet >> data.networkId;
+	packet >> data.dmg;
+	packet >> data.health;
+	packet >> data.position;
+	packet >> data.type;
 	return packet;
 }
 

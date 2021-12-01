@@ -35,6 +35,8 @@ private:
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
 	std::mutex m_mineralShardsMutex;
 	std::vector<NetShared::MineralDropData> m_mineralShards;
+	std::vector<NetworkPowerup> m_powerUpEventQueue;
+	std::vector<NetworkPowerupBox> m_powerUpBoxEventQueue;
 
 	std::vector<NetShared::AnimationEvent> m_animationQueue;
 
@@ -54,6 +56,10 @@ private:
 
 	//Ping check counter
 	int m_pingCounter = 0;
+
+	//PowerupTimer
+	Timer m_powerupTimer;
+	int m_powerupCounter = 0;
 
 	/* Timer used for server tickrate */
 	Timer m_timer;

@@ -17,14 +17,17 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_serverList.push_back(ServerItem(L"Simon", "85.24.169.68"));
 	m_serverList.push_back(ServerItem(L"Linus", "188.148.17.228"));
 	m_serverList.push_back(ServerItem(L"Elin", "158.174.92.229"));
+#if DEV_MODE
 	m_serverList.push_back(ServerItem(L"Nath [Local]", "192.168.1.171"));
 	m_serverList.push_back(ServerItem(L"Localhost", "127.0.0.1"));
+#endif
+	m_serverList.push_back(ServerItem(L"Custom", "0.0.0.0"));
 
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 120.0f);
 
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1500.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"MINERAL MADNESS");
+	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y2, 1500.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"MINERAL MADNESS");
 
 	// Create buttons
 	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
@@ -36,6 +39,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
 #endif
+
+	
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 	dropDownTitleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
@@ -53,6 +58,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 			Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
 		}
 	}
+	m_ipInput = std::make_unique<Input>(GridPosition(GRID_X::X12, GRID_Y::Y1, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP_RIGHT), L"Input IP");
+	m_ipInput->setInputLimit(14);
 
 	disconnectedPopup = std::make_shared<Tutorial>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Error", L"Connection to server was lost.", 0.0f);
 }
@@ -126,17 +133,33 @@ void StartUIState::update(double dt)
 
 	if (m_serverListDropDown->checkMouseClick())
 	{
-		for (int i = 0; i < m_serverList.size(); i++)
+		if (m_serverListDropDown->getSelectedTextOption() == L"Custom")
 		{
-			if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
+			m_drawIpInput = true;
+		}
+		else
+		{
+			m_drawIpInput = false;
+
+			for (int i = 0; i < m_serverList.size(); i++)
 			{
-				Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
-				Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
-				Settings::saveAllSettings();
+				if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
+				{
+					Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+					Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
+					Settings::saveAllSettings();
+				}
 			}
 		}
 	}
 
+	if (m_drawIpInput && m_ipInput->checkInput(float(dt)))
+	{
+		using convert_type = std::codecvt_utf8<wchar_t>;
+		std::wstring_convert<convert_type, wchar_t> converter;
+		Client::getInstance()->setServerIP(converter.to_bytes(m_ipInput->getInput()));
+		Client::getInstance()->m_serverName = L"Custom";
+	}
 }
 
 void StartUIState::draw()
@@ -160,6 +183,11 @@ void StartUIState::drawUI()
 	m_testingStateButton->render();
 #endif
 	m_exitButton->render();
+
+	if (m_drawIpInput)
+	{
+		m_ipInput->render();
+	}
 	m_serverListDropDown->render();
 
 	disconnectedPopup->render();

@@ -44,7 +44,8 @@ static int Mod(int v, int mod)
 }
 
 // Taken from: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
-static float3 ToEulerAngles(float4 q)
+// Returns x: pitch, y: yaw, z: roll
+static float3 ToEulerAngles(DirectX::SimpleMath::Quaternion q)
 {
 	float3 angles;
 
@@ -71,17 +72,17 @@ static float3 ToEulerAngles(float4 q)
 }
 
 // Taken from: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
-static float4 ToQuaternion(float3 euler) // yaw (Z), pitch (Y), roll (X)
+static DirectX::SimpleMath::Quaternion ToQuaternion(double yaw, double pitch, double roll) // yaw (Z), pitch (Y), roll (X)
 {
 	// Abbreviations for the various angular functions
-	double cy = cos(euler.z * 0.5); // yaw
-	double sy = sin(euler.z * 0.5); // yaw
-	double cp = cos(euler.y * 0.5); // pitch
-	double sp = sin(euler.y * 0.5); // pitch
-	double cr = cos(euler.x * 0.5); // roll
-	double sr = sin(euler.x * 0.5); // roll
+	double cy = cos(roll * 0.5);
+	double sy = sin(roll * 0.5);
+	double cp = cos(yaw * 0.5);
+	double sp = sin(yaw * 0.5);
+	double cr = cos(pitch * 0.5);
+	double sr = sin(pitch * 0.5);
 
-	float4 q;
+	DirectX::SimpleMath::Quaternion q;
 	q.w = (float)(cr * cp * cy + sr * sp * sy);
 	q.x = (float)(sr * cp * cy - cr * sp * sy);
 	q.y = (float)(cr * sp * cy + sr * cp * sy);
@@ -90,6 +91,7 @@ static float4 ToQuaternion(float3 euler) // yaw (Z), pitch (Y), roll (X)
 	return q;
 }
 
+// Returns x: pitch, y: yaw, z: roll
 static float3 VectorToEulerAngles(float3 v)
 {
 	float3 dir = v;
