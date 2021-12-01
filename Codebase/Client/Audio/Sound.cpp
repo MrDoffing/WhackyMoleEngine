@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Sound.h"
 #include "AudioController.h"
+#include "MarchingCubeHandler.h"
 
 void Sound::resetValues()
 {
@@ -19,10 +20,36 @@ void Sound::resetValues()
 
 void Sound::updateSoundAttenuation()
 {
+	AudioController* ac = AudioController::getInstance();
+
+	float3 sourcePos, listenerPos;
+	
+	alGetSource3f(data->source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
+	sourcePos.z = -sourcePos.z;
+
+	if (!isRelative())
+		listenerPos = ac->getListenerPosition();
+
+	float distance = float3(listenerPos - sourcePos).Length();
+	AttenuationModel* model = &data->soundAttenuation;
+	float attenuationVolume = model->function(distance, model->rolloff, model->offset);
+
+	if (model->clamp)
+	{
+		if (distance <= model->clampMaxEnd)
+			attenuationVolume = model->clampMax;
+		else if (distance >= model->clampMinStart)
+			attenuationVolume = model->clampMin;
+	}
+
+	float gain = 0.0f;
+	alGetSourcef(data->source, AL_GAIN, &gain);
+	alSourcef(data->source, AL_GAIN, gain * attenuationVolume);
 }
 
 void Sound::updateObstruction()
 {
+
 }
 
 Sound::Sound(std::shared_ptr<SoundData> data)
