@@ -75,7 +75,14 @@ void ScoreUIState::init()
 void ScoreUIState::update(double dt)
 {
 	IO::get()->setMouseModeAbsolute();
-	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
+	float x = (float)Graphics::getInstance()->getClientSize().x;
+	float y = (float)Graphics::getInstance()->getClientSize().y;
+	if (x * 9.0f / 16.0f > y)
+		y = x * 9.0f / 16.0f;
+	else
+		x = y * 16.0f / 9.0f;
+	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 
 	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 

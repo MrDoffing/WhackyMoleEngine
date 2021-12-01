@@ -233,7 +233,13 @@ void LobbyUIState::update(double dt)
 	if (Client::getInstance()->m_disconnected)
 		pop_one(false);
 
-	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	float x = (float)Graphics::getInstance()->getClientSize().x;
+	float y = (float)Graphics::getInstance()->getClientSize().y;
+	if (x * 9.0f / 16.0f > y)
+		y = x * 9.0f / 16.0f;
+	else
+		x = y * 16.0f / 9.0f;
+	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 	std::vector<ServerToClient::ReadySet>* playerReadys = &Client::getInstance()->m_readySet;
@@ -350,7 +356,12 @@ void LobbyUIState::update(double dt)
 	Client::getInstance()->updateCountDown(dt);
 	if (Client::getInstance()->m_countDownStarted)
 	{
-		m_loadingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+		float x = (float)Graphics::getInstance()->getClientSize().x;
+		float y = (float)Graphics::getInstance()->getClientSize().y;
+		x = y * 16.0f / 9.0f;
+		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
+		m_loadingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
+
 		m_countDown->setText((std::to_wstring(int(Client::getInstance()->m_matchStartTimer))));
 	}
 
