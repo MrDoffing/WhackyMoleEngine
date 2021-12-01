@@ -143,6 +143,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_gameRuleSliders[i].ruleExplainerButton = std::make_shared<Button>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y(sliderHeight - (spacing * i) + 1), 165.0f, 20.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"", 10.0f);
 		m_gameRuleSliders[i].ruleExplainer = std::make_shared<Text>(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * i) + 1), 180.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), rulesTextFormat, L"Explaination");
 		m_gameRuleSliders[i].ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * i) + 1), 160.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+		m_gameRuleSliders[i].ruleSlider->setShowHoverText(false);
 	}
 
 	m_gameRuleSliders[GameTime].ruleSlider->setSliderBoundries(1.f, 60.f);
@@ -176,25 +177,21 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_dropDownTypeOptions[MapSize][4] = L"Huge";
 
 	m_dropDownTypeOptions[HotSpotFreq][0] = L"None";
-	//m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
-	m_dropDownTypeOptions[HotSpotFreq][1] = L"Nothing";
-	//m_dropDownTypeOptions[HotSpotFreq][2] = L"Medium";
-	m_dropDownTypeOptions[HotSpotFreq][2] = L"Null";
-	//m_dropDownTypeOptions[HotSpotFreq][3] = L"High";
-	m_dropDownTypeOptions[HotSpotFreq][3] = L"void";
-	//m_dropDownTypeOptions[HotSpotFreq][4] = L"Too high";
-	m_dropDownTypeOptions[HotSpotFreq][4] = L"Empty";
+	m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
+	m_dropDownTypeOptions[HotSpotFreq][2] = L"Medium";
+	m_dropDownTypeOptions[HotSpotFreq][3] = L"High";
+	m_dropDownTypeOptions[HotSpotFreq][4] = L"Too high";
 
 	m_dropDownTypeOptions[PowerUpFreq][0] = L"None";
-	//m_dropDownTypeOptions[PowerUpFreq][0] = L"None";
-	m_dropDownTypeOptions[PowerUpFreq][1] = L"Not set";
-	//m_dropDownTypeOptions[PowerUpFreq][1] = L"Low";
-	m_dropDownTypeOptions[PowerUpFreq][2] = L"Undefined";
-	//m_dropDownTypeOptions[PowerUpFreq][2] = L"Medium";
-	m_dropDownTypeOptions[PowerUpFreq][3] = L"Nope";
-	//m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
-	m_dropDownTypeOptions[PowerUpFreq][4] = L"Classified";
-	//m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
+	m_dropDownTypeOptions[PowerUpFreq][1] = L"Low";
+	m_dropDownTypeOptions[PowerUpFreq][2] = L"Medium";
+	m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
+	m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
+
+	m_flipThroughOptions[FlipThroughTypes::MineralDensity].setExplaination(L"Amount of minerals placed on the map. Scales with number of players & map size", 185, 90);
+	m_flipThroughOptions[FlipThroughTypes::MapSize].setExplaination(L"Size of map", 185, 25);
+	m_flipThroughOptions[FlipThroughTypes::HotSpotFreq].setExplaination(L"Spawn rate of mineral hot spots", 185, 50);
+	m_flipThroughOptions[FlipThroughTypes::PowerUpFreq].setExplaination(L"Spawn rate of power ups", 185, 25);
 
 	for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++)
 	{
@@ -213,7 +210,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_flipThroughOptions[PowerUpFreq].optionTitle->setText(L"Power ups");
 
 	m_seedOption = std::make_shared<Text>(GridPosition(GRID_X(settingsAlignmentX - 3), GRID_Y::Y2, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonFormat, L"Seed: :)");
-	m_seedInput = std::make_unique<Input>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y::Y4, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Seed input");
+	m_seedInput = std::make_unique<Input>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y::Y4, 150.0f, 30.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Seed input", 0.75f);
+	m_seedInput->setRenderLabel(false);
 
 	m_resetOption = std::make_shared<Button>(GridPosition(GRID_X(settingsAlignmentX), GRID_Y(sliderHeight - (spacing * (int(SliderMax) + int(FlipThroughTypesMax)))), 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), buttonFormat, L"Reset");
 }
@@ -278,9 +276,11 @@ void LobbyUIState::update(double dt)
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
 	syncFlipThroughSetting(MineralDensity, incomingLobbySettings.mineralDensity);
 	syncFlipThroughSetting(MapSize, int(incomingLobbySettings.mapsize));
+	syncFlipThroughSetting(HotSpotFreq, incomingLobbySettings.hotSpotFrequency);
+	syncFlipThroughSetting(PowerUpFreq, incomingLobbySettings.powerUpFrequency);
 
 
-	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1)));
+	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] * 3) * 1.2f, 10.f)));
 
 	float3 color = Client::getInstance()->m_playerColor;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
@@ -377,6 +377,8 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
 			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
 			Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+			Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+			Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
 			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
 
 			optionsChanged = true;
@@ -470,10 +472,10 @@ void LobbyUIState::update(double dt)
 					Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
 					break;
 				case HotSpotFreq:
-					//Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]); TODO
+					Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
 					break;
 				case PowerUpFreq:
-					//Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]); TODO
+					Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
 					break;
 				default:
 					break;
@@ -484,7 +486,7 @@ void LobbyUIState::update(double dt)
 	if (optionsChanged)
 	{
 		//Set upper limit for score goal
-		m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1)));
+		m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] * 3) * 1.2f, 10.f)));
 		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
 
 		//Smooths out setting settings
@@ -556,6 +558,9 @@ void LobbyUIState::drawUI()
 					m_colorOptions.at(i)->render();
 				}
 			}
+
+			m_teamsCheck->render();
+			m_teamsDescriptor->render();
 		}
 
 		//Render options
@@ -580,8 +585,6 @@ void LobbyUIState::drawUI()
 		m_resetOption->render();
 		m_seedOption->render();
 		m_seedInput->render();
-		m_teamsCheck->render();
-		m_teamsDescriptor->render();
 	}
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

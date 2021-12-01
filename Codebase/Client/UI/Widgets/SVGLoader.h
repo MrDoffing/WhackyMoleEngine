@@ -23,11 +23,11 @@ private:
 	HRESULT createSVGdocument();
 	std::wstring getSVGFilePath(std::wstring svgFile);
 	void scale() override;
-	void update() override;
 public:
 	SVGLoader(GridPosition position = GridPosition(), std::wstring imageFile = L"test.svg") noexcept;
 	virtual ~SVGLoader() = default;
 	void draw() override;
+	void update() override;
 	void setOpacity(float alpha);
 	std::wstring getFile();
 };

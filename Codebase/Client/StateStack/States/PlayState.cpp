@@ -89,7 +89,8 @@ void PlayState::onEvent(const Event* e)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
 		m_crosshair.updateFeedback(v->percentage);
-		m_grappleCooldown->updateCooldown(v->percentage);
+		if (m_quickGrappleTimer <= 0.0)
+			m_grappleCooldown->updateCooldown(v->percentage);
 	}
 	else if (GrapplingChargeEvent::getEventID() == id)
 	{
@@ -116,7 +117,8 @@ void PlayState::onEvent(const Event* e)
 	else if (BombCooldownEvent::getEventID() == id)
 	{
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
-		m_bombCooldown->updateCooldown(v->percentage);
+		if (m_clusterTimer <= 0.0)
+			m_bombCooldown->updateCooldown(v->percentage);
 	}
 	else if (RenderHitMarkerEvent::getEventID() == id)
 	{
@@ -126,6 +128,34 @@ void PlayState::onEvent(const Event* e)
 	{
 		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
 		m_killfeed->addKill(v->murder, v->weapon, v->victim);
+	}
+	else  if (Event_PowerupPickup_QuickPick::getEventID() == id)
+	{
+		m_pickaxeCooldown->updateCooldown(1.0f);
+		m_quickPickTimer = m_sceneManager->getScene().m_player.getQuickPickDuration();
+		m_pickaxeCooldown->setCooldownColor(0xf9c22b);
+		m_pickaxeCooldown->setOutlineColor(0xf9c22b);
+		m_pickaxeCooldown->setIcon(L"pickaxeSpeed.svg");
+		m_powerUpText->setText(L"Quick pickaxe picked up!");
+	}
+	else  if (Event_PowerupPickup_Cluster::getEventID() == id)
+	{
+		m_bombCooldown->updateCooldown(1.0f);
+		m_clusterTimer = m_sceneManager->getScene().m_player.getClusterDuration();
+		m_bombCooldown->setCooldownColor(0xf9c22b);
+		m_bombCooldown->setOutlineColor(0xf9c22b);
+		m_bombCooldown->setIcon(L"clusterBombs.svg");
+		m_powerUpText->setText(L"Cluster bombs picked up!");
+	}
+	else  if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
+	{
+		m_grappleCooldown->updateCooldown(1.0f);
+		m_quickGrappleTimer = m_sceneManager->getScene().m_player.getQuickGrappleDuration();
+		m_grappleCooldown->setCooldownColor(0xf9c22b);
+		m_grappleCooldown->setOutlineColor(0xf9c22b);
+		m_grappleCooldown->setIcon(L"grappleInfinity.svg");
+		m_powerUpText->setText(L"Infinite grapple picked up!");
+
 	}
 }
 
@@ -225,6 +255,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<RenderDamageFlashEvent>();
 	EventListener::attach<RenderHitMarkerEvent>();
 	EventListener::attach<UpdateKillfeedEvent>();
+	EventListener::attach<Event_PowerupPickup_QuickPick>();
+	EventListener::attach<Event_PowerupPickup_Cluster>();
+	EventListener::attach<Event_PowerupPickup_QuickGrapple>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -305,6 +338,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y5, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
 
+	// Botton of the HUD
+	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textHotspotSpawnNotice, L":");
+
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 	//m_fpsText->setColor(0xd5e04b, 1.0f);
@@ -325,15 +361,15 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0, 80.0f, 0, 80.0f), L"pickaxe.svg");
 	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
 
-	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, and grubs and insects each day");
+	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day");
 	m_tipsLibrary.push_back(L"Moles can dig up to 18 feet in one hour");
 	m_tipsLibrary.push_back(L"Unfortunately, though adorable in appearance, moles should not be kept as pets");
 	m_tipsLibrary.push_back(L"With a grappling hook and couple of dynamites, moles become deadly miners");
 	m_tipsLibrary.push_back(L"Deep underground, moles mostly live on blood, sweat and tears from their enemies");
-	m_tipsLibrary.push_back(L"Powerups can be found underground in locked caches that give moles various boosts");
+	m_tipsLibrary.push_back(L"Power-ups that give moles various boosts can be found underground in geodes");
 	m_tipsLibrary.push_back(L"Deposit stations are used to store all minerals collected by moles");
 	m_tipsLibrary.push_back(L"Because of moles competitive nature, they have a hard time sharing with others");
-	m_tipsLibrary.push_back(L"Because of global warming, unstable mineral deposits may explode and generate a high density bubble of minerals");
+	m_tipsLibrary.push_back(L"Because of global warming, unstable mineral deposits may explode and generate a high-density bubble of minerals");
 	m_tipsLibrary.push_back(L"Moles are stress sensitive animals which is why mining sessions are done in short intervals");
 	m_tipsLibrary.push_back(L"Moles' desire for minerals have always been one of the world's greatest mysteries");
 
@@ -589,9 +625,45 @@ void PlayState::update(double dt)
 
 		// Update UI animation and feedback
 		m_crosshair.updateHitmarker(dt);
-
 		m_hotspotNotice->update(dt);
 		m_killfeed->updateKillfeed(dt);
+
+		// Update cooldowns for powerups
+		if (m_clusterTimer >= 0.0)
+		{
+			m_bombCooldown->updateCooldown(float(m_clusterTimer / m_sceneManager->getScene().m_player.getClusterDuration()));
+			m_clusterTimer -= dt;
+		}
+		else
+		{
+			m_bombCooldown->setCooldownColor(0x8d8e9e);
+			m_bombCooldown->setOutlineColor(0xffffff);
+			m_bombCooldown->setIcon(L"bomb.svg");
+		}
+
+		if (m_quickPickTimer >= 0.0)
+		{
+			m_pickaxeCooldown->updateCooldown(float(m_quickPickTimer / m_sceneManager->getScene().m_player.getQuickPickDuration()));
+			m_quickPickTimer -= dt;
+		}
+		else
+		{
+			m_pickaxeCooldown->setCooldownColor(0x8d8e9e);
+			m_pickaxeCooldown->setOutlineColor(0xffffff);
+			m_pickaxeCooldown->setIcon(L"pickaxe.svg");
+		}
+
+		if (m_quickGrappleTimer >= 0.0)
+		{
+			m_grappleCooldown->updateCooldown(float(m_quickGrappleTimer / m_sceneManager->getScene().m_player.getQuickGrappleDuration()));
+			m_quickGrappleTimer -= dt;
+		}
+		else
+		{
+			m_grappleCooldown->setCooldownColor(0x8d8e9e);
+			m_grappleCooldown->setOutlineColor(0xffffff);
+			m_grappleCooldown->setIcon(L"grapple.svg");
+		}
 	}
 
 	// update loading screen
@@ -702,15 +774,15 @@ void PlayState::drawUI()
 				m_grappleCooldown->render();
 				m_pickaxeCooldown->render();
 				m_scannerCooldown->render();
-				
+
 				m_bombControl->render();
 				m_grappleControl->render();
 				m_scannerControl->render();
 				m_pickaxeControl->render();
-	
+
 				m_Healthbar->render();
 				m_playerInformation->render();
-				
+
 				if (Client::getInstance()->m_connected)
 				{
 					m_scoreboardCooldown->render();
@@ -725,6 +797,13 @@ void PlayState::drawUI()
 						m_dead->render();
 					}
 
+					if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
+						(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
+						(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0))
+					{
+						m_powerUpText->draw();
+					}
+
 					if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 					{
 						if (m_renderNearDeposit)
@@ -733,7 +812,7 @@ void PlayState::drawUI()
 						}
 					}
 				}
-				
+
 			}
 
 			if (Client::getInstance()->m_connected)

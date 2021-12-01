@@ -100,13 +100,13 @@ void Input::draw()
 		}
 	}
 
-	if (this->m_typing || !this->m_empty)
+	if ((this->m_typing || !this->m_empty) && this->m_renderLabel)
 	{
 		this->m_label.draw();
 	}
 
 	// Render error message if there is one
-	if(this->m_renderError)
+	if (this->m_renderError)
 	{
 		this->setBrush(this->m_errorBackgroundColor.m_color, this->m_errorBackgroundColor.m_opacity);
 		Graphics2D::FillRectangle(this->m_bottomBackground, this->m_brush.Get());
@@ -215,7 +215,7 @@ void Input::updateCaretBlink(float dt)
 	if (this->m_cadetTimer < 0.5f && this->m_cadetTimer > 0.0f) {
 		this->m_renderCadet = false;
 	}
-	else if(this->m_cadetTimer < 0.0f)
+	else if (this->m_cadetTimer < 0.0f)
 	{
 		this->resetCadetTimer();
 	}
@@ -223,7 +223,7 @@ void Input::updateCaretBlink(float dt)
 
 void Input::processMouseInput()
 {
-	if(this->m_typing)
+	if (this->m_typing)
 	{
 		// player is already allowed to type and they clicked somewhere, process the new cadet position
 		float pointX = IO::get()->getMouseCoordinates().x - this->m_input.getAbsolutePositon().m_left;
@@ -303,7 +303,7 @@ void Input::processInput()
 	this->m_input.setText(this->m_displayedInput);
 }
 
-Input::Input(GridPosition position, std::wstring label) noexcept
+Input::Input(GridPosition position, std::wstring label, float textScale) noexcept
 {
 	// Set position of the objects
 	this->m_gridPosition = position;
@@ -320,7 +320,7 @@ Input::Input(GridPosition position, std::wstring label) noexcept
 		this->m_inputField.getAbsolutePositon().m_top,
 		this->m_inputField.getAbsolutePositon().m_right,
 		this->m_inputField.getAbsolutePositon().m_top + this->m_labelBarHeight);
-	
+
 	this->m_label.setAbsolutePosition(
 		this->m_labelBackground.left + this->m_textPadding,
 		this->m_labelBackground.right,
@@ -339,14 +339,14 @@ Input::Input(GridPosition position, std::wstring label) noexcept
 		this->m_inputField.getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
 		this->m_inputField.getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
 
-
 	// Create and set formats
-	std::shared_ptr<TextFormat> labelFormat = std::make_shared<TextFormat>(L"Blogger Sans", 15.0f);
-	std::shared_ptr<TextFormat> inputFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f);
+	std::shared_ptr<TextFormat> labelFormat = std::make_shared<TextFormat>(L"Blogger Sans", 15.0f * textScale);
+	std::shared_ptr<TextFormat> inputFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f * textScale);
 	std::shared_ptr<TextFormat> errorFormat = std::make_shared<TextFormat>(L"Blogger Sans", 10.0f);
 	labelFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	inputFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	errorFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	inputFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	this->m_label.setFormat(labelFormat);
 	this->m_input.setFormat(inputFormat);
@@ -379,8 +379,28 @@ bool Input::checkInput(float dt)
 	bool finishTyping = false;
 
 	// Player wants to interact with the field, process thier mouse input
-	if (m_inputField.checkMouseClick()) {
+	if (m_inputField.checkMouseClick())
+	{
 		this->processMouseInput();
+	}
+	else
+	{
+		if (!m_inputField.checkMouseHover() && IO::get()->mousePressed(IO::MouseButton::LEFT))
+		{
+			this->m_typing = false;
+
+			if (this->m_displayedInput.empty())
+			{
+				this->m_empty = true;
+				this->m_input.setColor(this->m_emptyInputColor);
+				this->m_input.setText(this->m_label.getText());
+			}
+			else
+			{
+				finishTyping = true;
+				this->m_empty = false;
+			}
+		}
 	}
 
 	// If player is already allowed to type, process thier input
@@ -414,6 +434,16 @@ bool Input::checkInput(float dt)
 		}
 	}
 	return finishTyping;
+}
+
+void Input::setRenderLabel(bool state)
+{
+	m_renderLabel = state;
+}
+
+void Input::setInputLimit(int limit)
+{
+	m_inputLimit = limit;
 }
 
 // If you want to return and display a warning why the input could not be processed this function is needed

@@ -69,10 +69,10 @@ private:
 	std::wstring m_dropDownTypeOptions[FlipThroughTypesMax][DropDownOptionsMax];
 
 	const int m_options[FlipThroughTypesMax][DropDownOptionsMax] = {
-	0,	80, 160, 240,320, //Mineral density
+	0,	2, 4, 8, 16, //Mineral density
 	3,	10, 20, 30,	40, //Map size
-	0,	1,	2,	3,	4, //Hot spot frequency
-	0,	1,	2,	3,	4 // Power up frequency
+	0,	300,60,	30,	15, //Hot spot frequency (interval)
+	0,	60,	5,	2,	1 // Power up frequency (threshold)
 	};
 
 	struct FlipThroughOptions
@@ -82,6 +82,14 @@ private:
 		std::shared_ptr<Text> optionTitle;
 		std::shared_ptr<Button> leftButton;
 		std::shared_ptr<Button> rightButton;
+
+		bool renderExplainer = false;
+		std::shared_ptr<Button> ruleExplainerButton;
+		std::shared_ptr<Text> ruleExplainer;
+		std::shared_ptr<PlainSquare> ruleExplainerBackground;
+		int explainerBackgroundWidth = 150;
+		int explainerBackgroundHeight = 50;
+
 		std::vector<std::wstring> optionStrings;
 		int vectorIndex = 0;
 
@@ -90,22 +98,29 @@ private:
 			std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
 			std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 21.0f);
 			std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			std::shared_ptr<TextFormat> explainerTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
 
 			buttonFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 			titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 			optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
+			explainerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 
 			buttonFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 			titleFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 			optionsTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+			explainerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 			optionText = std::make_shared<Text>(GridPosition(), optionsTextFormat, L"Text");
 			optionBackground = std::make_shared<PlainSquare>(GridPosition());
 			optionTitle = std::make_shared<Text>(GridPosition(), titleFormat, L"Title");
 			leftButton = std::make_shared<Button>(GridPosition(), buttonFormat, L"«");
 			rightButton = std::make_shared<Button>(GridPosition(), buttonFormat, L"»");
+			ruleExplainerButton = std::make_shared<Button>(GridPosition(), explainerTextFormat, L"", 10.0f);
+			ruleExplainer = std::make_shared<Text>(GridPosition(), explainerTextFormat, L"Explaination");
+			ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition());
 
 			optionBackground->setRoundness(5.0f);
+			ruleExplainerBackground->setRoundness(5.0f);
 		}
 
 		void move(int gridx, int gridy)
@@ -119,6 +134,9 @@ private:
 			optionTitle->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy + 1), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
 			leftButton->setGridPosition(GridPosition(GRID_X(gridx - 2), GRID_Y(gridy), height + buttonPadding, height + buttonPadding, GRID_POSITION_TYPE::BOTTOM_LEFT));
 			rightButton->setGridPosition(GridPosition(GRID_X(gridx + 7), GRID_Y(gridy), height + buttonPadding, height + buttonPadding, GRID_POSITION_TYPE::BOTTOM_LEFT));
+			ruleExplainerButton->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy + 1), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
+			ruleExplainer->setGridPosition(GridPosition(GRID_X(gridx + 8), GRID_Y(gridy + 1), float(explainerBackgroundWidth), float(explainerBackgroundHeight), GRID_POSITION_TYPE::BOTTOM_LEFT));
+			ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(gridx + 8), GRID_Y(gridy + 1), float(explainerBackgroundWidth), float(explainerBackgroundHeight), GRID_POSITION_TYPE::BOTTOM_LEFT));
 		}
 
 		void flipRight()
@@ -144,6 +162,15 @@ private:
 
 		bool update()
 		{
+			if (ruleExplainerButton->checkMouseHover())
+			{
+				renderExplainer = true;
+			}
+			else
+			{
+				renderExplainer = false;
+			}
+
 			bool changed = false;
 			if (rightButton->checkMouseClick())
 			{
@@ -165,6 +192,19 @@ private:
 			optionTitle->render();
 			leftButton->render();
 			rightButton->render();
+			if (renderExplainer)
+			{
+				ruleExplainerBackground->render();
+				ruleExplainer->render();
+			}
+		}
+
+		void setExplaination(std::wstring text, int width, int height) 
+		{
+			ruleExplainer->setText(text);
+
+			explainerBackgroundWidth = width;
+			explainerBackgroundHeight = height;
 		}
 	};
 

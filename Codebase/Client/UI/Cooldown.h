@@ -17,6 +17,7 @@ private:
 	Color m_backgroundColor;
 	Color m_cooldownColor;
 	Color m_chargeColor;
+	Color m_outlineColor;
 	void scale() override;
 	void update() override;
 	void draw() override;
@@ -32,4 +33,8 @@ public:
 
 	void updateChargeFeedback(int amount);
 	void updateCooldown(float percentage);
+
+	void setCooldownColor(UINT32 color);
+	void setOutlineColor(UINT32 color);
+	void setIcon(std::wstring fileName);
 };

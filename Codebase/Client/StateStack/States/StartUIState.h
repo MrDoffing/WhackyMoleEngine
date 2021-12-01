@@ -26,11 +26,14 @@ private:
 	std::unique_ptr<Button> m_exitButton;
 	std::unique_ptr<Button> m_feedbackButton;
 
+	std::unique_ptr<Input> m_ipInput;
+
 	MouseIcon m_mouse;
 
 	std::unique_ptr<Image> m_background;
 
 	bool m_loadSandbox = false;
+	bool m_drawIpInput = false;
 
 	std::unique_ptr<DropDownSelection> m_serverListDropDown;
 	std::vector<ServerItem> m_serverList;
