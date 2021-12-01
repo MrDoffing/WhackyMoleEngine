@@ -35,6 +35,8 @@ void PlayState::onEvent(const Event* e)
 	if (DelegatePlayerHealthEvent::getEventID() == id)
 	{
 		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
+		float percentage = v->currentHealth / v->maxHealth;
+		m_damageEffect.setOpactiy((1.0f - percentage) * 0.75f);
 		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
@@ -765,6 +767,7 @@ void PlayState::drawUI()
 
 			if (!Client::getInstance()->m_spectator)
 			{
+				m_damageEffect.render();
 				if (m_renderDamageFlash)
 				{
 					m_damageFlash.render();
