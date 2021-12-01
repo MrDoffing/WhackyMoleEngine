@@ -36,7 +36,12 @@ void PlayState::onEvent(const Event* e)
 	{
 		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
 		float percentage = v->currentHealth / v->maxHealth;
-		m_damageEffect.setOpactiy((1.0f - percentage) * 0.75f);
+
+		if (percentage < 0.5f)
+			m_damageEffect.setOpactiy((1.0f - percentage * 2.0f) * 0.75f);
+		else
+			m_damageEffect.setOpactiy(0.0f);
+
 		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
