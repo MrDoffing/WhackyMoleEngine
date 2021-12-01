@@ -147,7 +147,7 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int currentId = m_animated_character.getCurrentAnimationId();
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
-	
+
 	if (currentId != id && id != -1 && currentId != 2)
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
@@ -197,9 +197,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	if (getPosition().z >= 0)
 	{
-		m_animated_character.setPosition(this->getPosition() + (float3(0, -0.28f, 0)));
-		m_animated_character.setRotation(getRotation());
-		m_animated_character.setScale(m_scale);
 		m_animated_character.setColor(m_color);
 		m_animated_character.draw();
 
@@ -244,8 +241,24 @@ void EnemyPlayer::update(double dt)
 	m_pickaxe.update(dt);*/
 
 	// Grappling Hook
-	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
-	m_grapplingHook.setRotation(getRotation());
+	//m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
+	//m_grapplingHook.setRotation(getRotation());
+
+	m_animated_character.setPosition(this->getPosition() + float3(0, -0.22f, 0));
+	float3 euler = VectorToEulerAngles(getForward());
+	float limitXRotation = 0.35f;
+	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
+	m_animated_character.setYawPitchRoll(euler.y, euler.x, euler.z);
+	m_animated_character.setScale(m_scale);
+
+	static float3 grapplingLocalPosition = float3(0.32f, 0.35f, -0.12f);
+	if (ImGui::Begin("Test")) {
+		ImGui::InputFloat3("position", (float*)&grapplingLocalPosition);
+	}
+	ImGui::End();
+	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
+	m_grapplingHook.setPosition(grapplingPosition);
+	m_grapplingHook.setRotation(m_animated_character.getRotation());
 
 	if (m_grapplingData.startGrapple)
 	{
@@ -267,7 +280,7 @@ void EnemyPlayer::update(double dt)
 
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
-	m_headlamp.setDirection(getForward());
+	m_headlamp.setDirection(m_animated_character.getForward());
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

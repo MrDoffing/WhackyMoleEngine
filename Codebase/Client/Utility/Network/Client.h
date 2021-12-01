@@ -104,6 +104,7 @@ private:
 	//Grappling hook data
 	GrappleData m_grappleData;
 
+	Timer m_highPingTimer;
 
 	// -- General network functions --
 
