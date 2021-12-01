@@ -604,6 +604,12 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			if (!m_teams)
 				m_playerScoreBank = playerData.at(i).scoreBank;
 			m_placeInVector = i;
+
+			if (playerData.at(i).pingTime < 750)
+				m_highPingTimer.reset();
+
+			if (m_highPingTimer.getTimePassed() > 10)
+				resetClientInfo();
 		}
 	}
 

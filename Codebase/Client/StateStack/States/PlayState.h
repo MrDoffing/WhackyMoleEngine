@@ -95,7 +95,8 @@ private:
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
 	float m_flashCooldown;
-	DamageFlash m_damageFlash;
+	DamageFlash m_damageFlash;		// The flash when you take damage
+	DamageFlash m_damageEffect;		// The permanent effect when are low on HP
 
 	// Pop up text if player is near deposit
 	bool m_renderNearDeposit = false;
