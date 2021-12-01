@@ -123,13 +123,11 @@ void DepositStation::update(double dt)
 			this->sendInteractUIEvent();
 		}
 
-		if (Controls::controlPressed(Controls::INTERACT))
-			m_originalInventory = Client::getInstance()->m_playerScoreInventory;
-
 		if (Controls::controlDown(Controls::INTERACT))
 		{
 			if (!m_depositing && mineralsInventory > 0)
 			{
+				m_originalInventory = Client::getInstance()->m_playerScoreInventory;
 				m_depositing = true;
 				this->sendInteractUIEvent();
 			}
