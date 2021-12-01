@@ -248,7 +248,7 @@ Scene::Scene()
 
 	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_connected)
 	{
-		scale = Client::getInstance()->m_trueMapSize;
+		scale = Client::getInstance()->m_lobbySettings.mapsize;
 	}
 
 	int size = (int)density * (int)scale;

@@ -276,9 +276,6 @@ public:
 	//Score board (Needs namechange)
 	std::vector<ServerToClient::ScoreBoardData> m_playerStats;
 
-	//True map size is = lobbySettings.mapSize * nrOfPlayers
-	float m_trueMapSize = 0;
-
 	// -- Player info --
 	//Client ID
 	int m_clientId = NULL;
