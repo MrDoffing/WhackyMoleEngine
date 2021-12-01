@@ -229,7 +229,7 @@ void EnemyPlayer::update(double dt)
 	}
 
 	//Pickaxe
-	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
+	//float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
 	//m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
 	//m_pickaxe.setRotation(getRotation());
 
