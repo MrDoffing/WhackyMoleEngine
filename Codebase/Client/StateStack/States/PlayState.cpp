@@ -118,8 +118,11 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (RenderDamageFlashEvent::getEventID() == id)
 	{
-		m_flashCooldown = 1.0f;
-		m_damageFlash.setOpactiy(m_flashCooldown);
+		if (Client::getInstance()->m_playerHealth < 100.f)
+		{
+			m_flashCooldown = 1.0f;
+			m_damageFlash.setOpactiy(m_flashCooldown);
+		}
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
@@ -864,12 +867,12 @@ void PlayState::drawUI()
 					wstr = L"UDP";
 				else
 					wstr = L"TCP";
-			}
+		}
 			m_protocolText->setText(wstr);
 			m_protocolText->render();
 #endif
 			m_hotspotNotice->render();
-		}
+	}
 		else
 		{
 			if (Client::getInstance()->m_gameOver)
@@ -879,7 +882,7 @@ void PlayState::drawUI()
 				m_pauseMenu.drawUI();
 		}
 
-	}
+}
 
 	if (m_inLoadingScreen)
 		drawLoadingScreen();
@@ -895,7 +898,7 @@ void PlayState::play()
 	if ((Client::getInstance()->m_teams || !Client::getInstance()->m_connected) && m_playerInformation->getSize() == 0)
 		m_playerInformation->createNewEntry(0, 0, SimpleFilesystem::str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
 
-	
+
 }
 
 void PlayState::pause()
