@@ -441,6 +441,11 @@ void Input::setRenderLabel(bool state)
 	m_renderLabel = state;
 }
 
+void Input::setInputLimit(int limit)
+{
+	m_inputLimit = limit;
+}
+
 // If you want to return and display a warning why the input could not be processed this function is needed
 void Input::setWarning(std::wstring warning)
 {
