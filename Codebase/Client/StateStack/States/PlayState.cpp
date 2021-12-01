@@ -595,7 +595,9 @@ void PlayState::update(double dt)
 		if (m_scoreBoard.size() > entryIndex)
 		{
 			m_scoreBoard.clear();
-			m_playerInformation->clearEntries();
+
+			if (!Client::getInstance()->m_teams)
+				m_playerInformation->clearEntries();
 		}
 
 		m_playerInformation->setSkew(0.0f, -5.0f);
