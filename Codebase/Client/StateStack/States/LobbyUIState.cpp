@@ -188,7 +188,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
 	m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
 
-	m_flipThroughOptions[FlipThroughTypes::MineralDensity].setExplaination(L"Amount of minerals placed on the map. Scales with number of players", 185, 90);
+	m_flipThroughOptions[FlipThroughTypes::MineralDensity].setExplaination(L"Amount of minerals placed on the map. Scales with number of players & map size", 185, 90);
 	m_flipThroughOptions[FlipThroughTypes::MapSize].setExplaination(L"Size of map", 185, 25);
 	m_flipThroughOptions[FlipThroughTypes::HotSpotFreq].setExplaination(L"Spawn rate of mineral hot spots", 185, 50);
 	m_flipThroughOptions[FlipThroughTypes::PowerUpFreq].setExplaination(L"Spawn rate of power ups", 185, 25);
@@ -280,7 +280,7 @@ void LobbyUIState::update(double dt)
 	syncFlipThroughSetting(PowerUpFreq, incomingLobbySettings.powerUpFrequency);
 
 
-	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1)));
+	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] * 3, 1)));
 
 	float3 color = Client::getInstance()->m_playerColor;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
@@ -486,7 +486,7 @@ void LobbyUIState::update(double dt)
 	if (optionsChanged)
 	{
 		//Set upper limit for score goal
-		m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * 3, 1)));
+		m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] * 3, 1)));
 		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
 
 		//Smooths out setting settings
