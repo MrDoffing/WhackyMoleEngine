@@ -2,14 +2,35 @@
 #include "AnimatedModel.h"
 #include "Drawable.h"
 #include "PipelineState.h"
+#include "Outline.h"
 
 class DrawableAnimation : public DrawableObject
 {
 private:
-	AnimatedModel m_meshAnimation;
-	ConstantBuffer<float4> m_cbuffer_color;
 
+private:
+	std::shared_ptr<AnimatedModel> m_meshAnimation = std::make_shared<AnimatedModel>();
+	
+	ConstantBuffer<float4> m_cbuffer_color;
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Animation);
+
+	ConstantBuffer<AnimatedModel::BoneBuffer> m_cbuffer_boneMatrices;
+	
+	//Animator variables
+	Animation* m_currentAnimation = nullptr;
+	float m_currentAnimationTime = 0.f;
+	int m_currentKeyframeIndex = 0;
+	float m_animationSpeed = 1.0f;
+
+	Animation* m_blendAnimation = nullptr;
+	float m_blendAnimationTime = 0.0f;
+	int m_blendKeyframeIndex = 0;
+	float m_blendMaxTime = 0.2f;
+
+
+
+	std::shared_ptr<OutlineRequest> m_outlineRequest = std::make_shared<OutlineRequest>();
+	bool m_renderOutline = false;
 
 private:
 
@@ -18,11 +39,21 @@ private:
 	void _draw(const float4x4& matrix);
 public:
 
+
 	void setColor(float3 color);
 
-	void update(float dt);
+	void update(double dt);
 
 	bool load(std::string fbxAnimationMeshName);
+
+	void setAnimation(int id, float speed);
+	void setNextAnimation(int id, float speed);
+	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight);
+	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
+	int getCurrentAnimationId();
+
+	std::shared_ptr<OutlineRequest> getOutline();
+	void renderOutline(bool state);
 
 	DrawableAnimation();
 };

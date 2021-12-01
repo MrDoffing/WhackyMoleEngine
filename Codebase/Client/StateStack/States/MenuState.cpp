@@ -2,6 +2,7 @@
 #include "MenuState.h"
 #include "States.h"
 #include "IOHandler.h"
+#include "GamePadHandler.h"
 
 void MenuState::onEvent(const Event* e)
 {
@@ -68,6 +69,8 @@ void MenuState::play()
 	{
 		m_UIstateStack.CurrentState()->play();
 	}
+
+	GP::getInstance()->stopAllVibrations();
 
 	AudioController* ac = AudioController::getInstance();
 	ac->timeOffset(m_menuMusic, 0.0f);

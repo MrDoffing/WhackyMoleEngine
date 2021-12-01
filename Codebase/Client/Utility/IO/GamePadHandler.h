@@ -97,6 +97,8 @@ public:
 	void startGrappleVibration();
 	void stopGrappleVibration();
 
+	void stopAllVibrations();
+
 	void imgui_properties();
 
 	// Checks if any gamePad button is pressed and returns the first one it finds

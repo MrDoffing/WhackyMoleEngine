@@ -7,11 +7,14 @@
 #include "Spotlight.h"
 #include "ParticleSystem.h"
 #include "DrawableMesh.h"
+#include "DrawableAnimation.h"
 
 class EnemyPlayer : public GameObject
 {
 private:
-	DrawableMesh m_mesh_character;
+	DrawableAnimation m_animated_character;
+	
+	//DrawableMesh m_mesh_character;
 	int m_serverId;
 	std::string m_name = "NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
@@ -21,7 +24,7 @@ private:
 	float m_timer = 1.f;
 	float m_health = 0.f;
 
-	Pickaxe m_pickaxe;
+	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
 	bool m_digging = false;
@@ -41,6 +44,10 @@ private:
 
 	void _draw(const float4x4& matrix)override;
 
+	//AnimationMapping 
+	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId; 
+	void setUpAnimationIds();
+
 public:
 	EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
@@ -55,6 +62,8 @@ public:
 	void setTeammate(bool state);
 	bool isTeammate() const;
 
+	void setAnimation(NetShared::AnimationEvent animation);
+
 	void startDigAnimation();
 
 	void takeDamage(float newHealth, float distanceToPlayer);
@@ -67,6 +76,4 @@ public:
 	std::string getPlayerName() const;
 	int getServerId();
 	void setHit(bool hit);
-
-	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 };

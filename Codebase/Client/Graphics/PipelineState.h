@@ -74,8 +74,12 @@ enum PipelineStateIdentifier
 	State_ModelInViewspace,
 	State_PreOutline_Cropped,
 	State_PreOutline_Filled,
+	State_PreAnimatedOutline_Cropped,
+	State_PreAnimatedOutline_Filled,
 	State_Outline_DepthOn,
 	State_Outline_DepthOff,
+	State_AnimatedOutline_DepthOn,
+	State_AnimatedOutline_DepthOff,
 	State_Mineral,
 	State_Animation,
 	NrOfStates

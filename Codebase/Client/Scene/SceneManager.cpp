@@ -94,6 +94,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
 
 					Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
+					
 				}
 				// Cook dynamite
 				else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
@@ -121,6 +122,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 					// clear held dynamite
 					m_scene.m_heldDynamite = nullptr;
+					
 				}
 			}
 			BombCooldownEvent event;
@@ -191,6 +193,27 @@ void SceneManager::updateEnemies(double dt)
 		}
 		if (!exists)
 			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
+	}
+
+
+	std::shared_ptr<std::deque<NetShared::AnimationEvent>> animations = Client::getInstance()->m_animationEvents;
+	std::shared_ptr<std::mutex> animationMutex = Client::getInstance()->m_animationMutex;
+
+	while (animations->size() > 0)
+	{
+		NetShared::AnimationEvent animation = animations->front();
+
+		animationMutex->lock();
+		animations->pop_front();
+		animationMutex->unlock();
+
+		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+		{
+			if (m_scene.m_enemyDummies.at(j)->getServerId() == animation.playerId)
+			{
+				m_scene.m_enemyDummies.at(j)->setAnimation(animation);
+			}
+		}
 	}
 }
 
@@ -524,7 +547,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
 	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_connected)
 	{
-		nrOfMinerals = nrOfPlayers * Client::getInstance()->m_lobbySettings.mineralDensity * int(Client::getInstance()->m_lobbySettings.mapsize);
+		nrOfMinerals = Client::getInstance()->m_lobbySettings.mineralDensity * int(Client::getInstance()->m_lobbySettings.mapsize);
 	}
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
@@ -639,40 +662,24 @@ float3 SceneManager::calcDynamitePos()
 void SceneManager::drawUI_textAboveHeads()
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	// enemy player middle on screen
-	{
-		float3 camPoint = camera.getPosition();
-		float3 camDir = camera.getForward();
-		float rayLength = 999;
-		float3 intersectionPoint, intersectionNormal;
-		std::shared_ptr<GameObject> obj = m_scene.raycast(camPoint, camDir, rayLength, intersectionPoint, intersectionNormal);
-		if (obj.get())
-		{
-			ClassID id = obj->getClassID();
-			float distance = (obj->getPosition() - camera.getPosition()).Length();
-			if (id == Identifier::GetClassID<EnemyPlayer>()) // is looking at enemy player
-			{
-				std::shared_ptr<EnemyPlayer> enemy = *(std::shared_ptr<EnemyPlayer>*) & obj;
-				drawTextAboveEnemy(enemy);
-			}
-		}
-	}
 	// enemy player within radius
 	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
 	for (size_t i = 0; i < enemies->size(); i++)
 	{
 		float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
-		if (distance < m_hoveringText_visibleRadius) // is withing radius
-		{
-			float3 rayPoint = camera.getPosition();
-			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
-			rayDir.Normalize();
-			float3 intersectionPoint, intersectionNormal;
-			float rayLength = distance;
-			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-			if (!occluded)
-				drawTextAboveEnemy(enemies->at(i));
-		}
+		float3 rayPoint = camera.getPosition();
+		float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+		rayDir.Normalize();
+		float3 intersectionPoint, intersectionNormal;
+		float rayLength = distance;
+		bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+		if (occluded)
+			continue;
+		if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+			drawTextAboveEnemy(enemies->at(i));
+		float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+		if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+			drawTextAboveEnemy(enemies->at(i));
 	}
 }
 

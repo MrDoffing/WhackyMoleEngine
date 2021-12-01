@@ -116,7 +116,7 @@ void StartUIState::update(double dt)
 
 	if (m_feedbackButton->checkMouseClick())
 	{
-		ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/qKCYdunsbsLkrkrp9"), NULL, NULL, 0);
+		ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/1uMeBqQqf6uZNJTM7"), NULL, NULL, 0);
 	}
 
 #if DEV_MODE

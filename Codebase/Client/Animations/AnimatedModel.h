@@ -23,19 +23,13 @@ public:
 	
 private:
 	VertexBuffer<VertexBoneData> m_boneVertexBuffer;
-	ConstantBuffer<BoneBuffer> m_cbuffer_boneMatrices;
+	//ConstantBuffer<BoneBuffer> m_cbuffer_boneMatrices;
 
 	std::shared_ptr<Bone> m_root = nullptr;
 	int m_nrOfbones = 0;
 
 	//Animations
 	std::vector<Animation> m_animations;
-	bool m_play = false;
-	Animation* m_currentAnimation = nullptr;
-	float m_currentAnimationTime = 0.f;
-	int m_currentKeyframeIndex = 0; 
-	float m_currentTimeStamp = 0.f; 
- 
 
 public:
 	AnimatedModel();
@@ -51,17 +45,17 @@ public:
 	void reserveBoneVertexBuffer(const int size);
 	void checkWeights();
 
-	Animation getAnimation(int index);
-	void setAnimation(int index);
-
 	void addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name);
+	Animation* getAnimation(int index);
 
-	void playAnimation();
-	void update(float dt);
+	void update(double dt);
 
 	bool load(std::string& fbxAnimationMeshName);
-	void updateCBufferMatrices(Keyframe& keyframe);
+	void updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<AnimatedModel::BoneBuffer>& cbuffer_boneMatrices);
 	void setupFromData() override;
 	void fillPipelineInstance(PipelineInstance& instance);
+
+	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
+
 
 };

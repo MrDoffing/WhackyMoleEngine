@@ -38,6 +38,8 @@ private:
 	std::vector<NetworkPowerup> m_powerUpEventQueue;
 	std::vector<NetworkPowerupBox> m_powerUpBoxEventQueue;
 
+	std::vector<NetShared::AnimationEvent> m_animationQueue;
+
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServer::CSM> m_packets;
 

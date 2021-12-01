@@ -156,10 +156,10 @@ void PlayerClient::update(double dt)
 {
 	IO* io = IO::get();
 	GP* gp = GP::getInstance();
+	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
-		Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
 		float3 horizontalMovement = float3(0.0f);
 		bool jump = false;
@@ -272,11 +272,21 @@ void PlayerClient::update(double dt)
 
 		}
 
+		if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05)
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+		}
+		else
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+
+		}
+
 		// apply velocity to movement
 		if (!m_dead)
 			move(m_velocity * (float)dt, (float)dt);
 
-		camera.setPosition(getPosition());
+		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
 
 		if (isOnGround())
 		{
@@ -326,8 +336,8 @@ void PlayerClient::update(double dt)
 			event.timer = m_respawnCooldown;
 			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
-
-			setPosition(float3(10, 10, -5));
+			
+			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}
@@ -335,14 +345,15 @@ void PlayerClient::update(double dt)
 
 	// Pickaxe
 	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
-	m_pickaxe.setPosition(getPosition());
-	m_pickaxe.setRotation(getRotation());
+
+	m_pickaxe.setPosition(camera.getPosition());
+	m_pickaxe.setRotation(camera.getRotation());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
 	// Grappling Hook
-	m_grapplingHook.setPosition(getPosition());
-	m_grapplingHook.setRotation(getRotation());
+	m_grapplingHook.setPosition(camera.getPosition());
+	m_grapplingHook.setRotation(camera.getRotation());
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapplingHook.activate();
@@ -485,6 +496,8 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
+
+
 }
 
 void PlayerClient::setPosition(float3 position)
@@ -548,6 +561,15 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 	}
 	std::cout << "warning: PlayerClient::getPowerupTimer: no type match\n";
 	return -1.0;
+}
+
+void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
+{
+	NetShared::AnimationEvent animation;
+	animation.playerId = Client::getInstance()->m_clientId;
+	animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+	animation.animationSpeed = speed;
+	Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
 }
 
 double PlayerClient::getClusterDuration()
@@ -631,8 +653,9 @@ void PlayerClient::onPickaxeSwing()
 	//Swing pixaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
+		changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
 		m_pickaxe.startAnimation(true);
-		Client::getInstance()->startDigAnimation();
+		//Client::getInstance()->startDigAnimation();
 	}
 
 	if (m_pickaxe.isAttacking())
@@ -707,37 +730,37 @@ void PlayerClient::pickaxeDestroyTerrain()
 	// do behavior depending on closest raycast
 	switch (closestType)
 	{
-		case 1: // terrain
-		{
-			// Place and start digging particles
-			SoundID digSound = ac->createSound("rock_hit");
-			
-			ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
-			ac->play(digSound);
-			
-			m_diggingParticles->setPosition(intersectionPoint);
-			m_diggingParticles->lookTo(intersectionNormal);
-			m_diggingParticles->burst();
-			
-			//GamePad vibration
-			GP::getInstance()->startDigVibration();
-			
-			// Destroy the terrain
-			scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
-			
-			pickaxeDestruction.position = intersectionPoint;
-			Client::getInstance()->addExplosion(pickaxeDestruction);
-			break;
-		}
-		case 2: // border
-		{
-			ac->play(m_bedrockHitSound);
-			break;
-		}
-		default:
-		{
-			break;
-		}
+	case 1: // terrain
+	{
+		// Place and start digging particles
+		SoundID digSound = ac->createSound("rock_hit");
+
+		ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
+		ac->play(digSound);
+
+		m_diggingParticles->setPosition(intersectionPoint);
+		m_diggingParticles->lookTo(intersectionNormal);
+		m_diggingParticles->burst();
+
+		//GamePad vibration
+		GP::getInstance()->startDigVibration();
+
+		// Destroy the terrain
+		scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
+
+		pickaxeDestruction.position = intersectionPoint;
+		Client::getInstance()->addExplosion(pickaxeDestruction);
+		break;
+	}
+	case 2: // border
+	{
+		ac->play(m_bedrockHitSound);
+		break;
+	}
+	default:
+	{
+		break;
+	}
 	}
 }
 
@@ -828,7 +851,7 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
-						Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+						Client::getInstance()->dealDamageToPlayer(id, 30, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
 						event.dispatch();
@@ -836,11 +859,36 @@ void PlayerClient::sweepForEnemyPlayers()
 						AudioController* ac = AudioController::getInstance();
 						SoundID enemyHitSound = ac->createSound("bonk");
 						ac->play(enemyHitSound);
+
+						break;
 					}
 				}
 			}
 		}
 	}
+	/*Camera& camera = Graphics::getInstance()->getActiveCamera();
+	Scene* scene = SceneItem::getScene();
+	float3 rayPoint = camera.getPosition();
+	float3 rayDirection = camera.getForward();
+	float distance = 10.f;
+	float3 intersectionPos;
+	float3 intersectionNorm;
+
+	for (int i = 0; i < scene->m_enemyDummies.size(); i++)
+	{
+		if (scene->m_enemyDummies[i]->m_animated_character.m_meshAnimation->raycast(rayPoint, rayDirection, distance, intersectionPos, intersectionNorm))
+		{
+			int id = scene->m_enemyDummies[i]->getServerId();
+			Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+			scene->m_enemyDummies[i]->setHit(true);
+			RenderHitMarkerEvent event;
+			event.dispatch();
+
+			AudioController* ac = AudioController::getInstance();
+			SoundID enemyHitSound = ac->createSound("bonk");
+			ac->play(enemyHitSound);
+		}
+	}	*/
 }
 
 void PlayerClient::dropMinerals()

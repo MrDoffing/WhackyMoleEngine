@@ -19,7 +19,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
-	m_lobbySettings.mineralDensity = 4;
+	m_lobbySettings.mineralDensity = 16;
 	m_lobbySettings.hotSpotFrequency = 60;
 	m_lobbySettings.powerUpFrequency = 5;
 	m_lobbySettings.mapsize = 20.f;
@@ -174,6 +174,12 @@ void Lobby::handlePackages()
 				csm.packet >> mineral;
 				m_mineralEventQueue.push_back(mineral);
 				m_mineralEventHistory.push_back(mineral);
+			}
+			else if (type == ClientToServer::packageType::Animation)
+			{
+				NetShared::AnimationEvent event;
+				csm.packet >> event;
+				m_animationQueue.push_back(event);
 			}
 			else if (type == ClientToServer::packageType::Ping)
 			{
@@ -466,7 +472,7 @@ void Lobby::sendTcpPackage()
 			box.health = 60;
 			if ((int)m_lobbySettings.mapsize > 0)
 			{
-				box.position = float3((float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize), (float)(rand() % (int)m_lobbySettings.mapsize));
+				box.position = float3((float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)));
 			}
 			else
 			{
@@ -499,6 +505,13 @@ void Lobby::sendTcpPackage()
 			packet << ServerToClient::packageType::Mineral;
 			packet << m_mineralEventQueue;
 			m_mineralEventQueue.clear();
+		}
+
+		if (m_animationQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::Animation;
+			packet << m_animationQueue;
+			m_animationQueue.clear();
 		}
 
 		if (m_dropQueue.size() > 0)

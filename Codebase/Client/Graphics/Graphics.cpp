@@ -1631,6 +1631,28 @@ void Graphics::createShaders()
 		"VertexShader_MarchingCube.hlsl", "", "PixelShader_Scanning.hlsl", inputLayout_MarchingCubes,
 		2);
 
+	D3D11_INPUT_ELEMENT_DESC inputLayout_Animation[] = {
+		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+		{"BONEINDEX", 0, DXGI_FORMAT_R32_SINT, 2, 0 , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEINDEX", 1, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEINDEX", 2, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEINDEX", 3, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+
+		{"BONEWEIGHT", 0, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEWEIGHT", 1, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEWEIGHT", 2, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"BONEWEIGHT", 3, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+	};
+
+	m_shaderCollection[PipelineStateIdentifier::State_Animation].createShaders(
+		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
+		13);
+
 	// Model Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Model[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -1660,35 +1682,25 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Filled].createShaders(
 		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
 		5);
-
-	D3D11_INPUT_ELEMENT_DESC inputLayout_Animation[] = {
-		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-
-		{"BONEINDEX", 0, DXGI_FORMAT_R32_SINT, 2, 0 , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"BONEINDEX", 1, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"BONEINDEX", 2, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"BONEINDEX", 3, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-
-		{"BONEWEIGHT", 0, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"BONEWEIGHT", 1, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"BONEWEIGHT", 2, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"BONEWEIGHT", 3, DXGI_FORMAT_R32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
-	};
-
-	m_shaderCollection[PipelineStateIdentifier::State_Animation].createShaders(
-		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
+	m_shaderCollection[PipelineStateIdentifier::State_PreAnimatedOutline_Cropped].createShaders(
+		"VertexShader_Animation.hlsl", "", "", inputLayout_Animation,
+		13);
+	m_shaderCollection[PipelineStateIdentifier::State_PreAnimatedOutline_Filled].createShaders(
+		"VertexShader_Animation.hlsl", "", "", inputLayout_Animation,
 		13);
 
 	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOn].createShaders(
-		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
+		"VertexShader_Model.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
 		5);
 	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOff].createShaders(
-		"VertexShader_Outline.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
+		"VertexShader_Model.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
 		5);
+	m_shaderCollection[PipelineStateIdentifier::State_AnimatedOutline_DepthOn].createShaders(
+		"VertexShader_Animation.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Animation,
+		13);
+	m_shaderCollection[PipelineStateIdentifier::State_AnimatedOutline_DepthOff].createShaders(
+		"VertexShader_Animation.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Animation,
+		13);
 
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInViewspace].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
@@ -2023,6 +2035,96 @@ void Graphics::updatePipelineStates()
 
 	// Outline state (Depth Off)
 	id = PipelineStateIdentifier::State_Outline_DepthOff;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullNone();
+		state->m_depthState = m_DSS_Outline_DepthOff.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(3, m_cbuffer_screenSize, PipelineStage::Stage_Geometry);
+	}
+
+	// Pre Animated Outline state (cropped)
+	id = PipelineStateIdentifier::State_PreAnimatedOutline_Cropped;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		//state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_PreOutline_Cropped.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Pre Animated Outline state (Filled)
+	id = PipelineStateIdentifier::State_PreAnimatedOutline_Filled;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		//state->addRenderTargetView(m_backbufferRTV);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_PreOutline_Filled.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Animated Outline state (DepthOn)
+	id = PipelineStateIdentifier::State_AnimatedOutline_DepthOn;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullNone();
+		state->m_depthState = m_DSS_Outline_DepthOn.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(3, m_cbuffer_screenSize, PipelineStage::Stage_Geometry);
+	}
+
+	// Animated Outline state (Depth Off)
+	id = PipelineStateIdentifier::State_AnimatedOutline_DepthOff;
 	state = &m_pipelineStates[id];
 	{
 		// Render View
@@ -2704,47 +2806,95 @@ void Graphics::drawOutlines()
 		Graphics3D::ClearDepthStencilView(m_depthBufferDSV.Get(), D3D11_CLEAR_STENCIL, 1, 0); // clear stencil
 		std::shared_ptr<OutlineRequest> obj = m_outlineRequests[i];
 		obj->m_draw = false;
-		if (obj->isHidingBehindDepth())
+		if (obj->getMeshType() == OutlineRequest::OMT_Mesh)
 		{
-			// draw object onto the stencil which will mark a area the outline will not color
-			m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind(previousState);
-			previousState = &m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped];
-			PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
-			instance_preOutline->bind(previousInstance);
-			previousInstance = instance_preOutline;
-			instance_preOutline->call();
+			if (obj->isHidingBehindDepth())
+			{
+				// draw object onto the stencil which will mark a area the outline will not color
+				m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped].bind(previousState);
+				previousState = &m_pipelineStates[PipelineStateIdentifier::State_PreOutline_Cropped];
+				PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
+				instance_preOutline->bind(previousInstance);
+				previousInstance = instance_preOutline;
+				instance_preOutline->call();
 
-			// draw object with thicklines and fixed color
-			// outline color
-			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn].bind(previousState); // Outlines will not be rendered behind geometry
-			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn];
-			PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
-			instance_outline->bind(previousInstance);
-			previousInstance = instance_outline;
-			instance_outline->call();
+				// draw object with thicklines and fixed color
+				// outline color
+				m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn].bind(previousState); // Outlines will not be rendered behind geometry
+				previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOn];
+				PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
+				instance_outline->bind(previousInstance);
+				previousInstance = instance_outline;
+				instance_outline->call();
+			}
+			else
+			{
+				// draw object onto the stencil which will mark a area the outline will not color
+				PipelineStateIdentifier stateID = obj->isFilled() ?
+					PipelineStateIdentifier::State_PreOutline_Filled : // dont draw to stencil if object is behind other geometry (will create a filled effect)
+					PipelineStateIdentifier::State_PreOutline_Cropped; // always draw to stencil
+
+				m_pipelineStates[stateID].bind(previousState);
+				previousState = &m_pipelineStates[stateID];
+				PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
+				instance_preOutline->bind(previousInstance);
+				previousInstance = instance_preOutline;
+				instance_preOutline->call();
+
+				// draw object with thicklines and fixed color
+				// outline color
+				m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff].bind(previousState);
+				previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff];
+				PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
+				instance_outline->bind(previousInstance);
+				previousInstance = instance_outline;
+				instance_outline->call();
+			}
 		}
-		else
+		else if(obj->getMeshType() == OutlineRequest::OMT_Animated)
 		{
-			// draw object onto the stencil which will mark a area the outline will not color
-			PipelineStateIdentifier stateID = obj->isFilled() ?
-				PipelineStateIdentifier::State_PreOutline_Filled : // dont draw to stencil if object is behind other geometry (will create a filled effect)
-				PipelineStateIdentifier::State_PreOutline_Cropped; // always draw to stencil
+			if (obj->isHidingBehindDepth())
+			{
+				// draw object onto the stencil which will mark a area the outline will not color
+				m_pipelineStates[PipelineStateIdentifier::State_PreAnimatedOutline_Cropped].bind(previousState);
+				previousState = &m_pipelineStates[PipelineStateIdentifier::State_PreAnimatedOutline_Cropped];
+				PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
+				instance_preOutline->bind(previousInstance);
+				previousInstance = instance_preOutline;
+				instance_preOutline->call();
 
-			m_pipelineStates[stateID].bind(previousState);
-			previousState = &m_pipelineStates[stateID];
-			PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
-			instance_preOutline->bind(previousInstance);
-			previousInstance = instance_preOutline;
-			instance_preOutline->call();
+				// draw object with thicklines and fixed color
+				// outline color
+				m_pipelineStates[PipelineStateIdentifier::State_AnimatedOutline_DepthOn].bind(previousState); // Outlines will not be rendered behind geometry
+				previousState = &m_pipelineStates[PipelineStateIdentifier::State_AnimatedOutline_DepthOn];
+				PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
+				instance_outline->bind(previousInstance);
+				previousInstance = instance_outline;
+				instance_outline->call();
+			}
+			else
+			{
+				// draw object onto the stencil which will mark a area the outline will not color
+				PipelineStateIdentifier stateID = obj->isFilled() ?
+					PipelineStateIdentifier::State_PreAnimatedOutline_Filled : // dont draw to stencil if object is behind other geometry (will create a filled effect)
+					PipelineStateIdentifier::State_PreAnimatedOutline_Cropped; // always draw to stencil
 
-			// draw object with thicklines and fixed color
-			// outline color
-			m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff].bind(previousState);
-			previousState = &m_pipelineStates[PipelineStateIdentifier::State_Outline_DepthOff];
-			PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
-			instance_outline->bind(previousInstance);
-			previousInstance = instance_outline;
-			instance_outline->call();
+				m_pipelineStates[stateID].bind(previousState);
+				previousState = &m_pipelineStates[stateID];
+				PipelineInstance* instance_preOutline = &obj->getPipelineInstance_preOutline();
+				instance_preOutline->bind(previousInstance);
+				previousInstance = instance_preOutline;
+				instance_preOutline->call();
+
+				// draw object with thicklines and fixed color
+				// outline color
+				m_pipelineStates[PipelineStateIdentifier::State_AnimatedOutline_DepthOff].bind(previousState);
+				previousState = &m_pipelineStates[PipelineStateIdentifier::State_AnimatedOutline_DepthOff];
+				PipelineInstance* instance_outline = &obj->getPipelineInstance_outline();
+				instance_outline->bind(previousInstance);
+				previousInstance = instance_outline;
+				instance_outline->call();
+			}
 		}
 	}
 }

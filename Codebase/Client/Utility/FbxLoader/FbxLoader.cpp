@@ -150,7 +150,7 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 	importStatus = fbxImporter->Import(scene);
 	if (importStatus == false)
 	{
-		ErrorLogger::logWarning("Error: " + filepath + " fbx import failed");
+		ErrorLogger::logWarning("(FBxLoader/loadFbxAnimation)Error: " + filepath + " fbx import failed");
 		return false;
 	}
 	//Clean up
@@ -166,7 +166,7 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 		getBones(rootNode,model.getRootBone(), model);
 		getVertexData(rootNode, &model);
 		getAnimationData(rootNode, &model, scene);
-		model.setAnimation(5);
+		
 	}
 	else
 	{

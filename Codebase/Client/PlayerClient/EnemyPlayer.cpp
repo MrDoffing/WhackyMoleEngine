@@ -4,6 +4,28 @@
 #include "Camera.h"
 #include "Physics.h"
 #include "Scene.h"
+#include "AnimatedModel.h"
+
+void EnemyPlayer::setUpAnimationIds()
+{
+	//Docs mapping 
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 0;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 9;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = -1;
+
+	////Mole mapping 
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 4;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 2;
+}
 
 EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
@@ -21,16 +43,17 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	m_scale = 1.0f;
 	m_health = health;
 
-	m_pickaxe.setPosition(getPosition());
-	m_pickaxe.setRotation(getRotation());
-	m_pickaxe.setScale(getScale());
-	m_pickaxe.setEnemy();
+	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_mesh_character.load("PlayerNeutral.fbx");
-	m_mesh_character.renderOutline(true);
+	m_animated_character.load("Mole.fbx");
+	setUpAnimationIds();
+	m_animated_character.renderOutline(true);
+	//m_mesh_character.load("PlayerNeutral.fbx");
+	//m_mesh_character.renderOutline(true);
 
 	if (Client::getInstance()->m_teams && Client::getInstance()->m_playerColor == m_color)
 	{
@@ -54,14 +77,14 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
 
-	m_pickaxe.setPosition(getPosition());
-	m_pickaxe.setRotation(getRotation());
-	m_pickaxe.setScale(getScale());
-	m_pickaxe.setEnemy();
+	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
-	m_mesh_character.load("PlayerNeutral.fbx");
-	m_mesh_character.renderOutline(true);
+	m_animated_character.load("Doc.fbx");
+	m_animated_character.renderOutline(true);
+	/*m_mesh_character.load("PlayerNeutral.fbx");
+	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
 	AudioController* ac = AudioController::getInstance();
@@ -108,10 +131,10 @@ void EnemyPlayer::stopGrapple(bool state)
 void EnemyPlayer::setTeammate(bool state)
 {
 	m_isTeammate = state;
-	m_mesh_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
-	m_mesh_character.getOutline()->setThickness(0.005f);
-	m_mesh_character.getOutline()->hideBehindDepth(!state);
-	m_mesh_character.getOutline()->setFilledState(false);
+	m_animated_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
+	m_animated_character.getOutline()->setThickness(0.005f);
+	m_animated_character.getOutline()->hideBehindDepth(!state);
+	m_animated_character.getOutline()->setFilledState(false);
 }
 
 bool EnemyPlayer::isTeammate() const
@@ -119,9 +142,21 @@ bool EnemyPlayer::isTeammate() const
 	return m_isTeammate;
 }
 
+void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
+{
+	int currentId = m_animated_character.getCurrentAnimationId();
+	int id = -1;
+	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
+
+	if (currentId != id && id != -1 && currentId != 2)
+	{
+		m_animated_character.setNextAnimation(id, animation.animationSpeed);
+	}
+}
+
 void EnemyPlayer::startDigAnimation()
 {
-	m_pickaxe.startAnimation(true);
+	//m_pickaxe.startAnimation(true);
 }
 
 void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
@@ -160,16 +195,16 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
-	m_mesh_character.setPosition(this->getPosition() + (float3(0, -0.28f, 0)));
-	m_mesh_character.setRotation(getRotation());
-	m_mesh_character.setScale(getScale());
-	m_mesh_character.setColor(m_color);
-	m_mesh_character.draw();
+	if (getPosition().z >= 0)
+	{
+		m_animated_character.setColor(m_color);
+		m_animated_character.draw();
 
-	m_pickaxe.draw();
-	if(m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
-		m_grapplingHook.draw();
-	m_headlamp.draw();
+		//m_pickaxe.draw();
+		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
+			m_grapplingHook.draw();
+		m_headlamp.draw();
+	}
 }
 
 void EnemyPlayer::initialize(Scene* sc)
@@ -179,6 +214,8 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
+	m_animated_character.update(dt);
+
 	if (m_hit)
 	{
 		m_color = float3(1.0f, 0.f, 0.f);
@@ -192,21 +229,30 @@ void EnemyPlayer::update(double dt)
 	}
 
 	//Pickaxe
-	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
-	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
-	m_pickaxe.setRotation(getRotation());
-	m_pickaxe.setScale(getScale());
+	//float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
+	//m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
+	//m_pickaxe.setRotation(getRotation());
 
-	if (m_digging && !m_pickaxe.isAnimationPlaying())
+	/*if (m_digging && !m_pickaxe.isAnimationPlaying())
 	{
 		m_pickaxe.startAnimation(true);
 	}
 
-	m_pickaxe.update(dt);
+	m_pickaxe.update(dt);*/
+
+
+	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
+	float3 euler = VectorToEulerAngles(getForward());
+	float limitXRotation = 0.35f;
+	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
+	m_animated_character.setYawPitchRoll(euler.y, euler.x, euler.z);
+	m_animated_character.setScale(m_scale);
 
 	// Grappling Hook
-	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
-	m_grapplingHook.setRotation(getRotation());
+	float3 grapplingLocalPosition = float3(0.32f, 0.35f, -0.12f);
+	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
+	m_grapplingHook.setPosition(grapplingPosition);
+	m_grapplingHook.setRotation(m_animated_character.getRotation());
 
 	if (m_grapplingData.startGrapple)
 	{
@@ -228,7 +274,7 @@ void EnemyPlayer::update(double dt)
 
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
-	m_headlamp.setDirection(getForward());
+	m_headlamp.setDirection(m_animated_character.getForward());
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
@@ -239,8 +285,8 @@ DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
 void EnemyPlayer::setColor(float3 color)
 {
 	m_color = color;
-	m_mesh_character.setColor(color);
-	m_mesh_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
+	m_animated_character.setColor(color);
+	m_animated_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
 }
 
 std::string EnemyPlayer::getPlayerName() const
@@ -256,11 +302,6 @@ int EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
-}
-
-bool EnemyPlayer::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
-{
-	return m_mesh_character.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }
 
 

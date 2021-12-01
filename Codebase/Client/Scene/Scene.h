@@ -36,7 +36,6 @@ public:
 
 	// Player
 	PlayerClient m_player;
-
 	std::shared_ptr<SceneID> m_sceneId;
 
 

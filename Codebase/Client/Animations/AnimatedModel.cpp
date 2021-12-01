@@ -63,26 +63,19 @@ void AnimatedModel::reserveBoneVertexBuffer(const int size)
 	}
 }
 
-Animation AnimatedModel::getAnimation(int index)
+Animation* AnimatedModel::getAnimation(int index)
 {
-	return m_animations[index];
-}
-
-void AnimatedModel::setAnimation(int index)
-{
-	m_currentAnimation = &m_animations[index];
-	m_currentAnimationTime = 0.f;
-	m_currentKeyframeIndex = 0;
+	return &m_animations[index];
 }
 
 void AnimatedModel::addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name)
 {
 	Animation animation;
-	animation.addKeyframes(keyframes);
-	animation.setLength(length);
-	animation.setName(name);
-	animation.setId((int)m_animations.size());
 	m_animations.push_back(animation);
+	m_animations.back().addKeyframes(keyframes);
+	m_animations.back().setLength(length);
+	m_animations.back().setName(name);
+	m_animations.back().setId((int)m_animations.size()-1);
 }
 
 int AnimatedModel::getBoneCount()
@@ -95,7 +88,7 @@ void AnimatedModel::addBoneCount(int nrOfBones)
 	m_nrOfbones += nrOfBones;
 }
 
-void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe)
+void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<AnimatedModel::BoneBuffer>& cbuffer_boneMatrices)
 {
 	BoneBuffer boneMatrices;
 	//Once matrix per bone in the model
@@ -104,15 +97,14 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe)
 		boneMatrices.boneMatrices[i] = keyframe.transforms[i];
 	}
 
-	m_cbuffer_boneMatrices.set(boneMatrices);
-	setupFromData();
+	cbuffer_boneMatrices.set(boneMatrices);
+	cbuffer_boneMatrices.updateBuffer();
 }
 
 void AnimatedModel::setupFromData()
 {
 	Mesh::setupFromData();
 	m_boneVertexBuffer.updateBuffer();
-	m_cbuffer_boneMatrices.updateBuffer();
 }
 
 void AnimatedModel::checkWeights()
@@ -145,41 +137,14 @@ void AnimatedModel::checkWeights()
 	}
 }
 
-void AnimatedModel::playAnimation()
+void AnimatedModel::update(double dt)
 {
-}
-
-void AnimatedModel::update(float dt)
-{
-	m_currentAnimationTime += dt;
-	std::vector<Keyframe> keyframes = m_currentAnimation->getKeyframes();
-	if (m_currentAnimationTime >= keyframes.back().timestamp)
-	{
-		m_currentAnimationTime -= keyframes.back().timestamp;
-
-	}
-
-	Keyframe* currentFrame = nullptr;
-	int index = 0;
-	for (int i = 0; i < keyframes.size(); i++)
-	{
-		Keyframe& frame = keyframes[i];
-		if (frame.timestamp <= m_currentAnimationTime)
-		{
-			index = i;
-		}
-	}
-	if (m_currentKeyframeIndex != index)
-	{
-		m_currentKeyframeIndex = index;
-		updateCBufferMatrices(keyframes[m_currentKeyframeIndex]);
-	}
-
 }
 
 bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 {
-	std::string path = "Assets/Models/" + fbxAnimationMeshName;
+	//std::string path = "Assets/Models/" + fbxAnimationMeshName;
+	std::string path = fbxAnimationMeshName;
 	if (FbxLoader::loadAnimation(*this, path))
 	{
 		setupFromData();
@@ -191,7 +156,40 @@ bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
 {
 	instance.setVertexBuffer(2, m_boneVertexBuffer);
-	instance.setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
 
 	Mesh::fillPipelineInstance(instance);
 }
+
+
+float4x4 AnimatedModel::blendMatrix(float4x4& a, float4x4& b, float weight)
+{
+	//Will possibly need this, lerp shoudlnt work but it does
+	//float3 scale;
+	//float3 pos;
+	//DirectX::SimpleMath::Quaternion rot;
+	//a.Decompose(scale, rot, pos);
+
+	//float3 scale2;
+	//float3 pos2;
+	//DirectX::SimpleMath::Quaternion rot2;
+	//b.Decompose(scale2, rot2, pos2);
+
+	//float3 scaleResult;
+	//float3 posResult;
+	//DirectX::SimpleMath::Quaternion rotResult;
+	//DirectX::SimpleMath::Vector3::Lerp(scale, scale2, weight, scaleResult);
+	//DirectX::SimpleMath::Vector3::Lerp(pos, pos2, weight, posResult);
+	//DirectX::SimpleMath::Quaternion::Slerp(rot, rot2, weight, rotResult);
+
+	//float4x4 scaleMat = float4x4::CreateScale(scaleResult);
+	//float4x4 rotMat = float4x4::CreateFromQuaternion(rotResult);
+	//float4x4 posMat = float4x4::CreateTranslation(posResult);
+	//
+	//float4x4 resultMat = float4x4() * scaleMat * rotMat * posMat;
+
+	float4x4 resultMat; 
+	//DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
+
+	return   resultMat;
+}
+

@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)AnimationRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\AnimatedModel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\Animation.h" />
@@ -185,6 +186,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)AnimationRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\AnimatedModel.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\Animation.cpp" />

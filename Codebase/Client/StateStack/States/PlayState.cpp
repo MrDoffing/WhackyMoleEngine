@@ -35,6 +35,13 @@ void PlayState::onEvent(const Event* e)
 	if (DelegatePlayerHealthEvent::getEventID() == id)
 	{
 		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
+		float percentage = v->currentHealth / v->maxHealth;
+
+		if (percentage < 0.5f)
+			m_damageEffect.setOpactiy((1.0f - percentage * 2.0f) * 0.75f);
+		else
+			m_damageEffect.setOpactiy(0.0f);
+
 		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
@@ -111,8 +118,11 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (RenderDamageFlashEvent::getEventID() == id)
 	{
-		m_flashCooldown = 1.0f;
-		m_damageFlash.setOpactiy(m_flashCooldown);
+		if (Client::getInstance()->m_playerHealth < 100.f)
+		{
+			m_flashCooldown = 1.0f;
+			m_damageFlash.setOpactiy(m_flashCooldown);
+		}
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
@@ -593,7 +603,9 @@ void PlayState::update(double dt)
 		if (m_scoreBoard.size() > entryIndex)
 		{
 			m_scoreBoard.clear();
-			m_playerInformation->clearEntries();
+
+			if (!Client::getInstance()->m_teams)
+				m_playerInformation->clearEntries();
 		}
 
 		m_playerInformation->setSkew(0.0f, -5.0f);
@@ -765,6 +777,7 @@ void PlayState::drawUI()
 
 			if (!Client::getInstance()->m_spectator)
 			{
+				m_damageEffect.render();
 				if (m_renderDamageFlash)
 				{
 					m_damageFlash.render();
@@ -828,7 +841,6 @@ void PlayState::drawUI()
 					{
 						m_scoreBoard.at(i).background->render();
 						m_scoreBoard.at(i).text->render();
-
 					}
 				}
 			}
@@ -855,12 +867,12 @@ void PlayState::drawUI()
 					wstr = L"UDP";
 				else
 					wstr = L"TCP";
-			}
+		}
 			m_protocolText->setText(wstr);
 			m_protocolText->render();
 #endif
 			m_hotspotNotice->render();
-		}
+	}
 		else
 		{
 			if (Client::getInstance()->m_gameOver)
@@ -870,7 +882,7 @@ void PlayState::drawUI()
 				m_pauseMenu.drawUI();
 		}
 
-	}
+}
 
 	if (m_inLoadingScreen)
 		drawLoadingScreen();
@@ -881,8 +893,12 @@ void PlayState::drawUI()
 void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+
+	m_playerInformation->clearEntries();
 	if ((Client::getInstance()->m_teams || !Client::getInstance()->m_connected) && m_playerInformation->getSize() == 0)
 		m_playerInformation->createNewEntry(0, 0, SimpleFilesystem::str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
+
+
 }
 
 void PlayState::pause()

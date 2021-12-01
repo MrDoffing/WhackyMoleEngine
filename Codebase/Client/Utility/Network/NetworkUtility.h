@@ -113,6 +113,22 @@ struct NetShared
 		Max
 	};
 
+	struct AnimationEvent
+	{
+		int playerId;
+		float animationSpeed;
+		enum AnimationType 
+		{
+			Idle,
+			Sprint,
+			Jump,
+			Dig,
+			Throw,
+			Deposit,
+			Die
+		} type;
+	};
+
 	struct MineralDropData
 	{
 		int mineralId = -1;
@@ -163,7 +179,8 @@ struct ClientToServer
 		Dig,
 		Respawn,
 		DamagePowerupBox,
-		ClaimPowerUp
+		ClaimPowerUp,
+		Animation
 	};
 
 	struct Header
@@ -240,7 +257,8 @@ struct ServerToClient
 		MineralDropStream,
 		KillfeedData,
 		PowerupBoxEvent,
-		PowerupEvent
+		PowerupEvent,
+		Animation
 	};
 
 	struct Header
@@ -448,6 +466,24 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Explosion& data)
 	packet >> data.explosionId;
 	packet >> data.position;
 	packet >> data.radius;
+	return packet;
+}
+
+//--AnimationEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::AnimationEvent& data)
+{
+	packet << data.playerId;
+	packet << data.animationSpeed;
+	packet << static_cast<int>(data.type);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::AnimationEvent& data)
+{
+	packet >> data.playerId;
+	packet >> data.animationSpeed;
+	int i;
+	packet >> i;
+	data.type = static_cast<NetShared::AnimationEvent::AnimationType>(i);
 	return packet;
 }
 
