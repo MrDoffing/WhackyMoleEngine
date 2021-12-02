@@ -37,7 +37,7 @@ private:
 	float test = 0.0f;
 
 	std::vector<SoundTemplate> m_library;
-	std::vector<SoundData> m_playlist;
+	std::vector<std::shared_ptr<SoundData>> m_playlist;
 
 	// Attenuation
 	AttenuationFunction m_modelFunctions[3] = {reciprocalExponentialAttenuation, exponentialAttenuation, linearAttenuation};
@@ -58,13 +58,8 @@ private:
 	int findEffect(std::string sound) const;
 	bool load(std::string sound);
 	unsigned int loadStream(std::shared_ptr<sf::InputSoundFile> file, ALuint buffer, bool loop);
-	void updateStream(SoundData& instance);
+	void updateStream(std::shared_ptr<SoundData> soundData);
 	ALuint readFile(const std::string& path);
-
-	float getVolume(SoundType type) const;
-	void updatePlaylistVolumes();
-	void updateInstanceVolume(SoundData* instance);
-	void updateAttenuation(SoundData& instance);
 
 	SoundID genID();
 
@@ -103,31 +98,7 @@ public:
 	If persist is false the sound will be deleted when it have stoped playing, while if it is true
 	the sound will keep existing and can be replayed with the ID untile deleteSound or flush is 
 	called. */
-	SoundID createSound(std::string sound, bool persist = false, SoundType type = SoundType::Effect);
-	void deleteSound(SoundID id);
-	void play(SoundID id, bool repeat = false);
-	void pause(SoundID id);
+	//SoundID createSound(std::string sound, bool persist = false, SoundType type = SoundType::Effect);
 
-	/* Offset sets the time (in seconds) where the audio will start playing from */
-	void timeOffset(SoundID id, float time);
-	float getTimeOffset(SoundID id) const;
-	void setVolume(SoundID id, float value);
-	void setPitch(SoundID id, float value);
-
-	/* The relative bool specifies if the position for the sound should be relative to the listener
-	or be an absolute position in the world. */
-	void setPosition(SoundID id, float3 position, bool relative = false);
-
-	/* This function sets the attenuation for a given sound. attenuationModel is a function pointer 
-	pointing to a function that will be used to calculate the attenuation. The attenuationModel 
-	takes two values; rolloff and offset which define how fast the sound dissipates and some offset 
-	from the y-axis. */
-	void setAttenuation(SoundID id, AttenuationFunction attenuationModel, float rolloff, float offset,
-		bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 30.0f);
-
-	void setObstruction(SoundID id, float obstruction);
-
-	bool isListed(SoundID id) const;
-	bool isPlaying(SoundID id) const;
-
+	std::weak_ptr<SoundData> createSound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
 };

@@ -5,14 +5,14 @@
 class Sound : public Updatable
 {
 private:
-	std::shared_ptr<SoundData> m_data;
+	std::weak_ptr<SoundData> m_data;
 	MarchingCubeHandler* m_terrain = nullptr;
 
 	void resetValues();
 	void updateSoundAttenuation();
 	void updateObstruction();
 public:
-	Sound(std::shared_ptr<SoundData> data);
+	Sound(std::weak_ptr<SoundData> soundData);
 	~Sound();
 
 	/* No need to use this function, update is called from the AudioController */
