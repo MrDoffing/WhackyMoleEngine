@@ -1437,11 +1437,11 @@ void Graphics::present()
 
 Graphics::~Graphics()
 {
-	removeFont(L"gogono-cocoa-mochi.regular.ttf");
+	/*removeFont(L"gogono-cocoa-mochi.regular.ttf");
 	removeFont(L"blogger-sans.regular.ttf");
 	removeFont(L"blok.heavy.ttf");
 	removeFont(L"luckiest-guy.regular.ttf");
-	removeFont(L"sofija.regular.ttf");
+	removeFont(L"sofija.regular.ttf");*/
 
 	freeImGui();
 }
