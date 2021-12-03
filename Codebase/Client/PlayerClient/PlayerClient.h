@@ -83,10 +83,14 @@ private:
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
 
 	//Sounds
-	SoundID m_takeDamageSound = -1;
-	SoundID m_bedrockHitSound = -1;
-	SoundID m_pickUpSound = -1;
-	SoundID m_regenHealthSound = -1;
+	//SoundID m_takeDamageSound = -1;
+	//SoundID m_bedrockHitSound = -1;
+	//SoundID m_pickUpSound = -1;
+	//SoundID m_regenHealthSound = -1;
+	Sound m_takeDamageSound;
+	Sound m_bedrockHitSound;
+	Sound m_pickUpSound;
+	Sound m_regenHealthSound;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();

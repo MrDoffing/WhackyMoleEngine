@@ -9,7 +9,8 @@ class MenuState : public StateItem, public EventListener
 private:
 	StateStack m_UIstateStack = StateStack("UI");
 
-	SoundID m_menuMusic;
+	//SoundID m_menuMusic;
+	Sound m_menuMusic;
 
 	void onEvent(const Event* e) override;
 public:

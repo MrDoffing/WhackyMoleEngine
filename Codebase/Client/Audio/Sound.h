@@ -6,14 +6,19 @@ class Sound : public Updatable
 {
 private:
 	std::weak_ptr<SoundData> m_data;
-	MarchingCubeHandler* m_terrain = nullptr;
+	std::shared_ptr<MarchingCubeHandler> m_terrain;
 
 	void resetValues();
 	void updateSoundAttenuation();
 	void updateObstruction();
 public:
-	Sound(std::weak_ptr<SoundData> soundData);
+	//Sound(std::weak_ptr<SoundData> soundData);
+	Sound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	Sound();
 	~Sound();
+
+	void createSound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	//void setSoundData(std::weak_ptr<SoundData> soundData);
 
 	/* No need to use this function, update is called from the AudioController */
 	void update(double dt) override;
@@ -50,7 +55,7 @@ public:
 	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart);
 	/* Send in a pointer to MarchingCubeHandler to enable the sound to take the envierment
 	into account */
-	void setTerrain(MarchingCubeHandler* terrain);
+	void setTerrain(std::shared_ptr<MarchingCubeHandler> terrain);
 
 	bool isPlaying() const;
 	bool isLooping() const;

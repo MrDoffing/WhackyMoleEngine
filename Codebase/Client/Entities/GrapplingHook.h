@@ -62,8 +62,10 @@ private:
 	float3 m_startDir = float3(0.0f);
 
 	//Sound
-	SoundID m_hookHitSoundID = -1;
-	SoundID m_reelInSoundID = -1;
+	//SoundID m_hookHitSoundID = -1;
+	//SoundID m_reelInSoundID = -1;
+	Sound m_hookHitSound;
+	Sound m_reelInSound;
 
 	// Powerup setting
 	bool m_infinitePowerupActive = false;

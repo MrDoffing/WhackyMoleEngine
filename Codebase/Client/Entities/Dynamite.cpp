@@ -46,6 +46,12 @@ Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameO
 	m_fuse.load("Bomb_fuse.fbx");
 	m_fuse.setPosition(m_fuseOffset);
 
+	AudioController* ac = AudioController::getInstance();
+	m_explosionSound.createSound("small_explosion");
+	m_fuseSound.createSound("fuse");
+	m_explosionSound.setTerrain(SceneItem::getScene()->m_mc);
+	m_fuseSound.setTerrain(SceneItem::getScene()->m_mc);
+
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
@@ -270,16 +276,16 @@ void Dynamite::explode()
 		}
 	}
 
-	AudioController* ac = AudioController::getInstance();
-	ac->deleteSound(m_fuseSoundID);
-	m_explosionSoundID = ac->createSound("small_explosion");
-	ac->setPosition(m_explosionSoundID, getPosition());
+	m_fuseSound.pause();
+	//ac->deleteSound(m_fuseSoundID);
+	m_explosionSound.setPosition(getPosition());
+	m_explosionSound.play();
 
-	float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
-	float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
-	ac->setObstruction(m_explosionSoundID, obstruction);
+	//float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+	//float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+	//ac->setObstruction(m_explosionSoundID, obstruction);
 
-	ac->play(m_explosionSoundID);
+	//ac->play(m_explosionSoundID);
 	setExplosionParticles();
 }
 
@@ -301,14 +307,16 @@ void Dynamite::update(double dt)
 
 	if (m_ignited)
 	{
-		Scene* scene = SceneItem::getScene();
-		AudioController* ac = AudioController::getInstance();
+		//Scene* scene = SceneItem::getScene();
+		//AudioController* ac = AudioController::getInstance();
 
-		ac->setPosition(m_fuseSoundID, getPosition());
+		//ac->setPosition(m_fuseSoundID, getPosition());
 
-		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
-		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
-		ac->setObstruction(m_fuseSoundID, obstruction);
+		m_fuseSound.setPosition(getPosition());
+
+		//float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+		//float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+		//ac->setObstruction(m_fuseSoundID, obstruction);
 
 		m_detonationCountDown -= dt;
 
@@ -387,9 +395,10 @@ void Dynamite::igniteFuse(double detonationTime)
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
 
-	AudioController* ac = AudioController::getInstance();
-	m_fuseSoundID = ac->createSound("fuse");
-	ac->play(m_fuseSoundID);
+	//AudioController* ac = AudioController::getInstance();
+	//m_fuseSoundID = ac->createSound("fuse");
+	//ac->play(m_fuseSoundID);
+	m_fuseSound.play();
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
 	m_fuseParticles->loadPreset("bombFuse");

@@ -86,12 +86,13 @@ MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<M
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
 
-	m_scannerSound = AudioController::getInstance()->createSound("scan", true);
+	//m_scannerSound = AudioController::getInstance()->createSound("scan", true);
+	m_scannerSound.createSound("scan");
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
 {
-	AudioController::getInstance()->deleteSound(m_scannerSound);
+	//AudioController::getInstance()->deleteSound(m_scannerSound);
 }
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
@@ -190,7 +191,8 @@ void MarchingCubeHandler::update(double dt)
 		{
 			if (Controls::controlDown(Controls::ControlFunction::SCAN) && isLinked()) {
 				// Activated
-				AudioController::getInstance()->play(m_scannerSound);
+				//AudioController::getInstance()->play(m_scannerSound);
+				m_scannerSound.play();
 				m_scannerAnimationTimer = 0; // reset animation
 				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
 				float3 vpos = float3::Transform(getScene()->m_player.getPosition(), Graphics::getInstance()->getActiveCamera().getViewMatrix());

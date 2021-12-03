@@ -62,14 +62,29 @@ void Sound::updateObstruction()
 	}
 }
 
-Sound::Sound(std::weak_ptr<SoundData> soundData)
+//Sound::Sound(std::weak_ptr<SoundData> soundData)
+//{
+//	std::shared_ptr<SoundData> data = soundData.lock();
+//	if (data)
+//	{
+//		data->soundUpdate = this;
+//		m_data = data;
+//	}
+//}
+
+Sound::Sound(std::string sound, SoundType type, bool streamAudio)
 {
-	std::shared_ptr<SoundData> data = soundData.lock();
+	AudioController* ac = AudioController::getInstance();
+	std::shared_ptr<SoundData> data = ac->createSound(sound, type, streamAudio).lock();
 	if (data)
 	{
 		data->soundUpdate = this;
 		m_data = data;
 	}
+}
+
+Sound::Sound()
+{
 }
 
 Sound::~Sound()
@@ -79,6 +94,27 @@ Sound::~Sound()
 		data->deleteSound = true;
 
 }
+
+void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
+{
+	AudioController* ac = AudioController::getInstance();
+	std::shared_ptr<SoundData> data = ac->createSound(sound, type, streamAudio).lock();
+	if (data)
+	{
+		data->soundUpdate = this;
+		m_data = data;
+	}
+}
+
+//void Sound::setSoundData(std::weak_ptr<SoundData> soundData)
+//{
+//	std::shared_ptr<SoundData> data = soundData.lock();
+//	if (data)
+//	{
+//		data->soundUpdate = this;
+//		m_data = data;
+//	}
+//}
 
 void Sound::update(double dt)
 {
@@ -288,7 +324,7 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 	}
 }
 
-void Sound::setTerrain(MarchingCubeHandler* terrain)
+void Sound::setTerrain(std::shared_ptr<MarchingCubeHandler> terrain)
 {
 	m_terrain = terrain;
 }
