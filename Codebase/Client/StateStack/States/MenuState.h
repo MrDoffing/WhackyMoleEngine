@@ -2,7 +2,7 @@
 #include "StateItem.h"
 #include "StateStack.h"
 #include "Events.h"
-#include "AudioController.h"
+#include "Sound.h"
 
 class MenuState : public StateItem, public EventListener
 {

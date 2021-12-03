@@ -79,6 +79,7 @@ Sound::Sound(std::string sound, SoundType type, bool streamAudio)
 	if (data)
 	{
 		data->soundUpdate = this;
+		data->connectedToSound = true;
 		m_data = data;
 	}
 }
@@ -91,7 +92,7 @@ Sound::~Sound()
 {
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
-		data->deleteSound = true;
+		data->connectedToSound = false;
 
 }
 
@@ -102,6 +103,7 @@ void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
 	if (data)
 	{
 		data->soundUpdate = this;
+		data->connectedToSound = true;
 		m_data = data;
 	}
 }
@@ -158,7 +160,7 @@ void Sound::setTimeOffset(float time)
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 	{
-		if (data->streamingData)
+		if (!data->streamingData)
 		{
 			alSourcef(data->source, AL_SEC_OFFSET, time);
 		}
@@ -185,7 +187,7 @@ void Sound::setTimeOffset(float time)
 
 			// Forward the file reader to the right offset
 			sf::Time sfTime = sf::seconds(time);
-			data->fileStream->seek(sfTime);
+			data->fileStream.seek(sfTime);
 
 			/*
 			**	Instead of loading in a new buffer here, load them in AudioController by
@@ -224,13 +226,13 @@ float Sound::getTimeOffset() const
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 	{
-		if (data->streamingData)
+		if (!data->streamingData)
 		{
 			alGetSourcef(data->source, AL_SEC_OFFSET, &time);
 		}
 		else
 		{
-			sf::Time sfTime = data->fileStream->getTimeOffset();
+			sf::Time sfTime = data->fileStream.getTimeOffset();
 			time = sfTime.asSeconds();
 		}
 	}

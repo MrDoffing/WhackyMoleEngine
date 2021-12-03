@@ -27,8 +27,6 @@ private:
 	float3 m_animationDirStart[2];
 	float m_animationTime;
 
-	SoundID m_depositDeniedSound = -1;
-
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);

@@ -34,8 +34,6 @@ private:
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
-	float test = 0.0f;
-
 	std::vector<SoundTemplate> m_library;
 	std::vector<std::shared_ptr<SoundData>> m_playlist;
 
@@ -57,7 +55,7 @@ private:
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
 	bool load(std::string sound);
-	unsigned int loadStream(std::shared_ptr<sf::InputSoundFile> file, ALuint buffer, bool loop);
+	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
 	void updateStream(std::shared_ptr<SoundData> soundData);
 	ALuint readFile(const std::string& path);
 
@@ -94,11 +92,7 @@ public:
 	/* Clears playlist */
 	void flush();
 
-	/* This function creates a sound and returns an ID that is used to play and modify the sound.
-	If persist is false the sound will be deleted when it have stoped playing, while if it is true
-	the sound will keep existing and can be replayed with the ID untile deleteSound or flush is 
-	called. */
-	//SoundID createSound(std::string sound, bool persist = false, SoundType type = SoundType::Effect);
-
 	std::weak_ptr<SoundData> createSound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+
+	void quickPlay(std::string sound, float volume = 1.0f, float pitch = 1.0f);
 };

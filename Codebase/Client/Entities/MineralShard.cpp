@@ -175,9 +175,8 @@ void MineralShard::update(double dt)
 	if (distanceToPlayer < m_grabDistance && !Client::getInstance()->m_spectator)
 	{
 		// player
-		AudioController* ac = AudioController::getInstance();
-		SoundID pickupSound = ac->createSound("mineral_pickup");
-		ac->play(pickupSound); // play pickup sound
+		AudioController::getInstance()->quickPlay("mineral_pickup");
+
 		// give player score
 		int score = 1;
 		// send score event

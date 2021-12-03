@@ -738,10 +738,10 @@ void PlayerClient::pickaxeDestroyTerrain()
 	case 1: // terrain
 	{
 		// Place and start digging particles
-		SoundID digSound = ac->createSound("rock_hit");
-
-		ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
-		ac->play(digSound);
+		ac->quickPlay("rock_hit", 1.0f, RandomFloat(0.8f, 1.2f));
+		//SoundID digSound = ac->createSound("rock_hit");
+		//ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
+		//ac->play(digSound);
 
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
@@ -862,9 +862,10 @@ void PlayerClient::sweepForEnemyPlayers()
 						RenderHitMarkerEvent event;
 						event.dispatch();
 
-						AudioController* ac = AudioController::getInstance();
-						SoundID enemyHitSound = ac->createSound("bonk");
-						ac->play(enemyHitSound);
+						AudioController::getInstance()->quickPlay("bonk");
+						//AudioController* ac = AudioController::getInstance();
+						//SoundID enemyHitSound = ac->createSound("bonk");
+						//ac->play(enemyHitSound);
 
 						break;
 					}

@@ -130,7 +130,7 @@ void GrapplingHook::update(double dt)
 			//ac->fadeIn(m_reelInSoundID, 0.238f);
 			//ac->play(m_reelInSoundID, true);
 			m_reelInSound.setTimeOffset(0.0f);
-			m_reelInSound.play();
+			m_reelInSound.play(true);
 
 			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
 			m_hookStart = ropeStart; // set start location
@@ -361,8 +361,8 @@ GrapplingHook::GrapplingHook()
 	//m_reelInSoundID = ac->createSound("reel", true);
 	m_hookHitSound.createSound("hook");
 	m_reelInSound.createSound("reel");
-	m_hookHitSound.setTerrain(SceneItem::getScene()->m_mc);
-	m_reelInSound.setTerrain(SceneItem::getScene()->m_mc);
+	//m_hookHitSound.setTerrain(SceneItem::getScene()->m_mc);
+	//m_reelInSound.setTerrain(SceneItem::getScene()->m_mc);
 
 	setEnemy(false);
 }

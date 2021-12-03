@@ -1,7 +1,7 @@
 #pragma once
 #include "GrapplingRope.h"
 #include "SceneItem.h"
-#include "AudioController.h"
+#include "Sound.h"
 
 class GrapplingHook : public DrawableObject, public SceneItem
 {

@@ -18,15 +18,15 @@ struct SoundData
 	SoundID id = 0;
 	ALuint source = 0;
 	SoundType type = SoundType::Effect;
-	float instanceVolume = 1.0f, volume = 1.0f;
-	float instancePitch = 1.0f, pitch = 1.0f;
+	float instanceVolume = 1.0f;
+	float instancePitch = 1.0f;
 	bool startPlaying = false, looping = false;
-	bool persistent = false, deleteSound = false;
+	bool connectedToSound = false;
 
 	// Streaming buffers
 	bool streamingData = false;
 	bool streamActive = false;
-	std::shared_ptr<sf::InputSoundFile> fileStream;
+	sf::InputSoundFile fileStream;
 	std::vector<ALuint> buffers;
 
 	// Sound obstruction
