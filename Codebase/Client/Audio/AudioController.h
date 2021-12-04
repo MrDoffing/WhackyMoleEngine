@@ -50,6 +50,10 @@ private:
 	void updateStream(std::shared_ptr<SoundData> soundData);
 	ALuint readFile(const std::string& path);
 
+	void resetInstanceValues(std::shared_ptr<SoundData> data);
+	void updateSoundAttenuation(std::shared_ptr<SoundData> data);
+	void updateObstruction(std::shared_ptr<SoundData> data);
+
 	SoundID genID();
 
 	std::string convertErrorCode(ALenum errorCode);
@@ -69,20 +73,19 @@ public:
 	void setEffectsVolume(float value);
 	float getEffectsVolume() const;
 
-	float getMaxGain() const;
-	float getMinGain() const;
-
 	float3 getListenerPosition() const;
 	float3 getListenerForward() const;
 	float3 getListenerUp() const;
 
 	void update(double dt);
 
-	/* Clears playlist */
+	// Clears playlist
 	void flush();
 
-	/* This function is mainly used by Sound objects */
+	// This function is mainly used by Sound objects
 	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
 
+	// This function is used to quickly play a simple sound once without any special effects.
+	// For more complex sounds use the Sound class 
 	void quickPlay(std::string sound, float volume = 1.0f, float pitch = 1.0f);
 };

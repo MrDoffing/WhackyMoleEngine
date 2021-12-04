@@ -2,73 +2,12 @@
 #include "Sound.h"
 #include "AudioController.h"
 
-void Sound::resetValues()
-{
-	std::shared_ptr<SoundData> data = m_data.lock();
-	if (data)
-	{
-		AudioController* ac = AudioController::getInstance();
-		float volume = data->instanceVolume * ac->getMasterVolume();
-
-		if (data->type == SoundType::Effect)
-			volume *= ac->getEffectsVolume();
-		else
-			volume *= ac->getMusicVolume();
-
-		float gain = Map(volume, 0.0f, 1.0f, ac->getMinGain(), ac->getMaxGain());
-		alSourcef(data->source, AL_GAIN, gain);
-		alSourcef(data->source, AL_PITCH, data->instancePitch);
-	}
-}
-
-void Sound::updateSoundAttenuation()
-{
-	std::shared_ptr<SoundData> data = m_data.lock();
-	if (data)
-	{
-		AudioController* ac = AudioController::getInstance();
-
-		float3 sourcePos, listenerPos;
-
-		alGetSource3f(data->source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
-		sourcePos.z = -sourcePos.z;
-
-		if (!isRelative())
-			listenerPos = ac->getListenerPosition();
-
-		float distance = float3(listenerPos - sourcePos).Length();
-		AttenuationModel* model = &data->soundAttenuation;
-		float attenuationVolume = model->function(distance, model->rolloff, model->offset);
-
-		if (model->clamp)
-		{
-			if (distance <= model->clampMaxEnd)
-				attenuationVolume = model->clampMax;
-			else if (distance >= model->clampMinStart)
-				attenuationVolume = model->clampMin;
-		}
-
-		float gain = 0.0f;
-		alGetSourcef(data->source, AL_GAIN, &gain);
-		alSourcef(data->source, AL_GAIN, gain * attenuationVolume);
-	}
-}
-
-void Sound::updateObstruction()
-{
-	if (m_terrain != nullptr)
-	{
-
-	}
-}
-
 Sound::Sound(std::string sound, SoundType type, bool streamAudio)
 {
 	AudioController* ac = AudioController::getInstance();
 	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type, streamAudio).lock();
 	if (data)
 	{
-		data->soundUpdate = this;
 		data->connectedToSound = true;
 		m_data = data;
 	}
@@ -82,7 +21,13 @@ Sound::~Sound()
 {
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
+	{
+		if (!data->streamingData)
+			alSourcei(data->source, AL_LOOPING, false);
+		data->looping = false;
+
 		data->connectedToSound = false;
+	}
 
 }
 
@@ -92,22 +37,9 @@ void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
 	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type, streamAudio).lock();
 	if (data)
 	{
-		data->soundUpdate = this;
 		data->connectedToSound = true;
 		m_data = data;
 	}
-}
-
-void Sound::update(double dt)
-{
-	// Reset Volume and Pitch
-	resetValues();
-
-	// Update sound volume based on distance from listener
-	updateSoundAttenuation();
-	// Update sound volume/pitch based on how much terrain is between
-	// sound source and listener
-	updateObstruction();
 }
 
 void Sound::play(bool loop)
@@ -284,11 +216,6 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 
 		data->soundAttenuation = model;
 	}
-}
-
-void Sound::setTerrain(std::shared_ptr<MarchingCubeHandler> terrain)
-{
-	m_terrain = terrain;
 }
 
 bool Sound::isPlaying() const

@@ -1,6 +1,5 @@
 #pragma once
 #include "AttenuationFunctions.h"
-#include "Updatable.h"
 
 typedef size_t SoundID;
 
@@ -12,8 +11,6 @@ enum SoundType
 
 struct SoundData
 {
-	Updatable* soundUpdate;
-
 	// General
 	SoundID id = 0;
 	ALuint source = 0;

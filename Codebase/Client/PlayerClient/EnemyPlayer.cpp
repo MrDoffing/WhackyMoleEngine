@@ -67,8 +67,6 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	//m_deathSound = ac->createSound("dogtoy", true);
 	m_takeDamageSound.createSound("squek");
 	m_deathSound.createSound("dogtoy");
-	m_takeDamageSound.setTerrain(SceneItem::getScene()->m_mc);
-	m_deathSound.setTerrain(SceneItem::getScene()->m_mc);
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -96,8 +94,6 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	//m_deathSound = ac->createSound("dogtoy", true);
 	m_takeDamageSound.createSound("squek");
 	m_deathSound.createSound("dogtoy");
-	m_takeDamageSound.setTerrain(SceneItem::getScene()->m_mc);
-	m_deathSound.setTerrain(SceneItem::getScene()->m_mc);
 }
 
 EnemyPlayer::~EnemyPlayer()

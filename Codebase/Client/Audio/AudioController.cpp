@@ -178,6 +178,53 @@ ALuint AudioController::readFile(const std::string& path)
 	return buffer;
 }
 
+void AudioController::resetInstanceValues(std::shared_ptr<SoundData> data)
+{
+	float volume = data->instanceVolume * m_masterVolume;
+
+	if (data->type == SoundType::Effect)
+		volume *= m_effectsVolume;
+	else
+		volume *= m_musicVolume;
+
+	float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
+	alSourcef(data->source, AL_GAIN, gain);
+	alSourcef(data->source, AL_PITCH, data->instancePitch);
+}
+
+void AudioController::updateSoundAttenuation(std::shared_ptr<SoundData> data)
+{
+	float3 sourcePos, listenerPos;
+	alGetSource3f(data->source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
+	sourcePos.z = -sourcePos.z;
+
+	ALint relative = 0;
+	alGetSourcei(data->source, AL_SOURCE_RELATIVE, &relative);
+
+	if (!relative)
+		listenerPos = getListenerPosition();
+
+	float distance = float3(listenerPos - sourcePos).Length();
+	AttenuationModel* model = &data->soundAttenuation;
+	float attenuationVolume = model->function(distance, model->rolloff, model->offset);
+
+	if (model->clamp)
+	{
+		if (distance <= model->clampMaxEnd)
+			attenuationVolume = model->clampMax;
+		else if (distance >= model->clampMinStart)
+			attenuationVolume = model->clampMin;
+	}
+
+	float gain = 0.0f;
+	alGetSourcef(data->source, AL_GAIN, &gain);
+	alSourcef(data->source, AL_GAIN, gain * attenuationVolume);
+}
+
+void AudioController::updateObstruction(std::shared_ptr<SoundData> data)
+{
+}
+
 SoundID AudioController::genID()
 {
 	return ++m_idBank;
@@ -287,16 +334,6 @@ float AudioController::getEffectsVolume() const
 	return m_effectsVolume;
 }
 
-float AudioController::getMaxGain() const
-{
-	return m_maxGain;
-}
-
-float AudioController::getMinGain() const
-{
-	return m_minGain;
-}
-
 float3 AudioController::getListenerPosition() const
 {
 	float3 position;
@@ -368,13 +405,12 @@ void AudioController::update(double dt)
 	}
 	Profiler::stop();
 
-	Profiler::start("Update sounds");
+	Profiler::start("Update Sounds");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		if (m_playlist[i]->connectedToSound)
-		{
-			m_playlist[i]->soundUpdate->update(dt);
-		}
+		resetInstanceValues(m_playlist[i]);
+		updateSoundAttenuation(m_playlist[i]);
+		updateObstruction(m_playlist[i]);
 	}
 	Profiler::stop();
 
