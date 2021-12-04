@@ -65,6 +65,7 @@ private:
 	std::unique_ptr<Text> m_objectiveText;
 
 	// Loading image
+	std::unique_ptr<Image> m_blackImage;
 	std::unique_ptr<Image> m_waitingImage;
 	std::unique_ptr<Text> m_waitingText;
 	std::unique_ptr<Text> m_tipsText;

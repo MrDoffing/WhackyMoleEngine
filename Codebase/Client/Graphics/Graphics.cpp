@@ -1418,7 +1418,7 @@ void Graphics::newFrame()
 	float4 blue(130.f / 255, 182.f / 255, 201.f / 255, 1);
 	float4 brown(134.f / 255, 84.f / 255, 57.f / 255, 1);
 	float4 darkBrown(45.f / 255, 36.f / 255, 36.f / 255, 1);
-	clearRenderingResources(darkBrown);
+	clearRenderingResources(float4(0.0f));
 }
 
 void Graphics::newFrameBasic()
@@ -1437,11 +1437,11 @@ void Graphics::present()
 
 Graphics::~Graphics()
 {
-	removeFont(L"gogono-cocoa-mochi.regular.ttf");
+	/*removeFont(L"gogono-cocoa-mochi.regular.ttf");
 	removeFont(L"blogger-sans.regular.ttf");
 	removeFont(L"blok.heavy.ttf");
 	removeFont(L"luckiest-guy.regular.ttf");
-	removeFont(L"sofija.regular.ttf");
+	removeFont(L"sofija.regular.ttf");*/
 
 	freeImGui();
 }

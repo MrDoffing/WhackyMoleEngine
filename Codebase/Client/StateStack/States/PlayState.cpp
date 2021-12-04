@@ -174,7 +174,13 @@ void PlayState::drawLoadingScreen()
 	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
 	// background image
-	m_waitingImage->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	float x = (float)Graphics::getInstance()->getClientSize().x;
+	float y = (float)Graphics::getInstance()->getClientSize().y;
+	x = y * 16.0f / 9.0f;
+	float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
+	m_blackImage->setAbsolutePosition(0.0f, x, 0.0f, y);
+	m_waitingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
+	m_blackImage->render();
 	m_waitingImage->render();
 
 	// tips text
@@ -365,6 +371,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Waiting for players
 	m_waitingText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textLoading, L"Loading...");
 	m_tipsText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textTips, L"Tips 101");
+	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	// pickaxe & mineral animation
@@ -894,11 +901,8 @@ void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 
-	m_playerInformation->clearEntries();
 	if ((Client::getInstance()->m_teams || !Client::getInstance()->m_connected) && m_playerInformation->getSize() == 0)
 		m_playerInformation->createNewEntry(0, 0, SimpleFilesystem::str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
-
-
 }
 
 void PlayState::pause()
