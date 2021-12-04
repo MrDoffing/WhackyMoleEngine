@@ -196,7 +196,10 @@ void Sound::setSoundAttenuation(AttenuationModel model)
 {
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
+	{
 		data->soundAttenuation = model;
+		data->soundAttenuationAttached = true;
+	}
 }
 
 void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart)
@@ -215,6 +218,7 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 		model.clampMinStart = minClampStart;
 
 		data->soundAttenuation = model;
+		data->soundAttenuationAttached = true;
 	}
 }
 

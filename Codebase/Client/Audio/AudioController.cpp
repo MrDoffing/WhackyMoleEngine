@@ -178,7 +178,7 @@ ALuint AudioController::readFile(const std::string& path)
 	return buffer;
 }
 
-void AudioController::resetInstanceValues(std::shared_ptr<SoundData> data)
+void AudioController::resetModifiedValues(std::shared_ptr<SoundData> data)
 {
 	float volume = data->instanceVolume * m_masterVolume;
 
@@ -187,13 +187,13 @@ void AudioController::resetInstanceValues(std::shared_ptr<SoundData> data)
 	else
 		volume *= m_musicVolume;
 
-	float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
-	alSourcef(data->source, AL_GAIN, gain);
-	alSourcef(data->source, AL_PITCH, data->instancePitch);
+	data->volume = volume;
+	data->pitch = data->instancePitch;
 }
 
 void AudioController::updateSoundAttenuation(std::shared_ptr<SoundData> data)
 {
+	// Measure the distance between the sound source position and the listeners position
 	float3 sourcePos, listenerPos;
 	alGetSource3f(data->source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
 	sourcePos.z = -sourcePos.z;
@@ -205,6 +205,8 @@ void AudioController::updateSoundAttenuation(std::shared_ptr<SoundData> data)
 		listenerPos = getListenerPosition();
 
 	float distance = float3(listenerPos - sourcePos).Length();
+
+	// Use the attenuation model to calculate how the volume should be adjusted based on the distance
 	AttenuationModel* model = &data->soundAttenuation;
 	float attenuationVolume = model->function(distance, model->rolloff, model->offset);
 
@@ -216,9 +218,7 @@ void AudioController::updateSoundAttenuation(std::shared_ptr<SoundData> data)
 			attenuationVolume = model->clampMin;
 	}
 
-	float gain = 0.0f;
-	alGetSourcef(data->source, AL_GAIN, &gain);
-	alSourcef(data->source, AL_GAIN, gain * attenuationVolume);
+	data->volume *= attenuationVolume;
 }
 
 void AudioController::updateObstruction(std::shared_ptr<SoundData> data)
@@ -408,9 +408,16 @@ void AudioController::update(double dt)
 	Profiler::start("Update Sounds");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		resetInstanceValues(m_playlist[i]);
-		updateSoundAttenuation(m_playlist[i]);
+		resetModifiedValues(m_playlist[i]);
+
+		if (m_playlist[i]->soundAttenuationAttached)
+			updateSoundAttenuation(m_playlist[i]);
+
 		updateObstruction(m_playlist[i]);
+
+		// update volume
+		float gain = Map(m_playlist[i]->volume, 0.0f, 1.0f, m_minGain, m_maxGain);
+		alSourcef(m_playlist[i]->source, AL_GAIN, gain);
 	}
 	Profiler::stop();
 

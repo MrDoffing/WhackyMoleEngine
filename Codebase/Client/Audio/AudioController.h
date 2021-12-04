@@ -50,7 +50,7 @@ private:
 	void updateStream(std::shared_ptr<SoundData> soundData);
 	ALuint readFile(const std::string& path);
 
-	void resetInstanceValues(std::shared_ptr<SoundData> data);
+	void resetModifiedValues(std::shared_ptr<SoundData> data);
 	void updateSoundAttenuation(std::shared_ptr<SoundData> data);
 	void updateObstruction(std::shared_ptr<SoundData> data);
 

@@ -37,11 +37,11 @@ public:
 	void setPosition(float3 position, bool relative = false);
 	float3 getPosition() const;
 
-	// This function sets the sound attenuation. AttenuationModel holds a function pointer
-	// pointing to a function that will be used to calculate the attenuation. The attenuation function
-	// takes two values; rolloff and offset which define how fast the sound dissipates and some offset
-	// from the y-axis.
+	// This function sets how the volume should change based on the distance between the sound and 
+	// the listener
 	void setSoundAttenuation(AttenuationModel model);
+	// This function sets how the volume should change based on the distance between the sound and 
+	// the listener
 	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart);
 
 	bool isPlaying() const;

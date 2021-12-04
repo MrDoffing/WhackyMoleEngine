@@ -48,6 +48,8 @@ Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameO
 
 	m_explosionSound.createSound("small_explosion");
 	m_fuseSound.createSound("fuse");
+	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
+	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 10.0f);
 
 	m_color = float3(1);
 	m_currentColor = m_color;

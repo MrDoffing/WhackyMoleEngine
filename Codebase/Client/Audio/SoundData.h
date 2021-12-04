@@ -15,8 +15,8 @@ struct SoundData
 	SoundID id = 0;
 	ALuint source = 0;
 	SoundType type = SoundType::Effect;
-	float instanceVolume = 1.0f;
-	float instancePitch = 1.0f;
+	float instanceVolume = 1.0f, volume = 1.0f;
+	float instancePitch = 1.0f, pitch = 1.0f;
 	bool startPlaying = false, looping = false;
 	bool connectedToSound = false;
 
@@ -30,5 +30,6 @@ struct SoundData
 	float obstruction = 0.0f;
 
 	// Attenuation
+	bool soundAttenuationAttached = false;
 	AttenuationModel soundAttenuation;
 };
