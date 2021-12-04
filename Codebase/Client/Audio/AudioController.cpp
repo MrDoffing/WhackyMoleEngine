@@ -251,48 +251,6 @@ AudioController* AudioController::getInstance()
 	return &m_this;
 }
 
-void AudioController::imgui_properties()
-{
-	m_mtx.lock();
-	ImGui::Combo("Distance Model", &m_selectedModel, m_modelNames, IM_ARRAYSIZE(m_modelNames));
-	ImGui::SliderFloat("Rolloff", &m_rolloff, 0.0f, 1.0f);
-	ImGui::SliderFloat("Offset", &m_offset, 0.0f, 10.0f);
-	ImGui::Checkbox("Use clamp", &m_clamp);
-	ImGui::InputFloat("Max clamp end", &m_clampMaxEnd, 0.1f, 1.0f, 2);
-	ImGui::SliderFloat("Max clamp", &m_clampMax, 0.0f, 1.0f);
-	ImGui::InputFloat("Min clamp start", &m_clampMinStart, 0.1f, 1.0f, 2);
-	ImGui::SliderFloat("Min clamp", &m_clampMin, 0.0f, 1.0f);
-
-	const unsigned int nrOfValues = 100;
-	float step = m_plotZoom / (float)nrOfValues;
-	float xval[nrOfValues], yval[nrOfValues];
-	for (int i = 0; i < nrOfValues; i++)
-	{
-		xval[i] = i * step;
-		yval[i] = m_modelFunctions[m_selectedModel](xval[i], m_rolloff, m_offset);
-
-		if (m_clamp)
-		{
-			if (xval[i] <= m_clampMaxEnd)
-				yval[i] = m_clampMax;
-			else if (xval[i] >= m_clampMinStart)
-				yval[i] = m_clampMin;
-		}
-	}
-
-	ImPlot::SetNextPlotLimitsX(-0.1f, m_plotZoom, ImGuiCond_Always);
-	ImPlot::SetNextPlotLimitsY(-0.1f, 1.3f, ImGuiCond_Always);
-	
-	if (ImPlot::BeginPlot("Final Model", "Distance", "Volume"))
-	{
-		ImPlot::PlotLine("line", xval, yval, nrOfValues);
-		ImPlot::EndPlot();
-	}
-
-	ImGui::SliderFloat("Zoom", &m_plotZoom, 1.0f, 50.0f);
-	m_mtx.unlock();
-}
-
 void AudioController::setMasterVolume(float value)
 {
 	m_mtx.lock();
@@ -471,7 +429,7 @@ void AudioController::flush()
 	m_mtx.unlock();
 }
 
-std::weak_ptr<SoundData> AudioController::createSound(std::string sound, SoundType type, bool streamAudio)
+std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, SoundType type, bool streamAudio)
 {
 	m_mtx.lock();
 

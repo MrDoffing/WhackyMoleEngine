@@ -1,21 +1,26 @@
 #pragma once
 
 /*
-*  These attenuation functions define how sound dissipates based on distance and returns 
-*  a value between 0 and 1 and (0-100% volume). Other then distance the functions takes 
-*  rolloff which is a number between 0 to 1 that defines how fast the sound dissipates, 
-*  0 being the slowest and 1 being the fastest. Offset is a variable between 0 to 
-*  infinity and moves the model forward off shooting it from the y-axis.
+*  These attenuation functions define how sound changes based on a variable x and returns 
+*  a value between 0 and 1, generaly being volume. Other then the x values these functions 
+*  takes two other variables. One defines how fast the function goes from 1 to 0 generaly
+*  called rolloff and the second being a offset from y-axis usually called offset.
 */
 
-/* Attenuation function pointer
-*  Input: distance [0, inf), rolloff  [0, 1], offset   [0, inf)
-*/
-typedef float(*AttenuationFunction)(float distance, float rolloff, float offset);
+typedef float(*AttenuationFunction)(float x, float rolloff, float offset);
 
-float linearAttenuation(float distance, float rolloff, float offset);
-float exponentialAttenuation(float distance, float rolloff, float offset);
-float reciprocalExponentialAttenuation(float distance, float rolloff, float offset);
+// Linear function defined as x*k+m.
+// Interactive visualization: https://www.desmos.com/calculator/vtr7myl49m
+float linearAttenuation(float x, float k, float m);
+
+// Function defined as (1 - rolloff)^(x - offset) where rolloff is between 0 to 1.
+// Interactive visualization: https://www.desmos.com/calculator/cjej10wa40
+float exponentialAttenuation(float x, float rolloff, float offset);
+
+// Function defined as (1 - rolloff)/(x - offset) where rolloff is between 0 to 1 
+// and return 1 if for negative values or if denominator equals 1
+// Interactive visualization: https://www.desmos.com/calculator/lsyyx3csfm
+float negativeExponentialAttenuation(float x, float rolloff, float offset);
 
 struct AttenuationModel
 {

@@ -37,15 +37,6 @@ private:
 	std::vector<SoundTemplate> m_library;
 	std::vector<std::shared_ptr<SoundData>> m_playlist;
 
-	// Attenuation
-	AttenuationFunction m_modelFunctions[3] = {reciprocalExponentialAttenuation, exponentialAttenuation, linearAttenuation};
-	const char* m_modelNames[3] = {"Reciprocal Exponential", "Exponential" , "Linear"};
-	float m_distance = 0.0f, m_rolloff = 0.02f, m_offset = 0.0f;
-	float m_clampMax = 1.0f, m_clampMin = 0.0f, m_clampMaxEnd = 1.0f, m_clampMinStart = 15.0f;
-	bool m_clamp = true;
-	int m_selectedModel = 0;
-	float m_plotZoom = 2.0f;
-
 	// Obstruction muffle
 	float m_maxObstructionDistance = 5.0f;
 	float m_pitchMuffleMin = 0.5f;
@@ -71,8 +62,6 @@ public:
 
 	static AudioController* getInstance();
 
-	void imgui_properties();
-
 	void setMasterVolume(float value);
 	float getMasterVolume() const;
 	void setMusicVolume(float value);
@@ -92,7 +81,8 @@ public:
 	/* Clears playlist */
 	void flush();
 
-	std::weak_ptr<SoundData> createSound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	/* This function is mainly used by Sound objects */
+	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
 
 	void quickPlay(std::string sound, float volume = 1.0f, float pitch = 1.0f);
 };

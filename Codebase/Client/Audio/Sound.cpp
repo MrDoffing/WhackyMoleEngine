@@ -62,20 +62,10 @@ void Sound::updateObstruction()
 	}
 }
 
-//Sound::Sound(std::weak_ptr<SoundData> soundData)
-//{
-//	std::shared_ptr<SoundData> data = soundData.lock();
-//	if (data)
-//	{
-//		data->soundUpdate = this;
-//		m_data = data;
-//	}
-//}
-
 Sound::Sound(std::string sound, SoundType type, bool streamAudio)
 {
 	AudioController* ac = AudioController::getInstance();
-	std::shared_ptr<SoundData> data = ac->createSound(sound, type, streamAudio).lock();
+	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type, streamAudio).lock();
 	if (data)
 	{
 		data->soundUpdate = this;
@@ -99,7 +89,7 @@ Sound::~Sound()
 void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
 {
 	AudioController* ac = AudioController::getInstance();
-	std::shared_ptr<SoundData> data = ac->createSound(sound, type, streamAudio).lock();
+	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type, streamAudio).lock();
 	if (data)
 	{
 		data->soundUpdate = this;
@@ -107,16 +97,6 @@ void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
 		m_data = data;
 	}
 }
-
-//void Sound::setSoundData(std::weak_ptr<SoundData> soundData)
-//{
-//	std::shared_ptr<SoundData> data = soundData.lock();
-//	if (data)
-//	{
-//		data->soundUpdate = this;
-//		m_data = data;
-//	}
-//}
 
 void Sound::update(double dt)
 {
@@ -166,7 +146,7 @@ void Sound::setTimeOffset(float time)
 		}
 		else
 		{
-			bool streamActive = data->streamActive, playing = data->startPlaying;
+			bool streamActive = data->streamActive, startPlaying = data->startPlaying;
 
 			/*
 			** This might be a problem if a a reading thread sets streamingActive to
@@ -189,32 +169,12 @@ void Sound::setTimeOffset(float time)
 			sf::Time sfTime = sf::seconds(time);
 			data->fileStream.seek(sfTime);
 
-			/*
-			**	Instead of loading in a new buffer here, load them in AudioController by
-			** cheking if stream is still active?
-			*/
-
-			// Load in the data from the new offset and queue the buffers
-			/*unsigned int readData = 0;
-			for (unsigned int i = 0; i < data->buffers.size(); i++) {
-				readData = loadStream(data->fileStream, data->buffers[i], data->looping);
-
-				if (readData > 0)
-					alSourceQueueBuffers(data->source, 1, &data->buffers[i]);
-				else
-					break;
-			}*/
-
-
 			// Rewind back the read cursor to the first buffer
 			alSourceRewind(data->source);
 
 
 			data->streamActive = streamActive;
-			data->startPlaying = playing;
-
-			//if (data->playing)
-			//	alSourcePlay(data->source);
+			data->startPlaying = startPlaying;
 		}
 	}
 }

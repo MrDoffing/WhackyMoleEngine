@@ -12,13 +12,11 @@ private:
 	void updateSoundAttenuation();
 	void updateObstruction();
 public:
-	//Sound(std::weak_ptr<SoundData> soundData);
 	Sound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
 	Sound();
 	~Sound();
 
 	void createSound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
-	//void setSoundData(std::weak_ptr<SoundData> soundData);
 
 	/* No need to use this function, update is called from the AudioController */
 	void update(double dt) override;
