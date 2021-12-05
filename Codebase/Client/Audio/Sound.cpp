@@ -264,7 +264,7 @@ void Sound::enableWallMuffle(bool enable)
 {
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
-		data->muffleActive = enable;
+		data->occluionActive = enable;
 	else
 		ErrorLogger::logWarning("(Sound) enableWallMuffle was called but no valid SoundData is attached");
 }

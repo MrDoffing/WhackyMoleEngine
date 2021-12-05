@@ -26,11 +26,11 @@ struct SoundData
 	sf::InputSoundFile fileStream;
 	std::vector<ALuint> buffers;
 
-	// Sound obstruction
-	bool muffleActive = false;
+	// Sound occlusion
+	bool occluionActive = false;
 	float obstruction = 0.0f;
 
-	// Attenuation
+	// Sound attenuation
 	bool soundAttenuationActive = false;
 	AttenuationModel soundAttenuation;
 };

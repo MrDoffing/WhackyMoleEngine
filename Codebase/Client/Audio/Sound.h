@@ -47,7 +47,7 @@ public:
 	// setSoundAttenuation to specify exactly how the sound should be effected by distance, if
 	// no explicit sound attenuation is selected a default one will be used.
 	void enableSoundAttenuation(bool enable);
-	// Set true or false for whether or not walls should muffle the sound.
+	// Set true or false for whether or not the sound should be effected by the environment
 	void enableWallMuffle(bool enable);
 
 	bool isPlaying() const;

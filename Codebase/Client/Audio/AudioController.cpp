@@ -445,7 +445,7 @@ void AudioController::update(double dt)
 
 		// Muffles the sound based on how much wall is between the sound
 		// and the listener
-		if (m_playlist[i]->muffleActive && m_playlist[i]->obstruction > 0.0f)
+		if (m_playlist[i]->occluionActive && m_playlist[i]->obstruction > 0.0f)
 			setMuffle(m_playlist[i]);
 
 		// Update volume and pitch based on the result from the previouse functions
@@ -554,7 +554,7 @@ std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, Sou
 	soundData->id = genID();
 	soundData->type = type;
 	soundData->soundAttenuationActive = true;
-	soundData->muffleActive = true;
+	soundData->occluionActive = true;
 
 	alSourcei(soundData->source, AL_SOURCE_RELATIVE, true);
 	alSourcef(soundData->source, AL_MAX_GAIN, m_maxGain);
@@ -644,7 +644,7 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 	soundData->instanceVolume = volume;
 	soundData->instancePitch = pitch;
 	soundData->soundAttenuationActive = true;
-	soundData->muffleActive = true;
+	soundData->occluionActive = true;
 
 	alSourcei(soundData->source, AL_SOURCE_RELATIVE, false);
 	alSource3f(soundData->source, AL_POSITION, position.x, position.y, -position.z);
