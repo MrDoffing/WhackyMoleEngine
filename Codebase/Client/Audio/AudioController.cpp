@@ -208,7 +208,7 @@ void AudioController::resetModifiedValues(std::shared_ptr<SoundData> data)
 	data->pitch = data->instancePitch;
 }
 
-void AudioController::updateSoundAttenuation(std::shared_ptr<SoundData> data)
+void AudioController::setSoundAttenuation(std::shared_ptr<SoundData> data)
 {
 	// Measure the distance between the sound source position and the listeners position
 	float3 sourcePos, listenerPos;
@@ -238,7 +238,7 @@ void AudioController::updateSoundAttenuation(std::shared_ptr<SoundData> data)
 	data->volume *= attenuationVolume;
 }
 
-void AudioController::updateObstruction(std::shared_ptr<SoundData> data)
+void AudioController::setMuffle(std::shared_ptr<SoundData> data)
 {
 }
 
@@ -407,9 +407,9 @@ void AudioController::update(double dt)
 	alListenerfv(AL_ORIENTATION, data);
 	Profiler::stop();
 
-	// Delete sounds that have stopped playing and are not persistent
-	ALenum state;
 	Profiler::start("Clear playlist");
+	// Delete sounds that have stopped playing and are not connected to a Sound object
+	ALenum state;
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
 		alGetSourcei(m_playlist[i]->source, AL_SOURCE_STATE, &state);
@@ -421,25 +421,36 @@ void AudioController::update(double dt)
 	}
 	Profiler::stop();
 
+	Profiler::start("Calculate Sound Occlusion");
+	// Updates variables in the sounds based on the terrain 
+	if (m_sob != nullptr)
+		m_sob->update(dt, m_playlist);
+	Profiler::stop();
+
 	Profiler::start("Update Sounds");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
+		// Reset the effects applied on the sound data from the previous frame
 		resetModifiedValues(m_playlist[i]);
 
+		// Sets volume based on distance from the sound to the listener
 		if (m_playlist[i]->soundAttenuationActive)
-			updateSoundAttenuation(m_playlist[i]);
+			setSoundAttenuation(m_playlist[i]);
 
-		updateObstruction(m_playlist[i]);
+		// Muffles the sound based on how much wall is between the sound
+		// and the listener
+		if (m_playlist[i]->obstructionActive)
+			setMuffle(m_playlist[i]);
 
-		// update volume and pitch
+		// Update volume and pitch based on the result from the previouse functions
 		float gain = Map(m_playlist[i]->volume, 0.0f, 1.0f, m_minGain, m_maxGain);
 		alSourcef(m_playlist[i]->source, AL_GAIN, gain);
 		alSourcef(m_playlist[i]->source, AL_PITCH, m_playlist[i]->pitch);
 	}
 	Profiler::stop();
 
-	// Update the music streams
 	Profiler::start("Update music streams");
+	// Update the music streams
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
 		if (m_playlist[i]->streamingData && m_playlist[i]->streamActive)
@@ -552,6 +563,11 @@ std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, Sou
 
 	m_mtx.unlock();
 	return soundData;
+}
+
+void AudioController::setSoundOcclusion(SoundOcclusionBase* sob)
+{
+	m_sob = sob;
 }
 
 void AudioController::quickPlay(std::string sound, float volume, float pitch)

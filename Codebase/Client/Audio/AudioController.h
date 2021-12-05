@@ -2,6 +2,14 @@
 #include "AttenuationFunctions.h"
 #include "SoundData.h"
 
+// This class only exists to prevent circular dependencies between
+// AudioController and SoundOcclusion.
+class SoundOcclusionBase
+{
+public:
+	virtual void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) = 0;
+};
+
 class AudioController 
 {
 private:
@@ -15,6 +23,7 @@ private:
 private:
 	// -- Private Variables --
 	static AudioController m_this;
+	SoundOcclusionBase* m_sob;
 	SoundID m_idBank = 0;
 	std::mutex m_mtx;
 
@@ -52,8 +61,8 @@ private:
 	ALuint readFile(const std::string& path);
 
 	void resetModifiedValues(std::shared_ptr<SoundData> data);
-	void updateSoundAttenuation(std::shared_ptr<SoundData> data);
-	void updateObstruction(std::shared_ptr<SoundData> data);
+	void setSoundAttenuation(std::shared_ptr<SoundData> data);
+	void setMuffle(std::shared_ptr<SoundData> data);
 
 	SoundID genID();
 
@@ -85,6 +94,7 @@ public:
 
 	// No need to call this function, it is mainly used by Sound objects
 	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	void setSoundOcclusion(SoundOcclusionBase* sob);
 
 	// This function is used to quickly and easily play a simple sound once without any special effects.
 	// For more complex sounds use the Sound class 

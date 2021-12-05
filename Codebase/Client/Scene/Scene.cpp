@@ -254,6 +254,7 @@ Scene::Scene()
 	int size = (int)density * (int)scale;
 
 	m_mc->init(size, size, size, scale);
+	m_so->setTerrain(m_mc);
 
 	m_player.initialize();
 	m_player.setScale(0.25f);

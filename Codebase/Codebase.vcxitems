@@ -184,6 +184,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundOcclusion.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)AnimationRepository.cpp" />
@@ -379,5 +380,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundOcclusion.cpp" />
   </ItemGroup>
 </Project>
