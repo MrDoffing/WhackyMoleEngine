@@ -240,6 +240,12 @@ void AudioController::setSoundAttenuation(std::shared_ptr<SoundData> data)
 
 void AudioController::setMuffle(std::shared_ptr<SoundData> data)
 {
+	float obstruction = Clamp<float>(data->obstruction, 0.0f, m_maxObstructionDistance);
+	float pitch = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_pitchMuffleMin);
+	float volumeDecrease = 1.0f - Map(obstruction, 0.0f, 5.0f, 0.0f, 1.0f - m_volumeMuffleMin);
+
+	data->volume *= volumeDecrease;
+	data->pitch *= pitch;
 }
 
 SoundID AudioController::genID()
@@ -439,7 +445,7 @@ void AudioController::update(double dt)
 
 		// Muffles the sound based on how much wall is between the sound
 		// and the listener
-		if (m_playlist[i]->obstructionActive)
+		if (m_playlist[i]->muffleActive && m_playlist[i]->obstruction > 0.0f)
 			setMuffle(m_playlist[i]);
 
 		// Update volume and pitch based on the result from the previouse functions
@@ -547,6 +553,8 @@ std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, Sou
 
 	soundData->id = genID();
 	soundData->type = type;
+	soundData->soundAttenuationActive = true;
+	soundData->muffleActive = true;
 
 	alSourcei(soundData->source, AL_SOURCE_RELATIVE, true);
 	alSourcef(soundData->source, AL_MAX_GAIN, m_maxGain);
@@ -636,7 +644,7 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 	soundData->instanceVolume = volume;
 	soundData->instancePitch = pitch;
 	soundData->soundAttenuationActive = true;
-	soundData->obstructionActive = true;
+	soundData->muffleActive = true;
 
 	alSourcei(soundData->source, AL_SOURCE_RELATIVE, false);
 	alSource3f(soundData->source, AL_POSITION, position.x, position.y, -position.z);

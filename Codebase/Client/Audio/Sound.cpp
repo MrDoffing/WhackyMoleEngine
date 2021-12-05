@@ -251,6 +251,24 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 		ErrorLogger::logWarning("(Sound) setSoundAttenuation was called but no valid SoundData is attached");
 }
 
+void Sound::enableSoundAttenuation(bool enable)
+{
+	std::shared_ptr<SoundData> data = m_data.lock();
+	if (data)
+		data->soundAttenuationActive = enable;
+	else
+		ErrorLogger::logWarning("(Sound) enableSoundAttenuation was called but no valid SoundData is attached");
+}
+
+void Sound::enableWallMuffle(bool enable)
+{
+	std::shared_ptr<SoundData> data = m_data.lock();
+	if (data)
+		data->muffleActive = enable;
+	else
+		ErrorLogger::logWarning("(Sound) enableWallMuffle was called but no valid SoundData is attached");
+}
+
 bool Sound::isPlaying() const
 {
 	bool playing = false;

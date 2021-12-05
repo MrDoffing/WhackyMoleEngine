@@ -38,11 +38,17 @@ public:
 	float3 getPosition() const;
 
 	// This function sets how the volume should change based on the distance between the sound and 
-	// the listener
+	// the listener. Calling this function also enables the sound attenuation effect
 	void setSoundAttenuation(AttenuationModel model);
 	// This function sets how the volume should change based on the distance between the sound and 
-	// the listener
+	// the listener. Calling this function also enables the sound attenuation effect
 	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 100.0f);
+	// Set true or false for whether or not distance should effect the volume of the sound. Use
+	// setSoundAttenuation to specify exactly how the sound should be effected by distance, if
+	// no explicit sound attenuation is selected a default one will be used.
+	void enableSoundAttenuation(bool enable);
+	// Set true or false for whether or not walls should muffle the sound.
+	void enableWallMuffle(bool enable);
 
 	bool isPlaying() const;
 	bool isLooping() const;

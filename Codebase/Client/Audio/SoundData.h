@@ -27,10 +27,10 @@ struct SoundData
 	std::vector<ALuint> buffers;
 
 	// Sound obstruction
+	bool muffleActive = false;
 	float obstruction = 0.0f;
 
 	// Attenuation
 	bool soundAttenuationActive = false;
 	AttenuationModel soundAttenuation;
-	bool obstructionActive = false;
 };

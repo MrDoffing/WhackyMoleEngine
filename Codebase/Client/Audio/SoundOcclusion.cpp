@@ -32,7 +32,7 @@ void SoundOcclusion::update(double dt, std::vector<std::shared_ptr<SoundData>>& 
 {
 	for (unsigned int i = 0; i < playlist.size(); i++)
 	{
-		if (playlist[i]->obstructionActive)
+		if (playlist[i]->muffleActive)
 			updateObstruction(playlist[i]);
 	}
 }
