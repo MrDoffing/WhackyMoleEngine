@@ -462,18 +462,9 @@ void SceneManager::updateNetworkTerrainDamage()
 		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId || Client::getInstance()->m_spectator)
 		{
 			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
+			float3 explosionPos = explosion->at(explosion->size() - 1).position;
 
-			//AudioController* ac = AudioController::getInstance();
-			//float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
-			//float3 explosionPos = explosion->at(explosion->size() - 1).position;
-
-			//SoundID digSound = ac->createSound("rock_hit");
-			//ac->setObstruction(digSound, m_scene.m_mc->measureWallThickness(explosionPos, cameraPos));
-			//ac->setPosition(digSound, explosionPos);
-			//ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
-			//ac->play(digSound);
-
-			AudioController::getInstance()->quickPlay("rock_hit");
+			AudioController::getInstance()->quickPlay3D("rock_hit", explosionPos, 1.0f, RandomFloat(0.8f, 1.2f));
 		}
 		explosion->pop_back();
 	}

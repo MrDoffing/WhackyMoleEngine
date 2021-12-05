@@ -62,9 +62,6 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	else
 		setTeammate(false);
 
-	//AudioController* ac = AudioController::getInstance();
-	//m_takeDamageSound = ac->createSound("squeak", true);
-	//m_deathSound = ac->createSound("dogtoy", true);
 	m_takeDamageSound.createSound("squek");
 	m_deathSound.createSound("dogtoy");
 }
@@ -89,18 +86,12 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
-	//AudioController* ac = AudioController::getInstance();
-	//m_takeDamageSound = ac->createSound("squeak", true);
-	//m_deathSound = ac->createSound("dogtoy", true);
 	m_takeDamageSound.createSound("squek");
 	m_deathSound.createSound("dogtoy");
 }
 
 EnemyPlayer::~EnemyPlayer()
 {
-	//AudioController* ac = AudioController::getInstance();
-	//ac->deleteSound(m_takeDamageSound);
-	//ac->deleteSound(m_deathSound);
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -176,19 +167,11 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 		if (newHealth <= 0.f)
 		{
-			//ac->setObstruction(m_deathSound, obstruction);
-			//ac->setPosition(m_deathSound, getPosition());
-			//ac->play(m_deathSound);
-
 			m_deathSound.setPosition(getPosition());
 			m_deathSound.play();
 		}
 		else
 		{
-			//ac->setObstruction(m_takeDamageSound, obstruction);
-			//ac->setPosition(m_takeDamageSound, getPosition());
-			//ac->play(m_takeDamageSound);
-
 			m_takeDamageSound.setPosition(getPosition());
 			m_takeDamageSound.play();
 		}

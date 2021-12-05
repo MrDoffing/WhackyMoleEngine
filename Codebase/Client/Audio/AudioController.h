@@ -45,6 +45,7 @@ private:
 	// -- Private Functions --
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
+	void deleteSoundData(unsigned int index);
 	bool load(std::string sound);
 	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
 	void updateStream(std::shared_ptr<SoundData> soundData);
@@ -82,10 +83,14 @@ public:
 	// Clears playlist
 	void flush();
 
-	// This function is mainly used by Sound objects
+	// No need to call this function, it is mainly used by Sound objects
 	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
 
-	// This function is used to quickly play a simple sound once without any special effects.
+	// This function is used to quickly and easily play a simple sound once without any special effects.
 	// For more complex sounds use the Sound class 
 	void quickPlay(std::string sound, float volume = 1.0f, float pitch = 1.0f);
+	// This function is used to quickly and easily play a simple 3D sound once with some basic default
+	// values set for sound and obstruction attenuation. Position is also an absolute position in the
+	// world and not relative to the listener. For more control and complexity use the Sound class.
+	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
 };

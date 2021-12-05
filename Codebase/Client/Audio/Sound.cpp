@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Sound.h"
 #include "AudioController.h"
+#include "ErrorLogger.h"
 
 Sound::Sound(std::string sound, SoundType type, bool streamAudio)
 {
@@ -11,6 +12,8 @@ Sound::Sound(std::string sound, SoundType type, bool streamAudio)
 		data->connectedToSound = true;
 		m_data = data;
 	}
+	else
+		ErrorLogger::logWarning("(Sound) Constructor did not create sound, invalid SoundData");
 }
 
 Sound::Sound()
@@ -40,6 +43,8 @@ void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
 		data->connectedToSound = true;
 		m_data = data;
 	}
+	else
+		ErrorLogger::logWarning("(Sound) createSound did not create a sound, invalid SoundData");
 }
 
 void Sound::play(bool loop)
@@ -55,6 +60,8 @@ void Sound::play(bool loop)
 		if (state != AL_PLAYING)
 			data->startPlaying = true;
 	}
+	else
+		ErrorLogger::logWarning("(Sound) play was called but no valid SoundData is attached");
 }
 
 void Sound::pause()
@@ -65,6 +72,8 @@ void Sound::pause()
 		data->startPlaying = false;
 		alSourcePause(data->source);
 	}
+	else
+		ErrorLogger::logWarning("(Sound) pause was called but no valid SoundData is attached");
 }
 
 void Sound::setTimeOffset(float time)
@@ -109,6 +118,8 @@ void Sound::setTimeOffset(float time)
 			data->startPlaying = startPlaying;
 		}
 	}
+	else
+		ErrorLogger::logWarning("(Sound) setTimeOffset was called but no valid SoundData is attached");
 }
 
 float Sound::getTimeOffset() const
@@ -128,6 +139,8 @@ float Sound::getTimeOffset() const
 			time = sfTime.asSeconds();
 		}
 	}
+	else
+		ErrorLogger::logWarning("(Sound) getTimeOffset was called but no valid SoundData is attached");
 
 	return time;
 }
@@ -137,6 +150,8 @@ void Sound::setVolume(float volume)
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 		data->instanceVolume = volume;
+	else
+		ErrorLogger::logWarning("(Sound) setVolume was called but no valid SoundData is attached");
 }
 
 float Sound::getVolume() const
@@ -146,6 +161,8 @@ float Sound::getVolume() const
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 		volume = data->instanceVolume;
+	else
+		ErrorLogger::logWarning("(Sound) getVolume was called but no valid SoundData is attached");
 
 	return volume;
 }
@@ -155,6 +172,8 @@ void Sound::setPitch(float pitch)
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 		data->instancePitch = pitch;
+	else
+		ErrorLogger::logWarning("(Sound) setPitch was called but no valid SoundData is attached");
 }
 
 float Sound::getPitch() const
@@ -164,6 +183,8 @@ float Sound::getPitch() const
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 		pitch = data->instancePitch;
+	else
+		ErrorLogger::logWarning("(Sound) getPitch was called but no valid SoundData is attached");
 
 	return pitch;
 }
@@ -176,6 +197,8 @@ void Sound::setPosition(float3 position, bool relative)
 		alSourcei(data->source, AL_SOURCE_RELATIVE, relative);
 		alSource3f(data->source, AL_POSITION, position.x, position.y, -position.z);
 	}
+	else
+		ErrorLogger::logWarning("(Sound) setPosition was called but no valid SoundData is attached");
 }
 
 float3 Sound::getPosition() const
@@ -188,6 +211,8 @@ float3 Sound::getPosition() const
 		alGetSource3f(data->source, AL_POSITION, &position.x, &position.y, &position.z);
 		position.z = -position.z;
 	}
+	else
+		ErrorLogger::logWarning("(Sound) getPosition was called but no valid SoundData is attached");
 
 	return position;
 }
@@ -198,8 +223,10 @@ void Sound::setSoundAttenuation(AttenuationModel model)
 	if (data)
 	{
 		data->soundAttenuation = model;
-		data->soundAttenuationAttached = true;
+		data->soundAttenuationActive = true;
 	}
+	else
+		ErrorLogger::logWarning("(Sound) setSoundAttenuation was called but no valid SoundData is attached");
 }
 
 void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart)
@@ -218,8 +245,10 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 		model.clampMinStart = minClampStart;
 
 		data->soundAttenuation = model;
-		data->soundAttenuationAttached = true;
+		data->soundAttenuationActive = true;
 	}
+	else
+		ErrorLogger::logWarning("(Sound) setSoundAttenuation was called but no valid SoundData is attached");
 }
 
 bool Sound::isPlaying() const
@@ -236,6 +265,8 @@ bool Sound::isPlaying() const
 		if (state == AL_PLAYING)
 			playing = true;
 	}
+	else
+		ErrorLogger::logWarning("(Sound) isPlaying was called but no valid SoundData is attached");
 
 	return playing;
 }
@@ -247,6 +278,8 @@ bool Sound::isLooping() const
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 		looping = data->looping;
+	else
+		ErrorLogger::logWarning("(Sound) isLooping was called but no valid SoundData is attached");
 
 	return looping;
 }
@@ -258,6 +291,8 @@ bool Sound::isRelative() const
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 		alGetSourcei(data->source, AL_SOURCE_RELATIVE, &relative);
+	else
+		ErrorLogger::logWarning("(Sound) isRelative was called but no valid SoundData is attached");
 
 	return relative;
 }

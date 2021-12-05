@@ -30,6 +30,7 @@ struct SoundData
 	float obstruction = 0.0f;
 
 	// Attenuation
-	bool soundAttenuationAttached = false;
+	bool soundAttenuationActive = false;
 	AttenuationModel soundAttenuation;
+	bool obstructionActive = false;
 };

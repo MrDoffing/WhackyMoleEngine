@@ -44,9 +44,6 @@ private:
 	int m_networkId = 0;
 	int m_shardCount = 0;
 
-	// Audio
-	//SoundID m_mineralSound = -1;
-
 private:
 	void fillPipelineInstances();
 	void initConstantBuffer();

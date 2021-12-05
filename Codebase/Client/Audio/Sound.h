@@ -42,7 +42,7 @@ public:
 	void setSoundAttenuation(AttenuationModel model);
 	// This function sets how the volume should change based on the distance between the sound and 
 	// the listener
-	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp, float maxClamp, float minClamp, float maxClampEnd, float minClampStart);
+	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 100.0f);
 
 	bool isPlaying() const;
 	bool isLooping() const;

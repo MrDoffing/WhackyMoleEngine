@@ -126,9 +126,7 @@ void GrapplingHook::update(double dt)
 				m_startDir = forward;
 			}
 
-			//ac->timeOffset(m_reelInSoundID, 0.0f);
 			//ac->fadeIn(m_reelInSoundID, 0.238f);
-			//ac->play(m_reelInSoundID, true);
 			m_reelInSound.setTimeOffset(0.0f);
 			m_reelInSound.play(true);
 
@@ -203,9 +201,6 @@ void GrapplingHook::update(double dt)
 					float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
 					float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
 
-					//ac->setObstruction(m_hookHitSoundID, obstruction);
-					//ac->setPosition(m_hookHitSoundID, m_hook.getPosition());
-					//ac->play(m_hookHitSoundID);
 					m_hookHitSound.setPosition(m_hook.getPosition());
 					m_hookHitSound.play();
 
@@ -247,17 +242,9 @@ void GrapplingHook::update(double dt)
 		else
 		{
 			//Pitch sound for reeling in the hook
-			//ac->setPosition(m_reelInSoundID, this->getPosition());
-			//float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
-			//ac->setPitch(m_reelInSoundID, pitch);
-
 			float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
 			m_reelInSound.setPitch(pitch);
 			m_reelInSound.setPosition(this->getPosition());
-
-			//float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
-			//float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
-			//ac->setObstruction(m_reelInSoundID, obstruction);
 
 			// throw player
 			if (m_applyForce)
@@ -287,7 +274,6 @@ void GrapplingHook::update(double dt)
 	}
 	case HookState::Hook_Retract:
 	{
-		//ac->pause(m_reelInSoundID);
 		m_reelInSound.pause();
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
@@ -356,13 +342,10 @@ GrapplingHook::GrapplingHook()
 	m_hook.load("grapplingHook.fbx");
 	m_hook.setScale(0.03f);
 
-	//AudioController* ac = AudioController::getInstance();
-	//m_hookHitSoundID = ac->createSound("hook", true);
-	//m_reelInSoundID = ac->createSound("reel", true);
 	m_hookHitSound.createSound("hook");
 	m_reelInSound.createSound("reel");
-	//m_hookHitSound.setTerrain(SceneItem::getScene()->m_mc);
-	//m_reelInSound.setTerrain(SceneItem::getScene()->m_mc);
+	m_hookHitSound.setSoundAttenuation(exponentialAttenuation, 0.27f, 0.0f, true, 1.0f, 0.0f, 0.0f, 10.0f);
+	m_reelInSound.setSoundAttenuation(exponentialAttenuation, 0.65f, 0.0f);
 
 	setEnemy(false);
 }
@@ -394,7 +377,4 @@ void GrapplingHook::setInfiniteRange(bool active)
 
 GrapplingHook::~GrapplingHook()
 {
-	//AudioController* ac = AudioController::getInstance();
-	//ac->deleteSound(m_hookHitSoundID);
-	//ac->deleteSound(m_reelInSoundID);
 }

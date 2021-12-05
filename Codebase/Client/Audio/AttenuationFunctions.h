@@ -24,8 +24,8 @@ float negativeExponentialAttenuation(float x, float rolloff, float offset);
 
 struct AttenuationModel
 {
-	AttenuationFunction function = linearAttenuation;
-	float rolloff = 0.0f, offset = 1.0f;
-	bool clamp = false;
-	float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;
+	AttenuationFunction function = exponentialAttenuation;
+	float rolloff = 0.4f, offset = 0.0f;
+	bool clamp = true;
+	float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 8.0f;
 };

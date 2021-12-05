@@ -26,6 +26,23 @@ int AudioController::findEffect(std::string sound) const
 	return -1;
 }
 
+void AudioController::deleteSoundData(unsigned int index)
+{
+	if (index >= m_playlist.size())
+		ErrorLogger::logWarning("(AudioController) deleteSoundData recived invalid index");
+	else
+	{
+		alSourceStop(m_playlist[index]->source);
+		alSourcei(m_playlist[index]->source, AL_BUFFER, 0);
+		alDeleteSources(1, &m_playlist[index]->source);
+
+		if (m_playlist[index]->streamingData == true)
+			alDeleteBuffers((ALsizei)m_playlist[index]->buffers.size(), &m_playlist[index]->buffers.data()[0]);
+
+		m_playlist.erase(m_playlist.begin() + index);
+	}
+}
+
 bool AudioController::load(std::string sound)
 {
 	bool audioLoaded = false;
@@ -75,7 +92,7 @@ unsigned int AudioController::loadStream(sf::InputSoundFile& file, ALuint buffer
 		format = AL_FORMAT_STEREO16;
 	else
 	{
-		ErrorLogger::logError("Unsuported sound format for file");
+		ErrorLogger::logError("(AudioController) Unsuported sound format for file");
 		return 0;
 	}
 
@@ -141,7 +158,7 @@ ALuint AudioController::readFile(const std::string& path)
 	sf::InputSoundFile file;
 	if (!file.openFromFile(path))
 	{
-		ErrorLogger::logError("Unable to load file: " + path);
+		ErrorLogger::logError("(AudioController) Unable to load file: " + path);
 		return 0;
 	}
 
@@ -166,7 +183,7 @@ ALuint AudioController::readFile(const std::string& path)
 		format = AL_FORMAT_STEREO16;
 	else
 	{
-		ErrorLogger::logError("Unsuported sound format for file: " + path);
+		ErrorLogger::logError("(AudioController) Unsuported sound format for file: " + path);
 		return 0;
 	}
 
@@ -255,7 +272,7 @@ void AudioController::printAlError()
 	if (error != AL_NO_ERROR)
 	{
 		std::string errorMessage = convertErrorCode(error);
-		ErrorLogger::logError("An OpenAL error have accured, error code: " + std::to_string(error) + ", " + errorMessage);
+		ErrorLogger::logError("(AudioController) An OpenAL error have accured, error code: " + std::to_string(error) + ", " + errorMessage);
 	}
 }
 
@@ -398,8 +415,7 @@ void AudioController::update(double dt)
 		alGetSourcei(m_playlist[i]->source, AL_SOURCE_STATE, &state);
 		if (!m_playlist[i]->connectedToSound && state != AL_PLAYING && !m_playlist[i]->startPlaying)
 		{
-			alDeleteSources(1, &m_playlist[i]->source);
-			m_playlist.erase(m_playlist.begin() + i);
+			deleteSoundData(i);
 			--i;
 		}
 	}
@@ -410,14 +426,15 @@ void AudioController::update(double dt)
 	{
 		resetModifiedValues(m_playlist[i]);
 
-		if (m_playlist[i]->soundAttenuationAttached)
+		if (m_playlist[i]->soundAttenuationActive)
 			updateSoundAttenuation(m_playlist[i]);
 
 		updateObstruction(m_playlist[i]);
 
-		// update volume
+		// update volume and pitch
 		float gain = Map(m_playlist[i]->volume, 0.0f, 1.0f, m_minGain, m_maxGain);
 		alSourcef(m_playlist[i]->source, AL_GAIN, gain);
+		alSourcef(m_playlist[i]->source, AL_PITCH, m_playlist[i]->pitch);
 	}
 	Profiler::stop();
 
@@ -458,17 +475,11 @@ void AudioController::update(double dt)
 void AudioController::flush()
 {
 	m_mtx.lock();
+
 	for (int i = 0; i < m_playlist.size(); i++)
-	{
-		alSourceStop(m_playlist[i]->source);
-		alSourcei(m_playlist[i]->source, AL_BUFFER, 0);
-		alDeleteSources(1, &m_playlist[i]->source);
-
-		if (m_playlist[i]->streamingData == true)
-			alDeleteBuffers((ALsizei)m_playlist[i]->buffers.size(), &m_playlist[i]->buffers.data()[0]);
-	}
-
+		deleteSoundData(i);
 	m_playlist.clear();
+
 	m_mtx.unlock();
 }
 
@@ -484,7 +495,7 @@ std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, Sou
 		soundData->streamingData = true;
 
 		if (effectIndex != -1)
-			ErrorLogger::logWarning("Data from file " + sound + m_fileEnding + " is being streamed even though it exists in memory");
+			ErrorLogger::logWarning("(AudioController) Data from file " + sound + m_fileEnding + " is being streamed even though it exists in memory");
 		
 		if (!soundData->fileStream.openFromFile(m_pre_path + sound + m_fileEnding))
 		{
@@ -569,14 +580,52 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 
 	soundData->id = genID();
 	soundData->startPlaying = true;
+	soundData->instanceVolume = volume;
+	soundData->instancePitch = pitch;
 
 	alSourcei(soundData->source, AL_SOURCE_RELATIVE, true);
 	alSourcef(soundData->source, AL_MAX_GAIN, m_maxGain);
 	alSourcef(soundData->source, AL_MIN_GAIN, m_minGain);
-	alSourcef(soundData->source, AL_PITCH, pitch);
-	float finalVolume = m_masterVolume * m_effectsVolume * volume;
-	float gain = Map(finalVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
-	alSourcef(soundData->source, AL_GAIN, gain);
+	m_playlist.push_back(soundData);
+
+	m_mtx.unlock();
+}
+
+void AudioController::quickPlay3D(std::string sound, float3 position, float volume, float pitch)
+{
+	m_mtx.lock();
+
+	std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
+
+	int effectIndex = findEffect(sound);
+	if (effectIndex == -1)
+	{
+		// not found in library
+		if (load(sound) == false)
+		{
+			m_mtx.unlock();
+			return; // failed
+		}
+
+		effectIndex = (int)m_library.size() - 1;
+	}
+
+	alGenSources(1, &soundData->source);
+	soundData->buffers.push_back(m_library[effectIndex].buffer);
+	alSourcei(soundData->source, AL_BUFFER, m_library[effectIndex].buffer);
+
+
+	soundData->id = genID();
+	soundData->startPlaying = true;
+	soundData->instanceVolume = volume;
+	soundData->instancePitch = pitch;
+	soundData->soundAttenuationActive = true;
+	soundData->obstructionActive = true;
+
+	alSourcei(soundData->source, AL_SOURCE_RELATIVE, false);
+	alSource3f(soundData->source, AL_POSITION, position.x, position.y, -position.z);
+	alSourcef(soundData->source, AL_MAX_GAIN, m_maxGain);
+	alSourcef(soundData->source, AL_MIN_GAIN, m_minGain);
 	m_playlist.push_back(soundData);
 
 	m_mtx.unlock();
