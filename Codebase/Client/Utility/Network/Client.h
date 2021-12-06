@@ -226,20 +226,14 @@ public:
 	void changecolor(float3 color);
 
 
-
 	// -- -- Public variables -- --
 
+	ClientGameState m_gameState = ClientGameState::offline;
 
 	// -- General network variables --
 
 	//TCP socket that sends to the server
 	sf::TcpSocket m_tcpSocket;
-
-	//Are we connected to a server?
-	std::atomic_bool m_connected = false;
-
-	//What are we connecting to: Server or Lobby?
-	ConnectTo m_connectingTo = ConnectTo::Nothing;
 
 	//Server name
 	std::wstring m_serverName = L"Albin";
@@ -298,29 +292,10 @@ public:
 	//Is the player dead
 	bool m_dead = false;
 
-
-	// -- Game state --
-
-	//True if the game is over
-	bool m_gameOver = false;
-
-	//True if the match has started
-	bool m_matchStarted = false;
-
-	//True if the count down to start has started
-	bool m_countDownStarted = false;
-
-	//True if in match
-	bool m_inMatch = false;
-
-
 	// -- In-game variables --
 
 	//Time Limit for current active game session
 	float m_gameTimeLimit = 0.0f;
-
-	//Used to help us know if we need to pop from play state if server dies.
-	bool m_disconnected = false;
 
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
 	std::shared_ptr<std::mutex> m_dropEventsMutex;
