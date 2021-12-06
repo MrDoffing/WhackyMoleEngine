@@ -43,7 +43,8 @@ void MenuState::update(double dt)
 	{
 		StateItem::pop_one(false);
 	}
-	if (Client::getInstance()->m_inMatch || Client::getInstance()->m_spectator)
+
+	if (Client::getInstance()->m_gameState == ClientGameState::inGame || Client::getInstance()->m_spectator)
 	{
 		push<PlayState>();
 	}

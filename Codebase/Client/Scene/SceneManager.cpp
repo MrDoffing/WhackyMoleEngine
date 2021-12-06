@@ -538,10 +538,11 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		mineral->at(i)->markForDeletion();
 
 	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
-	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_connected)
+	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
 	{
 		nrOfMinerals = Client::getInstance()->m_lobbySettings.mineralDensity * int(Client::getInstance()->m_lobbySettings.mapsize);
 	}
+
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
@@ -702,7 +703,7 @@ void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
 
 void SceneManager::update(double dt)
 {
-	if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected))
+	if ((Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState == ClientGameState::offline))
 		return;
 
 	IO* io = IO::get();
@@ -782,7 +783,7 @@ void SceneManager::update(double dt)
 	int gameTimeSetting = Client::getInstance()->m_lobbySettings.gameTime * 60;
 	int spawnInterval = 60;
 
-	if (Client::getInstance()->m_connected)
+	if (Client::getInstance()->m_gameState != ClientGameState::offline)
 	{
 		spawnInterval = Client::getInstance()->m_lobbySettings.hotSpotFrequency;
 	}

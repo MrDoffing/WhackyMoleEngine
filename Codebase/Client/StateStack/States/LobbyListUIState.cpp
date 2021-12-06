@@ -26,7 +26,19 @@ void LobbyListUIState::init()
 
 void LobbyListUIState::update(double dt)
 {
-	if (Client::getInstance()->m_disconnected || m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (Client::getInstance()->m_gameState != ClientGameState::lobbyList)
+	{
+		if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+		{
+			push<LobbyUIState>();
+		}
+		else if(Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		{
+			pop_one(false);
+		}
+	}
+
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		Client::getInstance()->resetClientInfo();
 		pop_one(false);
@@ -119,19 +131,11 @@ void LobbyListUIState::update(double dt)
 			{
 				if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
 				{
-					//Join this lobby
-					Client::getInstance()->m_connectingTo = Client::ConnectTo::Lobby;
 					Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
-
-					//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
-					push<ConnectingUIState>();
 				}
 				else if (!lobbyInfo->at(i).inLobby)
 				{
-					Client::getInstance()->m_connectingTo = Client::ConnectTo::Lobby;
 					Client::getInstance()->spectateLobby(m_lobbies.at(i)->m_lobbyID);
-
-					push<ConnectingUIState>();
 				}
 			}
 		}

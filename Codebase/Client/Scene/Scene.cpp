@@ -246,7 +246,7 @@ Scene::Scene()
 	float density = 130 / 20;
 	float scale = 20.f;
 
-	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_connected)
+	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
 	{
 		scale = Client::getInstance()->m_lobbySettings.mapsize;
 	}

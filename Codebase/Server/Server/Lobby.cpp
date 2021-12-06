@@ -698,7 +698,7 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 {
 	std::shared_ptr<Player> player(new Player(socket, name, id));
 	player->setPingSendTime(std::chrono::steady_clock::now());
-	player->getSocket()->setBlocking(false);
+	player->getSocket()->setBlocking(true);
 	if (m_game->getTeams())
 	{
 		if (id % 2 == 0)
@@ -736,7 +736,7 @@ void Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
 	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>();
 	spec->m_clientId = id;
 	spec->m_socket = socket;
-	spec->m_socket->setBlocking(false);
+	spec->m_socket->setBlocking(true);
 
 	m_spectatorMutex->lock();
 	m_spectators->push_back(spec);

@@ -17,7 +17,6 @@ PlayerClient::PlayerClient()
 	m_maxHealth = 100.0f;
 	m_currentHealth = m_maxHealth;
 	m_respawnCooldown = 5.0f;
-	//m_minerals = 0;
 	m_characterController = nullptr;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
@@ -109,8 +108,13 @@ void PlayerClient::sendHealthFeedback()
 void PlayerClient::sendMineralsToHUD()
 {
 	DelegatePlayerInventoryEvent event;
-	event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
-	event.mineralBank = Client::getInstance()->m_playerScoreBank;
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		event.mineralInventory = m_sandboxInventory;
+	else
+	{
+		event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
+		event.mineralBank = Client::getInstance()->m_playerScoreBank;
+	}
 	event.dispatch();
 }
 
@@ -415,7 +419,6 @@ bool PlayerClient::isAlive()
 void PlayerClient::respawn()
 {
 	Client::getInstance()->respawn();
-	//m_minerals = 0;
 	setPosition(m_respawnPoint);
 
 	PlayerDeadEvent event;
@@ -440,13 +443,15 @@ void PlayerClient::setName(std::string name)
 
 void PlayerClient::setMinerals(int nrOfMinerals)
 {
-	//m_minerals = nrOfMinerals;
 	sendMineralsToHUD();
 }
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	Client::getInstance()->addScore(nrOfMinerals);
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		m_sandboxInventory += nrOfMinerals;
+	else
+		Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -648,7 +653,6 @@ void PlayerClient::onPickaxeSwing()
 	{
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
 		m_pickaxe.startAnimation(true);
-		//Client::getInstance()->startDigAnimation();
 	}
 
 	if (m_pickaxe.isAttacking())
@@ -799,7 +803,6 @@ bool PlayerClient::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
-			//boxes->at(i)->takeDamage(11);
 
 			NetworkPowerupBox box;
 			box.networkId = boxes->at(i)->getNetworkId();

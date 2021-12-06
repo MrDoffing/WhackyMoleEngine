@@ -21,6 +21,9 @@ private:
 	float m_currentHealth;
 	int m_tempSaveMineralValue = 0; // Used for saving the amount of minerals in inventory for deathevent to be printed in UI
 
+	// Offline/Sandbox variables
+	int m_sandboxInventory = 0;
+
 	// Player states
 	bool m_dead;
 	bool m_respawned;

@@ -74,6 +74,15 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
+	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		pop_one(false);
+
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	{
+		Client::getInstance()->m_gameState = ClientGameState::lobby;
+		pop_one(false);
+	}
+
 	IO::get()->setMouseModeAbsolute();
 
 	float x = (float)Graphics::getInstance()->getClientSize().x;
@@ -162,8 +171,6 @@ void ScoreUIState::update(double dt)
 
 			unsigned int baseoffsety = ((screensize.y - 720) / 2) + 100;
 
-
-
 			//What placement does each team have?
 			for (size_t teamIndex = 0; teamIndex < teams.size(); teamIndex++)
 			{
@@ -189,6 +196,7 @@ void ScoreUIState::update(double dt)
 					}
 				}
 			}
+
 			for (size_t teamIndex = 0; teamIndex < teams.size(); teamIndex++)
 			{
 				unsigned int tempOffsetx = baseoffsetx;
@@ -221,7 +229,6 @@ void ScoreUIState::update(double dt)
 
 			unsigned int bankOffset = 225;
 			unsigned int invOffset = 380;
-
 
 			m_nameText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth), float(baseoffsetx + colourWidth + nameWidth), float(baseoffsety - 50), float(baseoffsety)));
 			m_bankText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + bankOffset), float(baseoffsetx + colourWidth + nameWidth + bankOffset), float(baseoffsety - 50), float(baseoffsety)));
@@ -321,12 +328,6 @@ void ScoreUIState::update(double dt)
 			m_scoreBoardEntries[i] = playerScores[i];
 		}
 	}
-
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
-	{
-		Client::getInstance()->m_gameOver = false;
-		pop_one(false);
-	}
 }
 
 void ScoreUIState::draw()
@@ -377,8 +378,6 @@ void ScoreUIState::drawUI()
 
 void ScoreUIState::play()
 {
-	Client::getInstance()->m_gameOver = false;
-
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
