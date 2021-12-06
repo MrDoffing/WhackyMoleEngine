@@ -944,15 +944,9 @@ void PlayerClient::regenerateHealth(double dt)
 				playSound = true;
 				Client::getInstance()->addHealth(float(m_regenRate * dt));
 
-				//if (!ac->isPlaying(m_regenHealthSound))
-				//{
-					//ac->fadeIn(m_regenHealthSound, 1.0);
-					//ac->play(m_regenHealthSound);
-				//}
-				//ac->setPitch(m_regenHealthSound, m_currentHealth / m_maxHealth);
-
 				if (!m_regenHealthSound.isPlaying())
 				{
+					m_regenHealthSound.fadeIn(1.0);
 					m_regenHealthSound.play();
 				}
 				m_regenHealthSound.setPitch(m_currentHealth / m_maxHealth);

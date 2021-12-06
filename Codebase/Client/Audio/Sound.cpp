@@ -40,6 +40,12 @@ void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
 	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type, streamAudio).lock();
 	if (data)
 	{
+		if (!m_data.expired())
+		{
+			std::shared_ptr<SoundData> oldData = m_data.lock();
+			oldData->connectedToSound = false;
+		}
+
 		data->connectedToSound = true;
 		m_data = data;
 	}
@@ -260,13 +266,37 @@ void Sound::enableSoundAttenuation(bool enable)
 		ErrorLogger::logWarning("(Sound) enableSoundAttenuation was called but no valid SoundData is attached");
 }
 
-void Sound::enableWallMuffle(bool enable)
+void Sound::enableOcclusion(bool enable)
 {
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 		data->occluionActive = enable;
 	else
 		ErrorLogger::logWarning("(Sound) enableWallMuffle was called but no valid SoundData is attached");
+}
+
+void Sound::fadeIn(double time)
+{
+	std::shared_ptr<SoundData> data = m_data.lock();
+	if (data)
+	{
+		std::shared_ptr<SoundEvent> fadeInEv = std::make_shared<FadeIn>(m_data, time);
+		AudioController::getInstance()->pushSoundEvent(fadeInEv);
+	}
+	else
+		ErrorLogger::logWarning("(Sound) fadeIn was called but no valid SoundData is attached");
+}
+
+void Sound::fadeOut(double time)
+{
+	std::shared_ptr<SoundData> data = m_data.lock();
+	if (data)
+	{
+		std::shared_ptr<SoundEvent> fadeOutEv = std::make_shared<FadeOut>(m_data, time);
+		AudioController::getInstance()->pushSoundEvent(fadeOutEv);
+	}
+	else
+		ErrorLogger::logWarning("(Sound) fadeOut was called but no valid SoundData is attached");
 }
 
 bool Sound::isPlaying() const

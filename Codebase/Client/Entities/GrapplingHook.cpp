@@ -126,7 +126,7 @@ void GrapplingHook::update(double dt)
 				m_startDir = forward;
 			}
 
-			//ac->fadeIn(m_reelInSoundID, 0.238f);
+			m_reelInSound.fadeIn(0.238);
 			m_reelInSound.setTimeOffset(0.0f);
 			m_reelInSound.play(true);
 

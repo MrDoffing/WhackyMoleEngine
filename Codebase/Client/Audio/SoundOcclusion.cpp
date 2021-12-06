@@ -30,9 +30,12 @@ SoundOcclusion::~SoundOcclusion()
 
 void SoundOcclusion::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
 {
+	ALenum state;
 	for (unsigned int i = 0; i < playlist.size(); i++)
 	{
-		if (playlist[i]->occluionActive)
+		alGetSourcei(playlist[i]->source, AL_SOURCE_STATE, &state);
+
+		if (playlist[i]->occluionActive && (state == AL_PLAYING || playlist[i]->startPlaying))
 			updateObstruction(playlist[i]);
 	}
 }

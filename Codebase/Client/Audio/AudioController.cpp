@@ -397,6 +397,7 @@ void AudioController::update(double dt)
 {
 	m_mtx.lock();
 
+	//std::cout << m_eventQueue.size() << std::endl;
 	//std::cout << m_playlist.size() << std::endl;
 
 	// Check if any errors have occurred
@@ -422,7 +423,7 @@ void AudioController::update(double dt)
 		if (!m_playlist[i]->connectedToSound && state != AL_PLAYING && !m_playlist[i]->startPlaying)
 		{
 			deleteSoundData(i);
-			--i;
+			i--;
 		}
 	}
 	Profiler::stop();
@@ -436,23 +437,44 @@ void AudioController::update(double dt)
 	Profiler::start("Update Sounds");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		// Reset the effects applied on the sound data from the previous frame
-		resetModifiedValues(m_playlist[i]);
+		alGetSourcei(m_playlist[i]->source, AL_SOURCE_STATE, &state);
 
-		// Sets volume based on distance from the sound to the listener
-		if (m_playlist[i]->soundAttenuationActive)
-			setSoundAttenuation(m_playlist[i]);
+		// Only update sounds that are actually playing
+		if (state == AL_PLAYING || m_playlist[i]->startPlaying)
+		{
+			// Reset the effects applied on the sound data from the previous frame
+			resetModifiedValues(m_playlist[i]);
 
-		// Muffles the sound based on how much wall is between the sound
-		// and the listener
-		if (m_playlist[i]->occluionActive && m_playlist[i]->obstruction > 0.0f)
-			setMuffle(m_playlist[i]);
+			// Sets volume based on distance from the sound to the listener
+			if (m_playlist[i]->soundAttenuationActive)
+				setSoundAttenuation(m_playlist[i]);
 
-		// Update volume and pitch based on the result from the previouse functions
+			// Muffles the sound based on how much wall is between the sound
+			// and the listener
+			if (m_playlist[i]->occluionActive && m_playlist[i]->obstruction > 0.0f)
+				setMuffle(m_playlist[i]);
+		}
+	}
+
+	// Handle sound events
+	for (unsigned int i = 0; i < m_eventQueue.size(); i++)
+	{
+		if (m_eventQueue[i]->update(dt))
+		{
+			m_eventQueue.erase(m_eventQueue.begin() + i);
+			i--;
+		}
+	}
+
+	// Update volume and pitch based on the result from attenuation, muffle 
+	// and sound events.
+	for (unsigned int i = 0; i < m_playlist.size(); i++)
+	{
 		float gain = Map(m_playlist[i]->volume, 0.0f, 1.0f, m_minGain, m_maxGain);
 		alSourcef(m_playlist[i]->source, AL_GAIN, gain);
 		alSourcef(m_playlist[i]->source, AL_PITCH, m_playlist[i]->pitch);
 	}
+
 	Profiler::stop();
 
 	Profiler::start("Update music streams");
@@ -573,9 +595,18 @@ std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, Sou
 	return soundData;
 }
 
+void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
+{
+	m_mtx.lock();
+	m_eventQueue.push_back(soundEvent);
+	m_mtx.unlock();
+}
+
 void AudioController::setSoundOcclusion(SoundOcclusionBase* sob)
 {
+	m_mtx.lock();
 	m_sob = sob;
+	m_mtx.unlock();
 }
 
 void AudioController::quickPlay(std::string sound, float volume, float pitch)

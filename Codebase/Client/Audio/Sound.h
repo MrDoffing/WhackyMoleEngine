@@ -48,7 +48,9 @@ public:
 	// no explicit sound attenuation is selected a default one will be used.
 	void enableSoundAttenuation(bool enable);
 	// Set true or false for whether or not the sound should be effected by the environment
-	void enableWallMuffle(bool enable);
+	void enableOcclusion(bool enable);
+	void fadeIn(double time);
+	void fadeOut(double time);
 
 	bool isPlaying() const;
 	bool isLooping() const;

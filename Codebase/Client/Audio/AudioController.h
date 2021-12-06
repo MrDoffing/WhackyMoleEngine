@@ -1,5 +1,6 @@
 #pragma once
 #include "AttenuationFunctions.h"
+#include "SoundEvents.h"
 #include "SoundData.h"
 
 // This class only exists to prevent circular dependencies between
@@ -45,6 +46,7 @@ private:
 
 	std::vector<SoundTemplate> m_library;
 	std::vector<std::shared_ptr<SoundData>> m_playlist;
+	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
 
 	// Obstruction muffle
 	float m_maxObstructionDistance = 5.0f;
@@ -55,6 +57,7 @@ private:
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
 	void deleteSoundData(unsigned int index);
+	void createSoundStream();
 	bool load(std::string sound);
 	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
 	void updateStream(std::shared_ptr<SoundData> soundData);
@@ -94,6 +97,7 @@ public:
 
 	// No need to call this function, it is mainly used by Sound objects
 	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 	void setSoundOcclusion(SoundOcclusionBase* sob);
 
 	// This function is used to quickly and easily play a simple sound once without any special effects.
