@@ -17,7 +17,6 @@ PlayerClient::PlayerClient()
 	m_maxHealth = 100.0f;
 	m_currentHealth = m_maxHealth;
 	m_respawnCooldown = 5.0f;
-	//m_minerals = 0;
 	m_characterController = nullptr;
 
 	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
@@ -427,7 +426,6 @@ bool PlayerClient::isAlive()
 void PlayerClient::respawn()
 {
 	Client::getInstance()->respawn();
-	//m_minerals = 0;
 	setPosition(m_respawnPoint);
 
 	PlayerDeadEvent event;
@@ -452,7 +450,6 @@ void PlayerClient::setName(std::string name)
 
 void PlayerClient::setMinerals(int nrOfMinerals)
 {
-	//m_minerals = nrOfMinerals;
 	sendMineralsToHUD();
 }
 
@@ -663,7 +660,6 @@ void PlayerClient::onPickaxeSwing()
 	{
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
 		m_pickaxe.startAnimation(true);
-		//Client::getInstance()->startDigAnimation();
 	}
 
 	if (m_pickaxe.isAttacking())
@@ -817,7 +813,6 @@ bool PlayerClient::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
-			//boxes->at(i)->takeDamage(11);
 
 			NetworkPowerupBox box;
 			box.networkId = boxes->at(i)->getNetworkId();

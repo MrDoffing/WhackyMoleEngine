@@ -86,7 +86,6 @@ void StartUIState::update(double dt)
 	if (m_playButton->checkMouseClick())
 	{
 		// For lobby
-		//Client::getInstance()->m_connectingTo = Client::ConnectTo::Server;
 		push<ConnectingUIState>();
 	}
 

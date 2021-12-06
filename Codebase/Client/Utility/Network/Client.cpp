@@ -12,7 +12,6 @@ Client::Client()
 {
 	m_clientId = NULL;
 	m_name = "Player";
-	//m_connected = false;
 	m_runThread = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
@@ -50,7 +49,6 @@ Client::~Client()
 	m_runUdpThread = false;
 
 	m_tcpSocket.disconnect();
-	//m_connected = false;
 	m_gameState = ClientGameState::offline;
 	if (m_receivePacketThread != nullptr)
 	{
@@ -188,12 +186,7 @@ void Client::handlePackages()
 				}
 
 				if (allReady)
-				{
-					//Start countdown
 					m_gameState = ClientGameState::countdown;
-					//m_countDownStarted = true;
-					//m_matchStarted = false;
-				}
 			}
 			else if (type == ServerToClient::packageType::PlayerData)
 			{
@@ -271,8 +264,6 @@ void Client::handlePackages()
 			{
 				resetReadySet();
 				m_gameState = ClientGameState::scoreboard;
-				//m_gameOver = true;
-				//m_matchStarted = false;
 
 				m_clientMineralDropMutex->lock();
 				m_clientMineralStream.clear();
@@ -309,7 +300,6 @@ void Client::handlePackages()
 				m_allMineralDropMutex->unlock();
 
 				m_gameState = ClientGameState::inGame;
-				//m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::Dig)
 			{
@@ -347,7 +337,6 @@ void Client::handlePackages()
 				m_tcpSocket.send(packet);
 
 				m_gameState = ClientGameState::inGame;
-				//m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::History)
 			{
@@ -684,7 +673,6 @@ bool Client::attemptConnection()
 {
 	m_tcpSocket.setBlocking(true);
 	bool connected = false;
-	//m_connectingTo = ConnectTo::Server;
 	sf::Socket::Status status = m_tcpSocket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
@@ -798,8 +786,6 @@ void Client::resetClientInfo()
 	m_runUdpThread = false;
 	m_spectator = false;
 	m_gameState = ClientGameState::offline;
-	//m_connected = false;
-	//m_gameOver = false;
 	m_networkActive = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
@@ -835,7 +821,6 @@ void Client::handleStatus(sf::Socket::Status _status)
 	switch (_status)
 	{
 	case sf::Socket::Done:
-		//m_connected = true;
 		m_tcpSocket.setBlocking(false);
 		break;
 	case sf::Socket::NotReady:
@@ -848,7 +833,6 @@ void Client::handleStatus(sf::Socket::Status _status)
 		m_chatText.append("Disconnected while connecting to server\n");
 		resetClientInfo();
 		m_gameState = ClientGameState::offline;
-		//m_disconnected = true;
 		break;
 	case sf::Socket::Error:
 		m_chatText.append("Error connecting to server\n");
@@ -906,12 +890,6 @@ void Client::run()
 				m_gameState = ClientGameState::lobbyList;
 				startReceivingThread();
 			}
-
-			// Start receiving packets if connected
-			//if (m_connected)
-			//{
-				
-			//}
 		}
 
 		if (m_gameState != ClientGameState::offline) //Dont else this as the two if statements can happen simultaneously
@@ -992,7 +970,6 @@ void Client::tick()
 		}
 
 		//--UDP--
-		//if (!m_spectator)
 		sendClientInfoToServer();
 
 		//--TCP--
@@ -1012,7 +989,6 @@ void Client::setServerIP(std::string ip)
 {
 	m_tcpSocket.disconnect();
 	resetClientInfo();
-	//m_connected = false;
 	m_gameState = ClientGameState::offline;
 	m_serverIP = ip;
 }
@@ -1131,8 +1107,6 @@ void Client::resetReadySet()
 		m_readySet.at(i).readyState = false;
 	}
 	m_matchStartTimer = 4.0;
-	//m_countDownStarted = false;
-	//m_inMatch = false;
 }
 
 void Client::updateCountDown(double dt)
@@ -1142,8 +1116,6 @@ void Client::updateCountDown(double dt)
 		m_matchStartTimer -= dt;
 		if (m_matchStartTimer <= 0.0)
 		{
-			//Start the match
-			//m_inMatch = true;
 			m_gameState = ClientGameState::inGame;
 
 			m_useUdp = true;
@@ -1159,14 +1131,12 @@ void Client::updateCountDown(double dt)
 
 void Client::joinLobby(int id)
 {
-	//m_gameOver = false;
 	m_tcpPacket << ClientToServer::packageType::JoinLobby;
 	m_tcpPacket << id;
 }
 
 void Client::spectateLobby(int id)
 {
-	//m_gameOver = false;
 	m_tcpPacket << ClientToServer::packageType::JoinAsSpectator;
 	m_tcpPacket << id;
 }
@@ -1177,10 +1147,6 @@ void Client::leaveLobby()
 	m_lobbyId = UINT8_MAX;
 	m_readySet.clear();
 	m_gameState = ClientGameState::lobbyList;
-	//m_inMatch = false;
-	//m_gameOver = false;
-	//m_matchStarted = false;
-	//m_countDownStarted = false;
 	m_gameTimeLimit = -1.0f;
 }
 
