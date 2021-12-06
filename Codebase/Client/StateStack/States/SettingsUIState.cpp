@@ -356,7 +356,7 @@ void SettingsUIState::update(double dt)
 		x = y * 16.0f / 9.0f;
 	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 
-	if (Client::getInstance()->m_matchStarted && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+	if (Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
 	{
 		pop_one(false);
 	}

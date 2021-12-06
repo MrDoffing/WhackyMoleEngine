@@ -230,8 +230,12 @@ void LobbyUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (Client::getInstance()->m_disconnected)
+	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
 		pop_one(false);
+
+	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard && Client::getInstance()->m_playerStats.size() > 0)
+		push<ScoreUIState>();
+
 
 	float x = (float)Graphics::getInstance()->getClientSize().x;
 	float y = (float)Graphics::getInstance()->getClientSize().y;
@@ -354,7 +358,7 @@ void LobbyUIState::update(double dt)
 		}
 	}
 	Client::getInstance()->updateCountDown(dt);
-	if (Client::getInstance()->m_countDownStarted)
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown)
 	{
 		float x = (float)Graphics::getInstance()->getClientSize().x;
 		float y = (float)Graphics::getInstance()->getClientSize().y;
@@ -369,7 +373,7 @@ void LobbyUIState::update(double dt)
 	bool optionsChanged = false;
 
 	//Cant change options after count down started
-	if (!Client::getInstance()->m_countDownStarted)
+	if (Client::getInstance()->m_gameState == ClientGameState::lobby)
 	{
 		//Reset button
 		if (m_resetOption->checkMouseClick())
@@ -526,7 +530,7 @@ void LobbyUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	if (Client::getInstance()->m_countDownStarted && Client::getInstance()->m_matchStartTimer < 1.0 && !Client::getInstance()->m_gameOver)
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown && Client::getInstance()->m_matchStartTimer < 1.0)
 	{
 		IO::get()->setMouseModeRelative();
 		m_loadingImage->render();
@@ -545,7 +549,7 @@ void LobbyUIState::drawUI()
 			m_playerNames[i].m_color->render();
 		}
 
-		if (Client::getInstance()->m_countDownStarted)
+		if (Client::getInstance()->m_gameState == ClientGameState::countdown)
 		{
 			m_countDown->render();
 		}
@@ -609,19 +613,19 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
-	if (Client::getInstance()->m_lobbyId == UINT8_MAX)
+	/*if (Client::getInstance()->m_lobbyId == UINT8_MAX)
 	{
 		pop_one(false);
-	}
+	}*/
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();
 
-	if (Client::getInstance()->m_gameOver && Client::getInstance()->m_playerStats.size() > 0)
+	/*if (Client::getInstance()->m_gameState == ClientGameState::scoreboard && Client::getInstance()->m_playerStats.size() > 0)
 	{
 		push<ScoreUIState>();
-	}
+	}*/
 }
 
 void LobbyUIState::pause()
