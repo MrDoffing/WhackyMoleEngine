@@ -24,7 +24,7 @@ private:
 private:
 	// -- Private Variables --
 	static AudioController m_this;
-	SoundOcclusionBase* m_sob;
+	SoundOcclusionBase* m_sob = nullptr;
 	SoundID m_idBank = 0;
 	std::mutex m_mtx;
 
