@@ -577,7 +577,7 @@ void PlayerInformation::inventoryChange(int change, float timer)
 	else
 		m_pickUpText.setText(L"+" + std::to_wstring(change));
 
-	if (!Client::getInstance()->m_connected)
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
 	{
 		m_localInventory += change;
 		m_scoreBoardInfo.at(0).inventory.item.setText(std::to_wstring(m_localInventory));
