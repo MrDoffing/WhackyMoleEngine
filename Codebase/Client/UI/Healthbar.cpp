@@ -41,11 +41,11 @@ Healthbar::Healthbar(GridPosition position, float maxHealth) noexcept
 
 	this->m_healthStatus = Text(
 		GridPosition(
-			this->m_heatlhBar.left, 
+			this->m_heatlhBar.left,
 			this->m_heatlhBar.right - this->m_offset,
-			this->m_heatlhBar.top, 
-			this->m_heatlhBar.bottom), 
-		textFormat, 
+			this->m_heatlhBar.top,
+			this->m_heatlhBar.bottom),
+		textFormat,
 		std::to_wstring((int)maxHealth) + L" / " + std::to_wstring((int)maxHealth)
 	);
 	this->m_healthStatus.setColor(0xffffff, 1.0f);
@@ -101,14 +101,14 @@ void Healthbar::updateAnimation(double dt)
 		m_timer += dt;
 
 	if (m_timer > 1.0)
-	{
-		if (m_timer > 3.0)
-		{
-			m_timer = 0.0;
-			m_startTimer = false;
-		}
+		m_damageStart = m_damageStart - 75.0f * float(dt);
 
-		m_damageStart = max(m_currentHealth, m_damageStart - 75.0f * float(dt));
+	if (m_damageStart <= m_currentHealth)
+	{
+		m_damageStart = m_currentHealth;
+
+		m_timer = 0.0;
+		m_startTimer = false;
 	}
 
 	this->m_oldHealth = this->m_oldHealth = D2D1::RectF(
@@ -158,8 +158,8 @@ void Healthbar::draw()
 	this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
 	Graphics2D::FillRectangle(this->m_heatlhBar, m_brush.Get());
 
-	/*this->setBrush(0xe83b3b, m_barColor.m_opacity);
-	Graphics2D::DrawRectangle(this->m_oldHealth, m_brush.Get(), 2.0f);*/
+	this->setBrush(0xe83b3b, m_barColor.m_opacity);
+	Graphics2D::DrawRectangle(this->m_oldHealth, m_brush.Get(), 3.0f);
 
 	this->setBrush(0xe83b3b, 0.2 + 0.2 * sin(m_timer * 10.0));
 	Graphics2D::FillRectangle(this->m_oldHealth, m_brush.Get());
