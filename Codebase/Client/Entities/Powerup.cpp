@@ -119,7 +119,7 @@ void PowerupBox::onTransformChange()
 	m_meshMineral.setScale(getScale());
 	m_meshMineral.setRotation(getRotation());
 
-	float3 center = position + getForward() * 0.27f * getScale().x;
+	float3 center = getCenterPosition();
 	m_meshPowerup.setPosition(center);
 
 	setActorPosition(center);
@@ -160,6 +160,11 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 
 PowerupBox::~PowerupBox()
 {
+}
+
+float3 PowerupBox::getCenterPosition() const
+{
+	return getPosition() + getForward() * 0.27f * getScale().x;
 }
 
 int PowerupBox::getNetworkId()

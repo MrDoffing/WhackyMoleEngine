@@ -80,6 +80,7 @@ public:
 	PowerupBox();
 	~PowerupBox();
 
+	float3 getCenterPosition() const;
 	int getNetworkId();
 	void setNetworkId(int id);
 
