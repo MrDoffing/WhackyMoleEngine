@@ -106,7 +106,6 @@ void DrawableAnimation::update(double dt)
 			m_currentKeyframeIndex = index;
 		}
 	}
-	//m_meshAnimation.update(dt);
 }
 
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
@@ -133,17 +132,14 @@ DrawableAnimation::DrawableAnimation()
 
 void DrawableAnimation::setAnimation(int id, float speed)
 {
-	
 	m_currentAnimation = m_meshAnimation->getAnimation(id);
 	m_currentAnimationTime = 0.f;
 	m_currentKeyframeIndex = 0;
 	m_animationSpeed = speed;
-	
 }
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
 {
-	
 	if (m_blendAnimation == m_meshAnimation->getAnimation(id))
 	{
 		return;
@@ -159,13 +155,10 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 		m_animationSpeed = speed;
 	}
 
-	
 	m_blendAnimation = m_meshAnimation->getAnimation(id);
 	m_blendAnimationTime = 0.0f;
 	m_blendKeyframeIndex = 0;
 	m_animationSpeed = speed;
-
-	//m_meshAnimation.setNextAnimation(id);
 }
 
 void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight)
@@ -191,10 +184,63 @@ float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
 
 int DrawableAnimation::getCurrentAnimationId()
 {
-	
 	int id = m_currentAnimation->getId();
-
 	return id;
+}
+
+void DrawableAnimation::moveBone(int index, float4x4 matrix)
+{
+	Keyframe currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
+	currentKeyframe.transforms[index] *= matrix;
+
+	Bone* currentBone = getBone(m_meshAnimation->getRootBone(), index);
+	std::vector<int> childIndexes;
+
+	getChildIndexes(currentBone, childIndexes);
+
+	for (int i : childIndexes)
+	{
+		currentKeyframe.transforms[i] *= matrix;
+	}
+
+	m_meshAnimation->updateCBufferMatrices(currentKeyframe, m_cbuffer_boneMatrices);
+}
+
+Bone* DrawableAnimation::getBone(Bone* parentBone, int index)
+{
+	if (parentBone->getIndex() == index)
+	{
+		return parentBone;
+	}
+
+	for (Bone* child : parentBone->getChildren())
+	{
+		Bone* result = getBone(child, index);
+		if (result != nullptr)
+			return result;
+	}
+
+	return nullptr;
+}
+
+void DrawableAnimation::getChildIndexes(Bone* parentBone, std::vector<int>& indexes)
+{
+	if (parentBone->getNrOfChildren() == 0)
+	{
+		return;
+	}
+
+	for (int i = 0; i < parentBone->getNrOfChildren(); i++)
+	{
+		Bone * child = parentBone->getChild(i);
+		
+		if(child != nullptr)
+		{
+			indexes.push_back(child->getIndex());
+			getChildIndexes(child, indexes);
+		}
+	}
+
 }
 
 std::shared_ptr<OutlineRequest> DrawableAnimation::getOutline()

@@ -286,6 +286,10 @@ void TestingState::update(double dt)
 
 	m_animation.update((float)dt);
 	m_animation2.update((float)dt*2);
+	//float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(1,0,0), 1.f));
+	//m_animation.setAnimation(1,1);
+	//m_animation.moveBone(1, mat);
+	
 }
 
 void TestingState::draw()
