@@ -868,25 +868,25 @@ void PlayState::drawUI()
 
 #if DEV_MODE
 			std::wstring wstr = L"offline";
-			if (Client::getInstance()->m_connected)
+			if (Client::getInstance()->m_gameState != ClientGameState::offline)
 			{
 				if (Client::getInstance()->m_useUdp)
 					wstr = L"UDP";
 				else
 					wstr = L"TCP";
-		}
+			}
 			m_protocolText->setText(wstr);
 			m_protocolText->render();
 #endif
 			m_hotspotNotice->render();
-	}
+		}
 		else
 		{
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 				m_pauseMenu.drawUI();
 		}
 
-}
+	}
 
 	if (m_inLoadingScreen)
 		drawLoadingScreen();
