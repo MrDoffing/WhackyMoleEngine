@@ -42,7 +42,7 @@ void PlayState::onEvent(const Event* e)
 		else
 			m_damageEffect.setOpactiy(0.0f);
 
-		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
+		m_healthBar->setCurrentHealth(v->currentHealth, v->maxHealth);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
@@ -307,7 +307,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	// Bottom right corner of the HUD
-	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
+	m_healthBar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
 	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y4, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
 	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y7, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
 	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y10, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"pickaxe.svg");
@@ -327,7 +327,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scoreboardCooldown->updateCooldown(0.0f);
 
 	// Set skew of all bottom right elements
-	m_Healthbar->setSkew(0.0f, 5.0f);
+	m_healthBar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
 	m_pickaxeCooldown->setSkew(0.0f, 5.0f);
@@ -646,6 +646,7 @@ void PlayState::update(double dt)
 		m_crosshair.updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
 		m_killfeed->updateKillfeed(dt);
+		m_healthBar->updateAnimation(dt);
 
 		// Update cooldowns for powerups
 		if (m_clusterTimer >= 0.0)
@@ -800,7 +801,7 @@ void PlayState::drawUI()
 				m_scannerControl->render();
 				m_pickaxeControl->render();
 
-				m_Healthbar->render();
+				m_healthBar->render();
 				m_playerInformation->render();
 
 				if (Client::getInstance()->m_connected)
