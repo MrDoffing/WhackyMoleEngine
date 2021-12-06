@@ -10,12 +10,11 @@
 
 enum ClientGameState 
 {
-	offline,
-	disconnected,
+	offline,		// sandbox/main menu
+	disconnected,	// used for pop when losing connection
 	lobbyList,
 	lobby,
 	countdown,
-	loadingLevel,
 	inGame,
 	scoreboard
 };
