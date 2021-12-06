@@ -8,6 +8,17 @@
 
 // ----------  Structs ----------------------
 
+enum ClientGameState 
+{
+	offline,
+	lobbyList,
+	lobby,
+	countdown,
+	loadingLevel,
+	inGame,
+	scoreboard
+};
+
 struct TeamColors
 {
 	float3 red = float3(.91f, .23f, .23f);

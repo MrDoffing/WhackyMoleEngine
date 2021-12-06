@@ -30,33 +30,27 @@ void ConnectingUIState::update(double dt)
 
 	m_timer += dt;
 	uint8_t lobbyID = Client::getInstance()->m_lobbyId;
-	m_connectionType = Client::getInstance()->m_connectingTo;
+	//m_connectionType = Client::getInstance()->m_connectingTo;
 
 	if (m_cancelButton->checkMouseClick() || m_timer > TIMEOUT || GP::getInstance()->gamePadPressed(GamePadButton::B)) //Return if timed out, display an error message TODO
 	{
 		pop_one(false);
 	}
 
-	switch (m_connectionType)
+	switch (Client::getInstance()->m_gameState)
 	{
 	case Client::ConnectTo::Nothing:
 		std::cout << "Connecting to nothing" << std::endl;
 		break;
-	case Client::ConnectTo::Server:
-		if (Client::getInstance()->m_connected)
-		{
-			pop_one(false);
-			push<LobbyListUIState>();
-			Client::getInstance()->m_connectingTo = Client::ConnectTo::Nothing;
-		}
+	case ClientGameState::lobbyList:
+		pop_one(false);
+		push<LobbyListUIState>();
+		//Client::getInstance()->m_connectingTo = Client::ConnectTo::Nothing;
 		break;
-	case Client::ConnectTo::Lobby:
-		if (lobbyID != UINT8_MAX)
-		{
-			pop_one(false);
-			push<LobbyUIState>();
-			Client::getInstance()->m_connectingTo = Client::ConnectTo::Nothing;
-		}
+	case ClientGameState::lobby:
+		pop_one(false);
+		push<LobbyUIState>();
+		//Client::getInstance()->m_connectingTo = Client::ConnectTo::Nothing;
 		break;
 	default:
 		std::cout << "Connecting to default" << std::endl;

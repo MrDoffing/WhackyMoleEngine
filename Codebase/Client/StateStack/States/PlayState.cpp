@@ -402,6 +402,52 @@ void PlayState::update(double dt)
 {
 	if (m_sceneManager.isLoaded())
 	{
+		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
+		{
+			pop_one(false);
+			Client::getInstance()->resetReadySet();
+		}
+
+		if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState == ClientGameState::offline)
+			pop_one(false);
+
+		if (m_inPauseMenu)
+		{
+			if (m_pauseMenu.settingsButtonPressed())
+			{
+				if (Client::getInstance()->m_gameState == ClientGameState::inGame)
+				{
+					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
+						push<SettingsUIState>();
+				}
+				else
+				{
+					push<SettingsUIState>();
+				}
+			}
+
+			if (m_pauseMenu.controlsButtonPressed())
+			{
+				if (Client::getInstance()->m_gameState == ClientGameState::inGame)
+				{
+					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
+						push<ControlsUIState>();
+				}
+				else
+				{
+					push<ControlsUIState>();
+				}
+			}
+			if (m_pauseMenu.backButtonPressed())
+			{
+				Client::getInstance()->resetClientInfo();
+				pop_one(false);
+			}
+
+			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+				m_inPauseMenu = false;
+		}
+
 		// check if done loading scene this frame
 		if (!m_loaded)
 		{
@@ -429,7 +475,7 @@ void PlayState::update(double dt)
 			pop_one(false);
 #endif
 
-		if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive) //If we are online only run if we have started a match, if not, then hop-and-play
+		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) //If we are online only run if we have started a match, if not, then hop-and-play
 		{
 			if (m_inLoadingScreen)
 			{
@@ -441,53 +487,6 @@ void PlayState::update(double dt)
 			Profiler::start("SceneManager");
 			m_sceneManager->update(dt);
 			Profiler::stop();
-
-			if (Client::getInstance()->m_gameOver)
-			{
-				pop_one(false);
-				Client::getInstance()->resetReadySet();
-			}
-		}
-
-		if ((Client::getInstance()->m_networkActive && !Client::getInstance()->m_connected && !Client::getInstance()->m_gameOver) || Client::getInstance()->m_disconnected)
-		{
-			pop_one(false);
-		}
-
-		if (m_inPauseMenu)
-		{
-			if (m_pauseMenu.settingsButtonPressed())
-			{
-				if (Client::getInstance()->m_matchStarted)
-				{
-					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
-						push<SettingsUIState>();
-				}
-				else
-				{
-					push<SettingsUIState>();
-				}
-			}
-			if (m_pauseMenu.controlsButtonPressed())
-			{
-				if (Client::getInstance()->m_matchStarted)
-				{
-					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
-						push<ControlsUIState>();
-				}
-				else
-				{
-					push<ControlsUIState>();
-				}
-			}
-			if (m_pauseMenu.backButtonPressed())
-			{
-				Client::getInstance()->resetClientInfo();
-				pop_one(false);
-			}
-
-			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
-				m_inPauseMenu = false;
 		}
 
 		Profiler::start("Update scoreboard");
@@ -778,7 +777,7 @@ void PlayState::drawUI()
 	if (m_sceneManager.isLoaded())
 	{
 
-		if (Client::getInstance()->m_matchStarted || !Client::getInstance()->m_networkActive)
+		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive)
 		{
 			m_sceneManager->drawUI();
 
@@ -803,7 +802,7 @@ void PlayState::drawUI()
 				m_Healthbar->render();
 				m_playerInformation->render();
 
-				if (Client::getInstance()->m_connected)
+				if (Client::getInstance()->m_gameState != ClientGameState::offline)
 				{
 					m_scoreboardCooldown->render();
 					m_scoreboardControl->render();
@@ -835,7 +834,7 @@ void PlayState::drawUI()
 
 			}
 
-			if (Client::getInstance()->m_connected)
+			if (Client::getInstance()->m_gameState != ClientGameState::offline)
 			{
 				calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
 				m_timeLimitText->render();
@@ -882,9 +881,6 @@ void PlayState::drawUI()
 	}
 		else
 		{
-			if (Client::getInstance()->m_gameOver)
-				pop_one(false);
-
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 				m_pauseMenu.drawUI();
 		}
@@ -901,7 +897,7 @@ void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 
-	if ((Client::getInstance()->m_teams || !Client::getInstance()->m_connected) && m_playerInformation->getSize() == 0)
+	if ((Client::getInstance()->m_teams || Client::getInstance()->m_gameState == ClientGameState::offline) && m_playerInformation->getSize() == 0)
 		m_playerInformation->createNewEntry(0, 0, SimpleFilesystem::str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
 }
 

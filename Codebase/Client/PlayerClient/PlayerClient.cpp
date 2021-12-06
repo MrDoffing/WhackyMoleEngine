@@ -116,8 +116,13 @@ void PlayerClient::sendHealthFeedback()
 void PlayerClient::sendMineralsToHUD()
 {
 	DelegatePlayerInventoryEvent event;
-	event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
-	event.mineralBank = Client::getInstance()->m_playerScoreBank;
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		event.mineralInventory = m_sandboxInventory;
+	else
+	{
+		event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
+		event.mineralBank = Client::getInstance()->m_playerScoreBank;
+	}
 	event.dispatch();
 }
 
@@ -453,7 +458,10 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	Client::getInstance()->addScore(nrOfMinerals);
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		m_sandboxInventory += nrOfMinerals;
+	else
+		Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 

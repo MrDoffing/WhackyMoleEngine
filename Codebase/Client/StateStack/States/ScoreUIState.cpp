@@ -324,7 +324,8 @@ void ScoreUIState::update(double dt)
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
-		Client::getInstance()->m_gameOver = false;
+		//Client::getInstance()->m_gameOver = false;
+		Client::getInstance()->m_gameState = ClientGameState::lobby;
 		pop_one(false);
 	}
 }
@@ -377,7 +378,7 @@ void ScoreUIState::drawUI()
 
 void ScoreUIState::play()
 {
-	Client::getInstance()->m_gameOver = false;
+	//Client::getInstance()->m_gameOver = false;
 
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }

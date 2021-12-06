@@ -12,7 +12,7 @@ Client::Client()
 {
 	m_clientId = NULL;
 	m_name = "Player";
-	m_connected = false;
+	//m_connected = false;
 	m_runThread = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
@@ -50,7 +50,8 @@ Client::~Client()
 	m_runUdpThread = false;
 
 	m_tcpSocket.disconnect();
-	m_connected = false;
+	//m_connected = false;
+	m_gameState = ClientGameState::offline;
 	if (m_receivePacketThread != nullptr)
 	{
 		m_receivePacketThread->join();
@@ -189,8 +190,9 @@ void Client::handlePackages()
 				if (allReady)
 				{
 					//Start countdown
-					m_countDownStarted = true;
-					m_matchStarted = false;
+					m_gameState = ClientGameState::countdown;
+					//m_countDownStarted = true;
+					//m_matchStarted = false;
 				}
 			}
 			else if (type == ServerToClient::packageType::PlayerData)
@@ -243,6 +245,8 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::LobbyId)
 			{
+				m_gameState = ClientGameState::lobby;
+
 				incomingPacket >> m_lobbyId;
 				clearTcpPacket(); //Ceate new header with correct lobbyId
 
@@ -266,8 +270,9 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::GameOver)
 			{
 				resetReadySet();
-				m_gameOver = true;
-				m_matchStarted = false;
+				m_gameState = ClientGameState::scoreboard;
+				//m_gameOver = true;
+				//m_matchStarted = false;
 
 				m_clientMineralDropMutex->lock();
 				m_clientMineralStream.clear();
@@ -303,7 +308,8 @@ void Client::handlePackages()
 				m_allMineralStream->clear();
 				m_allMineralDropMutex->unlock();
 
-				m_matchStarted = true;
+				m_gameState = ClientGameState::inGame;
+				//m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::Dig)
 			{
@@ -340,7 +346,8 @@ void Client::handlePackages()
 				packet << ClientToServer::packageType::GetHistory;
 				m_tcpSocket.send(packet);
 
-				m_matchStarted = true;
+				m_gameState = ClientGameState::inGame;
+				//m_matchStarted = true;
 			}
 			else if (type == ServerToClient::packageType::History)
 			{
@@ -431,7 +438,7 @@ void Client::handlePackages()
 void Client::receivePackage()
 {
 	sf::Packet packet;
-	if (m_connected)
+	if (m_gameState != ClientGameState::offline)
 	{
 		sf::Socket::Status status = m_tcpSocket.receive(packet);
 
@@ -451,7 +458,7 @@ void Client::receivePackageForMultithreaded()
 	sf::Packet packet;
 	while (m_runThread)
 	{
-		if (m_connected)
+		if (m_gameState != ClientGameState::offline)
 		{
 			sf::Socket::Status status = m_tcpSocket.receive(packet);
 
@@ -677,7 +684,7 @@ bool Client::attemptConnection()
 {
 	m_tcpSocket.setBlocking(true);
 	bool connected = false;
-	m_connectingTo = ConnectTo::Server;
+	//m_connectingTo = ConnectTo::Server;
 	sf::Socket::Status status = m_tcpSocket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
 
 	if (status == sf::Socket::Status::Done)
@@ -685,6 +692,7 @@ bool Client::attemptConnection()
 		connected = true;
 		m_lobbyId = UINT8_MAX;
 		m_chatText.append("Connected to server\n");
+		m_gameState = ClientGameState::lobbyList;
 	}
 
 	handleStatus(status);
@@ -694,7 +702,7 @@ bool Client::attemptConnection()
 
 void Client::dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType)
 {
-	if (m_connected)
+	if (m_gameState != ClientGameState::offline)
 	{
 		ClientToServer::PlayerDamage de;
 		de.dmg = dmg;
@@ -709,7 +717,7 @@ void Client::dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::Dama
 
 void Client::dealDamageToMineral(int id, int dmg)
 {
-	if (m_connected)
+	if (m_gameState != ClientGameState::offline)
 	{
 		NetShared::MineralDamage mde;
 		mde.playerId = m_clientId;
@@ -723,39 +731,49 @@ void Client::dealDamageToMineral(int id, int dmg)
 
 void Client::addScore(int score)
 {
-	m_tcpPacket << ClientToServer::packageType::Score;
-	m_tcpPacket << score;
+	if (m_gameState != ClientGameState::offline)
+	{
+		m_tcpPacket << ClientToServer::packageType::Score;
+		m_tcpPacket << score;
+	}
+	
 }
 
 void Client::createDrop(float3 pos, int score)
 {
-	NetShared::PlayerDrop de;
-	de.active = true;
-	de.remove = false;
-	de.dropId = std::stoi(std::to_string(m_clientId) + std::to_string(m_dropCounter++));
-	de.sourceId = m_clientId;
-	de.position = pos;
-	de.score = score;
+	if (m_gameState != ClientGameState::offline)
+	{
+		NetShared::PlayerDrop de;
+		de.active = true;
+		de.remove = false;
+		de.dropId = std::stoi(std::to_string(m_clientId) + std::to_string(m_dropCounter++));
+		de.sourceId = m_clientId;
+		de.position = pos;
+		de.score = score;
 
-	m_tcpPacket << ClientToServer::packageType::Drop;
-	m_tcpPacket << de;
+		m_tcpPacket << ClientToServer::packageType::Drop;
+		m_tcpPacket << de;
+	}
 }
 
 void Client::removeDrop(int id)
 {
-	NetShared::PlayerDrop de;
-	de.active = true;
-	de.remove = true;
-	de.dropId = id;
-	de.recieverId = m_clientId;
+	if (m_gameState != ClientGameState::offline)
+	{
+		NetShared::PlayerDrop de;
+		de.active = true;
+		de.remove = true;
+		de.dropId = id;
+		de.recieverId = m_clientId;
 
-	m_tcpPacket << ClientToServer::packageType::Drop;
-	m_tcpPacket << de;
+		m_tcpPacket << ClientToServer::packageType::Drop;
+		m_tcpPacket << de;
+	}
 }
 
 void Client::addExplosion(NetShared::Explosion exp)
 {
-	if (m_connected)
+	if (m_gameState != ClientGameState::offline)
 	{
 		exp.explosionId = m_clientId;
 
@@ -766,7 +784,7 @@ void Client::addExplosion(NetShared::Explosion exp)
 
 void Client::respawn()
 {
-	if (m_connected)
+	if (m_gameState != ClientGameState::offline)
 	{
 		m_tcpPacket << ClientToServer::packageType::Respawn;
 	}
@@ -779,8 +797,9 @@ void Client::resetClientInfo()
 	m_tcpSocket.disconnect();
 	m_runUdpThread = false;
 	m_spectator = false;
-	m_connected = false;
-	m_gameOver = false;
+	m_gameState = ClientGameState::offline;
+	//m_connected = false;
+	//m_gameOver = false;
 	m_networkActive = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
@@ -816,7 +835,7 @@ void Client::handleStatus(sf::Socket::Status _status)
 	switch (_status)
 	{
 	case sf::Socket::Done:
-		m_connected = true;
+		//m_connected = true;
 		m_tcpSocket.setBlocking(false);
 		break;
 	case sf::Socket::NotReady:
@@ -828,7 +847,8 @@ void Client::handleStatus(sf::Socket::Status _status)
 	case sf::Socket::Disconnected:
 		m_chatText.append("Disconnected while connecting to server\n");
 		resetClientInfo();
-		m_disconnected = true;
+		m_gameState = ClientGameState::offline;
+		//m_disconnected = true;
 		break;
 	case sf::Socket::Error:
 		m_chatText.append("Error connecting to server\n");
@@ -860,7 +880,7 @@ void Client::run()
 	{
 		//Only one thread to work with networking at any given time
 
-		if (!m_connected)
+		if (m_gameState == ClientGameState::offline)
 		{
 
 			if (m_receivePacketThread != nullptr)
@@ -881,15 +901,20 @@ void Client::run()
 			}
 
 			//Connect to the server
-			m_connected = attemptConnection();
-
-			// Start receiving packets if connected
-			if (m_connected)
+			if (attemptConnection())
 			{
+				m_gameState = ClientGameState::lobbyList;
 				startReceivingThread();
 			}
+
+			// Start receiving packets if connected
+			//if (m_connected)
+			//{
+				
+			//}
 		}
-		if (m_connected) //Dont else this as the two if statements can happen simultaneously
+
+		if (m_gameState != ClientGameState::offline) //Dont else this as the two if statements can happen simultaneously
 		{
 			m_udpTimer.update();
 			if (m_udpTimer.getTimePassed() > 1)
@@ -906,83 +931,80 @@ void Client::run()
 
 void Client::tick()
 {
-	if (m_connected)
+	if (m_timer.getTimePassed() > m_nextTick)
 	{
-		if (m_timer.getTimePassed() > m_nextTick)
+		//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
+		m_nextTick += m_ticktime;
+
+		if (m_lobbyId == UINT8_MAX)
 		{
-			//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
-			m_nextTick += m_ticktime;
-
-			if (m_lobbyId == UINT8_MAX)
-			{
-				m_tcpPacket << ClientToServer::packageType::GetLobbyList;
-			}
-
-			if (m_inMatch)
-			{
-				for (int i = 0; i < m_clientDynamites.size(); i++)
-				{
-					NetShared::PlayerBomb bomb;
-					bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
-					bomb.ownerId = m_clientDynamites.at(i)->getOwner();
-					bomb.position = m_clientDynamites.at(i)->getPosition();
-					bomb.rotation = m_clientDynamites.at(i)->getRotation();
-					bomb.exploded = m_clientDynamites.at(i)->haveExploded();
-					bomb.scale = m_clientDynamites.at(i)->getScale().x;
-					bomb.fuseTime = m_clientDynamites.at(i)->getDetonationTime();
-					bomb.cluster = m_clientDynamites.at(i)->isClusterBomb();
-
-					if (m_clientDynamites.at(i)->haveExploded())
-					{
-						m_clientBombMutex->lock();
-						m_clientDynamites.erase(m_clientDynamites.begin() + i);
-						m_clientBombMutex->unlock();
-					}
-
-					m_tcpPacket << ClientToServer::packageType::Bomb;
-					m_tcpPacket << bomb;
-				}
-
-				if (m_clientMineralStream.size() > 0)
-				{
-					for (int i = 0; i < m_clientMineralStream.size(); i++)
-					{
-						NetShared::MineralDropData shard;
-						shard.mineralId = m_clientMineralStream.at(i)->getDropId();
-						shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
-						shard.modelName = m_clientMineralStream.at(i)->getModelName();
-						shard.color = m_clientMineralStream.at(i)->getColor();
-						shard.position = m_clientMineralStream.at(i)->getPosition();
-						shard.rotation = m_clientMineralStream.at(i)->getRotation();
-
-						if (m_clientMineralStream.at(i)->isMarkedForDeletion())
-						{
-							m_clientMineralDropMutex->lock();
-							m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
-							m_clientMineralDropMutex->unlock();
-						}
-
-						m_tcpPacket << ClientToServer::packageType::MineralDrop;
-						m_tcpPacket << shard;
-					}
-				}
-			}
-
-			//--UDP--
-			//if (!m_spectator)
-				sendClientInfoToServer();
-
-			//--TCP--
-			sf::Socket::Status status;
-
-			sf::Packet temp = m_tcpPacket;
-
-			clearTcpPacket();
-
-			status = m_tcpSocket.send(temp);
-
-			handleStatus(status);
+			m_tcpPacket << ClientToServer::packageType::GetLobbyList;
 		}
+
+		if (m_gameState == ClientGameState::inGame)
+		{
+			for (int i = 0; i < m_clientDynamites.size(); i++)
+			{
+				NetShared::PlayerBomb bomb;
+				bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
+				bomb.ownerId = m_clientDynamites.at(i)->getOwner();
+				bomb.position = m_clientDynamites.at(i)->getPosition();
+				bomb.rotation = m_clientDynamites.at(i)->getRotation();
+				bomb.exploded = m_clientDynamites.at(i)->haveExploded();
+				bomb.scale = m_clientDynamites.at(i)->getScale().x;
+				bomb.fuseTime = m_clientDynamites.at(i)->getDetonationTime();
+				bomb.cluster = m_clientDynamites.at(i)->isClusterBomb();
+
+				if (m_clientDynamites.at(i)->haveExploded())
+				{
+					m_clientBombMutex->lock();
+					m_clientDynamites.erase(m_clientDynamites.begin() + i);
+					m_clientBombMutex->unlock();
+				}
+
+				m_tcpPacket << ClientToServer::packageType::Bomb;
+				m_tcpPacket << bomb;
+			}
+
+			if (m_clientMineralStream.size() > 0)
+			{
+				for (int i = 0; i < m_clientMineralStream.size(); i++)
+				{
+					NetShared::MineralDropData shard;
+					shard.mineralId = m_clientMineralStream.at(i)->getDropId();
+					shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
+					shard.modelName = m_clientMineralStream.at(i)->getModelName();
+					shard.color = m_clientMineralStream.at(i)->getColor();
+					shard.position = m_clientMineralStream.at(i)->getPosition();
+					shard.rotation = m_clientMineralStream.at(i)->getRotation();
+
+					if (m_clientMineralStream.at(i)->isMarkedForDeletion())
+					{
+						m_clientMineralDropMutex->lock();
+						m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
+						m_clientMineralDropMutex->unlock();
+					}
+
+					m_tcpPacket << ClientToServer::packageType::MineralDrop;
+					m_tcpPacket << shard;
+				}
+			}
+		}
+
+		//--UDP--
+		//if (!m_spectator)
+		sendClientInfoToServer();
+
+		//--TCP--
+		sf::Socket::Status status;
+
+		sf::Packet temp = m_tcpPacket;
+
+		clearTcpPacket();
+
+		status = m_tcpSocket.send(temp);
+
+		handleStatus(status);
 	}
 }
 
@@ -990,7 +1012,8 @@ void Client::setServerIP(std::string ip)
 {
 	m_tcpSocket.disconnect();
 	resetClientInfo();
-	m_connected = false;
+	//m_connected = false;
+	m_gameState = ClientGameState::offline;
 	m_serverIP = ip;
 }
 
@@ -1059,7 +1082,7 @@ void Client::stopGrapple(bool state)
 
 void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 {
-	if (m_connected)
+	if (m_gameState != ClientGameState::offline)
 	{
 		m_clientBombMutex->lock();
 		m_clientDynamites.push_back(d);
@@ -1069,7 +1092,7 @@ void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 
 void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
 {
-	if (m_connected)
+	if (m_gameState != ClientGameState::offline)
 	{
 		m_clientMineralDropMutex->lock();
 		m_clientMineralStream.push_back(m);
@@ -1108,19 +1131,20 @@ void Client::resetReadySet()
 		m_readySet.at(i).readyState = false;
 	}
 	m_matchStartTimer = 4.0;
-	m_countDownStarted = false;
-	m_inMatch = false;
+	//m_countDownStarted = false;
+	//m_inMatch = false;
 }
 
 void Client::updateCountDown(double dt)
 {
-	if (m_countDownStarted)
+	if (m_gameState == ClientGameState::countdown)
 	{
 		m_matchStartTimer -= dt;
 		if (m_matchStartTimer <= 0.0)
 		{
 			//Start the match
-			m_inMatch = true;
+			//m_inMatch = true;
+			m_gameState = ClientGameState::inGame;
 
 			m_useUdp = true;
 			m_udpTimer.reset();
@@ -1135,14 +1159,14 @@ void Client::updateCountDown(double dt)
 
 void Client::joinLobby(int id)
 {
-	m_gameOver = false;
+	//m_gameOver = false;
 	m_tcpPacket << ClientToServer::packageType::JoinLobby;
 	m_tcpPacket << id;
 }
 
 void Client::spectateLobby(int id)
 {
-	m_gameOver = false;
+	//m_gameOver = false;
 	m_tcpPacket << ClientToServer::packageType::JoinAsSpectator;
 	m_tcpPacket << id;
 }
@@ -1152,10 +1176,11 @@ void Client::leaveLobby()
 	m_tcpPacket << ClientToServer::packageType::LeaveLobby;
 	m_lobbyId = UINT8_MAX;
 	m_readySet.clear();
-	m_inMatch = false;
-	m_gameOver = false;
-	m_matchStarted = false;
-	m_countDownStarted = false;
+	m_gameState = ClientGameState::lobbyList;
+	//m_inMatch = false;
+	//m_gameOver = false;
+	//m_matchStarted = false;
+	//m_countDownStarted = false;
 	m_gameTimeLimit = -1.0f;
 }
 

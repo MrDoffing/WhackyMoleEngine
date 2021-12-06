@@ -139,6 +139,12 @@ void ControlsUIState::init()
 
 void ControlsUIState::update(double dt)
 {
+	if ((Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f) 
+		|| m_backButton->checkMouseClick() 
+		|| GP::getInstance()->gamePadPressed(GamePadButton::B))
+		pop_one(false);
+
+
 	float x = (float)Graphics::getInstance()->getClientSize().x;
 	float y = (float)Graphics::getInstance()->getClientSize().y;
 	if (x * 9.0f / 16.0f > y)
@@ -146,11 +152,6 @@ void ControlsUIState::update(double dt)
 	else
 		x = y * 16.0f / 9.0f;
 	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
-
-	if (Client::getInstance()->m_matchStarted && Client::getInstance()->m_gameTimeLimit <= 1.0f)
-	{
-		pop_one(false);
-	}
 
 	if (m_presetSelector->checkMouseClick())
 	{
@@ -170,11 +171,6 @@ void ControlsUIState::update(double dt)
 		{
 			m_controls->setText(m_nintendoController);
 		}
-	}
-
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
-	{
-		pop_one(false);
 	}
 }
 

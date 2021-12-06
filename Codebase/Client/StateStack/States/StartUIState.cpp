@@ -86,7 +86,7 @@ void StartUIState::update(double dt)
 	if (m_playButton->checkMouseClick())
 	{
 		// For lobby
-		Client::getInstance()->m_connectingTo = Client::ConnectTo::Server;
+		//Client::getInstance()->m_connectingTo = Client::ConnectTo::Server;
 		push<ConnectingUIState>();
 	}
 
@@ -114,9 +114,9 @@ void StartUIState::update(double dt)
 	}
 
 	disconnectedPopup->updateTimeVisiable((float)dt);
-	if (Client::getInstance()->m_disconnected)
+	if (Client::getInstance()->m_disconnectedFromServer)
 	{
-		Client::getInstance()->m_disconnected = false;
+		Client::getInstance()->m_disconnectedFromServer = false;
 		disconnectedPopup->setTimeVisiable(3.0f);
 	}
 
