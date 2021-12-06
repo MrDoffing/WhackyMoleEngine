@@ -107,10 +107,12 @@ void AudioController::updateStream(std::shared_ptr<SoundData> soundData)
 	ALenum state;
 	alGetSourcei(soundData->source, AL_SOURCE_STATE, &state);
 
-	if (soundData->streamActive && state == AL_STOPPED)
+	if (soundData->streamActive && state == AL_STOPPED) // Sound stream completely ran out of data, refill it
 	{
+		// Clear buffers
 		alSourcei(soundData->source, AL_BUFFER, 0);
 
+		// Refill buffers
 		unsigned int readData = 0;
 		for (unsigned int i = 0; i < numOfBuffers; i++) {
 			readData = loadStream(soundData->fileStream, soundData->buffers[i], soundData->looping);
@@ -123,17 +125,20 @@ void AudioController::updateStream(std::shared_ptr<SoundData> soundData)
 			}
 		}
 
+		// Start playing again
 		alSourceRewind(soundData->source);
 		alSourcePlay(soundData->source);
 	}
 	else
 	{
+		// Check how many buffers have been used 
 		ALint buffersProcessed = 0;
 		alGetSourcei(soundData->source, AL_BUFFERS_PROCESSED, &buffersProcessed);
 
-		if (buffersProcessed <= 0)
+		if (buffersProcessed <= 0)	// No buffers have been used up. No work need to be done
 			return;
 
+		// Refill the used buffers with new data
 		unsigned int readData = 0;
 		while (buffersProcessed > 0)
 		{
@@ -396,9 +401,6 @@ float3 AudioController::getListenerUp() const
 void AudioController::update(double dt)
 {
 	m_mtx.lock();
-
-	//std::cout << m_eventQueue.size() << std::endl;
-	//std::cout << m_playlist.size() << std::endl;
 
 	// Check if any errors have occurred
 	printAlError();
