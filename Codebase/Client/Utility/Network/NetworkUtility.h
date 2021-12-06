@@ -11,6 +11,7 @@
 enum ClientGameState 
 {
 	offline,
+	disconnected,
 	lobbyList,
 	lobby,
 	countdown,

@@ -321,7 +321,7 @@ public:
 	float m_gameTimeLimit = 0.0f;
 
 	//Used to help us know if we need to pop from play state if server dies.
-	bool m_disconnectedFromServer = false;
+	//bool m_disconnectedFromServer = false;
 
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
 	std::shared_ptr<std::mutex> m_dropEventsMutex;

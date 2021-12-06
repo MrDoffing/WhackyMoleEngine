@@ -113,9 +113,9 @@ void StartUIState::update(double dt)
 	}
 
 	disconnectedPopup->updateTimeVisiable((float)dt);
-	if (Client::getInstance()->m_disconnectedFromServer)
+	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
 	{
-		Client::getInstance()->m_disconnectedFromServer = false;
+		Client::getInstance()->m_gameState = ClientGameState::offline;
 		disconnectedPopup->setTimeVisiable(3.0f);
 	}
 

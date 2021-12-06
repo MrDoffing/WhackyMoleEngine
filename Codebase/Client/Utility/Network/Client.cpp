@@ -605,7 +605,11 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 				m_highPingTimer.reset();
 
 			if (m_highPingTimer.getTimePassed() > 10)
+			{
 				resetClientInfo();
+				m_gameState = ClientGameState::disconnected;
+			}
+				
 		}
 	}
 
@@ -785,12 +789,11 @@ void Client::resetClientInfo()
 	m_tcpSocket.disconnect();
 	m_runUdpThread = false;
 	m_spectator = false;
-	m_gameState = ClientGameState::offline;
 	m_networkActive = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
-
+	m_gameState = ClientGameState::offline;
 	m_clientMineralDropMutex->lock();
 	m_clientMineralStream.clear();
 	m_clientMineralDropMutex->unlock();
@@ -832,7 +835,7 @@ void Client::handleStatus(sf::Socket::Status _status)
 	case sf::Socket::Disconnected:
 		m_chatText.append("Disconnected while connecting to server\n");
 		resetClientInfo();
-		m_gameState = ClientGameState::offline;
+		m_gameState = ClientGameState::disconnected;
 		break;
 	case sf::Socket::Error:
 		m_chatText.append("Error connecting to server\n");

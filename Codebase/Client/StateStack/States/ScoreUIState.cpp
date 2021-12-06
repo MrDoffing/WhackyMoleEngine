@@ -74,6 +74,15 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
+	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		pop_one(false);
+
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	{
+		Client::getInstance()->m_gameState = ClientGameState::lobby;
+		pop_one(false);
+	}
+
 	IO::get()->setMouseModeAbsolute();
 
 	float x = (float)Graphics::getInstance()->getClientSize().x;
@@ -318,12 +327,6 @@ void ScoreUIState::update(double dt)
 		{
 			m_scoreBoardEntries[i] = playerScores[i];
 		}
-	}
-
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
-	{
-		Client::getInstance()->m_gameState = ClientGameState::lobby;
-		pop_one(false);
 	}
 }
 

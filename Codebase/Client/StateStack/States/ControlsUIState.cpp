@@ -141,7 +141,8 @@ void ControlsUIState::update(double dt)
 {
 	if ((Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f) 
 		|| m_backButton->checkMouseClick() 
-		|| GP::getInstance()->gamePadPressed(GamePadButton::B))
+		|| GP::getInstance()->gamePadPressed(GamePadButton::B)
+		|| Client::getInstance()->m_gameState == ClientGameState::disconnected)
 		pop_one(false);
 
 

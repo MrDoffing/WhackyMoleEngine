@@ -408,7 +408,7 @@ void PlayState::update(double dt)
 			Client::getInstance()->resetReadySet();
 		}
 
-		if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState == ClientGameState::offline)
+		if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
 			pop_one(false);
 
 		if (m_inPauseMenu)
