@@ -249,7 +249,7 @@ void Dynamite::explode()
 				packet << header;
 				packet << ClientToServer::packageType::DamagePowerupBox;
 				packet << box;
-				Client::getInstance()->m_tcpSocket.send(packet);
+				Client::getInstance()->pushToOutGoingPackets(packet);
 			}
 		}
 		Profiler::stop();

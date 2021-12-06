@@ -6,13 +6,20 @@ Server::Server()
 {
 	m_alive = true;
 
-	sf::Socket::Status listeningStatus = m_listenSocket.listen(SERVER_PORT);
+	sf::Socket::Status listeningStatus = m_receiverListenSocket.listen(SERVER_PORT);
 	if (listeningStatus != sf::Socket::Done)
 	{
 		std::cout << "error listening: " << listeningStatus << std::endl;
 		m_alive = false;
 	}
-	m_listenSocket.setBlocking(false); //Threads no longer blocked until finished with task
+	sf::Socket::Status listeningStatus = m_senderListenSocket.listen(SERVER_PORT + 1);
+	if (listeningStatus != sf::Socket::Done)
+	{
+		std::cout << "error listening: " << listeningStatus << std::endl;
+		m_alive = false;
+	}
+	m_receiverListenSocket.setBlocking(false); //Threads no longer blocked until finished with task
+	m_senderListenSocket.setBlocking(false); //Threads no longer blocked until finished with task
 
 	m_udpSocket = std::make_shared<sf::UdpSocket>();
 	m_udpSocket->setBlocking(true);
@@ -36,7 +43,8 @@ Server::~Server()
 	{
 		removeClient(m_clients.at(0)->clientId);
 	}
-	m_listenSocket.close();
+	m_receiverListenSocket.close();
+	m_senderListenSocket.close();
 	m_udpSocket->unbind();
 }
 
@@ -368,8 +376,9 @@ void Server::acceptClient()
 {
 	ThreadPool::getInstance()->queue([this]
 		{
+			m_newClientMutex.lock(); //Only one thread should accept new clients at a time
 			std::shared_ptr<sf::TcpSocket> cSocket = std::make_shared<sf::TcpSocket>();
-			sf::Socket::Status acceptingStatus = m_listenSocket.accept(*cSocket);
+			sf::Socket::Status acceptingStatus = m_receiverListenSocket.accept(*cSocket);
 			bool succeeded = false;
 			std::shared_ptr<Client> client = std::make_shared<Client>();
 
@@ -377,22 +386,42 @@ void Server::acceptClient()
 			switch (acceptingStatus)
 			{
 			case sf::Socket::Done:
-				client->cSocket = cSocket;
-				client->clientId = createNewClientID();
-				client->cConnected = true;
+				//Receiver connected
+				sf::Socket::Status acceptingSenderStatus = m_senderListenSocket.accept(*cSocket);
 
-				//Add the client to our list of clients
-				m_clients.push_back(client);
+				switch (acceptingSenderStatus)
+				{
+				case sf::Socket::Done:
+					//Both connected, connection approved
+					client->cSocket = cSocket;
+					client->clientId = createNewClientID();
+					client->cConnected = true;
 
-				//Send the new id to the client
-				packet << ServerToClient::packageType::ClientId;
-				packet << client->clientId;
-				client->cSocket->send(packet);
+					//Add the client to our list of clients
+					m_clients.push_back(client);
 
-				//Output
-				std::cout << client->cName << "(" << client->clientId << ")" << " connected to server" << std::endl;
+					//Send the new id to the client
+					packet << ServerToClient::packageType::ClientId;
+					packet << client->clientId;
+					client->cSocket->send(packet);
 
-				activateClientThread(client);
+					//Output
+					std::cout << client->cName << "(" << client->clientId << ")" << " connected to server" << std::endl;
+
+					activateClientThread(client);
+					break;
+				case sf::Socket::NotReady:
+					break;
+				case sf::Socket::Partial:
+					break;
+				case sf::Socket::Disconnected:
+					break;
+				case sf::Socket::Error:
+					break;
+				default:
+					break;
+				}
+				
 				break;
 			case sf::Socket::Partial:
 				std::cout << "error partial connecting to client" << std::endl;
@@ -410,6 +439,7 @@ void Server::acceptClient()
 				std::cout << "Unhandled connection error at acceptClient()" << std::endl;
 				break;
 			}
+			m_newClientMutex.unlock();
 		});
 }
 
@@ -488,7 +518,7 @@ int Server::createNewClientID()
 				found = true;
 				break;
 			}
-			
+
 		}
 	}
 	return clientID;

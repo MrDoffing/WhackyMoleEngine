@@ -5,7 +5,8 @@
 
 struct Client
 {
-	std::shared_ptr<sf::TcpSocket> cSocket;
+	std::shared_ptr<sf::TcpSocket> m_receiverSocket;
+	std::shared_ptr<sf::TcpSocket> m_senderSocket;
 	//std::shared_ptr<sf::UdpSocket> cUdpSocket;
 	std::string cName = "Player";
 	int clientId = NULL;
@@ -27,10 +28,12 @@ private:
 	std::vector<std::shared_ptr<Client>> m_clients;
 
 	/* Network TCP */
-	sf::TcpListener m_listenSocket;
+	sf::TcpListener m_receiverListenSocket;
+	sf::TcpListener m_senderListenSocket;
 	std::shared_ptr<sf::UdpSocket> m_udpSocket;
 	std::deque<ClientToServer::CSM> m_receivedMessages; //Vector of received packages
 	std::mutex m_receiveMutex; //Thread that only works with receiving packages
+	std::mutex m_newClientMutex;
 
 	/* Network UDP */
 	std::shared_ptr<std::thread> m_udpThread = nullptr;

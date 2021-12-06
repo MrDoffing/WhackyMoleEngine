@@ -48,12 +48,18 @@ Client::~Client()
 	m_runThread = false;
 	m_runUdpThread = false;
 
-	m_tcpSocket.disconnect();
+	m_receiverTcpSocket.disconnect();
+	m_senderTcpSocket.disconnect();
 	m_gameState = ClientGameState::offline;
 	if (m_receivePacketThread != nullptr)
 	{
 		m_receivePacketThread->join();
 		delete m_receivePacketThread;
+	}
+	if (m_senderPacketThread != nullptr)
+	{
+		m_senderPacketThread->join();
+		delete m_senderPacketThread;
 	}
 	if (m_udpReceiverThread != nullptr)
 	{
@@ -99,7 +105,7 @@ void Client::handlePackages()
 				sf::Packet packet;
 				packet << header;
 				packet << ClientToServer::packageType::Ping;
-				m_tcpSocket.send(packet); //Returned immediately
+				pushToOutGoingPackets(packet);
 			}
 			else if (type == ServerToClient::packageType::TimeLimit)
 			{
@@ -334,7 +340,7 @@ void Client::handlePackages()
 				sf::Packet packet;
 				packet << header;
 				packet << ClientToServer::packageType::GetHistory;
-				m_tcpSocket.send(packet);
+				pushToOutGoingPackets(packet);
 
 				m_gameState = ClientGameState::inGame;
 			}
@@ -369,7 +375,7 @@ void Client::handlePackages()
 				else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe) {
 					event.weapon = L"pickaxe.svg";
 				}
-				else 
+				else
 				{
 					event.weapon = L"crown.svg";
 				}
@@ -424,24 +430,6 @@ void Client::handlePackages()
 	}
 }
 
-void Client::receivePackage()
-{
-	sf::Packet packet;
-	if (m_gameState != ClientGameState::offline)
-	{
-		sf::Socket::Status status = m_tcpSocket.receive(packet);
-
-		if (status == sf::Socket::Done)
-		{
-			m_receivedPacketsMutex.lock();
-			m_receivedPackets.push_back(packet);
-			m_receivedPacketsMutex.unlock();
-		}
-
-		handleStatus(status);
-	}
-}
-
 void Client::receivePackageForMultithreaded()
 {
 	sf::Packet packet;
@@ -449,20 +437,36 @@ void Client::receivePackageForMultithreaded()
 	{
 		if (m_gameState != ClientGameState::offline)
 		{
-			sf::Socket::Status status = m_tcpSocket.receive(packet);
+			sf::Socket::Status status = m_receiverTcpSocket.receive(packet);
 
-			if (status == sf::Socket::Done)
+			switch (status)
 			{
+			case sf::Socket::Done:
 				m_receivedPacketsMutex.lock();
 				m_receivedPackets.push_back(packet);
 				m_receivedPacketsMutex.unlock();
+				break;
+			case sf::Socket::NotReady:
+				break;
+			case sf::Socket::Partial:
+				while (status == sf::Socket::Partial)
+				{
+					status = m_receiverTcpSocket.receive(packet);
+				}
+				break;
+			case sf::Socket::Disconnected:
+				resetClientInfo();
+				break;
+			case sf::Socket::Error:
+				resetClientInfo();
+				break;
+			default:
+				break;
 			}
-			handleStatus(status);
 		}
 		else
 		{
-			//Yield(); //Research this
-			Sleep(1);
+			Yield();
 		}
 	}
 }
@@ -519,6 +523,41 @@ void Client::receiveUdpMessage()
 		}
 	}
 	std::cout << "receiveUdpMessage() thread ended." << std::endl;
+}
+
+void Client::senderThreadWork()
+{
+	while (m_runThread)
+	{
+		if (m_outGoingPackets.size() > 0)
+		{
+			//Send the packet at the front of the queue
+			sf::Socket::Status status = m_senderTcpSocket.send(m_outGoingPackets.front());
+
+			if (status == sf::Socket::Status::Disconnected)
+			{
+				resetClientInfo();
+				m_outGoingMutex.lock();
+				while (m_outGoingPackets.size() > 0)
+				{
+					m_outGoingPackets.pop();
+				}
+				m_outGoingMutex.unlock();
+			}
+			else
+			{
+				//Safely pop the queue
+				m_outGoingMutex.lock();
+				m_outGoingPackets.pop();
+				m_outGoingMutex.unlock();
+			}
+		}
+		else
+		{
+			//No work to do, give up quantum to another thread
+			Yield();
+		}
+	}
 }
 
 void Client::handlePlayerData(std::vector<PlayerData> playerData)
@@ -609,7 +648,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 				resetClientInfo();
 				m_gameState = ClientGameState::disconnected;
 			}
-				
+
 		}
 	}
 
@@ -633,8 +672,10 @@ void Client::startReceivingThread()
 	//Start regular receiver thread
 	m_runThread = true;
 	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
+	m_senderPacketThread = new std::thread(&Client::senderThreadWork, this);
 
-	std::cout << "TCP thread ID :" << std::hex << m_receivePacketThread->get_id() << std::endl;
+	std::cout << "TCP receiver thread ID :" << std::hex << m_receivePacketThread->get_id() << std::endl;
+	std::cout << "TCP sender thread ID :" << std::hex << m_senderPacketThread->get_id() << std::endl;
 
 	//Start UDP receiver thread
 	m_udpSocket.setBlocking(true);
@@ -675,19 +716,52 @@ void Client::sendClientInfoToServer() //UDP
 
 bool Client::attemptConnection()
 {
-	m_tcpSocket.setBlocking(true);
+	m_receiverTcpSocket.setBlocking(true);
+	m_senderTcpSocket.setBlocking(true);
 	bool connected = false;
-	sf::Socket::Status status = m_tcpSocket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
+	sf::Socket::Status status = m_senderTcpSocket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
 
-	if (status == sf::Socket::Status::Done)
+	//This doesnt look so good, but its basically either both connect, or we disconnect
+	switch (status)
 	{
-		connected = true;
-		m_lobbyId = UINT8_MAX;
-		m_chatText.append("Connected to server\n");
-		m_gameState = ClientGameState::lobbyList;
+	case sf::Socket::Done:
+		//One socket is connected, attempt second
+		status = m_receiverTcpSocket.connect(m_serverIP, SERVER_PORT + 1, sf::seconds(2));
+		switch (status)
+		{
+		case sf::Socket::Done:
+			//Both sockets are connected, we are online
+			connected = true;
+			m_lobbyId = UINT8_MAX;
+			m_chatText.append("Connected to server\n");
+			m_gameState = ClientGameState::lobbyList;
+			break;
+		case sf::Socket::Partial:
+			while(status == sf::Socket::Status::Partial)
+				status = m_receiverTcpSocket.connect(m_serverIP, SERVER_PORT + 1, sf::seconds(2));
+			switch (status)
+			{
+			case sf::Socket::Done:
+				//Both sockets are connected, we are online
+				connected = true;
+				m_lobbyId = UINT8_MAX;
+				m_chatText.append("Connected to server\n");
+				m_gameState = ClientGameState::lobbyList;
+				break;
+			default:
+				resetClientInfo();
+				break;
+			}
+			break;
+		default:
+			resetClientInfo();
+			break;
+		}
+		break;
+	default:
+		resetClientInfo();
+		break;
 	}
-
-	handleStatus(status);
 
 	return connected;
 }
@@ -728,7 +802,7 @@ void Client::addScore(int score)
 		m_tcpPacket << ClientToServer::packageType::Score;
 		m_tcpPacket << score;
 	}
-	
+
 }
 
 void Client::createDrop(float3 pos, int score)
@@ -786,7 +860,8 @@ void Client::resetClientInfo()
 {
 	std::cout << "resetClientInfo(): Disconnecting..." << std::endl;
 	m_runThread = false;
-	m_tcpSocket.disconnect();
+	m_senderTcpSocket.disconnect();
+	m_receiverTcpSocket.disconnect();
 	m_runUdpThread = false;
 	m_spectator = false;
 	m_networkActive = false;
@@ -818,34 +893,6 @@ void Client::resetScoreBoard()
 		m_scoreBoard[i].color = float3(0, 0, 0);
 	}
 }
-
-void Client::handleStatus(sf::Socket::Status _status)
-{
-	switch (_status)
-	{
-	case sf::Socket::Done:
-		m_tcpSocket.setBlocking(false);
-		break;
-	case sf::Socket::NotReady:
-		break;
-	case sf::Socket::Partial:
-		m_chatText.append("Only partial connection to server\n");
-		m_tcpSocket.disconnect();
-		break;
-	case sf::Socket::Disconnected:
-		m_chatText.append("Disconnected while connecting to server\n");
-		resetClientInfo();
-		m_gameState = ClientGameState::disconnected;
-		break;
-	case sf::Socket::Error:
-		m_chatText.append("Error connecting to server\n");
-		m_tcpSocket.disconnect();
-		break;
-	default:
-		break;
-	}
-}
-
 void Client::update()
 {
 	if (m_networkActive)
@@ -873,10 +920,18 @@ void Client::run()
 			if (m_receivePacketThread != nullptr)
 			{
 				//If we have a thread dedicated to receiving packets, not needed while not connected
-				std::cout << "Destroying the TCP thread because we arent connected" << std::endl;
+				std::cout << "Destroying the TCP receiver thread because we arent connected" << std::endl;
 				m_receivePacketThread->join();
 				delete m_receivePacketThread;
 				m_receivePacketThread = nullptr;
+			}
+			if (m_senderPacketThread != nullptr)
+			{
+				//If we have a thread dedicated to receiving packets, not needed while not connected
+				std::cout << "Destroying the TCP sender thread because we arent connected" << std::endl;
+				m_senderPacketThread->join();
+				delete m_senderPacketThread;
+				m_senderPacketThread = nullptr;
 			}
 
 			if (m_udpReceiverThread != nullptr)
@@ -982,15 +1037,14 @@ void Client::tick()
 
 		clearTcpPacket();
 
-		status = m_tcpSocket.send(temp);
-
-		handleStatus(status);
+		pushToOutGoingPackets(temp);
 	}
 }
 
 void Client::setServerIP(std::string ip)
 {
-	m_tcpSocket.disconnect();
+	m_senderTcpSocket.disconnect();
+	m_receiverTcpSocket.disconnect();
 	resetClientInfo();
 	m_gameState = ClientGameState::offline;
 	m_serverIP = ip;
@@ -1089,7 +1143,14 @@ void Client::claimMineralDrop(int id, int score)
 	packet << ClientToServer::packageType::ClaimMineralDrop;
 	packet << id;
 	packet << score;
-	m_tcpSocket.send(packet);
+	pushToOutGoingPackets(packet);
+}
+
+void Client::pushToOutGoingPackets(sf::Packet packet)
+{
+	m_outGoingMutex.lock();
+	m_outGoingPackets.push(packet);
+	m_outGoingMutex.unlock();
 }
 
 void Client::setReady(bool status)

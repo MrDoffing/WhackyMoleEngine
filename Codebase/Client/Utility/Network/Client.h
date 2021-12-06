@@ -26,7 +26,7 @@ public:
 
 	//Template function for sending whatever to server (As long as the operator is defined)
 	template<typename T>
-	sf::Socket::Status sendTCPData(ClientToServer::packageType type, T data)
+	void sendTCPData(ClientToServer::packageType type, T data)
 	{
 		sf::Packet packet;
 
@@ -40,7 +40,7 @@ public:
 		packet << type;
 		packet << data;
 
-		return m_tcpSocket.send(packet);
+		pushToOutGoingPackets(packet);
 	}
 
 private:
@@ -60,6 +60,7 @@ private:
 
 	//Thread that receives TCP-packets and pushes them to a queue
 	std::thread* m_receivePacketThread = nullptr;
+	std::thread* m_senderPacketThread = nullptr;
 	bool m_runThread = false;
 
 	//UDP socket that sends to the server
@@ -96,6 +97,12 @@ private:
 	//Timer for UDP
 	Timer m_udpTimer;
 
+	//Queue for outgoing packets
+	std::queue<sf::Packet> m_outGoingPackets;
+
+	//Safely push and pop messages to the outgoing queue
+	std::mutex m_outGoingMutex;
+
 	// -- Game specific networking variables -- 
 	
 	//drop ID
@@ -112,9 +119,11 @@ private:
 	void handlePackages();
 
 	//Receive something from the server
-	void receivePackage();
 	void receivePackageForMultithreaded();
 	void receiveUdpMessage();
+
+	//Send something multithreaded
+	void senderThreadWork();
 
 	//Start receiving packages
 	void startReceivingThread();
@@ -124,9 +133,6 @@ private:
 
 	//Attempt connection to the server
 	bool attemptConnection();
-
-	//Handle the status returned from a Receive/Send function call
-	void handleStatus(sf::Socket::Status);
 
 	// -- Game specific network functions --
 
@@ -176,6 +182,9 @@ public:
 	void stopGrapple(bool state);
 
 	void claimMineralDrop(int id, int score);
+
+	//Atomic push to outgoing packets
+	void pushToOutGoingPackets(sf::Packet);
 
 	// -- In-lobby functions --
 
@@ -233,7 +242,8 @@ public:
 	// -- General network variables --
 
 	//TCP socket that sends to the server
-	sf::TcpSocket m_tcpSocket;
+	sf::TcpSocket m_senderTcpSocket;
+	sf::TcpSocket m_receiverTcpSocket;
 
 	//Server name
 	std::wstring m_serverName = L"Albin";
