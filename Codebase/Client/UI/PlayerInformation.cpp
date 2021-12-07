@@ -279,7 +279,7 @@ void PlayerInformation::updateSVG()
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			x = m_scoreBoardInfo.at(i).inventory.background.right + width * 0.4f;
-			y = m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_iconSize * 0.5f;
+			y = m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_iconSize * 0.4f;
 
 			if (Controls::controlDown(Controls::SCOREBOARD))
 				x += width * 1.1f;
@@ -444,7 +444,7 @@ void PlayerInformation::drawTextAndColor()
 		}
 	}
 
-	if (m_pickUpTimer > 0.0f && !Controls::controlDown(Controls::SCOREBOARD) && !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= 5))
+	if (m_pickUpTimer > 0.0f && !Controls::controlDown(Controls::SCOREBOARD) && !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal))
 		m_pickUpText.draw();
 }
 
@@ -460,7 +460,7 @@ void PlayerInformation::drawSVG()
 		this->m_pingIcon.render();
 
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
-		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= 5)
+		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal)
 			m_scoreBoardInfo.at(i).victoryIcon.render();
 }
 
@@ -578,7 +578,7 @@ void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name
 
 	newEntry.color.m_color = color;
 
-	newEntry.victoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"flag.svg");
+	newEntry.victoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.6f, 0.0f, this->m_iconSize * 0.7f), L"flag.svg");
 
 	m_scoreBoardInfo.push_back(newEntry);
 
@@ -625,17 +625,20 @@ void PlayerInformation::update(double dt)
 			m_pickUpText.setOpacity(1.0f - m_pickUpTimer2);
 	}
 
-	m_animationTimer += float(dt * 8.0);
+	m_animationTimer += float(dt * 7.0);
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{
-		D2D1::Matrix3x2F mat;
-		D2D1MakeRotateMatrix(
-			20.0f * sin(m_animationTimer),
-			D2D1::Point2F(
-				m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width / 2.0f,
-				m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height / 2.0f),
-			&mat);
-		m_scoreBoardInfo.at(i).victoryIcon.setRotation(mat);
+		D2D1::Matrix3x2F scaleMat = D2D1::Matrix3x2F::Scale(D2D1::SizeF(-1.0f, 1.0f), D2D1::Point2F(
+			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.5f,
+			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f));
+		m_scoreBoardInfo.at(i).victoryIcon.setScale(scaleMat);
+
+		D2D1::Matrix3x2F rotMat;
+		D2D1MakeRotateMatrix(18.0f * sin(m_animationTimer), D2D1::Point2F(
+			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.9f,
+			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f),
+			&rotMat);
+		m_scoreBoardInfo.at(i).victoryIcon.setRotation(rotMat);
 	}
 
 	this->updateBackground();
