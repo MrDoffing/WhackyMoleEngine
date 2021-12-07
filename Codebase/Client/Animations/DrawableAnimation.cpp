@@ -40,7 +40,7 @@ void DrawableAnimation::update(double dt)
 	{
 		//------------------- Update animationtime ------------------------------------------------
 		m_currentAnimationTime += (float)dt * m_animationSpeed;
-		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
+		std::vector<Keyframe>& keyframes = m_currentKeyframes; //m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
 			m_currentAnimationTime -= keyframes.back().timestamp;
@@ -63,8 +63,10 @@ void DrawableAnimation::update(double dt)
 			{
 				index = i;
 				currentFrame = &frame;
+
 			}
 		}
+
 
 		//-------------------- Blend animation ---------------------------------------------
 		if (m_blendAnimation)
@@ -73,6 +75,7 @@ void DrawableAnimation::update(double dt)
 			std::vector<Keyframe>& keyframesBlend = m_blendAnimation->getKeyframes();
 			int blendIndex = 0;
 			Keyframe* currentBlendFrame = &keyframesBlend[m_blendKeyframeIndex];
+
 			for (int i = m_blendKeyframeIndex; i < keyframesBlend.size(); i++)
 			{
 				Keyframe& frame = keyframesBlend[i];
@@ -136,6 +139,9 @@ void DrawableAnimation::setAnimation(int id, float speed)
 	m_currentAnimationTime = 0.f;
 	m_currentKeyframeIndex = 0;
 	m_animationSpeed = speed;
+
+	m_currentKeyframes = m_currentAnimation->getKeyframes();
+
 }
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
@@ -176,8 +182,32 @@ void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFr
 
 float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
 {
-	float4x4 resultMat;
-	DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
+	//float4x4 resultMat;
+	//DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
+
+		//Will possibly need this, lerp shoudlnt work but it does
+	float3 scale;
+	float3 pos;
+	DirectX::SimpleMath::Quaternion rot;
+	a.Decompose(scale, rot, pos);
+
+	float3 scale2;
+	float3 pos2;
+	DirectX::SimpleMath::Quaternion rot2;
+	b.Decompose(scale2, rot2, pos2);
+
+	float3 scaleResult;
+	float3 posResult;
+	DirectX::SimpleMath::Quaternion rotResult;
+	DirectX::SimpleMath::Vector3::Lerp(scale, scale2, weight, scaleResult);
+	DirectX::SimpleMath::Vector3::Lerp(pos, pos2, weight, posResult);
+	DirectX::SimpleMath::Quaternion::Slerp(rot, rot2, weight, rotResult);
+
+	float4x4 scaleMat = float4x4::CreateScale(scaleResult);
+	float4x4 rotMat = float4x4::CreateFromQuaternion(rotResult);
+	float4x4 posMat = float4x4::CreateTranslation(posResult);
+	
+	float4x4 resultMat =  scaleMat * rotMat * posMat;
 
 	return   resultMat;
 }
@@ -241,6 +271,52 @@ void DrawableAnimation::getChildIndexes(Bone* parentBone, std::vector<int>& inde
 		}
 	}
 
+}
+
+void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
+{
+	Animation* boneAnimation = m_meshAnimation->getAnimation(animationIndex);
+	std::vector <Keyframe> boneKeyframes = boneAnimation->getKeyframes();
+
+	Bone* currentBone = getBone(m_meshAnimation->getRootBone(), boneIndex);
+	std::vector<int> childIndexes;
+	
+	getChildIndexes(currentBone, childIndexes);
+	
+
+	for (int frameIndex = 0; frameIndex < m_currentKeyframes.size(); frameIndex++)
+	{
+		for (int i : childIndexes)
+		{
+			if(m_currentKeyframes.size() >= i)
+			m_currentKeyframes[frameIndex].transforms[i] = boneKeyframes[frameIndex].transforms[i];
+			//float4x4 resulmat = blendMatrix(currentKeyframe.transforms[i], boneKeyframe.transforms[i], 1);
+		}
+	}
+
+
+	//Keyframe currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
+
+
+	//Animation* boneAnimation = m_meshAnimation->getAnimation(animationIndex);
+	//Keyframe boneKeyframe = boneAnimation->getKeyframe(15);
+
+
+	//currentKeyframe.transforms[boneIndex] = boneKeyframe.transforms[boneIndex];
+	////float4x4 resulmat = blendMatrix(currentKeyframe.transforms[boneIndex], boneKeyframe.transforms[boneIndex], 1);
+
+	//Bone* currentBone = getBone(m_meshAnimation->getRootBone(), boneIndex);
+	//std::vector<int> childIndexes;
+
+	//getChildIndexes(currentBone, childIndexes);
+
+	//for (int i : childIndexes)
+	//{
+	//	currentKeyframe.transforms[i] = boneKeyframe.transforms[i];
+	//	//float4x4 resulmat = blendMatrix(currentKeyframe.transforms[i], boneKeyframe.transforms[i], 1);
+	//}
+
+	//m_meshAnimation->updateCBufferMatrices(currentKeyframe, m_cbuffer_boneMatrices);
 }
 
 std::shared_ptr<OutlineRequest> DrawableAnimation::getOutline()

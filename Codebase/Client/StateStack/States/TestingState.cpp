@@ -67,11 +67,13 @@ void TestingState::init()
 	m_terrainLights[0].setPosition(float3(0.5f) * 10 + m_mc.getPosition());
 	m_terrainLights[0].setRadius(3);
 
-	m_animation.load("MoleSkeletonAnimation.fbx");
+	m_animation.load("Mole.fbx");
 	m_animation.renderOutline(true);
 	m_animation.setPosition(float3(0.f, -1.f , 0.f));
+	m_animation.setAnimation(4, 1);
+	m_animation.setAnimationOnBone(12, 2); // 12 är pickaxe axeln benet, 2 är pickaxe animation
 
-	m_animation2.load("MoleSkeletonAnimation.fbx");
+	m_animation2.load("Mole.fbx");
 	m_animation2.renderOutline(true);
 	m_animation2.setPosition(float3(1.5f, -1.f, 0.f));
 }
@@ -286,9 +288,11 @@ void TestingState::update(double dt)
 
 	m_animation.update((float)dt);
 	m_animation2.update((float)dt*2);
-	//float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(1,0,0), 1.f));
-	//m_animation.setAnimation(1,1);
+	
+	//float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(0.1, 0.1, 0.1), 1.f));
 	//m_animation.moveBone(1, mat);
+
+	
 	
 }
 
