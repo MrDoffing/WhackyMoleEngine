@@ -27,7 +27,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 120.0f);
 
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y2, 1500.0f, 150.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"MINERAL MADNESS");
+	m_mineralMadness = std::make_unique<SVGLoader>(GridPosition(GRID_X::X10, GRID_Y::YMIN, 836.0f, 300.0f, GRID_POSITION_TYPE::CENTER), L"MineralMadness.svg");
 
 	// Create buttons
 	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
@@ -178,7 +178,7 @@ void StartUIState::drawUI()
 
 	m_background->render();
 
-	m_title->render();
+	m_mineralMadness->render();
 	m_playButton->render();
 	m_sandboxButton->render();
 	m_settingsButton->render();
