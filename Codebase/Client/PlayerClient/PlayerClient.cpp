@@ -655,7 +655,7 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, flo
 
 void PlayerClient::onPickaxeSwing()
 {
-	//Swing pixaxe
+	//Swing pickaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
@@ -817,7 +817,7 @@ bool PlayerClient::raycastForHitables()
 			NetworkPowerupBox box;
 			box.networkId = boxes->at(i)->getNetworkId();
 			box.dmg = 11;
-			box.position = boxes->at(i)->getPosition();
+			box.position = boxes->at(i)->getCenterPosition();
 			box.type = boxes->at(i)->getPowerupType();
 
 			sf::Packet packet;
