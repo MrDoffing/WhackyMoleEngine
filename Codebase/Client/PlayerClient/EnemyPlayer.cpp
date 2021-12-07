@@ -280,24 +280,25 @@ void EnemyPlayer::update(double dt)
 	m_headlamp.setDirection(m_animated_character.getForward());
 
 	// mineral bag
-	static int inventory = 15;	//todo figure out
-	if (ImGui::Begin("inv"))
+	// find this player's data
+	int inventory = -1;	
+	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
+	for (int i = 0; i < playerStats.size(); ++i)
 	{
-		if (ImGui::Button("smol"))
-			inventory = 2;
-		if (ImGui::Button("medel"))
-			inventory = 20;
-		if (ImGui::Button("large"))
-			inventory = 200;
+		if (playerStats[i].id == m_serverId)
+		{
+			inventory = playerStats[i].inventory;
+			break;
+		}
 	}
-	ImGui::End();
 
+	// load correct mesh
 	int currentIndex;
-	if (inventory > 50)
+	if (inventory > 49)
 	{
 		currentIndex = 2;
 	}
-	else if (inventory > 15)
+	else if (inventory > 14)
 	{
 		currentIndex = 1;
 	}
