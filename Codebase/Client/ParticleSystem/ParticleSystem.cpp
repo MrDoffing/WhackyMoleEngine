@@ -147,6 +147,26 @@ std::shared_ptr<ParticleCache> ParticleSystem::getCache(std::string identifier)
 	return std::shared_ptr<ParticleCache>(); // didnt find cache
 }
 
+std::shared_ptr<ParticleCache> ParticleSystem::getCache(int index)
+{
+	return m_caches[index];
+}
+
+size_t ParticleSystem::getCacheCount() const
+{
+	return m_caches.size();
+}
+
+Emitter& ParticleSystem::getEmitter(int index)
+{
+	return m_emitters[index];
+}
+
+size_t ParticleSystem::getEmitterCount() const
+{
+	return m_emitters.size();
+}
+
 DirectX::BoundingBox ParticleSystem::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();

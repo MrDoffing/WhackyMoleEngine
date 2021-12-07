@@ -32,7 +32,7 @@ void LobbyListUIState::update(double dt)
 		{
 			push<LobbyUIState>();
 		}
-		else if(Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		else if(Client::getInstance()->m_gameState == ClientGameState::disconnected || Client::getInstance()->m_gameState == ClientGameState::offline)
 		{
 			pop_one(false);
 		}

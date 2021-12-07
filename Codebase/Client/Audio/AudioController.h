@@ -1,17 +1,18 @@
 #pragma once
 #include "AttenuationFunctions.h"
+#include "SoundEvents.h"
+#include "SoundData.h"
 
-typedef size_t SoundID;
+// This class only exists to prevent circular dependencies between
+// AudioController and SoundOcclusion.
+class SoundOcclusionBase
+{
+public:
+	virtual void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) = 0;
+};
 
 class AudioController 
 {
-public:
-	enum SoundType 
-	{
-		Music,
-		Effect
-	};
-
 private:
 	// -- Private Structs --
 	struct SoundTemplate
@@ -20,96 +21,10 @@ private:
 		std::string name;
 	};
 
-	struct SoundInstance
-	{
-		// General
-		ALuint source = 0;
-		SoundType type = SoundType::Effect;
-		SoundID id = 0;
-		float volume = 1.0f;
-		float pitch = 1.0f;
-		bool persistent = false;
-
-		// Streaming buffers
-		bool streamActive = false;
-		std::shared_ptr<sf::InputSoundFile> fileStream;
-		std::vector<ALuint> buffers;
-		bool looping = false;
-
-		// Sound obstruction
-		float obstruction = 0.0f;
-
-		// Attenuation
-		atnFuncPtr attenuationModel = linearAttenuation;
-		float rolloff = 0.0f, offset = 1.0f;
-		bool clamp = false;
-		float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 10.0f;
-
-	};
-
-	struct SoundEvent
-	{
-		SoundID id = 0;
-		bool update(double dt)
-		{
-			AudioController* ac = AudioController::getInstance();
-			int index = ac->findID(id);
-			if (index != -1)
-				return update_event(dt, &ac->m_playlist[index]);
-			else
-				return true;
-		}
-		virtual bool update_event(double dt, SoundInstance* instance) = 0;
-	};
-
-	struct EventFadeIn : SoundEvent
-	{
-		double timer = 0;
-		double timerMax = 0;
-		bool update_event(double dt, SoundInstance* instance)
-		{
-			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<double>(timer - dt, 0, timerMax);
-			instance->volume = 1 - (float)(timer / timerMax);
-			ac->updateInstanceVolume(instance);
-			return (timer == 0);
-		}
-		EventFadeIn(SoundID _id, double time)
-		{
-			id = _id;
-			timerMax = time;
-			timer = timerMax;
-		}
-	};
-
-	struct EventFadeOut : SoundEvent
-	{
-		double timer = 0;
-		double timerMax = 0;
-		bool update_event(double dt, SoundInstance* instance)
-		{
-			AudioController* ac = AudioController::getInstance();
-			timer = Clamp<double>(timer - dt, 0, timerMax);
-			instance->volume = (float)(timer / timerMax);
-			ac->updateInstanceVolume(instance);
-			if (timer == 0)
-			{
-				ac->pause(id);
-				return true;
-			}
-			return false;
-		}
-		EventFadeOut(SoundID _id, double time)
-		{
-			id = _id;
-			timerMax = time;
-			timer = timerMax;
-		}
-	};
-
 private:
 	// -- Private Variables --
 	static AudioController m_this;
+	SoundOcclusionBase* m_sob = nullptr;
 	SoundID m_idBank = 0;
 	std::mutex m_mtx;
 
@@ -129,20 +44,9 @@ private:
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
-	float test = 0.0f;
-
 	std::vector<SoundTemplate> m_library;
-	std::vector<SoundInstance> m_playlist;
-	std::vector<std::shared_ptr<SoundEvent>> m_events;
-
-	// Attenuation
-	atnFuncPtr m_modelFunctions[3] = {reciprocalExponentialAttenuation, exponentialAttenuation, linearAttenuation};
-	const char* m_modelNames[3] = {"Reciprocal Exponential", "Exponential" , "Linear"};
-	float m_distance = 0.0f, m_rolloff = 0.02f, m_offset = 0.0f;
-	float m_clampMax = 1.0f, m_clampMin = 0.0f, m_clampMaxEnd = 1.0f, m_clampMinStart = 15.0f;
-	bool m_clamp = true;
-	int m_selectedModel = 0;
-	float m_plotZoom = 2.0f;
+	std::vector<std::shared_ptr<SoundData>> m_playlist;
+	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
 
 	// Obstruction muffle
 	float m_maxObstructionDistance = 5.0f;
@@ -152,15 +56,16 @@ private:
 	// -- Private Functions --
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
+	void deleteSoundData(unsigned int index);
+	void createSoundStream();
 	bool load(std::string sound);
-	unsigned int loadStream(std::shared_ptr<sf::InputSoundFile> file, ALuint buffer, bool loop);
-	void updateStream(SoundInstance& instance);
+	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
+	void updateStream(std::shared_ptr<SoundData> soundData);
 	ALuint readFile(const std::string& path);
 
-	float getVolume(SoundType type) const;
-	void updatePlaylistVolumes();
-	void updateInstanceVolume(SoundInstance* instance);
-	void updateAttenuation(SoundInstance& instance);
+	void resetModifiedValues(std::shared_ptr<SoundData> data);
+	void setSoundAttenuation(std::shared_ptr<SoundData> data);
+	void setMuffle(std::shared_ptr<SoundData> data);
 
 	SoundID genID();
 
@@ -174,8 +79,6 @@ public:
 
 	static AudioController* getInstance();
 
-	void imgui_properties();
-
 	void setMasterVolume(float value);
 	float getMasterVolume() const;
 	void setMusicVolume(float value);
@@ -183,42 +86,25 @@ public:
 	void setEffectsVolume(float value);
 	float getEffectsVolume() const;
 
+	float3 getListenerPosition() const;
+	float3 getListenerForward() const;
+	float3 getListenerUp() const;
+
 	void update(double dt);
 
-	/* Clears playlist */
+	// Clears playlist
 	void flush();
 
-	/* This function creates a sound and returns an ID that is used to play and modify the sound.
-	If persist is false the sound will be deleted when it have stoped playing, while if it is true
-	the sound will keep existing and can be replayed with the ID untile deleteSound or flush is 
-	called. */
-	SoundID createSound(std::string sound, bool persist = false, AudioController::SoundType type = SoundType::Effect);
-	void deleteSound(SoundID id);
-	void play(SoundID id, bool repeat = false);
-	void pause(SoundID id);
+	// No need to call this function, it is mainly used by Sound objects
+	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
+	void setSoundOcclusion(SoundOcclusionBase* sob);
 
-	/* Offset sets the time (in seconds) where the audio will start playing from */
-	void timeOffset(SoundID id, float time);
-	float getTimeOffset(SoundID id) const;
-	void setVolume(SoundID id, float value);
-	void setPitch(SoundID id, float value);
-
-	/* The relative bool specifies if the position for the sound should be relative to the listener
-	or be an absolute position in the world. */
-	void setPosition(SoundID id, float3 position, bool relative = false);
-
-	/* This function sets the attenuation for a given sound. attenuationModel is a function pointer 
-	pointing to a function that will be used to calculate the attenuation. The attenuationModel 
-	takes two values; rolloff and offset which define how fast the sound dissipates and some offset 
-	from the y-axis. */
-	void setAttenuation(SoundID id, atnFuncPtr attenuationModel, float rolloff, float offset, 
-		bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 30.0f);
-
-	void setObstruction(SoundID id, float obstruction);
-
-	void fadeOut(SoundID id, double time);
-	void fadeIn(SoundID id, double time);
-	bool isListed(SoundID id) const;
-	bool isPlaying(SoundID id) const;
-
+	// This function is used to quickly and easily play a simple sound once without any special effects.
+	// For more complex sounds use the Sound class 
+	void quickPlay(std::string sound, float volume = 1.0f, float pitch = 1.0f);
+	// This function is used to quickly and easily play a simple 3D sound once with some basic default
+	// values set for sound and obstruction attenuation. Position is also an absolute position in the
+	// world and not relative to the listener. For more control and complexity use the Sound class.
+	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
 };

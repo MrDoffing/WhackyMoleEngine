@@ -15,7 +15,9 @@ enum ClientGameState
 	lobbyList,
 	lobby,
 	countdown,
+	loadingGame,
 	inGame,
+	spectateGame,
 	scoreboard
 };
 
@@ -54,7 +56,7 @@ struct NetworkPowerupBox
 	int networkId = -1;
 	int dmg = 0;
 	int health = 60;
-	float3 position = float3(0,0,0);
+	float3 position = float3(0,0,0); // not used
 	int type = 0;
 };
 

@@ -64,9 +64,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	else
 		setTeammate(false);
 
-	AudioController* ac = AudioController::getInstance();
-	m_takeDamageSound = ac->createSound("squeak", true);
-	m_deathSound = ac->createSound("dogtoy", true);
+	m_takeDamageSound.createSound("squeak");
+	m_deathSound.createSound("dogtoy");
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -89,16 +88,12 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
-	AudioController* ac = AudioController::getInstance();
-	m_takeDamageSound = ac->createSound("squeak", true);
-	m_deathSound = ac->createSound("dogtoy", true);
+	m_takeDamageSound.createSound("squeak");
+	m_deathSound.createSound("dogtoy");
 }
 
 EnemyPlayer::~EnemyPlayer()
 {
-	AudioController* ac = AudioController::getInstance();
-	ac->deleteSound(m_takeDamageSound);
-	ac->deleteSound(m_deathSound);
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -116,6 +111,16 @@ void EnemyPlayer::setData(int id, float3 pos, DirectX::SimpleMath::Quaternion ro
 void EnemyPlayer::setDig(bool state)
 {
 	m_digging = state;
+}
+
+void EnemyPlayer::setDepositing(bool state)
+{
+	m_depositEffect.setIfDepositing(state);
+}
+
+void EnemyPlayer::setDepositTarget(float3 target)
+{
+	m_depositEffect.setTarget(target);
 }
 
 void EnemyPlayer::startGrapple(bool state, float3 pos, float3 dir)
@@ -174,15 +179,13 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 		if (newHealth <= 0.f)
 		{
-			ac->setObstruction(m_deathSound, obstruction);
-			ac->setPosition(m_deathSound, getPosition());
-			ac->play(m_deathSound);
+			m_deathSound.setPosition(getPosition());
+			m_deathSound.play();
 		}
 		else
 		{
-			ac->setObstruction(m_takeDamageSound, obstruction);
-			ac->setPosition(m_takeDamageSound, getPosition());
-			ac->play(m_takeDamageSound);
+			m_takeDamageSound.setPosition(getPosition());
+			m_takeDamageSound.play();
 		}
 
 		//Create damage particles (should work in theory)
@@ -213,6 +216,10 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 void EnemyPlayer::initialize(Scene* sc)
 {
 	m_grapplingHook.link(sc);
+
+	// mineral deposit effect
+	m_depositEffect.link(getScene());
+	m_depositEffect.init();
 }
 
 void EnemyPlayer::update(double dt)
@@ -312,6 +319,12 @@ void EnemyPlayer::update(double dt)
 		m_meshMineralBag.load(m_mineralBagMeshNames[currentIndex]);
 		m_activeMineralBag = currentIndex;
 	}
+
+	// mineral deposit effect
+	float3 depositEffectPos = float3(0, 0.5f, -0.25f); // local position
+	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
+	m_depositEffect.setPosition(depositEffectPos);
+	m_depositEffect.update(dt);
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
