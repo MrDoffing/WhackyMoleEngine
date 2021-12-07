@@ -766,17 +766,19 @@ void PlayState::createNewEntry(int i, std::string stats, bool header)
 
 void PlayState::draw()
 {
-	if (m_sceneManager.isLoaded())
+	if (m_sceneManager.isLoaded() && !m_inLoadingScreen)
 		m_sceneManager->draw();
 }
 
 void PlayState::drawUI()
 {
 	Graphics2D::BeginDraw();
-
-	if (m_sceneManager.isLoaded())
+	if (m_inLoadingScreen)
 	{
-
+		drawLoadingScreen();
+	}
+	else if (m_sceneManager.isLoaded())
+	{
 		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive)
 		{
 			m_sceneManager->drawUI();
@@ -882,8 +884,7 @@ void PlayState::drawUI()
 
 	}
 
-	if (m_inLoadingScreen)
-		drawLoadingScreen();
+	
 
 	Graphics2D::EndDraw();
 }

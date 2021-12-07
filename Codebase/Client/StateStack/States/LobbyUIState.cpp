@@ -366,7 +366,7 @@ void LobbyUIState::update(double dt)
 		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
 		m_loadingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
 
-		m_countDown->setText((std::to_wstring(int(Client::getInstance()->m_matchStartTimer))));
+		m_countDown->setText((std::to_wstring(int(std::ceil(Client::getInstance()->m_matchStartTimer)))));
 	}
 
 	// -- Options --
@@ -530,79 +530,71 @@ void LobbyUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	if (Client::getInstance()->m_gameState == ClientGameState::countdown && Client::getInstance()->m_matchStartTimer < 1.0)
+	m_background->render();
+
+
+	m_backButton->render();
+	m_lobbyName->render();
+	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 	{
-		IO::get()->setMouseModeRelative();
-		m_loadingImage->render();
-		m_loadingText->render();
+		m_playerNames[i].m_playerReady->render();
+		m_playerNames[i].m_color->render();
+	}
+
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
+	{
+		m_countDown->render();
 	}
 	else
 	{
-		m_background->render();
+		m_readyButton->render();
+		m_nameInput->render();
 
+		m_setColorText->render();
+		m_toggleColorOptions->render();
 
-		m_backButton->render();
-		m_lobbyName->render();
-		for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
+		if (showColorOptions)
 		{
-			m_playerNames[i].m_playerReady->render();
-			m_playerNames[i].m_color->render();
-		}
+			int nrOfOptions;
 
-		if (Client::getInstance()->m_gameState == ClientGameState::countdown)
-		{
-			m_countDown->render();
-		}
-		else
-		{
-			m_readyButton->render();
-			m_nameInput->render();
+			if (Client::getInstance()->m_teams)
+				nrOfOptions = 4;
+			else
+				nrOfOptions = (int)m_colorOptions.size();
 
-			m_setColorText->render();
-			m_toggleColorOptions->render();
-
-			if (showColorOptions)
+			for (int i = 0; i < nrOfOptions; i++)
 			{
-				int nrOfOptions;
-
-				if (Client::getInstance()->m_teams)
-					nrOfOptions = 4;
-				else
-					nrOfOptions = (int)m_colorOptions.size();
-
-				for (int i = 0; i < nrOfOptions; i++)
-				{
-					m_colorOptions.at(i)->render();
-				}
-			}
-
-			m_teamsCheck->render();
-			m_teamsDescriptor->render();
-		}
-
-		//Render options
-
-		for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
-		{
-			m_gameRuleSliders[i].ruleSlider->render();
-			m_gameRuleSliders[i].ruleDescriptor->render();
-			m_gameRuleSliders[i].ruleExplainerButton->render();
-			if (m_gameRuleSliders[i].hovering)
-			{
-				m_gameRuleSliders[i].ruleExplainerBackground->render();
-				m_gameRuleSliders[i].ruleExplainer->render();
+				m_colorOptions.at(i)->render();
 			}
 		}
 
-		for (size_t i = 0; i < FlipThroughTypesMax; i++)
-		{
-			m_flipThroughOptions[i].render();
-		}
-
-		m_resetOption->render();
-		m_seedOption->render();
-		m_seedInput->render();
+		m_teamsCheck->render();
+		m_teamsDescriptor->render();
 	}
+
+	//Render options
+
+	for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
+	{
+		m_gameRuleSliders[i].ruleSlider->render();
+		m_gameRuleSliders[i].ruleDescriptor->render();
+		m_gameRuleSliders[i].ruleExplainerButton->render();
+		if (m_gameRuleSliders[i].hovering)
+		{
+			m_gameRuleSliders[i].ruleExplainerBackground->render();
+			m_gameRuleSliders[i].ruleExplainer->render();
+		}
+	}
+
+	for (size_t i = 0; i < FlipThroughTypesMax; i++)
+	{
+		m_flipThroughOptions[i].render();
+	}
+
+	m_resetOption->render();
+	m_seedOption->render();
+	m_seedInput->render();
+
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		m_mouse.render();

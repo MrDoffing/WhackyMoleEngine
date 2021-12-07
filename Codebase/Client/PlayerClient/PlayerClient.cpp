@@ -46,7 +46,7 @@ PlayerClient::~PlayerClient()
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
-	if (!m_dead && Client::getInstance()->m_gameState == ClientGameState::inGame)
+	if (!m_dead && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
 		m_pickaxe.draw();
 		m_grapplingHook.draw();

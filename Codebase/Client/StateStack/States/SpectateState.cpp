@@ -239,8 +239,6 @@ void SpectateState::update(double dt)
 {
 	if (m_sceneManager.isLoaded())
 	{
-		std::cout << static_cast<int>(Client::getInstance()->m_gameState) << std::endl;
-
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard // Game over
 			|| Client::getInstance()->m_gameState == ClientGameState::disconnected // Disconnected from server
 			|| Client::getInstance()->m_gameState == ClientGameState::offline) // Left by choice

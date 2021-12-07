@@ -65,7 +65,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_scene.m_player.setPosition(camera.getPosition());
 		}
 
-		if (Client::getInstance()->m_gameState == ClientGameState::inGame)
+		if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 		{
 			// Create dynamite
 			if (m_bombTimer > 0.0f)
@@ -539,6 +539,9 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	}
 
 	m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
+
+	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		Graphics::getInstance()->getCamera(0).setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize * 0.5f, Client::getInstance()->m_lobbySettings.mapsize * 0.5f, -5));
 
 	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
 	for (size_t i = 0; i < mineral->size(); i++)

@@ -1122,7 +1122,7 @@ void Client::updateCountDown(double dt)
 	else
 	{
 		//Reset timer
-		m_matchStartTimer = 4.0;
+		m_matchStartTimer = 3.0;
 	}
 }
 
