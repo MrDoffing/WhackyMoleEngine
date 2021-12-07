@@ -34,8 +34,12 @@ private:
 
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
-	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
 public:
+	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
+	std::vector<NetShared::MineralDropData> m_mineralShards;
+	void handleMineralShards(std::vector<NetShared::MineralDropData>);
+	bool claimMineralShard(int shardId);
+
 	//Constructor
 	Player();
 	Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);

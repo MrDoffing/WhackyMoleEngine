@@ -271,7 +271,8 @@ struct ServerToClient
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
-		Animation
+		Animation,
+		ShardClaimed
 	};
 
 	struct Header

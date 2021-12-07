@@ -350,7 +350,12 @@ void Server::imguiProperties()
 
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
-			std::string temp = "m_mineralShards: " + std::to_string(m_lobbys.at(i)->m_mineralShards.size());
+			int nrShards = 0;
+			for (int j = 0; j < m_lobbys.at(i)->getNrOfPlayers(); j++)
+			{
+				nrShards += m_lobbys.at(i)->m_lobbyPlayers->at(j)->m_mineralShards.size();
+			}
+			std::string temp = "m_mineralShards: " + std::to_string(nrShards);
 			ImGui::BulletText(temp.c_str());
 			int nrBombs = 0;
 			for (int j = 0; j < m_lobbys.at(i)->getNrOfPlayers(); j++)

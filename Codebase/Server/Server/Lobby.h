@@ -26,7 +26,7 @@ private:
 	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
 
-	std::mutex m_mineralShardsMutex;
+	//std::mutex m_mineralShardsMutex;
 
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServer::CSM> m_packets;
@@ -72,7 +72,7 @@ public:
 	std::shared_ptr<Game> m_game;
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
 
-	std::vector<NetShared::MineralDropData> m_mineralShards;
+	//std::vector<NetShared::MineralDropData> m_mineralShards;
 	std::vector<NetworkPowerup> m_powerUpEventQueue;
 	std::vector<NetworkPowerupBox> m_powerUpBoxEventQueue;
 	std::vector<NetShared::AnimationEvent> m_animationQueue;

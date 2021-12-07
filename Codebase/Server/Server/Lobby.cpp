@@ -129,37 +129,28 @@ void Lobby::handlePackages()
 				csm.packet >> mineralId;
 				csm.packet >> amount;
 
-				for (int i = 0; i < m_mineralShards.size(); i++)
+				for (int i = 0; i < m_lobbyPlayers->size(); i++)
 				{
-					if (m_mineralShards.at(i).mineralId == mineralId && !m_mineralShards.at(i).claimed)
+					if (m_lobbyPlayers->at(i)->claimMineralShard(mineralId))
 					{
 						getPlayer(csm.header.clientId)->addScoreToInventory(amount);
-						m_mineralShards.at(i).claimed = true;
+
+						// Notify the streamer to stop streaming shard.
+						sf::Packet packet;
+						packet << ServerToClient::packageType::ShardClaimed;
+						packet << mineralId;
+						m_lobbyPlayers->at(i)->getSocket()->send(packet);
 					}
 				}
 			}
 			else if (type == ClientToServer::packageType::MineralDrop)
 			{
-				NetShared::MineralDropData drop;
-				csm.packet >> drop;
+				std::vector<NetShared::MineralDropData> vec;
+				int temp;
+				csm.packet >> temp;
+				csm.packet >> vec;
 
-				int index = -1;
-
-				for (int j = 0; j < m_mineralShards.size(); j++)
-					if (drop.mineralId == m_mineralShards.at(j).mineralId)
-						index = j;
-
-				if (index != -1)
-				{
-					m_mineralShards.at(index).position = drop.position;
-					m_mineralShards.at(index).rotation = drop.rotation;
-				}
-				else
-				{
-					m_mineralShardsMutex.lock();
-					m_mineralShards.push_back(drop);
-					m_mineralShardsMutex.unlock();
-				}
+				getPlayer(csm.header.clientId)->handleMineralShards(vec);
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
 			{
@@ -383,7 +374,7 @@ void Lobby::updateGameLogic()
 
 			if (allLoaded)
 			{
-				m_mineralShards.clear();
+				//m_mineralShards.clear();
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
 				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
@@ -521,15 +512,13 @@ void Lobby::sendTcpPackage()
 			m_dropQueue.clear();
 		}
 
-		if (m_mineralShards.size() > 0)
+		std::vector<NetShared::MineralDropData> vec;
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			packet << ServerToClient::packageType::MineralDropStream;
-			packet << m_mineralShards;
-
-			for (int i = 0; i < m_mineralShards.size(); i++)
-				if (m_mineralShards.at(i).claimed)
-					m_mineralShards.erase(m_mineralShards.begin() + i);
+			vec.insert(vec.end(), m_lobbyPlayers->at(i)->m_mineralShards.begin(), m_lobbyPlayers->at(i)->m_mineralShards.end());
 		}
+		packet << ServerToClient::packageType::MineralDropStream;
+		packet << vec;
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{
@@ -553,7 +542,7 @@ void Lobby::sendTcpPackage()
 
 		if (m_game->gameOver())
 		{
-			m_mineralShards.clear();
+			//m_mineralShards.clear();
 			m_explosionHistory.clear();
 			m_mineralEventHistory.clear();
 
