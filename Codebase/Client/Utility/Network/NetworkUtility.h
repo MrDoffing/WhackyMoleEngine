@@ -34,74 +34,6 @@ struct ServerClient
 		cOutGoingMutex->unlock();
 	}
 
-	void senderThreadWork()
-	{
-		while (cThreadAlive)
-		{
-			if (cConnected)
-			{
-				if (cOutGoingQueue->size() > 0)
-				{
-
-					sf::Socket::Status status = cSenderSocket->send(cOutGoingQueue->front());
-
-					switch (status)
-					{
-					case sf::Socket::Done:
-						cOutGoingMutex->lock();
-						cOutGoingQueue->pop();
-						cOutGoingMutex->unlock();
-						break;
-					case sf::Socket::NotReady:
-						break;
-					case sf::Socket::Partial:
-						while (status == sf::Socket::Partial)
-						{
-							cSenderSocket->send(cOutGoingQueue->front());
-						}
-						switch (status)
-						{
-						case sf::Socket::Done:
-							cOutGoingMutex->lock();
-							cOutGoingQueue->pop();
-							cOutGoingMutex->unlock();
-							break;
-						case sf::Socket::NotReady:
-							break;
-						case sf::Socket::Disconnected:
-							cConnected = false;
-							break;
-						case sf::Socket::Error:
-							break;
-						default:
-							break;
-						}
-						break;
-					case sf::Socket::Disconnected:
-						cConnected = false;
-						break;
-					case sf::Socket::Error:
-						break;
-					default:
-						break;
-					}
-				}
-			}
-			else
-			{
-				//We are not connected, empty the outGoingQueue
-				cOutGoingMutex->lock();
-				while (cOutGoingQueue->size() > 0)
-				{
-					cOutGoingQueue->pop();
-				}
-				cOutGoingMutex->unlock();
-
-				Yield();
-			}
-		}
-	}
-
 	ServerClient() //Oh boy, here we go again
 	{
 		cOutGoingQueue = std::make_shared<std::queue<sf::Packet>>();
@@ -111,10 +43,6 @@ struct ServerClient
 	~ServerClient()
 	{
 		*cThreadAlive = false;
-		if (cSenderThread->joinable())
-		{
-			cSenderThread->join();
-		}
 	}
 };
 
