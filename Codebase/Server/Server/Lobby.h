@@ -98,6 +98,7 @@ public:
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(int id) const;
+	std::shared_ptr<Player> getPlayerByIndex(size_t index) const;
 	std::shared_ptr<Spectator> getSpectator(int id) const;
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;

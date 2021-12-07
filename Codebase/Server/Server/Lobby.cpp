@@ -838,6 +838,18 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 	return player;
 }
 
+std::shared_ptr<Player> Lobby::getPlayerByIndex(size_t index) const
+{
+	if (index > 0 && index < m_lobbyPlayers->size())
+	{
+		return m_lobbyPlayers->at(index);
+	}
+	else
+	{
+		return std::shared_ptr<Player>();
+	}
+}
+
 std::shared_ptr<Spectator> Lobby::getSpectator(int id) const
 {
 	std::shared_ptr<Spectator> spectator(new Spectator());

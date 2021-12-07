@@ -257,8 +257,11 @@ bool Server::removeClient(int idToRemove)
 		if (m_clients.at(i)->clientId == idToRemove)
 		{
 			m_clients.at(i)->cConnected = false;
+			*m_clients.at(i)->cThreadAlive = false;
 			m_clients.at(i)->cThread->join();
 			m_clients.at(i)->cThread.reset();
+			m_clients.at(i)->cSenderThread->join();
+			m_clients.at(i)->cSenderThread.reset();
 			m_clients.at(i)->m_selector.remove(*m_clients.at(i)->cSenderSocket);
 			m_clients.at(i)->m_selector.remove(*m_clients.at(i)->cReceiverSocket);
 			m_clients.at(i)->m_selector.clear();
@@ -363,6 +366,16 @@ void Server::imguiProperties()
 				m_lobbys.at(i)->endGame();
 			}
 			ImGui::Unindent(15.0f);
+			for (size_t playerIndex = 0; playerIndex < m_lobbys.at(playerIndex)->getNrOfPlayers(); playerIndex++)
+			{
+				std::shared_ptr<Player> tempPlayer = m_lobbys.at(i)->getPlayerByIndex(playerIndex);
+				ImGui::BulletText("Player: %i", tempPlayer->getId());
+				ImGui::Indent(15.0f);
+				ImGui::BulletText("Name: %s", tempPlayer->getName());
+				ImGui::BulletText("Queue: %i", tempPlayer->m_outGoingQueue->size());
+				ImGui::Unindent(15.0f);
+
+			}
 		}
 		if (ImGui::Button("Create new lobby"))
 		{
@@ -634,17 +647,13 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 					break;
 				}
 			}
+			else
+			{
+				Yield();
+			}
 		}
 		else
 		{
-			//We are not connected, empty the outGoingQueue
-			client->cOutGoingMutex->lock();
-			while (client->cOutGoingQueue->size() > 0)
-			{
-				client->cOutGoingQueue->pop();
-			}
-			client->cOutGoingMutex->unlock();
-
 			Yield();
 		}
 	}
