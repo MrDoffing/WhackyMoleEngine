@@ -130,6 +130,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
+	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
+
 	// - - Options - -
 
 	//Sliders
@@ -541,7 +543,7 @@ void LobbyUIState::drawUI()
 		m_playerNames[i].m_color->render();
 	}
 
-	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState ==ClientGameState::loadingGame)
 	{
 		m_countDown->render();
 	}
@@ -598,6 +600,18 @@ void LobbyUIState::drawUI()
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		m_mouse.render();
+	}
+
+	//Screen fade for countdown
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
+	{
+		float x = (float)Graphics::getInstance()->getClientSize().x;
+		float y = (float)Graphics::getInstance()->getClientSize().y;
+		x = y * 16.0f / 9.0f;
+		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
+		m_blackImage->setAbsolutePosition(0.0f, x, 0.0f, y);
+		m_blackImage->setOpacity((3 - Client::getInstance()->m_matchStartTimer) / 3);
+		m_blackImage->render();
 	}
 
 	Graphics2D::EndDraw();
