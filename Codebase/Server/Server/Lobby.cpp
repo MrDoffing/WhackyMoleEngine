@@ -525,6 +525,10 @@ void Lobby::sendTcpPackage()
 		{
 			packet << ServerToClient::packageType::MineralDropStream;
 			packet << m_mineralShards;
+
+			for (int i = 0; i < m_mineralShards.size(); i++)
+				if (m_mineralShards.at(i).claimed)
+					m_mineralShards.erase(m_mineralShards.begin() + i);
 		}
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
@@ -627,6 +631,7 @@ void Lobby::sendTcpPackage()
 			std::vector<NetShared::PlayerBomb> bd = *m_lobbyPlayers->at(i)->getBombs();
 			pd.bd = bd;
 			pdVec.push_back(pd);
+			m_lobbyPlayers->at(i)->cleanBombs();
 		}
 		m_playerMutex->unlock();
 

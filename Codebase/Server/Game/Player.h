@@ -97,5 +97,6 @@ public:
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> getBombs() const;
+	void cleanBombs();
 	void handleBombs(NetShared::PlayerBomb bd);
 };

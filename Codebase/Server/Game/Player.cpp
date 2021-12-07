@@ -274,6 +274,17 @@ std::shared_ptr<std::vector<NetShared::PlayerBomb>> Player::getBombs() const
 	return m_bombs;
 }
 
+void Player::cleanBombs()
+{
+	for (int i = 0; i < m_bombs->size(); i++)
+	{
+		if (m_bombs->at(i).exploded)
+		{
+			m_bombs->erase(m_bombs->begin() + i);
+		}
+	}
+}
+
 void Player::handleBombs(NetShared::PlayerBomb bd)
 {
 	int index = -1;
@@ -289,21 +300,14 @@ void Player::handleBombs(NetShared::PlayerBomb bd)
 
 	if (index != -1)
 	{
-		if (m_bombs->at(index).exploded)
-		{
-			m_bombs->erase(m_bombs->begin() + index);
-		}
-		else
-		{
-			m_bombs->at(index).bombId = bd.bombId;
-			m_bombs->at(index).ownerId = bd.ownerId;
-			m_bombs->at(index).position = bd.position;
-			m_bombs->at(index).rotation = bd.rotation;
-			m_bombs->at(index).exploded = bd.exploded;
-			m_bombs->at(index).scale = bd.scale;
-			m_bombs->at(index).fuseTime = bd.fuseTime;
-			m_bombs->at(index).cluster = bd.cluster;
-		}
+		m_bombs->at(index).bombId = bd.bombId;
+		m_bombs->at(index).ownerId = bd.ownerId;
+		m_bombs->at(index).position = bd.position;
+		m_bombs->at(index).rotation = bd.rotation;
+		m_bombs->at(index).exploded = bd.exploded;
+		m_bombs->at(index).scale = bd.scale;
+		m_bombs->at(index).fuseTime = bd.fuseTime;
+		m_bombs->at(index).cluster = bd.cluster;
 	}
 	else
 	{
