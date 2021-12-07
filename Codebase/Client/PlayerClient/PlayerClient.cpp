@@ -33,6 +33,7 @@ PlayerClient::PlayerClient()
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
 	attach<Event_PowerupPickup_QuickGrapple>();
+	attach<PlayerNearDepositStationEvent>();
 }
 
 PlayerClient::~PlayerClient()
@@ -142,6 +143,12 @@ void PlayerClient::onEvent(const Event* e)
 		m_grapplingHook.setInfiniteRange(true);
 		m_grapplingHook.setChangesToMax();
 	}
+	if (PlayerNearDepositStationEvent::getEventID() == id)
+	{
+		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
+		m_depositEffect.setIfDepositing(v->depositing);
+		m_depositEffect.setTarget(v->depositStationPosition + float3(0, 0.2f, 0));
+	}
 }
 
 void PlayerClient::initialize()
@@ -154,6 +161,9 @@ void PlayerClient::initialize()
 
 	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
 	m_diggingParticles->loadPreset("digging");
+
+	m_depositEffect.link(getScene());
+	m_depositEffect.init();
 }
 
 void PlayerClient::update(double dt)
@@ -340,7 +350,7 @@ void PlayerClient::update(double dt)
 			event.timer = m_respawnCooldown;
 			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
-			
+
 			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
@@ -381,6 +391,11 @@ void PlayerClient::update(double dt)
 		gp->startLandingVibration();
 		m_landed = false;
 	}
+
+	// update mineral depositing effect
+	m_depositEffect.setPosition(getPosition() + float3(0, 0.25f, 0));
+	m_depositEffect.update(dt);
+
 }
 
 void PlayerClient::applyForce(float3 force)

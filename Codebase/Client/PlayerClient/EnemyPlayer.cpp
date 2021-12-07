@@ -116,6 +116,16 @@ void EnemyPlayer::setDig(bool state)
 	m_digging = state;
 }
 
+void EnemyPlayer::setDepositing(bool state)
+{
+	m_depositEffect.setIfDepositing(state);
+}
+
+void EnemyPlayer::setDepositTarget(float3 target)
+{
+	m_depositEffect.setTarget(target);
+}
+
 void EnemyPlayer::startGrapple(bool state, float3 pos, float3 dir)
 {
 	m_grapplingData.startGrapple = state;
@@ -210,6 +220,10 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 void EnemyPlayer::initialize(Scene* sc)
 {
 	m_grapplingHook.link(sc);
+
+	// mineral deposit effect
+	m_depositEffect.link(getScene());
+	m_depositEffect.init();
 }
 
 void EnemyPlayer::update(double dt)
@@ -275,6 +289,12 @@ void EnemyPlayer::update(double dt)
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(m_animated_character.getForward());
+
+	// mineral deposit effect
+	float3 depositEffectPos = float3(0, 0.5f, -0.25f); // local position
+	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
+	m_depositEffect.setPosition(depositEffectPos);
+	m_depositEffect.update(dt);
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

@@ -59,6 +59,8 @@ void DepositStation::sendInteractUIEvent()
 	event.nearby = m_withinDistance;
 	event.depositing = m_depositing;
 	event.depositNumber = m_depositNumber;
+	event.depositStationPosition = getPosition();
+	event.speed = Map(m_depositRate, m_minDepositRate, m_maxDepositRate, 0, 1); // value between [0, 1], 0 = min speed, 1 = max speed
 	event.dispatch();
 }
 
@@ -137,8 +139,8 @@ void DepositStation::update(double dt)
 				this->sendInteractUIEvent();
 			}
 
-			m_depositTimer += dt;
-			m_depositRate = max(0.1, m_minDepositRate * pow(0.9, m_depositNumber));
+			m_depositTimer += (float)dt;
+			m_depositRate = max(m_maxDepositRate, m_minDepositRate * (float)pow(0.9f, m_depositNumber));
 
 			if (m_depositing && m_depositTimer > m_depositRate)
 			{
