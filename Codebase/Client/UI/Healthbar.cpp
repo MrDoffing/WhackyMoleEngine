@@ -159,9 +159,10 @@ void Healthbar::draw()
 	Graphics2D::FillRectangle(this->m_heatlhBar, m_brush.Get());
 
 	this->setBrush(0xe83b3b, m_barColor.m_opacity);
-	Graphics2D::DrawRectangle(this->m_oldHealth, m_brush.Get(), 3.0f);
+	//Graphics2D::DrawRectangle(this->m_oldHealth, m_brush.Get(), 3.0f);
 
-	this->setBrush(m_healthColor.m_color, float(0.2 + 0.2 * sin(m_timer * 10.0)));
+	//this->setBrush(0xcdab90, 0.9f);
+	this->setBrush(0xe83b3b, float(0.3 + 0.1 * sin(m_timer * 10.0)));
 	Graphics2D::FillRectangle(this->m_oldHealth, m_brush.Get());
 
 	this->setBrush(m_healthColor.m_color, m_healthColor.m_opacity);
