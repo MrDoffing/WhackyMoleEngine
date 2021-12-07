@@ -8,6 +8,7 @@
 #include "ParticleSystem.h"
 #include "DrawableMesh.h"
 #include "DrawableAnimation.h"
+#include "MineralDepositEffect.h"
 
 class EnemyPlayer : public GameObject
 {
@@ -42,6 +43,9 @@ private:
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 
+	// mineral deposit effect
+	MineralDepositEffect m_depositEffect;
+
 	void _draw(const float4x4& matrix)override;
 
 	//AnimationMapping 
@@ -61,6 +65,8 @@ public:
 	void stopGrapple(bool state);
 	void setTeammate(bool state);
 	bool isTeammate() const;
+	void setDepositing(bool state);
+	void setDepositTarget(float3 target);
 
 	void setAnimation(NetShared::AnimationEvent animation);
 
