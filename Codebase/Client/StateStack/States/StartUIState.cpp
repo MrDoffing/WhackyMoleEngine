@@ -13,56 +13,42 @@
 void StartUIState::updateTitleAnimation(double dt)
 {
 	// Set position of all the objects
-	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-	float2 titleCenter = float2(clientSize.x * 0.5f - 15.0f, clientSize.y * 0.5f - 250.0f);
-	float2 FusePosition = titleCenter + float2(325, -120);
-	float2 SparkleBombPosition = titleCenter + float2(225, -90);
-	float2 SparkleEPosition = titleCenter + float2(105, 140);
-	float2 SparkleMPosition = titleCenter + float2(-350, -120);
+	D2D1_POINT_2F clientSize = D2D1::Point2F((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	D2D1_POINT_2F titleCenter = D2D1::Point2F(clientSize.x * 0.5f - 15.0f, clientSize.y * 0.5f - 250.0f);
+	D2D1_POINT_2F FusePosition = D2D1::Point2F(titleCenter.x + 325, titleCenter.y - 120);
+	D2D1_POINT_2F SparkleBombPosition = D2D1::Point2F(titleCenter.x + 225, titleCenter.y - 90);
+	D2D1_POINT_2F SparkleEPosition = D2D1::Point2F(titleCenter.x + 105, titleCenter.y + 140);
+	D2D1_POINT_2F SparkleMPosition = D2D1::Point2F(titleCenter.x - 350, titleCenter.y - 120);
 
 	// Update animation of the objects
 	m_titleAnimationTimer += (float)dt;
-	float animationLoop = 0.5f;
+	float animationLoop = 1.0f;
+	float animationSpeed = 1.0f;
 	float animation = Map(fmod(m_titleAnimationTimer, animationLoop), 0, animationLoop, 0, 1);
 
 	// Set title animation
-	float pickSpeed = 1.0f;
-	float pickAnim = animation * DirectX::XM_PI * 1.f * pickSpeed;
-	float pickRot = -(1 - (float)pow(1 - abs(cos(pickAnim)), 6)) * 30 - 30;
+	float titleAnimation = animation * DirectX::XM_PI * 1.0f * animationSpeed;
 	m_mineralMadness->setAbsolutePosition(titleCenter.x, titleCenter.y);
-	m_mineralMadness->setRotation(pickRot);
+	m_mineralMadness->setRotation(sin(titleAnimation));
 
 	// Set fuse animation
+	int fuseAnimation = int(animation * 90.0f) % 360;
 	m_fuse->setAbsolutePosition(FusePosition.x, FusePosition.y);
+	m_fuse->setRotation((float)fuseAnimation);
 
 	// Set sparkle animations
+	float sparkleAnimation = animation * DirectX::XM_PI * 1.0f * animationSpeed;
 	m_sparkleBomb->setAbsolutePosition(SparkleBombPosition.x, SparkleBombPosition.y);
 	m_sparkleM->setAbsolutePosition(SparkleEPosition.x, SparkleEPosition.y);
 	m_sparkleE->setAbsolutePosition(SparkleMPosition.x, SparkleMPosition.y);
 
+	m_sparkleBomb->setRotation(-sin(sparkleAnimation) * 30.0f);
+	m_sparkleM->setRotation(sin(sparkleAnimation) * 30.0f);
+	m_sparkleE->setRotation(-sin(sparkleAnimation) * 30.0f);
 
-	////float2 FusePosition = titleCenter + float2(-35, 0);
-	//float2 mineralPosition = titleCenter + float2(30, -45);
-
-	//float pickSpeed = 1.f;
-	//float pickAnim = animation * DirectX::XM_PI * 1.f * pickSpeed;
-
-	//m_fuse->setAbsolutePosition(FusePosition.x, FusePosition.y);
-
-	//m_fuse->setTranslation(D2D1::Matrix3x2F::Translation(FusePosition.x - 0, FusePosition.y - 80));
-	//float pickRot = -(1 - (float)pow(1 - abs(cos(pickAnim)), 6)) * 30 - 30;
-	//m_fuse->setRotation(pickRot);
-
-	//float mineralAnim = animation;
-	//mineralAnim = Map(mineralAnim, 0.5f, 0.7f, 0, 1);
-	//mineralAnim = Clamp<float>(mineralAnim, 0, 1);
-
-	//m_sparkleM->setAbsolutePosition(mineralPosition.x, mineralPosition.y);
-	//m_sparkleM->setTranslation(D2D1::Matrix3x2F::Translation(mineralPosition.x - 40, mineralPosition.y - 40));
-	//float mineralRot = sin(mineralAnim * DirectX::XM_PI * 2 * 1) * 10;
-	//m_sparkleM->setRotation(mineralRot);
-	//float mineralScale = Map(-sin(mineralAnim * DirectX::XM_PI * 4), -1, 1, 0.9f, 1.1f);
-	//m_sparkleM->setScale(mineralScale);
+	m_sparkleBomb->setScale(0.5f);
+	m_sparkleM->setScale(0.75f);
+	m_sparkleE->setScale(0.65f);
 }
 
 StartUIState::StartUIState() : StateItem("StartUIState")
