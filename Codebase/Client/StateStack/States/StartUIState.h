@@ -22,6 +22,7 @@ private:
 	std::unique_ptr<SVGLoader> m_sparkleBomb;
 	std::unique_ptr<SVGLoader> m_sparkleM;
 	std::unique_ptr<SVGLoader> m_sparkleE;
+	float m_titleAnimationTimer = 0;
 
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_sandboxButton;
@@ -44,6 +45,7 @@ private:
 	std::vector<ServerItem> m_serverList;
 
 	std::shared_ptr<Tutorial> disconnectedPopup;
+	void updateTitleAnimation(double dt);
 public:
 	StartUIState();
 	~StartUIState();
