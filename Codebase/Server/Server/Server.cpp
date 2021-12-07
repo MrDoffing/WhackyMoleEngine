@@ -599,7 +599,7 @@ void Server::receiveUdpMessage()
 
 void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 {
-	while (client->cThreadAlive)
+	while (*client->cThreadAlive)
 	{
 		if (client->cConnected)
 		{
