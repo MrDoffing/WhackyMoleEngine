@@ -285,11 +285,6 @@ void Client::handlePackages()
 				m_allMineralDropMutex->lock();
 				m_allMineralStream->clear();
 				m_allMineralDropMutex->unlock();
-
-				if (m_spectator)
-					m_lobbyId = UINT8_MAX;
-
-				m_spectator = false;
 			}
 			else if (type == ServerToClient::packageType::ScoreBoard)
 			{
@@ -312,7 +307,8 @@ void Client::handlePackages()
 				m_allMineralStream->clear();
 				m_allMineralDropMutex->unlock();
 
-				m_gameState = ClientGameState::inGame;
+				if(m_gameState != ClientGameState::spectateGame)
+					m_gameState = ClientGameState::inGame;
 			}
 			else if (type == ServerToClient::packageType::Dig)
 			{
@@ -337,7 +333,6 @@ void Client::handlePackages()
 				incomingPacket >> m_lobbyId;
 				incomingPacket >> m_lobbySettings;
 
-				m_spectator = true;
 				m_teams = m_lobbySettings.teams;
 
 				ClientToServer::Header header;
@@ -349,7 +344,7 @@ void Client::handlePackages()
 				packet << ClientToServer::packageType::GetHistory;
 				pushToOutGoingPackets(packet);
 
-				m_gameState = ClientGameState::inGame;
+				m_gameState = ClientGameState::spectateGame;
 			}
 			else if (type == ServerToClient::packageType::History)
 			{
@@ -868,7 +863,6 @@ void Client::resetClientInfo()
 	m_senderTcpSocket.disconnect();
 	m_receiverTcpSocket.disconnect();
 	m_runUdpThread = false;
-	m_spectator = false;
 	m_networkActive = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
@@ -1185,7 +1179,7 @@ void Client::updateCountDown(double dt)
 		m_matchStartTimer -= dt;
 		if (m_matchStartTimer <= 0.0)
 		{
-			m_gameState = ClientGameState::inGame;
+			m_gameState = ClientGameState::loadingGame;
 
 			m_useUdp = true;
 			m_udpTimer.reset();
@@ -1194,7 +1188,7 @@ void Client::updateCountDown(double dt)
 	else
 	{
 		//Reset timer
-		m_matchStartTimer = 4.0;
+		m_matchStartTimer = 3.0;
 	}
 }
 

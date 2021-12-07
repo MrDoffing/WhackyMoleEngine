@@ -26,6 +26,8 @@ private:
 	std::unique_ptr<Image> m_loadingImage;
 	std::unique_ptr<Text> m_loadingText;
 
+	std::unique_ptr<Image> m_blackImage;
+
 	// Lobby settings
 	std::shared_ptr<Button> m_showSettings;
 

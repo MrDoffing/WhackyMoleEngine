@@ -36,11 +36,15 @@ void ConnectingUIState::update(double dt)
 		pop_one(false);
 	}
 
+	if (Client::getInstance()->m_gameState == ClientGameState::lobbyList)
+	{
+		pop_one(false);
+		push<LobbyListUIState>();
+	}
+
+	/*
 	switch (Client::getInstance()->m_gameState)
 	{
-	case Client::ConnectTo::Nothing:
-		//std::cout << "Connecting to nothing" << std::endl;
-		break;
 	case ClientGameState::lobbyList:
 		pop_one(false);
 		push<LobbyListUIState>();
@@ -53,6 +57,8 @@ void ConnectingUIState::update(double dt)
 		std::cout << "Connecting to default" << std::endl;
 		break;
 	}
+	*/
+	
 }
 
 void ConnectingUIState::draw()

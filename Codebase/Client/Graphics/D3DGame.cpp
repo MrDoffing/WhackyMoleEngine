@@ -113,7 +113,6 @@ int D3DGame::run()
 	bool showTimings = false;
 	bool showRendering = false;
 	bool showGamePadSettings = false;
-	bool showAttenuationSettings = false;
 	bool showPvdConnctor = false;
 	bool showNetwork = false;
 
@@ -180,7 +179,6 @@ int D3DGame::run()
 						ImGui::Checkbox("Profiler Timings", &showTimings);
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
-						ImGui::Checkbox("Attenuation", &showAttenuationSettings);
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
 						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::EndMenu();
@@ -225,12 +223,6 @@ int D3DGame::run()
 			{
 				if (ImGui::Begin("GamePad Settings", &showGamePadSettings, ImGuiWindowFlags_AlwaysAutoResize))
 					GP::getInstance()->imgui_properties();
-				ImGui::End();
-			}
-			if (showAttenuationSettings)
-			{
-				if (ImGui::Begin("Attenuation", &showAttenuationSettings, ImGuiWindowFlags_AlwaysAutoResize))
-					AudioController::getInstance()->imgui_properties();
 				ImGui::End();
 			}
 			if (showPvdConnctor)
