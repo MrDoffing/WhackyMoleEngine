@@ -2,7 +2,7 @@
 #include "GameObject.h"
 #include "SpotLight.h"
 #include "DrawableMesh.h"
-#include "AudioController.h"
+#include "Sound.h"
 
 class DepositStation : public GameObject
 {
@@ -22,13 +22,13 @@ private:
 	int m_depositNumber = 0; //Number of minerals deposited in current deposit session
 	bool m_depositing = false;
 
+	Sound m_depositDeniedSound;
+
 	DrawableMesh m_spotLightMesh[2];
 	Spotlight m_spotLight[2]; 
 	float3 m_animationDirEnd[2];
 	float3 m_animationDirStart[2];
 	float m_animationTime;
-
-	SoundID m_depositDeniedSound = -1;
 
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();

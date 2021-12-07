@@ -65,7 +65,6 @@ private:
 
 	// Audio stuff
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
-	SoundID m_mineralSound = -1;
 
 	// Rainbow
 	float m_rainbowInterpValue = 0.f;
