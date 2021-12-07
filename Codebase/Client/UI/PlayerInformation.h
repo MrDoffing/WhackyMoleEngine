@@ -25,6 +25,7 @@ private:
 		column deposit;
 		column ping;
 		Color color;
+		SVGLoader victoryIcon;
 	};
 
 	// Scoreboard information
@@ -57,6 +58,8 @@ private:
 	Text m_pickUpText;
 	float m_pickUpTimer = 0.0f;
 	float m_pickUpTimer2 = 0.0f;
+
+	float m_animationTimer = 0.0f;
 
 	D2D1_RECT_F calculatePosition(float left, float bottom, float width, float height);
 	void scale() override;

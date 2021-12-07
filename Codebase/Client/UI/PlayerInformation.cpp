@@ -5,7 +5,7 @@
 
 void PlayerInformation::updateBackground()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
@@ -72,7 +72,7 @@ void PlayerInformation::updateBackground()
 
 void PlayerInformation::updateBars()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
@@ -199,7 +199,7 @@ void PlayerInformation::updateTextAndColor()
 	float width = this->m_BlockWidth;
 	float height = this->m_BlockHeight;
 
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
@@ -211,6 +211,9 @@ void PlayerInformation::updateTextAndColor()
 			m_scoreBoardInfo.at(i).deposit.item.setAbsolutePosition(m_scoreBoardInfo.at(i).deposit.background.left, m_scoreBoardInfo.at(i).deposit.background.right, m_scoreBoardInfo.at(i).deposit.background.top + this->m_padding, m_scoreBoardInfo.at(i).deposit.background.bottom - this->m_padding);
 			m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
 			m_scoreBoardInfo.at(i).ping.item.setAbsolutePosition(m_scoreBoardInfo.at(i).ping.background.left, m_scoreBoardInfo.at(i).ping.background.right, m_scoreBoardInfo.at(i).ping.background.top + this->m_padding, m_scoreBoardInfo.at(i).ping.background.bottom - this->m_padding);
+
+			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
+				m_pickUpText.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right + 120.0f, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
 		}
 	}
 	else
@@ -272,6 +275,17 @@ void PlayerInformation::updateSVG()
 		x = m_scoreBoardInfo.at(0).ping.background.left + width * 0.5f;
 		y = m_scoreBoardInfo.at(0).ping.background.top - this->m_iconSize * 0.4f;
 		this->m_pingIcon.setAbsolutePosition(x, y);
+
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			x = m_scoreBoardInfo.at(i).inventory.background.right + width * 0.4f;
+			y = m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_iconSize * 0.5f;
+
+			if (Controls::controlDown(Controls::SCOREBOARD))
+				x += width * 1.1f;
+
+			m_scoreBoardInfo.at(i).victoryIcon.setAbsolutePosition(x, y);
+		}
 	}
 }
 
@@ -303,7 +317,7 @@ void PlayerInformation::draw()
 
 void PlayerInformation::drawBackground()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
@@ -312,7 +326,7 @@ void PlayerInformation::drawBackground()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
@@ -320,7 +334,7 @@ void PlayerInformation::drawBackground()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 		}
 	}
@@ -350,7 +364,7 @@ void PlayerInformation::drawBackground()
 
 void PlayerInformation::drawBars()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
@@ -359,7 +373,7 @@ void PlayerInformation::drawBars()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.bottomBar, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
@@ -367,7 +381,7 @@ void PlayerInformation::drawBars()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.topBar, m_brush.Get());
 		}
 	}
@@ -397,7 +411,7 @@ void PlayerInformation::drawBars()
 
 void PlayerInformation::drawTextAndColor()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
@@ -407,7 +421,7 @@ void PlayerInformation::drawTextAndColor()
 			m_scoreBoardInfo.at(i).inventory.item.draw();
 			m_scoreBoardInfo.at(i).deposit.item.draw();
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				m_scoreBoardInfo.at(i).ping.item.draw();
 		}
 	}
@@ -428,10 +442,10 @@ void PlayerInformation::drawTextAndColor()
 				m_scoreBoardInfo.at(i).deposit.item.draw();
 			}
 		}
-
-		if (m_pickUpTimer > 0.0f)
-			m_pickUpText.draw();
 	}
+
+	if (m_pickUpTimer > 0.0f && !Controls::controlDown(Controls::SCOREBOARD) && !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= 5))
+		m_pickUpText.draw();
 }
 
 void PlayerInformation::drawSVG()
@@ -444,6 +458,10 @@ void PlayerInformation::drawSVG()
 
 	if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 		this->m_pingIcon.render();
+
+	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= 5)
+			m_scoreBoardInfo.at(i).victoryIcon.render();
 }
 
 void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
@@ -456,6 +474,8 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_inventoryIcon.setRotation(matrix);
 		this->m_depositIcon.setRotation(matrix);
 		this->m_pingIcon.setRotation(matrix);
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+			m_scoreBoardInfo.at(i).victoryIcon.setRotation(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::SCALE:
 		this->m_playerIcon.setScale(matrix);
@@ -463,6 +483,8 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_inventoryIcon.setScale(matrix);
 		this->m_depositIcon.setScale(matrix);
 		this->m_pingIcon.setScale(matrix);
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+			m_scoreBoardInfo.at(i).victoryIcon.setScale(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::TRANSLATION:
 		// We kinda need a special case for translation where we add the previous values togehter with the new ones
@@ -471,6 +493,8 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_inventoryIcon.setTranslation(matrix);
 		this->m_depositIcon.setTranslation(matrix);
 		this->m_pingIcon.setTranslation(matrix);
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+			m_scoreBoardInfo.at(i).victoryIcon.setTranslation(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::SKEW:
 		this->m_playerIcon.setSkew(matrix);
@@ -478,6 +502,8 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_inventoryIcon.setSkew(matrix);
 		this->m_depositIcon.setSkew(matrix);
 		this->m_pingIcon.setSkew(matrix);
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+			m_scoreBoardInfo.at(i).victoryIcon.setSkew(matrix);
 		break;
 	default:
 		break;
@@ -552,6 +578,8 @@ void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name
 
 	newEntry.color.m_color = color;
 
+	newEntry.victoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"flag.svg");
+
 	m_scoreBoardInfo.push_back(newEntry);
 
 	this->updateBackground();
@@ -595,6 +623,19 @@ void PlayerInformation::update(double dt)
 			m_pickUpText.setOpacity(m_pickUpTimer * 2.0f);
 		else if (m_pickUpTimer2 < 0.2f)
 			m_pickUpText.setOpacity(1.0f - m_pickUpTimer2);
+	}
+
+	m_animationTimer += float(dt * 8.0);
+	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	{
+		D2D1::Matrix3x2F mat;
+		D2D1MakeRotateMatrix(
+			20.0f * sin(m_animationTimer),
+			D2D1::Point2F(
+				m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width / 2.0f,
+				m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height / 2.0f),
+			&mat);
+		m_scoreBoardInfo.at(i).victoryIcon.setRotation(mat);
 	}
 
 	this->updateBackground();
