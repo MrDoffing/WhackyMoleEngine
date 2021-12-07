@@ -230,7 +230,7 @@ void LobbyUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
+	if (Client::getInstance()->m_gameState == ClientGameState::disconnected || Client::getInstance()->m_gameState == ClientGameState::offline)
 		pop_one(false);
 
 	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard && Client::getInstance()->m_playerStats.size() > 0)

@@ -334,9 +334,6 @@ public:
 	std::shared_ptr<std::deque<NetShared::PlayerBomb>> m_bombDataStream;
 	std::shared_ptr<std::mutex> m_enemyBombMutex;
 
-	//True if client is a spectator
-	bool m_spectator = false;
-
 	//If the game has teams in it
 	bool m_teams = false;
 };

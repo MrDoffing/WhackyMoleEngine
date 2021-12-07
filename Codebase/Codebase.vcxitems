@@ -86,6 +86,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ScoreUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SettingsUIState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SpectateState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\StartUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\TestingState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCube.h" />
@@ -254,6 +255,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ScoreUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SettingsUIState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\SpectateState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\StartUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\TestingState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCube.cpp" />

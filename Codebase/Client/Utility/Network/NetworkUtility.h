@@ -16,6 +16,7 @@ enum ClientGameState
 	lobby,
 	countdown,
 	inGame,
+	spectateGame,
 	scoreboard
 };
 

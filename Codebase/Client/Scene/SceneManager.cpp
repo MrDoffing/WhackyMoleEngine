@@ -30,7 +30,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_godMode = !m_godMode;
 #endif
 
-		if (Client::getInstance()->m_spectator)
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 			m_godMode = true;
 
 		if (m_godMode)
@@ -65,7 +65,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_scene.m_player.setPosition(camera.getPosition());
 		}
 
-		if (!Client::getInstance()->m_spectator)
+		if (Client::getInstance()->m_gameState == ClientGameState::inGame)
 		{
 			// Create dynamite
 			if (m_bombTimer > 0.0f)
@@ -459,7 +459,7 @@ void SceneManager::updateNetworkTerrainDamage()
 
 	while (explosion->size() > 0)
 	{
-		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId || Client::getInstance()->m_spectator)
+		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId || Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		{
 			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 
