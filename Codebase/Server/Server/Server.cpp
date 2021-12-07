@@ -366,7 +366,7 @@ void Server::imguiProperties()
 				m_lobbys.at(i)->endGame();
 			}
 			ImGui::Unindent(15.0f);
-			for (size_t playerIndex = 0; playerIndex < m_lobbys.at(playerIndex)->getNrOfPlayers(); playerIndex++)
+			for (size_t playerIndex = 0; playerIndex < m_lobbys.at(i)->getNrOfPlayers(); playerIndex++)
 			{
 				std::shared_ptr<Player> tempPlayer = m_lobbys.at(i)->getPlayerByIndex(playerIndex);
 				if (tempPlayer != nullptr)
