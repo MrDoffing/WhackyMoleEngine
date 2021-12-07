@@ -47,7 +47,7 @@ void MenuState::update(double dt)
 		StateItem::pop_one(false);
 	}
 
-	if (Client::getInstance()->m_gameState == ClientGameState::inGame)
+	if (Client::getInstance()->m_gameState == ClientGameState::loadingGame)
 	{
 		push<PlayState>();
 	}

@@ -1113,7 +1113,7 @@ void Client::updateCountDown(double dt)
 		m_matchStartTimer -= dt;
 		if (m_matchStartTimer <= 0.0)
 		{
-			m_gameState = ClientGameState::inGame;
+			m_gameState = ClientGameState::loadingGame;
 
 			m_useUdp = true;
 			m_udpTimer.reset();
