@@ -21,23 +21,27 @@ Powerup::~Powerup()
 void Powerup::update(double dt)
 {
 	rotateByAxis(float3(0, 1, 0), (float)dt);
-	Scene* scene = getScene();
-	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance)
+
+	if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
-		// player
-		AudioController* ac = AudioController::getInstance();
-		SoundID pickupSound = ac->createSound("mineral_pickup");	// todo: unikt ljud
-		ac->setPitch(pickupSound, 0.7f);
-		ac->play(pickupSound); // play pickup sound
+		Scene* scene = getScene();
+		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
+		if (distanceToPlayer < m_grabDistance)
+		{
+			// player
+			AudioController* ac = AudioController::getInstance();
+			SoundID pickupSound = ac->createSound("mineral_pickup");	// todo: unikt ljud
+			ac->setPitch(pickupSound, 0.7f);
+			ac->play(pickupSound); // play pickup sound
 
-		NetworkPowerup p;
-		p.claimId = Client::getInstance()->m_clientId;
-		p.networkId = m_networkId;
-		p.type = m_powerupType;
-		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimPowerUp, p);
+			NetworkPowerup p;
+			p.claimId = Client::getInstance()->m_clientId;
+			p.networkId = m_networkId;
+			p.type = m_powerupType;
+			Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimPowerUp, p);
 
-		markForDeletion();
+			markForDeletion();
+		}
 	}
 }
 
