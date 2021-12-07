@@ -9,6 +9,7 @@
 #include "ParticleSystem.h"
 #include "EventListener.h"
 #include "Powerup.h"
+#include "MineralDepositEffect.h"
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem, public EventListener
 {
@@ -54,6 +55,9 @@ private:
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
+	
+	// Mineral deposit effect
+	MineralDepositEffect m_depositEffect;
 
 	// Tools
 	Pickaxe m_pickaxe;

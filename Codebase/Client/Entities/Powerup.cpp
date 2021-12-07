@@ -2,6 +2,7 @@
 #include "Powerup.h"
 #include "Graphics.h"
 #include "Scene.h"
+#include "MineralPlacer.h" // for the colors
 
 const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx" };
 
@@ -99,9 +100,10 @@ void PowerupBox::_draw(const float4x4& matrix)
 {
 	DrawableObject::updateMatrixBuffer(m_meshShell.getMatrix());
 
-	// draw shell
+	// simple draw 
 	m_meshShell.draw();
-	m_meshPowerup.draw();
+	m_meshPowerup.draw(matrix);
+	m_light.draw();
 
 	// draw Mineral
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
@@ -119,9 +121,8 @@ void PowerupBox::onTransformChange()
 	m_meshMineral.setScale(getScale());
 	m_meshMineral.setRotation(getRotation());
 
-	float3 center = position + getForward() * 0.27f * getScale().x;
-	m_meshPowerup.setPosition(center);
-
+	float3 center = getCenterPosition();
+	m_light.setPosition(center);
 	setActorPosition(center);
 }
 
@@ -137,10 +138,41 @@ void PowerupBox::fillPipeLineInstances()
 void PowerupBox::initConstantBuffer()
 {
 	m_objectBuffer.init();
-	float3 color = float3(0.24f, 0.02f, 0.47f);
+	//float3 color = float3(0.24f, 0.02f, 0.47f);
+	float3 color = MineralPlacer::s_colors[0];
 	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
 	m_objectBuffer.cb_refractionSettings = float4(0.1f, 0.f, 0.f, 0.f);
 	m_objectBuffer.updateBuffer();
+}
+
+void PowerupBox::initLight()
+{
+	m_light.setPosition(getCenterPosition());
+	m_light.setRadius(c_lightRadiusOrigin);
+	float3 color = MineralPlacer::s_colors[0];
+	m_light.setDiffuseColor(color);
+	m_light.setSpecularColor(color * 0.5f);
+}
+
+void PowerupBox::updateColor(float3 color)
+{
+	color.Normalize();
+
+	// update color buffer
+	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
+	m_objectBuffer.updateBuffer();
+
+	// update light
+	const float intensity = 5;
+	m_light.setDiffuseColor(color * intensity);
+	m_light.setSpecularColor(color * intensity);
+}
+
+void PowerupBox::shake()
+{
+	m_shakeIntensity = 0.10f;
+	m_shakeDuration = 0.3f;
+	m_shakeFade = 1;
 }
 
 PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
@@ -148,7 +180,7 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_meshShell.load(m_meshFrameNamesShell[0]);
 	m_meshMineral.load(m_meshFrameNamesMineral[0]);
-	
+
 	m_meshPowerup.setScale(float3(0.6f));
 	setType(PowerupType::QuickGrapple);
 
@@ -156,10 +188,47 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), getScale().x * 0.27f, float3(0.5f));
 	initConstantBuffer();
 	fillPipeLineInstances();
+	initLight();
+
+	m_meshPowerup.setPosition(getCenterPosition() - getPosition());
 }
 
 PowerupBox::~PowerupBox()
 {
+}
+
+void PowerupBox::update(double dt)
+{
+	// update color
+	m_rainbowInterpValue += (float)dt * m_rainbowSpeed;
+	if (m_rainbowInterpValue > 1.f)
+	{
+		m_rainbowInterpValue -= 1.f;
+		m_rainbowInterpSource = (m_rainbowInterpSource + 1) % MineralPlacer::s_colors.size();
+	}
+	float3 colorSource = MineralPlacer::s_colors[m_rainbowInterpSource];
+	float3 colorDest = MineralPlacer::s_colors[(m_rainbowInterpSource + 1) % MineralPlacer::s_colors.size()];
+
+	float3 color = Lerp(colorSource, colorDest, m_rainbowInterpValue);
+	updateColor(color);
+
+	// update shake
+	if (m_shakeDuration > 0)
+	{
+		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+
+		m_shakeDuration -= (float)dt;
+		m_shakeFade = m_shakeDuration * 0.9f;
+	}
+	m_meshShell.setPosition(getPosition() + m_shake);
+	m_meshMineral.setPosition(getPosition() + m_shake);
+}
+
+
+float3 PowerupBox::getCenterPosition() const
+{
+	return getPosition() + getForward() * 0.27f * getScale().x;
 }
 
 int PowerupBox::getNetworkId()
@@ -186,7 +255,8 @@ void PowerupBox::setType(PowerupType type)
 
 void PowerupBox::takeDamage(int damage, bool networkDamage)
 {
-	//todo sound
+	// network damage event is done in pickaxe_hit and dynamite
+
 	float previousHealthFactor = (float)m_health / m_maxHealth;
 	// sound
 	if (m_soundNames.size() > 0) {
@@ -201,7 +271,7 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 	}
 
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
-	//todo shake
+	shake();
 
 	float healthFactor = (float)m_health / m_maxHealth;
 	if (m_meshFrameNamesShell.size() > 0) {
@@ -210,9 +280,9 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 		m_meshShell.load(m_meshFrameNamesShell[meshIdx]);
 		m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
 		fillPipeLineInstances();
-	}
 
-	//todo network damage
+		m_light.setRadius(c_lightRadiusOrigin + (meshIdx * 0.3f));	// make light stronger as shell breaks
+	}
 
 	// On death
 	if (m_health == 0)

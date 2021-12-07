@@ -43,6 +43,10 @@ private:
 public:
 	/* Returns reference to cache with specific identifier */
 	std::shared_ptr<ParticleCache> getCache(std::string identifier);
+	std::shared_ptr<ParticleCache> getCache(int index);
+	size_t getCacheCount() const;
+	Emitter& getEmitter(int index);
+	size_t getEmitterCount() const;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	/* Returns number of active particles in all caches */
 	size_t getActiveParticles() const;
