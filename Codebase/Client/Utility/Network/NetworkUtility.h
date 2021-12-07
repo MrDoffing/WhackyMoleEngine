@@ -8,6 +8,116 @@
 
 // ----------  Structs ----------------------
 
+struct ServerClient
+{
+	std::shared_ptr<sf::TcpSocket> cReceiverSocket;
+	std::shared_ptr<sf::TcpSocket> cSenderSocket;
+	//std::shared_ptr<sf::UdpSocket> cUdpSocket;
+	std::string cName = "Player";
+	int clientId = NULL;
+
+	std::shared_ptr<std::thread> cThread;
+	bool cConnected = false;
+
+	sf::SocketSelector m_selector;
+
+	//Queue with packets to send
+	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
+	std::shared_ptr<std::mutex> cOutGoingMutex;
+	std::shared_ptr<std::thread> cSenderThread;
+	std::shared_ptr<bool> cThreadAlive;
+
+	void sendPacket(sf::Packet packet)
+	{
+		cOutGoingMutex->lock();
+		cOutGoingQueue->push(packet);
+		cOutGoingMutex->unlock();
+	}
+
+	void senderThreadWork()
+	{
+		while (cThreadAlive)
+		{
+			if (cConnected)
+			{
+				if (cOutGoingQueue->size() > 0)
+				{
+
+					sf::Socket::Status status = cSenderSocket->send(cOutGoingQueue->front());
+
+					switch (status)
+					{
+					case sf::Socket::Done:
+						cOutGoingMutex->lock();
+						cOutGoingQueue->pop();
+						cOutGoingMutex->unlock();
+						break;
+					case sf::Socket::NotReady:
+						break;
+					case sf::Socket::Partial:
+						while (status == sf::Socket::Partial)
+						{
+							cSenderSocket->send(cOutGoingQueue->front());
+						}
+						switch (status)
+						{
+						case sf::Socket::Done:
+							cOutGoingMutex->lock();
+							cOutGoingQueue->pop();
+							cOutGoingMutex->unlock();
+							break;
+						case sf::Socket::NotReady:
+							break;
+						case sf::Socket::Disconnected:
+							cConnected = false;
+							break;
+						case sf::Socket::Error:
+							break;
+						default:
+							break;
+						}
+						break;
+					case sf::Socket::Disconnected:
+						cConnected = false;
+						break;
+					case sf::Socket::Error:
+						break;
+					default:
+						break;
+					}
+				}
+			}
+			else
+			{
+				//We are not connected, empty the outGoingQueue
+				cOutGoingMutex->lock();
+				while (cOutGoingQueue->size() > 0)
+				{
+					cOutGoingQueue->pop();
+				}
+				cOutGoingMutex->unlock();
+
+				Yield();
+			}
+		}
+	}
+
+	ServerClient() //Oh boy, here we go again
+	{
+		cOutGoingQueue = std::make_shared<std::queue<sf::Packet>>();
+		cOutGoingMutex = std::make_shared<std::mutex>();
+		cThreadAlive = std::make_shared<bool>(true);
+	}
+	~ServerClient()
+	{
+		*cThreadAlive = false;
+		if (cSenderThread->joinable())
+		{
+			cSenderThread->join();
+		}
+	}
+};
+
 enum ClientGameState 
 {
 	offline,		// sandbox/main menu

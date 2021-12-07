@@ -1031,7 +1031,7 @@ void Client::tick()
 		sendClientInfoToServer();
 
 		//--TCP--
-		sf::Socket::Status status;
+		sf::Socket::Status status = sf::Socket::Status::NotReady;
 
 		sf::Packet temp = m_tcpPacket;
 

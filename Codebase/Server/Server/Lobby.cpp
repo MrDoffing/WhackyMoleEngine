@@ -401,7 +401,7 @@ void Lobby::updateGameLogic()
 				sf::Packet packet;
 				packet << ServerToClient::packageType::Loaded;
 				for (int i = 0; i < m_lobbyPlayers->size(); i++)
-					m_lobbyPlayers->at(i)->getSocket()->send(packet);
+					m_lobbyPlayers->at(i)->sendPacket(packet);
 				for (int i = 0; i < m_spectators->size(); i++)
 					m_spectators->at(i)->m_socket->send(packet);
 			}
@@ -643,10 +643,8 @@ void Lobby::sendTcpPackage()
 			tcpPacket << ServerToClient::packageType::PlayerData;
 			tcpPacket << pdVec;
 
-			if (m_lobbyPlayers->at(i)->getSocket()->send(tcpPacket) == sf::Socket::Disconnected)
-				disconnectPlayer(i);
-			else
-				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+			m_lobbyPlayers->at(i)->sendPacket(tcpPacket);
+			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
 		}
 		m_playerMutex->unlock();
 
@@ -694,14 +692,52 @@ void Lobby::attemptStartGame()
 	}
 }
 
-void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+//void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+//{
+//	std::shared_ptr<Player> player(new Player(socket, name, id));
+//	player->setPingSendTime(std::chrono::steady_clock::now());
+//	player->getSocket()->setBlocking(true);
+//	if (m_game->getTeams())
+//	{
+//		if (id % 2 == 0)
+//			player->setColor(m_teamColors.red);
+//		else
+//			player->setColor(m_teamColors.blue);
+//	}
+//	else
+//	{
+//		for (int i = 0; i < 8; i++)
+//		{
+//			bool exists = false;
+//
+//			for (int j = 0; j < m_lobbyPlayers->size(); j++)
+//			{
+//				if (m_lobbyPlayers->at(j)->getColor() == m_teamColors.m_colorList[i])
+//					exists = true;
+//			}
+//
+//			if (!exists)
+//			{
+//				player->setColor(m_teamColors.m_colorList[i]);
+//				break;
+//			}
+//		}
+//	}
+//
+//	m_playerMutex->lock();
+//	m_lobbyPlayers->push_back(player);
+//	m_playerMutex->unlock();
+//}
+
+void Lobby::addPlayer(std::shared_ptr<ServerClient> client)
 {
-	std::shared_ptr<Player> player(new Player(socket, name, id));
+	std::shared_ptr<Player> player(new Player(client->cReceiverSocket, client->cSenderSocket, client->cName, client->clientId));
 	player->setPingSendTime(std::chrono::steady_clock::now());
-	player->getSocket()->setBlocking(true);
+	player->getReceiverSocket()->setBlocking(true);
+	player->getSenderSocket()->setBlocking(true);
 	if (m_game->getTeams())
 	{
-		if (id % 2 == 0)
+		if (player->getId() % 2 == 0)
 			player->setColor(m_teamColors.red);
 		else
 			player->setColor(m_teamColors.blue);
@@ -725,6 +761,9 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 			}
 		}
 	}
+	player->m_outGoingQueue = client->cOutGoingQueue;
+	player->m_threadAlive = client->cThreadAlive;
+	player->m_outGoingMutex = client->cOutGoingMutex;
 
 	m_playerMutex->lock();
 	m_lobbyPlayers->push_back(player);
@@ -781,7 +820,8 @@ bool Lobby::removeSpectator(int idToRemove)
 
 void Lobby::disconnectPlayer(int id)
 {
-	m_lobbyPlayers->at(id)->getSocket()->disconnect();
+	m_lobbyPlayers->at(id)->getReceiverSocket()->disconnect();
+	m_lobbyPlayers->at(id)->getSenderSocket()->disconnect();
 	m_lobbyPlayers->erase(m_lobbyPlayers->begin() + id);
 	std::cout << "Player " << id << " disconnected.\n";
 }

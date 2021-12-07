@@ -9,9 +9,10 @@ Player::Player()
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
-Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+Player::Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id)
 {
-	m_socket = socket;
+	m_receiverSocket = receiverSocket;
+	m_senderSocket = senderSocket;
 	m_name = name;
 	m_clientId = id;
 	m_ready = false;
@@ -23,17 +24,24 @@ Player::~Player()
 
 }
 
-sf::Packet Player::recieveMessage()
+//sf::Packet Player::recieveMessage()
+//{
+//	sf::Packet packet;
+//	sf::Socket::Status status;
+//	status = m_receiverSocket->receive(packet);
+//	if (status != sf::Socket::Done)
+//	{
+//		std::cout << "Error recieving package" << std::endl;
+//		return sf::Packet();
+//	}
+//	return packet;
+//}
+
+void Player::sendPacket(sf::Packet packet)
 {
-	sf::Packet packet;
-	sf::Socket::Status status;
-	status = m_socket->receive(packet);
-	if (status != sf::Socket::Done)
-	{
-		std::cout << "Error recieving package" << std::endl;
-		return sf::Packet();
-	}
-	return packet;
+	m_outGoingMutex->lock();
+	m_outGoingQueue->push(packet);
+	m_outGoingMutex->unlock();
 }
 
 bool Player::takeDamage(float dmg)
@@ -89,9 +97,14 @@ void Player::clear()
 	m_health = 100;
 }
 
-void Player::setSocket(std::shared_ptr<sf::TcpSocket> s)
+void Player::setReceiverSocket(std::shared_ptr<sf::TcpSocket> s)
 {
-	m_socket = s;
+	m_receiverSocket = s;
+}
+
+void Player::setSenderSocket(std::shared_ptr<sf::TcpSocket> s)
+{
+	m_senderSocket = s;
 }
 
 void Player::setName(std::string n)
@@ -114,9 +127,14 @@ void Player::setLoaded(bool status)
 	m_loaded = status;
 }
 
-std::shared_ptr<sf::TcpSocket> Player::getSocket() const
+std::shared_ptr<sf::TcpSocket> Player::getReceiverSocket() const
 {
-	return m_socket;
+	return m_receiverSocket;
+}
+
+std::shared_ptr<sf::TcpSocket> Player::getSenderSocket() const
+{
+	return m_senderSocket;
 }
 
 std::string Player::getName() const
