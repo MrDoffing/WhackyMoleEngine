@@ -83,6 +83,13 @@ Client* Client::getInstance()
 	return &m_this;
 }
 
+void Client::imguiProperties()
+{
+	ImGui::BulletText("Player: %i", m_clientId);
+	ImGui::BulletText("Name: %s", m_name);
+	ImGui::BulletText("Queue: %i", m_outGoingPackets.size());
+}
+
 void Client::handlePackages()
 {
 	while (m_receivedPackets.size() > 0)
@@ -898,11 +905,6 @@ void Client::update()
 		ThreadPool::getInstance()->queue([this] {
 			this->run();
 			});
-
-#if DEV_MODE
-		//imguiProperties();
-#endif
-
 	}
 }
 

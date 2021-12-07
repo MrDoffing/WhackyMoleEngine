@@ -352,6 +352,10 @@ void Server::imguiProperties()
 		for (size_t i = 0; i < m_lobbys.size(); i++)
 		{
 			lobbyName = "Lobby: " + std::to_string(m_lobbys.at(i)->getID());
+			if (ImGui::Button("Kill"))
+			{
+				m_lobbys.at(i)->endGame();
+			}
 			ImGui::BulletText(lobbyName.c_str());
 			lobbyInfo = "Players: " + std::to_string(m_lobbys.at(i)->getNrOfPlayers());
 			if (!m_lobbys.at(i)->inLobby())
@@ -361,11 +365,6 @@ void Server::imguiProperties()
 
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
-			if (ImGui::Button("Kill"))
-			{
-				m_lobbys.at(i)->endGame();
-			}
-			ImGui::Unindent(15.0f);
 			for (size_t playerIndex = 0; playerIndex < m_lobbys.at(i)->getNrOfPlayers(); playerIndex++)
 			{
 				std::shared_ptr<Player> tempPlayer = m_lobbys.at(i)->getPlayerByIndex(playerIndex);
@@ -377,8 +376,8 @@ void Server::imguiProperties()
 					ImGui::BulletText("Queue: %i", tempPlayer->m_outGoingQueue->size());
 					ImGui::Unindent(15.0f);
 				}
-
 			}
+			ImGui::Unindent(15.0f);
 		}
 		if (ImGui::Button("Create new lobby"))
 		{

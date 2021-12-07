@@ -115,6 +115,7 @@ int D3DGame::run()
 	bool showGamePadSettings = false;
 	bool showAttenuationSettings = false;
 	bool showPvdConnctor = false;
+	bool showNetwork = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -181,6 +182,7 @@ int D3DGame::run()
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::Checkbox("Attenuation", &showAttenuationSettings);
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
+						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -235,6 +237,12 @@ int D3DGame::run()
 			{
 				if (ImGui::Begin("Pvd Connector", &showPvdConnctor, ImGuiWindowFlags_AlwaysAutoResize))
 					Physics::get()->updatePvdInterface();
+				ImGui::End();
+			}
+			if (showNetwork)
+			{
+				if (ImGui::Begin("Networking", &showNetwork, ImGuiWindowFlags_AlwaysAutoResize))
+					Client::getInstance()->imguiProperties();
 				ImGui::End();
 			}
 			Profiler::stop();

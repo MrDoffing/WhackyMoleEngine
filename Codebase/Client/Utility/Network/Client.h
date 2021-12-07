@@ -146,6 +146,8 @@ public:
 	// - Singleton -
 	static Client* getInstance();
 
+	void imguiProperties();
+
 	// -- General network functions --
 
 	//Runs once every "gameloop"
