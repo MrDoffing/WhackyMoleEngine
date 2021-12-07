@@ -15,6 +15,7 @@
 #include "Mineral.h"
 #include "MineralShard.h"
 #include "MineralDrop.h"
+#include "SoundOcclusion.h"
 
 class Scene
 {
@@ -33,6 +34,9 @@ public:
 
 	// MarchingCube
 	std::shared_ptr<MarchingCubeHandler> m_mc = std::make_shared<MarchingCubeHandler>();
+
+	// SoundOcclusion
+	std::shared_ptr<SoundOcclusion> m_so = std::make_shared<SoundOcclusion>();
 
 	// Player
 	PlayerClient m_player;
