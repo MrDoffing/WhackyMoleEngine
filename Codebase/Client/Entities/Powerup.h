@@ -73,6 +73,12 @@ private:
 	UINT m_rainbowInterpSource = 0;
 	const float c_lightRadiusOrigin = 1.f;
 
+	// box shake variables
+	float m_shakeDuration = 0;
+	float m_shakeIntensity = 0;
+	float m_shakeFade = 0;
+	float3 m_shake = float3(0, 0, 0);
+
 	int m_networkId = -1;
 
 	PowerupType m_type = PowerupType::FastPick;
@@ -85,7 +91,7 @@ private:
 	void initConstantBuffer();
 	void initLight();
 	void updateColor(float3 color);
-
+	void shake();
 public:
 	PowerupBox();
 	~PowerupBox();

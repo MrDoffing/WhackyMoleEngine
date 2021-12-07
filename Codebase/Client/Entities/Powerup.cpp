@@ -102,7 +102,7 @@ void PowerupBox::_draw(const float4x4& matrix)
 
 	// simple draw 
 	m_meshShell.draw();
-	m_meshPowerup.draw();
+	m_meshPowerup.draw(matrix);
 	m_light.draw();
 
 	// draw Mineral
@@ -122,7 +122,6 @@ void PowerupBox::onTransformChange()
 	m_meshMineral.setRotation(getRotation());
 
 	float3 center = getCenterPosition();
-	m_meshPowerup.setPosition(center);
 	m_light.setPosition(center);
 	setActorPosition(center);
 }
@@ -169,6 +168,13 @@ void PowerupBox::updateColor(float3 color)
 	m_light.setSpecularColor(color * intensity);
 }
 
+void PowerupBox::shake()
+{
+	m_shakeIntensity = 0.10f;
+	m_shakeDuration = 0.3f;
+	m_shakeFade = 1;
+}
+
 PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
@@ -183,6 +189,8 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	initConstantBuffer();
 	fillPipeLineInstances();
 	initLight();
+
+	m_meshPowerup.setPosition(getCenterPosition() - getPosition());
 }
 
 PowerupBox::~PowerupBox()
@@ -203,6 +211,18 @@ void PowerupBox::update(double dt)
 
 	float3 color = Lerp(colorSource, colorDest, m_rainbowInterpValue);
 	updateColor(color);
+
+	// update shake
+	if (m_shakeDuration > 0)
+	{
+		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+
+		m_shakeDuration -= (float)dt;
+		m_shakeFade = m_shakeDuration * 0.9f;
+	}
+	m_meshShell.setPosition(getPosition() + m_shake);
+	m_meshMineral.setPosition(getPosition() + m_shake);
 }
 
 
@@ -251,7 +271,7 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 	}
 
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
-	//todo shake
+	shake();
 
 	float healthFactor = (float)m_health / m_maxHealth;
 	if (m_meshFrameNamesShell.size() > 0) {
