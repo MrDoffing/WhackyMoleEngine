@@ -28,6 +28,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 120.0f);
 
 	m_mineralMadness = std::make_unique<SVGLoader>(GridPosition(GRID_X::X10, GRID_Y::YMIN, 836.0f, 300.0f, GRID_POSITION_TYPE::CENTER), L"MineralMadness.svg");
+	m_fuse = std::make_unique<SVGLoader>(GridPosition(GRID_X::X10, GRID_Y::YMIN, 66.0f, 66.0f, GRID_POSITION_TYPE::CENTER), L"Fuse.svg");
+	m_sparkleBomb = std::make_unique<SVGLoader>(GridPosition(GRID_X::X20, GRID_Y::Y13, 51.0f, 51.0f, GRID_POSITION_TYPE::CENTER), L"Sparkle.svg");
+	m_sparkleM = std::make_unique<SVGLoader>(GridPosition(GRID_X::X1, GRID_Y::Y13, 51.0f, 51.0f, GRID_POSITION_TYPE::CENTER), L"Sparkle.svg");
+	m_sparkleE = std::make_unique<SVGLoader>(GridPosition(GRID_X::X15, GRID_Y::Y3, 51.0f, 51.0f, GRID_POSITION_TYPE::CENTER), L"Sparkle.svg");
 
 	// Create buttons
 	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
@@ -179,6 +183,11 @@ void StartUIState::drawUI()
 	m_background->render();
 
 	m_mineralMadness->render();
+	m_fuse->render();
+	m_sparkleBomb->render();
+	m_sparkleM->render();
+	m_sparkleE->render();
+
 	m_playButton->render();
 	m_sandboxButton->render();
 	m_settingsButton->render();
