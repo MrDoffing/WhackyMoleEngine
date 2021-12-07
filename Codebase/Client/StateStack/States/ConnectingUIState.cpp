@@ -39,7 +39,7 @@ void ConnectingUIState::update(double dt)
 	switch (Client::getInstance()->m_gameState)
 	{
 	case Client::ConnectTo::Nothing:
-		std::cout << "Connecting to nothing" << std::endl;
+		//std::cout << "Connecting to nothing" << std::endl;
 		break;
 	case ClientGameState::lobbyList:
 		pop_one(false);

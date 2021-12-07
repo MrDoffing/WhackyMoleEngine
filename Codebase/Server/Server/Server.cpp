@@ -369,11 +369,14 @@ void Server::imguiProperties()
 			for (size_t playerIndex = 0; playerIndex < m_lobbys.at(playerIndex)->getNrOfPlayers(); playerIndex++)
 			{
 				std::shared_ptr<Player> tempPlayer = m_lobbys.at(i)->getPlayerByIndex(playerIndex);
-				ImGui::BulletText("Player: %i", tempPlayer->getId());
-				ImGui::Indent(15.0f);
-				ImGui::BulletText("Name: %s", tempPlayer->getName());
-				ImGui::BulletText("Queue: %i", tempPlayer->m_outGoingQueue->size());
-				ImGui::Unindent(15.0f);
+				if (tempPlayer != nullptr)
+				{
+					ImGui::BulletText("Player: %i", tempPlayer->getId());
+					ImGui::Indent(15.0f);
+					ImGui::BulletText("Name: %s", tempPlayer->getName());
+					ImGui::BulletText("Queue: %i", tempPlayer->m_outGoingQueue->size());
+					ImGui::Unindent(15.0f);
+				}
 
 			}
 		}
