@@ -62,7 +62,7 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	else
 		setTeammate(false);
 
-	m_takeDamageSound.createSound("squek");
+	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
 }
 
@@ -86,7 +86,7 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
-	m_takeDamageSound.createSound("squek");
+	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
 }
 
