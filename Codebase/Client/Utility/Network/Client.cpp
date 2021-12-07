@@ -716,8 +716,6 @@ void Client::sendClientInfoToServer() //UDP
 
 bool Client::attemptConnection()
 {
-	m_receiverTcpSocket.setBlocking(true);
-	m_senderTcpSocket.setBlocking(true);
 	bool connected = false;
 	sf::Socket::Status status = m_senderTcpSocket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
 

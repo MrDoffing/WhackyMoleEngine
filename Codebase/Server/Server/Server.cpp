@@ -18,8 +18,6 @@ Server::Server()
 		std::cout << "error listening: " << listeningStatus << std::endl;
 		m_alive = false;
 	}
-	m_receiverListenSocket.setBlocking(false); //Threads no longer blocked until finished with task
-	m_senderListenSocket.setBlocking(false); //Threads no longer blocked until finished with task
 
 	m_udpSocket = std::make_shared<sf::UdpSocket>();
 	m_udpSocket->setBlocking(true);

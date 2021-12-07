@@ -692,49 +692,10 @@ void Lobby::attemptStartGame()
 	}
 }
 
-//void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
-//{
-//	std::shared_ptr<Player> player(new Player(socket, name, id));
-//	player->setPingSendTime(std::chrono::steady_clock::now());
-//	player->getSocket()->setBlocking(true);
-//	if (m_game->getTeams())
-//	{
-//		if (id % 2 == 0)
-//			player->setColor(m_teamColors.red);
-//		else
-//			player->setColor(m_teamColors.blue);
-//	}
-//	else
-//	{
-//		for (int i = 0; i < 8; i++)
-//		{
-//			bool exists = false;
-//
-//			for (int j = 0; j < m_lobbyPlayers->size(); j++)
-//			{
-//				if (m_lobbyPlayers->at(j)->getColor() == m_teamColors.m_colorList[i])
-//					exists = true;
-//			}
-//
-//			if (!exists)
-//			{
-//				player->setColor(m_teamColors.m_colorList[i]);
-//				break;
-//			}
-//		}
-//	}
-//
-//	m_playerMutex->lock();
-//	m_lobbyPlayers->push_back(player);
-//	m_playerMutex->unlock();
-//}
-
 void Lobby::addPlayer(std::shared_ptr<ServerClient> client)
 {
 	std::shared_ptr<Player> player(new Player(client->cReceiverSocket, client->cSenderSocket, client->cName, client->clientId));
 	player->setPingSendTime(std::chrono::steady_clock::now());
-	player->getReceiverSocket()->setBlocking(true);
-	player->getSenderSocket()->setBlocking(true);
 	if (m_game->getTeams())
 	{
 		if (player->getId() % 2 == 0)
@@ -775,7 +736,6 @@ void Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
 	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>();
 	spec->m_clientId = id;
 	spec->m_socket = socket;
-	spec->m_socket->setBlocking(true);
 
 	m_spectatorMutex->lock();
 	m_spectators->push_back(spec);
