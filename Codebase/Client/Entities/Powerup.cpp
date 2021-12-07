@@ -2,6 +2,7 @@
 #include "Powerup.h"
 #include "Graphics.h"
 #include "Scene.h"
+#include "MineralPlacer.h" // for the colors
 
 const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx" };
 
@@ -137,9 +138,16 @@ void PowerupBox::fillPipeLineInstances()
 void PowerupBox::initConstantBuffer()
 {
 	m_objectBuffer.init();
-	float3 color = float3(0.24f, 0.02f, 0.47f);
+	//float3 color = float3(0.24f, 0.02f, 0.47f);
+	float3 color = float3(1.f);
 	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
 	m_objectBuffer.cb_refractionSettings = float4(0.1f, 0.f, 0.f, 0.f);
+	m_objectBuffer.updateBuffer();
+}
+
+void PowerupBox::updateConstantBufferColor(float3 color)
+{
+	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
 	m_objectBuffer.updateBuffer();
 }
 
@@ -148,7 +156,7 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_meshShell.load(m_meshFrameNamesShell[0]);
 	m_meshMineral.load(m_meshFrameNamesMineral[0]);
-	
+
 	m_meshPowerup.setScale(float3(0.6f));
 	setType(PowerupType::QuickGrapple);
 
@@ -160,6 +168,22 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 
 PowerupBox::~PowerupBox()
 {
+}
+
+void PowerupBox::update(double dt)
+{
+	// update color
+	m_rainbowInterpValue += (float)dt * m_rainbowSpeed;
+	if (m_rainbowInterpValue > 1.f)
+	{
+		m_rainbowInterpValue -= 1.f;
+		m_rainbowInterpSource = (m_rainbowInterpSource + 1) % MineralPlacer::s_colors.size();
+	}
+	float3 colorSource = MineralPlacer::s_colors[m_rainbowInterpSource];
+	float3 colorDest = MineralPlacer::s_colors[(m_rainbowInterpSource + 1) % MineralPlacer::s_colors.size()];
+
+	float3 color = Lerp(colorSource, colorDest, m_rainbowInterpValue);
+	updateConstantBufferColor(color);
 }
 
 float3 PowerupBox::getCenterPosition() const

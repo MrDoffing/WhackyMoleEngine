@@ -24,7 +24,8 @@ private:
 public:
 	Powerup();
 	~Powerup();
-	void update(double dt) override;
+	
+	void update(double dt) override;  // updates rotation
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	int getNetworkId();
@@ -61,9 +62,14 @@ private:
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
 
 
-	//Audio stuff
+	// Audio stuff
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
 	SoundID m_mineralSound = -1;
+
+	// Rainbow
+	float m_rainbowInterpValue = 0.f;
+	float m_rainbowSpeed = 2.f;
+	UINT m_rainbowInterpSource = 0;
 
 	int m_networkId = -1;
 
@@ -75,10 +81,13 @@ private:
 	void onTransformChange() override;
 	void fillPipeLineInstances();
 	void initConstantBuffer();
+	void updateConstantBufferColor(float3 color);
 
 public:
 	PowerupBox();
 	~PowerupBox();
+		
+	void update(double dt) override;  // updates rainbow color
 
 	float3 getCenterPosition() const;
 	int getNetworkId();
