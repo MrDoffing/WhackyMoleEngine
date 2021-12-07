@@ -766,72 +766,70 @@ void PlayState::createNewEntry(int i, std::string stats, bool header)
 
 void PlayState::draw()
 {
-	if (m_sceneManager.isLoaded())
+	if (m_sceneManager.isLoaded() && !m_inLoadingScreen)
 		m_sceneManager->draw();
 }
 
 void PlayState::drawUI()
 {
 	Graphics2D::BeginDraw();
-
-	if (m_sceneManager.isLoaded())
+	if (m_inLoadingScreen)
 	{
-
+		drawLoadingScreen();
+	}
+	else if (m_sceneManager.isLoaded())
+	{
 		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive)
 		{
 			m_sceneManager->drawUI();
 
-			if (!Client::getInstance()->m_spectator)
+			m_damageEffect.render();
+			if (m_renderDamageFlash)
 			{
-				m_damageEffect.render();
-				if (m_renderDamageFlash)
+				m_damageFlash.render();
+			}
+
+			m_bombCooldown->render();
+			m_grappleCooldown->render();
+			m_pickaxeCooldown->render();
+			m_scannerCooldown->render();
+
+			m_bombControl->render();
+			m_grappleControl->render();
+			m_scannerControl->render();
+			m_pickaxeControl->render();
+
+			m_Healthbar->render();
+			m_playerInformation->render();
+
+			if (Client::getInstance()->m_gameState != ClientGameState::offline)
+			{
+				m_scoreboardCooldown->render();
+				m_scoreboardControl->render();
+				m_killfeed->render();
+
+				if (m_playerDead)
 				{
-					m_damageFlash.render();
+					int timer = (int)std::ceil(m_respawnCooldown);
+					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+					m_dead->setText(message);
+					m_dead->render();
 				}
 
-				m_bombCooldown->render();
-				m_grappleCooldown->render();
-				m_pickaxeCooldown->render();
-				m_scannerCooldown->render();
-
-				m_bombControl->render();
-				m_grappleControl->render();
-				m_scannerControl->render();
-				m_pickaxeControl->render();
-
-				m_Healthbar->render();
-				m_playerInformation->render();
-
-				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+				if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
+					(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
+					(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0))
 				{
-					m_scoreboardCooldown->render();
-					m_scoreboardControl->render();
-					m_killfeed->render();
-
-					if (m_playerDead)
-					{
-						int timer = (int)std::ceil(m_respawnCooldown);
-						std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-						m_dead->setText(message);
-						m_dead->render();
-					}
-
-					if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
-						(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
-						(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0))
-					{
-						m_powerUpText->draw();
-					}
-
-					if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-					{
-						if (m_renderNearDeposit)
-						{
-							m_nearDeposit->render();
-						}
-					}
+					m_powerUpText->draw();
 				}
 
+				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+				{
+					if (m_renderNearDeposit)
+					{
+						m_nearDeposit->render();
+					}
+				}
 			}
 
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
@@ -853,8 +851,7 @@ void PlayState::drawUI()
 
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			{
-				if (!Client::getInstance()->m_spectator)
-					m_crosshair.render();
+				m_crosshair.render();
 			}
 			else
 			{
@@ -887,8 +884,7 @@ void PlayState::drawUI()
 
 	}
 
-	if (m_inLoadingScreen)
-		drawLoadingScreen();
+	
 
 	Graphics2D::EndDraw();
 }

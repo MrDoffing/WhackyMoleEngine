@@ -22,20 +22,24 @@ Powerup::~Powerup()
 void Powerup::update(double dt)
 {
 	rotateByAxis(float3(0, 1, 0), (float)dt);
-	Scene* scene = getScene();
-	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance)
+
+	if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
-		// player
-		AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
+		Scene* scene = getScene();
+		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
+		if (distanceToPlayer < m_grabDistance)
+		{
+            // player
+		    AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
 
-		NetworkPowerup p;
-		p.claimId = Client::getInstance()->m_clientId;
-		p.networkId = m_networkId;
-		p.type = m_powerupType;
-		Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimPowerUp, p);
+			NetworkPowerup p;
+			p.claimId = Client::getInstance()->m_clientId;
+			p.networkId = m_networkId;
+			p.type = m_powerupType;
+			Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimPowerUp, p);
 
-		markForDeletion();
+			markForDeletion();
+		}
 	}
 }
 

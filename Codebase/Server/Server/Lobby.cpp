@@ -581,7 +581,7 @@ void Lobby::sendTcpPackage()
 			packet << tempScoreBoard;
 		}
 
-		if (m_inLobby)
+		if (m_inLobby && m_lobbyPlayers->size() > 0)
 		{
 			std::vector<ServerToClient::ReadySet> vec;
 
