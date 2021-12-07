@@ -3,7 +3,7 @@
 #include "AudioController.h"
 #include "NetworkUtility.h"
 #include "TextureRepository.h"
-
+#include "PointLight.h"
 
 #pragma once
 
@@ -52,6 +52,7 @@ private:
 	DrawableMesh m_meshShell;
 	DrawableMesh m_meshMineral;
 	DrawableMesh m_meshPowerup;
+	PointLight m_light;
 
 	std::vector<std::string> m_meshFrameNamesShell = { "Geode_shell_0.fbx","Geode_shell_1.fbx","Geode_shell_2.fbx" };
 	std::vector<std::string> m_meshFrameNamesMineral = { "Geode_mineral_0.fbx","Geode_mineral_0.fbx","Geode_mineral_0.fbx" };
@@ -70,6 +71,7 @@ private:
 	float m_rainbowInterpValue = 0.f;
 	float m_rainbowSpeed = 2.f;
 	UINT m_rainbowInterpSource = 0;
+	const float c_lightRadiusOrigin = 1.f;
 
 	int m_networkId = -1;
 
@@ -81,7 +83,8 @@ private:
 	void onTransformChange() override;
 	void fillPipeLineInstances();
 	void initConstantBuffer();
-	void updateConstantBufferColor(float3 color);
+	void initLight();
+	void updateColor(float3 color);
 
 public:
 	PowerupBox();
@@ -95,7 +98,6 @@ public:
 
 	PowerupType getPowerupType();
 	void setType(PowerupType type);
-
 
 	void takeDamage(int damage, bool networkDamage = false);
 	DirectX::BoundingBox getLocalBoundingBox() const override;
