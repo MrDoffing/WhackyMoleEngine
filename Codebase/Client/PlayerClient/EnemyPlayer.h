@@ -13,7 +13,7 @@ class EnemyPlayer : public GameObject
 {
 private:
 	DrawableAnimation m_animated_character;
-	
+
 	//DrawableMesh m_mesh_character;
 	int m_serverId;
 	std::string m_name = "NameUndefined"; // Holds enemy player name
@@ -34,6 +34,11 @@ private:
 	bool m_isTeammate; // (Default: false)
 	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
+	// MineralBag
+	DrawableMesh m_meshMineralBag; // probably replace with animated later
+	std::vector<std::string> m_mineralBagMeshNames = { "inventory_bag_0.fbx", "inventory_bag_1.fbx", "inventory_bag_2.fbx" };
+	int m_activeMineralBag = -1;
+
 	//Sounds
 	SoundID m_takeDamageSound = -1;
 	SoundID m_deathSound = -1;
@@ -45,7 +50,7 @@ private:
 	void _draw(const float4x4& matrix)override;
 
 	//AnimationMapping 
-	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId; 
+	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
 	void setUpAnimationIds();
 
 public:

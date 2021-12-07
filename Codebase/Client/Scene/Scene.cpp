@@ -121,9 +121,12 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("powerup_cluster.fbx");
 	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
 	MeshRepository::getInstance()->get("powerup_quickpick.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_0.fbx.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_1.fbx.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_2.fbx.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
-
+	
 	//AnimationRepository::getInstance()->get("MoleSkeletonAnimation.fbx");
 	AnimationRepository::getInstance()->get("Doc.fbx");
 }

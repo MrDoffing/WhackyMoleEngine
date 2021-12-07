@@ -43,6 +43,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	m_scale = 1.0f;
 	m_health = health;
 
+	m_meshMineralBag.setPosition(float3(0.f));
+
 	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
@@ -204,6 +206,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
 			m_grapplingHook.draw();
 		m_headlamp.draw();
+		m_meshMineralBag.draw(m_animated_character.getMatrix());
 	}
 }
 
@@ -275,6 +278,39 @@ void EnemyPlayer::update(double dt)
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(m_animated_character.getForward());
+
+	// mineral bag
+	static int inventory = 15;	//todo figure out
+	if (ImGui::Begin("inv"))
+	{
+		if (ImGui::Button("smol"))
+			inventory = 2;
+		if (ImGui::Button("medel"))
+			inventory = 20;
+		if (ImGui::Button("large"))
+			inventory = 200;
+	}
+	ImGui::End();
+
+	int currentIndex;
+	if (inventory > 50)
+	{
+		currentIndex = 2;
+	}
+	else if (inventory > 15)
+	{
+		currentIndex = 1;
+	}
+	else
+	{
+		currentIndex = 0;
+	}
+
+	if (currentIndex != m_activeMineralBag)
+	{
+		m_meshMineralBag.load(m_mineralBagMeshNames[currentIndex]);
+		m_activeMineralBag = currentIndex;
+	}
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
