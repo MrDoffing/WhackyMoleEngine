@@ -26,7 +26,11 @@ void StartUIState::updateTitleAnimation(double dt)
 	float animation = Map(fmod(m_titleAnimationTimer, animationLoop), 0, animationLoop, 0, 1);
 
 	// Set title animation
+	float pickSpeed = 1.0f;
+	float pickAnim = animation * DirectX::XM_PI * 1.f * pickSpeed;
+	float pickRot = -(1 - (float)pow(1 - abs(cos(pickAnim)), 6)) * 30 - 30;
 	m_mineralMadness->setAbsolutePosition(titleCenter.x, titleCenter.y);
+	m_mineralMadness->setRotation(pickRot);
 
 	// Set fuse animation
 	m_fuse->setAbsolutePosition(FusePosition.x, FusePosition.y);
