@@ -14,12 +14,13 @@ void StartUIState::updateTitleAnimation(double dt)
 {
 	// Set position of all the objects
 	D2D1_POINT_2F clientSize = D2D1::Point2F((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-	D2D1_POINT_2F titleCenter = D2D1::Point2F(clientSize.x * 0.5f - 15.0f, clientSize.y * 0.5f - 250.0f);
-	D2D1_POINT_2F FusePosition = D2D1::Point2F(titleCenter.x + 325, titleCenter.y - 120);
-	D2D1_POINT_2F SparkleBombPosition = D2D1::Point2F(titleCenter.x + 225, titleCenter.y - 90);
-	D2D1_POINT_2F SparkleEPosition = D2D1::Point2F(titleCenter.x + 105, titleCenter.y + 140);
-	D2D1_POINT_2F SparkleMPosition = D2D1::Point2F(titleCenter.x - 350, titleCenter.y - 120);
+	D2D1_POINT_2F titleCenter = D2D1::Point2F(clientSize.x * 0.5f - 15.0f, clientSize.y * 0.5f - 175.0f);
+	float scale = 0.8f;
 
+	D2D1_POINT_2F FusePosition = D2D1::Point2F(titleCenter.x + (scale * 325.0f), titleCenter.y - (scale * 120.0f));
+	D2D1_POINT_2F SparkleBombPosition = D2D1::Point2F(titleCenter.x + (scale * 225.0f), titleCenter.y - (scale * 90.0f));
+	D2D1_POINT_2F SparkleEPosition = D2D1::Point2F(titleCenter.x + (scale * 105.0f), titleCenter.y + (scale * 140.0f));
+	D2D1_POINT_2F SparkleMPosition = D2D1::Point2F(titleCenter.x - (scale * 350.0f), titleCenter.y - (scale * 120.0f));
 	// Update animation of the objects
 	m_titleAnimationTimer += (float)dt;
 	float animationLoop = 1.0f;
@@ -30,11 +31,13 @@ void StartUIState::updateTitleAnimation(double dt)
 	float titleAnimation = animation * DirectX::XM_PI * 1.0f * animationSpeed;
 	m_mineralMadness->setAbsolutePosition(titleCenter.x, titleCenter.y);
 	m_mineralMadness->setRotation(sin(titleAnimation));
+	m_mineralMadness->setScale(scale);
 
 	// Set fuse animation
 	int fuseAnimation = int(animation * 90.0f) % 360;
 	m_fuse->setAbsolutePosition(FusePosition.x, FusePosition.y);
 	m_fuse->setRotation((float)fuseAnimation);
+	m_mineralMadness->setScale(scale);
 
 	// Set sparkle animations
 	float sparkleAnimation = animation * DirectX::XM_PI * 1.0f * animationSpeed;
@@ -46,9 +49,9 @@ void StartUIState::updateTitleAnimation(double dt)
 	m_sparkleM->setRotation(sin(sparkleAnimation) * 30.0f);
 	m_sparkleE->setRotation(-sin(sparkleAnimation) * 30.0f);
 
-	m_sparkleBomb->setScale(0.5f);
-	m_sparkleM->setScale(0.75f);
-	m_sparkleE->setScale(0.65f);
+	m_sparkleBomb->setScale(scale * 0.5f);
+	m_sparkleM->setScale(scale * 0.75f);
+	m_sparkleE->setScale(scale * 0.65f);
 }
 
 StartUIState::StartUIState() : StateItem("StartUIState")
