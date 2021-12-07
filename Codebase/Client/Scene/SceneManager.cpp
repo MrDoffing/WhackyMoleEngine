@@ -30,7 +30,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_godMode = !m_godMode;
 #endif
 
-		if (Client::getInstance()->m_spectator)
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 			m_godMode = true;
 
 		if (m_godMode)
@@ -65,7 +65,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_scene.m_player.setPosition(camera.getPosition());
 		}
 
-		if (!Client::getInstance()->m_spectator)
+		if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 		{
 			// Create dynamite
 			if (m_bombTimer > 0.0f)
@@ -461,7 +461,7 @@ void SceneManager::updateNetworkTerrainDamage()
 
 	while (explosion->size() > 0)
 	{
-		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId || Client::getInstance()->m_spectator)
+		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId || Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		{
 			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
 			float3 explosionPos = explosion->at(explosion->size() - 1).position;
@@ -534,6 +534,9 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	}
 
 	m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
+
+	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		Graphics::getInstance()->getCamera(0).setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize * 0.5f, Client::getInstance()->m_lobbySettings.mapsize * 0.5f, -5));
 
 	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
 	for (size_t i = 0; i < mineral->size(); i++)

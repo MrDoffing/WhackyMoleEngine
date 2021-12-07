@@ -172,7 +172,7 @@ void MineralShard::update(double dt)
 	}
 
 	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance && !Client::getInstance()->m_spectator)
+	if (distanceToPlayer < m_grabDistance && Client::getInstance()->m_gameState == ClientGameState::inGame)
 	{
 		// player
 		AudioController::getInstance()->quickPlay("mineral_pickup");
