@@ -742,7 +742,7 @@ bool Client::attemptConnection()
 			m_gameState = ClientGameState::lobbyList;
 			break;
 		case sf::Socket::Partial:
-			while(status == sf::Socket::Status::Partial)
+			while (status == sf::Socket::Status::Partial)
 				status = m_receiverTcpSocket.connect(m_serverIP, SERVER_PORT + 1, sf::seconds(2));
 			switch (status)
 			{
@@ -883,6 +883,11 @@ void Client::resetClientInfo()
 	m_allMineralDropMutex->unlock();
 
 	m_enemies.clear();
+
+	m_outGoingMutex.lock();
+	while (m_outGoingPackets.size() > 0)
+		m_outGoingPackets.pop();
+	m_outGoingMutex.unlock();
 
 	clearTcpPacket();
 }
