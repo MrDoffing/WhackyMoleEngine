@@ -167,7 +167,8 @@ void Emitter::read(std::ifstream& file)
 	fileRead(file, m_tempCacheID);
 
 	// randomize time offset
-	if (m_emitType == Emit_Trail) {
+	if (m_emitType == Emit_Trail)
+	{
 		if (m_trailType == Trail_Constant)
 			m_timeAccumulation = RandomFloat(0, 1) * (1.f / m_emitsPerSecond);
 		else if (m_trailType == Trail_Distance)
