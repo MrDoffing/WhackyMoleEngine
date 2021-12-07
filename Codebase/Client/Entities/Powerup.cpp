@@ -29,11 +29,8 @@ void Powerup::update(double dt)
 		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
 		if (distanceToPlayer < m_grabDistance)
 		{
-			// player
-			AudioController* ac = AudioController::getInstance();
-			SoundID pickupSound = ac->createSound("mineral_pickup");	// todo: unikt ljud
-			ac->setPitch(pickupSound, 0.7f);
-			ac->play(pickupSound); // play pickup sound
+            // player
+		    AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
 
 			NetworkPowerup p;
 			p.claimId = Client::getInstance()->m_clientId;
@@ -267,11 +264,7 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 		int nrOfSounds = (int)m_soundNames.size();
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
-		AudioController* ac = AudioController::getInstance();
-		m_mineralSound = ac->createSound(m_soundNames[soundIdx]);
-		ac->setPosition(m_mineralSound, getPosition());
-		ac->setPitch(m_mineralSound, 0.2f);
-		ac->play(m_mineralSound);
+		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 0.2f);
 	}
 
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health

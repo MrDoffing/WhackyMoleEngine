@@ -24,11 +24,9 @@ PlayerClient::PlayerClient()
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	AudioController* ac = AudioController::getInstance();
-	m_takeDamageSound = ac->createSound("squeak", true);
-	m_bedrockHitSound = ac->createSound("deposit_denied", true);
-	m_pickUpSound = ac->createSound("mineral_pickup", true);
-	m_regenHealthSound = ac->createSound("regenHum", true);
+	m_takeDamageSound.createSound("squeak");
+	m_bedrockHitSound.createSound("deposit_denied");
+	m_regenHealthSound.createSound("regenHum");
 
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
@@ -38,11 +36,6 @@ PlayerClient::PlayerClient()
 
 PlayerClient::~PlayerClient()
 {
-	AudioController* ac = AudioController::getInstance();
-	ac->deleteSound(m_takeDamageSound);
-	ac->deleteSound(m_bedrockHitSound);
-	ac->deleteSound(m_pickUpSound);
-	ac->deleteSound(m_regenHealthSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -98,7 +91,7 @@ void PlayerClient::sendHealthFeedback()
 	// If player took damage, send feedback to the user
 	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
-		AudioController::getInstance()->play(m_takeDamageSound);
+		m_takeDamageSound.play();
 		RenderDamageFlashEvent event;
 		event.dispatch();
 
@@ -752,10 +745,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	case 1: // terrain
 	{
 		// Place and start digging particles
-		SoundID digSound = ac->createSound("rock_hit");
-
-		ac->setPitch(digSound, RandomFloat(0.8f, 1.2f));
-		ac->play(digSound);
+		ac->quickPlay("rock_hit", 1.0f, RandomFloat(0.8f, 1.2f));
 
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
@@ -773,7 +763,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	}
 	case 2: // border
 	{
-		ac->play(m_bedrockHitSound);
+		m_bedrockHitSound.play();
 		break;
 	}
 	default:
@@ -874,9 +864,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						RenderHitMarkerEvent event;
 						event.dispatch();
 
-						AudioController* ac = AudioController::getInstance();
-						SoundID enemyHitSound = ac->createSound("bonk");
-						ac->play(enemyHitSound);
+						AudioController::getInstance()->quickPlay("bonk");
 
 						break;
 					}
@@ -949,8 +937,8 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			AudioController::getInstance()->setVolume(m_pickUpSound, 0.1f);
-			AudioController::getInstance()->play(m_pickUpSound);
+			AudioController::getInstance()->quickPlay("mineral_pickup", 0.1f);
+
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();
@@ -962,7 +950,6 @@ void PlayerClient::checkForMineralDrop()
 
 void PlayerClient::regenerateHealth(double dt)
 {
-	AudioController* ac = AudioController::getInstance();
 	bool playSound = false;
 	if (!m_dead)
 	{
@@ -975,18 +962,18 @@ void PlayerClient::regenerateHealth(double dt)
 				playSound = true;
 				Client::getInstance()->addHealth(float(m_regenRate * dt));
 
-				if (!ac->isPlaying(m_regenHealthSound))
+				if (!m_regenHealthSound.isPlaying())
 				{
-					ac->play(m_regenHealthSound);
-					ac->fadeIn(m_regenHealthSound, 1.0);
+					m_regenHealthSound.fadeIn(1.0);
+					m_regenHealthSound.play();
 				}
-				ac->setPitch(m_regenHealthSound, m_currentHealth / m_maxHealth);
+				m_regenHealthSound.setPitch(m_currentHealth / m_maxHealth);
 			}
 		}
 	}
 	if (!playSound)
 	{
-		ac->pause(m_regenHealthSound);
+		m_regenHealthSound.pause();
 	}
 }
 
