@@ -126,7 +126,7 @@ void NetworkState::update(double dt)
 		Client::getInstance()->m_networkActive = false;
 		pop_one(false);
 	}
-	if (Client::getInstance()->m_gameOver)
+	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
 	{
 		pop_one(false);
 		Client::getInstance()->resetReadySet();

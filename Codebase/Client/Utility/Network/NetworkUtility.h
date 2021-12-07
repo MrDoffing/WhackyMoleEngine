@@ -8,6 +8,17 @@
 
 // ----------  Structs ----------------------
 
+enum ClientGameState 
+{
+	offline,		// sandbox/main menu
+	disconnected,	// used for pop when losing connection
+	lobbyList,
+	lobby,
+	countdown,
+	inGame,
+	scoreboard
+};
+
 struct TeamColors
 {
 	float3 red = float3(.91f, .23f, .23f);
