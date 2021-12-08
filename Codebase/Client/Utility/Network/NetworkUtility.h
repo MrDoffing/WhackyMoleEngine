@@ -27,6 +27,9 @@ struct ServerClient
 	std::shared_ptr<std::thread> cSenderThread;
 	std::shared_ptr<bool> cThreadAlive;
 
+	//Thread management
+	std::condition_variable cFence;
+
 	void sendPacket(sf::Packet packet)
 	{
 		cOutGoingMutex->lock();

@@ -628,14 +628,26 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 	Timer loopTimer;
 	while (*client->cThreadAlive)
 	{
-		if (client->cConnected)
+
+		while (client->cConnected && client->cOutGoingQueue->size() > 0)
 		{
 
-			while (client->cOutGoingQueue->size() > 0)
+			sf::Socket::Status status = client->cSenderSocket->send(client->cOutGoingQueue->front());
+
+			switch (status)
 			{
-
-				sf::Socket::Status status = client->cSenderSocket->send(client->cOutGoingQueue->front());
-
+			case sf::Socket::Done:
+				client->cOutGoingMutex->lock();
+				client->cOutGoingQueue->pop();
+				client->cOutGoingMutex->unlock();
+				break;
+			case sf::Socket::NotReady:
+				break;
+			case sf::Socket::Partial:
+				while (status == sf::Socket::Partial)
+				{
+					status = client->cSenderSocket->send(client->cOutGoingQueue->front());
+				}
 				switch (status)
 				{
 				case sf::Socket::Done:
@@ -645,29 +657,6 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 					break;
 				case sf::Socket::NotReady:
 					break;
-				case sf::Socket::Partial:
-					while (status == sf::Socket::Partial)
-					{
-						status = client->cSenderSocket->send(client->cOutGoingQueue->front());
-					}
-					switch (status)
-					{
-					case sf::Socket::Done:
-						client->cOutGoingMutex->lock();
-						client->cOutGoingQueue->pop();
-						client->cOutGoingMutex->unlock();
-						break;
-					case sf::Socket::NotReady:
-						break;
-					case sf::Socket::Disconnected:
-						client->cConnected = false;
-						break;
-					case sf::Socket::Error:
-						break;
-					default:
-						break;
-					}
-					break;
 				case sf::Socket::Disconnected:
 					client->cConnected = false;
 					break;
@@ -676,16 +665,22 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 				default:
 					break;
 				}
+				break;
+			case sf::Socket::Disconnected:
+				client->cConnected = false;
+				break;
+			case sf::Socket::Error:
+				break;
+			default:
+				break;
 			}
-
-			loopTimer.update();
-			Sleep(max((1000.0 / SERVER_TICK_RATE) - loopTimer.getTimePassedAsMilliseconds(), 0.0));
-			loopTimer.reset();
 		}
-		else
 		{
-			Sleep(500);
+			//Lock that unlocks when falling out of scope (Might be super heavy to run)
+			std::unique_lock<std::mutex> lock;
+			client->cFence.wait(lock, [this, client] {return client->cOutGoingQueue->size() > 0; });
 		}
+
 	}
 }
 
