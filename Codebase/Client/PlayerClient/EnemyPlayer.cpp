@@ -18,13 +18,27 @@ void EnemyPlayer::setUpAnimationIds()
 	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = -1;
 
 	////Mole mapping 
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 3;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 4;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = -1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 8;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 2;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 6;
+
+	//Mole Bone mapping 
+	/*	Root body 0
+		Head 1
+		Left shoulder 5
+		Left upper leg 9
+		Right shoulder 12
+		Right upper leg 17
+		Right upper arm 13
+		Right Lower Arm 14
+		Right hand 15
+		Root/Pickaxe 16
+
+	*/
 }
 
 EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)

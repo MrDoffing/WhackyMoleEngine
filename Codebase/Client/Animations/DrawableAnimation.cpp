@@ -105,6 +105,8 @@ void DrawableAnimation::update(double dt)
 		//------ If no blend needed, just update current animation -----------------------------------
 		else if (m_currentKeyframeIndex != index)
 		{
+		/*	float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(0.1, 0, 0), 1.f));
+			moveBone(1, mat);*/
 			m_meshAnimation->updateCBufferMatrices(*currentFrame, m_cbuffer_boneMatrices);
 			m_currentKeyframeIndex = index;
 		}
@@ -117,7 +119,7 @@ bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 	if (resource.get() != nullptr)
 	{
 		m_meshAnimation = resource->animation;
-		setAnimation(1, 1.0);
+		setAnimation(3, 1.0);
 		fillPipelineInstance();
 
 		m_outlineRequest->setMesh(m_meshAnimation);
@@ -185,7 +187,7 @@ float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
 	//float4x4 resultMat;
 	//DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
 
-		//Will possibly need this, lerp shoudlnt work but it does
+	
 	float3 scale;
 	float3 pos;
 	DirectX::SimpleMath::Quaternion rot;
@@ -220,20 +222,34 @@ int DrawableAnimation::getCurrentAnimationId()
 
 void DrawableAnimation::moveBone(int index, float4x4 matrix)
 {
-	Keyframe currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
-	currentKeyframe.transforms[index] *= matrix;
+	//Keyframe currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
+	//currentKeyframe.transforms[index] *= matrix;
+
+	//m_currentKeyframes[m_currentKeyframeIndex].transforms[index] *= matrix;
 
 	Bone* currentBone = getBone(m_meshAnimation->getRootBone(), index);
+	float4x4 bindMatrix = currentBone->getInverseBindTransform();
+	float3 scale;
+	float3 pos;
+	DirectX::SimpleMath::Quaternion rot;
+	bindMatrix.Decompose(scale, rot, pos);
+
+	
+	
+	float4x4 transform = float4x4::CreateTranslation(-pos) * matrix * float4x4::CreateTranslation(pos);
 	std::vector<int> childIndexes;
 
 	getChildIndexes(currentBone, childIndexes);
-
-	for (int i : childIndexes)
+	for (int frameIndex = 0; frameIndex < m_currentKeyframes.size(); frameIndex++)
 	{
-		currentKeyframe.transforms[i] *= matrix;
+		m_currentKeyframes[frameIndex].transforms[index] *= transform;
+		for (int i : childIndexes)
+		{
+			//currentKeyframe.transforms[i] *= matrix;
+			m_currentKeyframes[frameIndex].transforms[i] *= transform;
+		}
 	}
-
-	m_meshAnimation->updateCBufferMatrices(currentKeyframe, m_cbuffer_boneMatrices);
+	//m_meshAnimation->updateCBufferMatrices(currentKeyframe, m_cbuffer_boneMatrices);
 }
 
 Bone* DrawableAnimation::getBone(Bone* parentBone, int index)
@@ -286,6 +302,7 @@ void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
 
 	for (int frameIndex = 0; frameIndex < m_currentKeyframes.size(); frameIndex++)
 	{
+		m_currentKeyframes[frameIndex].transforms[boneIndex] = boneKeyframes[frameIndex].transforms[boneIndex];
 		for (int i : childIndexes)
 		{
 			if(m_currentKeyframes.size() >= i)

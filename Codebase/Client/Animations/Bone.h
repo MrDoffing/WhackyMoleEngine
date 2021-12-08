@@ -2,9 +2,6 @@
 
 class Bone
 {
-public: 
-
-	
 private:
 	std::string m_name ="";
 	int m_id = NULL; //Unique id from fbx 
