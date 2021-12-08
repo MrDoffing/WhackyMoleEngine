@@ -9,7 +9,7 @@ class Physics;
 
 struct ScanningProperties {
 	float3 origin;
-	float padding = 0;
+	float timer = 0;
 	float4 colorFront = float4(0, 0, 0.2f, 1);
 	float4 colorSide = float4(0, 0.2f, 0, 1);
 	float radiusMax = 0;
@@ -54,15 +54,25 @@ private:
 	TerrainColor m_terrainColorData;
 
 	// Scanner
+	enum ScannerState {
+		Scan_Inactive,
+		Scan_Active,
+		Scan_Fade
+	} m_scanningState = Scan_Inactive;
+
 	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
-	float m_scannerAnimationTimer = 1.f; // keeps track of animation
-	float m_scannerCooldownTimer = 0; // keeps track of cooldown
-	float m_scannerCooldown = 0.f; // time until scanner can be activated again (after animation is finished)
-	float m_scannerAnimationLength = 1.5f; // how long the animation takes (in seconds)
-	float m_scannerForwardFalloffDistance = 0.25f; // additional distance to fade hologram edge
-	float m_scannerMaxDistance = 7; // scanner range
-	float m_scannerTransparencyFalloffThreshold = 0.7f; // threshold on animation when the hologram should start to fade
-	float m_scannerAnimationPower = 4; // scanner speed
+	float m_scannerMaxCooldown = 4.f;
+	float m_scannerCooldown = 0;
+	bool m_waitForCooldown = false;
+	float m_scannerAlphaTimer = 0; // keeps track of alpha fade animation
+	float m_scannerActivationTimer = 0;
+	const float m_scannerAlphaFadeTime = 0.5f; // time length of fade
+	const float m_scannerMinimumActivationTime = 1.f; // time until alpha starts to fade
+	float m_scannerAnimationTimer = 0; // keeps track of animation
+	const float m_scannerAnimationLength = 1.5f; // how long the animation takes (in seconds)
+	const float m_scannerForwardFalloffDistance = 0.25f; // additional distance to fade hologram edge
+	const float m_scannerMaxDistance = 7; // scanner range
+	const float m_scannerAnimationPower = 4; // scanner speed
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
@@ -156,5 +166,7 @@ public:
 	Returns -1 if scanner is active.
 	*/
 	float getScannerCooldown() const;
+	bool isScannerActive() const;
+	bool isWaitingForScannerCooldown() const;
 };
 
