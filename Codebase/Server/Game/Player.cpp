@@ -102,7 +102,7 @@ void Player::sendPacket(sf::Packet packet)
 	m_outGoingMutex->lock();
 	m_outGoingQueue->push(packet);
 	m_outGoingMutex->unlock();
-	//TODO add fence notification
+	m_senderThreadFence->notify_all();
 }
 
 bool Player::takeDamage(float dmg)

@@ -638,7 +638,6 @@ void Lobby::sendTcpPackage()
 		}
 		m_playerMutex->unlock();
 
-		//UDP
 		sf::Packet udpPacket;
 		udpPacket << pdVec;
 
