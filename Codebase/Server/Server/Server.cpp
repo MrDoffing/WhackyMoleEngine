@@ -675,11 +675,11 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 				break;
 			}
 		}
-		{
+		/*{
 			//Lock that unlocks when falling out of scope (Might be super heavy to run)
 			std::unique_lock<std::mutex> lock(client->cWorkMutex);
 			client->cFence.wait(lock, [this, client] {return client->cOutGoingQueue->size() > 0; });
-		}
+		}*/ 
 
 	}
 }

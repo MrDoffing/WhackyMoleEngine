@@ -825,14 +825,8 @@ bool PlayerClient::raycastForHitables()
 			box.position = boxes->at(i)->getCenterPosition();
 			box.type = boxes->at(i)->getPowerupType();
 
-			sf::Packet packet;
-			ClientToServer::Header header;
-			header.clientId = Client::getInstance()->m_clientId;
-			header.lobbyId = Client::getInstance()->m_lobbyId;
-			packet << header;
-			packet << ClientToServer::packageType::DamagePowerupBox;
-			packet << box;
-			Client::getInstance()->pushToOutGoingPackets(packet);
+			Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
+			Client::getInstance()->m_tcpPacket << box;
 
 			GP::getInstance()->startMineralVibration();
 		}

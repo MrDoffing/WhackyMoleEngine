@@ -28,19 +28,8 @@ public:
 	template<typename T>
 	void sendTCPData(ClientToServer::packageType type, T data)
 	{
-		sf::Packet packet;
-
-		//Send header
-		ClientToServer::Header header;
-		header.clientId = m_clientId;
-		header.lobbyId = m_lobbyId;
-		packet << header;
-
-		//Send lobbySettings
-		packet << type;
-		packet << data;
-
-		pushToOutGoingPackets(packet);
+		m_tcpPacket << type;
+		m_tcpPacket << data;
 	}
 
 private:
@@ -52,8 +41,7 @@ private:
 
 	// -- General networking variables -
 
-	//TCP packet that is sent to the server
-	sf::Packet m_tcpPacket;
+	
 
 	//Standard IP-address to Server
 	sf::IpAddress m_serverIP = "79.138.39.73";
@@ -257,10 +245,12 @@ public:
 
 
 	// -- -- Public variables -- --
-
 	ClientGameState m_gameState = ClientGameState::offline;
 
 	// -- General network variables --
+	// 
+	//TCP packet that is sent to the server
+	sf::Packet m_tcpPacket;
 
 	//TCP socket that sends to the server
 	sf::TcpSocket m_senderTcpSocket;
