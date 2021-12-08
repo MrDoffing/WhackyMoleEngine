@@ -446,7 +446,7 @@ void Server::acceptClient()
 						//Send the new id to the client
 						packet << ServerToClient::packageType::ClientId;
 						packet << client->clientId;
-						client->cSenderSocket->send(packet);
+						client->cSenderSocket->send(packet); //New connection, doesnt need the multithreaded sending version
 
 						//Output
 						std::cout << client->cName << "(" << client->clientId << ")" << " connected to server" << std::endl;

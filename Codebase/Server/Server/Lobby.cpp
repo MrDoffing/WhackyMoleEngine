@@ -307,7 +307,7 @@ void Lobby::handlePackages()
 				packet << ServerToClient::packageType::History;
 				packet << m_explosionHistory;
 				packet << m_mineralEventHistory;
-				getSpectator(csm.header.clientId)->m_socket->send(packet);
+				getSpectator(csm.header.clientId)->sendPacket(packet);
 			}
 			else if (type == ClientToServer::packageType::ClaimPowerUp)
 			{
@@ -394,7 +394,7 @@ void Lobby::updateGameLogic()
 				for (int i = 0; i < m_lobbyPlayers->size(); i++)
 					m_lobbyPlayers->at(i)->sendPacket(packet);
 				for (int i = 0; i < m_spectators->size(); i++)
-					m_spectators->at(i)->m_socket->send(packet);
+					m_spectators->at(i)->sendPacket(packet);
 			}
 		}
 
@@ -651,10 +651,9 @@ void Lobby::sendTcpPackage()
 			tcpPacket << ServerToClient::packageType::PlayerData;
 			tcpPacket << pdVec;
 
-			if (m_spectators->at(i)->m_socket->send(tcpPacket) == sf::Socket::Disconnected)
-				disconnectSpectator(i);
-			else
-				m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
+			m_spectators->at(i)->sendPacket(tcpPacket);
+
+			m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
 		}
 		m_spectatorMutex->unlock();
 

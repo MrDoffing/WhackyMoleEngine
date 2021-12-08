@@ -79,6 +79,90 @@ struct Spectator
 	int m_clientId = -1;
 	sf::IpAddress m_ip;
 	unsigned short m_port = -1;
+
+	//Queue with packets to send
+	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
+	std::shared_ptr<std::mutex> cOutGoingMutex;
+	std::shared_ptr<std::thread> cSenderThread;
+	std::shared_ptr<bool> cThreadAlive;
+
+	void sendPacket(sf::Packet packet)
+	{
+		cOutGoingMutex->lock();
+		cOutGoingQueue->push(packet);
+		cOutGoingMutex->unlock();
+	}
+	void threadWork()
+	{
+		while (*cThreadAlive)
+		{
+			if (cOutGoingQueue->size() > 0)
+			{
+				sf::Socket::Status status = m_socket->send(cOutGoingQueue->front());
+
+				switch (status)
+				{
+				case sf::Socket::Done:
+					cOutGoingMutex->lock();
+					cOutGoingQueue->pop();
+					cOutGoingMutex->unlock();
+					break;
+				case sf::Socket::NotReady:
+					break;
+				case sf::Socket::Partial:
+					while (status == sf::Socket::Partial)
+					{
+						m_socket->send(cOutGoingQueue->front());
+					}
+					switch (status)
+					{
+					case sf::Socket::Done:
+						cOutGoingMutex->lock();
+						cOutGoingQueue->pop();
+						cOutGoingMutex->unlock();
+						break;
+					case sf::Socket::NotReady:
+						break;
+					case sf::Socket::Disconnected:
+						//Disconnect the spectator?
+						break;
+					case sf::Socket::Error:
+						break;
+					default:
+						break;
+					}
+					break;
+				case sf::Socket::Disconnected:
+					//Disconnect the spectator?
+					break;
+				case sf::Socket::Error:
+					break;
+				default:
+					break;
+				}
+			}
+			else
+			{
+				Yield();
+			}
+		}
+	}
+	Spectator()
+	{
+		cOutGoingQueue = std::make_shared<std::queue<sf::Packet>>();
+		cOutGoingMutex = std::make_shared<std::mutex>();
+		cThreadAlive = std::make_shared<bool>(true);
+		cSenderThread = std::make_shared<std::thread>(&Spectator::threadWork, this);
+	}
+	~Spectator()
+	{
+		*cThreadAlive = false;
+		if (cSenderThread->joinable())
+		{
+			cSenderThread->join();
+		}
+		cSenderThread.reset();
+	}
 };
 
 struct NetworkPowerup
