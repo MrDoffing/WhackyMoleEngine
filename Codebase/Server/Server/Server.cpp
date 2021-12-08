@@ -19,6 +19,9 @@ Server::Server()
 		m_alive = false;
 	}
 
+	m_receiverListenSocket.setBlocking(false);
+	//m_senderListenSocket.setBlocking(false);
+
 	m_udpSocket = std::make_shared<sf::UdpSocket>();
 	m_udpSocket->setBlocking(true);
 	m_udpSocket->bind(SERVER_PORT);
@@ -368,14 +371,14 @@ void Server::imguiProperties()
 			int nrShards = 0;
 			for (int j = 0; j < m_lobbys.at(i)->getNrOfPlayers(); j++)
 			{
-				nrShards += m_lobbys.at(i)->m_lobbyPlayers->at(j)->m_mineralShards.size();
+				nrShards += (int)m_lobbys.at(i)->m_lobbyPlayers->at(j)->m_mineralShards.size();
 			}
 			std::string temp = "m_mineralShards: " + std::to_string(nrShards);
 			ImGui::BulletText(temp.c_str());
 			int nrBombs = 0;
 			for (int j = 0; j < m_lobbys.at(i)->getNrOfPlayers(); j++)
 			{
-				nrBombs += m_lobbys.at(i)->m_lobbyPlayers->at(j)->getBombs()->size();
+				nrBombs += (int)m_lobbys.at(i)->m_lobbyPlayers->at(j)->getBombs()->size();
 			}
 			temp = "m_bombs: " + std::to_string(nrBombs);
 			ImGui::BulletText(temp.c_str());
@@ -459,6 +462,9 @@ void Server::acceptClient()
 						break;
 					}
 
+					break;
+				case sf::Socket::NotReady:
+					//No connection, do nothing
 					break;
 				default:
 #if DEV_MODE
