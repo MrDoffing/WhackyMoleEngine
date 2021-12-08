@@ -30,6 +30,9 @@ SoundOcclusion::~SoundOcclusion()
 
 void SoundOcclusion::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
 {
+	if (m_mc == nullptr)
+		return;
+
 	ALenum state;
 	for (unsigned int i = 0; i < playlist.size(); i++)
 	{
