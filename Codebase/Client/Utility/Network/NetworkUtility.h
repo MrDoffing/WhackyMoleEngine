@@ -36,6 +36,7 @@ struct ServerClient
 		cOutGoingMutex->lock();
 		cOutGoingQueue->push(packet);
 		cOutGoingMutex->unlock();
+		cFence.notify_all();
 	}
 
 	ServerClient() //Oh boy, here we go again

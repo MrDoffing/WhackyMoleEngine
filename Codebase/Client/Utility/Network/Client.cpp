@@ -1199,6 +1199,7 @@ void Client::pushToOutGoingPackets(sf::Packet packet)
 	m_outGoingMutex.lock();
 	m_outGoingPackets.push(packet);
 	m_outGoingMutex.unlock();
+	m_senderThreadFence.notify_all();
 }
 
 void Client::setReady(bool status)
