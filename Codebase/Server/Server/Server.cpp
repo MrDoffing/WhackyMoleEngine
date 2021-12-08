@@ -646,7 +646,7 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 				case sf::Socket::Partial:
 					while (status == sf::Socket::Partial)
 					{
-						client->cSenderSocket->send(client->cOutGoingQueue->front());
+						status = client->cSenderSocket->send(client->cOutGoingQueue->front());
 					}
 					switch (status)
 					{
@@ -677,7 +677,7 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 			}
 			else
 			{
-				Yield();
+				Sleep(1000.0f/SERVER_TICK_RATE);
 			}
 		}
 		else

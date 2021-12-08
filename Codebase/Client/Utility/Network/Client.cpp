@@ -580,7 +580,7 @@ void Client::senderThreadWork()
 		else
 		{
 			//No work to do, give up quantum to another thread
-			Yield();
+			Sleep(1000.0f/CLIENT_TICK_RATE);
 		}
 	}
 }
