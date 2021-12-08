@@ -48,6 +48,8 @@ Client::~Client()
 	m_runThread = false;
 	m_runUdpThread = false;
 
+	m_senderThreadFence.notify_all();
+
 	m_receiverTcpSocket.disconnect();
 	m_senderTcpSocket.disconnect();
 	m_gameState = ClientGameState::offline;
@@ -579,7 +581,7 @@ void Client::senderThreadWork()
 		{
 			//Lock that unlocks when falling out of scope (Might be super heavy to run)
 			std::unique_lock<std::mutex> lock(m_senderThreadMutex);
-			m_senderThreadFence.wait(lock, [this] {return m_outGoingPackets.size() > 0; });
+			m_senderThreadFence.wait(lock, [this] {return m_outGoingPackets.size() > 0 || !m_runThread; });
 		}
 	}
 }

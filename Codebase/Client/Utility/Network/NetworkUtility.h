@@ -49,6 +49,7 @@ struct ServerClient
 	~ServerClient()
 	{
 		*cThreadAlive = false;
+		cFence->notify_all();
 	}
 };
 
