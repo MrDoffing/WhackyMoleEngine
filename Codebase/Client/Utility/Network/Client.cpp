@@ -1099,6 +1099,8 @@ bool Client::claimMineralDrop(int id, int score)
 		packet << id;
 		packet << score;
 		m_tcpSocket.send(packet);
+
+		m_claimedMineralShards.push_back(id);
 	}
 
 	return canBeClaimed;
