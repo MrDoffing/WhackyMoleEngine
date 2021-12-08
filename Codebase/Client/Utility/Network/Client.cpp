@@ -552,9 +552,10 @@ void Client::receiveUdpMessage()
 
 void Client::senderThreadWork()
 {
+	Timer loopTimer;
 	while (m_runThread)
 	{
-		if (m_outGoingPackets.size() > 0)
+		while(m_outGoingPackets.size() > 0)
 		{
 			//Send the packet at the front of the queue
 			sf::Socket::Status status = m_senderTcpSocket.send(m_outGoingPackets.front());
@@ -577,11 +578,10 @@ void Client::senderThreadWork()
 				m_outGoingMutex.unlock();
 			}
 		}
-		else
-		{
-			//No work to do, give up quantum to another thread
-			Sleep(1000.0f/CLIENT_TICK_RATE);
-		}
+		
+		loopTimer.update();
+		Sleep(max((1000.0 / CLIENT_TICK_RATE) - loopTimer.getTimePassedAsMilliseconds(), 0.0));
+		loopTimer.reset();
 	}
 }
 

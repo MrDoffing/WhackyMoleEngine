@@ -625,11 +625,13 @@ void Server::receiveUdpMessage()
 
 void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 {
+	Timer loopTimer;
 	while (*client->cThreadAlive)
 	{
 		if (client->cConnected)
 		{
-			if (client->cOutGoingQueue->size() > 0)
+
+			while (client->cOutGoingQueue->size() > 0)
 			{
 
 				sf::Socket::Status status = client->cSenderSocket->send(client->cOutGoingQueue->front());
@@ -675,14 +677,14 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 					break;
 				}
 			}
-			else
-			{
-				Sleep(1000.0f/SERVER_TICK_RATE);
-			}
+
+			loopTimer.update();
+			Sleep(max((1000.0 / SERVER_TICK_RATE) - loopTimer.getTimePassedAsMilliseconds(), 0.0));
+			loopTimer.reset();
 		}
 		else
 		{
-			Yield();
+			Sleep(500);
 		}
 	}
 }
