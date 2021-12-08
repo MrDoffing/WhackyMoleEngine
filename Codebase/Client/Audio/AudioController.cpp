@@ -421,8 +421,6 @@ void AudioController::update(double dt)
 {
 	m_mtx.lock();
 
-	std::cout << m_playlist.size() << std::endl;;
-
 	// Check if any errors have occurred
 	printAlError();
 
