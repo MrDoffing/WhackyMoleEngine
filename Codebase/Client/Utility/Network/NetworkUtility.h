@@ -29,6 +29,7 @@ struct ServerClient
 
 	//Thread management
 	std::condition_variable cFence;
+	std::mutex cWorkMutex;
 
 	void sendPacket(sf::Packet packet)
 	{

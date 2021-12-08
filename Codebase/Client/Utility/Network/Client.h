@@ -103,8 +103,9 @@ private:
 	//Safely push and pop messages to the outgoing queue
 	std::mutex m_outGoingMutex;
 
-	//
+	//Variables for managing the sender thread
 	std::condition_variable m_senderThreadFence;
+	std::mutex m_senderThreadMutex;
 
 	// -- Game specific networking variables -- 
 	
