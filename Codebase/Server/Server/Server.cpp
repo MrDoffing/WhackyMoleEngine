@@ -365,17 +365,37 @@ void Server::imguiProperties()
 
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
-			for (size_t playerIndex = 0; playerIndex < m_lobbys.at(i)->getNrOfPlayers(); playerIndex++)
+			int nrShards = 0;
+			for (int j = 0; j < m_lobbys.at(i)->getNrOfPlayers(); j++)
 			{
-				std::shared_ptr<Player> tempPlayer = m_lobbys.at(i)->getPlayerByIndex(playerIndex);
-				if (tempPlayer != nullptr)
-				{
-					ImGui::BulletText("Player: %i", tempPlayer->getId());
-					ImGui::Indent(15.0f);
-					ImGui::BulletText("Name: %s", tempPlayer->getName());
-					ImGui::BulletText("Queue: %i", tempPlayer->m_outGoingQueue->size());
-					ImGui::Unindent(15.0f);
-				}
+				nrShards += m_lobbys.at(i)->m_lobbyPlayers->at(j)->m_mineralShards.size();
+			}
+			std::string temp = "m_mineralShards: " + std::to_string(nrShards);
+			ImGui::BulletText(temp.c_str());
+			int nrBombs = 0;
+			for (int j = 0; j < m_lobbys.at(i)->getNrOfPlayers(); j++)
+			{
+				nrBombs += m_lobbys.at(i)->m_lobbyPlayers->at(j)->getBombs()->size();
+			}
+			temp = "m_bombs: " + std::to_string(nrBombs);
+			ImGui::BulletText(temp.c_str());
+			temp = "m_powerUpEventQueue: " + std::to_string(m_lobbys.at(i)->m_powerUpEventQueue.size());
+			ImGui::BulletText(temp.c_str());
+			temp = "m_powerUpBoxEventQueue: " + std::to_string(m_lobbys.at(i)->m_powerUpBoxEventQueue.size());
+			ImGui::BulletText(temp.c_str());
+			temp = "m_animationQueue: " + std::to_string(m_lobbys.at(i)->m_animationQueue.size());
+			ImGui::BulletText(temp.c_str());
+			temp = "m_dropQueue: " + std::to_string(m_lobbys.at(i)->m_dropQueue.size());
+			ImGui::BulletText(temp.c_str());
+			temp = "m_mineralDrops: " + std::to_string(m_lobbys.at(i)->m_mineralDrops.size());
+			ImGui::BulletText(temp.c_str());
+			temp = "m_killfeedQueue: " + std::to_string(m_lobbys.at(i)->m_killfeedQueue.size());
+			ImGui::BulletText(temp.c_str());
+			temp = "m_explosionQueue: " + std::to_string(m_lobbys.at(i)->m_explosionQueue.size());
+			ImGui::BulletText(temp.c_str());
+			if (ImGui::Button("Kill"))
+			{
+				m_lobbys.at(i)->endGame();
 			}
 			ImGui::Unindent(15.0f);
 		}

@@ -57,7 +57,6 @@ private:
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
 	void deleteSoundData(unsigned int index);
-	void createSoundStream();
 	bool load(std::string sound);
 	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
 	void updateStream(std::shared_ptr<SoundData> soundData);

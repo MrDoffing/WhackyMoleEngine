@@ -1,6 +1,55 @@
 #include "pch.h"
 #include "Player.h"
 
+void Player::handleMineralShards(std::vector<NetShared::MineralDropData> vec)
+{
+	// Check local minaralshard against stream => Modify/Delete
+	for (int i = 0; i < m_mineralShards.size(); i++)
+	{
+		bool existsInLatestStream = false;
+		for (int j = 0; j < vec.size(); j++)
+		{
+			if (m_mineralShards.at(i).mineralId == vec.at(j).mineralId)
+			{
+				existsInLatestStream = true;
+				m_mineralShards.at(i).position = vec.at(j).position;
+				m_mineralShards.at(i).rotation = vec.at(j).rotation;
+			}
+		}
+
+		if (!existsInLatestStream)
+			m_mineralShards.erase(m_mineralShards.begin() + i);
+	}
+
+	// Check stream against local => Create if not found
+	for (int i = 0; i < vec.size(); i++)
+	{
+		bool existsOnServer = false;
+		for (int j = 0; j < m_mineralShards.size(); j++)
+			if (vec.at(i).mineralId == m_mineralShards.at(j).mineralId)
+				existsOnServer = true;
+
+		if (!existsOnServer)
+			m_mineralShards.push_back(vec.at(i));
+	}
+}
+
+bool Player::claimMineralShard(int shardId)
+{
+	bool result = false;
+
+	for (int i = 0; i < m_mineralShards.size(); i++)
+	{
+		if (m_mineralShards.at(i).mineralId == shardId && !m_mineralShards.at(i).claimed)
+		{
+			m_mineralShards.at(i).claimed = true;
+			result = true;
+		}
+	}
+
+	return result;
+}
+
 Player::Player()
 {
 	m_clientId = 0;
@@ -292,6 +341,17 @@ std::shared_ptr<std::vector<NetShared::PlayerBomb>> Player::getBombs() const
 	return m_bombs;
 }
 
+void Player::cleanBombs()
+{
+	for (int i = 0; i < m_bombs->size(); i++)
+	{
+		if (m_bombs->at(i).exploded)
+		{
+			m_bombs->erase(m_bombs->begin() + i);
+		}
+	}
+}
+
 void Player::handleBombs(NetShared::PlayerBomb bd)
 {
 	int index = -1;
@@ -307,21 +367,14 @@ void Player::handleBombs(NetShared::PlayerBomb bd)
 
 	if (index != -1)
 	{
-		if (m_bombs->at(index).exploded)
-		{
-			m_bombs->erase(m_bombs->begin() + index);
-		}
-		else
-		{
-			m_bombs->at(index).bombId = bd.bombId;
-			m_bombs->at(index).ownerId = bd.ownerId;
-			m_bombs->at(index).position = bd.position;
-			m_bombs->at(index).rotation = bd.rotation;
-			m_bombs->at(index).exploded = bd.exploded;
-			m_bombs->at(index).scale = bd.scale;
-			m_bombs->at(index).fuseTime = bd.fuseTime;
-			m_bombs->at(index).cluster = bd.cluster;
-		}
+		m_bombs->at(index).bombId = bd.bombId;
+		m_bombs->at(index).ownerId = bd.ownerId;
+		m_bombs->at(index).position = bd.position;
+		m_bombs->at(index).rotation = bd.rotation;
+		m_bombs->at(index).exploded = bd.exploded;
+		m_bombs->at(index).scale = bd.scale;
+		m_bombs->at(index).fuseTime = bd.fuseTime;
+		m_bombs->at(index).cluster = bd.cluster;
 	}
 	else
 	{
