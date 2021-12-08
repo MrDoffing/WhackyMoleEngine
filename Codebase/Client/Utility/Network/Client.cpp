@@ -88,6 +88,11 @@ void Client::imguiProperties()
 	ImGui::BulletText("Player: %i", m_clientId);
 	ImGui::BulletText("Name: %s", m_name);
 	ImGui::BulletText("Queue: %i", m_outGoingPackets.size());
+
+	ImGui::BulletText("TCP received/second: %i", m_tcpReceivedPerSecond);
+	ImGui::BulletText("TCP sent/second: %i", m_tcpSentPerSecond);
+	ImGui::BulletText("UDP received/second: %i", m_udpReceivedPerSecond);
+	ImGui::BulletText("UDP sent/second: %i", m_udpSentPerSecond);
 }
 
 void Client::handlePackages()
@@ -394,7 +399,7 @@ void Client::handlePackages()
 				m_allMineralDropMutex->lock();
 				m_allMineralStream->push_back(vec);
 				m_allMineralDropMutex->unlock();
-				
+
 			}
 			else if (type == ServerToClient::packageType::ShardClaimed)
 			{
@@ -445,6 +450,8 @@ void Client::receivePackageForMultithreaded()
 				m_receivedPacketsMutex.lock();
 				m_receivedPackets.push_back(packet);
 				m_receivedPacketsMutex.unlock();
+
+				m_tcpReceiveCounter++;
 				break;
 			case sf::Socket::NotReady:
 				break;
@@ -515,6 +522,8 @@ void Client::receiveUdpMessage()
 					handlePlayerData(playerData);
 				}
 
+				m_udpReceiveCounter++;
+
 				break;
 			case sf::Socket::NotReady:
 				std::cout << "Error receiving UDP packet : Not ready" << std::endl;
@@ -563,6 +572,8 @@ void Client::senderThreadWork()
 				m_outGoingMutex.lock();
 				m_outGoingPackets.pop();
 				m_outGoingMutex.unlock();
+
+				m_tcpSendCounter++;
 			}
 		}
 		{
@@ -726,6 +737,8 @@ void Client::sendClientInfoToServer() //UDP
 	m_udpSocketMutex.lock();
 	m_udpSocket.send(packet, m_serverIP, SERVER_PORT);
 	m_udpSocketMutex.unlock();
+
+	m_udpSendCounter++;
 }
 
 bool Client::attemptConnection()
@@ -909,8 +922,24 @@ void Client::resetScoreBoard()
 		m_scoreBoard[i].color = float3(0, 0, 0);
 	}
 }
-void Client::update()
+void Client::update(double dt)
 {
+	m_performanceTimer += dt;
+	if (m_performanceTimer > 1.0)
+	{
+		m_udpReceivedPerSecond = m_udpReceiveCounter - m_udpReceiveCounterPrevious;
+		m_udpSentPerSecond = m_udpSendCounter - m_udpSendCounterPrevious;
+		m_tcpReceivedPerSecond = m_tcpReceiveCounter - m_tcpReceiveCounterPrevious;
+		m_tcpSentPerSecond = m_tcpSendCounter - m_tcpSendCounterPrevious;
+
+		m_performanceTimer = 0.0;
+		m_udpReceiveCounterPrevious = m_udpReceiveCounter;
+		m_udpSendCounterPrevious = m_udpSendCounter;
+		m_tcpReceiveCounterPrevious = m_tcpReceiveCounter;
+		m_tcpSendCounterPrevious = m_tcpSendCounter;
+	}
+
+
 	if (m_networkActive)
 	{
 		ThreadPool::getInstance()->queue([this] {
@@ -1185,13 +1214,13 @@ bool Client::claimMineralDrop(int id, int score)
 		packet << ClientToServer::packageType::ClaimMineralDrop;
 		packet << id;
 		packet << score;
-        pushToOutGoingPackets(packet);
+		pushToOutGoingPackets(packet);
 
 		m_claimedMineralShards.push_back(id);
 	}
 
 	return canBeClaimed;
-	
+
 }
 
 void Client::pushToOutGoingPackets(sf::Packet packet)
