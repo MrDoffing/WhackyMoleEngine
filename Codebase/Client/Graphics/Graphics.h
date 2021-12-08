@@ -49,14 +49,17 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
 		Deferred_Specular = 2,
-		Deferred_ViewPosition = 3,
-		Deferred_Refraction = 4,
-		Deferred_AmbientOcclusionBlurred = 5,
-		Deferred_AmbientOcclusion = 6,
-		Deferred_SmallDepth = 7,
-		Deferred_Summarise = 8,
-		NrOfDeferredViews = 9,
-		NrOfDeferredViewsToRender = 6
+		Deferred_Emission = 3,
+		Deferred_ViewPosition = 4,
+		Deferred_Refraction = 5,
+		Deferred_AmbientOcclusionBlurred = 6,
+		Deferred_AmbientOcclusion = 7,
+		Deferred_GlowHorizontal = 8,
+		Deferred_GlowVertical = 9,
+		Deferred_SmallDepth = 10,
+		Deferred_Summarise = 11,
+		NrOfDeferredViews = 12,
+		NrOfDeferredViewsToRender = 7
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
@@ -124,6 +127,17 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_pasteColor;
 	SSAO m_ssao;
 
+	// Glow Resources
+	struct GlowSettings {
+		int size = 15;
+		float gaussianDeviation = 0.3f;
+		float2 padding;
+	};
+	ConstantBuffer<GlowSettings> m_cbuffer_glowIntensity;
+	ShaderSet m_shader_glowHorizontal;
+	ShaderSet m_shader_glowVertical;
+	bool m_enableGlow = true;
+
 	//Bloom effect resources, move to own class? Feels overkill
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
@@ -189,6 +203,7 @@ private:
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
 	void drawDeferredBloom();
+	void drawDeferredGlow();
 	void drawDeferredSmallDepth();
 	void drawOutlines();
 	void drawDeferredRefraction();
@@ -319,7 +334,8 @@ public: // --- PUBLIC FUNCTIONS ---
 
 
 	/* Draws input SRV directly to the backbuffer */
-	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
+	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
+	void drawViewOnRenderTarget_Additive(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 	void drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive = false);
 
 	/* Settings functions */

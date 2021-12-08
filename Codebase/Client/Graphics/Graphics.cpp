@@ -20,11 +20,11 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
-//#if defined(DEBUG) || defined(_DEBUG)
-////	flags |= D3D11_CREATE_DEVICE_DEBUG;
-//#endif
+	//#if defined(DEBUG) || defined(_DEBUG)
+	////	flags |= D3D11_CREATE_DEVICE_DEBUG;
+	//#endif
 
-	// Create devices
+		// Create devices
 	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
 		nullptr,
@@ -723,6 +723,8 @@ void Graphics::updateResources(double dt)
 	m_shader_pasteSRV.updateResources(dt);
 	m_shader_pasteColor.updateResources(dt);
 	m_shader_FXAA.updateResources(dt);
+	m_shader_glowHorizontal.updateResources(dt);
+	m_shader_glowVertical.updateResources(dt);
 
 	// update active camera
 	m_cameras[m_activeCamera].update(dt);
@@ -842,6 +844,17 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
 		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
 	}
+	// Emission
+	resource = DeferredResource::Deferred_Emission;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
+			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
 	// ViewPosition
 	resource = DeferredResource::Deferred_ViewPosition;
 	{
@@ -881,6 +894,28 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
 			DXGI_FORMAT_R8_UNORM,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// Glow Horizontal
+	resource = DeferredResource::Deferred_GlowHorizontal;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
+			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			D3D11_USAGE_DEFAULT,
+			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
+		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
+		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+	}
+	// Glow Vertical
+	resource = DeferredResource::Deferred_GlowVertical;
+	{
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
+			DXGI_FORMAT_R32G32B32A32_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -1143,6 +1178,17 @@ void Graphics::imgui_properties_settings()
 				ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
 				ImGui::SliderFloat("Bloom effect: ", &m_bloomEffect, 0, 10, "%.01f");
 				ImGui::SliderFloat("Bloom saturation: ", &m_bloomSaturation, 0, 10, "%.01f");
+				ImGui::PopItemWidth();
+				ImGui::TreePop();
+			}
+			ImGui::Checkbox("Glow", &m_enableGlow);
+			ImGui::SameLine();
+			if (ImGui::TreeNode("##glow")) {
+				ImGui::PushItemWidth(150);
+				if (ImGui::SliderInt("Glow Samples: ", &m_cbuffer_glowIntensity.size, 1, 100))
+					m_cbuffer_glowIntensity.updateBuffer();
+				if (ImGui::SliderFloat("Glow Deviation: ", &m_cbuffer_glowIntensity.gaussianDeviation, 0, 1))
+					m_cbuffer_glowIntensity.updateBuffer();
 				ImGui::PopItemWidth();
 				ImGui::TreePop();
 			}
@@ -1461,18 +1507,18 @@ void Graphics::pushOutlineRequest(std::shared_ptr<OutlineRequest> request)
 	}
 }
 
-void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
+void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv, float2 topLeftUV, float2 bottomRightUV)
 {
 	if (srv.Get() == nullptr)
 	{
-		ErrorLogger::log("srv was empty");
+		ErrorLogger::log("(Graphics::drawViewOnRenderTarget) srv was empty");
 		return; // empty view
 	}
 
 	// Bind Back buffer (exclude depth buffer)
-	Graphics3D::OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), NULL);
+	Graphics3D::OMSetRenderTargets(1, rtv.GetAddressOf(), NULL);
 	// Bind default viewport
-	
+
 	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind Shader
@@ -1499,6 +1545,45 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	// Draw
 	Graphics3D::Draw(6, 0);
 
+}
+
+void Graphics::drawViewOnRenderTarget_Additive(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv, float2 topLeftUV, float2 bottomRightUV)
+{
+	if (srv.Get() == nullptr)
+	{
+		ErrorLogger::log("(Graphics::drawViewOnRenderTarget_Additive) srv was empty");
+		return; // empty view
+	}
+
+	// Bind Back buffer (exclude depth buffer)
+	Graphics3D::OMSetRenderTargets(1, rtv.GetAddressOf(), NULL);
+	// Bind default viewport
+
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind Shader
+	m_shader_pasteSRV.bindShadersAndLayout();
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind vertex buffer and set primitive type
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind constant buffer (screen size)
+	m_cbuffer_screenCoords.set(float4(topLeftUV.x, topLeftUV.y, bottomRightUV.x, bottomRightUV.y));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+
+	// Bind SRV
+	Graphics3D::PSSetShaderResources(0, 1, srv.GetAddressOf());
+
+	// Draw
+	Graphics3D::Draw(6, 0);
 }
 
 void Graphics::setFxaaEnabled(bool state)
@@ -1637,6 +1722,7 @@ void Graphics::createShaders()
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"EMISSION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 
 		{"BONEINDEX", 0, DXGI_FORMAT_R32_SINT, 2, 0 , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"BONEINDEX", 1, DXGI_FORMAT_R32_SINT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -1651,7 +1737,7 @@ void Graphics::createShaders()
 
 	m_shaderCollection[PipelineStateIdentifier::State_Animation].createShaders(
 		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
-		13);
+		14);
 
 	// Model Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Model[] = {
@@ -1660,6 +1746,7 @@ void Graphics::createShaders()
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"EMISSION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 
 		{"WORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, 0 , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"WORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
@@ -1674,42 +1761,42 @@ void Graphics::createShaders()
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
-		5);
+		6);
 
 	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Cropped].createShaders(
 		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
-		5);
+		6);
 	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Filled].createShaders(
 		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
-		5);
+		6);
 	m_shaderCollection[PipelineStateIdentifier::State_PreAnimatedOutline_Cropped].createShaders(
 		"VertexShader_Animation.hlsl", "", "", inputLayout_Animation,
-		13);
+		14);
 	m_shaderCollection[PipelineStateIdentifier::State_PreAnimatedOutline_Filled].createShaders(
 		"VertexShader_Animation.hlsl", "", "", inputLayout_Animation,
-		13);
+		14);
 
 	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOn].createShaders(
 		"VertexShader_Model.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
-		5);
+		6);
 	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOff].createShaders(
 		"VertexShader_Model.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
-		5);
+		6);
 	m_shaderCollection[PipelineStateIdentifier::State_AnimatedOutline_DepthOn].createShaders(
 		"VertexShader_Animation.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Animation,
-		13);
+		14);
 	m_shaderCollection[PipelineStateIdentifier::State_AnimatedOutline_DepthOff].createShaders(
 		"VertexShader_Animation.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Animation,
-		13);
+		14);
 
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInViewspace].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
-		5);
+		6);
 
 	// Model Instancing
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInstancing].createShaders(
 		"VertexShader_ModelInstancing.hlsl", "", "PixelShader_ModelInstancing.hlsl", inputLayout_Model,
-		14);
+		15);
 
 	// Line 
 	D3D11_INPUT_ELEMENT_DESC inputLayout_lines[] = {
@@ -1747,6 +1834,7 @@ void Graphics::createShaders()
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"EMISSION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 
 		{"WORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, 0 , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"WORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
@@ -1756,12 +1844,12 @@ void Graphics::createShaders()
 	};
 	m_shaderCollection[PipelineStateIdentifier::State_Particles].createShaders(
 		"VertexShader_Particles.hlsl", "", "PixelShader_Particles.hlsl", inputLayout_particles,
-		10);
+		11);
 
 	// Minerals
 	m_shaderCollection[PipelineStateIdentifier::State_Mineral].createShaders(
 		"VertexShader_mineral.hlsl", "", "PixelShader_mineral.hlsl", inputLayout_Model,
-		5);
+		6);
 }
 
 void Graphics::updatePipelineStates()
@@ -1784,6 +1872,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -1855,6 +1944,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -1924,6 +2014,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -1949,6 +2040,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_DSV_viewspace);
@@ -2174,6 +2266,7 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -2447,7 +2540,13 @@ void Graphics::drawPipelineStates()
 		drawDeferredBloom();
 	Profiler::stop();
 	GPUProfiler::stop("Bloom");
-	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
+	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise], m_backbufferRTV);
+
+	// Glow
+	GPUProfiler::start("Glow");
+	if (m_enableGlow)
+		drawDeferredGlow();
+	GPUProfiler::stop("Glow");
 
 	// Bind and Call (Post Deferred)
 	Profiler::start("Draw Post");
@@ -2474,11 +2573,11 @@ void Graphics::drawPipelineStates()
 	if (m_enableFXAA)
 		drawDeferredFXAA();
 	else
-		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
+		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise], m_backbufferRTV);
 	GPUProfiler::stop("FXAA");
 
 	if (m_renderingOverview != -1)
-		drawViewOnRenderTarget(m_deferredSRVs[m_renderingOverview]);
+		drawViewOnRenderTarget(m_deferredSRVs[m_renderingOverview], m_backbufferRTV);
 }
 
 void Graphics::createResources()
@@ -2510,6 +2609,13 @@ void Graphics::createResources()
 		"VertexShader_quad.hlsl", "", "PixelShader_FXAA.hlsl", inputLayout_pasteSRV,
 		2);
 
+	m_shader_glowHorizontal.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_glowHorizontal.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_glowVertical.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_glowVertical.hlsl", inputLayout_pasteSRV,
+		2);
+
 
 	// Quad Vertex Buffer
 	m_vbuffer_quad.resize(6);
@@ -2535,6 +2641,8 @@ void Graphics::createResources()
 	m_cbuffer_ambient.init();
 	// SSAO
 	m_ssao.init();
+	// Glow
+	m_cbuffer_glowIntensity.init();
 	// setup camera
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 	{
@@ -2851,7 +2959,7 @@ void Graphics::drawOutlines()
 				instance_outline->call();
 			}
 		}
-		else if(obj->getMeshType() == OutlineRequest::OMT_Animated)
+		else if (obj->getMeshType() == OutlineRequest::OMT_Animated)
 		{
 			if (obj->isHidingBehindDepth())
 			{
@@ -3003,6 +3111,42 @@ void Graphics::drawDeferredBloom()
 	m_dualpostProcess->Process(m_deviceContext.Get(), m_setBlendStateFunction);
 	unlockDC();
 
+}
+
+void Graphics::drawDeferredGlow()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_GlowHorizontal].GetAddressOf(), nullptr);
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_glowHorizontal.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Emission].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_glowIntensity.bindPS(0);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
+
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_GlowVertical].GetAddressOf(), nullptr);
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_GlowHorizontal].GetAddressOf());
+	m_shader_glowVertical.bindShadersAndLayout();
+	Graphics3D::Draw(6, 0);
+
+	drawViewOnRenderTarget_Additive(m_deferredSRVs[DeferredResource::Deferred_GlowVertical], m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 }
 
 void Graphics::createDepthStencilStates()
@@ -3198,7 +3342,7 @@ void Graphics::createTextFactory()
 std::string Graphics::toString(DeferredResource dr)
 {
 	static std::string strs[DeferredResource::NrOfDeferredViews] = {
-		"Albedo","Normal","Specular","ViewPosition","Refraction","SSAO_blurred", "SSAO_blurred_minus_1", "SmallDepth", "Summarise"
+		"Albedo","Normal","Specular", "Emission","ViewPosition","Refraction","SSAO_blurred", "SSAO_blurred_minus_1", "GlowHorizontal", "GlowVertical", "SmallDepth", "Summarise"
 	};
 	return strs[(int)dr];
 }

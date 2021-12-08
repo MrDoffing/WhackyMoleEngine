@@ -9,6 +9,7 @@ struct Material
 {
     float4 color : DIFFUSE;
     float4 specular : SPECULAR;
+    float4 emission : EMISSION;
 };
 
 //struct PerInstance

@@ -32,5 +32,7 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Model.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_ModelInstancing.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowHorizontal.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowVertical.hlsl" />
   </ItemGroup>
 </Project>

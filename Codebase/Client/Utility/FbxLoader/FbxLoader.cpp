@@ -109,6 +109,12 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 
 				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
 				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
+				//fbxsdk::FbxDouble emission = ((FbxSurfacePhong*)material)->EmissiveFactor;
+				fbxsdk::FbxDouble3 emissionF3 = ((FbxSurfacePhong*)material)->Emissive;
+				fbxsdk::FbxDouble emissionF = ((FbxSurfacePhong*)material)->EmissiveFactor;
+				currentMaterial.emission = DirectX::XMFLOAT4((float)emissionF3[0] * emissionF, (float)emissionF3[1] * emissionF, (float)emissionF3[2] * emissionF, 1.f);
+				//fbxsdk::FbxDouble ambient = ((FbxSurfacePhong*)material)->AmbientFactor;
+				//fbxsdk::FbxDouble3 ambientF3 = ((FbxSurfacePhong*)material)->Ambient;
 
 				XMMesh->addMatertial(currentMaterial);
 			}

@@ -80,7 +80,8 @@ float4 main(v2p ip) : SV_TARGET
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
     float3 vnormal = tex_maps[1].Sample(smp, uv).xyz;
     float4 specular = tex_maps[2].Sample(smp, uv);
-    float3 vpos = tex_maps[3].Sample(smp, uv).xyz;
+    float4 emission = tex_maps[3].Sample(smp, uv);
+    float3 vpos = tex_maps[4].Sample(smp, uv).xyz;
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
 
     float3 toCam = normalize(-vpos.xyz);
