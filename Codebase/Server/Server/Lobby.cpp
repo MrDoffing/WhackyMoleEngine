@@ -172,6 +172,11 @@ void Lobby::handlePackages()
 			{
 				NetShared::AnimationEvent event;
 				csm.packet >> event;
+
+				for (int i = 0; m_animationQueue.size(); i++)
+					if (m_animationQueue.at(i).playerId == csm.header.clientId)
+						m_animationQueue.erase(m_animationQueue.begin() + i);
+
 				m_animationQueue.push_back(event);
 			}
 			else if (type == ClientToServer::packageType::Ping)
