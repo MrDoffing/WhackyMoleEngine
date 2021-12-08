@@ -27,6 +27,30 @@ void EnemyPlayer::setUpAnimationIds()
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 2;
 }
 
+void EnemyPlayer::initMineralBagParticleSystem()
+{
+	if (!isLinked())
+	{
+		ErrorLogger::logError("Enemy not not linked to scene");
+		return;
+	}
+	m_mineralBagParticleSystem = SceneItem::getScene()->createGameObject<ParticleSystem>();
+	m_mineralBagParticleSystem->loadPreset("InventoryBagLeak");
+	m_mineralBagParticleSystem->setEmitingState(false);
+
+	for (int i = 0; i < m_mineralBagParticleSystem->getCacheCount(); i++) // iterate caches
+	{
+		std::shared_ptr<ParticleCache> cache = m_mineralBagParticleSystem->getCache(i);
+		if (cache.get())
+		{
+			ParticleDescription& desc = cache->getDescription();
+			//desc.colors = 
+		}
+	}
+
+}
+
+
 EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
 	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
@@ -94,6 +118,9 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 
 EnemyPlayer::~EnemyPlayer()
 {
+	if (m_mineralBagParticleSystem.get())
+		getScene()->removeGameObject(m_mineralBagParticleSystem);
+
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -220,6 +247,8 @@ void EnemyPlayer::initialize(Scene* sc)
 	// mineral deposit effect
 	m_depositEffect.link(getScene());
 	m_depositEffect.init();
+
+	initMineralBagParticleSystem();
 }
 
 void EnemyPlayer::update(double dt)
@@ -301,17 +330,21 @@ void EnemyPlayer::update(double dt)
 
 	// load correct mesh
 	int currentIndex;
-	if (inventory > 49)
+	if (inventory > 10)
 	{
 		currentIndex = 2;
+		m_mineralBagParticleSystem->setEmitingState(true); // start particle system
+		m_mineralBagParticleSystem->setPosition(getPosition());
 	}
-	else if (inventory > 14)
+	else if (inventory > 4)
 	{
 		currentIndex = 1;
+		m_mineralBagParticleSystem->setEmitingState(false); // end particle system
 	}
 	else
 	{
 		currentIndex = 0;
+		m_mineralBagParticleSystem->setEmitingState(false); 
 	}
 
 	if (currentIndex != m_activeMineralBag)
