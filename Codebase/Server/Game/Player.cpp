@@ -68,6 +68,17 @@ Player::Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
+Player::Player(std::shared_ptr<ServerClient> client)
+{
+	m_receiverSocket = client->cReceiverSocket;
+	m_senderSocket = client->cSenderSocket;
+	m_name = client->cName;
+	m_clientId = client->clientId;
+	m_senderThreadFence = client->cFence;
+	m_ready = false;
+	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+}
+
 Player::~Player()
 {
 

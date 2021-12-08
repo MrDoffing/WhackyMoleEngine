@@ -28,7 +28,7 @@ struct ServerClient
 	std::shared_ptr<bool> cThreadAlive;
 
 	//Thread management
-	std::condition_variable cFence;
+	std::shared_ptr<std::condition_variable> cFence;
 	std::mutex cWorkMutex;
 
 	void sendPacket(sf::Packet packet)
@@ -36,7 +36,7 @@ struct ServerClient
 		cOutGoingMutex->lock();
 		cOutGoingQueue->push(packet);
 		cOutGoingMutex->unlock();
-		cFence.notify_all();
+		cFence->notify_all();
 	}
 
 	ServerClient() //Oh boy, here we go again
@@ -44,6 +44,7 @@ struct ServerClient
 		cOutGoingQueue = std::make_shared<std::queue<sf::Packet>>();
 		cOutGoingMutex = std::make_shared<std::mutex>();
 		cThreadAlive = std::make_shared<bool>(true);
+		cFence = std::make_shared<std::condition_variable>();
 	}
 	~ServerClient()
 	{
@@ -91,11 +92,15 @@ struct Spectator
 	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
 	std::shared_ptr<std::mutex> cOutGoingMutex;
 
+	//Thread management
+	std::shared_ptr<std::condition_variable> cFence;
+
 	void sendPacket(sf::Packet packet)
 	{
 		cOutGoingMutex->lock();
 		cOutGoingQueue->push(packet);
 		cOutGoingMutex->unlock();
+		cFence->notify_all();
 	}
 };
 

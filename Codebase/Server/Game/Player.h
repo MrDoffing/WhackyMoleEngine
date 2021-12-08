@@ -45,6 +45,7 @@ public:
 	//Constructor
 	Player();
 	Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id);
+	Player(std::shared_ptr<ServerClient> client);
 	//Destructor
 	~Player();
 
@@ -52,6 +53,7 @@ public:
 	std::shared_ptr<std::queue<sf::Packet>> m_outGoingQueue;
 	std::shared_ptr<std::mutex> m_outGoingMutex;
 	std::shared_ptr<bool> m_threadAlive;
+	std::shared_ptr<std::condition_variable> m_senderThreadFence;
 
 	void sendPacket(sf::Packet packet);
 

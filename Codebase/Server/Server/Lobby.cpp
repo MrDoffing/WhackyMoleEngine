@@ -704,7 +704,7 @@ void Lobby::attemptStartGame()
 
 void Lobby::addPlayer(std::shared_ptr<ServerClient> client)
 {
-	std::shared_ptr<Player> player(new Player(client->cReceiverSocket, client->cSenderSocket, client->cName, client->clientId));
+	std::shared_ptr<Player> player(new Player(client));
 	player->setPingSendTime(std::chrono::steady_clock::now());
 	if (m_game->getTeams())
 	{
@@ -750,6 +750,8 @@ void Lobby::addSpectator(std::shared_ptr<ServerClient> client)
 
 	spec->cOutGoingQueue = client->cOutGoingQueue;
 	spec->cOutGoingMutex = client->cOutGoingMutex;
+
+	spec->cFence = client->cFence;
 
 	m_spectatorMutex->lock();
 	m_spectators->push_back(spec);
