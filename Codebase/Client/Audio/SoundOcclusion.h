@@ -24,10 +24,11 @@ private:
 
 	std::shared_ptr<MarchingCubeHandler> m_mc;
 
-	ALuint effectSlot = 0;
-	ALuint effect = 0;
+	bool m_effetcsEnabled = true;
+	ALuint m_effectSlot = 0;
+	ALuint m_effect = 0;
 
-	const char* varNames[13] = {
+	const char* m_varNames[13] = {
 	"Density",
 	"Diffusion",
 	"Gain",
@@ -43,7 +44,7 @@ private:
 	"Decay HFLimit"
 	};
 
-	float ranges[12][2] = {
+	float m_ranges[12][2] = {
 		{0.0f, 1.0f},
 		{0.0f, 1.0f},
 		{0.0f, 1.0f},
@@ -59,7 +60,7 @@ private:
 		// True false
 	};
 
-	float values[12] = {
+	float m_values[12] = {
 		1.0f,
 		1.0f,
 		0.32f,
@@ -74,15 +75,18 @@ private:
 		0.0f
 	};
 
-	bool DecayHFLimit = true;
+	bool m_DecayHFLimit = true;
 
 
 	void updateObstruction(std::shared_ptr<SoundData> data);
+	void setReverbProperties();
 public:
 	SoundOcclusion();
 	~SoundOcclusion();
 
 	void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) override;
+	void enableEffects(bool effects) override;
+
 	void setTerrain(std::shared_ptr<MarchingCubeHandler> mc);
 
 	void imgui_properties();

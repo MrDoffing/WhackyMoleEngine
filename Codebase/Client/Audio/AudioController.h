@@ -9,6 +9,7 @@ class SoundOcclusionBase
 {
 public:
 	virtual void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) = 0;
+	virtual void enableEffects(bool effects) = 0;
 };
 
 class AudioController 
@@ -27,6 +28,8 @@ private:
 	SoundOcclusionBase* m_sob = nullptr;
 	SoundID m_idBank = 0;
 	std::mutex m_mtx;
+
+	bool effectsEnabled = true;
 
 	const std::string m_pre_path = "Assets/Sounds/";
 	const std::string m_fileEnding = ".wav";

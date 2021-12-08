@@ -16,8 +16,6 @@ void SoundOcclusion::updateObstruction(std::shared_ptr<SoundData> data)
 
 	float obstruction = m_mc->measureWallThickness(listenerPos, soundPos);
 	data->obstruction = obstruction;
-
-	alSource3i(data->source, AL_AUXILIARY_SEND_FILTER, effectSlot, 0, AL_FILTER_NULL);
 }
 
 SoundOcclusion::SoundOcclusion()
@@ -41,20 +39,35 @@ SoundOcclusion::SoundOcclusion()
 
 	AudioController::getInstance()->setSoundOcclusion(this);
 
-	alGenAuxiliaryEffectSlots(1, &effectSlot);
-	alGenEffects(1, &effect);
+	alGenAuxiliaryEffectSlots(1, &m_effectSlot);
+	alGenEffects(1, &m_effect);
 
 	alGetError();
-	alEffecti(effect, AL_EFFECT_TYPE, AL_EFFECT_REVERB);
+	alEffecti(m_effect, AL_EFFECT_TYPE, AL_EFFECT_REVERB);
 	if (alGetError() != AL_NO_ERROR)
-		std::cout << "Reverb Effect not supported" << std::endl;
-	else
-	{
-		std::cout << "Reverb Effect supported, setting params" << std::endl;
-		alEffectf(effect, AL_REVERB_DECAY_TIME, 5.0f);
-	}
+		ErrorLogger::logError("Reverb Effect not supported");
 
-	alAuxiliaryEffectSloti(effectSlot, AL_EFFECTSLOT_EFFECT, effect);
+	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
+	alGetError();
+}
+
+void SoundOcclusion::setReverbProperties()
+{
+	alEffectf(m_effect, AL_REVERB_DENSITY, m_values[0]);
+	alEffectf(m_effect, AL_REVERB_DIFFUSION, m_values[1]);
+	alEffectf(m_effect, AL_REVERB_GAIN, m_values[2]);
+	alEffectf(m_effect, AL_REVERB_GAINHF, m_values[3]);
+	alEffectf(m_effect, AL_REVERB_DECAY_TIME, m_values[4]);
+	alEffectf(m_effect, AL_REVERB_DECAY_HFRATIO, m_values[5]);
+	alEffectf(m_effect, AL_REVERB_REFLECTIONS_GAIN, m_values[6]);
+	alEffectf(m_effect, AL_REVERB_REFLECTIONS_DELAY, m_values[7]);
+	alEffectf(m_effect, AL_REVERB_LATE_REVERB_GAIN, m_values[8]);
+	alEffectf(m_effect, AL_REVERB_LATE_REVERB_DELAY, m_values[9]);
+	alEffectf(m_effect, AL_REVERB_AIR_ABSORPTION_GAINHF, m_values[10]);
+	alEffectf(m_effect, AL_REVERB_ROOM_ROLLOFF_FACTOR, m_values[11]);
+	alEffecti(m_effect, AL_REVERB_DECAY_HFLIMIT, m_DecayHFLimit);
+
+	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
 }
 
 SoundOcclusion::~SoundOcclusion()
@@ -73,8 +86,18 @@ void SoundOcclusion::update(double dt, std::vector<std::shared_ptr<SoundData>>& 
 		alGetSourcei(playlist[i]->source, AL_SOURCE_STATE, &state);
 
 		if (playlist[i]->occluionActive && (state == AL_PLAYING || playlist[i]->startPlaying))
+		{
 			updateObstruction(playlist[i]);
+
+			if (m_effetcsEnabled)
+				alSource3i(playlist[i]->source, AL_AUXILIARY_SEND_FILTER, m_effectSlot, 0, AL_FILTER_NULL);
+		}
 	}
+}
+
+void SoundOcclusion::enableEffects(bool effects)
+{
+	m_effetcsEnabled = effects;
 }
 
 void SoundOcclusion::setTerrain(std::shared_ptr<MarchingCubeHandler> mc)
@@ -84,4 +107,12 @@ void SoundOcclusion::setTerrain(std::shared_ptr<MarchingCubeHandler> mc)
 
 void SoundOcclusion::imgui_properties()
 {
+	for (int i = 0; i < 12; i++)
+		ImGui::SliderFloat(m_varNames[i], &m_values[i], m_ranges[i][0], m_ranges[i][1]);
+	ImGui::Checkbox(m_varNames[12], &m_DecayHFLimit);
+
+	ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(50, 50, 150, 255));
+	if (ImGui::Button("Set values", ImVec2(100, 25)))
+		setReverbProperties();
+	ImGui::PopStyleColor();
 }

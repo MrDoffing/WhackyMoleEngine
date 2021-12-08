@@ -307,6 +307,12 @@ AudioController::AudioController()
 	}
 
 	alDistanceModel(AL_NONE);
+
+	if (alcIsExtensionPresent(m_audioDevice, "ALC_EXT_EFX") == AL_FALSE)
+	{
+		ErrorLogger::logError("(AudioController) Audio device does not suport EFX audio, special audio effects disabled");
+		effectsEnabled = false;
+	}
 }
 
 AudioController::~AudioController()
@@ -608,6 +614,8 @@ void AudioController::setSoundOcclusion(SoundOcclusionBase* sob)
 {
 	m_mtx.lock();
 	m_sob = sob;
+	if (sob != nullptr)
+		m_sob->enableEffects(effectsEnabled);
 	m_mtx.unlock();
 }
 
