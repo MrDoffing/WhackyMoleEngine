@@ -23,14 +23,14 @@ void StartUIState::updateTitleAnimation(double dt)
 	D2D1_POINT_2F SparkleMPosition = D2D1::Point2F(titleCenter.x - (scale * 350.0f), titleCenter.y - (scale * 120.0f));
 	// Update animation of the objects
 	m_titleAnimationTimer += (float)dt;
-	float animationLoop = 1.0f;
+	float animationLoop = 2.f;
 	float animationSpeed = 1.0f;
 	float animation = Map(fmod(m_titleAnimationTimer, animationLoop), 0, animationLoop, 0, 1);
 
 	// Set title animation
-	float titleAnimation = animation * DirectX::XM_PI * 1.0f * animationSpeed;
+	float titleAnimation = animation * DirectX::XM_PI * 2.0f * animationSpeed;
 	m_mineralMadness->setAbsolutePosition(titleCenter.x, titleCenter.y);
-	m_mineralMadness->setRotation(sin(titleAnimation));
+	m_mineralMadness->setRotation(sin(titleAnimation) * 0.5f);
 	m_mineralMadness->setScale(scale);
 
 	// Set fuse animation
@@ -40,7 +40,7 @@ void StartUIState::updateTitleAnimation(double dt)
 	m_mineralMadness->setScale(scale);
 
 	// Set sparkle animations
-	float sparkleAnimation = animation * DirectX::XM_PI * 1.0f * animationSpeed;
+	float sparkleAnimation = animation * DirectX::XM_PI * 2.0f * animationSpeed;
 	m_sparkleBomb->setAbsolutePosition(SparkleBombPosition.x, SparkleBombPosition.y);
 	m_sparkleM->setAbsolutePosition(SparkleEPosition.x, SparkleEPosition.y);
 	m_sparkleE->setAbsolutePosition(SparkleMPosition.x, SparkleMPosition.y);
@@ -88,7 +88,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
 #endif
 
-	
+
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 	dropDownTitleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
@@ -114,7 +114,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 StartUIState::~StartUIState()
 {
-	
+
 }
 
 void StartUIState::init()
