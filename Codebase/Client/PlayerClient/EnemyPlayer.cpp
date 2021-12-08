@@ -329,7 +329,7 @@ void EnemyPlayer::update(double dt)
 	}
 
 	int currentIndex;
-	if (inventory > 10)
+	if (inventory > 49)
 	{
 		currentIndex = 2;
 		m_mineralBagParticleSystem->setEmitingState(true); // start particle system
@@ -349,7 +349,7 @@ void EnemyPlayer::update(double dt)
 			}
 		}
 	}
-	else if (inventory > 4)
+	else if (inventory > 14)
 	{
 		currentIndex = 1;
 		m_mineralBagParticleSystem->setEmitingState(false); // end particle system
