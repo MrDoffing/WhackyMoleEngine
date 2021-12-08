@@ -261,6 +261,7 @@ bool Server::removeClient(int idToRemove)
 		{
 			m_clients.at(i)->cConnected = false;
 			*m_clients.at(i)->cThreadAlive = false;
+			m_clients.at(i)->cFence->notify_all();
 			m_clients.at(i)->cThread->join();
 			m_clients.at(i)->cThread.reset();
 			m_clients.at(i)->cSenderThread->join();
