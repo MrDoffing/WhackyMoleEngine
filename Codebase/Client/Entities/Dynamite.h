@@ -3,6 +3,7 @@
 #include "DrawableMesh.h"
 #include "AudioController.h"
 #include "ParticleSystem.h"
+#include "Sound.h"
 
 struct Explosion
 {
@@ -51,9 +52,9 @@ private:
 	const DirectX::SimpleMath::Quaternion m_fuseRotOffset = DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(float3(0, 0, 1), 54.5f / 180.f * float(M_PI));
 	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset;
 
-	//Audio stuff
-	SoundID m_explosionSoundID;
-	SoundID m_fuseSoundID;
+	// Sounds
+	Sound m_explosionSound;
+	Sound m_fuseSound;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;

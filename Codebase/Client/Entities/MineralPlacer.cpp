@@ -374,7 +374,6 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 	int nrof = (int)outObjects.size();
 
 	// Find place in ground
-	// todo: more thorough search for a point more away from terrain than others
 	float3 pos;
 	float3 mapScale = mc.getScale();
 	int nrKernels = 16;
