@@ -44,7 +44,8 @@ void EnemyPlayer::initMineralBagParticleSystem()
 		if (cache.get())
 		{
 			ParticleDescription& desc = cache->getDescription();
-			//desc.colors = 
+			desc.colors = Mineral::s_colors;
+			desc.inheritVelocity = true;
 		}
 	}
 
