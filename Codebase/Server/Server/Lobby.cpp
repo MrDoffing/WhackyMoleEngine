@@ -139,7 +139,7 @@ void Lobby::handlePackages()
 						sf::Packet packet;
 						packet << ServerToClient::packageType::ShardClaimed;
 						packet << mineralId;
-						m_lobbyPlayers->at(i)->getSocket()->send(packet);
+						m_lobbyPlayers->at(i)->sendPacket(packet);
 					}
 				}
 			}
