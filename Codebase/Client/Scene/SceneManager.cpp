@@ -31,38 +31,120 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 #endif
 
 		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		{
 			m_godMode = true;
+			m_orbitPoint = camera.getPosition() + camera.getForward() * 1.5f;
+
+			if (io->keyDown(DirectX::Keyboard::NumPad1))
+			{
+				m_orbit = true;
+				m_orbitTarget = 0;
+			}
+			else if (io->keyDown(DirectX::Keyboard::NumPad2))
+			{
+				m_orbit = true;
+				m_orbitTarget = 1;
+			}
+			else if (io->keyDown(DirectX::Keyboard::NumPad3))
+			{
+				m_orbit = true;
+				m_orbitTarget = 2;
+			}
+			else if (io->keyDown(DirectX::Keyboard::NumPad4))
+			{
+				m_orbit = true;
+				m_orbitTarget = 3;
+			}
+			else if (io->keyDown(DirectX::Keyboard::NumPad5))
+			{
+				m_orbit = true;
+				m_orbitTarget = 4;
+			}
+			else if (io->keyDown(DirectX::Keyboard::NumPad6))
+			{
+				m_orbit = true;
+				m_orbitTarget = 5;
+			}
+			else if (io->keyDown(DirectX::Keyboard::NumPad7))
+			{
+				m_orbit = true;
+				m_orbitTarget = 6;
+			}
+			else if (io->keyDown(DirectX::Keyboard::NumPad8))
+			{
+				m_orbit = true;
+				m_orbitTarget = 7;
+			}
+		}
+			
 
 		if (m_godMode)
 		{
-			float3 forward = camera.getForward();
-			forward.y = 0;
-			forward.Normalize();
-			float3 right = camera.getRight();
+			if (m_orbit)
+			{
+				const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
+				if (m_orbitTarget >= enemies->size()
+					|| io->keyDown(DirectX::Keyboard::W)
+					|| io->keyDown(DirectX::Keyboard::A)
+					|| io->keyDown(DirectX::Keyboard::S)
+					|| io->keyDown(DirectX::Keyboard::D)
+					|| io->keyDown(DirectX::Keyboard::Space)
+					|| io->keyDown(DirectX::Keyboard::LeftShift))
+				{
+					m_orbit = false;
+				}
+				else
+				{
+					float orbitDistance = 1.5f;
+					float travelSpeed = 5.0f;
+					float3 targetPoint = enemies->at(m_orbitTarget)->getPosition();
+					float3 travelDir = targetPoint - m_orbitPoint;
+					float dist = travelDir.Length();
+					travelDir.Normalize();
+					m_orbitPoint += travelDir * dist * travelSpeed * dt;
 
-			// Movement
-			float3 movement = float3(
-				float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
-				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+					DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+					float3 rotation = VectorToEulerAngles(camera.getForward());
+					float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+					rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+					rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+					rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+					camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
-			movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
+					camera.setPosition(m_orbitPoint - camera.getForward() * orbitDistance);
+				}
+			}
+			else
+			{
+				float3 forward = camera.getForward();
+				forward.y = 0;
+				forward.Normalize();
+				float3 right = camera.getRight();
 
-			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
-			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
-			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
+				// Movement
+				float3 movement = float3(
+					float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+					float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+					float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-			// Rotation (delta time should not be applied here)
-			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-			float3 rotation = VectorToEulerAngles(camera.getForward());
-			float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
-			rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
-			rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
-			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
 
-			//Player movment - Player model moves after camera atm
-			m_scene.m_player.setPosition(camera.getPosition());
+				camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
+				camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
+				camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
+
+				// Rotation (delta time should not be applied here)
+				DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+				float3 rotation = VectorToEulerAngles(camera.getForward());
+				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+				rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+				rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+				//Player movment - Player model moves after camera atm
+				m_scene.m_player.setPosition(camera.getPosition());
+			}
 		}
 
 		if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
@@ -714,20 +796,27 @@ void SceneManager::drawUI_textAboveHeads()
 	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
 	for (size_t i = 0; i < enemies->size(); i++)
 	{
-		float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
-		float3 rayPoint = camera.getPosition();
-		float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
-		rayDir.Normalize();
-		float3 intersectionPoint, intersectionNormal;
-		float rayLength = distance;
-		bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-		if (occluded)
-			continue;
-		if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		{
 			drawTextAboveEnemy(enemies->at(i));
-		float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-		if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-			drawTextAboveEnemy(enemies->at(i));
+		}
+		else
+		{
+			float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
+			float3 rayPoint = camera.getPosition();
+			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+			rayDir.Normalize();
+			float3 intersectionPoint, intersectionNormal;
+			float rayLength = distance;
+			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+			if (occluded)
+				continue;
+			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+				drawTextAboveEnemy(enemies->at(i));
+			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+				drawTextAboveEnemy(enemies->at(i));
+		}
 	}
 }
 
