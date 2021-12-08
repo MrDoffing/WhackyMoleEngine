@@ -604,13 +604,14 @@ void Lobby::sendTcpPackage()
 
 			packet << ServerToClient::packageType::ReadyData;
 			packet << vec;
-
-			m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
-			packet << ServerToClient::packageType::LobbySettings;
-			packet << m_lobbySettings;
-			m_oldLobbySettings = m_lobbySettings;
-			m_oldNumberOfPlayers = (uint8_t)m_lobbyPlayers->size();
-
+			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfPlayers != m_lobbyPlayers->size())
+			{
+				m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
+				packet << ServerToClient::packageType::LobbySettings;
+				packet << m_lobbySettings;
+				m_oldLobbySettings = m_lobbySettings;
+				m_oldNumberOfPlayers = (uint8_t)m_lobbyPlayers->size();
+			}
 			attemptStartGame();
 		}
 
