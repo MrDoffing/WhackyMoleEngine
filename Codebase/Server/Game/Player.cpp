@@ -352,42 +352,36 @@ void Player::cleanBombs()
 	}
 }
 
-void Player::handleBombs(NetShared::PlayerBomb bd)
+void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 {
-	int index = -1;
-
-	for (int j = 0; j < m_bombs->size(); j++)
+	
+	// Check local bombs against stream => Modify/Delete
+	for (int i = 0; i < m_bombs->size(); i++)
 	{
-		if (bd.bombId == m_bombs->at(j).bombId)
+		bool existsInLatestStream = false;
+		for (int j = 0; j < vec.size(); j++)
 		{
-			index = j;
-			break;
+			if (m_bombs->at(i).bombId == vec.at(j).bombId)
+			{
+				existsInLatestStream = true;
+				m_bombs->at(i).position = vec.at(j).position;
+				m_bombs->at(i).rotation = vec.at(j).rotation;
+			}
 		}
+
+		if (!existsInLatestStream)
+			m_bombs->erase(m_bombs->begin() + i);
 	}
 
-	if (index != -1)
+	// Check stream against local => Create if not found
+	for (int i = 0; i < vec.size(); i++)
 	{
-		m_bombs->at(index).bombId = bd.bombId;
-		m_bombs->at(index).ownerId = bd.ownerId;
-		m_bombs->at(index).position = bd.position;
-		m_bombs->at(index).rotation = bd.rotation;
-		m_bombs->at(index).exploded = bd.exploded;
-		m_bombs->at(index).scale = bd.scale;
-		m_bombs->at(index).fuseTime = bd.fuseTime;
-		m_bombs->at(index).cluster = bd.cluster;
-	}
-	else
-	{
-		NetShared::PlayerBomb temp;
-		temp.bombId = bd.bombId;
-		temp.ownerId = bd.ownerId;
-		temp.position = bd.position;
-		temp.rotation = bd.rotation;
-		temp.exploded = bd.exploded;
-		temp.scale = bd.scale;
-		temp.fuseTime = bd.fuseTime;
-		temp.cluster = bd.cluster;
+		bool existsOnServer = false;
+		for (int j = 0; j < m_bombs->size(); j++)
+			if (vec.at(i).bombId == m_bombs->at(j).bombId)
+				existsOnServer = true;
 
-		m_bombs->push_back(temp);
+		if (!existsOnServer)
+			m_bombs->push_back(vec.at(i));
 	}
 }

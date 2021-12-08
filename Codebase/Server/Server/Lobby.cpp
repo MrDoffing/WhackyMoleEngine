@@ -72,10 +72,12 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Bomb)
 			{
-				NetShared::PlayerBomb bomb;
-				csm.packet >> bomb;
+				std::vector<NetShared::PlayerBomb> bombs;
+				int temp;
+				csm.packet >> temp;
+				csm.packet >> bombs;
 
-				player->handleBombs(bomb);
+				player->handleBombs(bombs);
 			}
 			else if (type == ClientToServer::packageType::Damage)
 			{
@@ -334,8 +336,18 @@ void Lobby::handlePackages()
 					m_game->addPowerUp(pow);
 					m_powerUpEventQueue.push_back(pow);
 				}
-
-
+			}
+			else if (type == ClientToServer::packageType::LostUDP)
+			{
+				//UGLY!
+				getPlayer(csm.header.clientId)->m_udpActive = false;
+				getSpectator(csm.header.clientId)->m_udpActive = false;
+			}
+			else if (type == ClientToServer::packageType::RegainUDP)
+			{
+				//UGLY!
+				getPlayer(csm.header.clientId)->m_udpActive = true;
+				getSpectator(csm.header.clientId)->m_udpActive = true;
 			}
 			else
 			{
@@ -633,9 +645,11 @@ void Lobby::sendTcpPackage()
 		{
 			sf::Packet tcpPacket = packet;
 
-			//TODO: Check if the playerdata over TCP is required for this player. (if udp connection is lost)
-			tcpPacket << ServerToClient::packageType::PlayerData;
-			tcpPacket << pdVec;
+			if (!m_lobbyPlayers->at(i)->m_udpActive)
+			{
+				tcpPacket << ServerToClient::packageType::PlayerData;
+				tcpPacket << pdVec;
+			}
 
 			m_lobbyPlayers->at(i)->sendPacket(tcpPacket);
 			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
@@ -647,9 +661,12 @@ void Lobby::sendTcpPackage()
 		{
 			sf::Packet tcpPacket = packet;
 
-			//TODO: Check if the playerdata over TCP is required for this spectator. (if udp connection is lost)
-			tcpPacket << ServerToClient::packageType::PlayerData;
-			tcpPacket << pdVec;
+			if (!m_spectators->at(i)->m_udpActive)
+			{
+				tcpPacket << ServerToClient::packageType::PlayerData;
+				tcpPacket << pdVec;
+			}
+			
 
 			m_spectators->at(i)->sendPacket(tcpPacket);
 

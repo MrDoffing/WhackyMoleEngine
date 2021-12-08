@@ -83,6 +83,7 @@ struct Spectator
 	int m_clientId = -1;
 	sf::IpAddress m_ip;
 	unsigned short m_port = -1;
+	bool m_udpActive = true;
 
 	//Queue with packets to send
 	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
@@ -246,7 +247,9 @@ struct ClientToServer
 		Respawn,
 		DamagePowerupBox,
 		ClaimPowerUp,
-		Animation
+		Animation,
+		LostUDP,
+		RegainUDP
 	};
 
 	struct Header
