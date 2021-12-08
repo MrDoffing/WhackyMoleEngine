@@ -498,6 +498,18 @@ void Client::receiveUdpMessage()
 
 				if (playerData.size() > 0)
 				{
+					if (!m_useUdp)
+					{
+						ClientToServer::Header header;
+						header.clientId = m_clientId;
+						header.lobbyId = m_lobbyId;
+
+						sf::Packet packet;
+						packet << header;
+						packet << ClientToServer::packageType::RegainUDP;
+						pushToOutGoingPackets(packet);
+					}
+
 					m_useUdp = true;
 					m_udpTimer.reset();
 					handlePlayerData(playerData);
@@ -952,7 +964,20 @@ void Client::run()
 		{
 			m_udpTimer.update();
 			if (m_udpTimer.getTimePassed() > 1)
-				m_useUdp = false;
+			{
+				if (m_gameState == ClientGameState::inGame || m_gameState == ClientGameState::spectateGame)
+				{
+					m_useUdp = false;
+
+					ClientToServer::Header header;
+					header.clientId = m_clientId;
+					header.lobbyId = m_lobbyId;
+					sf::Packet packet;
+					packet << header;
+					packet << ClientToServer::packageType::LostUDP;
+					pushToOutGoingPackets(packet);
+				}
+			}
 
 			tick();
 			m_timer.update();

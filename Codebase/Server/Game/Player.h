@@ -36,6 +36,7 @@ private:
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
 public:
+	bool m_udpActive = true;
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
 	std::vector<NetShared::MineralDropData> m_mineralShards;
 	void handleMineralShards(std::vector<NetShared::MineralDropData>);
