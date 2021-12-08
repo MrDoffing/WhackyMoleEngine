@@ -72,10 +72,12 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Bomb)
 			{
-				NetShared::PlayerBomb bomb;
-				csm.packet >> bomb;
+				std::vector<NetShared::PlayerBomb> bombs;
+				int temp;
+				csm.packet >> temp;
+				csm.packet >> bombs;
 
-				player->handleBombs(bomb);
+				player->handleBombs(bombs);
 			}
 			else if (type == ClientToServer::packageType::Damage)
 			{
