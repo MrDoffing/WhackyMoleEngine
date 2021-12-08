@@ -272,6 +272,8 @@ void Client::handlePackages()
 				m_allMineralDropMutex->lock();
 				m_allMineralStream->clear();
 				m_allMineralDropMutex->unlock();
+
+				m_claimedMineralShards.clear();
 			}
 			else if (type == ServerToClient::packageType::ScoreBoard)
 			{
