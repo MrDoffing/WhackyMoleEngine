@@ -84,5 +84,7 @@ public:
 
 	void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) override;
 	void setTerrain(std::shared_ptr<MarchingCubeHandler> mc);
+
+	void imgui_properties();
 };
 

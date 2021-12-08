@@ -16,6 +16,8 @@ void SoundOcclusion::updateObstruction(std::shared_ptr<SoundData> data)
 
 	float obstruction = m_mc->measureWallThickness(listenerPos, soundPos);
 	data->obstruction = obstruction;
+
+	alSource3i(data->source, AL_AUXILIARY_SEND_FILTER, effectSlot, 0, AL_FILTER_NULL);
 }
 
 SoundOcclusion::SoundOcclusion()
@@ -41,6 +43,18 @@ SoundOcclusion::SoundOcclusion()
 
 	alGenAuxiliaryEffectSlots(1, &effectSlot);
 	alGenEffects(1, &effect);
+
+	alGetError();
+	alEffecti(effect, AL_EFFECT_TYPE, AL_EFFECT_REVERB);
+	if (alGetError() != AL_NO_ERROR)
+		std::cout << "Reverb Effect not supported" << std::endl;
+	else
+	{
+		std::cout << "Reverb Effect supported, setting params" << std::endl;
+		alEffectf(effect, AL_REVERB_DECAY_TIME, 5.0f);
+	}
+
+	alAuxiliaryEffectSloti(effectSlot, AL_EFFECTSLOT_EFFECT, effect);
 }
 
 SoundOcclusion::~SoundOcclusion()
@@ -66,4 +80,8 @@ void SoundOcclusion::update(double dt, std::vector<std::shared_ptr<SoundData>>& 
 void SoundOcclusion::setTerrain(std::shared_ptr<MarchingCubeHandler> mc)
 {
 	m_mc = mc;
+}
+
+void SoundOcclusion::imgui_properties()
+{
 }
