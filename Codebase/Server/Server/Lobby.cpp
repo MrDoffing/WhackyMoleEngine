@@ -735,6 +735,7 @@ void Lobby::addPlayer(std::shared_ptr<ServerClient> client)
 	player->m_outGoingQueue = client->cOutGoingQueue;
 	player->m_threadAlive = client->cThreadAlive;
 	player->m_outGoingMutex = client->cOutGoingMutex;
+	player->m_senderThreadFence = client->cFence;
 
 	m_playerMutex->lock();
 	m_lobbyPlayers->push_back(player);
