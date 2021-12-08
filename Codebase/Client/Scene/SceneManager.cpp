@@ -219,52 +219,76 @@ void SceneManager::updateEnemies(double dt)
 
 void SceneManager::updateBombs(double dt)
 {
-	std::shared_ptr<std::deque<NetShared::PlayerBomb>> enemyBombs = Client::getInstance()->m_bombDataStream;
+	const std::vector<std::shared_ptr<Dynamite>>* activeBombs = m_scene.getGameObjects<Dynamite>();
+	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> enemyBombs = Client::getInstance()->m_bombDataStream;
 	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->m_enemyBombMutex;
 
 	while (enemyBombs->size() > 0)
 	{
-		NetShared::PlayerBomb bd = enemyBombs->front();
+		std::vector<NetShared::PlayerBomb> bombSnapshot = enemyBombs->front();
 
 		bombMutex->lock();
 		enemyBombs->pop_front();
 		bombMutex->unlock();
 
-		bool exists = false;
-
-		for (int i = 0; i < m_activeEnemyDynamites.size(); i++)
+		// Check if theres a bomb in the scene that weren't referred to => DELETE IT
+		for (int i = 0; i < activeBombs->size(); i++)
 		{
-			if (bd.bombId == m_activeEnemyDynamites.at(i)->getDynamiteId())
+			if (activeBombs->at(i)->getOwner() != Client::getInstance()->m_clientId)
 			{
-				if (bd.exploded)
+				bool existsInStream = false;
+
+				for (int index = 0; index < bombSnapshot.size(); index++)
 				{
-					m_activeEnemyDynamites.erase(m_activeEnemyDynamites.begin() + i);
-				}
-				else
-				{
-					m_activeEnemyDynamites.at(i)->setPosition(bd.position);
-					m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
+					NetShared::PlayerBomb bomb = bombSnapshot.at(index);
+
+					if (activeBombs->at(i)->getDynamiteId() == bomb.bombId)
+					{
+						existsInStream = true;
+						activeBombs->at(i)->setPosition(bomb.position);
+						activeBombs->at(i)->setRotation(bomb.rotation);
+					}
 				}
 
-				exists = true;
+				// If it doesn't exist in stream => owner has stopped streaming => Delete
+				if (!existsInStream)
+				{
+					//std::cout << "Bomb no longer exists in stream! Deleting...\n";
+					//activeBombs->at(i)->markForDeletion(); //Do we have to do this? it does delete itself after exploding...
+				}
 			}
 		}
 
-		if (!exists && !bd.exploded)
+		// See if its a new bomb => CREATE IT
+		for (int index = 0; index < bombSnapshot.size(); index++)
 		{
-			std::shared_ptr<Dynamite> tempBomb;
-			if (bd.cluster)
-				tempBomb = m_scene.createGameObject<ClusterBomb>();
-			else
-				tempBomb = m_scene.createGameObject<Dynamite>();
+			NetShared::PlayerBomb bomb = bombSnapshot.at(index);
 
-			tempBomb->setPosition(bd.position);
-			tempBomb->physicsActive(false);
-			tempBomb->setOwner(bd.ownerId);
-			tempBomb->setDynamiteId(bd.bombId);
-			tempBomb->igniteFuse(bd.fuseTime);
-			tempBomb->setScale(float3(1) * bd.scale);
-			m_activeEnemyDynamites.push_back(tempBomb);
+			if (bomb.ownerId != Client::getInstance()->m_clientId)
+			{
+				bool existsInScene = false;
+
+				for (int i = 0; i < activeBombs->size(); i++)
+					if (bomb.bombId == activeBombs->at(i)->getDynamiteId())
+						existsInScene = true;
+
+				// It doesn't exist in the scene => Create it!
+				if (!existsInScene)
+				{
+					std::shared_ptr<Dynamite> tempBomb;
+					if (bomb.cluster)
+						tempBomb = m_scene.createGameObject<ClusterBomb>();
+					else
+						tempBomb = m_scene.createGameObject<Dynamite>();
+
+					tempBomb->setPosition(bomb.position);
+					tempBomb->physicsActive(false);
+					tempBomb->setOwner(bomb.ownerId);
+					tempBomb->setDynamiteId(bomb.bombId);
+					tempBomb->igniteFuse(bomb.fuseTime);
+					tempBomb->setScale(float3(1) * bomb.scale);
+				}
+			}
 		}
 	}
 
@@ -279,7 +303,7 @@ void SceneManager::updateBombs(double dt)
 
 void SceneManager::updateMineralDrops(double dt)
 {
-	const std::vector<std::shared_ptr<MineralShard>>* m_activeMineralShards = m_scene.getGameObjects<MineralShard>();
+	const std::vector<std::shared_ptr<MineralShard>>* activeMineralShards = m_scene.getGameObjects<MineralShard>();
 
 	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> allMineralDrops = Client::getInstance()->m_allMineralStream;
 	std::shared_ptr<std::mutex> mineralDropMutex = Client::getInstance()->m_allMineralDropMutex;
@@ -293,9 +317,9 @@ void SceneManager::updateMineralDrops(double dt)
 		mineralDropMutex->unlock();
 
 		// Check if theres a shard in the scene that weren't referred to => DELETE IT
-		for (int i = 0; i < m_activeMineralShards->size(); i++)
+		for (int i = 0; i < activeMineralShards->size(); i++)
 		{
-			if (m_activeMineralShards->at(i)->getOwnerId() != Client::getInstance()->m_clientId)
+			if (activeMineralShards->at(i)->getOwnerId() != Client::getInstance()->m_clientId)
 			{
 				bool existsInStream = false;
 
@@ -303,11 +327,11 @@ void SceneManager::updateMineralDrops(double dt)
 				{
 					NetShared::MineralDropData shard = shardsSnapShot.at(index);
 
-					if (m_activeMineralShards->at(i)->getDropId() == shard.mineralId)
+					if (activeMineralShards->at(i)->getDropId() == shard.mineralId)
 					{
 						existsInStream = true;
-						m_activeMineralShards->at(i)->setPosition(shard.position);
-						m_activeMineralShards->at(i)->setRotation(shard.rotation);
+						activeMineralShards->at(i)->setPosition(shard.position);
+						activeMineralShards->at(i)->setRotation(shard.rotation);
 					}
 				}
 
@@ -315,7 +339,7 @@ void SceneManager::updateMineralDrops(double dt)
 				if (!existsInStream)
 				{
 					std::cout << "Shard no longer exists in stream! Deleting...\n";
-					m_activeMineralShards->at(i)->markForDeletion();
+					activeMineralShards->at(i)->markForDeletion();
 				}
 			}
 		}
@@ -329,8 +353,8 @@ void SceneManager::updateMineralDrops(double dt)
 			{
 				bool existsInScene = false;
 
-				for (int i = 0; i < m_activeMineralShards->size(); i++)
-					if (shard.mineralId == m_activeMineralShards->at(i)->getDropId())
+				for (int i = 0; i < activeMineralShards->size(); i++)
+					if (shard.mineralId == activeMineralShards->at(i)->getDropId())
 						existsInScene = true;
 
 				// It doesn't exist in the scene => Create it!

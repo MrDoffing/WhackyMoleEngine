@@ -102,5 +102,5 @@ public:
 
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> getBombs() const;
 	void cleanBombs();
-	void handleBombs(NetShared::PlayerBomb bd);
+	void handleBombs(std::vector<NetShared::PlayerBomb> bd);
 };

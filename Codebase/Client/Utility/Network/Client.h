@@ -175,7 +175,7 @@ public:
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 
-	void claimMineralDrop(int id, int score);
+	bool claimMineralDrop(int id, int score);
 
 	// -- In-lobby functions --
 
@@ -320,18 +320,19 @@ public:
 	//Vector with information about minerals that have taken damage
 	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
 
-	//Local bomb data
+	//Local bomb data that the client is streaming to the server
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
 	std::shared_ptr<std::mutex> m_clientBombMutex;
 
 	//Mineral drop data stream
 	std::vector<std::shared_ptr<MineralShard>> m_clientMineralStream;
 	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> m_allMineralStream;
+	std::vector<int> m_claimedMineralShards;
 	std::shared_ptr<std::mutex> m_clientMineralDropMutex;
 	std::shared_ptr<std::mutex> m_allMineralDropMutex;
 
-	//Enemy bomb data
-	std::shared_ptr<std::deque<NetShared::PlayerBomb>> m_bombDataStream;
+	//Enemy bomb data that the client recieves from the server
+	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> m_bombDataStream;
 	std::shared_ptr<std::mutex> m_enemyBombMutex;
 
 	//If the game has teams in it

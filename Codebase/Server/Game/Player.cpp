@@ -334,10 +334,41 @@ void Player::cleanBombs()
 	}
 }
 
-void Player::handleBombs(NetShared::PlayerBomb bd)
+void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 {
-	int index = -1;
+	
+	// Check local bombs against stream => Modify/Delete
+	for (int i = 0; i < m_bombs->size(); i++)
+	{
+		bool existsInLatestStream = false;
+		for (int j = 0; j < vec.size(); j++)
+		{
+			if (m_bombs->at(i).bombId == vec.at(j).bombId)
+			{
+				existsInLatestStream = true;
+				m_bombs->at(i).position = vec.at(j).position;
+				m_bombs->at(i).rotation = vec.at(j).rotation;
+			}
+		}
 
+		if (!existsInLatestStream)
+			m_bombs->erase(m_bombs->begin() + i);
+	}
+
+	// Check stream against local => Create if not found
+	for (int i = 0; i < vec.size(); i++)
+	{
+		bool existsOnServer = false;
+		for (int j = 0; j < m_bombs->size(); j++)
+			if (vec.at(i).bombId == m_bombs->at(j).bombId)
+				existsOnServer = true;
+
+		if (!existsOnServer)
+			m_bombs->push_back(vec.at(i));
+	}
+	
+
+	/*
 	for (int j = 0; j < m_bombs->size(); j++)
 	{
 		if (bd.bombId == m_bombs->at(j).bombId)
@@ -372,4 +403,6 @@ void Player::handleBombs(NetShared::PlayerBomb bd)
 
 		m_bombs->push_back(temp);
 	}
+	*/
+	
 }

@@ -21,7 +21,7 @@ Client::Client()
 
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
-	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
+	m_bombDataStream = std::make_shared<std::deque<std::vector<NetShared::PlayerBomb>>>();
 	m_allMineralStream = std::make_shared<std::deque<std::vector<NetShared::MineralDropData>>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_dropEventsMutex = std::make_shared<std::mutex>();
@@ -558,17 +558,14 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		m_playerStats.push_back(sbd);
 	}
 
+	std::vector<NetShared::PlayerBomb> activeBombs;
 	//Update or create enemy players
 	for (int i = 0; i < playerData.size(); i++)
 	{
+		activeBombs.insert(activeBombs.end(), playerData.at(i).bd.begin(), playerData.at(i).bd.end());
+
 		if (playerData.at(i).playerId != m_clientId)
 		{
-			for (int bombIndex = 0; bombIndex < playerData.at(i).bd.size(); bombIndex++)
-			{
-				m_enemyBombMutex->lock();
-				m_bombDataStream->push_back(playerData.at(i).bd.at(bombIndex));
-				m_enemyBombMutex->unlock();
-			}
 
 			bool exists = false;
 			for (int j = 0; j < m_enemies.size(); j++)
@@ -630,6 +627,10 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 				
 		}
 	}
+
+	m_enemyBombMutex->lock();
+	m_bombDataStream->push_back(activeBombs);
+	m_enemyBombMutex->unlock();
 
 	//Remove players not in lobby
 	for (int i = 0; i < m_enemies.size(); i++)
@@ -941,28 +942,32 @@ void Client::tick()
 
 		if (m_gameState == ClientGameState::inGame)
 		{
+			std::vector<NetShared::PlayerBomb> myBombs;
 			for (int i = 0; i < m_clientDynamites.size(); i++)
 			{
-				NetShared::PlayerBomb bomb;
-				bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
-				bomb.ownerId = m_clientDynamites.at(i)->getOwner();
-				bomb.position = m_clientDynamites.at(i)->getPosition();
-				bomb.rotation = m_clientDynamites.at(i)->getRotation();
-				bomb.exploded = m_clientDynamites.at(i)->haveExploded();
-				bomb.scale = m_clientDynamites.at(i)->getScale().x;
-				bomb.fuseTime = m_clientDynamites.at(i)->getDetonationTime();
-				bomb.cluster = m_clientDynamites.at(i)->isClusterBomb();
-
 				if (m_clientDynamites.at(i)->haveExploded())
 				{
 					m_clientBombMutex->lock();
 					m_clientDynamites.erase(m_clientDynamites.begin() + i);
 					m_clientBombMutex->unlock();
 				}
-
-				m_tcpPacket << ClientToServer::packageType::Bomb;
-				m_tcpPacket << bomb;
+				else
+				{
+					NetShared::PlayerBomb bomb;
+					bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
+					bomb.ownerId = m_clientDynamites.at(i)->getOwner();
+					bomb.position = m_clientDynamites.at(i)->getPosition();
+					bomb.rotation = m_clientDynamites.at(i)->getRotation();
+					bomb.exploded = m_clientDynamites.at(i)->haveExploded();
+					bomb.scale = m_clientDynamites.at(i)->getScale().x;
+					bomb.fuseTime = m_clientDynamites.at(i)->getDetonationTime();
+					bomb.cluster = m_clientDynamites.at(i)->isClusterBomb();
+					myBombs.push_back(bomb);
+				}
 			}
+
+			m_tcpPacket << ClientToServer::packageType::Bomb;
+			m_tcpPacket << myBombs;
 
 			
 			if (m_clientMineralStream.size() > 0) //Clean the vector
@@ -1103,17 +1108,27 @@ void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
 	}
 }
 
-void Client::claimMineralDrop(int id, int score)
+bool Client::claimMineralDrop(int id, int score)
 {
-	ClientToServer::Header header;
-	header.clientId = m_clientId;
-	header.lobbyId = m_lobbyId;
-	sf::Packet packet;
-	packet << header;
-	packet << ClientToServer::packageType::ClaimMineralDrop;
-	packet << id;
-	packet << score;
-	m_tcpSocket.send(packet);
+	bool canBeClaimed = true;
+	for (int i = 0; i < m_claimedMineralShards.size(); i++)
+		if (m_claimedMineralShards.at(i) == id)
+			canBeClaimed = false;
+
+	if (canBeClaimed)
+	{
+		ClientToServer::Header header;
+		header.clientId = m_clientId;
+		header.lobbyId = m_lobbyId;
+		sf::Packet packet;
+		packet << header;
+		packet << ClientToServer::packageType::ClaimMineralDrop;
+		packet << id;
+		packet << score;
+		m_tcpSocket.send(packet);
+	}
+
+	return canBeClaimed;
 }
 
 void Client::setReady(bool status)
