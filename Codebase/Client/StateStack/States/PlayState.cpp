@@ -462,6 +462,9 @@ void PlayState::update(double dt)
 		m_pickaxeControl->setText(L"[" + Controls::getBinding(Controls::DIG) + L"]");
 		m_scoreboardControl->setText(L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
 
+		m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
+		m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
+
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
 

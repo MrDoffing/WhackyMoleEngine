@@ -42,39 +42,12 @@ void StationLocaliser::update(double dt)
 	if (scene == nullptr)
 		return;
 
-	float scannerCooldown = scene->m_mc->getScannerCooldown();
-	if (!m_active) // Inactive
-	{
-		if (scannerCooldown == -1) // activate localiser when scanner is activated
-		{
-			// activate localisation
-			m_active = true;
-			m_timer = 0; // reset timer
-		}
-	}
-	else // Active
-	{
-		/*          ____________Animation___________
-			Time -> |----------|----------|----------| <-
-					   FadeIn     Visible    FadeOut
-		*/
-		float timestamp1 = m_timeStartFade; // first animation threshold
-		float timestamp2 = timestamp1 + m_timeVisible; // second animation threshold
-		float timestamp3 = timestamp2 + m_timeEndFade; // time when animation end
-		m_timer = Clamp<float>(m_timer + (float)dt, 0, timestamp3);
-		if (m_timer < timestamp1)
-			m_iconAlpha = Map(m_timer, 0, timestamp1, 0, 1) * m_baseAlpha; // fade in
-		else if (m_timer < timestamp2)
-			m_iconAlpha = m_baseAlpha; // full opaque
-		else if (m_timer < timestamp3)
-			m_iconAlpha = Map(m_timer, timestamp2, timestamp3, 1, 0) * m_baseAlpha; // fade out
-		else
-		{
-			// disable localisation
-			m_active = false;
-			m_iconAlpha = 0.f;
-		}
-	}
+	bool scannerActive = scene->m_mc->isScannerActive();
+	if (scannerActive)
+		m_timer = Clamp<float>(m_timer + (float)dt * (1.f / m_timeStartFade), 0, 1);
+	else
+		m_timer = Clamp<float>(m_timer - (float)dt * (1.f / m_timeEndFade), 0, 1);
+	m_iconAlpha = Map(m_timer, 0, 1, 0, m_baseAlpha);
 }
 
 void StationLocaliser::drawUI()
