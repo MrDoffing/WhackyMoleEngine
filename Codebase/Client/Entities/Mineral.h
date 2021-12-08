@@ -59,6 +59,8 @@ public:
 	Mineral();
 	~Mineral();
 
+	const static std::vector<float3> s_colors;	// Minerals take a random color form here. 
+
 	void update(double dt) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
