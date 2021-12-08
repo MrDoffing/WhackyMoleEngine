@@ -444,7 +444,9 @@ void PlayerInformation::drawTextAndColor()
 		}
 	}
 
-	if (m_pickUpTimer > 0.0f && !Controls::controlDown(Controls::SCOREBOARD) && !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal))
+	if (m_pickUpTimer > 0.0f
+		&& !Controls::controlDown(Controls::SCOREBOARD)
+		&& !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal))
 		m_pickUpText.draw();
 }
 
@@ -460,8 +462,17 @@ void PlayerInformation::drawSVG()
 		this->m_pingIcon.render();
 
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	{
 		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal)
-			m_scoreBoardInfo.at(i).victoryIcon.render();
+		{
+			int enemy = 0;
+			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
+				enemy = 1;
+
+			if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3 || m_scoreBoardInfo.at(i).entryIndex == m_playerIndex || m_scoreBoardInfo.at(i).entryIndex == enemy)
+				m_scoreBoardInfo.at(i).victoryIcon.render();
+		}
+	}
 }
 
 void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
@@ -625,6 +636,11 @@ void PlayerInformation::update(double dt)
 			m_pickUpText.setOpacity(1.0f - m_pickUpTimer2);
 	}
 
+	this->updateBackground();
+	this->updateBars();
+	this->updateTextAndColor();
+	this->updateSVG();
+
 	m_animationTimer += float(dt * 7.0);
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{
@@ -634,17 +650,12 @@ void PlayerInformation::update(double dt)
 		m_scoreBoardInfo.at(i).victoryIcon.setScale(scaleMat);
 
 		D2D1::Matrix3x2F rotMat;
-		D2D1MakeRotateMatrix(18.0f * sin(m_animationTimer), D2D1::Point2F(
+		D2D1MakeRotateMatrix(12.0f * sin(m_animationTimer), D2D1::Point2F(
 			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.9f,
 			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f),
 			&rotMat);
 		m_scoreBoardInfo.at(i).victoryIcon.setRotation(rotMat);
 	}
-
-	this->updateBackground();
-	this->updateBars();
-	this->updateTextAndColor();
-	this->updateSVG();
 }
 
 int PlayerInformation::getSize() const
