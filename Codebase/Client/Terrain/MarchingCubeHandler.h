@@ -73,7 +73,6 @@ private:
 	const float m_scannerForwardFalloffDistance = 0.25f; // additional distance to fade hologram edge
 	const float m_scannerMaxDistance = 7; // scanner range
 	const float m_scannerAnimationPower = 4; // scanner speed
-	SoundID m_scannerSound = -1;
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions

@@ -92,7 +92,7 @@ MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<M
 
 MarchingCubeHandler::~MarchingCubeHandler()
 {
-	//AudioController::getInstance()->deleteSound(m_scannerSound);
+
 }
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
@@ -184,7 +184,7 @@ void MarchingCubeHandler::update(double dt)
 			m_cbuffer_scannerProperties.transparency = 1;
 			m_scannerAnimationTimer = 0;
 			m_scannerActivationTimer = 0;
-			AudioController::getInstance()->play(m_scannerSound);
+			AudioController::getInstance()->quickPlay("scan");
 		}
 		break;
 	case MarchingCubeHandler::Scan_Active:
