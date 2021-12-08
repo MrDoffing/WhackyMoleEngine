@@ -81,7 +81,8 @@ protected:
 	void setReverbProperties();
 public:
 	EffectMixer();
-	void init(ALCdevice* audioDevice);
+	~EffectMixer();
+	void init(ALCdevice* audioDevice, ALuint effectSlot, ALuint effect);
 	// Set a sound source to feed its output into an effect
 	void setSoundOutput(ALuint source, unsigned int soundOutput, unsigned int effectInput);
 

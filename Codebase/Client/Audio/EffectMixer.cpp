@@ -21,25 +21,30 @@ EffectMixer::EffectMixer()
 	alIsFilter = (LPALISFILTER)alGetProcAddress("alIsFilter");
 	alFilteri = (LPALFILTERI)alGetProcAddress("alFilteri");
 	alFilterf = (LPALFILTERF)alGetProcAddress("alFilterf");
-
-	alGenAuxiliaryEffectSlots(1, &m_effectSlot);
-	alGenEffects(1, &m_effect);
-
-	alGetError();
-	alEffecti(m_effect, AL_EFFECT_TYPE, AL_EFFECT_REVERB);
-	if (alGetError() != AL_NO_ERROR)
-		ErrorLogger::logError("Reverb Effect not supported");
-
-	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
-	alGetError();
 }
 
-void EffectMixer::init(ALCdevice* audioDevice)
+EffectMixer::~EffectMixer()
+{
+}
+
+void EffectMixer::init(ALCdevice* audioDevice, ALuint effectSlot, ALuint effect)
 {
 	if (alcIsExtensionPresent(audioDevice, "ALC_EXT_EFX") == AL_FALSE)
 		ErrorLogger::logError("(AudioController) Audio device does not suport EFX audio, special audio effects disabled");
 	else
+	{
 		m_effectsEnabled = true;
+
+		m_effectSlot = effectSlot;
+		m_effect = effect;
+
+		alEffecti(m_effect, AL_EFFECT_TYPE, AL_EFFECT_REVERB);
+		if (alGetError() != AL_NO_ERROR)
+			ErrorLogger::logError("Reverb Effect not supported");
+
+		alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
+		alGetError();
+	}
 }
 
 void EffectMixer::setSoundOutput(ALuint source, unsigned int soundOutput, unsigned int effectInput)

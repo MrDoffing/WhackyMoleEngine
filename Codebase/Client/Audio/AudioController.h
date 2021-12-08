@@ -17,7 +17,7 @@ private:
 private:
 	// -- Private Variables --
 	static AudioController m_this;
-	std::shared_ptr<EffectMixer> m_effectMixer;
+	EffectMixer* m_effectMixer = nullptr;
 	SoundID m_idBank = 0;
 	std::mutex m_mtx;
 
@@ -26,6 +26,9 @@ private:
 
 	ALCdevice* m_audioDevice;
 	ALCcontext* m_audioContext;
+
+	ALuint m_effectSlot = 0;
+	ALuint m_effect = 0;
 
 	const float m_maxGain = 2.0f;
 	const float m_minGain = 0.0f;
@@ -84,11 +87,13 @@ public:
 
 	// Clears playlist
 	void flush();
+	// Clears all the sound but not the music
+	void flushSounds();
 
 	// No need to call this function, it is mainly used by Sound objects
 	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
-	void setEffectMixer(std::shared_ptr<EffectMixer> effectMixer);
+	void setEffectMixer(EffectMixer* effectMixer);
 
 	// This function is used to quickly and easily play a simple sound once without any special effects.
 	// For more complex sounds use the Sound class 

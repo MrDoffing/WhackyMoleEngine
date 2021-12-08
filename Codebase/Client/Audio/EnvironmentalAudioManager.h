@@ -10,7 +10,7 @@ private:
 	void updateObstruction(std::shared_ptr<SoundData> data);
 
 public:
-	EnvironmentalAudioManager(std::shared_ptr<MarchingCubeHandler> mc);
+	EnvironmentalAudioManager();
 	~EnvironmentalAudioManager();
 
 	void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) override;

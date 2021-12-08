@@ -33,6 +33,9 @@ void AudioController::deleteSoundData(unsigned int index)
 	else
 	{
 		alSourceStop(m_playlist[index]->source);
+
+		alSource3i(m_playlist[index]->source, AL_AUXILIARY_SEND_FILTER, 1, 0, NULL);
+
 		alSourcei(m_playlist[index]->source, AL_BUFFER, 0);
 		alDeleteSources(1, &m_playlist[index]->source);
 
@@ -307,11 +310,27 @@ AudioController::AudioController()
 	}
 
 	alDistanceModel(AL_NONE);
+
+	LPALGENEFFECTS alGenEffects = (LPALGENEFFECTS)alGetProcAddress("alGenEffects");
+	LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
+
+	alGenAuxiliaryEffectSlots(1, &m_effectSlot);
+	alGenEffects(1, &m_effect);
+	alGetError();
+	
 }
 
 AudioController::~AudioController()
 {
 	flush();
+
+	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alGetProcAddress("alDeleteAuxiliaryEffectSlots");
+	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alGetProcAddress("alAuxiliaryEffectSloti");
+	LPALDELETEEFFECTS alDeleteEffects = (LPALDELETEEFFECTS)alGetProcAddress("alDeleteEffects");
+
+	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, NULL);
+	alDeleteEffects(1, &m_effect);
+	alDeleteAuxiliaryEffectSlots(1, &m_effectSlot);
 
 	for (unsigned int i = 0; i < m_library.size(); i++)
 		alDeleteBuffers(1, &m_library[i].buffer);
@@ -401,6 +420,8 @@ float3 AudioController::getListenerUp() const
 void AudioController::update(double dt)
 {
 	m_mtx.lock();
+
+	std::cout << m_playlist.size() << std::endl;;
 
 	// Check if any errors have occurred
 	printAlError();
@@ -520,8 +541,27 @@ void AudioController::flush()
 	m_mtx.lock();
 
 	for (int i = 0; i < m_playlist.size(); i++)
+	{
 		deleteSoundData(i);
+		i--;
+	}
 	m_playlist.clear();
+
+	m_mtx.unlock();
+}
+
+void AudioController::flushSounds()
+{
+	m_mtx.lock();
+
+	for (int i = 0; i < m_playlist.size(); i++)
+	{
+		if (m_playlist[i]->type == SoundType::Effect)
+		{
+			deleteSoundData(i);
+			i--;
+		}
+	}
 
 	m_mtx.unlock();
 }
@@ -604,12 +644,12 @@ void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
 	m_mtx.unlock();
 }
 
-void AudioController::setEffectMixer(std::shared_ptr<EffectMixer> effectMixer)
+void AudioController::setEffectMixer(EffectMixer* effectMixer)
 {
 	m_mtx.lock();
 	m_effectMixer = effectMixer;
 	if (m_effectMixer != nullptr)
-		m_effectMixer->init(m_audioDevice);
+		m_effectMixer->init(m_audioDevice, m_effectSlot, m_effect);
 	m_mtx.unlock();
 }
 

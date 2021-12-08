@@ -36,7 +36,7 @@ public:
 	std::shared_ptr<MarchingCubeHandler> m_mc = std::make_shared<MarchingCubeHandler>();
 
 	// EnvironmentalAudioManager
-	std::shared_ptr<EffectMixer> m_eam;
+	std::shared_ptr<EnvironmentalAudioManager> m_eam = std::make_shared<EnvironmentalAudioManager>();
 
 	// Player
 	PlayerClient m_player;

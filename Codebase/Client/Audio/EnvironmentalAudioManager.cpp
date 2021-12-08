@@ -18,13 +18,14 @@ void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> dat
 	data->obstruction = obstruction;
 }
 
-EnvironmentalAudioManager::EnvironmentalAudioManager(std::shared_ptr<MarchingCubeHandler> mc)
+EnvironmentalAudioManager::EnvironmentalAudioManager()
 {
-	m_mc = mc;
+	AudioController::getInstance()->setEffectMixer(this);
 }
 
 EnvironmentalAudioManager::~EnvironmentalAudioManager()
 {
+	AudioController::getInstance()->setEffectMixer(nullptr);
 }
 
 void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
