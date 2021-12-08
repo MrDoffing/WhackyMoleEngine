@@ -279,49 +279,73 @@ void SceneManager::updateBombs(double dt)
 
 void SceneManager::updateMineralDrops(double dt)
 {
-	std::shared_ptr<std::deque<NetShared::MineralDropData>> allMineralDrops = Client::getInstance()->m_allMineralStream;
+	const std::vector<std::shared_ptr<MineralShard>>* m_activeMineralShards = m_scene.getGameObjects<MineralShard>();
+
+	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> allMineralDrops = Client::getInstance()->m_allMineralStream;
 	std::shared_ptr<std::mutex> mineralDropMutex = Client::getInstance()->m_allMineralDropMutex;
 
 	while (allMineralDrops->size() > 0)
 	{
-		NetShared::MineralDropData shard = allMineralDrops->front();
+		std::vector<NetShared::MineralDropData> shardsSnapShot = allMineralDrops->front();
 
 		mineralDropMutex->lock();
 		allMineralDrops->pop_front();
 		mineralDropMutex->unlock();
 
-		bool exists = false;
-
-		for (int i = 0; i < m_activeEnemyMineralShards.size(); i++)
+		// Check if theres a shard in the scene that weren't referred to => DELETE IT
+		for (int i = 0; i < m_activeMineralShards->size(); i++)
 		{
-			if (shard.mineralId == m_activeEnemyMineralShards.at(i)->getDropId())
+			if (m_activeMineralShards->at(i)->getOwnerId() != Client::getInstance()->m_clientId)
 			{
-				if (shard.claimed)
+				bool existsInStream = false;
+
+				for (int index = 0; index < shardsSnapShot.size(); index++)
 				{
-					m_activeEnemyMineralShards.at(i)->markForDeletion();
-					m_activeEnemyMineralShards.erase(m_activeEnemyMineralShards.begin() + i);
-				}
-				else if (shard.ownerId != Client::getInstance()->m_clientId)
-				{
-					m_activeEnemyMineralShards.at(i)->setPosition(shard.position);
-					m_activeEnemyMineralShards.at(i)->setRotation(shard.rotation);
+					NetShared::MineralDropData shard = shardsSnapShot.at(index);
+
+					if (m_activeMineralShards->at(i)->getDropId() == shard.mineralId)
+					{
+						existsInStream = true;
+						m_activeMineralShards->at(i)->setPosition(shard.position);
+						m_activeMineralShards->at(i)->setRotation(shard.rotation);
+					}
 				}
 
-				exists = true;
+				// If it doesn't exist in stream => owner has stopped streaming => Delete
+				if (!existsInStream)
+				{
+					std::cout << "Shard no longer exists in stream! Deleting...\n";
+					m_activeMineralShards->at(i)->markForDeletion();
+				}
 			}
 		}
 
-		if (!exists && !shard.claimed && shard.ownerId != Client::getInstance()->m_clientId)
+		// See if its a new shard => CREATE IT
+		for (int index = 0; index < shardsSnapShot.size(); index++)
 		{
-			std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
-			tempShard->setPosition(shard.position);
-			tempShard->setRotation(shard.rotation);
-			tempShard->setOwnerId(shard.ownerId);
-			tempShard->setDropId(shard.mineralId);
-			tempShard->setScale(float3(1.f) * 1.5f);
-			tempShard->setColor(shard.color);
-			tempShard->init(shard.modelName, shard.color);
-			m_activeEnemyMineralShards.push_back(tempShard);
+			NetShared::MineralDropData shard = shardsSnapShot.at(index);
+
+			if (shard.ownerId != Client::getInstance()->m_clientId)
+			{
+				bool existsInScene = false;
+
+				for (int i = 0; i < m_activeMineralShards->size(); i++)
+					if (shard.mineralId == m_activeMineralShards->at(i)->getDropId())
+						existsInScene = true;
+
+				// It doesn't exist in the scene => Create it!
+				if (!existsInScene)
+				{
+					std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
+					tempShard->setPosition(shard.position);
+					tempShard->setRotation(shard.rotation);
+					tempShard->setOwnerId(shard.ownerId);
+					tempShard->setDropId(shard.mineralId);
+					tempShard->setScale(float3(1.f) * 1.5f);
+					tempShard->setColor(shard.color);
+					tempShard->init(shard.modelName, shard.color);
+				}
+			}
 		}
 	}
 }

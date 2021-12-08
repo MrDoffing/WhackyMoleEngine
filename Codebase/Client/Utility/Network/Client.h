@@ -326,7 +326,7 @@ public:
 
 	//Mineral drop data stream
 	std::vector<std::shared_ptr<MineralShard>> m_clientMineralStream;
-	std::shared_ptr<std::deque<NetShared::MineralDropData>> m_allMineralStream;
+	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> m_allMineralStream;
 	std::shared_ptr<std::mutex> m_clientMineralDropMutex;
 	std::shared_ptr<std::mutex> m_allMineralDropMutex;
 

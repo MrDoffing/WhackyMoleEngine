@@ -75,7 +75,7 @@ private:
 	float m_hoveringText_lookAtVisibilityThreshold = 1.f;
 
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
-	std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
+	//std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
 	uint32_t getSeed() const;
