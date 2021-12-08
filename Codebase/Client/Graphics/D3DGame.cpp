@@ -242,7 +242,7 @@ int D3DGame::run()
 			Profiler::stop();
 
 			//Update network client
-			Client::getInstance()->update();
+			Client::getInstance()->update(dt);
 
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");

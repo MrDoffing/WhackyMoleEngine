@@ -94,6 +94,21 @@ private:
 	double m_nextTick = 0.0;
 	double m_ticktime;
 
+	//Counters for network performance
+	double m_performanceTimer = 0.0;
+	int m_udpReceiveCounter = 0;
+	int m_udpSendCounter = 0;
+	int m_tcpReceiveCounter = 0;
+	int m_tcpSendCounter = 0;
+	int m_udpReceiveCounterPrevious = 0;
+	int m_udpSendCounterPrevious = 0;
+	int m_tcpReceiveCounterPrevious = 0;
+	int m_tcpSendCounterPrevious = 0;
+	int m_udpSentPerSecond = 0;
+	int m_udpReceivedPerSecond = 0;
+	int m_tcpSentPerSecond = 0;
+	int m_tcpReceivedPerSecond = 0;
+
 	//Timer for UDP
 	Timer m_udpTimer;
 
@@ -151,7 +166,7 @@ public:
 	// -- General network functions --
 
 	//Runs once every "gameloop"
-	void update();
+	void update(double dt);
 
 	//Work given to one thread
 	void run();
