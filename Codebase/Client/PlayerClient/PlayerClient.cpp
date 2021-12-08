@@ -286,7 +286,6 @@ void PlayerClient::update(double dt)
 		else
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
-
 		}
 
 		// apply velocity to movement
@@ -578,11 +577,16 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 
 void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
 {
-	NetShared::AnimationEvent animation;
-	animation.playerId = Client::getInstance()->m_clientId;
-	animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
-	animation.animationSpeed = speed;
-	Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+	if (m_currentAnimation != enumType)
+	{
+		m_currentAnimation = enumType;
+		NetShared::AnimationEvent animation;
+		animation.playerId = Client::getInstance()->m_clientId;
+		animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+		animation.animationSpeed = speed;
+		Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+	}
+	
 }
 
 double PlayerClient::getClusterDuration()
@@ -825,14 +829,8 @@ bool PlayerClient::raycastForHitables()
 			box.position = boxes->at(i)->getCenterPosition();
 			box.type = boxes->at(i)->getPowerupType();
 
-			sf::Packet packet;
-			ClientToServer::Header header;
-			header.clientId = Client::getInstance()->m_clientId;
-			header.lobbyId = Client::getInstance()->m_lobbyId;
-			packet << header;
-			packet << ClientToServer::packageType::DamagePowerupBox;
-			packet << box;
-			Client::getInstance()->pushToOutGoingPackets(packet);
+			Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
+			Client::getInstance()->m_tcpPacket << box;
 
 			GP::getInstance()->startMineralVibration();
 		}

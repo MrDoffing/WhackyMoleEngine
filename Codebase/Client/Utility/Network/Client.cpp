@@ -112,14 +112,7 @@ void Client::handlePackages()
 		{
 			if (type == ServerToClient::packageType::Ping && m_lobbyId != UINT8_MAX)
 			{
-				ClientToServer::Header header;
-				header.clientId = m_clientId;
-				header.lobbyId = m_lobbyId;
-
-				sf::Packet packet;
-				packet << header;
-				packet << ClientToServer::packageType::Ping;
-				pushToOutGoingPackets(packet);
+				m_tcpPacket << ClientToServer::packageType::Ping;
 			}
 			else if (type == ServerToClient::packageType::TimeLimit)
 			{
@@ -344,14 +337,7 @@ void Client::handlePackages()
 
 				m_teams = m_lobbySettings.teams;
 
-				ClientToServer::Header header;
-				header.clientId = m_clientId;
-				header.lobbyId = m_lobbyId;
-
-				sf::Packet packet;
-				packet << header;
-				packet << ClientToServer::packageType::GetHistory;
-				pushToOutGoingPackets(packet);
+				m_tcpPacket << ClientToServer::packageType::GetHistory;
 
 				m_gameState = ClientGameState::spectateGame;
 			}
@@ -509,14 +495,7 @@ void Client::receiveUdpMessage()
 				{
 					if (!m_useUdp)
 					{
-						ClientToServer::Header header;
-						header.clientId = m_clientId;
-						header.lobbyId = m_lobbyId;
-
-						sf::Packet packet;
-						packet << header;
-						packet << ClientToServer::packageType::RegainUDP;
-						pushToOutGoingPackets(packet);
+						m_tcpPacket << ClientToServer::packageType::RegainUDP;
 					}
 
 					m_useUdp = true;
@@ -557,7 +536,7 @@ void Client::senderThreadWork()
 		{
 			//Send the packet at the front of the queue
 			sf::Socket::Status status = m_senderTcpSocket.send(m_outGoingPackets.front());
-
+			
 			if (status == sf::Socket::Status::Disconnected)
 			{
 				resetClientInfo();
@@ -574,15 +553,17 @@ void Client::senderThreadWork()
 				m_outGoingMutex.lock();
 				m_outGoingPackets.pop();
 				m_outGoingMutex.unlock();
-
 				m_tcpSendCounter++;
 			}
 		}
+		/*
 		{
 			//Lock that unlocks when falling out of scope (Might be super heavy to run)
 			std::unique_lock<std::mutex> lock(m_senderThreadMutex);
 			m_senderThreadFence.wait(lock, [this] {return m_outGoingPackets.size() > 0 || !m_runThread; });
 		}
+		*/
+		
 	}
 }
 
@@ -997,17 +978,10 @@ void Client::run()
 			m_udpTimer.update();
 			if (m_udpTimer.getTimePassed() > 1)
 			{
-				if (m_gameState == ClientGameState::inGame || m_gameState == ClientGameState::spectateGame)
+				if ((m_gameState == ClientGameState::inGame || m_gameState == ClientGameState::spectateGame) && m_useUdp)
 				{
 					m_useUdp = false;
-
-					ClientToServer::Header header;
-					header.clientId = m_clientId;
-					header.lobbyId = m_lobbyId;
-					sf::Packet packet;
-					packet << header;
-					packet << ClientToServer::packageType::LostUDP;
-					pushToOutGoingPackets(packet);
+					m_tcpPacket << ClientToServer::packageType::LostUDP;
 				}
 			}
 
@@ -1208,15 +1182,9 @@ bool Client::claimMineralDrop(int id, int score)
 
 	if (canBeClaimed)
 	{
-		ClientToServer::Header header;
-		header.clientId = m_clientId;
-		header.lobbyId = m_lobbyId;
-		sf::Packet packet;
-		packet << header;
-		packet << ClientToServer::packageType::ClaimMineralDrop;
-		packet << id;
-		packet << score;
-		pushToOutGoingPackets(packet);
+		m_tcpPacket << ClientToServer::packageType::ClaimMineralDrop;
+		m_tcpPacket << id;
+		m_tcpPacket << score;
 
 		m_claimedMineralShards.push_back(id);
 	}

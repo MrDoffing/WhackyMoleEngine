@@ -439,6 +439,8 @@ public:
 
 	GrappleData gd;
 	std::vector<NetShared::PlayerBomb> bd;
+	//Mineralshards
+	//enum for current animation + speed (AnimationEvent struct)
 };
 
 struct ClientInformation
