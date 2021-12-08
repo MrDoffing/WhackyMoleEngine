@@ -211,7 +211,11 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	if (getPosition().z >= 0)
 	{
-		m_animated_character.setColor(m_color);
+		if(Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+			m_animated_character.getOutline()->setColor(m_color);
+		else
+			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
+		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.draw();
 
 		//m_pickaxe.draw();
