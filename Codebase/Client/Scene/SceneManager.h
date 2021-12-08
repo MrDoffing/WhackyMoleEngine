@@ -51,8 +51,8 @@ private:
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
-	void generateHotSpot(uint32_t seed);
-	void generatePowerupBox(int id, float3 pos, PowerupType type);
+	void generateHotSpot();
+	void generatePowerupBox(int id, PowerupType type);
 	void generatePowerup(float3 pos);
 	float3 calcDynamitePos();
 
@@ -75,10 +75,11 @@ private:
 	float m_hoveringText_lookAtVisibilityThreshold = 1.f;
 
 	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
-	std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
+	//std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
-
+	uint32_t getSeed() const;
+	void callSrand();
 public:
 	Scene& getScene();
 

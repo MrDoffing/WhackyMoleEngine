@@ -22,7 +22,7 @@ Client::Client()
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<NetShared::PlayerBomb>>();
-	m_allMineralStream = std::make_shared<std::deque<NetShared::MineralDropData>>();
+	m_allMineralStream = std::make_shared<std::deque<std::vector<NetShared::MineralDropData>>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_dropEventsMutex = std::make_shared<std::mutex>();
 	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
@@ -272,11 +272,6 @@ void Client::handlePackages()
 				m_allMineralDropMutex->lock();
 				m_allMineralStream->clear();
 				m_allMineralDropMutex->unlock();
-
-				if (m_spectator)
-					m_lobbyId = UINT8_MAX;
-
-				m_spectator = false;
 			}
 			else if (type == ServerToClient::packageType::ScoreBoard)
 			{
@@ -299,7 +294,8 @@ void Client::handlePackages()
 				m_allMineralStream->clear();
 				m_allMineralDropMutex->unlock();
 
-				m_gameState = ClientGameState::inGame;
+				if(m_gameState != ClientGameState::spectateGame)
+					m_gameState = ClientGameState::inGame;
 			}
 			else if (type == ServerToClient::packageType::Dig)
 			{
@@ -324,7 +320,6 @@ void Client::handlePackages()
 				incomingPacket >> m_lobbyId;
 				incomingPacket >> m_lobbySettings;
 
-				m_spectator = true;
 				m_teams = m_lobbySettings.teams;
 
 				ClientToServer::Header header;
@@ -336,7 +331,7 @@ void Client::handlePackages()
 				packet << ClientToServer::packageType::GetHistory;
 				m_tcpSocket.send(packet);
 
-				m_gameState = ClientGameState::inGame;
+				m_gameState = ClientGameState::spectateGame;
 			}
 			else if (type == ServerToClient::packageType::History)
 			{
@@ -381,6 +376,11 @@ void Client::handlePackages()
 				incomingPacket >> temp;
 				incomingPacket >> vec;
 
+				m_allMineralDropMutex->lock();
+				m_allMineralStream->push_back(vec);
+				m_allMineralDropMutex->unlock();
+
+				/*
 				for (int i = 0; i < vec.size(); i++)
 				{
 					if (vec.at(i).ownerId == m_clientId)
@@ -400,8 +400,26 @@ void Client::handlePackages()
 					else
 					{
 						m_allMineralDropMutex->lock();
-						m_allMineralStream->push_back(vec.at(i));
+						m_allMineralStream->push_back(vec);
 						m_allMineralDropMutex->unlock();
+					}
+				}
+				*/
+				
+			}
+			else if (type == ServerToClient::packageType::ShardClaimed)
+			{
+				int id;
+				incomingPacket >> id;
+
+				for (int i = 0; i < m_clientMineralStream.size(); i++)
+				{
+					if (m_clientMineralStream.at(i)->getDropId() == id)
+					{
+						std::cout << "Someone else claimed one of your shards! Deleting....\n";
+						m_clientMineralStream.at(i)->markForDeletion();
+						m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
+						break;
 					}
 				}
 			}
@@ -788,7 +806,6 @@ void Client::resetClientInfo()
 	m_runThread = false;
 	m_tcpSocket.disconnect();
 	m_runUdpThread = false;
-	m_spectator = false;
 	m_networkActive = false;
 	m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
@@ -947,29 +964,36 @@ void Client::tick()
 				m_tcpPacket << bomb;
 			}
 
-			if (m_clientMineralStream.size() > 0)
+			
+			if (m_clientMineralStream.size() > 0) //Clean the vector
 			{
 				for (int i = 0; i < m_clientMineralStream.size(); i++)
 				{
-					NetShared::MineralDropData shard;
-					shard.mineralId = m_clientMineralStream.at(i)->getDropId();
-					shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
-					shard.modelName = m_clientMineralStream.at(i)->getModelName();
-					shard.color = m_clientMineralStream.at(i)->getColor();
-					shard.position = m_clientMineralStream.at(i)->getPosition();
-					shard.rotation = m_clientMineralStream.at(i)->getRotation();
-
 					if (m_clientMineralStream.at(i)->isMarkedForDeletion())
 					{
 						m_clientMineralDropMutex->lock();
 						m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
 						m_clientMineralDropMutex->unlock();
 					}
-
-					m_tcpPacket << ClientToServer::packageType::MineralDrop;
-					m_tcpPacket << shard;
 				}
 			}
+
+			std::vector<NetShared::MineralDropData> vec;
+			for (int i = 0; i < m_clientMineralStream.size(); i++)
+			{
+				NetShared::MineralDropData shard;
+				shard.mineralId = m_clientMineralStream.at(i)->getDropId();
+				shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
+				shard.modelName = m_clientMineralStream.at(i)->getModelName();
+				shard.color = m_clientMineralStream.at(i)->getColor();
+				shard.position = m_clientMineralStream.at(i)->getPosition();
+				shard.rotation = m_clientMineralStream.at(i)->getRotation();
+
+				vec.push_back(shard);
+			}
+
+			m_tcpPacket << ClientToServer::packageType::MineralDrop;
+			m_tcpPacket << vec;
 		}
 
 		//--UDP--
@@ -1119,7 +1143,7 @@ void Client::updateCountDown(double dt)
 		m_matchStartTimer -= dt;
 		if (m_matchStartTimer <= 0.0)
 		{
-			m_gameState = ClientGameState::inGame;
+			m_gameState = ClientGameState::loadingGame;
 
 			m_useUdp = true;
 			m_udpTimer.reset();
@@ -1128,7 +1152,7 @@ void Client::updateCountDown(double dt)
 	else
 	{
 		//Reset timer
-		m_matchStartTimer = 4.0;
+		m_matchStartTimer = 3.0;
 	}
 }
 
