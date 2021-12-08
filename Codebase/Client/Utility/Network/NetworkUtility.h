@@ -124,7 +124,7 @@ struct Spectator
 					case sf::Socket::NotReady:
 						break;
 					case sf::Socket::Disconnected:
-						//Disconnect the spectator?
+						*cThreadAlive = false;
 						break;
 					case sf::Socket::Error:
 						break;
@@ -133,7 +133,7 @@ struct Spectator
 					}
 					break;
 				case sf::Socket::Disconnected:
-					//Disconnect the spectator?
+					*cThreadAlive = false;
 					break;
 				case sf::Socket::Error:
 					break;
@@ -161,7 +161,6 @@ struct Spectator
 		{
 			cSenderThread->join();
 		}
-		cSenderThread.reset();
 	}
 };
 
