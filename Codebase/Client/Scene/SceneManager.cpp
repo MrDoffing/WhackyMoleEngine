@@ -836,7 +836,7 @@ void SceneManager::update(double dt)
 	if (showReverbSettings)
 	{
 		if (ImGui::Begin("Reverb settings", &showReverbSettings, ImGuiWindowFlags_AlwaysAutoResize))
-			m_scene.m_so->imgui_properties();
+			m_scene.m_eam->imgui_properties();
 		ImGui::End();
 	}
 #endif

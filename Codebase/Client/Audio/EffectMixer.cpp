@@ -1,25 +1,10 @@
 #include "pch.h"
-#include "SoundOcclusion.h"
+#include "EffectMixer.h"
+#include "ErrorLogger.h"
 
-void SoundOcclusion::updateObstruction(std::shared_ptr<SoundData> data)
+EffectMixer::EffectMixer()
 {
-	float3 listenerPos, soundPos;
-	listenerPos = AudioController::getInstance()->getListenerPosition();
-	alGetSource3f(data->source, AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
-	soundPos.z = -soundPos.z;
-
-	ALint relative = 0;
-	alGetSourcei(data->source, AL_SOURCE_RELATIVE, &relative);
-
-	if (relative)
-		soundPos += listenerPos;
-
-	float obstruction = m_mc->measureWallThickness(listenerPos, soundPos);
-	data->obstruction = obstruction;
-}
-
-SoundOcclusion::SoundOcclusion()
-{
+	// Load in OpenALs extention functions
 	alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
 	alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alGetProcAddress("alDeleteAuxiliaryEffectSlots");
 	alIsAuxiliaryEffectSlot = (LPALISAUXILIARYEFFECTSLOT)alGetProcAddress("alIsAuxiliaryEffectSlot");
@@ -37,8 +22,6 @@ SoundOcclusion::SoundOcclusion()
 	alFilteri = (LPALFILTERI)alGetProcAddress("alFilteri");
 	alFilterf = (LPALFILTERF)alGetProcAddress("alFilterf");
 
-	AudioController::getInstance()->setSoundOcclusion(this);
-
 	alGenAuxiliaryEffectSlots(1, &m_effectSlot);
 	alGenEffects(1, &m_effect);
 
@@ -51,7 +34,21 @@ SoundOcclusion::SoundOcclusion()
 	alGetError();
 }
 
-void SoundOcclusion::setReverbProperties()
+void EffectMixer::init(ALCdevice* audioDevice)
+{
+	if (alcIsExtensionPresent(audioDevice, "ALC_EXT_EFX") == AL_FALSE)
+		ErrorLogger::logError("(AudioController) Audio device does not suport EFX audio, special audio effects disabled");
+	else
+		m_effectsEnabled = true;
+}
+
+void EffectMixer::setSoundOutput(ALuint source, unsigned int soundOutput, unsigned int effectInput)
+{
+	if (m_effectsEnabled)
+		alSource3i(source, AL_AUXILIARY_SEND_FILTER, m_effectSlot, 0, AL_FILTER_NULL);
+}
+
+void EffectMixer::setReverbProperties()
 {
 	alEffectf(m_effect, AL_REVERB_DENSITY, m_values[0]);
 	alEffectf(m_effect, AL_REVERB_DIFFUSION, m_values[1]);
@@ -70,42 +67,7 @@ void SoundOcclusion::setReverbProperties()
 	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
 }
 
-SoundOcclusion::~SoundOcclusion()
-{
-	AudioController::getInstance()->setSoundOcclusion(nullptr);
-}
-
-void SoundOcclusion::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
-{
-	if (m_mc == nullptr)
-		return;
-
-	ALenum state;
-	for (unsigned int i = 0; i < playlist.size(); i++)
-	{
-		alGetSourcei(playlist[i]->source, AL_SOURCE_STATE, &state);
-
-		if (playlist[i]->occluionActive && (state == AL_PLAYING || playlist[i]->startPlaying))
-		{
-			updateObstruction(playlist[i]);
-
-			if (m_effetcsEnabled)
-				alSource3i(playlist[i]->source, AL_AUXILIARY_SEND_FILTER, m_effectSlot, 0, AL_FILTER_NULL);
-		}
-	}
-}
-
-void SoundOcclusion::enableEffects(bool effects)
-{
-	m_effetcsEnabled = effects;
-}
-
-void SoundOcclusion::setTerrain(std::shared_ptr<MarchingCubeHandler> mc)
-{
-	m_mc = mc;
-}
-
-void SoundOcclusion::imgui_properties()
+void EffectMixer::imgui_properties()
 {
 	for (int i = 0; i < 12; i++)
 		ImGui::SliderFloat(m_varNames[i], &m_values[i], m_ranges[i][0], m_ranges[i][1]);

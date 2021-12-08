@@ -745,7 +745,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	case 1: // terrain
 	{
 		// Place and start digging particles
-		ac->quickPlay("rock_hit", 1.0f, RandomFloat(0.8f, 1.2f));
+		ac->quickPlay3D("rock_hit", getPosition(), 1.0f, RandomFloat(0.8f, 1.2f));
 
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);

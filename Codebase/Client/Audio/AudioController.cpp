@@ -246,8 +246,8 @@ void AudioController::setSoundAttenuation(std::shared_ptr<SoundData> data)
 void AudioController::setMuffle(std::shared_ptr<SoundData> data)
 {
 	float obstruction = Clamp<float>(data->obstruction, 0.0f, m_maxObstructionDistance);
-	float pitch = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_pitchMuffleMin);
-	float volumeDecrease = 1.0f - Map(obstruction, 0.0f, 5.0f, 0.0f, 1.0f - m_volumeMuffleMin);
+	float pitch = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - data->minObstructionPitch);
+	float volumeDecrease = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - data->minObstructionPitch);
 
 	data->volume *= volumeDecrease;
 	data->pitch *= pitch;
@@ -307,12 +307,6 @@ AudioController::AudioController()
 	}
 
 	alDistanceModel(AL_NONE);
-
-	if (alcIsExtensionPresent(m_audioDevice, "ALC_EXT_EFX") == AL_FALSE)
-	{
-		ErrorLogger::logError("(AudioController) Audio device does not suport EFX audio, special audio effects disabled");
-		effectsEnabled = false;
-	}
 }
 
 AudioController::~AudioController()
@@ -438,8 +432,8 @@ void AudioController::update(double dt)
 
 	Profiler::start("Calculate Sound Occlusion");
 	// Updates variables in the sounds based on the terrain 
-	if (m_sob != nullptr)
-		m_sob->update(dt, m_playlist);
+	if (m_effectMixer != nullptr)
+		m_effectMixer->update(dt, m_playlist);
 	Profiler::stop();
 
 	Profiler::start("Update Sounds");
@@ -453,14 +447,16 @@ void AudioController::update(double dt)
 			// Reset the effects applied on the sound data from the previous frame
 			resetModifiedValues(m_playlist[i]);
 
-			// Sets volume based on distance from the sound to the listener
-			if (m_playlist[i]->soundAttenuationActive)
+			if (m_playlist[i]->effectsEnabled)
+			{
+				// Sets volume based on distance from the sound to the listener
 				setSoundAttenuation(m_playlist[i]);
 
-			// Muffles the sound based on how much wall is between the sound
-			// and the listener
-			if (m_playlist[i]->occluionActive && m_playlist[i]->obstruction > 0.0f)
-				setMuffle(m_playlist[i]);
+				// Muffles the sound based on how much wall is between the sound
+				// and the listener
+				if (m_playlist[i]->obstruction > 0.0f)
+					setMuffle(m_playlist[i]);
+			}
 		}
 	}
 
@@ -583,8 +579,6 @@ std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, Sou
 
 	soundData->id = genID();
 	soundData->type = type;
-	soundData->soundAttenuationActive = true;
-	soundData->occluionActive = true;
 
 	alSourcei(soundData->source, AL_SOURCE_RELATIVE, true);
 	alSourcef(soundData->source, AL_MAX_GAIN, m_maxGain);
@@ -610,12 +604,12 @@ void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
 	m_mtx.unlock();
 }
 
-void AudioController::setSoundOcclusion(SoundOcclusionBase* sob)
+void AudioController::setEffectMixer(std::shared_ptr<EffectMixer> effectMixer)
 {
 	m_mtx.lock();
-	m_sob = sob;
-	if (sob != nullptr)
-		m_sob->enableEffects(effectsEnabled);
+	m_effectMixer = effectMixer;
+	if (m_effectMixer != nullptr)
+		m_effectMixer->init(m_audioDevice);
 	m_mtx.unlock();
 }
 
@@ -647,6 +641,7 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 	soundData->startPlaying = true;
 	soundData->instanceVolume = volume;
 	soundData->instancePitch = pitch;
+	soundData->effectsEnabled = false;
 
 	alSourcei(soundData->source, AL_SOURCE_RELATIVE, true);
 	alSourcef(soundData->source, AL_MAX_GAIN, m_maxGain);
@@ -684,8 +679,6 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 	soundData->startPlaying = true;
 	soundData->instanceVolume = volume;
 	soundData->instancePitch = pitch;
-	soundData->soundAttenuationActive = true;
-	soundData->occluionActive = true;
 
 	alSourcei(soundData->source, AL_SOURCE_RELATIVE, false);
 	alSource3f(soundData->source, AL_POSITION, position.x, position.y, -position.z);

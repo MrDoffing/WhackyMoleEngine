@@ -252,7 +252,9 @@ Scene::Scene()
 
 	m_mc->link(this);
 	m_mc->init(size, size, size, scale);
-	m_so->setTerrain(m_mc);
+
+	m_eam = std::make_shared<EnvironmentalAudioManager>(m_mc);
+	AudioController::getInstance()->setEffectMixer(m_eam);
 
 	m_player.link(this);
 	m_player.initialize();
