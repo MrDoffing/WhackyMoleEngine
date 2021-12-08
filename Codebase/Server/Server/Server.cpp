@@ -228,7 +228,7 @@ void Server::spectateLobby(std::shared_ptr<ServerClient> client, int lobbyId)
 		if (m_lobbys.at(i)->getID() == lobbyId)
 		{
 			//Transfer ownership of pointer
-			//m_lobbys.at(i)->addSpectator(client->cSocket, client->clientId); //TODO
+			m_lobbys.at(i)->addSpectator(client);
 
 			//Output info
 			std::cout << client->cName << " (" << client->clientId << ") " << "has started spectating lobby " << lobbyId << std::endl;

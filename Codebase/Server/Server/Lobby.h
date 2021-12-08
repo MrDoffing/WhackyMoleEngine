@@ -91,7 +91,7 @@ public:
 	//List modifications
 	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated
 	void addPlayer(std::shared_ptr<ServerClient> client);
-	void addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id);
+	void addSpectator(std::shared_ptr<ServerClient> client);
 	bool removePlayer(int idToRemove);
 	bool removeSpectator(int idToRemove);
 	void disconnectPlayer(int id);

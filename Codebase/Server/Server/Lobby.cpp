@@ -724,11 +724,15 @@ void Lobby::addPlayer(std::shared_ptr<ServerClient> client)
 	m_playerMutex->unlock();
 }
 
-void Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
+void Lobby::addSpectator(std::shared_ptr<ServerClient> client)
 {
 	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>();
-	spec->m_clientId = id;
-	spec->m_socket = socket;
+	spec->m_clientId = client->clientId;
+	spec->cReceiverSocket = client->cReceiverSocket;
+	spec->cSenderSocket = client->cSenderSocket;
+
+	spec->cOutGoingQueue = client->cOutGoingQueue;
+	spec->cOutGoingMutex = client->cOutGoingMutex;
 
 	m_spectatorMutex->lock();
 	m_spectators->push_back(spec);
@@ -781,7 +785,8 @@ void Lobby::disconnectPlayer(int id)
 
 void Lobby::disconnectSpectator(int id)
 {
-	m_spectators->at(id)->m_socket->disconnect();
+	m_spectators->at(id)->cReceiverSocket->disconnect();
+	m_spectators->at(id)->cSenderSocket->disconnect();
 	m_spectators->erase(m_spectators->begin() + id);
 	std::cout << "Spectator " << id << " disconnected.\n";
 }
