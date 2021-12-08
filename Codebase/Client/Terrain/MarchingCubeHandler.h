@@ -9,7 +9,7 @@ class Physics;
 
 struct ScanningProperties {
 	float3 origin;
-	float padding = 0;
+	float timer = 0;
 	float4 colorFront = float4(0, 0, 0.2f, 1);
 	float4 colorSide = float4(0, 0.2f, 0, 1);
 	float radiusMax = 0;

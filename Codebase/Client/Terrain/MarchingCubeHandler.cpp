@@ -232,6 +232,7 @@ void MarchingCubeHandler::update(double dt)
 		alpha = Clamp<float>(alpha, 0, 1);
 		m_cbuffer_scannerProperties.transparency = alpha;
 	}
+	m_cbuffer_scannerProperties.timer += (float)dt;
 }
 
 void MarchingCubeHandler::initOctree()
