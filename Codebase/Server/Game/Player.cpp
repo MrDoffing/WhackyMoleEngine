@@ -366,43 +366,4 @@ void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 		if (!existsOnServer)
 			m_bombs->push_back(vec.at(i));
 	}
-	
-
-	/*
-	for (int j = 0; j < m_bombs->size(); j++)
-	{
-		if (bd.bombId == m_bombs->at(j).bombId)
-		{
-			index = j;
-			break;
-		}
-	}
-
-	if (index != -1)
-	{
-		m_bombs->at(index).bombId = bd.bombId;
-		m_bombs->at(index).ownerId = bd.ownerId;
-		m_bombs->at(index).position = bd.position;
-		m_bombs->at(index).rotation = bd.rotation;
-		m_bombs->at(index).exploded = bd.exploded;
-		m_bombs->at(index).scale = bd.scale;
-		m_bombs->at(index).fuseTime = bd.fuseTime;
-		m_bombs->at(index).cluster = bd.cluster;
-	}
-	else
-	{
-		NetShared::PlayerBomb temp;
-		temp.bombId = bd.bombId;
-		temp.ownerId = bd.ownerId;
-		temp.position = bd.position;
-		temp.rotation = bd.rotation;
-		temp.exploded = bd.exploded;
-		temp.scale = bd.scale;
-		temp.fuseTime = bd.fuseTime;
-		temp.cluster = bd.cluster;
-
-		m_bombs->push_back(temp);
-	}
-	*/
-	
 }

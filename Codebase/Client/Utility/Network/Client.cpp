@@ -379,32 +379,6 @@ void Client::handlePackages()
 				m_allMineralDropMutex->lock();
 				m_allMineralStream->push_back(vec);
 				m_allMineralDropMutex->unlock();
-
-				/*
-				for (int i = 0; i < vec.size(); i++)
-				{
-					if (vec.at(i).ownerId == m_clientId)
-					{
-						if (vec.at(i).claimed)
-						{
-							for (int j = 0; j < m_clientMineralStream.size(); j++)
-							{
-								if (m_clientMineralStream.at(j)->getDropId() == vec.at(i).mineralId)
-								{
-									m_clientMineralStream.at(j)->markForDeletion();
-									m_clientMineralStream.erase(m_clientMineralStream.begin() + j);
-								}
-							}
-						}
-					}
-					else
-					{
-						m_allMineralDropMutex->lock();
-						m_allMineralStream->push_back(vec);
-						m_allMineralDropMutex->unlock();
-					}
-				}
-				*/
 				
 			}
 			else if (type == ServerToClient::packageType::ShardClaimed)
@@ -416,7 +390,6 @@ void Client::handlePackages()
 				{
 					if (m_clientMineralStream.at(i)->getDropId() == id)
 					{
-						std::cout << "Someone else claimed one of your shards! Deleting....\n";
 						m_clientMineralStream.at(i)->markForDeletion();
 						m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
 						break;

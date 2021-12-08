@@ -253,8 +253,7 @@ void SceneManager::updateBombs(double dt)
 				// If it doesn't exist in stream => owner has stopped streaming => Delete
 				if (!existsInStream)
 				{
-					//std::cout << "Bomb no longer exists in stream! Deleting...\n";
-					//activeBombs->at(i)->markForDeletion(); //Do we have to do this? it does delete itself after exploding...
+					//Do we have to do this? it does delete itself after exploding...
 				}
 			}
 		}
@@ -338,7 +337,6 @@ void SceneManager::updateMineralDrops(double dt)
 				// If it doesn't exist in stream => owner has stopped streaming => Delete
 				if (!existsInStream)
 				{
-					std::cout << "Shard no longer exists in stream! Deleting...\n";
 					activeMineralShards->at(i)->markForDeletion();
 				}
 			}
