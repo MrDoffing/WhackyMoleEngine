@@ -505,6 +505,18 @@ void Client::receiveUdpMessage()
 
 				if (playerData.size() > 0)
 				{
+					if (!m_useUdp)
+					{
+						ClientToServer::Header header;
+						header.clientId = m_clientId;
+						header.lobbyId = m_lobbyId;
+
+						sf::Packet packet;
+						packet << header;
+						packet << ClientToServer::packageType::RegainUDP;
+						pushToOutGoingPackets(packet);
+					}
+
 					m_useUdp = true;
 					m_udpTimer.reset();
 					handlePlayerData(playerData);
@@ -539,7 +551,7 @@ void Client::senderThreadWork()
 	Timer loopTimer;
 	while (m_runThread)
 	{
-		while (m_outGoingPackets.size() > 0)
+		if (m_outGoingPackets.size() > 0)
 		{
 			//Send the packet at the front of the queue
 			sf::Socket::Status status = m_senderTcpSocket.send(m_outGoingPackets.front());
@@ -564,10 +576,11 @@ void Client::senderThreadWork()
 				m_tcpSendCounter++;
 			}
 		}
-
-		loopTimer.update();
-		Sleep(max((1000.0 / CLIENT_TICK_RATE) - loopTimer.getTimePassedAsMilliseconds(), 0.0));
-		loopTimer.reset();
+		{
+			//Lock that unlocks when falling out of scope (Might be super heavy to run)
+			std::unique_lock<std::mutex> lock(m_senderThreadMutex);
+			m_senderThreadFence.wait(lock, [this] {return m_outGoingPackets.size() > 0; });
+		}
 	}
 }
 
@@ -981,7 +994,20 @@ void Client::run()
 		{
 			m_udpTimer.update();
 			if (m_udpTimer.getTimePassed() > 1)
-				m_useUdp = false;
+			{
+				if (m_gameState == ClientGameState::inGame || m_gameState == ClientGameState::spectateGame)
+				{
+					m_useUdp = false;
+
+					ClientToServer::Header header;
+					header.clientId = m_clientId;
+					header.lobbyId = m_lobbyId;
+					sf::Packet packet;
+					packet << header;
+					packet << ClientToServer::packageType::LostUDP;
+					pushToOutGoingPackets(packet);
+				}
+			}
 
 			tick();
 			m_timer.update();

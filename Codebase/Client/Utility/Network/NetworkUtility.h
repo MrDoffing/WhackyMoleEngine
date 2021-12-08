@@ -27,6 +27,10 @@ struct ServerClient
 	std::shared_ptr<std::thread> cSenderThread;
 	std::shared_ptr<bool> cThreadAlive;
 
+	//Thread management
+	std::condition_variable cFence;
+	std::mutex cWorkMutex;
+
 	void sendPacket(sf::Packet packet)
 	{
 		cOutGoingMutex->lock();
@@ -80,6 +84,7 @@ struct Spectator
 	int m_clientId = -1;
 	sf::IpAddress m_ip;
 	unsigned short m_port = -1;
+	bool m_udpActive = true;
 
 	//Queue with packets to send
 	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
@@ -243,7 +248,9 @@ struct ClientToServer
 		Respawn,
 		DamagePowerupBox,
 		ClaimPowerUp,
-		Animation
+		Animation,
+		LostUDP,
+		RegainUDP
 	};
 
 	struct Header
