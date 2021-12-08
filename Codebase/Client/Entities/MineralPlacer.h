@@ -9,6 +9,7 @@ class MineralPlacer
 private:
 	const static std::vector<std::vector<std::string>> s_mineralSets;
 	const static std::vector<std::string> s_mineralParticles;
+public:
 	const static std::vector<float3> s_colors;	// Minerals take a random color form here. Fill with suitable colors
 
 

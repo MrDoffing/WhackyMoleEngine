@@ -30,10 +30,16 @@ private:
 	bool m_firstIteration = true;
 	ParticleProperties m_previousParticle;
 	Transformation m_previousTransform;
+
 public:
 	void onMovement(const ParticleProperties& particle, const Transformation& transform, double dt);
 	void onDeath(const ParticleProperties& particle, const Transformation& transform);
 	void onCollision(const ParticleProperties& particle, const Transformation& transform);
+
+	void setEmitsPerSecond(float value);
+	void setEmitsPerUnit(float value);
+	void setDeathBurstCount(int value);
+	void setCollisionBurstCount(int value);
 
 	void imgui_properties();
 

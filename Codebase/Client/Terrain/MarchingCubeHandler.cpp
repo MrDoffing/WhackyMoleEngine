@@ -8,6 +8,7 @@
 #include "Graphics.h"
 #include "Scene.h"
 #include "Controls.h"
+#include "AudioController.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -87,13 +88,11 @@ MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<M
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
-
-	m_scannerSound = AudioController::getInstance()->createSound("scan", true);
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
 {
-	AudioController::getInstance()->deleteSound(m_scannerSound);
+	//AudioController::getInstance()->deleteSound(m_scannerSound);
 }
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)

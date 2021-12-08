@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 51 51" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g transform="matrix(1,0,0,1,-551,-152)">
+        <g id="Bomb">
+        </g>
+        <g transform="matrix(0.432031,1.37079,-1.3233,0.417064,342.042,-1541)">
+            <g id="GlowSpots">
+                <path id="Glow" d="M1206,214.957C1199.15,210.398 1195.91,203.667 1195.2,195.135L1193.5,194.649C1188.67,201.605 1181.88,204.933 1173.8,205.207L1173.34,207.083C1181.16,213.559 1183.81,220.304 1183.69,226.959L1185.58,227.416C1190.01,221.308 1196.28,217.281 1205.4,216.59L1206,214.957Z" style="fill:white;stroke:rgb(230,130,43);stroke-opacity:0;stroke-width:3.54px;"/>
+            </g>
+        </g>
+    </g>
+</svg>

@@ -1,36 +1,32 @@
 #include "pch.h"
 #include "AttenuationFunctions.h"
 
-float linearAttenuation(float distance, float rolloff, float offset)
+float linearAttenuation(float x, float k, float m)
 {
-	distance = abs(distance);
-	rolloff = -Map(rolloff, 0.0f, 1.0f, 0.0f, 10.0f);
-	offset = abs(offset);
-
-	return Clamp<float>(distance * rolloff + offset, 0.0f, 1.0f);
+	float y = x * k + m;
+	return Clamp<float>(y, 0.0f, 1.0f);
 }
 
-float exponentialAttenuation(float distance, float rolloff, float offset)
+float exponentialAttenuation(float x, float rolloff, float offset)
 {
-	distance = abs(distance);
-	rolloff = 1.0f - Clamp<float>(rolloff, 0.0f, 1.0f);
-	offset = abs(offset);
-
-	return Clamp<float>(powf(rolloff, distance - offset), 0.0f, 1.0f);
+	rolloff = Clamp<float>(rolloff, 0.0f, 1.0f);
+	return Clamp<float>(powf(1.0f - rolloff, x - offset), 0.0f, 1.0f);
 }
 
-float reciprocalExponentialAttenuation(float distance, float rolloff, float offset)
+float negativeExponentialAttenuation(float x, float rolloff, float offset)
 {
-	distance = abs(distance);
-	rolloff = 1.0f - Map(rolloff, 0.0f, 1.0f, 0.0f, 0.99f);
-	offset = abs(offset);
+	float y = 1.0f;
 
-	float attenuation = rolloff / (distance - offset);
+	if (x != offset)
+	{
+		rolloff = Clamp<float>(rolloff, 0.0f, 1.0f);
+		y = (1.0f - rolloff) / (x - offset);
 
-	if (attenuation < 0)
-		attenuation = 1.0f;
-	else
-		attenuation = Clamp<float>(attenuation, 0.0f, 1.0f);
+		if (y < 0)
+			y = 1.0f;
+		else
+			y = Clamp<float>(y, 0.0f, 1.0f);
+	}
 
-	return attenuation;
+	return y;
 }

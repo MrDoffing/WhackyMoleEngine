@@ -40,12 +40,9 @@ private:
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
 
-	//Network sync
+	// Network sync
 	int m_networkId = 0;
 	int m_shardCount = 0;
-
-	//Audio stuff
-	SoundID m_mineralSound = -1;
 
 private:
 	void fillPipelineInstances();

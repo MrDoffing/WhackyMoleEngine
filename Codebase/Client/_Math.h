@@ -8,6 +8,12 @@ static float RandomFloat(float low = 0.f, float high = 1.f)
 	return low + randomCoefficent * (high - low);
 }
 
+/* Generate a random float3 between low to high */
+static float3 RandomFloat3(float low = 0.f, float high = 1.f)
+{
+	return float3(RandomFloat(low, high), RandomFloat(low, high), RandomFloat(low, high));
+}
+
 /* Map value from interval [low, high] to new value corresponding to interval [newLow, newHigh] */
 static float Map(float value, float low, float high, float newLow, float newHigh)
 {
