@@ -45,7 +45,6 @@ void EnemyPlayer::initMineralBagParticleSystem()
 		{
 			ParticleDescription& desc = cache->getDescription();
 			desc.colors = Mineral::s_colors;
-			desc.inheritVelocity = true;
 		}
 	}
 
@@ -318,7 +317,7 @@ void EnemyPlayer::update(double dt)
 
 	// mineral bag
 	// find this player's data
-	int inventory = -1;	
+	int inventory = -1;
 	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
 	for (int i = 0; i < playerStats.size(); ++i)
 	{
@@ -329,13 +328,26 @@ void EnemyPlayer::update(double dt)
 		}
 	}
 
-	// load correct mesh
 	int currentIndex;
 	if (inventory > 10)
 	{
 		currentIndex = 2;
 		m_mineralBagParticleSystem->setEmitingState(true); // start particle system
-		m_mineralBagParticleSystem->setPosition(getPosition());
+
+		float3 offset = float3(0.f, 0.4f, -0.2f);
+
+		offset = float3::Transform(offset, m_animated_character.getMatrix());
+		m_mineralBagParticleSystem->setPosition(offset);
+
+		for (int i = 0; i < m_mineralBagParticleSystem->getCacheCount(); i++) // iterate caches
+		{
+			std::shared_ptr<ParticleCache> cache = m_mineralBagParticleSystem->getCache(i);
+			if (cache.get())
+			{
+				ParticleDescription& desc = cache->getDescription();
+				desc.velocityDirection = -m_animated_character.getForward() + m_animated_character.getUp() * 0.5f;
+			}
+		}
 	}
 	else if (inventory > 4)
 	{
@@ -345,15 +357,16 @@ void EnemyPlayer::update(double dt)
 	else
 	{
 		currentIndex = 0;
-		m_mineralBagParticleSystem->setEmitingState(false); 
+		m_mineralBagParticleSystem->setEmitingState(false);
 	}
 
+	// load correct mesh if need updating
 	if (currentIndex != m_activeMineralBag)
 	{
 		m_meshMineralBag.load(m_mineralBagMeshNames[currentIndex]);
 		m_activeMineralBag = currentIndex;
 	}
-
+	
 	// mineral deposit effect
 	float3 depositEffectPos = float3(0, 0.5f, -0.25f); // local position
 	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
