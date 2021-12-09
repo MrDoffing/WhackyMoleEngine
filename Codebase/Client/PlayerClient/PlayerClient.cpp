@@ -284,11 +284,11 @@ void PlayerClient::update(double dt)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
 		}
-		else if(m_onGround)
+	/*	else if(m_onGround)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
 
-		}
+		}*/
 
 		// apply velocity to movement
 		if (!m_dead)
@@ -320,7 +320,7 @@ void PlayerClient::update(double dt)
 		m_dead = true;
 		m_respawnCooldown = 5.0f;
 		setRespawnPoint(scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos);
-
+		changeAnimation(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
 	}
 
 	if (m_dead)
@@ -345,6 +345,7 @@ void PlayerClient::update(double dt)
 			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
 
+			
 			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}

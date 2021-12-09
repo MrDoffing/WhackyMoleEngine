@@ -43,9 +43,23 @@ void DrawableAnimation::update(double dt)
 		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
-			m_currentAnimationTime -= keyframes.back().timestamp;
-			m_currentKeyframeIndex = 0;
+			
 
+			if (m_currentAnimation->getId() == 6 )// When pickaxe swing animation is done, change to idle
+			{
+				setNextAnimation(3, 1.f);
+			}
+			else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
+			{
+				m_currentAnimationTime -= (float)dt * m_animationSpeed;
+				m_currentKeyframeIndex--;
+
+			}
+			else
+			{
+				m_currentAnimationTime -= keyframes.back().timestamp;
+				m_currentKeyframeIndex = 0;
+			}
 		}
 
 		//------------------- Update current frame ---------------------------------------------

@@ -204,7 +204,7 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if (currentId != id && id != -1 && currentId != 6) //mr 6 is dig animation
+	if (currentId != id && id != -1 && currentId != 6 && currentId != 1 ) //nr 6 is dig animation
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
@@ -249,8 +249,8 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
-	if (getPosition().z >= 0)
-	{
+	/*if (getPosition().z >= 0)
+	{*/
 		m_animated_character.setColor(m_color);
 		m_animated_character.draw();
 
@@ -259,7 +259,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 			m_grapplingHook.draw();
 		m_headlamp.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
-	}
+	//}
 }
 
 void EnemyPlayer::initialize(Scene* sc)

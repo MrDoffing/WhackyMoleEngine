@@ -153,11 +153,14 @@ void SceneManager::updateEnemies(double dt)
 			if (m_scene.m_enemyDummies.at(j)->getServerId() == enemies->at(i).id)
 			{
 				enemyExists = true;
-
-				m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
-				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
-
+				
+				if (enemies->at(i).pos.z >= 0 )
+				{
+					m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
+					m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
+					m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+				}
+				
 				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
 				if (enemies->at(i).digging)
 				{
