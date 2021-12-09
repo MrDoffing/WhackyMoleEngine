@@ -813,6 +813,7 @@ void SceneManager::update(double dt)
 
 #if DEV_MODE
 	static bool showSceneProperties = false;
+	static bool showReverbSettings = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -820,6 +821,7 @@ void SceneManager::update(double dt)
 			if (ImGui::BeginMenu("Scene"))
 			{
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
+				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -829,6 +831,12 @@ void SceneManager::update(double dt)
 	{
 		if (ImGui::Begin("Scene properties", &showSceneProperties, ImGuiWindowFlags_AlwaysAutoResize))
 			m_scene.imgui_properties();
+		ImGui::End();
+	}
+	if (showReverbSettings)
+	{
+		if (ImGui::Begin("Reverb settings", &showReverbSettings, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.m_eam->imgui_properties();
 		ImGui::End();
 	}
 #endif
