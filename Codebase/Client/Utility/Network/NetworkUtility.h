@@ -109,7 +109,7 @@ struct NetShared
 	struct LobbySettings
 	{
 		int gameTime = -1;
-		int pointsGoal = -1;
+		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
 		int mineralDensity = -1;
 		float mapsize = -1.f;
 		int hotSpotFrequency = -1;

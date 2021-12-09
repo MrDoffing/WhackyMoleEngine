@@ -7,6 +7,7 @@ class Healthbar : public UIComponent
 private:
 	// The visual part
 	D2D1_RECT_F m_health;
+	D2D1_RECT_F m_oldHealth;
 	D2D1_RECT_F m_heatlhBar;
 	D2D1_RECT_F m_topBar;
 	D2D1_RECT_F m_bottomBar;
@@ -17,6 +18,10 @@ private:
 	float m_maxHealth;
 	float m_currentHealth;
 	float m_barWidth;
+
+	float m_damageStart = 0.0f;
+	bool m_startTimer = false;
+	double m_timer = 0.0;
 
 	// The color
 	Color m_healthColor;
@@ -35,5 +40,5 @@ public:
 	virtual ~Healthbar() = default;
 
 	void setCurrentHealth(float currentHealth, float maxHealth);
+	void updateAnimation(double dt);
 };
-
