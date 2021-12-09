@@ -32,49 +32,14 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		{
-			m_godMode = true;
-			m_orbitPoint = camera.getPosition() + camera.getForward() * 1.5f;
+			if(io->scrollWheel() < m_scrollStep)
+				m_orbitDistance += 7.0f * dt;
+			else if(io->scrollWheel() > m_scrollStep)
+				m_orbitDistance -= 7.0f* dt;
+			m_scrollStep = io->scrollWheel();
 
-			if (io->keyDown(DirectX::Keyboard::NumPad1))
-			{
-				m_orbit = true;
-				m_orbitTarget = 0;
-			}
-			else if (io->keyDown(DirectX::Keyboard::NumPad2))
-			{
-				m_orbit = true;
-				m_orbitTarget = 1;
-			}
-			else if (io->keyDown(DirectX::Keyboard::NumPad3))
-			{
-				m_orbit = true;
-				m_orbitTarget = 2;
-			}
-			else if (io->keyDown(DirectX::Keyboard::NumPad4))
-			{
-				m_orbit = true;
-				m_orbitTarget = 3;
-			}
-			else if (io->keyDown(DirectX::Keyboard::NumPad5))
-			{
-				m_orbit = true;
-				m_orbitTarget = 4;
-			}
-			else if (io->keyDown(DirectX::Keyboard::NumPad6))
-			{
-				m_orbit = true;
-				m_orbitTarget = 5;
-			}
-			else if (io->keyDown(DirectX::Keyboard::NumPad7))
-			{
-				m_orbit = true;
-				m_orbitTarget = 6;
-			}
-			else if (io->keyDown(DirectX::Keyboard::NumPad8))
-			{
-				m_orbit = true;
-				m_orbitTarget = 7;
-			}
+			m_godMode = true;
+			m_orbitPoint = camera.getPosition() + camera.getForward() * m_orbitDistance;
 		}
 			
 
@@ -95,7 +60,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				}
 				else
 				{
-					float orbitDistance = 1.5f;
 					float travelSpeed = 5.0f;
 					float3 targetPoint = enemies->at(m_orbitTarget)->getPosition();
 					float3 travelDir = targetPoint - m_orbitPoint;
@@ -111,7 +75,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 					camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
-					camera.setPosition(m_orbitPoint - camera.getForward() * orbitDistance);
+					camera.setPosition(m_orbitPoint - camera.getForward() * m_orbitDistance);
 				}
 			}
 			else
@@ -236,7 +200,7 @@ void SceneManager::updateEnemies(double dt)
 			{
 				enemyExists = true;
 
-				m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
+				m_scene.m_enemyDummies.at(j)->lerpToPos(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 
@@ -259,7 +223,9 @@ void SceneManager::updateEnemies(double dt)
 			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).name, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
 			m_scene.m_enemyDummies.push_back(newEnemy);
 			m_scene.m_enemyDummies.back()->link(&m_scene);
+			m_scene.m_enemyDummies.back()->jumpToPos(enemies->at(i).pos);
 			m_scene.m_enemyDummies.back()->initialize(&m_scene);
+			
 		}
 	}
 
@@ -324,7 +290,7 @@ void SceneManager::updateBombs(double dt)
 				}
 				else
 				{
-					m_activeEnemyDynamites.at(i)->setPosition(bd.position);
+					m_activeEnemyDynamites.at(i)->lerpToPos(bd.position);
 					m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
 				}
 
@@ -340,7 +306,7 @@ void SceneManager::updateBombs(double dt)
 			else
 				tempBomb = m_scene.createGameObject<Dynamite>();
 
-			tempBomb->setPosition(bd.position);
+			tempBomb->jumpToPos(bd.position);
 			tempBomb->physicsActive(false);
 			tempBomb->setOwner(bd.ownerId);
 			tempBomb->setDynamiteId(bd.bombId);
@@ -388,7 +354,7 @@ void SceneManager::updateMineralDrops(double dt)
 					if (m_activeMineralShards->at(i)->getDropId() == shard.mineralId)
 					{
 						existsInStream = true;
-						m_activeMineralShards->at(i)->setPosition(shard.position);
+						m_activeMineralShards->at(i)->lerpToPos(shard.position);
 						m_activeMineralShards->at(i)->setRotation(shard.rotation);
 					}
 				}
@@ -419,7 +385,7 @@ void SceneManager::updateMineralDrops(double dt)
 				if (!existsInScene)
 				{
 					std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
-					tempShard->setPosition(shard.position);
+					tempShard->jumpToPos(shard.position);
 					tempShard->setRotation(shard.rotation);
 					tempShard->setOwnerId(shard.ownerId);
 					tempShard->setDropId(shard.mineralId);
@@ -1030,4 +996,11 @@ void SceneManager::onEvent(const Event* e)
 		generatePowerup(v->position);
 	}
 
+}
+
+void SceneManager::orbitPlayer(int id)
+{
+	m_orbit = true;
+	m_orbitTarget = id;
+	m_scrollStep = IO::get()->scrollWheel();
 }

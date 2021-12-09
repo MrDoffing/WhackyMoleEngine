@@ -71,6 +71,17 @@ Dynamite::~Dynamite()
 	}
 }
 
+void Dynamite::lerpToPos(float3 pos)
+{
+	m_targetPos = pos;
+}
+
+void Dynamite::jumpToPos(float3 pos)
+{
+	m_targetPos = pos;
+	this->setPosition(pos);
+}
+
 void Dynamite::setMeshName(std::string name)
 {
 	m_modelName = name;
@@ -296,6 +307,17 @@ void Dynamite::update(double dt)
 			Transformation::setPosition(getActorPosition());
 			Transformation::setRotation(getActorRotation());
 		}
+	}
+	else
+	{
+		float travelSpeed = 30.0f;
+		float3 travelDir = m_targetPos - getPosition();
+		float dist = travelDir.Length();
+		travelDir.Normalize();
+		if (dist < 5)
+			setPosition(getPosition() + travelDir * dist * travelSpeed * dt);
+		else
+			setPosition(m_targetPos);
 	}
 
 	if (m_ignited)
