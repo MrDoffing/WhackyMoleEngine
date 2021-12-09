@@ -208,8 +208,14 @@ std::wstring Controls::getBinding(ControlFunction function)
 	}
 	else
 	{
+		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1))
+			return L"?";
+		else
+			return m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey];
+
+
 		// Hardcoded for now since we do not have a list describing keyboard keys and mouse buttons
-		return m_this.m_keyboardAndMouseButtons[function];
+		//return m_this.m_keyboardAndMouseButtons[function];
 	}
 
 	return L"?";
