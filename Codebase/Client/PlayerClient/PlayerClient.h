@@ -63,6 +63,12 @@ private:
 	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
+	// Tool bobbing
+	float3 m_toolBobbingPosOffset = float3(0.f);
+	float m_toolBobbingPosAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosAnimationSpeed = 2.f;	// multiplier for value
+	
+
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
@@ -122,6 +128,8 @@ private:
 	// Powerups
 	void updatePowerupTimes(double dt);
 
+	// Tool bobbing
+	void updateToolBobbing(double dt);
 public:
 	PlayerClient();
 	~PlayerClient();

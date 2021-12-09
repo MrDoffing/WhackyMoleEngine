@@ -159,6 +159,26 @@ void PlayerClient::initialize()
 	m_depositEffect.init();
 }
 
+void PlayerClient::updateToolBobbing(double dt)
+{
+	if (isOnGround())
+	{
+		float walkingSpeed = m_characterController->getActor()->getLinearVelocity().magnitude();
+		m_toolBobbingPosAnimationValue += (float)dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
+		
+		float radius = sqrtf(cosf(2 * m_toolBobbingPosAnimationValue));	// animationValue acts as theta in infinity symbol calculation. https://www.desmos.com/calculator/pu73klljjp
+		float3 offset = float3(cosf(m_toolBobbingPosAnimationValue), sinf(m_toolBobbingPosAnimationValue), 0.f);
+		offset *= radius;
+		m_toolBobbingPosOffset = offset;
+	}
+	else
+	{
+		m_toolBobbingPosOffset = float3(0.f);
+		m_toolBobbingPosAnimationValue = 0.f;
+		// todo: smoother interpolation between end pos and origin
+	}
+}
+
 void PlayerClient::update(double dt)
 {
 	IO* io = IO::get();
@@ -210,6 +230,9 @@ void PlayerClient::update(double dt)
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 			setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+			// tool bobbing
+			updateToolBobbing(dt);
 		}
 
 		float3 forward = camera.getForward();
