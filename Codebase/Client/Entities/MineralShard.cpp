@@ -192,17 +192,18 @@ void MineralShard::update(double dt)
 	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
 	if (distanceToPlayer < m_grabDistance && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
-		// player
-		AudioController::getInstance()->quickPlay("mineral_pickup");
+		if (Client::getInstance()->claimMineralDrop(m_dropId, 1))
+		{
+			// player
+			AudioController::getInstance()->quickPlay("mineral_pickup");
 
-		// give player score
-		int score = 1;
-		// send score event
-		DropAmountEvent event;
-		event.minerals = score;
-		event.dispatch();
-
-		Client::getInstance()->claimMineralDrop(m_dropId, 1);
+			// give player score
+			int score = 1;
+			// send score event
+			DropAmountEvent event;
+			event.minerals = score;
+			event.dispatch();
+		}
 		markForDeletion();
 	}
 
