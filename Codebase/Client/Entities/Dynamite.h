@@ -22,6 +22,8 @@ private:
 
 	float m_scale = 0.6f;
 
+	float3 m_targetPos = float3(0, 0, 0);
+
 	bool m_ignited;
 	bool m_haveExploded;
 	bool m_held;
@@ -73,6 +75,9 @@ public:
 	void update(double dt) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	void lerpToPos(float3 pos);
+	void jumpToPos(float3 pos);
 
 	void igniteFuse(double detonationTime);
 	bool haveExploded(Explosion& explosion);

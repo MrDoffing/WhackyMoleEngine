@@ -18,13 +18,10 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 
 MineralShard::~MineralShard()
 {
-
 	if (m_sparkle.get()) {
 		m_sparkle->setEmitingState(false);
 		m_sparkle->markForDeletion();
 	}
-
-
 }
 
 void MineralShard::_draw(const float4x4& matrix)
@@ -84,6 +81,17 @@ bool MineralShard::raycastWorld(float3 rayPosition, float3 rayDirection, float& 
 	return collision;
 }
 
+void MineralShard::lerpToPos(float3 pos)
+{
+	m_targetPos = pos;
+}
+
+void MineralShard::jumpToPos(float3 pos)
+{
+	m_targetPos = pos;
+	this->setPosition(pos);
+}
+
 DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -98,7 +106,6 @@ void MineralShard::update(double dt)
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
-
 
 	if (m_sparkle.get()) {
 		m_sparkle->setPosition(getPosition());
@@ -169,6 +176,17 @@ void MineralShard::update(double dt)
 			}
 		}
 
+	}
+	else
+	{
+		float travelSpeed = 30.0f;
+		float3 travelDir = m_targetPos - getPosition();
+		float dist = travelDir.Length();
+		travelDir.Normalize();
+		if (dist < 5)
+			setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		else
+			setPosition(m_targetPos);
 	}
 
 	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
