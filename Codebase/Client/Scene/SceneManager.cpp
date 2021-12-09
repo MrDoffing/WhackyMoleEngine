@@ -293,7 +293,7 @@ void SceneManager::updateBombs(double dt)
 					if (activeBombs->at(i)->getDynamiteId() == bomb.bombId)
 					{
 						existsInStream = true;
-						activeBombs->at(i)->setPosition(bomb.position);
+						activeBombs->at(i)->lerpToPos(bomb.position);
 						activeBombs->at(i)->setRotation(bomb.rotation);
 					}
 				}
@@ -301,8 +301,6 @@ void SceneManager::updateBombs(double dt)
 				// If it doesn't exist in stream => owner has stopped streaming => Delete
 				if (!existsInStream)
 				{
-					m_activeEnemyDynamites.at(i)->lerpToPos(bd.position);
-					m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
 					//Do we have to do this? it does delete itself after exploding...
 				}
 			}
