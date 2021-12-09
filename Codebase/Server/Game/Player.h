@@ -18,6 +18,7 @@ private:
 	bool m_dead = false;
 	int m_scoreInventory = 0;
 	int m_scoreBank = 0;
+	int m_activePowerUp = 0;
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_ping = 0.0;
@@ -80,6 +81,7 @@ public:
 	void setPos(float3 pos);
 	void setRot(DirectX::SimpleMath::Quaternion rot);
 	void setColor(float3 color);
+	void setActivePowerUp(int powerUp);
 	void setPing(double ping);
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -98,6 +100,7 @@ public:
 	DirectX::SimpleMath::Quaternion getRot() const;
 	float3 getDir() const;
 	float3 getColor() const;
+	int getActivePowerUp() const;
 	double getPing() const;
 	bool getDig();
 	GrappleData getGrappleData() const;

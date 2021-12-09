@@ -259,6 +259,11 @@ float3 Player::getColor() const
 	return m_color;
 }
 
+int Player::getActivePowerUp() const
+{
+	return m_activePowerUp;
+}
+
 void Player::setPing(double ping)
 {
 	m_waitingForPingResponse = false;

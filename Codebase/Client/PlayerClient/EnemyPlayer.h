@@ -40,6 +40,8 @@ private:
 	// Sounds
 	Sound m_takeDamageSound;
 	Sound m_deathSound;
+	Sound m_quickPickDigSound;
+	Sound m_quickPickIdleSound;
 
 	// MineralBag
 	DrawableMesh m_meshMineralBag; // probably replace with animated later
@@ -77,6 +79,9 @@ public:
 	bool isTeammate() const;
 	void setDepositing(bool state);
 	void setDepositTarget(float3 target);
+
+	void playQuickPickSound(bool digging);
+	void pauseQuickPickSound();
 
 	void lerpToPos(float3 pos);
 	void jumpToPos(float3 pos);
