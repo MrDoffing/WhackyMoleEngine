@@ -204,7 +204,7 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 				
-				if ((enemies->at(i).activePowerUp & PowerUpFlags::QuickPick) == PowerUpFlags::QuickPick)
+				if ((enemies->at(i).activePowerUp & PowerUpFlags::QuickPickFlag) == PowerUpFlags::QuickPickFlag)
 					m_scene.m_enemyDummies.at(j)->playQuickPickSound(enemies->at(i).digging);
 				else
 					m_scene.m_enemyDummies.at(j)->pauseQuickPickSound();
