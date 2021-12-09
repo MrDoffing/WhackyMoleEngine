@@ -301,7 +301,7 @@ void EnemyPlayer::update(double dt)
 	float dist = travelDir.Length();
 	travelDir.Normalize();
 	if(dist < 5)
-		setPosition(getPosition() + travelDir * dist * travelSpeed * dt);
+		setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
 	else
 		setPosition(m_targetPos);
 

@@ -26,7 +26,7 @@ private:
 	int m_orbitTarget = 0;
 	float3 m_orbitPoint = float3(0, 0, 0);
 	float m_orbitDistance = 1.5f;
-	float m_scrollStep = 0;
+	int m_scrollStep = 0;
 
 	//Bomb cooldown
 	float m_bombCoolDown = 1.0f;
