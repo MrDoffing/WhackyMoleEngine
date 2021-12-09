@@ -111,16 +111,11 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_terrainColorData.colorFloor[0] = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
 	m_terrainColorData.colorWall[0] = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
 	m_terrainColorData.colorCeil[0] = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
-	static float bonusColor[3][4] = { 0,1,0,1, 1,1,0,1, 1,0,0,1 };
-	static float interpValue = 0.6f;
-	//if (ImGui::Begin("Terrain colors"))	// Don't erase before Steph can fiddle with colors
-	//{
-	//	ImGui::ColorEdit4("color1", bonusColor[0]);
-	//	ImGui::ColorEdit4("color2", bonusColor[1]);
-	//	ImGui::ColorEdit4("color3", bonusColor[2]);
-	//	ImGui::SliderFloat("interpValue", &interpValue, 0, 1);
-	//}
-	//ImGui::End();
+	static float bonusColor[3][4] = { 251.f / 255.f, 185.f / 255.f, 84.f/ 255.f, 1,
+									  190.f / 255.f, 173.f / 255.f, 224.f /255.f, 1,
+									  240.f / 255.f, 79.f / 255.f, 120.f / 255.f, 1};
+	static float interpValue = 0.75f;
+
 	float4 colorFloat4[3];
 	for (size_t i = 0; i < 3; i++)
 	{
