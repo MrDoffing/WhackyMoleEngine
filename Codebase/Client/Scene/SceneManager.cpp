@@ -542,7 +542,7 @@ void SceneManager::updatePowerups()
 				}
 				else if ((PowerupType)p.type == PowerupType::FastPick)
 				{
-					Event_PowerupPickup_QuickPick e;
+					Event_PowerupPickup_QuickPick e; //You were finding how we inform the server of how we claim the power up
 					e.dispatch();
 				}
 				else if ((PowerupType)p.type == PowerupType::QuickGrapple)
