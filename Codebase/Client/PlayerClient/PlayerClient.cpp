@@ -281,13 +281,16 @@ void PlayerClient::update(double dt)
 
 		}
 
-		if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05)
+		if (!m_pickaxe.isAnimationPlaying())
 		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
-		}
-		else
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+			if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05)
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+			}
+			else
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+			}
 		}
 
 		// apply velocity to movement
