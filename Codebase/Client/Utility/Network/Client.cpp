@@ -536,7 +536,7 @@ void Client::senderThreadWork()
 		{
 			//Send the packet at the front of the queue
 			sf::Socket::Status status = m_senderTcpSocket.send(m_outGoingPackets.front());
-			
+
 			if (status == sf::Socket::Status::Disconnected)
 			{
 				resetClientInfo();
@@ -563,7 +563,7 @@ void Client::senderThreadWork()
 			m_senderThreadFence.wait(lock, [this] {return m_outGoingPackets.size() > 0 || !m_runThread; });
 		}
 		*/
-		
+
 	}
 }
 
@@ -727,26 +727,17 @@ void Client::sendClientInfoToServer() //UDP
 bool Client::attemptConnection()
 {
 	bool connected = false;
-	sf::Socket::Status status = m_senderTcpSocket.connect(m_serverIP, SERVER_PORT, sf::seconds(2));
-
-	//This doesnt look so good, but its basically either both connect, or we disconnect
-	switch (status)
+	for (size_t i = 0; i < 5 && !connected; i++)
 	{
-	case sf::Socket::Done:
-		//One socket is connected, attempt second
-		status = m_receiverTcpSocket.connect(m_serverIP, SERVER_PORT + 1, sf::seconds(2));
+
+		sf::Socket::Status status = m_senderTcpSocket.connect(m_serverIP, SERVER_PORT, sf::seconds(3));
+
+		//This doesnt look so good, but its basically either both connect, or we disconnect
 		switch (status)
 		{
 		case sf::Socket::Done:
-			//Both sockets are connected, we are online
-			connected = true;
-			m_lobbyId = UINT8_MAX;
-			m_chatText.append("Connected to server\n");
-			m_gameState = ClientGameState::lobbyList;
-			break;
-		case sf::Socket::Partial:
-			while (status == sf::Socket::Status::Partial)
-				status = m_receiverTcpSocket.connect(m_serverIP, SERVER_PORT + 1, sf::seconds(2));
+			//One socket is connected, attempt second
+			status = m_receiverTcpSocket.connect(m_serverIP, SERVER_PORT + 1);
 			switch (status)
 			{
 			case sf::Socket::Done:
@@ -756,19 +747,35 @@ bool Client::attemptConnection()
 				m_chatText.append("Connected to server\n");
 				m_gameState = ClientGameState::lobbyList;
 				break;
+			case sf::Socket::Partial:
+				while (status == sf::Socket::Status::Partial)
+					status = m_receiverTcpSocket.connect(m_serverIP, SERVER_PORT + 1);
+				switch (status)
+				{
+				case sf::Socket::Done:
+					//Both sockets are connected, we are online
+					connected = true;
+					m_lobbyId = UINT8_MAX;
+					m_chatText.append("Connected to server\n");
+					m_gameState = ClientGameState::lobbyList;
+					break;
+				default:
+					std::cout << "Error connecting to Server. Step 3. Code " << status << std::endl;
+					resetClientInfo();
+					break;
+				}
+				break;
 			default:
+				std::cout << "Error connecting to Server. Step 2. Code " << status << std::endl;
 				resetClientInfo();
 				break;
 			}
 			break;
 		default:
+			std::cout << "Error connecting to Server. Step 1. Code " << status << std::endl;
 			resetClientInfo();
 			break;
 		}
-		break;
-	default:
-		resetClientInfo();
-		break;
 	}
 
 	return connected;

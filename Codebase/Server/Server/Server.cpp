@@ -482,7 +482,7 @@ void Server::acceptClient()
 void Server::receiveMessage(std::shared_ptr<ServerClient> client)
 {
 #if DEV_MODE
-	std::cout << "Hello I am a thread(" << std::hex << std::this_thread::get_id() << std::dec << ") and I am receiving packages for clientId " << client->clientId << std::endl;
+	std::cout << "Thread(" << std::hex << std::this_thread::get_id() << std::dec << ") receiving for clientId " << client->clientId << std::endl;
 #endif
 	while (client->cConnected)
 	{
@@ -629,7 +629,7 @@ void Server::receiveUdpMessage()
 void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 {
 #if DEV_MODE
-	std::cout << "Hello I am a thread(" << std::hex << std::this_thread::get_id() << std::dec << ") and I am sending packages for clientId " << client->clientId << std::endl;
+	std::cout << "Thread(" << std::hex << std::this_thread::get_id() << std::dec << ") sending clientId " << client->clientId << std::endl;
 #endif
 	Timer loopTimer;
 	while (*client->cThreadAlive)
