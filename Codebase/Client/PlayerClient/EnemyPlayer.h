@@ -8,12 +8,13 @@
 #include "ParticleSystem.h"
 #include "DrawableMesh.h"
 #include "DrawableAnimation.h"
+#include "MineralDepositEffect.h"
 
 class EnemyPlayer : public GameObject
 {
 private:
 	DrawableAnimation m_animated_character;
-	
+
 	//DrawableMesh m_mesh_character;
 	int m_serverId;
 	std::string m_name = "NameUndefined"; // Holds enemy player name
@@ -34,19 +35,30 @@ private:
 	bool m_isTeammate; // (Default: false)
 	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
-	//Sounds
-	SoundID m_takeDamageSound = -1;
-	SoundID m_deathSound = -1;
+	// Sounds
+	Sound m_takeDamageSound;
+	Sound m_deathSound;
+
+	// MineralBag
+	DrawableMesh m_meshMineralBag; // probably replace with animated later
+	std::vector<std::string> m_mineralBagMeshNames = { "inventory_bag_0.fbx", "inventory_bag_1.fbx", "inventory_bag_2.fbx" };
+	int m_activeMineralBag = -1;
+	std::shared_ptr<ParticleSystem> m_mineralBagParticleSystem;
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 
+	// mineral deposit effect
+	MineralDepositEffect m_depositEffect;
+
 	void _draw(const float4x4& matrix)override;
 
 	//AnimationMapping 
-	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId; 
+	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
 	void setUpAnimationIds();
+
+	void initMineralBagParticleSystem();
 
 public:
 	EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
@@ -61,6 +73,8 @@ public:
 	void stopGrapple(bool state);
 	void setTeammate(bool state);
 	bool isTeammate() const;
+	void setDepositing(bool state);
+	void setDepositTarget(float3 target);
 
 	void setAnimation(NetShared::AnimationEvent animation);
 

@@ -5,8 +5,9 @@
 
 void PlayerInformation::updateBackground()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
+		// Show full leaderboard
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
@@ -29,12 +30,14 @@ void PlayerInformation::updateBackground()
 	}
 	else
 	{
+		// Show yourself and one other person
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			int enemy = 0;
 			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
 				enemy = 1;
 
+			// Other person
 			if (m_scoreBoardInfo.at(i).entryIndex == enemy)
 			{
 				float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
@@ -51,6 +54,7 @@ void PlayerInformation::updateBackground()
 				m_scoreBoardInfo.at(i).inventory.background = this->calculatePosition(left, bottom, width, height);
 			}
 
+			// Player
 			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
 			{
 				float left = this->m_gridPosition.getAbsolutePosition().m_left + this->m_BlockWidth;
@@ -72,8 +76,9 @@ void PlayerInformation::updateBackground()
 
 void PlayerInformation::updateBars()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
+		// Show full leaderboard
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			// Bottom bar
@@ -112,12 +117,14 @@ void PlayerInformation::updateBars()
 	}
 	else
 	{
+		// Show yourself and one other person
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			int enemy = 0;
 			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
 				enemy = 1;
 
+			// Other person
 			if (m_scoreBoardInfo.at(i).entryIndex == enemy)
 			{
 				// Bottom bar
@@ -154,6 +161,7 @@ void PlayerInformation::updateBars()
 				m_scoreBoardInfo.at(i).deposit.topBar = this->calculatePosition(left, bottom, width, height);
 			}
 
+			// Player
 			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
 			{
 				// Bottom bar
@@ -199,8 +207,9 @@ void PlayerInformation::updateTextAndColor()
 	float width = this->m_BlockWidth;
 	float height = this->m_BlockHeight;
 
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
+		// Show full leaderboard
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (m_scoreBoardInfo.size() - 1 - i);
@@ -211,16 +220,22 @@ void PlayerInformation::updateTextAndColor()
 			m_scoreBoardInfo.at(i).deposit.item.setAbsolutePosition(m_scoreBoardInfo.at(i).deposit.background.left, m_scoreBoardInfo.at(i).deposit.background.right, m_scoreBoardInfo.at(i).deposit.background.top + this->m_padding, m_scoreBoardInfo.at(i).deposit.background.bottom - this->m_padding);
 			m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
 			m_scoreBoardInfo.at(i).ping.item.setAbsolutePosition(m_scoreBoardInfo.at(i).ping.background.left, m_scoreBoardInfo.at(i).ping.background.right, m_scoreBoardInfo.at(i).ping.background.top + this->m_padding, m_scoreBoardInfo.at(i).ping.background.bottom - this->m_padding);
+
+			// Only show inventory change text for yourself
+			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
+				m_pickUpText.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right + 120.0f, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
 		}
 	}
 	else
 	{
+		// Show yourself and one other person
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			int enemy = 0;
 			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
 				enemy = 1;
 
+			// Other person
 			if (m_scoreBoardInfo.at(i).entryIndex == enemy)
 			{
 				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * (1 - enemy);
@@ -232,6 +247,7 @@ void PlayerInformation::updateTextAndColor()
 				m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
 			}
 
+			// Player
 			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
 			{
 				float bottom = this->m_gridPosition.getAbsolutePosition().m_bottom - this->m_BlockHeight * enemy;
@@ -272,6 +288,19 @@ void PlayerInformation::updateSVG()
 		x = m_scoreBoardInfo.at(0).ping.background.left + width * 0.5f;
 		y = m_scoreBoardInfo.at(0).ping.background.top - this->m_iconSize * 0.4f;
 		this->m_pingIcon.setAbsolutePosition(x, y);
+
+		// Set position of waving flag for all players
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+		{
+			x = m_scoreBoardInfo.at(i).inventory.background.right + width * 0.4f;
+			y = m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_iconSize * 0.4f;
+
+			// Move flag to make room for ping column
+			if (Controls::controlDown(Controls::SCOREBOARD))
+				x += width * 1.1f;
+
+			m_scoreBoardInfo.at(i).victoryIcon.setAbsolutePosition(x, y);
+		}
 	}
 }
 
@@ -303,8 +332,9 @@ void PlayerInformation::draw()
 
 void PlayerInformation::drawBackground()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
+		// Show full leaderboard
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
@@ -312,7 +342,7 @@ void PlayerInformation::drawBackground()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
@@ -320,12 +350,13 @@ void PlayerInformation::drawBackground()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 		}
 	}
 	else
 	{
+		// Show yourself and one other person
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			int enemy = 0;
@@ -350,8 +381,9 @@ void PlayerInformation::drawBackground()
 
 void PlayerInformation::drawBars()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
+		// Show full leaderboard
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
@@ -359,7 +391,7 @@ void PlayerInformation::drawBars()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.bottomBar, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
@@ -367,12 +399,13 @@ void PlayerInformation::drawBars()
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.topBar, m_brush.Get());
 		}
 	}
 	else
 	{
+		// Show yourself and one other person
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			int enemy = 0;
@@ -397,8 +430,9 @@ void PlayerInformation::drawBars()
 
 void PlayerInformation::drawTextAndColor()
 {
-	if (Controls::controlDown(Controls::SCOREBOARD))
+	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
+		// Show full leaderboard
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
@@ -407,12 +441,13 @@ void PlayerInformation::drawTextAndColor()
 			m_scoreBoardInfo.at(i).inventory.item.draw();
 			m_scoreBoardInfo.at(i).deposit.item.draw();
 
-			if (!Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 				m_scoreBoardInfo.at(i).ping.item.draw();
 		}
 	}
 	else
 	{
+		// Show yourself and one other person
 		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 		{
 			int enemy = 0;
@@ -428,22 +463,44 @@ void PlayerInformation::drawTextAndColor()
 				m_scoreBoardInfo.at(i).deposit.item.draw();
 			}
 		}
-
-		if (m_pickUpTimer > 0.0f)
-			m_pickUpText.draw();
 	}
+
+	// Show pickup text when appropriate (timer + not showing ping + not showing flag)
+	if (m_playerIndex < m_scoreBoardInfo.size()
+		&& m_playerIndex > m_pickUpTimer > 0.0f
+		&& !Controls::controlDown(Controls::SCOREBOARD)
+		&& !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal))
+		m_pickUpText.draw();
 }
 
 void PlayerInformation::drawSVG()
 {
 	this->m_playerIcon.render();
-	if (m_playerIndex != 0)
-		this->m_enemyIcon.render();
 	this->m_inventoryIcon.render();
 	this->m_depositIcon.render();
 
+	// If you are leading, don't show crown
+	if (m_playerIndex != 0)
+		this->m_enemyIcon.render();
+
 	if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
 		this->m_pingIcon.render();
+
+	// Show flags next to players with enough minerals to win
+	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	{
+		// If number of minerals is enough...
+		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal)
+		{
+			int enemy = 0;
+			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)
+				enemy = 1;
+
+			// and we're showing the entry for that player, then render flag.
+			if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3 || m_scoreBoardInfo.at(i).entryIndex == m_playerIndex || m_scoreBoardInfo.at(i).entryIndex == enemy)
+				m_scoreBoardInfo.at(i).victoryIcon.render();
+		}
+	}
 }
 
 void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
@@ -456,6 +513,8 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_inventoryIcon.setRotation(matrix);
 		this->m_depositIcon.setRotation(matrix);
 		this->m_pingIcon.setRotation(matrix);
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+			m_scoreBoardInfo.at(i).victoryIcon.setRotation(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::SCALE:
 		this->m_playerIcon.setScale(matrix);
@@ -463,6 +522,8 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_inventoryIcon.setScale(matrix);
 		this->m_depositIcon.setScale(matrix);
 		this->m_pingIcon.setScale(matrix);
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+			m_scoreBoardInfo.at(i).victoryIcon.setScale(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::TRANSLATION:
 		// We kinda need a special case for translation where we add the previous values togehter with the new ones
@@ -471,6 +532,8 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_inventoryIcon.setTranslation(matrix);
 		this->m_depositIcon.setTranslation(matrix);
 		this->m_pingIcon.setTranslation(matrix);
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+			m_scoreBoardInfo.at(i).victoryIcon.setTranslation(matrix);
 		break;
 	case UIComponent::MATRIX_TYPE::SKEW:
 		this->m_playerIcon.setSkew(matrix);
@@ -478,6 +541,8 @@ void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
 		this->m_inventoryIcon.setSkew(matrix);
 		this->m_depositIcon.setSkew(matrix);
 		this->m_pingIcon.setSkew(matrix);
+		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+			m_scoreBoardInfo.at(i).victoryIcon.setSkew(matrix);
 		break;
 	default:
 		break;
@@ -494,10 +559,6 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->m_barColor.m_color = 0xffffff;
 	this->m_barColor.m_opacity = 1.0f;
 
-	this->updateBackground();
-	this->updateBars();
-	this->updateTextAndColor();
-
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 30.0f);
 	m_pickUpText.setFormat(textFormat);
 	m_pickUpText.setText(L"");
@@ -509,6 +570,9 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	m_depositIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"depositIcon.svg");
 	m_pingIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"ping.svg");
 
+	this->updateBackground();
+	this->updateBars();
+	this->updateTextAndColor();
 	this->updateSVG();
 }
 
@@ -524,6 +588,7 @@ void PlayerInformation::updateInformation(int id, int entryIndex, std::wstring n
 			m_scoreBoardInfo.at(i).color.m_color = color;
 			m_scoreBoardInfo.at(i).ping.item.setText(std::to_wstring(ping) + L" ms");
 
+			// Update which entry the player is
 			if (id == Client::getInstance()->m_clientId)
 				m_playerIndex = i;
 		}
@@ -551,6 +616,7 @@ void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name
 	newEntry.ping.item.setFormat(pingFormat);
 
 	newEntry.color.m_color = color;
+	newEntry.victoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.6f, 0.0f, this->m_iconSize * 0.7f), L"flag.svg");
 
 	m_scoreBoardInfo.push_back(newEntry);
 
@@ -577,6 +643,7 @@ void PlayerInformation::inventoryChange(int change, float timer)
 	else
 		m_pickUpText.setText(L"+" + std::to_wstring(change));
 
+	// Keep a local inventory for sandbox purposes
 	if (Client::getInstance()->m_gameState == ClientGameState::offline)
 	{
 		m_localInventory += change;
@@ -586,6 +653,7 @@ void PlayerInformation::inventoryChange(int change, float timer)
 
 void PlayerInformation::update(double dt)
 {
+	// Update fade of pickup text
 	if (m_pickUpTimer >= 0.0f)
 	{
 		m_pickUpTimer -= float(dt);
@@ -601,6 +669,25 @@ void PlayerInformation::update(double dt)
 	this->updateBars();
 	this->updateTextAndColor();
 	this->updateSVG();
+
+	// Update flag animation
+	m_animationTimer += float(dt * 7.0);
+	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+	{
+		// Flip image
+		D2D1::Matrix3x2F scaleMat = D2D1::Matrix3x2F::Scale(D2D1::SizeF(-1.0f, 1.0f), D2D1::Point2F(
+			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.5f,
+			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f));
+		m_scoreBoardInfo.at(i).victoryIcon.setScale(scaleMat);
+
+		// Rotate image
+		D2D1::Matrix3x2F rotMat;
+		D2D1MakeRotateMatrix(12.0f * sin(m_animationTimer), D2D1::Point2F(
+			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.9f,
+			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f),
+			&rotMat);
+		m_scoreBoardInfo.at(i).victoryIcon.setRotation(rotMat);
+	}
 }
 
 int PlayerInformation::getSize() const

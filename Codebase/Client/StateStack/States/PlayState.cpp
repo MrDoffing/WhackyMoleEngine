@@ -42,7 +42,7 @@ void PlayState::onEvent(const Event* e)
 		else
 			m_damageEffect.setOpactiy(0.0f);
 
-		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
+		m_healthBar->setCurrentHealth(v->currentHealth, v->maxHealth);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
@@ -307,7 +307,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	// Bottom right corner of the HUD
-	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
+	m_healthBar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
 	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y4, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
 	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y7, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
 	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y10, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"pickaxe.svg");
@@ -327,7 +327,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scoreboardCooldown->updateCooldown(0.0f);
 
 	// Set skew of all bottom right elements
-	m_Healthbar->setSkew(0.0f, 5.0f);
+	m_healthBar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
 	m_pickaxeCooldown->setSkew(0.0f, 5.0f);
@@ -461,6 +461,9 @@ void PlayState::update(double dt)
 		m_scannerControl->setText(L"[" + Controls::getBinding(Controls::SCAN) + L"]");
 		m_pickaxeControl->setText(L"[" + Controls::getBinding(Controls::DIG) + L"]");
 		m_scoreboardControl->setText(L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
+
+		m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
+		m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
 
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
@@ -645,6 +648,7 @@ void PlayState::update(double dt)
 		m_crosshair.updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
 		m_killfeed->updateKillfeed(dt);
+		m_healthBar->updateAnimation(dt);
 
 		// Update cooldowns for powerups
 		if (m_clusterTimer >= 0.0)
@@ -766,72 +770,70 @@ void PlayState::createNewEntry(int i, std::string stats, bool header)
 
 void PlayState::draw()
 {
-	if (m_sceneManager.isLoaded())
+	if (m_sceneManager.isLoaded() && !m_inLoadingScreen)
 		m_sceneManager->draw();
 }
 
 void PlayState::drawUI()
 {
 	Graphics2D::BeginDraw();
-
-	if (m_sceneManager.isLoaded())
+	if (m_inLoadingScreen)
 	{
-
+		drawLoadingScreen();
+	}
+	else if (m_sceneManager.isLoaded())
+	{
 		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive)
 		{
 			m_sceneManager->drawUI();
 
-			if (!Client::getInstance()->m_spectator)
+			m_damageEffect.render();
+			if (m_renderDamageFlash)
 			{
-				m_damageEffect.render();
-				if (m_renderDamageFlash)
-				{
-					m_damageFlash.render();
-				}
+				m_damageFlash.render();
+			}
 
-				m_bombCooldown->render();
-				m_grappleCooldown->render();
-				m_pickaxeCooldown->render();
-				m_scannerCooldown->render();
+			m_bombCooldown->render();
+			m_grappleCooldown->render();
+			m_pickaxeCooldown->render();
+			m_scannerCooldown->render();
 
-				m_bombControl->render();
-				m_grappleControl->render();
-				m_scannerControl->render();
-				m_pickaxeControl->render();
+			m_bombControl->render();
+			m_grappleControl->render();
+			m_scannerControl->render();
+			m_pickaxeControl->render();
 
-				m_Healthbar->render();
+				m_healthBar->render();
 				m_playerInformation->render();
 
-				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+			if (Client::getInstance()->m_gameState != ClientGameState::offline)
+			{
+				m_scoreboardCooldown->render();
+				m_scoreboardControl->render();
+				m_killfeed->render();
+
+				if (m_playerDead)
 				{
-					m_scoreboardCooldown->render();
-					m_scoreboardControl->render();
-					m_killfeed->render();
-
-					if (m_playerDead)
-					{
-						int timer = (int)std::ceil(m_respawnCooldown);
-						std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-						m_dead->setText(message);
-						m_dead->render();
-					}
-
-					if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
-						(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
-						(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0))
-					{
-						m_powerUpText->draw();
-					}
-
-					if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-					{
-						if (m_renderNearDeposit)
-						{
-							m_nearDeposit->render();
-						}
-					}
+					int timer = (int)std::ceil(m_respawnCooldown);
+					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+					m_dead->setText(message);
+					m_dead->render();
 				}
 
+				if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
+					(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
+					(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0))
+				{
+					m_powerUpText->draw();
+				}
+
+				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+				{
+					if (m_renderNearDeposit)
+					{
+						m_nearDeposit->render();
+					}
+				}
 			}
 
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
@@ -853,8 +855,7 @@ void PlayState::drawUI()
 
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			{
-				if (!Client::getInstance()->m_spectator)
-					m_crosshair.render();
+				m_crosshair.render();
 			}
 			else
 			{
@@ -887,8 +888,7 @@ void PlayState::drawUI()
 
 	}
 
-	if (m_inLoadingScreen)
-		drawLoadingScreen();
+	
 
 	Graphics2D::EndDraw();
 }

@@ -15,7 +15,9 @@ enum ClientGameState
 	lobbyList,
 	lobby,
 	countdown,
+	loadingGame,
 	inGame,
+	spectateGame,
 	scoreboard
 };
 
@@ -54,7 +56,7 @@ struct NetworkPowerupBox
 	int networkId = -1;
 	int dmg = 0;
 	int health = 60;
-	float3 position = float3(0,0,0);
+	float3 position = float3(0,0,0); // not used
 	int type = 0;
 };
 
@@ -107,7 +109,7 @@ struct NetShared
 	struct LobbySettings
 	{
 		int gameTime = -1;
-		int pointsGoal = -1;
+		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
 		int mineralDensity = -1;
 		float mapsize = -1.f;
 		int hotSpotFrequency = -1;
@@ -269,7 +271,8 @@ struct ServerToClient
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
-		Animation
+		Animation,
+		ShardClaimed
 	};
 
 	struct Header

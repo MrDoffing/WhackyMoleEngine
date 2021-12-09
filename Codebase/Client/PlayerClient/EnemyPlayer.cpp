@@ -41,6 +41,30 @@ void EnemyPlayer::setUpAnimationIds()
 	*/
 }
 
+void EnemyPlayer::initMineralBagParticleSystem()
+{
+	if (!isLinked())
+	{
+		ErrorLogger::logError("Enemy not not linked to scene");
+		return;
+	}
+	m_mineralBagParticleSystem = SceneItem::getScene()->createGameObject<ParticleSystem>();
+	m_mineralBagParticleSystem->loadPreset("InventoryBagLeak");
+	m_mineralBagParticleSystem->setEmitingState(false);
+
+	for (int i = 0; i < m_mineralBagParticleSystem->getCacheCount(); i++) // iterate caches
+	{
+		std::shared_ptr<ParticleCache> cache = m_mineralBagParticleSystem->getCache(i);
+		if (cache.get())
+		{
+			ParticleDescription& desc = cache->getDescription();
+			desc.colors = Mineral::s_colors;
+		}
+	}
+
+}
+
+
 EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
 	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
@@ -56,6 +80,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	m_color = color;
 	m_scale = 1.0f;
 	m_health = health;
+
+	m_meshMineralBag.setPosition(float3(0.f));
 
 	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	//m_pickaxe.setEnemy();
@@ -76,9 +102,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	else
 		setTeammate(false);
 
-	AudioController* ac = AudioController::getInstance();
-	m_takeDamageSound = ac->createSound("squeak", true);
-	m_deathSound = ac->createSound("dogtoy", true);
+	m_takeDamageSound.createSound("squeak");
+	m_deathSound.createSound("dogtoy");
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -101,16 +126,15 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
-	AudioController* ac = AudioController::getInstance();
-	m_takeDamageSound = ac->createSound("squeak", true);
-	m_deathSound = ac->createSound("dogtoy", true);
+	m_takeDamageSound.createSound("squeak");
+	m_deathSound.createSound("dogtoy");
 }
 
 EnemyPlayer::~EnemyPlayer()
 {
-	AudioController* ac = AudioController::getInstance();
-	ac->deleteSound(m_takeDamageSound);
-	ac->deleteSound(m_deathSound);
+	if (m_mineralBagParticleSystem.get())
+		getScene()->removeGameObject(m_mineralBagParticleSystem);
+
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -128,6 +152,16 @@ void EnemyPlayer::setData(int id, float3 pos, DirectX::SimpleMath::Quaternion ro
 void EnemyPlayer::setDig(bool state)
 {
 	m_digging = state;
+}
+
+void EnemyPlayer::setDepositing(bool state)
+{
+	m_depositEffect.setIfDepositing(state);
+}
+
+void EnemyPlayer::setDepositTarget(float3 target)
+{
+	m_depositEffect.setTarget(target);
 }
 
 void EnemyPlayer::startGrapple(bool state, float3 pos, float3 dir)
@@ -186,15 +220,13 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 		if (newHealth <= 0.f)
 		{
-			ac->setObstruction(m_deathSound, obstruction);
-			ac->setPosition(m_deathSound, getPosition());
-			ac->play(m_deathSound);
+			m_deathSound.setPosition(getPosition());
+			m_deathSound.play();
 		}
 		else
 		{
-			ac->setObstruction(m_takeDamageSound, obstruction);
-			ac->setPosition(m_takeDamageSound, getPosition());
-			ac->play(m_takeDamageSound);
+			m_takeDamageSound.setPosition(getPosition());
+			m_takeDamageSound.play();
 		}
 
 		//Create damage particles (should work in theory)
@@ -218,12 +250,19 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
 			m_grapplingHook.draw();
 		m_headlamp.draw();
+		m_meshMineralBag.draw(m_animated_character.getMatrix());
 	}
 }
 
 void EnemyPlayer::initialize(Scene* sc)
 {
 	m_grapplingHook.link(sc);
+
+	// mineral deposit effect
+	m_depositEffect.link(getScene());
+	m_depositEffect.init();
+
+	initMineralBagParticleSystem();
 }
 
 void EnemyPlayer::update(double dt)
@@ -289,6 +328,64 @@ void EnemyPlayer::update(double dt)
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
 	m_headlamp.setDirection(m_animated_character.getForward());
+
+	// mineral bag
+	// find this player's data
+	int inventory = -1;
+	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
+	for (int i = 0; i < playerStats.size(); ++i)
+	{
+		if (playerStats[i].id == m_serverId)
+		{
+			inventory = playerStats[i].inventory;
+			break;
+		}
+	}
+
+	int currentIndex;
+	if (inventory > 49)
+	{
+		currentIndex = 2;
+		m_mineralBagParticleSystem->setEmitingState(true); // start particle system
+
+		float3 offset = float3(0.f, 0.4f, -0.2f);
+
+		offset = float3::Transform(offset, m_animated_character.getMatrix());
+		m_mineralBagParticleSystem->setPosition(offset);
+
+		for (int i = 0; i < m_mineralBagParticleSystem->getCacheCount(); i++) // iterate caches
+		{
+			std::shared_ptr<ParticleCache> cache = m_mineralBagParticleSystem->getCache(i);
+			if (cache.get())
+			{
+				ParticleDescription& desc = cache->getDescription();
+				desc.velocityDirection = -m_animated_character.getForward() + m_animated_character.getUp() * 0.5f;
+			}
+		}
+	}
+	else if (inventory > 14)
+	{
+		currentIndex = 1;
+		m_mineralBagParticleSystem->setEmitingState(false); // end particle system
+	}
+	else
+	{
+		currentIndex = 0;
+		m_mineralBagParticleSystem->setEmitingState(false);
+	}
+
+	// load correct mesh if need updating
+	if (currentIndex != m_activeMineralBag)
+	{
+		m_meshMineralBag.load(m_mineralBagMeshNames[currentIndex]);
+		m_activeMineralBag = currentIndex;
+	}
+	
+	// mineral deposit effect
+	float3 depositEffectPos = float3(0, 0.5f, -0.25f); // local position
+	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
+	m_depositEffect.setPosition(depositEffectPos);
+	m_depositEffect.update(dt);
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

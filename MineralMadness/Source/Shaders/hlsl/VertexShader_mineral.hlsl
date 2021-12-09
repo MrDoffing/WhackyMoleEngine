@@ -11,12 +11,12 @@ struct Material
     float4 specular : SPECULAR;
 };
 
-struct PerInstance
-{
-    float4x4 worldMatrix : WORLD;
-    float4x4 invTraWorldMatrix : INVTRAWORLD;
-    float3 color : COLOR;
-};
+//struct PerInstance
+//{
+//    float4x4 worldMatrix : WORLD;
+//    float4x4 invTraWorldMatrix : INVTRAWORLD;
+//    float3 color : COLOR;
+//};
 
 struct v2p
 {

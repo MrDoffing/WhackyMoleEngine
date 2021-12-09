@@ -8,6 +8,7 @@
 #include "Graphics.h"
 #include "Scene.h"
 #include "Controls.h"
+#include "AudioController.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -68,7 +69,9 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	std::vector<MarchingCube**> cubes;
 	m_octree.cullElements(fp, cubes);
 	// draw chunks
-	bool scannerActive = (m_scannerAnimationTimer < 1);
+	bool scannerActive = (m_scanningState != Scan_Inactive);
+	if (scannerActive)
+		m_cbuffer_scannerProperties.updateBuffer();
 	for (size_t i = 0; i < cubes.size(); i++)
 	{
 		(*cubes[i])->setScannerState(scannerActive);
@@ -85,13 +88,11 @@ MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<M
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
-
-	m_scannerSound = AudioController::getInstance()->createSound("scan", true);
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
 {
-	AudioController::getInstance()->deleteSound(m_scannerSound);
+
 }
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
@@ -117,6 +118,9 @@ void MarchingCubeHandler::initTerrainColorData()
 
 void MarchingCubeHandler::update(double dt)
 {
+	if (!isLinked())
+		return;
+
 	// Scanner imgui properties
 	/*if (ImGui::Begin("Scanner Properties")) {
 		ImGui::PushItemWidth(100);
@@ -169,37 +173,66 @@ void MarchingCubeHandler::update(double dt)
 	//	}
 	//}
 
-	bool scannerActive = (m_scannerAnimationTimer < 1.f);
-	if (scannerActive)
+	switch (m_scanningState)
 	{
-		// Active
+	case MarchingCubeHandler::Scan_Inactive:
+		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
+		if (Controls::controlDown(Controls::ControlFunction::SCAN) && !m_waitForCooldown)
+		{
+			m_scanningState = Scan_Active;
+			// On Activation
+			m_cbuffer_scannerProperties.transparency = 1;
+			m_scannerAnimationTimer = 0;
+			m_scannerActivationTimer = 0;
+			AudioController::getInstance()->quickPlay("scan");
+		}
+		break;
+	case MarchingCubeHandler::Scan_Active:
+		m_scannerCooldown = Clamp<float>(m_scannerCooldown + (float)dt, 0, m_scannerMaxCooldown);
+		m_scannerActivationTimer = Clamp<float>(m_scannerActivationTimer + (float)dt, 0, m_scannerMinimumActivationTime);
+		if ((!Controls::controlDown(Controls::ControlFunction::SCAN) && m_scannerActivationTimer == m_scannerMinimumActivationTime) || m_waitForCooldown)
+		{
+			m_scanningState = Scan_Fade;
+			// On Fade
+			m_scannerAlphaTimer = m_scannerAlphaFadeTime;
+		}
+		break;
+	case MarchingCubeHandler::Scan_Fade:
+		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
+		if (m_scannerAlphaTimer == 0)
+		{
+			m_scanningState = Scan_Inactive;
+			// On Inactive
+			m_scannerAnimationTimer = 0;
+		}
+		break;
+	}
+	if (!m_waitForCooldown && m_scannerCooldown == m_scannerMaxCooldown) // on begin cooldown
+	{
+		m_waitForCooldown = true;
+	}
+	if (m_waitForCooldown && m_scannerCooldown == 0) // on end cooldown
+	{
+		m_waitForCooldown = false;
+	}
+
+	if (m_scanningState == Scan_Active || m_scanningState == Scan_Fade)
+	{
 		// Scanner Animation
 		m_scannerAnimationTimer = Clamp<float>(m_scannerAnimationTimer + (float)dt / m_scannerAnimationLength, 0, 1); // update timer
 		float scanAnimation = 1 - pow(1 - sin(m_scannerAnimationTimer * DirectX::XM_PI / 2.f), m_scannerAnimationPower);
 		m_cbuffer_scannerProperties.radiusMid = scanAnimation * m_scannerMaxDistance;
 		m_cbuffer_scannerProperties.radiusMax = m_cbuffer_scannerProperties.radiusMid + m_scannerForwardFalloffDistance;
 		m_cbuffer_scannerProperties.radiusMin = 0;
-		m_cbuffer_scannerProperties.transparency = 1 - Clamp<float>((m_scannerAnimationTimer - m_scannerTransparencyFalloffThreshold) / (1 - m_scannerTransparencyFalloffThreshold), 0, 1);
-		m_cbuffer_scannerProperties.updateBuffer();
 	}
-	else {
-		// Inactive
-		// Scanner Activation
-		bool scanReady = (m_scannerCooldownTimer == 0);
-		if (scanReady)
-		{
-			if (Controls::controlDown(Controls::ControlFunction::SCAN) && isLinked()) {
-				// Activated
-				AudioController::getInstance()->play(m_scannerSound);
-				m_scannerAnimationTimer = 0; // reset animation
-				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
-				float3 vpos = float3::Transform(getScene()->m_player.getPosition(), Graphics::getInstance()->getActiveCamera().getViewMatrix());
-				m_cbuffer_scannerProperties.origin = vpos; // set scan origin
-			}
-		}
-		else
-			m_scannerCooldownTimer = max(m_scannerCooldownTimer - (float)dt, 0); // Scanner Cooldown
+	if (m_scanningState == Scan_Fade)
+	{
+		m_scannerAlphaTimer = max(m_scannerAlphaTimer - (float)dt, 0);
+		float alpha = m_scannerAlphaTimer / m_scannerAlphaFadeTime;
+		alpha = Clamp<float>(alpha, 0, 1);
+		m_cbuffer_scannerProperties.transparency = alpha;
 	}
+	m_cbuffer_scannerProperties.timer += (float)dt;
 }
 
 void MarchingCubeHandler::initOctree()
@@ -1005,10 +1038,17 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 
 float MarchingCubeHandler::getScannerCooldown() const
 {
-	if (m_scannerAnimationTimer < 1.f)
-		return -1; // active
-	else
-		return m_scannerCooldownTimer / m_scannerCooldown; // normalized cooldown
+	return m_scannerCooldown / m_scannerMaxCooldown; // normalized cooldown
+}
+
+bool MarchingCubeHandler::isScannerActive() const
+{
+	return m_scanningState == ScannerState::Scan_Active;
+}
+
+bool MarchingCubeHandler::isWaitingForScannerCooldown() const
+{
+	return m_waitForCooldown;
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const

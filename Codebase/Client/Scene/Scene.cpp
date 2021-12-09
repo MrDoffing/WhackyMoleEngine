@@ -121,9 +121,12 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("powerup_cluster.fbx");
 	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
 	MeshRepository::getInstance()->get("powerup_quickpick.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_0.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_1.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
-
+	
 	//AnimationRepository::getInstance()->get("MoleSkeletonAnimation.fbx");
 	AnimationRepository::getInstance()->get("Doc.fbx");
 }
@@ -168,7 +171,7 @@ void Scene::reset()
 
 void Scene::init()
 {
-	
+
 }
 
 void Scene::imgui_properties()
@@ -202,14 +205,14 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 	std::shared_ptr<GameObject> obj;
 
 	// terrain
-	if(m_mc->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+	if (m_mc->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
 		obj = m_mc;
 
 	// bounding box
 	const std::vector<std::shared_ptr<ImpenetrableBox>>* boxes = getGameObjects<ImpenetrableBox>();
 	for (size_t i = 0; i < boxes->size(); i++)
 	{
-		if(boxes->at(i)->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+		if (boxes->at(i)->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
 			obj = boxes->at(i);
 	}
 
@@ -229,9 +232,6 @@ Scene::Scene()
 	m_gameObjects = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
 	for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
 		m_gameObjects_tagReference[i] = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
-
-	m_player.link(this);
-	m_mc->link(this);
 
 	m_heldDynamite = nullptr;
 
@@ -253,8 +253,11 @@ Scene::Scene()
 
 	int size = (int)density * (int)scale;
 
+	m_mc->link(this);
 	m_mc->init(size, size, size, scale);
+	m_so->setTerrain(m_mc);
 
+	m_player.link(this);
 	m_player.initialize();
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");

@@ -5,6 +5,39 @@
 #include "MineralShard.h"
 #include "Scene.h"
 
+const std::vector<float3> Mineral::s_colors = {
+	// Pink
+	float3(0.76f, 0.14f, 0.33f),
+	float3(0.94f, 0.31f, 0.47f),
+
+	// Purple
+	float3(0.56f, 0.37f, 0.66f),
+	float3(0.66f, 0.52f, 0.95f),
+
+	// Blue
+	float3(0.30f, 0.61f, 0.90f),
+	float3(0.56f, 0.83f, 1.00f),
+
+	// Cyan
+	float3(0.04f, 0.69f, 0.61f),
+	float3(0.19f, 0.88f, 0.73f),
+
+	// Green
+	float3(0.57f, 0.86f, 0.41f),
+	float3(0.80f, 0.87f, 0.42f),
+
+	// Red 
+	float3(0.68f, 0.14f, 0.20f),
+	float3(0.91f, 0.23f, 0.23f),
+
+	////Orange
+	float3(0.98f, 0.42f, 0.11f),
+	float3(0.98f, 0.76f, 0.17f),
+
+	//White
+	float3(1.00f, 1.00f, 1.00f),
+};
+
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
@@ -201,15 +234,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		int nrOfSounds = (int)m_soundNames.size();
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
-		AudioController* ac = AudioController::getInstance();
-		Scene* scene = getScene();
-		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
-		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
-
-		m_mineralSound = ac->createSound(m_soundNames[soundIdx]);
-		ac->setPosition(m_mineralSound, getPosition());
-		ac->setObstruction(m_mineralSound, obstruction);
-		ac->play(m_mineralSound);
+		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition());
 	}
 
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health

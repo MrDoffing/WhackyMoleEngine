@@ -9,6 +9,7 @@
 #include "ParticleSystem.h"
 #include "EventListener.h"
 #include "Powerup.h"
+#include "MineralDepositEffect.h"
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem, public EventListener
 {
@@ -54,6 +55,9 @@ private:
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
+	
+	// Mineral deposit effect
+	MineralDepositEffect m_depositEffect;
 
 	// Tools
 	Pickaxe m_pickaxe;
@@ -85,11 +89,10 @@ private:
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
 
-	//Sounds
-	SoundID m_takeDamageSound = -1;
-	SoundID m_bedrockHitSound = -1;
-	SoundID m_pickUpSound = -1;
-	SoundID m_regenHealthSound = -1;
+	// Sounds
+	Sound m_takeDamageSound;
+	Sound m_bedrockHitSound;
+	Sound m_regenHealthSound;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
