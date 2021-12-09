@@ -27,6 +27,8 @@ PlayerClient::PlayerClient()
 	m_takeDamageSound.createSound("squeak");
 	m_bedrockHitSound.createSound("deposit_denied");
 	m_regenHealthSound.createSound("regenHum");
+	m_bedrockHitSound.setEffects(false);
+	m_regenHealthSound.setEffects(false);
 
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
