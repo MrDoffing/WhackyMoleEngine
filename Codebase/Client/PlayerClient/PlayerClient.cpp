@@ -586,7 +586,8 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		animation.playerId = Client::getInstance()->m_clientId;
 		animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
 		animation.animationSpeed = speed;
-		Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+		Client::getInstance()->m_currentAnimation = animation;
+		//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
 	}
 	
 }

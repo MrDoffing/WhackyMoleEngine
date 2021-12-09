@@ -42,6 +42,8 @@ public:
 	void handleMineralShards(std::vector<NetShared::MineralDropData>);
 	bool claimMineralShard(int shardId);
 
+	NetShared::AnimationEvent m_currentAnimation;
+
 	//Constructor
 	Player();
 	Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id);

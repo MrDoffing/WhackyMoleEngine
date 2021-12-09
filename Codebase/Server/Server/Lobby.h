@@ -75,7 +75,7 @@ public:
 	//std::vector<NetShared::MineralDropData> m_mineralShards;
 	std::vector<NetworkPowerup> m_powerUpEventQueue;
 	std::vector<NetworkPowerupBox> m_powerUpBoxEventQueue;
-	std::vector<NetShared::AnimationEvent> m_animationQueue;
+	//std::vector<NetShared::AnimationEvent> m_animationQueue;
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
 	std::vector<NetShared::MineralDropData> m_mineralDrops;
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;

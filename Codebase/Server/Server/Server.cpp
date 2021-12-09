@@ -387,8 +387,8 @@ void Server::imguiProperties()
 			ImGui::BulletText(temp.c_str());
 			temp = "m_powerUpBoxEventQueue: " + std::to_string(m_lobbys.at(i)->m_powerUpBoxEventQueue.size());
 			ImGui::BulletText(temp.c_str());
-			temp = "m_animationQueue: " + std::to_string(m_lobbys.at(i)->m_animationQueue.size());
-			ImGui::BulletText(temp.c_str());
+			//temp = "m_animationQueue: " + std::to_string(m_lobbys.at(i)->m_animationQueue.size());
+			//ImGui::BulletText(temp.c_str());
 			temp = "m_dropQueue: " + std::to_string(m_lobbys.at(i)->m_dropQueue.size());
 			ImGui::BulletText(temp.c_str());
 			temp = "m_mineralDrops: " + std::to_string(m_lobbys.at(i)->m_mineralDrops.size());

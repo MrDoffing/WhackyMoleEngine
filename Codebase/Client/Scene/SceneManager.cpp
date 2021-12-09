@@ -215,6 +215,7 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
+				m_scene.m_enemyDummies.at(j)->setAnimation(enemies->at(i).animation);
 			}
 		}
 
@@ -244,7 +245,7 @@ void SceneManager::updateEnemies(double dt)
 	}
 
 
-	std::shared_ptr<std::deque<NetShared::AnimationEvent>> animations = Client::getInstance()->m_animationEvents;
+	/*std::shared_ptr<std::deque<NetShared::AnimationEvent>> animations = Client::getInstance()->m_animationEvents;
 	std::shared_ptr<std::mutex> animationMutex = Client::getInstance()->m_animationMutex;
 
 	while (animations->size() > 0)
@@ -262,7 +263,7 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setAnimation(animation);
 			}
 		}
-	}
+	}*/
 }
 
 void SceneManager::updateBombs(double dt)

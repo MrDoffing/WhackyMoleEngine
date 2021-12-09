@@ -34,8 +34,8 @@ Client::Client()
 	m_clientMineralDropMutex = std::make_shared<std::mutex>();
 	m_allMineralDropMutex = std::make_shared<std::mutex>();
 
-	m_animationEvents = std::make_shared<std::deque<NetShared::AnimationEvent>>();
-	m_animationMutex = std::make_shared<std::mutex>();
+	//m_animationEvents = std::make_shared<std::deque<NetShared::AnimationEvent>>();
+	//m_animationMutex = std::make_shared<std::mutex>();
 
 	ClientToServer::Header header;
 	header.clientId = m_clientId;
@@ -380,14 +380,15 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::MineralDropStream)
 			{
+				/*
 				std::vector<NetShared::MineralDropData> vec;
-				incomingPacket >> temp;
-				incomingPacket >> vec;
+					incomingPacket >> temp;
+					incomingPacket >> vec;
 
-				m_allMineralDropMutex->lock();
-				m_allMineralStream->push_back(vec);
-				m_allMineralDropMutex->unlock();
-
+					m_allMineralDropMutex->lock();
+					m_allMineralStream->push_back(vec);
+					m_allMineralDropMutex->unlock();
+				*/
 			}
 			else if (type == ServerToClient::packageType::ShardClaimed)
 			{
@@ -404,7 +405,7 @@ void Client::handlePackages()
 					}
 				}
 			}
-			else if (type == ServerToClient::packageType::Animation)
+			/*else if (type == ServerToClient::packageType::Animation)
 			{
 				std::vector<NetShared::AnimationEvent> animations;
 				incomingPacket >> temp;
@@ -414,7 +415,7 @@ void Client::handlePackages()
 				for (int i = 0; i < animations.size(); i++)
 					m_animationEvents->push_back(animations.at(i));
 				m_animationMutex->unlock();
-			}
+			}*/
 		}
 
 		m_receivedPacketsMutex.lock();
@@ -590,10 +591,12 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 	}
 
 	std::vector<NetShared::PlayerBomb> activeBombs;
+	std::vector<NetShared::MineralDropData> activeMineralShards;
 	//Update or create enemy players
 	for (int i = 0; i < playerData.size(); i++)
 	{
 		activeBombs.insert(activeBombs.end(), playerData.at(i).bd.begin(), playerData.at(i).bd.end());
+		activeMineralShards.insert(activeMineralShards.end(), playerData.at(i).shards.begin(), playerData.at(i).shards.end());
 
 		if (playerData.at(i).playerId != m_clientId)
 		{
@@ -615,6 +618,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 					m_enemies.at(j).color = playerData.at(i).color;
 					m_enemies.at(j).gd = playerData.at(i).gd;
 					m_enemies.at(j).name = playerData.at(i).playerName;
+					m_enemies.at(j).animation = playerData.at(i).anim;
 
 					break;
 				}
@@ -658,6 +662,10 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 
 		}
 	}
+
+	m_allMineralDropMutex->lock();
+	m_allMineralStream->push_back(activeMineralShards);
+	m_allMineralDropMutex->unlock();
 
 	m_enemyBombMutex->lock();
 	m_bombDataStream->push_back(activeBombs);
@@ -1050,6 +1058,9 @@ void Client::tick()
 
 			m_tcpPacket << ClientToServer::packageType::Bomb;
 			m_tcpPacket << myBombs;
+
+			m_tcpPacket << ClientToServer::packageType::Animation;
+			m_tcpPacket << m_currentAnimation;
 
 
 			if (m_clientMineralStream.size() > 0) //Clean the vector

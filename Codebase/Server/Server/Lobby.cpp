@@ -173,11 +173,7 @@ void Lobby::handlePackages()
 				NetShared::AnimationEvent event;
 				csm.packet >> event;
 
-				for (int i = 0; m_animationQueue.size(); i++)
-					if (m_animationQueue.at(i).playerId == csm.header.clientId)
-						m_animationQueue.erase(m_animationQueue.begin() + i);
-
-				m_animationQueue.push_back(event);
+				getPlayer(csm.header.clientId)->m_currentAnimation = event;
 			}
 			else if (type == ClientToServer::packageType::Ping)
 			{
@@ -515,12 +511,12 @@ void Lobby::sendTcpPackage()
 			m_mineralEventQueue.clear();
 		}
 
-		if (m_animationQueue.size() > 0)
+		/*if (m_animationQueue.size() > 0)
 		{
 			packet << ServerToClient::packageType::Animation;
 			packet << m_animationQueue;
 			m_animationQueue.clear();
-		}
+		}*/
 
 		if (m_dropQueue.size() > 0)
 		{
@@ -529,13 +525,13 @@ void Lobby::sendTcpPackage()
 			m_dropQueue.clear();
 		}
 
-		std::vector<NetShared::MineralDropData> vec;
+		/*std::vector<NetShared::MineralDropData> vec;
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			vec.insert(vec.end(), m_lobbyPlayers->at(i)->m_mineralShards.begin(), m_lobbyPlayers->at(i)->m_mineralShards.end());
 		}
 		packet << ServerToClient::packageType::MineralDropStream;
-		packet << vec;
+		packet << vec;*/
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{
@@ -632,8 +628,9 @@ void Lobby::sendTcpPackage()
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
-			std::vector<NetShared::PlayerBomb> bd = *m_lobbyPlayers->at(i)->getBombs();
-			pd.bd = bd;
+			pd.bd = *m_lobbyPlayers->at(i)->getBombs();
+			pd.shards = m_lobbyPlayers->at(i)->m_mineralShards;
+			pd.anim = m_lobbyPlayers->at(i)->m_currentAnimation;
 			pdVec.push_back(pd);
 			m_lobbyPlayers->at(i)->cleanBombs();
 		}
