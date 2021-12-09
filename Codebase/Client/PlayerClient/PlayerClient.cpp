@@ -280,7 +280,7 @@ void PlayerClient::update(double dt)
 
 		}
 
-		if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05 && m_onGround)
+		if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && m_onGround)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
 		}

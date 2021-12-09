@@ -204,7 +204,7 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if (currentId != id && id != -1 && currentId != 2)
+	if (currentId != id && id != -1 && currentId != 6) //mr 6 is dig animation
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}

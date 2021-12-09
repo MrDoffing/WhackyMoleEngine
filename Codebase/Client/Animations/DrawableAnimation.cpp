@@ -46,11 +46,6 @@ void DrawableAnimation::update(double dt)
 			m_currentAnimationTime -= keyframes.back().timestamp;
 			m_currentKeyframeIndex = 0;
 
-			if (m_currentAnimation->getId() == 2)
-			{
-				setNextAnimation(1, 1.f);
-			}
-
 		}
 
 		//------------------- Update current frame ---------------------------------------------
