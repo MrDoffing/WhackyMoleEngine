@@ -450,12 +450,15 @@ void Client::receivePackageForMultithreaded()
 				}
 				break;
 			case sf::Socket::Disconnected:
+				ErrorLogger::logWarning("Disconnected while receiving packages");
 				resetClientInfo();
 				break;
 			case sf::Socket::Error:
+				ErrorLogger::logError("Error receiving packages");
 				resetClientInfo();
 				break;
 			default:
+				ErrorLogger::logError("Unhandled Error receiving packages");
 				break;
 			}
 		}
@@ -532,13 +535,14 @@ void Client::senderThreadWork()
 	Timer loopTimer;
 	while (m_runThread)
 	{
-		if (m_outGoingPackets.size() > 0)
+		while (m_outGoingPackets.size() > 0)
 		{
 			//Send the packet at the front of the queue
 			sf::Socket::Status status = m_senderTcpSocket.send(m_outGoingPackets.front());
 
 			if (status == sf::Socket::Status::Disconnected)
 			{
+				ErrorLogger::logWarning("Disconnected while sending packets");
 				resetClientInfo();
 				m_outGoingMutex.lock();
 				while (m_outGoingPackets.size() > 0)
@@ -556,13 +560,12 @@ void Client::senderThreadWork()
 				m_tcpSendCounter++;
 			}
 		}
-		/*
+
 		{
 			//Lock that unlocks when falling out of scope (Might be super heavy to run)
 			std::unique_lock<std::mutex> lock(m_senderThreadMutex);
 			m_senderThreadFence.wait(lock, [this] {return m_outGoingPackets.size() > 0 || !m_runThread; });
 		}
-		*/
 
 	}
 }

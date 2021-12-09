@@ -527,7 +527,7 @@ void Server::receiveMessage(std::shared_ptr<ServerClient> client)
 				std::cout << "Error receiving packet from " << client->clientId << "Partial" << std::endl;
 				break;
 			case sf::Socket::Disconnected:
-				std::cout << "Client " << client->clientId << " disconnected" << std::endl;
+				std::cout << "Client " << client->clientId << " disconnected while receiving messages" << std::endl;
 				client->cConnected = false;
 				break;
 			case sf::Socket::Error:
@@ -664,6 +664,7 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 				case sf::Socket::NotReady:
 					break;
 				case sf::Socket::Disconnected:
+					std::cout << "Client " << client->clientId << " disconnected while sending messages" << std::endl;
 					client->cConnected = false;
 					break;
 				case sf::Socket::Error:
@@ -673,6 +674,7 @@ void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 				}
 				break;
 			case sf::Socket::Disconnected:
+				std::cout << "Client " << client->clientId << " disconnected while sending messages" << std::endl;
 				client->cConnected = false;
 				break;
 			case sf::Socket::Error:
