@@ -18,13 +18,21 @@ void EnemyPlayer::setUpAnimationIds()
 	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = -1;
 
 	////Mole mapping 
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 3;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 4;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 8;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 2;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 3;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 4;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 5;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 6;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Nod] = 7;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 8;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 9;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 10;
+	
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 6;
+	
 
 	//Mole Bone mapping 
 	/*	Root body 0

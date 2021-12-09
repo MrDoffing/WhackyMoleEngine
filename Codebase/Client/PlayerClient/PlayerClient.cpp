@@ -254,6 +254,7 @@ void PlayerClient::update(double dt)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Jump, 1.0f);
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
 
@@ -364,6 +365,7 @@ void PlayerClient::update(double dt)
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapplingHook.activate();
+		changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
 	}
 	m_grapplingHook.update(dt);
 
@@ -449,6 +451,7 @@ void PlayerClient::takeDamage(float damage, int source, int target, NetShared::D
 {
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage, source, damageType);
 	sendHealthFeedback();
+	changeAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, 1.0f);
 }
 
 void PlayerClient::setName(std::string name)
