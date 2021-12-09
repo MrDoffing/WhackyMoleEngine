@@ -466,7 +466,8 @@ void PlayerInformation::drawTextAndColor()
 	}
 
 	// Show pickup text when appropriate (timer + not showing ping + not showing flag)
-	if (m_pickUpTimer > 0.0f
+	if (m_playerIndex < m_scoreBoardInfo.size()
+		&& m_playerIndex > m_pickUpTimer > 0.0f
 		&& !Controls::controlDown(Controls::SCOREBOARD)
 		&& !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal))
 		m_pickUpText.draw();
