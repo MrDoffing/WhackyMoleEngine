@@ -73,6 +73,73 @@ float3 lighting(Spotlight light, float3 pos, float3 albedo, float3 normal, float
     return col;
 }
 
+float planeIntersection(float3 rayPos, float3 rayDir, float3 planePos, float3 planeDir)
+{
+    float nl = dot(planeDir, rayDir);
+    if (nl == 0)
+        return 0;
+    float t = dot(planePos - rayPos, planeDir) / nl;
+    return t;
+}
+
+bool coneIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 coneDir, float coneAngle, out float2 t)
+{
+    float cos2a = pow(cos(coneAngle), 2);
+    float3 CO = rayPos - conePos;
+    
+    float a = pow(dot(rayDir, coneDir), 2) - cos2a;
+    float b = 2 * (dot(rayDir, coneDir) * dot(CO, coneDir) - dot(rayDir, CO) * cos2a);
+    float c = pow(dot(CO, coneDir), 2) - dot(CO, CO) * cos2a;
+    float delta = b * b - 4 * a * c;
+    if (delta > 0) // if ray intersection
+    {
+        float sqrtDelta = sqrt(delta);
+        float t1 = (-b - sqrtDelta) / (2 * a);
+        float t2 = (-b + sqrtDelta) / (2 * a);
+        t = float2(t1, t2);
+        return true; // hit
+    }
+    return false; // miss
+}
+
+bool spotlightIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 coneDir, float coneAngle, float coneRadius, out float2 t)
+{
+    t = float2(0, 0);
+    float2 coneT;
+    if (coneIntersection(rayPos, rayDir, conePos, coneDir, coneAngle, coneT))
+    {
+        float ctmin = min(coneT.x, coneT.y);
+        float ctmax = max(coneT.x, coneT.y);
+        bool ctminValid = (dot(rayPos + ctmin * rayDir - conePos, coneDir) > 0) && (dot(rayPos + ctmin * rayDir - conePos, coneDir) < coneRadius); // t is within cone
+        bool ctmaxValid = (dot(rayPos + ctmax * rayDir - conePos, coneDir) > 0) && (dot(rayPos + ctmax * rayDir - conePos, coneDir) < coneRadius); // t is within cone
+        if (ctminValid && ctmaxValid) // if both are valid then ray cannot intersect plane
+        {
+            if (ctmin > 0)
+                t = float2(ctmin, ctmax); // both points infront
+            else if (ctmax > 0)
+                t = float2(0, ctmax); // points inbetween
+            else
+                return false; // both points behind
+            return true;
+        }
+        else if (ctminValid || ctmaxValid) // if only one is valid then ray must intersect plane
+        {
+            float planeT = planeIntersection(rayPos, rayDir, conePos + coneDir * coneRadius, coneDir);
+            float validCT = (ctminValid ? ctmin : ctmax);
+            ctmin = min(validCT, planeT);
+            ctmax = max(validCT, planeT);
+            if (ctmin > 0)
+                t = float2(ctmin, ctmax); // both points infront
+            else if (ctmax > 0)
+                t = float2(0, ctmax); // points inbetween
+            else
+                return false; // both points behind
+            return true;
+        }
+    }
+    return false;
+}
+
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
@@ -104,6 +171,41 @@ float4 main(v2p ip) : SV_TARGET
                 
             float falloffFactor = 1 - pow(abs(angle / light.angle), light.falloffPower); // smooth light
             col += lighting(light, vpos, albedo, vnormal, specular, toCam) * falloffFactor * cookieFactor;
+        }
+        
+        float2 t;
+        if (spotlightIntersection(float3(0, 0, 0), -toCam, light.position, light.direction, light.angle, light.radius, t))
+        {
+            float depth = length(vpos); // t to background surface
+            float tmin = min(t.x, t.y);
+            float tmax = max(t.x, t.y);
+            if (tmin < depth)
+            {
+                if (tmax > depth)
+                    tmax = depth;
+                float width = abs(tmax - tmin);
+                
+                float3 pBegin = -toCam * tmin;
+                float3 pEnd = -toCam * tmax;
+                int samples = 9;
+                float fogSum = 0;
+                for (int j = 0; j < samples; j++)
+                {
+                    float f = (float) j / (samples - 1);
+                    float3 p = lerp(pBegin, pEnd, f);
+                    float p_angle = acos(dot(normalize(p - light.position), light.direction));
+                    float distanceFactor = saturate(length(p-light.position) / light.radius);
+                    distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
+                    float falloffFactor = 1 - pow(abs(p_angle / light.angle), light.falloffPower); // smooth light
+                    fogSum += distanceFactor * falloffFactor;
+                }
+                fogSum /= samples; // average sample count
+                fogSum *= width;
+                fogSum *= 0.5f;
+                float factor = 1 - 1 / (fogSum + 1);
+                
+                col += light.diffuseColor * factor;
+            }
         }
     }
 

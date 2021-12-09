@@ -129,7 +129,7 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Glow Resources
 	struct GlowSettings {
-		int size = 15;
+		int size = 10;
 		float gaussianDeviation = 0.3f;
 		float2 padding;
 	};

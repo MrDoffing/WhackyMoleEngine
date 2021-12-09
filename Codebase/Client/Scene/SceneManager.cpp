@@ -538,7 +538,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		depos->at(i)->markForDeletion();
 
 	// Create and place the deposit stations
-	for (size_t i = 0; i < nrOfPlayers; i++)
+	for (size_t i = 0; i < 1; i++)
 	{
 		float3 position = m_scene.m_mc->getPlayerSpawnPositions().at(i) + float3(0.5f, 0.0f, 0.0f);
 		float3 forward = float3(0.f, -1.f, 0.f);

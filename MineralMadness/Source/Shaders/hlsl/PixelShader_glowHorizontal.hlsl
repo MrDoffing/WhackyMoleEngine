@@ -4,10 +4,6 @@ struct v2p
     float2 uv : TEXCOORD;
 };
 
-//cbuffer ClientSize : register(b0)
-//{
-//    float4 cb_size;
-//};
 cbuffer GlowProperties : register(b1)
 {
     int cb_samples;
@@ -16,6 +12,7 @@ cbuffer GlowProperties : register(b1)
 
 Texture2D tex_source : TEXTURE : register(t0);
 SamplerState samp : SAMPLER : register(s0);
+
 #define E 2.71828182846
 #define PI 3.14159265359
 float gaussian(float x, float dev)

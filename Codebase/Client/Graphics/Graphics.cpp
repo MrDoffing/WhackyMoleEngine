@@ -261,6 +261,7 @@ void Graphics::drawDeferredAmbient()
 	// Bind Deferred Views
 	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Albedo].GetAddressOf());
 	Graphics3D::PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf());
+	Graphics3D::PSSetShaderResources(2, 1, m_deferredSRVs[DeferredResource::Deferred_Emission].GetAddressOf());
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
@@ -3037,8 +3038,11 @@ void Graphics::drawDeferredBloom()
 
 void Graphics::drawDeferredGlow()
 {
+	// Downsample emission texture
 	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Emission], m_deferredRTVs[DeferredResource::Deferred_GlowVertical]);
 	
+	/* __ Step 1 (Horizontal Blur) __ */
+
 	// Bind BackBuffer, DepthBuffer
 	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_GlowHorizontal].GetAddressOf(), nullptr);
 
@@ -3073,7 +3077,6 @@ void Graphics::drawDeferredGlow()
 	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
-	m_cbuffer_screenSize.bindPS(0);
 	m_cbuffer_glowIntensity.bindPS(1);
 
 	// Set Sampler
@@ -3083,11 +3086,14 @@ void Graphics::drawDeferredGlow()
 	// Draw
 	Graphics3D::Draw(6, 0);
 
+	/* __ STEP 2 (Vertical Blur) __ */
+
 	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_GlowVertical].GetAddressOf(), nullptr);
 	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_GlowHorizontal].GetAddressOf());
 	m_shader_glowVertical.bindShadersAndLayout();
 	Graphics3D::Draw(6, 0);
 
+	// Add glow effect to final image
 	drawViewOnRenderTarget_Additive(m_deferredSRVs[DeferredResource::Deferred_GlowVertical], m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 }
 
