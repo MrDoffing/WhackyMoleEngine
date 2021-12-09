@@ -8,7 +8,8 @@ class Player
 private:
 	//General variables
 	std::string m_name;
-	std::shared_ptr<sf::TcpSocket> m_socket;
+	std::shared_ptr<sf::TcpSocket> m_senderSocket;
+	std::shared_ptr<sf::TcpSocket> m_receiverSocket;
 	int m_clientId;
 	bool m_ready; //Used for ready check in lobby before game start.
 	bool m_loaded = false; //Used to know if this player has loaded the map before game start
@@ -35,19 +36,28 @@ private:
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
 public:
+	bool m_udpActive = true;
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
 	std::vector<NetShared::MineralDropData> m_mineralShards;
 	void handleMineralShards(std::vector<NetShared::MineralDropData>);
 	bool claimMineralShard(int shardId);
 
+	NetShared::AnimationEvent m_currentAnimation;
+
 	//Constructor
 	Player();
-	Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
+	Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id);
+	Player(std::shared_ptr<ServerClient> client);
 	//Destructor
 	~Player();
 
 	//Networking
-	sf::Packet recieveMessage();
+	std::shared_ptr<std::queue<sf::Packet>> m_outGoingQueue;
+	std::shared_ptr<std::mutex> m_outGoingMutex;
+	std::shared_ptr<bool> m_threadAlive;
+	std::shared_ptr<std::condition_variable> m_senderThreadFence;
+
+	void sendPacket(sf::Packet packet);
 
 	//Returns true if player died
 	bool takeDamage(float dmg);
@@ -61,7 +71,8 @@ public:
 	void respawn();
 
 	//Get-Set functions
-	void setSocket(std::shared_ptr<sf::TcpSocket> socket);
+	void setReceiverSocket(std::shared_ptr<sf::TcpSocket> socket);
+	void setSenderSocket(std::shared_ptr<sf::TcpSocket> socket);
 	void setName(std::string name);
 	void setId(int id);
 	void setReadyStatus(bool status);
@@ -76,7 +87,8 @@ public:
 	void setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> sendTime);
 	void setIpAndPort(sf::IpAddress ip, unsigned short port);
 
-	std::shared_ptr<sf::TcpSocket> getSocket() const;
+	std::shared_ptr<sf::TcpSocket> getReceiverSocket() const;
+	std::shared_ptr<sf::TcpSocket> getSenderSocket() const;
 	std::string getName() const;
 	std::wstring getWideName() const;
 	int getId() const;
@@ -102,5 +114,5 @@ public:
 
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> getBombs() const;
 	void cleanBombs();
-	void handleBombs(NetShared::PlayerBomb bd);
+	void handleBombs(std::vector<NetShared::PlayerBomb> bd);
 };

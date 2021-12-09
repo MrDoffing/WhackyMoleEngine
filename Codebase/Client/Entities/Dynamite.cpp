@@ -47,6 +47,7 @@ Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameO
 	m_fuse.setPosition(m_fuseOffset);
 
 	m_explosionSound.createSound("small_explosion");
+	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
 	m_fuseSound.createSound("fuse");
 	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
 	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 10.0f);
@@ -69,6 +70,17 @@ Dynamite::~Dynamite()
 		m_fuseParticles->setEmitingState(false); // stop emitting
 		m_fuseParticles->markForDeletion();
 	}
+}
+
+void Dynamite::lerpToPos(float3 pos)
+{
+	m_targetPos = pos;
+}
+
+void Dynamite::jumpToPos(float3 pos)
+{
+	m_targetPos = pos;
+	this->setPosition(pos);
 }
 
 void Dynamite::setMeshName(std::string name)
@@ -247,14 +259,8 @@ void Dynamite::explode()
 				box.position = powerupBoxes->at(m)->getCenterPosition();
 				box.type = powerupBoxes->at(m)->getPowerupType();
 
-				sf::Packet packet;
-				ClientToServer::Header header;
-				header.clientId = Client::getInstance()->m_clientId;
-				header.lobbyId = Client::getInstance()->m_lobbyId;
-				packet << header;
-				packet << ClientToServer::packageType::DamagePowerupBox;
-				packet << box;
-				Client::getInstance()->m_tcpSocket.send(packet);
+				Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
+				Client::getInstance()->m_tcpPacket << box;
 			}
 		}
 		Profiler::stop();
@@ -296,6 +302,17 @@ void Dynamite::update(double dt)
 			Transformation::setPosition(getActorPosition());
 			Transformation::setRotation(getActorRotation());
 		}
+	}
+	else
+	{
+		float travelSpeed = 30.0f;
+		float3 travelDir = m_targetPos - getPosition();
+		float dist = travelDir.Length();
+		travelDir.Normalize();
+		if (dist < 5)
+			setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		else
+			setPosition(m_targetPos);
 	}
 
 	if (m_ignited)

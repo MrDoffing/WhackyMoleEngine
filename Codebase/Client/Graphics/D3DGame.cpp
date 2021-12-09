@@ -114,6 +114,7 @@ int D3DGame::run()
 	bool showRendering = false;
 	bool showGamePadSettings = false;
 	bool showPvdConnctor = false;
+	bool showNetwork = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -179,6 +180,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
+						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -229,12 +231,18 @@ int D3DGame::run()
 					Physics::get()->updatePvdInterface();
 				ImGui::End();
 			}
+			if (showNetwork)
+			{
+				if (ImGui::Begin("Networking", &showNetwork, ImGuiWindowFlags_AlwaysAutoResize))
+					Client::getInstance()->imguiProperties();
+				ImGui::End();
+			}
 			Profiler::stop();
 #endif
 			Profiler::stop();
 
 			//Update network client
-			Client::getInstance()->update();
+			Client::getInstance()->update(dt);
 
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");

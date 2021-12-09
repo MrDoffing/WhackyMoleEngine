@@ -27,6 +27,8 @@ PlayerClient::PlayerClient()
 	m_takeDamageSound.createSound("squeak");
 	m_bedrockHitSound.createSound("deposit_denied");
 	m_regenHealthSound.createSound("regenHum");
+	m_bedrockHitSound.setEffects(false);
+	m_regenHealthSound.setEffects(false);
 
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
@@ -279,14 +281,16 @@ void PlayerClient::update(double dt)
 
 		}
 
-		if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05)
+		if (!m_pickaxe.isAnimationPlaying())
 		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
-		}
-		else
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
-
+			if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05)
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+			}
+			else
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+			}
 		}
 
 		// apply velocity to movement
@@ -578,11 +582,17 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 
 void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
 {
-	NetShared::AnimationEvent animation;
-	animation.playerId = Client::getInstance()->m_clientId;
-	animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
-	animation.animationSpeed = speed;
-	Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+	if (m_currentAnimation != enumType)
+	{
+		m_currentAnimation = enumType;
+		NetShared::AnimationEvent animation;
+		animation.playerId = Client::getInstance()->m_clientId;
+		animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+		animation.animationSpeed = speed;
+		Client::getInstance()->m_currentAnimation = animation;
+		//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+	}
+	
 }
 
 double PlayerClient::getClusterDuration()
@@ -745,7 +755,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	case 1: // terrain
 	{
 		// Place and start digging particles
-		ac->quickPlay("rock_hit", 1.0f, RandomFloat(0.8f, 1.2f));
+		ac->quickPlay3D("rock_hit", getPosition(), 1.0f, RandomFloat(0.8f, 1.2f));
 
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
@@ -825,14 +835,8 @@ bool PlayerClient::raycastForHitables()
 			box.position = boxes->at(i)->getCenterPosition();
 			box.type = boxes->at(i)->getPowerupType();
 
-			sf::Packet packet;
-			ClientToServer::Header header;
-			header.clientId = Client::getInstance()->m_clientId;
-			header.lobbyId = Client::getInstance()->m_lobbyId;
-			packet << header;
-			packet << ClientToServer::packageType::DamagePowerupBox;
-			packet << box;
-			Client::getInstance()->m_tcpSocket.send(packet);
+			Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
+			Client::getInstance()->m_tcpPacket << box;
 
 			GP::getInstance()->startMineralVibration();
 		}

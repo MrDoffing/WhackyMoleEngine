@@ -58,11 +58,23 @@ Player::Player()
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
-Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+Player::Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id)
 {
-	m_socket = socket;
+	m_receiverSocket = receiverSocket;
+	m_senderSocket = senderSocket;
 	m_name = name;
 	m_clientId = id;
+	m_ready = false;
+	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+}
+
+Player::Player(std::shared_ptr<ServerClient> client)
+{
+	m_receiverSocket = client->cReceiverSocket;
+	m_senderSocket = client->cSenderSocket;
+	m_name = client->cName;
+	m_clientId = client->clientId;
+	m_senderThreadFence = client->cFence;
 	m_ready = false;
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
@@ -72,17 +84,25 @@ Player::~Player()
 
 }
 
-sf::Packet Player::recieveMessage()
+//sf::Packet Player::recieveMessage()
+//{
+//	sf::Packet packet;
+//	sf::Socket::Status status;
+//	status = m_receiverSocket->receive(packet);
+//	if (status != sf::Socket::Done)
+//	{
+//		std::cout << "Error recieving package" << std::endl;
+//		return sf::Packet();
+//	}
+//	return packet;
+//}
+
+void Player::sendPacket(sf::Packet packet)
 {
-	sf::Packet packet;
-	sf::Socket::Status status;
-	status = m_socket->receive(packet);
-	if (status != sf::Socket::Done)
-	{
-		std::cout << "Error recieving package" << std::endl;
-		return sf::Packet();
-	}
-	return packet;
+	m_outGoingMutex->lock();
+	m_outGoingQueue->push(packet);
+	m_outGoingMutex->unlock();
+	m_senderThreadFence->notify_all();
 }
 
 bool Player::takeDamage(float dmg)
@@ -138,9 +158,14 @@ void Player::clear()
 	m_health = 100;
 }
 
-void Player::setSocket(std::shared_ptr<sf::TcpSocket> s)
+void Player::setReceiverSocket(std::shared_ptr<sf::TcpSocket> s)
 {
-	m_socket = s;
+	m_receiverSocket = s;
+}
+
+void Player::setSenderSocket(std::shared_ptr<sf::TcpSocket> s)
+{
+	m_senderSocket = s;
 }
 
 void Player::setName(std::string n)
@@ -163,9 +188,14 @@ void Player::setLoaded(bool status)
 	m_loaded = status;
 }
 
-std::shared_ptr<sf::TcpSocket> Player::getSocket() const
+std::shared_ptr<sf::TcpSocket> Player::getReceiverSocket() const
 {
-	return m_socket;
+	return m_receiverSocket;
+}
+
+std::shared_ptr<sf::TcpSocket> Player::getSenderSocket() const
+{
+	return m_senderSocket;
 }
 
 std::string Player::getName() const
@@ -334,42 +364,36 @@ void Player::cleanBombs()
 	}
 }
 
-void Player::handleBombs(NetShared::PlayerBomb bd)
+void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 {
-	int index = -1;
-
-	for (int j = 0; j < m_bombs->size(); j++)
+	
+	// Check local bombs against stream => Modify/Delete
+	for (int i = 0; i < m_bombs->size(); i++)
 	{
-		if (bd.bombId == m_bombs->at(j).bombId)
+		bool existsInLatestStream = false;
+		for (int j = 0; j < vec.size(); j++)
 		{
-			index = j;
-			break;
+			if (m_bombs->at(i).bombId == vec.at(j).bombId)
+			{
+				existsInLatestStream = true;
+				m_bombs->at(i).position = vec.at(j).position;
+				m_bombs->at(i).rotation = vec.at(j).rotation;
+			}
 		}
+
+		if (!existsInLatestStream)
+			m_bombs->erase(m_bombs->begin() + i);
 	}
 
-	if (index != -1)
+	// Check stream against local => Create if not found
+	for (int i = 0; i < vec.size(); i++)
 	{
-		m_bombs->at(index).bombId = bd.bombId;
-		m_bombs->at(index).ownerId = bd.ownerId;
-		m_bombs->at(index).position = bd.position;
-		m_bombs->at(index).rotation = bd.rotation;
-		m_bombs->at(index).exploded = bd.exploded;
-		m_bombs->at(index).scale = bd.scale;
-		m_bombs->at(index).fuseTime = bd.fuseTime;
-		m_bombs->at(index).cluster = bd.cluster;
-	}
-	else
-	{
-		NetShared::PlayerBomb temp;
-		temp.bombId = bd.bombId;
-		temp.ownerId = bd.ownerId;
-		temp.position = bd.position;
-		temp.rotation = bd.rotation;
-		temp.exploded = bd.exploded;
-		temp.scale = bd.scale;
-		temp.fuseTime = bd.fuseTime;
-		temp.cluster = bd.cluster;
+		bool existsOnServer = false;
+		for (int j = 0; j < m_bombs->size(); j++)
+			if (vec.at(i).bombId == m_bombs->at(j).bombId)
+				existsOnServer = true;
 
-		m_bombs->push_back(temp);
+		if (!existsOnServer)
+			m_bombs->push_back(vec.at(i));
 	}
 }

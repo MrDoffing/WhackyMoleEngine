@@ -38,17 +38,17 @@ public:
 	float3 getPosition() const;
 
 	// This function sets how the volume should change based on the distance between the sound and 
-	// the listener. Calling this function also enables the sound attenuation effect
+	// the listener. Calling this function also enables sound effects
 	void setSoundAttenuation(AttenuationModel model);
 	// This function sets how the volume should change based on the distance between the sound and 
-	// the listener. Calling this function also enables the sound attenuation effect
+	// the listener. Calling this function also enables sound effects
 	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 100.0f);
-	// Set true or false for whether or not distance should effect the volume of the sound. Use
-	// setSoundAttenuation to specify exactly how the sound should be effected by distance, if
-	// no explicit sound attenuation is selected a default one will be used.
-	void enableSoundAttenuation(bool enable);
-	// Set true or false for whether or not the sound should be effected by the environment
-	void enableOcclusion(bool enable);
+	// Sets how low the volume and pitch can go if the sound is obstructed. Calling this function 
+	// also enables sound effects
+	void setOcclusionMuffle(float minVolume, float minPitch);
+	// Set true or false if the sound should be effected by sound attenuation 
+	// and the environment (reverb/occlusion)
+	void setEffects(bool enable);
 	void fadeIn(double time);
 	void fadeOut(double time);
 

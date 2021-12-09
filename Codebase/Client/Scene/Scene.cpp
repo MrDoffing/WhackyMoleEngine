@@ -255,7 +255,8 @@ Scene::Scene()
 
 	m_mc->link(this);
 	m_mc->init(size, size, size, scale);
-	m_so->setTerrain(m_mc);
+
+	m_eam->setTerrain(m_mc);
 
 	m_player.link(this);
 	m_player.initialize();
@@ -266,6 +267,7 @@ Scene::Scene()
 
 Scene::~Scene()
 {
+	AudioController::getInstance()->flushSounds();
 	Physics::get()->setActiveScene(m_sceneId);
 	Physics::get()->destroyScene(m_sceneId);
 }

@@ -34,6 +34,8 @@ private:
 
 	int m_droppedShardId = 1;
 
+	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+
 	//Health regen
 	double m_regenTimer = 0.0;
 	const double m_regenTimerThreshold = 6.0;
