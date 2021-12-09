@@ -280,11 +280,11 @@ void PlayerClient::update(double dt)
 
 		}
 
-		if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05)
+		if (abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05 && m_onGround)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
 		}
-		else
+		else if(m_onGround)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
 
@@ -451,7 +451,7 @@ void PlayerClient::takeDamage(float damage, int source, int target, NetShared::D
 {
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage, source, damageType);
 	sendHealthFeedback();
-	changeAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, 1.0f);
+	
 }
 
 void PlayerClient::setName(std::string name)

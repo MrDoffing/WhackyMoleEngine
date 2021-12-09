@@ -40,7 +40,7 @@ void DrawableAnimation::update(double dt)
 	{
 		//------------------- Update animationtime ------------------------------------------------
 		m_currentAnimationTime += (float)dt * m_animationSpeed;
-		std::vector<Keyframe>& keyframes = m_currentKeyframes; //m_currentAnimation->getKeyframes();
+		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
 			m_currentAnimationTime -= keyframes.back().timestamp;
@@ -142,7 +142,7 @@ void DrawableAnimation::setAnimation(int id, float speed)
 	m_currentKeyframeIndex = 0;
 	m_animationSpeed = speed;
 
-	m_currentKeyframes = m_currentAnimation->getKeyframes();
+	//m_currentKeyframes = m_currentAnimation->getKeyframes();
 
 }
 
@@ -161,12 +161,14 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 		m_currentAnimationTime = m_blendAnimationTime;
 		m_currentKeyframeIndex = m_blendKeyframeIndex;
 		m_animationSpeed = speed;
+		
 	}
 
 	m_blendAnimation = m_meshAnimation->getAnimation(id);
 	m_blendAnimationTime = 0.0f;
 	m_blendKeyframeIndex = 0;
 	m_animationSpeed = speed;
+	//m_currentKeyframes = m_currentAnimation->getKeyframes();
 }
 
 void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight)
@@ -184,32 +186,32 @@ void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFr
 
 float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
 {
-	//float4x4 resultMat;
-	//DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
+	float4x4 resultMat;
+	DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
 
 	
-	float3 scale;
-	float3 pos;
-	DirectX::SimpleMath::Quaternion rot;
-	a.Decompose(scale, rot, pos);
+	//float3 scale;
+	//float3 pos;
+	//DirectX::SimpleMath::Quaternion rot;
+	//a.Decompose(scale, rot, pos);
 
-	float3 scale2;
-	float3 pos2;
-	DirectX::SimpleMath::Quaternion rot2;
-	b.Decompose(scale2, rot2, pos2);
+	//float3 scale2;
+	//float3 pos2;
+	//DirectX::SimpleMath::Quaternion rot2;
+	//b.Decompose(scale2, rot2, pos2);
 
-	float3 scaleResult;
-	float3 posResult;
-	DirectX::SimpleMath::Quaternion rotResult;
-	DirectX::SimpleMath::Vector3::Lerp(scale, scale2, weight, scaleResult);
-	DirectX::SimpleMath::Vector3::Lerp(pos, pos2, weight, posResult);
-	DirectX::SimpleMath::Quaternion::Slerp(rot, rot2, weight, rotResult);
+	//float3 scaleResult;
+	//float3 posResult;
+	//DirectX::SimpleMath::Quaternion rotResult;
+	//DirectX::SimpleMath::Vector3::Lerp(scale, scale2, weight, scaleResult);
+	//DirectX::SimpleMath::Vector3::Lerp(pos, pos2, weight, posResult);
+	//DirectX::SimpleMath::Quaternion::Slerp(rot, rot2, weight, rotResult);
 
-	float4x4 scaleMat = float4x4::CreateScale(scaleResult);
-	float4x4 rotMat = float4x4::CreateFromQuaternion(rotResult);
-	float4x4 posMat = float4x4::CreateTranslation(posResult);
-	
-	float4x4 resultMat =  scaleMat * rotMat * posMat;
+	//float4x4 scaleMat = float4x4::CreateScale(scaleResult);
+	//float4x4 rotMat = float4x4::CreateFromQuaternion(rotResult);
+	//float4x4 posMat = float4x4::CreateTranslation(posResult);
+	//
+	//float4x4 resultMat =  scaleMat * rotMat * posMat;
 
 	return   resultMat;
 }
