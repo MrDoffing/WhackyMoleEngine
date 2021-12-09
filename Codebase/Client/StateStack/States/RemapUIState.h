@@ -14,19 +14,20 @@ private:
 
 		ControlEntry(std::wstring title, Controls::ControlFunction function, int entryNr)
 		{
-			std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+			std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 			std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 			buttonTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 			titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 			titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
-			m_button = std::make_shared<Button>(GridPosition(GRID_X::X14, GRID_Y(3 + entryNr * 2), 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getBinding(function), 10.0f);
+			m_button = std::make_shared<Button>(GridPosition(GRID_X::X15, GRID_Y(3 + entryNr * 2), 280.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getBinding(function), 10.0f);
 			m_text = std::make_shared<Text>(GridPosition(GRID_X::X4, GRID_Y(3 + entryNr * 2), 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, title);
 			m_function = function;
 		}
 	};
 
 	std::unique_ptr<Text> m_title;
+	std::unique_ptr<Text> m_inputPrompt;
 
 	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Button> m_resetButton;

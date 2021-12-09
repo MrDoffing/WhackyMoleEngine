@@ -198,7 +198,7 @@ std::wstring Controls::getBinding(ControlFunction function)
 	{
 		// Find the right string depending on function and current controller type
 		if (m_this.m_bindings[function].m_gamePadButton == -1)
-			return L"?";
+			return L"N/A";
 		else if (gp->getControllerType() == ControllerType::XBOX)
 			return m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton];
 		else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
@@ -208,16 +208,16 @@ std::wstring Controls::getBinding(ControlFunction function)
 	}
 	else
 	{
-		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1))
-			return L"?";
-		else
+		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
+			return L"N/A";
+		else if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton != -1)
+			return m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
+		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
 			return m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey];
-
-
-		// Hardcoded for now since we do not have a list describing keyboard keys and mouse buttons
-		//return m_this.m_keyboardAndMouseButtons[function];
+		else
+			return m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L" or " + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
 	}
 
-	return L"?";
+	return L"N/A";
 }
 

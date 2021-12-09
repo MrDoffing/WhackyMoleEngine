@@ -10,7 +10,18 @@ bool RemapUIState::remapControls()
 	IO::MouseButton mb = IO::get()->checkMousePress();
 	bool remapped = false;
 	
-	if (gpb != GamePadButton(-1))
+	if (IO::keyPressed(DirectX::Keyboard::Escape))
+	{
+		Controls::reMapControl(m_remapFunction, DirectX::Keyboard::Keys(-1));
+		Controls::reMapControl(m_remapFunction, IO::MouseButton(-1));
+		remapped = true;
+	}
+	else if (GP::getInstance()->gamePadPressed(GamePadButton::START))
+	{
+		Controls::reMapControl(m_remapFunction, GamePadButton(-1));
+		remapped = true;
+	}
+	else if (gpb != GamePadButton(-1))
 	{
 		Controls::reMapControl(m_remapFunction, gpb);
 		remapped = true;
@@ -33,13 +44,12 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 {
 	//Create text formats
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> promptTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
-	std::shared_ptr<TextFormat> sliderBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 14.0f);
-	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
-	std::shared_ptr<TextFormat> mapButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Settings");
+	m_inputPrompt = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::YMAX , 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), promptTextFormat, L"");
+
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Back", 10.0f);
 	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Reset", 10.0f);
 
@@ -69,6 +79,7 @@ void RemapUIState::update(double dt)
 	if (m_remap)
 	{
 		m_remap = !remapControls();
+		m_inputPrompt->setText(L"Waiting for input...\nPress " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
 	}
 	else
 	{
@@ -108,6 +119,9 @@ void RemapUIState::drawUI()
 	m_title->render();
 	m_backButton->render();
 	m_resetButton->render();
+
+	if (m_remap)
+		m_inputPrompt->render();
 
 	for (int i = 0; i < m_remapButtons.size(); i++)
 	{
