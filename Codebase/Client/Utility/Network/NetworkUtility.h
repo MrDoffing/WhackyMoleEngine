@@ -68,9 +68,9 @@ enum ClientGameState
 
 enum PowerUpFlags
 {
-	QuickPick = 1,		//2^0
-	ClusterBomb = 2,	//2^1
-	InfiniteGrapple = 4 //2^2
+	QuickPickFlag = 1,		//2^0
+	ClusterBombFlag = 2,	//2^1
+	InfiniteGrappleFlag = 4 //2^2
 };
 
 struct TeamColors
