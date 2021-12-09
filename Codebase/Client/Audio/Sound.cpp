@@ -229,7 +229,7 @@ void Sound::setSoundAttenuation(AttenuationModel model)
 	if (data)
 	{
 		data->soundAttenuation = model;
-		data->soundAttenuationActive = true;
+		data->effectsEnabled = true;
 	}
 	else
 		ErrorLogger::logWarning("(Sound) setSoundAttenuation was called but no valid SoundData is attached");
@@ -251,28 +251,32 @@ void Sound::setSoundAttenuation(AttenuationFunction function, float rolloff, flo
 		model.clampMinStart = minClampStart;
 
 		data->soundAttenuation = model;
-		data->soundAttenuationActive = true;
+		data->effectsEnabled = true;
 	}
 	else
 		ErrorLogger::logWarning("(Sound) setSoundAttenuation was called but no valid SoundData is attached");
 }
 
-void Sound::enableSoundAttenuation(bool enable)
+void Sound::setOcclusionMuffle(float minVolume, float minPitch)
 {
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
-		data->soundAttenuationActive = enable;
+	{
+		data->effectsEnabled = true;
+		data->minObstructionVolume = minVolume;
+		data->minObstructionPitch = minPitch;
+	}
 	else
-		ErrorLogger::logWarning("(Sound) enableSoundAttenuation was called but no valid SoundData is attached");
+		ErrorLogger::logWarning("(Sound) setOcclusionMuffle was called but no valid SoundData is attached");
 }
 
-void Sound::enableOcclusion(bool enable)
+void Sound::setEffects(bool enable)
 {
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
-		data->occluionActive = enable;
+		data->effectsEnabled = enable;
 	else
-		ErrorLogger::logWarning("(Sound) enableWallMuffle was called but no valid SoundData is attached");
+		ErrorLogger::logWarning("(Sound) setEffects was called but no valid SoundData is attached");
 }
 
 void Sound::fadeIn(double time)

@@ -19,6 +19,7 @@ struct SoundData
 	float instancePitch = 1.0f, pitch = 1.0f;
 	bool startPlaying = false, looping = false;
 	bool connectedToSound = false;
+	bool effectsEnabled = true;
 
 	// Streaming buffers
 	bool streamingData = false;
@@ -27,10 +28,10 @@ struct SoundData
 	std::vector<ALuint> buffers;
 
 	// Sound occlusion
-	bool occluionActive = false;
 	float obstruction = 0.0f;
+	float minObstructionPitch = 1.0f;
+	float minObstructionVolume = 5.0f;
 
 	// Sound attenuation
-	bool soundAttenuationActive = false;
 	AttenuationModel soundAttenuation;
 };
