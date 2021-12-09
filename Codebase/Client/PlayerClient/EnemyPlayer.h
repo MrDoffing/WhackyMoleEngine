@@ -25,6 +25,8 @@ private:
 	float m_timer = 1.f;
 	float m_health = 0.f;
 
+	float3 m_targetPos = float3(0, 0, 0);
+
 	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
@@ -75,6 +77,9 @@ public:
 	bool isTeammate() const;
 	void setDepositing(bool state);
 	void setDepositTarget(float3 target);
+
+	void lerpToPos(float3 pos);
+	void jumpToPos(float3 pos);
 
 	void setAnimation(NetShared::AnimationEvent animation);
 
