@@ -776,6 +776,10 @@ bool Client::attemptConnection()
 			resetClientInfo();
 			break;
 		}
+		if (!connected)
+		{
+			Sleep(1000);
+		}
 	}
 
 	return connected;
