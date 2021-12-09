@@ -146,6 +146,11 @@ void GP::update(double dt)
 		SetCursorPos(cursorPos.x + int(leftStickX() * cursorSpeed), cursorPos.y + int(leftStickY() * -cursorSpeed));
 		m_mouseUpdateCounter = 0.0f;
 	}
+
+	if (gamePadPressed(GamePadButton::A) || gamePadPressed(GamePadButton::B) || gamePadPressed(GamePadButton::X) || gamePadPressed(GamePadButton::Y))
+	{
+		Controls::setUsingGamePad(true);
+	}
 }
 
 bool GP::gamePadPressed(GamePadButton button)

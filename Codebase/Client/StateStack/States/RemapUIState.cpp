@@ -1,0 +1,138 @@
+#include "pch.h"
+#include "RemapUIState.h"
+#include "Client.h"
+#include "Settings.h"
+
+bool RemapUIState::remapControls()
+{
+	GamePadButton gpb = GP::getInstance()->checkGamePadPress();
+	DirectX::Keyboard::Keys key = IO::get()->checkKeyPress();
+	IO::MouseButton mb = IO::get()->checkMousePress();
+	bool remapped = false;
+	
+	if (gpb != GamePadButton(-1))
+	{
+		Controls::reMapControl(m_remapFunction, gpb);
+		remapped = true;
+	}
+	else if (key != DirectX::Keyboard::Keys(-1))
+	{
+		Controls::reMapControl(m_remapFunction, key);
+		remapped = true;
+	}
+	else if (mb != IO::MouseButton(-1))
+	{
+		Controls::reMapControl(m_remapFunction, mb);
+		remapped = true;
+	}
+	
+	return remapped;
+}
+
+RemapUIState::RemapUIState() : StateItem("RemapUIState")
+{
+	//Create text formats
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
+	std::shared_ptr<TextFormat> sliderBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 14.0f);
+	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
+	std::shared_ptr<TextFormat> mapButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
+
+	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Settings");
+	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Back", 10.0f);
+	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Reset", 10.0f);
+
+	m_remapButtons.push_back(ControlEntry(L"JUMP", Controls::JUMP, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"DIG", Controls::DIG, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"BOMB", Controls::THROW, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"GRAPPLE", Controls::GRAPPLE, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"SCAN", Controls::SCAN, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"INTERACT", Controls::INTERACT, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"SCOREBOARD", Controls::SCOREBOARD, (int)m_remapButtons.size()));
+}
+
+void RemapUIState::init()
+{
+}
+
+void RemapUIState::update(double dt)
+{
+	float x = (float)Graphics::getInstance()->getClientSize().x;
+	float y = (float)Graphics::getInstance()->getClientSize().y;
+	if (x * 9.0f / 16.0f > y)
+		y = x * 9.0f / 16.0f;
+	else
+		x = y * 16.0f / 9.0f;
+	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
+
+	if (m_remap)
+	{
+		m_remap = !remapControls();
+	}
+	else
+	{
+		for (int i = 0; i < m_remapButtons.size(); i++)
+		{
+			m_remapButtons.at(i).m_button->setText(Controls::getBinding(m_remapButtons.at(i).m_function));
+
+			if (m_remapButtons.at(i).m_button->checkMouseClick())
+			{
+				m_remap = true;
+				m_remapFunction = m_remapButtons.at(i).m_function;
+				m_remapButtons.at(i).m_button->setText(L"...");
+			}
+		}
+	}
+
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	{
+		pop_one(false);
+	}
+	if (Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+	{
+		pop_one(false);
+	}
+}
+
+void RemapUIState::draw()
+{
+}
+
+void RemapUIState::drawUI()
+{
+	Graphics2D::BeginDraw();
+
+	m_background->render();
+
+	m_title->render();
+	m_backButton->render();
+	m_resetButton->render();
+
+	for (int i = 0; i < m_remapButtons.size(); i++)
+	{
+		m_remapButtons.at(i).m_button->draw();
+		m_remapButtons.at(i).m_text->draw();
+	}
+
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	{
+		m_mouse.render();
+	}
+
+	Graphics2D::EndDraw();
+}
+
+void RemapUIState::play()
+{
+	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+}
+
+void RemapUIState::pause()
+{
+	m_background.reset();
+}
+
+void RemapUIState::restart()
+{
+}

@@ -2,6 +2,7 @@
 #include "IOHandler.h"
 #include "ErrorLogger.h"
 #include "Graphics.h"
+#include "Controls.h"
 
 IO IO::m_this;
 
@@ -106,6 +107,9 @@ void IO::update()
 
 	m_keyboardTracker.Update(m_keyboardState);
 	m_mouseTracker.Update(m_mouseState);
+
+	if (m_mouseTracker.leftButton == DirectX::Mouse::ButtonStateTracker::PRESSED || m_mouseTracker.rightButton == DirectX::Mouse::ButtonStateTracker::PRESSED)
+		Controls::setUsingGamePad(false);
 }
 
 bool IO::keyPressed(DirectX::Keyboard::Keys key)

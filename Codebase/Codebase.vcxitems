@@ -78,7 +78,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\RemapUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.h" />
@@ -251,7 +251,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\RemapUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.cpp" />
