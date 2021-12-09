@@ -1,6 +1,7 @@
 #pragma once
 #include "UIComponent.h"
 #include "Text.h"
+#include "Sound.h"
 
 // A button can have 3 stages.
 // - base version
@@ -27,6 +28,10 @@ private:
 	bool m_renderRounded;
 	bool m_renderDropShadow;
 	bool m_hovering;
+
+	// Sound
+	Sound m_hover;
+	Sound m_click;
 
 	// Color for the objects
 	WidgetColor m_buttonColor;
