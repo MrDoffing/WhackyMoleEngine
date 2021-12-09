@@ -1,7 +1,7 @@
 #include "pch.h"
-#include "SoundOcclusion.h"
+#include "EnvironmentalAudioManager.h"
 
-void SoundOcclusion::updateObstruction(std::shared_ptr<SoundData> data)
+void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> data)
 {
 	float3 listenerPos, soundPos;
 	listenerPos = AudioController::getInstance()->getListenerPosition();
@@ -18,17 +18,17 @@ void SoundOcclusion::updateObstruction(std::shared_ptr<SoundData> data)
 	data->obstruction = obstruction;
 }
 
-SoundOcclusion::SoundOcclusion()
+EnvironmentalAudioManager::EnvironmentalAudioManager()
 {
-	AudioController::getInstance()->setSoundOcclusion(this);
+	AudioController::getInstance()->setEffectMixer(this);
 }
 
-SoundOcclusion::~SoundOcclusion()
+EnvironmentalAudioManager::~EnvironmentalAudioManager()
 {
-	AudioController::getInstance()->setSoundOcclusion(nullptr);
+	AudioController::getInstance()->setEffectMixer(nullptr);
 }
 
-void SoundOcclusion::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
+void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
 {
 	if (m_mc == nullptr)
 		return;
@@ -38,12 +38,15 @@ void SoundOcclusion::update(double dt, std::vector<std::shared_ptr<SoundData>>& 
 	{
 		alGetSourcei(playlist[i]->source, AL_SOURCE_STATE, &state);
 
-		if (playlist[i]->occluionActive && (state == AL_PLAYING || playlist[i]->startPlaying))
+		if (playlist[i]->effectsEnabled && (state == AL_PLAYING || playlist[i]->startPlaying))
+		{
 			updateObstruction(playlist[i]);
+			setSoundOutput(playlist[i]->source, 0, 0);
+		}
 	}
 }
 
-void SoundOcclusion::setTerrain(std::shared_ptr<MarchingCubeHandler> mc)
+void EnvironmentalAudioManager::setTerrain(std::shared_ptr<MarchingCubeHandler> mc)
 {
 	m_mc = mc;
 }

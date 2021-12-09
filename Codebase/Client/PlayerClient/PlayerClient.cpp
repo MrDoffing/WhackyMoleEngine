@@ -27,6 +27,8 @@ PlayerClient::PlayerClient()
 	m_takeDamageSound.createSound("squeak");
 	m_bedrockHitSound.createSound("deposit_denied");
 	m_regenHealthSound.createSound("regenHum");
+	m_bedrockHitSound.setEffects(false);
+	m_regenHealthSound.setEffects(false);
 
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
@@ -745,7 +747,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	case 1: // terrain
 	{
 		// Place and start digging particles
-		ac->quickPlay("rock_hit", 1.0f, RandomFloat(0.8f, 1.2f));
+		ac->quickPlay3D("rock_hit", getPosition(), 1.0f, RandomFloat(0.8f, 1.2f));
 
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
