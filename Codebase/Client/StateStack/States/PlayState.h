@@ -53,7 +53,7 @@ private:
 	std::unique_ptr<Text> m_depositStationAmount;
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
-	std::unique_ptr<Healthbar> m_Healthbar;
+	std::unique_ptr<Healthbar> m_healthBar;
 
 	// Time limit
 	float m_timeLimit;
