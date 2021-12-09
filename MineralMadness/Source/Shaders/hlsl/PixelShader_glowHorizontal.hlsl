@@ -4,10 +4,10 @@ struct v2p
     float2 uv : TEXCOORD;
 };
 
-cbuffer ClientSize : register(b0)
-{
-    float4 cb_size;
-};
+//cbuffer ClientSize : register(b0)
+//{
+//    float4 cb_size;
+//};
 cbuffer GlowProperties : register(b1)
 {
     int cb_samples;
@@ -27,8 +27,10 @@ float gaussian(float x, float dev)
 
 float4 main(v2p ip) : SV_TARGET
 {
-    float2 uv = ip.posH.xy / cb_size.xy;
-    float2 pixStep = float2(1, 1) / cb_size.xy;
+    float2 sourceSize;
+    tex_source.GetDimensions(sourceSize.x, sourceSize.y);
+    float2 uv = ip.uv;
+    float2 pixStep = float2(1, 1) / sourceSize.xy;
     int samples = cb_samples;
     float3 color = float3(0, 0, 0);
     float weightSum = 0;

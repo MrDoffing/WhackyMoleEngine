@@ -810,138 +810,45 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	DXGI_SWAP_CHAIN_DESC1 scd;
 	swapChain->GetDesc1(&scd);
 
-	DeferredResource resource;
-	// Albedo
-	resource = DeferredResource::Deferred_Albedo;
+	DXGI_FORMAT formats[DeferredResource::NrOfDeferredViews] = {
+		DXGI_FORMAT_R8G8B8A8_UNORM, // Albedo
+		DXGI_FORMAT_R16G16B16A16_SNORM, // Normal
+		DXGI_FORMAT_R8G8B8A8_UNORM, // Specular
+		DXGI_FORMAT_R16G16B16A16_FLOAT, // Emission
+		DXGI_FORMAT_R16G16B16A16_FLOAT, // ViewPosition
+		DXGI_FORMAT_R8G8B8A8_UNORM, // Refraction
+		DXGI_FORMAT_R8_UNORM, // AmbientOcclusionBlurred
+		DXGI_FORMAT_R8_UNORM, // AmbientOcclusion
+		DXGI_FORMAT_R16G16B16A16_FLOAT, // Glow Horizontal
+		DXGI_FORMAT_R16G16B16A16_FLOAT, // Glow Vertical
+		DXGI_FORMAT_R32_FLOAT, // Small Depth
+		DXGI_FORMAT_R8G8B8A8_UNORM, // Summarize
+	};
+
+	DirectX::XMINT2 sizes[DeferredResource::NrOfDeferredViews] = {
+		DirectX::XMINT2(scd.Width, scd.Height), // Albedo
+		DirectX::XMINT2(scd.Width, scd.Height), // Normal
+		DirectX::XMINT2(scd.Width, scd.Height), // Specular
+		DirectX::XMINT2(scd.Width, scd.Height), // Emission
+		DirectX::XMINT2(scd.Width, scd.Height), // ViewPosition
+		DirectX::XMINT2(scd.Width, scd.Height), // Refraction
+		DirectX::XMINT2(scd.Width, scd.Height), // AmbientOcclusionBlurred
+		DirectX::XMINT2(scd.Width, scd.Height), // AmbientOcclusion
+		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // Glow Horizontal
+		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // Glow Vertical
+		DirectX::XMINT2(scd.Width / SMALLDEPTHSIZE, scd.Height / SMALLDEPTHSIZE), // Small Depth
+		DirectX::XMINT2(scd.Width, scd.Height), // Summarize
+	};
+
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
 	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R8G8B8A8_UNORM,
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2d;
+		CreateTexture2D(tex2d, sizes[i],
+			formats[i],
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// Normal
-	resource = DeferredResource::Deferred_Normal;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R16G16B16A16_SNORM,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// Specular
-	resource = DeferredResource::Deferred_Specular;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R8G8B8A8_UNORM,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// Emission
-	resource = DeferredResource::Deferred_Emission;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R16G16B16A16_FLOAT,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// ViewPosition
-	resource = DeferredResource::Deferred_ViewPosition;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R16G16B16A16_FLOAT,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// Refraction
-	resource = DeferredResource::Deferred_Refraction;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R8G8B8A8_UNORM,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// AmbientOcclusion
-	resource = DeferredResource::Deferred_AmbientOcclusionBlurred;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R8_UNORM,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// AmbientOcclusion
-	resource = DeferredResource::Deferred_AmbientOcclusion;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R8_UNORM,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// Glow Horizontal
-	resource = DeferredResource::Deferred_GlowHorizontal;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R16G16B16A16_FLOAT,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// Glow Vertical
-	resource = DeferredResource::Deferred_GlowVertical;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R16G16B16A16_FLOAT,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// Summary
-	resource = DeferredResource::Deferred_Summarise;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R8G8B8A8_UNORM,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
-	}
-	// Small depth
-	resource = DeferredResource::Deferred_SmallDepth;
-	{
-		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width / SMALLDEPTHSIZE, scd.Height / SMALLDEPTHSIZE),
-			DXGI_FORMAT_R32_FLOAT,
-			D3D11_USAGE_DEFAULT,
-			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
-		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
-		CreateRenderTargetView(m_deferredRTVs[resource], tex2D);
+		CreateShaderResourceView(m_deferredSRVs[i], tex2d);
+		CreateRenderTargetView(m_deferredRTVs[i], tex2d);
 	}
 }
 
@@ -1517,9 +1424,17 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 
 	// Bind Back buffer (exclude depth buffer)
 	Graphics3D::OMSetRenderTargets(1, rtv.GetAddressOf(), NULL);
-	// Bind default viewport
 
-	Graphics3D::RSSetViewports(1, &m_viewport);
+	// Bind default viewport
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(rtv);
+	D3D11_VIEWPORT viewport;
+	viewport.Width = tex2D_desc.Width;
+	viewport.Height = tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
 
 	// Bind Shader
 	m_shader_pasteSRV.bindShadersAndLayout();
@@ -1558,8 +1473,15 @@ void Graphics::drawViewOnRenderTarget_Additive(const Microsoft::WRL::ComPtr<ID3D
 	// Bind Back buffer (exclude depth buffer)
 	Graphics3D::OMSetRenderTargets(1, rtv.GetAddressOf(), NULL);
 	// Bind default viewport
-
-	Graphics3D::RSSetViewports(1, &m_viewport);
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(rtv);
+	D3D11_VIEWPORT viewport;
+	viewport.Width = tex2D_desc.Width;
+	viewport.Height = tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
 
 	// Bind Shader
 	m_shader_pasteSRV.bindShadersAndLayout();
@@ -3115,9 +3037,21 @@ void Graphics::drawDeferredBloom()
 
 void Graphics::drawDeferredGlow()
 {
-	// Bind BackBuffer, DepthBuffer and viewport
+	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Emission], m_deferredRTVs[DeferredResource::Deferred_GlowVertical]);
+	
+	// Bind BackBuffer, DepthBuffer
 	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_GlowHorizontal].GetAddressOf(), nullptr);
-	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Viewport
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_GlowHorizontal]);
+	D3D11_VIEWPORT viewport;
+	viewport.Width = tex2D_desc.Width;
+	viewport.Height = tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
 
 	// Bind States
 	float blendFactor[4] = { 0 };
@@ -3129,7 +3063,7 @@ void Graphics::drawDeferredGlow()
 	m_shader_glowHorizontal.bindShadersAndLayout();
 
 	// Bind Deferred Views
-	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Emission].GetAddressOf());
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_GlowVertical].GetAddressOf());
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
