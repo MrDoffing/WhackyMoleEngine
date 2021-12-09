@@ -198,8 +198,11 @@ void EnemyPlayer::playQuickPickSound(bool digging)
 
 void EnemyPlayer::pauseQuickPickSound()
 {
-	m_quickPickIdleSound.pause();
-	m_quickPickDigSound.pause();
+	if (m_quickPickIdleSound.isPlaying())
+		m_quickPickIdleSound.pause();
+	
+	if (m_quickPickDigSound.isPlaying())
+		m_quickPickDigSound.pause();
 }
 
 void EnemyPlayer::setTeammate(bool state)
