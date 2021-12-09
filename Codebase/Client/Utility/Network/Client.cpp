@@ -727,6 +727,7 @@ void Client::sendClientInfoToServer() //UDP
 bool Client::attemptConnection()
 {
 	bool connected = false;
+	const int attempts = 5;
 	for (size_t i = 0; i < 5 && !connected; i++)
 	{
 
@@ -778,7 +779,7 @@ bool Client::attemptConnection()
 		}
 		if (!connected)
 		{
-			Sleep(1000);
+			Sleep(5000 / attempts);
 		}
 	}
 
