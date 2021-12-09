@@ -140,7 +140,7 @@ void PowerupBox::initConstantBuffer()
 {
 	m_objectBuffer.init();
 	//float3 color = float3(0.24f, 0.02f, 0.47f);
-	float3 color = MineralPlacer::s_colors[0];
+	float3 color = Mineral::s_colors[0];
 	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
 	m_objectBuffer.cb_refractionSettings = float4(0.1f, 0.f, 0.f, 0.f);
 	m_objectBuffer.updateBuffer();
@@ -150,7 +150,7 @@ void PowerupBox::initLight()
 {
 	m_light.setPosition(getCenterPosition());
 	m_light.setRadius(c_lightRadiusOrigin);
-	float3 color = MineralPlacer::s_colors[0];
+	float3 color = Mineral::s_colors[0];
 	m_light.setDiffuseColor(color);
 	m_light.setSpecularColor(color * 0.5f);
 }
@@ -205,10 +205,10 @@ void PowerupBox::update(double dt)
 	if (m_rainbowInterpValue > 1.f)
 	{
 		m_rainbowInterpValue -= 1.f;
-		m_rainbowInterpSource = (m_rainbowInterpSource + 1) % MineralPlacer::s_colors.size();
+		m_rainbowInterpSource = (m_rainbowInterpSource + 1) % Mineral::s_colors.size();
 	}
-	float3 colorSource = MineralPlacer::s_colors[m_rainbowInterpSource];
-	float3 colorDest = MineralPlacer::s_colors[(m_rainbowInterpSource + 1) % MineralPlacer::s_colors.size()];
+	float3 colorSource = Mineral::s_colors[m_rainbowInterpSource];
+	float3 colorDest = Mineral::s_colors[(m_rainbowInterpSource + 1) % Mineral::s_colors.size()];
 
 	float3 color = Lerp(colorSource, colorDest, m_rainbowInterpValue);
 	updateColor(color);

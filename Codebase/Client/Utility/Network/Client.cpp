@@ -899,6 +899,7 @@ void Client::resetClientInfo()
 	m_allMineralStream->clear();
 	m_allMineralDropMutex->unlock();
 
+	m_playerStats.clear();
 	m_enemies.clear();
 
 	m_outGoingMutex.lock();
