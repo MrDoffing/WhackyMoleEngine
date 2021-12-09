@@ -8,6 +8,7 @@ private:
 	std::shared_ptr<MarchingCubeHandler> m_mc;
 
 	void updateObstruction(std::shared_ptr<SoundData> data);
+	void updateReverb();
 
 public:
 	EnvironmentalAudioManager();

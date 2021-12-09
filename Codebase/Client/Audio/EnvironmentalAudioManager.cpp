@@ -18,6 +18,11 @@ void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> dat
 	data->obstruction = obstruction;
 }
 
+void EnvironmentalAudioManager::updateReverb()
+{
+
+}
+
 EnvironmentalAudioManager::EnvironmentalAudioManager()
 {
 	AudioController::getInstance()->setEffectMixer(this);
@@ -32,6 +37,8 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 {
 	if (m_mc == nullptr)
 		return;
+
+	updateReverb();
 
 	ALenum state;
 	for (unsigned int i = 0; i < playlist.size(); i++)
