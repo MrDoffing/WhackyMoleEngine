@@ -849,7 +849,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -904,7 +904,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -915,7 +915,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
 		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R32G32B32A32_FLOAT,
+			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_deferredSRVs[resource], tex2D);
@@ -3136,7 +3136,15 @@ void Graphics::drawDeferredGlow()
 	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	// Bind Constant Buffers
-	m_cbuffer_glowIntensity.bindPS(0);
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+	m_cbuffer_glowIntensity.bindPS(1);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->LinearClamp() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
 	Graphics3D::Draw(6, 0);

@@ -4,9 +4,13 @@ struct v2p
     float2 uv : TEXCOORD;
 };
 
-cbuffer GlowProperties : register(b0)
+cbuffer ClientSize : register(b0)
 {
-    int cb_size;
+    float4 cb_size;
+};
+cbuffer GlowProperties : register(b1)
+{
+    int cb_samples;
     float cb_deviation;
 };
 
@@ -23,7 +27,9 @@ float gaussian(float x, float dev)
 
 float4 main(v2p ip) : SV_TARGET
 {
-    int samples = cb_size;
+    float2 uv = ip.posH.xy / cb_size.xy;
+    float2 pixStep = float2(1, 1) / cb_size.xy;
+    int samples = cb_samples;
     float3 color = float3(0, 0, 0);
     float weightSum = 0;
     for (int i = -samples; i <= samples; i++)
@@ -31,7 +37,7 @@ float4 main(v2p ip) : SV_TARGET
         float f = (float) i / (samples);
         float weight = gaussian(f, cb_deviation);
         weightSum += weight;
-        color += tex_source.Load(int3(ip.posH.x + i, ip.posH.y, 0)) * weight;
+        color += tex_source.Sample(samp, uv + float2(i, 0) * pixStep) * weight;
     }
     color /= weightSum;
     return float4(color, 1.0f);
