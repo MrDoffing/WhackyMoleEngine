@@ -19,7 +19,7 @@ PlayerClient::PlayerClient()
 	m_respawnCooldown = 5.0f;
 	m_characterController = nullptr;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setTransform(float3(0.f), DirectX::SimpleMath::Quaternion(), this->getScale());
 	setId();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
@@ -161,21 +161,24 @@ void PlayerClient::initialize()
 
 void PlayerClient::updateToolBobbing(double dt)
 {
-	if (isOnGround())
+	float walkingSpeed = min(m_characterController->getActor()->getLinearVelocity().magnitude(), 2.f);
+	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f)
 	{
-		float walkingSpeed = m_characterController->getActor()->getLinearVelocity().magnitude();
+		m_toolBobbingPosReturnAnimationValue = 0.f;
 		m_toolBobbingPosAnimationValue += (float)dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
-		
-		float radius = sqrtf(cosf(2 * m_toolBobbingPosAnimationValue));	// animationValue acts as theta in infinity symbol calculation. https://www.desmos.com/calculator/pu73klljjp
-		float3 offset = float3(cosf(m_toolBobbingPosAnimationValue), sinf(m_toolBobbingPosAnimationValue), 0.f);
-		offset *= radius;
-		m_toolBobbingPosOffset = offset;
+		float3 offset = float3(cosf(m_toolBobbingPosAnimationValue + M_PI * 0.5f), sinf(m_toolBobbingPosAnimationValue) * 0.1f, 0.f);
+		offset.y -= abs(offset.x);
+		offset *= 0.03f * min(1, walkingSpeed);
+
+		// position offset
+		m_toolBobbingPosOffset = float3::Transform(offset, getRotationMatrix());
+		m_toolBobbingPosOffsetStartReturn = m_toolBobbingPosOffset;
 	}
 	else
 	{
-		m_toolBobbingPosOffset = float3(0.f);
 		m_toolBobbingPosAnimationValue = 0.f;
-		// todo: smoother interpolation between end pos and origin
+		m_toolBobbingPosReturnAnimationValue += dt * 5;
+		m_toolBobbingPosOffset = Lerp(m_toolBobbingPosOffsetStartReturn, float3(0.f), min(m_toolBobbingPosReturnAnimationValue, 1));
 	}
 }
 
@@ -231,9 +234,11 @@ void PlayerClient::update(double dt)
 			setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
-			// tool bobbing
-			updateToolBobbing(dt);
 		}
+		// tool bobbing
+		if (jump)
+			m_timeNotOnGround = 990.f; // definetly not onground false negative
+		updateToolBobbing(dt);
 
 		float3 forward = camera.getForward();
 		forward.y = 0;
@@ -317,11 +322,12 @@ void PlayerClient::update(double dt)
 			move(m_velocity * (float)dt, (float)dt);
 
 		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
-
+		m_timeNotOnGround += (float)dt;
 		if (isOnGround())
 		{
 			m_velocity.x = 0;
 			m_velocity.z = 0;
+			m_timeNotOnGround = 0;
 		}
 	}
 
@@ -376,13 +382,13 @@ void PlayerClient::update(double dt)
 	// Pickaxe
 	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
 
-	m_pickaxe.setPosition(camera.getPosition());
+	m_pickaxe.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
 	m_pickaxe.setRotation(camera.getRotation());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
 	// Grappling Hook
-	m_grapplingHook.setPosition(camera.getPosition());
+	m_grapplingHook.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
 	m_grapplingHook.setRotation(camera.getRotation());
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
@@ -447,6 +453,11 @@ float3 PlayerClient::getVelocity() const
 bool PlayerClient::isOnGround()
 {
 	return m_onGround;
+}
+
+bool PlayerClient::isOnGroundContinuous(float time)
+{
+	return m_timeNotOnGround < time;
 }
 
 bool PlayerClient::isAlive()
