@@ -891,6 +891,7 @@ void Client::resetClientInfo()
 {
 	std::cout << "resetClientInfo(): Disconnecting..." << std::endl;
 	m_runThread = false;
+	m_senderThreadFence.notify_all();
 	m_senderTcpSocket.disconnect();
 	m_receiverTcpSocket.disconnect();
 	m_runUdpThread = false;
