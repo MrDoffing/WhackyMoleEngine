@@ -168,7 +168,7 @@ void PlayerClient::updateToolBobbing(double dt)
 	{
 		m_toolBobbingPosReturnAnimationValue = 0.f;
 		m_toolBobbingPosAnimationValue += (float)dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
-		float3 offset = float3(cosf(m_toolBobbingPosAnimationValue + M_PI * 0.5f), sinf(m_toolBobbingPosAnimationValue) * 0.1f, 0.f);
+		float3 offset = float3(cosf(m_toolBobbingPosAnimationValue + (float)M_PI * 0.5f), sinf(m_toolBobbingPosAnimationValue) * 0.1f, 0.f);
 		offset.y -= abs(offset.x);
 		offset *= 0.03f * min(1, walkingSpeed);
 
@@ -179,7 +179,7 @@ void PlayerClient::updateToolBobbing(double dt)
 	else
 	{
 		m_toolBobbingPosAnimationValue = 0.f;
-		m_toolBobbingPosReturnAnimationValue += dt * 5;
+		m_toolBobbingPosReturnAnimationValue += (float)dt * 5.f;
 		m_toolBobbingPosOffset = Lerp(m_toolBobbingPosOffsetStartReturn, float3(0.f), min(m_toolBobbingPosReturnAnimationValue, 1));
 	}
 }
