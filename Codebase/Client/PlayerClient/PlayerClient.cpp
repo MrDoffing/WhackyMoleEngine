@@ -44,7 +44,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 	{
 		m_pickaxe.draw();
 		m_grapplingHook.draw();
-		//m_headlamp.draw();
+		m_headlamp.draw();
 	}
 	/* ImGui window to test headlamp properties (DEBUG) */
 	//if (ImGui::Begin("Headlamp"))

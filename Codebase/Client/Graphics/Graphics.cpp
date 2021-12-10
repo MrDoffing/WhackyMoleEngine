@@ -2598,8 +2598,8 @@ void Graphics::createBloomResources(IDXGISwapChain1* swapChain)
 	for (size_t i = 0; i < 2; i++)
 	{
 		Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width, scd.Height),
-			DXGI_FORMAT_R32G32B32A32_FLOAT,
+		CreateTexture2D(tex2D, DirectX::XMINT2(scd.Width / 2, scd.Height / 2),
+			DXGI_FORMAT_R16G16B16A16_FLOAT,
 			D3D11_USAGE_DEFAULT,
 			D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE);
 		CreateShaderResourceView(m_bloomSRV[i], tex2D);
@@ -2983,6 +2983,15 @@ void Graphics::drawDeferredBloom()
 	unlockDC();
 
 	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_bloomRTV[0]);
+	D3D11_VIEWPORT viewport;
+	viewport.Width = tex2D_desc.Width;
+	viewport.Height = tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
 
 	lockDC();
 	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
@@ -2996,6 +3005,15 @@ void Graphics::drawDeferredBloom()
 	unlockDC();
 
 	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[1].GetAddressOf(), nullptr);
+	tex2D_desc = Graphics3D::getTexture2DDescription(m_bloomRTV[1]);
+	viewport;
+	viewport.Width = tex2D_desc.Width;
+	viewport.Height = tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
 
 	lockDC();
 	m_bpostProcess->SetSourceTexture(m_bloomSRV[0].Get());
@@ -3011,6 +3029,15 @@ void Graphics::drawDeferredBloom()
 	Graphics3D::PSSetShaderResources(0, 2, nullsrv); //No idea why this is needed
 
 	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
+	tex2D_desc = Graphics3D::getTexture2DDescription(m_bloomRTV[0]);
+	viewport;
+	viewport.Width = tex2D_desc.Width;
+	viewport.Height = tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
 
 	lockDC();
 	m_bpostProcess->SetSourceTexture(m_bloomSRV[1].Get());
@@ -3024,6 +3051,15 @@ void Graphics::drawDeferredBloom()
 	unlockDC();
 
 	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
+	tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+	viewport;
+	viewport.Width = tex2D_desc.Width;
+	viewport.Height = tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
 
 	lockDC();
 	m_dualpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_Summarise].Get());
