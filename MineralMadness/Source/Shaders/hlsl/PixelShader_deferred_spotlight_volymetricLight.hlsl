@@ -44,14 +44,16 @@ SamplerState smp : register(s0);
 float planeIntersection(float3 rayPos, float3 rayDir, float3 planePos, float3 planeDir)
 {
     float nl = dot(planeDir, rayDir);
-    if (nl == 0)
-        return 0;
-    float t = dot(planePos - rayPos, planeDir) / nl;
+    float t = 0;
+    if (nl != 0)
+        t = dot(planePos - rayPos, planeDir) / nl;
     return t;
 }
 
 bool coneIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 coneDir, float coneAngle, out float2 t)
 {
+    bool intersection = false;
+    t = 0;
     float cos2a = pow(cos(coneAngle), 2);
     float3 CO = rayPos - conePos;
     
@@ -65,9 +67,9 @@ bool coneIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 coneD
         float t1 = (-b - sqrtDelta) / (2 * a);
         float t2 = (-b + sqrtDelta) / (2 * a);
         t = float2(t1, t2);
-        return true; // hit
+        intersection = true; // hit
     }
-    return false; // miss
+    return intersection;
 }
 
 bool spotlightIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 coneDir, float coneAngle, float coneRadius, out float2 t)
