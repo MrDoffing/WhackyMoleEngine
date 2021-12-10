@@ -284,18 +284,16 @@ void PlayerClient::update(double dt)
 
 		if (!m_pickaxe.isAnimationPlaying())
         {
-		{
-			
-		if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && m_onGround)
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
-		}
-		else if(m_onGround)
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && m_onGround)
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+			}
+			else if(m_onGround)
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
 
+			}
 		}
-        }
 
 		// apply velocity to movement
 		if (!m_dead)
