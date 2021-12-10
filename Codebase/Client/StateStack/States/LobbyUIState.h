@@ -1,6 +1,7 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "Sound.h"
 
 class LobbyUIState : public StateItem
 {
@@ -16,12 +17,15 @@ private:
 	// Drawables
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_lobbyName;
-	std::shared_ptr<Text> m_countDown;
 	LobbyPlayer m_playerNames[8]; //Set a maximum number of players?
 	void nullifyPlayerNamesAndReady();
 	std::shared_ptr<Button> m_readyButton;
 	std::unique_ptr<Input> m_nameInput;
 	MouseIcon m_mouse;
+
+	std::shared_ptr<Text> m_countDown;
+	Sound m_countDownSound;
+	int m_number = 10;
 
 	std::unique_ptr<Image> m_loadingImage;
 	std::unique_ptr<Text> m_loadingText;
