@@ -2458,7 +2458,7 @@ void Graphics::drawPipelineStates()
 	GPUProfiler::start("Fog");
 	Profiler::start("Fog");
 	static bool enableFog = true;
-	if (ImGui::Begin("foggy"))
+	if (ImGui::Begin("fog settings"))
 	{
 		ImGui::Checkbox("enable", &enableFog);
 	}
@@ -2964,6 +2964,30 @@ void Graphics::drawDeferredRefraction()
 
 void Graphics::drawDeferredDistanceFog()
 {
+	static bool first = true;
+	static ConstantBuffer<float4> cb;
+	if (first)
+	{
+		first = false;
+		cb.init();
+		cb.set(float4(0.08f, 0.3f, 0, 0));
+		cb.updateBuffer();
+	}
+	if (ImGui::Begin("fog settings"))
+	{
+		bool change = false;
+		if (ImGui::SliderFloat("density", &cb.x, 0, 0.2f))
+			change = true;
+		if (ImGui::SliderFloat("min dist", &cb.y, 0, 1.f))
+			change = true;
+		if (ImGui::SliderFloat("max occlusion", &cb.z, 0, 1.f))
+			change = true;
+		if (change)
+			cb.updateBuffer();
+	}
+	ImGui::End();
+	cb.bindPS(0);
+
 	// Bind BackBuffer, DepthBuffer and viewport
 	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[Deferred_Summarise].GetAddressOf(), NULL);
 	Graphics3D::RSSetViewports(1, &m_viewport);
