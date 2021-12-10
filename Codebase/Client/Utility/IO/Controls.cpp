@@ -193,6 +193,38 @@ std::wstring Controls::getBinding(ControlFunction function)
 	return L"[N/A]";
 }
 
+std::wstring Controls::getKeyboardString(ControlFunction function)
+{
+	if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1))
+		return L"-";
+	else
+		return L"[" + m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L"]";
+}
+
+std::wstring Controls::getMouseString(ControlFunction function)
+{
+	if (m_this.m_bindings[function].m_mouseButton == -1)
+		return L"-";
+	else
+		return L"[" + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton] + L"]";
+}
+
+std::wstring Controls::getGamePadString(ControlFunction function)
+{
+	GP* gp = GP::getInstance();
+
+	if (m_this.m_bindings[function].m_gamePadButton == GamePadButton::EMPTY)
+		return L"-";
+	else if (gp->getControllerType() == ControllerType::XBOX)
+		return L"[" + m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+	else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
+		return L"[" + m_this.m_playstationButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+	else if ((gp->getControllerType() == ControllerType::JOY_CON) || (gp->getControllerType() == ControllerType::SWITCH_PRO))
+		return L"[" + m_this.m_nintendoButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+
+	return L"-";
+}
+
 void Controls::resetDefaults()
 {
 	for (int i = 0; i < NR_OF_CONTROL_BINDINGS; i++)

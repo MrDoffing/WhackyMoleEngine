@@ -68,6 +68,9 @@ public:
 
 	// Returns string describing current binding for given function
 	static std::wstring getBinding(ControlFunction function);
+	static std::wstring getKeyboardString(ControlFunction function);
+	static std::wstring getMouseString(ControlFunction function);
+	static std::wstring getGamePadString(ControlFunction function);
 
 	// Reset default bindings
 	static void resetDefaults();

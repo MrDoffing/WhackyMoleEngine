@@ -106,13 +106,16 @@ void GP::initialize()
 
 	//Switch/DS4
 	m_joyShockController = std::make_unique<JoyShock>();
-	if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
-		m_controllerType = m_joyShockController->getControllerType();
 
 	//DS5
 	m_dualSenseController = std::make_unique<DualSense>();
+
 	if (m_dualSenseController->connected())
 		m_controllerType = ControllerType::DS5;
+	else if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
+		m_controllerType = m_joyShockController->getControllerType();
+	else
+		m_controllerType = ControllerType::XBOX;
 }
 
 void GP::update(double dt)
