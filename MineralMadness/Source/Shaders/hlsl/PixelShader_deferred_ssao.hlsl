@@ -32,7 +32,7 @@ cbuffer SSAOBuffer : register(b3)
     float cb_radius2;
     float cb_ssaoIntensityMul;
     float cb_ssaoIntensityPow;
-    float padding;
+    float cb_ssaoApplyLimit;
 };
 
 Texture2D tex_maps[4] : register(t0); // normal=0, view=1, depth=2, smallDepth=3
@@ -56,6 +56,7 @@ float getOcclusion(float radius, float3 origin, float3x3 tbn)
     float4 offset;
     float2 changedUV;
     float supposedSamplePos;
+    [unroll]
     for (int i = 0; i < cb_nrKernels; ++i)
     {
         // get sample
@@ -82,6 +83,8 @@ float getOcclusion(float radius, float3 origin, float3x3 tbn)
 float main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.uv;
+    if (uv.x < cb_ssaoApplyLimit)
+        return 1;
     float3 normal = tex_maps[0].Sample(smp, uv).xyz;
     float3 origin = tex_maps[1].Sample(smp, uv).xyz;
     
