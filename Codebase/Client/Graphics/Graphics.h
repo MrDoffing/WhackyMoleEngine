@@ -88,6 +88,7 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredPointLight;
 	ShaderSet m_shader_deferredSpotlight;
 	ShaderSet m_shader_deferredCookieSpotlight;
+	ShaderSet m_shader_deferredSpotlight_volymetricLight;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;

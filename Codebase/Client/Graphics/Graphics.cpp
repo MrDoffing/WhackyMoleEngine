@@ -427,7 +427,8 @@ void Graphics::drawDeferredSpotlights()
 	std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> textures;
 	for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
 	{
-		if (m_spotlights[iLight]->m_srv_lightCookie.Get() != nullptr) {
+		if (m_spotlights[iLight]->m_srv_lightCookie.Get() != nullptr)
+		{
 			// find
 			bool found = false;
 			for (size_t iTexture = 0; iTexture < textures.size(); iTexture++)
@@ -442,6 +443,7 @@ void Graphics::drawDeferredSpotlights()
 				textures.push_back(m_spotlights[iLight]->m_srv_lightCookie);
 		}
 	}
+
 	// Draw spotlights with cookies
 	m_shader_deferredCookieSpotlight.bindShadersAndLayout(); // bind cookie spotlight shader
 	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
@@ -494,6 +496,7 @@ void Graphics::drawDeferredSpotlights()
 
 		}
 	}
+
 	// Draw spotlights
 	m_shader_deferredSpotlight.bindShadersAndLayout(); // bind spotlight shader
 	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
@@ -536,35 +539,53 @@ void Graphics::drawDeferredSpotlights()
 		}
 	}
 
+	// Draw spotlight volymetric light
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::OMSetBlendState(m_commonStates->NonPremultiplied(), blendFactor, 0xffffffff);
+	m_shader_deferredSpotlight_volymetricLight.bindShadersAndLayout(); // bind spotlight shader
+	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+	{
+		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		{
+			float4 uvRect = m_lightRectPasses[x][y];
+			m_cbuffer_screenCoords.set(uvRect);
+			m_cbuffer_screenCoords.updateBuffer();
+
+			m_cbuffer_spotlights.m_lightCount = 0;
+			for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
+			{
+				float4 lightUVRect = lightRects[iLight];
+				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
+				bool usingVolymetricLight = m_spotlights[iLight]->m_useVolymetricLight;
+				if (insideChunk && usingVolymetricLight)
+				{
+					// Transform to view space
+					SpotlightBufferData data = m_spotlights[iLight]->m_data;
+					data.m_position = float3::Transform(data.m_position, viewMat);
+					data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
+
+					// Set buffers
+					m_cbuffer_spotlights.m_lights[m_cbuffer_spotlights.m_lightCount] = data;
+					m_cbuffer_spotlights.m_lightCount++;
+				}
+				// draw if batch is full or if last light
+				if (m_cbuffer_spotlights.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
+				{
+					// update lightbatch buffer
+					m_cbuffer_spotlights.updateBuffer();
+					// Draw
+					Graphics3D::Draw(6, 0);
+
+					// reset light batch
+					m_cbuffer_spotlights.m_lightCount = 0;
+				}
+			}
+		}
+	}
+
 	// reset
 	for (size_t i = 0; i < m_spotlights.size(); i++)
 		m_spotlights[i]->m_draw = false;
-
-
-	//float4x4 viewMat = getActiveCamera().getViewMatrix();
-	//float4x4 invTraViewMat = viewMat.Invert().Transpose();
-	//for (size_t i = 0; i < m_spotlights.size(); i++)
-	//{
-	//	// Transform to view space
-	//	SpotlightBufferData data = m_spotlights[i]->m_data;
-	//	data.m_position = float3::Transform(data.m_position, viewMat);
-	//	data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
-	//	data.viewMat = float4x4(DirectX::XMMatrixLookToRH(
-	//		data.m_position,
-	//		data.m_direction,
-	//		float3(0, 1, 0))).Transpose();
-
-	//	// Set buffers
-	//	Graphics3D::PSSetShaderResources(10, 1, m_spotlights[i]->m_srv_lightCookie.GetAddressOf());
-	//	m_cbuffer_spotlight.set(data);
-	//	m_cbuffer_spotlight.updateBuffer();
-	//	// Draw
-	//	Graphics3D::Draw(6, 0);
-	//}
-
-	//// reset
-	//for (size_t i = 0; i < m_spotlights.size(); i++)
-	//	m_spotlights[i]->m_draw = false;
 }
 
 void Graphics::drawDeferredPointLightHeatmap()
@@ -2527,6 +2548,9 @@ void Graphics::createResources()
 		2);
 	m_shader_deferredCookieSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlightWithCookie.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_deferredSpotlight_volymetricLight.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlight_volymetricLight.hlsl", inputLayout_pasteSRV,
 		2);
 	m_shader_FXAA.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_FXAA.hlsl", inputLayout_pasteSRV,

@@ -34,5 +34,6 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowHorizontal.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowVertical.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight.hlsl" />
   </ItemGroup>
 </Project>

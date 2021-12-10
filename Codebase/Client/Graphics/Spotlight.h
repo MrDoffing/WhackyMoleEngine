@@ -74,7 +74,7 @@ struct SpotlightBufferData {
 	}
 };
 
-#define SPOTLIGHTBATCH_COUNT 32
+#define SPOTLIGHTBATCH_COUNT 64
 /*
 Light struct compressed into fixed array size.
 Used in the deferred step two for spotligt rendering.
@@ -90,6 +90,7 @@ struct SpotlightBufferBatch {
 class DrawableSpotlight : public RenderBase {
 public:
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv_lightCookie;
+	bool m_useVolymetricLight = false;
 	SpotlightBufferData m_data;
 };
 
@@ -127,6 +128,9 @@ public:
 	float3 getSpecularColor() const;
 
 	void setLightCookie(std::string textureName);
+
+	void setVolymetricLight(bool state);
+	bool getVolymetricLight() const;
 
 	void draw();
 
