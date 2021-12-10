@@ -65,6 +65,16 @@ private:
 	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
+	// Tool bobbing
+	float3 m_toolBobbingPosOffset = float3(0.f);
+	float3 m_toolBobbingPosOffsetStartReturn = float3(0.f);
+	float m_toolBobbingPosAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
+	
+	// on ground continuous
+	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
+
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
@@ -124,6 +134,8 @@ private:
 	// Powerups
 	void updatePowerupTimes(double dt);
 
+	// Tool bobbing
+	void updateToolBobbing(double dt);
 public:
 	PlayerClient();
 	~PlayerClient();
@@ -135,6 +147,7 @@ public:
 	float3 getVelocity() const;
 	int getId();
 	bool isOnGround();
+	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 	bool isAlive();
 
 	void respawn();
