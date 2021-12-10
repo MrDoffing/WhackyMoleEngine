@@ -216,6 +216,10 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->update(dt);
 				m_scene.m_enemyDummies.at(j)->setAnimation(enemies->at(i).animation);
 				m_scene.m_enemyDummies.at(j)->setScoreInv(enemies->at(i).scoreInventory);
+				if (enemies->at(i).animation.type == NetShared::AnimationEvent::Dig)
+					m_scene.m_enemyDummies.at(j)->setDig(true);
+				else
+					m_scene.m_enemyDummies.at(j)->setDig(false);
 			}
 		}
 
