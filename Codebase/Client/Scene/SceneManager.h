@@ -22,6 +22,11 @@ private:
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
 	bool m_godMode = false;
+	bool m_orbit = true;
+	int m_orbitTarget = 0;
+	float3 m_orbitPoint = float3(0, 0, 0);
+	float m_orbitDistance = 1.5f;
+	int m_scrollStep = 0;
 
 	//Bomb cooldown
 	float m_bombCoolDown = 1.0f;
@@ -74,9 +79,6 @@ private:
 	float m_hoveringText_visibleRadius = 3.f;
 	float m_hoveringText_lookAtVisibilityThreshold = 1.f;
 
-	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
-	//std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
-
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
 	uint32_t getSeed() const;
 	void callSrand();
@@ -96,6 +98,8 @@ public:
 	SceneManager();
 
 	void onEvent(const Event* e);
+
+	void orbitPlayer(int id);
 
 };
 

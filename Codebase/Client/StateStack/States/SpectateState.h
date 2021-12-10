@@ -10,6 +10,7 @@
 #include "PlayerInformation.h"
 #include "HotSpotEventNotice.h"
 #include "ThreadedResource.h"
+#include "IOHandler.h"
 
 class SpectateState : public StateItem, public EventListener
 {
@@ -31,9 +32,6 @@ private:
 	std::unique_ptr<Text> m_timeLimitText;
 	std::unique_ptr<SVGLoader> m_timeLimitIcon;
 	int m_timeIntervalCounter = 7;
-
-	// Objective
-	std::unique_ptr<Text> m_objectiveText;
 
 	// Loading image
 	std::unique_ptr<Image> m_blackImage;

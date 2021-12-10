@@ -75,7 +75,7 @@ void MenuState::play()
 	GP::getInstance()->stopAllVibrations();
 
 	m_menuMusic.setTimeOffset(0.0f);
-	m_menuMusic.play();
+	m_menuMusic.play(true);
 }
 
 void MenuState::pause()

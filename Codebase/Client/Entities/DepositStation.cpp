@@ -88,6 +88,7 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
 	m_color = float3(0.49f, 0.44f, 0.54f);
 
 	m_depositDeniedSound.createSound("deposit_denied");
+	m_depositDeniedSound.setEffects(false);
 
 	m_storedMinerals = 0;
 	m_stationRadius = 1.0f;

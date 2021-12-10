@@ -26,11 +26,12 @@ cbuffer camBuffer : register(b1)
 };
 cbuffer terrainColor : register(b2)
 {
-    float4 cb_colorFloor;
-    float4 cb_colorWall;
-    float4 cb_colorCeil;
+    float4 cb_colorFloor[4];
+    float4 cb_colorWall[4];
+    float4 cb_colorCeil[4];
     float2 cb_colorLimits;
-    float2 cb_padding;
+    float cb_terrainHightInv;
+    float cb_padding;
 }
 
 float easeInCubic(float x)
@@ -47,31 +48,36 @@ v2p main(input ip)
 {
     v2p output;
     output.vPos = mul(float4(ip.pos, 1), cb_worldMatrix); // world space
-    output.vPos = mul(output.vPos, cb_viewMatrix); // view space
-    output.hPos = mul(output.vPos, cb_projMatrix); // homogenous space
-    
     output.vNormal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz; // world space
-    
-    // set color while normal is in worldSpace
+
+    // set color while position and normal is in worldSpace
+    int colorIndex = 3 - floor(output.vPos.y * cb_terrainHightInv * 4);
     float angle = dot(float3(0, 1, 0), output.vNormal);
     if (angle > cb_colorLimits.x)
     {
-        output.color = cb_colorFloor.xyz;        
+        output.color = cb_colorFloor[colorIndex].xyz;
     }
     else if (angle > cb_colorLimits.y)
     {
         float inter = (angle - cb_colorLimits.y) / (cb_colorLimits.x - cb_colorLimits.y);
         if (inter < 0.5f)
-            output.color = lerp(cb_colorCeil, cb_colorWall, easeInCubic(inter * 2)).xyz;
+            output.color = lerp(cb_colorCeil[colorIndex], cb_colorWall[colorIndex], easeInCubic(inter * 2)).xyz;
         else
-            output.color = lerp(cb_colorWall, cb_colorFloor, easeInCubic(inter * 2 - 1)).xyz;
+            output.color = lerp(cb_colorWall[colorIndex], cb_colorFloor[colorIndex], easeInCubic(inter * 2 - 1)).xyz;
             
         //output.color = cb_colorWall,xyz;  // without interpolating
     }
     else
     {
-        output.color = cb_colorCeil.xyz;
+        output.color = cb_colorCeil[colorIndex].xyz;
     }
+    
+    
+    output.vPos = mul(output.vPos, cb_viewMatrix); // view space
+    output.hPos = mul(output.vPos, cb_projMatrix); // homogenous space
+    
+    
+
     
     output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal);

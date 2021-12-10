@@ -31,38 +31,84 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 #endif
 
 		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		{
+			if (io->scrollWheel() < m_scrollStep)
+				m_orbitDistance += 7.0f * dt;
+			else if (io->scrollWheel() > m_scrollStep)
+				m_orbitDistance -= 7.0f * dt;
+			m_scrollStep = io->scrollWheel();
+
 			m_godMode = true;
+			m_orbitPoint = camera.getPosition() + camera.getForward() * m_orbitDistance;
+		}
+
 
 		if (m_godMode)
 		{
-			float3 forward = camera.getForward();
-			forward.y = 0;
-			forward.Normalize();
-			float3 right = camera.getRight();
+			if (m_orbit)
+			{
+				const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
+				if (m_orbitTarget >= enemies->size()
+					|| io->keyDown(DirectX::Keyboard::W)
+					|| io->keyDown(DirectX::Keyboard::A)
+					|| io->keyDown(DirectX::Keyboard::S)
+					|| io->keyDown(DirectX::Keyboard::D)
+					|| io->keyDown(DirectX::Keyboard::Space)
+					|| io->keyDown(DirectX::Keyboard::LeftShift))
+				{
+					m_orbit = false;
+				}
+				else
+				{
+					float travelSpeed = 5.0f;
+					float3 targetPoint = enemies->at(m_orbitTarget)->getPosition();
+					float3 travelDir = targetPoint - m_orbitPoint;
+					float dist = travelDir.Length();
+					travelDir.Normalize();
+					m_orbitPoint += travelDir * dist * travelSpeed * dt;
 
-			// Movement
-			float3 movement = float3(
-				float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
-				float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
-				float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+					DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+					float3 rotation = VectorToEulerAngles(camera.getForward());
+					float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+					rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+					rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+					rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+					camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
-			movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
+					camera.setPosition(m_orbitPoint - camera.getForward() * m_orbitDistance);
+				}
+			}
+			else
+			{
+				float3 forward = camera.getForward();
+				forward.y = 0;
+				forward.Normalize();
+				float3 right = camera.getRight();
 
-			camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
-			camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
-			camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
+				// Movement
+				float3 movement = float3(
+					float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+					float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+					float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
-			// Rotation (delta time should not be applied here)
-			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-			float3 rotation = VectorToEulerAngles(camera.getForward());
-			float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
-			rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
-			rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
-			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
 
-			//Player movment - Player model moves after camera atm
-			m_scene.m_player.setPosition(camera.getPosition());
+				camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
+				camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
+				camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
+
+				// Rotation (delta time should not be applied here)
+				DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+				float3 rotation = VectorToEulerAngles(camera.getForward());
+				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+				rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+				rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+				//Player movment - Player model moves after camera atm
+				m_scene.m_player.setPosition(camera.getPosition());
+			}
 		}
 
 		if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
@@ -154,10 +200,13 @@ void SceneManager::updateEnemies(double dt)
 			{
 				enemyExists = true;
 
-				m_scene.m_enemyDummies.at(j)->setPosition(enemies->at(i).pos);
-				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+				if (enemies->at(i).pos.z >= 0)// To keep the animated model on the death-spot for death animation
+				{
 
+					m_scene.m_enemyDummies.at(j)->lerpToPos(enemies->at(i).pos);
+					m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
+					m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+				}
 				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
 				if (enemies->at(i).digging)
 				{
@@ -169,6 +218,7 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
+				m_scene.m_enemyDummies.at(j)->setAnimation(enemies->at(i).animation);
 			}
 		}
 
@@ -177,7 +227,9 @@ void SceneManager::updateEnemies(double dt)
 			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).name, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
 			m_scene.m_enemyDummies.push_back(newEnemy);
 			m_scene.m_enemyDummies.back()->link(&m_scene);
+			m_scene.m_enemyDummies.back()->jumpToPos(enemies->at(i).pos);
 			m_scene.m_enemyDummies.back()->initialize(&m_scene);
+
 		}
 	}
 
@@ -196,7 +248,7 @@ void SceneManager::updateEnemies(double dt)
 	}
 
 
-	std::shared_ptr<std::deque<NetShared::AnimationEvent>> animations = Client::getInstance()->m_animationEvents;
+	/*std::shared_ptr<std::deque<NetShared::AnimationEvent>> animations = Client::getInstance()->m_animationEvents;
 	std::shared_ptr<std::mutex> animationMutex = Client::getInstance()->m_animationMutex;
 
 	while (animations->size() > 0)
@@ -214,57 +266,80 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->setAnimation(animation);
 			}
 		}
-	}
+	}*/
 }
 
 void SceneManager::updateBombs(double dt)
 {
-	std::shared_ptr<std::deque<NetShared::PlayerBomb>> enemyBombs = Client::getInstance()->m_bombDataStream;
+	const std::vector<std::shared_ptr<Dynamite>>* activeBombs = m_scene.getGameObjects<Dynamite>();
+	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> enemyBombs = Client::getInstance()->m_bombDataStream;
 	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->m_enemyBombMutex;
 
 	while (enemyBombs->size() > 0)
 	{
-		NetShared::PlayerBomb bd = enemyBombs->front();
+		std::vector<NetShared::PlayerBomb> bombSnapshot = enemyBombs->front();
 
 		bombMutex->lock();
 		enemyBombs->pop_front();
 		bombMutex->unlock();
 
-		bool exists = false;
-
-		for (int i = 0; i < m_activeEnemyDynamites.size(); i++)
+		// Check if theres a bomb in the scene that weren't referred to => DELETE IT
+		for (int i = 0; i < activeBombs->size(); i++)
 		{
-			if (bd.bombId == m_activeEnemyDynamites.at(i)->getDynamiteId())
+			if (activeBombs->at(i)->getOwner() != Client::getInstance()->m_clientId)
 			{
-				if (bd.exploded)
+				bool existsInStream = false;
+
+				for (int index = 0; index < bombSnapshot.size(); index++)
 				{
-					m_activeEnemyDynamites.erase(m_activeEnemyDynamites.begin() + i);
-				}
-				else
-				{
-					m_activeEnemyDynamites.at(i)->setPosition(bd.position);
-					m_activeEnemyDynamites.at(i)->setRotation(bd.rotation);
+					NetShared::PlayerBomb bomb = bombSnapshot.at(index);
+
+					if (activeBombs->at(i)->getDynamiteId() == bomb.bombId)
+					{
+						existsInStream = true;
+						activeBombs->at(i)->lerpToPos(bomb.position);
+						activeBombs->at(i)->setRotation(bomb.rotation);
+					}
 				}
 
-				exists = true;
+				// If it doesn't exist in stream => owner has stopped streaming => Delete
+				if (!existsInStream)
+				{
+					//Do we have to do this? it does delete itself after exploding...
+				}
 			}
 		}
 
-		if (!exists && !bd.exploded)
+		// See if its a new bomb => CREATE IT
+		for (int index = 0; index < bombSnapshot.size(); index++)
 		{
-			std::shared_ptr<Dynamite> tempBomb;
-			if (bd.cluster)
-				tempBomb = m_scene.createGameObject<ClusterBomb>();
-			else
-				tempBomb = m_scene.createGameObject<Dynamite>();
+			NetShared::PlayerBomb bomb = bombSnapshot.at(index);
 
-			tempBomb->setPosition(bd.position);
-			tempBomb->physicsActive(false);
-			tempBomb->setOwner(bd.ownerId);
-			tempBomb->setDynamiteId(bd.bombId);
-			tempBomb->igniteFuse(bd.fuseTime);
-			tempBomb->setScale(float3(1) * bd.scale);
-			m_activeEnemyDynamites.push_back(tempBomb);
+			if (bomb.ownerId != Client::getInstance()->m_clientId)
+			{
+				bool existsInScene = false;
+
+				for (int i = 0; i < activeBombs->size(); i++)
+					if (bomb.bombId == activeBombs->at(i)->getDynamiteId())
+						existsInScene = true;
+
+				// It doesn't exist in the scene => Create it!
+				if (!existsInScene)
+				{
+					std::shared_ptr<Dynamite> tempBomb;
+					if (bomb.cluster)
+						tempBomb = m_scene.createGameObject<ClusterBomb>();
+					else
+						tempBomb = m_scene.createGameObject<Dynamite>();
+
+					tempBomb->jumpToPos(bomb.position);
+					tempBomb->physicsActive(false);
+					tempBomb->setOwner(bomb.ownerId);
+					tempBomb->setDynamiteId(bomb.bombId);
+					tempBomb->igniteFuse(bomb.fuseTime);
+					tempBomb->setScale(float3(1) * bomb.scale);
+				}
+			}
 		}
 	}
 
@@ -279,7 +354,7 @@ void SceneManager::updateBombs(double dt)
 
 void SceneManager::updateMineralDrops(double dt)
 {
-	const std::vector<std::shared_ptr<MineralShard>>* m_activeMineralShards = m_scene.getGameObjects<MineralShard>();
+	const std::vector<std::shared_ptr<MineralShard>>* activeMineralShards = m_scene.getGameObjects<MineralShard>();
 
 	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> allMineralDrops = Client::getInstance()->m_allMineralStream;
 	std::shared_ptr<std::mutex> mineralDropMutex = Client::getInstance()->m_allMineralDropMutex;
@@ -293,9 +368,9 @@ void SceneManager::updateMineralDrops(double dt)
 		mineralDropMutex->unlock();
 
 		// Check if theres a shard in the scene that weren't referred to => DELETE IT
-		for (int i = 0; i < m_activeMineralShards->size(); i++)
+		for (int i = 0; i < activeMineralShards->size(); i++)
 		{
-			if (m_activeMineralShards->at(i)->getOwnerId() != Client::getInstance()->m_clientId)
+			if (activeMineralShards->at(i)->getOwnerId() != Client::getInstance()->m_clientId)
 			{
 				bool existsInStream = false;
 
@@ -303,19 +378,18 @@ void SceneManager::updateMineralDrops(double dt)
 				{
 					NetShared::MineralDropData shard = shardsSnapShot.at(index);
 
-					if (m_activeMineralShards->at(i)->getDropId() == shard.mineralId)
+					if (activeMineralShards->at(i)->getDropId() == shard.mineralId)
 					{
 						existsInStream = true;
-						m_activeMineralShards->at(i)->setPosition(shard.position);
-						m_activeMineralShards->at(i)->setRotation(shard.rotation);
+						activeMineralShards->at(i)->lerpToPos(shard.position);
+						activeMineralShards->at(i)->setRotation(shard.rotation);
 					}
 				}
 
 				// If it doesn't exist in stream => owner has stopped streaming => Delete
 				if (!existsInStream)
 				{
-					std::cout << "Shard no longer exists in stream! Deleting...\n";
-					m_activeMineralShards->at(i)->markForDeletion();
+					activeMineralShards->at(i)->markForDeletion();
 				}
 			}
 		}
@@ -329,15 +403,15 @@ void SceneManager::updateMineralDrops(double dt)
 			{
 				bool existsInScene = false;
 
-				for (int i = 0; i < m_activeMineralShards->size(); i++)
-					if (shard.mineralId == m_activeMineralShards->at(i)->getDropId())
+				for (int i = 0; i < activeMineralShards->size(); i++)
+					if (shard.mineralId == activeMineralShards->at(i)->getDropId())
 						existsInScene = true;
 
 				// It doesn't exist in the scene => Create it!
 				if (!existsInScene)
 				{
 					std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
-					tempShard->setPosition(shard.position);
+					tempShard->jumpToPos(shard.position);
 					tempShard->setRotation(shard.rotation);
 					tempShard->setOwnerId(shard.ownerId);
 					tempShard->setDropId(shard.mineralId);
@@ -621,6 +695,8 @@ void SceneManager::generatePowerupBox(int id, PowerupType type)
 
 	// Find position in cave
 	float3 pos;
+	float3 dir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+	dir.Normalize();
 	float3 scale = m_scene.m_mc->getScale();
 	do
 	{
@@ -631,14 +707,14 @@ void SceneManager::generatePowerupBox(int id, PowerupType type)
 	float3 intersectPosition, intersectNormal;
 	float3 rayDir = float3(RandomFloat(-1.f, 1.f), -0.5, RandomFloat(-1.f, 1.f));
 
-	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal)) {
 		pos = intersectPosition;
+		dir = intersectNormal;
+	}
 
-	
 	box->setPosition(pos);
-	box->lookTo(intersectNormal);	// Set rotation based on terrain normal
-	intersectNormal.Normalize();
-	box->rotateByAxis(intersectNormal, RandomFloat(0.f, (float)M_PI * 2));	// Rotate along normal
+	box->lookTo(dir);	// Set rotation based on terrain normal
+	box->rotateByAxis(dir, RandomFloat(0.f, (float)M_PI * 2));	// Rotate along normal
 
 	box->setNetworkId(id);
 	box->setType(type);
@@ -714,20 +790,27 @@ void SceneManager::drawUI_textAboveHeads()
 	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
 	for (size_t i = 0; i < enemies->size(); i++)
 	{
-		float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
-		float3 rayPoint = camera.getPosition();
-		float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
-		rayDir.Normalize();
-		float3 intersectionPoint, intersectionNormal;
-		float rayLength = distance;
-		bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-		if (occluded)
-			continue;
-		if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		{
 			drawTextAboveEnemy(enemies->at(i));
-		float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-		if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-			drawTextAboveEnemy(enemies->at(i));
+		}
+		else
+		{
+			float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
+			float3 rayPoint = camera.getPosition();
+			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+			rayDir.Normalize();
+			float3 intersectionPoint, intersectionNormal;
+			float rayLength = distance;
+			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+			if (occluded)
+				continue;
+			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+				drawTextAboveEnemy(enemies->at(i));
+			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+				drawTextAboveEnemy(enemies->at(i));
+		}
 	}
 }
 
@@ -813,6 +896,7 @@ void SceneManager::update(double dt)
 
 #if DEV_MODE
 	static bool showSceneProperties = false;
+	static bool showReverbSettings = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -820,6 +904,7 @@ void SceneManager::update(double dt)
 			if (ImGui::BeginMenu("Scene"))
 			{
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
+				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -829,6 +914,12 @@ void SceneManager::update(double dt)
 	{
 		if (ImGui::Begin("Scene properties", &showSceneProperties, ImGuiWindowFlags_AlwaysAutoResize))
 			m_scene.imgui_properties();
+		ImGui::End();
+	}
+	if (showReverbSettings)
+	{
+		if (ImGui::Begin("Reverb settings", &showReverbSettings, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.m_eam->imgui_properties();
 		ImGui::End();
 	}
 #endif
@@ -941,4 +1032,11 @@ void SceneManager::onEvent(const Event* e)
 		generatePowerup(v->position);
 	}
 
+}
+
+void SceneManager::orbitPlayer(int id)
+{
+	m_orbit = true;
+	m_orbitTarget = id;
+	m_scrollStep = IO::get()->scrollWheel();
 }

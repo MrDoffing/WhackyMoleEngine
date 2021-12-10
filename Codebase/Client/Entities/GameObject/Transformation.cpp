@@ -97,6 +97,11 @@ void Transformation::move(float3 movement) { setPosition(getPosition() + movemen
 
 void Transformation::rotateByAxis(float3 axis, float angle)
 {
+	if (axis.Length() == 0)
+	{
+		ErrorLogger::logWarning("(Transformation::rotateByAxis) Tried rotating by axis with invalid axis!");
+		return;
+	}
 	setRotation(getRotation() * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(axis, angle));
 }
 

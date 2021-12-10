@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)AnimationRepository.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\AnimatedModel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Animations\Animation.h" />
@@ -78,7 +79,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\RemapUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.h" />
@@ -186,11 +187,12 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundOcclusion.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)AnimationRepository.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\AnimatedModel.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Animations\Animation.cpp" />
@@ -251,7 +253,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EndRoundState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\RemapUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyUIState.cpp" />
@@ -385,7 +387,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundOcclusion.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.cpp" />
   </ItemGroup>
 </Project>

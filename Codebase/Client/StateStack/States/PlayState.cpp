@@ -42,7 +42,7 @@ void PlayState::onEvent(const Event* e)
 		else
 			m_damageEffect.setOpactiy(0.0f);
 
-		m_Healthbar->setCurrentHealth(v->currentHealth, v->maxHealth);
+		m_healthBar->setCurrentHealth(v->currentHealth, v->maxHealth);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
@@ -66,7 +66,7 @@ void PlayState::onEvent(const Event* e)
 		if (v->depositing)
 			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber));
 		else
-			m_nearDeposit->setText(L"[" + Controls::getBinding(Controls::INTERACT) + L"] store minerals");
+			m_nearDeposit->setText(Controls::getBinding(Controls::INTERACT) + L" store minerals");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -307,7 +307,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	// Bottom right corner of the HUD
-	m_Healthbar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
+	m_healthBar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
 	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y4, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
 	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y7, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
 	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y10, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"pickaxe.svg");
@@ -315,11 +315,11 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y16, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"podium.svg");
 
 	// Texts describing controls
-	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y7, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::THROW) + L"]");
-	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y4, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
-	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y13, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCAN) + L"]");
-	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y10, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::DIG) + L"]");
-	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y16, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
+	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y7, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::THROW));
+	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y4, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::GRAPPLE));
+	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y13, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::SCAN));
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y10, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::DIG));
+	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y16, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
 
 	// These do not use cooldown
 	m_scannerCooldown->updateCooldown(0.0f);
@@ -327,7 +327,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scoreboardCooldown->updateCooldown(0.0f);
 
 	// Set skew of all bottom right elements
-	m_Healthbar->setSkew(0.0f, 5.0f);
+	m_healthBar->setSkew(0.0f, 5.0f);
 	m_bombCooldown->setSkew(0.0f, 5.0f);
 	m_grappleCooldown->setSkew(0.0f, 5.0f);
 	m_pickaxeCooldown->setSkew(0.0f, 5.0f);
@@ -456,11 +456,14 @@ void PlayState::update(double dt)
 			Client::getInstance()->doneLoadingMap();
 		}
 
-		m_bombControl->setText(L"[" + Controls::getBinding(Controls::THROW) + L"]");
-		m_grappleControl->setText(L"[" + Controls::getBinding(Controls::GRAPPLE) + L"]");
-		m_scannerControl->setText(L"[" + Controls::getBinding(Controls::SCAN) + L"]");
-		m_pickaxeControl->setText(L"[" + Controls::getBinding(Controls::DIG) + L"]");
-		m_scoreboardControl->setText(L"[" + Controls::getBinding(Controls::SCOREBOARD) + L"]");
+		m_bombControl->setText(Controls::getBinding(Controls::THROW));
+		m_grappleControl->setText(Controls::getBinding(Controls::GRAPPLE));
+		m_scannerControl->setText(Controls::getBinding(Controls::SCAN));
+		m_pickaxeControl->setText(Controls::getBinding(Controls::DIG));
+		m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
+
+		m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
+		m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
 
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
@@ -645,6 +648,7 @@ void PlayState::update(double dt)
 		m_crosshair.updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
 		m_killfeed->updateKillfeed(dt);
+		m_healthBar->updateAnimation(dt);
 
 		// Update cooldowns for powerups
 		if (m_clusterTimer >= 0.0)
@@ -799,8 +803,8 @@ void PlayState::drawUI()
 			m_scannerControl->render();
 			m_pickaxeControl->render();
 
-			m_Healthbar->render();
-			m_playerInformation->render();
+				m_healthBar->render();
+				m_playerInformation->render();
 
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
 			{

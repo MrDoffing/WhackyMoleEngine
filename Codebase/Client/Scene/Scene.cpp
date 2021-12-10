@@ -121,6 +121,9 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("powerup_cluster.fbx");
 	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
 	MeshRepository::getInstance()->get("powerup_quickpick.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_0.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_1.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
 }
@@ -249,7 +252,8 @@ Scene::Scene()
 
 	m_mc->link(this);
 	m_mc->init(size, size, size, scale);
-	m_so->setTerrain(m_mc);
+
+	m_eam->setTerrain(m_mc);
 
 	m_player.link(this);
 	m_player.initialize();
@@ -260,6 +264,7 @@ Scene::Scene()
 
 Scene::~Scene()
 {
+	AudioController::getInstance()->flushSounds();
 	Physics::get()->setActiveScene(m_sceneId);
 	Physics::get()->destroyScene(m_sceneId);
 }
