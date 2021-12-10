@@ -1034,10 +1034,10 @@ void SceneManager::createCave()
 	else if (!networkClient->m_networkActive && !m_caveCreated)
 	{
 #if !DEV_MODE
-		srand(time(NULL));
+		srand((unsigned int)time(NULL));
 #endif
 		if (IO::get()->keyDown(DirectX::Keyboard::R))
-			srand(time(NULL));
+			srand((unsigned int)time(NULL));
 
 		generateCave(8, rand(), 0);
 		m_caveCreated = true;
