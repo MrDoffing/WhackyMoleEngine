@@ -627,7 +627,6 @@ void Lobby::sendTcpPackage()
 			pd.playerName = m_lobbyPlayers->at(i)->getName();
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
-			pd.activePowerUp = m_lobbyPlayers->at(i)->getActivePowerUp();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
 			pd.bd = *m_lobbyPlayers->at(i)->getBombs();
 			pd.shards = m_lobbyPlayers->at(i)->m_mineralShards;

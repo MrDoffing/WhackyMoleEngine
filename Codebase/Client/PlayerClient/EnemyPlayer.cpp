@@ -433,16 +433,16 @@ void EnemyPlayer::update(double dt)
 		playQuickPickSound(m_digging);
 	else
 		pauseQuickPickSound();
-	m_clusterBombTimer -= dt;
-	if (m_clusterBombTimer > 0.0)
-		int a = 1; //Do something
-	else
-		int b = 1; //Dont do something
-	m_infiniteGrappleTimer -= dt;
-	if (m_infiniteGrappleTimer > 0.0)
-		int a = 1; //Do something
-	else
-		int b = 1; //Dont do something
+	//m_clusterBombTimer -= dt; //Prepared for the future
+	//if (m_clusterBombTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+	//m_infiniteGrappleTimer -= dt;
+	//if (m_infiniteGrappleTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
 
 
 }

@@ -18,7 +18,6 @@ private:
 	bool m_dead = false;
 	int m_scoreInventory = 0;
 	int m_scoreBank = 0;
-	int m_activePowerUp = 0;
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_ping = 0.0;

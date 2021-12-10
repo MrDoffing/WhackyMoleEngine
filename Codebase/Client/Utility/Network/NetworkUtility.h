@@ -443,7 +443,6 @@ public:
 	int scoreBank = 0;
 	double pingTime = 0.0;
 	float3 color;
-	int activePowerUp = 0;
 
 	GrappleData gd;
 	std::vector<NetShared::PlayerBomb> bd;
@@ -474,7 +473,6 @@ struct Enemy
 	DirectX::SimpleMath::Quaternion rot;
 	float3 dir;
 	float3 color;
-	int activePowerUp = 0;
 	GrappleData gd;
 	NetShared::AnimationEvent animation;
 };
@@ -936,10 +934,10 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)
 {
-	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.activePowerUp << pd.gd << pd.bd << pd.shards << pd.anim; return packet;
+	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd << pd.shards << pd.anim; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 {
 	int temp;
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.activePowerUp >> pd.gd >> temp >> pd.bd >> temp >> pd.shards >> pd.anim; return packet;
+	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> temp >> pd.bd >> temp >> pd.shards >> pd.anim; return packet;
 }
