@@ -284,11 +284,11 @@ void PlayerClient::update(double dt)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
 		}
-	/*	else if(m_onGround)
+		else if(m_onGround)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
 
-		}*/
+		}
 
 		// apply velocity to movement
 		if (!m_dead)

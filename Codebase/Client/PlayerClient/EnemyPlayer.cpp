@@ -249,8 +249,8 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
-	/*if (getPosition().z >= 0)
-	{*/
+	if (getPosition().z >= 0)
+	{
 		m_animated_character.setColor(m_color);
 		m_animated_character.draw();
 
@@ -259,7 +259,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 			m_grapplingHook.draw();
 		m_headlamp.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
-	//}
+	}
 }
 
 void EnemyPlayer::initialize(Scene* sc)
