@@ -22,6 +22,8 @@ private:
 	int m_currentKeyframeIndex = 0;
 	float m_animationSpeed = 1.0f;
 
+	std::vector<Keyframe> m_currentKeyframes;
+
 	Animation* m_blendAnimation = nullptr;
 	float m_blendAnimationTime = 0.0f;
 	int m_blendKeyframeIndex = 0;
@@ -51,7 +53,11 @@ public:
 	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight);
 	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 	int getCurrentAnimationId();
+	void moveBone(int index, float4x4 matrix);
+	Bone* getBone(Bone* parentBone, int index);
+	void getChildIndexes(Bone* parentBone, std::vector<int>& indexes);
 
+	void setAnimationOnBone(int boneIndex, int animationIndex);
 	std::shared_ptr<OutlineRequest> getOutline();
 	void renderOutline(bool state);
 
