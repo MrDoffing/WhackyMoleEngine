@@ -195,7 +195,7 @@ void PlayerClient::update(double dt)
 		if (io->keyPressed(DirectX::Keyboard::Keys::D1))
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Dance);
-			
+
 		}
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D2))
 		{
@@ -298,7 +298,7 @@ void PlayerClient::update(double dt)
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Jump, 1.0f);
-				std::cout << "Play jumping animation" << std::endl;
+				//std::cout << "Play jumping animation" << std::endl;
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
 
@@ -325,21 +325,20 @@ void PlayerClient::update(double dt)
 		}
 
 		if (!m_pickaxe.isAnimationPlaying() && !m_dead)
-        {
-			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && m_onGround && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Sprint)
+		{
+			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05))
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
-				
-			}
-			else if(m_onGround && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Idle
-					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
-					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Nod
-					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch)
-				{
-					changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
-				
 
-				}
+			}
+			else if (m_onGround && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Nod
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch)
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+
+
+			}
 		}
 
 		// apply velocity to movement
@@ -398,7 +397,7 @@ void PlayerClient::update(double dt)
 			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
 
-			
+
 			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
