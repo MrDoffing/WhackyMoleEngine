@@ -1,4 +1,5 @@
 #pragma once
+#include "Controls.h"
 
 class Settings
 {
@@ -9,6 +10,7 @@ private:
 
 	static std::string getSetting(std::ifstream* input);
 	static int getSsaoSetting();
+	static void getControlSetting(std::ifstream* input, Controls::ControlFunction function);
 
 	Settings();
 public:
