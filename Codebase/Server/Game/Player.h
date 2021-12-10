@@ -80,7 +80,6 @@ public:
 	void setPos(float3 pos);
 	void setRot(DirectX::SimpleMath::Quaternion rot);
 	void setColor(float3 color);
-	void setActivePowerUp(int powerUp);
 	void setPing(double ping);
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -99,7 +98,6 @@ public:
 	DirectX::SimpleMath::Quaternion getRot() const;
 	float3 getDir() const;
 	float3 getColor() const;
-	int getActivePowerUp() const;
 	double getPing() const;
 	bool getDig();
 	GrappleData getGrappleData() const;

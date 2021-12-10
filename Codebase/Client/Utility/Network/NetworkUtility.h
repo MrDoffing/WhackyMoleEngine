@@ -66,13 +66,6 @@ enum ClientGameState
 	scoreboard
 };
 
-enum PowerUpFlags
-{
-	QuickPickFlag = 1,		//2^0
-	ClusterBombFlag = 2,	//2^1
-	InfiniteGrappleFlag = 4 //2^2
-};
-
 struct TeamColors
 {
 	float3 red = float3(.91f, .23f, .23f);
