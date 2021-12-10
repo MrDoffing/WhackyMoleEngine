@@ -419,7 +419,6 @@ void PlayerClient::update(double dt)
 	{
 		m_grapplingHook.activate();
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
-		std::cout << "Play grapple animation" << std::endl;
 	}
 	m_grapplingHook.update(dt);
 

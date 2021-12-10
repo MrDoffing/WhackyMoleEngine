@@ -249,8 +249,8 @@ void Profiler::update(double dt)
 	}
 
 	//Press R to save benchmark run to a csv file
-	if (IO::get()->keyPressed(DirectX::Keyboard::R))
-		saveBenchmark();
+	/*if (IO::get()->keyPressed(DirectX::Keyboard::R))
+		saveBenchmark();*/
 }
 
 void Profiler::imgui_timings()
