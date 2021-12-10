@@ -72,6 +72,8 @@ void SSAO::imgui_properties()
 	ImGui::SameLine();
 	if (ImGui::TreeNode("##ssao")) {
 		ImGui::PushItemWidth(150);
+		if (ImGui::SliderFloat("applyLimit: ", &m_bufferData.applyLimit, 0, 1, "%.3f"))
+			m_updatedBuffer = true;
 		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 2, "%.01f"))
 			m_updatedBuffer = true;
 		if (ImGui::SliderFloat("radius2: ", &m_bufferData.radius2, 0, 5, "%.1f"))
@@ -81,7 +83,7 @@ void SSAO::imgui_properties()
 		if (ImGui::SliderFloat("intensityMul: ", &m_bufferData.intensityMul, 1, 4, "%.1f"))
 			m_updatedBuffer = true;
 		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"))
-			m_updatedBuffer = true;
+			m_updatedBuffer = true;		
 		ImGui::PopItemWidth();
 		ImGui::TreePop();
 	}

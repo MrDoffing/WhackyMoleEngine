@@ -1,6 +1,7 @@
 #pragma once
 #include "UIComponent.h"
 #include "Text.h"
+#include "Sound.h"
 
 // This is the checkbox class, it renders and manages the interaction with the checkbox.
 // It is fully customisable.
@@ -20,6 +21,10 @@ private:
 	// Checked object
 	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_sink;
 	Microsoft::WRL::ComPtr<ID2D1PathGeometry> m_checkGeometry;
+
+	// Sound
+	Sound m_checkedSound;
+	Sound m_uncheckedSound;
 
 	// Colors
 	std::unique_ptr<WidgetColor> m_checkBoxColor;

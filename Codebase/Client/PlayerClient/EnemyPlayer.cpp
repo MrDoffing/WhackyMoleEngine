@@ -18,13 +18,35 @@ void EnemyPlayer::setUpAnimationIds()
 	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = -1;
 
 	////Mole mapping 
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 4;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = -1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 2;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 3;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 4;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 5;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 6;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Nod] = 7;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 8;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 9;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 10;
+	
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 2;
+	
+
+	//Mole Bone mapping 
+	/*	Root body 0
+		Head 1
+		Left shoulder 5
+		Left upper leg 9
+		Right shoulder 12
+		Right upper leg 17
+		Right upper arm 13
+		Right Lower Arm 14
+		Right hand 15
+		Root/Pickaxe 16
+
+	*/
 }
 
 void EnemyPlayer::initMineralBagParticleSystem()
@@ -236,8 +258,9 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if (currentId != id && id != -1 && currentId != 2)
+	if (currentId != id && id != -1 && currentId != 6 && currentId != 9 || (currentId == 9 && id == 9 )) //nr 6 is dig animation
 	{
+	
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
 }
@@ -267,6 +290,14 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 		{
 			m_takeDamageSound.setPosition(getPosition());
 			m_takeDamageSound.play();
+
+			//Take damage animation // m_currentAnimation does not get set in playerClient
+			NetShared::AnimationEvent animation;
+			animation.playerId = getServerId();
+			animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
+			animation.animationSpeed = 1.0f;
+			Client::getInstance()->m_currentAnimation = animation;
+			setAnimation(animation);
 		}
 
 		//Create damage particles (should work in theory)
@@ -287,6 +318,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 			m_animated_character.getOutline()->setColor(m_color);
 		else
 			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
+		
 		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.draw();
 
@@ -295,6 +327,11 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 			m_grapplingHook.draw();
 		m_headlamp.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
+	}
+	else
+	{
+		m_animated_character.draw(); // To keep drawing the model on the death spot
+
 	}
 }
 

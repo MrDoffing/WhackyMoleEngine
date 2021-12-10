@@ -199,10 +199,14 @@ void SceneManager::updateEnemies(double dt)
 			if (m_scene.m_enemyDummies.at(j)->getServerId() == enemies->at(i).id)
 			{
 				enemyExists = true;
+				
+				if (enemies->at(i).pos.z >= 0)// To keep the animated model on the death-spot for death animation
+				{
 
-				m_scene.m_enemyDummies.at(j)->lerpToPos(enemies->at(i).pos);
-				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+					m_scene.m_enemyDummies.at(j)->lerpToPos(enemies->at(i).pos);
+					m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
+					m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+				}
 
 				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);

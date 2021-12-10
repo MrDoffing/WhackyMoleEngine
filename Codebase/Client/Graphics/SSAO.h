@@ -15,7 +15,7 @@ private:
 		float radius2 = 0;
 		float intensityMul = 0;
 		float intensityPow = 0;
-		float padding = 0;
+		float applyLimit = 0.f;
 	};
 	SSAOBuffer m_bufferData;
 	ConstantBuffer<SSAOBuffer> m_cbuffer;
