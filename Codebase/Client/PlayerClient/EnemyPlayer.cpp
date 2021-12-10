@@ -113,6 +113,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 
 	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
+	m_quickPickDigSound.createSound("ChainsawActive");
+	m_quickPickIdleSound.createSound("ChainsawIdle");
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -137,6 +139,8 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 
 	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
+	m_quickPickDigSound.createSound("ChainsawActive");
+	m_quickPickIdleSound.createSound("ChainsawIdle");
 
 	m_targetPos = this->getPosition();
 }
@@ -196,6 +200,31 @@ void EnemyPlayer::jumpToPos(float3 pos)
 {
 	m_targetPos = pos;
 	this->setPosition(pos);
+}
+
+void EnemyPlayer::playQuickPickSound(bool digging)
+{
+	if (digging)
+	{
+		m_quickPickIdleSound.pause();
+		m_quickPickDigSound.play(true);
+		m_quickPickDigSound.setPosition(getPosition());
+	}
+	else
+	{
+		m_quickPickDigSound.pause();
+		m_quickPickIdleSound.play(true);
+		m_quickPickIdleSound.setPosition(getPosition());
+	}
+}
+
+void EnemyPlayer::pauseQuickPickSound()
+{
+	if (m_quickPickIdleSound.isPlaying())
+		m_quickPickIdleSound.pause();
+
+	if (m_quickPickDigSound.isPlaying())
+		m_quickPickDigSound.pause();
 }
 
 void EnemyPlayer::setTeammate(bool state)
@@ -285,7 +314,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	if (getPosition().z >= 0)
 	{
-		if(Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 			m_animated_character.getOutline()->setColor(m_color);
 		else
 			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
@@ -337,7 +366,7 @@ void EnemyPlayer::update(double dt)
 	float3 travelDir = m_targetPos - getPosition();
 	float dist = travelDir.Length();
 	travelDir.Normalize();
-	if(dist < 5)
+	if (dist < 5)
 		setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
 	else
 		setPosition(m_targetPos);
@@ -428,12 +457,31 @@ void EnemyPlayer::update(double dt)
 		m_meshMineralBag.load(m_mineralBagMeshNames[currentIndex]);
 		m_activeMineralBag = currentIndex;
 	}
-	
+
 	// mineral deposit effect
 	float3 depositEffectPos = float3(0, 0.5f, -0.25f); // local position
 	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
 	m_depositEffect.setPosition(depositEffectPos);
 	m_depositEffect.update(dt);
+
+	// Power up effects
+	m_quickPickTimer -= dt;
+	if (m_quickPickTimer > 0.0)
+		playQuickPickSound(m_digging);
+	else
+		pauseQuickPickSound();
+	//m_clusterBombTimer -= dt; //Prepared for the future
+	//if (m_clusterBombTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+	//m_infiniteGrappleTimer -= dt;
+	//if (m_infiniteGrappleTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+
+
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

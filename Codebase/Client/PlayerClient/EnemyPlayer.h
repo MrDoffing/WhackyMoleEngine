@@ -40,6 +40,8 @@ private:
 	// Sounds
 	Sound m_takeDamageSound;
 	Sound m_deathSound;
+	Sound m_quickPickDigSound;
+	Sound m_quickPickIdleSound;
 
 	// MineralBag
 	DrawableMesh m_meshMineralBag; // probably replace with animated later
@@ -78,6 +80,9 @@ public:
 	void setDepositing(bool state);
 	void setDepositTarget(float3 target);
 
+	void playQuickPickSound(bool digging);
+	void pauseQuickPickSound();
+
 	void lerpToPos(float3 pos);
 	void jumpToPos(float3 pos);
 
@@ -95,4 +100,9 @@ public:
 	std::string getPlayerName() const;
 	int getServerId();
 	void setHit(bool hit);
+
+	//Power up timers
+	double m_quickPickTimer = 0.0;
+	double m_clusterBombTimer = 0.0;
+	double m_infiniteGrappleTimer = 0.0;
 };
