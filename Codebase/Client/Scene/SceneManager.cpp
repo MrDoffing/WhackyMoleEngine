@@ -785,6 +785,7 @@ uint32_t SceneManager::getSeed() const
 
 void SceneManager::callSrand()
 {
+	std::cout << "Call srand\n";
 	uint32_t seed = getSeed() + m_srandTimesCalled++;
 	srand(seed);
 }
@@ -1033,6 +1034,12 @@ void SceneManager::createCave()
 	}
 	else if (!networkClient->m_networkActive && !m_caveCreated)
 	{
+#if !DEV_MODE
+		srand(time(NULL));
+#endif
+		if (IO::get()->keyDown(DirectX::Keyboard::R))
+			srand(time(NULL));
+
 		generateCave(8, rand(), 0);
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
