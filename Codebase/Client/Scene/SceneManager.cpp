@@ -214,11 +214,14 @@ void SceneManager::updateEnemies(double dt)
 					enemies->at(i).digging = false;
 				}
 
+
+
 				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
 				m_scene.m_enemyDummies.at(j)->setAnimation(enemies->at(i).animation);
+				m_scene.m_enemyDummies.at(j)->setScoreInv(enemies->at(i).scoreInventory);
 			}
 		}
 

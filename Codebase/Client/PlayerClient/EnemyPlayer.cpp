@@ -319,6 +319,16 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
+	m_timeSinceDeposit += (float)dt;
+
+	if (m_timeSinceDeposit < 0.5f)
+	{
+		m_depositEffect.setPosition(getPosition() - float3(0, 0.2f, 0));
+		m_depositEffect.update(dt);
+	}
+	else
+		m_depositEffect.setIfDepositing(false);
+
 	m_animated_character.update(dt);
 
 	if (m_hit)
@@ -461,6 +471,27 @@ int EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
+}
+
+void EnemyPlayer::setScoreInv(int score)
+{
+	if (m_scoreInv > score)
+	{
+		m_timeSinceDeposit = 0;
+
+		const std::vector<std::shared_ptr<DepositStation>>* stations = getScene()->getGameObjects<DepositStation>();
+		int closest = 0;
+		float3 myPos = getPosition();
+		for (int i = 1; i < stations->size(); i++)
+		{
+			if ((myPos - stations->at(i)->getPosition()).Length() < (myPos - stations->at(closest)->getPosition()).Length() )
+				closest = i;
+		}
+		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));
+		m_depositEffect.setIfDepositing(true);
+	}
+
+	m_scoreInv = score;
 }
 
 
