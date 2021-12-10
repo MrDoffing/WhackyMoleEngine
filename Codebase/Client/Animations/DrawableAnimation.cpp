@@ -43,17 +43,28 @@ void DrawableAnimation::update(double dt)
 		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
-			
-
-			if (m_currentAnimation->getId() == 6 || m_currentAnimation->getId() == 9 || m_currentAnimation->getId() == 4 || m_currentAnimation->getId() == 7)// When pickaxe swing and take damage animation is done, change to idle //Idle nose skratch, nod
+			if (m_currentAnimation->getId() == 7)
 			{
-				setNextAnimation(3, 1.f);
+				setAnimation(4, 1.f);
+			}
+
+			if (m_currentAnimation->getId() == 9 
+				|| m_currentAnimation->getId() == 14
+				|| m_currentAnimation->getId() == 5 
+				|| m_currentAnimation->getId() == 12
+				)// When pickaxe swing and take damage animation is done, change to idle //Idle nose skratch, nod
+			{
+				setNextAnimation(4, 1.f);
 			}
 			else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
 			{
 				m_currentAnimationTime -= (float)dt * m_animationSpeed;
 				m_currentKeyframeIndex--;
 
+			}
+			else if (m_currentAnimation->getId() == 8)// start jumping 
+			{
+				setNextAnimation(2, 1.f); // Falling
 			}
 			else //Any other animation, loop
 			{
@@ -128,7 +139,7 @@ bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 	if (resource.get() != nullptr)
 	{
 		m_meshAnimation = resource->animation;
-		setAnimation(3, 1.0);
+		setAnimation(4, 1.0);
 		fillPipelineInstance();
 
 		m_outlineRequest->setMesh(m_meshAnimation);

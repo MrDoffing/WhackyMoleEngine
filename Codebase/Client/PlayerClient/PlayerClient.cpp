@@ -199,11 +199,23 @@ void PlayerClient::update(double dt)
 		}
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D2))
 		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Nod);
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Pose);
 		}
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D3))
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::IdleNoseScratch);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D4))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Yes);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D5))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::No);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D6))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Wave);
 		}
 
 		float3 horizontalMovement = float3(0.0f);
@@ -268,7 +280,10 @@ void PlayerClient::update(double dt)
 
 			// jumping
 			if (jump)
+			{
 				m_velocity.y = m_jumpForce;
+				changeAnimation(NetShared::AnimationEvent::AnimationType::JumpStart);
+			}
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
 		}
@@ -279,6 +294,7 @@ void PlayerClient::update(double dt)
 			float3 desiredVelocity = forward * horizontalMovement.z + right * horizontalMovement.x;
 			float3 desiredDirection = desiredVelocity;
 			desiredVelocity *= m_desiredSpeedInAir;
+
 
 			if (desiredVelocity.Length() > 0)
 			{
@@ -297,8 +313,9 @@ void PlayerClient::update(double dt)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Jump, 1.0f);
-				//std::cout << "Play jumping animation" << std::endl;
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
+				//changeAnimation(NetShared::AnimationEvent::AnimationType::JumpStart, 1.0f);
+				
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
 
@@ -326,18 +343,21 @@ void PlayerClient::update(double dt)
 
 		if (!m_pickaxe.isAnimationPlaying() && !m_dead)
 		{
-			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05))
+			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
 
 			}
-			else if (m_onGround && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Nod
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch)
+			else if ( m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Yes
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::No
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Wave
+				&& (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing || (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Landing && isOnGroundContinuous(0.3)))
+				)
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
-
-
 			}
 		}
 
@@ -381,6 +401,7 @@ void PlayerClient::update(double dt)
 		{
 			if (!m_respawned)
 			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
 				m_respawned = true;
 				m_dead = false;
 				respawn();
@@ -396,7 +417,6 @@ void PlayerClient::update(double dt)
 			event.timer = m_respawnCooldown;
 			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
-
 
 			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
@@ -554,8 +574,13 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
 	{
+		
 		if (m_airTime > m_airTimeLimit)
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
+			std::cout << "Play landing animation" << std::endl;
 			m_landed = true;
+		}
 
 		m_airTime = 0.0f;
 		m_onGround = true;

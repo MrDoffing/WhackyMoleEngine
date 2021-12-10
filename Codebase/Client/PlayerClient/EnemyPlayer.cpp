@@ -20,15 +20,21 @@ void EnemyPlayer::setUpAnimationIds()
 	////Mole mapping 
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 2;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 3;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 4;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 5;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 6;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Nod] = 7;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 8;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 9;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 10;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Falling] = 2;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 3;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 4;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 5;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 6;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Landing] = 7;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::JumpStart] = 8;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 9;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::No] = 10;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Yes] = 11;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Pose] = 12;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 13;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 14;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Wave] = 15;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 16;
 	
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
@@ -229,11 +235,17 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if (currentId != id && id != -1 && currentId != 6 && currentId != 9 || (currentId == 9 && id == 9 )) //nr 6 is dig animation
+	if (currentId != id && id != -1 && currentId != 9 && currentId != 14 && currentId != 8
+		|| (currentId == 14 && id == 14 )
+		) 
 	{
-	
+		if (id == 7)
+		{
+			std::cout << "Landing animation sent" << std::endl;
+		}
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
+
 }
 
 void EnemyPlayer::startDigAnimation()
