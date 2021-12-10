@@ -209,6 +209,10 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
 				m_scene.m_enemyDummies.at(j)->setAnimation(enemies->at(i).animation);
+				if (enemies->at(i).animation.type == NetShared::AnimationEvent::Dig)
+					m_scene.m_enemyDummies.at(j)->setDig(true);
+				else
+					m_scene.m_enemyDummies.at(j)->setDig(false);
 			}
 		}
 
@@ -543,7 +547,7 @@ void SceneManager::updatePowerups()
 			{
 				for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 				{
-					if (p.claimId == m_scene.m_enemyDummies.at(i)->getID())
+					if (p.claimId == m_scene.m_enemyDummies.at(i)->getServerId())
 					{
 						if ((PowerupType)p.type == PowerupType::Cluster)
 						{

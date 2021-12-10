@@ -185,14 +185,14 @@ void EnemyPlayer::playQuickPickSound(bool digging)
 	if (digging)
 	{
 		m_quickPickIdleSound.pause();
-		m_quickPickDigSound.setPosition(getPosition());
 		m_quickPickDigSound.play(true);
+		m_quickPickDigSound.setPosition(getPosition());
 	}
 	else
 	{
 		m_quickPickDigSound.pause();
-		m_quickPickIdleSound.setPosition(getPosition());
 		m_quickPickIdleSound.play(true);
+		m_quickPickIdleSound.setPosition(getPosition());
 	}
 }
 
@@ -430,7 +430,7 @@ void EnemyPlayer::update(double dt)
 	// Power up effects
 	m_quickPickTimer -= dt;
 	if (m_quickPickTimer > 0.0)
-		playQuickPickSound(false);
+		playQuickPickSound(m_digging);
 	else
 		pauseQuickPickSound();
 	m_clusterBombTimer -= dt;
