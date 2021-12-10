@@ -92,6 +92,11 @@ IO::MouseButton Controls::getMouseBinding(ControlFunction function)
 	return m_this.m_bindings[function].m_mouseButton;
 }
 
+GamePadButton Controls::getGamePadBinding(ControlFunction function)
+{
+	return m_this.m_bindings[function].m_gamePadButton;
+}
+
 bool Controls::controlPressed(ControlFunction function)
 {
 	if (IO::get()->keyPressed(m_this.m_bindings[function].m_keyboardKey) || IO::get()->mousePressed(m_this.m_bindings[function].m_mouseButton))

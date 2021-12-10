@@ -51,6 +51,7 @@ public:
 
 	static DirectX::Keyboard::Keys getKeyboardBinding(ControlFunction function);
 	static IO::MouseButton getMouseBinding(ControlFunction function);
+	static GamePadButton getGamePadBinding(ControlFunction function);
 
 	// Returns true once when button is pressed
 	static bool controlPressed(ControlFunction function);
