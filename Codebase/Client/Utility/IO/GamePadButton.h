@@ -17,7 +17,8 @@ enum GamePadButton {
 	RS,
 	START,
 	VIEW,
-	NR_OF_BUTTONS
+	NR_OF_BUTTONS,
+	EMPTY
 };
 
 enum ControllerType {

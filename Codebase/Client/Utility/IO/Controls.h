@@ -4,8 +4,6 @@
 
 #define NR_OF_CONTROL_BINDINGS 12
 
-
-
 // Use this class for user actions and remapable controls. For example "Controls::controlDown(FORWARD)" instead of "IO:keyDown(W)"
 class Controls {
 private:
@@ -21,11 +19,8 @@ private:
 		GamePadButton m_gamePadButton;
 	};
 
+	Function m_defaultBindings[NR_OF_CONTROL_BINDINGS];
 	Function m_bindings[NR_OF_CONTROL_BINDINGS];
-
-	GamePadButton m_preset1[NR_OF_CONTROL_BINDINGS];
-	GamePadButton m_preset2[NR_OF_CONTROL_BINDINGS];
-	GamePadButton m_preset3[NR_OF_CONTROL_BINDINGS];
 
 	bool m_usingGamePad = false;
 
@@ -67,15 +62,15 @@ public:
 	static void reMapControl(ControlFunction function, IO::MouseButton mouseButton);
 	static void reMapControl(ControlFunction function, GamePadButton gamePadButton);
 
-	// Set a to use preset for the gamePad bindings
-	static void setPreset(int preset);
-
 	// Returns true if a gamePad was the last used input device, false otherwise.
 	static bool usingGamePad();
 	static void setUsingGamePad(bool value);
 
 	// Returns string describing current binding for given function
 	static std::wstring getBinding(ControlFunction function);
+
+	// Reset default bindings
+	static void resetDefaults();
 
 private:
 	// Lists describing all buttons on all controllers

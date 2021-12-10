@@ -18,10 +18,10 @@ bool RemapUIState::remapControls()
 	}
 	else if (GP::getInstance()->gamePadPressed(GamePadButton::START))
 	{
-		Controls::reMapControl(m_remapFunction, GamePadButton(-1));
+		Controls::reMapControl(m_remapFunction, GamePadButton::EMPTY);
 		remapped = true;
 	}
-	else if (gpb != GamePadButton(-1))
+	else if (gpb != GamePadButton::EMPTY)
 	{
 		Controls::reMapControl(m_remapFunction, gpb);
 		remapped = true;
@@ -38,6 +38,11 @@ bool RemapUIState::remapControls()
 	}
 	
 	return remapped;
+}
+
+void RemapUIState::resetCurrentBindings()
+{
+	Controls::resetDefaults();
 }
 
 RemapUIState::RemapUIState() : StateItem("RemapUIState")
@@ -76,9 +81,22 @@ void RemapUIState::update(double dt)
 		x = y * 16.0f / 9.0f;
 	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 
-	if (m_remap)
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
-		m_remap = !remapControls();
+		pop_one(false);
+	}
+	else if (Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+	{
+		pop_one(false);
+	}
+	else if (m_resetButton->checkMouseClick())
+	{
+		resetCurrentBindings();
+	}
+	else if (m_remap)
+	{
+		if (!m_backButton->checkMouseHover())
+			m_remap = !remapControls();
 		m_inputPrompt->setText(L"Waiting for input...\nPress " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
 	}
 	else
@@ -94,15 +112,6 @@ void RemapUIState::update(double dt)
 				m_remapButtons.at(i).m_button->setText(L"...");
 			}
 		}
-	}
-
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
-	{
-		pop_one(false);
-	}
-	if (Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
-	{
-		pop_one(false);
 	}
 }
 

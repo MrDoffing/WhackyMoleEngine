@@ -41,6 +41,7 @@ private:
 	Controls::ControlFunction m_remapFunction;
 
 	bool remapControls();
+	void resetCurrentBindings();
 
 public:
 	RemapUIState();

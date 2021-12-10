@@ -526,7 +526,7 @@ GamePadButton GP::checkGamePadPress()
 			return GamePadButton(i);
 		}
 	}
-	return GamePadButton(-1);
+	return GamePadButton::EMPTY;
 }
 
 ControllerType GP::getControllerType()
