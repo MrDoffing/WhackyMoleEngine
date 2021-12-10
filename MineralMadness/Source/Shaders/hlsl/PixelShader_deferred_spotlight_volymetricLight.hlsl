@@ -25,14 +25,16 @@ struct Spotlight
 cbuffer LightData : register(b2)
 {
     int cb_lightCount;
-    float3 cb_padding;
+    float3 cb_padding_LightData;
     Spotlight cb_lights[SPOTLIGHTBATCH_COUNT];
 }
 
-cbuffer SSAOKernels : register(b3)
+cbuffer VolymetricLightSettings : register(b3)
 {
-    float3 kernels[16];
-}
+    int cb_volymetricSamples;
+    float cb_fogIntensity;
+    float2 cb_padding_VolymetricLightSettings;
+};
 
 Texture2D tex_maps[5] : register(t0);
 SamplerState smp : register(s0);
@@ -70,10 +72,12 @@ bool coneIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 coneD
 
 bool spotlightIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 coneDir, float coneAngle, float coneRadius, out float2 t)
 {
+    bool intersected = false;
     t = float2(0, 0);
-    float2 coneT;
+    float2 coneT = float2(0, 0);
     if (coneIntersection(rayPos, rayDir, conePos, coneDir, coneAngle, coneT))
     {
+        intersected = true;
         float ctmin = min(coneT.x, coneT.y);
         float ctmax = max(coneT.x, coneT.y);
         bool ctminValid = (dot(rayPos + ctmin * rayDir - conePos, coneDir) > 0) && (dot(rayPos + ctmin * rayDir - conePos, coneDir) < coneRadius); // t is within cone
@@ -85,8 +89,7 @@ bool spotlightIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 
             else if (ctmax > 0)
                 t = float2(0, ctmax); // points inbetween
             else
-                return false; // both points behind
-            return true;
+                intersected = false; // both points behind
         }
         else if (ctminValid || ctmaxValid) // if only one is valid then ray must intersect plane
         {
@@ -99,11 +102,10 @@ bool spotlightIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 
             else if (ctmax > 0)
                 t = float2(0, ctmax); // points inbetween
             else
-                return false; // both points behind
-            return true;
+                intersected = false; // both points behind
         }
     }
-    return false;
+    return intersected;
 }
 
 float4 main(v2p ip) : SV_TARGET
@@ -125,7 +127,7 @@ float4 main(v2p ip) : SV_TARGET
     {
         Spotlight light = cb_lights[i];
 
-        float2 t;
+        float2 t = float2(0, 0);
         if (spotlightIntersection(float3(0, 0, 0), -toCam, light.position, light.direction, light.angle, light.radius, t))
         {
             float depth = length(vpos); // t to background surface
@@ -139,7 +141,7 @@ float4 main(v2p ip) : SV_TARGET
                 
                 float3 pBegin = -toCam * tmin;
                 float3 pEnd = -toCam * tmax;
-                int samples = 9;
+                int samples = cb_volymetricSamples;
                 float fogSum = 0;
                 for (int j = 0; j < samples; j++)
                 {
@@ -153,7 +155,7 @@ float4 main(v2p ip) : SV_TARGET
                 }
                 fogSum /= samples; // average sample count
                 fogSum *= width;
-                fogSum *= 0.5f;
+                fogSum *= cb_fogIntensity;
                 float factor = 1 - 1 / (fogSum + 1);
                 
                 col += light.diffuseColor * factor;

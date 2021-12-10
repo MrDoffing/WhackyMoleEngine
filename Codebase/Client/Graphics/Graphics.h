@@ -96,10 +96,17 @@ private: // --- PRIVATE VARIABLES ---
 	std::vector<std::shared_ptr<DrawableSpotlight>> m_spotlights;
 	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlights;
 	std::vector<std::vector<float4>> m_lightRectPasses;
+	struct VolymetricLightSettings {
+		int samples = 9;
+		float fogIntensity = 0.5f;
+		float2 padding;
+	};
+	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
 	const int m_lightRectWidth = 16;
 	const int m_lightRectHeight = 9;
 	bool m_drawLightHeatmap = false;
 	bool m_drawSpotlightHeatmap = false;
+	bool m_drawVolymetricLight = true;
 
 	// Quick Model Rendering Data
 	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_debugDrawModelBatches;
@@ -142,10 +149,10 @@ private: // --- PRIVATE VARIABLES ---
 	//Bloom effect resources, move to own class? Feels overkill
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
-	float m_bloomExtractParameter = 0.4f;
-	float m_bloomBlurSize = 10.0f;
-	float m_bloomEffect = 4.3f;
-	float m_bloomSaturation = 2.5f;
+	float m_bloomExtractParameter = 0.2f;
+	float m_bloomBlurSize = 7.0f;
+	float m_bloomEffect = 2.0f;
+	float m_bloomSaturation = 6.0f;
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);

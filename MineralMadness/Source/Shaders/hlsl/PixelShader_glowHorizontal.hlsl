@@ -36,7 +36,7 @@ float4 main(v2p ip) : SV_TARGET
         float f = (float) i / (samples);
         float weight = gaussian(f, cb_deviation);
         weightSum += weight;
-        color += tex_source.Sample(samp, uv + float2(i, 0) * pixStep) * weight;
+        color += tex_source.Sample(samp, uv + float2(i, 0) * pixStep).rgb * weight;
     }
     color /= weightSum;
     return float4(color, 1.0f);

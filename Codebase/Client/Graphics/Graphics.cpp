@@ -540,44 +540,48 @@ void Graphics::drawDeferredSpotlights()
 	}
 
 	// Draw spotlight volymetric light
-	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
-	Graphics3D::OMSetBlendState(m_commonStates->NonPremultiplied(), blendFactor, 0xffffffff);
-	m_shader_deferredSpotlight_volymetricLight.bindShadersAndLayout(); // bind spotlight shader
-	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+	if (m_drawVolymetricLight)
 	{
-		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+		Graphics3D::OMSetBlendState(m_commonStates->NonPremultiplied(), blendFactor, 0xffffffff);
+		m_cbuffer_volymetricLightSettings.bindPS(3);
+		m_shader_deferredSpotlight_volymetricLight.bindShadersAndLayout(); // bind spotlight shader
+		for (size_t x = 0; x < m_lightRectPasses.size(); x++)
 		{
-			float4 uvRect = m_lightRectPasses[x][y];
-			m_cbuffer_screenCoords.set(uvRect);
-			m_cbuffer_screenCoords.updateBuffer();
-
-			m_cbuffer_spotlights.m_lightCount = 0;
-			for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
+			for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
 			{
-				float4 lightUVRect = lightRects[iLight];
-				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
-				bool usingVolymetricLight = m_spotlights[iLight]->m_useVolymetricLight;
-				if (insideChunk && usingVolymetricLight)
-				{
-					// Transform to view space
-					SpotlightBufferData data = m_spotlights[iLight]->m_data;
-					data.m_position = float3::Transform(data.m_position, viewMat);
-					data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
+				float4 uvRect = m_lightRectPasses[x][y];
+				m_cbuffer_screenCoords.set(uvRect);
+				m_cbuffer_screenCoords.updateBuffer();
 
-					// Set buffers
-					m_cbuffer_spotlights.m_lights[m_cbuffer_spotlights.m_lightCount] = data;
-					m_cbuffer_spotlights.m_lightCount++;
-				}
-				// draw if batch is full or if last light
-				if (m_cbuffer_spotlights.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
+				m_cbuffer_spotlights.m_lightCount = 0;
+				for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
 				{
-					// update lightbatch buffer
-					m_cbuffer_spotlights.updateBuffer();
-					// Draw
-					Graphics3D::Draw(6, 0);
+					float4 lightUVRect = lightRects[iLight];
+					bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
+					bool usingVolymetricLight = m_spotlights[iLight]->m_useVolymetricLight;
+					if (insideChunk && usingVolymetricLight)
+					{
+						// Transform to view space
+						SpotlightBufferData data = m_spotlights[iLight]->m_data;
+						data.m_position = float3::Transform(data.m_position, viewMat);
+						data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
 
-					// reset light batch
-					m_cbuffer_spotlights.m_lightCount = 0;
+						// Set buffers
+						m_cbuffer_spotlights.m_lights[m_cbuffer_spotlights.m_lightCount] = data;
+						m_cbuffer_spotlights.m_lightCount++;
+					}
+					// draw if batch is full or if last light
+					if (m_cbuffer_spotlights.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
+					{
+						// update lightbatch buffer
+						m_cbuffer_spotlights.updateBuffer();
+						// Draw
+						Graphics3D::Draw(6, 0);
+
+						// reset light batch
+						m_cbuffer_spotlights.m_lightCount = 0;
+					}
 				}
 			}
 		}
@@ -1121,6 +1125,17 @@ void Graphics::imgui_properties_settings()
 				ImGui::PopItemWidth();
 				ImGui::TreePop();
 			}
+			ImGui::Checkbox("Volymetric Light", &m_drawVolymetricLight);
+			ImGui::SameLine();
+			if (ImGui::TreeNode("##volymetriclight")) {
+				ImGui::PushItemWidth(150);
+				if (ImGui::SliderInt("Volymetric Samples: ", &m_cbuffer_volymetricLightSettings.samples, 3, 100))
+					m_cbuffer_volymetricLightSettings.updateBuffer();
+				if (ImGui::SliderFloat("Fog Intensity: ", &m_cbuffer_volymetricLightSettings.fogIntensity, 0, 10))
+					m_cbuffer_volymetricLightSettings.updateBuffer();
+				ImGui::PopItemWidth();
+				ImGui::TreePop();
+			}
 			m_ssao.imgui_properties();
 			ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
 			ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
@@ -1450,8 +1465,8 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	// Bind default viewport
 	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(rtv);
 	D3D11_VIEWPORT viewport;
-	viewport.Width = tex2D_desc.Width;
-	viewport.Height = tex2D_desc.Height;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
 	viewport.TopLeftX = 0;
@@ -1497,8 +1512,8 @@ void Graphics::drawViewOnRenderTarget_Additive(const Microsoft::WRL::ComPtr<ID3D
 	// Bind default viewport
 	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(rtv);
 	D3D11_VIEWPORT viewport;
-	viewport.Width = tex2D_desc.Width;
-	viewport.Height = tex2D_desc.Height;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
 	viewport.TopLeftX = 0;
@@ -2590,6 +2605,8 @@ void Graphics::createResources()
 	m_ssao.init();
 	// Glow
 	m_cbuffer_glowIntensity.init();
+	// Volymetric Light
+	m_cbuffer_volymetricLightSettings.init();
 	// setup camera
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 	{
@@ -3009,8 +3026,8 @@ void Graphics::drawDeferredBloom()
 	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
 	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_bloomRTV[0]);
 	D3D11_VIEWPORT viewport;
-	viewport.Width = tex2D_desc.Width;
-	viewport.Height = tex2D_desc.Height;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
 	viewport.TopLeftX = 0;
@@ -3030,9 +3047,8 @@ void Graphics::drawDeferredBloom()
 
 	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[1].GetAddressOf(), nullptr);
 	tex2D_desc = Graphics3D::getTexture2DDescription(m_bloomRTV[1]);
-	viewport;
-	viewport.Width = tex2D_desc.Width;
-	viewport.Height = tex2D_desc.Height;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
 	viewport.TopLeftX = 0;
@@ -3054,9 +3070,8 @@ void Graphics::drawDeferredBloom()
 
 	Graphics3D::OMSetRenderTargets(1, m_bloomRTV[0].GetAddressOf(), nullptr);
 	tex2D_desc = Graphics3D::getTexture2DDescription(m_bloomRTV[0]);
-	viewport;
-	viewport.Width = tex2D_desc.Width;
-	viewport.Height = tex2D_desc.Height;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
 	viewport.TopLeftX = 0;
@@ -3076,9 +3091,8 @@ void Graphics::drawDeferredBloom()
 
 	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
 	tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
-	viewport;
-	viewport.Width = tex2D_desc.Width;
-	viewport.Height = tex2D_desc.Height;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
 	viewport.TopLeftX = 0;
@@ -3100,7 +3114,7 @@ void Graphics::drawDeferredGlow()
 {
 	// Downsample emission texture
 	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Emission], m_deferredRTVs[DeferredResource::Deferred_GlowVertical]);
-	
+
 	/* __ Step 1 (Horizontal Blur) __ */
 
 	// Bind BackBuffer, DepthBuffer
@@ -3109,8 +3123,8 @@ void Graphics::drawDeferredGlow()
 	// Viewport
 	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_GlowHorizontal]);
 	D3D11_VIEWPORT viewport;
-	viewport.Width = tex2D_desc.Width;
-	viewport.Height = tex2D_desc.Height;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
 	viewport.MinDepth = 0.0f;
 	viewport.MaxDepth = 1.0f;
 	viewport.TopLeftX = 0;

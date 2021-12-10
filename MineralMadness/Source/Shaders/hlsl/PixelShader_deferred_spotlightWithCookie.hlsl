@@ -29,11 +29,6 @@ cbuffer LightData : register(b2)
     Spotlight cb_lights[SPOTLIGHTBATCH_COUNT];
 }
 
-cbuffer SSAOKernels : register(b3)
-{
-    float3 kernels[16];
-}
-
 Texture2D tex_maps[5] : register(t0);
 Texture2D tex_cookie : register(t10);
 SamplerState smp : register(s0);
