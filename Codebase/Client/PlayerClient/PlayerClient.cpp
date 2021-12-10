@@ -169,6 +169,19 @@ void PlayerClient::update(double dt)
 
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
+		if (io->keyPressed(DirectX::Keyboard::Keys::D1))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Dance);
+			
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D2))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Nod);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D3))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::IdleNoseScratch);
+		}
 
 		float3 horizontalMovement = float3(0.0f);
 		bool jump = false;
@@ -257,6 +270,7 @@ void PlayerClient::update(double dt)
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Jump, 1.0f);
+				std::cout << "Play jumping animation" << std::endl;
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
 
@@ -282,17 +296,22 @@ void PlayerClient::update(double dt)
 
 		}
 
-		if (!m_pickaxe.isAnimationPlaying())
+		if (!m_pickaxe.isAnimationPlaying() && !m_dead)
         {
-			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && m_onGround)
+			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && m_onGround && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Sprint)
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+				
 			}
-			else if(m_onGround)
-			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+			else if(m_onGround && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Idle
+					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
+					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Nod
+					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch)
+				{
+					changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+				
 
-			}
+				}
 		}
 
 		// apply velocity to movement
@@ -372,6 +391,7 @@ void PlayerClient::update(double dt)
 	{
 		m_grapplingHook.activate();
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+		std::cout << "Play grapple animation" << std::endl;
 	}
 	m_grapplingHook.update(dt);
 
@@ -457,7 +477,6 @@ void PlayerClient::takeDamage(float damage, int source, int target, NetShared::D
 {
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage, source, damageType);
 	sendHealthFeedback();
-	
 }
 
 void PlayerClient::setName(std::string name)
@@ -597,7 +616,6 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		Client::getInstance()->m_currentAnimation = animation;
 		//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
 	}
-	
 }
 
 double PlayerClient::getClusterDuration()

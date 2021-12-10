@@ -45,7 +45,7 @@ void DrawableAnimation::update(double dt)
 		{
 			
 
-			if (m_currentAnimation->getId() == 6 )// When pickaxe swing animation is done, change to idle
+			if (m_currentAnimation->getId() == 6 || m_currentAnimation->getId() == 9 || m_currentAnimation->getId() == 4 || m_currentAnimation->getId() == 7)// When pickaxe swing and take damage animation is done, change to idle //Idle nose skratch, nod
 			{
 				setNextAnimation(3, 1.f);
 			}
@@ -55,7 +55,7 @@ void DrawableAnimation::update(double dt)
 				m_currentKeyframeIndex--;
 
 			}
-			else
+			else //Any other animation, loop
 			{
 				m_currentAnimationTime -= keyframes.back().timestamp;
 				m_currentKeyframeIndex = 0;

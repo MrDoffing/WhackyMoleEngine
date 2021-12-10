@@ -807,13 +807,6 @@ void Client::dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::Dama
 		de.damageSourceID = sourceID;
 		de.damageType = damageType;
 
-		NetShared::AnimationEvent animation;
-		animation.playerId = id;
-		animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
-		animation.animationSpeed = 1.f;
-		this->sendTCPData(ClientToServer::packageType::Animation, animation);
-		
-
 		m_tcpPacket << ClientToServer::packageType::Damage;
 		m_tcpPacket << de;
 	}
