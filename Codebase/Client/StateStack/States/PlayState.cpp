@@ -147,6 +147,7 @@ void PlayState::onEvent(const Event* e)
 		m_pickaxeCooldown->setOutlineColor(0xf9c22b);
 		m_pickaxeCooldown->setIcon(L"pickaxeSpeed.svg");
 		m_powerUpText->setText(L"Quick pickaxe picked up!");
+		AudioController::getInstance()->quickPlay("ChainsawStart");
 	}
 	else  if (Event_PowerupPickup_Cluster::getEventID() == id)
 	{

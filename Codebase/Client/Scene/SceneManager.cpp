@@ -207,12 +207,6 @@ void SceneManager::updateEnemies(double dt)
 					m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 					m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 				}
-				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
-				if (enemies->at(i).digging)
-				{
-					m_scene.m_enemyDummies.at(j)->startDigAnimation();
-					enemies->at(i).digging = false;
-				}
 
 
 
@@ -236,6 +230,7 @@ void SceneManager::updateEnemies(double dt)
 		}
 	}
 
+	//Remove any disconnected enemies
 	for (int i = 0; i < m_scene.m_enemyDummies.size(); i++)
 	{
 		bool exists = false;
@@ -509,6 +504,7 @@ void SceneManager::updatePowerups()
 	{
 		NetworkPowerup p = powerUps->front();
 
+		//Power up has not been claimed
 		if (p.claimId == -1)
 		{
 			std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
@@ -517,10 +513,11 @@ void SceneManager::updatePowerups()
 			pu->setNetworkId(p.networkId);
 
 		}
-		else
+		else //Power up is claimed
 		{
 			const std::vector<std::shared_ptr<Powerup>>* vec = m_scene.getGameObjects<Powerup>();
 
+			//Remove the token from the map
 			for (int i = 0; i < vec->size(); i++)
 			{
 				if (vec->at(i)->getNetworkId() == p.networkId)
@@ -530,6 +527,7 @@ void SceneManager::updatePowerups()
 				}
 			}
 
+			//If this client was the claimer
 			if (p.claimId == Client::getInstance()->m_clientId)
 			{
 				if ((PowerupType)p.type == PowerupType::Cluster)
@@ -546,6 +544,28 @@ void SceneManager::updatePowerups()
 				{
 					Event_PowerupPickup_QuickGrapple e;
 					e.dispatch();
+				}
+			}
+			else //enemy claimed the power up
+			{
+				for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
+				{
+					if (p.claimId == m_scene.m_enemyDummies.at(i)->getServerId())
+					{
+						if ((PowerupType)p.type == PowerupType::Cluster)
+						{
+							m_scene.m_enemyDummies.at(i)->m_clusterBombTimer = 20.0;
+						}
+						else if ((PowerupType)p.type == PowerupType::FastPick)
+						{
+							m_scene.m_enemyDummies.at(i)->m_quickPickTimer = 20.0;
+						}
+						else if ((PowerupType)p.type == PowerupType::QuickGrapple)
+						{
+							m_scene.m_enemyDummies.at(i)->m_infiniteGrappleTimer = 20.0;
+						}
+						break;
+					}
 				}
 			}
 		}

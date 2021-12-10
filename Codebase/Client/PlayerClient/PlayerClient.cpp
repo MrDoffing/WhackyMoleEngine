@@ -30,6 +30,11 @@ PlayerClient::PlayerClient()
 	m_bedrockHitSound.setEffects(false);
 	m_regenHealthSound.setEffects(false);
 
+	m_quickPickIdle.createSound("ChainsawIdle");
+	m_quickPickActive.createSound("ChainsawActive");
+	m_quickPickIdle.setVolume(0.5f);
+	m_quickPickActive.setVolume(0.3f);
+
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
 	attach<Event_PowerupPickup_QuickGrapple>();
@@ -424,6 +429,30 @@ void PlayerClient::update(double dt)
 
 	// Update Powerup durations
 	updatePowerupTimes(dt);
+
+	//Play quick pick sound
+	if (isPowerupActive(PowerupType::FastPick))
+	{
+		if (m_pickaxe.isAnimationPlaying())
+		{
+			if (m_quickPickIdle.isPlaying())
+				m_quickPickIdle.pause();
+			m_quickPickActive.play(true);
+		}
+		else
+		{
+			if (m_quickPickActive.isPlaying())
+				m_quickPickActive.pause();
+			m_quickPickIdle.play(true);
+		}
+	}
+	else
+	{
+		if (m_quickPickIdle.isPlaying())
+			m_quickPickIdle.pause();
+		if (m_quickPickActive.isPlaying())
+			m_quickPickActive.pause();
+	}
 
 	// HUD information
 	sendHookCooldownToHUD();
