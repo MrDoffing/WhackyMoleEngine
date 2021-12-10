@@ -75,7 +75,7 @@ public:
 	//std::vector<NetShared::MineralDropData> m_mineralShards;
 	std::vector<NetworkPowerup> m_powerUpEventQueue;
 	std::vector<NetworkPowerupBox> m_powerUpBoxEventQueue;
-	std::vector<NetShared::AnimationEvent> m_animationQueue;
+	//std::vector<NetShared::AnimationEvent> m_animationQueue;
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
 	std::vector<NetShared::MineralDropData> m_mineralDrops;
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
@@ -89,8 +89,9 @@ public:
 	void endGame();
 
 	//List modifications
-	void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
-	void addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id);
+	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated
+	void addPlayer(std::shared_ptr<ServerClient> client);
+	void addSpectator(std::shared_ptr<ServerClient> client);
 	bool removePlayer(int idToRemove);
 	bool removeSpectator(int idToRemove);
 	void disconnectPlayer(int id);
@@ -98,6 +99,7 @@ public:
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(int id) const;
+	std::shared_ptr<Player> getPlayerByIndex(size_t index) const;
 	std::shared_ptr<Spectator> getSpectator(int id) const;
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;

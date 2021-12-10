@@ -82,6 +82,7 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 
 	m_serverId = id;
 	m_name = name;
+	m_targetPos = pos;
 	this->setPosition(pos);
 	this->setRotation(rot);
 	m_dir = dir;
@@ -136,6 +137,8 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 
 	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
+
+	m_targetPos = this->getPosition();
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -184,13 +187,35 @@ void EnemyPlayer::stopGrapple(bool state)
 	m_grapplingData.stopGrapple = state;
 }
 
+void EnemyPlayer::lerpToPos(float3 pos)
+{
+	m_targetPos = pos;
+}
+
+void EnemyPlayer::jumpToPos(float3 pos)
+{
+	m_targetPos = pos;
+	this->setPosition(pos);
+}
+
 void EnemyPlayer::setTeammate(bool state)
 {
-	m_isTeammate = state;
-	m_animated_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
-	m_animated_character.getOutline()->setThickness(0.005f);
-	m_animated_character.getOutline()->hideBehindDepth(!state);
-	m_animated_character.getOutline()->setFilledState(false);
+	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+	{
+		m_isTeammate = true;
+		m_animated_character.getOutline()->setColor(m_color);
+		m_animated_character.getOutline()->setThickness(0.005f);
+		m_animated_character.getOutline()->hideBehindDepth(false);
+		m_animated_character.getOutline()->setFilledState(false);
+	}
+	else
+	{
+		m_isTeammate = state;
+		m_animated_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
+		m_animated_character.getOutline()->setThickness(0.005f);
+		m_animated_character.getOutline()->hideBehindDepth(!state);
+		m_animated_character.getOutline()->setFilledState(false);
+	}
 }
 
 bool EnemyPlayer::isTeammate() const
@@ -251,7 +276,11 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	if (getPosition().z >= 0)
 	{
-		m_animated_character.setColor(m_color);
+		if(Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+			m_animated_character.getOutline()->setColor(m_color);
+		else
+			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
+		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.draw();
 
 		//m_pickaxe.draw();
@@ -289,18 +318,14 @@ void EnemyPlayer::update(double dt)
 		}
 	}
 
-	//Pickaxe
-	//float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
-	//m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
-	//m_pickaxe.setRotation(getRotation());
-
-	/*if (m_digging && !m_pickaxe.isAnimationPlaying())
-	{
-		m_pickaxe.startAnimation(true);
-	}
-
-	m_pickaxe.update(dt);*/
-
+	float travelSpeed = 30.0f;
+	float3 travelDir = m_targetPos - getPosition();
+	float dist = travelDir.Length();
+	travelDir.Normalize();
+	if(dist < 5)
+		setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+	else
+		setPosition(m_targetPos);
 
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
 	float3 euler = VectorToEulerAngles(getForward());

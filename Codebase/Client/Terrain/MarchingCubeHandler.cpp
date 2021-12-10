@@ -99,6 +99,8 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 {
 	setScale(float3(1.f) * scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
+	m_cbuffer_terrainColor.init();
+
 	initTerrainColorData();
 	initCubes();
 	initOctree();
@@ -106,11 +108,29 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 
 void MarchingCubeHandler::initTerrainColorData()
 {
-	m_terrainColorData.colorFloor = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
-	m_terrainColorData.colorWall = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
-	m_terrainColorData.colorCeil = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
+	m_terrainColorData.colorFloor[0] = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
+	m_terrainColorData.colorWall[0] = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
+	m_terrainColorData.colorCeil[0] = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
+	static float bonusColor[3][4] = { 251.f / 255.f, 185.f / 255.f, 84.f/ 255.f, 1,
+									  190.f / 255.f, 173.f / 255.f, 224.f /255.f, 1,
+									  240.f / 255.f, 79.f / 255.f, 120.f / 255.f, 1};
+	static float interpValue = 0.75f;
+
+	float4 colorFloat4[3];
+	for (size_t i = 0; i < 3; i++)
+	{
+		colorFloat4[i] = float4(bonusColor[i][0], bonusColor[i][1], bonusColor[i][2], 1);
+	}
+
+	for (size_t i = 0; i < 3; i++)
+	{
+		m_terrainColorData.colorFloor[i + 1] = m_terrainColorData.colorFloor[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
+		m_terrainColorData.colorWall[i + 1] = m_terrainColorData.colorWall[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
+		m_terrainColorData.colorCeil[i + 1] = m_terrainColorData.colorCeil[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
+	}
 	m_terrainColorData.colorLimits = float2(0.663f, 0.461f);
-	m_cbuffer_terrainColor.init();
+	m_terrainColorData.terrainHightInverted = 1 / getScale().y;
+
 	m_cbuffer_terrainColor.set(m_terrainColorData);
 	m_cbuffer_terrainColor.updateBuffer();
 
@@ -121,6 +141,7 @@ void MarchingCubeHandler::update(double dt)
 	if (!isLinked())
 		return;
 
+	initTerrainColorData();
 	// Scanner imgui properties
 	/*if (ImGui::Begin("Scanner Properties")) {
 		ImGui::PushItemWidth(100);

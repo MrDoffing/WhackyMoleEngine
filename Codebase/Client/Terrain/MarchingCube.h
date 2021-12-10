@@ -13,11 +13,12 @@ class Physics;
 
 struct TerrainColor
 {
-	float4 colorFloor;
-	float4 colorWall;
-	float4 colorCeil;
+	float4 colorFloor[4];
+	float4 colorWall[4];
+	float4 colorCeil[4];
 	float2 colorLimits;
-	float2 padding;
+	float  terrainHightInverted;
+	float  padding;
 };
 
 class MarchingCube : public DrawableObject

@@ -196,7 +196,6 @@ SpectateState::SpectateState() : StateItem("SpectateState")
 	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X13, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
 	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y5, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
-	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
@@ -247,11 +246,30 @@ void SpectateState::update(double dt)
 			pop_one(false);
 		}
 
+		IO* io = IO::get();
+		if (io->keyDown(DirectX::Keyboard::D1))
+			m_sceneManager->orbitPlayer(0);
+		else if (io->keyDown(DirectX::Keyboard::D2))
+			m_sceneManager->orbitPlayer(1);
+		else if (io->keyDown(DirectX::Keyboard::D3))
+			m_sceneManager->orbitPlayer(2);
+		else if (io->keyDown(DirectX::Keyboard::D4))
+			m_sceneManager->orbitPlayer(3);
+		else if (io->keyDown(DirectX::Keyboard::D5))
+			m_sceneManager->orbitPlayer(4);
+		else if (io->keyDown(DirectX::Keyboard::D6))
+			m_sceneManager->orbitPlayer(5);
+		else if (io->keyDown(DirectX::Keyboard::D7))
+			m_sceneManager->orbitPlayer(6);
+		else if (io->keyDown(DirectX::Keyboard::D8))
+			m_sceneManager->orbitPlayer(7);
+
+
 		if (m_inPauseMenu)
 		{
 			if (m_pauseMenu.settingsButtonPressed())
 			{
-				if (Client::getInstance()->m_gameState == ClientGameState::inGame)
+				if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 				{
 					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
 						push<SettingsUIState>();
@@ -334,21 +352,16 @@ void SpectateState::update(double dt)
 			playerStats.erase(playerStats.begin() + max);
 		}
 
-		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
+		// Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
 		std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
-		if (Client::getInstance()->m_teams)
-		{
-			TeamColors col;
 
-			for (int i = 0; i < 8; i++)
-				for (int j = 0; j < sortedStats.size(); j++)
-					if (sortedStats.at(j).color == col.m_colorList[i])
-						sortedStatsGroupedByColor[i].push_back(sortedStats.at(j));
+		TeamColors col;
+		for (int i = 0; i < 8; i++)
+			for (int j = 0; j < sortedStats.size(); j++)
+				if (sortedStats.at(j).color == col.m_colorList[i])
+					sortedStatsGroupedByColor[i].push_back(sortedStats.at(j));
 
-			Client::getInstance()->m_playerScoreBank = 0;
-		}
-		else
-			sortedStatsGroupedByColor[0] = sortedStats;
+		Client::getInstance()->m_playerScoreBank = 0;
 
 		//Update info in scoreboard
 		int teamScore[8] = { 0 };
@@ -534,9 +547,8 @@ void SpectateState::drawUI()
 		calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
 		m_timeLimitText->render();
 		m_timeLimitIcon->render();
-		m_objectiveText->render();
 
-		if (Controls::controlDown(Controls::SCOREBOARD) && Client::getInstance()->m_teams)
+		if (Controls::controlDown(Controls::SCOREBOARD))
 		{
 			for (int i = 0; i < m_scoreBoard.size(); i++)
 			{
