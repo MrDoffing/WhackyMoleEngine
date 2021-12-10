@@ -199,7 +199,7 @@ void SceneManager::updateEnemies(double dt)
 			if (m_scene.m_enemyDummies.at(j)->getServerId() == enemies->at(i).id)
 			{
 				enemyExists = true;
-				
+
 				if (enemies->at(i).pos.z >= 0)// To keep the animated model on the death-spot for death animation
 				{
 
@@ -719,6 +719,8 @@ void SceneManager::generatePowerupBox(int id, PowerupType type)
 
 	// Find position in cave
 	float3 pos;
+	float3 dir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+	dir.Normalize();
 	float3 scale = m_scene.m_mc->getScale();
 	do
 	{
@@ -729,14 +731,14 @@ void SceneManager::generatePowerupBox(int id, PowerupType type)
 	float3 intersectPosition, intersectNormal;
 	float3 rayDir = float3(RandomFloat(-1.f, 1.f), -0.5, RandomFloat(-1.f, 1.f));
 
-	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal)) {
 		pos = intersectPosition;
-
+		dir = intersectNormal;
+	}
 
 	box->setPosition(pos);
-	box->lookTo(intersectNormal);	// Set rotation based on terrain normal
-	intersectNormal.Normalize();
-	box->rotateByAxis(intersectNormal, RandomFloat(0.f, (float)M_PI * 2));	// Rotate along normal
+	box->lookTo(dir);	// Set rotation based on terrain normal
+	box->rotateByAxis(dir, RandomFloat(0.f, (float)M_PI * 2));	// Rotate along normal
 
 	box->setNetworkId(id);
 	box->setType(type);
