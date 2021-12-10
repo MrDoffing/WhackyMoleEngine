@@ -785,7 +785,6 @@ uint32_t SceneManager::getSeed() const
 
 void SceneManager::callSrand()
 {
-	std::cout << "Call srand\n";
 	uint32_t seed = getSeed() + m_srandTimesCalled++;
 	srand(seed);
 }
