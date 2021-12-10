@@ -56,6 +56,7 @@ float getOcclusion(float radius, float3 origin, float3x3 tbn)
     float4 offset;
     float2 changedUV;
     float supposedSamplePos;
+    [unroll]
     for (int i = 0; i < cb_nrKernels; ++i)
     {
         // get sample
