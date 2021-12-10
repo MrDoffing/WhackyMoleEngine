@@ -203,18 +203,6 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.m_enemyDummies.at(j)->lerpToPos(enemies->at(i).pos);
 				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
 				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
-				
-				if ((enemies->at(i).activePowerUp & PowerUpFlags::QuickPickFlag) == PowerUpFlags::QuickPickFlag)
-					m_scene.m_enemyDummies.at(j)->playQuickPickSound(enemies->at(i).digging);
-				else
-					m_scene.m_enemyDummies.at(j)->pauseQuickPickSound();
-
-				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
-				if (enemies->at(i).digging)
-				{
-					enemies->at(i).digging = false;
-				}
-
 
 				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
@@ -542,13 +530,35 @@ void SceneManager::updatePowerups()
 				}
 				else if ((PowerupType)p.type == PowerupType::FastPick)
 				{
-					Event_PowerupPickup_QuickPick e; //You were finding how we inform the server of how we claim the power up
+					Event_PowerupPickup_QuickPick e;
 					e.dispatch();
 				}
 				else if ((PowerupType)p.type == PowerupType::QuickGrapple)
 				{
 					Event_PowerupPickup_QuickGrapple e;
 					e.dispatch();
+				}
+			}
+			else //enemy claimed the power up
+			{
+				for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
+				{
+					if (p.claimId == m_scene.m_enemyDummies.at(i)->getID())
+					{
+						if ((PowerupType)p.type == PowerupType::Cluster)
+						{
+							m_scene.m_enemyDummies.at(i)->m_clusterBombTimer = 20.0;
+						}
+						else if ((PowerupType)p.type == PowerupType::FastPick)
+						{
+							m_scene.m_enemyDummies.at(i)->m_quickPickTimer = 20.0;
+						}
+						else if ((PowerupType)p.type == PowerupType::QuickGrapple)
+						{
+							m_scene.m_enemyDummies.at(i)->m_infiniteGrappleTimer = 20.0;
+						}
+						break;
+					}
 				}
 			}
 		}

@@ -200,7 +200,7 @@ void EnemyPlayer::pauseQuickPickSound()
 {
 	if (m_quickPickIdleSound.isPlaying())
 		m_quickPickIdleSound.pause();
-	
+
 	if (m_quickPickDigSound.isPlaying())
 		m_quickPickDigSound.pause();
 }
@@ -426,6 +426,25 @@ void EnemyPlayer::update(double dt)
 	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
 	m_depositEffect.setPosition(depositEffectPos);
 	m_depositEffect.update(dt);
+
+	// Power up effects
+	m_quickPickTimer -= dt;
+	if (m_quickPickTimer > 0.0)
+		playQuickPickSound(false);
+	else
+		pauseQuickPickSound();
+	m_clusterBombTimer -= dt;
+	if (m_clusterBombTimer > 0.0)
+		int a = 1; //Do something
+	else
+		int b = 1; //Dont do something
+	m_infiniteGrappleTimer -= dt;
+	if (m_infiniteGrappleTimer > 0.0)
+		int a = 1; //Do something
+	else
+		int b = 1; //Dont do something
+
+
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

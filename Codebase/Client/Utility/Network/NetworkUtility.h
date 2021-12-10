@@ -475,7 +475,6 @@ struct Enemy
 	float3 dir;
 	float3 color;
 	int activePowerUp = 0;
-	bool digging = false;
 	GrappleData gd;
 	NetShared::AnimationEvent animation;
 };

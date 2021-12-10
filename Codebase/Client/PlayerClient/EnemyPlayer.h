@@ -100,4 +100,9 @@ public:
 	std::string getPlayerName() const;
 	int getServerId();
 	void setHit(bool hit);
+
+	//Power up timers
+	double m_quickPickTimer = 0.0;
+	double m_clusterBombTimer = 0.0;
+	double m_infiniteGrappleTimer = 0.0;
 };
