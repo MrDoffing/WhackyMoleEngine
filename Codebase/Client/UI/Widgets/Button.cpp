@@ -10,8 +10,10 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_renderDropShadow = true;
 	this->m_hovering = false;
 
-	this->m_hover.createSound("hover", SoundType::Effect, false);
-	this->m_click.createSound("click", SoundType::Effect, false);
+	this->m_hover.createSound("hover");
+	this->m_click.createSound("click");
+	this->m_hover.setEffects(false);
+	this->m_click.setEffects(false);
 
 	this->m_roundness = roundness;
 	this->m_gridPosition = position;
@@ -28,7 +30,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 		m_position.rect.bottom - m_textPadding),
 		format,
 		text
-		);
+	);
 
 	this->m_dropShadow = 2.0f;
 	this->m_textShadow = Text(GridPosition(
@@ -56,13 +58,18 @@ bool Button::checkMouseHover()
 
 bool Button::checkMouseClick()
 {
+	if (!m_hovering && checkMouseHover())
+	{
+		this->m_hover.play();
+	}
 	m_hovering = checkMouseHover();
+
 	// Player clicked the button once and now released it,
 	// Player has clicked the button
 	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && checkMouseHover() && m_clicked)
 	{
 		this->m_click.play();
-		m_clicked = false;
+		this->m_clicked = false;
 		return true;
 	}
 	// Player clicked the button put released it somewhere else,
@@ -206,7 +213,6 @@ void Button::draw()
 	// If hover
 	else if (m_hovering)
 	{
-		m_hover.play(false);
 		this->setBrush(m_buttonColor.getHoverColor().m_color, m_buttonColor.getHoverColor().m_opacity);
 		this->m_text.setColor(m_textColor.getHoverColor().m_color, m_textColor.getHoverColor().m_opacity);
 		this->m_textShadow.setColor(m_textShadowColor.getHoverColor().m_color, m_textShadowColor.getHoverColor().m_opacity);
