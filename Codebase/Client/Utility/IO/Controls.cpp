@@ -198,26 +198,27 @@ std::wstring Controls::getBinding(ControlFunction function)
 	{
 		// Find the right string depending on function and current controller type
 		if (m_this.m_bindings[function].m_gamePadButton == -1)
-			return L"N/A";
+			return L"[N/A]";
 		else if (gp->getControllerType() == ControllerType::XBOX)
-			return m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton];
+			return L"[" + m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
 		else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
-			return m_this.m_playstationButtons[m_this.m_bindings[function].m_gamePadButton];
+			return L"[" + m_this.m_playstationButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
 		else if ((gp->getControllerType() == ControllerType::JOY_CON) || (gp->getControllerType() == ControllerType::SWITCH_PRO))
-			return m_this.m_nintendoButtons[m_this.m_bindings[function].m_gamePadButton];
+			return L"[" + m_this.m_nintendoButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
 	}
 	else
 	{
+		// Find the right string depending on function and whether keyboard, mouse or both are used
 		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
-			return L"N/A";
+			return L"[N/A]";
 		else if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton != -1)
-			return m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
+			return L"[" + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton] + L"]";
 		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
-			return m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey];
+			return L"[" + m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L"]";
 		else
-			return m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L" or " + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
+			return L"[" + m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L"] or [" + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton] + L"]";
 	}
 
-	return L"N/A";
+	return L"[N/A]";
 }
 
