@@ -32,5 +32,6 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Model.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_ModelInstancing.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_addFog.hlsl" />
   </ItemGroup>
 </Project>

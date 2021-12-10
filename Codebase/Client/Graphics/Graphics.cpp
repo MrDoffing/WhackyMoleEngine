@@ -20,11 +20,11 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 {
 	// Set flags for the device context
 	UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
-//#if defined(DEBUG) || defined(_DEBUG)
-////	flags |= D3D11_CREATE_DEVICE_DEBUG;
-//#endif
+	//#if defined(DEBUG) || defined(_DEBUG)
+	////	flags |= D3D11_CREATE_DEVICE_DEBUG;
+	//#endif
 
-	// Create devices
+		// Create devices
 	HRESULT hr = D3D11CreateDevice(nullptr,
 		D3D_DRIVER_TYPE_HARDWARE,
 		nullptr,
@@ -1472,7 +1472,7 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	// Bind Back buffer (exclude depth buffer)
 	Graphics3D::OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), NULL);
 	// Bind default viewport
-	
+
 	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind Shader
@@ -1738,6 +1738,11 @@ void Graphics::createShaders()
 	// Copy texture
 	m_shaderCollection[PipelineStateIdentifier::State_CopyDepth].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_copyDepth.hlsl", inputLayout_pasteSRV,
+		2);
+
+	// Fog
+	m_shaderCollection[PipelineStateIdentifier::State_Fog].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_addFog.hlsl", inputLayout_pasteSRV,
 		2);
 
 	// Particles
@@ -2449,6 +2454,20 @@ void Graphics::drawPipelineStates()
 	GPUProfiler::stop("Bloom");
 	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
 
+	// distance fog
+	GPUProfiler::start("Fog");
+	Profiler::start("Fog");
+	static bool enableFog = true;
+	if (ImGui::Begin("foggy"))
+	{
+		ImGui::Checkbox("enable", &enableFog);
+	}
+	ImGui::End();
+	if (enableFog)
+		drawDeferredDistanceFog();
+	Profiler::stop();
+	GPUProfiler::stop("Fog");
+
 	// Bind and Call (Post Deferred)
 	Profiler::start("Draw Post");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
@@ -2851,7 +2870,7 @@ void Graphics::drawOutlines()
 				instance_outline->call();
 			}
 		}
-		else if(obj->getMeshType() == OutlineRequest::OMT_Animated)
+		else if (obj->getMeshType() == OutlineRequest::OMT_Animated)
 		{
 			if (obj->isHidingBehindDepth())
 			{
@@ -2941,6 +2960,42 @@ void Graphics::drawDeferredRefraction()
 
 	// Draw minerals
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::RefractionRendering]);
+}
+
+void Graphics::drawDeferredDistanceFog()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[Deferred_Summarise].GetAddressOf(), NULL);
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+
+	// Bind Shader
+	m_shaderCollection[PipelineStateIdentifier::State_Fog].bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[1] = { nullptr };
+	srvs[0] = m_depthBufferSRV.Get();
+	Graphics3D::PSSetShaderResources(0, 1, srvs);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
 }
 
 void Graphics::drawDeferredBloom()
