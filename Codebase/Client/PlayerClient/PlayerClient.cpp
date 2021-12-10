@@ -32,7 +32,8 @@ PlayerClient::PlayerClient()
 
 	m_quickPickIdle.createSound("ChainsawIdle");
 	m_quickPickActive.createSound("ChainsawActive");
-	m_quickPickActive.setVolume(0.7f);
+	m_quickPickIdle.setVolume(0.5f);
+	m_quickPickActive.setVolume(0.3f);
 
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
