@@ -313,8 +313,9 @@ void PlayerClient::update(double dt)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
+				if(m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
-				//changeAnimation(NetShared::AnimationEvent::AnimationType::JumpStart, 1.0f);
+				
 				
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
@@ -341,6 +342,7 @@ void PlayerClient::update(double dt)
 
 		}
 
+		m_landingTimer += dt;
 		if (!m_pickaxe.isAnimationPlaying() && !m_dead)
 		{
 			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
@@ -348,13 +350,13 @@ void PlayerClient::update(double dt)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
 
 			}
-			else if ( m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
+			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Yes
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::No
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Wave
-				&& (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing || (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Landing && isOnGroundContinuous(0.3)))
+				&& (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing || (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Landing && m_landingTimer >= 0.5f))
 				)
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
@@ -578,6 +580,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		if (m_airTime > m_airTimeLimit)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
+			m_landingTimer = 0.f;
 			std::cout << "Play landing animation" << std::endl;
 			m_landed = true;
 		}
@@ -665,6 +668,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 {
 	if (m_currentAnimation != enumType)
 	{
+	
 		m_currentAnimation = enumType;
 		NetShared::AnimationEvent animation;
 		animation.playerId = Client::getInstance()->m_clientId;

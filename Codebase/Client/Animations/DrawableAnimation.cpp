@@ -43,15 +43,13 @@ void DrawableAnimation::update(double dt)
 		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
-			if (m_currentAnimation->getId() == 7)
-			{
-				setAnimation(4, 1.f);
-			}
+		
 
 			if (m_currentAnimation->getId() == 9 
 				|| m_currentAnimation->getId() == 14
 				|| m_currentAnimation->getId() == 5 
 				|| m_currentAnimation->getId() == 12
+				|| m_currentAnimation->getId() == 7
 				)// When pickaxe swing and take damage animation is done, change to idle //Idle nose skratch, nod
 			{
 				setNextAnimation(4, 1.f);
