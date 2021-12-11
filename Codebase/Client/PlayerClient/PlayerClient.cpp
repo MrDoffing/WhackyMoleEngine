@@ -239,6 +239,9 @@ void PlayerClient::update(double dt)
 
 			jump = Controls::controlDown(Controls::JUMP);
 
+			if(jump)
+			changeAnimation(NetShared::AnimationEvent::AnimationType::JumpStart);
+
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = VectorToEulerAngles(camera.getForward());
@@ -282,7 +285,6 @@ void PlayerClient::update(double dt)
 			if (jump)
 			{
 				m_velocity.y = m_jumpForce;
-				changeAnimation(NetShared::AnimationEvent::AnimationType::JumpStart);
 			}
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
@@ -313,17 +315,20 @@ void PlayerClient::update(double dt)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
-				if(m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing)
+				if(m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
 				
 				
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
+			if (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart)
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
 			if (hookGrabbed && Controls::controlPressed(Controls::JUMP))
 			{
+				
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
@@ -356,7 +361,9 @@ void PlayerClient::update(double dt)
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Yes
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::No
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Wave
-				&& (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing || (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Landing && m_landingTimer >= 0.5f))
+				&& (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing 
+				|| (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Landing && m_landingTimer >= 0.5f)
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart)
 				)
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
@@ -581,7 +588,6 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
 			m_landingTimer = 0.f;
-			std::cout << "Play landing animation" << std::endl;
 			m_landed = true;
 		}
 
@@ -668,7 +674,6 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 {
 	if (m_currentAnimation != enumType)
 	{
-	
 		m_currentAnimation = enumType;
 		NetShared::AnimationEvent animation;
 		animation.playerId = Client::getInstance()->m_clientId;

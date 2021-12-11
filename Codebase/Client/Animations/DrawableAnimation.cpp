@@ -54,6 +54,10 @@ void DrawableAnimation::update(double dt)
 			{
 				setNextAnimation(4, 1.f);
 			}
+			else if (m_currentAnimation->getId() == 8 )
+			{
+				setNextAnimation(2, 1.f);
+			}
 			else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
 			{
 				m_currentAnimationTime -= (float)dt * m_animationSpeed;
