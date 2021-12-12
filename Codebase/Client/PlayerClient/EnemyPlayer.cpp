@@ -308,7 +308,7 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 			animation.playerId = getServerId();
 			animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
 			animation.animationSpeed = 1.0f;
-			Client::getInstance()->m_currentAnimation = animation;
+			//Client::getInstance()->m_currentAnimation = animation;
 			setAnimation(animation);
 		}
 
