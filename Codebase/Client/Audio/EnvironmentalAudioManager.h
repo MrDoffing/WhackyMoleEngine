@@ -15,20 +15,20 @@ private:
 
 	void updateObstruction(std::shared_ptr<SoundData> data);
 	float getAngle(float3 vec1, float3 vec2);
+	float getMeanAbsoluteDeviation(const std::vector<float>& data, float mean);
+	float getMean(const std::vector<float>& data);
 	void createSampelingSphere(unsigned int horizontalLines, unsigned int verticalLines);
 	void updateReverb();
 
-	double time = 0.0;
+	unsigned int m_horizontalLines = 4, m_verticalLines = 4;
+	double m_reverbUpdateTimer = 0.0;
 	std::vector<float3> m_samplingVectors;
-	unsigned int m_sampleSubdiv = 2;
-	std::vector<float> m_distances;
 	std::vector<float3> m_intersecPos;
 	float3 m_lastPlayerPos;
 
 	// Debug draw
 	float3 m_playerDrawPos;
 	std::vector<float3> m_drawIntersecPos;
-	//float dis[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
 public:
 	EnvironmentalAudioManager();

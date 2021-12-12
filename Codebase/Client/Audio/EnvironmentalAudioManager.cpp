@@ -24,28 +24,50 @@ float EnvironmentalAudioManager::getAngle(float3 vec1, float3 vec2)
 	return acosf( vec1.Dot(vec2) / (vec1.Length() * vec2.Length()) );
 }
 
+float EnvironmentalAudioManager::getMeanAbsoluteDeviation(const std::vector<float>& data, float mean)
+{
+	float mad = 0.0f;
+	for (unsigned int i = 0; i < data.size(); i++)
+		mad += fabsf(data[i] - mean);
+	mad /= data.size();
+
+	return mad;
+}
+
+float EnvironmentalAudioManager::getMean(const std::vector<float>& data)
+{
+	float mean = 0;
+	for (unsigned int i = 0; i < data.size(); i++)
+		mean += data[i];
+	mean /= data.size();
+
+	return mean;
+}
+
 void EnvironmentalAudioManager::createSampelingSphere(unsigned int horizontalLines, unsigned int verticalLines)
 {
-	/*m_samplingVectors.push_back(float3(1.0f, 0.0f, 0.0f));
-	m_samplingVectors.push_back(float3(0.0f, 1.0f, 0.0f));
-	m_samplingVectors.push_back(float3(0.0f, 0.0f, 1.0f));
-	m_samplingVectors.push_back(float3(-1.0f, 0.0f, 0.0f));
-	m_samplingVectors.push_back(float3(0.0f, -1.0f, 0.0f));
-	m_samplingVectors.push_back(float3(0.0f, 0.0f, -1.0f));*/
-
+	m_samplingVectors.clear();
+	std::vector<float3> samplingVectors;
 	float3 position;
 	
 	horizontalLines++;
-	for (unsigned int i = 0; i < horizontalLines +1; i++)
+	verticalLines++;
+	for (unsigned int i = 0; i < horizontalLines; i++)
 	{
 		for (unsigned int j = 0; j < verticalLines; j++)
 		{
-			position.x = sinf(DirectX::XM_PI * i / horizontalLines) * cosf(DirectX::XM_2PI * j / verticalLines);
+			position.x = sinf(DirectX::XM_PI * i / horizontalLines) * cosf(DirectX::XM_PI * j / verticalLines);
 			position.y = cosf(DirectX::XM_PI * i / horizontalLines);
-			position.z = sinf(DirectX::XM_PI * i / horizontalLines) * sinf(DirectX::XM_2PI * j / verticalLines);
+			position.z = sinf(DirectX::XM_PI * i / horizontalLines) * sinf(DirectX::XM_PI * j / verticalLines);
 
-			m_samplingVectors.push_back(position);
+			samplingVectors.push_back(position);
 		}
+	}
+
+	for (unsigned int i = 0; i < samplingVectors.size(); i++)
+	{
+		m_samplingVectors.push_back(samplingVectors[i]);
+		m_samplingVectors.push_back(-samplingVectors[i]);
 	}
 }
 
@@ -55,60 +77,36 @@ void EnvironmentalAudioManager::updateReverb()
 	m_lastPlayerPos = listenerPos;
 
 	float3 intersectionPos, intersectionNormal;
-	float distance1 = 30/*, distance2 = 30*/;
+	float distance1 = 30, distance2 = 30;
 
-	//std::vector<float> distances;
-	m_distances.clear();
-	std::vector<float3> intersectionPositions, intersectionNormals;
+	std::vector<float> distances;
+	std::vector<float3> intersectionPositions;
 	std::vector<float> angles;
 
-	//for (unsigned int i = 0; i < samplingVectors.size(); i += 2)
-	//{
-	//	m_mc->raycast(listenerPos, samplingVectors[i], distance1, intersectionPos, intersectionNormal);
-	//	intersectionNormals.push_back(intersectionNormal);
-	//	intersectionPositions.push_back(intersectionPos);
-
-	//	m_mc->raycast(listenerPos, samplingVectors[i+1], distance2, intersectionPos, intersectionNormal);
-	//	intersectionNormals.push_back(intersectionNormal);
-	//	intersectionPositions.push_back(intersectionPos);
-
-	//	//dis[i] = distance1;
-	//	//dis[i+1] = distance2;
-	//	distances.push_back(distance1 + distance2);
-	//	distance1 = 30;
-	//	distance2 = 30;
-	//}
-	
-	for (unsigned int i = 0; i < m_samplingVectors.size(); i++)
+	for (unsigned int i = 0; i < m_samplingVectors.size(); i += 2)
 	{
 		m_mc->raycast(listenerPos, m_samplingVectors[i], distance1, intersectionPos, intersectionNormal);
-		intersectionNormals.push_back(intersectionNormal);
+		angles.push_back(getAngle(-m_samplingVectors[i], intersectionNormal));
 		intersectionPositions.push_back(intersectionPos);
 
-		angles.push_back(getAngle(m_samplingVectors[i], intersectionNormal));
-		m_distances.push_back(distance1);
+		m_mc->raycast(listenerPos, m_samplingVectors[i+1], distance2, intersectionPos, intersectionNormal);
+		angles.push_back(getAngle(-m_samplingVectors[i+1], intersectionNormal));
+		intersectionPositions.push_back(intersectionPos);
+
+		distances.push_back(distance1 + distance2);
 		distance1 = 30;
+		distance2 = 30;
 	}
 
-	float avgDistance = 0;
-	for (unsigned int i = 0; i < m_distances.size(); i++)
-		avgDistance += m_distances[i];
-	avgDistance /= m_distances.size();
-
-	float avgAngle = 0;
-	for (unsigned int i = 0; i < angles.size(); i++)
-		avgAngle += angles[i];
-	avgAngle /= angles.size();
-
-	/*float avg = 0;
-	for (int i = 0; i < 6; i++)
-		avg += dis[i];
-	avg /= 6;*/
+	float meanReflectAngle = getMean(angles);
+	float meanDistance = getMean(distances);
+	float mad = getMeanAbsoluteDeviation(distances, meanDistance);
 	
-	std::cout << avgDistance << " " << avgAngle << /*" " << avg <<*/ "      " << listenerPos.x << " " << listenerPos.y << " " << listenerPos.z << std::endl;
+	//std::cout << meanDistance << " " << meanReflectAngle << " " << mad << std::endl;
 	m_intersecPos = intersectionPositions;
 
-	float decayTime = Map(avgDistance, 0.0f, 30.0f, 0.1f, 20.0f);
+	float decayTime = Map(meanDistance, 0.0f, 60.0f, 0.1f, 20.0f);
+
 	setReverbVariable(decayTime);
 }
 
@@ -116,7 +114,7 @@ EnvironmentalAudioManager::EnvironmentalAudioManager()
 {
 	AudioController::getInstance()->setEffectMixer(this);
 
-	createSampelingSphere(4, 8);
+	createSampelingSphere(m_horizontalLines, m_verticalLines);
 }
 
 EnvironmentalAudioManager::~EnvironmentalAudioManager()
@@ -129,11 +127,11 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 	if (m_mc == nullptr)
 		return;
 
-	time += dt;
-	if (time > 0.25)
+	m_reverbUpdateTimer += dt;
+	if (m_reverbUpdateTimer > 0.25)
 	{
 		updateReverb();
-		time -= 0.25;
+		m_reverbUpdateTimer -= 0.25;
 	}
 
 	for (unsigned int i = 0; i < m_drawIntersecPos.size(); i++)
@@ -161,13 +159,24 @@ void EnvironmentalAudioManager::setTerrain(std::shared_ptr<MarchingCubeHandler> 
 
 void EnvironmentalAudioManager::imgui_properties()
 {
-	//ImGui::Text("%f %f %f %f %f %f", dis[0], dis[1], dis[2], dis[3], dis[4], dis[5]);
+	static int inputH = m_horizontalLines;
+	static int inputV = m_verticalLines;
 
-	//ImGui::Text("X: %f %f", m_distances[0], m_distances[1]);
-	//ImGui::Text("Y: %f %f", m_distances[2], m_distances[3]);
-	//ImGui::Text("Z: %f %f", m_distances[4], m_distances[5]);
+	if (ImGui::InputInt("Horizontal samples", &inputH, 1, 2))
+	{
+		m_horizontalLines = Clamp<int>(inputH, 0, 10);
+	}
+	if (ImGui::InputInt("Vertical samples", &inputV, 1, 2))
+	{
+		m_verticalLines = Clamp<int>(inputV, 0, 10);
+	}
 
-	if (ImGui::Button("Draw lines"))
+	if (ImGui::Button("Set sampeling size"))
+	{
+		createSampelingSphere(m_horizontalLines, m_verticalLines);
+	}
+
+	if (ImGui::Button("Draw sampeling lines"))
 	{
 		m_playerDrawPos = m_lastPlayerPos;
 		m_drawIntersecPos = m_intersecPos;
