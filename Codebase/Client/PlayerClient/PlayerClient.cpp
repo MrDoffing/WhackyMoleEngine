@@ -315,14 +315,14 @@ void PlayerClient::update(double dt)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
-				if(m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart)
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
-				
 				
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
-			if (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart)
+			if (!isOnGroundContinuous(0.3) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Falling
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Die)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
+
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
@@ -447,6 +447,7 @@ void PlayerClient::update(double dt)
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapplingHook.activate();
+		if (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple)
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
 	}
 	m_grapplingHook.update(dt);

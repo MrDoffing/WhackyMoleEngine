@@ -182,4 +182,5 @@ public:
 	double getQuickGrappleDuration();
 	double getQuickPickDuration();
 	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
+	
 };

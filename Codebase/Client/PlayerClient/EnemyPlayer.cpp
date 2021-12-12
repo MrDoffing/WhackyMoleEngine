@@ -235,14 +235,14 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if (currentId != id && id != -1 && currentId != 9 && currentId != 14 && currentId != 8
+	if (currentId != id && currentId == 1)
+	{
+		m_animated_character.setAnimation(id, animation.animationSpeed);
+	}
+	else if (currentId != id && id != -1 && currentId != 9 && currentId != 14 && currentId != 8
 		|| (currentId == 14 && id == 14 )
 		) 
 	{
-		if (id == 7)
-		{
-			std::cout << "Landing animation sent" << std::endl;
-		}
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
 
