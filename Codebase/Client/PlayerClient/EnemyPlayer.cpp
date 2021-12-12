@@ -269,6 +269,11 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 		m_animated_character.setAnimation(4, animation.animationSpeed);
 		return;
 	}
+	else if (id== 9 && currentId != 9)
+	{
+		m_animated_character.setNextAnimation(id, animation.animationSpeed);
+		return;
+	}
 	else if (currentId != id && id != -1 && currentId != 9 && currentId != 14 && currentId != 8 
 		|| (currentId == 14 && id == 14 )
 		) 

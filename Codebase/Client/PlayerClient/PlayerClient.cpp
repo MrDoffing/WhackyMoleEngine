@@ -453,7 +453,7 @@ void PlayerClient::update(double dt)
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapplingHook.activate();
-		if (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple)
+		if (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
 	}
 	m_grapplingHook.update(dt);
@@ -714,6 +714,15 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
 			//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+		}
+		else if (enumType == 9 && m_dead == false)
+		{
+			m_currentAnimation = enumType;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
 		}
 		else if (m_currentAnimation != 1)
 		{
