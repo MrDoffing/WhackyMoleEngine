@@ -147,6 +147,7 @@ float4 main(v2p ip) : SV_TARGET
         float2 cookieUV = lightViewPos.xy / lightViewPos.z; // normalize view position (depth = 1)
         cookieUV /= tan(light.angle); // map [-radius, radius] -> [-1, 1]
         cookieUV = cookieUV * 0.5f + 0.5f; // map [-1, 1] -> [0, 1]
+        cookieUV.y = 1 - cookieUV.y; // flip Y
         float cookieFactor = tex_cookie.Sample(smp, cookieUV).x;
                 
         float falloffFactor = 1 - pow(abs(angle / light.angle), light.falloffPower); // smooth light

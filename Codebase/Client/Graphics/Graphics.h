@@ -88,8 +88,9 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredPointLight;
 	ShaderSet m_shader_deferredSpotlight;
 	ShaderSet m_shader_deferredCookieSpotlight;
-	ShaderSet m_shader_deferredCookieSpotlight_shadowMap;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight;
+	ShaderSet m_shader_deferredSpotlight_shadowMap;
+	ShaderSet m_shader_deferredCookieSpotlight_shadowMap;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight_shadowMap;
 
 	// Light rendering

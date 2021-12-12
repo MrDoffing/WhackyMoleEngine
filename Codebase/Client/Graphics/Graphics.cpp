@@ -380,6 +380,7 @@ void Graphics::drawDeferredPointLights()
 
 void Graphics::drawDeferredSpotlights()
 {
+	Profiler::start("Setup");
 	// Calc UV Rects
 	Camera::ProjectionProperties camProp = getActiveCamera().projectionProperties();
 	float4x4 viewMat = getActiveCamera().getViewMatrix();
@@ -414,22 +415,34 @@ void Graphics::drawDeferredSpotlights()
 				textures.push_back(m_spotlights[iLight]->m_srv_lightCookie);
 		}
 	}
+	Profiler::stop();
 
 	// Draw spotlights with cookies
+	Profiler::start("Batch Cookie");
 	drawSpotlights_batch_cookie(lightRects, textures);
+	Profiler::stop();
+	Profiler::start("ShadowMap Cookie");
+	drawSpotlights_shadowMap_cookie(lightRects, textures);
+	Profiler::stop();
 
 	// Draw spotlights (Batch)
+	Profiler::start("Batch");
 	drawSpotlights_batch(lightRects);
+	Profiler::stop();
+	Profiler::start("ShadowMap");
+	drawSpotlights_shadowMap(lightRects);
+	Profiler::stop();
 
 	// Volymetric Light (Batch)
+	Profiler::start("Volymetric");
 	if (m_drawVolymetricLight)
 		drawSpotlights_batch_volymetric(lightRects);
-
-
-	//drawSpotlights_shadowMap(lightRects);
-	drawSpotlights_shadowMap_cookie(lightRects, textures);
+	Profiler::stop();
+	Profiler::start("ShadowMap Volymetric");
 	if (m_drawVolymetricLight)
 		drawSpotlights_shadowMap_volymetric(lightRects);
+	Profiler::stop();
+
 
 	// reset
 	for (size_t i = 0; i < m_spotlights.size(); i++)
@@ -591,6 +604,7 @@ void Graphics::updateResources(double dt)
 	m_shader_deferredSpotlight.updateResources(dt);
 	m_shader_deferredCookieSpotlight.updateResources(dt);
 	m_shader_deferredCookieSpotlight_shadowMap.updateResources(dt);
+	m_shader_deferredSpotlight_shadowMap.updateResources(dt);
 	m_shader_deferredSpotlight_volymetricLight.updateResources(dt);
 	m_shader_deferredSpotlight_volymetricLight_shadowMap.updateResources(dt);
 	m_shader_pasteSRV.updateResources(dt);
@@ -1284,7 +1298,8 @@ void Graphics::drawSpotlights_batch(const std::vector<float4>& lightRects)
 				float4 lightUVRect = lightRects[iLight];
 				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 				bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr);
-				if (insideChunk && correctTexture)
+				bool useShadowMap = m_spotlights[iLight]->m_useShadowMapping;
+				if (insideChunk && correctTexture && !useShadowMap)
 				{
 					// Transform to view space
 					SpotlightBufferData data = m_spotlights[iLight]->m_data;
@@ -1489,6 +1504,85 @@ void Graphics::drawSpotlights_batch_volymetric(const std::vector<float4>& lightR
 
 void Graphics::drawSpotlights_shadowMap(const std::vector<float4>& lightRects)
 {
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
+	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
+		srvs[i] = m_deferredSRVs[i].Get();
+	Graphics3D::PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+	m_cbuffer_spotlight.bindPS(2); // light
+
+	// Bins Shader
+	m_shader_deferredSpotlight_shadowMap.bindShadersAndLayout();
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw spotlights with cookies
+	float4x4 viewMat = getActiveCamera().getViewMatrix();
+	float4x4 invTraViewMat = viewMat.Invert().Transpose();
+	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+	{
+		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		{
+			float4 uvRect = m_lightRectPasses[x][y];
+			m_cbuffer_screenCoords.set(uvRect);
+			m_cbuffer_screenCoords.updateBuffer();
+
+			// Draw lights in rect
+			for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
+			{
+				float4 lightUVRect = lightRects[iLight];
+				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
+				bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr);
+				bool useShadowMap = m_spotlights[iLight]->m_useShadowMapping;
+				if (insideChunk && correctTexture && useShadowMap)
+				{
+					// bind texture
+					Graphics3D::PSSetShaderResources(11, 1, m_spotlights[iLight]->m_srv_shadowMap.GetAddressOf());
+
+					// Transform to view space
+					SpotlightBufferData data = m_spotlights[iLight]->m_data;
+					data.m_position = float3::Transform(data.m_position, viewMat);
+					data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
+					data.m_direction.Normalize();
+					float3 lightUp = float3::TransformNormal(float3(0, 1, 0), invTraViewMat);
+					lightUp.Normalize();
+					data.viewMat = float4x4(DirectX::XMMatrixLookToLH(
+						data.m_position,
+						data.m_direction,
+						lightUp)).Transpose();
+
+					// Set buffers
+					m_cbuffer_spotlight.set(data);
+					m_cbuffer_spotlight.updateBuffer();
+					Graphics3D::PSSetConstantBuffers(3, 1, m_spotlights[iLight]->m_camera.getConstantBuffer_CameraMatrices().GetAddressOf());
+					Graphics3D::PSSetConstantBuffers(4, 1, m_spotlights[iLight]->m_camera.getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+
+					// Draw
+					Graphics3D::Draw(6, 0);
+				}
+			}
+		}
+	}
 }
 
 void Graphics::drawSpotlights_shadowMap_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures)
@@ -1541,8 +1635,9 @@ void Graphics::drawSpotlights_shadowMap_cookie(const std::vector<float4>& lightR
 			{
 				float4 lightUVRect = lightRects[iLight];
 				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
+				bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() != nullptr);
 				bool useShadowMap = m_spotlights[iLight]->m_useShadowMapping;
-				if (insideChunk && useShadowMap)
+				if (insideChunk && correctTexture && useShadowMap)
 				{
 					// bind texture
 					Graphics3D::PSSetShaderResources(10, 1, m_spotlights[iLight]->m_srv_lightCookie.GetAddressOf());
@@ -2839,6 +2934,9 @@ void Graphics::createResources()
 	m_shader_deferredSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlight.hlsl", inputLayout_pasteSRV,
 		2);
+	m_shader_deferredSpotlight_shadowMap.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlight_shadowMap.hlsl", inputLayout_pasteSRV,
+		2);
 	m_shader_deferredCookieSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlightWithCookie.hlsl", inputLayout_pasteSRV,
 		2);
@@ -2987,10 +3085,14 @@ void Graphics::drawDeferredStepTwo()
 		drawDeferredSpotlightHeatmap();
 	// Lights
 	GPUProfiler::start("PointLights");
+	Profiler::start("PointLights");
 	drawDeferredPointLights();
+	Profiler::stop();
 	GPUProfiler::stop("PointLights");
 	GPUProfiler::start("Spotlights");
+	Profiler::start("Spotlights");
 	drawDeferredSpotlights();
+	Profiler::stop();
 	GPUProfiler::stop("Spotlights");
 }
 

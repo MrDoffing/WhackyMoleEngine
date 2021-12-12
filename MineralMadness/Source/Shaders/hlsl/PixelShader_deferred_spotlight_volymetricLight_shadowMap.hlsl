@@ -153,14 +153,6 @@ float4 main(v2p ip) : SV_TARGET
 
     float3 col = float3(0, 0, 0);
     Spotlight light = cb_light;
-    
-    float4x4 ditherPattern =
-    {
-        float4(0.0f, 0.5f, 0.125f, 0.625f),
-        float4(0.75f, 0.22f, 0.875f, 0.375f),
-        float4(0.1875f, 0.6875f, 0.0625f, 0.5625),
-        float4(0.9375f, 0.4375f, 0.8125f, 0.3125),
-    };
 
     float2 t = float2(0, 0);
     if (spotlightIntersection(float3(0, 0, 0), -toCam, light.position, light.direction, light.angle, light.radius, t))
@@ -170,8 +162,7 @@ float4 main(v2p ip) : SV_TARGET
         float tmax = max(t.x, t.y);
         if (tmin < depth)
         {
-            if (tmax > depth)
-                tmax = depth;
+            tmax = min(tmax, depth);
             float width = abs(tmax - tmin);
                 
             float3 pBegin = -toCam * tmin;
@@ -194,15 +185,14 @@ float4 main(v2p ip) : SV_TARGET
                 shadowMapUV.y = 1 - shadowMapUV.y; // flip Y uv
                 float pixelDepth = lightViewPos.z;
                 float shadowMapDepth = linearizeDepth(tex_shadow.Sample(smp, shadowMapUV).x) + SHADOW_BIAS;
-                if (pixelDepth < shadowMapDepth)
-                {
-                    float p_angle = acos(dot(normalize(p - light.position), light.direction));
-                    float distanceFactor = saturate(length(p - light.position) / light.radius);
-                    distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
-                    float falloffFactor = 1 - pow(abs(p_angle / light.angle), light.falloffPower * 0.5f); // smooth light
-                    fogSum += distanceFactor * falloffFactor;
+                bool visible = pixelDepth < shadowMapDepth;
 
-                }
+                float p_angle = acos(dot(normalize(p - light.position), light.direction));
+                float distanceFactor = saturate(length(p - light.position) / light.radius);
+                distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
+                float falloffFactor = 1 - pow(abs(p_angle / light.angle), light.falloffPower * 0.5f); // smooth light
+                fogSum += distanceFactor * falloffFactor * visible;
+
                 
                 //rayCurrPos += mul(float4(step, 1.f), transpose(ditherPattern));
                 rayCurrPos += step;

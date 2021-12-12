@@ -38,5 +38,6 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_shadow.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie_shadowMap.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight_shadowMap.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_shadowMap.hlsl" />
   </ItemGroup>
 </Project>
