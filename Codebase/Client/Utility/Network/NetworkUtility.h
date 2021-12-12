@@ -479,7 +479,6 @@ struct Enemy
 	DirectX::SimpleMath::Quaternion rot;
 	float3 dir;
 	float3 color;
-	bool digging = false;
 	GrappleData gd;
 	NetShared::AnimationEvent animation;
 };

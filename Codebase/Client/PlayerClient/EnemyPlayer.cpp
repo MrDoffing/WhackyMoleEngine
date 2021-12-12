@@ -119,6 +119,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 
 	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
+	m_quickPickDigSound.createSound("ChainsawActive");
+	m_quickPickIdleSound.createSound("ChainsawIdle");
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -143,6 +145,8 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 
 	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
+	m_quickPickDigSound.createSound("ChainsawActive");
+	m_quickPickIdleSound.createSound("ChainsawIdle");
 
 	m_targetPos = this->getPosition();
 }
@@ -202,6 +206,31 @@ void EnemyPlayer::jumpToPos(float3 pos)
 {
 	m_targetPos = pos;
 	this->setPosition(pos);
+}
+
+void EnemyPlayer::playQuickPickSound(bool digging)
+{
+	if (digging)
+	{
+		m_quickPickIdleSound.pause();
+		m_quickPickDigSound.play(true);
+		m_quickPickDigSound.setPosition(getPosition());
+	}
+	else
+	{
+		m_quickPickDigSound.pause();
+		m_quickPickIdleSound.play(true);
+		m_quickPickIdleSound.setPosition(getPosition());
+	}
+}
+
+void EnemyPlayer::pauseQuickPickSound()
+{
+	if (m_quickPickIdleSound.isPlaying())
+		m_quickPickIdleSound.pause();
+
+	if (m_quickPickDigSound.isPlaying())
+		m_quickPickDigSound.pause();
 }
 
 void EnemyPlayer::setTeammate(bool state)
@@ -297,7 +326,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	if (getPosition().z >= 0)
 	{
-		if(Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 			m_animated_character.getOutline()->setColor(m_color);
 		else
 			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
@@ -331,6 +360,16 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
+	m_timeSinceDeposit += (float)dt;
+
+	if (m_timeSinceDeposit < 0.5f)
+	{
+		m_depositEffect.setPosition(getPosition() - float3(0, 0.2f, 0));
+		m_depositEffect.update(dt);
+	}
+	else
+		m_depositEffect.setIfDepositing(false);
+
 	m_animated_character.update(dt);
 
 	if (m_hit)
@@ -349,7 +388,7 @@ void EnemyPlayer::update(double dt)
 	float3 travelDir = m_targetPos - getPosition();
 	float dist = travelDir.Length();
 	travelDir.Normalize();
-	if(dist < 5)
+	if (dist < 5)
 		setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
 	else
 		setPosition(m_targetPos);
@@ -440,12 +479,31 @@ void EnemyPlayer::update(double dt)
 		m_meshMineralBag.load(m_mineralBagMeshNames[currentIndex]);
 		m_activeMineralBag = currentIndex;
 	}
-	
+
 	// mineral deposit effect
 	float3 depositEffectPos = float3(0, 0.5f, -0.25f); // local position
 	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
 	m_depositEffect.setPosition(depositEffectPos);
 	m_depositEffect.update(dt);
+
+	// Power up effects
+	m_quickPickTimer -= dt;
+	if (m_quickPickTimer > 0.0)
+		playQuickPickSound(m_digging);
+	else
+		pauseQuickPickSound();
+	//m_clusterBombTimer -= dt; //Prepared for the future
+	//if (m_clusterBombTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+	//m_infiniteGrappleTimer -= dt;
+	//if (m_infiniteGrappleTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+
+
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
@@ -473,6 +531,27 @@ int EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
+}
+
+void EnemyPlayer::setScoreInv(int score)
+{
+	if (m_scoreInv > score)
+	{
+		m_timeSinceDeposit = 0;
+
+		const std::vector<std::shared_ptr<DepositStation>>* stations = getScene()->getGameObjects<DepositStation>();
+		int closest = 0;
+		float3 myPos = getPosition();
+		for (int i = 1; i < stations->size(); i++)
+		{
+			if ((myPos - stations->at(i)->getPosition()).Length() < (myPos - stations->at(closest)->getPosition()).Length() )
+				closest = i;
+		}
+		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));
+		m_depositEffect.setIfDepositing(true);
+	}
+
+	m_scoreInv = score;
 }
 
 

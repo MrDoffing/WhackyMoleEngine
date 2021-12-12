@@ -107,6 +107,9 @@ private:
 	Sound m_bedrockHitSound;
 	Sound m_regenHealthSound;
 
+	Sound m_quickPickIdle;
+	Sound m_quickPickActive;
+
 	// Private event functions
 	void sendHookReachabilityToHUD();
 	void sendHookCooldownToHUD();

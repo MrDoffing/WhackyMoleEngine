@@ -4,6 +4,7 @@
 #include "Client.h"
 #include "GamePadHandler.h"
 #include "Settings.h"
+#include "RemapUIState.h"
 
 void SettingsUIState::updateVideoTab()
 {
@@ -147,6 +148,11 @@ void SettingsUIState::updateControlsTab()
 	{
 		GP::getInstance()->setVibrationIntensity(m_vibrationSlider->getSliderValue() / 100.0f);
 	}
+	else if (m_mapButton->checkMouseClick())
+	{
+		push<RemapUIState>();
+	}
+
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
@@ -248,6 +254,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
 	std::shared_ptr<TextFormat> sliderBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 14.0f);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
+	std::shared_ptr<TextFormat> mapButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 
 	titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	dropDownBodyFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -283,7 +290,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_mouseSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y8, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Mouse Sensitivity", 50.0f, 150.0f, currentMouseSensitivity, 220.0f);
 	m_controllerSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y10, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Controller Sensitivity", 50.0f, 150.0f, currentControllerSensitivity, 220.0f);
 	m_vibrationSlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y12, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Vibration Intenstiy", 0.0f, 100.0f, currentVibrationIntensity, 220.0f);
-
+	m_mapButton = std::make_unique<Button>(GridPosition(GRID_X::X19, GRID_Y::Y15, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), mapButtonFormat, L"Customize Controls", 10.0f);
 
 	/* ------ VIDEO TAB ------ */
 	//Get current value and create FOV slider
@@ -437,6 +444,7 @@ void SettingsUIState::drawUI()
 		m_mouseSensitivitySlider->render();
 		m_controllerSensitivitySlider->render();
 		m_vibrationSlider->render();
+		m_mapButton->render();
 
 		break;
 	default:
