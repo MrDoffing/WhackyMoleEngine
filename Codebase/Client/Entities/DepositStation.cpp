@@ -15,6 +15,7 @@ void DepositStation::initSpotLights()
 
 		m_spotLight[i] = Spotlight(pos, dir, 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 		m_spotLight[i].setLightCookie("mine-wagon.png");
+		m_spotLight[i].setShadowMapping();
 		m_spotLight[i].setVolymetricLight(true);
 
 		m_spotLightMesh[i].setPosition(pos);

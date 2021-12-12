@@ -23,6 +23,8 @@ PlayerClient::PlayerClient()
 	setId();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
+	//m_headlamp.setShadowMapping(DirectX::XMINT2(1024 * 5, 1024 * 5));
+	//m_headlamp.setVolymetricLight(true);
 
 	m_takeDamageSound.createSound("squeak");
 	m_bedrockHitSound.createSound("deposit_denied");

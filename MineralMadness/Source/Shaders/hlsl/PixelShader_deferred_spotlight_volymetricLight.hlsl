@@ -124,7 +124,6 @@ float4 main(v2p ip) : SV_TARGET
     float3 toCam = normalize(-vpos.xyz);
 
     float3 col = float3(0, 0, 0);
-    float volymetricLight = 0;
     for (int i = 0; i < cb_lightCount; i++)
     {
         Spotlight light = cb_lights[i];
@@ -161,11 +160,10 @@ float4 main(v2p ip) : SV_TARGET
                 float factor = 1 - 1 / (fogSum + 1);
                 
                 col += light.diffuseColor * factor;
-                volymetricLight += factor;
 
             }
         }
     }
 
-    return float4(col / volymetricLight, volymetricLight);
+    return float4(col, 1.f);
 }

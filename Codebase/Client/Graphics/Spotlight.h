@@ -1,6 +1,6 @@
 #pragma once
 #include "PipelineState.h"
-
+#include "Camera.h"
 
 /* Buffer light struct used in the deferred step two shader */
 struct SpotlightBufferData {
@@ -91,6 +91,10 @@ class DrawableSpotlight : public RenderBase {
 public:
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv_lightCookie;
 	bool m_useVolymetricLight = false;
+	bool m_useShadowMapping = false;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_dsv_shadowMap;
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv_shadowMap;
+	Camera m_camera;
 	SpotlightBufferData m_data;
 };
 
@@ -102,6 +106,9 @@ class Spotlight
 {
 private:
 	std::shared_ptr<DrawableSpotlight> m_light = std::make_shared<DrawableSpotlight>();
+
+	void createDSV(DirectX::XMINT2 size);
+
 public:
 	Spotlight();
 	Spotlight(float3 position, float3 direction, float radius, float angle, float falloffPower, float3 diffuseColor, float3 specularColor);
@@ -131,6 +138,8 @@ public:
 
 	void setVolymetricLight(bool state);
 	bool getVolymetricLight() const;
+
+	void setShadowMapping(DirectX::XMINT2 depthViewSize = DirectX::XMINT2(1024, 1024));
 
 	void draw();
 

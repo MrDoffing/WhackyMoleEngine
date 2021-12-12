@@ -88,16 +88,19 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredPointLight;
 	ShaderSet m_shader_deferredSpotlight;
 	ShaderSet m_shader_deferredCookieSpotlight;
+	ShaderSet m_shader_deferredCookieSpotlight_shadowMap;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight;
+	ShaderSet m_shader_deferredSpotlight_volymetricLight_shadowMap;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
-	ConstantBuffer<PointLightBufferBatch> m_cbuffer_light;
+	ConstantBuffer<PointLightBufferBatch> m_cbuffer_lightBatch;
 	std::vector<std::shared_ptr<DrawableSpotlight>> m_spotlights;
-	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlights;
+	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlightBatch;
+	ConstantBuffer<SpotlightBufferData> m_cbuffer_spotlight;
 	std::vector<std::vector<float4>> m_lightRectPasses;
 	struct VolymetricLightSettings {
-		int samples = 9;
+		int samples = 15;
 		float fogIntensity = 0.5f;
 		float2 padding;
 	};
@@ -134,6 +137,8 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_pasteSRV;
 	ShaderSet m_shader_pasteColor;
 	SSAO m_ssao;
+
+	ShaderSet m_shader_shadow;
 
 	// Glow Resources
 	struct GlowSettings {
@@ -215,6 +220,7 @@ private:
 	void drawDeferredSmallDepth();
 	void drawOutlines();
 	void drawDeferredRefraction();
+	void drawShadows();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
@@ -222,6 +228,13 @@ private:
 	void filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances);
 	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
+
+	void drawSpotlights_batch(const std::vector<float4>& lightRects);
+	void drawSpotlights_batch_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
+	void drawSpotlights_batch_volymetric(const std::vector<float4>& lightRects);
+	void drawSpotlights_shadowMap(const std::vector<float4>& lightRects);
+	void drawSpotlights_shadowMap_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
+	void drawSpotlights_shadowMap_volymetric(const std::vector<float4>& lightRects);
 
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */

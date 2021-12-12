@@ -51,6 +51,7 @@ private:
 
 	// Graphics
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_terrain = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
+	std::shared_ptr< PipelineInstance> m_pipelineInstance_shadow = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubeScanning);
 	bool m_drawScanner = false;
 
@@ -82,6 +83,8 @@ private:
 public:
 	MarchingCube();
 	~MarchingCube();
+
+	void drawShadow();
 
 	// mesh generation
 	void runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale);

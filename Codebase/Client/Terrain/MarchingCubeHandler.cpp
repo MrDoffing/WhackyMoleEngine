@@ -77,6 +77,17 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 		(*cubes[i])->setScannerState(scannerActive);
 		(*cubes[i])->draw(matrix);
 	}
+	// draw shadow
+	for (size_t x = 0; x < s_nrCubes; x++)
+	{
+		for (size_t y = 0; y < s_nrCubes; y++)
+		{
+			for (size_t z = 0; z < s_nrCubes; z++)
+			{
+				m_mcs[x][y][z].drawShadow();
+			}
+		}
+	}
 }
 
 MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)

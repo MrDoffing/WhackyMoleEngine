@@ -3,6 +3,41 @@
 #include "Graphics.h"
 #include "TextureRepository.h"
 
+void Spotlight::createDSV(DirectX::XMINT2 size)
+{
+	// texture 2d
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex;
+	CreateTexture2D(
+		tex,
+		size,
+		DXGI_FORMAT_R16_TYPELESS,
+		D3D11_USAGE_DEFAULT,
+		D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE,
+		NULL);
+
+	// depth stencil view
+	D3D11_DEPTH_STENCIL_VIEW_DESC viewDesc;
+	ZeroMemory(&viewDesc, sizeof(D3D11_DEPTH_STENCIL_VIEW_DESC));
+	viewDesc.Format = DXGI_FORMAT_D16_UNORM;
+	viewDesc.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
+	viewDesc.Flags = 0;
+	viewDesc.Texture2D.MipSlice = 0;
+	HRESULT hr2 = GetDevice()->CreateDepthStencilView(tex.Get(), &viewDesc, m_light->m_dsv_shadowMap.ReleaseAndGetAddressOf());
+	if (FAILED(hr2))
+		ErrorLogger::logError("(Spotlight::createDepthBuffer) Failed creating depth stencil view!", hr2);
+
+	// Shader Resource View
+	D3D11_SHADER_RESOURCE_VIEW_DESC shaderResourceViewDesc;
+	ZeroMemory(&shaderResourceViewDesc, sizeof(D3D11_SHADER_RESOURCE_VIEW_DESC));
+	shaderResourceViewDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+	shaderResourceViewDesc.Format = DXGI_FORMAT_R16_UNORM;
+	shaderResourceViewDesc.Texture2D.MipLevels = 1;
+
+	HRESULT hr3 = GetDevice()->CreateShaderResourceView(tex.Get(), &shaderResourceViewDesc, m_light->m_srv_shadowMap.ReleaseAndGetAddressOf());
+	if (FAILED(hr3))
+		ErrorLogger::logError("(Spotlight::createDSV) Failed creating depth shader resource view!", hr3);
+}
+
 Spotlight::Spotlight()
 {
 }
@@ -21,6 +56,7 @@ Spotlight::Spotlight(float3 position, float3 direction, float radius, float angl
 void Spotlight::setPosition(float3 position)
 {
 	m_light->m_data.m_position = position;
+	m_light->m_camera.setPosition(position);
 }
 
 float3 Spotlight::getPosition() const
@@ -31,6 +67,8 @@ float3 Spotlight::getPosition() const
 void Spotlight::setRadius(float radius)
 {
 	m_light->m_data.m_radius = radius;
+	m_light->m_camera.projectionProperties().m_farPlane = radius;
+	m_light->m_camera.projectionProperties().m_nearPlane = 0.1f;
 }
 
 float Spotlight::getRadius() const
@@ -42,6 +80,7 @@ void Spotlight::setDirection(float3 direction)
 {
 	direction.Normalize();
 	m_light->m_data.m_direction = direction;
+	m_light->m_camera.lookTo(direction);
 }
 
 float3 Spotlight::getDirection() const
@@ -52,6 +91,7 @@ float3 Spotlight::getDirection() const
 void Spotlight::setAngle(float angle)
 {
 	m_light->m_data.m_angle = angle;
+	m_light->m_camera.projectionProperties().m_fieldOfView = angle * 2;
 }
 
 float Spotlight::getAngle() const
@@ -112,6 +152,13 @@ void Spotlight::setVolymetricLight(bool state)
 bool Spotlight::getVolymetricLight() const
 {
 	return m_light->m_useVolymetricLight;
+}
+
+void Spotlight::setShadowMapping(DirectX::XMINT2 depthViewSize)
+{
+	createDSV(depthViewSize);
+	m_light->m_camera.projectionProperties().m_aspectRatio = (float)depthViewSize.x / depthViewSize.y;
+	m_light->m_useShadowMapping = true;
 }
 
 void Spotlight::draw()

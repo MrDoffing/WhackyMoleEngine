@@ -40,7 +40,7 @@ float4 main(v2p ip) : SV_TARGET
     ambientColor *= ssaoFactor;
 
 	// lighting (ambient)
-    float3 col = albedo * ambientColor * ambientFactor * 3; // ambient
+    float3 col = albedo * ambientColor * ambientFactor; // ambient
     
     // Emission
     col += emission;
