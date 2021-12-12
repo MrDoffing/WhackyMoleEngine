@@ -36,7 +36,7 @@ void EnemyPlayer::setUpAnimationIds()
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Wave] = 15;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 16;
 	
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -2;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
 	
 
@@ -264,11 +264,12 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if (currentId != id && currentId == 1)
+	if ( id == -2)
 	{
-		m_animated_character.setAnimation(id, animation.animationSpeed);
+		m_animated_character.setAnimation(4, animation.animationSpeed);
+		return;
 	}
-	else if (currentId != id && id != -1 && currentId != 9 && currentId != 14 && currentId != 8
+	else if (currentId != id && id != -1 && currentId != 9 && currentId != 14 && currentId != 8 
 		|| (currentId == 14 && id == 14 )
 		) 
 	{

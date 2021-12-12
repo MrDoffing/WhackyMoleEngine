@@ -415,11 +415,12 @@ void PlayerClient::update(double dt)
 		{
 			if (!m_respawned)
 			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
 				m_respawned = true;
 				m_dead = false;
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Throw, 1.0f);
 				respawn();
 				m_tempSaveMineralValue = 0;
+				
 			}
 		}
 		else
@@ -704,14 +705,38 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 {
 	if (m_currentAnimation != enumType)
 	{
-		m_currentAnimation = enumType;
-		NetShared::AnimationEvent animation;
-		animation.playerId = Client::getInstance()->m_clientId;
-		animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
-		animation.animationSpeed = speed;
-		Client::getInstance()->m_currentAnimation = animation;
-		//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+		if (enumType == -2)
+		{
+			m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+			//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+		}
+		else if (m_currentAnimation != 1)
+		{
+			m_currentAnimation = enumType;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+			//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+		}
+		else if (m_currentAnimation == 1 && m_dead == false)
+		{
+			m_currentAnimation = enumType;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+		}
+		
 	}
+
 }
 
 double PlayerClient::getClusterDuration()
