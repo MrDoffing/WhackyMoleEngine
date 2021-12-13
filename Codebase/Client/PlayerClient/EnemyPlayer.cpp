@@ -267,7 +267,6 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-
 	if ( id == -2)
 	{
 		m_animated_character.setAnimation(4, animation.animationSpeed);
