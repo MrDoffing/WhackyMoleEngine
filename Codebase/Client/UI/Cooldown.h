@@ -34,6 +34,7 @@ public:
 	void updateChargeFeedback(int amount);
 	void updateCooldown(float percentage);
 
+	void setWidgetColor(UINT32 color);
 	void setCooldownColor(UINT32 color);
 	void setOutlineColor(UINT32 color);
 	void setIcon(std::wstring fileName);
