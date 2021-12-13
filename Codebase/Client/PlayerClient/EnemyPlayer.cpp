@@ -139,7 +139,6 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
-	m_animated_character.load("Doc.fbx");
 	m_animated_character.renderOutline(true);
 	/*m_mesh_character.load("PlayerNeutral.fbx");
 	m_mesh_character.renderOutline(true);*/

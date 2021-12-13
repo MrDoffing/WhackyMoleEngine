@@ -106,6 +106,11 @@ bool Pickaxe::isAnimationPlaying() const
 	return m_swingAnimation.playing;
 }
 
+void Pickaxe::load(std::string meshName)
+{
+	m_mesh.load(meshName);
+}
+
 bool Pickaxe::isAttacking() const
 {
 	bool attack = false;
