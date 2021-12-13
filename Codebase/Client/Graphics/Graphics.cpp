@@ -1943,6 +1943,16 @@ bool Graphics::getBloomEnabled() const
 	return m_bloomEnabled;
 }
 
+void Graphics::setVolymetricLight(bool state)
+{
+	m_drawVolymetricLight = state;
+}
+
+bool Graphics::getVolymetricLight() const
+{
+	return m_drawVolymetricLight;
+}
+
 void Graphics::setSSAOquality(std::wstring setting)
 {
 	if (setting == L"OFF")

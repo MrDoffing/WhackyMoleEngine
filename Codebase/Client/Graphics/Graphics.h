@@ -370,6 +370,9 @@ public: // --- PUBLIC FUNCTIONS ---
 	void setBloomEnabled(bool state);
 	bool getBloomEnabled() const;
 
+	void setVolymetricLight(bool state);
+	bool getVolymetricLight() const;
+
 	void setSSAOquality(std::wstring setting);
 	std::wstring getSSAOquality() const;
 
