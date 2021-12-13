@@ -160,7 +160,7 @@ void DrawableAnimation::update(double dt)
 				m_mixKeyframeIndex = mixIndex;
 
 				//Set the animation on the bone and its children
-	/*			int boneIndex = 12;
+				/*int boneIndex = 12;
 				mixResult.transforms[boneIndex] = boneKeyframe->transforms[boneIndex];*/
 
 				//Bone* currentBone = getBone(m_meshAnimation->getRootBone(), boneIndex);
@@ -214,9 +214,8 @@ void DrawableAnimation::setAnimation(int id, float speed)
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
 {
-		if (m_mixAnimation == nullptr && id == 9)
+	if (m_mixAnimation == nullptr && id == 9)
 	{
-		std::cout << "NextAnimation id: "<< id << std::endl;
 		m_mixAnimation = m_meshAnimation->getAnimation(id);
 		 m_mixAnimationTime = 0.f;
 		 m_mixKeyframeIndex = 0;
@@ -225,7 +224,6 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 	}
 	else if(id != 9)
 	{
-		std::cout << "NextAnimation id: " << id << std::endl;
 		if (m_blendAnimation == m_meshAnimation->getAnimation(id))
 		{
 			return;

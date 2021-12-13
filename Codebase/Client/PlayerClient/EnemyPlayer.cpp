@@ -270,12 +270,12 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 		m_animated_character.setAnimation(4, animation.animationSpeed);
 		return;
 	}
-	else if (id== 9 && currentId != 9)
+	else if (id == 9 && currentId != 9)
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 		return;
 	}
-	else if (id == 9 && currentId == 3)
+	else if (id == 9 &&( currentId == 3|| currentId == 2 || currentId == 7 || currentId == 8))
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 		return;
@@ -286,7 +286,6 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
-
 }
 
 void EnemyPlayer::startDigAnimation()

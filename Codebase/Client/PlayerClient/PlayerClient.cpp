@@ -191,6 +191,10 @@ void PlayerClient::updateToolBobbing(double dt)
 
 void PlayerClient::update(double dt)
 {
+	if (m_currentAnimation != Client::getInstance()->m_currentAnimation.type)
+	{
+		m_currentAnimation = Client::getInstance()->m_currentAnimation.type;
+	}
 	IO* io = IO::get();
 	GP* gp = GP::getInstance();
 	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
@@ -703,6 +707,7 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 
 void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
 {
+
 	if (m_currentAnimation != enumType)
 	{
 		if (enumType == -2)
