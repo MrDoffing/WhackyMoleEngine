@@ -2,6 +2,7 @@
 #include "IOHandler.h"
 #include "ErrorLogger.h"
 #include "Graphics.h"
+#include "Controls.h"
 
 IO IO::m_this;
 
@@ -106,6 +107,9 @@ void IO::update()
 
 	m_keyboardTracker.Update(m_keyboardState);
 	m_mouseTracker.Update(m_mouseState);
+
+	if (m_mouseTracker.leftButton == DirectX::Mouse::ButtonStateTracker::PRESSED || m_mouseTracker.rightButton == DirectX::Mouse::ButtonStateTracker::PRESSED)
+		Controls::setUsingGamePad(false);
 }
 
 bool IO::keyPressed(DirectX::Keyboard::Keys key)
@@ -254,10 +258,10 @@ DirectX::XMINT2 IO::getMouseCoordinates()
 DirectX::Keyboard::Keys IO::checkKeyPress()
 {
 	// Go through each of the keys and see if any are pressed
-	for (unsigned char i = 10; i < 0xff; i++)
+	for (unsigned char i = 1; i < 0xff; i++)
 	{
-		// Return whenever a pressed key is found. 0x9 (tab) caused issues for some reason and is therefore excluded.
-		if (m_this.keyPressed(DirectX::Keyboard::Keys(i)) && i != 0x9)
+		// Return whenever a pressed key is found.
+		if (m_this.keyPressed(DirectX::Keyboard::Keys(i)))
 		{
 			return DirectX::Keyboard::Keys(i);
 		}

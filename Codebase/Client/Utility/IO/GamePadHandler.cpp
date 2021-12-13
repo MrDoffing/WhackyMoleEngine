@@ -106,13 +106,16 @@ void GP::initialize()
 
 	//Switch/DS4
 	m_joyShockController = std::make_unique<JoyShock>();
-	if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
-		m_controllerType = m_joyShockController->getControllerType();
 
 	//DS5
 	m_dualSenseController = std::make_unique<DualSense>();
+
 	if (m_dualSenseController->connected())
 		m_controllerType = ControllerType::DS5;
+	else if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
+		m_controllerType = m_joyShockController->getControllerType();
+	else
+		m_controllerType = ControllerType::XBOX;
 }
 
 void GP::update(double dt)
@@ -145,6 +148,11 @@ void GP::update(double dt)
 		GetCursorPos(&cursorPos);
 		SetCursorPos(cursorPos.x + int(leftStickX() * cursorSpeed), cursorPos.y + int(leftStickY() * -cursorSpeed));
 		m_mouseUpdateCounter = 0.0f;
+	}
+
+	if (gamePadPressed(GamePadButton::A) || gamePadPressed(GamePadButton::B) || gamePadPressed(GamePadButton::X) || gamePadPressed(GamePadButton::Y))
+	{
+		Controls::setUsingGamePad(true);
 	}
 }
 
@@ -521,7 +529,7 @@ GamePadButton GP::checkGamePadPress()
 			return GamePadButton(i);
 		}
 	}
-	return GamePadButton(-1);
+	return GamePadButton::EMPTY;
 }
 
 ControllerType GP::getControllerType()

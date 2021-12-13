@@ -67,13 +67,23 @@ void TestingState::init()
 	m_terrainLights[0].setPosition(float3(0.5f) * 10 + m_mc.getPosition());
 	m_terrainLights[0].setRadius(3);
 
-	m_animation.load("MoleSkeletonAnimation.fbx");
+	m_animation.load("Mole.fbx");
 	m_animation.renderOutline(true);
 	m_animation.setPosition(float3(0.f, -1.f , 0.f));
+	m_animation.setAnimation(2, 1);
+	m_animation.setAnimationOnBone(12, 6); // 12 är pickaxe armens axel ben, 6 är pickaxe/dig animation
+	m_animation.setAnimationOnBone(9, 8);
+	m_animation.setAnimationOnBone(17, 8);
+	m_animation.setAnimationOnBone(1, 9);
+	m_animation.setAnimationOnBone(5, 4);
 
-	m_animation2.load("MoleSkeletonAnimation.fbx");
+	//float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(0.04, 0, 0), 0.99));
+	//m_animation.moveBone(8, mat); //  4 neck , 8 arm
+	
+	m_animation2.load("Mole.fbx");
 	m_animation2.renderOutline(true);
 	m_animation2.setPosition(float3(1.5f, -1.f, 0.f));
+	m_animation2.setAnimation(10, 1.0f);
 }
 
 void TestingState::update(double dt)
@@ -219,6 +229,9 @@ void TestingState::update(double dt)
 		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+		/*float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromYawPitchRoll(0, rotation.x, 0);
+		m_animation.moveBone(1, mat);*/
 	}
 
 	// ray casting
@@ -284,8 +297,14 @@ void TestingState::update(double dt)
 	if (m_psButton->checkMouseClick())
 		push<ParticleCreationState>();
 
+	
 	m_animation.update((float)dt);
-	m_animation2.update((float)dt*2);
+	m_animation2.update((float)dt);
+	
+
+
+	
+	
 }
 
 void TestingState::draw()

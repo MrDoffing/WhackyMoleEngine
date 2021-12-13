@@ -83,10 +83,13 @@ void Lobby::handlePackages()
 			{
 				ClientToServer::PlayerDamage damage;
 				csm.packet >> damage;
-				if (getPlayer(damage.targetID)->takeDamage(damage.dmg))
+				if (getPlayer(damage.targetID)->getHealth() > 0)
 				{
-					//Target died, add a event for the kill feed
-					m_killfeedQueue.push(ServerToClient::Killfeed(getPlayer(damage.damageSourceID)->getName(), getPlayer(damage.targetID)->getName(), damage.damageType, getPlayer(damage.targetID)->getScoreInInventory()));
+					if (getPlayer(damage.targetID)->takeDamage(damage.dmg))
+					{
+						//Target died, add a event for the kill feed
+						m_killfeedQueue.push(ServerToClient::Killfeed(getPlayer(damage.damageSourceID)->getName(), getPlayer(damage.targetID)->getName(), damage.damageType, getPlayer(damage.targetID)->getScoreInInventory()));
+					}
 				}
 			}
 			else if (type == ClientToServer::packageType::Deposit)
