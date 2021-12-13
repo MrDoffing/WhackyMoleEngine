@@ -401,7 +401,7 @@ void EnemyPlayer::update(double dt)
 	m_animated_character.setScale(m_scale);
 
 	// Grappling Hook
-	float3 grapplingLocalPosition = float3(0.32f, 0.35f, -0.12f);
+	float3 grapplingLocalPosition = float3(0.2f, 0.65f, -0.18f);
 	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
 	m_grapplingHook.setPosition(grapplingPosition);
 	m_grapplingHook.setRotation(m_animated_character.getRotation());
