@@ -2485,13 +2485,7 @@ void Graphics::drawPipelineStates()
 	// distance fog
 	GPUProfiler::start("Fog");
 	Profiler::start("Fog");
-	static bool enableFog = true;
-	if (ImGui::Begin("fog settings"))
-	{
-		ImGui::Checkbox("enable", &enableFog);
-	}
-	ImGui::End();
-	if (enableFog)
+	if (m_fogEnabled)
 		drawDeferredDistanceFog();
 	Profiler::stop();
 	GPUProfiler::stop("Fog");
