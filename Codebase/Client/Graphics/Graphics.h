@@ -23,6 +23,15 @@ class Graphics
 {
 private: // --- PRIVATE VARIABLES ---
 
+	struct FogCbuffer
+	{
+		float3 color = float3(1.f);
+		float density = 0.18f;
+		float minDistance = 0.14f;
+		float maxThickness = 1.f;
+		float2 cb_padding;
+	};
+
 	static Graphics m_this;
 	HWND m_handlePtr = nullptr; // Window Handle
 	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
@@ -155,6 +164,10 @@ private: // --- PRIVATE VARIABLES ---
 	// ImGui
 	ImGuiContext* ctx = nullptr;
 	bool m_imguiInitilized = false;
+
+	// Fog
+	ConstantBuffer<FogCbuffer> m_fogCbuffer;
+	bool m_fogEnabled = true;
 
 	// Testing
 	// ...
@@ -338,6 +351,8 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	void setFov(float value);
 
+	/*  */
+	void setFogColor(float3 color);
 	~Graphics();
 };
 

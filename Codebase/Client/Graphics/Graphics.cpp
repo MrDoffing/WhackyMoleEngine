@@ -1137,7 +1137,8 @@ void Graphics::imgui_properties_settings()
 			ImGui::Checkbox("FXAA", &m_enableFXAA);
 			ImGui::Checkbox("Bloom", &m_bloomEnabled);
 			ImGui::SameLine();
-			if (ImGui::TreeNode("##bloom")) {
+			if (ImGui::TreeNode("##bloom")) 
+			{
 				ImGui::PushItemWidth(150);
 				ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
 				ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
@@ -1147,6 +1148,32 @@ void Graphics::imgui_properties_settings()
 				ImGui::TreePop();
 			}
 			m_ssao.imgui_properties();
+			ImGui::Checkbox("Fog", &m_fogEnabled);
+			ImGui::SameLine();
+			if (ImGui::TreeNode("##fog"))
+			{
+				ImGui::PushItemWidth(150);
+				bool change = false;
+				if (ImGui::SliderFloat("density", &m_fogCbuffer.density, 0, 0.2f))
+					change = true;
+				if (ImGui::SliderFloat("min dist", &m_fogCbuffer.minDistance, 0, 1.f))
+					change = true;
+				if (ImGui::SliderFloat("max occlusion", &m_fogCbuffer.maxThickness, 0, 1.f))
+					change = true;
+
+				float col[3] = { m_fogCbuffer.color.x, m_fogCbuffer.color.y, m_fogCbuffer.color.z };
+				if (ImGui::ColorEdit3("color", col))
+				{
+					m_fogCbuffer.color = float3(col[0], col[1], col[2]);
+					change = true;
+				}
+				ImGui::PopItemWidth();
+				ImGui::TreePop();
+				if (change)
+					m_fogCbuffer.updateBuffer();
+
+			}
+
 			ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
 			ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
 			ImGui::EndTabItem();
@@ -1294,6 +1321,8 @@ void Graphics::initilize(HWND handle)
 
 	createTextFactory();
 	createResources();
+
+	m_fogCbuffer.init();
 }
 
 void Graphics::initialiseBasic(HWND handle)
@@ -1433,6 +1462,15 @@ void Graphics::present()
 	lockDC();
 	m_swapChain->Present(m_vsync ? 1 : 0, 0);
 	unlockDC();
+}
+
+void Graphics::setFogColor(float3 color)
+{
+	if (m_fogCbuffer.color != color)
+	{
+		m_fogCbuffer.color = color;
+		m_fogCbuffer.updateBuffer();
+	}
 }
 
 Graphics::~Graphics()
@@ -2444,16 +2482,6 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	GPUProfiler::stop("Refraction");
 
-
-	// Bloom
-	GPUProfiler::start("Bloom");
-	Profiler::start("Bloom");
-	if (m_bloomEnabled)
-		drawDeferredBloom();
-	Profiler::stop();
-	GPUProfiler::stop("Bloom");
-	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise]);
-
 	// distance fog
 	GPUProfiler::start("Fog");
 	Profiler::start("Fog");
@@ -2467,6 +2495,16 @@ void Graphics::drawPipelineStates()
 		drawDeferredDistanceFog();
 	Profiler::stop();
 	GPUProfiler::stop("Fog");
+
+	// Bloom
+	GPUProfiler::start("Bloom");
+	Profiler::start("Bloom");
+	if (m_bloomEnabled)
+		drawDeferredBloom();
+	Profiler::stop();
+	GPUProfiler::stop("Bloom");
+
+
 
 	// Bind and Call (Post Deferred)
 	Profiler::start("Draw Post");
@@ -2964,30 +3002,6 @@ void Graphics::drawDeferredRefraction()
 
 void Graphics::drawDeferredDistanceFog()
 {
-	static bool first = true;
-	static ConstantBuffer<float4> cb;
-	if (first)
-	{
-		first = false;
-		cb.init();
-		cb.set(float4(0.08f, 0.3f, 0, 0));
-		cb.updateBuffer();
-	}
-	if (ImGui::Begin("fog settings"))
-	{
-		bool change = false;
-		if (ImGui::SliderFloat("density", &cb.x, 0, 0.2f))
-			change = true;
-		if (ImGui::SliderFloat("min dist", &cb.y, 0, 1.f))
-			change = true;
-		if (ImGui::SliderFloat("max occlusion", &cb.z, 0, 1.f))
-			change = true;
-		if (change)
-			cb.updateBuffer();
-	}
-	ImGui::End();
-	cb.bindPS(0);
-
 	// Bind BackBuffer, DepthBuffer and viewport
 	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[Deferred_Summarise].GetAddressOf(), NULL);
 	Graphics3D::RSSetViewports(1, &m_viewport);
@@ -2995,7 +3009,7 @@ void Graphics::drawDeferredDistanceFog()
 	// Bind States
 	float blendFactor[4] = { 0 };
 	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
 	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 
@@ -3013,6 +3027,10 @@ void Graphics::drawDeferredDistanceFog()
 
 	// Bind Constant Buffers
 	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_fogCbuffer.bindPS(0);
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };

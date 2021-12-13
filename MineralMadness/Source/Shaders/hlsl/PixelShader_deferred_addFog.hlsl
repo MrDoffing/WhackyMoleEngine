@@ -5,7 +5,11 @@ struct v2p
 };
 cbuffer ProjectionProperties : register(b0)
 {
-    float4 cb_setting;
+    float3 cb_color;
+    float cb_density;
+    float cb_minDistance;
+    float cb_maxThickness;
+    float2 cb_padding;
 };
 cbuffer ProjectionProperties : register(b4)
 {
@@ -31,8 +35,9 @@ float4 main(v2p ip) : SV_TARGET
 
 	// deferred maps
     float depth = tex_depth.Sample(smp, uv).x;
-    depth = linearizeDepth(depth) * cb_setting.x;
-    depth = depth - cb_setting.y;
-    depth = min(depth, cb_setting.z);
-    return float4(depth, depth, depth, 1.0f);
+    depth = linearizeDepth(depth) * cb_density;
+    depth = depth - cb_minDistance;
+    depth = clamp(depth, 0, cb_maxThickness);
+    float3 color = depth *depth* cb_color;
+    return float4(color.xyz, 1.0f);
 }
