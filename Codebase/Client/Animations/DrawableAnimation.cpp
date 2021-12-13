@@ -35,6 +35,8 @@ void DrawableAnimation::setColor(float3 color)
 
 void DrawableAnimation::update(double dt)
 {
+	m_timer += (float)dt;
+	
 	//Animator
 	if (m_currentAnimation != nullptr)
 	{
@@ -84,8 +86,6 @@ void DrawableAnimation::update(double dt)
 			}
 		}
 
-
-
 		//-------------------- Blend animation ---------------------------------------------
 		if (m_blendAnimation)
 		{
@@ -131,7 +131,7 @@ void DrawableAnimation::update(double dt)
 		//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
 		if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 		{
-			m_mixAnimationTime += (float)dt * 4.0f; //Update the mix animations time
+			m_mixAnimationTime += (float)dt * 3.5f; //Update the mix animations time
 			std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
 			if (m_mixAnimationTime >= mixKeyframes.back().timestamp) //Check if the mix animation has ended
 			{
@@ -139,6 +139,7 @@ void DrawableAnimation::update(double dt)
 				m_mixAnimation = nullptr;
 				m_mixAnimationTime = 0.f;
 				m_mixKeyframeIndex = 0;
+				//setNextAnimation(m_currentAnimation->getId(), 1.0f);
 			}
 
 			if (m_mixAnimation != nullptr)
@@ -163,6 +164,9 @@ void DrawableAnimation::update(double dt)
 				}
 			}
 		}
+
+			
+		
 		m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
 	}
 }
@@ -202,11 +206,12 @@ void DrawableAnimation::setAnimation(int id, float speed)
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
 {
-	if (m_mixAnimation == nullptr && id == 9)
+	if (m_timer > 0.8 && m_mixAnimation == nullptr && id == 9)
 	{
 		m_mixAnimation = m_meshAnimation->getAnimation(id);
 		 m_mixAnimationTime = 0.f;
 		 m_mixKeyframeIndex = 0;
+		 m_timer = 0.f;
 
 		 
 	}
@@ -283,6 +288,18 @@ int DrawableAnimation::getCurrentAnimationId()
 {
 	int id = m_currentAnimation->getId();
 	return id;
+}
+
+int DrawableAnimation::getMixAnimationId()
+{
+	if (m_mixAnimation != nullptr)
+	{
+		return m_mixAnimation->getId();
+	}
+	else
+	{
+		return -1;
+	}
 }
 
 void DrawableAnimation::moveBone(int index, float4x4 matrix)
