@@ -417,8 +417,21 @@ void LobbyUIState::update(double dt)
 
 			if (isNumber(m_seedInput->getInput()))
 			{
-				int input = stoi(m_seedInput->getInput());
-				if (input > 0)
+				int input = -1;
+				try
+				{
+					throw stoi(m_seedInput->getInput());
+				}
+				catch (const std::exception&)
+				{
+					m_seedInput->setError(L"Invalid number");
+				}
+				catch(int i)
+				{
+					input = i;
+				}
+
+				if (input > 0 && input <= MAXINT32)
 				{
 					Client::getInstance()->sendTCPData(ClientToServer::packageType::SetSeed, input);
 					optionsChanged = true;
@@ -551,7 +564,7 @@ void LobbyUIState::drawUI()
 		m_playerNames[i].m_color->render();
 	}
 
-	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState ==ClientGameState::loadingGame)
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
 	{
 		m_countDown->render();
 	}
