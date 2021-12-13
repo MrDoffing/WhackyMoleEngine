@@ -150,6 +150,10 @@ void Settings::loadAllSettings()
 			getControlSetting(&file, Controls::INTERACT);
 			getControlSetting(&file, Controls::SCOREBOARD);
 		}
+
+		in = getSetting(&file);
+		if (in != "")
+			Graphics::getInstance()->setVolymetricLight(std::stoi(in));
 	}
 
 	file.close();
@@ -190,6 +194,8 @@ void Settings::saveAllSettings()
 		file << "Scan\t" << (int)Controls::getKeyboardBinding(Controls::SCAN) << "\t" << Controls::getMouseBinding(Controls::SCAN) << "\t" << Controls::getGamePadBinding(Controls::SCAN) << "\n";
 		file << "Interact\t" << (int)Controls::getKeyboardBinding(Controls::INTERACT) << "\t" << Controls::getMouseBinding(Controls::INTERACT) << "\t" << Controls::getGamePadBinding(Controls::INTERACT) << "\n";
 		file << "Scoreboard\t" << (int)Controls::getKeyboardBinding(Controls::SCOREBOARD) << "\t" << Controls::getMouseBinding(Controls::SCOREBOARD) << "\t" << Controls::getGamePadBinding(Controls::SCOREBOARD) << "\n";
+
+		file << "VolumetricLights\t" << Graphics::getInstance()->getVolymetricLight() << "\n";
 	}
 
 	file.close();
