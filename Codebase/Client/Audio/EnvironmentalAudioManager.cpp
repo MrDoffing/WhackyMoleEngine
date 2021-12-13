@@ -51,6 +51,20 @@ float EnvironmentalAudioManager::getMean(const std::vector<float>& data)
 	return mean;
 }
 
+void EnvironmentalAudioManager::omitSamplers(std::vector<float>& distances, std::vector<line>& lines, std::vector<line>& omittedLines, float mean)
+{
+	for (unsigned int i = 0; i < lines.size(); i++)
+	{
+		if (distances[i] > 2 * mean)
+		{
+			omittedLines.push_back(lines[i]);
+			lines.erase(lines.begin() + i);
+			distances.erase(distances.begin() + i);
+			i--;
+		}
+	}
+}
+
 void EnvironmentalAudioManager::createSampelingSphere(unsigned int horizontalLines, unsigned int verticalLines)
 {
 	m_samplingVectors.clear();
@@ -82,21 +96,23 @@ void EnvironmentalAudioManager::updateReverb()
 {
 	float3 listenerPos = AudioController::getInstance()->getListenerPosition();
 
-	float3 intersectionPos, intersectionNormal;
+	float3 startPos, endPos, intersectionNormal;
 	float distance1 = 30, distance2 = 30;
 
 	std::vector<float> distances, angles;
-	std::vector<float3> intersectionPositions;
+	std::vector<line> lines, omittedLines;
 
 	for (unsigned int i = 0; i < m_samplingVectors.size(); i += 2)
 	{
-		m_mc->raycast(listenerPos, m_samplingVectors[i], distance1, intersectionPos, intersectionNormal);
+		m_mc->raycast(listenerPos, m_samplingVectors[i], distance1, startPos, intersectionNormal);
 		angles.push_back(getAngle(-m_samplingVectors[i], intersectionNormal));
-		intersectionPositions.push_back(intersectionPos);
 
-		m_mc->raycast(listenerPos, m_samplingVectors[i+1], distance2, intersectionPos, intersectionNormal);
+		m_mc->raycast(listenerPos, m_samplingVectors[i+1], distance2, endPos, intersectionNormal);
 		angles.push_back(getAngle(-m_samplingVectors[i+1], intersectionNormal));
-		intersectionPositions.push_back(intersectionPos);
+
+		lines.push_back(line());
+		lines.back().startPoint = startPos;
+		lines.back().endPoint = endPos;
 
 		distances.push_back(distance1 + distance2);
 		distance1 = 30;
@@ -110,7 +126,16 @@ void EnvironmentalAudioManager::updateReverb()
 	if (mad < meanDistance / m_thresholdDiv)
 	{
 		m_lowMad = true;
-		// Check for sampeling vectors to omit
+		omitSamplers(distances, lines, omittedLines, meanDistance);
+
+		if (omittedLines.size() != 0)
+		{
+			m_oldMeanDistance = meanDistance;
+			m_oldMad = mad;
+
+			meanDistance = getMean(distances);
+			mad = getMeanAbsoluteDeviation(distances, meanDistance);
+		}
 	}
 	else
 	{
@@ -125,7 +150,8 @@ void EnvironmentalAudioManager::updateReverb()
 	if (m_captureValues)
 	{
 		m_listenerPos = listenerPos;
-		m_intersecPositions = intersectionPositions;
+		m_lines = lines;
+		m_omittedLines = omittedLines;
 		m_captureValues = false;
 	}
 
@@ -160,10 +186,10 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 	}
 	Profiler::stop();
 
-	for (unsigned int i = 0; i < m_intersecPositions.size(); i++)
-	{
-		Graphics::getInstance()->debugDraw_line(m_listenerPos, m_intersecPositions[i], float3(0.0f, 1.0f, 0.0f));
-	}
+	for (unsigned int i = 0; i < m_lines.size(); i++)
+		Graphics::getInstance()->debugDraw_line(m_lines[i].startPoint, m_lines[i].endPoint, float3(0.0f, 1.0f, 0.0f));
+	for (unsigned int i = 0; i < m_omittedLines.size(); i++)
+		Graphics::getInstance()->debugDraw_line(m_omittedLines[i].startPoint, m_omittedLines[i].endPoint, float3(1.0f, 0.0f, 0.0f));
 
 	Profiler::start("Update Obstruction");
 	ALenum state;
@@ -192,39 +218,25 @@ void EnvironmentalAudioManager::imgui_properties()
 	static float inputThresholdDiv = m_thresholdDiv;
 
 	if (m_lowMad)
-	{
 		ImGui::Text("Low MAD");
-	}
 	else 
-	{
 		ImGui::Text("High MAD");
-	}
 
-	ImGui::Text("Mean Distance: %f", m_meanDistance);
+	ImGui::Text("Mean Distance: %f, old Mean Distance: %f", m_meanDistance, m_oldMeanDistance);
 	ImGui::Text("Mean Reflect Angle: %f", m_meanReflectAngle);
-	ImGui::Text("Mean Absolute Deviation: %f", m_mad);
+	ImGui::Text("Mean Absolute Deviation: %f, old Mad: %f", m_mad, m_oldMad);
 
 	if (ImGui::InputFloat("Low/High MAD Threshold divider", &inputThresholdDiv, 1.0f, 2.0f))
-	{
 		m_thresholdDiv = Clamp<int>(inputThresholdDiv, 0.0f, 10.0f);
-	}
 
 	if (ImGui::InputInt("Horizontal samples", &inputH, 1, 2))
-	{
 		m_horizontalLines = Clamp<int>(inputH, 0, 10);
-	}
 	if (ImGui::InputInt("Vertical samples", &inputV, 1, 2))
-	{
 		m_verticalLines = Clamp<int>(inputV, 0, 10);
-	}
 
 	if (ImGui::Button("Set sampeling size"))
-	{
 		createSampelingSphere(m_horizontalLines, m_verticalLines);
-	}
 
 	if (ImGui::Button("Draw sampeling lines"))
-	{
 		m_captureValues = true;
-	}
 }

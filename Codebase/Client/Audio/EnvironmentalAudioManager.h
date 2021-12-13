@@ -5,11 +5,11 @@
 class EnvironmentalAudioManager : public EffectMixer
 {
 private:
-	/*struct line
+	struct line
 	{
 		float3 startPoint;
 		float3 endPoint;
-	};*/
+	};
 
 	std::shared_ptr<MarchingCubeHandler> m_mc;
 
@@ -17,7 +17,7 @@ private:
 	float getAngle(float3 vec1, float3 vec2);
 	float getMeanAbsoluteDeviation(const std::vector<float>& data, float mean);
 	float getMean(const std::vector<float>& data);
-	//void omitSamplers();
+	void omitSamplers(std::vector<float>& distances, std::vector<line>& lines, std::vector<line>& omittedLines, float mean);
 	void createSampelingSphere(unsigned int horizontalLines, unsigned int verticalLines);
 	void updateReverb();
 
@@ -28,10 +28,12 @@ private:
 
 	// Debug draw and ImGui
 	float m_thresholdDiv = 3.0f;
+	float m_oldMeanDistance = 0.0f, m_oldMad = 0.0f;
 	float m_meanDistance = 0.0f, m_meanReflectAngle = 0.0f, m_mad = 0.0f;
 	bool m_captureValues = false;
 	float3 m_listenerPos;
-	std::vector<float3> m_intersecPositions;
+	std::vector<line> m_lines;
+	std::vector<line> m_omittedLines;
 
 public:
 	EnvironmentalAudioManager();
