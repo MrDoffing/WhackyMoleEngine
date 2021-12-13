@@ -363,6 +363,7 @@ void GrapplingHook::setInfiniteRange(bool active)
 		m_hookThrowSpeed = m_hookBaseThrowSpeed * 5;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed * 5;
 		m_hookMaxVelocity = m_hookBaseMaxVelocity * 1.5f;
+		m_hook.load("grapplinghook_gold.fbx");
 	}
 	else
 	{
@@ -370,8 +371,14 @@ void GrapplingHook::setInfiniteRange(bool active)
 		m_hookThrowSpeed = m_hookBaseThrowSpeed;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed;
 		m_hookMaxVelocity = m_hookBaseMaxVelocity;
+		m_hook.load("grapplinghook.fbx");
 	}
 	m_infinitePowerupActive = active;
+}
+
+void GrapplingHook::load(std::string meshName)
+{
+	m_hook.load(meshName);
 }
 
 

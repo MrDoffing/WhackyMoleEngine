@@ -111,6 +111,7 @@ public:
 	void setChangesToMax();
 	void setInfiniteRange(bool active);
 
+	void load(std::string meshName);
 	GrapplingHook();
 	~GrapplingHook();
 };

@@ -45,6 +45,7 @@ public:
 
 	void setTransform(float3 pos, DirectX::SimpleMath::Quaternion rot, float3 scale);
 	void startAnimation(bool start);
+	void load(std::string meshName);
 	bool isAnimationPlaying() const;
 	bool isAttacking() const;
 
