@@ -35,6 +35,7 @@ private:
 	int m_droppedShardId = 1;
 
 	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	float m_landingTimer = 0.f;
 
 	//Health regen
 	double m_regenTimer = 0.0;
@@ -184,4 +185,5 @@ public:
 	double getQuickGrappleDuration();
 	double getQuickPickDuration();
 	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
+	
 };
