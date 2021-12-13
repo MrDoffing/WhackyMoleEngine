@@ -128,9 +128,9 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_terrainColorData.colorFloor[0] = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
 	m_terrainColorData.colorWall[0] = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
 	m_terrainColorData.colorCeil[0] = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
-	static float bonusColor[3][4] = { 251.f / 255.f, 185.f / 255.f, 84.f/ 255.f, 1,
-									  190.f / 255.f, 173.f / 255.f, 224.f /255.f, 1,
-									  240.f / 255.f, 79.f / 255.f, 120.f / 255.f, 1};
+	static float bonusColor[3][4] = { 251.f / 255.f, 185.f / 255.f, 84.f / 255.f, 1,
+									  190.f / 255.f, 173.f / 255.f, 224.f / 255.f, 1,
+									  240.f / 255.f, 79.f / 255.f, 120.f / 255.f, 1 };
 	static float interpValue = 0.75f;
 
 	float4 colorFloat4[3];
@@ -158,7 +158,7 @@ void MarchingCubeHandler::update(double dt)
 	if (!isLinked())
 		return;
 
-	initTerrainColorData();
+	//initTerrainColorData();
 	// Scanner imgui properties
 	/*if (ImGui::Begin("Scanner Properties")) {
 		ImGui::PushItemWidth(100);
@@ -210,6 +210,8 @@ void MarchingCubeHandler::update(double dt)
 	//		}
 	//	}
 	//}
+
+	relayColorToGraphics();
 
 	switch (m_scanningState)
 	{
@@ -1087,6 +1089,32 @@ bool MarchingCubeHandler::isScannerActive() const
 bool MarchingCubeHandler::isWaitingForScannerCooldown() const
 {
 	return m_waitForCooldown;
+}
+
+float3 MarchingCubeHandler::getTerrainColor() const
+{
+	return float3(m_cbuffer_terrainColor.colorCeil->x, m_cbuffer_terrainColor.colorCeil->y, m_cbuffer_terrainColor.colorCeil->z);
+}
+
+void MarchingCubeHandler::relayColorToGraphics()
+{
+	float4 color;
+	float height = getScale().y;
+	float cameraHeight = Graphics::getInstance()->getActiveCamera().getPosition().y;
+	float portion = cameraHeight / height;
+	portion = Clamp(portion * 4, 0.f, 3.99f);
+
+	int index = 3 - (int)portion;
+	float rest = 1 - fmodf(portion, 1);
+
+	if (rest < 0.8f || index == 3)
+		color = m_terrainColorData.colorCeil[index];
+	else
+	{
+		color = Lerp(m_terrainColorData.colorCeil[index], m_terrainColorData.colorCeil[index + 1], Map(rest, 0.8f, 1.f, 0.f, 1.f));
+	}
+
+	Graphics::getInstance()->setFogColor(float3(color.x, color.y, color.z));
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const

@@ -23,6 +23,15 @@ class Graphics
 {
 private: // --- PRIVATE VARIABLES ---
 
+	struct FogCbuffer
+	{
+		float3 color = float3(1.f);
+		float density = 0.14f;
+		float minDistance = 0.32f;
+		float maxThickness = 1.f;
+		float2 cb_padding;
+	};
+
 	static Graphics m_this;
 	HWND m_handlePtr = nullptr; // Window Handle
 	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
@@ -157,8 +166,8 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
 	float m_bloomExtractParameter = 0.2f;
 	float m_bloomBlurSize = 1.0f;
-	float m_bloomEffect = 5.6f;
-	float m_bloomSaturation = 3.8f;
+	float m_bloomEffect = 4.5f;
+	float m_bloomSaturation = 3.2f;
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
@@ -183,6 +192,10 @@ private: // --- PRIVATE VARIABLES ---
 	// ImGui
 	ImGuiContext* ctx = nullptr;
 	bool m_imguiInitilized = false;
+
+	// Fog
+	ConstantBuffer<FogCbuffer> m_fogCbuffer;
+	bool m_fogEnabled = false;
 
 	// Testing
 	// ...
@@ -222,6 +235,7 @@ private:
 	void drawOutlines();
 	void drawDeferredRefraction();
 	void drawShadows();
+	void drawDeferredDistanceFog();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
@@ -378,6 +392,9 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	void setFov(float value);
 
+	/*  */
+	void setFogColor(float3 color);
+	void setFogEnabled(bool state);
 	~Graphics();
 };
 
