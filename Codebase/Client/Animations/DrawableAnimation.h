@@ -33,6 +33,7 @@ private:
 	float m_mixAnimationTime = 0.f;
 	int m_mixKeyframeIndex = 0;
 	Keyframe m_result;
+	float m_timer = 0.f;
 
 	std::shared_ptr<OutlineRequest> m_outlineRequest = std::make_shared<OutlineRequest>();
 	bool m_renderOutline = false;
@@ -56,6 +57,7 @@ public:
 	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result);
 	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 	int getCurrentAnimationId();
+	int getMixAnimationId();
 	void moveBone(int index, float4x4 matrix);
 	Bone* getBone(Bone* parentBone, int index);
 	void getChildIndexes(Bone* parentBone, std::vector<int>& indexes);

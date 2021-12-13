@@ -327,7 +327,7 @@ void PlayerClient::update(double dt)
 				
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
-			if (!isOnGroundContinuous(0.3f) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
+			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Falling
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Die)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
@@ -357,12 +357,12 @@ void PlayerClient::update(double dt)
 		}
 
 		m_landingTimer += (float)dt;
-		if (!m_pickaxe.isAnimationPlaying() && !m_dead)
+		m_pickaxeTimer += (float)dt;
+		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 &&!m_dead)
 		{
 			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
-
 			}
 			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
@@ -454,8 +454,12 @@ void PlayerClient::update(double dt)
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapplingHook.activate();
-		if (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
-		changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+		if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		{
+			
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+			
+		}
 	}
 	m_grapplingHook.update(dt);
 
@@ -817,7 +821,14 @@ void PlayerClient::onPickaxeSwing()
 	//Swing pickaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
-		changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
+		if (m_pickaxeTimer > 0.5 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		{
+			
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
+			
+			m_pickaxeTimer = 0.f;
+
+		}
 		m_pickaxe.startAnimation(true);
 	}
 
