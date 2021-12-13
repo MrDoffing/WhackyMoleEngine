@@ -3,6 +3,10 @@ class Graphics3D
 {
 public:
 
+	static D3D11_TEXTURE2D_DESC getTexture2DDescription(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> rtv);
+	static D3D11_TEXTURE2D_DESC getTexture2DDescription(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv);
+	static D3D11_TEXTURE2D_DESC getTexture2DDescription(Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> uav);
+
 	static void OMSetRenderTargets(
 		UINT                   NumViews,
 		ID3D11RenderTargetView* const* ppRenderTargetViews,

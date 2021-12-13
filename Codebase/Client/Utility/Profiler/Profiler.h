@@ -239,6 +239,8 @@ public:
 	static void start(std::string identifier);
 	//Pop the back time stamp in the queue and save its time and path. Also returns recorded time in milliseconds
 	static LONGLONG stop();
+	/* Clear all recordings */
+	static void flush();
 
 	void update(double dt);
 	void imgui_timings();

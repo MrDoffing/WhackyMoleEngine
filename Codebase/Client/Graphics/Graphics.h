@@ -49,14 +49,17 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Albedo = 0,
 		Deferred_Normal = 1,
 		Deferred_Specular = 2,
-		Deferred_ViewPosition = 3,
-		Deferred_Refraction = 4,
-		Deferred_AmbientOcclusionBlurred = 5,
-		Deferred_AmbientOcclusion = 6,
-		Deferred_SmallDepth = 7,
-		Deferred_Summarise = 8,
-		NrOfDeferredViews = 9,
-		NrOfDeferredViewsToRender = 6
+		Deferred_Emission = 3,
+		Deferred_ViewPosition = 4,
+		Deferred_Refraction = 5,
+		Deferred_AmbientOcclusionBlurred = 6,
+		Deferred_AmbientOcclusion = 7,
+		Deferred_GlowHorizontal = 8,
+		Deferred_GlowVertical = 9,
+		Deferred_SmallDepth = 10,
+		Deferred_Summarise = 11,
+		NrOfDeferredViews = 12,
+		NrOfDeferredViewsToRender = 7
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
@@ -85,17 +88,29 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredPointLight;
 	ShaderSet m_shader_deferredSpotlight;
 	ShaderSet m_shader_deferredCookieSpotlight;
+	ShaderSet m_shader_deferredSpotlight_volymetricLight;
+	ShaderSet m_shader_deferredSpotlight_shadowMap;
+	ShaderSet m_shader_deferredCookieSpotlight_shadowMap;
+	ShaderSet m_shader_deferredSpotlight_volymetricLight_shadowMap;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
-	ConstantBuffer<PointLightBufferBatch> m_cbuffer_light;
+	ConstantBuffer<PointLightBufferBatch> m_cbuffer_lightBatch;
 	std::vector<std::shared_ptr<DrawableSpotlight>> m_spotlights;
-	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlights;
+	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlightBatch;
+	ConstantBuffer<SpotlightBufferData> m_cbuffer_spotlight;
 	std::vector<std::vector<float4>> m_lightRectPasses;
+	struct VolymetricLightSettings {
+		int samples = 15;
+		float fogIntensity = 0.5f;
+		float2 padding;
+	};
+	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
 	const int m_lightRectWidth = 16;
 	const int m_lightRectHeight = 9;
 	bool m_drawLightHeatmap = false;
 	bool m_drawSpotlightHeatmap = false;
+	bool m_drawVolymetricLight = true;
 
 	// Quick Model Rendering Data
 	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_debugDrawModelBatches;
@@ -123,6 +138,19 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_pasteSRV;
 	ShaderSet m_shader_pasteColor;
 	SSAO m_ssao;
+
+	ShaderSet m_shader_shadow;
+
+	// Glow Resources
+	struct GlowSettings {
+		int size = 10;
+		float gaussianDeviation = 0.3f;
+		float2 padding;
+	};
+	ConstantBuffer<GlowSettings> m_cbuffer_glowIntensity;
+	ShaderSet m_shader_glowHorizontal;
+	ShaderSet m_shader_glowVertical;
+	bool m_enableGlow = true;
 
 	//Bloom effect resources, move to own class? Feels overkill
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
@@ -189,9 +217,11 @@ private:
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
 	void drawDeferredBloom();
+	void drawDeferredGlow();
 	void drawDeferredSmallDepth();
 	void drawOutlines();
 	void drawDeferredRefraction();
+	void drawShadows();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
@@ -199,6 +229,13 @@ private:
 	void filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances);
 	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
+
+	void drawSpotlights_batch(const std::vector<float4>& lightRects);
+	void drawSpotlights_batch_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
+	void drawSpotlights_batch_volymetric(const std::vector<float4>& lightRects);
+	void drawSpotlights_shadowMap(const std::vector<float4>& lightRects);
+	void drawSpotlights_shadowMap_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
+	void drawSpotlights_shadowMap_volymetric(const std::vector<float4>& lightRects);
 
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */
@@ -319,7 +356,8 @@ public: // --- PUBLIC FUNCTIONS ---
 
 
 	/* Draws input SRV directly to the backbuffer */
-	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
+	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
+	void drawViewOnRenderTarget_Additive(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 	void drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive = false);
 
 	/* Settings functions */
@@ -331,6 +369,9 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	void setBloomEnabled(bool state);
 	bool getBloomEnabled() const;
+
+	void setVolymetricLight(bool state);
+	bool getVolymetricLight() const;
 
 	void setSSAOquality(std::wstring setting);
 	std::wstring getSSAOquality() const;

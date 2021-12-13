@@ -126,9 +126,6 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
-	
-	//AnimationRepository::getInstance()->get("MoleSkeletonAnimation.fbx");
-	AnimationRepository::getInstance()->get("Doc.fbx");
 }
 
 bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)

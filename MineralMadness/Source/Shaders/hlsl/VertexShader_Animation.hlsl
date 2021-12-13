@@ -9,6 +9,7 @@ struct materialColor
 {
     float4 color : DIFFUSE;
     float4 specular : SPECULAR;
+    float4 emission : EMISSION;
 };
 
 #define MAX_BONE_COUNT 4

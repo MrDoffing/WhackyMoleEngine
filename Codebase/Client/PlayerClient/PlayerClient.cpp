@@ -491,8 +491,8 @@ void PlayerClient::update(double dt)
 	sendHookChargesToHUD();
 	sendHookReachabilityToHUD();
 	checkForMineralDrop();
-	m_headlamp.setPosition(getPosition());
-	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
+	m_headlamp.setPosition(camera.getPosition());
+	m_headlamp.setDirection(camera.getForward());
 
 
 	if (m_onGround && m_landed)

@@ -39,6 +39,11 @@ LONGLONG Profiler::stop()
 	return returnTime;
 }
 
+void Profiler::flush()
+{
+	m_this.m_collection.clear();
+}
+
 Profiler::Profiler()
 {
 	QueryPerformanceFrequency(&m_frequency);
@@ -257,6 +262,8 @@ void Profiler::imgui_timings()
 {
 	std::string fps = "FPS: " + std::to_string(m_fpsSlow);
 	ImGui::BulletText(fps.c_str());
+	if (ImGui::Button("Clear"))
+		flush();
 	m_collection.imgui_profile();
 }
 
