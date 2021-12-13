@@ -26,7 +26,7 @@ public:
 	void clear();
 
 	/* Returns true if bounded resource already exists in list */
-	bool exists(ResourceRegister<STRUCT> r) const;
+	bool exists(const ResourceRegister<STRUCT>& r) const;
 
 	ResourceRegister<STRUCT>& operator[](const size_t& idx);
 };
@@ -445,7 +445,7 @@ inline void ResourceRegisterList<STRUCT>::clear()
 }
 
 template<typename STRUCT>
-inline bool ResourceRegisterList<STRUCT>::exists(ResourceRegister<STRUCT> r) const
+inline bool ResourceRegisterList<STRUCT>::exists(const ResourceRegister<STRUCT>& r) const
 {
 	for (size_t i = 0; i < m_resourceBindings.size(); i++)
 	{
