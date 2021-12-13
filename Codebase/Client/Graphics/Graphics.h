@@ -26,8 +26,8 @@ private: // --- PRIVATE VARIABLES ---
 	struct FogCbuffer
 	{
 		float3 color = float3(1.f);
-		float density = 0.18f;
-		float minDistance = 0.14f;
+		float density = 0.14f;
+		float minDistance = 0.32f;
 		float maxThickness = 1.f;
 		float2 cb_padding;
 	};
@@ -166,8 +166,8 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
 	float m_bloomExtractParameter = 0.2f;
 	float m_bloomBlurSize = 1.0f;
-	float m_bloomEffect = 5.6f;
-	float m_bloomSaturation = 3.8f;
+	float m_bloomEffect = 4.5f;
+	float m_bloomSaturation = 3.2f;
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
@@ -195,7 +195,7 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Fog
 	ConstantBuffer<FogCbuffer> m_fogCbuffer;
-	bool m_fogEnabled = true;
+	bool m_fogEnabled = false;
 
 	// Testing
 	// ...
@@ -394,6 +394,7 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	/*  */
 	void setFogColor(float3 color);
+	void setFogEnabled(bool state);
 	~Graphics();
 };
 

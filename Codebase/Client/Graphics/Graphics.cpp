@@ -1831,6 +1831,11 @@ void Graphics::setFogColor(float3 color)
 	}
 }
 
+void Graphics::setFogEnabled(bool state)
+{
+	m_fogEnabled = state;
+}
+
 Graphics::~Graphics()
 {
 	/*removeFont(L"gogono-cocoa-mochi.regular.ttf");
