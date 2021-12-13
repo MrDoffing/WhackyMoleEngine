@@ -67,17 +67,22 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	fp.Transform(getMatrix().Invert()); // transform frustum planes to local space
 	// cull octree
 	std::vector<MarchingCube**> cubes;
+	Profiler::start("MC Culling");
 	m_octree.cullElements(fp, cubes);
+	Profiler::stop();
 	// draw chunks
 	bool scannerActive = (m_scanningState != Scan_Inactive);
 	if (scannerActive)
 		m_cbuffer_scannerProperties.updateBuffer();
+	Profiler::start("MC Draw");
 	for (size_t i = 0; i < cubes.size(); i++)
 	{
 		(*cubes[i])->setScannerState(scannerActive);
 		(*cubes[i])->draw(matrix);
 	}
+	Profiler::stop();
 	// draw shadow
+	Profiler::start("MC Shadow");
 	for (size_t x = 0; x < s_nrCubes; x++)
 	{
 		for (size_t y = 0; y < s_nrCubes; y++)
@@ -88,6 +93,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 			}
 		}
 	}
+	Profiler::stop();
 }
 
 MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)
