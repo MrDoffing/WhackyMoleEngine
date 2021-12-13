@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "EnvironmentalAudioManager.h"
 #include "Graphics.h"
+#include "Profiler.h"
 
 void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> data)
 {
@@ -74,7 +75,6 @@ void EnvironmentalAudioManager::createSampelingSphere(unsigned int horizontalLin
 void EnvironmentalAudioManager::updateReverb()
 {
 	float3 listenerPos = AudioController::getInstance()->getListenerPosition();
-	m_lastPlayerPos = listenerPos;
 
 	float3 intersectionPos, intersectionNormal;
 	float distance1 = 30, distance2 = 30;
@@ -101,13 +101,22 @@ void EnvironmentalAudioManager::updateReverb()
 	float meanReflectAngle = getMean(angles);
 	float meanDistance = getMean(distances);
 	float mad = getMeanAbsoluteDeviation(distances, meanDistance);
-	
-	//std::cout << meanDistance << " " << meanReflectAngle << " " << mad << std::endl;
-	m_intersecPos = intersectionPositions;
 
 	float decayTime = Map(meanDistance, 0.0f, 60.0f, 0.1f, 20.0f);
 
 	setReverbVariable(decayTime);
+
+	// Capture data for ImGui and Debugging
+	if (m_captureValues)
+	{
+		m_listenerPos = listenerPos;
+		m_intersecPositions = intersectionPositions;
+		m_captureValues = false;
+	}
+
+	m_meanDistance = meanDistance;
+	m_meanReflectAngle = meanReflectAngle;
+	m_mad = mad;
 }
 
 EnvironmentalAudioManager::EnvironmentalAudioManager()
@@ -127,18 +136,21 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 	if (m_mc == nullptr)
 		return;
 
+	Profiler::start("Update dynamic reverb");
 	m_reverbUpdateTimer += dt;
 	if (m_reverbUpdateTimer > 0.25)
 	{
 		updateReverb();
 		m_reverbUpdateTimer -= 0.25;
 	}
+	Profiler::stop();
 
-	for (unsigned int i = 0; i < m_drawIntersecPos.size(); i++)
+	for (unsigned int i = 0; i < m_intersecPositions.size(); i++)
 	{
-		Graphics::getInstance()->debugDraw_line(m_playerDrawPos, m_drawIntersecPos[i], float3(0.0f, 1.0f, 0.0f));
+		Graphics::getInstance()->debugDraw_line(m_listenerPos, m_intersecPositions[i], float3(0.0f, 1.0f, 0.0f));
 	}
 
+	Profiler::start("Update Obstruction");
 	ALenum state;
 	for (unsigned int i = 0; i < playlist.size(); i++)
 	{
@@ -150,6 +162,7 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 			setSoundOutput(playlist[i]->source, 0, 0);
 		}
 	}
+	Profiler::stop();
 }
 
 void EnvironmentalAudioManager::setTerrain(std::shared_ptr<MarchingCubeHandler> mc)
@@ -161,6 +174,10 @@ void EnvironmentalAudioManager::imgui_properties()
 {
 	static int inputH = m_horizontalLines;
 	static int inputV = m_verticalLines;
+
+	ImGui::Text("Mean Distance: %f", m_meanDistance);
+	ImGui::Text("Mean Reflect Angle: %f", m_meanReflectAngle);
+	ImGui::Text("Mean Absolute Deviation: %f", m_mad);
 
 	if (ImGui::InputInt("Horizontal samples", &inputH, 1, 2))
 	{
@@ -178,7 +195,6 @@ void EnvironmentalAudioManager::imgui_properties()
 
 	if (ImGui::Button("Draw sampeling lines"))
 	{
-		m_playerDrawPos = m_lastPlayerPos;
-		m_drawIntersecPos = m_intersecPos;
+		m_captureValues = true;
 	}
 }

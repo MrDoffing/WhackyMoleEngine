@@ -20,15 +20,15 @@ private:
 	void createSampelingSphere(unsigned int horizontalLines, unsigned int verticalLines);
 	void updateReverb();
 
-	unsigned int m_horizontalLines = 4, m_verticalLines = 4;
+	unsigned int m_horizontalLines = 3, m_verticalLines = 3;
 	double m_reverbUpdateTimer = 0.0;
 	std::vector<float3> m_samplingVectors;
-	std::vector<float3> m_intersecPos;
-	float3 m_lastPlayerPos;
 
-	// Debug draw
-	float3 m_playerDrawPos;
-	std::vector<float3> m_drawIntersecPos;
+	// Debug ImGui and draw
+	float m_meanDistance = 0.0f, m_meanReflectAngle = 0.0f, m_mad = 0.0f;
+	bool m_captureValues = false;
+	float3 m_listenerPos;
+	std::vector<float3> m_intersecPositions;
 
 public:
 	EnvironmentalAudioManager();
