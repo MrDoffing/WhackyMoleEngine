@@ -89,8 +89,8 @@ void EnvironmentalAudioManager::updateReverb()
 		angles.push_back(getAngle(-m_samplingVectors[i], intersectionNormal));
 		intersectionPositions.push_back(intersectionPos);
 
-		m_mc->raycast(listenerPos, m_samplingVectors[i+1], distance2, intersectionPos, intersectionNormal);
-		angles.push_back(getAngle(-m_samplingVectors[i+1], intersectionNormal));
+		m_mc->raycast(listenerPos, m_samplingVectors[i + (unsigned int)1], distance2, intersectionPos, intersectionNormal);
+		angles.push_back(getAngle(-m_samplingVectors[i + (unsigned int)1], intersectionNormal));
 		intersectionPositions.push_back(intersectionPos);
 
 		distances.push_back(distance1 + distance2);
