@@ -268,7 +268,6 @@ Scene::Scene()
 
 Scene::~Scene()
 {
-	AudioController::getInstance()->flushSounds();
 	Physics::get()->setActiveScene(m_sceneId);
 	Physics::get()->destroyScene(m_sceneId);
 }

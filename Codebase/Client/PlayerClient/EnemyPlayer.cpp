@@ -262,17 +262,17 @@ bool EnemyPlayer::isTeammate() const
 void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 {
 	int currentId = m_animated_character.getCurrentAnimationId();
+	int mixId = m_animated_character.getMixAnimationId();
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
-
 
 	if ( id == -2)
 	{
 		m_animated_character.setAnimation(4, animation.animationSpeed);
 		return;
 	}
-	else if (currentId != id && id != -1 && currentId != 9 && currentId != 14 && currentId != 8 
-		|| (currentId == 14 && id == 14 )
+	else if (currentId != id && id != -1  && currentId != 14 && currentId != 8 
+		|| (currentId == 14 && id == 14 ) || (id == 9 && mixId != 9)
 		) 
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
@@ -423,7 +423,7 @@ void EnemyPlayer::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
-	m_grapplingHook.update(dt);
+	
 
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
@@ -493,6 +493,8 @@ void EnemyPlayer::update(double dt)
 		playQuickPickSound(m_digging);
 	else
 		pauseQuickPickSound();
+
+	m_grapplingHook.update(dt);
 	//m_clusterBombTimer -= dt; //Prepared for the future
 	//if (m_clusterBombTimer > 0.0)
 	//	//Do something

@@ -36,6 +36,7 @@ private:
 
 	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 	float m_landingTimer = 0.f;
+	float m_pickaxeTimer = 0.f;
 
 	//Health regen
 	double m_regenTimer = 0.0;
