@@ -628,8 +628,6 @@ void LobbyUIState::drawUI()
 	{
 		float x = (float)Graphics::getInstance()->getClientSize().x;
 		float y = (float)Graphics::getInstance()->getClientSize().y;
-		x = y * 16.0f / 9.0f;
-		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
 		m_blackImage->setAbsolutePosition(0.0f, x, 0.0f, y);
 		m_blackImage->setOpacity((1.5f - (float)Client::getInstance()->m_matchStartTimer) / 1.25f);
 		m_blackImage->render();
