@@ -2888,9 +2888,6 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	m_debugDrawSRVs.draw();
 
-	// Handle shadow octrees
-	setupShadowRendering();
-
 	// Remove instances not set to be drawn
 	Profiler::start("Remove Instances");
 	for (size_t i = 0; i < RenderingSection::NrOfRenderingSections; i++)
@@ -2899,6 +2896,9 @@ void Graphics::drawPipelineStates()
 	filterRenderable(m_spotlights);
 	filterRenderable(m_shadowRendering_octreeList);
 	Profiler::stop();
+
+	// Handle shadow octrees
+	setupShadowRendering();
 
 	// Sort instances
 	Profiler::start("Draw Sort");
