@@ -270,16 +270,6 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 		m_animated_character.setAnimation(4, animation.animationSpeed);
 		return;
 	}
-	else if (id == 9 && currentId != 9)
-	{
-		m_animated_character.setNextAnimation(id, animation.animationSpeed);
-		return;
-	}
-	else if (id == 9 &&( currentId == 3|| currentId == 2 || currentId == 7 || currentId == 8))
-	{
-		m_animated_character.setNextAnimation(id, animation.animationSpeed);
-		return;
-	}
 	else if (currentId != id && id != -1 && currentId != 9 && currentId != 14 && currentId != 8 
 		|| (currentId == 14 && id == 14 )
 		) 
@@ -319,7 +309,6 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 			animation.playerId = getServerId();
 			animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
 			animation.animationSpeed = 1.0f;
-			//Client::getInstance()->m_currentAnimation = animation;
 			setAnimation(animation);
 		}
 

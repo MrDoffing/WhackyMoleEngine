@@ -327,7 +327,7 @@ void PlayerClient::update(double dt)
 				
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
-			if (!isOnGroundContinuous(0.3) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
+			if (!isOnGroundContinuous(0.3f) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Falling
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Die)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
@@ -356,7 +356,7 @@ void PlayerClient::update(double dt)
 
 		}
 
-		m_landingTimer += dt;
+		m_landingTimer += (float)dt;
 		if (!m_pickaxe.isAnimationPlaying() && !m_dead)
 		{
 			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
@@ -421,16 +421,14 @@ void PlayerClient::update(double dt)
 			{
 				m_respawned = true;
 				m_dead = false;
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Throw, 1.0f);
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Throw, 1.0f); // Throw is not in game, only to signal going from dead to alive for now 
 				respawn();
 				m_tempSaveMineralValue = 0;
-				
 			}
 		}
 		else
 		{
 			m_respawnCooldown -= (float)dt;
-
 			PlayerDeadEvent event;
 			event.dead = true;
 			event.timer = m_respawnCooldown;
@@ -441,7 +439,6 @@ void PlayerClient::update(double dt)
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}
-
 
 	// Pickaxe
 	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
@@ -618,7 +615,6 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
 	{
-		
 		if (m_airTime > m_airTimeLimit)
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
@@ -638,8 +634,6 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
-
-
 }
 
 void PlayerClient::setPosition(float3 position)
@@ -707,37 +701,28 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 
 void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
 {
-
 	if (m_currentAnimation != enumType)
 	{
+		//Ugly code, was a quick fix
 		if (enumType == -2)
 		{
 			m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 			NetShared::AnimationEvent animation;
 			animation.playerId = Client::getInstance()->m_clientId;
-			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+			animation.type = enumType;
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
-			//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
-		}
-		else if (enumType == 9 && m_dead == false)
-		{
-			m_currentAnimation = enumType;
-			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->m_clientId;
-			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
-			animation.animationSpeed = speed;
-			Client::getInstance()->m_currentAnimation = animation;
+	
 		}
 		else if (m_currentAnimation != 1)
 		{
 			m_currentAnimation = enumType;
 			NetShared::AnimationEvent animation;
 			animation.playerId = Client::getInstance()->m_clientId;
-			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+			animation.type = enumType;
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
-			//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+			
 		}
 		else if (m_currentAnimation == 1 && m_dead == false)
 		{
@@ -748,9 +733,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
 		}
-		
 	}
-
 }
 
 double PlayerClient::getClusterDuration()

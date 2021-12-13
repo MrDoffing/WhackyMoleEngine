@@ -50,7 +50,7 @@ void DrawableAnimation::update(double dt)
 				|| m_currentAnimation->getId() == 5 
 				|| m_currentAnimation->getId() == 12
 				|| m_currentAnimation->getId() == 7
-				)// When pickaxe swing and take damage animation is done, change to idle //Idle nose skratch, nod
+				)// When take damage animation is done, change to idle 
 			{
 				setNextAnimation(4, 1.f);
 			}
@@ -128,19 +128,17 @@ void DrawableAnimation::update(double dt)
 
 		}
 
-		//Mix the current animation with annother animation on the right arm (For now hardcoded)
+		//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
 		if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 		{
 			m_mixAnimationTime += (float)dt * 4.0f; //Update the mix animations time
 			std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
 			if (m_mixAnimationTime >= mixKeyframes.back().timestamp) //Check if the mix animation has ended
 			{
-				std::cout << "5.Reset mix animation to null" << std::endl;
 				//Reset mix animation to null
 				m_mixAnimation = nullptr;
 				m_mixAnimationTime = 0.f;
-				m_mixKeyframeIndex = 0.f;
-				
+				m_mixKeyframeIndex = 0;
 			}
 
 			if (m_mixAnimation != nullptr)
@@ -158,24 +156,14 @@ void DrawableAnimation::update(double dt)
 					}
 				}
 				m_mixKeyframeIndex = mixIndex;
-
-				//Set the animation on the bone and its children
-				/*int boneIndex = 12;
-				mixResult.transforms[boneIndex] = boneKeyframe->transforms[boneIndex];*/
-
-				//Bone* currentBone = getBone(m_meshAnimation->getRootBone(), boneIndex);
 				std::vector<int> childIndexes = { 12,13,14,15,16 };
-				//getChildIndexes(currentBone, childIndexes);
-
 				for (int i : childIndexes)
 				{
 					m_result.transforms[i] = boneKeyframe->transforms[i];
 				}
 			}
 		}
-
 		m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
-
 	}
 }
 
