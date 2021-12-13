@@ -122,6 +122,7 @@ void EnvironmentalAudioManager::updateReverb()
 	float meanReflectAngle = getMean(angles);
 	float meanDistance = getMean(distances);
 	float mad = getMeanAbsoluteDeviation(distances, meanDistance);
+	float reverGainReduction = 1.0f;
 
 	if (mad < meanDistance / m_thresholdDiv)
 	{
@@ -140,11 +141,14 @@ void EnvironmentalAudioManager::updateReverb()
 	else
 	{
 		m_lowMad = false;
-		// Make sound less clear?
+		reverGainReduction = 2.0f;
 	}
 
+	float reflectionGain = 2.0f - Map(meanReflectAngle, 0.0f, DirectX::XM_PI, 0.0f, 2.0f) / reverGainReduction;
 	float decayTime = Map(meanDistance, 0.0f, 60.0f, 0.1f, 20.0f);
-	setReverbVariable(decayTime);
+	setReverbVariable(decayTime, AL_REVERB_DECAY_TIME);
+	if (!isnan(reflectionGain))
+		setReverbVariable(reflectionGain, AL_REVERB_REFLECTIONS_GAIN);
 
 	// Capture data for ImGui and Debugging
 	if (m_captureValues)

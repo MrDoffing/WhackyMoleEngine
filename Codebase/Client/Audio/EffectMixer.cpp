@@ -53,9 +53,10 @@ void EffectMixer::setSoundOutput(ALuint source, unsigned int soundOutput, unsign
 		alSource3i(source, AL_AUXILIARY_SEND_FILTER, m_effectSlot, 0, AL_FILTER_NULL);
 }
 
-void EffectMixer::setReverbVariable(float value/*, int variableIndex*/)
+void EffectMixer::setReverbVariable(float value, int variableIndex)
 {
-	alEffectf(m_effect, AL_REVERB_DECAY_TIME, value);
+	value = Clamp<float>(value, m_ranges[variableIndex][0], m_ranges[variableIndex][1]);
+	alEffectf(m_effect, variableIndex, value);
 	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
 }
 
