@@ -18,6 +18,7 @@ private:
 
 	std::unique_ptr<Checkbox> m_vsyncBox;
 	std::unique_ptr<Checkbox> m_bloomBox;
+	std::unique_ptr<Checkbox> m_volLightBox;
 	std::unique_ptr<Checkbox> m_fxaaBox;
 
 	std::unique_ptr<Slider> m_vibrationSlider;

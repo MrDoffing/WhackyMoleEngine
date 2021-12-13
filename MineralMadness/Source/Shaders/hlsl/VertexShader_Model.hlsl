@@ -9,6 +9,7 @@ struct materialColor
 {
     float4 color : DIFFUSE;
     float4 specular : SPECULAR;
+    float4 emission : EMISSION;
 };
 
 struct v2p
@@ -19,6 +20,7 @@ struct v2p
     float3 vNormal : NORMAL;
     float4 color : DIFFUSE;
     float4 specular : SPECULAR;
+    float4 emission : EMISSION;
 };
 
 cbuffer matrixBuffer : register(b0)
@@ -46,6 +48,7 @@ v2p main(input ip, materialColor mc)
     output.vNormal = normalize(output.vNormal.xyz);
     output.color = mc.color;
     output.specular = mc.specular;
+    output.emission = mc.emission;
 
     return output;
 }

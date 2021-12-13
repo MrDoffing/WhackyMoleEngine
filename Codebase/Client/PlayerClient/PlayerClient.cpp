@@ -132,6 +132,7 @@ void PlayerClient::onEvent(const Event* e)
 	if (Event_PowerupPickup_QuickPick::getEventID() == id)
 	{
 		m_powerupTimeQuickPick = m_powerupDurationQuickPick;
+		m_pickaxe.load("pickaxe_gold.fbx");
 	}
 	if (Event_PowerupPickup_Cluster::getEventID() == id)
 	{
@@ -141,7 +142,7 @@ void PlayerClient::onEvent(const Event* e)
 	{
 		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
 		m_grapplingHook.setInfiniteRange(true);
-		m_grapplingHook.setChangesToMax();
+		m_grapplingHook.setChangesToMax();		
 	}
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -191,6 +192,10 @@ void PlayerClient::updateToolBobbing(double dt)
 
 void PlayerClient::update(double dt)
 {
+	if (m_currentAnimation != Client::getInstance()->m_currentAnimation.type)
+	{
+		m_currentAnimation = Client::getInstance()->m_currentAnimation.type;
+	}
 	IO* io = IO::get();
 	GP* gp = GP::getInstance();
 	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
@@ -204,11 +209,23 @@ void PlayerClient::update(double dt)
 		}
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D2))
 		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Nod);
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Pose);
 		}
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D3))
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::IdleNoseScratch);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D4))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Yes);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D5))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::No);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D6))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Wave);
 		}
 
 		float3 horizontalMovement = float3(0.0f);
@@ -231,6 +248,9 @@ void PlayerClient::update(double dt)
 			}
 
 			jump = Controls::controlDown(Controls::JUMP);
+
+			if (jump)
+				changeAnimation(NetShared::AnimationEvent::AnimationType::JumpStart);
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -273,7 +293,9 @@ void PlayerClient::update(double dt)
 
 			// jumping
 			if (jump)
+			{
 				m_velocity.y = m_jumpForce;
+			}
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
 		}
@@ -284,6 +306,7 @@ void PlayerClient::update(double dt)
 			float3 desiredVelocity = forward * horizontalMovement.z + right * horizontalMovement.x;
 			float3 desiredDirection = desiredVelocity;
 			desiredVelocity *= m_desiredSpeedInAir;
+
 
 			if (desiredVelocity.Length() > 0)
 			{
@@ -302,15 +325,20 @@ void PlayerClient::update(double dt)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Jump, 1.0f);
-				//std::cout << "Play jumping animation" << std::endl;
+
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
+			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Falling
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Die)
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
+
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
 			if (hookGrabbed && Controls::controlPressed(Controls::JUMP))
 			{
+
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
@@ -329,20 +357,26 @@ void PlayerClient::update(double dt)
 
 		}
 
-		if (!m_pickaxe.isAnimationPlaying() && !m_dead)
+		m_landingTimer += (float)dt;
+		m_pickaxeTimer += (float)dt;
+		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 &&!m_dead)
 		{
-			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05))
+			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
-
 			}
-			else if (m_onGround && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Nod
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch)
+			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Yes
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::No
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Wave
+				&& (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing
+					|| (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Landing && m_landingTimer >= 0.5f)
+					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart)
+				)
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
-
-
 			}
 		}
 
@@ -388,6 +422,7 @@ void PlayerClient::update(double dt)
 			{
 				m_respawned = true;
 				m_dead = false;
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Throw, 1.0f); // Throw is not in game, only to signal going from dead to alive for now 
 				respawn();
 				m_tempSaveMineralValue = 0;
 			}
@@ -395,19 +430,16 @@ void PlayerClient::update(double dt)
 		else
 		{
 			m_respawnCooldown -= (float)dt;
-
 			PlayerDeadEvent event;
 			event.dead = true;
 			event.timer = m_respawnCooldown;
 			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
 
-
 			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}
-
 
 	// Pickaxe
 	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
@@ -423,7 +455,12 @@ void PlayerClient::update(double dt)
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapplingHook.activate();
-		changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+		if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		{
+			
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+			
+		}
 	}
 	m_grapplingHook.update(dt);
 
@@ -459,8 +496,8 @@ void PlayerClient::update(double dt)
 	sendHookChargesToHUD();
 	sendHookReachabilityToHUD();
 	checkForMineralDrop();
-	m_headlamp.setPosition(getPosition());
-	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
+	m_headlamp.setPosition(camera.getPosition());
+	m_headlamp.setDirection(camera.getForward());
 
 
 	if (m_onGround && m_landed)
@@ -584,7 +621,11 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
 	{
 		if (m_airTime > m_airTimeLimit)
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
+			m_landingTimer = 0.f;
 			m_landed = true;
+		}
 
 		m_airTime = 0.0f;
 		m_onGround = true;
@@ -598,8 +639,6 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
-
-
 }
 
 void PlayerClient::setPosition(float3 position)
@@ -669,13 +708,36 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 {
 	if (m_currentAnimation != enumType)
 	{
-		m_currentAnimation = enumType;
-		NetShared::AnimationEvent animation;
-		animation.playerId = Client::getInstance()->m_clientId;
-		animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
-		animation.animationSpeed = speed;
-		Client::getInstance()->m_currentAnimation = animation;
-		//Client::getInstance()->sendTCPData(ClientToServer::packageType::Animation, animation);
+		//Ugly code, was a quick fix
+		if (enumType == -2)
+		{
+			m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+
+		}
+		else if (m_currentAnimation != 1)
+		{
+			m_currentAnimation = enumType;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+
+		}
+		else if (m_currentAnimation == 1 && m_dead == false)
+		{
+			m_currentAnimation = enumType;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+		}
 	}
 }
 
@@ -760,7 +822,14 @@ void PlayerClient::onPickaxeSwing()
 	//Swing pickaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
-		changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
+		if (m_pickaxeTimer > 0.5 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		{
+			
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
+			
+			m_pickaxeTimer = 0.f;
+
+		}
 		m_pickaxe.startAnimation(true);
 	}
 
@@ -1068,7 +1137,12 @@ void PlayerClient::regenerateHealth(double dt)
 void PlayerClient::updatePowerupTimes(double dt)
 {
 	m_powerupTimeCluster -= dt;
-	m_powerupTimeQuickPick -= dt;
+	if (m_powerupTimeQuickPick > 0)
+	{
+		m_powerupTimeQuickPick -= dt;
+		if (m_powerupTimeQuickPick < 0)
+			m_pickaxe.load("pickaxe.fbx");
+	}
 
 	if (m_powerupTimeQuickGrapple > 0.)
 	{

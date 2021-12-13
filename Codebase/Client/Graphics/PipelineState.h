@@ -33,10 +33,11 @@ public:
 
 enum RenderingSection
 {
+	ShadowRendering,
 	OpaqueRendering,
 	ViewspaceRendering,
 	RefractionRendering,
-	PostDeferredRendering,	// deferred rendering isnt applied here
+	PostDeferredRendering,
 	LateRendering,
 	NrOfRenderingSections
 };
@@ -61,7 +62,6 @@ std::string toString(PipelineStage stage);
 
 enum PipelineStateIdentifier
 {
-	State_Shadow,
 	State_Model,
 	State_ModelInstancing,
 	State_MarchingCubes,
@@ -82,6 +82,7 @@ enum PipelineStateIdentifier
 	State_AnimatedOutline_DepthOff,
 	State_Mineral,
 	State_Animation,
+	State_Fog,
 	NrOfStates
 };
 

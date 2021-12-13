@@ -20,17 +20,23 @@ void EnemyPlayer::setUpAnimationIds()
 	////Mole mapping 
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 2;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 3;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 4;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 5;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 6;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Nod] = 7;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 8;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 9;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 10;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Falling] = 2;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 3;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 4;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 5;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 6;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Landing] = 7;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::JumpStart] = 8;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 9;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::No] = 10;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Yes] = 11;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Pose] = 12;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 13;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 14;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Wave] = 15;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 16;
 	
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -2;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
 	
 
@@ -97,6 +103,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	m_grapplingHook.setEnemy();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
+	m_headlamp.setShadowMapping();
+	m_headlamp.setVolymetricLight(true);
 
 	m_animated_character.load("Mole.fbx");
 	setUpAnimationIds();
@@ -131,7 +139,6 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
-	m_animated_character.load("Doc.fbx");
 	m_animated_character.renderOutline(true);
 	/*m_mesh_character.load("PlayerNeutral.fbx");
 	m_mesh_character.renderOutline(true);*/
@@ -255,12 +262,19 @@ bool EnemyPlayer::isTeammate() const
 void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 {
 	int currentId = m_animated_character.getCurrentAnimationId();
+	int mixId = m_animated_character.getMixAnimationId();
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if (currentId != id && id != -1 && currentId != 6 && currentId != 9 || (currentId == 9 && id == 9 )) //nr 6 is dig animation
+	if ( id == -2)
 	{
-	
+		m_animated_character.setAnimation(4, animation.animationSpeed);
+		return;
+	}
+	else if (currentId != id && id != -1  && currentId != 14 && currentId != 8 
+		|| (currentId == 14 && id == 14 ) || (id == 9 && mixId != 9)
+		) 
+	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
 }
@@ -296,7 +310,6 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 			animation.playerId = getServerId();
 			animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
 			animation.animationSpeed = 1.0f;
-			Client::getInstance()->m_currentAnimation = animation;
 			setAnimation(animation);
 		}
 
@@ -389,7 +402,7 @@ void EnemyPlayer::update(double dt)
 	m_animated_character.setScale(m_scale);
 
 	// Grappling Hook
-	float3 grapplingLocalPosition = float3(0.32f, 0.35f, -0.12f);
+	float3 grapplingLocalPosition = float3(0.2f, 0.65f, -0.18f);
 	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
 	m_grapplingHook.setPosition(grapplingPosition);
 	m_grapplingHook.setRotation(m_animated_character.getRotation());
@@ -410,7 +423,7 @@ void EnemyPlayer::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
-	m_grapplingHook.update(dt);
+	
 
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
@@ -480,6 +493,8 @@ void EnemyPlayer::update(double dt)
 		playQuickPickSound(m_digging);
 	else
 		pauseQuickPickSound();
+
+	m_grapplingHook.update(dt);
 	//m_clusterBombTimer -= dt; //Prepared for the future
 	//if (m_clusterBombTimer > 0.0)
 	//	//Do something

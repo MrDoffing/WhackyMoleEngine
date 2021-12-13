@@ -2,6 +2,37 @@
 #include "Graphics3D.h"
 #include "Graphics.h"
 
+D3D11_TEXTURE2D_DESC Graphics3D::getTexture2DDescription(Microsoft::WRL::ComPtr<ID3D11RenderTargetView> rtv)
+{
+	Microsoft::WRL::ComPtr<ID3D11Resource> resource;
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+	D3D11_TEXTURE2D_DESC tex2D_desc;
+	rtv->GetResource(resource.GetAddressOf());
+	resource.As(&tex2D);
+	tex2D->GetDesc(&tex2D_desc);
+	return tex2D_desc;
+}
+D3D11_TEXTURE2D_DESC Graphics3D::getTexture2DDescription(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv)
+{
+	Microsoft::WRL::ComPtr<ID3D11Resource> resource;
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+	D3D11_TEXTURE2D_DESC tex2D_desc;
+	srv->GetResource(resource.GetAddressOf());
+	resource.As(&tex2D);
+	tex2D->GetDesc(&tex2D_desc);
+	return tex2D_desc;
+}
+D3D11_TEXTURE2D_DESC Graphics3D::getTexture2DDescription(Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> uav)
+{
+	Microsoft::WRL::ComPtr<ID3D11Resource> resource;
+	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
+	D3D11_TEXTURE2D_DESC tex2D_desc;
+	uav->GetResource(resource.GetAddressOf());
+	resource.As(&tex2D);
+	tex2D->GetDesc(&tex2D_desc);
+	return tex2D_desc;
+}
+
 void Graphics3D::OMSetRenderTargets(UINT NumViews, ID3D11RenderTargetView* const* ppRenderTargetViews, ID3D11DepthStencilView* pDepthStencilView)
 {
 	lockDC();
