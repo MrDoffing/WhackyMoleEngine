@@ -77,15 +77,3 @@ void EffectMixer::setReverbProperties()
 
 	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
 }
-
-//void EffectMixer::imgui_properties()
-//{
-//	for (int i = 0; i < 12; i++)
-//		ImGui::SliderFloat(m_varNames[i], &m_values[i], m_ranges[i][0], m_ranges[i][1]);
-//	ImGui::Checkbox(m_varNames[12], &m_DecayHFLimit);
-//
-//	ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(50, 50, 150, 255));
-//	if (ImGui::Button("Set values", ImVec2(100, 25)))
-//		setReverbProperties();
-//	ImGui::PopStyleColor();
-//}

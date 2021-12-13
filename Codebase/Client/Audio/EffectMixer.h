@@ -88,6 +88,5 @@ public:
 	void setReverbVariable(float value/*, int variableIndex*/);
 
 	virtual void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) = 0;
-	//void imgui_properties();
 };
 

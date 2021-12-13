@@ -5,12 +5,6 @@
 class EnvironmentalAudioManager : public EffectMixer
 {
 private:
-	/*struct line
-	{
-		float3 startPoint;
-		float3 endPoint;
-	};*/
-
 	std::shared_ptr<MarchingCubeHandler> m_mc;
 
 	void updateObstruction(std::shared_ptr<SoundData> data);
