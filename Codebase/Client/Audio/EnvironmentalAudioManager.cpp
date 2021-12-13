@@ -22,7 +22,13 @@ void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> dat
 
 float EnvironmentalAudioManager::getAngle(float3 vec1, float3 vec2)
 {
-	return acosf( vec1.Dot(vec2) / (vec1.Length() * vec2.Length()) );
+	float numerator = vec1.Dot(vec2);
+	float denominator = vec1.Length() * vec2.Length();
+
+	if (denominator == 0.0f)
+		0.001f;
+
+	return acosf(Clamp<float>(numerator / denominator, -1.0f, 1.0f));
 }
 
 float EnvironmentalAudioManager::getMeanAbsoluteDeviation(const std::vector<float>& data, float mean)
@@ -79,9 +85,8 @@ void EnvironmentalAudioManager::updateReverb()
 	float3 intersectionPos, intersectionNormal;
 	float distance1 = 30, distance2 = 30;
 
-	std::vector<float> distances;
+	std::vector<float> distances, angles;
 	std::vector<float3> intersectionPositions;
-	std::vector<float> angles;
 
 	for (unsigned int i = 0; i < m_samplingVectors.size(); i += 2)
 	{
@@ -102,8 +107,18 @@ void EnvironmentalAudioManager::updateReverb()
 	float meanDistance = getMean(distances);
 	float mad = getMeanAbsoluteDeviation(distances, meanDistance);
 
-	float decayTime = Map(meanDistance, 0.0f, 60.0f, 0.1f, 20.0f);
+	if (mad < meanDistance / m_thresholdDiv)
+	{
+		m_lowMad = true;
+		// Check for sampeling vectors to omit
+	}
+	else
+	{
+		m_lowMad = false;
+		// Make sound less clear?
+	}
 
+	float decayTime = Map(meanDistance, 0.0f, 60.0f, 0.1f, 20.0f);
 	setReverbVariable(decayTime);
 
 	// Capture data for ImGui and Debugging
@@ -174,10 +189,25 @@ void EnvironmentalAudioManager::imgui_properties()
 {
 	static int inputH = m_horizontalLines;
 	static int inputV = m_verticalLines;
+	static float inputThresholdDiv = m_thresholdDiv;
+
+	if (m_lowMad)
+	{
+		ImGui::Text("Low MAD");
+	}
+	else 
+	{
+		ImGui::Text("High MAD");
+	}
 
 	ImGui::Text("Mean Distance: %f", m_meanDistance);
 	ImGui::Text("Mean Reflect Angle: %f", m_meanReflectAngle);
 	ImGui::Text("Mean Absolute Deviation: %f", m_mad);
+
+	if (ImGui::InputFloat("Low/High MAD Threshold divider", &inputThresholdDiv, 1.0f, 2.0f))
+	{
+		m_thresholdDiv = Clamp<int>(inputThresholdDiv, 0.0f, 10.0f);
+	}
 
 	if (ImGui::InputInt("Horizontal samples", &inputH, 1, 2))
 	{
