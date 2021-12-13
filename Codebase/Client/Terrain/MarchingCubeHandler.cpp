@@ -68,7 +68,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	// cull octree
 	std::vector<MarchingCube**> cubes;
 	Profiler::start("MC Culling");
-	m_octree.cullElements(fp, cubes);
+	m_octree->cullElements(fp, cubes);
 	Profiler::stop();
 	// draw chunks
 	bool scannerActive = (m_scanningState != Scan_Inactive);
@@ -81,19 +81,11 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 		(*cubes[i])->draw(matrix);
 	}
 	Profiler::stop();
+
 	// draw shadow
-	Profiler::start("MC Shadow");
-	for (size_t x = 0; x < s_nrCubes; x++)
-	{
-		for (size_t y = 0; y < s_nrCubes; y++)
-		{
-			for (size_t z = 0; z < s_nrCubes; z++)
-			{
-				m_mcs[x][y][z].drawShadow();
-			}
-		}
-	}
-	Profiler::stop();
+	std::shared_ptr<DrawableOctree<DrawableObject*>>* request = (std::shared_ptr<DrawableOctree<DrawableObject*>>*) & m_octree;
+	request->get()->m_matrix_renderingOrientation = matrix;
+	Graphics::getInstance()->pushDrawableOctree(*request);
 }
 
 MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)
@@ -128,9 +120,9 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_terrainColorData.colorFloor[0] = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
 	m_terrainColorData.colorWall[0] = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
 	m_terrainColorData.colorCeil[0] = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
-	static float bonusColor[3][4] = { 251.f / 255.f, 185.f / 255.f, 84.f/ 255.f, 1,
-									  190.f / 255.f, 173.f / 255.f, 224.f /255.f, 1,
-									  240.f / 255.f, 79.f / 255.f, 120.f / 255.f, 1};
+	static float bonusColor[3][4] = { 251.f / 255.f, 185.f / 255.f, 84.f / 255.f, 1,
+									  190.f / 255.f, 173.f / 255.f, 224.f / 255.f, 1,
+									  240.f / 255.f, 79.f / 255.f, 120.f / 255.f, 1 };
 	static float interpValue = 0.75f;
 
 	float4 colorFloat4[3];
@@ -277,8 +269,8 @@ void MarchingCubeHandler::initOctree()
 {
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes); // local chunk size
 	size_t cap = (size_t)pow(s_nrCubes, 3); // element count
-	int branching = (int)floor(log2(s_nrCubes)); // optimal branching steps
-	m_octree.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
+	int branching = max((int)floor(log2(s_nrCubes)) - 1, 1); // optimal branching steps
+	m_octree->initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
 	for (size_t x = 0; x < s_nrCubes; x++)
 	{
 		for (size_t y = 0; y < s_nrCubes; y++)
@@ -288,7 +280,7 @@ void MarchingCubeHandler::initOctree()
 				float3 pos = float3((float)x, (float)y, (float)z) * worldStride;
 				float3 size = worldStride;
 				DirectX::BoundingBox bb(pos + size * 0.5f, size * 0.5f);
-				m_octree.add(bb, &m_mcs[x][y][z], false);
+				m_octree->add(bb, &m_mcs[x][y][z], false);
 			}
 		}
 	}
@@ -327,7 +319,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	// cull octree
 	std::vector<MarchingCube**> cubes;
 	float octreeDistance = lrayDistance;
-	m_octree.cullElements(lrayPos, lrayDir, octreeDistance, cubes);
+	m_octree->cullElements(lrayPos, lrayDir, octreeDistance, cubes);
 	m_rayInfo.totalCubes = (size_t)pow(s_nrCubes, 3);
 	m_rayInfo.culledCubes = cubes.size();
 

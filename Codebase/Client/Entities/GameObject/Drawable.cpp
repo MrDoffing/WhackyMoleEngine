@@ -20,6 +20,25 @@ void DrawableObject::draw(const float4x4& matrix)
 		_draw(XMMatrixMultiply(getMatrix(), matrix));
 }
 
+std::vector<std::shared_ptr<PipelineInstanceBase>> DrawableObject::getShadowInstances()
+{
+	if (isVisible())
+		return _getShadowInstances(getMatrix());
+	return std::vector<std::shared_ptr<PipelineInstanceBase>>();
+}
+
+std::vector<std::shared_ptr<PipelineInstanceBase>> DrawableObject::getShadowInstances(const float4x4& matrix)
+{
+	if (isVisible())
+		return _getShadowInstances(XMMatrixMultiply(getMatrix(), matrix));
+	return std::vector<std::shared_ptr<PipelineInstanceBase>>();
+}
+
+std::vector<std::shared_ptr<PipelineInstanceBase>> DrawableObject::_getShadowInstances(const float4x4 matrix)
+{
+	return std::vector<std::shared_ptr<PipelineInstanceBase>>();
+}
+
 DrawableObject::DrawableObject() { m_cbuffer_matrix.init(); }
 
 void DrawableObject::VSBindMatrix(const float4x4& matrix, UINT register_slot)

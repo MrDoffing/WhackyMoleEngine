@@ -1,6 +1,7 @@
 #pragma once
 #include "MarchingCube.h"
 #include "CullingTrees.h"
+#include "DrawableOctree.h"
 #include "CaveCarver.h"
 #include "GameObject.h"
 
@@ -37,7 +38,7 @@ private:
 	std::vector<int3> m_marchingCubeQueue;
 	std::list<int3> m_oldIDs;	// last frame's active IDs
 
-	Octree<MarchingCube*> m_octree; // contains references to marching cube chunks
+	std::shared_ptr<DrawableOctree<MarchingCube*>> m_octree = std::make_shared<DrawableOctree<MarchingCube*>>(); // contains references to marching cube chunks
 	CubeRayCastInfo m_rayInfo = { 0 };
 
 	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
@@ -85,7 +86,7 @@ private:
 	float3 translateWorldToLocalSpace(float3 worldPos);
 
 	// override Drawable
-	virtual void _draw(const float4x4& matrix);
+	void _draw(const float4x4& matrix) override;
 
 public:
 	MarchingCubeHandler();

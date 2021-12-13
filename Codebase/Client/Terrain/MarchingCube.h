@@ -17,8 +17,8 @@ struct TerrainColor
 	float4 colorWall[4];
 	float4 colorCeil[4];
 	float2 colorLimits;
-	float  terrainHightInverted;
-	float  padding;
+	float  terrainHightInverted = 0;
+	float  padding = 0;
 };
 
 class MarchingCube : public DrawableObject
@@ -80,11 +80,10 @@ private:
 	void fillPipelineInstances();
 	// override parents
 	void _draw(const float4x4& matrix) override;
+	std::vector<std::shared_ptr<PipelineInstanceBase>> _getShadowInstances(const float4x4 matrix) override;
 public:
 	MarchingCube();
 	~MarchingCube();
-
-	void drawShadow();
 
 	// mesh generation
 	void runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale);

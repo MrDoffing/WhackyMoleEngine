@@ -96,6 +96,8 @@ public:
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv_shadowMap;
 	Camera m_camera;
 	SpotlightBufferData m_data;
+
+	std::vector<std::shared_ptr<PipelineInstanceBase>> m_renderingInstances;
 };
 
 /*

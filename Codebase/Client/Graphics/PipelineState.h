@@ -33,7 +33,6 @@ public:
 
 enum RenderingSection
 {
-	ShadowRendering,
 	OpaqueRendering,
 	ViewspaceRendering,
 	RefractionRendering,
