@@ -4,6 +4,7 @@
 #include "Client.h"
 #include "GamePadHandler.h"
 #include "Settings.h"
+#include "RemapUIState.h"
 
 void SettingsUIState::updateVideoTab()
 {
@@ -46,6 +47,8 @@ void SettingsUIState::updateVideoTab()
 			m_fxaaBox->setCheckedStatus(true);
 			g->setBloomEnabled(true);
 			m_bloomBox->setCheckedStatus(true);
+			g->setVolymetricLight(true);
+			m_volLightBox->setCheckedStatus(true);
 			g->setVsyncEnabled(false);
 			m_vsyncBox->setCheckedStatus(false);
 			g->setSSAOquality(L"HIGH");
@@ -73,6 +76,15 @@ void SettingsUIState::updateVideoTab()
 		else if (m_bloomBox->checkIfMouseUnchecked())
 		{
 			g->setBloomEnabled(false);
+		}
+
+		if (m_volLightBox->checkIfMouseChecked())
+		{
+			g->setVolymetricLight(true);
+		}
+		else if (m_volLightBox->checkIfMouseUnchecked())
+		{
+			g->setVolymetricLight(false);
 		}
 
 		if (m_vsyncBox->checkIfMouseChecked())
@@ -147,6 +159,11 @@ void SettingsUIState::updateControlsTab()
 	{
 		GP::getInstance()->setVibrationIntensity(m_vibrationSlider->getSliderValue() / 100.0f);
 	}
+	else if (m_mapButton->checkMouseClick())
+	{
+		push<RemapUIState>();
+	}
+
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
@@ -248,6 +265,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
 	std::shared_ptr<TextFormat> sliderBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 14.0f);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
+	std::shared_ptr<TextFormat> mapButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 
 	titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	dropDownBodyFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -283,33 +301,37 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_mouseSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y8, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Mouse Sensitivity", 50.0f, 150.0f, currentMouseSensitivity, 220.0f);
 	m_controllerSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y10, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Controller Sensitivity", 50.0f, 150.0f, currentControllerSensitivity, 220.0f);
 	m_vibrationSlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y12, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Vibration Intenstiy", 0.0f, 100.0f, currentVibrationIntensity, 220.0f);
-
+	m_mapButton = std::make_unique<Button>(GridPosition(GRID_X::X19, GRID_Y::Y15, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), mapButtonFormat, L"Customize Controls", 10.0f);
 
 	/* ------ VIDEO TAB ------ */
 	//Get current value and create FOV slider
 	float currentFov = Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
-	m_fovSlider = std::make_unique<Slider>(GridPosition(GRID_X::X18, GRID_Y::Y4, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Field of View", 60.0f, 90.0f, currentFov, 200.0f);
+	m_fovSlider = std::make_unique<Slider>(GridPosition(GRID_X::X18, GRID_Y::Y3, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Field of View", 60.0f, 90.0f, currentFov, 200.0f);
 
 	//Get current FXAA state and create checkbox
-	m_fxaaBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y7, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"FXAA", 150.0f);
+	m_fxaaBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y6, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"FXAA", 200.0f);
 	m_fxaaBox->setCheckedStatus(Graphics::getInstance()->getFxaaEnabled());
 
 	//Get current v-sync state and create checkbox
-	m_vsyncBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y9, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"V-sync", 150.0f);
+	m_vsyncBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y8, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"V-sync", 200.0f);
 	m_vsyncBox->setCheckedStatus(Graphics::getInstance()->getVsyncEnabled());
 
 	//Get current bloom state and create checkbox
-	m_bloomBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y11, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Bloom", 150.0f);
+	m_bloomBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y10, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Bloom", 200.0f);
 	m_bloomBox->setCheckedStatus(Graphics::getInstance()->getBloomEnabled());
 
+	//Get current volumetric light state and create checkbox
+	m_volLightBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y12, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Volumetric Light", 200.0f);
+	m_volLightBox->setCheckedStatus(Graphics::getInstance()->getVolymetricLight());
+
 	//Create list of SSAO options and set current option
-	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y14, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"OFF", 130.0f);
+	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y15, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"OFF", 130.0f);
 	m_ssaoList->addDropDownOption(L"LOW", dropDownBodyFormat);
 	m_ssaoList->addDropDownOption(L"HIGH", dropDownBodyFormat);
 	m_ssaoList->setSelectedOption(Graphics::getInstance()->getSSAOquality());
 
 	//Create list of display modes
-	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y17, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 130.0f);
+	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y18, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 130.0f);
 	m_screenModeList->addDropDownOption(L"Borderless Fullscreen", dropDownBodyFormat);
 	//m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
 
@@ -331,7 +353,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	}*/
 
 	//Create list of common resolutions
-	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y20, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 130.0f);
+	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::YMAX, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 130.0f);
 	m_resolutionList->addDropDownOption(L"1920x1080", dropDownBodyFormat);
 	m_resolutionList->addDropDownOption(L"2560x1440", dropDownBodyFormat);
 	m_resolutionList->addDropDownOption(L"3840x2160", dropDownBodyFormat);
@@ -419,6 +441,7 @@ void SettingsUIState::drawUI()
 
 		m_fxaaBox->render();
 		m_bloomBox->render();
+		m_volLightBox->render();
 		m_vsyncBox->render();
 
 		if (m_windowed)
@@ -437,6 +460,7 @@ void SettingsUIState::drawUI()
 		m_mouseSensitivitySlider->render();
 		m_controllerSensitivitySlider->render();
 		m_vibrationSlider->render();
+		m_mapButton->render();
 
 		break;
 	default:

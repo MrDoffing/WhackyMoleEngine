@@ -194,13 +194,26 @@ struct NetShared
 		float animationSpeed;
 		enum AnimationType 
 		{
+			OTPose,
+			Die,
+			Falling,
+			Grapple,
 			Idle,
-			Sprint,
+			IdleNoseScratch,
 			Jump,
+			Landing,
+			JumpStart,
 			Dig,
+			No,
+			Yes,
+			Pose,
+			Sprint,
+			TakeDamage,
+			Wave,
+			Dance,
 			Throw,
-			Deposit,
-			Die
+			Deposit
+			
 		} type;
 	};
 
@@ -466,7 +479,6 @@ struct Enemy
 	DirectX::SimpleMath::Quaternion rot;
 	float3 dir;
 	float3 color;
-	bool digging = false;
 	GrappleData gd;
 	NetShared::AnimationEvent animation;
 };

@@ -25,6 +25,10 @@ private:
 	float m_timer = 1.f;
 	float m_health = 0.f;
 
+	int m_scoreInv = 0;
+	MineralDepositEffect m_depositEffect;
+	float m_timeSinceDeposit = 99.0f;
+
 	float3 m_targetPos = float3(0, 0, 0);
 
 	//Pickaxe m_pickaxe;
@@ -40,6 +44,8 @@ private:
 	// Sounds
 	Sound m_takeDamageSound;
 	Sound m_deathSound;
+	Sound m_quickPickDigSound;
+	Sound m_quickPickIdleSound;
 
 	// MineralBag
 	DrawableMesh m_meshMineralBag; // probably replace with animated later
@@ -50,9 +56,6 @@ private:
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
-
-	// mineral deposit effect
-	MineralDepositEffect m_depositEffect;
 
 	void _draw(const float4x4& matrix)override;
 
@@ -78,8 +81,13 @@ public:
 	void setDepositing(bool state);
 	void setDepositTarget(float3 target);
 
+	void playQuickPickSound(bool digging);
+	void pauseQuickPickSound();
+
 	void lerpToPos(float3 pos);
 	void jumpToPos(float3 pos);
+
+	void setScoreInv(int score);
 
 	void setAnimation(NetShared::AnimationEvent animation);
 
@@ -95,4 +103,9 @@ public:
 	std::string getPlayerName() const;
 	int getServerId();
 	void setHit(bool hit);
+
+	//Power up timers
+	double m_quickPickTimer = 0.0;
+	double m_clusterBombTimer = 0.0;
+	double m_infiniteGrappleTimer = 0.0;
 };

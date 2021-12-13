@@ -10,6 +10,11 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_renderDropShadow = true;
 	this->m_hovering = false;
 
+	this->m_hover.createSound("hover");
+	this->m_click.createSound("click");
+	this->m_hover.setEffects(false);
+	this->m_click.setEffects(false);
+
 	this->m_roundness = roundness;
 	this->m_gridPosition = position;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
@@ -25,7 +30,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 		m_position.rect.bottom - m_textPadding),
 		format,
 		text
-		);
+	);
 
 	this->m_dropShadow = 2.0f;
 	this->m_textShadow = Text(GridPosition(
@@ -53,12 +58,18 @@ bool Button::checkMouseHover()
 
 bool Button::checkMouseClick()
 {
+	if (!m_hovering && checkMouseHover())
+	{
+		this->m_hover.play();
+	}
 	m_hovering = checkMouseHover();
+
 	// Player clicked the button once and now released it,
 	// Player has clicked the button
 	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && checkMouseHover() && m_clicked)
 	{
-		m_clicked = false;
+		this->m_click.play();
+		this->m_clicked = false;
 		return true;
 	}
 	// Player clicked the button put released it somewhere else,

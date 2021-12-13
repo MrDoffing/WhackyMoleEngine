@@ -35,6 +35,7 @@ private:
 	int m_droppedShardId = 1;
 
 	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	float m_landingTimer = 0.f;
 
 	//Health regen
 	double m_regenTimer = 0.0;
@@ -64,6 +65,16 @@ private:
 	// Tools
 	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
+
+	// Tool bobbing
+	float3 m_toolBobbingPosOffset = float3(0.f);
+	float3 m_toolBobbingPosOffsetStartReturn = float3(0.f);
+	float m_toolBobbingPosAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
+	
+	// on ground continuous
+	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
@@ -96,6 +107,9 @@ private:
 	Sound m_bedrockHitSound;
 	Sound m_regenHealthSound;
 
+	Sound m_quickPickIdle;
+	Sound m_quickPickActive;
+
 	// Private event functions
 	void sendHookReachabilityToHUD();
 	void sendHookCooldownToHUD();
@@ -124,6 +138,8 @@ private:
 	// Powerups
 	void updatePowerupTimes(double dt);
 
+	// Tool bobbing
+	void updateToolBobbing(double dt);
 public:
 	PlayerClient();
 	~PlayerClient();
@@ -135,6 +151,7 @@ public:
 	float3 getVelocity() const;
 	int getId();
 	bool isOnGround();
+	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 	bool isAlive();
 
 	void respawn();
@@ -168,4 +185,5 @@ public:
 	double getQuickGrappleDuration();
 	double getQuickPickDuration();
 	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
+	
 };

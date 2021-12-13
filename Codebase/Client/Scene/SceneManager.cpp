@@ -32,16 +32,16 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		{
-			if(io->scrollWheel() < m_scrollStep)
+			if (io->scrollWheel() < m_scrollStep)
 				m_orbitDistance += 7.0f * dt;
-			else if(io->scrollWheel() > m_scrollStep)
-				m_orbitDistance -= 7.0f* dt;
+			else if (io->scrollWheel() > m_scrollStep)
+				m_orbitDistance -= 7.0f * dt;
 			m_scrollStep = io->scrollWheel();
 
 			m_godMode = true;
 			m_orbitPoint = camera.getPosition() + camera.getForward() * m_orbitDistance;
 		}
-			
+
 
 		if (m_godMode)
 		{
@@ -200,22 +200,26 @@ void SceneManager::updateEnemies(double dt)
 			{
 				enemyExists = true;
 
-				m_scene.m_enemyDummies.at(j)->lerpToPos(enemies->at(i).pos);
-				m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
-				m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
-
-				//m_scene.m_enemyDummies.at(j)->setDig(enemies->at(i).digging);
-				if (enemies->at(i).digging)
+				if (enemies->at(i).pos.z >= 0)// To keep the animated model on the death-spot for death animation
 				{
-					m_scene.m_enemyDummies.at(j)->startDigAnimation();
-					enemies->at(i).digging = false;
+
+					m_scene.m_enemyDummies.at(j)->lerpToPos(enemies->at(i).pos);
+					m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
+					m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 				}
+
+
 
 				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
 				m_scene.m_enemyDummies.at(j)->update(dt);
 				m_scene.m_enemyDummies.at(j)->setAnimation(enemies->at(i).animation);
+				m_scene.m_enemyDummies.at(j)->setScoreInv(enemies->at(i).scoreInventory);
+				if (enemies->at(i).animation.type == NetShared::AnimationEvent::Dig)
+					m_scene.m_enemyDummies.at(j)->setDig(true);
+				else
+					m_scene.m_enemyDummies.at(j)->setDig(false);
 			}
 		}
 
@@ -226,10 +230,11 @@ void SceneManager::updateEnemies(double dt)
 			m_scene.m_enemyDummies.back()->link(&m_scene);
 			m_scene.m_enemyDummies.back()->jumpToPos(enemies->at(i).pos);
 			m_scene.m_enemyDummies.back()->initialize(&m_scene);
-			
+
 		}
 	}
 
+	//Remove any disconnected enemies
 	for (int i = 0; i < m_scene.m_enemyDummies.size(); i++)
 	{
 		bool exists = false;
@@ -503,6 +508,7 @@ void SceneManager::updatePowerups()
 	{
 		NetworkPowerup p = powerUps->front();
 
+		//Power up has not been claimed
 		if (p.claimId == -1)
 		{
 			std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
@@ -511,10 +517,11 @@ void SceneManager::updatePowerups()
 			pu->setNetworkId(p.networkId);
 
 		}
-		else
+		else //Power up is claimed
 		{
 			const std::vector<std::shared_ptr<Powerup>>* vec = m_scene.getGameObjects<Powerup>();
 
+			//Remove the token from the map
 			for (int i = 0; i < vec->size(); i++)
 			{
 				if (vec->at(i)->getNetworkId() == p.networkId)
@@ -524,6 +531,7 @@ void SceneManager::updatePowerups()
 				}
 			}
 
+			//If this client was the claimer
 			if (p.claimId == Client::getInstance()->m_clientId)
 			{
 				if ((PowerupType)p.type == PowerupType::Cluster)
@@ -540,6 +548,28 @@ void SceneManager::updatePowerups()
 				{
 					Event_PowerupPickup_QuickGrapple e;
 					e.dispatch();
+				}
+			}
+			else //enemy claimed the power up
+			{
+				for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
+				{
+					if (p.claimId == m_scene.m_enemyDummies.at(i)->getServerId())
+					{
+						if ((PowerupType)p.type == PowerupType::Cluster)
+						{
+							m_scene.m_enemyDummies.at(i)->m_clusterBombTimer = 20.0;
+						}
+						else if ((PowerupType)p.type == PowerupType::FastPick)
+						{
+							m_scene.m_enemyDummies.at(i)->m_quickPickTimer = 20.0;
+						}
+						else if ((PowerupType)p.type == PowerupType::QuickGrapple)
+						{
+							m_scene.m_enemyDummies.at(i)->m_infiniteGrappleTimer = 20.0;
+						}
+						break;
+					}
 				}
 			}
 		}
@@ -692,6 +722,8 @@ void SceneManager::generatePowerupBox(int id, PowerupType type)
 
 	// Find position in cave
 	float3 pos;
+	float3 dir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+	dir.Normalize();
 	float3 scale = m_scene.m_mc->getScale();
 	do
 	{
@@ -702,14 +734,14 @@ void SceneManager::generatePowerupBox(int id, PowerupType type)
 	float3 intersectPosition, intersectNormal;
 	float3 rayDir = float3(RandomFloat(-1.f, 1.f), -0.5, RandomFloat(-1.f, 1.f));
 
-	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal))
+	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal)) {
 		pos = intersectPosition;
+		dir = intersectNormal;
+	}
 
-	
 	box->setPosition(pos);
-	box->lookTo(intersectNormal);	// Set rotation based on terrain normal
-	intersectNormal.Normalize();
-	box->rotateByAxis(intersectNormal, RandomFloat(0.f, (float)M_PI * 2));	// Rotate along normal
+	box->lookTo(dir);	// Set rotation based on terrain normal
+	box->rotateByAxis(dir, RandomFloat(0.f, (float)M_PI * 2));	// Rotate along normal
 
 	box->setNetworkId(id);
 	box->setType(type);
@@ -1001,6 +1033,12 @@ void SceneManager::createCave()
 	}
 	else if (!networkClient->m_networkActive && !m_caveCreated)
 	{
+#if !DEV_MODE
+		srand((unsigned int)time(NULL));
+#endif
+		if (IO::get()->keyDown(DirectX::Keyboard::R))
+			srand((unsigned int)time(NULL));
+
 		generateCave(8, rand(), 0);
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;

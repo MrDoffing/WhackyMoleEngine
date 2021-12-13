@@ -1,6 +1,7 @@
 #pragma once
 #include "UIComponent.h"
 #include "Text.h"
+#include "Sound.h"
 
 // A button can have 3 stages.
 // - base version
@@ -10,7 +11,7 @@
 // A button can look different and have different interactions depending on what stage it is in.
 // The minimum you have to give a button is what position it has and what text format it should use.
 // Everything else get's set for you, but can then get customized using the various button functions.
-class Button : public UIComponent 
+class Button : public UIComponent
 {
 private:
 	// Base objects
@@ -27,6 +28,10 @@ private:
 	bool m_renderRounded;
 	bool m_renderDropShadow;
 	bool m_hovering;
+
+	// Sound
+	Sound m_hover;
+	Sound m_click;
 
 	// Color for the objects
 	WidgetColor m_buttonColor;

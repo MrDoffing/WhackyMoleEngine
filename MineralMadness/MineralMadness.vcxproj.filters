@@ -32,6 +32,13 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Model.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_ModelInstancing.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowHorizontal.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowVertical.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_shadow.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie_shadowMap.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight_shadowMap.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_shadowMap.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_addFog.hlsl" />
   </ItemGroup>
 </Project>

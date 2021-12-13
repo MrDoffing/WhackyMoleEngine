@@ -78,6 +78,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
+	m_countDownSound.createSound("countdown");
+	m_countDownSound.setEffects(false);
+
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
@@ -368,7 +371,12 @@ void LobbyUIState::update(double dt)
 		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
 		m_loadingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
 
-		m_countDown->setText((std::to_wstring(int(std::ceil(Client::getInstance()->m_matchStartTimer)))));
+		if (m_number > int(std::ceil(Client::getInstance()->m_matchStartTimer)))
+		{
+			m_number = int(std::ceil(Client::getInstance()->m_matchStartTimer));
+			m_countDownSound.play();
+			m_countDown->setText((std::to_wstring(m_number)));
+		}
 	}
 
 	// -- Options --
@@ -409,8 +417,21 @@ void LobbyUIState::update(double dt)
 
 			if (isNumber(m_seedInput->getInput()))
 			{
-				int input = stoi(m_seedInput->getInput());
-				if (input > 0)
+				int input = -1;
+				try
+				{
+					throw stoi(m_seedInput->getInput());
+				}
+				catch (const std::exception&)
+				{
+					m_seedInput->setError(L"Invalid number");
+				}
+				catch(int i)
+				{
+					input = i;
+				}
+
+				if (input > 0 && input <= MAXINT32)
 				{
 					Client::getInstance()->sendTCPData(ClientToServer::packageType::SetSeed, input);
 					optionsChanged = true;
@@ -543,7 +564,7 @@ void LobbyUIState::drawUI()
 		m_playerNames[i].m_color->render();
 	}
 
-	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState ==ClientGameState::loadingGame)
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
 	{
 		m_countDown->render();
 	}
@@ -607,8 +628,6 @@ void LobbyUIState::drawUI()
 	{
 		float x = (float)Graphics::getInstance()->getClientSize().x;
 		float y = (float)Graphics::getInstance()->getClientSize().y;
-		x = y * 16.0f / 9.0f;
-		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
 		m_blackImage->setAbsolutePosition(0.0f, x, 0.0f, y);
 		m_blackImage->setOpacity((1.5f - (float)Client::getInstance()->m_matchStartTimer) / 1.25f);
 		m_blackImage->render();

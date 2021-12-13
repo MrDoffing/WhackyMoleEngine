@@ -109,6 +109,9 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 
 				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
 				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
+				fbxsdk::FbxDouble3 emissionF3 = ((FbxSurfacePhong*)material)->Emissive;
+				fbxsdk::FbxDouble emissionF = ((FbxSurfacePhong*)material)->EmissiveFactor;
+				currentMaterial.emission = DirectX::XMFLOAT4((float)emissionF3[0] * (float)emissionF, (float)emissionF3[1] * (float)emissionF, (float)emissionF3[2] * (float)emissionF, 1.f);
 
 				XMMesh->addMatertial(currentMaterial);
 			}
@@ -166,7 +169,7 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 		getBones(rootNode,model.getRootBone(), model);
 		getVertexData(rootNode, &model);
 		getAnimationData(rootNode, &model, scene);
-		
+		model.getBoneCount();
 	}
 	else
 	{

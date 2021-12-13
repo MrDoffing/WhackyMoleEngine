@@ -67,6 +67,13 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 	this->m_hitbox = this->m_checkBoxPosition.rect;
 	this->createCheckObject();
 
+	this->m_checkedSound.createSound("check");
+	this->m_checkedSound.setEffects(false);
+
+	this->m_uncheckedSound.createSound("check");
+	this->m_uncheckedSound.setEffects(false);
+	this->m_uncheckedSound.setPitch(0.75f);
+
 	this->m_text = std::make_unique<Text>(GridPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
 		m_checkBoxPosition.rect.left - 10.0f,
@@ -106,6 +113,7 @@ bool Checkbox::checkIfMouseChecked()
 
 	if (checkMouseClick() && !this->m_checked && !this->m_eventHappened)
 	{
+		this->m_checkedSound.play();
 		this->m_checked = true;
 		this->m_eventHappened = true;
 		return this->m_eventHappened;
@@ -121,6 +129,7 @@ bool Checkbox::checkIfMouseUnchecked()
 
 	if (checkMouseClick() && this->m_checked && !this->m_eventHappened)
 	{
+		this->m_uncheckedSound.play();
 		this->m_checked = false;
 		this->m_eventHappened = true;
 		return this->m_eventHappened;

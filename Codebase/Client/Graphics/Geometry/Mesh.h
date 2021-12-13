@@ -18,6 +18,7 @@ public:
 	{
 		float4 color;
 		float4 specular;
+		float4 emission;
 	};
 	/* Set of vertices that forms a triangle */
 	struct Triangle {

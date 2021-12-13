@@ -139,6 +139,11 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstance_terrain->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 
+	// Shadow
+	m_pipelineInstance_shadow->setVertexBuffer(0, m_vertexBuffer);
+	m_pipelineInstance_shadow->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipelineInstance_shadow->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
+
 	// Scanner
 	m_pipelineInstance_scanning->setVertexBuffer(0, m_vertexBuffer);
 	m_pipelineInstance_scanning->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
@@ -177,6 +182,12 @@ MarchingCube::MarchingCube()
 
 MarchingCube::~MarchingCube()
 {
+}
+
+void MarchingCube::drawShadow()
+{
+	if (m_vertexBuffer.getBufferElementCapacity() > 0)
+		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_shadow, RenderingSection::ShadowRendering);
 }
 
 void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale)

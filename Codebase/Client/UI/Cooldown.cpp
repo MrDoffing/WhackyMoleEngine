@@ -176,10 +176,15 @@ void Cooldown::updateCooldown(float percentage)
 	);
 }
 
-void Cooldown::setCooldownColor(UINT32 color)
+void Cooldown::setWidgetColor(UINT32 color)
 {
 	m_cooldownColor.m_color = color;
 	m_outlineColor.m_color = color;
+}
+
+void Cooldown::setCooldownColor(UINT32 color)
+{
+	m_cooldownColor.m_color = color;
 }
 
 void Cooldown::setOutlineColor(UINT32 color)
