@@ -168,6 +168,16 @@ void MarchingCube::_draw(const float4x4& matrix)
 	}
 }
 
+std::vector<std::shared_ptr<PipelineInstanceBase>> MarchingCube::_getShadowInstances(const float4x4 matrix)
+{
+	std::vector<std::shared_ptr<PipelineInstanceBase>> instances;
+	if (m_vertexBuffer.getBufferElementCapacity() > 0) {
+		DrawableObject::updateMatrixBuffer(matrix);
+		instances.push_back(m_pipelineInstance_shadow);
+	}
+	return instances;
+}
+
 MarchingCube::MarchingCube()
 {
 	m_sizeX = 0;
@@ -182,12 +192,6 @@ MarchingCube::MarchingCube()
 
 MarchingCube::~MarchingCube()
 {
-}
-
-void MarchingCube::drawShadow()
-{
-	if (m_vertexBuffer.getBufferElementCapacity() > 0)
-		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_shadow, RenderingSection::ShadowRendering);
 }
 
 void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale)

@@ -36,7 +36,7 @@ cbuffer VolymetricLightSettings : register(b3)
     float2 cb_padding_VolymetricLightSettings;
 };
 
-Texture2D tex_maps[5] : register(t0);
+Texture2D tex_view : register(t0);
 SamplerState smp : register(s0);
 
 #define HalfPI 1.570796327f
@@ -114,16 +114,11 @@ float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
 	// deferred maps
-    //float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
-    //float3 vnormal = tex_maps[1].Sample(smp, uv).xyz;
-    //float4 specular = tex_maps[2].Sample(smp, uv);
-    //float4 emission = tex_maps[3].Sample(smp, uv);
-    float3 vpos = tex_maps[4].Sample(smp, uv).xyz;
-    //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
+    float3 vpos = tex_view.Sample(smp, uv).xyz;
 
     float3 toCam = normalize(-vpos.xyz);
 
-    float3 col = float3(0, 0, 0);
+    float fogAccumulation = 0;
     for (int i = 0; i < cb_lightCount; i++)
     {
         Spotlight light = cb_lights[i];
@@ -154,16 +149,11 @@ float4 main(v2p ip) : SV_TARGET
                     float falloffFactor = 1 - pow(abs(p_angle / light.angle), light.falloffPower * 0.5f); // smooth light
                     fogSum += distanceFactor * falloffFactor;
                 }
-                fogSum /= samples; // average sample count
-                fogSum *= width;
-                fogSum *= cb_fogIntensity;
-                float factor = 1 - 1 / (fogSum + 1);
-                
-                col += light.diffuseColor * factor;
-
+                fogSum *= width / samples;
+                fogAccumulation += fogSum;
             }
         }
     }
 
-    return float4(col, 1.f);
+    return float4(fogAccumulation.xxx * cb_fogIntensity, 1.f);
 }

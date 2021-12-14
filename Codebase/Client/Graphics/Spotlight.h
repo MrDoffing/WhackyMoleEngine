@@ -96,6 +96,8 @@ public:
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv_shadowMap;
 	Camera m_camera;
 	SpotlightBufferData m_data;
+
+	std::vector<std::shared_ptr<PipelineInstanceBase>> m_renderingInstances;
 };
 
 /*
@@ -139,7 +141,7 @@ public:
 	void setVolymetricLight(bool state);
 	bool getVolymetricLight() const;
 
-	void setShadowMapping(DirectX::XMINT2 depthViewSize = DirectX::XMINT2(2048, 2048));
+	void setShadowMapping(DirectX::XMINT2 depthViewSize = DirectX::XMINT2(1024, 1024));
 
 	void draw();
 
