@@ -141,7 +141,7 @@ public:
 	void setVolymetricLight(bool state);
 	bool getVolymetricLight() const;
 
-	void setShadowMapping(DirectX::XMINT2 depthViewSize = DirectX::XMINT2(2048, 2048));
+	void setShadowMapping(DirectX::XMINT2 depthViewSize = DirectX::XMINT2(1024, 1024));
 
 	void draw();
 

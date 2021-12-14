@@ -47,20 +47,21 @@ private: // --- PRIVATE VARIABLES ---
 
 	enum DeferredResource
 	{
-		Deferred_Albedo = 0,
-		Deferred_Normal = 1,
-		Deferred_Specular = 2,
-		Deferred_Emission = 3,
-		Deferred_ViewPosition = 4,
-		Deferred_Refraction = 5,
-		Deferred_AmbientOcclusionBlurred = 6,
-		Deferred_AmbientOcclusion = 7,
-		Deferred_GlowHorizontal = 8,
-		Deferred_GlowVertical = 9,
-		Deferred_SmallDepth = 10,
-		Deferred_Summarise = 11,
-		NrOfDeferredViews = 12,
-		NrOfDeferredViewsToRender = 7
+		Deferred_Albedo,
+		Deferred_Normal,
+		Deferred_Specular,
+		Deferred_Emission,
+		Deferred_ViewPosition,
+		Deferred_Refraction,
+		Deferred_AmbientOcclusionBlurred,
+		Deferred_AmbientOcclusion,
+		Deferred_GlowHorizontal,
+		Deferred_GlowVertical,
+		Deferred_SmallDepth,
+		Deferred_VolumetricLight,
+		Deferred_VolumetricLightBlurred,
+		Deferred_Summarise,
+		NrOfDeferredViews,
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
@@ -94,6 +95,7 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredSpotlight_shadowMap;
 	ShaderSet m_shader_deferredCookieSpotlight_shadowMap;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight_shadowMap;
+	ShaderSet m_shader_volymetricLight_finalPass;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
@@ -106,6 +108,7 @@ private: // --- PRIVATE VARIABLES ---
 		int samples = 15;
 		float fogIntensity = 0.5f;
 		float2 padding;
+		float4 fogColor = float4(1, 1, 1, 1);
 	};
 	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
 	const int m_lightRectWidth = 16;
@@ -137,6 +140,7 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<float4> m_cbuffer_ambient;
 	ConstantBuffer<float4> m_cbuffer_screenCoords; // xy coord top left, zw coord bottom right
 	ConstantBuffer<float4> m_cbuffer_color;
+	ConstantBuffer<float4> m_cbuffer_targetSize;
 	VertexBuffer<float4> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
 	ShaderSet m_shader_pasteColor;
@@ -240,6 +244,8 @@ private:
 	void drawSpotlights_shadowMap(const std::vector<float4>& lightRects);
 	void drawSpotlights_shadowMap_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
 	void drawSpotlights_shadowMap_volymetric(const std::vector<float4>& lightRects);
+
+	void renderVolumetricFinalPass();
 
 	void setupShadowRendering();
 
