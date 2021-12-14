@@ -1008,9 +1008,15 @@ void SceneManager::draw()
 
 void SceneManager::drawUI()
 {
+	Profiler::start("StationLocaliser");
 	m_stationLocaliser.drawUI();
+	Profiler::stop();
+	Profiler::start("BombWarning");
 	m_bombWarnings.drawUI();
+	Profiler::stop();
+	Profiler::start("NameAboveHeads");
 	drawUI_textAboveHeads();
+	Profiler::stop();
 }
 
 void SceneManager::load(std::string sceneName)
