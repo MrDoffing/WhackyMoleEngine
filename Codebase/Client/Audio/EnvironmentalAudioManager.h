@@ -23,7 +23,7 @@ private:
 
 	bool m_lowMad = false;
 	unsigned int m_horizontalLines = 4, m_verticalLines = 4;
-	double m_reverbUpdateTimer = 0.0;
+	double m_reverbUpdateTimer = 0.0, m_updateTime = 0.25;
 	std::vector<float3> m_samplingVectors;
 
 	// Debug draw and ImGui

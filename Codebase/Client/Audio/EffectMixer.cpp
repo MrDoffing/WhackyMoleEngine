@@ -55,8 +55,12 @@ void EffectMixer::setSoundOutput(ALuint source, unsigned int soundOutput, unsign
 
 void EffectMixer::setReverbVariable(float value, int variableIndex)
 {
-	value = Clamp<float>(value, m_ranges[variableIndex][0], m_ranges[variableIndex][1]);
+	value = Clamp<float>(value, m_ranges[variableIndex - 1][0], m_ranges[variableIndex - 1][1]);
 	alEffectf(m_effect, variableIndex, value);
+}
+
+void EffectMixer::updateReverbEffect()
+{
 	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
 }
 
