@@ -312,7 +312,7 @@ void Client::handlePackages()
 				if (m_gameState != ClientGameState::spectateGame)
 					m_gameState = ClientGameState::inGame;
 			}
-			else if (type == ServerToClient::packageType::Dig)
+			/*else if (type == ServerToClient::packageType::Dig)
 			{
 				std::vector<int> vec;
 				incomingPacket >> temp;
@@ -329,7 +329,7 @@ void Client::handlePackages()
 					}
 				}
 
-			}
+			}*/
 			else if (type == ServerToClient::packageType::SpectateLobby)
 			{
 				incomingPacket >> m_lobbyId;

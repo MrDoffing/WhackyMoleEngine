@@ -39,6 +39,7 @@ void MenuState::update(double dt)
 		pop_one(false);*/
 	// Update UI state stack
 	m_UIstateStack.update(dt);
+	Graphics::getInstance()->setFogEnabled(false);
 	if (m_UIstateStack.isEmpty())
 	{
 		StateItem::pop_one(false);

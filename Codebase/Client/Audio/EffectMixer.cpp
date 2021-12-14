@@ -53,6 +53,12 @@ void EffectMixer::setSoundOutput(ALuint source, unsigned int soundOutput, unsign
 		alSource3i(source, AL_AUXILIARY_SEND_FILTER, m_effectSlot, 0, AL_FILTER_NULL);
 }
 
+void EffectMixer::setReverbVariable(float value/*, int variableIndex*/)
+{
+	alEffectf(m_effect, AL_REVERB_DECAY_TIME, value);
+	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
+}
+
 void EffectMixer::setReverbProperties()
 {
 	alEffectf(m_effect, AL_REVERB_DENSITY, m_values[0]);
@@ -70,16 +76,4 @@ void EffectMixer::setReverbProperties()
 	alEffecti(m_effect, AL_REVERB_DECAY_HFLIMIT, m_DecayHFLimit);
 
 	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
-}
-
-void EffectMixer::imgui_properties()
-{
-	for (int i = 0; i < 12; i++)
-		ImGui::SliderFloat(m_varNames[i], &m_values[i], m_ranges[i][0], m_ranges[i][1]);
-	ImGui::Checkbox(m_varNames[12], &m_DecayHFLimit);
-
-	ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(50, 50, 150, 255));
-	if (ImGui::Button("Set values", ImVec2(100, 25)))
-		setReverbProperties();
-	ImGui::PopStyleColor();
 }

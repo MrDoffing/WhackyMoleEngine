@@ -196,14 +196,20 @@ struct NetShared
 		{
 			OTPose,
 			Die,
+			Falling,
 			Grapple,
 			Idle,
 			IdleNoseScratch,
 			Jump,
+			Landing,
+			JumpStart,
 			Dig,
-			Nod,
+			No,
+			Yes,
+			Pose,
 			Sprint,
 			TakeDamage,
+			Wave,
 			Dance,
 			Throw,
 			Deposit
@@ -473,7 +479,6 @@ struct Enemy
 	DirectX::SimpleMath::Quaternion rot;
 	float3 dir;
 	float3 color;
-	bool digging = false;
 	GrappleData gd;
 	NetShared::AnimationEvent animation;
 };

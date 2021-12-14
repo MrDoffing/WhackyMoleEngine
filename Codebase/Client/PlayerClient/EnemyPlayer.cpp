@@ -20,17 +20,23 @@ void EnemyPlayer::setUpAnimationIds()
 	////Mole mapping 
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 2;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 3;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 4;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 5;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 6;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Nod] = 7;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 8;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 9;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 10;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Falling] = 2;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 3;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 4;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 5;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 6;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Landing] = 7;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::JumpStart] = 8;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 9;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::No] = 10;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Yes] = 11;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Pose] = 12;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 13;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 14;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Wave] = 15;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 16;
 	
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -2;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
 	
 
@@ -115,6 +121,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 
 	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
+	m_quickPickDigSound.createSound("ChainsawActive");
+	m_quickPickIdleSound.createSound("ChainsawIdle");
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -131,7 +139,6 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
-	m_animated_character.load("Doc.fbx");
 	m_animated_character.renderOutline(true);
 	/*m_mesh_character.load("PlayerNeutral.fbx");
 	m_mesh_character.renderOutline(true);*/
@@ -139,6 +146,8 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 
 	m_takeDamageSound.createSound("squeak");
 	m_deathSound.createSound("dogtoy");
+	m_quickPickDigSound.createSound("ChainsawActive");
+	m_quickPickIdleSound.createSound("ChainsawIdle");
 
 	m_targetPos = this->getPosition();
 }
@@ -200,6 +209,31 @@ void EnemyPlayer::jumpToPos(float3 pos)
 	this->setPosition(pos);
 }
 
+void EnemyPlayer::playQuickPickSound(bool digging)
+{
+	if (digging)
+	{
+		m_quickPickIdleSound.pause();
+		m_quickPickDigSound.play(true);
+		m_quickPickDigSound.setPosition(getPosition());
+	}
+	else
+	{
+		m_quickPickDigSound.pause();
+		m_quickPickIdleSound.play(true);
+		m_quickPickIdleSound.setPosition(getPosition());
+	}
+}
+
+void EnemyPlayer::pauseQuickPickSound()
+{
+	if (m_quickPickIdleSound.isPlaying())
+		m_quickPickIdleSound.pause();
+
+	if (m_quickPickDigSound.isPlaying())
+		m_quickPickDigSound.pause();
+}
+
 void EnemyPlayer::setTeammate(bool state)
 {
 	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
@@ -228,12 +262,19 @@ bool EnemyPlayer::isTeammate() const
 void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 {
 	int currentId = m_animated_character.getCurrentAnimationId();
+	int mixId = m_animated_character.getMixAnimationId();
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if (currentId != id && id != -1 && currentId != 6 && currentId != 9 || (currentId == 9 && id == 9 )) //nr 6 is dig animation
+	if ( id == -2)
 	{
-	
+		m_animated_character.setAnimation(4, animation.animationSpeed);
+		return;
+	}
+	else if (currentId != id && id != -1  && currentId != 14 && currentId != 8 
+		|| (currentId == 14 && id == 14 ) || (id == 9 && mixId != 9)
+		) 
+	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
 }
@@ -269,7 +310,6 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 			animation.playerId = getServerId();
 			animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
 			animation.animationSpeed = 1.0f;
-			Client::getInstance()->m_currentAnimation = animation;
 			setAnimation(animation);
 		}
 
@@ -287,7 +327,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	if (getPosition().z >= 0)
 	{
-		if(Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 			m_animated_character.getOutline()->setColor(m_color);
 		else
 			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
@@ -321,6 +361,16 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
+	m_timeSinceDeposit += (float)dt;
+
+	if (m_timeSinceDeposit < 0.5f)
+	{
+		m_depositEffect.setPosition(getPosition() - float3(0, 0.2f, 0));
+		m_depositEffect.update(dt);
+	}
+	else
+		m_depositEffect.setIfDepositing(false);
+
 	m_animated_character.update(dt);
 
 	if (m_hit)
@@ -339,7 +389,7 @@ void EnemyPlayer::update(double dt)
 	float3 travelDir = m_targetPos - getPosition();
 	float dist = travelDir.Length();
 	travelDir.Normalize();
-	if(dist < 5)
+	if (dist < 5)
 		setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
 	else
 		setPosition(m_targetPos);
@@ -352,7 +402,7 @@ void EnemyPlayer::update(double dt)
 	m_animated_character.setScale(m_scale);
 
 	// Grappling Hook
-	float3 grapplingLocalPosition = float3(0.32f, 0.35f, -0.12f);
+	float3 grapplingLocalPosition = float3(0.2f, 0.65f, -0.18f);
 	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
 	m_grapplingHook.setPosition(grapplingPosition);
 	m_grapplingHook.setRotation(m_animated_character.getRotation());
@@ -373,7 +423,7 @@ void EnemyPlayer::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
-	m_grapplingHook.update(dt);
+	
 
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
@@ -430,12 +480,33 @@ void EnemyPlayer::update(double dt)
 		m_meshMineralBag.load(m_mineralBagMeshNames[currentIndex]);
 		m_activeMineralBag = currentIndex;
 	}
-	
+
 	// mineral deposit effect
 	float3 depositEffectPos = float3(0, 0.5f, -0.25f); // local position
 	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
 	m_depositEffect.setPosition(depositEffectPos);
 	m_depositEffect.update(dt);
+
+	// Power up effects
+	m_quickPickTimer -= dt;
+	if (m_quickPickTimer > 0.0)
+		playQuickPickSound(m_digging);
+	else
+		pauseQuickPickSound();
+
+	m_grapplingHook.update(dt);
+	//m_clusterBombTimer -= dt; //Prepared for the future
+	//if (m_clusterBombTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+	//m_infiniteGrappleTimer -= dt;
+	//if (m_infiniteGrappleTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+
+
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
@@ -463,6 +534,27 @@ int EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
+}
+
+void EnemyPlayer::setScoreInv(int score)
+{
+	if (m_scoreInv > score)
+	{
+		m_timeSinceDeposit = 0;
+
+		const std::vector<std::shared_ptr<DepositStation>>* stations = getScene()->getGameObjects<DepositStation>();
+		int closest = 0;
+		float3 myPos = getPosition();
+		for (int i = 1; i < stations->size(); i++)
+		{
+			if ((myPos - stations->at(i)->getPosition()).Length() < (myPos - stations->at(closest)->getPosition()).Length() )
+				closest = i;
+		}
+		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));
+		m_depositEffect.setIfDepositing(true);
+	}
+
+	m_scoreInv = score;
 }
 
 

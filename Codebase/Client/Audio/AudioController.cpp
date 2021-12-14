@@ -449,7 +449,7 @@ void AudioController::update(double dt)
 	}
 	Profiler::stop();
 
-	Profiler::start("Calculate Sound Occlusion");
+	Profiler::start("Calculate Environmental Sound");
 	// Updates variables in the sounds based on the terrain 
 	if (m_effectMixer != nullptr)
 		m_effectMixer->update(dt, m_playlist);

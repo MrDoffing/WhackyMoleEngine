@@ -983,7 +983,8 @@ void Graphics::imgui_properties_settings()
 			ImGui::Checkbox("FXAA", &m_enableFXAA);
 			ImGui::Checkbox("Bloom", &m_bloomEnabled);
 			ImGui::SameLine();
-			if (ImGui::TreeNode("##bloom")) {
+			if (ImGui::TreeNode("##bloom")) 
+			{
 				ImGui::PushItemWidth(150);
 				ImGui::SliderFloat("Bloom extract: ", &m_bloomExtractParameter, 0.1f, 0.9f, "%.001f");
 				ImGui::SliderFloat("Bloom blur size: ", &m_bloomBlurSize, 1, 10, "%1.0f");
@@ -1018,6 +1019,32 @@ void Graphics::imgui_properties_settings()
 			}
 			ImGui::Checkbox("Shadow Mapping", &m_useShadowMapping);
 			m_ssao.imgui_properties();
+			ImGui::Checkbox("Fog", &m_fogEnabled);
+			ImGui::SameLine();
+			if (ImGui::TreeNode("##fog"))
+			{
+				ImGui::PushItemWidth(150);
+				bool change = false;
+				if (ImGui::SliderFloat("density", &m_fogCbuffer.density, 0, 0.2f))
+					change = true;
+				if (ImGui::SliderFloat("min dist", &m_fogCbuffer.minDistance, 0, 1.f))
+					change = true;
+				if (ImGui::SliderFloat("max occlusion", &m_fogCbuffer.maxThickness, 0, 1.f))
+					change = true;
+
+				float col[3] = { m_fogCbuffer.color.x, m_fogCbuffer.color.y, m_fogCbuffer.color.z };
+				if (ImGui::ColorEdit3("color", col))
+				{
+					m_fogCbuffer.color = float3(col[0], col[1], col[2]);
+					change = true;
+				}
+				ImGui::PopItemWidth();
+				ImGui::TreePop();
+				if (change)
+					m_fogCbuffer.updateBuffer();
+
+			}
+
 			ImGui::Checkbox("Point Light Heatmap (Debug)", &m_drawLightHeatmap);
 			ImGui::Checkbox("Spotlight Heatmap (Debug)", &m_drawSpotlightHeatmap);
 			ImGui::EndTabItem();
@@ -1165,6 +1192,8 @@ void Graphics::initilize(HWND handle)
 
 	createTextFactory();
 	createResources();
+
+	m_fogCbuffer.init();
 }
 
 void Graphics::initialiseBasic(HWND handle)
@@ -1932,6 +1961,20 @@ void Graphics::present()
 	unlockDC();
 }
 
+void Graphics::setFogColor(float3 color)
+{
+	if (m_fogCbuffer.color != color)
+	{
+		m_fogCbuffer.color = color;
+		m_fogCbuffer.updateBuffer();
+	}
+}
+
+void Graphics::setFogEnabled(bool state)
+{
+	m_fogEnabled = state;
+}
+
 Graphics::~Graphics()
 {
 	/*removeFont(L"gogono-cocoa-mochi.regular.ttf");
@@ -2321,6 +2364,11 @@ void Graphics::createShaders()
 	// Copy texture
 	m_shaderCollection[PipelineStateIdentifier::State_CopyDepth].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_copyDepth.hlsl", inputLayout_pasteSRV,
+		2);
+
+	// Fog
+	m_shaderCollection[PipelineStateIdentifier::State_Fog].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_addFog.hlsl", inputLayout_pasteSRV,
 		2);
 
 	// Particles
@@ -3039,6 +3087,13 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	GPUProfiler::stop("Refraction");
 
+	// distance fog
+	GPUProfiler::start("Fog");
+	Profiler::start("Fog");
+	if (m_fogEnabled)
+		drawDeferredDistanceFog();
+	Profiler::stop();
+	GPUProfiler::stop("Fog");
 
 	// Bloom
 	GPUProfiler::start("Bloom");
@@ -3639,6 +3694,46 @@ void Graphics::drawShadows()
 			}
 		}
 	}
+}
+
+void Graphics::drawDeferredDistanceFog()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[Deferred_Summarise].GetAddressOf(), NULL);
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+
+	// Bind Shader
+	m_shaderCollection[PipelineStateIdentifier::State_Fog].bindShadersAndLayout();
+
+	// Bind Deferred Views
+	ID3D11ShaderResourceView* srvs[1] = { nullptr };
+	srvs[0] = m_depthBufferSRV.Get();
+	Graphics3D::PSSetShaderResources(0, 1, srvs);
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_fogCbuffer.bindPS(0);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
 }
 
 void Graphics::drawDeferredBloom()

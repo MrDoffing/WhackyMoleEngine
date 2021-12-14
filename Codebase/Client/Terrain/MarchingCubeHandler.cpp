@@ -150,7 +150,7 @@ void MarchingCubeHandler::update(double dt)
 	if (!isLinked())
 		return;
 
-	initTerrainColorData();
+	//initTerrainColorData();
 	// Scanner imgui properties
 	/*if (ImGui::Begin("Scanner Properties")) {
 		ImGui::PushItemWidth(100);
@@ -202,6 +202,8 @@ void MarchingCubeHandler::update(double dt)
 	//		}
 	//	}
 	//}
+
+	relayColorToGraphics();
 
 	switch (m_scanningState)
 	{
@@ -1079,6 +1081,32 @@ bool MarchingCubeHandler::isScannerActive() const
 bool MarchingCubeHandler::isWaitingForScannerCooldown() const
 {
 	return m_waitForCooldown;
+}
+
+float3 MarchingCubeHandler::getTerrainColor() const
+{
+	return float3(m_cbuffer_terrainColor.colorCeil->x, m_cbuffer_terrainColor.colorCeil->y, m_cbuffer_terrainColor.colorCeil->z);
+}
+
+void MarchingCubeHandler::relayColorToGraphics()
+{
+	float4 color;
+	float height = getScale().y;
+	float cameraHeight = Graphics::getInstance()->getActiveCamera().getPosition().y;
+	float portion = cameraHeight / height;
+	portion = Clamp(portion * 4, 0.f, 3.99f);
+
+	int index = 3 - (int)portion;
+	float rest = 1 - fmodf(portion, 1);
+
+	if (rest < 0.8f || index == 3)
+		color = m_terrainColorData.colorCeil[index];
+	else
+	{
+		color = Lerp(m_terrainColorData.colorCeil[index], m_terrainColorData.colorCeil[index + 1], Map(rest, 0.8f, 1.f, 0.f, 1.f));
+	}
+
+	Graphics::getInstance()->setFogColor(float3(color.x, color.y, color.z));
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const

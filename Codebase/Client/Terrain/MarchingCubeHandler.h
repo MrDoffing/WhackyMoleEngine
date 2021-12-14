@@ -169,5 +169,8 @@ public:
 	float getScannerCooldown() const;
 	bool isScannerActive() const;
 	bool isWaitingForScannerCooldown() const;
+
+	float3 getTerrainColor() const;
+	void relayColorToGraphics();
 };
 
