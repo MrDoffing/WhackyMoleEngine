@@ -218,6 +218,7 @@ int D3DGame::run()
 						ImGui::EndTabBar();
 					}
 				}
+				ImGui::End();
 			}
 			if (showGamePadSettings)
 			{

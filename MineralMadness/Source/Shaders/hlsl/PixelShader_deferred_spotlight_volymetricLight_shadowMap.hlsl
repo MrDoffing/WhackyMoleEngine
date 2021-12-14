@@ -47,7 +47,7 @@ cbuffer VolymetricLightSettings : register(b3)
     float2 cb_padding_VolymetricLightSettings;
 };
 
-Texture2D tex_maps[5] : register(t0);
+Texture2D tex_view : register(t0);
 Texture2D tex_shadow : register(t11);
 SamplerState smp : register(s0);
 
@@ -130,32 +130,89 @@ bool spotlightIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 
     return intersected;
 }
 
-#define G_SCATTERING 0.5f
-float ComputeScattering(float lightDotView)
+bool sampleInLight(float3 position, Spotlight light)
 {
-    float result = 1.0f - G_SCATTERING * G_SCATTERING;
-    result /= (4.0f * 3.1415f * pow(1.0f + G_SCATTERING * G_SCATTERING - (2.0f * G_SCATTERING) * lightDotView, 1.5f));
-    return result;
+    float3 lightViewPos = mul(float4(position, 1), light.viewMat).xyz; // view position
+    float4 shadowMapPosH = mul(float4(lightViewPos, 1.f), cb_projMatrix);
+    shadowMapPosH.xyz /= shadowMapPosH.w;
+    float2 shadowMapUV = shadowMapPosH.xy * 0.5f + float2(1, 1) * 0.5f;
+    shadowMapUV.y = 1 - shadowMapUV.y; // flip Y uv
+    float pixelDepth = lightViewPos.z;
+    float shadowMapDepth = linearizeDepth(tex_shadow.Sample(smp, shadowMapUV).x) + SHADOW_BIAS;
+    bool visible = pixelDepth < shadowMapDepth;
+    return visible;
+}
+
+float calcLightFactor(float3 position, Spotlight light)
+{
+    float p_angle = acos(dot(normalize(position - light.position), light.direction));
+    float distanceFactor = saturate(length(position - light.position) / light.radius);
+    distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
+    float falloffFactor = 1 - pow(abs(p_angle / light.angle), light.falloffPower * 0.5f); // smooth light
+    return distanceFactor * falloffFactor;
+}
+
+float RayMarchFog(float3 p1, float3 p2, int samples, Spotlight light)
+{
+    float width = length(p2 - p1);
+    float3 rayStep = (p2 - p1) / samples;
+    float3 rayPos = p1;
+    float fog = 0;
+    [unroll(9)]
+    for (int j = 0; j < samples; j++)
+    {
+        float3 p = rayPos;
+                
+        bool visible = sampleInLight(p, light);
+        fog += calcLightFactor(p, light) * visible;
+    
+        rayPos += rayStep;
+    }
+    fog *= width / samples;
+    return fog;
+}
+
+float3 iterateEdge(float3 p1, float3 p2, int iterations, Spotlight light)
+{
+    bool vis1 = sampleInLight(p1, light);
+    bool vis2 = sampleInLight(p1, light);
+    float3 visibleP = (vis1 ? p1 : p2);
+    float3 hiddenP = (vis1 ? p2 : p1);
+    float3 mid = (p1 + p2) / 2;
+    [unroll(3)]
+    for (int i = 0; i < iterations; i++)
+    {
+        bool visible = sampleInLight(mid, light);
+        if (visible)
+            visibleP = mid;
+        else
+            hiddenP = mid;
+        mid = (visibleP + hiddenP) / 2;
+    }
+    return mid;
 }
 
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
+    
+    //float waves = 1000.f;
+    //float f1 = (cos((uv.x + 0.f / 3) * 3.1415f * waves) * sin((uv.y + 0.f / 3) * 3.1415f * waves));
+    //float f2 = (cos((uv.x + 1.f / 3) * 3.1415f * waves) * sin((uv.y + 1.f / 3) * 3.1415f * waves));
+    //float f3 = (cos((uv.x + 2.f / 3) * 3.1415f * waves) * sin((uv.y + 2.f / 3) * 3.1415f * waves));
+
 	// deferred maps
-    //float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
-    //float3 vnormal = tex_maps[1].Sample(smp, uv).xyz;
-    //float4 specular = tex_maps[2].Sample(smp, uv);
-    //float4 emission = tex_maps[3].Sample(smp, uv);
-    float3 vpos = tex_maps[4].Sample(smp, uv).xyz;
-    //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
+    float3 vpos = tex_view.Sample(smp, uv).xyz;
 
     float3 toCam = normalize(-vpos.xyz);
 
-    float3 col = float3(0, 0, 0);
     Spotlight light = cb_light;
+    float fogAccumulation = 0;
 
     float2 t = float2(0, 0);
-    if (spotlightIntersection(float3(0, 0, 0), -toCam, light.position, light.direction, light.angle, light.radius, t))
+    float3 rayPos = float3(0,0,0)/* + float3(1, 1, 1) * 0.03f * float3(f1, f2, f3)*/;
+    float3 rayDir = -toCam;
+    if (spotlightIntersection(rayPos, rayDir, light.position, light.direction, light.angle, light.radius, t))
     {
         float depth = length(vpos); // t to background surface
         float tmin = min(t.x, t.y);
@@ -165,48 +222,55 @@ float4 main(v2p ip) : SV_TARGET
             tmax = min(tmax, depth);
             float width = abs(tmax - tmin);
                 
-            float3 pBegin = -toCam * tmin;
-            float3 pEnd = -toCam * tmax;
+            float3 pBegin = rayPos + rayDir * tmin;
+            float3 pEnd = rayPos + rayDir * tmax;
             float3 rayCurrPos = pBegin;
             int samples = cb_volymetricSamples;
             float3 step = (pEnd - pBegin) / samples;
             float fogSum = 0;
-            [unroll(30)]
-            for (int j = 0; j < samples; j++)
+            bool previousLight = false;
+            float3 enterLight = float3(0, 0, 0);
+            float3 exitLight = float3(0, 0, 0);
+            [unroll(15)]
+            for (int j = 0; j < samples + 1; j++)
             {
-                //float f = (float) j / (samples - 1);
-                //float3 p = lerp(pBegin, pEnd, f);
                 float3 p = rayCurrPos;
                 
-                float3 lightViewPos = mul(float4(p, 1), light.viewMat).xyz; // view position
-                float4 shadowMapPosH = mul(float4(lightViewPos, 1.f), cb_projMatrix);
-                shadowMapPosH.xyz /= shadowMapPosH.w;
-                float2 shadowMapUV = shadowMapPosH.xy * 0.5f + float2(1, 1) * 0.5f;
-                shadowMapUV.y = 1 - shadowMapUV.y; // flip Y uv
-                float pixelDepth = lightViewPos.z;
-                float shadowMapDepth = linearizeDepth(tex_shadow.Sample(smp, shadowMapUV).x) + SHADOW_BIAS;
-                bool visible = pixelDepth < shadowMapDepth;
-
-                float p_angle = acos(dot(normalize(p - light.position), light.direction));
-                float distanceFactor = saturate(length(p - light.position) / light.radius);
-                distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
-                float falloffFactor = 1 - pow(abs(p_angle / light.angle), light.falloffPower * 0.5f); // smooth light
-                fogSum += distanceFactor * falloffFactor * visible;
-
+                bool visible = sampleInLight(p, light);
+                if (j == 0)
+                {
+                    previousLight = visible;
+                    if (visible)
+                        enterLight = p;
+                }
+                else
+                {
+                    if (previousLight != visible)
+                    {
+                        if (visible)
+                        {
+                            enterLight = iterateEdge(p, p - step, 3, light);
+                        }
+                        else
+                        {
+                            exitLight = iterateEdge(p, p - step, 3, light);
+                            fogSum += RayMarchFog(enterLight, exitLight, 9, light);
+                        }
+                    }
+                    previousLight = visible;
+                }
                 
-                //rayCurrPos += mul(float4(step, 1.f), transpose(ditherPattern));
                 rayCurrPos += step;
-
             }
-            fogSum *= width / samples;
-            //fogSum /= samples;
-            fogSum *= cb_fogIntensity;
-            float factor = 1 - 1 / (fogSum + 1);
-            //float factor = fogSum;
-                
-            col += light.diffuseColor * factor;
+            if (previousLight == true)
+            {
+                exitLight = rayCurrPos - step;
+                fogSum += RayMarchFog(enterLight, exitLight, 9, light);
+            }
+            
+            fogAccumulation += fogSum;
         }
     }
 
-    return float4(col, 1.f);
+    return float4(fogAccumulation.xxx * cb_fogIntensity, 1.f);
 }

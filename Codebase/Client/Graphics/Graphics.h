@@ -9,6 +9,7 @@
 #include "Spotlight.h"
 #include "DebugDraw.h"
 #include "CullingTrees.h"
+#include "DrawableOctree.h"
 #include "SSAO.h"
 #include "Outline.h"
 #include "Graphics3D.h"
@@ -55,20 +56,21 @@ private: // --- PRIVATE VARIABLES ---
 
 	enum DeferredResource
 	{
-		Deferred_Albedo = 0,
-		Deferred_Normal = 1,
-		Deferred_Specular = 2,
-		Deferred_Emission = 3,
-		Deferred_ViewPosition = 4,
-		Deferred_Refraction = 5,
-		Deferred_AmbientOcclusionBlurred = 6,
-		Deferred_AmbientOcclusion = 7,
-		Deferred_GlowHorizontal = 8,
-		Deferred_GlowVertical = 9,
-		Deferred_SmallDepth = 10,
-		Deferred_Summarise = 11,
-		NrOfDeferredViews = 12,
-		NrOfDeferredViewsToRender = 7
+		Deferred_Albedo,
+		Deferred_Normal,
+		Deferred_Specular,
+		Deferred_Emission,
+		Deferred_ViewPosition,
+		Deferred_Refraction,
+		Deferred_AmbientOcclusionBlurred,
+		Deferred_AmbientOcclusion,
+		Deferred_GlowHorizontal,
+		Deferred_GlowVertical,
+		Deferred_SmallDepth,
+		Deferred_VolumetricLight,
+		Deferred_VolumetricLightBlurred,
+		Deferred_Summarise,
+		NrOfDeferredViews,
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_deferredRTVs[DeferredResource::NrOfDeferredViews];
@@ -91,6 +93,7 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shaderCollection[PipelineStateIdentifier::NrOfStates];
 	PipelineState m_pipelineStates[PipelineStateIdentifier::NrOfStates];
 	std::vector<std::shared_ptr<PipelineInstanceBase>> m_pipelineInstances[RenderingSection::NrOfRenderingSections];
+	std::vector<std::shared_ptr<DrawableOctree<DrawableObject*>>> m_shadowRendering_octreeList;
 
 	// Deferred Rendering shaders
 	ShaderSet m_shader_deferredAmbient;
@@ -101,6 +104,7 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredSpotlight_shadowMap;
 	ShaderSet m_shader_deferredCookieSpotlight_shadowMap;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight_shadowMap;
+	ShaderSet m_shader_volymetricLight_finalPass;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
@@ -111,8 +115,9 @@ private: // --- PRIVATE VARIABLES ---
 	std::vector<std::vector<float4>> m_lightRectPasses;
 	struct VolymetricLightSettings {
 		int samples = 15;
-		float fogIntensity = 0.5f;
+		float fogIntensity = 1.f;
 		float2 padding;
+		float4 fogColor = float4(1, 1, 1, 1);
 	};
 	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
 	const int m_lightRectWidth = 16;
@@ -120,6 +125,7 @@ private: // --- PRIVATE VARIABLES ---
 	bool m_drawLightHeatmap = false;
 	bool m_drawSpotlightHeatmap = false;
 	bool m_drawVolymetricLight = true;
+	bool m_useShadowMapping = true;
 
 	// Quick Model Rendering Data
 	std::vector<std::shared_ptr<DebugDrawModelBatch>> m_debugDrawModelBatches;
@@ -143,6 +149,7 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<float4> m_cbuffer_ambient;
 	ConstantBuffer<float4> m_cbuffer_screenCoords; // xy coord top left, zw coord bottom right
 	ConstantBuffer<float4> m_cbuffer_color;
+	ConstantBuffer<float4> m_cbuffer_targetSize;
 	VertexBuffer<float4> m_vbuffer_quad;
 	ShaderSet m_shader_pasteSRV;
 	ShaderSet m_shader_pasteColor;
@@ -237,11 +244,12 @@ private:
 	void drawShadows();
 	void drawDeferredDistanceFog();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
-	void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
-	void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
-	void filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances);
-	void filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances);
-	void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	static void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
+	static void filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances);
+	static void filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances);
+	static void filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances);
+	static void filterRenderable(std::vector<std::shared_ptr<DrawableOctree<DrawableObject*>>>& instances);
+	static void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
 	void drawSpotlights_batch(const std::vector<float4>& lightRects);
@@ -250,6 +258,10 @@ private:
 	void drawSpotlights_shadowMap(const std::vector<float4>& lightRects);
 	void drawSpotlights_shadowMap_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
 	void drawSpotlights_shadowMap_volymetric(const std::vector<float4>& lightRects);
+
+	void renderVolumetricFinalPass();
+
+	void setupShadowRendering();
 
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */
@@ -346,6 +358,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	/* Push outline draw instance to rendering system */
 	void pushOutlineRequest(std::shared_ptr<OutlineRequest> request);
 
+	void pushDrawableOctree(std::shared_ptr<DrawableOctree<DrawableObject*>> octree);
+
 	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
 	bool debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color);
 	bool debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color);
@@ -386,6 +400,9 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	void setVolymetricLight(bool state);
 	bool getVolymetricLight() const;
+
+	void setShadowMappingEnabled(bool state);
+	bool getShadowMappingEnabled() const;
 
 	void setSSAOquality(std::wstring setting);
 	std::wstring getSSAOquality() const;
