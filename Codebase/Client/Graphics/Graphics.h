@@ -115,7 +115,7 @@ private: // --- PRIVATE VARIABLES ---
 	std::vector<std::vector<float4>> m_lightRectPasses;
 	struct VolymetricLightSettings {
 		int samples = 15;
-		float fogIntensity = 0.5f;
+		float fogIntensity = 1.f;
 		float2 padding;
 		float4 fogColor = float4(1, 1, 1, 1);
 	};
