@@ -784,7 +784,9 @@ void PlayState::drawUI()
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive)
 		{
+			Profiler::start("SceneManager");
 			m_sceneManager->drawUI();
+			Profiler::stop();
 
 			m_damageEffect.render();
 			if (m_renderDamageFlash)
@@ -792,6 +794,7 @@ void PlayState::drawUI()
 				m_damageFlash.render();
 			}
 
+			Profiler::start("Cooldowns");
 			m_bombCooldown->render();
 			m_grappleCooldown->render();
 			m_pickaxeCooldown->render();
@@ -801,9 +804,15 @@ void PlayState::drawUI()
 			m_grappleControl->render();
 			m_scannerControl->render();
 			m_pickaxeControl->render();
+			Profiler::stop();
 
-				m_healthBar->render();
-				m_playerInformation->render();
+			Profiler::start("HealthBar");
+			m_healthBar->render();
+			Profiler::stop();
+
+			Profiler::start("Leaderboard");
+			m_playerInformation->render();
+			Profiler::stop();
 
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
 			{
@@ -854,7 +863,9 @@ void PlayState::drawUI()
 
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			{
+				Profiler::start("Crosshair");
 				m_crosshair.render();
+				Profiler::stop();
 			}
 			else
 			{
@@ -884,10 +895,7 @@ void PlayState::drawUI()
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 				m_pauseMenu.drawUI();
 		}
-
 	}
-
-	
 
 	Graphics2D::EndDraw();
 }
