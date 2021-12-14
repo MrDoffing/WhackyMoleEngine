@@ -1829,7 +1829,6 @@ void Graphics::setupShadowRendering()
 {
 	if (m_useShadowMapping)
 	{
-		Profiler::start("Cull Shadow Instances");
 		for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
 		{
 			if (m_spotlights[iLight]->m_useShadowMapping)
@@ -1852,7 +1851,6 @@ void Graphics::setupShadowRendering()
 				}
 			}
 		}
-		Profiler::stop();
 	}
 }
 
@@ -3035,7 +3033,9 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 
 	// Handle shadow octrees
+	Profiler::start("Cull Shadow Instances");
 	setupShadowRendering();
+	Profiler::stop();
 
 	// Sort instances
 	Profiler::start("Draw Sort");
@@ -3647,7 +3647,7 @@ void Graphics::drawDeferredRefraction()
 
 void Graphics::drawShadows()
 {
-	if (m_spotlights.size() > 0)
+	if (m_spotlights.size() > 0 && m_useShadowMapping)
 	{
 		// Bind States
 		float blendFactor[4] = { 0 };
