@@ -225,7 +225,7 @@ void EnvironmentalAudioManager::imgui_properties()
 	static int inputH = m_horizontalLines;
 	static int inputV = m_verticalLines;
 	static float inputThresholdDiv = m_thresholdDiv;
-	static float inputUpdateTime = m_updateTime;
+	static double inputUpdateTime = m_updateTime;
 
 	if (m_lowMad)
 		ImGui::Text("Low MAD");
@@ -236,8 +236,8 @@ void EnvironmentalAudioManager::imgui_properties()
 	ImGui::Text("Mean Reflect Angle: %f", m_meanReflectAngle);
 	ImGui::Text("Mean Absolute Deviation: %f, old Mad: %f", m_mad, m_oldMad);
 
-	if (ImGui::InputFloat("Reverb update timer", &inputUpdateTime, 0.01f, 0.1f))
-		m_updateTime = Clamp<float>(inputUpdateTime, 0.0f, 5.0f);
+	if (ImGui::InputDouble("Reverb update timer", &inputUpdateTime, 0.01, 0.1))
+		m_updateTime = Clamp<double>(inputUpdateTime, 0.0, 5.0);
 
 	if (ImGui::InputFloat("Low/High MAD Threshold divider", &inputThresholdDiv, 1.0f, 2.0f))
 		m_thresholdDiv = Clamp<float>(inputThresholdDiv, 0.0f, 10.0f);
