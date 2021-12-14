@@ -373,9 +373,6 @@ void Graphics::drawDeferredPointLights()
 		}
 	}
 	Profiler::stop();
-	// reset
-	for (size_t i = 0; i < m_pointLights.size(); i++)
-		m_pointLights[i]->m_draw = false;
 }
 
 void Graphics::drawDeferredSpotlights()
@@ -442,10 +439,6 @@ void Graphics::drawDeferredSpotlights()
 		Profiler::stop();
 		renderVolumetricFinalPass();
 	}
-
-	// reset
-	for (size_t i = 0; i < m_spotlights.size(); i++)
-		m_spotlights[i]->m_draw = false;
 }
 
 void Graphics::drawDeferredPointLightHeatmap()
@@ -821,7 +814,6 @@ void Graphics::drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanc
 
 		instances[i]->bind(previousInstance);
 		instances[i]->call();
-		instances[i]->m_draw = false;
 		previousInstance = instances[i].get();
 	}
 }
@@ -836,6 +828,8 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase
 			instances.erase(instances.begin() + i);
 			i--;
 		}
+		else
+			instances[i]->m_draw = false;
 	}
 }
 void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>& instances)
@@ -848,6 +842,8 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawablePointLight>>
 			instances.erase(instances.begin() + i);
 			i--;
 		}
+		else
+			instances[i]->m_draw = false;
 	}
 }
 void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>& instances)
@@ -860,6 +856,8 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableSpotlight>>&
 			instances.erase(instances.begin() + i);
 			i--;
 		}
+		else
+			instances[i]->m_draw = false;
 	}
 }
 void Graphics::filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& instances)
@@ -872,6 +870,8 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<OutlineRequest>>& in
 			instances.erase(instances.begin() + i);
 			i--;
 		}
+		else
+			instances[i]->m_draw = false;
 	}
 }
 void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableOctree<DrawableObject*>>>& instances)
@@ -884,6 +884,8 @@ void Graphics::filterRenderable(std::vector<std::shared_ptr<DrawableOctree<Drawa
 			instances.erase(instances.begin() + i);
 			i--;
 		}
+		else
+			instances[i]->m_draw = false;
 	}
 }
 
@@ -1847,7 +1849,6 @@ void Graphics::setupShadowRendering()
 						for (size_t iInstance = 0; iInstance < instances.size(); iInstance++)
 							m_spotlights[iLight]->m_renderingInstances.push_back(instances[iInstance]);
 					}
-					m_shadowRendering_octreeList[iTree]->m_draw = false;
 				}
 			}
 		}
