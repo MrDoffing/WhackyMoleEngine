@@ -1966,8 +1966,8 @@ void Graphics::setFogColor(float3 color)
 	{
 		m_fogCbuffer.color = color;
 		m_fogCbuffer.updateBuffer();
-		m_cbuffer_volymetricLightSettings.fogColor = float4(color.x, color.y, color.z, 1.f);
-		m_cbuffer_volymetricLightSettings.updateBuffer();
+		//m_cbuffer_volymetricLightSettings.fogColor = float4(color.x, color.y, color.z, 1.f);
+		//m_cbuffer_volymetricLightSettings.updateBuffer();
 	}
 }
 
