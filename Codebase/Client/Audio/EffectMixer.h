@@ -85,7 +85,8 @@ public:
 	void init(ALCdevice* audioDevice, ALuint effectSlot, ALuint effect);
 	// Set a sound source to feed its output into an effect
 	void setSoundOutput(ALuint source, unsigned int soundOutput, unsigned int effectInput);
-	void setReverbVariable(float value/*, int variableIndex*/);
+	void setReverbVariable(float value, int variableIndex);
+	void updateReverbEffect();
 
 	virtual void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) = 0;
 };
