@@ -1,4 +1,5 @@
 // https://github.com/kosua20/Rendu/blob/master/resources/common/shaders/screens/fxaa.frag
+// Adapted to HLSL from the example above
 // Settings for FXAA.
 #define EDGE_THRESHOLD_MIN 0.0312 /*0.0312*/
 #define EDGE_THRESHOLD_MAX 0.125 /*0.125*/
