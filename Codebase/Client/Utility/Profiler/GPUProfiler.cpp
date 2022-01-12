@@ -18,13 +18,15 @@ void GPUProfiler::createTimestampQuery(ID3D11Query** queryBuffer, D3D11_QUERY qu
 		exit(-1);
 }
 
-double GPUProfiler::divideAndConquerSummary(std::vector<double> vectorToSummarise) const
+double GPUProfiler::divideAndConquerSummary(const std::vector<double>& vectorToSummarise) const
 {
 	double summary = 0;
 	if (vectorToSummarise.size() > 3)
 	{
 		std::vector<double> firstHalf;
+		firstHalf.reserve(vectorToSummarise.size() / 2);
 		std::vector<double> secondHalf;
+		secondHalf.reserve(vectorToSummarise.size() / 2);
 		for (size_t i = 0; i < vectorToSummarise.size() / 2; i++)
 		{
 			firstHalf.push_back(vectorToSummarise.at(i));
@@ -55,24 +57,24 @@ void GPUProfiler::record()
 	m_profiling = true;
 
 	//Clear current vectors
-	for (size_t i = 0; i < m_gpuQueries.size(); i++)
-	{
-		while (!m_gpuQueries.at(i).queries.disjointQuery.empty())
-		{
-			m_gpuQueries.at(i).queries.disjointQuery.front()->Release();
-			m_gpuQueries.at(i).queries.disjointQuery.pop();
-		}
-		while (!m_gpuQueries.at(i).queries.beforeQuery.empty())
-		{
-			m_gpuQueries.at(i).queries.beforeQuery.front()->Release();
-			m_gpuQueries.at(i).queries.beforeQuery.pop();
-		}
-		while (!m_gpuQueries.at(i).queries.afterQuery.empty())
-		{
-			m_gpuQueries.at(i).queries.afterQuery.front()->Release();
-			m_gpuQueries.at(i).queries.afterQuery.pop();
-		}
-	}
+	//for (size_t i = 0; i < m_gpuQueries.size(); i++)
+	//{
+	//	while (!m_gpuQueries.at(i).queries.disjointQuery.empty())
+	//	{
+	//		m_gpuQueries.at(i).queries.disjointQuery.front()->Release();
+	//		m_gpuQueries.at(i).queries.disjointQuery.pop();
+	//	}
+	//	while (!m_gpuQueries.at(i).queries.beforeQuery.empty())
+	//	{
+	//		m_gpuQueries.at(i).queries.beforeQuery.front()->Release();
+	//		m_gpuQueries.at(i).queries.beforeQuery.pop();
+	//	}
+	//	while (!m_gpuQueries.at(i).queries.afterQuery.empty())
+	//	{
+	//		m_gpuQueries.at(i).queries.afterQuery.front()->Release();
+	//		m_gpuQueries.at(i).queries.afterQuery.pop();
+	//	}
+	//}
 	m_gpuQueries.clear();
 
 	for (size_t i = 0; i < m_gpuTimestamps.size(); i++)
@@ -86,61 +88,95 @@ void GPUProfiler::record()
 
 void GPUProfiler::start(std::string name)
 {
-	if (m_this.m_profiling) //Are we profiling
-	{
-		bool found = false;
-		for (size_t i = 0; i < m_this.m_gpuQueries.size(); i++)
-		{
-			if (m_this.m_gpuQueries.at(i).name == name)
-			{
-				found = true;
+	if (!m_this.m_profiling) // return if not profiling
+		return;
 
-				if (m_this.m_gpuQueries.at(i).queries.disjointQuery.size() == m_this.m_framesToRecord)
-					m_this.m_gpuQueries.at(i).queries.disjointQuery.pop();
-				Microsoft::WRL::ComPtr<ID3D11Query> newDisjointQuery;
-				m_this.createTimestampQuery(newDisjointQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
-				m_this.m_gpuQueries.at(i).queries.disjointQuery.push(newDisjointQuery);
-
-				if (m_this.m_gpuQueries.at(i).queries.beforeQuery.size() == m_this.m_framesToRecord)
-					m_this.m_gpuQueries.at(i).queries.beforeQuery.pop();
-				Microsoft::WRL::ComPtr<ID3D11Query> newBeforeQuery;
-				m_this.createTimestampQuery(newBeforeQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
-				m_this.m_gpuQueries.at(i).queries.beforeQuery.push(newBeforeQuery);
-
-				if (m_this.m_gpuQueries.at(i).queries.afterQuery.size() == m_this.m_framesToRecord)
-					m_this.m_gpuQueries.at(i).queries.afterQuery.pop();
-				Microsoft::WRL::ComPtr<ID3D11Query> newAfterQuery;
-				m_this.createTimestampQuery(newAfterQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
-				m_this.m_gpuQueries.at(i).queries.afterQuery.push(newAfterQuery);
-
-				Graphics3D::Begin(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
-				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.beforeQuery.back().Get());
-
-				break;
-			}
-		}
-		if (!found)
-		{
-			m_this.m_gpuQueries.push_back(GPUQueryQueue(name));
-
-			Microsoft::WRL::ComPtr<ID3D11Query> newDisjointQuery;
-			m_this.createTimestampQuery(newDisjointQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
-			m_this.m_gpuQueries.back().queries.disjointQuery.push(newDisjointQuery);
-
-			Microsoft::WRL::ComPtr<ID3D11Query> newBeforeQuery;
-			m_this.createTimestampQuery(newBeforeQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
-			m_this.m_gpuQueries.back().queries.beforeQuery.push(newBeforeQuery);
-
-			Microsoft::WRL::ComPtr<ID3D11Query> newAfterQuery;
-			m_this.createTimestampQuery(newAfterQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
-			m_this.m_gpuQueries.back().queries.afterQuery.push(newAfterQuery);
-
-			Graphics3D::Begin(m_this.m_gpuQueries.back().queries.disjointQuery.back().Get());
-			Graphics3D::End(m_this.m_gpuQueries.back().queries.beforeQuery.back().Get());
-
-			m_this.m_gpuTimestamps.push_back(GPUTimestamps(name));
-		}
+	// find query
+	int idx = -1;
+	for (size_t i = 0; i < m_this.m_gpuQueries.size(); i++)
+		if (m_this.m_gpuQueries.at(i).name == name)
+			idx = i;
+	if (idx == -1) {
+		// didnt find
+		m_this.m_gpuQueries.push_back(GPUQueryQueue(name));
+		m_this.m_gpuTimestamps.push_back(GPUTimestamps(name));
+		idx = m_this.m_gpuQueries.size() - 1;
 	}
+
+	// limit size
+	if (m_this.m_gpuQueries.at(idx).queries.size() == m_this.m_framesToRecord)
+		m_this.m_gpuQueries.at(idx).queries.pop();
+
+	// create queries
+	m_this.m_gpuQueries[idx].queries.push(GPUProfiler::GPUQueryQueue::TimeMeasurement());
+	m_this.m_gpuQueries[idx].queries.back().create();
+	m_this.m_gpuQueries[idx].weight++;
+
+	// begin measure
+	Graphics3D::Begin(m_this.m_gpuQueries[idx].queries.back().disjointQuery.Get());
+	Graphics3D::End(m_this.m_gpuQueries[idx].queries.back().beforeQuery.Get());
+
+
+
+	//if (m_this.m_profiling) //Are we profiling
+	//{
+	//	bool found = false;
+	//	for (size_t i = 0; i < m_this.m_gpuQueries.size(); i++)
+	//	{
+	//		if (m_this.m_gpuQueries.at(i).name == name)
+	//		{
+	//			found = true;
+
+	//			m_this.m_gpuQueries.at(i).weight++;
+
+	//			if (m_this.m_gpuQueries.at(i).queries.disjointQuery.size() == m_this.m_framesToRecord)
+	//				m_this.m_gpuQueries.at(i).queries.disjointQuery.pop();
+	//			Microsoft::WRL::ComPtr<ID3D11Query> newDisjointQuery;
+	//			m_this.createTimestampQuery(newDisjointQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
+	//			m_this.m_gpuQueries.at(i).queries.disjointQuery.push(newDisjointQuery);
+
+	//			if (m_this.m_gpuQueries.at(i).queries.beforeQuery.size() == m_this.m_framesToRecord)
+	//				m_this.m_gpuQueries.at(i).queries.beforeQuery.pop();
+	//			Microsoft::WRL::ComPtr<ID3D11Query> newBeforeQuery;
+	//			m_this.createTimestampQuery(newBeforeQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
+	//			m_this.m_gpuQueries.at(i).queries.beforeQuery.push(newBeforeQuery);
+
+	//			if (m_this.m_gpuQueries.at(i).queries.afterQuery.size() == m_this.m_framesToRecord)
+	//				m_this.m_gpuQueries.at(i).queries.afterQuery.pop();
+	//			Microsoft::WRL::ComPtr<ID3D11Query> newAfterQuery;
+	//			m_this.createTimestampQuery(newAfterQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
+	//			m_this.m_gpuQueries.at(i).queries.afterQuery.push(newAfterQuery);
+
+	//			Graphics3D::Begin(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
+	//			Graphics3D::End(m_this.m_gpuQueries.at(i).queries.beforeQuery.back().Get());
+
+	//			break;
+	//		}
+	//	}
+	//	if (!found)
+	//	{
+	//		m_this.m_gpuQueries.push_back(GPUQueryQueue(name));
+
+	//		m_this.m_gpuQueries.back().weight++;
+
+	//		Microsoft::WRL::ComPtr<ID3D11Query> newDisjointQuery;
+	//		m_this.createTimestampQuery(newDisjointQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
+	//		m_this.m_gpuQueries.back().queries.disjointQuery.push(newDisjointQuery);
+
+	//		Microsoft::WRL::ComPtr<ID3D11Query> newBeforeQuery;
+	//		m_this.createTimestampQuery(newBeforeQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
+	//		m_this.m_gpuQueries.back().queries.beforeQuery.push(newBeforeQuery);
+
+	//		Microsoft::WRL::ComPtr<ID3D11Query> newAfterQuery;
+	//		m_this.createTimestampQuery(newAfterQuery.GetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
+	//		m_this.m_gpuQueries.back().queries.afterQuery.push(newAfterQuery);
+
+	//		Graphics3D::Begin(m_this.m_gpuQueries.back().queries.disjointQuery.back().Get());
+	//		Graphics3D::End(m_this.m_gpuQueries.back().queries.beforeQuery.back().Get());
+
+	//		m_this.m_gpuTimestamps.push_back(GPUTimestamps(name));
+	//	}
+	//}
 }
 
 void GPUProfiler::stop(std::string name)
@@ -149,10 +185,13 @@ void GPUProfiler::stop(std::string name)
 	{
 		if (m_this.m_gpuQueries.at(i).name == name)
 		{
-			if (!m_this.m_gpuQueries.at(i).queries.afterQuery.empty() && !m_this.m_gpuQueries.at(i).queries.disjointQuery.empty())
+			if (!m_this.m_gpuQueries.at(i).queries.empty())
 			{
-				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.afterQuery.back().Get());
-				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.disjointQuery.back().Get());
+				m_this.m_gpuQueries.at(i).weight--;
+
+				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.back().afterQuery.Get());
+				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.back().disjointQuery.Get());
+				m_this.m_gpuQueries.at(i).queries.back().ready = true;
 				m_this.m_gpuQueries.at(i).framesQueried++;
 
 				break;
@@ -163,8 +202,53 @@ void GPUProfiler::stop(std::string name)
 bool GPUProfiler::update()
 {
 	bool finished = true;
-	
+
 	if (m_profiling && !m_gpuQueries.empty())
+	{
+		for (size_t i = 0; i < m_gpuQueries.size(); i++)
+		{
+
+			if (!m_gpuQueries.at(i).queries.empty() && m_gpuQueries.at(i).queries.front().ready)
+			{
+				finished = false;
+
+				GPUProfiler::GPUQueryQueue::TimeMeasurement& measurement = m_gpuQueries.at(i).queries.front();
+				if (measurement.disjointQuery.Get()) {
+					HRESULT hr = Graphics3D::GetData(measurement.disjointQuery.Get(), &measurement.disjointData, sizeof(D3D11_QUERY_DATA_TIMESTAMP_DISJOINT), 0);
+					if (hr == S_OK)
+						measurement.disjointQuery.Reset();
+				}
+				if (measurement.beforeQuery.Get()) {
+					HRESULT hr = Graphics3D::GetData(measurement.beforeQuery.Get(), &measurement.beforeData, sizeof(UINT64), 0);
+					if (hr == S_OK)
+						measurement.beforeQuery.Reset();
+				}
+				if (measurement.afterQuery.Get()) {
+					HRESULT hr = Graphics3D::GetData(measurement.afterQuery.Get(), &measurement.afterData, sizeof(UINT64), 0);
+					if (hr == S_OK)
+						measurement.afterQuery.Reset();
+				}
+
+				if (measurement.disjointQuery.Get() == nullptr &&
+					measurement.beforeQuery.Get() == nullptr &&
+					measurement.afterQuery.Get() == nullptr)
+				{
+					// calc time
+					if (!measurement.disjointData.Disjoint) { // is valid
+						double time = (double)(measurement.afterData - measurement.beforeData) / measurement.disjointData.Frequency; // microseconds
+
+						if (m_gpuTimestamps.at(i).measurements.size() == m_framesToRecord)
+							m_gpuTimestamps.at(i).measurements.erase(m_gpuTimestamps.at(i).measurements.begin());
+						m_gpuTimestamps.at(i).measurements.push_back(time);
+					}
+					// remove
+					m_gpuQueries.at(i).queries.pop();
+				}
+			}
+		}
+	}
+
+	/*if (m_profiling && !m_gpuQueries.empty())
 	{
 		for (size_t i = 0; i < m_gpuQueries.size(); i++)
 		{
@@ -224,7 +308,8 @@ bool GPUProfiler::update()
 				}
 			}
 		}
-	}
+	}*/
+
 	return finished;
 }
 
@@ -247,28 +332,48 @@ std::vector<GPUProfiler::GPUTimeData> GPUProfiler::getRecording() const
 		double high = 0;
 		std::vector<double> averageVector;
 
-		for (size_t bar = 0;
-			bar < m_gpuTimestamps.at(i).timestamps.dataTimestampDisjoint.size() &&
-			bar < m_gpuTimestamps.at(i).timestamps.before.size() &&
-			bar < m_gpuTimestamps.at(i).timestamps.after.size(); bar++)
+		double avg = 0;
+		size_t count = 0;
+
+		for (size_t j = 0; j < m_gpuTimestamps.at(i).measurements.size(); j++)
 		{
-			if (m_gpuTimestamps.at(i).timestamps.dataTimestampDisjoint.at(bar).Frequency != 0) //Stupid failsafe because last frequency is 0? Why?!
-			{
-				double time = double(m_gpuTimestamps.at(i).timestamps.after.at(bar) - m_gpuTimestamps.at(i).timestamps.before.at(bar)) / double(m_gpuTimestamps.at(i).timestamps.dataTimestampDisjoint.at(bar).Frequency);
-
-
-				if (time < low || low == 0)
-				{
-					low = time;
-				}
-				if (time > high || high == 0)
-				{
-					high = time;
-				}
-				averageVector.push_back(time);
-			}
+			double val = m_gpuTimestamps.at(i).measurements[j];
+			if (j == 0)
+				low = val, high = val;
+			else
+				low = min(low, val), high = max(high, val);
+			avg += val;
+			count++;
 		}
-		data.push_back(GPUTimeData(m_gpuTimestamps.at(i).name, high, low, divideAndConquerSummary(averageVector) / averageVector.size()));
+		avg /= count;
+
+		//for (size_t bar = 0;
+		//	bar < m_gpuTimestamps.at(i).timestamps.dataTimestampDisjoint.size() &&
+		//	bar < m_gpuTimestamps.at(i).timestamps.before.size() &&
+		//	bar < m_gpuTimestamps.at(i).timestamps.after.size(); bar++)
+		//{
+		//	if (m_gpuTimestamps.at(i).timestamps.dataTimestampDisjoint.at(bar).Frequency != 0) //Stupid failsafe because last frequency is 0? Why?!
+		//	{
+		//		UINT64 diff = m_gpuTimestamps.at(i).timestamps.after.at(bar) - m_gpuTimestamps.at(i).timestamps.before.at(bar);
+		//		double time = double(m_gpuTimestamps.at(i).timestamps.after.at(bar) - m_gpuTimestamps.at(i).timestamps.before.at(bar)) / double(m_gpuTimestamps.at(i).timestamps.dataTimestampDisjoint.at(bar).Frequency);
+
+		//		if (time < low || low == 0)
+		//		{
+		//			low = time;
+		//		}
+		//		if (time > high || high == 0)
+		//		{
+		//			high = time;
+		//		}
+		//		averageVector.push_back(time);
+		//		avg += time;
+		//		count++;
+		//	}
+		//}
+		//avg /= count;
+
+		//data.push_back(GPUTimeData(m_gpuTimestamps.at(i).name, high, low, divideAndConquerSummary(averageVector) / averageVector.size()));
+		data.push_back(GPUTimeData(m_gpuTimestamps.at(i).name, high, low, avg));
 	}
 	return data;
 }

@@ -18,14 +18,25 @@ private:
 		//Number of frames we currently have saved
 		int framesQueried = 0;
 
+		int weight = 0;
+
 		//Queue for querying multiple frames, smart pointers for smart developers
-		struct Queries
-		{
-			std::queue<Microsoft::WRL::ComPtr<ID3D11Query>> disjointQuery;
-			std::queue<Microsoft::WRL::ComPtr<ID3D11Query>> beforeQuery;
-			std::queue<Microsoft::WRL::ComPtr<ID3D11Query>> afterQuery;
+		struct TimeMeasurement {
+			Microsoft::WRL::ComPtr<ID3D11Query> disjointQuery;
+			D3D11_QUERY_DATA_TIMESTAMP_DISJOINT disjointData;
+			Microsoft::WRL::ComPtr<ID3D11Query> beforeQuery;
+			UINT64 beforeData;
+			Microsoft::WRL::ComPtr<ID3D11Query> afterQuery;
+			UINT64 afterData;
+			bool ready = false;
+
+			void create() {
+				GPUProfiler::createTimestampQuery(disjointQuery.ReleaseAndGetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
+				GPUProfiler::createTimestampQuery(beforeQuery.ReleaseAndGetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
+				GPUProfiler::createTimestampQuery(afterQuery.ReleaseAndGetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
+			}
 		};
-		Queries queries;
+		std::queue<TimeMeasurement> queries;
 
 		GPUQueryQueue(std::string _name = "query")
 		{
@@ -49,6 +60,7 @@ private:
 			std::vector<UINT64> after;
 		};
 		TimeStamps timestamps;
+		std::vector<double> measurements;
 
 		GPUTimestamps(std::string _name = "timestamp")
 		{
@@ -62,10 +74,10 @@ private:
 	const int m_framesToRecord = 100;
 
 	//Helper function for creating time stamps
-	void createTimestampQuery(ID3D11Query** queryBuffer, D3D11_QUERY queryType);
+	static void createTimestampQuery(ID3D11Query** queryBuffer, D3D11_QUERY queryType);
 
 	//Recursive summation of a vector for keeping the values as close to the real as possible
-	double divideAndConquerSummary(std::vector<double> vectorToSummarise) const;
+	double divideAndConquerSummary(const std::vector<double>& vectorToSummarise) const;
 
 	//... Secret function, no peeking
 	GPUProfiler();

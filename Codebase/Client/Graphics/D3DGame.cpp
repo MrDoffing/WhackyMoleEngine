@@ -280,7 +280,9 @@ int D3DGame::run()
 
 			/* -- PRESENT -- */
 			Profiler::start("Present");
+			GPUProfiler::start("Present");
 			Graphics::getInstance()->present();
+			GPUProfiler::stop("Present");
 			Profiler::stop();
 
 			if (m_stateStack.isEmpty())
