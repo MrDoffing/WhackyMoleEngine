@@ -276,7 +276,6 @@ int D3DGame::run()
 			Profiler::stop();
 
 			Profiler::stop();
-			GPUProfiler::stop("Game Loop");
 
 			/* -- PRESENT -- */
 			Profiler::start("Present");
@@ -289,6 +288,7 @@ int D3DGame::run()
 				PostQuitMessage(0); // Push exit event to windows
 
 			Profiler::stop();
+			GPUProfiler::stop("Game Loop");
 		}
 	}
 	return (int)msg.wParam;

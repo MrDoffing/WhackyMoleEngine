@@ -17,7 +17,7 @@ private:
 
 		//Number of frames we currently have saved
 		int framesQueried = 0;
-
+		
 		int weight = 0;
 
 		//Queue for querying multiple frames, smart pointers for smart developers
