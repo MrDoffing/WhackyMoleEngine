@@ -58,12 +58,6 @@ void GPUProfiler::record()
 
 	m_gpuQueries.clear();
 
-	for (size_t i = 0; i < m_gpuTimestamps.size(); i++)
-	{
-		m_gpuTimestamps.at(i).timestamps.dataTimestampDisjoint.clear();
-		m_gpuTimestamps.at(i).timestamps.before.clear();
-		m_gpuTimestamps.at(i).timestamps.after.clear();
-	}
 	m_gpuTimestamps.clear();
 }
 
@@ -91,7 +85,6 @@ void GPUProfiler::start(std::string name)
 	// create queries
 	m_this.m_gpuQueries[idx].queries.push(GPUProfiler::GPUQueryQueue::TimeMeasurement());
 	m_this.m_gpuQueries[idx].queries.back().create();
-	m_this.m_gpuQueries[idx].weight++;
 
 	// begin measure
 	Graphics3D::Begin(m_this.m_gpuQueries[idx].queries.back().disjointQuery.Get());
@@ -106,8 +99,6 @@ void GPUProfiler::stop(std::string name)
 		{
 			if (!m_this.m_gpuQueries.at(i).queries.empty())
 			{
-				m_this.m_gpuQueries.at(i).weight--;
-
 				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.back().afterQuery.Get());
 				Graphics3D::End(m_this.m_gpuQueries.at(i).queries.back().disjointQuery.Get());
 				m_this.m_gpuQueries.at(i).queries.back().ready = true;
@@ -188,8 +179,6 @@ std::vector<GPUProfiler::GPUTimeData> GPUProfiler::getRecording() const
 	{
 		double low = 0;
 		double high = 0;
-		std::vector<double> averageVector;
-
 		double avg = 0;
 		size_t count = 0;
 
