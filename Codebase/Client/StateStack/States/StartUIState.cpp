@@ -57,7 +57,7 @@ void StartUIState::updateTitleAnimation(double dt)
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
-	m_serverList.push_back(ServerItem(L"Filip", "188.148.27.120"));
+	m_serverList.push_back(ServerItem(L"Filip", "188.148.29.55"));
 	m_serverList.push_back(ServerItem(L"Simon", "85.24.169.68"));
 	m_serverList.push_back(ServerItem(L"Linus", "188.148.17.228"));
 	m_serverList.push_back(ServerItem(L"Elin", "158.174.92.229"));
