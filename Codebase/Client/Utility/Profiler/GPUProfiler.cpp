@@ -26,12 +26,12 @@ void GPUProfiler::start(std::string name)
 	int idx = -1;
 	for (size_t i = 0; i < m_this.m_gpuQueries.size(); i++)
 		if (m_this.m_gpuQueries.at(i).getIdentifier() == name)
-			idx = i;
+			idx = (int)i;
 	if (idx == -1)
 	{
 		// didnt find
 		m_this.m_gpuQueries.push_back(GPUMeasurement(name));
-		idx = m_this.m_gpuQueries.size() - 1;
+		idx = (int)m_this.m_gpuQueries.size() - 1;
 	}
 
 	// begin measure
