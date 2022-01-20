@@ -139,7 +139,7 @@ int D3DGame::run()
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);
-			GPUProfiler::getInstance()->update();
+			GPUProfiler::getInstance()->update(dt);
 #endif
 
 			MeshRepository::getInstance()->update(dt);
