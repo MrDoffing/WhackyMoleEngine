@@ -57,15 +57,16 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	if (!RegisterClassEx(&wcex))
 		return nullptr;
 
+	DWORD windowStyle = WS_OVERLAPPEDWINDOW;
 	RECT rc = { 0, 0, (LONG)clientWidth, (LONG)clientHeight };
-	AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
+	AdjustWindowRect(&rc, windowStyle, FALSE);
 
 	// Create the window
 	bool showTopBorder = true;
 	HWND handle = CreateWindow(
 		className,
 		m_MainWndCaption.c_str(),
-		WS_OVERLAPPEDWINDOW,
+		windowStyle,
 		CW_USEDEFAULT,
 		CW_USEDEFAULT,
 		rc.right - rc.left,

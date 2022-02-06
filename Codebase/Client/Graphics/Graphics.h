@@ -27,7 +27,7 @@ private: // --- PRIVATE VARIABLES ---
 	HWND m_handlePtr = nullptr; // Window Handle
 	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
 
-	std::mutex m_mtx_deviceContext; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
+	std::recursive_mutex m_mtx_deviceContext; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
 	bool m_DCLocked = false;
 
 	// DirectX Resources
@@ -233,9 +233,9 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	/* Returns swapchains fullscreen state */
 	bool isFullscreen() const;
 	/* Changes window to borderless style */
-	bool SetWindowStyle_Borderless(HWND handle, UINT width, UINT height);
+	bool SetWindowStyle_Borderless(HWND handle);
 	/* Changes window to windowed style */
-	bool SetWindowStyle_Windowed(HWND handle, UINT width, UINT height);
+	bool SetWindowStyle_Windowed(HWND handle);
 
 	// --- Rendering ---
 	/* Clears back buffer, depthstencil buffer and all deferred views */

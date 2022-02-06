@@ -60,13 +60,13 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
 	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
 	scd.SampleDesc.Count = 1;								// how many multisamples
-	scd.SwapEffect = DXGI_SWAP_EFFECT::DXGI_SWAP_EFFECT_FLIP_DISCARD;
+	scd.SwapEffect = DXGI_SWAP_EFFECT::DXGI_SWAP_EFFECT_DISCARD;
 	scd.Scaling = DXGI_SCALING::DXGI_SCALING_STRETCH;
 	scd.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
 	scd.Flags = DXGI_SWAP_CHAIN_FLAG::DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH;
 
 	DXGI_SWAP_CHAIN_FULLSCREEN_DESC fullscreenDesc = {};
-	fullscreenDesc.Scaling = DXGI_MODE_SCALING::DXGI_MODE_SCALING_CENTERED;
+	fullscreenDesc.Scaling = DXGI_MODE_SCALING::DXGI_MODE_SCALING_STRETCHED;
 	fullscreenDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER::DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED;
 	fullscreenDesc.Windowed = true;
 
@@ -801,14 +801,14 @@ IDWriteFactory* Graphics::getTextFactory()
 	return getInstance()->m_textFactory.Get();
 }
 
-bool Graphics::SetWindowStyle_Borderless(HWND handle, UINT width, UINT height)
+bool Graphics::SetWindowStyle_Borderless(HWND handle)
 {
 	LONG_PTR ret = SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-	// SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED
-	RECT rc = { 0, 0, (LONG)width, (LONG)height };
-	AdjustWindowRect(&rc, WS_POPUP | WS_VISIBLE, FALSE);
-	SetWindowPos(handle, NULL, 0, 0, rc.right - rc.left, rc.bottom - rc.top, SWP_NOZORDER | SWP_FRAMECHANGED);
-	//ShowWindow(handle, SW_SHOW);
+	if (!SetWindowPos(handle, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED)) {
+		// error
+		DWORD er = GetLastError();
+		ErrorLogger::logError("(Graphics::SetWindowStyle_Borderless) Failed changing window settings. Error Code: " + std::to_string(er));
+	}
 	return ret != 0;
 }
 
@@ -1066,18 +1066,17 @@ DirectX::XMINT2 Graphics::getClientSize() const
 	return DirectX::XMINT2(rect.right - rect.left, rect.bottom - rect.top);
 }
 
-bool Graphics::SetWindowStyle_Windowed(HWND handle, UINT width, UINT height)
+bool Graphics::SetWindowStyle_Windowed(HWND handle)
 {
-	// WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE
-	// WS_OVERLAPPEDWINDOW
+	DWORD windowSetting = WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE;
 	LONG_PTR ret =
-		SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE | WS_MINIMIZEBOX | WS_MAXIMIZEBOX);
-	// SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED
-	RECT rc = { 0, 0, (LONG)width, (LONG)height };
-	AdjustWindowRect(&rc, WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE | WS_MINIMIZEBOX | WS_MAXIMIZEBOX, FALSE);
-	SetWindowPos(
-		handle, NULL, 0, 0, rc.right - rc.left, rc.bottom - rc.top, SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
-	//ShowWindow(handle, SW_SHOW);
+		SetWindowLongPtr(handle, GWL_STYLE, windowSetting);
+	if (!SetWindowPos(
+		handle, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED)) {
+		// error
+		DWORD er = GetLastError();
+		ErrorLogger::logError("(Graphics::SetWindowStyle_Windowed) Failed changing window settings. Error Code: " + std::to_string(er));
+	}
 	return ret != 0;
 }
 
@@ -1193,6 +1192,11 @@ void Graphics::imgui_properties_settings()
 
 void Graphics::resize(UINT width, UINT height)
 {
+	//ErrorLogger::log("(Graphics::resize) change size: " + std::to_string(width) + " " + std::to_string(height));
+
+	if (m_device.Get() == nullptr)
+		return; // is not initilized
+
 	// 1. clear the existing references to the backbuffer
 	ID3D11ShaderResourceView* srvNULL[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = { nullptr };
 	Graphics3D::PSSetShaderResources(0, ARRAYSIZE(srvNULL), srvNULL);
@@ -1273,23 +1277,35 @@ void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT width, UINT heig
 	//if (m_screenMode == mode)
 	//	return; // no changes
 
+	//ErrorLogger::log("WinMode(" + std::to_string((int)mode) + "): " + std::to_string(width) + " " + std::to_string(height));
+
 	setFullscreen(false);
 
 	RECT desktop;
 	HWND hDesktop;
+	WinResizeEvent resizeEvent;
 	switch (mode)
 	{
 	case ScreenMode::Screen_Windowed:
-		SetWindowStyle_Windowed(handle, width, height);
+		SetWindowStyle_Windowed(handle);
+		resizeEvent.width = width;
+		resizeEvent.height = height;
+		resizeEvent.dispatch();
 		break;
 	case ScreenMode::Screen_Fullscreen:
-		SetWindowStyle_Windowed(handle, width, height);
-		setFullscreen(true); // must resize before fullscreen(true)
+		SetWindowStyle_Windowed(handle);
+		setFullscreen(true);
+		resizeEvent.width = width;
+		resizeEvent.height = height;
+		resizeEvent.dispatch();
 		break;
 	case ScreenMode::Screen_Borderless:
 		hDesktop = GetDesktopWindow();
 		GetWindowRect(hDesktop, &desktop);
-		SetWindowStyle_Borderless(handle, desktop.right, desktop.bottom);
+		SetWindowStyle_Borderless(handle);
+		resizeEvent.width = width;
+		resizeEvent.height = height;
+		resizeEvent.dispatch();
 		break;
 	}
 	m_screenMode = mode;
@@ -1454,7 +1470,9 @@ void Graphics::newFrameBasic()
 void Graphics::present()
 {
 	lockDC();
-	m_swapChain->Present(m_vsync ? 1 : 0, 0);
+	HRESULT hr = m_swapChain->Present(m_vsync ? 1 : 0, 0);
+	if (FAILED(hr))
+		ErrorLogger::logError("(Graphics::present) Present failed", hr);
 	unlockDC();
 }
 
@@ -3035,7 +3053,7 @@ void Graphics::createDepthStencilStates()
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
-}
+	}
 
 HRESULT Graphics::createDirect2DContext()
 {
