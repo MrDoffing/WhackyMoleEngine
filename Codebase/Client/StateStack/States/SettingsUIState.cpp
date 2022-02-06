@@ -210,7 +210,7 @@ void SettingsUIState::updateScreenMode()
 	RECT desktop;
 	HWND hDesktop;
 
-	/*if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
+	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
 	{
 		m_showResolutionSetting = false;
 
@@ -226,8 +226,8 @@ void SettingsUIState::updateScreenMode()
 		event.height = desktop.bottom;
 		event.mode = WinModeEvent::Mode_Fullscreen;
 		event.dispatch();
-	}*/
-	if (m_screenModeList->getSelectedTextOption() == L"Borderless Fullscreen")
+	}
+	else if (m_screenModeList->getSelectedTextOption() == L"Borderless Fullscreen")
 	{
 		m_showResolutionSetting = false;
 
@@ -345,7 +345,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	//Create list of display modes
 	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y18, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 130.0f);
 	m_screenModeList->addDropDownOption(L"Borderless Fullscreen", dropDownBodyFormat);
-	//m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
+	m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
 
 	//Get current display mode
 	if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Windowed)
@@ -358,11 +358,11 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 		m_showResolutionSetting = false;
 		m_screenModeList->setSelectedOption(L"Borderless Fullscreen");
 	}
-	/*else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen)
+	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen)
 	{
 		m_showResolutionSetting = false;
 		m_screenModeList->setSelectedOption(L"Fullscreen");
-	}*/
+	}
 
 	//Create list of common resolutions
 	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::YMAX, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 130.0f);
