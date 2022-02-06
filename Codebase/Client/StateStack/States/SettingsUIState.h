@@ -38,7 +38,7 @@ private:
 
 	Tab m_currentTab = VIDEO;
 
-	bool m_windowed = false;
+	bool m_showResolutionSetting = false;
 	UINT m_windowWidth = 1280;
 	UINT m_windowHeight = 720;
 

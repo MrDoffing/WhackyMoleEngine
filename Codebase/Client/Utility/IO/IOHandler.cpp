@@ -50,6 +50,17 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 	case WM_SYSKEYUP:
 		if (!imguiBlockKeyboard())
 			DirectX::Keyboard::ProcessMessage(message, wParam, lParam);
+		// Manual Alt+Enter
+		if (message == WM_SYSKEYDOWN)
+		{
+			if (wParam == VK_RETURN && (lParam & 0x60000000) == 0x20000000)
+			{
+				// Implements the classic ALT+ENTER fullscreen toggle
+				ErrorLogger::log("ALT+ENTER");
+				WinAltEnterEvent ev;
+				ev.dispatch();
+			}
+		}
 		break;
 
 	case WM_INPUT:

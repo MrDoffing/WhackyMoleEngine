@@ -22,6 +22,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	else
 	{
 		UINT width, height;
+		UINT state;
 		switch (message)
 		{
 		case WM_DESTROY:
@@ -33,12 +34,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 			height = HIWORD(lParam);
 			Graphics::getInstance()->resize(width, height);
 			break;
-		case WM_ACTIVATEAPP:
-			WinActivateAppEvent event;
-			event.dispatch();
+		case WM_ACTIVATE:
+			state = LOWORD(wParam);
+			if (state) // if activate
+			{
+				WinActivateAppEvent event;
+				event.dispatch();
+			}
 			break;
 		}
-
 	}
 
 	return DefWindowProc(hWnd, message, wParam, lParam);
@@ -311,7 +315,31 @@ void D3DGame::onEvent(const Event* e)
 		// Alt+Tab, disables fullscreen in swapchain.
 		// When the application regains focus it should enable fullscreen again
 		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen && !g->isFullscreen())
-			g->setFullscreen(true);
+		{
+			RECT desktop;
+			HWND hDesktop;
+			hDesktop = GetDesktopWindow();
+			GetWindowRect(hDesktop, &desktop);
+			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, desktop.right, desktop.bottom);
+		}
+	}
+	else if (WinAltEnterEvent::getEventID() == id)
+	{
+		// Alt+Enter event is disabled for DXGI
+		// This event is manually triggered from WM_SYSKEYDOWN event
+		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen)
+		{
+			DirectX::XMINT2 size = Graphics::getInstance()->getClientSize();
+			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, size.x, size.y);
+		}
+		else if (g->getScreenMode() == ScreenMode::Screen_Windowed)
+		{
+			RECT desktop;
+			HWND hDesktop;
+			hDesktop = GetDesktopWindow();
+			GetWindowRect(hDesktop, &desktop);
+			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, desktop.right, desktop.bottom);
+		}
 	}
 }
 
@@ -373,6 +401,7 @@ D3DGame::D3DGame()
 	EventListener::attach<WinResizeEvent>();
 	EventListener::attach<WinModeEvent>();
 	EventListener::attach<WinActivateAppEvent>();
+	EventListener::attach<WinAltEnterEvent>();
 }
 
 D3DGame::~D3DGame() { }

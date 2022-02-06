@@ -156,9 +156,6 @@ private: // --- PRIVATE VARIABLES ---
 	ImGuiContext* ctx = nullptr;
 	bool m_imguiInitilized = false;
 
-	// Testing
-	// ...
-
 private:
 	/* Private Internal Functions */
 	HRESULT createDirect3DContext(HWND wndHandle);

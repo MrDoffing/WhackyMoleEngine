@@ -28,3 +28,8 @@ struct WinActivateAppEvent : TypedEvent<WinActivateAppEvent>
 {
 
 };
+
+struct WinAltEnterEvent : TypedEvent<WinAltEnterEvent>
+{
+
+};

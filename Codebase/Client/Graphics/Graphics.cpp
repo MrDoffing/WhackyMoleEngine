@@ -80,6 +80,10 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	if (FAILED(hr4))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the swap chain!", hr4);
 
+	HRESULT hrMWA = m_factory->MakeWindowAssociation(wndHandle, DXGI_MWA_NO_ALT_ENTER); // disable ALT+ENTER
+	if (FAILED(hrMWA))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed disabling ALT+ENTER", hrMWA);
+
 	// create shaders
 	createShaders();
 
@@ -1068,9 +1072,9 @@ DirectX::XMINT2 Graphics::getClientSize() const
 
 bool Graphics::SetWindowStyle_Windowed(HWND handle)
 {
-	DWORD windowSetting = WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE;
+	DWORD windowStyle = WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE;
 	LONG_PTR ret =
-		SetWindowLongPtr(handle, GWL_STYLE, windowSetting);
+		SetWindowLongPtr(handle, GWL_STYLE, windowStyle);
 	if (!SetWindowPos(
 		handle, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED)) {
 		// error
@@ -1303,8 +1307,8 @@ void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT width, UINT heig
 		hDesktop = GetDesktopWindow();
 		GetWindowRect(hDesktop, &desktop);
 		SetWindowStyle_Borderless(handle);
-		resizeEvent.width = width;
-		resizeEvent.height = height;
+		resizeEvent.width = desktop.right;
+		resizeEvent.height = desktop.bottom;
 		resizeEvent.dispatch();
 		break;
 	}

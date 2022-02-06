@@ -25,7 +25,7 @@ void SettingsUIState::updateVideoTab()
 	}
 	else if (m_resolutionList->renderingDropdown())
 	{
-		if (m_windowed && m_resolutionList->checkMouseClick())
+		if (m_showResolutionSetting && m_resolutionList->checkMouseClick())
 		{
 			updateResolution();
 		}
@@ -94,7 +94,7 @@ void SettingsUIState::updateVideoTab()
 			updateScreenMode();
 		}
 
-		if (m_windowed && m_resolutionList->checkMouseClick())
+		if (m_showResolutionSetting && m_resolutionList->checkMouseClick())
 		{
 			updateResolution();
 		}
@@ -195,7 +195,7 @@ void SettingsUIState::updateScreenMode()
 
 	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
 	{
-		m_windowed = false;
+		m_showResolutionSetting = false;
 
 		hDesktop = GetDesktopWindow();
 		GetWindowRect(hDesktop, &desktop);
@@ -212,7 +212,7 @@ void SettingsUIState::updateScreenMode()
 	}
 	else if (m_screenModeList->getSelectedTextOption() == L"Borderless")
 	{
-		m_windowed = false;
+		m_showResolutionSetting = false;
 
 		hDesktop = GetDesktopWindow();
 		GetWindowRect(hDesktop, &desktop);
@@ -227,7 +227,7 @@ void SettingsUIState::updateScreenMode()
 	}
 	else if (m_screenModeList->getSelectedTextOption() == L"Windowed")
 	{
-		m_windowed = true;
+		m_showResolutionSetting = true;
 
 		setCurrentResolution();
 		//createResizeEvent(m_windowWidth, m_windowHeight);
@@ -324,17 +324,17 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	//Get current display mode
 	if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Windowed)
 	{
-		m_windowed = true;
+		m_showResolutionSetting = true;
 		m_screenModeList->setSelectedOption(L"Windowed");
 	}
 	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Borderless)
 	{
-		m_windowed = false;
+		m_showResolutionSetting = false;
 		m_screenModeList->setSelectedOption(L"Borderless");
 	}
 	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen)
 	{
-		m_windowed = false;
+		m_showResolutionSetting = false;
 		m_screenModeList->setSelectedOption(L"Fullscreen");
 	}
 
@@ -423,7 +423,7 @@ void SettingsUIState::drawUI()
 		m_bloomBox->render();
 		m_vsyncBox->render();
 
-		if (m_windowed)
+		if (m_showResolutionSetting)
 			m_resolutionList->render();
 		m_screenModeList->render();
 		m_ssaoList->render();
