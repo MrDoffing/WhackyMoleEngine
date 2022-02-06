@@ -1198,10 +1198,11 @@ void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT width, UINT heig
 		break;
 	case ScreenMode::Screen_Fullscreen:
 		SetWindowStyle_Windowed(handle);
-		setFullscreen(true);
 		resizeEvent.width = width;
 		resizeEvent.height = height;
-		resizeEvent.dispatch();
+		resizeEvent.dispatch(); // change resolution before fullscreen to reduce flickering
+		setFullscreen(true); // enabling fullscreen will generate WM_SIZE event with strange client size
+		resizeEvent.dispatch(); // overwrite window size again to ensure correct client size
 		break;
 	case ScreenMode::Screen_Borderless:
 		hDesktop = GetDesktopWindow();
