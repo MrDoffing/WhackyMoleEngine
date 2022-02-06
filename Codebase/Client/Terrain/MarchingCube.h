@@ -13,11 +13,12 @@ class Physics;
 
 struct TerrainColor
 {
-	float4 colorFloor;
-	float4 colorWall;
-	float4 colorCeil;
+	float4 colorFloor[4];
+	float4 colorWall[4];
+	float4 colorCeil[4];
 	float2 colorLimits;
-	float2 padding;
+	float  terrainHightInverted = 0;
+	float  padding = 0;
 };
 
 class MarchingCube : public DrawableObject
@@ -50,6 +51,7 @@ private:
 
 	// Graphics
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_terrain = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
+	std::shared_ptr< PipelineInstance> m_pipelineInstance_shadow = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubeScanning);
 	bool m_drawScanner = false;
 
@@ -78,6 +80,7 @@ private:
 	void fillPipelineInstances();
 	// override parents
 	void _draw(const float4x4& matrix) override;
+	std::vector<std::shared_ptr<PipelineInstanceBase>> _getShadowInstances(const float4x4 matrix) override;
 public:
 	MarchingCube();
 	~MarchingCube();

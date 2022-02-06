@@ -46,6 +46,12 @@ Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameO
 	m_fuse.load("Bomb_fuse.fbx");
 	m_fuse.setPosition(m_fuseOffset);
 
+	m_explosionSound.createSound("small_explosion");
+	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
+	m_fuseSound.createSound("fuse");
+	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
+	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 10.0f);
+
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
@@ -64,6 +70,17 @@ Dynamite::~Dynamite()
 		m_fuseParticles->setEmitingState(false); // stop emitting
 		m_fuseParticles->markForDeletion();
 	}
+}
+
+void Dynamite::lerpToPos(float3 pos)
+{
+	m_targetPos = pos;
+}
+
+void Dynamite::jumpToPos(float3 pos)
+{
+	m_targetPos = pos;
+	this->setPosition(pos);
 }
 
 void Dynamite::setMeshName(std::string name)
@@ -88,7 +105,7 @@ void Dynamite::setBlastForce(float blastForce)
 
 void Dynamite::setBlastDamage(int blastDamage)
 {
-	m_blastDamage = blastDamage;
+	m_blastDamage = (int)blastDamage;
 }
 
 float Dynamite::getBlastRadius() const
@@ -108,8 +125,9 @@ int Dynamite::getBlastDamage() const
 
 void Dynamite::InitPhysics()
 {
-	attachSphere(float3(), float3(), m_scale * 0.1f, float3(0.5f, 0.5f, 0.5f), false, true);
-	setMass(10.0f);
+	float3 material(5, 5, 0.7f);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * 0.1f, material, false, true);
+	setMass(100);
 }
 
 void Dynamite::setExplosionParticles()
@@ -186,8 +204,18 @@ void Dynamite::explode()
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
-		float damage = m_blastRadius - bombDistanceToPlayer;
-		scene->m_player.takeDamage(damage * m_blastDamage * 2, m_owner, Client::getInstance()->m_clientId, NetShared::DamageType::Dynamite);
+		float radius_inner = m_blastRadius * 0.5f;
+		float radius_middle = m_blastRadius * 0.75f;
+		float radius_outer = m_blastRadius * 1.f;
+		float damage = 0;
+		if (bombDistanceToPlayer < radius_inner)
+			damage = m_blastDamage * m_blastDamage_fatal;
+		else if (bombDistanceToPlayer < radius_middle)
+			damage = m_blastDamage * m_blastDamage_heavy;
+		else if (bombDistanceToPlayer < radius_outer)
+			damage = m_blastDamage * m_blastDamage_light;
+
+		scene->m_player.takeDamage(damage, m_owner, Client::getInstance()->m_clientId, NetShared::DamageType::Dynamite);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
@@ -222,8 +250,17 @@ void Dynamite::explode()
 		{
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_blastRadius)
-			{	
-				powerupBoxes->at(m)->takeDamage(m_blastDamage); 
+			{
+				//powerupBoxes->at(m)->takeDamage(m_blastDamage);
+
+				NetworkPowerupBox box;
+				box.networkId = powerupBoxes->at(m)->getNetworkId();
+				box.dmg = 50; // hardcoded damage
+				box.position = powerupBoxes->at(m)->getCenterPosition();
+				box.type = powerupBoxes->at(m)->getPowerupType();
+
+				Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
+				Client::getInstance()->m_tcpPacket << box;
 			}
 		}
 		Profiler::stop();
@@ -244,11 +281,10 @@ void Dynamite::explode()
 		}
 	}
 
-	AudioController* ac = AudioController::getInstance();
-	ac->deleteSound(m_fuseSoundID);
-	m_explosionSoundID = ac->createSound("small_explosion");
-	ac->setPosition(m_explosionSoundID, getPosition());
-	ac->play(m_explosionSoundID);
+	m_fuseSound.pause();
+	m_explosionSound.setPosition(getPosition());
+	m_explosionSound.play();
+
 	setExplosionParticles();
 }
 
@@ -267,12 +303,23 @@ void Dynamite::update(double dt)
 			Transformation::setRotation(getActorRotation());
 		}
 	}
+	else
+	{
+		float travelSpeed = 30.0f;
+		float3 travelDir = m_targetPos - getPosition();
+		float dist = travelDir.Length();
+		travelDir.Normalize();
+		if (dist < 5)
+			setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		else
+			setPosition(m_targetPos);
+	}
 
 	if (m_ignited)
 	{
-		AudioController::getInstance()->setPosition(m_fuseSoundID, getPosition());
+		m_fuseSound.setPosition(getPosition());
+
 		m_detonationCountDown -= dt;
-		
 
 		if (m_flashingWarningColor)
 		{
@@ -302,7 +349,7 @@ void Dynamite::update(double dt)
 		// fuse updating
 		float lerpFactor = 1.f - (float)m_detonationCountDown / (float)m_detonationTime;
 		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
-		m_fuse.setRotation(Lerp(float3::Zero, m_fuseRotOffset, lerpFactor));
+		m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, lerpFactor));
 
 		// fuse particles
 		if (m_fuseParticles.get()) {
@@ -338,15 +385,18 @@ int Dynamite::getOwner() const
 	return m_owner;
 }
 
+float Dynamite::getDetonationTime()
+{
+	return (float)m_detonationTime;
+}
+
 void Dynamite::igniteFuse(double detonationTime)
 {
 	m_detonationTime = detonationTime;
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
 
-	AudioController* ac = AudioController::getInstance();
-	m_fuseSoundID = ac->createSound("fuse");
-	ac->play(m_fuseSoundID);
+	m_fuseSound.play();
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
 	m_fuseParticles->loadPreset("bombFuse");

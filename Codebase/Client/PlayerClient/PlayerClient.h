@@ -9,6 +9,7 @@
 #include "ParticleSystem.h"
 #include "EventListener.h"
 #include "Powerup.h"
+#include "MineralDepositEffect.h"
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem, public EventListener
 {
@@ -21,6 +22,9 @@ private:
 	float m_currentHealth;
 	int m_tempSaveMineralValue = 0; // Used for saving the amount of minerals in inventory for deathevent to be printed in UI
 
+	// Offline/Sandbox variables
+	int m_sandboxInventory = 0;
+
 	// Player states
 	bool m_dead;
 	bool m_respawned;
@@ -29,6 +33,10 @@ private:
 	float3 m_respawnPoint;
 
 	int m_droppedShardId = 1;
+
+	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	float m_landingTimer = 0.f;
+	float m_pickaxeTimer = 0.f;
 
 	//Health regen
 	double m_regenTimer = 0.0;
@@ -51,10 +59,23 @@ private:
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
+	
+	// Mineral deposit effect
+	MineralDepositEffect m_depositEffect;
 
 	// Tools
 	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
+
+	// Tool bobbing
+	float3 m_toolBobbingPosOffset = float3(0.f);
+	float3 m_toolBobbingPosOffsetStartReturn = float3(0.f);
+	float m_toolBobbingPosAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
+	
+	// on ground continuous
+	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
@@ -82,13 +103,13 @@ private:
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
 
-	//Sounds
-	SoundID m_takeDamageSound = -1;
-	SoundID m_digSound = -1;
-	SoundID m_bedrockHitSound = -1;
-	SoundID m_pickUpSound = -1;
-	SoundID m_regenHealthSound = -1;
-	SoundID m_enemyHitSound = -1;
+	// Sounds
+	Sound m_takeDamageSound;
+	Sound m_bedrockHitSound;
+	Sound m_regenHealthSound;
+
+	Sound m_quickPickIdle;
+	Sound m_quickPickActive;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();
@@ -118,6 +139,8 @@ private:
 	// Powerups
 	void updatePowerupTimes(double dt);
 
+	// Tool bobbing
+	void updateToolBobbing(double dt);
 public:
 	PlayerClient();
 	~PlayerClient();
@@ -129,6 +152,7 @@ public:
 	float3 getVelocity() const;
 	int getId();
 	bool isOnGround();
+	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 	bool isAlive();
 
 	void respawn();
@@ -155,6 +179,12 @@ public:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 	// Powerups
-	bool isPowerupActive(Powerup::PowerTypes type) const;
-	double getPowerupTimer(Powerup::PowerTypes type) const;
+	bool isPowerupActive(PowerupType type) const;
+	double getPowerupTimer(PowerupType type) const;
+
+	double getClusterDuration();
+	double getQuickGrappleDuration();
+	double getQuickPickDuration();
+	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
+	
 };

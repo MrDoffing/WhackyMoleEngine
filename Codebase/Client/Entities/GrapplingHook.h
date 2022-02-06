@@ -1,7 +1,7 @@
 #pragma once
 #include "GrapplingRope.h"
 #include "SceneItem.h"
-#include "AudioController.h"
+#include "Sound.h"
 
 class GrapplingHook : public DrawableObject, public SceneItem
 {
@@ -61,9 +61,9 @@ private:
 	float3 m_startPos = float3(0.0f);
 	float3 m_startDir = float3(0.0f);
 
-	//Sound
-	SoundID m_hookHitSoundID = -1;
-	SoundID m_reelInSoundID = -1;
+	// Sound
+	Sound m_hookHitSound;
+	Sound m_reelInSound;
 
 	// Powerup setting
 	bool m_infinitePowerupActive = false;
@@ -72,6 +72,7 @@ private:
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal);
 
 	void _draw(const float4x4& matrix);
+
 public:
 	/* Returns current hook state (inactive, throwing, grabbed or retracting) */
 	HookState getHookState() const;
@@ -82,6 +83,9 @@ public:
 	/* Returns true or false depending on if hook can reach a surface */
 	bool getHookGrabability() const;
 
+	/* Update the grappling hook behavior */
+	void update(double dt);
+
 	/*
 	Activate grappling hook.
 	Need to continously call method to grab terrain.
@@ -90,8 +94,6 @@ public:
 	void activate();
 	/* Force hook to retract */
 	void retractHook();
-	/* Update the grappling hook behavior */
-	void update(double dt);
 
 	/* Restarts behavior to original state */
 	void reset();
@@ -109,6 +111,7 @@ public:
 	void setChangesToMax();
 	void setInfiniteRange(bool active);
 
+	void load(std::string meshName);
 	GrapplingHook();
 	~GrapplingHook();
 };

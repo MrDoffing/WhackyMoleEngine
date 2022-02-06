@@ -2,6 +2,7 @@
 #include "Scene.h"
 #include "MineralPlacer.h"
 #include "TextureRepository.h"
+#include "AnimationRepository.h"
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
 
@@ -85,9 +86,12 @@ void Scene::resizeClassIDList(size_t size)
 
 void Scene::preloadMeshes()
 {
+	MeshRepository::getInstance()->get("pickaxe_gold.fbx");
+	MeshRepository::getInstance()->get("grapplinghook_gold.fbx");
+	MeshRepository::getInstance()->get("grapplinghook.fbx");
 	MeshRepository::getInstance()->get("Bomb.fbx");
 	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
-	MeshRepository::getInstance()->get("Bomb_cluster.fbx");
+	MeshRepository::getInstance()->get("bomb_cluster.fbx");
 	MeshRepository::getInstance()->get("Bag.fbx");
 	MeshRepository::getInstance()->get("Particle1.fbx");
 	std::vector<std::vector<std::string>> mineralSets = {
@@ -112,6 +116,18 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("Bank.fbx");
 	MeshRepository::getInstance()->get("BankSpotlight.fbx");
 	MeshRepository::getInstance()->get("Pickaxe.fbx");
+	MeshRepository::getInstance()->get("Geode_shell_0.fbx");
+	MeshRepository::getInstance()->get("Geode_shell_1.fbx");
+	MeshRepository::getInstance()->get("Geode_shell_2.fbx");
+	MeshRepository::getInstance()->get("Geode_mineral_0.fbx");
+	MeshRepository::getInstance()->get("Pickaxe.fbx");
+	
+	MeshRepository::getInstance()->get("powerup_cluster.fbx");
+	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
+	MeshRepository::getInstance()->get("powerup_quickpick.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_0.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_1.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
 }
@@ -156,7 +172,7 @@ void Scene::reset()
 
 void Scene::init()
 {
-	
+
 }
 
 void Scene::imgui_properties()
@@ -188,22 +204,16 @@ void Scene::cleanGameObjectList()
 std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
 	std::shared_ptr<GameObject> obj;
-	// enemy players
-	for (size_t i = 0; i < m_enemyDummies.size(); i++)
-	{
-		if (m_enemyDummies[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
-			obj = m_enemyDummies[i];
-	}
 
 	// terrain
-	if(m_mc->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+	if (m_mc->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
 		obj = m_mc;
 
 	// bounding box
 	const std::vector<std::shared_ptr<ImpenetrableBox>>* boxes = getGameObjects<ImpenetrableBox>();
 	for (size_t i = 0; i < boxes->size(); i++)
 	{
-		if(boxes->at(i)->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+		if (boxes->at(i)->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
 			obj = boxes->at(i);
 	}
 
@@ -224,9 +234,6 @@ Scene::Scene()
 	for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
 		m_gameObjects_tagReference[i] = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
 
-	m_player.link(this);
-	m_mc->link(this);
-
 	m_heldDynamite = nullptr;
 
 	Physics* physics = Physics::get();
@@ -240,18 +247,23 @@ Scene::Scene()
 	float density = 130 / 20;
 	float scale = 20.f;
 
-	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_connected)
+	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
 	{
 		scale = Client::getInstance()->m_lobbySettings.mapsize;
 	}
 
 	int size = (int)density * (int)scale;
 
+	m_mc->link(this);
 	m_mc->init(size, size, size, scale);
 
+	m_eam->setTerrain(m_mc);
+
+	m_player.link(this);
 	m_player.initialize();
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
+
 }
 
 Scene::~Scene()

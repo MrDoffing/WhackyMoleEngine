@@ -13,6 +13,7 @@ private:
 	struct ObjectBufferData
 	{
 		float4 cb_color;
+		float4 cb_refractionSettings;
 	};
 
 	float m_maxHealth = 30;
@@ -39,12 +40,9 @@ private:
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
 
-	//Network sync
+	// Network sync
 	int m_networkId = 0;
 	int m_shardCount = 0;
-
-	//Audio stuff
-	SoundID m_mineralSound = -1;
 
 private:
 	void fillPipelineInstances();
@@ -61,8 +59,11 @@ public:
 	Mineral();
 	~Mineral();
 
-	DirectX::BoundingBox getLocalBoundingBox() const override;
+	const static std::vector<float3> s_colors;	// Minerals take a random color form here. 
+
 	void update(double dt) override;
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	virtual void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);

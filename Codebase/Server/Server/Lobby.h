@@ -14,27 +14,19 @@ private:
 	int m_id; //unique lobbyId
 	std::string m_lobbyName;
 
-	//The game instace that this lobby handles.
-	std::shared_ptr<Game> m_game;
-
 	/* Players and Spectators */
 	std::shared_ptr<std::mutex> m_playerMutex;
-	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
+	
 	std::shared_ptr<std::mutex> m_spectatorMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Spectator>>> m_spectators;
 
 	/* Game Data */
-	std::vector<NetShared::Explosion> m_explosionQueue;
 	std::vector<NetShared::Explosion> m_explosionHistory;
 	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
 	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
 
-	std::vector<NetShared::PlayerDrop> m_dropQueue;
-	std::vector<NetShared::MineralDropData> m_mineralDrops;
-	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
-	std::mutex m_mineralShardsMutex;
-	std::vector<NetShared::MineralDropData> m_mineralShards;
+	//std::mutex m_mineralShardsMutex;
 
 	//Packets that are used for client-server communication.
 	std::deque<ClientToServer::CSM> m_packets;
@@ -52,6 +44,10 @@ private:
 
 	//Ping check counter
 	int m_pingCounter = 0;
+
+	//PowerupTimer
+	Timer m_powerupTimer;
+	int m_powerupCounter = 0;
 
 	/* Timer used for server tickrate */
 	Timer m_timer;
@@ -72,6 +68,19 @@ private:
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
 public:
+	//The game instace that this lobby handles.
+	std::shared_ptr<Game> m_game;
+	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
+
+	//std::vector<NetShared::MineralDropData> m_mineralShards;
+	std::vector<NetworkPowerup> m_powerUpEventQueue;
+	std::vector<NetworkPowerupBox> m_powerUpBoxEventQueue;
+	//std::vector<NetShared::AnimationEvent> m_animationQueue;
+	std::vector<NetShared::PlayerDrop> m_dropQueue;
+	std::vector<NetShared::MineralDropData> m_mineralDrops;
+	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
+	std::vector<NetShared::Explosion> m_explosionQueue;
+
 	Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket);
 	~Lobby();
 
@@ -80,8 +89,9 @@ public:
 	void endGame();
 
 	//List modifications
-	void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id);
-	void addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id);
+	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated
+	void addPlayer(std::shared_ptr<ServerClient> client);
+	void addSpectator(std::shared_ptr<ServerClient> client);
 	bool removePlayer(int idToRemove);
 	bool removeSpectator(int idToRemove);
 	void disconnectPlayer(int id);
@@ -89,6 +99,7 @@ public:
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(int id) const;
+	std::shared_ptr<Player> getPlayerByIndex(size_t index) const;
 	std::shared_ptr<Spectator> getSpectator(int id) const;
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;

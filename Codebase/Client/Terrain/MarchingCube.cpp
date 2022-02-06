@@ -139,6 +139,11 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstance_terrain->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 
+	// Shadow
+	m_pipelineInstance_shadow->setVertexBuffer(0, m_vertexBuffer);
+	m_pipelineInstance_shadow->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipelineInstance_shadow->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
+
 	// Scanner
 	m_pipelineInstance_scanning->setVertexBuffer(0, m_vertexBuffer);
 	m_pipelineInstance_scanning->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
@@ -161,6 +166,16 @@ void MarchingCube::_draw(const float4x4& matrix)
 		if (m_drawScanner)
 			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_scanning, RenderingSection::PostDeferredRendering);
 	}
+}
+
+std::vector<std::shared_ptr<PipelineInstanceBase>> MarchingCube::_getShadowInstances(const float4x4 matrix)
+{
+	std::vector<std::shared_ptr<PipelineInstanceBase>> instances;
+	if (m_vertexBuffer.getBufferElementCapacity() > 0) {
+		DrawableObject::updateMatrixBuffer(matrix);
+		instances.push_back(m_pipelineInstance_shadow);
+	}
+	return instances;
 }
 
 MarchingCube::MarchingCube()
@@ -211,7 +226,7 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 	if (m_vertexBuffer.size() > 0)
 	{
 		mutex.lock();
-		m_actor = physics.generateTriangleMeshCollider(getVertexPositions(), float3::Transform(getPosition(), matrix), getScale() * scale);
+		m_actor = physics.generateTriangleMeshCollider(getVertexPositions(), float3::Transform(getPosition(), matrix), getScale() * scale, float3(5, 5, 0.1f));
 		if (m_actor != nullptr)
 		{
 			m_actor->userData = nullptr;

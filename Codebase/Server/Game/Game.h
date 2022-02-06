@@ -22,8 +22,12 @@ private:
 	std::shared_ptr<std::mutex> m_playerMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_players;
 
-	/* Active bombs and mineralDrops */
+	//MineralDrops from dead players
 	std::vector<NetShared::PlayerDrop> m_drops;
+
+	//Powerups
+	std::vector<NetworkPowerup> m_powerups;
+	std::vector<NetworkPowerupBox> m_powerupBox;
 
 
 	//Game Timer
@@ -56,6 +60,12 @@ public:
 
 	void createDrop(NetShared::PlayerDrop de);
 	void removeDrop(NetShared::PlayerDrop de);
+	
+
+	void addPowerUp(NetworkPowerup p);
+	bool removePowerup(NetworkPowerup p);
+	void addPowerUpBox(NetworkPowerupBox p);
+	bool damagePowerupBox(NetworkPowerupBox p);
 
 	//Active check
 	bool isActive() const;

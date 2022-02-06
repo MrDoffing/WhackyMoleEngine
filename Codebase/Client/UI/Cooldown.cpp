@@ -30,7 +30,7 @@ void Cooldown::draw()
 	Graphics2D::FillRectangle(this->m_position, this->m_brush.Get());
 
 	// Draw a outline
-	this->setBrush(m_chargeColor.m_color, m_chargeColor.m_opacity);
+	this->setBrush(m_outlineColor.m_color, m_outlineColor.m_opacity);
 	Graphics2D::DrawRectangle(this->m_position, this->m_brush.Get(), this->m_outlineSize);
 }
 
@@ -44,7 +44,7 @@ void Cooldown::drawFeedback()
 	Graphics2D::DrawRectangle(this->m_cooldown, this->m_brush.Get(), this->m_outlineSize);
 
 	// Draw a outline for style
-	this->setBrush(m_chargeColor.m_color, m_chargeColor.m_opacity);
+	this->setBrush(m_outlineColor.m_color, m_outlineColor.m_opacity);
 	Graphics2D::DrawRectangle(this->m_position, this->m_brush.Get(), this->m_outlineSize);
 
 	// Only draw the charges the user has left
@@ -97,6 +97,7 @@ Cooldown::Cooldown(GridPosition position, std::wstring svgFile) noexcept
 	this->m_backgroundColor = Color(0x2e222f, 0.75f);
 	this->m_cooldownColor = Color(0x8d8e9e, 0.75f);
 	this->m_chargeColor = Color(0xffffff, 1.0f);
+	this->m_outlineColor = Color(0xffffff, 1.0f);
 }
 
 void Cooldown::setChargeAmount(int amount)
@@ -173,4 +174,25 @@ void Cooldown::updateCooldown(float percentage)
 		this->m_position.right,
 		this->m_position.bottom
 	);
+}
+
+void Cooldown::setWidgetColor(UINT32 color)
+{
+	m_cooldownColor.m_color = color;
+	m_outlineColor.m_color = color;
+}
+
+void Cooldown::setCooldownColor(UINT32 color)
+{
+	m_cooldownColor.m_color = color;
+}
+
+void Cooldown::setOutlineColor(UINT32 color)
+{
+	m_outlineColor.m_color = color;
+}
+
+void Cooldown::setIcon(std::wstring fileName)
+{
+	this->m_icon = SVGLoader(this->m_gridPosition, fileName);
 }

@@ -11,17 +11,17 @@ void Pickaxe::_draw(const float4x4& matrix)
 Pickaxe::Pickaxe()
 {
 	m_nodeIndex = 0;
-	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 3.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, -5.5f, 0), 3.0f });
 
 	// This animation have a bug, looks differente when looking up or down 
-	m_swingAnimation.nodes.push_back({ float3(-7.0f, -0.5f, 0.f), 7.0f });
-	m_swingAnimation.nodes.push_back({ float3(-4.0f, -0.5f, 0.f), 5.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(-0.5f, -7.0f, 0.f), 7.f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(-0.5f, -4.0f, 0.f), 5.f });
 
 	// This animation does not have this bug but is a bit more boring
-	//m_swingAnimation.nodes.push_back({ float3(-7.0f, 0.f, 0.f), 7.0f });
-	//m_swingAnimation.nodes.push_back({ float3(-4.0f, 0.f, 0.f), 5.0f });
+	//m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0.f, -7.0f, 0.f), 7.0f });
+	//m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0.f, -4.0f, 0.f), 5.0f });	
 
-	m_swingAnimation.nodes.push_back({ float3(-5.5f, 0.f, 0.f), 1.0f });
+	m_swingAnimation.nodes.push_back({ DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0.f, -5.5f, 0.f), 1.0f });
 
 	m_currentNode = m_swingAnimation.nodes[0];
 	m_nextNode = m_swingAnimation.nodes[1];
@@ -46,29 +46,19 @@ void Pickaxe::update(double dt)
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	float3 position = this->getPosition();
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 
-	if (m_enemy)
+	if (!m_enemy)
 	{
-		rotation = this->getRotation();
-	}
-	else
-	{
-		position += (camera.getUp() * -0.2f);
-		position += (camera.getForward() * 0.09f);
-		position += (camera.getRight() * 0.1f);
-		this->setPosition(position);
-
-		rotation = camera.getRotation();
+		m_mesh.setPosition(float3(0.1f, -0.2f, 0.09f));
 	}
 
 	if (m_swingAnimation.playing == false)
 	{
-		this->setRotation(float3(-5.5f, 0.f, 0.f) + rotation);
+		m_mesh.setRotation(DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, -5.5f, 0));
 	}
 	else //Play hit animation
 	{
-
 		if (m_swingAnimation.t >= 1)
 		{
 			m_nodeIndex++;
@@ -89,12 +79,11 @@ void Pickaxe::update(double dt)
 		}
 
 		m_swingAnimation.t += (float)dt * m_currentNode.speed * m_swingAnimation.speed;
-		float3 currentRot = Lerp<float3>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t) + rotation;	// Lerp movement between two animation nodes
-		this->setRotation(currentRot);
+		m_mesh.setRotation(Lerp<DirectX::SimpleMath::Quaternion>(m_currentNode.rotation, m_nextNode.rotation, m_swingAnimation.t)); // Lerp movement between two animation nodes
 	}
 }
 
-void Pickaxe::setTransform(float3 pos, float3 rot, float3 scale)
+void Pickaxe::setTransform(float3 pos, DirectX::SimpleMath::Quaternion rot, float3 scale)
 {
 	this->setPosition(pos);
 	this->setRotation(rot);
@@ -103,7 +92,7 @@ void Pickaxe::setTransform(float3 pos, float3 rot, float3 scale)
 
 void Pickaxe::startAnimation(bool start)
 {
-	this->setRotation(float3(-5.5f, 0.f, 0.f) + Graphics::getInstance()->getCamera(0).getRotation());
+	//this->setRotation(float3(-5.5f, 0.f, 0.f) + Graphics::getInstance()->getCamera(0).getRotation());
 	m_swingAnimation.playing = false;
 	m_nodeIndex = 0;
 	m_currentNode = m_swingAnimation.nodes[0];
@@ -115,6 +104,11 @@ void Pickaxe::startAnimation(bool start)
 bool Pickaxe::isAnimationPlaying() const
 {
 	return m_swingAnimation.playing;
+}
+
+void Pickaxe::load(std::string meshName)
+{
+	m_mesh.load(meshName);
 }
 
 bool Pickaxe::isAttacking() const

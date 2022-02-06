@@ -37,6 +37,11 @@ std::vector<Keyframe>& Animation::getKeyframes()
 	return m_keyframes;
 }
 
+Keyframe& Animation::getKeyframe(int index)
+{
+	return m_keyframes[index];
+}
+
 void Animation::setName(std::string name)
 {
 	m_name = name;

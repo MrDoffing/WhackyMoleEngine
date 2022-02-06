@@ -44,6 +44,7 @@ private:
 	Spotlight m_spotlight = Spotlight(float3(5, 5, 5), float3(0, 0, 1), 10, DirectX::XM_PI / 5, 1, float3(1.f), float3(1.f));
 
 	DrawableAnimation m_animation;
+	DrawableAnimation m_animation2;
 
 public:
 	TestingState();

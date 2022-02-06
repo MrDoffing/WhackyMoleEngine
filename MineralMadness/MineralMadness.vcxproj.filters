@@ -8,30 +8,37 @@
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_quad.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\GeometryShader_Outline.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ambient.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_copyDepth.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_pointLight.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ssao.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_FXAA.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_lines.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_mineral.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Model.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteSRV.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\VertexShader_lines.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCube.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\VertexShader_Model.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_ModelInstancing.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\VertexShader_ModelInstancing.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ssao.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteColor.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_pasteSRV.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_Scanning.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_copyDepth.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_FXAA.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\VertexShader_Outline.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\GeometryShader_Outline.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_mineral.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\VertexShader_mineral.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Animation.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_lines.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_mineral.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_Model.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_ModelInstancing.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowHorizontal.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowVertical.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_shadow.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie_shadowMap.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight_shadowMap.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_shadowMap.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_addFog.hlsl" />
   </ItemGroup>
 </Project>

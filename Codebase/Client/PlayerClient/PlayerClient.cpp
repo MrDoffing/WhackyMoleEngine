@@ -17,41 +17,37 @@ PlayerClient::PlayerClient()
 	m_maxHealth = 100.0f;
 	m_currentHealth = m_maxHealth;
 	m_respawnCooldown = 5.0f;
-	//m_minerals = 0;
 	m_characterController = nullptr;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	m_pickaxe.setTransform(float3(0.f), DirectX::SimpleMath::Quaternion(), this->getScale());
 	setId();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	AudioController* ac = AudioController::getInstance();
-	m_takeDamageSound = ac->createSound("squeak", true);
-	m_digSound = ac->createSound("rock_hit", true);
-	m_bedrockHitSound = ac->createSound("deposit_denied", true);
-	m_pickUpSound = ac->createSound("mineral_pickup", true);
-	m_regenHealthSound = ac->createSound("regenHum", true);
-	m_enemyHitSound = ac->createSound("bonk", true);
+	m_takeDamageSound.createSound("squeak");
+	m_bedrockHitSound.createSound("deposit_denied");
+	m_regenHealthSound.createSound("regenHum");
+	m_bedrockHitSound.setEffects(false);
+	m_regenHealthSound.setEffects(false);
+
+	m_quickPickIdle.createSound("ChainsawIdle");
+	m_quickPickActive.createSound("ChainsawActive");
+	m_quickPickIdle.setVolume(0.5f);
+	m_quickPickActive.setVolume(0.3f);
 
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
 	attach<Event_PowerupPickup_QuickGrapple>();
+	attach<PlayerNearDepositStationEvent>();
 }
 
 PlayerClient::~PlayerClient()
 {
-	AudioController* ac = AudioController::getInstance();
-	ac->deleteSound(m_takeDamageSound);
-	ac->deleteSound(m_digSound);
-	ac->deleteSound(m_bedrockHitSound);
-	ac->deleteSound(m_pickUpSound);
-	ac->deleteSound(m_regenHealthSound);
-	ac->deleteSound(m_enemyHitSound);
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
-	if (!m_dead && !Client::getInstance()->m_spectator)
+	if (!m_dead && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
 		m_pickaxe.draw();
 		m_grapplingHook.draw();
@@ -102,7 +98,7 @@ void PlayerClient::sendHealthFeedback()
 	// If player took damage, send feedback to the user
 	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
 	{
-		AudioController::getInstance()->play(m_takeDamageSound);
+		m_takeDamageSound.play();
 		RenderDamageFlashEvent event;
 		event.dispatch();
 
@@ -120,8 +116,13 @@ void PlayerClient::sendHealthFeedback()
 void PlayerClient::sendMineralsToHUD()
 {
 	DelegatePlayerInventoryEvent event;
-	event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
-	event.mineralBank = Client::getInstance()->m_playerScoreBank;
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		event.mineralInventory = m_sandboxInventory;
+	else
+	{
+		event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
+		event.mineralBank = Client::getInstance()->m_playerScoreBank;
+	}
 	event.dispatch();
 }
 
@@ -131,6 +132,7 @@ void PlayerClient::onEvent(const Event* e)
 	if (Event_PowerupPickup_QuickPick::getEventID() == id)
 	{
 		m_powerupTimeQuickPick = m_powerupDurationQuickPick;
+		m_pickaxe.load("pickaxe_gold.fbx");
 	}
 	if (Event_PowerupPickup_Cluster::getEventID() == id)
 	{
@@ -140,7 +142,13 @@ void PlayerClient::onEvent(const Event* e)
 	{
 		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
 		m_grapplingHook.setInfiniteRange(true);
-		m_grapplingHook.setChangesToMax();
+		m_grapplingHook.setChangesToMax();		
+	}
+	if (PlayerNearDepositStationEvent::getEventID() == id)
+	{
+		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
+		m_depositEffect.setIfDepositing(v->depositing);
+		m_depositEffect.setTarget(v->depositStationPosition + float3(0, 0.2f, 0));
 	}
 }
 
@@ -154,16 +162,71 @@ void PlayerClient::initialize()
 
 	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
 	m_diggingParticles->loadPreset("digging");
+
+	m_depositEffect.link(getScene());
+	m_depositEffect.init();
+}
+
+void PlayerClient::updateToolBobbing(double dt)
+{
+	float walkingSpeed = min(m_characterController->getActor()->getLinearVelocity().magnitude(), 2.f);
+	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f)
+	{
+		m_toolBobbingPosReturnAnimationValue = 0.f;
+		m_toolBobbingPosAnimationValue += (float)dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
+		float3 offset = float3(cosf(m_toolBobbingPosAnimationValue + (float)M_PI * 0.5f), sinf(m_toolBobbingPosAnimationValue) * 0.1f, 0.f);
+		offset.y -= abs(offset.x);
+		offset *= 0.03f * min(1, walkingSpeed);
+
+		// position offset
+		m_toolBobbingPosOffset = float3::Transform(offset, getRotationMatrix());
+		m_toolBobbingPosOffsetStartReturn = m_toolBobbingPosOffset;
+	}
+	else
+	{
+		m_toolBobbingPosAnimationValue = 0.f;
+		m_toolBobbingPosReturnAnimationValue += (float)dt * 5.f;
+		m_toolBobbingPosOffset = Lerp(m_toolBobbingPosOffsetStartReturn, float3(0.f), min(m_toolBobbingPosReturnAnimationValue, 1));
+	}
 }
 
 void PlayerClient::update(double dt)
 {
+	if (m_currentAnimation != Client::getInstance()->m_currentAnimation.type)
+	{
+		m_currentAnimation = Client::getInstance()->m_currentAnimation.type;
+	}
 	IO* io = IO::get();
 	GP* gp = GP::getInstance();
+	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
-		Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
+		if (io->keyPressed(DirectX::Keyboard::Keys::D1))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Dance);
+
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D2))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Pose);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D3))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::IdleNoseScratch);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D4))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Yes);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D5))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::No);
+		}
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D6))
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Wave);
+		}
 
 		float3 horizontalMovement = float3(0.0f);
 		bool jump = false;
@@ -186,9 +249,12 @@ void PlayerClient::update(double dt)
 
 			jump = Controls::controlDown(Controls::JUMP);
 
+			if (jump)
+				changeAnimation(NetShared::AnimationEvent::AnimationType::JumpStart);
+
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-			float3 rotation = camera.getRotation();
+			float3 rotation = VectorToEulerAngles(camera.getForward());
 
 			if (mouseMovement.x != 0 || mouseMovement.y != 0)
 			{
@@ -205,9 +271,14 @@ void PlayerClient::update(double dt)
 			}
 
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-			setRotation(rotation);
-			camera.setRotation(rotation);
+			setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
 		}
+		// tool bobbing
+		if (jump)
+			m_timeNotOnGround = 990.f; // definetly not onground false negative
+		updateToolBobbing(dt);
 
 		float3 forward = camera.getForward();
 		forward.y = 0;
@@ -222,7 +293,9 @@ void PlayerClient::update(double dt)
 
 			// jumping
 			if (jump)
+			{
 				m_velocity.y = m_jumpForce;
+			}
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
 		}
@@ -233,6 +306,7 @@ void PlayerClient::update(double dt)
 			float3 desiredVelocity = forward * horizontalMovement.z + right * horizontalMovement.x;
 			float3 desiredDirection = desiredVelocity;
 			desiredVelocity *= m_desiredSpeedInAir;
+
 
 			if (desiredVelocity.Length() > 0)
 			{
@@ -251,13 +325,20 @@ void PlayerClient::update(double dt)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
 				m_velocity.y = m_jumpForce; // set jump force
+
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
+			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Falling
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Die)
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
+
 
 			// Hook Dash
 			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
 			if (hookGrabbed && Controls::controlPressed(Controls::JUMP))
 			{
+
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
@@ -276,16 +357,40 @@ void PlayerClient::update(double dt)
 
 		}
 
+		m_landingTimer += (float)dt;
+		m_pickaxeTimer += (float)dt;
+		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 &&!m_dead)
+		{
+			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+			}
+			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Yes
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::No
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Wave
+				&& (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing
+					|| (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Landing && m_landingTimer >= 0.5f)
+					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart)
+				)
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+			}
+		}
+
 		// apply velocity to movement
 		if (!m_dead)
 			move(m_velocity * (float)dt, (float)dt);
 
-		camera.setPosition(getPosition());
-
+		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
+		m_timeNotOnGround += (float)dt;
 		if (isOnGround())
 		{
 			m_velocity.x = 0;
 			m_velocity.z = 0;
+			m_timeNotOnGround = 0;
 		}
 	}
 
@@ -306,7 +411,7 @@ void PlayerClient::update(double dt)
 		m_dead = true;
 		m_respawnCooldown = 5.0f;
 		setRespawnPoint(scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos);
-
+		changeAnimation(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
 	}
 
 	if (m_dead)
@@ -317,6 +422,7 @@ void PlayerClient::update(double dt)
 			{
 				m_respawned = true;
 				m_dead = false;
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Throw, 1.0f); // Throw is not in game, only to signal going from dead to alive for now 
 				respawn();
 				m_tempSaveMineralValue = 0;
 			}
@@ -324,44 +430,74 @@ void PlayerClient::update(double dt)
 		else
 		{
 			m_respawnCooldown -= (float)dt;
-
 			PlayerDeadEvent event;
 			event.dead = true;
 			event.timer = m_respawnCooldown;
 			event.inventoryScore = m_tempSaveMineralValue;
 			event.dispatch();
 
-			setPosition(float3(10, 10, -5));
-			Graphics::getInstance()->getCamera(0).setRotation(float3(0, 0, 0));
+			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
+			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}
 
-
 	// Pickaxe
-	float powerupMultiplier = isPowerupActive(Powerup::PowerTypes::QuickPick) ? m_quickPickMultiplier : 1;
-	m_pickaxe.setPosition(getPosition());
+	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
+
+	m_pickaxe.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
+	m_pickaxe.setRotation(camera.getRotation());
 	m_pickaxe.update(dt * powerupMultiplier);
 	onPickaxeSwing();
 
 	// Grappling Hook
-	m_grapplingHook.setPosition(getPosition());
-	m_grapplingHook.setRotation(getRotation());
+	m_grapplingHook.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
+	m_grapplingHook.setRotation(camera.getRotation());
 	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapplingHook.activate();
+		if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		{
+			
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+			
+		}
 	}
 	m_grapplingHook.update(dt);
 
 	// Update Powerup durations
 	updatePowerupTimes(dt);
 
+	//Play quick pick sound
+	if (isPowerupActive(PowerupType::FastPick))
+	{
+		if (m_pickaxe.isAnimationPlaying())
+		{
+			if (m_quickPickIdle.isPlaying())
+				m_quickPickIdle.pause();
+			m_quickPickActive.play(true);
+		}
+		else
+		{
+			if (m_quickPickActive.isPlaying())
+				m_quickPickActive.pause();
+			m_quickPickIdle.play(true);
+		}
+	}
+	else
+	{
+		if (m_quickPickIdle.isPlaying())
+			m_quickPickIdle.pause();
+		if (m_quickPickActive.isPlaying())
+			m_quickPickActive.pause();
+	}
+
 	// HUD information
 	sendHookCooldownToHUD();
 	sendHookChargesToHUD();
 	sendHookReachabilityToHUD();
 	checkForMineralDrop();
-	m_headlamp.setPosition(getPosition());
-	m_headlamp.setDirection(Graphics::getInstance()->getCamera(m_linkedCameraIndex).getForward());
+	m_headlamp.setPosition(camera.getPosition());
+	m_headlamp.setDirection(camera.getForward());
 
 
 	if (m_onGround && m_landed)
@@ -369,6 +505,11 @@ void PlayerClient::update(double dt)
 		gp->startLandingVibration();
 		m_landed = false;
 	}
+
+	// update mineral depositing effect
+	m_depositEffect.setPosition(getPosition() + float3(0, 0.25f, 0));
+	m_depositEffect.update(dt);
+
 }
 
 void PlayerClient::applyForce(float3 force)
@@ -406,6 +547,11 @@ bool PlayerClient::isOnGround()
 	return m_onGround;
 }
 
+bool PlayerClient::isOnGroundContinuous(float time)
+{
+	return m_timeNotOnGround < time;
+}
+
 bool PlayerClient::isAlive()
 {
 	return !m_dead;
@@ -414,7 +560,6 @@ bool PlayerClient::isAlive()
 void PlayerClient::respawn()
 {
 	Client::getInstance()->respawn();
-	//m_minerals = 0;
 	setPosition(m_respawnPoint);
 
 	PlayerDeadEvent event;
@@ -439,13 +584,15 @@ void PlayerClient::setName(std::string name)
 
 void PlayerClient::setMinerals(int nrOfMinerals)
 {
-	//m_minerals = nrOfMinerals;
 	sendMineralsToHUD();
 }
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	Client::getInstance()->addScore(nrOfMinerals);
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		m_sandboxInventory += nrOfMinerals;
+	else
+		Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -474,7 +621,11 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
 	{
 		if (m_airTime > m_airTimeLimit)
+		{
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
+			m_landingTimer = 0.f;
 			m_landed = true;
+		}
 
 		m_airTime = 0.0f;
 		m_onGround = true;
@@ -530,27 +681,79 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 	return physx::PxControllerBehaviorFlags();
 }
 
-bool PlayerClient::isPowerupActive(Powerup::PowerTypes type) const
+bool PlayerClient::isPowerupActive(PowerupType type) const
 {
 	return getPowerupTimer(type) > 0;
 }
 
-double PlayerClient::getPowerupTimer(Powerup::PowerTypes type) const
+double PlayerClient::getPowerupTimer(PowerupType type) const
 {
 	switch (type)
 	{
-	case Powerup::PowerTypes::QuickPick:
-		return m_powerupTimeQuickPick;
-		break;
-	case Powerup::PowerTypes::Cluster:
+	case PowerupType::Cluster:
 		return m_powerupTimeCluster;
 		break;
-	case Powerup::PowerTypes::QuickGrapple:
+	case PowerupType::FastPick:
+		return m_powerupTimeQuickPick;
+		break;
+	case PowerupType::QuickGrapple:
 		return m_powerupTimeQuickGrapple;
 		break;
 	}
 	std::cout << "warning: PlayerClient::getPowerupTimer: no type match\n";
 	return -1.0;
+}
+
+void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
+{
+	if (m_currentAnimation != enumType)
+	{
+		//Ugly code, was a quick fix
+		if (enumType == -2)
+		{
+			m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+
+		}
+		else if (m_currentAnimation != 1)
+		{
+			m_currentAnimation = enumType;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+
+		}
+		else if (m_currentAnimation == 1 && m_dead == false)
+		{
+			m_currentAnimation = enumType;
+			NetShared::AnimationEvent animation;
+			animation.playerId = Client::getInstance()->m_clientId;
+			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
+			animation.animationSpeed = speed;
+			Client::getInstance()->m_currentAnimation = animation;
+		}
+	}
+}
+
+double PlayerClient::getClusterDuration()
+{
+	return m_powerupDurationCluster;
+}
+
+double PlayerClient::getQuickGrappleDuration()
+{
+	return m_powerupDurationQuickGrapple;
+}
+
+double PlayerClient::getQuickPickDuration()
+{
+	return m_powerupDurationQuickPick;
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()
@@ -616,11 +819,18 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, flo
 
 void PlayerClient::onPickaxeSwing()
 {
-	//Swing pixaxe
+	//Swing pickaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
+		if (m_pickaxeTimer > 0.5 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		{
+			
+			changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
+			
+			m_pickaxeTimer = 0.f;
+
+		}
 		m_pickaxe.startAnimation(true);
-		Client::getInstance()->startDigAnimation();
 	}
 
 	if (m_pickaxe.isAttacking())
@@ -648,6 +858,7 @@ void PlayerClient::onPickaxeSwing()
 // This function should propably be redone a bit to only run whenever the player hits something
 void PlayerClient::pickaxeDestroyTerrain()
 {
+	AudioController* ac = AudioController::getInstance();
 	Scene* scene = SceneItem::getScene();
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
@@ -695,9 +906,10 @@ void PlayerClient::pickaxeDestroyTerrain()
 	switch (closestType)
 	{
 	case 1: // terrain
+	{
 		// Place and start digging particles
-		AudioController::getInstance()->play(m_digSound);
-		AudioController::getInstance()->setPitch(m_digSound, RandomFloat(0.8f, 1.2f));
+		ac->quickPlay3D("rock_hit", getPosition(), 1.0f, RandomFloat(0.8f, 1.2f));
+
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
@@ -711,11 +923,16 @@ void PlayerClient::pickaxeDestroyTerrain()
 		pickaxeDestruction.position = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
 		break;
+	}
 	case 2: // border
-		AudioController::getInstance()->play(m_bedrockHitSound);
+	{
+		m_bedrockHitSound.play();
 		break;
+	}
 	default:
+	{
 		break;
+	}
 	}
 }
 
@@ -764,7 +981,15 @@ bool PlayerClient::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
-			boxes->at(i)->takeDamage(11);
+
+			NetworkPowerupBox box;
+			box.networkId = boxes->at(i)->getNetworkId();
+			box.dmg = 11;
+			box.position = boxes->at(i)->getCenterPosition();
+			box.type = boxes->at(i)->getPowerupType();
+
+			Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
+			Client::getInstance()->m_tcpPacket << box;
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -791,17 +1016,42 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
-						Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+						Client::getInstance()->dealDamageToPlayer(id, 30, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
 						event.dispatch();
 
-						AudioController::getInstance()->play(m_enemyHitSound);
+						AudioController::getInstance()->quickPlay("bonk");
+
+						break;
 					}
 				}
 			}
 		}
 	}
+	/*Camera& camera = Graphics::getInstance()->getActiveCamera();
+	Scene* scene = SceneItem::getScene();
+	float3 rayPoint = camera.getPosition();
+	float3 rayDirection = camera.getForward();
+	float distance = 10.f;
+	float3 intersectionPos;
+	float3 intersectionNorm;
+
+	for (int i = 0; i < scene->m_enemyDummies.size(); i++)
+	{
+		if (scene->m_enemyDummies[i]->m_animated_character.m_meshAnimation->raycast(rayPoint, rayDirection, distance, intersectionPos, intersectionNorm))
+		{
+			int id = scene->m_enemyDummies[i]->getServerId();
+			Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+			scene->m_enemyDummies[i]->setHit(true);
+			RenderHitMarkerEvent event;
+			event.dispatch();
+
+			AudioController* ac = AudioController::getInstance();
+			SoundID enemyHitSound = ac->createSound("bonk");
+			ac->play(enemyHitSound);
+		}
+	}	*/
 }
 
 void PlayerClient::dropMinerals()
@@ -815,7 +1065,7 @@ void PlayerClient::dropMinerals()
 		// spawn mineral shard
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
 		shard->setPosition(getPosition() + getForward() * 0.2f);
-		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shard->setScale(float3(1.f) * 1.3f);
 		shard->init("Mineral_type0_particle.fbx", float3((rand() % 100) * .01f, (rand() % 100) * .01f, (rand() % 100) * .01f));
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
@@ -844,8 +1094,8 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			AudioController::getInstance()->setVolume(m_pickUpSound, 0.1f);
-			AudioController::getInstance()->play(m_pickUpSound);
+			AudioController::getInstance()->quickPlay("mineral_pickup", 0.1f);
+
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();
@@ -857,7 +1107,6 @@ void PlayerClient::checkForMineralDrop()
 
 void PlayerClient::regenerateHealth(double dt)
 {
-	AudioController* ac = AudioController::getInstance();
 	bool playSound = false;
 	if (!m_dead)
 	{
@@ -870,25 +1119,30 @@ void PlayerClient::regenerateHealth(double dt)
 				playSound = true;
 				Client::getInstance()->addHealth(float(m_regenRate * dt));
 
-				if (!ac->isPlaying(m_regenHealthSound))
+				if (!m_regenHealthSound.isPlaying())
 				{
-					ac->play(m_regenHealthSound);
-					ac->fadeIn(m_regenHealthSound, 1.0);
+					m_regenHealthSound.fadeIn(1.0);
+					m_regenHealthSound.play();
 				}
-				ac->setPitch(m_regenHealthSound, m_currentHealth / m_maxHealth);
+				m_regenHealthSound.setPitch(m_currentHealth / m_maxHealth);
 			}
 		}
 	}
 	if (!playSound)
 	{
-		ac->pause(m_regenHealthSound);
+		m_regenHealthSound.pause();
 	}
 }
 
 void PlayerClient::updatePowerupTimes(double dt)
 {
 	m_powerupTimeCluster -= dt;
-	m_powerupTimeQuickPick -= dt;
+	if (m_powerupTimeQuickPick > 0)
+	{
+		m_powerupTimeQuickPick -= dt;
+		if (m_powerupTimeQuickPick < 0)
+			m_pickaxe.load("pickaxe.fbx");
+	}
 
 	if (m_powerupTimeQuickGrapple > 0.)
 	{

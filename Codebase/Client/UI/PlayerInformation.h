@@ -17,11 +17,15 @@ private:
 
 	struct row
 	{
+		int id;
+		int entryIndex;
 		D2D1_RECT_F colorItem;
 		column name;
 		column inventory;
 		column deposit;
+		column ping;
 		Color color;
+		SVGLoader victoryIcon;
 	};
 
 	// Scoreboard information
@@ -32,6 +36,7 @@ private:
 	SVGLoader m_enemyIcon;
 	SVGLoader m_inventoryIcon;
 	SVGLoader m_depositIcon;
+	SVGLoader m_pingIcon;
 
 	// Object creation logic
 	float m_offset = 5.0f;
@@ -44,6 +49,18 @@ private:
 	// Color
 	Color m_barColor;
 	Color m_backgroundColor;
+
+	// Match info
+	int m_playerIndex = 0;
+	int m_localInventory = 0;
+
+	// Inventory change
+	Text m_pickUpText;
+	float m_pickUpTimer = 0.0f;
+	float m_pickUpTimer2 = 0.0f;
+
+	// Flag animation
+	float m_animationTimer = 0.0f;
 
 	D2D1_RECT_F calculatePosition(float left, float bottom, float width, float height);
 	void scale() override;
@@ -65,9 +82,13 @@ public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;
 
-	void updatePlayerInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
-	void updateEnemyInformation(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void updateInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	
-	void createNewEntry(std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color);
+	void createNewEntry(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	void clearEntries();
+
+	void inventoryChange(int change, float timer);
+	void update(double dt);
+
+	int getSize() const;
 };

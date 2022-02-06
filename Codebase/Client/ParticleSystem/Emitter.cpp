@@ -5,7 +5,7 @@
 
 void Emitter::onMovement(const ParticleProperties& particle, const Transformation& transform, double dt)
 {
-	if (m_cache != nullptr && m_emitType == Emit_Trail) 
+	if (m_cache != nullptr && m_emitType == Emit_Trail)
 	{
 		if (m_firstIteration)
 			m_firstIteration = false; // next iteration will not be skipped
@@ -38,7 +38,7 @@ void Emitter::onMovement(const ParticleProperties& particle, const Transformatio
 				interpolatedParticle.velocity = Lerp<float3>(m_previousParticle.velocity, particle.velocity, f);
 				interpolatedParticle.color = Lerp<float3>(m_previousParticle.color, particle.color, f);
 				interpolatedTransform.setPosition(Lerp<float3>(m_previousTransform.getPosition(), transform.getPosition(), f));
-				interpolatedTransform.setRotation(Lerp<float3>(m_previousTransform.getRotation(), transform.getRotation(), f));
+				interpolatedTransform.setRotation(Lerp<DirectX::SimpleMath::Quaternion>(m_previousTransform.getRotation(), transform.getRotation(), f));
 				interpolatedTransform.setScale(Lerp<float3>(m_previousTransform.getScale(), transform.getScale(), f));
 				m_cache->emit(interpolatedParticle, interpolatedTransform);
 			}
@@ -60,6 +60,27 @@ void Emitter::onCollision(const ParticleProperties& particle, const Transformati
 		m_cache->emit(particle, transform, m_collisionBurstCount);
 }
 
+void Emitter::setEmitsPerSecond(float value)
+{
+	m_emitsPerSecond = value;
+	m_timeAccumulation = RandomFloat(0, 1) * (1.f / m_emitsPerSecond);
+}
+
+void Emitter::setEmitsPerUnit(float value)
+{
+	m_emitsPerUnit = value;
+}
+
+void Emitter::setDeathBurstCount(int value)
+{
+	m_deathBurstCount = value;
+}
+
+void Emitter::setCollisionBurstCount(int value)
+{
+	m_collisionBurstCount = value;
+}
+
 void Emitter::imgui_properties()
 {
 	if (m_cache == nullptr)
@@ -68,7 +89,7 @@ void Emitter::imgui_properties()
 		ImGui::Text("Cache: %s", m_cache->getIdentifier().c_str());
 	static std::string EmitTypeStr[EmitType::NrOfTypes] = { "Trail", "Death", "Collision" };
 	ImGui::SetNextItemWidth(100);
-	if (ImGui::BeginCombo("EmitType", EmitTypeStr[m_emitType].c_str())) 
+	if (ImGui::BeginCombo("EmitType", EmitTypeStr[m_emitType].c_str()))
 	{
 		for (size_t i = 0; i < EmitType::NrOfTypes; i++)
 		{
@@ -84,7 +105,7 @@ void Emitter::imgui_properties()
 	case Emitter::Emit_Trail: {
 		ImGui::SetNextItemWidth(100);
 		static std::string TrailEmitTypeStr[TrailEmitType::NrOfTrailTypes] = { "Constant", "Distance" };
-		if (ImGui::BeginCombo("TrailType", TrailEmitTypeStr[m_trailType].c_str())) 
+		if (ImGui::BeginCombo("TrailType", TrailEmitTypeStr[m_trailType].c_str()))
 		{
 			for (size_t i = 0; i < TrailEmitType::NrOfTrailTypes; i++)
 			{
@@ -144,6 +165,15 @@ void Emitter::read(std::ifstream& file)
 	fileRead(file, m_deathBurstCount);
 	fileRead(file, m_collisionBurstCount);
 	fileRead(file, m_tempCacheID);
+
+	// randomize time offset
+	if (m_emitType == Emit_Trail)
+	{
+		if (m_trailType == Trail_Constant)
+			m_timeAccumulation = RandomFloat(0, 1) * (1.f / m_emitsPerSecond);
+		else if (m_trailType == Trail_Distance)
+			m_distanceAccumulation = RandomFloat(0, 1) * (1.f / m_emitsPerUnit);
+	}
 }
 
 void Emitter::write(std::ofstream& file)

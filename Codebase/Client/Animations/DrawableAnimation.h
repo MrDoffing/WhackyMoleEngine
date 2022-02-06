@@ -2,14 +2,41 @@
 #include "AnimatedModel.h"
 #include "Drawable.h"
 #include "PipelineState.h"
+#include "Outline.h"
 
 class DrawableAnimation : public DrawableObject
 {
 private:
-	AnimatedModel m_meshAnimation;
-	ConstantBuffer<float4> m_cbuffer_color;
 
+private:
+	std::shared_ptr<AnimatedModel> m_meshAnimation = std::make_shared<AnimatedModel>();
+	
+	ConstantBuffer<float4> m_cbuffer_color;
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Animation);
+
+	ConstantBuffer<AnimatedModel::BoneBuffer> m_cbuffer_boneMatrices;
+	
+	//Animator variables
+	Animation* m_currentAnimation = nullptr;
+	float m_currentAnimationTime = 0.f;
+	int m_currentKeyframeIndex = 0;
+	float m_animationSpeed = 1.0f;
+
+	std::vector<Keyframe> m_currentKeyframes;
+
+	Animation* m_blendAnimation = nullptr;
+	float m_blendAnimationTime = 0.0f;
+	int m_blendKeyframeIndex = 0;
+	float m_blendMaxTime = 0.2f;
+
+	Animation* m_mixAnimation = nullptr;
+	float m_mixAnimationTime = 0.f;
+	int m_mixKeyframeIndex = 0;
+	Keyframe m_result;
+	float m_timer = 0.f;
+
+	std::shared_ptr<OutlineRequest> m_outlineRequest = std::make_shared<OutlineRequest>();
+	bool m_renderOutline = false;
 
 private:
 
@@ -18,11 +45,26 @@ private:
 	void _draw(const float4x4& matrix);
 public:
 
+
 	void setColor(float3 color);
 
-	void update(float dt);
+	void update(double dt);
 
 	bool load(std::string fbxAnimationMeshName);
+
+	void setAnimation(int id, float speed);
+	void setNextAnimation(int id, float speed);
+	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result);
+	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
+	int getCurrentAnimationId();
+	int getMixAnimationId();
+	void moveBone(int index, float4x4 matrix);
+	Bone* getBone(Bone* parentBone, int index);
+	void getChildIndexes(Bone* parentBone, std::vector<int>& indexes);
+
+	void setAnimationOnBone(int boneIndex, int animationIndex);
+	std::shared_ptr<OutlineRequest> getOutline();
+	void renderOutline(bool state);
 
 	DrawableAnimation();
 };

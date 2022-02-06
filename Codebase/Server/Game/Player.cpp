@@ -1,6 +1,55 @@
 #include "pch.h"
 #include "Player.h"
 
+void Player::handleMineralShards(std::vector<NetShared::MineralDropData> vec)
+{
+	// Check local minaralshard against stream => Modify/Delete
+	for (int i = 0; i < m_mineralShards.size(); i++)
+	{
+		bool existsInLatestStream = false;
+		for (int j = 0; j < vec.size(); j++)
+		{
+			if (m_mineralShards.at(i).mineralId == vec.at(j).mineralId)
+			{
+				existsInLatestStream = true;
+				m_mineralShards.at(i).position = vec.at(j).position;
+				m_mineralShards.at(i).rotation = vec.at(j).rotation;
+			}
+		}
+
+		if (!existsInLatestStream)
+			m_mineralShards.erase(m_mineralShards.begin() + i);
+	}
+
+	// Check stream against local => Create if not found
+	for (int i = 0; i < vec.size(); i++)
+	{
+		bool existsOnServer = false;
+		for (int j = 0; j < m_mineralShards.size(); j++)
+			if (vec.at(i).mineralId == m_mineralShards.at(j).mineralId)
+				existsOnServer = true;
+
+		if (!existsOnServer)
+			m_mineralShards.push_back(vec.at(i));
+	}
+}
+
+bool Player::claimMineralShard(int shardId)
+{
+	bool result = false;
+
+	for (int i = 0; i < m_mineralShards.size(); i++)
+	{
+		if (m_mineralShards.at(i).mineralId == shardId && !m_mineralShards.at(i).claimed)
+		{
+			m_mineralShards.at(i).claimed = true;
+			result = true;
+		}
+	}
+
+	return result;
+}
+
 Player::Player()
 {
 	m_clientId = 0;
@@ -9,11 +58,23 @@ Player::Player()
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
-Player::Player(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+Player::Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id)
 {
-	m_socket = socket;
+	m_receiverSocket = receiverSocket;
+	m_senderSocket = senderSocket;
 	m_name = name;
 	m_clientId = id;
+	m_ready = false;
+	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+}
+
+Player::Player(std::shared_ptr<ServerClient> client)
+{
+	m_receiverSocket = client->cReceiverSocket;
+	m_senderSocket = client->cSenderSocket;
+	m_name = client->cName;
+	m_clientId = client->clientId;
+	m_senderThreadFence = client->cFence;
 	m_ready = false;
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
@@ -23,17 +84,25 @@ Player::~Player()
 
 }
 
-sf::Packet Player::recieveMessage()
+//sf::Packet Player::recieveMessage()
+//{
+//	sf::Packet packet;
+//	sf::Socket::Status status;
+//	status = m_receiverSocket->receive(packet);
+//	if (status != sf::Socket::Done)
+//	{
+//		std::cout << "Error recieving package" << std::endl;
+//		return sf::Packet();
+//	}
+//	return packet;
+//}
+
+void Player::sendPacket(sf::Packet packet)
 {
-	sf::Packet packet;
-	sf::Socket::Status status;
-	status = m_socket->receive(packet);
-	if (status != sf::Socket::Done)
-	{
-		std::cout << "Error recieving package" << std::endl;
-		return sf::Packet();
-	}
-	return packet;
+	m_outGoingMutex->lock();
+	m_outGoingQueue->push(packet);
+	m_outGoingMutex->unlock();
+	m_senderThreadFence->notify_all();
 }
 
 bool Player::takeDamage(float dmg)
@@ -89,9 +158,14 @@ void Player::clear()
 	m_health = 100;
 }
 
-void Player::setSocket(std::shared_ptr<sf::TcpSocket> s)
+void Player::setReceiverSocket(std::shared_ptr<sf::TcpSocket> s)
 {
-	m_socket = s;
+	m_receiverSocket = s;
+}
+
+void Player::setSenderSocket(std::shared_ptr<sf::TcpSocket> s)
+{
+	m_senderSocket = s;
 }
 
 void Player::setName(std::string n)
@@ -114,9 +188,14 @@ void Player::setLoaded(bool status)
 	m_loaded = status;
 }
 
-std::shared_ptr<sf::TcpSocket> Player::getSocket() const
+std::shared_ptr<sf::TcpSocket> Player::getReceiverSocket() const
 {
-	return m_socket;
+	return m_receiverSocket;
+}
+
+std::shared_ptr<sf::TcpSocket> Player::getSenderSocket() const
+{
+	return m_senderSocket;
 }
 
 std::string Player::getName() const
@@ -149,7 +228,7 @@ float3 Player::getPos() const
 	return m_pos;
 }
 
-float3 Player::getRot() const
+DirectX::SimpleMath::Quaternion Player::getRot() const
 {
 	return m_rot;
 }
@@ -165,7 +244,7 @@ void Player::setPos(float3 pos)
 	m_pos = pos;
 }
 
-void Player::setRot(float3 rot)
+void Player::setRot(DirectX::SimpleMath::Quaternion rot)
 {
 	m_rot = rot;
 }
@@ -274,43 +353,47 @@ std::shared_ptr<std::vector<NetShared::PlayerBomb>> Player::getBombs() const
 	return m_bombs;
 }
 
-void Player::handleBombs(NetShared::PlayerBomb bd)
+void Player::cleanBombs()
 {
-	int index = -1;
-
-	for (int j = 0; j < m_bombs->size(); j++)
+	for (int i = 0; i < m_bombs->size(); i++)
 	{
-		if (bd.bombId == m_bombs->at(j).bombId)
+		if (m_bombs->at(i).exploded)
 		{
-			index = j;
-			break;
+			m_bombs->erase(m_bombs->begin() + i);
 		}
 	}
+}
 
-	if (index != -1)
+void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
+{
+	
+	// Check local bombs against stream => Modify/Delete
+	for (int i = 0; i < m_bombs->size(); i++)
 	{
-		if (m_bombs->at(index).exploded)
+		bool existsInLatestStream = false;
+		for (int j = 0; j < vec.size(); j++)
 		{
-			m_bombs->erase(m_bombs->begin() + index);
+			if (m_bombs->at(i).bombId == vec.at(j).bombId)
+			{
+				existsInLatestStream = true;
+				m_bombs->at(i).position = vec.at(j).position;
+				m_bombs->at(i).rotation = vec.at(j).rotation;
+			}
 		}
-		else
-		{
-			m_bombs->at(index).bombId = bd.bombId;
-			m_bombs->at(index).ownerId = bd.ownerId;
-			m_bombs->at(index).position = bd.position;
-			m_bombs->at(index).rotation = bd.rotation;
-			m_bombs->at(index).exploded = bd.exploded;
-		}
+
+		if (!existsInLatestStream)
+			m_bombs->erase(m_bombs->begin() + i);
 	}
-	else
-	{
-		NetShared::PlayerBomb temp;
-		temp.bombId = bd.bombId;
-		temp.ownerId = bd.ownerId;
-		temp.position = bd.position;
-		temp.rotation = bd.rotation;
-		temp.exploded = bd.exploded;
 
-		m_bombs->push_back(temp);
+	// Check stream against local => Create if not found
+	for (int i = 0; i < vec.size(); i++)
+	{
+		bool existsOnServer = false;
+		for (int j = 0; j < m_bombs->size(); j++)
+			if (vec.at(i).bombId == m_bombs->at(j).bombId)
+				existsOnServer = true;
+
+		if (!existsOnServer)
+			m_bombs->push_back(vec.at(i));
 	}
 }

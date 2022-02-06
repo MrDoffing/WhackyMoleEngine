@@ -28,6 +28,7 @@ private:
 	float m_sliderWidth;
 	float m_sliderHeight;
 	bool m_hovering;
+	bool m_showHoverText;
 
 	// Base objects
 	std::unique_ptr<Button> m_sliderButton;
@@ -66,6 +67,7 @@ public:
 	void setText(std::wstring text);
 	void setCurrentValue(float value);
 	void setSliderBoundries(float min, float max);
+	void setShowHoverText(bool state);
 
 	float getSliderValue() const;
 	D2D1_RECT_F getPosition() const;

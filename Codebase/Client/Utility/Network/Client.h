@@ -26,21 +26,10 @@ public:
 
 	//Template function for sending whatever to server (As long as the operator is defined)
 	template<typename T>
-	sf::Socket::Status sendTCPData(ClientToServer::packageType type, T data)
+	void sendTCPData(ClientToServer::packageType type, T data)
 	{
-		sf::Packet packet;
-
-		//Send header
-		ClientToServer::Header header;
-		header.clientId = m_clientId;
-		header.lobbyId = m_lobbyId;
-		packet << header;
-
-		//Send lobbySettings
-		packet << type;
-		packet << data;
-
-		return m_tcpSocket.send(packet);
+		m_tcpPacket << type;
+		m_tcpPacket << data;
 	}
 
 private:
@@ -50,19 +39,16 @@ private:
 	Client();
 	~Client();
 
-	// -- General networking variables -- 
-	// 
-	//TCP socket that sends to the server
-	sf::TcpSocket m_tcpSocket;
+	// -- General networking variables -
 
-	//TCP packet that is sent to the server
-	sf::Packet m_tcpPacket;
+	
 
 	//Standard IP-address to Server
 	sf::IpAddress m_serverIP = "79.138.39.73";
 
 	//Thread that receives TCP-packets and pushes them to a queue
 	std::thread* m_receivePacketThread = nullptr;
+	std::thread* m_senderPacketThread = nullptr;
 	bool m_runThread = false;
 
 	//UDP socket that sends to the server
@@ -96,8 +82,33 @@ private:
 	double m_nextTick = 0.0;
 	double m_ticktime;
 
+	//Counters for network performance
+	double m_performanceTimer = 0.0;
+	int m_udpReceiveCounter = 0;
+	int m_udpSendCounter = 0;
+	int m_tcpReceiveCounter = 0;
+	int m_tcpSendCounter = 0;
+	int m_udpReceiveCounterPrevious = 0;
+	int m_udpSendCounterPrevious = 0;
+	int m_tcpReceiveCounterPrevious = 0;
+	int m_tcpSendCounterPrevious = 0;
+	int m_udpSentPerSecond = 0;
+	int m_udpReceivedPerSecond = 0;
+	int m_tcpSentPerSecond = 0;
+	int m_tcpReceivedPerSecond = 0;
+
 	//Timer for UDP
 	Timer m_udpTimer;
+
+	//Queue for outgoing packets
+	std::queue<sf::Packet> m_outGoingPackets;
+
+	//Safely push and pop messages to the outgoing queue
+	std::mutex m_outGoingMutex;
+
+	//Variables for managing the sender thread
+	std::condition_variable m_senderThreadFence;
+	std::mutex m_senderThreadMutex;
 
 	// -- Game specific networking variables -- 
 	
@@ -107,6 +118,7 @@ private:
 	//Grappling hook data
 	GrappleData m_grappleData;
 
+	Timer m_highPingTimer;
 
 	// -- General network functions --
 
@@ -114,9 +126,11 @@ private:
 	void handlePackages();
 
 	//Receive something from the server
-	void receivePackage();
 	void receivePackageForMultithreaded();
 	void receiveUdpMessage();
+
+	//Send something multithreaded
+	void senderThreadWork();
 
 	//Start receiving packages
 	void startReceivingThread();
@@ -126,9 +140,6 @@ private:
 
 	//Attempt connection to the server
 	bool attemptConnection();
-
-	//Handle the status returned from a Receive/Send function call
-	void handleStatus(sf::Socket::Status);
 
 	// -- Game specific network functions --
 
@@ -142,21 +153,18 @@ public:
 	// - Singleton -
 	static Client* getInstance();
 
+	void imguiProperties();
+
 	// -- General network functions --
 
 	//Runs once every "gameloop"
-	void update();
+	void update(double dt);
 
 	//Work given to one thread
 	void run();
 
 	//Runs if we have passed a certain time threshold
 	void tick();
-
-	//Imgui stuff
-	//void imguiProperties();
-	void simpleImgui();
-
 
 	// -- Game specific network functions --
 
@@ -182,7 +190,10 @@ public:
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 
-	void claimMineralDrop(int id, int score);
+	bool claimMineralDrop(int id, int score);
+
+	//Atomic push to outgoing packets
+	void pushToOutGoingPackets(sf::Packet);
 
 	// -- In-lobby functions --
 
@@ -233,17 +244,17 @@ public:
 	void changecolor(float3 color);
 
 
-
 	// -- -- Public variables -- --
-
+	ClientGameState m_gameState = ClientGameState::offline;
 
 	// -- General network variables --
+	// 
+	//TCP packet that is sent to the server
+	sf::Packet m_tcpPacket;
 
-	//Are we connected to a server?
-	std::atomic_bool m_connected = false;
-
-	//What are we connecting to: Server or Lobby?
-	ConnectTo m_connectingTo = ConnectTo::Nothing;
+	//TCP socket that sends to the server
+	sf::TcpSocket m_senderTcpSocket;
+	sf::TcpSocket m_receiverTcpSocket;
 
 	//Server name
 	std::wstring m_serverName = L"Albin";
@@ -280,7 +291,6 @@ public:
 	//Score board (Needs namechange)
 	std::vector<ServerToClient::ScoreBoardData> m_playerStats;
 
-
 	// -- Player info --
 	//Client ID
 	int m_clientId = NULL;
@@ -303,57 +313,50 @@ public:
 	//Is the player dead
 	bool m_dead = false;
 
-
-	// -- Game state --
-
-	//True if the game is over
-	bool m_gameOver = false;
-
-	//True if the match has started
-	bool m_matchStarted = false;
-
-	//True if the count down to start has started
-	bool m_countDownStarted = false;
-
-	//True if in match
-	bool m_inMatch = false;
-
-
 	// -- In-game variables --
 
 	//Time Limit for current active game session
 	float m_gameTimeLimit = 0.0f;
 
-	//Used to help us know if we need to pop from play state if server dies.
-	bool m_disconnected = false;
-
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
+	std::shared_ptr<std::mutex> m_dropEventsMutex;
+
+
+	std::shared_ptr<std::deque<NetworkPowerup>> m_powerupEvents;
+	std::shared_ptr<std::mutex> m_powerupMutex;
+
+	std::shared_ptr<std::deque<NetworkPowerupBox>> m_powerupBoxEvents;
+	std::shared_ptr<std::mutex> m_powerupBoxMutex;
 
 	//Vector of enemy players
 	std::vector<Enemy> m_enemies;
 
+	NetShared::AnimationEvent m_currentAnimation;
+
 	//Vector of positions of explosions
 	std::vector<NetShared::Explosion> m_explosions;
+
+	//Deque of animations to be played
+	//std::shared_ptr<std::deque<NetShared::AnimationEvent>> m_animationEvents;
+	//std::shared_ptr<std::mutex> m_animationMutex;
 
 	//Vector with information about minerals that have taken damage
 	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
 
-	//Local bomb data
+	//Local bomb data that the client is streaming to the server
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
 	std::shared_ptr<std::mutex> m_clientBombMutex;
 
 	//Mineral drop data stream
 	std::vector<std::shared_ptr<MineralShard>> m_clientMineralStream;
-	std::shared_ptr<std::deque<NetShared::MineralDropData>> m_allMineralStream;
+	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> m_allMineralStream;
+	std::vector<int> m_claimedMineralShards;
 	std::shared_ptr<std::mutex> m_clientMineralDropMutex;
 	std::shared_ptr<std::mutex> m_allMineralDropMutex;
 
-	//Enemy bomb data
-	std::shared_ptr<std::deque<NetShared::PlayerBomb>> m_bombDataStream;
+	//Enemy bomb data that the client recieves from the server
+	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> m_bombDataStream;
 	std::shared_ptr<std::mutex> m_enemyBombMutex;
-
-	//True if client is a spectator
-	bool m_spectator = false;
 
 	//If the game has teams in it
 	bool m_teams = false;

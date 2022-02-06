@@ -14,9 +14,11 @@ private:
 	std::unique_ptr<Button> m_videoButton;
 	std::unique_ptr<Button> m_audioButton;
 	std::unique_ptr<Button> m_controlsButton;
+	std::unique_ptr<Button> m_mapButton;
 
 	std::unique_ptr<Checkbox> m_vsyncBox;
 	std::unique_ptr<Checkbox> m_bloomBox;
+	std::unique_ptr<Checkbox> m_volLightBox;
 	std::unique_ptr<Checkbox> m_fxaaBox;
 
 	std::unique_ptr<Slider> m_vibrationSlider;

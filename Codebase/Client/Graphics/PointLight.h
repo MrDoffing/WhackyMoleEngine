@@ -1,7 +1,7 @@
 #pragma once
 #include "PipelineState.h"
 
-#define LIGHTBATCH_COUNT 32 // 32 is optimal performance for 100 lights
+#define LIGHTBATCH_COUNT 64 // 32 is optimal performance for 100 lights
 
 /* Buffer light struct used in the deferred step two shader */
 struct PointLightBufferData {

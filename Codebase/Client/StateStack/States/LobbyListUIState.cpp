@@ -26,14 +26,31 @@ void LobbyListUIState::init()
 
 void LobbyListUIState::update(double dt)
 {
-	if (Client::getInstance()->m_disconnected || m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (Client::getInstance()->m_gameState != ClientGameState::lobbyList)
+	{
+		if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+		{
+			push<LobbyUIState>();
+		}
+		else if(Client::getInstance()->m_gameState == ClientGameState::disconnected || Client::getInstance()->m_gameState == ClientGameState::offline)
+		{
+			pop_one(false);
+		}
+	}
+
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		Client::getInstance()->resetClientInfo();
 		pop_one(false);
 	}
 		
-
-	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+	float x = (float)Graphics::getInstance()->getClientSize().x;
+	float y = (float)Graphics::getInstance()->getClientSize().y;
+	if (x * 9.0f / 16.0f > y)
+		y = x * 9.0f / 16.0f;
+	else
+		x = y * 16.0f / 9.0f;
+	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	// For the amount of lobbies
@@ -114,19 +131,11 @@ void LobbyListUIState::update(double dt)
 			{
 				if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
 				{
-					//Join this lobby
-					Client::getInstance()->m_connectingTo = Client::ConnectTo::Lobby;
 					Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
-
-					//When we know that we have changed to this lobby we should push to the stack, So this is currently incorrect! TODO
-					push<ConnectingUIState>();
 				}
 				else if (!lobbyInfo->at(i).inLobby)
 				{
-					Client::getInstance()->m_connectingTo = Client::ConnectTo::Lobby;
 					Client::getInstance()->spectateLobby(m_lobbies.at(i)->m_lobbyID);
-
-					push<ConnectingUIState>();
 				}
 			}
 		}

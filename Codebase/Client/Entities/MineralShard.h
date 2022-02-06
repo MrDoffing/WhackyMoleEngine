@@ -18,6 +18,8 @@ private:
 	float m_lightTimer = 0;
 	float m_lightWavesPerSec = 1.f;
 
+	float3 m_targetPos = float3(0, 0, 0);
+
 	const float m_friction = 0.8f;
 	float m_slowdown = 1.f;
 	double m_dtAccumulation = 0;
@@ -44,6 +46,7 @@ private:
 	struct ObjectBufferData
 	{
 		float4 cb_color;
+		float4 cb_refractionSetting;
 	};
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
@@ -59,8 +62,12 @@ public:
 	MineralShard(float3 pos = float3(0.f));
 	~MineralShard();
 
-	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
+
+	void lerpToPos(float3 pos);
+	void jumpToPos(float3 pos);
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void addForce(float3 force);
 	void setVelocity(float3 velocity);

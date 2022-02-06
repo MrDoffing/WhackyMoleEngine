@@ -18,13 +18,10 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 
 MineralShard::~MineralShard()
 {
-
 	if (m_sparkle.get()) {
 		m_sparkle->setEmitingState(false);
 		m_sparkle->markForDeletion();
 	}
-
-
 }
 
 void MineralShard::_draw(const float4x4& matrix)
@@ -57,9 +54,10 @@ void MineralShard::_draw(const float4x4& matrix)
 void MineralShard::fillPipelineInstances()
 {
 	m_objectBuffer.init();
+	m_objectBuffer.cb_refractionSetting = float4(0.2f, 0.f, 0.f, 0.f);
 	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Vertex);
+	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
 	m_mesh.getMesh()->fillPipelineInstance(*m_pipelineInstance);
 	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }
@@ -83,6 +81,17 @@ bool MineralShard::raycastWorld(float3 rayPosition, float3 rayDirection, float& 
 	return collision;
 }
 
+void MineralShard::lerpToPos(float3 pos)
+{
+	m_targetPos = pos;
+}
+
+void MineralShard::jumpToPos(float3 pos)
+{
+	m_targetPos = pos;
+	this->setPosition(pos);
+}
+
 DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -97,7 +106,6 @@ void MineralShard::update(double dt)
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
-
 
 	if (m_sparkle.get()) {
 		m_sparkle->setPosition(getPosition());
@@ -169,22 +177,33 @@ void MineralShard::update(double dt)
 		}
 
 	}
+	else
+	{
+		float travelSpeed = 30.0f;
+		float3 travelDir = m_targetPos - getPosition();
+		float dist = travelDir.Length();
+		travelDir.Normalize();
+		if (dist < 5)
+			setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		else
+			setPosition(m_targetPos);
+	}
 
 	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance && !Client::getInstance()->m_spectator)
+	if (distanceToPlayer < m_grabDistance && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
-		// player
-		AudioController* ac = AudioController::getInstance();
-		SoundID pickupSound = ac->createSound("mineral_pickup");
-		ac->play(pickupSound); // play pickup sound
-		// give player score
-		int score = 1;
-		// send score event
-		DropAmountEvent event;
-		event.minerals = score;
-		event.dispatch();
+		if (Client::getInstance()->claimMineralDrop(m_dropId, 1))
+		{
+			// player
+			AudioController::getInstance()->quickPlay("mineral_pickup");
 
-		Client::getInstance()->claimMineralDrop(m_dropId, 1);
+			// give player score
+			int score = 1;
+			// send score event
+			DropAmountEvent event;
+			event.minerals = score;
+			event.dispatch();
+		}
 		markForDeletion();
 	}
 

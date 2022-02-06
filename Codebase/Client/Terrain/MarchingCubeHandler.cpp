@@ -8,6 +8,7 @@
 #include "Graphics.h"
 #include "Scene.h"
 #include "Controls.h"
+#include "AudioController.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -66,14 +67,25 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	fp.Transform(getMatrix().Invert()); // transform frustum planes to local space
 	// cull octree
 	std::vector<MarchingCube**> cubes;
-	m_octree.cullElements(fp, cubes);
+	Profiler::start("MC Culling");
+	m_octree->cullElements(fp, cubes);
+	Profiler::stop();
 	// draw chunks
-	bool scannerActive = (m_scannerAnimationTimer < 1);
+	bool scannerActive = (m_scanningState != Scan_Inactive);
+	if (scannerActive)
+		m_cbuffer_scannerProperties.updateBuffer();
+	Profiler::start("MC Draw");
 	for (size_t i = 0; i < cubes.size(); i++)
 	{
 		(*cubes[i])->setScannerState(scannerActive);
 		(*cubes[i])->draw(matrix);
 	}
+	Profiler::stop();
+
+	// draw shadow
+	std::shared_ptr<DrawableOctree<DrawableObject*>>* request = (std::shared_ptr<DrawableOctree<DrawableObject*>>*) & m_octree;
+	request->get()->m_matrix_renderingOrientation = matrix;
+	Graphics::getInstance()->pushDrawableOctree(*request);
 }
 
 MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)
@@ -85,19 +97,19 @@ MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<M
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
-
-	m_scannerSound = AudioController::getInstance()->createSound("scan", true);
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
 {
-	AudioController::getInstance()->deleteSound(m_scannerSound);
+
 }
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 {
 	setScale(float3(1.f) * scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
+	m_cbuffer_terrainColor.init();
+
 	initTerrainColorData();
 	initCubes();
 	initOctree();
@@ -105,11 +117,29 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 
 void MarchingCubeHandler::initTerrainColorData()
 {
-	m_terrainColorData.colorFloor = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
-	m_terrainColorData.colorWall = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
-	m_terrainColorData.colorCeil = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
+	m_terrainColorData.colorFloor[0] = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
+	m_terrainColorData.colorWall[0] = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
+	m_terrainColorData.colorCeil[0] = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
+	static float bonusColor[3][4] = { 251.f / 255.f, 185.f / 255.f, 84.f / 255.f, 1,
+									  190.f / 255.f, 173.f / 255.f, 224.f / 255.f, 1,
+									  240.f / 255.f, 79.f / 255.f, 120.f / 255.f, 1 };
+	static float interpValue = 0.75f;
+
+	float4 colorFloat4[3];
+	for (size_t i = 0; i < 3; i++)
+	{
+		colorFloat4[i] = float4(bonusColor[i][0], bonusColor[i][1], bonusColor[i][2], 1);
+	}
+
+	for (size_t i = 0; i < 3; i++)
+	{
+		m_terrainColorData.colorFloor[i + 1] = m_terrainColorData.colorFloor[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
+		m_terrainColorData.colorWall[i + 1] = m_terrainColorData.colorWall[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
+		m_terrainColorData.colorCeil[i + 1] = m_terrainColorData.colorCeil[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
+	}
 	m_terrainColorData.colorLimits = float2(0.663f, 0.461f);
-	m_cbuffer_terrainColor.init();
+	m_terrainColorData.terrainHightInverted = 1 / getScale().y;
+
 	m_cbuffer_terrainColor.set(m_terrainColorData);
 	m_cbuffer_terrainColor.updateBuffer();
 
@@ -117,6 +147,10 @@ void MarchingCubeHandler::initTerrainColorData()
 
 void MarchingCubeHandler::update(double dt)
 {
+	if (!isLinked())
+		return;
+
+	//initTerrainColorData();
 	// Scanner imgui properties
 	/*if (ImGui::Begin("Scanner Properties")) {
 		ImGui::PushItemWidth(100);
@@ -169,45 +203,76 @@ void MarchingCubeHandler::update(double dt)
 	//	}
 	//}
 
-	bool scannerActive = (m_scannerAnimationTimer < 1.f);
-	if (scannerActive)
+	relayColorToGraphics();
+
+	switch (m_scanningState)
 	{
-		// Active
+	case MarchingCubeHandler::Scan_Inactive:
+		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
+		if (Controls::controlDown(Controls::ControlFunction::SCAN) && !m_waitForCooldown)
+		{
+			m_scanningState = Scan_Active;
+			// On Activation
+			m_cbuffer_scannerProperties.transparency = 1;
+			m_scannerAnimationTimer = 0;
+			m_scannerActivationTimer = 0;
+			AudioController::getInstance()->quickPlay("scan");
+		}
+		break;
+	case MarchingCubeHandler::Scan_Active:
+		m_scannerCooldown = Clamp<float>(m_scannerCooldown + (float)dt, 0, m_scannerMaxCooldown);
+		m_scannerActivationTimer = Clamp<float>(m_scannerActivationTimer + (float)dt, 0, m_scannerMinimumActivationTime);
+		if ((!Controls::controlDown(Controls::ControlFunction::SCAN) && m_scannerActivationTimer == m_scannerMinimumActivationTime) || m_waitForCooldown)
+		{
+			m_scanningState = Scan_Fade;
+			// On Fade
+			m_scannerAlphaTimer = m_scannerAlphaFadeTime;
+		}
+		break;
+	case MarchingCubeHandler::Scan_Fade:
+		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
+		if (m_scannerAlphaTimer == 0)
+		{
+			m_scanningState = Scan_Inactive;
+			// On Inactive
+			m_scannerAnimationTimer = 0;
+		}
+		break;
+	}
+	if (!m_waitForCooldown && m_scannerCooldown == m_scannerMaxCooldown) // on begin cooldown
+	{
+		m_waitForCooldown = true;
+	}
+	if (m_waitForCooldown && m_scannerCooldown == 0) // on end cooldown
+	{
+		m_waitForCooldown = false;
+	}
+
+	if (m_scanningState == Scan_Active || m_scanningState == Scan_Fade)
+	{
 		// Scanner Animation
 		m_scannerAnimationTimer = Clamp<float>(m_scannerAnimationTimer + (float)dt / m_scannerAnimationLength, 0, 1); // update timer
 		float scanAnimation = 1 - pow(1 - sin(m_scannerAnimationTimer * DirectX::XM_PI / 2.f), m_scannerAnimationPower);
 		m_cbuffer_scannerProperties.radiusMid = scanAnimation * m_scannerMaxDistance;
 		m_cbuffer_scannerProperties.radiusMax = m_cbuffer_scannerProperties.radiusMid + m_scannerForwardFalloffDistance;
 		m_cbuffer_scannerProperties.radiusMin = 0;
-		m_cbuffer_scannerProperties.transparency = 1 - Clamp<float>((m_scannerAnimationTimer - m_scannerTransparencyFalloffThreshold) / (1 - m_scannerTransparencyFalloffThreshold), 0, 1);
-		m_cbuffer_scannerProperties.updateBuffer();
 	}
-	else {
-		// Inactive
-		// Scanner Activation
-		bool scanReady = (m_scannerCooldownTimer == 0);
-		if (scanReady)
-		{
-			if (Controls::controlDown(Controls::ControlFunction::SCAN) && isLinked()) {
-				// Activated
-				AudioController::getInstance()->play(m_scannerSound);
-				m_scannerAnimationTimer = 0; // reset animation
-				m_scannerCooldownTimer = m_scannerCooldown; // reset cooldown
-				float3 vpos = float3::Transform(getScene()->m_player.getPosition(), Graphics::getInstance()->getActiveCamera().getViewMatrix());
-				m_cbuffer_scannerProperties.origin = vpos; // set scan origin
-			}
-		}
-		else
-			m_scannerCooldownTimer = max(m_scannerCooldownTimer - (float)dt, 0); // Scanner Cooldown
+	if (m_scanningState == Scan_Fade)
+	{
+		m_scannerAlphaTimer = max(m_scannerAlphaTimer - (float)dt, 0);
+		float alpha = m_scannerAlphaTimer / m_scannerAlphaFadeTime;
+		alpha = Clamp<float>(alpha, 0, 1);
+		m_cbuffer_scannerProperties.transparency = alpha;
 	}
+	m_cbuffer_scannerProperties.timer += (float)dt;
 }
 
 void MarchingCubeHandler::initOctree()
 {
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes); // local chunk size
 	size_t cap = (size_t)pow(s_nrCubes, 3); // element count
-	int branching = (int)floor(log2(s_nrCubes)); // optimal branching steps
-	m_octree.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
+	int branching = max((int)floor(log2(s_nrCubes)) - 1, 1); // optimal branching steps
+	m_octree->initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
 	for (size_t x = 0; x < s_nrCubes; x++)
 	{
 		for (size_t y = 0; y < s_nrCubes; y++)
@@ -217,7 +282,7 @@ void MarchingCubeHandler::initOctree()
 				float3 pos = float3((float)x, (float)y, (float)z) * worldStride;
 				float3 size = worldStride;
 				DirectX::BoundingBox bb(pos + size * 0.5f, size * 0.5f);
-				m_octree.add(bb, &m_mcs[x][y][z], false);
+				m_octree->add(bb, &m_mcs[x][y][z], false);
 			}
 		}
 	}
@@ -256,7 +321,7 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	// cull octree
 	std::vector<MarchingCube**> cubes;
 	float octreeDistance = lrayDistance;
-	m_octree.cullElements(lrayPos, lrayDir, octreeDistance, cubes);
+	m_octree->cullElements(lrayPos, lrayDir, octreeDistance, cubes);
 	m_rayInfo.totalCubes = (size_t)pow(s_nrCubes, 3);
 	m_rayInfo.culledCubes = cubes.size();
 
@@ -688,25 +753,25 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	srand(seed);
 	ls.createBasicRuleSet();
 
-	int tunnelKind = 1;
 	std::vector<CaveCarver::StructurePoint> newPoints;
-	if (tunnelKind == 0)	// one huge and some smaller
-	{
-		// Create main cave
-		str = ls.runSentence("K", 4);
-		cc.createStructurePoints(str, getPosition() + float3(sx * 0.5f, sy * 0.05f, sz * 0.5f), float3(1, 0, 1));
 
-		// Create more caves
-		str = ls.runSentence("K", 3);
-		cc.createStructurePoints(str, getPosition() + float3(sx * 0.9f, sy * 0.1f, sz * 0.9f), float3(-1, 0, -1));
-	}
-	else if (tunnelKind == 1) // plenty smaller caves
+	int nrOfCaves[] = { 10,0,0 };	// caveSize 3,4,5
+
+	if (sx > 21.f)
 	{
-		int nrOfCaves = 10;
-		for (size_t i = 0; i < nrOfCaves; i++)
+		nrOfCaves[1] += 2;
+	}
+	if (sx > 41.f)
+	{
+		nrOfCaves[2] += 2;
+	}
+
+	for (int iCaveSize = 0; iCaveSize < 3; iCaveSize++)
+	{
+		for (size_t i = 0; i < nrOfCaves[iCaveSize]; i++)
 		{
-			str = ls.runSentence("K", 3);
-			float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.3f), RandomFloat(0, 1)) * getScale();;
+			str = ls.runSentence("K", iCaveSize + 3);
+			float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.4f), RandomFloat(0, 1)) * getScale();
 			cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
 		}
 	}
@@ -1005,13 +1070,60 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 
 float MarchingCubeHandler::getScannerCooldown() const
 {
-	if (m_scannerAnimationTimer < 1.f)
-		return -1; // active
+	return m_scannerCooldown / m_scannerMaxCooldown; // normalized cooldown
+}
+
+bool MarchingCubeHandler::isScannerActive() const
+{
+	return m_scanningState == ScannerState::Scan_Active;
+}
+
+bool MarchingCubeHandler::isWaitingForScannerCooldown() const
+{
+	return m_waitForCooldown;
+}
+
+float3 MarchingCubeHandler::getTerrainColor() const
+{
+	return float3(m_cbuffer_terrainColor.colorCeil->x, m_cbuffer_terrainColor.colorCeil->y, m_cbuffer_terrainColor.colorCeil->z);
+}
+
+void MarchingCubeHandler::relayColorToGraphics()
+{
+	float4 color;
+	float height = getScale().y;
+	float cameraHeight = Graphics::getInstance()->getActiveCamera().getPosition().y;
+	float portion = cameraHeight / height;
+	portion = Clamp(portion * 4, 0.f, 3.99f);
+
+	int index = 3 - (int)portion;
+	float rest = 1 - fmodf(portion, 1);
+
+	if (rest < 0.8f || index == 3)
+		color = m_terrainColorData.colorCeil[index];
 	else
-		return m_scannerCooldownTimer / m_scannerCooldown; // normalized cooldown
+	{
+		color = Lerp(m_terrainColorData.colorCeil[index], m_terrainColorData.colorCeil[index + 1], Map(rest, 0.8f, 1.f, 0.f, 1.f));
+	}
+
+	Graphics::getInstance()->setFogColor(float3(color.x, color.y, color.z));
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const
 {
 	return m_rayInfo;
+}
+
+float MarchingCubeHandler::measureWallThickness(float3 point1, float3 point2)
+{
+	float3 rayDir = float3(point2 - point1);
+	float distance1 = rayDir.Length(), distance2 = rayDir.Length();
+	rayDir.Normalize();
+	float3 intersectionPos1, intersectionNormal1, intersectionPos2, intersectionNormal2;
+
+	raycast(point1, rayDir, distance1, intersectionPos1, intersectionNormal1);
+	raycast(point2, -rayDir, distance2, intersectionPos2, intersectionNormal2);
+	float3 wallThickness = intersectionPos2 - intersectionPos1;
+
+	return wallThickness.Length();
 }

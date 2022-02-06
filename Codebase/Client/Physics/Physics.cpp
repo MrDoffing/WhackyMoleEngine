@@ -14,7 +14,7 @@ Physics::Physics()
 	m_foundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_defaultAllocatorCallback, m_defaultErrorCallback);
 	if (!m_foundation)
 	{
-		ErrorLogger::log("PxCreateFoundation failed!");
+		ErrorLogger::logError("(Physics) PxCreateFoundation failed!");
 		return;
 	}
 
@@ -28,14 +28,14 @@ Physics::Physics()
 	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale, false, m_pvdConnector.getPvd());
 	if (!m_physicsBase)
 	{
-		ErrorLogger::log("PxCreatePhysics failed!");
+		ErrorLogger::logError("(Physics) PxCreatePhysics failed!");
 		return;
 	}
 
 	m_cooking = PxCreateCooking(PX_PHYSICS_VERSION, *m_foundation, physx::PxCookingParams(scale));
 	if (!m_cooking)
 	{
-		ErrorLogger::log("PxCreateCooking failed!");
+		ErrorLogger::logError("(Physics) PxCreateCooking failed!");
 		return;
 	}
 
@@ -135,7 +135,7 @@ void Physics::setActiveScene(std::shared_ptr<SceneID> sceneId)
 	int id = sceneId->getID();
 
 	if (id == -1)
-		ErrorLogger::log("Invalid ID used for setting active scene");
+		ErrorLogger::logWarning("(Physics) Invalid ID used for setting active scene");
 	else
 		m_activeSceneId = id;
 }
@@ -174,7 +174,7 @@ void Physics::destroyScene(std::shared_ptr<SceneID> sceneId)
 	int id = sceneId->getID();
 
 	if (id == -1)
-		ErrorLogger::log("Invalid ID used for destroying scene");
+		ErrorLogger::logWarning("(Physics) Invalid ID used for destroying scene");
 	else
 	{
 		if (m_controlManagers[id] != nullptr)
@@ -235,7 +235,7 @@ void Physics::updatePvdInterface()
 void Physics::addActor(physx::PxActor* actor)
 {
 	if (m_activeSceneId == -1)
-		ErrorLogger::log("Can't add actor, no scene selected");
+		ErrorLogger::logWarning("(Physics) Can't add actor, no scene selected");
 	else
 		m_scenes[m_activeSceneId]->addActor(*actor);
 }
@@ -256,7 +256,7 @@ void Physics::removeActor(physx::PxActor* actor)
 
 physx::PxShape* Physics::createSphere(float radius, float3 material)
 {
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxSphereGeometry(radius), *tempMat);
 	tempMat->release();
 
@@ -265,7 +265,7 @@ physx::PxShape* Physics::createSphere(float radius, float3 material)
 
 physx::PxShape* Physics::createCapsule(float radius, float halfHight, float3 material)
 {
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxCapsuleGeometry(radius, halfHight), *tempMat);
 	tempMat->release();
 
@@ -274,7 +274,7 @@ physx::PxShape* Physics::createCapsule(float radius, float halfHight, float3 mat
 
 physx::PxShape* Physics::createBox(float3 halfWidths, float3 material)
 {
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxBoxGeometry(halfWidths.x, halfWidths.y, halfWidths.z), *tempMat);
 	tempMat->release();
 
@@ -283,7 +283,7 @@ physx::PxShape* Physics::createBox(float3 halfWidths, float3 material)
 
 physx::PxShape* Physics::createPlane(float4 planeDef, float3 material)
 {
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxShape* shape = m_physicsBase->createShape(physx::PxPlaneGeometry(), *tempMat);
 	physx::PxTransform transform = physx::PxTransformFromPlaneEquation(physx::PxPlane(planeDef.x, planeDef.y, planeDef.z, planeDef.w));
 	shape->setLocalPose(transform);
@@ -331,17 +331,17 @@ physx::PxShape* Physics::createTriangulatedShape(const std::vector<float3>& vert
 	physx::PxTriangleMesh* triangleMesh = m_cooking->createTriangleMesh(meshDesc, m_physicsBase->getPhysicsInsertionCallback());
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
 
-	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, material.z);
-	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial, true);
+	physx::PxMaterial* tempMat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *tempMat, true);
 	meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true); //Need to be a simulation shape
-
 	tempMat->release();
+
 	delete[] indices;
 
 	return meshShape;
 }
 
-physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale)
+physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<float3>& vertexData, float3 position, float3 scale, float3 material)
 {
 	if (vertexData.size() == 0)
 		return nullptr;
@@ -394,10 +394,11 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 
 	physx::PxRigidDynamic* meshActor = m_physicsBase->createRigidDynamic(physx::PxTransform(pos));
 	meshActor->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, true); //Triangles meshes must be kinematic
-	//physx::PxMaterial* tempMat = m_physicsBase->createMaterial(10.f, 10.f, 10.f);
 
+	physx::PxMaterial* mat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
-	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *m_placeHolderMaterial);
+	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *mat);
+	mat->release();
 	// These flags are on by dafault
 	//meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true);	// Needed for simulation with bombs and other dynamic shapes
 	//meshShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true); // Needed for character controller interaction
@@ -406,7 +407,6 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	meshActor->setName("TriangleMesh");
 	meshActor->userData = nullptr;
 	m_scenes[m_activeSceneId]->addActor(*meshActor);
-	//tempMat->release();
 
 	delete[]indices;
 
@@ -443,7 +443,7 @@ physx::PxController* Physics::createCharacterController(physx::PxUserControllerH
 
 		if (desc.isValid() != true)
 		{
-			ErrorLogger::logError("Character controller description was not valid");
+			ErrorLogger::logError("(Physics) Character controller description was not valid");
 			return NULL;
 		}
 

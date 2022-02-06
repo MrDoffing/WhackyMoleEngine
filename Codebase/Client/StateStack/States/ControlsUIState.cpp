@@ -9,7 +9,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
 		L"To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
 		L"If you encounter another mole, try to take them out with your bombs to make them drop their minerals. You can also use your pickaxe up close.\n\n"
-		L"Keep a lookout for powerups. They can be found scattered across the level and conatins some very usefull upgrades.\n\n"
+		L"Keep a lookout for powerups. They can be found scattered across the level and contains some very useful upgrades.\n\n"
 		L"First mole to deposit enough minerals or the one with highest mineral count when the time runs out wins!\n";
 
 	// At the moment there is no easy way to translate enum to string, so currently we do not fetch the data from controller.
@@ -36,7 +36,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"[Esc]\n"
 		L"[Tab]\n";
 
-	m_controllerPreset1 = L"[Left Stick]\n"
+	m_xboxController = L"[Left Stick]\n"
 		L"[A]\n"
 		L"[LB]\n"
 		L"[LT]\n"
@@ -46,25 +46,25 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"[START]\n"
 		L"[Y]\n";
 
-	m_controllerPreset2 = L"[Left Stick]\n"
-		L"[A]\n"
-		L"[LT]\n"
-		L"[RB]\n"
-		L"[RT]\n"
-		L"[RS]\n"
+	m_playstationController = L"[Left Stick]\n"
 		L"[X]\n"
-		L"[START]\n"
-		L"[Y]\n";
+		L"[L1]\n"
+		L"[L2]\n"
+		L"[R2]\n"
+		L"[R3]\n"
+		L"[SQUARE]\n"
+		L"[OPTIONS]\n"
+		L"[TRIANGLE]\n";
 
-	m_controllerPreset3 = L"[Left Stick]\n"
-		L"[A]\n"
-		L"[LT]\n"
-		L"[RB]\n"
-		L"[RT]\n"
-		L"[LB]\n"
-		L"[X]\n"
-		L"[START]\n"
-		L"[Select]\n";
+	m_nintendoController = L"[Left Stick]\n"
+		L"[B]\n"
+		L"[L]\n"
+		L"[ZL]\n"
+		L"[ZR]\n"
+		L"[RS]\n"
+		L"[Y]\n"
+		L"[PLUS]\n"
+		L"[X]\n";
 
 	// UI
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -73,10 +73,11 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_iconsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y16, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Scanner Icons");
 
 	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
+	dropDowTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_presetSelector = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X19, GRID_Y::Y12, 200.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDowTextFormat, L"", L"Keyboard", 175.0f);
-	m_presetSelector->addDropDownOption(L"Controller Preset 1", dropDowTextFormat);
-	m_presetSelector->addDropDownOption(L"Controller Preset 2", dropDowTextFormat);
-	m_presetSelector->addDropDownOption(L"Controller Preset 3", dropDowTextFormat);
+	m_presetSelector->addDropDownOption(L"Xbox Controller", dropDowTextFormat);
+	m_presetSelector->addDropDownOption(L"Playstation Controller", dropDowTextFormat);
+	m_presetSelector->addDropDownOption(L"Nintendo Controller", dropDowTextFormat);
 
 	m_presetSelector->changeOptionColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
 	m_presetSelector->changeSelectedColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
@@ -138,12 +139,20 @@ void ControlsUIState::init()
 
 void ControlsUIState::update(double dt)
 {
-	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
-
-	if (Client::getInstance()->m_matchStarted && Client::getInstance()->m_gameTimeLimit <= 1.0f)
-	{
+	if ((Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f) 
+		|| m_backButton->checkMouseClick() 
+		|| GP::getInstance()->gamePadPressed(GamePadButton::B)
+		|| Client::getInstance()->m_gameState == ClientGameState::disconnected)
 		pop_one(false);
-	}
+
+
+	float x = (float)Graphics::getInstance()->getClientSize().x;
+	float y = (float)Graphics::getInstance()->getClientSize().y;
+	if (x * 9.0f / 16.0f > y)
+		y = x * 9.0f / 16.0f;
+	else
+		x = y * 16.0f / 9.0f;
+	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 
 	if (m_presetSelector->checkMouseClick())
 	{
@@ -151,26 +160,18 @@ void ControlsUIState::update(double dt)
 		{
 			m_controls->setText(m_keyboardControls);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 1")
+		else if (m_presetSelector->getSelectedTextOption() == L"Xbox Controller")
 		{
-			m_controls->setText(m_controllerPreset1);
-			Controls::setPreset(1);
+			m_controls->setText(m_xboxController);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 2")
+		else if (m_presetSelector->getSelectedTextOption() == L"Playstation Controller")
 		{
-			m_controls->setText(m_controllerPreset2);
-			Controls::setPreset(2);
+			m_controls->setText(m_playstationController);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Controller Preset 3")
+		else if (m_presetSelector->getSelectedTextOption() == L"Nintendo Controller")
 		{
-			m_controls->setText(m_controllerPreset3);
-			Controls::setPreset(3);
+			m_controls->setText(m_nintendoController);
 		}
-	}
-
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
-	{
-		pop_one(false);
 	}
 }
 

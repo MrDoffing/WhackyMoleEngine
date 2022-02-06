@@ -26,7 +26,7 @@ public:
 	void clear();
 
 	/* Returns true if bounded resource already exists in list */
-	bool exists(ResourceRegister<STRUCT> r) const;
+	bool exists(const ResourceRegister<STRUCT>& r) const;
 
 	ResourceRegister<STRUCT>& operator[](const size_t& idx);
 };
@@ -36,7 +36,7 @@ enum RenderingSection
 	OpaqueRendering,
 	ViewspaceRendering,
 	RefractionRendering,
-	PostDeferredRendering,	// deferred rendering isnt applied here
+	PostDeferredRendering,
 	LateRendering,
 	NrOfRenderingSections
 };
@@ -61,7 +61,6 @@ std::string toString(PipelineStage stage);
 
 enum PipelineStateIdentifier
 {
-	State_Shadow,
 	State_Model,
 	State_ModelInstancing,
 	State_MarchingCubes,
@@ -74,10 +73,15 @@ enum PipelineStateIdentifier
 	State_ModelInViewspace,
 	State_PreOutline_Cropped,
 	State_PreOutline_Filled,
+	State_PreAnimatedOutline_Cropped,
+	State_PreAnimatedOutline_Filled,
 	State_Outline_DepthOn,
 	State_Outline_DepthOff,
+	State_AnimatedOutline_DepthOn,
+	State_AnimatedOutline_DepthOff,
 	State_Mineral,
 	State_Animation,
+	State_Fog,
 	NrOfStates
 };
 
@@ -442,7 +446,7 @@ inline void ResourceRegisterList<STRUCT>::clear()
 }
 
 template<typename STRUCT>
-inline bool ResourceRegisterList<STRUCT>::exists(ResourceRegister<STRUCT> r) const
+inline bool ResourceRegisterList<STRUCT>::exists(const ResourceRegister<STRUCT>& r) const
 {
 	for (size_t i = 0; i < m_resourceBindings.size(); i++)
 	{

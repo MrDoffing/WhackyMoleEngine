@@ -59,7 +59,7 @@ private:
 	std::vector<GPUTimestamps> m_gpuTimestamps;
 
 	//The maximum number of frames we save locally
-	const int m_framesToRecord = 1000;
+	const int m_framesToRecord = 100;
 
 	//Helper function for creating time stamps
 	void createTimestampQuery(ID3D11Query** queryBuffer, D3D11_QUERY queryType);

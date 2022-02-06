@@ -8,6 +8,64 @@
 
 // ----------  Structs ----------------------
 
+struct ServerClient
+{
+	std::shared_ptr<sf::TcpSocket> cReceiverSocket;
+	std::shared_ptr<sf::TcpSocket> cSenderSocket;
+	//std::shared_ptr<sf::UdpSocket> cUdpSocket;
+	std::string cName = "Player";
+	int clientId = NULL;
+
+	std::shared_ptr<std::thread> cThread;
+	bool cConnected = false;
+
+	sf::SocketSelector m_selector;
+
+	//Queue with packets to send
+	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
+	std::shared_ptr<std::mutex> cOutGoingMutex;
+	std::shared_ptr<std::thread> cSenderThread;
+	std::shared_ptr<bool> cThreadAlive;
+
+	//Thread management
+	std::shared_ptr<std::condition_variable> cFence;
+	std::mutex cWorkMutex;
+
+	void sendPacket(sf::Packet packet)
+	{
+		cOutGoingMutex->lock();
+		cOutGoingQueue->push(packet);
+		cOutGoingMutex->unlock();
+		cFence->notify_all();
+	}
+
+	ServerClient() //Oh boy, here we go again
+	{
+		cOutGoingQueue = std::make_shared<std::queue<sf::Packet>>();
+		cOutGoingMutex = std::make_shared<std::mutex>();
+		cThreadAlive = std::make_shared<bool>(true);
+		cFence = std::make_shared<std::condition_variable>();
+	}
+	~ServerClient()
+	{
+		*cThreadAlive = false;
+		cFence->notify_all();
+	}
+};
+
+enum ClientGameState 
+{
+	offline,		// sandbox/main menu
+	disconnected,	// used for pop when losing connection
+	lobbyList,
+	lobby,
+	countdown,
+	loadingGame,
+	inGame,
+	spectateGame,
+	scoreboard
+};
+
 struct TeamColors
 {
 	float3 red = float3(.91f, .23f, .23f);
@@ -19,15 +77,56 @@ struct TeamColors
 	float3 pink = float3(.93f, .50f, .60f);
 	float3 purple = float3(.66f, .52f, .95f);
 	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple, };
-	std::string m_teamNames[8] = { "Team Red", "Team Green", "Team Blue", "Team Yellow", "Team Cyan", "Team Orange", "Team Pink", "Team Purple" };
+	std::string m_teamNames[8] = { "TEAM RED", "TEAM GREEN", "TEAM BLUE", "TEAM YELLOW", "TEAM CYAN", "TEAM ORANGE", "TEAM PINK", "TEAM PURPLE" };
 };
 
 struct Spectator
 {
-	std::shared_ptr<sf::TcpSocket> m_socket;
+	std::shared_ptr<sf::TcpSocket> cReceiverSocket;
+	std::shared_ptr<sf::TcpSocket> cSenderSocket;
 	int m_clientId = -1;
 	sf::IpAddress m_ip;
 	unsigned short m_port = -1;
+	bool m_udpActive = true;
+
+	//Queue with packets to send
+	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
+	std::shared_ptr<std::mutex> cOutGoingMutex;
+
+	//Thread management
+	std::shared_ptr<std::condition_variable> cFence;
+
+	void sendPacket(sf::Packet packet)
+	{
+		cOutGoingMutex->lock();
+		cOutGoingQueue->push(packet);
+		cOutGoingMutex->unlock();
+		cFence->notify_all();
+	}
+};
+
+struct NetworkPowerup
+{
+	int networkId = -1;
+	int claimId = -1;
+	float3 position;
+	int type = 0;
+};
+
+struct NetworkPowerupBox
+{
+	int networkId = -1;
+	int dmg = 0;
+	int health = 60;
+	float3 position = float3(0,0,0); // not used
+	int type = 0;
+};
+
+enum PowerupType
+{
+	Cluster,
+	FastPick,
+	QuickGrapple
 };
 
 struct NetShared
@@ -62,16 +161,21 @@ struct NetShared
 		int bombId = -1;
 		int ownerId = -1;
 		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
+		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool exploded = false;
+		float scale = 1;
+		float fuseTime = 0;
+		bool cluster = false;
 	};
 
 	struct LobbySettings
 	{
 		int gameTime = -1;
-		int pointsGoal = -1;
+		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
 		int mineralDensity = -1;
 		float mapsize = -1.f;
+		int hotSpotFrequency = -1;
+		int powerUpFrequency = -1;
 		uint32_t seed = rand();
 		bool teams = false;
 		int nrOfPlayers = 0;
@@ -84,6 +188,35 @@ struct NetShared
 		Max
 	};
 
+	struct AnimationEvent
+	{
+		int playerId;
+		float animationSpeed;
+		enum AnimationType 
+		{
+			OTPose,
+			Die,
+			Falling,
+			Grapple,
+			Idle,
+			IdleNoseScratch,
+			Jump,
+			Landing,
+			JumpStart,
+			Dig,
+			No,
+			Yes,
+			Pose,
+			Sprint,
+			TakeDamage,
+			Wave,
+			Dance,
+			Throw,
+			Deposit
+			
+		} type;
+	};
+
 	struct MineralDropData
 	{
 		int mineralId = -1;
@@ -91,7 +224,7 @@ struct NetShared
 		std::string modelName = "";
 		float3 color = float3(1, 1, 1);
 		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
+		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool claimed = false;
 	};
 };
@@ -116,6 +249,8 @@ struct ClientToServer
 		SetMapSize,
 		SetSeed,
 		SetTeams,
+		SetPowerUpFrequency,
+		SetHotSpotFrequency,
 		GetHistory,
 		//IN_GAME
 		Chat,
@@ -130,7 +265,12 @@ struct ClientToServer
 		MineralDrop,
 		ClaimMineralDrop,
 		Dig,
-		Respawn
+		Respawn,
+		DamagePowerupBox,
+		ClaimPowerUp,
+		Animation,
+		LostUDP,
+		RegainUDP
 	};
 
 	struct Header
@@ -153,7 +293,8 @@ struct ClientToServer
 		NetShared::DamageType damageType;
 	};
 
-	struct PlayerBomb
+	/*
+	* struct PlayerBomb
 	{
 		int bombId = -1;
 		int ownerId = -1;
@@ -161,7 +302,9 @@ struct ClientToServer
 		float3 rotation = float3(0, 0, 0);
 		bool exploded = false;
 	};
-
+	*/
+	
+	/*
 	struct MineralDropData
 	{
 		int mineralId = -1;
@@ -172,6 +315,8 @@ struct ClientToServer
 		float3 rotation = float3(0, 0, 0);
 		bool claimed = false;
 	};
+	*/
+	
 };
 
 struct ServerToClient
@@ -200,7 +345,11 @@ struct ServerToClient
 		PlayerData,
 		Dig,
 		MineralDropStream,
-		KillfeedData
+		KillfeedData,
+		PowerupBoxEvent,
+		PowerupEvent,
+		Animation,
+		ShardClaimed
 	};
 
 	struct Header
@@ -231,6 +380,7 @@ struct ServerToClient
 		float ping;
 		int inventory;
 		int bank;
+		int id;
 	};
 
 	struct ReadySet
@@ -292,7 +442,7 @@ public:
 	std::string playerName;
 	float3 positions;
 	float3 directions;
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 	float health = 0.0f;
 	bool dead = false;
 	int scoreInventory = 0;
@@ -302,6 +452,8 @@ public:
 
 	GrappleData gd;
 	std::vector<NetShared::PlayerBomb> bd;
+	std::vector<NetShared::MineralDropData> shards;
+	NetShared::AnimationEvent anim;
 };
 
 struct ClientInformation
@@ -309,7 +461,7 @@ struct ClientInformation
 	uint8_t lobbyIndex = UINT8_MAX;
 	int clientId = 0;
 	float3 position;
-	float3 rotation;
+	DirectX::SimpleMath::Quaternion rotation;
 	float3 color;
 	GrappleData gd;
 };
@@ -324,16 +476,18 @@ struct Enemy
 	int scoreInventory;
 	int scoreBank;
 	float3 pos;
-	float3 rot;
+	DirectX::SimpleMath::Quaternion rot;
 	float3 dir;
 	float3 color;
-	bool digging = false;
 	GrappleData gd;
+	NetShared::AnimationEvent animation;
 };
 
 //Operator for float3
 inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
 inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
+inline sf::Packet& operator <<(sf::Packet& packet, const DirectX::SimpleMath::Quaternion& q) { packet << q.x << q.y << q.z << q.w; return packet; }
+inline sf::Packet& operator >>(sf::Packet& packet, DirectX::SimpleMath::Quaternion& q) { packet >> q.x >> q.y >> q.z >> q.w; return packet; }
 
 //Operator for packing vector in packets
 template<class T>
@@ -408,6 +562,24 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Explosion& data)
 	return packet;
 }
 
+//--AnimationEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::AnimationEvent& data)
+{
+	packet << data.playerId;
+	packet << data.animationSpeed;
+	packet << static_cast<int>(data.type);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::AnimationEvent& data)
+{
+	packet >> data.playerId;
+	packet >> data.animationSpeed;
+	int i;
+	packet >> i;
+	data.type = static_cast<NetShared::AnimationEvent::AnimationType>(i);
+	return packet;
+}
+
 //--PlayerDamageEvent
 inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDamage& data)
 {
@@ -452,6 +624,9 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb&
 	packet << data.position;
 	packet << data.rotation;
 	packet << data.exploded;
+	packet << data.scale;
+	packet << data.fuseTime;
+	packet << data.cluster;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
@@ -461,6 +636,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	packet >> data.position;
 	packet >> data.rotation;
 	packet >> data.exploded;
+	packet >> data.scale;
+	packet >> data.fuseTime;
+	packet >> data.cluster;
 	return packet;
 }
 //--MineralDropStream
@@ -493,6 +671,8 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.pointsGoal;
 	packet << data.mineralDensity;
 	packet << data.mapsize;
+	packet << data.hotSpotFrequency;
+	packet << data.powerUpFrequency;
 	packet << data.seed;
 	packet << data.teams;
 	packet << data.nrOfPlayers;
@@ -504,6 +684,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 	packet >> data.pointsGoal;
 	packet >> data.mineralDensity;
 	packet >> data.mapsize;
+	packet >> data.hotSpotFrequency;
+	packet >> data.powerUpFrequency;
 	packet >> data.seed;
 	packet >> data.teams;
 	packet >> data.nrOfPlayers;
@@ -514,6 +696,8 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 	bool different = false;
 	if (left.gameTime != right.gameTime ||
 		left.mapsize != right.mapsize ||
+		left.hotSpotFrequency != right.hotSpotFrequency ||
+		left.powerUpFrequency != right.powerUpFrequency ||
 		left.mineralDensity != right.mineralDensity ||
 		left.nrOfPlayers != right.nrOfPlayers ||
 		left.pointsGoal != right.pointsGoal ||
@@ -576,6 +760,44 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
 {
 	packet >> data.lobbyId;
 	packet >> data.clientId;
+	return packet;
+}
+
+//PowerupEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerup& data)
+{
+	packet << data.networkId;
+	packet << data.claimId;
+	packet << data.position;
+	packet << static_cast<int>(data.type);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerup& data)
+{
+	packet >> data.networkId;
+	packet >> data.claimId;
+	packet >> data.position;
+	packet >> data.type;
+	return packet;
+}
+
+//PowerupEventBox
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerupBox& data)
+{
+	packet << data.networkId;
+	packet << data.dmg;
+	packet << data.health;
+	packet << data.position;
+	packet << data.type;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
+{
+	packet >> data.networkId;
+	packet >> data.dmg;
+	packet >> data.health;
+	packet >> data.position;
+	packet >> data.type;
 	return packet;
 }
 
@@ -718,10 +940,10 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)
 {
-	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd; return packet;
+	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd << pd.shards << pd.anim; return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 {
 	int temp;
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> temp >> pd.bd; return packet;
+	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> temp >> pd.bd >> temp >> pd.shards >> pd.anim; return packet;
 }

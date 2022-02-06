@@ -15,6 +15,7 @@
 #include "Mineral.h"
 #include "MineralShard.h"
 #include "MineralDrop.h"
+#include "EnvironmentalAudioManager.h"
 
 class Scene
 {
@@ -34,9 +35,11 @@ public:
 	// MarchingCube
 	std::shared_ptr<MarchingCubeHandler> m_mc = std::make_shared<MarchingCubeHandler>();
 
+	// EnvironmentalAudioManager
+	std::shared_ptr<EnvironmentalAudioManager> m_eam = std::make_shared<EnvironmentalAudioManager>();
+
 	// Player
 	PlayerClient m_player;
-
 	std::shared_ptr<SceneID> m_sceneId;
 
 

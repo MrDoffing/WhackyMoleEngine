@@ -51,7 +51,7 @@ ScoreUIState::ScoreUIState() : StateItem("ScoreUIState")
 	m_bankText = std::make_shared<Text>(GridPosition((GRID_X)m_scoreGridOffset, GRID_Y::Y1, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"SCORE");
 	m_inventoryText = std::make_shared<Text>(GridPosition((GRID_X)m_inventoryGridOffset, GRID_Y::Y1, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER), buttonFormat, L"INVENTORY");
 
-	m_trophy = std::make_shared<Image>();
+	m_trophy = std::make_shared<Image>(GridPosition(), L"trophy.png");
 
 	m_playerBoard.reserve(MAX_PLAYERS_LOBBY);
 	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
@@ -74,8 +74,24 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
+	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		pop_one(false);
+
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	{
+		Client::getInstance()->m_gameState = ClientGameState::lobby;
+		pop_one(false);
+	}
+
 	IO::get()->setMouseModeAbsolute();
-	m_background->setAbsolutePosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y);
+
+	float x = (float)Graphics::getInstance()->getClientSize().x;
+	float y = (float)Graphics::getInstance()->getClientSize().y;
+	if (x * 9.0f / 16.0f > y)
+		y = x * 9.0f / 16.0f;
+	else
+		x = y * 16.0f / 9.0f;
+	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 
 	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 
@@ -155,8 +171,6 @@ void ScoreUIState::update(double dt)
 
 			unsigned int baseoffsety = ((screensize.y - 720) / 2) + 100;
 
-
-
 			//What placement does each team have?
 			for (size_t teamIndex = 0; teamIndex < teams.size(); teamIndex++)
 			{
@@ -172,7 +186,7 @@ void ScoreUIState::update(double dt)
 						{
 							teams.at(teamIndex).teamPlacement++;
 						}
-						else if (teams.at(teamIndex).Inventoryscore == teams.at(teamIndexOther).Inventoryscore) 
+						else if (teams.at(teamIndex).Inventoryscore == teams.at(teamIndexOther).Inventoryscore)
 						{
 							if (teams.at(teamIndex).teamColour < teams.at(teamIndexOther).teamColour) //Weird tie breaker, thanks Simon
 							{
@@ -181,6 +195,10 @@ void ScoreUIState::update(double dt)
 						}
 					}
 				}
+			}
+
+			for (size_t teamIndex = 0; teamIndex < teams.size(); teamIndex++)
+			{
 				unsigned int tempOffsetx = baseoffsetx;
 				unsigned int tempOffsety = (baseoffsety + (teams.at(teamIndex).teamPlacement * 50));
 
@@ -212,11 +230,10 @@ void ScoreUIState::update(double dt)
 			unsigned int bankOffset = 225;
 			unsigned int invOffset = 380;
 
-
 			m_nameText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth), float(baseoffsetx + colourWidth + nameWidth), float(baseoffsety - 50), float(baseoffsety)));
 			m_bankText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + bankOffset), float(baseoffsetx + colourWidth + nameWidth + bankOffset), float(baseoffsety - 50), float(baseoffsety)));
 			m_inventoryText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + invOffset), float(baseoffsetx + colourWidth + nameWidth + invOffset), float(baseoffsety - 50), float(baseoffsety)));
-			m_trophy->setGridPosition(GridPosition(float(baseoffsetx - 40), float(baseoffsetx - 20), float(baseoffsety + 10), float(baseoffsety + 30)));
+			m_trophy->setGridPosition(GridPosition(float(baseoffsetx - 55), float(baseoffsetx - 5), float(baseoffsety), float(baseoffsety + 50)));
 
 			//For each player, find out which team it belongs to, we know they come in sorted
 			for (size_t playerIndex = 0; playerIndex < nrOfPlayers; playerIndex++)
@@ -311,12 +328,6 @@ void ScoreUIState::update(double dt)
 			m_scoreBoardEntries[i] = playerScores[i];
 		}
 	}
-
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
-	{
-		Client::getInstance()->m_gameOver = false;
-		pop_one(false);
-	}
 }
 
 void ScoreUIState::draw()
@@ -367,8 +378,6 @@ void ScoreUIState::drawUI()
 
 void ScoreUIState::play()
 {
-	Client::getInstance()->m_gameOver = false;
-
 	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 

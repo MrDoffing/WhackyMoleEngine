@@ -22,6 +22,11 @@ private:
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
 	bool m_godMode = false;
+	bool m_orbit = true;
+	int m_orbitTarget = 0;
+	float3 m_orbitPoint = float3(0, 0, 0);
+	float m_orbitDistance = 1.5f;
+	int m_scrollStep = 0;
 
 	//Bomb cooldown
 	float m_bombCoolDown = 1.0f;
@@ -45,13 +50,14 @@ private:
 	void updateBombs(double dt);
 	void updateMineralDrops(double dt);
 	void updateDrops();
+	void updatePowerups();
 	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(int nrOfPlayers, uint32_t seed, int id);
-	void generateHotSpot(uint32_t seed);
-	void generatePowerupBoxes();
+	void generateHotSpot();
+	void generatePowerupBox(int id, PowerupType type);
 	void generatePowerup(float3 pos);
 	float3 calcDynamitePos();
 
@@ -62,9 +68,6 @@ private:
 
 	physx::PxRigidActor* m_ground = nullptr;
 
-	//Sounds
-	SoundID m_digSoundID = -1;
-
 	//FPS Timer
 	Timer m_fpsTimer;
 	float m_frameCounter = 0;
@@ -74,12 +77,11 @@ private:
 	float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
 	float3 m_hoveringText_offset = float3(0, 0.17f, 0);
 	float m_hoveringText_visibleRadius = 3.f;
-
-	std::vector<std::shared_ptr<Dynamite>> m_activeEnemyDynamites;
-	std::vector<std::shared_ptr<MineralShard>> m_activeEnemyMineralShards;
+	float m_hoveringText_lookAtVisibilityThreshold = 1.f;
 
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
-
+	uint32_t getSeed() const;
+	void callSrand();
 public:
 	Scene& getScene();
 
@@ -94,9 +96,10 @@ public:
 	void createCave();
 
 	SceneManager();
-	~SceneManager();
 
 	void onEvent(const Event* e);
+
+	void orbitPlayer(int id);
 
 };
 

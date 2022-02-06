@@ -28,23 +28,32 @@ private:
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
 
+	//Power-Up timers and text
+	double m_clusterTimer = 0.0;
+	double m_quickPickTimer = 0.0;
+	double m_quickGrappleTimer = 0.0;
+	std::unique_ptr<Text> m_powerUpText;
+	
+	//Cooldown widgets
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;
 	std::unique_ptr<Cooldown> m_pickaxeCooldown;
 	std::unique_ptr<Cooldown> m_scannerCooldown;
 	std::unique_ptr<Cooldown> m_scoreboardCooldown;
 
+	//Control texts
 	std::unique_ptr<Text> m_bombControl;
 	std::unique_ptr<Text> m_grappleControl;
 	std::unique_ptr<Text> m_scannerControl;
 	std::unique_ptr<Text> m_pickaxeControl;
 	std::unique_ptr<Text> m_scoreboardControl;
 
+	//HUD elements
 	std::unique_ptr<Image> m_depositStation;
 	std::unique_ptr<Text> m_depositStationAmount;
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
-	std::unique_ptr<Healthbar> m_Healthbar;
+	std::unique_ptr<Healthbar> m_healthBar;
 
 	// Time limit
 	float m_timeLimit;
@@ -56,8 +65,27 @@ private:
 	std::unique_ptr<Text> m_objectiveText;
 
 	// Loading image
+	std::unique_ptr<Image> m_blackImage;
 	std::unique_ptr<Image> m_waitingImage;
 	std::unique_ptr<Text> m_waitingText;
+	std::unique_ptr<Text> m_tipsText;
+	std::vector<std::wstring> m_tipsLibrary;
+	enum TipsState {
+		Tips_FadeIn,
+		Tips_Visible,
+		Tips_FadeOut,
+		Tips_Hidden
+	} m_tipsState = Tips_FadeIn; // specifies state of tip
+	float m_tipsTimer = 0;
+	const float m_tipsFadeTime = 1.f; // time in seconds the tip fade
+	const float m_tipsHiddenTime = 0.5f; // time in seconds the tip is invisible
+	const float m_tipsFadeOffset = 20; // number of pixels the tip moves on fade animation
+
+	// Animated Loading Screen Resources
+	bool m_inLoadingScreen = true;
+	std::unique_ptr<SVGLoader> m_svg_pickaxe;
+	std::unique_ptr<SVGLoader> m_svg_mineral;
+	float m_loadingScreenAnimationTimer = 0;
 
 	// Pop up text if mineral was picked up
 	bool m_wasPickedUp = false;
@@ -65,13 +93,11 @@ private:
 	std::unique_ptr<Text> m_dropPickup;
 	std::unique_ptr<Text> m_dropOnDeath;
 
-	std::vector<std::shared_ptr<Text>> m_scoreBoard;
-	std::vector<std::shared_ptr<PlainSquare>> m_scoreBoardColor;
-
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
 	float m_flashCooldown;
-	DamageFlash m_damageFlash;
+	DamageFlash m_damageFlash;		// The flash when you take damage
+	DamageFlash m_damageEffect;		// The permanent effect when are low on HP
 
 	// Pop up text if player is near deposit
 	bool m_renderNearDeposit = false;
@@ -91,15 +117,29 @@ private:
 	// Mineral hotspot notice
 	std::unique_ptr<HotspotEventNotice> m_hotspotNotice;
 
+	//Teams scoreboard
+	struct TeamEntry
+	{
+		std::shared_ptr<Text> text;
+		std::shared_ptr<PlainSquare> background;
+	};
+
+	std::vector<TeamEntry> m_scoreBoard;
+
+
+
+
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
+
+	void drawLoadingScreen();
 
 public:
 	PlayState();
 
 	void init() override;
 	void update(double dt) override;
-	void createNewEntry(int i, std::string stats, bool box);
+	void createNewEntry(int i, std::string stats, bool header);
 	void draw() override;
 	void drawUI() override;
 	void play() override;

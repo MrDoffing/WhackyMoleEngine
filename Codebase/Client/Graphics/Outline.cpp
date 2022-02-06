@@ -48,22 +48,58 @@ bool OutlineRequest::isHidingBehindDepth() const
 void OutlineRequest::setMesh(std::shared_ptr<Mesh> mesh)
 {
 	m_mesh = mesh;
+	m_meshType = OMT_Mesh;
 }
 
-void OutlineRequest::fillPipelineInstances(Microsoft::WRL::ComPtr<ID3D11Buffer> worldMatrix)
+void OutlineRequest::setMesh(std::shared_ptr<AnimatedModel> animatedMesh)
 {
-	m_cbuffer_thickness.init(); // create buffer if null
-	m_cbuffer_color.init(); // create buffer if null
-	// pre outline
-	m_mesh->fillPipelineInstance(m_instance_preOutline);
-	m_instance_preOutline.setConstantBuffer(0, worldMatrix, PipelineStage::Stage_Vertex);
-	m_instance_preOutline.m_stateIdentifier = PipelineStateIdentifier::State_PreOutline_Filled;
-	// outline
-	m_mesh->fillPipelineInstance(m_instance_outline);
-	m_instance_outline.setConstantBuffer(0, worldMatrix, PipelineStage::Stage_Geometry);
-	m_instance_outline.setConstantBuffer(2, m_cbuffer_thickness, PipelineStage::Stage_Geometry);
-	m_instance_outline.setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
-	m_instance_outline.m_stateIdentifier = PipelineStateIdentifier::State_Outline_DepthOn;
+	m_animatedMesh = animatedMesh;
+	m_meshType = OMT_Animated;
+}
+
+OutlineRequest::OutlineMeshType OutlineRequest::getMeshType() const
+{
+	return m_meshType;
+}
+
+void OutlineRequest::fillPipelineInstances_mesh(Microsoft::WRL::ComPtr<ID3D11Buffer> worldMatrix)
+{
+	if (m_meshType == OMT_Mesh) // use standard mesh
+	{
+		m_cbuffer_thickness.init(); // create buffer if null
+		m_cbuffer_color.init(); // create buffer if null
+		// pre outline
+		m_mesh->fillPipelineInstance(m_instance_preOutline);
+		m_instance_preOutline.setConstantBuffer(0, worldMatrix, PipelineStage::Stage_Vertex);
+		m_instance_preOutline.m_stateIdentifier = PipelineStateIdentifier::State_PreOutline_Filled;
+		// outline
+		m_mesh->fillPipelineInstance(m_instance_outline);
+		m_instance_outline.setConstantBuffer(0, worldMatrix, PipelineStage::Stage_Vertex);
+		m_instance_outline.setConstantBuffer(2, m_cbuffer_thickness, PipelineStage::Stage_Geometry);
+		m_instance_outline.setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+		m_instance_outline.m_stateIdentifier = PipelineStateIdentifier::State_Outline_DepthOn;
+	}
+}
+
+void OutlineRequest::fillPipelineInstances_animation(Microsoft::WRL::ComPtr<ID3D11Buffer> worldMatrix, ConstantBuffer<AnimatedModel::BoneBuffer> cbuffer_boneMatrices)
+{
+	if (m_meshType == OMT_Animated) // use animated mesh
+	{
+		m_cbuffer_thickness.init(); // create buffer if null
+		m_cbuffer_color.init(); // create buffer if null
+		// pre outline
+		m_animatedMesh->fillPipelineInstance(m_instance_preOutline);
+		m_instance_preOutline.setConstantBuffer(0, worldMatrix, PipelineStage::Stage_Vertex);
+		m_instance_preOutline.setConstantBuffer(2, cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
+		m_instance_preOutline.m_stateIdentifier = PipelineStateIdentifier::State_PreOutline_Filled;
+		// outline
+		m_animatedMesh->fillPipelineInstance(m_instance_outline);
+		m_instance_outline.setConstantBuffer(0, worldMatrix, PipelineStage::Stage_Vertex);
+		m_instance_outline.setConstantBuffer(2, m_cbuffer_thickness, PipelineStage::Stage_Geometry);
+		m_instance_outline.setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+		m_instance_outline.setConstantBuffer(2, cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
+		m_instance_outline.m_stateIdentifier = PipelineStateIdentifier::State_Outline_DepthOn;
+	}
 }
 
 PipelineInstance& OutlineRequest::getPipelineInstance_preOutline()

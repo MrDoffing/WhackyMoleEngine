@@ -1,6 +1,6 @@
 #pragma once
 #include "PipelineState.h"
-
+#include "Camera.h"
 
 /* Buffer light struct used in the deferred step two shader */
 struct SpotlightBufferData {
@@ -74,7 +74,7 @@ struct SpotlightBufferData {
 	}
 };
 
-#define SPOTLIGHTBATCH_COUNT 32
+#define SPOTLIGHTBATCH_COUNT 64
 /*
 Light struct compressed into fixed array size.
 Used in the deferred step two for spotligt rendering.
@@ -90,7 +90,14 @@ struct SpotlightBufferBatch {
 class DrawableSpotlight : public RenderBase {
 public:
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv_lightCookie;
+	bool m_useVolymetricLight = false;
+	bool m_useShadowMapping = false;
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_dsv_shadowMap;
+	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv_shadowMap;
+	Camera m_camera;
 	SpotlightBufferData m_data;
+
+	std::vector<std::shared_ptr<PipelineInstanceBase>> m_renderingInstances;
 };
 
 /*
@@ -101,6 +108,9 @@ class Spotlight
 {
 private:
 	std::shared_ptr<DrawableSpotlight> m_light = std::make_shared<DrawableSpotlight>();
+
+	void createDSV(DirectX::XMINT2 size);
+
 public:
 	Spotlight();
 	Spotlight(float3 position, float3 direction, float radius, float angle, float falloffPower, float3 diffuseColor, float3 specularColor);
@@ -127,6 +137,11 @@ public:
 	float3 getSpecularColor() const;
 
 	void setLightCookie(std::string textureName);
+
+	void setVolymetricLight(bool state);
+	bool getVolymetricLight() const;
+
+	void setShadowMapping(DirectX::XMINT2 depthViewSize = DirectX::XMINT2(1024, 1024));
 
 	void draw();
 

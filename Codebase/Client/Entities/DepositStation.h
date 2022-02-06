@@ -2,7 +2,7 @@
 #include "GameObject.h"
 #include "SpotLight.h"
 #include "DrawableMesh.h"
-#include "AudioController.h"
+#include "Sound.h"
 
 class DepositStation : public GameObject
 {
@@ -14,20 +14,21 @@ private:
 	int m_storedMinerals;
 	float m_stationRadius;
 
-	const double m_minDepositRate = 0.3; //Inital interval between deposits in seconds
-	double m_depositRate = m_minDepositRate; //Interval between deposits. Decreases when large number of minerals are deposited
-	double m_depositTimer = 0.0;
+	const float m_minDepositRate = 0.3f; // Inital interval between deposits in seconds
+	const float m_maxDepositRate = 0.1f; // Interval between deposits in seconds
+	float m_depositRate = m_minDepositRate; //Interval between deposits. Decreases when large number of minerals are deposited
+	float m_depositTimer = 0.0f;
 	int m_originalInventory = 0; //Inventory when the player started to deposit
 	int m_depositNumber = 0; //Number of minerals deposited in current deposit session
 	bool m_depositing = false;
+
+	Sound m_depositDeniedSound;
 
 	DrawableMesh m_spotLightMesh[2];
 	Spotlight m_spotLight[2]; 
 	float3 m_animationDirEnd[2];
 	float3 m_animationDirStart[2];
 	float m_animationTime;
-
-	SoundID m_depositDeniedSound = -1;
 
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();
@@ -38,8 +39,9 @@ public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f));
 	~DepositStation();
 
-	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void update(double dt) override;
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	int getMineralAmount() const;
 

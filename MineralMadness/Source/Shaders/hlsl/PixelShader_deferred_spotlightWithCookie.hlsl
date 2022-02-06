@@ -9,7 +9,7 @@ cbuffer ClientSize : register(b0)
     float4 cb_size;
 };
 
-#define SPOTLIGHTBATCH_COUNT 32
+#define SPOTLIGHTBATCH_COUNT 64
 struct Spotlight
 {
     float3 position;
@@ -27,11 +27,6 @@ cbuffer LightData : register(b2)
     int cb_lightCount;
     float3 cb_padding;
     Spotlight cb_lights[SPOTLIGHTBATCH_COUNT];
-}
-
-cbuffer SSAOKernels : register(b3)
-{
-    float3 kernels[16];
 }
 
 Texture2D tex_maps[5] : register(t0);
@@ -80,7 +75,8 @@ float4 main(v2p ip) : SV_TARGET
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
     float3 vnormal = tex_maps[1].Sample(smp, uv).xyz;
     float4 specular = tex_maps[2].Sample(smp, uv);
-    float3 vpos = tex_maps[3].Sample(smp, uv).xyz;
+    //float4 emission = tex_maps[3].Sample(smp, uv);
+    float3 vpos = tex_maps[4].Sample(smp, uv).xyz;
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
 
     float3 toCam = normalize(-vpos.xyz);
@@ -99,6 +95,7 @@ float4 main(v2p ip) : SV_TARGET
             float2 cookieUV = lightViewPos.xy / lightViewPos.z; // normalize view position (depth = 1)
             cookieUV /= tan(light.angle); // map [-radius, radius] -> [-1, 1]
             cookieUV = cookieUV * 0.5f + 0.5f; // map [-1, 1] -> [0, 1]
+            cookieUV.y = 1 - cookieUV.y; // flip Y
             float cookieFactor = tex_cookie.Sample(smp, cookieUV).x;
                 
             float falloffFactor = 1 - pow(abs(angle / light.angle), light.falloffPower); // smooth light

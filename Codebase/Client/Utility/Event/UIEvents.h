@@ -19,6 +19,8 @@ struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 	bool nearby = false;
 	bool depositing = false;
 	int depositNumber = 0;
+	float3 depositStationPosition;
+	float speed = 0;
 };
 
 struct GrapplingCooldownEvent : TypedEvent<GrapplingCooldownEvent>

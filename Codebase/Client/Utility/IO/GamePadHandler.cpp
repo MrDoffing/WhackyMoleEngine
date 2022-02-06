@@ -106,13 +106,16 @@ void GP::initialize()
 
 	//Switch/DS4
 	m_joyShockController = std::make_unique<JoyShock>();
-	if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
-		m_controllerType = m_joyShockController->getControllerType();
 
 	//DS5
 	m_dualSenseController = std::make_unique<DualSense>();
+
 	if (m_dualSenseController->connected())
 		m_controllerType = ControllerType::DS5;
+	else if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
+		m_controllerType = m_joyShockController->getControllerType();
+	else
+		m_controllerType = ControllerType::XBOX;
 }
 
 void GP::update(double dt)
@@ -145,6 +148,11 @@ void GP::update(double dt)
 		GetCursorPos(&cursorPos);
 		SetCursorPos(cursorPos.x + int(leftStickX() * cursorSpeed), cursorPos.y + int(leftStickY() * -cursorSpeed));
 		m_mouseUpdateCounter = 0.0f;
+	}
+
+	if (gamePadPressed(GamePadButton::A) || gamePadPressed(GamePadButton::B) || gamePadPressed(GamePadButton::X) || gamePadPressed(GamePadButton::Y))
+	{
+		Controls::setUsingGamePad(true);
 	}
 }
 
@@ -346,7 +354,7 @@ float GP::leftStickX()
 		return m_dualSenseController->lsX();
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		return m_joyShockController->lsX();
-	else if (m_controllerType == ControllerType::XBOX)
+	else
 		return m_gamePadState.thumbSticks.leftX;
 
 	return 0.0f;
@@ -358,7 +366,7 @@ float GP::leftStickY()
 		return m_dualSenseController->lsY();
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		return m_joyShockController->lsY();
-	else if (m_controllerType == ControllerType::XBOX)
+	else
 		return m_gamePadState.thumbSticks.leftY;
 
 	return 0.0f;
@@ -370,7 +378,7 @@ float GP::rightStickX()
 		return m_dualSenseController->rsX();
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		return m_joyShockController->rsX();
-	else if (m_controllerType == ControllerType::XBOX)
+	else
 		return m_gamePadState.thumbSticks.rightX;
 
 	return 0.0f;
@@ -382,7 +390,7 @@ float GP::rightStickY()
 		return m_dualSenseController->rsY();
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		return m_joyShockController->rsY();
-	else if (m_controllerType == ControllerType::XBOX)
+	else
 		return m_gamePadState.thumbSticks.rightY;
 
 	return 0.0f;
@@ -452,6 +460,11 @@ void GP::stopGrappleVibration()
 	m_grappleVibration = false;
 }
 
+void GP::stopAllVibrations()
+{
+	m_grappleVibration = false;
+}
+
 void GP::imgui_properties()
 {
 	switch (m_controllerType)
@@ -516,7 +529,7 @@ GamePadButton GP::checkGamePadPress()
 			return GamePadButton(i);
 		}
 	}
-	return GamePadButton(-1);
+	return GamePadButton::EMPTY;
 }
 
 ControllerType GP::getControllerType()

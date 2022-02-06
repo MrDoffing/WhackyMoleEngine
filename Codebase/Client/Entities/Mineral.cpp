@@ -5,6 +5,39 @@
 #include "MineralShard.h"
 #include "Scene.h"
 
+const std::vector<float3> Mineral::s_colors = {
+	// Pink
+	float3(0.76f, 0.14f, 0.33f),
+	float3(0.94f, 0.31f, 0.47f),
+
+	// Purple
+	float3(0.56f, 0.37f, 0.66f),
+	float3(0.66f, 0.52f, 0.95f),
+
+	// Blue
+	float3(0.30f, 0.61f, 0.90f),
+	float3(0.56f, 0.83f, 1.00f),
+
+	// Cyan
+	float3(0.04f, 0.69f, 0.61f),
+	float3(0.19f, 0.88f, 0.73f),
+
+	// Green
+	float3(0.57f, 0.86f, 0.41f),
+	float3(0.80f, 0.87f, 0.42f),
+
+	// Red 
+	float3(0.68f, 0.14f, 0.20f),
+	float3(0.91f, 0.23f, 0.23f),
+
+	////Orange
+	float3(0.98f, 0.42f, 0.11f),
+	float3(0.98f, 0.76f, 0.17f),
+
+	//White
+	float3(1.00f, 1.00f, 1.00f),
+};
+
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
@@ -42,7 +75,7 @@ void Mineral::fillPipelineInstances()
 {
 	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Vertex);
+	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
 	m_mesh.getMesh()->fillPipelineInstance(*m_pipelineInstance);
 	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 }
@@ -50,6 +83,7 @@ void Mineral::fillPipelineInstances()
 void Mineral::initConstantBuffer()
 {
 	m_objectBuffer.init();
+	m_objectBuffer.cb_refractionSettings = float4(0.2f, 0.f, 0.f, 0.f);
 	updateConstantBuffer();
 }
 
@@ -111,7 +145,7 @@ void Mineral::setHitbox()
 	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
 	position += (up * 0.10f);
 
-	attachSphere(float3(), float3(), 0.14f, float3(0.5f, 0.5f, 0.5f));
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f));
 	setActorPosition(position);
 }
 
@@ -178,7 +212,7 @@ void Mineral::spawnShards(int count)
 		// spawn mineral shard
 		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
 		shard->setPosition(getPosition() + getForward() * 0.01f);
-		shard->setRotation(float3(RandomFloat(), RandomFloat(), RandomFloat()) * DirectX::XM_2PI);
+		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shard->setScale(float3(1.f) * 1.5f);
 		shard->init(m_particleMeshName, m_color);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
@@ -200,10 +234,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		int nrOfSounds = (int)m_soundNames.size();
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
-		AudioController* ac = AudioController::getInstance();
-		m_mineralSound = ac->createSound(m_soundNames[soundIdx]);
-		ac->setPosition(m_mineralSound, getPosition());
-		ac->play(m_mineralSound);
+		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition());
 	}
 
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health

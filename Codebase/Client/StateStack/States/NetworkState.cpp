@@ -29,11 +29,11 @@ void NetworkState::init()
 	physics->setActiveScene(m_sceneId);
 
 	m_box = physics->getPhysicsBase()->createRigidStatic(physx::PxTransform(0.0f, 0.0f, 0.0f));
-	m_box->attachShape( *physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)) );
-	m_box->attachShape( *physics->createPlane(float4(1.0f, 0.0f, 0.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
-	m_box->attachShape( *physics->createPlane(float4(-1.0f, 0.0f, 0.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
-	m_box->attachShape( *physics->createPlane(float4(0.0f, 0.0f, 1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
-	m_box->attachShape( *physics->createPlane(float4(0.0f, 0.0f, -1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)) );
+	m_box->attachShape(*physics->createPlane(float4(0.0f, 1.0f, 0.0f, 0.0f), float3(0.5f, 0.5f, 0.9f)));
+	m_box->attachShape(*physics->createPlane(float4(1.0f, 0.0f, 0.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)));
+	m_box->attachShape(*physics->createPlane(float4(-1.0f, 0.0f, 0.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)));
+	m_box->attachShape(*physics->createPlane(float4(0.0f, 0.0f, 1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)));
+	m_box->attachShape(*physics->createPlane(float4(0.0f, 0.0f, -1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)));
 }
 
 void NetworkState::update(double dt)
@@ -62,7 +62,7 @@ void NetworkState::update(double dt)
 	Graphics::getInstance()->debugDraw_model(
 		"cube.fbx",
 		float3(0, -5.0f, 0.0f),
-		float3(0.0f),
+		DirectX::SimpleMath::Quaternion(),
 		float3(10.0f),
 		float3(0.5f, 0.2f, 0.7f));
 
@@ -96,11 +96,11 @@ void NetworkState::update(double dt)
 		camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
 		// Rotation (delta time should not be applied here)
 		DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-		float3 rotation = camera.getRotation();
+		float3 rotation = VectorToEulerAngles(camera.getForward());
 		rotation.y += (mouseMovement.x * m_cameraRotationSpeed);
 		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-		camera.setRotation(rotation);
+		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 	}
 
 	if (Client::getInstance()->m_lobbySettings.seed != NULL && !m_cheeseInitialised)
@@ -126,7 +126,7 @@ void NetworkState::update(double dt)
 		Client::getInstance()->m_networkActive = false;
 		pop_one(false);
 	}
-	if (Client::getInstance()->m_gameOver)
+	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
 	{
 		pop_one(false);
 		Client::getInstance()->resetReadySet();
@@ -221,7 +221,7 @@ void NetworkState::updateBombs(double dt)
 			break;
 		}
 	}*/
-	
+
 
 	Explosion explosion;
 	auto it = m_dynamites.begin();

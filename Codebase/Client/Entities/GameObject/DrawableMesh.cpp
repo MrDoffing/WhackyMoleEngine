@@ -25,7 +25,7 @@ void DrawableMesh::_draw(const float4x4& matrix)
 		if(m_renderOutline)
 		{
 			updateMatrix = true;
-			m_request->fillPipelineInstances(DrawableObject::getMatrixBuffer());
+			m_request->fillPipelineInstances_mesh(DrawableObject::getMatrixBuffer());
 			Graphics::getInstance()->pushOutlineRequest(m_request);
 		}
 		if(updateMatrix)

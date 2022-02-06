@@ -115,7 +115,8 @@ int D3DGame::run()
 	bool showTimings = false;
 	bool showRendering = false;
 	bool showGamePadSettings = false;
-	bool showAttenuationSettings = false;
+	bool showPvdConnctor = false;
+	bool showNetwork = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -180,7 +181,8 @@ int D3DGame::run()
 						ImGui::Checkbox("Profiler Timings", &showTimings);
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
-						ImGui::Checkbox("Attenuation", &showAttenuationSettings);
+						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
+						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -218,6 +220,7 @@ int D3DGame::run()
 						ImGui::EndTabBar();
 					}
 				}
+				ImGui::End();
 			}
 			if (showGamePadSettings)
 			{
@@ -225,10 +228,16 @@ int D3DGame::run()
 					GP::getInstance()->imgui_properties();
 				ImGui::End();
 			}
-			if (showAttenuationSettings)
+			if (showPvdConnctor)
 			{
-				if (ImGui::Begin("Attenuation", &showAttenuationSettings, ImGuiWindowFlags_AlwaysAutoResize))
-					AudioController::getInstance()->imgui_properties();
+				if (ImGui::Begin("Pvd Connector", &showPvdConnctor, ImGuiWindowFlags_AlwaysAutoResize))
+					Physics::get()->updatePvdInterface();
+				ImGui::End();
+			}
+			if (showNetwork)
+			{
+				if (ImGui::Begin("Networking", &showNetwork, ImGuiWindowFlags_AlwaysAutoResize))
+					Client::getInstance()->imguiProperties();
 				ImGui::End();
 			}
 			Profiler::stop();
@@ -236,7 +245,7 @@ int D3DGame::run()
 			Profiler::stop();
 
 			//Update network client
-			Client::getInstance()->update();
+			Client::getInstance()->update(dt);
 
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");

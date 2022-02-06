@@ -29,7 +29,7 @@ cbuffer SSAOKernels : register(b3)
     float3 kernels[16];
 }
 
-Texture2D tex_maps[5] : register(t0);
+Texture2D tex_maps[6] : register(t0);
 SamplerState smp;
 
 #define HalfPI 1.570796327f
@@ -75,7 +75,8 @@ float4 main(v2p ip) : SV_TARGET
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
     float3 vnormal = tex_maps[1].Sample(smp, uv).xyz; // view space
     float4 specular = tex_maps[2].Sample(smp, uv);
-    float3 vpos = tex_maps[3].Sample(smp, uv).xyz; // view space
+    float4 emission = tex_maps[3].Sample(smp, uv);
+    float3 vpos = tex_maps[4].Sample(smp, uv).xyz; // view space
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
 
     float3 toCam = normalize(-vpos.xyz);

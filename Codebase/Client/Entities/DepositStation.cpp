@@ -15,6 +15,8 @@ void DepositStation::initSpotLights()
 
 		m_spotLight[i] = Spotlight(pos, dir, 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 		m_spotLight[i].setLightCookie("mine-wagon.png");
+		m_spotLight[i].setShadowMapping();
+		m_spotLight[i].setVolymetricLight(true);
 
 		m_spotLightMesh[i].setPosition(pos);
 		m_spotLightMesh[i].load("BankSpotlight.fbx");
@@ -59,6 +61,8 @@ void DepositStation::sendInteractUIEvent()
 	event.nearby = m_withinDistance;
 	event.depositing = m_depositing;
 	event.depositNumber = m_depositNumber;
+	event.depositStationPosition = getPosition();
+	event.speed = Map(m_depositRate, m_minDepositRate, m_maxDepositRate, 0, 1); // value between [0, 1], 0 = min speed, 1 = max speed
 	event.dispatch();
 }
 
@@ -84,21 +88,19 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
 	m_mesh.load("Bank.fbx");
 	m_color = float3(0.49f, 0.44f, 0.54f);
 
+	m_depositDeniedSound.createSound("deposit_denied");
+	m_depositDeniedSound.setEffects(false);
+
 	m_storedMinerals = 0;
 	m_stationRadius = 1.0f;
 	m_animationTime = 0.f;
 	this->setPosition(position);
 	initSpotLights();
-	attachBox(float3(0.0f, 0.14f, 0.0f), float3(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
-
-	AudioController* ac = AudioController::getInstance();
-	m_depositDeniedSound = ac->createSound("deposit_denied", true);
+	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
 }
 
 DepositStation::~DepositStation()
 {
-	AudioController* ac = AudioController::getInstance();
-	ac->deleteSound(m_depositDeniedSound);
 }
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
@@ -123,13 +125,11 @@ void DepositStation::update(double dt)
 			this->sendInteractUIEvent();
 		}
 
-		if (Controls::controlPressed(Controls::INTERACT))
-			m_originalInventory = Client::getInstance()->m_playerScoreInventory;
-
 		if (Controls::controlDown(Controls::INTERACT))
 		{
 			if (!m_depositing && mineralsInventory > 0)
 			{
+				m_originalInventory = Client::getInstance()->m_playerScoreInventory;
 				m_depositing = true;
 				this->sendInteractUIEvent();
 			}
@@ -139,17 +139,15 @@ void DepositStation::update(double dt)
 				this->sendInteractUIEvent();
 			}
 
-			m_depositTimer += dt;
-			m_depositRate = max(0.1, m_minDepositRate * pow(0.9, m_depositNumber));
+			m_depositTimer += (float)dt;
+			m_depositRate = max(m_maxDepositRate, m_minDepositRate * (float)pow(0.9f, m_depositNumber));
 
 			if (m_depositing && m_depositTimer > m_depositRate)
 			{
 				m_depositTimer = 0.0;
 				m_depositNumber++;
 				this->sendInteractUIEvent();
-				AudioController* ac = AudioController::getInstance();
-				SoundID m_depositSound = ac->createSound("deposit");
-				ac->play(m_depositSound);
+				AudioController::getInstance()->quickPlay("deposit");
 				Client::getInstance()->depositMinerals(1);
 			}
 
@@ -176,7 +174,7 @@ void DepositStation::update(double dt)
 		if (Controls::controlPressed(Controls::INTERACT) && mineralsInventory <= 0)
 		{
 			// Player could not deposit
-			AudioController::getInstance()->play(m_depositDeniedSound);
+			m_depositDeniedSound.play();
 		}
 	}
 	else

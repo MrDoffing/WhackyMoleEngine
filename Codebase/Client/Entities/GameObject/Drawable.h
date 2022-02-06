@@ -16,6 +16,7 @@ private:
 	ConstantBuffer<ModelMatrix> m_cbuffer_matrix;
 
 	virtual void _draw(const float4x4& matrix) = 0;
+	virtual std::vector<std::shared_ptr<PipelineInstanceBase>> _getShadowInstances(const float4x4 matrix);
 
 protected:
 	DrawableObject();
@@ -33,6 +34,8 @@ public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const;
 	DirectX::BoundingBox getBoundingBox();
 
-	void draw();
-	void draw(const float4x4& matrix);
+	virtual void draw();
+	virtual void draw(const float4x4& matrix);
+	virtual std::vector<std::shared_ptr<PipelineInstanceBase>> getShadowInstances();
+	virtual std::vector<std::shared_ptr<PipelineInstanceBase>> getShadowInstances(const float4x4& matrix);
 };

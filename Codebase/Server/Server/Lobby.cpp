@@ -19,7 +19,9 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
-	m_lobbySettings.mineralDensity = 80;
+	m_lobbySettings.mineralDensity = 16;
+	m_lobbySettings.hotSpotFrequency = 60;
+	m_lobbySettings.powerUpFrequency = 5;
 	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
 	m_lobbySettings.teams = false;
@@ -70,19 +72,24 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Bomb)
 			{
-				NetShared::PlayerBomb bomb;
-				csm.packet >> bomb;
+				std::vector<NetShared::PlayerBomb> bombs;
+				int temp;
+				csm.packet >> temp;
+				csm.packet >> bombs;
 
-				player->handleBombs(bomb);
+				player->handleBombs(bombs);
 			}
 			else if (type == ClientToServer::packageType::Damage)
 			{
 				ClientToServer::PlayerDamage damage;
 				csm.packet >> damage;
-				if (getPlayer(damage.targetID)->takeDamage(damage.dmg))
+				if (getPlayer(damage.targetID)->getHealth() > 0)
 				{
-					//Target died, add a event for the kill feed
-					m_killfeedQueue.push(ServerToClient::Killfeed(getPlayer(damage.damageSourceID)->getName(), getPlayer(damage.targetID)->getName(), damage.damageType, getPlayer(damage.targetID)->getScoreInInventory()));
+					if (getPlayer(damage.targetID)->takeDamage(damage.dmg))
+					{
+						//Target died, add a event for the kill feed
+						m_killfeedQueue.push(ServerToClient::Killfeed(getPlayer(damage.damageSourceID)->getName(), getPlayer(damage.targetID)->getName(), damage.damageType, getPlayer(damage.targetID)->getScoreInInventory()));
+					}
 				}
 			}
 			else if (type == ClientToServer::packageType::Deposit)
@@ -127,37 +134,28 @@ void Lobby::handlePackages()
 				csm.packet >> mineralId;
 				csm.packet >> amount;
 
-				for (int i = 0; i < m_mineralShards.size(); i++)
+				for (int i = 0; i < m_lobbyPlayers->size(); i++)
 				{
-					if (m_mineralShards.at(i).mineralId == mineralId && !m_mineralShards.at(i).claimed)
+					if (m_lobbyPlayers->at(i)->claimMineralShard(mineralId))
 					{
 						getPlayer(csm.header.clientId)->addScoreToInventory(amount);
-						m_mineralShards.at(i).claimed = true;
+
+						// Notify the streamer to stop streaming shard.
+						sf::Packet packet;
+						packet << ServerToClient::packageType::ShardClaimed;
+						packet << mineralId;
+						m_lobbyPlayers->at(i)->sendPacket(packet);
 					}
 				}
 			}
 			else if (type == ClientToServer::packageType::MineralDrop)
 			{
-				NetShared::MineralDropData drop;
-				csm.packet >> drop;
+				std::vector<NetShared::MineralDropData> vec;
+				int temp;
+				csm.packet >> temp;
+				csm.packet >> vec;
 
-				int index = -1;
-
-				for (int j = 0; j < m_mineralShards.size(); j++)
-					if (drop.mineralId == m_mineralShards.at(j).mineralId)
-						index = j;
-
-				if (index != -1)
-				{
-					m_mineralShards.at(index).position = drop.position;
-					m_mineralShards.at(index).rotation = drop.rotation;
-				}
-				else
-				{
-					m_mineralShardsMutex.lock();
-					m_mineralShards.push_back(drop);
-					m_mineralShardsMutex.unlock();
-				}
+				getPlayer(csm.header.clientId)->handleMineralShards(vec);
 			}
 			else if (type == ClientToServer::packageType::ExplosionEvent)
 			{
@@ -172,6 +170,13 @@ void Lobby::handlePackages()
 				csm.packet >> mineral;
 				m_mineralEventQueue.push_back(mineral);
 				m_mineralEventHistory.push_back(mineral);
+			}
+			else if (type == ClientToServer::packageType::Animation)
+			{
+				NetShared::AnimationEvent event;
+				csm.packet >> event;
+
+				getPlayer(csm.header.clientId)->m_currentAnimation = event;
 			}
 			else if (type == ClientToServer::packageType::Ping)
 			{
@@ -202,7 +207,7 @@ void Lobby::handlePackages()
 						inUse = true;
 				}
 
-				if(!inUse || m_game->getTeams())
+				if (!inUse || m_game->getTeams())
 					player->setColor(color);
 				else
 					std::cout << "Unable to change color! Already in use.\n" << std::endl;
@@ -265,6 +270,26 @@ void Lobby::handlePackages()
 					m_lobbySettings.mapsize = newMapSize;
 				}
 			}
+			else if (type == ClientToServer::packageType::SetHotSpotFrequency)
+			{
+				int newHotSpotFrequency;
+				csm.packet >> newHotSpotFrequency;
+
+				if (newHotSpotFrequency != -1)
+				{
+					m_lobbySettings.hotSpotFrequency = newHotSpotFrequency;
+				}
+			}
+			else if (type == ClientToServer::packageType::SetPowerUpFrequency)
+			{
+				int newPowerUpFrequency;
+				csm.packet >> newPowerUpFrequency;
+
+				if (newPowerUpFrequency != -1)
+				{
+					m_lobbySettings.powerUpFrequency = newPowerUpFrequency;
+				}
+			}
 			else if (type == ClientToServer::packageType::SetSeed)
 			{
 				//Currently not in use
@@ -288,7 +313,45 @@ void Lobby::handlePackages()
 				packet << ServerToClient::packageType::History;
 				packet << m_explosionHistory;
 				packet << m_mineralEventHistory;
-				getSpectator(csm.header.clientId)->m_socket->send(packet);
+				getSpectator(csm.header.clientId)->sendPacket(packet);
+			}
+			else if (type == ClientToServer::packageType::ClaimPowerUp)
+			{
+				NetworkPowerup p;
+				csm.packet >> p;
+
+				if (m_game->removePowerup(p))
+					m_powerUpEventQueue.push_back(p);
+			}
+			else if (type == ClientToServer::packageType::DamagePowerupBox)
+			{
+				NetworkPowerupBox p;
+				csm.packet >> p;
+				m_powerUpBoxEventQueue.push_back(p);
+
+				if (m_game->damagePowerupBox(p)) // True if it was destroyed
+				{
+					NetworkPowerup pow;
+					pow.claimId = -1;
+					pow.networkId = m_powerupCounter++;
+					pow.position = p.position;
+					pow.type = p.type;
+
+					m_game->addPowerUp(pow);
+					m_powerUpEventQueue.push_back(pow);
+				}
+			}
+			else if (type == ClientToServer::packageType::LostUDP)
+			{
+				//UGLY!
+				getPlayer(csm.header.clientId)->m_udpActive = false;
+				getSpectator(csm.header.clientId)->m_udpActive = false;
+			}
+			else if (type == ClientToServer::packageType::RegainUDP)
+			{
+				//UGLY!
+				getPlayer(csm.header.clientId)->m_udpActive = true;
+				getSpectator(csm.header.clientId)->m_udpActive = true;
 			}
 			else
 			{
@@ -327,18 +390,27 @@ void Lobby::updateGameLogic()
 
 			if (allLoaded)
 			{
-				m_mineralShards.clear();
+				//m_mineralShards.clear();
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
 				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
 				m_inGame = true;
 
+#if DEV_MODE
+				std::cout << "Seed " << m_lobbySettings.seed << std::endl;
+				std::cout << "Game time " << m_lobbySettings.gameTime << std::endl;
+				std::cout << "Points goal " << m_lobbySettings.pointsGoal << std::endl;
+				std::cout << "Mineral density " << m_lobbySettings.mineralDensity << std::endl;
+				std::cout << "Map size " << m_lobbySettings.mapsize << std::endl;
+				std::cout << "Hot spots " << m_lobbySettings.hotSpotFrequency << std::endl;
+				std::cout << "Power ups " << m_lobbySettings.powerUpFrequency << std::endl;
+#endif
 				sf::Packet packet;
 				packet << ServerToClient::packageType::Loaded;
 				for (int i = 0; i < m_lobbyPlayers->size(); i++)
-					m_lobbyPlayers->at(i)->getSocket()->send(packet);
+					m_lobbyPlayers->at(i)->sendPacket(packet);
 				for (int i = 0; i < m_spectators->size(); i++)
-					m_spectators->at(i)->m_socket->send(packet);
+					m_spectators->at(i)->sendPacket(packet);
 			}
 		}
 
@@ -359,6 +431,7 @@ void Lobby::updateGameLogic()
 
 void Lobby::sendTcpPackage()
 {
+	m_powerupTimer.update();
 	m_timer.update();
 	if (m_timer.getTimePassed() > m_ticktime)
 	{
@@ -389,6 +462,44 @@ void Lobby::sendTcpPackage()
 			m_explosionQueue.clear();
 		}
 
+		if (m_powerUpEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::PowerupEvent;
+			packet << m_powerUpEventQueue;
+			m_powerUpEventQueue.clear();
+		}
+
+		if (m_powerupTimer.getTimePassed() > m_lobbySettings.powerUpFrequency && m_inGame && m_lobbySettings.powerUpFrequency != 0)
+		{
+			m_powerupTimer.reset();
+
+			NetworkPowerupBox box;
+			box.networkId = m_powerupCounter++;
+			box.dmg = 0;
+			box.health = 60;
+			if ((int)m_lobbySettings.mapsize > 0)
+			{
+				box.position = float3((float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)));
+			}
+			else
+			{
+				box.position = float3(0, 0, 0);
+				std::cout << "Warning: Lobby Settings Map Size <= 0\n";
+			}
+
+
+			box.type = rand() % 3;
+			m_game->addPowerUpBox(box);
+			m_powerUpBoxEventQueue.push_back(box);
+		}
+
+		if (m_powerUpBoxEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::PowerupBoxEvent;
+			packet << m_powerUpBoxEventQueue;
+			m_powerUpBoxEventQueue.clear();
+		}
+
 		if (m_playerDigAnimations.size() > 0)
 		{
 			packet << ServerToClient::packageType::Dig;
@@ -403,6 +514,13 @@ void Lobby::sendTcpPackage()
 			m_mineralEventQueue.clear();
 		}
 
+		/*if (m_animationQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::Animation;
+			packet << m_animationQueue;
+			m_animationQueue.clear();
+		}*/
+
 		if (m_dropQueue.size() > 0)
 		{
 			packet << ServerToClient::packageType::Drop;
@@ -410,11 +528,13 @@ void Lobby::sendTcpPackage()
 			m_dropQueue.clear();
 		}
 
-		if (m_mineralShards.size() > 0)
+		/*std::vector<NetShared::MineralDropData> vec;
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			packet << ServerToClient::packageType::MineralDropStream;
-			packet << m_mineralShards;
+			vec.insert(vec.end(), m_lobbyPlayers->at(i)->m_mineralShards.begin(), m_lobbyPlayers->at(i)->m_mineralShards.end());
 		}
+		packet << ServerToClient::packageType::MineralDropStream;
+		packet << vec;*/
 
 		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{
@@ -429,7 +549,7 @@ void Lobby::sendTcpPackage()
 			m_playerMutex->unlock();
 		}
 
-		while(!m_killfeedQueue.empty())
+		while (!m_killfeedQueue.empty())
 		{
 			packet << ServerToClient::packageType::KillfeedData;
 			packet << m_killfeedQueue.front();
@@ -438,10 +558,10 @@ void Lobby::sendTcpPackage()
 
 		if (m_game->gameOver())
 		{
-			m_mineralShards.clear();
+			//m_mineralShards.clear();
 			m_explosionHistory.clear();
 			m_mineralEventHistory.clear();
-			
+
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 
 			m_playerMutex->lock();
@@ -470,7 +590,7 @@ void Lobby::sendTcpPackage()
 			packet << tempScoreBoard;
 		}
 
-		if (m_inLobby)
+		if (m_inLobby && m_lobbyPlayers->size() > 0)
 		{
 			std::vector<ServerToClient::ReadySet> vec;
 
@@ -483,7 +603,6 @@ void Lobby::sendTcpPackage()
 
 			packet << ServerToClient::packageType::ReadyData;
 			packet << vec;
-
 			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfPlayers != m_lobbyPlayers->size())
 			{
 				m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
@@ -492,7 +611,6 @@ void Lobby::sendTcpPackage()
 				m_oldLobbySettings = m_lobbySettings;
 				m_oldNumberOfPlayers = (uint8_t)m_lobbyPlayers->size();
 			}
-
 			attemptStartGame();
 		}
 
@@ -513,13 +631,14 @@ void Lobby::sendTcpPackage()
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
-			std::vector<NetShared::PlayerBomb> bd = *m_lobbyPlayers->at(i)->getBombs();
-			pd.bd = bd;
+			pd.bd = *m_lobbyPlayers->at(i)->getBombs();
+			pd.shards = m_lobbyPlayers->at(i)->m_mineralShards;
+			pd.anim = m_lobbyPlayers->at(i)->m_currentAnimation;
 			pdVec.push_back(pd);
+			m_lobbyPlayers->at(i)->cleanBombs();
 		}
 		m_playerMutex->unlock();
 
-		//UDP
 		sf::Packet udpPacket;
 		udpPacket << pdVec;
 
@@ -528,14 +647,14 @@ void Lobby::sendTcpPackage()
 		{
 			sf::Packet tcpPacket = packet;
 
-			//TODO: Check if the playerdata over TCP is required for this player. (if udp connection is lost)
-			tcpPacket << ServerToClient::packageType::PlayerData;
-			tcpPacket << pdVec;
+			if (!m_lobbyPlayers->at(i)->m_udpActive)
+			{
+				tcpPacket << ServerToClient::packageType::PlayerData;
+				tcpPacket << pdVec;
+			}
 
-			if (m_lobbyPlayers->at(i)->getSocket()->send(tcpPacket) == sf::Socket::Disconnected)
-				disconnectPlayer(i);
-			else
-				m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
+			m_lobbyPlayers->at(i)->sendPacket(tcpPacket);
+			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getIp(), m_lobbyPlayers->at(i)->getPort());
 		}
 		m_playerMutex->unlock();
 
@@ -544,14 +663,16 @@ void Lobby::sendTcpPackage()
 		{
 			sf::Packet tcpPacket = packet;
 
-			//TODO: Check if the playerdata over TCP is required for this spectator. (if udp connection is lost)
-			tcpPacket << ServerToClient::packageType::PlayerData;
-			tcpPacket << pdVec;
+			if (!m_spectators->at(i)->m_udpActive)
+			{
+				tcpPacket << ServerToClient::packageType::PlayerData;
+				tcpPacket << pdVec;
+			}
 
-			if (m_spectators->at(i)->m_socket->send(tcpPacket) == sf::Socket::Disconnected)
-				disconnectSpectator(i);
-			else
-				m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
+
+			m_spectators->at(i)->sendPacket(tcpPacket);
+
+			m_udpSocket->send(udpPacket, m_spectators->at(i)->m_ip, m_spectators->at(i)->m_port);
 		}
 		m_spectatorMutex->unlock();
 
@@ -583,14 +704,13 @@ void Lobby::attemptStartGame()
 	}
 }
 
-void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id)
+void Lobby::addPlayer(std::shared_ptr<ServerClient> client)
 {
-	std::shared_ptr<Player> player(new Player(socket, name, id));
+	std::shared_ptr<Player> player(new Player(client));
 	player->setPingSendTime(std::chrono::steady_clock::now());
-
 	if (m_game->getTeams())
 	{
-		if (id % 2 == 0)
+		if (player->getId() % 2 == 0)
 			player->setColor(m_teamColors.red);
 		else
 			player->setColor(m_teamColors.blue);
@@ -614,17 +734,27 @@ void Lobby::addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, i
 			}
 		}
 	}
+	player->m_outGoingQueue = client->cOutGoingQueue;
+	player->m_threadAlive = client->cThreadAlive;
+	player->m_outGoingMutex = client->cOutGoingMutex;
+	player->m_senderThreadFence = client->cFence;
 
 	m_playerMutex->lock();
 	m_lobbyPlayers->push_back(player);
 	m_playerMutex->unlock();
 }
 
-void Lobby::addSpectator(std::shared_ptr<sf::TcpSocket> socket, int id)
+void Lobby::addSpectator(std::shared_ptr<ServerClient> client)
 {
 	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>();
-	spec->m_clientId = id;
-	spec->m_socket = socket;
+	spec->m_clientId = client->clientId;
+	spec->cReceiverSocket = client->cReceiverSocket;
+	spec->cSenderSocket = client->cSenderSocket;
+
+	spec->cOutGoingQueue = client->cOutGoingQueue;
+	spec->cOutGoingMutex = client->cOutGoingMutex;
+
+	spec->cFence = client->cFence;
 
 	m_spectatorMutex->lock();
 	m_spectators->push_back(spec);
@@ -669,14 +799,16 @@ bool Lobby::removeSpectator(int idToRemove)
 
 void Lobby::disconnectPlayer(int id)
 {
-	m_lobbyPlayers->at(id)->getSocket()->disconnect();
+	m_lobbyPlayers->at(id)->getReceiverSocket()->disconnect();
+	m_lobbyPlayers->at(id)->getSenderSocket()->disconnect();
 	m_lobbyPlayers->erase(m_lobbyPlayers->begin() + id);
 	std::cout << "Player " << id << " disconnected.\n";
 }
 
 void Lobby::disconnectSpectator(int id)
 {
-	m_spectators->at(id)->m_socket->disconnect();
+	m_spectators->at(id)->cReceiverSocket->disconnect();
+	m_spectators->at(id)->cSenderSocket->disconnect();
 	m_spectators->erase(m_spectators->begin() + id);
 	std::cout << "Spectator " << id << " disconnected.\n";
 }
@@ -726,10 +858,22 @@ std::shared_ptr<Player> Lobby::getPlayer(int id) const
 	return player;
 }
 
+std::shared_ptr<Player> Lobby::getPlayerByIndex(size_t index) const
+{
+	if (index >= 0 && index < m_lobbyPlayers->size())
+	{
+		return m_lobbyPlayers->at(index);
+	}
+	else
+	{
+		return nullptr;
+	}
+}
+
 std::shared_ptr<Spectator> Lobby::getSpectator(int id) const
 {
 	std::shared_ptr<Spectator> spectator(new Spectator());
-	
+
 	m_spectatorMutex->lock();
 	for (int i = 0; i < m_spectators->size(); i++)
 	{

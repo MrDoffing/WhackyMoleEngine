@@ -5,6 +5,7 @@
 #include "AudioController.h"
 #include "GamePadHandler.h"
 #include "IOHandler.h"
+#include "Controls.h"
 
 Settings Settings::m_this;
 
@@ -30,6 +31,22 @@ int Settings::getSsaoSetting()
 	else if (Graphics::getInstance()->getSSAOquality() == L"HIGH")
 		return 3;
 	return 0;
+}
+
+void Settings::getControlSetting(std::ifstream* input, Controls::ControlFunction function)
+{
+	std::string in, word;
+
+	std::getline(*input, in);
+	std::istringstream line(in);
+
+	std::getline(line, word, '\t');
+	std::getline(line, word, '\t');
+	Controls::reMapControl(function, DirectX::Keyboard::Keys(std::stoi(word)));
+	std::getline(line, word, '\t');
+	Controls::reMapControl(function, IO::MouseButton(std::stoi(word)));
+	std::getline(line, word, '\t');
+	Controls::reMapControl(function, GamePadButton(std::stoi(word)));
 }
 
 Settings::Settings()
@@ -136,6 +153,24 @@ void Settings::loadAllSettings()
 		}
 
 		Client::getInstance()->m_serverName = SimpleFilesystem::str2wstr(getSetting(&file));
+
+		//Load control scheme
+		std::string in;
+		std::getline(file, in);
+		if (in == "Controls:")
+		{
+			getControlSetting(&file, Controls::JUMP);
+			getControlSetting(&file, Controls::GRAPPLE);
+			getControlSetting(&file, Controls::THROW);
+			getControlSetting(&file, Controls::DIG);
+			getControlSetting(&file, Controls::SCAN);
+			getControlSetting(&file, Controls::INTERACT);
+			getControlSetting(&file, Controls::SCOREBOARD);
+		}
+
+		in = getSetting(&file);
+		if (in != "")
+			Graphics::getInstance()->setVolymetricLight(std::stoi(in));
 	}
 
 	file.close();
@@ -166,8 +201,18 @@ void Settings::saveAllSettings()
 
 		using convert_typeX = std::codecvt_utf8<wchar_t>;
 		std::wstring_convert<convert_typeX, wchar_t> converterX;
-
 		file << "Server\t" << converterX.to_bytes(Client::getInstance()->m_serverName);
+
+		file << "\nControls:\n";
+		file << "Jump\t" << (int)Controls::getKeyboardBinding(Controls::JUMP) << "\t" << Controls::getMouseBinding(Controls::JUMP) << "\t" << Controls::getGamePadBinding(Controls::JUMP) << "\n";
+		file << "Grapple\t" << (int)Controls::getKeyboardBinding(Controls::GRAPPLE) << "\t" << Controls::getMouseBinding(Controls::GRAPPLE) << "\t" << Controls::getGamePadBinding(Controls::GRAPPLE) << "\n";
+		file << "Throw\t" << (int)Controls::getKeyboardBinding(Controls::THROW) << "\t" << Controls::getMouseBinding(Controls::THROW) << "\t" << Controls::getGamePadBinding(Controls::THROW) << "\n";
+		file << "Dig\t" << (int)Controls::getKeyboardBinding(Controls::DIG) << "\t" << Controls::getMouseBinding(Controls::DIG) << "\t" << Controls::getGamePadBinding(Controls::DIG) << "\n";
+		file << "Scan\t" << (int)Controls::getKeyboardBinding(Controls::SCAN) << "\t" << Controls::getMouseBinding(Controls::SCAN) << "\t" << Controls::getGamePadBinding(Controls::SCAN) << "\n";
+		file << "Interact\t" << (int)Controls::getKeyboardBinding(Controls::INTERACT) << "\t" << Controls::getMouseBinding(Controls::INTERACT) << "\t" << Controls::getGamePadBinding(Controls::INTERACT) << "\n";
+		file << "Scoreboard\t" << (int)Controls::getKeyboardBinding(Controls::SCOREBOARD) << "\t" << Controls::getMouseBinding(Controls::SCOREBOARD) << "\t" << Controls::getGamePadBinding(Controls::SCOREBOARD) << "\n";
+
+		file << "VolumetricLights\t" << Graphics::getInstance()->getVolymetricLight() << "\n";
 	}
 
 	file.close();

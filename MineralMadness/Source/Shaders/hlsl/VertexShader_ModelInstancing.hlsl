@@ -9,6 +9,7 @@ struct Material
 {
     float4 color : DIFFUSE;
     float4 specular : SPECULAR;
+    float4 emission : EMISSION;
 };
 
 struct PerInstance
@@ -26,6 +27,7 @@ struct v2p
     float3 vNormal : NORMAL;
     float4 color : DIFFUSE;
     float4 specular : SPECULAR;
+    float4 emission : EMISSION;
 };
 
 cbuffer camBuffer : register(b1)
@@ -47,6 +49,7 @@ v2p main(Vertex ip, Material mc, PerInstance instanceData)
     output.vNormal = normalize(output.vNormal.xyz);
     output.color = mc.color * float4(instanceData.color, 1);
     output.specular = mc.specular;
+    output.emission = mc.emission;
 
     return output;
 }

@@ -21,17 +21,17 @@ protected:
 	 @param queryShape Enable query type physics, such as ray casting. Character controller interacts using this instead of simulations, so set this to false to disable obj vs player collisions
 	 @param simulation Enable simulation type physics.
 	 */
-	void attachSphere(float3 localPos, float3 localRot, float radius, float3 material, bool queryShape = true, bool simulation = true);
-	void attachCapsule(float3 localPos, float3 localRot, float radius, float halfHeight, float3 material);
-	void attachBox(float3 localPos, float3 localRot, float3 halfWidths, float3 material);
-	void attachPlane(float3 localPos, float3 localRot, float4 planeDef, float3 material);
+	void attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape = true, bool simulation = true);
+	void attachCapsule(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float halfHeight, float3 material);
+	void attachBox(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float3 halfWidths, float3 material);
+	void attachPlane(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float4 planeDef, float3 material);
 	//void attachConvexShape(float3 localPos, float3 localRot, std::shared_ptr<Mesh> mesh, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
-	void attachTriangulatedShape(float3 localPos, float3 localRot, const std::vector<float3>& vertexData, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
+	void attachTriangulatedShape(float3 localPos, DirectX::SimpleMath::Quaternion localRot, const std::vector<float3>& vertexData, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 
 	float3 getActorPosition() const;
-	float3 getActorRotation() const;
+	DirectX::SimpleMath::Quaternion getActorRotation() const;
 	void setActorPosition(float3 position);
-	void setActorRotation(float3 rotation);
+	void setActorRotation(DirectX::SimpleMath::Quaternion rotation);
 	void setActorScale(float scale);
 	void setActorName(std::string name);
 

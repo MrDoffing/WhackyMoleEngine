@@ -7,11 +7,15 @@
 #include "Spotlight.h"
 #include "ParticleSystem.h"
 #include "DrawableMesh.h"
+#include "DrawableAnimation.h"
+#include "MineralDepositEffect.h"
 
 class EnemyPlayer : public GameObject
 {
 private:
-	DrawableMesh m_mesh_character;
+	DrawableAnimation m_animated_character;
+
+	//DrawableMesh m_mesh_character;
 	int m_serverId;
 	std::string m_name = "NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
@@ -21,7 +25,13 @@ private:
 	float m_timer = 1.f;
 	float m_health = 0.f;
 
-	Pickaxe m_pickaxe;
+	int m_scoreInv = 0;
+	MineralDepositEffect m_depositEffect;
+	float m_timeSinceDeposit = 99.0f;
+
+	float3 m_targetPos = float3(0, 0, 0);
+
+	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
 	bool m_digging = false;
@@ -31,9 +41,17 @@ private:
 	bool m_isTeammate; // (Default: false)
 	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
-	//Sounds
-	SoundID m_takeDamageSound = -1;
-	SoundID m_deathSound = -1;
+	// Sounds
+	Sound m_takeDamageSound;
+	Sound m_deathSound;
+	Sound m_quickPickDigSound;
+	Sound m_quickPickIdleSound;
+
+	// MineralBag
+	DrawableMesh m_meshMineralBag; // probably replace with animated later
+	std::vector<std::string> m_mineralBagMeshNames = { "inventory_bag_0.fbx", "inventory_bag_1.fbx", "inventory_bag_2.fbx" };
+	int m_activeMineralBag = -1;
+	std::shared_ptr<ParticleSystem> m_mineralBagParticleSystem;
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
@@ -41,19 +59,37 @@ private:
 
 	void _draw(const float4x4& matrix)override;
 
+	//AnimationMapping 
+	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
+	void setUpAnimationIds();
+
+	void initMineralBagParticleSystem();
+
 public:
-	EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health);
+	EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
 	~EnemyPlayer();
 
 	void setServerId(int id);
-	void setData(int id, float3 pos, float3 rot, float3 dir, float3 color);
+	void setData(int id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color);
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 	void setTeammate(bool state);
 	bool isTeammate() const;
+	void setDepositing(bool state);
+	void setDepositTarget(float3 target);
+
+	void playQuickPickSound(bool digging);
+	void pauseQuickPickSound();
+
+	void lerpToPos(float3 pos);
+	void jumpToPos(float3 pos);
+
+	void setScoreInv(int score);
+
+	void setAnimation(NetShared::AnimationEvent animation);
 
 	void startDigAnimation();
 
@@ -68,5 +104,8 @@ public:
 	int getServerId();
 	void setHit(bool hit);
 
-	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+	//Power up timers
+	double m_quickPickTimer = 0.0;
+	double m_clusterBombTimer = 0.0;
+	double m_infiniteGrappleTimer = 0.0;
 };

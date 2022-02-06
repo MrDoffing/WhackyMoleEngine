@@ -4,16 +4,91 @@
 #include "Camera.h"
 #include "Physics.h"
 #include "Scene.h"
+#include "AnimatedModel.h"
 
-EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+void EnemyPlayer::setUpAnimationIds()
 {
-	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	//Docs mapping 
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 0;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 9;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
+	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = -1;
+
+	////Mole mapping 
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Falling] = 2;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 3;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 4;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 5;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 6;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Landing] = 7;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::JumpStart] = 8;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 9;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::No] = 10;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Yes] = 11;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Pose] = 12;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 13;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 14;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Wave] = 15;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 16;
+	
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -2;
+	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
+	
+
+	//Mole Bone mapping 
+	/*	Root body 0
+		Head 1
+		Left shoulder 5
+		Left upper leg 9
+		Right shoulder 12
+		Right upper leg 17
+		Right upper arm 13
+		Right Lower Arm 14
+		Right hand 15
+		Root/Pickaxe 16
+
+	*/
+}
+
+void EnemyPlayer::initMineralBagParticleSystem()
+{
+	if (!isLinked())
+	{
+		ErrorLogger::logError("Enemy not not linked to scene");
+		return;
+	}
+	m_mineralBagParticleSystem = SceneItem::getScene()->createGameObject<ParticleSystem>();
+	m_mineralBagParticleSystem->loadPreset("InventoryBagLeak");
+	m_mineralBagParticleSystem->setEmitingState(false);
+
+	for (int i = 0; i < m_mineralBagParticleSystem->getCacheCount(); i++) // iterate caches
+	{
+		std::shared_ptr<ParticleCache> cache = m_mineralBagParticleSystem->getCache(i);
+		if (cache.get())
+		{
+			ParticleDescription& desc = cache->getDescription();
+			desc.colors = Mineral::s_colors;
+		}
+	}
+
+}
+
+
+EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+{
+	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 	physicsActive(false);
 
 	m_serverId = id;
 	m_name = name;
+	m_targetPos = pos;
 	this->setPosition(pos);
 	this->setRotation(rot);
 	m_dir = dir;
@@ -21,14 +96,21 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	m_scale = 1.0f;
 	m_health = health;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
-	m_pickaxe.setEnemy();
+	m_meshMineralBag.setPosition(float3(0.f));
+
+	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
+	m_headlamp.setShadowMapping();
+	m_headlamp.setVolymetricLight(true);
 
-	m_mesh_character.load("PlayerNeutral.fbx");
-	m_mesh_character.renderOutline(true);
+	m_animated_character.load("Mole.fbx");
+	setUpAnimationIds();
+	m_animated_character.renderOutline(true);
+	//m_mesh_character.load("PlayerNeutral.fbx");
+	//m_mesh_character.renderOutline(true);
 
 	if (Client::getInstance()->m_teams && Client::getInstance()->m_playerColor == m_color)
 	{
@@ -37,14 +119,15 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, float3 rot, float
 	else
 		setTeammate(false);
 
-	AudioController* ac = AudioController::getInstance();
-	m_takeDamageSound = ac->createSound("squeak", true);
-	m_deathSound = ac->createSound("dogtoy", true);
+	m_takeDamageSound.createSound("squeak");
+	m_deathSound.createSound("dogtoy");
+	m_quickPickDigSound.createSound("ChainsawActive");
+	m_quickPickIdleSound.createSound("ChainsawIdle");
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	attachCapsule(float3(), float3(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 	physicsActive(false);
@@ -52,24 +135,28 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_color = float3(1.f, 1.f, 1.f);
 	m_scale = 0.5f;
 
-	m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
-	m_pickaxe.setEnemy();
+	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
+	//m_pickaxe.setEnemy();
 	m_grapplingHook.setEnemy();
 
-	m_mesh_character.load("PlayerNeutral.fbx");
-	m_mesh_character.renderOutline(true);
+	m_animated_character.renderOutline(true);
+	/*m_mesh_character.load("PlayerNeutral.fbx");
+	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
-	AudioController* ac = AudioController::getInstance();
-	m_takeDamageSound = ac->createSound("squeak", true);
-	m_deathSound = ac->createSound("dogtoy", true);
+	m_takeDamageSound.createSound("squeak");
+	m_deathSound.createSound("dogtoy");
+	m_quickPickDigSound.createSound("ChainsawActive");
+	m_quickPickIdleSound.createSound("ChainsawIdle");
+
+	m_targetPos = this->getPosition();
 }
 
 EnemyPlayer::~EnemyPlayer()
 {
-	AudioController* ac = AudioController::getInstance();
-	ac->deleteSound(m_takeDamageSound);
-	ac->deleteSound(m_deathSound);
+	if (m_mineralBagParticleSystem.get())
+		getScene()->removeGameObject(m_mineralBagParticleSystem);
+
 }
 
 void EnemyPlayer::setServerId(int id)
@@ -77,7 +164,7 @@ void EnemyPlayer::setServerId(int id)
 	m_serverId = id;
 }
 
-void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 color)
+void EnemyPlayer::setData(int id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color)
 {
 	m_serverId = id;
 	this->setPosition(pos);
@@ -87,6 +174,16 @@ void EnemyPlayer::setData(int id, float3 pos, float3 rot, float3 dir, float3 col
 void EnemyPlayer::setDig(bool state)
 {
 	m_digging = state;
+}
+
+void EnemyPlayer::setDepositing(bool state)
+{
+	m_depositEffect.setIfDepositing(state);
+}
+
+void EnemyPlayer::setDepositTarget(float3 target)
+{
+	m_depositEffect.setTarget(target);
 }
 
 void EnemyPlayer::startGrapple(bool state, float3 pos, float3 dir)
@@ -101,13 +198,60 @@ void EnemyPlayer::stopGrapple(bool state)
 	m_grapplingData.stopGrapple = state;
 }
 
+void EnemyPlayer::lerpToPos(float3 pos)
+{
+	m_targetPos = pos;
+}
+
+void EnemyPlayer::jumpToPos(float3 pos)
+{
+	m_targetPos = pos;
+	this->setPosition(pos);
+}
+
+void EnemyPlayer::playQuickPickSound(bool digging)
+{
+	if (digging)
+	{
+		m_quickPickIdleSound.pause();
+		m_quickPickDigSound.play(true);
+		m_quickPickDigSound.setPosition(getPosition());
+	}
+	else
+	{
+		m_quickPickDigSound.pause();
+		m_quickPickIdleSound.play(true);
+		m_quickPickIdleSound.setPosition(getPosition());
+	}
+}
+
+void EnemyPlayer::pauseQuickPickSound()
+{
+	if (m_quickPickIdleSound.isPlaying())
+		m_quickPickIdleSound.pause();
+
+	if (m_quickPickDigSound.isPlaying())
+		m_quickPickDigSound.pause();
+}
+
 void EnemyPlayer::setTeammate(bool state)
 {
-	m_isTeammate = state;
-	m_mesh_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
-	m_mesh_character.getOutline()->setThickness(0.005f);
-	m_mesh_character.getOutline()->hideBehindDepth(!state);
-	m_mesh_character.getOutline()->setFilledState(false);
+	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+	{
+		m_isTeammate = true;
+		m_animated_character.getOutline()->setColor(m_color);
+		m_animated_character.getOutline()->setThickness(0.005f);
+		m_animated_character.getOutline()->hideBehindDepth(false);
+		m_animated_character.getOutline()->setFilledState(false);
+	}
+	else
+	{
+		m_isTeammate = state;
+		m_animated_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
+		m_animated_character.getOutline()->setThickness(0.005f);
+		m_animated_character.getOutline()->hideBehindDepth(!state);
+		m_animated_character.getOutline()->setFilledState(false);
+	}
 }
 
 bool EnemyPlayer::isTeammate() const
@@ -115,9 +259,29 @@ bool EnemyPlayer::isTeammate() const
 	return m_isTeammate;
 }
 
+void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
+{
+	int currentId = m_animated_character.getCurrentAnimationId();
+	int mixId = m_animated_character.getMixAnimationId();
+	int id = -1;
+	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
+
+	if ( id == -2)
+	{
+		m_animated_character.setAnimation(4, animation.animationSpeed);
+		return;
+	}
+	else if (currentId != id && id != -1  && currentId != 14 && currentId != 8 
+		|| (currentId == 14 && id == 14 ) || (id == 9 && mixId != 9)
+		) 
+	{
+		m_animated_character.setNextAnimation(id, animation.animationSpeed);
+	}
+}
+
 void EnemyPlayer::startDigAnimation()
 {
-	m_pickaxe.startAnimation(true);
+	//m_pickaxe.startAnimation(true);
 }
 
 void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
@@ -126,16 +290,27 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	{
 		//Damage taken
 		AudioController* ac = AudioController::getInstance();
+		Scene* scene = getScene();
+
+		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
 
 		if (newHealth <= 0.f)
 		{
-			ac->setPosition(m_deathSound, getPosition());
-			ac->play(m_deathSound);
+			m_deathSound.setPosition(getPosition());
+			m_deathSound.play();
 		}
 		else
 		{
-			ac->setPosition(m_takeDamageSound, getPosition());
-			ac->play(m_takeDamageSound);
+			m_takeDamageSound.setPosition(getPosition());
+			m_takeDamageSound.play();
+
+			//Take damage animation // m_currentAnimation does not get set in playerClient
+			NetShared::AnimationEvent animation;
+			animation.playerId = getServerId();
+			animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
+			animation.animationSpeed = 1.0f;
+			setAnimation(animation);
 		}
 
 		//Create damage particles (should work in theory)
@@ -150,24 +325,54 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
-	m_mesh_character.setPosition(this->getPosition() + (float3(0, -0.28f, 0)));
-	m_mesh_character.setRotation(getRotation());
-	m_mesh_character.setScale(getScale());
-	m_mesh_character.setColor(m_color);
-	m_mesh_character.draw();
+	if (getPosition().z >= 0)
+	{
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+			m_animated_character.getOutline()->setColor(m_color);
+		else
+			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
+		
+		m_animated_character.getOutline()->setColor(m_color);
+		m_animated_character.draw();
 
-	m_pickaxe.draw();
-	m_grapplingHook.draw();
-	m_headlamp.draw();
+		//m_pickaxe.draw();
+		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
+			m_grapplingHook.draw();
+		m_headlamp.draw();
+		m_meshMineralBag.draw(m_animated_character.getMatrix());
+	}
+	else
+	{
+		m_animated_character.draw(); // To keep drawing the model on the death spot
+
+	}
 }
 
 void EnemyPlayer::initialize(Scene* sc)
 {
 	m_grapplingHook.link(sc);
+
+	// mineral deposit effect
+	m_depositEffect.link(getScene());
+	m_depositEffect.init();
+
+	initMineralBagParticleSystem();
 }
 
 void EnemyPlayer::update(double dt)
 {
+	m_timeSinceDeposit += (float)dt;
+
+	if (m_timeSinceDeposit < 0.5f)
+	{
+		m_depositEffect.setPosition(getPosition() - float3(0, 0.2f, 0));
+		m_depositEffect.update(dt);
+	}
+	else
+		m_depositEffect.setIfDepositing(false);
+
+	m_animated_character.update(dt);
+
 	if (m_hit)
 	{
 		m_color = float3(1.0f, 0.f, 0.f);
@@ -180,21 +385,27 @@ void EnemyPlayer::update(double dt)
 		}
 	}
 
-	//Pickaxe
-	float3 groundpos = this->getPosition() + this->getUp() * float3(0, -0.28f, 0);
-	m_pickaxe.setPosition(groundpos + this->getRight() * 0.15f + this->getUp() * 0.2f);
-	m_pickaxe.setRotation(getRotation());
+	float travelSpeed = 30.0f;
+	float3 travelDir = m_targetPos - getPosition();
+	float dist = travelDir.Length();
+	travelDir.Normalize();
+	if (dist < 5)
+		setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+	else
+		setPosition(m_targetPos);
 
-	if (m_digging && !m_pickaxe.isAnimationPlaying())
-	{
-		m_pickaxe.startAnimation(true);
-	}
-
-	m_pickaxe.update(dt);
+	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
+	float3 euler = VectorToEulerAngles(getForward());
+	float limitXRotation = 0.35f;
+	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
+	m_animated_character.setYawPitchRoll(euler.y, euler.x, euler.z);
+	m_animated_character.setScale(m_scale);
 
 	// Grappling Hook
-	m_grapplingHook.setPosition(groundpos + this->getRight() * 0.1f + this->getUp() * 0.4f + this->getForward() * -0.1f);
-	m_grapplingHook.setRotation(getRotation());
+	float3 grapplingLocalPosition = float3(0.2f, 0.65f, -0.18f);
+	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
+	m_grapplingHook.setPosition(grapplingPosition);
+	m_grapplingHook.setRotation(m_animated_character.getRotation());
 
 	if (m_grapplingData.startGrapple)
 	{
@@ -212,11 +423,90 @@ void EnemyPlayer::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
-	m_grapplingHook.update(dt);
+	
 
 	// Headlamp
 	m_headlamp.setPosition(getPosition());
-	m_headlamp.setDirection(getForward());
+	m_headlamp.setDirection(m_animated_character.getForward());
+
+	// mineral bag
+	// find this player's data
+	int inventory = -1;
+	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
+	for (int i = 0; i < playerStats.size(); ++i)
+	{
+		if (playerStats[i].id == m_serverId)
+		{
+			inventory = playerStats[i].inventory;
+			break;
+		}
+	}
+
+	int currentIndex;
+	if (inventory > 49)
+	{
+		currentIndex = 2;
+		m_mineralBagParticleSystem->setEmitingState(true); // start particle system
+
+		float3 offset = float3(0.f, 0.4f, -0.2f);
+
+		offset = float3::Transform(offset, m_animated_character.getMatrix());
+		m_mineralBagParticleSystem->setPosition(offset);
+
+		for (int i = 0; i < m_mineralBagParticleSystem->getCacheCount(); i++) // iterate caches
+		{
+			std::shared_ptr<ParticleCache> cache = m_mineralBagParticleSystem->getCache(i);
+			if (cache.get())
+			{
+				ParticleDescription& desc = cache->getDescription();
+				desc.velocityDirection = -m_animated_character.getForward() + m_animated_character.getUp() * 0.5f;
+			}
+		}
+	}
+	else if (inventory > 14)
+	{
+		currentIndex = 1;
+		m_mineralBagParticleSystem->setEmitingState(false); // end particle system
+	}
+	else
+	{
+		currentIndex = 0;
+		m_mineralBagParticleSystem->setEmitingState(false);
+	}
+
+	// load correct mesh if need updating
+	if (currentIndex != m_activeMineralBag)
+	{
+		m_meshMineralBag.load(m_mineralBagMeshNames[currentIndex]);
+		m_activeMineralBag = currentIndex;
+	}
+
+	// mineral deposit effect
+	float3 depositEffectPos = float3(0, 0.5f, -0.25f); // local position
+	depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
+	m_depositEffect.setPosition(depositEffectPos);
+	m_depositEffect.update(dt);
+
+	// Power up effects
+	m_quickPickTimer -= dt;
+	if (m_quickPickTimer > 0.0)
+		playQuickPickSound(m_digging);
+	else
+		pauseQuickPickSound();
+
+	m_grapplingHook.update(dt);
+	//m_clusterBombTimer -= dt; //Prepared for the future
+	//if (m_clusterBombTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+	//m_infiniteGrappleTimer -= dt;
+	//if (m_infiniteGrappleTimer > 0.0)
+	//	//Do something
+	//else
+	//	//Dont do something
+
+
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
@@ -227,8 +517,8 @@ DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
 void EnemyPlayer::setColor(float3 color)
 {
 	m_color = color;
-	m_mesh_character.setColor(color);
-	m_mesh_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
+	m_animated_character.setColor(color);
+	m_animated_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
 }
 
 std::string EnemyPlayer::getPlayerName() const
@@ -246,9 +536,25 @@ void EnemyPlayer::setHit(bool hit)
 	m_hit = hit;
 }
 
-bool EnemyPlayer::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+void EnemyPlayer::setScoreInv(int score)
 {
-	return m_mesh_character.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	if (m_scoreInv > score)
+	{
+		m_timeSinceDeposit = 0;
+
+		const std::vector<std::shared_ptr<DepositStation>>* stations = getScene()->getGameObjects<DepositStation>();
+		int closest = 0;
+		float3 myPos = getPosition();
+		for (int i = 1; i < stations->size(); i++)
+		{
+			if ((myPos - stations->at(i)->getPosition()).Length() < (myPos - stations->at(closest)->getPosition()).Length() )
+				closest = i;
+		}
+		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));
+		m_depositEffect.setIfDepositing(true);
+	}
+
+	m_scoreInv = score;
 }
 
 
