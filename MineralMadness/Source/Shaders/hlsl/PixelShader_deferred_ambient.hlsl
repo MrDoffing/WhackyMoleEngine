@@ -47,7 +47,7 @@ float4 main(v2p ip) : SV_TARGET
     // Emission
     col += emission;
     
-    col *= exp(-length(vpos) * 0.5f);
+    col *= exp(-length(vpos) * 0.3f);
     
     return float4(col, 1.0f);
 }

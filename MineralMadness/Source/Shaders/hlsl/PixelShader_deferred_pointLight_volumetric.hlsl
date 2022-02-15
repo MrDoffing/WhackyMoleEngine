@@ -110,7 +110,7 @@ bool intersectSphere_volumetric(float3 rayPoint, float3 rayDir, float3 spherePoi
         return false;
 }
 
-static float scatteringProp = 0.075f; // 0.03f
+static float scatteringProp = 0.075f; // 0.075f
 static float absorbptionCoefficient = 0.5f;
 static float absorbptionCoefficient_light = 8.f; // 8.f
 
@@ -153,7 +153,7 @@ float4 main(v2p ip) : SV_TARGET
                 float scatteringPropNorm = saturate(length(rayPos) * scatteringProp / cb_lights[i].radius);
                 volLight *= exp(-lightDistNorm * absorbptionCoefficient_light) * (1 - lightDistNorm); // amount that reaches ray point
                 volLight *= 1.f - exp(-scatteringPropNorm * absorbptionCoefficient_light) * (1 - scatteringPropNorm); // amount that scatters from fog
-                volLight *= exp(-length(rayPos) * 0.5f); // amount that reaches eye
+                volLight *= exp(-length(rayPos) * 0.3f); // amount that reaches eye
                 volumetricFogCol += volLight * stepLength;
             
                 rayPos += rayStep;

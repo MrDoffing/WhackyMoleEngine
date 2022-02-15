@@ -92,6 +92,6 @@ float4 main(v2p ip) : SV_TARGET
         if (distanceToLight < cb_lights[i].radius) // skip light calculation if outside bounding sphere
             col += lighting(cb_lights[i], vpos, albedo, vnormal, specular, toCam);
     }
-    col *= exp(-length(vpos) * 0.5f);
+    col *= exp(-length(vpos) * 0.3f);
     return float4(col, 1.0f);
 }
