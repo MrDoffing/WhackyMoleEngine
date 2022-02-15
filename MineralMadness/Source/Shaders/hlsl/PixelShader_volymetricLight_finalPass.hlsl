@@ -17,13 +17,23 @@ SamplerState smp : register(s0);
 
 float4 main(v2p ip) : SV_TARGET
 {
+    //float2 uv = ip.uv;
+    
+    //float3 fogColor = cb_fogColor.rgb;
+    //float fog = tex_volumetricLight.Sample(smp, uv).x;
+    
+    ////float factor = sqrt(max(fog, 0));
+    //float factor = 1 - 1 / (fog + 1);
+    
+    //return float4(fogColor, factor);
+    
     float2 uv = ip.uv;
     
     float3 fogColor = cb_fogColor.rgb;
-    float fog = tex_volumetricLight.Sample(smp, uv).x;
+    float4 volLight = tex_volumetricLight.Sample(smp, uv);
     
     //float factor = sqrt(max(fog, 0));
-    float factor = 1 - 1 / (fog + 1);
+    //float factor = 1 - 1 / (fog + 1);
     
-    return float4(fogColor, factor);
+    return float4(volLight.rgb, volLight.a);
 }

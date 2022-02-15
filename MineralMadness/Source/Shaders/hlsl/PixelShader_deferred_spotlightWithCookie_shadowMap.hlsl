@@ -153,6 +153,6 @@ float4 main(v2p ip) : SV_TARGET
         float falloffFactor = 1 - pow(abs(angle / light.angle), light.falloffPower); // smooth light
         col += lighting(light, vpos, albedo, vnormal, specular, toCam) * falloffFactor * cookieFactor * soft;
     }
-    
+    col *= exp(-length(vpos) * 0.5f);
     return float4(col, 1);
 }

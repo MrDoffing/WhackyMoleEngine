@@ -110,6 +110,10 @@ bool spotlightIntersection(float3 rayPos, float3 rayDir, float3 conePos, float3 
     return intersected;
 }
 
+static float scatteringStrength = 9;
+static float3 waveLengths = float3(700, 530, 440);
+static float3 scatteringCoefficients = float3(1 / waveLengths.x, 1 / waveLengths.y, 1 / waveLengths.z) * scatteringStrength;
+
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
@@ -117,8 +121,9 @@ float4 main(v2p ip) : SV_TARGET
     float3 vpos = tex_view.Sample(smp, uv).xyz;
 
     float3 toCam = normalize(-vpos.xyz);
-
-    float fogAccumulation = 0;
+    
+    float3 fogAccumulation = 0;
+    float originalColOpticalDepth = 0;
     for (int i = 0; i < cb_lightCount; i++)
     {
         Spotlight light = cb_lights[i];
@@ -137,23 +142,37 @@ float4 main(v2p ip) : SV_TARGET
                 
                 float3 pBegin = -toCam * tmin;
                 float3 pEnd = -toCam * tmax;
+                float3 rayPos = pBegin;
                 int samples = cb_volymetricSamples;
-                float fogSum = 0;
+                float3 rayStep = (pEnd - pBegin) / (samples - 1);
+                float stepLength = length(rayStep);
+                float3 inScatteredLight = 0;
                 for (int j = 0; j < samples; j++)
                 {
-                    float f = (float) j / (samples - 1);
-                    float3 p = lerp(pBegin, pEnd, f);
-                    float p_angle = acos(dot(normalize(p - light.position), light.direction));
-                    float distanceFactor = saturate(length(p - light.position) / light.radius);
-                    distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
-                    float falloffFactor = 1 - pow(abs(p_angle / light.angle), light.falloffPower * 0.5f); // smooth light
-                    fogSum += distanceFactor * falloffFactor;
+                    float p_angle = acos(dot(normalize(rayPos - light.position), light.direction));
+                    float lightAttenuation = saturate(length(rayPos - light.position) / light.radius);
+                    lightAttenuation = 1 - sqrt(sin(lightAttenuation * HalfPI)); // light falloff (attenuation)
+                    float angleFalloff = 1 - pow(abs(p_angle / light.angle), light.falloffPower * 0.5f); // smooth light
+                    
+                    float localDensity = 1;
+                    float spotlightRayOpticalDepth = length(rayPos - light.position);
+                    float viewRayOpticalDepth = length(rayPos - pBegin);
+                    float3 transmittance = exp(-(spotlightRayOpticalDepth + viewRayOpticalDepth) * scatteringCoefficients);
+                    
+                    originalColOpticalDepth += lightAttenuation * angleFalloff * stepLength;
+                    
+                    inScatteredLight += localDensity * transmittance * scatteringCoefficients * stepLength;
+                    
+                    //inScatteredLight += lightAttenuation * angleFalloff * stepLength;
+                    rayPos += rayStep;
                 }
-                fogSum *= width / samples;
-                fogAccumulation += fogSum;
+
+                fogAccumulation += inScatteredLight;
+
             }
         }
     }
-
-    return float4(fogAccumulation.xxx * cb_fogIntensity, 1.f);
+    float originalColTransmittance = 1 - exp(-length(vpos));
+    return float4(fogAccumulation * cb_fogIntensity, originalColTransmittance);
+    //return float4(fogAccumulation * cb_fogIntensity, 1.f);
 }

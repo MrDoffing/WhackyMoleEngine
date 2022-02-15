@@ -63,5 +63,6 @@ float4 main(v2p ip) : SV_TARGET
     float3 modelColor = cb_color.xyz * ip.color.xyz;
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     color = lerp(modelColor, lerp(modelColor * color, color, 0.2f), lerpValue * lerpValue * 0.75f);
+    color *= exp(-length(ip.vPos.xyz) * 0.5f);
     return float4(color, 1.f);
 }

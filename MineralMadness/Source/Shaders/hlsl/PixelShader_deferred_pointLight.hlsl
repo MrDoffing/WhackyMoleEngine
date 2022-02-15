@@ -67,6 +67,10 @@ float3 lighting(PointLight light, float3 pos, float3 albedo, float3 normal, floa
     return col;
 }
 
+static float scatteringProp = 0.03f;
+static float absorbptionCoefficient = 0.5f;
+static float absorbptionCoefficient_light = 8.f;
+
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
@@ -88,5 +92,6 @@ float4 main(v2p ip) : SV_TARGET
         if (distanceToLight < cb_lights[i].radius) // skip light calculation if outside bounding sphere
             col += lighting(cb_lights[i], vpos, albedo, vnormal, specular, toCam);
     }
+    col *= exp(-length(vpos) * 0.5f);
     return float4(col, 1.0f);
 }

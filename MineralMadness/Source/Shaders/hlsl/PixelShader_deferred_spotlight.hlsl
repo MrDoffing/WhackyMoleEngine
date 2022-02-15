@@ -94,6 +94,6 @@ float4 main(v2p ip) : SV_TARGET
             col += lighting(light, vpos, albedo, vnormal, specular, toCam) * falloffFactor;
         }
     }
-
+    col *= exp(-length(vpos) * 0.5f);
     return float4(col, 1);
 }

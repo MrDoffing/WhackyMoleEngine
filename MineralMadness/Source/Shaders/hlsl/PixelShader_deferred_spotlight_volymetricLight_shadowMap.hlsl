@@ -157,19 +157,26 @@ float RayMarchFog(float3 p1, float3 p2, int samples, Spotlight light)
     float width = length(p2 - p1);
     float3 rayStep = (p2 - p1) / samples;
     float3 rayPos = p1;
-    float fog = 0;
+    float inScatteredLight = 0;
     [unroll(9)]
     for (int j = 0; j < samples; j++)
     {
         float3 p = rayPos;
                 
         bool visible = sampleInLight(p, light);
-        fog += calcLightFactor(p, light) * visible;
+        float lightAttenuation = 1 - sqrt(sin(length(p - light.position) * HalfPI)); // light falloff (attenuation)
+        float angle = acos(dot(normalize(p - light.position), light.direction));
+        float angleFalloff = 1 - pow(abs(angle / light.angle), light.falloffPower); // smooth light
+        float localDensity = 1;
+        float spotlightRayOpticalDepth = length(p - light.position);
+        float viewRayOpticalDepth = length(p - rayPos);
+        float transmittance = exp(-spotlightRayOpticalDepth) * lightAttenuation * angleFalloff * exp(-viewRayOpticalDepth);
+        //inScatteredLight += calcLightFactor(p, light) * visible;
+        inScatteredLight += localDensity * transmittance * rayStep;
     
         rayPos += rayStep;
     }
-    fog *= width / samples;
-    return fog;
+    return inScatteredLight;
 }
 
 float3 iterateEdge(float3 p1, float3 p2, int iterations, Spotlight light)
@@ -178,18 +185,18 @@ float3 iterateEdge(float3 p1, float3 p2, int iterations, Spotlight light)
     bool vis2 = sampleInLight(p1, light);
     float3 visibleP = (vis1 ? p1 : p2);
     float3 hiddenP = (vis1 ? p2 : p1);
-    float3 mid = (p1 + p2) / 2;
+    float3 midP = (p1 + p2) / 2;
     [unroll(3)]
     for (int i = 0; i < iterations; i++)
     {
-        bool visible = sampleInLight(mid, light);
+        bool visible = sampleInLight(midP, light);
         if (visible)
-            visibleP = mid;
+            visibleP = midP;
         else
-            hiddenP = mid;
-        mid = (visibleP + hiddenP) / 2;
+            hiddenP = midP;
+        midP = (visibleP + hiddenP) / 2;
     }
-    return mid;
+    return midP;
 }
 
 float4 main(v2p ip) : SV_TARGET
@@ -210,7 +217,7 @@ float4 main(v2p ip) : SV_TARGET
     float fogAccumulation = 0;
 
     float2 t = float2(0, 0);
-    float3 rayPos = float3(0,0,0)/* + float3(1, 1, 1) * 0.03f * float3(f1, f2, f3)*/;
+    float3 rayPos = float3(0, 0, 0) /* + float3(1, 1, 1) * 0.03f * float3(f1, f2, f3)*/;
     float3 rayDir = -toCam;
     if (spotlightIntersection(rayPos, rayDir, light.position, light.direction, light.angle, light.radius, t))
     {
@@ -228,7 +235,7 @@ float4 main(v2p ip) : SV_TARGET
             int samples = cb_volymetricSamples;
             float3 step = (pEnd - pBegin) / samples;
             float fogSum = 0;
-            bool previousLight = false;
+            bool previousVisibility = false;
             float3 enterLight = float3(0, 0, 0);
             float3 exitLight = float3(0, 0, 0);
             [unroll(15)]
@@ -239,13 +246,13 @@ float4 main(v2p ip) : SV_TARGET
                 bool visible = sampleInLight(p, light);
                 if (j == 0)
                 {
-                    previousLight = visible;
+                    previousVisibility = visible;
                     if (visible)
                         enterLight = p;
                 }
                 else
                 {
-                    if (previousLight != visible)
+                    if (previousVisibility != visible)
                     {
                         if (visible)
                         {
@@ -257,12 +264,12 @@ float4 main(v2p ip) : SV_TARGET
                             fogSum += RayMarchFog(enterLight, exitLight, 9, light);
                         }
                     }
-                    previousLight = visible;
+                    previousVisibility = visible;
                 }
                 
                 rayCurrPos += step;
             }
-            if (previousLight == true)
+            if (previousVisibility == true)
             {
                 exitLight = rayCurrPos - step;
                 fogSum += RayMarchFog(enterLight, exitLight, 9, light);
@@ -272,5 +279,5 @@ float4 main(v2p ip) : SV_TARGET
         }
     }
 
-    return float4(fogAccumulation.xxx * cb_fogIntensity, 1.f);
+    return float4(fogAccumulation.xxx * cb_fogIntensity * 0, 1.f);
 }
