@@ -67,6 +67,7 @@ float3 lighting(PointLight light, float3 pos, float3 albedo, float3 normal, floa
     return col;
 }
 
+// Source: https://viclw17.github.io/2018/07/16/raytracing-ray-sphere-intersection/ 
 bool intersectSphere(float3 rayPoint, float3 rayDir, float3 spherePoint, float sphereRadius, out float2 t)
 {
     t = float2(0, 0);
