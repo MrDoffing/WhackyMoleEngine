@@ -148,7 +148,7 @@ float4 main(v2p ip) : SV_TARGET
             float stepLength = length(rayStep);
             for (int s = 0; s < samples; s++)
             {
-                float3 volLight = cb_lights[i].diffuseColor;
+                float3 volLight = cb_lights[i].diffuseColor.rgb;
                 float lightDistNorm = saturate(length(cb_lights[i].position - rayPos) / cb_lights[i].radius);
                 float scatteringPropNorm = saturate(length(rayPos) * scatteringProp / cb_lights[i].radius);
                 volLight *= exp(-lightDistNorm * absorbptionCoefficient_light) * (1 - lightDistNorm); // amount that reaches ray point

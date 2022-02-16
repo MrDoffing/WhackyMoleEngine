@@ -42,5 +42,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_addFog.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_volymetricLight_finalPass.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_pointLight_volumetric.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_volumetricBlurring.hlsl" />
   </ItemGroup>
 </Project>
