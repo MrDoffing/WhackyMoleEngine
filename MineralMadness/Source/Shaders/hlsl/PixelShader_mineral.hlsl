@@ -1,6 +1,6 @@
 struct DeferredViews
 {
-    float4 finalColor : S_TARGET0;
+    float4 finalColor : SV_TARGET0;
     float4 albedo : SV_TARGET1;
     float4 vnormal : SV_TARGET2;
     float4 specular : SV_TARGET3;
