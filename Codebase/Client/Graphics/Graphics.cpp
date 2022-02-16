@@ -586,7 +586,8 @@ void Graphics::drawDeferredSpotlights()
 		drawSpotlights_batch_volymetric(lightRects);
 		drawSpotlights_shadowMap_volymetric(lightRects);
 		Profiler::stop();
-		renderVolumetricFinalPass();
+		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_VolumetricLight], m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		//renderVolumetricFinalPass();
 	}
 }
 
@@ -2937,6 +2938,11 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
 		state->setViewport(m_viewport);

@@ -1,9 +1,11 @@
 struct DeferredViews
 {
-    float4 albedo : SV_TARGET0;
-    float4 vnormal : SV_TARGET1;
-    float4 specular : SV_TARGET2;
-    float4 vposition : SV_TARGET3;
+    float4 finalColor : S_TARGET0;
+    float4 albedo : SV_TARGET1;
+    float4 vnormal : SV_TARGET2;
+    float4 specular : SV_TARGET3;
+    float4 emission : SV_TARGET4;
+    float4 vposition : SV_TARGET5;
 };
 
 struct v2p
@@ -23,7 +25,7 @@ cbuffer screenSize : register(b0)
 cbuffer objectBuffer : register(b2)
 {
     float4 cb_color;
-    float4 cb_refracSetting;    // uv multiplier, sampleColorMultiplier, 
+    float4 cb_refracSetting; // uv multiplier, sampleColorMultiplier, 
 }
 cbuffer ProjectionProperties : register(b4)
 {
@@ -51,8 +53,10 @@ float3 normalMapping(float3 normal, float3 mappedNormal)
     return mul(mappedNormal, tbn);
 }
 
-float4 main(v2p ip) : SV_TARGET
+DeferredViews main(v2p ip) : SV_TARGET
 {
+    DeferredViews output;
+    
     float2 uv = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
     float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 2).xyz * 2 - 0.5; // Sample from normal map
     uvBump = normalize(uvBump) * cb_refracSetting.x;
@@ -64,5 +68,13 @@ float4 main(v2p ip) : SV_TARGET
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     color = lerp(modelColor, lerp(modelColor * color, color, 0.2f), lerpValue * lerpValue * 0.75f);
     color *= exp(-length(ip.vPos.xyz) * 0.3f);
-    return float4(color, 1.f);
+    
+    output.finalColor = float4(color, 1.f);
+    output.albedo = float4(modelColor, 1.f);
+    output.vnormal = float4(ip.vNormal, 1.f);
+    output.specular = float4(0, 0, 0, 0);
+    output.emission = float4(0, 0, 0, 0);
+    output.vposition = ip.vPos;
+    
+    return output;
 }
