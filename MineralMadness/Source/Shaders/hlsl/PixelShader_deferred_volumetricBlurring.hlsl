@@ -17,7 +17,7 @@ Texture2D<float4> tex_volumetricLight : register(t0);
 Texture2D<float4> tex_vpos : register(t1);
 SamplerState smp;
 
-static int prop = 4;
+static int prop = 4; // texture scale compared to screen size (1/x)
 
 float4 main(v2p ip) : SV_TARGET
 {
@@ -57,7 +57,9 @@ float4 main(v2p ip) : SV_TARGET
             float volDepths2 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(depthOffset, 0), 0)).z;
             float volDepths3 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(0, depthOffset), 0)).z;
             float volDepths4 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(0, -depthOffset), 0)).z;
-            float volDepths = (volDepths1 + volDepths2 + volDepths3 + volDepths4) / prop;
+            
+            float volDepths = (volDepths1 + volDepths2 + volDepths3 + volDepths4) / 4;
+            
             float3 volLightColor = tex_volumetricLight.Load(int3(ip.hPos.xy / prop + offsets[i], 0)).rgb;
             
             float weight = exp(-abs(volDepths - frag_depth) * 10);
