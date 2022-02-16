@@ -53,7 +53,7 @@ float3 normalMapping(float3 normal, float3 mappedNormal)
     return mul(mappedNormal, tbn);
 }
 
-DeferredViews main(v2p ip) : SV_TARGET
+DeferredViews main(v2p ip)
 {
     DeferredViews output;
     
