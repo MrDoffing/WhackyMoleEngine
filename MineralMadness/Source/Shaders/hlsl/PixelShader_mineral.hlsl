@@ -64,7 +64,7 @@ DeferredViews main(v2p ip)
         uv += uvBump.xy;
     
     float3 color = tex_maps[0].Sample(smp, uv).xyz * 2;
-    float3 modelColor = cb_color.xyz * ip.color.xyz;
+    float3 modelColor = cb_color.xyz * ip.color.xyz * 1.65f;
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     color = lerp(modelColor, lerp(modelColor * color, color, 0.2f), lerpValue * lerpValue * 0.75f);
     color *= exp(-length(ip.vPos.xyz) * 0.3f);
