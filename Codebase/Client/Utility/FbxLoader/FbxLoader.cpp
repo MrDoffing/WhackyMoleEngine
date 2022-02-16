@@ -277,6 +277,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				{
 					bone->setInverseBindTransform(get4x4Matrix(globalBindposeInverseMatrix));
 					boneIndex = bone->getIndex();
+					model->addInverseBind(get4x4Matrix(globalBindposeInverseMatrix), boneIndex);
 				//-----------------------------Pick out the weights -------------------------------------------------------------------------------------------------------------------
 
 					//The controllpoints the cluster/bone affects

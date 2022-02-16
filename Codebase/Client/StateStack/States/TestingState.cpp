@@ -70,15 +70,18 @@ void TestingState::init()
 	m_animation.load("Mole.fbx");
 	m_animation.renderOutline(true);
 	m_animation.setPosition(float3(0.f, -1.f , 0.f));
-	m_animation.setAnimation(2, 1);
-	m_animation.setAnimationOnBone(12, 6); // 12 är pickaxe armens axel ben, 6 är pickaxe/dig animation
-	m_animation.setAnimationOnBone(9, 8);
-	m_animation.setAnimationOnBone(17, 8);
-	m_animation.setAnimationOnBone(1, 9);
-	m_animation.setAnimationOnBone(5, 4);
+	//m_animation.setAnimation(2, 1);
+	//m_animation.setAnimationOnBone(12, 6); // 12 är pickaxe armens axel ben, 6 är pickaxe/dig animation
+	//m_animation.setAnimationOnBone(9, 8);
+	//m_animation.setAnimationOnBone(17, 8);
+	//m_animation.setAnimationOnBone(1, 9);
+	//m_animation.setAnimationOnBone(5, 4);
 
-	//float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(0.04, 0, 0), 0.99));
-	//m_animation.moveBone(8, mat); //  4 neck , 8 arm
+	//float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(1, 0, 0), 0.2));
+	float4x4 mat = //DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(1, 0, 0), 0.2));
+	DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(0.0f, 1.0f, 0.0f), 90.f);
+	m_animation.setAnimation(3, 10.0f);
+	m_animation.moveBone(1, mat); //  4 neck , 8 arm
 	
 	m_animation2.load("Mole.fbx");
 	m_animation2.renderOutline(true);
@@ -297,13 +300,11 @@ void TestingState::update(double dt)
 	if (m_psButton->checkMouseClick())
 		push<ParticleCreationState>();
 
-	
-	m_animation.update((float)dt);
+	float4x4 mat = //DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(1, 0, 0), 0.2));
+	DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), 15.f);
+	//m_animation.moveBone(1, mat); //  4 neck , 8 arm
+	m_animation.updateForBone((float)dt);
 	m_animation2.update((float)dt);
-	
-
-
-	
 	
 }
 
