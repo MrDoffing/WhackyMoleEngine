@@ -42,9 +42,15 @@ cbuffer ProjectionProperties : register(b5)
 
 cbuffer VolymetricLightSettings : register(b3)
 {
-    int cb_volymetricSamples;
-    float cb_fogIntensity;
-    float2 cb_padding_VolymetricLightSettings;
+    int cb_vls_pointlight_samples;
+    int cb_vls_spotlight_samples;
+    float cb_vls_pointlight_fogIntensity;
+    float cb_vls_spotlight_fogIntensity;
+    float cb_vls_absorbptionCoefficient_toEye;
+    float cb_vls_pointlight_absorbptionCoefficient;
+    float cb_vls_spotlight_absorbptionCoefficient;
+    float cb_vls_scatteringDeltaDistance;
+    float4 cb_vls_fogColor;
 };
 
 Texture2D tex_view : register(t0);
@@ -156,24 +162,28 @@ float RayMarchFog(float3 p1, float3 p2, int samples, Spotlight light)
 {
     float width = length(p2 - p1);
     float3 rayStep = (p2 - p1) / samples;
+    float stepLength = length(rayStep);
     float3 rayPos = p1;
     float inScatteredLight = 0;
     [unroll(9)]
     for (int j = 0; j < samples; j++)
     {
-        float3 p = rayPos;
-                
-        bool visible = sampleInLight(p, light);
-        float lightAttenuation = 1 - sqrt(sin(length(p - light.position) * HalfPI)); // light falloff (attenuation)
-        float angle = acos(dot(normalize(p - light.position), light.direction));
-        float angleFalloff = 1 - pow(abs(angle / light.angle), light.falloffPower); // smooth light
-        float localDensity = 1;
-        float spotlightRayOpticalDepth = length(p - light.position);
-        float viewRayOpticalDepth = length(p - rayPos);
-        float transmittance = exp(-spotlightRayOpticalDepth) * lightAttenuation * angleFalloff * exp(-viewRayOpticalDepth);
-        //inScatteredLight += calcLightFactor(p, light) * visible;
-        inScatteredLight += localDensity * transmittance * rayStep;
-    
+        bool visible = sampleInLight(rayPos, light);
+        if (visible)
+        {
+            float p_angle = acos(dot(normalize(rayPos - light.position), light.direction));
+            float angleFalloff = 1 - pow(abs(p_angle / light.angle), light.falloffPower * 0.5f); // smooth light
+
+            float distanceToRayPoint = length(rayPos);
+            float lightDistNorm = saturate(length(light.position - rayPos) / light.radius);
+            float scatteringPropNorm = distanceToRayPoint * cb_vls_scatteringDeltaDistance / light.radius;
+                    
+            float3 volLight = light.diffuseColor.rgb;
+            volLight *= exp(-lightDistNorm * cb_vls_spotlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point
+            volLight *= 1.f - exp(-scatteringPropNorm * cb_vls_spotlight_absorbptionCoefficient) * (1 - scatteringPropNorm); // amount that scatters from fog
+            volLight *= exp(-distanceToRayPoint * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
+            inScatteredLight += volLight * stepLength * angleFalloff;
+        }
         rayPos += rayStep;
     }
     return inScatteredLight;
@@ -203,18 +213,13 @@ float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
     
-    //float waves = 1000.f;
-    //float f1 = (cos((uv.x + 0.f / 3) * 3.1415f * waves) * sin((uv.y + 0.f / 3) * 3.1415f * waves));
-    //float f2 = (cos((uv.x + 1.f / 3) * 3.1415f * waves) * sin((uv.y + 1.f / 3) * 3.1415f * waves));
-    //float f3 = (cos((uv.x + 2.f / 3) * 3.1415f * waves) * sin((uv.y + 2.f / 3) * 3.1415f * waves));
-
 	// deferred maps
     float3 vpos = tex_view.Sample(smp, uv).xyz;
 
     float3 toCam = normalize(-vpos.xyz);
 
     Spotlight light = cb_light;
-    float fogAccumulation = 0;
+    float3 volumetricFogCol = 0;
 
     float2 t = float2(0, 0);
     float3 rayPos = float3(0, 0, 0) /* + float3(1, 1, 1) * 0.03f * float3(f1, f2, f3)*/;
@@ -232,9 +237,9 @@ float4 main(v2p ip) : SV_TARGET
             float3 pBegin = rayPos + rayDir * tmin;
             float3 pEnd = rayPos + rayDir * tmax;
             float3 rayCurrPos = pBegin;
-            int samples = cb_volymetricSamples;
+            int samples = cb_vls_spotlight_samples;
             float3 step = (pEnd - pBegin) / samples;
-            float fogSum = 0;
+            float3 inScatteredLight = 0;
             bool previousVisibility = false;
             float3 enterLight = float3(0, 0, 0);
             float3 exitLight = float3(0, 0, 0);
@@ -261,7 +266,7 @@ float4 main(v2p ip) : SV_TARGET
                         else
                         {
                             exitLight = iterateEdge(p, p - step, 3, light);
-                            fogSum += RayMarchFog(enterLight, exitLight, 9, light);
+                            inScatteredLight += RayMarchFog(enterLight, exitLight, 9, light);
                         }
                     }
                     previousVisibility = visible;
@@ -272,12 +277,12 @@ float4 main(v2p ip) : SV_TARGET
             if (previousVisibility == true)
             {
                 exitLight = rayCurrPos - step;
-                fogSum += RayMarchFog(enterLight, exitLight, 9, light);
+                inScatteredLight += RayMarchFog(enterLight, exitLight, 9, light);
             }
             
-            fogAccumulation += fogSum;
+            volumetricFogCol += inScatteredLight;
         }
     }
 
-    return float4(fogAccumulation.xxx * cb_fogIntensity * 0, 1.f);
+    return float4(volumetricFogCol * cb_vls_spotlight_fogIntensity, 1.f);
 }

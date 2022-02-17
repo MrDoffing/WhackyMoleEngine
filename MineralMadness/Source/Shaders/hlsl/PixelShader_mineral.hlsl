@@ -27,6 +27,18 @@ cbuffer objectBuffer : register(b2)
     float4 cb_color;
     float4 cb_refracSetting; // uv multiplier, sampleColorMultiplier, 
 }
+cbuffer VolymetricLightSettings : register(b3)
+{
+    int cb_vls_pointlight_samples;
+    int cb_vls_spotlight_samples;
+    float cb_vls_pointlight_fogIntensity;
+    float cb_vls_spotlight_fogIntensity;
+    float cb_vls_absorbptionCoefficient_toEye;
+    float cb_vls_pointlight_absorbptionCoefficient;
+    float cb_vls_spotlight_absorbptionCoefficient;
+    float cb_vls_scatteringDeltaDistance;
+    float4 cb_vls_fogColor;
+};
 cbuffer ProjectionProperties : register(b4)
 {
     float cb_fieldOfView;
@@ -34,9 +46,11 @@ cbuffer ProjectionProperties : register(b4)
     float cb_nearPlane;
     float cb_farPlane;
 };
+
 Texture2D tex_maps[2] : register(t0); // 0: summarise color, 1: small depth
 Texture2D tex_crystalMap : register(t4); // crystal normal map
 SamplerState smp : register(s0);
+
 float linearizeDepth(float depth)
 {
     float n = cb_nearPlane; // camera z near
@@ -67,7 +81,7 @@ DeferredViews main(v2p ip)
     float3 modelColor = cb_color.xyz * ip.color.xyz * 1.65f;
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     color = lerp(modelColor, lerp(modelColor * color, color, 0.2f), lerpValue * lerpValue * 0.75f);
-    color *= exp(-length(ip.vPos.xyz) * 0.3f);
+    color *= exp(-length(ip.vPos.xyz) * cb_vls_absorbptionCoefficient_toEye);
     
     output.finalColor = float4(color, 1.f);
     output.albedo = float4(modelColor, 1.f);

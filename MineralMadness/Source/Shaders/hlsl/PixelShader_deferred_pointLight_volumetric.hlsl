@@ -24,6 +24,19 @@ cbuffer LightData : register(b2)
     PointLight cb_lights[LIGHT_COUNT];
 }
 
+cbuffer VolymetricLightSettings : register(b3)
+{
+    int cb_vls_pointlight_samples;
+    int cb_vls_spotlight_samples;
+    float cb_vls_pointlight_fogIntensity;
+    float cb_vls_spotlight_fogIntensity;
+    float cb_vls_absorbptionCoefficient_toEye;
+    float cb_vls_pointlight_absorbptionCoefficient;
+    float cb_vls_spotlight_absorbptionCoefficient;
+    float cb_vls_scatteringDeltaDistance;
+    float4 cb_vls_fogColor;
+};
+
 Texture2D tex_maps[6] : register(t0);
 SamplerState smp;
 
@@ -70,10 +83,6 @@ bool intersectSphere_volumetric(float3 rayPoint, float3 rayDir, float3 spherePoi
         return false;
 }
 
-static float scatteringProp = 0.075f; // 0.075f
-static float absorbptionCoefficient = 0.5f;
-static float absorbptionCoefficient_light = 8.f; // 8.f
-
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
@@ -96,25 +105,24 @@ float4 main(v2p ip) : SV_TARGET
         {
             t.y = min(distanceToCam, t.y);
             
-            int samples = 6;
+            int samples = cb_vls_pointlight_samples;
             rayPos = rayDir * t.x;
             float3 rayStep = rayDir * (t.y - t.x) / (samples - 1);
-            //float3 rayStep = vpos / (samples - 1);
             float stepLength = length(rayStep);
             for (int s = 0; s < samples; s++)
             {
                 float3 volLight = cb_lights[i].diffuseColor.rgb;
                 float lightDistNorm = saturate(length(cb_lights[i].position - rayPos) / cb_lights[i].radius);
-                float scatteringPropNorm = saturate(length(rayPos) * scatteringProp / cb_lights[i].radius);
-                volLight *= exp(-lightDistNorm * absorbptionCoefficient_light) * (1 - lightDistNorm); // amount that reaches ray point
-                volLight *= 1.f - exp(-scatteringPropNorm * absorbptionCoefficient_light) * (1 - scatteringPropNorm); // amount that scatters from fog
-                volLight *= exp(-length(rayPos) * 0.3f); // amount that reaches eye
+                float scatteringPropNorm = saturate(length(rayPos) * cb_vls_scatteringDeltaDistance / cb_lights[i].radius);
+                volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point
+                volLight *= 1.f - exp(-scatteringPropNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - scatteringPropNorm); // amount that scatters from fog
+                volLight *= exp(-length(rayPos) * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
                 volumetricFogCol += volLight * stepLength;
             
                 rayPos += rayStep;
             }
         }
     }
-    float3 col = volumetricFogCol * 1;
+    float3 col = volumetricFogCol * cb_vls_pointlight_fogIntensity;
     return float4(col, 1.0f);
 }

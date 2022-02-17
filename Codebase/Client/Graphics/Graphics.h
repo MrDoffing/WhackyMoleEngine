@@ -106,19 +106,26 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredSpotlight_shadowMap;
 	ShaderSet m_shader_deferredCookieSpotlight_shadowMap;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight_shadowMap;
-	ShaderSet m_shader_volymetricLight_finalPass;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
 	ConstantBuffer<PointLightBufferBatch> m_cbuffer_lightBatch;
 	std::vector<std::shared_ptr<DrawableSpotlight>> m_spotlights;
+	std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> m_spotlight_cookieCollection;
 	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlightBatch;
 	ConstantBuffer<SpotlightBufferData> m_cbuffer_spotlight;
 	std::vector<std::vector<float4>> m_lightRectPasses;
+	std::vector<float4> m_pointlights_screenRect;
+	std::vector<float4> m_spotlights_screenRect;
 	struct VolymetricLightSettings {
-		int samples = 15;
-		float fogIntensity = 0.5f;
-		float2 padding;
+		int pointlight_samples = 6;
+		int spotlight_samples = 10;
+		float pointlight_fogIntensity = 1.f;
+		float spotlight_fogIntensity = 10.f;
+		float absorbptionCoefficient_toEye = 0.3f;
+		float absorbptionCoefficient_pointlight = 8.f;
+		float absorbptionCoefficient_spotlight = 8.f;
+		float scatteringDeltaDistance = 0.075f;
 		float4 fogColor = float4(1, 1, 1, 1);
 	};
 	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
@@ -230,14 +237,6 @@ private:
 	void freeImGui();
 
 	/* Helper functions for drawing */
-	void drawDeferredAmbient();
-	void drawDeferredPointLights();
-	void drawDeferredPointLights_volumetric();
-	void drawDeferredPointLights_volumetricBlurring();
-	void drawDeferredSpotlights();
-	void drawDeferredPointLightHeatmap();
-	void drawDeferredSpotlightHeatmap();
-	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
 	void drawDeferredBloom();
@@ -245,7 +244,6 @@ private:
 	void drawDeferredSmallDepth();
 	void drawOutlines();
 	void drawDeferredRefraction();
-	void drawShadows();
 	void drawDeferredDistanceFog();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	static void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
@@ -256,16 +254,29 @@ private:
 	static void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
-	void drawSpotlights_batch(const std::vector<float4>& lightRects);
-	void drawSpotlights_batch_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
-	void drawSpotlights_batch_volymetric(const std::vector<float4>& lightRects);
-	void drawSpotlights_shadowMap(const std::vector<float4>& lightRects);
-	void drawSpotlights_shadowMap_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
-	void drawSpotlights_shadowMap_volymetric(const std::vector<float4>& lightRects);
-
-	void renderVolumetricFinalPass();
-
+	// Shadow Renering Functions
 	void setupShadowRendering();
+	void drawShadows();
+
+	// Light Rendering Functions
+	void setupLightRendering();
+	void drawDeferredStepTwo();
+	void drawDeferredAmbient();
+	void drawDeferredPointLights();
+	void drawDeferredPointLights_volumetric();
+	void drawDeferredSpotlights();
+	void drawDeferredVolumetricFog();
+	void drawDeferredVolumetricBlurring();
+	void drawDeferredPointLightHeatmap();
+	void drawDeferredSpotlightHeatmap();
+
+	void drawSpotlights_batch();
+	void drawSpotlights_batch_cookie();
+	void drawSpotlights_batch_volymetric();
+	void drawSpotlights_shadowMap();
+	void drawSpotlights_shadowMap_cookie();
+	void drawSpotlights_shadowMap_volymetric();
+
 
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */
@@ -413,9 +424,7 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	void setFov(float value);
 
-	/*  */
 	void setFogColor(float3 color);
-	void setFogEnabled(bool state);
 	~Graphics();
 };
 

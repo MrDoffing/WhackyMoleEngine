@@ -19,6 +19,18 @@ cbuffer AmbientBuffer : register(b2)
 {
     float4 cb_ambient; // xyz color, w factor
 }
+cbuffer VolymetricLightSettings : register(b3)
+{
+    int cb_vls_pointlight_samples;
+    int cb_vls_spotlight_samples;
+    float cb_vls_pointlight_fogIntensity;
+    float cb_vls_spotlight_fogIntensity;
+    float cb_vls_absorbptionCoefficient_toEye;
+    float cb_vls_pointlight_absorbptionCoefficient;
+    float cb_vls_spotlight_absorbptionCoefficient;
+    float cb_vls_scatteringDeltaDistance;
+    float4 cb_vls_fogColor;
+};
 
 Texture2D tex_albedo : register(t0);
 Texture2D tex_ao : register(t1);
@@ -47,7 +59,7 @@ float4 main(v2p ip) : SV_TARGET
     // Emission
     col += emission;
     
-    col *= exp(-length(vpos) * 0.3f);
+    col *= exp(-length(vpos) * cb_vls_absorbptionCoefficient_toEye);
     
     return float4(col, 1.0f);
 }

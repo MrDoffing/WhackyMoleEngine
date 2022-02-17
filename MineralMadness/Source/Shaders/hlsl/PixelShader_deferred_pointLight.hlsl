@@ -23,11 +23,18 @@ cbuffer LightData : register(b2)
     int3 cb_padding;
     PointLight cb_lights[LIGHT_COUNT];
 }
-
-cbuffer SSAOKernels : register(b3)
+cbuffer VolymetricLightSettings : register(b3)
 {
-    float3 kernels[16];
-}
+    int cb_vls_pointlight_samples;
+    int cb_vls_spotlight_samples;
+    float cb_vls_pointlight_fogIntensity;
+    float cb_vls_spotlight_fogIntensity;
+    float cb_vls_absorbptionCoefficient_toEye;
+    float cb_vls_pointlight_absorbptionCoefficient;
+    float cb_vls_spotlight_absorbptionCoefficient;
+    float cb_vls_scatteringDeltaDistance;
+    float4 cb_vls_fogColor;
+};
 
 Texture2D tex_maps[6] : register(t0);
 SamplerState smp;
@@ -67,10 +74,6 @@ float3 lighting(PointLight light, float3 pos, float3 albedo, float3 normal, floa
     return col;
 }
 
-static float scatteringProp = 0.03f;
-static float absorbptionCoefficient = 0.5f;
-static float absorbptionCoefficient_light = 8.f;
-
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
@@ -92,6 +95,6 @@ float4 main(v2p ip) : SV_TARGET
         if (distanceToLight < cb_lights[i].radius) // skip light calculation if outside bounding sphere
             col += lighting(cb_lights[i], vpos, albedo, vnormal, specular, toCam);
     }
-    col *= exp(-length(vpos) * 0.3f);
+    col *= exp(-length(vpos.xyz) * cb_vls_absorbptionCoefficient_toEye);
     return float4(col, 1.0f);
 }

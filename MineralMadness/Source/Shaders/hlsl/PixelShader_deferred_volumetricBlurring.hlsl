@@ -50,13 +50,13 @@ float4 main(v2p ip) : SV_TARGET
         float weightSum = 0;
         float3 colorSum = float3(0, 0, 0);
         
-        int depthOffset = 3;
+        int depthTexOffset = 3;
         for (int i = 0; i < 9; i++)
         {
-            float volDepths1 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(-depthOffset, 0), 0)).z;
-            float volDepths2 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(depthOffset, 0), 0)).z;
-            float volDepths3 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(0, depthOffset), 0)).z;
-            float volDepths4 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(0, -depthOffset), 0)).z;
+            float volDepths1 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(-depthTexOffset, 0), 0)).z;
+            float volDepths2 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(depthTexOffset, 0), 0)).z;
+            float volDepths3 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(0, depthTexOffset), 0)).z;
+            float volDepths4 = tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(0, -depthTexOffset), 0)).z;
             
             float volDepths = (volDepths1 + volDepths2 + volDepths3 + volDepths4) / 4;
             
