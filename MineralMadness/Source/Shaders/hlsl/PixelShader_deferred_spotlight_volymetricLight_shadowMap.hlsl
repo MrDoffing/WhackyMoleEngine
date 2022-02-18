@@ -158,13 +158,13 @@ float calcLightFactor(float3 position, Spotlight light)
     return distanceFactor * falloffFactor;
 }
 
-float RayMarchFog(float3 p1, float3 p2, int samples, Spotlight light)
+float3 RayMarchFog(float3 p1, float3 p2, int samples, Spotlight light)
 {
     float width = length(p2 - p1);
     float3 rayStep = (p2 - p1) / samples;
     float stepLength = length(rayStep);
     float3 rayPos = p1;
-    float inScatteredLight = 0;
+    float3 inScatteredLight = 0;
     [unroll(9)]
     for (int j = 0; j < samples; j++)
     {
