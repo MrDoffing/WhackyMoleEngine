@@ -13,7 +13,7 @@ void DepositStation::initSpotLights()
 		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
 		float3 dir = float3::TransformNormal(float3(powf(-1, (float)i), 1.f, 0.f), getRotationMatrix());
 
-		m_spotLight[i] = Spotlight(pos, dir, 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+		m_spotLight[i] = Spotlight(pos, dir, 5, DirectX::XM_PI / 5, 10, float3(1.f, 1.f, 0.5f), float3(1.f, 1.f, 0.5f));
 		m_spotLight[i].setLightCookie("mine-wagon.png");
 		m_spotLight[i].setShadowMapping();
 		m_spotLight[i].setVolymetricLight(true);
