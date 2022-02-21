@@ -8,73 +8,54 @@ cbuffer ClientSize : register(b0)
 {
     float4 cb_size;
 };
-cbuffer ClientSize : register(b2)
-{
-    float4 cb_volumetricLightTextureSize;
-};
 
 Texture2D<float4> tex_volumetricLight : register(t0);
 Texture2D<float4> tex_vpos : register(t1);
+Texture2D<float> tex_volDepth : register(t2);
 SamplerState smp;
 
-static const int prop = 4; // texture scale compared to screen size (1/x)
+static const float weightStrength = 5;
+static const float depthDifferenceThreshold = 0.03f;
+static const int size = 3;
+static const int halfSize = size / 2;
 
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
     
-    // sample current fragment depth
-    float frag_depth = tex_vpos.Load(int3(ip.hPos.xy, 0)).z; // view space
+    // Calc proportion
+    uint2 volSize;
+    tex_volumetricLight.GetDimensions(volSize.x, volSize.y); // get texture size
+    float2 proportion = cb_size.xy / volSize;
     
-    float2 volTextureSize = cb_volumetricLightTextureSize.xy;
-    int2 volIdx = int2(ip.hPos.xy / prop) * prop;
-
-    // sample vol fragment color
-    float3 volumetricFragColors[5] = { float3(0, 0, 0), float3(0, 0, 0), float3(0, 0, 0), float3(0, 0, 0), float3(0, 0, 0) };
-    volumetricFragColors[0] = tex_volumetricLight.Load(int3(ip.hPos.xy / prop, 0)).rgb;
-    // sample average depth for vol fragment
-    float volumetricFragDepths[5] = { 0, 0, 0, 0, 0 };
-    for (int ix = 0; ix < prop; ix++)
-        for (int iy = 0; iy < prop; iy++)
-            volumetricFragDepths[0] += tex_vpos.Load(int3(volIdx + int2(ix, iy), 0)).z;
-    volumetricFragDepths[0] /= prop * prop;
+    // sample current fragment depths
+    float frag_depth = length(tex_vpos.Load(int3(ip.hPos.xy, 0)).xyz); // fragment depth
+    float vol_depth = tex_volDepth.Load(int3(ip.hPos.xy / proportion, 0)); // volumetric depth
     
     // check depth difference
-    if (abs(frag_depth - volumetricFragDepths[0]) > 0.02f)
+    if (abs(frag_depth - vol_depth) > depthDifferenceThreshold)
     {
-        // define adjacent fragments
-        int2 offsets[5] =
-        {
-            int2(0, 0),
-            int2(0, 1),
-            int2(0, -1),
-            int2(1, 0),
-            int2(-1, 0)
-        };
-        
         // refine edge
         float weightSum = 0;
         float3 colorSum = float3(0, 0, 0);
-        for (int i = 0; i < 5; i++)
+        for (int ix = -halfSize; ix <= halfSize; ix++)
         {
-            if (i != 0)
+            for (int iy = -halfSize; iy <= halfSize; iy++)
             {
-                // sample average depth for surrounding vol fragment
-                for (int ix = 0; ix < prop; ix++)
-                    for (int iy = 0; iy < prop; iy++)
-                        volumetricFragDepths[i] += tex_vpos.Load(int3(volIdx + offsets[i] * prop + int2(ix, iy), 0)).z;
-                volumetricFragDepths[i] /= prop * prop;
-                // sample vol color for fragment
-                volumetricFragColors[i] = tex_volumetricLight.Load(int3(ip.hPos.xy / prop + offsets[i], 0)).rgb;
-            }
+                float volDepth = tex_volDepth.Load(int3(ip.hPos.xy / proportion + int2(ix, iy), 0));
+                float3 volColor = tex_volumetricLight.Load(int3(ip.hPos.xy / proportion + int2(ix, iy), 0)).rgb;
             
-            float weight = exp(-abs(volumetricFragDepths[i] - frag_depth) * 10);
-            weightSum += weight;
-            colorSum += volumetricFragColors[i] * weight;
+                float weight = exp(-abs(volDepth - frag_depth) * weightStrength);
+                weightSum += weight;
+                colorSum += volColor * weight;
+            }
         }
         colorSum /= weightSum;
         return float4(colorSum, 1.f);
     }
     else
-        return float4(volumetricFragColors[0], 1.0f);
+    {
+        float3 volColor = tex_volumetricLight.Load(int3(ip.hPos.xy / proportion, 0)).rgb;
+        return float4(volColor, 1.0f);
+    }
 }

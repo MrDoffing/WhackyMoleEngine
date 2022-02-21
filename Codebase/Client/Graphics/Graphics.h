@@ -69,6 +69,7 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_SmallDepth,
 		Deferred_VolumetricLight,
 		Deferred_VolumetricLightBlurred,
+		Deferred_VolumetricLightDepth,
 		Deferred_Summarise,
 		NrOfDeferredViews,
 	};
@@ -99,6 +100,7 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredAmbient;
 	ShaderSet m_shader_deferredPointLight;
 	ShaderSet m_shader_deferredPointLight_volumetric;
+	ShaderSet m_shader_deferred_volumetricDepth;
 	ShaderSet m_shader_deferred_volumetricBlurring;
 	ShaderSet m_shader_deferredSpotlight;
 	ShaderSet m_shader_deferredCookieSpotlight;
@@ -267,6 +269,7 @@ private:
 	void drawDeferredSpotlights();
 	void drawDeferredVolumetricFog();
 	void drawDeferredVolumetricBlurring();
+	void drawDeferredVolumetricDepth();
 	void drawDeferredPointLightHeatmap();
 	void drawDeferredSpotlightHeatmap();
 

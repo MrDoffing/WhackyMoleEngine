@@ -522,6 +522,7 @@ void Graphics::drawDeferredVolumetricBlurring()
 	// Bind Deferred Views
 	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_VolumetricLight].GetAddressOf());
 	Graphics3D::PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_ViewPosition].GetAddressOf());
+	Graphics3D::PSSetShaderResources(2, 1, m_deferredSRVs[DeferredResource::Deferred_VolumetricLightDepth].GetAddressOf());
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
@@ -532,11 +533,51 @@ void Graphics::drawDeferredVolumetricBlurring()
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
-	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_VolumetricLight]);
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
+}
+
+void Graphics::drawDeferredVolumetricDepth()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_VolumetricLightDepth].GetAddressOf(), m_depthBufferDSV.Get());
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_VolumetricLightDepth]);
+	D3D11_VIEWPORT viewport;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_deferred_volumetricDepth.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	Graphics3D::PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_ViewPosition].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_targetSize.set(float4((float)tex2D_desc.Width, (float)tex2D_desc.Height, 0, 0));
 	m_cbuffer_targetSize.updateBuffer();
-	m_cbuffer_targetSize.bindPS(2);
-	Graphics3D::PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
+	m_cbuffer_targetSize.bindPS(0);
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
@@ -584,6 +625,7 @@ void Graphics::drawDeferredVolumetricFog()
 
 		// refine edges
 		GPUProfiler::start("Volumetric Fog - Edge Blurring");
+		drawDeferredVolumetricDepth();
 		drawDeferredVolumetricBlurring();
 		GPUProfiler::stop("Volumetric Fog - Edge Blurring");
 
@@ -855,6 +897,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DXGI_FORMAT_R32_FLOAT, // Small Depth
 		DXGI_FORMAT_R8G8B8A8_UNORM, // VolumetricLight
 		DXGI_FORMAT_R8G8B8A8_UNORM, // VolymetricLightBlurred
+		DXGI_FORMAT_R16_FLOAT, // VolymetricLightDepth
 		DXGI_FORMAT_R8G8B8A8_UNORM, // Summarize
 	};
 
@@ -872,6 +915,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DirectX::XMINT2(scd.Width / SMALLDEPTHSIZE, scd.Height / SMALLDEPTHSIZE), // Small Depth
 		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // VolumetricLight
 		DirectX::XMINT2(scd.Width, scd.Height), // VolymetricLightBlurred
+		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // VolymetricLightDepth
 		DirectX::XMINT2(scd.Width, scd.Height), // Summarize
 	};
 
@@ -3276,6 +3320,9 @@ void Graphics::createResources()
 	m_shader_deferred_volumetricBlurring.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_volumetricBlurring.hlsl", inputLayout_pasteSRV,
 		2);
+	m_shader_deferred_volumetricDepth.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_volumetricDepth.hlsl", inputLayout_pasteSRV,
+		2);
 	m_shader_deferredSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlight.hlsl", inputLayout_pasteSRV,
 		2);
@@ -4210,6 +4257,7 @@ std::string Graphics::toString(DeferredResource dr)
 		"SmallDepth",
 		"VolumetricLight",
 		"VolumetricLightBlurred",
+		"VolumetricLightDepth",
 		"Summarise"
 	};
 	return strs[(int)dr];

@@ -65,7 +65,6 @@ bool intersectSphere_volumetric(float3 rayPoint, float3 rayDir, float3 spherePoi
 {
     if (intersectSphere(rayPoint, rayDir, spherePoint, sphereRadius, t))
     {
-        
         if (length(rayPoint - spherePoint) < sphereRadius) // inside sphere
         {
             t.x = 0; // viewpoint is smallest t which is zero
@@ -91,9 +90,8 @@ float4 main(v2p ip) : SV_TARGET
     float3 vpos = tex_maps[4].Sample(smp, uv).xyz; // view space
 
     float distanceToCam = length(vpos);
-    
     float3 toCam = normalize(-vpos.xyz);
-    //albedo *= 2;
+    
     float3 volumetricFogCol = float3(0, 0, 0);
     for (int i = 0; i < cb_light_count; i++)
     {
