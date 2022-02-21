@@ -101,6 +101,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\Killfeed.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PauseMenu.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PlayerInformation.h" />
@@ -119,6 +120,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\GridPosition.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\GridSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Images\Image.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Format\FontLoader.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Input.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\PlainSquare.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider\Slider.h" />
@@ -126,6 +128,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Text.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\PopUp\Tutorial.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UIComponent.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Format\TextFormat.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ErrorLogger\ErrorLogger.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Event.h" />
@@ -276,6 +279,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\KIllfeed.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PauseMenu.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PlayerInformation.cpp" />
@@ -294,6 +298,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\GridPosition.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\GridSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Images\Image.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Format\FontLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Input.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\PlainSquare.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Slider\Slider.cpp" />
@@ -301,6 +306,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Text.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\PopUp\Tutorial.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UIComponent.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Format\TextFormat.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Culling\CullingTrees.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ErrorLogger\ErrorLogger.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Event.cpp" />
