@@ -40,5 +40,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight_shadowMap.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_shadowMap.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_addFog.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_volymetricLight_finalPass.hlsl" />
   </ItemGroup>
 </Project>
