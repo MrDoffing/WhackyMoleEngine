@@ -101,7 +101,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\Killfeed.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Mouse.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PauseMenu.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PlayerInformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.h" />
@@ -276,7 +276,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\KIllfeed.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Mouse.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PauseMenu.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PlayerInformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\TabSystem\TabStates\ControllsTab.cpp" />

@@ -1,8 +1,8 @@
 #pragma once
-#include "Widgets/UIComponent.h"
-#include "Widgets/SVGLoader.h"
-#include "Widgets/Text.h"
-#include "Widgets/PlainSquare.h"
+#include "UIComponent.h"
+#include "SVGLoader.h"
+#include "Text.h"
+#include "PlainSquare.h"
 
 class Killfeed : public UIComponent
 {

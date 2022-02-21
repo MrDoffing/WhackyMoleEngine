@@ -20,7 +20,7 @@ private:
 	bool m_loaded = false;
 
 	// General UI components for the HUD
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 
 	std::unique_ptr<Killfeed> m_killfeed;
 

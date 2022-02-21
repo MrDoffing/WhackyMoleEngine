@@ -1,5 +1,5 @@
 #pragma once
-#include "UIComponent.h"
+#include "..\BaseComponents\UIComponent.h"
 #include "Text.h"
 #include "Sound.h"
 
