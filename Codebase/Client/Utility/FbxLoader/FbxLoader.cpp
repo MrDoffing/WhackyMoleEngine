@@ -200,6 +200,7 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model)
 			model.addBoneCount(1);
 			model.setRootBone(rootBone);
 			rootBone->setName(node->GetName());
+			rootBone->setParent(nullptr);
 			parentBone = rootBone.get();
 		}
 		else //Set the child bones
@@ -210,6 +211,7 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model)
 				bone->setId((int)node->GetUniqueID());
 				bone->setIndex(model.getBoneCount());
 				bone->setName(node->GetName());
+				bone->setParent(parentBone);
 				model.addBoneCount(1);
 				parentBone->addChild(bone);
 			}	

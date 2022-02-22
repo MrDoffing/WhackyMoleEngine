@@ -43,6 +43,7 @@ void EnemyPlayer::setUpAnimationIds()
 	//Mole Bone mapping 
 	/*	Root body 0
 		Head 1
+		Hat 4
 		Left shoulder 5
 		Left upper leg 9
 		Right shoulder 12

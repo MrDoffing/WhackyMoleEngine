@@ -82,6 +82,38 @@ void DrawableAnimation::update(double dt)
 			if (frame.timestamp <= m_currentAnimationTime)
 			{
 				index = i;
+
+				bool first = false;
+				for (int j : m_childIndexes)
+				{
+					Bone* currentBone = m_meshAnimation.get()->getRootBone()->searchChild(j, m_meshAnimation.get()->getRootBone());
+					if (currentBone != nullptr)
+					{
+						//Need to get the inverse bind transform for each child
+						float4x4 inverseBindTransform = m_meshAnimation.get()->m_inverseBinds[j];
+
+						if (first == false)
+						{
+							frame.transforms[j] =/* frame.transforms[j] **/ inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
+							currentBone->setCurrentTransform(frame.transforms[j]);
+							first = true;
+						}
+						else
+						{
+
+							Bone* parent = currentBone->getParent();
+							if (parent != nullptr)
+							{
+								float4x4 parentTransform = parent->getCurrentTransform();
+
+								frame.transforms[j] =/* frame.transforms[j] **/ inverseBindTransform.Invert() * inverseBindTransform * parentTransform;
+								currentBone->setCurrentTransform(frame.transforms[j]);
+							}
+
+						}
+					}
+
+				}
 				currentFrame = &frame;
 			}
 		}
@@ -357,6 +389,10 @@ int DrawableAnimation::getMixAnimationId()
 
 void DrawableAnimation::moveBone(int index, float4x4 matrix)
 {
+	if (m_childIndexes.size() > 0)
+	{
+		m_childIndexes.clear();
+	}
 	//Keyframe currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
 	//currentKeyframe.transforms[index] *= matrix;
 
@@ -375,7 +411,7 @@ void DrawableAnimation::moveBone(int index, float4x4 matrix)
 	float4x4 transform = /*bindMatrix**/  matrix;
 	m_boneMatrix = transform;
 	std::vector<int> childIndexes;
-
+	m_childIndexes.push_back(currentBone->getIndex());
 	getChildIndexes(currentBone, m_childIndexes);
 	//for (int frameIndex = 0; frameIndex < m_currentKeyframes.size(); frameIndex++)
 	//{
@@ -410,14 +446,36 @@ void DrawableAnimation::moveBone(int index, float4x4 matrix)
 			{
 				index = i;
 
+				bool first = false;
 				for (int j : m_childIndexes)
 				{
+					Bone* currentBone = m_meshAnimation.get()->getRootBone()->searchChild(j, m_meshAnimation.get()->getRootBone());
+					if (currentBone != nullptr)
+					{
+						//Need to get the inverse bind transform for each child
+						float4x4 inverseBindTransform = m_meshAnimation.get()->m_inverseBinds[j];
 
+						if (first == false)
+						{
+							frame.transforms[j] =/* frame.transforms[j] **/ inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
+							currentBone->setCurrentTransform(frame.transforms[j]);
+							first = true;
+						}
+						else
+						{
 
-					//Need to get the inverse bind transform for each child
-					float4x4 inverseBindTransform = m_meshAnimation.get()->m_inverseBinds[j];
+							Bone* parent = currentBone->getParent();
+							if (parent != nullptr)
+							{
+								float4x4 parentTransform = parent->getCurrentTransform();
 
-					frame.transforms[j] = frame.transforms[j] * inverseBindTransform.Invert()  *  m_boneMatrix * inverseBindTransform  ;
+								frame.transforms[j] =/* frame.transforms[j] **/ inverseBindTransform.Invert() * inverseBindTransform * parentTransform;
+								currentBone->setCurrentTransform(frame.transforms[j]);
+							}
+
+						}
+					}
+					
 				}
 				currentFrame = &frame;
 			}

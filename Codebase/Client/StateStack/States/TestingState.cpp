@@ -79,14 +79,15 @@ void TestingState::init()
 
 	//float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(1, 0, 0), 0.2));
 	float4x4 mat = //DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(1, 0, 0), 0.2));
-	DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(0.0f, 1.0f, 0.0f), 90.f);
-	m_animation.setAnimation(3, 10.0f);
-	m_animation.moveBone(1, mat); //  4 neck , 8 arm
+	DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 1.0f, 0.0f), -1.f);
+	//m_animation.setAnimation(15, 1.0f);
+	//
 	
 	m_animation2.load("Mole.fbx");
 	m_animation2.renderOutline(true);
 	m_animation2.setPosition(float3(1.5f, -1.f, 0.f));
 	m_animation2.setAnimation(10, 1.0f);
+	m_animation2.moveBone(12, mat); //  4 neck , 8 arm
 }
 
 void TestingState::update(double dt)
@@ -232,9 +233,11 @@ void TestingState::update(double dt)
 		rotation.x += (mouseMovement.y * m_cameraRotationSpeed);
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
-
-		/*float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromYawPitchRoll(0, rotation.x, 0);
-		m_animation.moveBone(1, mat);*/
+		if (abs(rotation.x) > 0)
+		{
+			float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -rotation.x);
+			m_animation.moveBone(1, mat);
+		}
 	}
 
 	// ray casting
@@ -300,9 +303,24 @@ void TestingState::update(double dt)
 	if (m_psButton->checkMouseClick())
 		push<ParticleCreationState>();
 
-	float4x4 mat = //DirectX::SimpleMath::Matrix::CreateFromQuaternion(DirectX::SimpleMath::Quaternion(float3(1, 0, 0), 0.2));
-	DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), 15.f);
-	//m_animation.moveBone(1, mat); //  4 neck , 8 arm
+	//if (angle >=90)
+	//{
+	//	angle = 0;
+	//}
+	//angle += 1.0f * dt;
+	//float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), angle);
+	//m_animation.moveBone(1, mat);
+	
+	//	m_animation.moveBone(0, mat);
+	//int bone = 0;
+	//angle += 1.0f * dt;
+	//if (angle > 5.0f)
+	//{
+	//	bone = rand() % 15 + 1;
+	//	m_animation2.moveBone(bone, mat);
+	//	angle = 0.0f;
+	//}
+	
 	m_animation.updateForBone((float)dt);
 	m_animation2.update((float)dt);
 	

@@ -58,9 +58,65 @@ Bone* Bone::getChild(int i)
 	return m_children[i];
 }
 
+Bone* Bone::searchChild(int index, Bone* parent)
+{
+	if (parent->getIndex() == index)
+	{
+		std::cout << "Child found: " + parent->getName() << std::endl;
+		return parent;
+	}
+
+	for (Bone* c : parent->getChildren())
+	{
+		if (c->getNrOfChildren() > 0)
+		{
+			Bone * result = searchChild(index, c);
+			if (result != nullptr)
+				return result;
+		}
+		else
+		{
+			if (c->getIndex() == index)
+			{
+				return c;
+			}
+		}
+	}
+	return nullptr;
+}
+
 int Bone::getNrOfChildren()
 {
 	return (int)m_children.size();
+}
+
+void Bone::setParent(Bone* parent)
+{
+	m_parent = parent;
+}
+
+Bone* Bone::getParent()
+{
+	if (m_parent != nullptr)
+	{
+		return m_parent;
+	}
+	else
+	{
+		return nullptr;
+	}
+}
+
+bool Bone::validParent()
+{
+	if (m_parent != nullptr)
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
 }
 
 void Bone::setInverseBindTransform(float4x4 transform)
@@ -71,6 +127,16 @@ void Bone::setInverseBindTransform(float4x4 transform)
 float4x4 Bone::getInverseBindTransform()
 {
 	return m_inverseBindTransform;
+}
+
+void Bone::setCurrentTransform(float4x4 transform)
+{
+	m_currentTransform = transform;
+}
+
+float4x4 Bone::getCurrentTransform()
+{
+	return m_currentTransform;
 }
 
 
