@@ -16,7 +16,7 @@ bool FontLoader::createTextFactory()
 bool FontLoader::createFontBuilder()
 {
 	bool created = true;
-	HRESULT check = m_textFactory->CreateFontSetBuilder(m_fontBuilder.GetAddressOf());
+	HRESULT check = m_textFactory->CreateFontSetBuilder(&m_fontBuilder);
 	if (FAILED(check))
 	{
 		created = false;
@@ -43,26 +43,40 @@ std::wstring FontLoader::getFontFilePath(std::wstring file)
 
 void FontLoader::loadInFontFiles()
 {
-	// For each file listed somewhere
+	// For each file we are planning on loading in
 	for (size_t i = 0; i < m_numberOfFiles; i++)
 	{
-		// Create a font file refrence using the file path
-		std::wstring filepath = getFontFilePath(m_fontFiles[i]);
-		HRESULT check = m_textFactory->CreateFontFileReference(filepath.c_str(), /* lastWriteTime*/ nullptr, &pFontFile);
-	}
-	IDWriteFontFile* pFontFile;
-	if (SUCCEEDED(hr))
-	{
-		hr = pDWriteFactory->CreateFontFileReference(pFilePath, /* lastWriteTime*/ nullptr, &pFontFile);
+		IDWriteFontFile* pFontFile;
+		std::wstring filepath = getFontFilePath(m_fontFiles[i].fontFile);
+		HRESULT check = m_textFactory->CreateFontFileReference(filepath.c_str(), nullptr, &pFontFile);
+		if (FAILED(check))
+		{
+			ErrorLogger::logError("(FontLoader::loadInFontFiles) Failed creating a refrence to the font file!\n", check);
+		}
+		else
+		{
+			// Add the created font file to the font file builder
+			m_fonts.push_back(pFontFile);
+			HRESULT build = m_fontBuilder->AddFontFile(pFontFile);
+			if (FAILED(build))
+			{
+				ErrorLogger::logError("(FontLoader::loadInFontFiles) Failed storing the font file. Are we using an older windows version?\n", check);
+			}
+		}
 	}
 
-	hr = pFontSetBuilder->AddFontFile(pFontFile);
+	// Once all files have been read in we want to create a custom fontset
+	// Which we will use to access the fonts
+	createCustomFontSet();
 }
 
 void FontLoader::createCustomFontSet()
 {
-	IDWriteFontSet* pFontSet;
-	hr = pFontSetBuilder->CreateFontSet(&pFontSet);
+	HRESULT check = m_fontBuilder->CreateFontSet(&m_fontSet);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(FontLoader::createCustomFontSet) Failed creating the custom fontset. Are we missing fonts?\n", check);
+	}
 }
 
 FontLoader::FontLoader()

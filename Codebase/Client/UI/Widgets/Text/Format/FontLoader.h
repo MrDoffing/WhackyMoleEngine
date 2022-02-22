@@ -16,27 +16,18 @@ private:
 	};
 
 	// When we want to add a new font to the program, 
-	// thier file name has to be added here.
+	// thier file name together with that the has to be added here.
+	std::vector<Microsoft::WRL::ComPtr<IDWriteFontFile>> m_fonts;
 	static const unsigned int m_numberOfFiles = 7;
 	const fontInformation m_fontFiles[m_numberOfFiles]
 	{
-		L"gogono-cocoa-mochi.regular.ttf",
-		L"blok.heavy.ttf",
-		L"luckiest-guy.regular.ttf",
-		L"sofija.regular.ttf",
-		L"blogger-sans.regular.ttf",
-		L"lekton.bold.ttf",
-		L"lekton.regular.ttf",
-	};
-
-	const std::wstring m_fontNames[6]
-	{
-		L"Gogono Cocoa Mochi",
-		L"Blok",
-		L"Luckiest Guy",
-		L"Sofija",
-		L"Blogger Sans",
-		L"Lekton",
+		{L"gogono-cocoa-mochi.regular.ttf", L"Gogono Cocoa Mochi"},
+		{L"blok.heavy.ttf", L"Blok"},
+		{L"luckiest-guy.regular.ttf", L"Luckiest Guy"},
+		{L"sofija.regular.ttf", L"Sofija"},
+		{L"blogger-sans.regular.ttf",L"Blogger Sans"},
+		{L"lekton.bold.ttf", L"Lekton"},
+		{L"lekton.regular.ttf", L"Lekton"},
 	};
 
 	// The instance
@@ -45,10 +36,6 @@ private:
 	// The basic build components for loading in font files
 	Microsoft::WRL::ComPtr<IDWriteFactory5> m_textFactory;
 	Microsoft::WRL::ComPtr<IDWriteFontSetBuilder1> m_fontBuilder;
-
-	// We also need somewhere to store each font file which is loaded in
-	// Make into an array/list of some sort
-	//std::vector<Microsoft::WRL::ComPtr<IDWriteFontFile>> m_fontFiles;
 	Microsoft::WRL::ComPtr<IDWriteFontSet> m_fontSet;
 
 	bool createTextFactory();
