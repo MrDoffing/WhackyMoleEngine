@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "FontLoader.h"
 #include "Text.h"
 
 Text::Text(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text) noexcept
@@ -104,7 +105,7 @@ void Text::renderTextBox()
 
 bool Text::createTextLayout()
 {
-	HRESULT check = Graphics::getInstance()->getTextFactory()->CreateTextLayout(
+	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextLayout(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_format.Get(),

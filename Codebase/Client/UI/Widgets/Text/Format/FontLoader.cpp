@@ -2,10 +2,13 @@
 #include "FontLoader.h"
 #include "errorLogger.h"
 
+FontLoader FontLoader::m_this;
+
 bool FontLoader::createTextFactory()
 {
+	HRESULT check = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory5), &m_textFactory);
 	bool created = true;
-	HRESULT check = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory5), reinterpret_cast<IUnknown**>(m_textFactory.Get()));
+
 	if (FAILED(check))
 	{
 		created = false;
@@ -16,8 +19,9 @@ bool FontLoader::createTextFactory()
 
 bool FontLoader::createFontBuilder()
 {
-	bool created = true;
 	HRESULT check = m_textFactory->CreateFontSetBuilder(&m_fontBuilder);
+	bool created = true;
+
 	if (FAILED(check))
 	{
 		created = false;
@@ -65,19 +69,19 @@ void FontLoader::loadInFontFiles()
 			}
 		}
 	}
-
-	// Once all files have been read in we want to create a custom fontset
-	// Which we will use to access the fonts
-	createCustomFontSet();
 }
 
-void FontLoader::createCustomFontSet()
+bool FontLoader::createCustomFontSet()
 {
 	HRESULT check = m_fontBuilder->CreateFontSet(&m_fontSet);
+	bool created = true;
+
 	if (FAILED(check))
 	{
+		created = false;
 		ErrorLogger::logError("(FontLoader::createCustomFontSet) Failed creating the custom fontset. Are we missing fonts?\n", check);
 	}
+	return created;
 }
 
 void FontLoader::createCustomFontCollection()
@@ -85,7 +89,7 @@ void FontLoader::createCustomFontCollection()
 	HRESULT check = m_textFactory->CreateFontCollectionFromFontSet(m_fontSet.Get(), &m_fontCollection);
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(FontLoader::loadInFontFiles) Failed creating a refrence to the font file!\n", check);
+		ErrorLogger::logError("(FontLoader::createCustomFontCollection) Failed creating the font collection!\n", check);
 	}
 }
 
@@ -106,6 +110,13 @@ void FontLoader::initilize()
 		if (createFontBuilder())
 		{
 			loadInFontFiles();
+			// Once all files have been read in we want to create a custom fontset
+			// Which we then will use to create a font collection,
+			// which we then will use to access the fonts
+			if (createCustomFontSet())
+			{
+				createCustomFontCollection();
+			}
 		}
 	}
 }

@@ -42,7 +42,7 @@ private:
 	bool createTextFactory();
 	bool createFontBuilder();
 	void loadInFontFiles();
-	void createCustomFontSet();
+	bool createCustomFontSet();
 	void createCustomFontCollection();
 	FontLoader();
 public:

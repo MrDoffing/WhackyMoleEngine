@@ -35,8 +35,6 @@ TextFormat::TextFormat(std::wstring fontName, float size) noexcept
 	this->m_fontWeight = DWRITE_FONT_WEIGHT_REGULAR;
 	this->m_fontStrech = DWRITE_FONT_STRETCH_NORMAL;
 	this->m_textAlignment = DWRITE_TEXT_ALIGNMENT_CENTER;
-
-	fetchSystemfonts();
 	createFormat();
 }
 

@@ -15,7 +15,6 @@ private:
 	DWRITE_FONT_WEIGHT m_fontWeight;
 	DWRITE_FONT_STRETCH m_fontStrech;
 	DWRITE_TEXT_ALIGNMENT m_textAlignment;
-	void fetchSystemfonts();
 	void createFormat();
 public:
 	TextFormat(std::wstring fontName = L"Blogger Sans", float size = 18.0f) noexcept;
