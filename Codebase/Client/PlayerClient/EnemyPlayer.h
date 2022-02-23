@@ -14,6 +14,7 @@ class EnemyPlayer : public GameObject
 {
 private:
 	DrawableAnimation m_animated_character;
+	float lastY = 0.f;
 
 	//DrawableMesh m_mesh_character;
 	int m_serverId;

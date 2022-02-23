@@ -62,7 +62,6 @@ Bone* Bone::searchChild(int index, Bone* parent)
 {
 	if (parent->getIndex() == index)
 	{
-		std::cout << "Child found: " + parent->getName() << std::endl;
 		return parent;
 	}
 

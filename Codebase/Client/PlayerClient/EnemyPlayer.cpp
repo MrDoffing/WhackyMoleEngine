@@ -8,15 +8,6 @@
 
 void EnemyPlayer::setUpAnimationIds()
 {
-	//Docs mapping 
-	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 0;
-	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 9;
-	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = -1;
-	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = -1;
-	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -1;
-	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
-	//netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = -1;
-
 	////Mole mapping 
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
@@ -397,9 +388,17 @@ void EnemyPlayer::update(double dt)
 
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
 	float3 euler = VectorToEulerAngles(getForward());
-	float limitXRotation = 0.35f;
+	float limitXRotation = 0.50f;
 	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
-	m_animated_character.setYawPitchRoll(euler.y, euler.x, euler.z);
+	
+	if (lastY != euler.x && abs(euler.x) > 0)
+	{
+	
+		float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -euler.x);
+		m_animated_character.moveBone(1, mat);
+	}
+	lastY = euler.x;
+	m_animated_character.setYawPitchRoll(euler.y, 0, euler.z);
 	m_animated_character.setScale(m_scale);
 
 	// Grappling Hook
