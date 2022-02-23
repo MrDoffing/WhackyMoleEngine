@@ -5,6 +5,7 @@
 #include "ErrorLogger.h"
 #include "States.h"
 #include "Client.h"
+#include "FontLoader.h"
 #include "ThreadPool.h"
 #include "Profiler.h"
 #include "GPUProfiler.h"
@@ -96,6 +97,7 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	IO::get()->initilize(m_hMainWnd);
 	GP::getInstance()->initialize();
 	Graphics::getInstance()->initilize(m_hMainWnd);
+	FontLoader::getInstance()->initilize();
 
 	Settings::loadAllSettings();
 }

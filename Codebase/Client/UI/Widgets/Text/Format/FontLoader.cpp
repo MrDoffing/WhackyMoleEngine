@@ -87,6 +87,19 @@ FontLoader::~FontLoader()
 {
 }
 
+void FontLoader::initilize()
+{
+	// We need to make sure we have a factory or builder first
+	// before we load in the fonts.
+	if (createTextFactory())
+	{
+		if (createFontBuilder())
+		{
+			loadInFontFiles();
+		}
+	}
+}
+
 FontLoader* FontLoader::getInstance()
 {
 	return &m_this;

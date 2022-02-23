@@ -6,8 +6,6 @@
 class TextFormat
 {
 private:
-	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
-	Microsoft::WRL::ComPtr<IDWriteFontCollection> m_fontCollection;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_textFormat;
 
 	float m_size;
@@ -17,7 +15,6 @@ private:
 	DWRITE_FONT_WEIGHT m_fontWeight;
 	DWRITE_FONT_STRETCH m_fontStrech;
 	DWRITE_TEXT_ALIGNMENT m_textAlignment;
-
 	void fetchSystemfonts();
 	void createFormat();
 public:

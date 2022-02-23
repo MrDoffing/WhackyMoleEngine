@@ -47,6 +47,7 @@ public:
 	FontLoader();
 	~FontLoader();
 
+	void initilize();
 	static FontLoader* getInstance();
 	static IDWriteFactory5* getTextFactory();
 };

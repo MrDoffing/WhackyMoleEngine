@@ -1,25 +1,14 @@
 #include "pch.h"
 #include "TextFormat.h"
 #include "graphics.h"
-#include "ErrorLogger.h"
+#include "FontLoader.h"
 
-
-// This function fetches a collection of all fonts that are installed on the system.
-void TextFormat::fetchSystemfonts()
-{
-	HRESULT check = m_textFactory->GetSystemFontCollection(&m_fontCollection, false);
-	if (FAILED(check))
-	{
-		ErrorLogger::logError("(TextFormat::TextFormat) Failed using the textFactory to fetch the system font collection!\n", check);
-	}
-
-}
 
 void TextFormat::createFormat()
 {
-	HRESULT check = this->m_textFactory->CreateTextFormat(
+	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextFormat(
 		this->m_fontName.c_str(),
-		this->m_fontCollection.Get(),
+		nullptr,
 		this->m_fontWeight,
 		this->m_fontStyle,
 		this->m_fontStrech,
@@ -39,8 +28,6 @@ void TextFormat::createFormat()
 
 TextFormat::TextFormat(std::wstring fontName, float size) noexcept
 {
-	this->m_textFactory = Graphics::getInstance()->getTextFactory();
-
 	this->m_size = size;
 	this->m_currentSize = this->m_size;
 	this->m_fontName = fontName;
