@@ -1,5 +1,4 @@
 #pragma once
-#include "errorLogger.h"
 
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
 
@@ -9,6 +8,9 @@
 class FontLoader
 {
 private:
+	// The instance
+	static FontLoader m_this;
+
 	struct fontInformation
 	{
 		std::wstring fontFile;
@@ -30,24 +32,24 @@ private:
 		{L"lekton.regular.ttf", L"Lekton"},
 	};
 
-	// The instance
-	static FontLoader m_this;
-
 	// The basic build components for loading in font files
 	Microsoft::WRL::ComPtr<IDWriteFactory5> m_textFactory;
 	Microsoft::WRL::ComPtr<IDWriteFontSetBuilder1> m_fontBuilder;
 	Microsoft::WRL::ComPtr<IDWriteFontSet> m_fontSet;
+	Microsoft::WRL::ComPtr<IDWriteFontCollection1> m_fontCollection;
 
+	std::wstring getFontFilePath(std::wstring file);
 	bool createTextFactory();
 	bool createFontBuilder();
-	std::wstring getFontFilePath(std::wstring file);
 	void loadInFontFiles();
 	void createCustomFontSet();
-public:
+	void createCustomFontCollection();
 	FontLoader();
+public:
 	~FontLoader();
 
 	void initilize();
 	static FontLoader* getInstance();
 	static IDWriteFactory5* getTextFactory();
+	static IDWriteFontCollection1* getFontCollection();
 };

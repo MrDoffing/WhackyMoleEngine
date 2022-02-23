@@ -8,7 +8,7 @@ void TextFormat::createFormat()
 {
 	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextFormat(
 		this->m_fontName.c_str(),
-		nullptr,
+		FontLoader::getInstance()->getFontCollection(),
 		this->m_fontWeight,
 		this->m_fontStyle,
 		this->m_fontStrech,

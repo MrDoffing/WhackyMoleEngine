@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "FontLoader.h"
+#include "errorLogger.h"
 
 bool FontLoader::createTextFactory()
 {
@@ -79,6 +80,15 @@ void FontLoader::createCustomFontSet()
 	}
 }
 
+void FontLoader::createCustomFontCollection()
+{
+	HRESULT check = m_textFactory->CreateFontCollectionFromFontSet(m_fontSet.Get(), &m_fontCollection);
+	if (FAILED(check))
+	{
+		ErrorLogger::logError("(FontLoader::loadInFontFiles) Failed creating a refrence to the font file!\n", check);
+	}
+}
+
 FontLoader::FontLoader()
 {
 }
@@ -108,4 +118,9 @@ FontLoader* FontLoader::getInstance()
 IDWriteFactory5* FontLoader::getTextFactory()
 {
 	return getInstance()->m_textFactory.Get();
+}
+
+IDWriteFontCollection1* FontLoader::getFontCollection()
+{
+	return getInstance()->m_fontCollection.Get();
 }
