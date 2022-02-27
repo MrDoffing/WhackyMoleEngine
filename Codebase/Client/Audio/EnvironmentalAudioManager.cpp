@@ -30,7 +30,7 @@ float EnvironmentalAudioManager::getMean(const std::vector<float>& data)
 	return mean;
 }
 
-void EnvironmentalAudioManager::omitSamplers(std::vector<float>& distances, std::vector<line>& lines, std::vector<line>& omittedLines, float mean)
+void EnvironmentalAudioManager::omitSamplers(std::vector<float>& distances, std::vector<float3>& lines, std::vector<float3>& omittedLines, float mean)
 {
 	for (unsigned int i = 0; i < lines.size(); i++)
 	{
@@ -75,43 +75,39 @@ void EnvironmentalAudioManager::updateReverb()
 {
 	float3 listenerPos = AudioController::getInstance()->getListenerPosition();
 
-	float3 startPos, endPos, intersectionNormal;
-	float distance1 = 30, distance2 = 30;
+	float3 intersectionPos, intersectionNormal;
+	float distance = 30;
 
 	std::vector<float> distances;
-	std::vector<line> lines, omittedLines;
+	std::vector<float3> lines, omittedLines;
 
 	// Raycast to get information from the enviorment
-	for (size_t i = 0; i < m_samplingVectors.size(); i += 2)
+	for (size_t i = 0; i < m_samplingVectors.size(); i++)
 	{
-		m_mc->raycast(listenerPos, m_samplingVectors[i], distance1, startPos, intersectionNormal);
-		m_mc->raycast(listenerPos, m_samplingVectors[i + 1], distance2, endPos, intersectionNormal);
+		m_mc->raycast(listenerPos, m_samplingVectors[i], distance, intersectionPos, intersectionNormal);
 
-		lines.push_back(line());
-		lines.back().startPoint = startPos;
-		lines.back().endPoint = endPos;
-
-		distances.push_back(distance1 + distance2);
-		distance1 = 30;
-		distance2 = 30;
+		lines.push_back(intersectionPos);
+		distances.push_back(distance);
+		distance = 30;
 	}
 
-	// Do some calculations with the gathered data
 	float meanDistance = getMean(distances);
 
-	
+	// Remove bad samples
 	omitSamplers(distances, lines, omittedLines, meanDistance);
 
-	if (omittedLines.size() != 0)
+	if (omittedLines.size() > 0)
 	{
 		m_oldMeanDistance = meanDistance;
 
 		// Recalculate the means since some sampeling vectors where removed
 		meanDistance = getMean(distances);
 	}
+	else
+		m_oldMeanDistance = 0.0f;
 
-	float decayTime = Map(meanDistance, 0.0f, 60.0f, 0.1f, 20.0f);
-
+	// Set reverb variables
+	float decayTime = Map(meanDistance, 0.0f, 30.0f, 0.1f, 20.0f);
 	setReverbVariable(decayTime, AL_REVERB_DECAY_TIME);
 	updateReverbEffect();
 
@@ -154,9 +150,9 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 	Profiler::stop();
 
 	for (unsigned int i = 0; i < m_lines.size(); i++)
-		Graphics::getInstance()->debugDraw_line(m_lines[i].startPoint, m_lines[i].endPoint, float3(0.0f, 1.0f, 0.0f));
+		Graphics::getInstance()->debugDraw_line(m_listenerPos, m_lines[i], float3(0.0f, 1.0f, 0.0f));
 	for (unsigned int i = 0; i < m_omittedLines.size(); i++)
-		Graphics::getInstance()->debugDraw_line(m_omittedLines[i].startPoint, m_omittedLines[i].endPoint, float3(1.0f, 0.0f, 0.0f));
+		Graphics::getInstance()->debugDraw_line(m_listenerPos, m_omittedLines[i], float3(1.0f, 0.0f, 0.0f));
 
 	Profiler::start("Update Obstruction");
 	ALenum state;
