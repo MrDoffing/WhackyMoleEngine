@@ -306,18 +306,8 @@ void D3DGame::onEvent(const Event* e)
 	else if (WinModeEvent::getEventID() == id)
 	{
 		const WinModeEvent* v = static_cast<const WinModeEvent*>(e);
-		switch (v->mode)
-		{
-		case WinModeEvent::Mode_Windowed:
-			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, v->width, v->height);
-			break;
-		case WinModeEvent::Mode_Borderless:
-			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Borderless, v->width, v->height);
-			break;
-		case WinModeEvent::Mode_Fullscreen:
-			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, v->width, v->height);
-			break;
-		}
+		m_previousScreenMode = g->getScreenMode(); // save previous screen mode
+		g->setScreenMode(m_hMainWnd, v->mode, v->width, v->height);
 	}
 	else if (WinActivateAppEvent::getEventID() == id)
 	{
@@ -334,21 +324,25 @@ void D3DGame::onEvent(const Event* e)
 	}
 	else if (WinAltEnterEvent::getEventID() == id)
 	{
+		ScreenMode previousScreenMode = g->getScreenMode();
+
 		// Alt+Enter event is disabled for DXGI
 		// This event is manually triggered from WM_SYSKEYDOWN event
-		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen)
+		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen || g->getScreenMode() == ScreenMode::Screen_Borderless)
 		{
 			DirectX::XMINT2 size = Graphics::getInstance()->getClientSize();
 			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, size.x, size.y);
 		}
 		else if (g->getScreenMode() == ScreenMode::Screen_Windowed)
 		{
-			RECT desktop;
-			HWND hDesktop;
-			hDesktop = GetDesktopWindow();
-			GetWindowRect(hDesktop, &desktop);
-			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, desktop.right, desktop.bottom);
+			DirectX::XMINT2 size = Graphics::getInstance()->getClientSize();
+			if (m_previousScreenMode == ScreenMode::Screen_Windowed)
+				g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, size.x, size.y); // if the game starts in windowed, ALT+ENTER will enter fullscreen mode as default
+			else
+				g->setScreenMode(m_hMainWnd, m_previousScreenMode, size.x, size.y); // enter the previous used screen mode
 		}
+
+		m_previousScreenMode = previousScreenMode;
 	}
 }
 
@@ -372,15 +366,11 @@ void D3DGame::imgui_properties()
 	}
 	if (ImGui::Button("Fullscreen"))
 	{
-		RECT desktop;
-		HWND hDesktop;
-		hDesktop = GetDesktopWindow();
-		GetWindowRect(hDesktop, &desktop);
-
-		Graphics::getInstance()->requestResize(desktop.right - desktop.left, desktop.bottom - desktop.top);
-		Graphics::getInstance()->setFullscreen(!Graphics::getInstance()->isFullscreen());
-		//WinModeFullscreenEvent event;
-		//event.dispatch();
+		WinModeEvent event;
+		event.width = winWidth;
+		event.height = winHeight;
+		event.mode = ScreenMode::Screen_Fullscreen;
+		event.dispatch();
 	}
 	if (ImGui::Button("Borderless"))
 	{
@@ -392,7 +382,7 @@ void D3DGame::imgui_properties()
 		WinModeEvent event;
 		event.width = desktop.right;
 		event.height = desktop.bottom;
-		event.mode = WinModeEvent::Mode_Borderless;
+		event.mode = ScreenMode::Screen_Borderless;
 		event.dispatch();
 	}
 	if (ImGui::Button("Windowed"))
@@ -400,7 +390,7 @@ void D3DGame::imgui_properties()
 		WinModeEvent event;
 		event.width = winWidth;
 		event.height = winHeight;
-		event.mode = WinModeEvent::Mode_Windowed;
+		event.mode = ScreenMode::Screen_Windowed;
 		event.dispatch();
 	}
 }

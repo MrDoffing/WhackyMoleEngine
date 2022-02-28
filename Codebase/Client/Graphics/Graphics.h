@@ -13,11 +13,10 @@
 #include "SSAO.h"
 #include "Outline.h"
 #include "Graphics3D.h"
+#include "ScreenMode.h"
 
 #define CAMERA_COUNT 8
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
-
-enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
 /* Manages DirectX resources and 3D rendering */
 class Graphics

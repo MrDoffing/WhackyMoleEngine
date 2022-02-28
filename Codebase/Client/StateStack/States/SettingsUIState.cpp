@@ -10,6 +10,8 @@ void SettingsUIState::updateVideoTab()
 {
 	Graphics* g = Graphics::getInstance();
 
+	m_showResolutionSetting = (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Windowed || Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen);
+
 	if (m_ssaoList->renderingDropdown())
 	{
 		if (m_ssaoList->checkMouseClick())
@@ -38,7 +40,7 @@ void SettingsUIState::updateVideoTab()
 			Settings::saveAllSettings();
 			pop_one(false);
 		}
-		
+
 		if (m_resetButton->checkMouseClick())
 		{
 			g->setFov(72.0f);
@@ -212,25 +214,14 @@ void SettingsUIState::updateScreenMode()
 
 	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
 	{
-		m_showResolutionSetting = false;
-
-		hDesktop = GetDesktopWindow();
-		GetWindowRect(hDesktop, &desktop);
-		//createResizeEvent(desktop.right, desktop.bottom);
-
-		m_windowWidth = desktop.right;
-		m_windowHeight = desktop.bottom;
-
 		WinModeEvent event;
-		event.width = desktop.right;
-		event.height = desktop.bottom;
-		event.mode = WinModeEvent::Mode_Fullscreen;
+		event.width = m_windowWidth;
+		event.height = m_windowHeight;
+		event.mode = ScreenMode::Screen_Fullscreen;
 		event.dispatch();
 	}
 	else if (m_screenModeList->getSelectedTextOption() == L"Borderless Fullscreen")
 	{
-		m_showResolutionSetting = false;
-
 		hDesktop = GetDesktopWindow();
 		GetWindowRect(hDesktop, &desktop);
 		m_windowWidth = desktop.right;
@@ -239,22 +230,18 @@ void SettingsUIState::updateScreenMode()
 		WinModeEvent event;
 		event.width = desktop.right;
 		event.height = desktop.bottom;
-		event.mode = WinModeEvent::Mode_Borderless;
+		event.mode = ScreenMode::Screen_Borderless;
 		event.dispatch();
 	}
 	else if (m_screenModeList->getSelectedTextOption() == L"Windowed")
 	{
-		m_showResolutionSetting = true;
-
-		setCurrentResolution();
-		//createResizeEvent(m_windowWidth, m_windowHeight);
-
 		WinModeEvent event;
 		event.width = m_windowWidth;
 		event.height = m_windowHeight;
-		event.mode = WinModeEvent::Mode_Windowed;
+		event.mode = ScreenMode::Screen_Windowed;
 		event.dispatch();
 	}
+	setCurrentResolution();
 }
 
 void SettingsUIState::updateResolution()
@@ -349,20 +336,11 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	//Get current display mode
 	if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Windowed)
-	{
-		m_showResolutionSetting = true;
 		m_screenModeList->setSelectedOption(L"Windowed");
-	}
 	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Borderless)
-	{
-		m_showResolutionSetting = false;
 		m_screenModeList->setSelectedOption(L"Borderless Fullscreen");
-	}
 	else if (Graphics::getInstance()->getScreenMode() == ScreenMode::Screen_Fullscreen)
-	{
-		m_showResolutionSetting = false;
 		m_screenModeList->setSelectedOption(L"Fullscreen");
-	}
 
 	//Create list of common resolutions
 	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::YMAX, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 130.0f);

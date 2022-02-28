@@ -74,6 +74,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Outline.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Scene.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ScreenMode.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.h" />

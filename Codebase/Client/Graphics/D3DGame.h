@@ -6,6 +6,7 @@
 #include "SimpleDirectX.h"
 #include "ShaderSet.h"
 #include "StateStack.h"
+#include "ScreenMode.h"
 
 class D3DGame : EventListener
 {
@@ -14,6 +15,8 @@ private:
 	// Window
 	HWND m_hMainWnd = nullptr; // main window handle
 	std::wstring m_MainWndCaption = L"Mineral Madness";
+
+	ScreenMode m_previousScreenMode = ScreenMode::Screen_Windowed;
 
 	Timer m_timer;
 

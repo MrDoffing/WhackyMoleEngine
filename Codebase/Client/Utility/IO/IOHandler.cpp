@@ -57,7 +57,6 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 			if (wParam == VK_RETURN && (lParam & 0x60000000) == 0x20000000)
 			{
 				// Implements the classic ALT+ENTER fullscreen toggle
-				ErrorLogger::log("ALT+ENTER");
 				WinAltEnterEvent ev;
 				ev.dispatch();
 			}
