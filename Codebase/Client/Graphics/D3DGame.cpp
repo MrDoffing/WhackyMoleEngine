@@ -22,24 +22,28 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	if (IO::get()->handleWindowEvent(message, wParam, lParam));
 	else
 	{
-		WinResizeEvent resizeEvent;	// Switch case didn't like declarations happening in not-last cases
+		UINT width, height;
+		UINT state;
 		switch (message)
 		{
 		case WM_DESTROY:
 			PostQuitMessage(0);
 			break;
 		case WM_SIZE:
-			resizeEvent;
-			resizeEvent.width = LOWORD(lParam);
-			resizeEvent.height = HIWORD(lParam);
-			resizeEvent.dispatch();
+			// resize swapchain
+			width = LOWORD(lParam);
+			height = HIWORD(lParam);
+			Graphics::getInstance()->resize(width, height);
 			break;
-		case WM_ACTIVATEAPP:
-			WinActivateAppEvent event;
-			event.dispatch();
+		case WM_ACTIVATE:
+			state = LOWORD(wParam);
+			if (state) // if activate
+			{
+				WinActivateAppEvent event;
+				event.dispatch();
+			}
 			break;
 		}
-
 	}
 
 	return DefWindowProc(hWnd, message, wParam, lParam);
@@ -47,9 +51,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
 {
-	m_clientWidth = clientWidth;
-	m_clientHeight = clientHeight;
-
 	LPCWSTR className = L"D3DApplication";
 	// Define window style
 	WNDCLASSEX wcex = { 0 };
@@ -61,15 +62,16 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	if (!RegisterClassEx(&wcex))
 		return nullptr;
 
+	DWORD windowStyle = WS_OVERLAPPEDWINDOW;
 	RECT rc = { 0, 0, (LONG)clientWidth, (LONG)clientHeight };
-	AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
+	AdjustWindowRect(&rc, windowStyle, FALSE);
 
 	// Create the window
 	bool showTopBorder = true;
 	HWND handle = CreateWindow(
 		className,
 		m_MainWndCaption.c_str(),
-		WS_OVERLAPPEDWINDOW,
+		windowStyle,
 		CW_USEDEFAULT,
 		CW_USEDEFAULT,
 		rc.right - rc.left,
@@ -294,13 +296,6 @@ int D3DGame::run()
 	return (int)msg.wParam;
 }
 
-void D3DGame::resizeWindow(UINT width, UINT height)
-{
-	m_clientWidth = width;
-	m_clientHeight = height;
-	Graphics::getInstance()->resize(width, height);
-}
-
 void D3DGame::onEvent(const Event* e)
 {
 	Graphics* g = Graphics::getInstance();
@@ -308,26 +303,48 @@ void D3DGame::onEvent(const Event* e)
 	if (WinResizeEvent::getEventID() == id)
 	{
 		const WinResizeEvent* v = static_cast<const WinResizeEvent*>(e);
-		resizeWindow(v->width, v->height);
+		Graphics::getInstance()->requestResize(v->width, v->height);
 	}
-	else if (WinModeBorderlessEvent::getEventID() == id)
+	else if (WinModeEvent::getEventID() == id)
 	{
-		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Borderless, m_clientWidth, m_clientHeight);
-	}
-	else if (WinModeWindowedEvent::getEventID() == id)
-	{
-		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, m_clientWidth, m_clientHeight);
-	}
-	else if (WinModeFullscreenEvent::getEventID() == id)
-	{
-		g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, m_clientWidth, m_clientHeight);
+		const WinModeEvent* v = static_cast<const WinModeEvent*>(e);
+		m_previousScreenMode = g->getScreenMode(); // save previous screen mode
+		g->setScreenMode(m_hMainWnd, v->mode, v->width, v->height);
 	}
 	else if (WinActivateAppEvent::getEventID() == id)
 	{
 		// Alt+Tab, disables fullscreen in swapchain.
 		// When the application regains focus it should enable fullscreen again
 		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen && !g->isFullscreen())
-			g->setFullscreen(true);
+		{
+			RECT desktop;
+			HWND hDesktop;
+			hDesktop = GetDesktopWindow();
+			GetWindowRect(hDesktop, &desktop);
+			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, desktop.right, desktop.bottom);
+		}
+	}
+	else if (WinAltEnterEvent::getEventID() == id)
+	{
+		ScreenMode previousScreenMode = g->getScreenMode();
+
+		// Alt+Enter event is disabled for DXGI
+		// This event is manually triggered from WM_SYSKEYDOWN event
+		if (g->getScreenMode() == ScreenMode::Screen_Fullscreen || g->getScreenMode() == ScreenMode::Screen_Borderless)
+		{
+			DirectX::XMINT2 size = Graphics::getInstance()->getClientSize();
+			g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Windowed, size.x, size.y);
+		}
+		else if (g->getScreenMode() == ScreenMode::Screen_Windowed)
+		{
+			DirectX::XMINT2 size = Graphics::getInstance()->getClientSize();
+			if (m_previousScreenMode == ScreenMode::Screen_Windowed)
+				g->setScreenMode(m_hMainWnd, ScreenMode::Screen_Fullscreen, size.x, size.y); // if the game starts in windowed, ALT+ENTER will enter fullscreen mode as default
+			else
+				g->setScreenMode(m_hMainWnd, m_previousScreenMode, size.x, size.y); // enter the previous used screen mode
+		}
+
+		m_previousScreenMode = previousScreenMode;
 	}
 }
 
@@ -351,17 +368,31 @@ void D3DGame::imgui_properties()
 	}
 	if (ImGui::Button("Fullscreen"))
 	{
-		WinModeFullscreenEvent event;
+		WinModeEvent event;
+		event.width = winWidth;
+		event.height = winHeight;
+		event.mode = ScreenMode::Screen_Fullscreen;
 		event.dispatch();
 	}
 	if (ImGui::Button("Borderless"))
 	{
-		WinModeBorderlessEvent event;
+		RECT desktop;
+		HWND hDesktop;
+		hDesktop = GetDesktopWindow();
+		GetWindowRect(hDesktop, &desktop);
+
+		WinModeEvent event;
+		event.width = desktop.right;
+		event.height = desktop.bottom;
+		event.mode = ScreenMode::Screen_Borderless;
 		event.dispatch();
 	}
 	if (ImGui::Button("Windowed"))
 	{
-		WinModeWindowedEvent event;
+		WinModeEvent event;
+		event.width = winWidth;
+		event.height = winHeight;
+		event.mode = ScreenMode::Screen_Windowed;
 		event.dispatch();
 	}
 }
@@ -369,10 +400,9 @@ void D3DGame::imgui_properties()
 D3DGame::D3DGame()
 {
 	EventListener::attach<WinResizeEvent>();
-	EventListener::attach<WinModeBorderlessEvent>();
-	EventListener::attach<WinModeWindowedEvent>();
-	EventListener::attach<WinModeFullscreenEvent>();
+	EventListener::attach<WinModeEvent>();
 	EventListener::attach<WinActivateAppEvent>();
+	EventListener::attach<WinAltEnterEvent>();
 }
 
 D3DGame::~D3DGame() { }

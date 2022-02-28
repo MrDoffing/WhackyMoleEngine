@@ -1,8 +1,9 @@
 #pragma once
 #include "TypedEvent.h"
+#include "ScreenMode.h"
 
 // Event for when window get resized
-struct WinResizeEvent : TypedEvent<WinResizeEvent> 
+struct WinResizeEvent : TypedEvent<WinResizeEvent>
 {
 	UINT width = 0, height = 0;
 };
@@ -14,22 +15,18 @@ struct DelegateResolutionEvent : TypedEvent<DelegateResolutionEvent>
 };
 
 // Events for the various window formats
-struct WinModeWindowedEvent : TypedEvent<WinModeWindowedEvent> 
+struct WinModeEvent : TypedEvent<WinModeEvent>
+{
+	UINT width = 1280, height = 720;
+	ScreenMode mode = ScreenMode::Screen_Windowed;
+};
+
+struct WinActivateAppEvent : TypedEvent<WinActivateAppEvent>
 {
 
 };
 
-struct WinModeBorderlessEvent : TypedEvent<WinModeBorderlessEvent> 
-{
-
-};
-
-struct WinModeFullscreenEvent : TypedEvent<WinModeFullscreenEvent> 
-{
-
-};
-
-struct WinActivateAppEvent : TypedEvent<WinActivateAppEvent> 
+struct WinAltEnterEvent : TypedEvent<WinAltEnterEvent>
 {
 
 };

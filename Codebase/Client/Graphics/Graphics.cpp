@@ -60,17 +60,29 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	scd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;				// use 32-bit color
 	scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;		// how swap chain is to be used
 	scd.SampleDesc.Count = 1;								// how many multisamples
-	scd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
+	scd.SwapEffect = DXGI_SWAP_EFFECT::DXGI_SWAP_EFFECT_DISCARD;
+	scd.Scaling = DXGI_SCALING::DXGI_SCALING_STRETCH;
+	scd.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
+	scd.Flags = DXGI_SWAP_CHAIN_FLAG::DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH;
+
+	DXGI_SWAP_CHAIN_FULLSCREEN_DESC fullscreenDesc = {};
+	fullscreenDesc.Scaling = DXGI_MODE_SCALING::DXGI_MODE_SCALING_STRETCHED;
+	fullscreenDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER::DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED;
+	fullscreenDesc.Windowed = true;
 
 	HRESULT hr4 = m_factory->CreateSwapChainForHwnd(
 		m_device.Get(),
 		wndHandle,
 		&scd,
-		nullptr,
+		&fullscreenDesc,
 		nullptr,
 		m_swapChain.GetAddressOf());
 	if (FAILED(hr4))
 		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed creating the swap chain!", hr4);
+
+	HRESULT hrMWA = m_factory->MakeWindowAssociation(wndHandle, DXGI_MWA_NO_ALT_ENTER); // disable ALT+ENTER
+	if (FAILED(hrMWA))
+		ErrorLogger::logError("(D3DGame::createDirect3DContext) Failed disabling ALT+ENTER", hrMWA);
 
 	// create shaders
 	createShaders();
@@ -626,7 +638,11 @@ Graphics* Graphics::getInstance()
 void Graphics::setFullscreen(bool state)
 {
 	if (m_swapChain.Get() != nullptr)
-		m_swapChain->SetFullscreenState(state, nullptr);
+	{
+		HRESULT hr = m_swapChain->SetFullscreenState(state, nullptr);
+		if (FAILED(hr))
+			ErrorLogger::logWarning(std::string("(Graphics::setFullscreen) Failed switching fullscreen state to ") + (state ? "true" : "false"), hr);
+	}
 }
 
 ID3D11Device* Graphics::getDevice()
@@ -670,9 +686,11 @@ ID2D1Factory* Graphics::get2Dfactory()
 bool Graphics::SetWindowStyle_Borderless(HWND handle)
 {
 	LONG_PTR ret = SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-	// SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED
-	SetWindowPos(handle, handle, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
-	ShowWindow(handle, SW_SHOW);
+	if (!SetWindowPos(handle, NULL, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED)) {
+		// error
+		DWORD er = GetLastError();
+		ErrorLogger::logError("(Graphics::SetWindowStyle_Borderless) Failed changing window settings. Error Code: " + std::to_string(er));
+	}
 	return ret != 0;
 }
 
@@ -897,11 +915,15 @@ DirectX::XMINT2 Graphics::getClientSize() const
 
 bool Graphics::SetWindowStyle_Windowed(HWND handle)
 {
+	DWORD windowStyle = WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_VISIBLE;
 	LONG_PTR ret =
-		SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE);
-	SetWindowPos(
-		handle, handle, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
-	ShowWindow(handle, SW_SHOW);
+		SetWindowLongPtr(handle, GWL_STYLE, windowStyle);
+	if (!SetWindowPos(
+		handle, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED)) {
+		// error
+		DWORD er = GetLastError();
+		ErrorLogger::logError("(Graphics::SetWindowStyle_Windowed) Failed changing window settings. Error Code: " + std::to_string(er));
+	}
 	return ret != 0;
 }
 
@@ -1069,6 +1091,11 @@ void Graphics::imgui_properties_settings()
 
 void Graphics::resize(UINT width, UINT height)
 {
+	//ErrorLogger::log("(Graphics::resize) change size: " + std::to_string(width) + " " + std::to_string(height));
+
+	if (m_device.Get() == nullptr)
+		return; // is not initilized
+
 	// 1. clear the existing references to the backbuffer
 	ID3D11ShaderResourceView* srvNULL[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = { nullptr };
 	Graphics3D::PSSetShaderResources(0, ARRAYSIZE(srvNULL), srvNULL);
@@ -1089,17 +1116,9 @@ void Graphics::resize(UINT width, UINT height)
 	if (FAILED(hr_gd))
 		ErrorLogger::logError("(Graphics::resize) Failed getting swapChain description", hr_gd);
 
-	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.Format, NULL);
+	HRESULT hr = m_swapChain->ResizeBuffers(2, width, height, sc_desc.Format, DXGI_SWAP_CHAIN_FLAG::DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH);
 	if (FAILED(hr))
 		ErrorLogger::logError("(Graphics::resize) Failed resizing swapchain buffers", hr);
-
-	DXGI_MODE_DESC modeDesc = { 0 };
-	modeDesc.Width = width;
-	modeDesc.Height = height;
-	modeDesc.Format = sc_desc.Format;
-	HRESULT hr_rt = m_swapChain->ResizeTarget(&modeDesc);
-	if (FAILED(hr_rt))
-		ErrorLogger::logError("(Graphics::resize) Failed resizing swapChain target", hr_rt);
 
 	// 5. Make sure other parts in program update with new screen sizes.
 	createBackBuffer(m_swapChain.Get());
@@ -1128,40 +1147,65 @@ void Graphics::resize(UINT width, UINT height)
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 		m_cameras[i].projectionProperties().m_aspectRatio = (float)width / height; // set new aspect ratio
 
-	// Send out the new screen resulotion
+	// Send out the new screen resolution
 	DelegateResolutionEvent event;
 	event.clientWidth = getScreenSize().x;
 	event.clientHeight = getScreenSize().y;
 	event.dispatch();
 }
 
-void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height)
+void Graphics::requestResize(UINT width, UINT height)
 {
-	if (m_screenMode == mode)
-		return; // no changes
+	DXGI_SWAP_CHAIN_DESC1 sc_desc;
+	HRESULT hr_gd = m_swapChain->GetDesc1(&sc_desc);
+	if (FAILED(hr_gd))
+		ErrorLogger::logError("(Graphics::requestResize) Failed getting swapChain description", hr_gd);
+
+	DXGI_MODE_DESC modeDesc = { 0 };
+	modeDesc.Width = width;
+	modeDesc.Height = height;
+	modeDesc.Format = sc_desc.Format;
+	modeDesc.Scaling = DXGI_MODE_SCALING::DXGI_MODE_SCALING_UNSPECIFIED;
+	HRESULT hr_rt = m_swapChain->ResizeTarget(&modeDesc); // will generate WM_SIZE window event if needed
+	if (FAILED(hr_rt))
+		ErrorLogger::logError("(Graphics::requestResize) Failed resizing swapChain target", hr_rt);
+}
+
+void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT width, UINT height)
+{
+	//if (m_screenMode == mode)
+	//	return; // no changes
+
+	//ErrorLogger::log("WinMode(" + std::to_string((int)mode) + "): " + std::to_string(width) + " " + std::to_string(height));
 
 	setFullscreen(false);
 
 	RECT desktop;
 	HWND hDesktop;
+	WinResizeEvent resizeEvent;
 	switch (mode)
 	{
 	case ScreenMode::Screen_Windowed:
 		SetWindowStyle_Windowed(handle);
-		resize(width, height);
+		resizeEvent.width = width;
+		resizeEvent.height = height;
+		resizeEvent.dispatch();
 		break;
 	case ScreenMode::Screen_Fullscreen:
-		resize(width, height);
 		SetWindowStyle_Windowed(handle);
-		setFullscreen(true); // must resize before fullscreen(true)
+		resizeEvent.width = width;
+		resizeEvent.height = height;
+		resizeEvent.dispatch(); // change resolution before fullscreen to reduce flickering
+		setFullscreen(true); // enabling fullscreen will generate WM_SIZE event with strange client size
+		resizeEvent.dispatch(); // overwrite window size again to ensure correct client size
 		break;
 	case ScreenMode::Screen_Borderless:
-		SetWindowStyle_Borderless(handle);
 		hDesktop = GetDesktopWindow();
 		GetWindowRect(hDesktop, &desktop);
-		resize(desktop.right, desktop.bottom); // use native resolution
-		width = desktop.right;
-		height = desktop.bottom;
+		SetWindowStyle_Borderless(handle);
+		resizeEvent.width = desktop.right;
+		resizeEvent.height = desktop.bottom;
+		resizeEvent.dispatch();
 		break;
 	}
 	m_screenMode = mode;
@@ -1941,7 +1985,9 @@ void Graphics::newFrameBasic()
 void Graphics::present()
 {
 	lockDC();
-	m_swapChain->Present(m_vsync ? 1 : 0, 0);
+	HRESULT hr = m_swapChain->Present(m_vsync ? 1 : 0, 0);
+	if (FAILED(hr))
+		ErrorLogger::logError("(Graphics::present) Present failed", hr);
 	unlockDC();
 }
 
@@ -4003,7 +4049,7 @@ void Graphics::createDepthStencilStates()
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
-}
+	}
 
 HRESULT Graphics::createDirect2DContext()
 {

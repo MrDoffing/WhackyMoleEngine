@@ -13,10 +13,9 @@
 #include "SSAO.h"
 #include "Outline.h"
 #include "Graphics3D.h"
+#include "ScreenMode.h"
 
 #define CAMERA_COUNT 8
-
-enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
 /* Manages DirectX resources and 3D rendering */
 class Graphics
@@ -36,7 +35,7 @@ private: // --- PRIVATE VARIABLES ---
 	HWND m_handlePtr = nullptr; // Window Handle
 	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
 
-	std::mutex m_mtx_deviceContext; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
+	std::recursive_mutex m_mtx_deviceContext; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
 	bool m_DCLocked = false;
 
 	// DirectX Resources
@@ -202,9 +201,6 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<FogCbuffer> m_fogCbuffer;
 	bool m_fogEnabled = false;
 
-	// Testing
-	// ...
-
 private:
 	/* Private Internal Functions */
 	HRESULT createDirect3DContext(HWND wndHandle);
@@ -279,13 +275,11 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	void initialiseBasic(HWND handle);
 
 	// --- Window settings ---
-	/* Resizes swapchain and recreates back buffer and depth buffer */
-	void resize(UINT width, UINT height);
 	/*
 	* General method for switching screen mode.
 	* 'width' and 'height' parameters sets screen size but may be overrided by method.
 	*/
-	void setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height);
+	void setScreenMode(HWND handle, ScreenMode mode, UINT width, UINT height);
 	/* Sets swapchains fullscreen state */
 	void setFullscreen(bool state);
 	/* Returns swapchains fullscreen state */
@@ -322,6 +316,13 @@ public: // --- PUBLIC FUNCTIONS ---
 	static ID2D1Factory* get2Dfactory();
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
+
+	/* 
+	Resizes swapchain and recreates back buffer and depth buffer 
+	Only call this method when in window event message WM_SIZE.
+	*/
+	void resize(UINT width, UINT height);
+	void requestResize(UINT width, UINT height);
 
 	/* Returns current screen mode */
 	ScreenMode getScreenMode() const;
