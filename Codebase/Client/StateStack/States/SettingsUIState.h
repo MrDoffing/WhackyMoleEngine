@@ -36,7 +36,7 @@ private:
 	std::unique_ptr<PlainSquare> m_buttonBackground;
 
 	std::unique_ptr<Image> m_background;
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 
 	Tab m_currentTab = VIDEO;
 

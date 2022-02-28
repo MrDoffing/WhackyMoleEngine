@@ -34,7 +34,7 @@ private:
 
 	std::unique_ptr<Input> m_ipInput;
 
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 
 	std::unique_ptr<Image> m_background;
 

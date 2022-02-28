@@ -21,7 +21,7 @@ private:
 	void nullifyPlayerNamesAndReady();
 	std::shared_ptr<Button> m_readyButton;
 	std::unique_ptr<Input> m_nameInput;
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 
 	std::shared_ptr<Text> m_countDown;
 	Sound m_countDownSound;

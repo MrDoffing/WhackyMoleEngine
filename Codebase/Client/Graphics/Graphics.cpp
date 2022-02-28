@@ -859,11 +859,6 @@ ID2D1Factory* Graphics::get2Dfactory()
 	return getInstance()->m_2Dfactory.Get();
 }
 
-IDWriteFactory* Graphics::getTextFactory()
-{
-	return getInstance()->m_textFactory.Get();
-}
-
 bool Graphics::SetWindowStyle_Borderless(HWND handle)
 {
 	LONG_PTR ret = SetWindowLongPtr(handle, GWL_STYLE, WS_POPUP | WS_VISIBLE);
@@ -1372,15 +1367,6 @@ void Graphics::initilize(HWND handle)
 {
 	m_handlePtr = handle;
 
-	fetchFont(L"gogono-cocoa-mochi.regular.ttf");
-	fetchFont(L"blok.heavy.ttf");
-	fetchFont(L"luckiest-guy.regular.ttf");
-	fetchFont(L"sofija.regular.ttf");
-	fetchFont(L"blogger-sans.regular.ttf");
-	fetchFont(L"blok.heavy.ttf");
-	fetchFont(L"luckiest-guy.regular.ttf");
-	fetchFont(L"sofija.regular.ttf");
-
 	createDirect3DContext(handle);
 	initImGui(handle);
 
@@ -1388,7 +1374,6 @@ void Graphics::initilize(HWND handle)
 	m_bpostProcess = std::make_unique<DirectX::BasicPostProcess>(getDevice());
 	m_dualpostProcess = std::make_unique<DirectX::DualPostProcess>(getDevice());
 
-	createTextFactory();
 	createResources();
 
 	m_fogCbuffer.init();
@@ -3431,40 +3416,6 @@ void Graphics::createBloomResources(IDXGISwapChain1* swapChain)
 	}
 }
 
-std::wstring Graphics::GetFontFilePath(std::wstring fontFile)
-{
-	std::wstring FilePath;
-
-	//Get current directory
-	TCHAR NPath[MAX_PATH];
-	GetCurrentDirectory(MAX_PATH, NPath);
-	FilePath.append(NPath);
-
-	//Get provided font file
-	FilePath.append(PATH_FONTS);
-	FilePath.append(fontFile);
-
-	return FilePath;
-}
-
-void Graphics::fetchFont(std::wstring fontFile)
-{
-	int amount = AddFontResource(this->GetFontFilePath(fontFile).c_str());
-	if (amount == 0)
-	{
-		ErrorLogger::logError("(Graphics::fetchFont) Failed adding a font file to windows!");
-	}
-}
-
-void Graphics::removeFont(std::wstring fontFile)
-{
-	bool removed = RemoveFontResource(this->GetFontFilePath(fontFile).c_str());
-	if (!removed)
-	{
-		ErrorLogger::logError("(Graphics::removeFont) Failed removing a font file from windows!");
-	}
-}
-
 void Graphics::drawDeferredStepTwo()
 {
 	// Ambient
@@ -4230,15 +4181,6 @@ HRESULT Graphics::createDirect2DContext()
 	}
 
 	return hr1;
-}
-
-void Graphics::createTextFactory()
-{
-	HRESULT check = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), &m_textFactory);
-	if (FAILED(check))
-	{
-		ErrorLogger::logError("(Graphics::createTextFactory) Failed creating the text factory!\n", check);
-	}
 }
 
 std::string Graphics::toString(DeferredResource dr)

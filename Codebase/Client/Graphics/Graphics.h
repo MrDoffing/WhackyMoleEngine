@@ -15,7 +15,6 @@
 #include "Graphics3D.h"
 
 #define CAMERA_COUNT 8
-#define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
 
 enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
@@ -153,7 +152,6 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID2D1DeviceContext6> m_2DdeviceContext;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
-	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
@@ -227,13 +225,8 @@ private:
 	void createDeferredViews(IDXGISwapChain1* swapChain);
 	void create2DRenderTarget(IDXGISwapChain1* swapChain);
 	void createDepthStencilStates();
-	void createTextFactory();
 	void createResources();
 	void createBloomResources(IDXGISwapChain1* swapChain);
-
-	std::wstring GetFontFilePath(std::wstring fontFile);
-	void fetchFont(std::wstring fontFile);
-	void removeFont(std::wstring fontFile);
 
 	void initImGui(HWND handle);
 	void freeImGui();
