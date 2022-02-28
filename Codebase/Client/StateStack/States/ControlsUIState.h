@@ -30,7 +30,7 @@ private:
 	std::wstring m_nintendoController;
 	std::wstring m_actionsString;
 
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 
 	std::unique_ptr<Text> m_iconsTitle;
 	std::shared_ptr<Image> m_info1;

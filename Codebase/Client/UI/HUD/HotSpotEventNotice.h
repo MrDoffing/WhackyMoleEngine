@@ -1,5 +1,5 @@
 #pragma once
-#include "Widgets/Text.h"
+#include "Text.h"
 #include "Sound.h"
 
 class HotspotEventNotice : public EventListener

@@ -1,8 +1,8 @@
 #pragma once
-#include "Widgets/UIComponent.h"
-#include "Widgets/Text.h"
-#include "Widgets/SVGLoader.h"
-#include "Widgets/PlainSquare.h"
+#include "UIComponent.h"
+#include "Text.h"
+#include "SVGLoader.h"
+#include "PlainSquare.h"
 
 class PlayerInformation : public UIComponent
 {
