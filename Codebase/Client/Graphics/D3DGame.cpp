@@ -143,7 +143,7 @@ int D3DGame::run()
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);
-			GPUProfiler::getInstance()->update();
+			GPUProfiler::getInstance()->update(dt);
 #endif
 
 			MeshRepository::getInstance()->update(dt);
@@ -280,17 +280,19 @@ int D3DGame::run()
 			Profiler::stop();
 
 			Profiler::stop();
-			GPUProfiler::stop("Game Loop");
 
 			/* -- PRESENT -- */
 			Profiler::start("Present");
+			GPUProfiler::start("Present");
 			Graphics::getInstance()->present();
+			GPUProfiler::stop("Present");
 			Profiler::stop();
 
 			if (m_stateStack.isEmpty())
 				PostQuitMessage(0); // Push exit event to windows
 
 			Profiler::stop();
+			GPUProfiler::stop("Game Loop");
 		}
 	}
 	return (int)msg.wParam;
