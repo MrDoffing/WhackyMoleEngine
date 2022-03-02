@@ -1,0 +1,43 @@
+name: Check Build
+
+on: [push]
+
+env:
+  # Path to the solution file relative to the root of the project.
+  SOLUTION_FILE_PATH: .
+
+  # Configuration type to build.
+  # You can convert this to a build matrix if you need coverage of multiple configuration types.
+  # https://docs.github.com/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
+  BUILD_CONFIGURATION: Release
+  BUILD_PLATFORM: "x64" # "x64" or "x86"
+
+jobs:
+  build:
+    runs-on: self-hosted
+
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Add MSBuild to PATH
+      uses: microsoft/setup-msbuild@v1.0.2
+
+    - name: Restore NuGet packages
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: nuget restore ${{env.SOLUTION_FILE_PATH}}
+
+    - name: Build MineralMadness Release
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: msbuild /m /p:Configuration=Release ${{env.SOLUTION_FILE_PATH}} /p:Platform=${{env.BUILD_PLATFORM}} /t:MineralMadness -warnaserror
+
+    - name: Build MineralMadness Debug
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: msbuild /m /p:Configuration=Debug ${{env.SOLUTION_FILE_PATH}} /p:Platform=${{env.BUILD_PLATFORM}} /t:MineralMadness
+    
+    - name: Build MineralMadness_Server Release
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: msbuild /m /p:Configuration=Release ${{env.SOLUTION_FILE_PATH}} /p:Platform=${{env.BUILD_PLATFORM}} /t:MineralMadness_Server -warnaserror
+
+    #- name: Build MineralMadness_Server Debug
+    #  working-directory: ${{env.GITHUB_WORKSPACE}}
+    #  run: msbuild /m /p:Configuration=Debug ${{env.SOLUTION_FILE_PATH}} /p:Platform=${{env.BUILD_PLATFORM}} /t:MineralMadness_Server -warnaserror

@@ -7,6 +7,9 @@
 #include "PauseMenu.h"
 #include "DamageFlash.h"
 #include "Killfeed.h"
+#include "Crosshair.h"
+#include "Cooldown.h"
+#include "Healthbar.h"
 #include "PlayerInformation.h"
 #include "HotSpotEventNotice.h"
 #include "ThreadedResource.h"
@@ -19,7 +22,7 @@ private:
 	bool m_loaded = false;
 
 	// General UI components for the HUD
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 	Crosshair m_crosshair;
 
 	std::unique_ptr<Killfeed> m_killfeed;

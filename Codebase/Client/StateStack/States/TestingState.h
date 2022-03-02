@@ -27,7 +27,7 @@ private:
 	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Button> m_networkButton;
 	std::unique_ptr<Button> m_psButton;
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 2.f;

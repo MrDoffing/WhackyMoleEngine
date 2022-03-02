@@ -81,6 +81,7 @@
 #include <d2d1svg.h>
 #include <dcommon.h>
 #include <dwrite.h>
+#include <dwrite_3.h>
 #include <windowsx.h>
 
 // Don't think we will need the effects so for now they are like this

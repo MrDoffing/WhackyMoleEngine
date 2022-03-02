@@ -40,5 +40,8 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight_shadowMap.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_shadowMap.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_addFog.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_pointLight_volumetric.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_volumetricBlurring.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_volumetricDepth.hlsl" />
   </ItemGroup>
 </Project>

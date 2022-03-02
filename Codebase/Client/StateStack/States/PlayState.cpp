@@ -482,7 +482,6 @@ void PlayState::update(double dt)
 			{
 				// disable loading screen
 				m_inLoadingScreen = false;
-				Graphics::getInstance()->setFogEnabled(true);
 				IO::get()->setMouseModeRelative();
 			}
 

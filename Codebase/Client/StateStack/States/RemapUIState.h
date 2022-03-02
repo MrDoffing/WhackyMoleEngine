@@ -42,7 +42,7 @@ private:
 	std::vector<ControlEntry> m_remapButtons;
 
 	std::unique_ptr<Image> m_background;
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 
 	bool m_remapKeyboard = false;
 	bool m_remapMouse = false;
