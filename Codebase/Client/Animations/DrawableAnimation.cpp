@@ -447,4 +447,76 @@ void DrawableAnimation::renderOutline(bool state)
 	m_renderOutline = state;
 }
 
+float3 DrawableAnimation::getPositionOnSkeleton(float3 worldPos)
+{
+	Bone * root = m_meshAnimation.get()->getRootBone();
+	float4x4 inverseBind = root->getInverseBindTransform();
+	float4x4 worldMatrix = this->getMatrix();
+	
+	float4x4 result = worldMatrix * inverseBind;
+	float3 pos;
+	float3 scale;
+	float3 rot; 
+	ToQuaternion(rot.x, rot.y, rot.z);
+	DirectX::SimpleMath::Quaternion quatRot;
+	result.Decompose(scale, quatRot, pos);
+
+	return pos;
+}
+
+float3 DrawableAnimation::getBonePosition(int boneId)
+{
+	Bone* root = m_meshAnimation.get()->getRootBone();
+	Bone* bone = getBone(root, boneId);
+	int index = bone->getIndex();
+	float4x4 inverseBind = bone->getInverseBindTransform();
+	float4x4 worldMatrix = this->getMatrix();
+	Bone * parent = bone->getParent();
+	//int index = parent->getIndex();
+
+	//float4x4 parentMatrix = m_cbuffer_boneMatrices.boneMatrices[index];
+
+
+
+	//bool first = false;
+	//for (int j : m_childIndexes)
+	//{
+	//	Bone* currentBone = m_meshAnimation.get()->getRootBone()->searchChild(j, m_meshAnimation.get()->getRootBone());
+	//	if (currentBone != nullptr)
+	//	{
+	//		//Need to get the inverse bind transform for each child
+	//		float4x4 inverseBindTransform = m_meshAnimation.get()->m_inverseBinds[j];
+
+	//		if (first == false)
+	//		{
+	//			//m_boneMatrix.Decompose();
+	//			float4x4 mat =  inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
+	//			currentBone->setCurrentTransform(mat);
+	//			first = true;
+	//		}
+	//		else
+	//		{
+
+	//			Bone* parent = currentBone->getParent();
+	//			if (parent != nullptr)
+	//			{
+	//				float4x4 parentTransform = parent->getCurrentTransform();
+
+	//				float4x4 mat = /*inverseBindTransform.Invert() * inverseBindTransform **/ parentTransform;
+	//				currentBone->setCurrentTransform(mat);
+	//			}
+
+	//		}
+	//	}
+
+
+
+
+
+	float4x4 result = worldMatrix*  m_cbuffer_boneMatrices.boneMatrices[index] ;
+	float3 pos= result.Translation();
+	
+	return pos;
+}
+
 

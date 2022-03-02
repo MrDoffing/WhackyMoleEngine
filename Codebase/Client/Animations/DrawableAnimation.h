@@ -50,11 +50,10 @@ private:
 	void _draw(const float4x4& matrix);
 public:
 
-
+	DrawableAnimation();
 	void setColor(float3 color);
 
 	void update(double dt);
-	void updateForBone(double dt);
 
 	bool load(std::string fbxAnimationMeshName);
 
@@ -72,6 +71,7 @@ public:
 	std::shared_ptr<OutlineRequest> getOutline();
 	void renderOutline(bool state);
 
-	DrawableAnimation();
+	float3 getPositionOnSkeleton(float3 worldPos);
+	float3 getBonePosition(int boneId);
 };
 
