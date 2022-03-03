@@ -338,6 +338,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 						{
 							int index = bone->getIndex();
 							currentKeyframe.transforms[index] = globalMatrix * bone->getInverseBindTransform();
+							currentKeyframe.transforms[index] = currentKeyframe.transforms[index];
 						}
 						else
 						{

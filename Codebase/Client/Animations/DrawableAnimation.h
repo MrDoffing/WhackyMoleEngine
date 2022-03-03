@@ -73,5 +73,8 @@ public:
 
 	float3 getPositionOnSkeleton(float3 worldPos);
 	float3 getBonePosition(int boneId);
+	void getParentIndexes(Bone* childBone, std::vector<int>& indexes);
+
+	void printMatrix(std::string name, float4x4 matrix );
 };
 

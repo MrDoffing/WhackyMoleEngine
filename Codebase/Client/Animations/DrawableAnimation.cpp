@@ -408,33 +408,9 @@ void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
 		{
 			if(m_currentKeyframes.size() >= i)
 			m_currentKeyframes[frameIndex].transforms[i] = boneKeyframes[frameIndex].transforms[i];
-			//float4x4 resulmat = blendMatrix(currentKeyframe.transforms[i], boneKeyframe.transforms[i], 1);
 		}
 	}
 
-
-	//Keyframe currentKeyframe = m_currentAnimation->getKeyframe(m_currentKeyframeIndex);
-
-
-	//Animation* boneAnimation = m_meshAnimation->getAnimation(animationIndex);
-	//Keyframe boneKeyframe = boneAnimation->getKeyframe(15);
-
-
-	//currentKeyframe.transforms[boneIndex] = boneKeyframe.transforms[boneIndex];
-	////float4x4 resulmat = blendMatrix(currentKeyframe.transforms[boneIndex], boneKeyframe.transforms[boneIndex], 1);
-
-	//Bone* currentBone = getBone(m_meshAnimation->getRootBone(), boneIndex);
-	//std::vector<int> childIndexes;
-
-	//getChildIndexes(currentBone, childIndexes);
-
-	//for (int i : childIndexes)
-	//{
-	//	currentKeyframe.transforms[i] = boneKeyframe.transforms[i];
-	//	//float4x4 resulmat = blendMatrix(currentKeyframe.transforms[i], boneKeyframe.transforms[i], 1);
-	//}
-
-	//m_meshAnimation->updateCBufferMatrices(currentKeyframe, m_cbuffer_boneMatrices);
 }
 
 std::shared_ptr<OutlineRequest> DrawableAnimation::getOutline()
@@ -447,21 +423,30 @@ void DrawableAnimation::renderOutline(bool state)
 	m_renderOutline = state;
 }
 
-float3 DrawableAnimation::getPositionOnSkeleton(float3 worldPos)
+void DrawableAnimation::getParentIndexes(Bone* childBone, std::vector<int>& indexes)
 {
-	Bone * root = m_meshAnimation.get()->getRootBone();
-	float4x4 inverseBind = root->getInverseBindTransform();
-	float4x4 worldMatrix = this->getMatrix();
-	
-	float4x4 result = worldMatrix * inverseBind;
-	float3 pos;
-	float3 scale;
-	float3 rot; 
-	ToQuaternion(rot.x, rot.y, rot.z);
-	DirectX::SimpleMath::Quaternion quatRot;
-	result.Decompose(scale, quatRot, pos);
+	Bone * parent = childBone->getParent();
+	if (parent != nullptr)
+	{
+		indexes.push_back(parent->getIndex());
+		getParentIndexes(parent, indexes);
+	}
+	else
+	{
+		return;
+	}
 
-	return pos;
+	return;
+}
+
+void DrawableAnimation::printMatrix(std::string name, float4x4 matrix)
+{
+
+	std::cout << name + ": " << std::endl;
+		std::cout <<  std::to_string(matrix.m[0][0]) + "," + std::to_string(matrix.m[0][1]) + "," + std::to_string(matrix.m[0][2]) + "," + std::to_string(matrix.m[0][3]) << std::endl;
+		std::cout << std::to_string(matrix.m[1][0]) + "," + std::to_string(matrix.m[1][1]) + "," + std::to_string(matrix.m[1][2]) + "," + std::to_string(matrix.m[1][3]) << std::endl;
+		std::cout << std::to_string(matrix.m[2][0]) + "," + std::to_string(matrix.m[2][1]) + "," + std::to_string(matrix.m[2][2]) + "," + std::to_string(matrix.m[2][3]) << std::endl;
+		std::cout << std::to_string(matrix.m[3][0]) + "," + std::to_string(matrix.m[3][1]) + "," + std::to_string(matrix.m[3][2]) + "," + std::to_string(matrix.m[3][3]) << std::endl;
 }
 
 float3 DrawableAnimation::getBonePosition(int boneId)
@@ -471,52 +456,13 @@ float3 DrawableAnimation::getBonePosition(int boneId)
 	int index = bone->getIndex();
 	float4x4 inverseBind = bone->getInverseBindTransform();
 	float4x4 worldMatrix = this->getMatrix();
-	Bone * parent = bone->getParent();
-	//int index = parent->getIndex();
 
-	//float4x4 parentMatrix = m_cbuffer_boneMatrices.boneMatrices[index];
-
-
-
-	//bool first = false;
-	//for (int j : m_childIndexes)
-	//{
-	//	Bone* currentBone = m_meshAnimation.get()->getRootBone()->searchChild(j, m_meshAnimation.get()->getRootBone());
-	//	if (currentBone != nullptr)
-	//	{
-	//		//Need to get the inverse bind transform for each child
-	//		float4x4 inverseBindTransform = m_meshAnimation.get()->m_inverseBinds[j];
-
-	//		if (first == false)
-	//		{
-	//			//m_boneMatrix.Decompose();
-	//			float4x4 mat =  inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
-	//			currentBone->setCurrentTransform(mat);
-	//			first = true;
-	//		}
-	//		else
-	//		{
-
-	//			Bone* parent = currentBone->getParent();
-	//			if (parent != nullptr)
-	//			{
-	//				float4x4 parentTransform = parent->getCurrentTransform();
-
-	//				float4x4 mat = /*inverseBindTransform.Invert() * inverseBindTransform **/ parentTransform;
-	//				currentBone->setCurrentTransform(mat);
-	//			}
-
-	//		}
-	//	}
-
-
-
-
-
-	float4x4 result = worldMatrix*  m_cbuffer_boneMatrices.boneMatrices[index] ;
+	float4x4 result = worldMatrix.Transpose() * m_cbuffer_boneMatrices.boneMatrices[index] * inverseBind.Invert();
+	result = result.Transpose();
 	float3 pos= result.Translation();
+
 	
-	return pos;
+	return  pos;
 }
 
 

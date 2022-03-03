@@ -70,6 +70,7 @@ void TestingState::init()
 	m_animation.load("Mole.fbx");
 	m_animation.renderOutline(true);
 	m_animation.setPosition(float3(0.f, -1.f , 0.f));
+	m_animation.setScale(1.0f);
 
 
 	float4x4 mat = 
@@ -300,7 +301,8 @@ void TestingState::update(double dt)
 	if (m_psButton->checkMouseClick())
 		push<ParticleCreationState>();
 
-	float3 bonePos = m_animation.getBonePosition(15);
+
+	float3 bonePos = m_animation.getBonePosition(4);
 	aThing.setPosition(bonePos);
 	
 
