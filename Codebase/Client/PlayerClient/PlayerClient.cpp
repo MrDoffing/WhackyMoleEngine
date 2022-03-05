@@ -202,6 +202,7 @@ void PlayerClient::update(double dt)
 
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
+		//Emotes
 		if (io->keyPressed(DirectX::Keyboard::Keys::D1))
 		{
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Dance);

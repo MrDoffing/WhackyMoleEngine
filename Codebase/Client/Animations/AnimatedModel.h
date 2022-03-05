@@ -10,6 +10,7 @@
 class AnimatedModel : public Mesh
 {
 public: 
+	std::vector<float4x4> m_inverseBinds;
 	//Additions for the vertex buffer, need to match the vertex list.
 	struct VertexBoneData
 	{
@@ -31,6 +32,7 @@ private:
 	//Animations
 	std::vector<Animation> m_animations;
 
+
 public:
 	AnimatedModel();
 	~AnimatedModel();
@@ -40,6 +42,7 @@ public:
 	int getBoneCount();
 	void addBoneCount(int nrOfBones);
 
+	void addInverseBind(float4x4 mat, int index);
 	void addBoneData(int cpIndex, float weight, int boneId);
 	VertexBoneData& getBoneData(int pos);
 	void reserveBoneVertexBuffer(const int size);

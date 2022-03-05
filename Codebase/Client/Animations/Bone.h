@@ -8,6 +8,8 @@ private:
 	int m_index = NULL; // The index used in the shader constant buffer, index saved in vertexBoneData struct in animatedModel;
 	std::vector <Bone*> m_children;
 	float4x4 m_inverseBindTransform; //Bindtransform in model-space inversed. 
+	Bone* m_parent; 
+	float4x4 m_currentTransform; 
 
 public:
 	Bone();
@@ -24,9 +26,18 @@ public:
 	void addChild(Bone* child);
 	std::vector<Bone*>& getChildren();
 	Bone* getChild(int index);
+	Bone* searchChild(int index, Bone* parent);
 	int getNrOfChildren();
+
+	void setParent(Bone * parent);
+	Bone* getParent();
+	bool validParent();
 
 	void setInverseBindTransform(float4x4 transform);
 	float4x4 getInverseBindTransform();
+
+	void setCurrentTransform(float4x4 transform);
+	float4x4 getCurrentTransform();
+
 
 };
