@@ -34,7 +34,7 @@ void EnvironmentalAudioManager::omitSamplers(std::vector<float>& distances, std:
 {
 	for (unsigned int i = 0; i < lines.size(); i++)
 	{
-		if (distances[i] > 2 * mean)
+		if (distances[i] > 3 * mean)
 		{
 			omittedLines.push_back(lines[i]);
 			lines.erase(lines.begin() + i);
@@ -44,30 +44,34 @@ void EnvironmentalAudioManager::omitSamplers(std::vector<float>& distances, std:
 	}
 }
 
-void EnvironmentalAudioManager::createSampelingSphere(unsigned int horizontalLines, unsigned int verticalLines)
+void EnvironmentalAudioManager::createSampelingSphere(unsigned int nrOfSamplers)
 {
-	m_samplingVectors.clear();
-	std::vector<float3> samplingVectors;
-	float3 position;
-	
-	horizontalLines++;
-	verticalLines++;
-	for (unsigned int i = 0; i < horizontalLines; i++)
-	{
-		for (unsigned int j = 0; j < verticalLines; j++)
-		{
-			position.x = sinf(DirectX::XM_PI * i / horizontalLines) * cosf(DirectX::XM_PI * j / verticalLines);
-			position.y = cosf(DirectX::XM_PI * i / horizontalLines);
-			position.z = sinf(DirectX::XM_PI * i / horizontalLines) * sinf(DirectX::XM_PI * j / verticalLines);
+	/*
+	*  This function uses Golden Section Spiral to place point evenly 
+	*  distributed on a sphere around the player.
+	*/
 
-			samplingVectors.push_back(position);
-		}
+	m_samplingVectors.clear();
+
+	std::vector<float> phi, theta;
+	float index = 0.0f, constVal = DirectX::XM_PI * (1 + sqrtf(5.0f));
+
+	for (unsigned int i = 0; i < nrOfSamplers; i++)
+	{
+		index = i + 0.5f;
+		phi.push_back(acosf(1 - 2 * index / nrOfSamplers));
+		theta.push_back(constVal * index);
 	}
 
-	for (unsigned int i = 0; i < samplingVectors.size(); i++)
+	float3 sampler;
+
+	for (unsigned int i = 0; i < nrOfSamplers; i++)
 	{
-		m_samplingVectors.push_back(samplingVectors[i]);
-		m_samplingVectors.push_back(-samplingVectors[i]);
+		sampler.x = cosf(theta[i]) * sinf(phi[i]);
+		sampler.y = sinf(theta[i]) * sinf(phi[i]);
+		sampler.z = cosf(phi[i]);
+
+		m_samplingVectors.push_back(sampler);
 	}
 }
 
@@ -127,7 +131,7 @@ EnvironmentalAudioManager::EnvironmentalAudioManager()
 {
 	AudioController::getInstance()->setEffectMixer(this);
 
-	createSampelingSphere(m_horizontalLines, m_verticalLines);
+	createSampelingSphere(m_nrOfSamplers);
 }
 
 EnvironmentalAudioManager::~EnvironmentalAudioManager()
@@ -176,8 +180,7 @@ void EnvironmentalAudioManager::setTerrain(std::shared_ptr<MarchingCubeHandler> 
 
 void EnvironmentalAudioManager::imgui_properties()
 {
-	static int inputH = m_horizontalLines;
-	static int inputV = m_verticalLines;
+	static int nrOfSamplers = m_nrOfSamplers;
 	static double inputUpdateTime = m_updateTime;
 
 	ImGui::Text("Mean Distance: %f, old Mean Distance: %f", m_meanDistance, m_oldMeanDistance);
@@ -185,13 +188,11 @@ void EnvironmentalAudioManager::imgui_properties()
 	if (ImGui::InputDouble("Reverb update timer", &inputUpdateTime, 0.01, 0.1))
 		m_updateTime = Clamp<double>(inputUpdateTime, 0.0, 5.0);
 
-	if (ImGui::InputInt("Horizontal samples", &inputH, 1, 2))
-		m_horizontalLines = Clamp<int>(inputH, 0, 10);
-	if (ImGui::InputInt("Vertical samples", &inputV, 1, 2))
-		m_verticalLines = Clamp<int>(inputV, 0, 10);
+	if (ImGui::InputInt("Number of samples", &nrOfSamplers, 1, 10))
+		m_nrOfSamplers = Clamp<int>(nrOfSamplers, 0, 100);
 
 	if (ImGui::Button("Set sampeling size"))
-		createSampelingSphere(m_horizontalLines, m_verticalLines);
+		createSampelingSphere(m_nrOfSamplers);
 
 	if (ImGui::Button("Draw sampeling lines"))
 		m_captureValues = true;
