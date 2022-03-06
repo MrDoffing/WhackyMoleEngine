@@ -1,13 +1,13 @@
 #include "pch.h"
-#include "Mouse.h"
+#include "Cursor.h"
 #include "IOHandler.h"
 
-void MouseIcon::scale()
+void Cursor::scale()
 {
 	// Mouse will not scale
 }
 
-void MouseIcon::update()
+void Cursor::update()
 {
 	this->m_position.x = static_cast<float>(IO::getMouseCoordinates().x);
 	this->m_position.y = static_cast<float>(IO::getMouseCoordinates().y);
@@ -19,14 +19,14 @@ void MouseIcon::update()
 	);
 }
 
-void MouseIcon::draw()
+void Cursor::draw()
 {
 	this->update();
 	this->setBrush(this->m_color.m_color, this->m_color.m_opacity);
 	Graphics2D::FillEllipse(this->m_mouseCircle, this->m_brush.Get());
 }
 
-MouseIcon::MouseIcon() noexcept
+Cursor::Cursor() noexcept
 {
 	this->m_dotSize = 5.0f;
 	this->m_position.x = static_cast<float>(IO::getMouseCoordinates().x);

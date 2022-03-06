@@ -13,11 +13,9 @@
 #include "SSAO.h"
 #include "Outline.h"
 #include "Graphics3D.h"
+#include "ScreenMode.h"
 
 #define CAMERA_COUNT 8
-#define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
-
-enum class ScreenMode { Screen_Windowed, Screen_Fullscreen, Screen_Borderless };
 
 /* Manages DirectX resources and 3D rendering */
 class Graphics
@@ -37,7 +35,7 @@ private: // --- PRIVATE VARIABLES ---
 	HWND m_handlePtr = nullptr; // Window Handle
 	ScreenMode m_screenMode = ScreenMode::Screen_Windowed;
 
-	std::mutex m_mtx_deviceContext; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
+	std::recursive_mutex m_mtx_deviceContext; //device context is not thread safe (https://docs.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-render-multi-thread-intro)
 	bool m_DCLocked = false;
 
 	// DirectX Resources
@@ -69,6 +67,7 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_SmallDepth,
 		Deferred_VolumetricLight,
 		Deferred_VolumetricLightBlurred,
+		Deferred_VolumetricLightDepth,
 		Deferred_Summarise,
 		NrOfDeferredViews,
 	};
@@ -98,25 +97,35 @@ private: // --- PRIVATE VARIABLES ---
 	// Deferred Rendering shaders
 	ShaderSet m_shader_deferredAmbient;
 	ShaderSet m_shader_deferredPointLight;
+	ShaderSet m_shader_deferredPointLight_volumetric;
+	ShaderSet m_shader_deferred_volumetricDepth;
+	ShaderSet m_shader_deferred_volumetricBlurring;
 	ShaderSet m_shader_deferredSpotlight;
 	ShaderSet m_shader_deferredCookieSpotlight;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight;
 	ShaderSet m_shader_deferredSpotlight_shadowMap;
 	ShaderSet m_shader_deferredCookieSpotlight_shadowMap;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight_shadowMap;
-	ShaderSet m_shader_volymetricLight_finalPass;
 
 	// Light rendering
 	std::vector<std::shared_ptr<DrawablePointLight>> m_pointLights;
 	ConstantBuffer<PointLightBufferBatch> m_cbuffer_lightBatch;
 	std::vector<std::shared_ptr<DrawableSpotlight>> m_spotlights;
+	std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> m_spotlight_cookieCollection;
 	ConstantBuffer<SpotlightBufferBatch> m_cbuffer_spotlightBatch;
 	ConstantBuffer<SpotlightBufferData> m_cbuffer_spotlight;
 	std::vector<std::vector<float4>> m_lightRectPasses;
+	std::vector<float4> m_pointlights_screenRect;
+	std::vector<float4> m_spotlights_screenRect;
 	struct VolymetricLightSettings {
-		int samples = 15;
-		float fogIntensity = 0.5f;
-		float2 padding;
+		int pointlight_samples = 6;
+		int spotlight_samples = 10;
+		float pointlight_fogIntensity = 1.f;
+		float spotlight_fogIntensity = 5.f;
+		float absorbptionCoefficient_toEye = 0.3f;
+		float absorbptionCoefficient_pointlight = 8.f;
+		float absorbptionCoefficient_spotlight = 8.f;
+		float scatteringDeltaDistance = 0.075f;
 		float4 fogColor = float4(1, 1, 1, 1);
 	};
 	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
@@ -142,7 +151,6 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID2D1DeviceContext6> m_2DdeviceContext;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
-	Microsoft::WRL::ComPtr<IDWriteFactory> m_textFactory;
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
@@ -204,9 +212,6 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<FogCbuffer> m_fogCbuffer;
 	bool m_fogEnabled = false;
 
-	// Testing
-	// ...
-
 private:
 	/* Private Internal Functions */
 	HRESULT createDirect3DContext(HWND wndHandle);
@@ -216,24 +221,13 @@ private:
 	void createDeferredViews(IDXGISwapChain1* swapChain);
 	void create2DRenderTarget(IDXGISwapChain1* swapChain);
 	void createDepthStencilStates();
-	void createTextFactory();
 	void createResources();
 	void createBloomResources(IDXGISwapChain1* swapChain);
-
-	std::wstring GetFontFilePath(std::wstring fontFile);
-	void fetchFont(std::wstring fontFile);
-	void removeFont(std::wstring fontFile);
 
 	void initImGui(HWND handle);
 	void freeImGui();
 
 	/* Helper functions for drawing */
-	void drawDeferredAmbient();
-	void drawDeferredPointLights();
-	void drawDeferredSpotlights();
-	void drawDeferredPointLightHeatmap();
-	void drawDeferredSpotlightHeatmap();
-	void drawDeferredStepTwo();
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
 	void drawDeferredBloom();
@@ -241,7 +235,6 @@ private:
 	void drawDeferredSmallDepth();
 	void drawOutlines();
 	void drawDeferredRefraction();
-	void drawShadows();
 	void drawDeferredDistanceFog();
 	void drawPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	static void filterRenderable(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
@@ -252,16 +245,30 @@ private:
 	static void sortPipelineInstances(std::vector<std::shared_ptr<PipelineInstanceBase>>& instances);
 	void clearRenderingResources(float4 color);
 
-	void drawSpotlights_batch(const std::vector<float4>& lightRects);
-	void drawSpotlights_batch_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
-	void drawSpotlights_batch_volymetric(const std::vector<float4>& lightRects);
-	void drawSpotlights_shadowMap(const std::vector<float4>& lightRects);
-	void drawSpotlights_shadowMap_cookie(const std::vector<float4>& lightRects, const std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>>& textures);
-	void drawSpotlights_shadowMap_volymetric(const std::vector<float4>& lightRects);
-
-	void renderVolumetricFinalPass();
-
+	// Shadow Renering Functions
 	void setupShadowRendering();
+	void drawShadows();
+
+	// Light Rendering Functions
+	void setupLightRendering();
+	void drawDeferredStepTwo();
+	void drawDeferredAmbient();
+	void drawDeferredPointLights();
+	void drawDeferredPointLights_volumetric();
+	void drawDeferredSpotlights();
+	void drawDeferredVolumetricFog();
+	void drawDeferredVolumetricBlurring();
+	void drawDeferredVolumetricDepth();
+	void drawDeferredPointLightHeatmap();
+	void drawDeferredSpotlightHeatmap();
+
+	void drawSpotlights_batch();
+	void drawSpotlights_batch_cookie();
+	void drawSpotlights_batch_volymetric();
+	void drawSpotlights_shadowMap();
+	void drawSpotlights_shadowMap_cookie();
+	void drawSpotlights_shadowMap_volymetric();
+
 
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */
@@ -286,13 +293,11 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	void initialiseBasic(HWND handle);
 
 	// --- Window settings ---
-	/* Resizes swapchain and recreates back buffer and depth buffer */
-	void resize(UINT width, UINT height);
 	/*
 	* General method for switching screen mode.
 	* 'width' and 'height' parameters sets screen size but may be overrided by method.
 	*/
-	void setScreenMode(HWND handle, ScreenMode mode, UINT& width, UINT& height);
+	void setScreenMode(HWND handle, ScreenMode mode, UINT width, UINT height);
 	/* Sets swapchains fullscreen state */
 	void setFullscreen(bool state);
 	/* Returns swapchains fullscreen state */
@@ -329,6 +334,13 @@ public: // --- PUBLIC FUNCTIONS ---
 	static ID2D1Factory* get2Dfactory();
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
+
+	/* 
+	Resizes swapchain and recreates back buffer and depth buffer 
+	Only call this method when in window event message WM_SIZE.
+	*/
+	void resize(UINT width, UINT height);
+	void requestResize(UINT width, UINT height);
 
 	/* Returns current screen mode */
 	ScreenMode getScreenMode() const;
@@ -409,9 +421,7 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	void setFov(float value);
 
-	/*  */
 	void setFogColor(float3 color);
-	void setFogEnabled(bool state);
 	~Graphics();
 };
 

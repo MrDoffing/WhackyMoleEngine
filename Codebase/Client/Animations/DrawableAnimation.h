@@ -35,6 +35,11 @@ private:
 	Keyframe m_result;
 	float m_timer = 0.f;
 
+	int m_boneIndex = 0;
+	float4x4 m_boneMatrix;
+	std::vector<int> m_childIndexes;
+	bool m_moveBone = false;
+
 	std::shared_ptr<OutlineRequest> m_outlineRequest = std::make_shared<OutlineRequest>();
 	bool m_renderOutline = false;
 
@@ -49,6 +54,7 @@ public:
 	void setColor(float3 color);
 
 	void update(double dt);
+	void updateForBone(double dt);
 
 	bool load(std::string fbxAnimationMeshName);
 

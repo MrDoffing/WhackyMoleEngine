@@ -1,7 +1,7 @@
 #pragma once
-#include "Widgets/UIComponent.h"
+#include "UIComponent.h"
 
-class MouseIcon : public UIComponent
+class Cursor : public UIComponent
 {
 private:
 	float m_dotSize;
@@ -13,6 +13,6 @@ private:
 	void update() override;
 	void draw() override;
 public:
-	MouseIcon() noexcept;
-	virtual ~MouseIcon() = default;
+	Cursor() noexcept;
+	virtual ~Cursor() = default;
 };

@@ -14,6 +14,7 @@ class EnemyPlayer : public GameObject
 {
 private:
 	DrawableAnimation m_animated_character;
+	float lastY = 0.f;
 
 	//DrawableMesh m_mesh_character;
 	int m_serverId;
@@ -55,7 +56,7 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 
 	void _draw(const float4x4& matrix)override;
 

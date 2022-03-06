@@ -20,6 +20,11 @@ void AnimatedModel::setRootBone(std::shared_ptr<Bone>& root)
 	m_root = root;
 }
 
+void AnimatedModel::addInverseBind(float4x4 mat, int index)
+{
+	m_inverseBinds[index] = mat;
+}
+
 void AnimatedModel::addBoneData(int cpIndex, float weight, int boneId)
 {
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
@@ -50,6 +55,7 @@ AnimatedModel::VertexBoneData& AnimatedModel::getBoneData(int pos)
 
 void AnimatedModel::reserveBoneVertexBuffer(const int size)
 {
+	m_inverseBinds.reserve(size);
 	m_boneVertexBuffer.reserve(size);
 	for (int i = 0; i < size; i++)
 	{
@@ -60,6 +66,7 @@ void AnimatedModel::reserveBoneVertexBuffer(const int size)
 			boneWeights.weights[i] =  0;
 		}
 		m_boneVertexBuffer.push_back(boneWeights);
+		m_inverseBinds.push_back(float4x4());
 	}
 }
 
@@ -163,6 +170,8 @@ void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
 
 float4x4 AnimatedModel::blendMatrix(float4x4& a, float4x4& b, float weight)
 {
+	//NOT IN USE ATM 
+
 	//Will possibly need this, lerp shoudlnt work but it does
 	//float3 scale;
 	//float3 pos;

@@ -1,6 +1,6 @@
 #pragma once
-#include "Widgets/UIComponent.h"
-#include "Widgets/Text.h"
+#include "UIComponent.h"
+#include "Text.h"
 
 class Healthbar : public UIComponent
 {

@@ -1,5 +1,5 @@
 #pragma once
-#include "Widgets/UIComponent.h"
+#include "UIComponent.h"
 
 class DamageFlash : public UIComponent
 {

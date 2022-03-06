@@ -36,11 +36,11 @@ private:
 	std::unique_ptr<PlainSquare> m_buttonBackground;
 
 	std::unique_ptr<Image> m_background;
-	MouseIcon m_mouse;
+	Cursor m_mouse;
 
 	Tab m_currentTab = VIDEO;
 
-	bool m_windowed = false;
+	bool m_showResolutionSetting = false;
 	UINT m_windowWidth = 1280;
 	UINT m_windowHeight = 720;
 
