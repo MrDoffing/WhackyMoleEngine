@@ -449,7 +449,7 @@ void DrawableAnimation::printMatrix(std::string name, float4x4 matrix)
 		std::cout << std::to_string(matrix.m[3][0]) + "," + std::to_string(matrix.m[3][1]) + "," + std::to_string(matrix.m[3][2]) + "," + std::to_string(matrix.m[3][3]) << std::endl;
 }
 
-float3 DrawableAnimation::getBonePosition(int boneId)
+float4x4 DrawableAnimation::getBoneMatrix(int boneId)
 {
 	Bone* root = m_meshAnimation.get()->getRootBone();
 	Bone* bone = getBone(root, boneId);
@@ -459,9 +459,13 @@ float3 DrawableAnimation::getBonePosition(int boneId)
 
 	float4x4 result = worldMatrix.Transpose() * m_cbuffer_boneMatrices.boneMatrices[index] * inverseBind.Invert();
 	result = result.Transpose();
-	float3 pos= result.Translation();
+	return result;
+}
 
-	
+float3 DrawableAnimation::getBonePosition(int boneId)
+{
+	float4x4 result = getBoneMatrix(boneId);
+	float3 pos= result.Translation();
 	return  pos;
 }
 

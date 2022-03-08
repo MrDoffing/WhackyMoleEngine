@@ -71,7 +71,7 @@ public:
 	std::shared_ptr<OutlineRequest> getOutline();
 	void renderOutline(bool state);
 
-	float3 getPositionOnSkeleton(float3 worldPos);
+	float4x4 getBoneMatrix(int boneId);
 	float3 getBonePosition(int boneId);
 	void getParentIndexes(Bone* childBone, std::vector<int>& indexes);
 
