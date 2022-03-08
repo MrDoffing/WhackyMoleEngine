@@ -1,6 +1,6 @@
 #pragma once
-#include "Widgets/UIComponent.h"
-#include "Widgets/SVGLoader.h"
+#include "UIComponent.h"
+#include "SVGLoader.h"
 
 class Cooldown : public UIComponent {
 private:

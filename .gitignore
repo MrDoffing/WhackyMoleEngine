@@ -84,7 +84,7 @@ StyleCopReport.xml
 *.obj
 *.iobj
 *.pch
-*.pdb
+#*.pdb # is needed physx pdb's
 *.ipdb
 *.pgc
 *.pgd
