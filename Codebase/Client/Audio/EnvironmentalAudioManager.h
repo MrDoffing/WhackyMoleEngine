@@ -5,7 +5,8 @@
 class EnvironmentalAudioManager : public EffectMixer
 {
 private:
-	std::shared_ptr<MarchingCubeHandler> m_mc;
+	
+	Scene* m_scene = nullptr;
 
 	void updateObstruction(std::shared_ptr<SoundData> data);
 	float getMean(const std::vector<float>& data);
@@ -30,8 +31,8 @@ public:
 	~EnvironmentalAudioManager();
 
 	void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) override;
+	void setScene(Scene* scene);
 
-	void setTerrain(std::shared_ptr<MarchingCubeHandler> mc);
 	void imgui_properties();
 };
 

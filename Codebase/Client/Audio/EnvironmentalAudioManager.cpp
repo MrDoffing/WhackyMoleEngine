@@ -2,6 +2,8 @@
 #include "EnvironmentalAudioManager.h"
 #include "Graphics.h"
 #include "Profiler.h"
+#include "Scene.h"
+#include "ImpenetrableBox.h"
 
 void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> data)
 {
@@ -16,7 +18,7 @@ void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> dat
 	if (relative)
 		soundPos += listenerPos;
 
-	float obstruction = m_mc->measureWallThickness(listenerPos, soundPos);
+	float obstruction = m_scene->m_mc->measureWallThickness(listenerPos, soundPos);
 	data->obstruction = obstruction;
 }
 
@@ -85,10 +87,19 @@ void EnvironmentalAudioManager::updateReverb()
 	std::vector<float> distances;
 	std::vector<float3> lines, omittedLines;
 
+	const std::vector<std::shared_ptr<ImpenetrableBox>>* bedrock = m_scene->getGameObjects<ImpenetrableBox>();
+
 	// Raycast to get information from the enviorment
 	for (size_t i = 0; i < m_samplingVectors.size(); i++)
 	{
-		m_mc->raycast(listenerPos, m_samplingVectors[i], distance, intersectionPos, intersectionNormal);
+		if (!m_scene->m_mc->raycast(listenerPos, m_samplingVectors[i], distance, intersectionPos, intersectionNormal))
+		{
+			// Ray did not hit the terrain check if it will hit the bedrock
+			for (unsigned int i = 0u; i < bedrock->size(); i++)
+			{
+				// No interesection test for ImpenetrableBoxes?
+			}
+		}
 
 		lines.push_back(intersectionPos);
 		distances.push_back(distance);
@@ -141,7 +152,7 @@ EnvironmentalAudioManager::~EnvironmentalAudioManager()
 
 void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
 {
-	if (m_mc == nullptr)
+	if (m_scene == nullptr)
 		return;
 
 	Profiler::start("Update dynamic reverb");
@@ -173,9 +184,9 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 	Profiler::stop();
 }
 
-void EnvironmentalAudioManager::setTerrain(std::shared_ptr<MarchingCubeHandler> mc)
+void EnvironmentalAudioManager::setScene(Scene* scene)
 {
-	m_mc = mc;
+	m_scene = scene;
 }
 
 void EnvironmentalAudioManager::imgui_properties()
