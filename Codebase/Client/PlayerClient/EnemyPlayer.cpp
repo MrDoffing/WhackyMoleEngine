@@ -42,6 +42,7 @@ void EnemyPlayer::setUpAnimationIds()
 		Right upper arm 13
 		Right Lower Arm 14
 		Right hand 15
+		Left Hand 8
 		Root/Pickaxe 16
 
 	*/
@@ -332,6 +333,8 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 			m_grapplingHook.draw();
 		m_headlamp.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
+
+		aThing.draw();
 	}
 	else
 	{
@@ -349,6 +352,7 @@ void EnemyPlayer::initialize(Scene* sc)
 	m_depositEffect.init();
 
 	initMineralBagParticleSystem();
+
 }
 
 void EnemyPlayer::update(double dt)
@@ -402,10 +406,8 @@ void EnemyPlayer::update(double dt)
 	m_animated_character.setScale(m_scale);
 
 	// Grappling Hook
-	float3 grapplingLocalPosition = float3(0.2f, 0.65f, -0.18f);
-	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
+	float3 grapplingPosition = m_animated_character.getBonePosition(8);
 	m_grapplingHook.setPosition(grapplingPosition);
-	m_grapplingHook.setRotation(m_animated_character.getRotation());
 
 	if (m_grapplingData.startGrapple)
 	{
@@ -426,8 +428,50 @@ void EnemyPlayer::update(double dt)
 	
 
 	// Headlamp
-	m_headlamp.setPosition(getPosition());
-	m_headlamp.setDirection(m_animated_character.getForward());
+	float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
+	float3 headPos = headMatrix.Translation();
+	m_headlamp.setPosition(headPos);
+	//float3 scale;
+	//DirectX::SimpleMath::Quaternion rot;
+	////DirectX::SimpleMath::Vector3()
+	//
+	//headMatrix.Transpose().Decompose(scale, rot, headPos);
+	//float3 test = ToEulerAngles(rot);
+
+	//float3 angles;
+
+	//double qw = rot.w, qx = rot.x, qy = rot.y, qz = rot.z;
+
+	//// roll (x-axis rotation)
+	//double sinr_cosp = 2. * (qw * qx + qy * qz);
+	//double cosr_cosp = 1. - 2. * (qx * qx + qy * qy);
+	//angles.y = (float)std::atan2(sinr_cosp, cosr_cosp);
+
+	//// pitch (y-axis rotation)
+	//double sinp = 2. * (qw * qy - qz * qx);
+	//if (std::abs(sinp) >= 1)
+	//	angles.x = (float)std::copysign(M_PI / 2, sinp); // use 90 degrees if out of range
+	//else
+	//	angles.x = (float)std::asin(sinp);
+
+	//// yaw (z-axis rotation)
+	//double siny_cosp = 2. * (qw * qz + qx * qy);
+	//double cosy_cosp = 1. - 2. * (qy * qy + qz * qz);
+	//angles.z = (float)std::atan2(siny_cosp, cosy_cosp);
+
+	//DirectX::SimpleMath::Quaternion test2 = DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(test.x, test.y , test.z);
+	//if (rot == test2)
+	//{
+	//	std::cout << "Quat functions works" << std::endl;
+	//	std::cout << std::to_string(rot.x) + ", " + std::to_string(rot.y) + ", " + std::to_string(rot.z) + ", " + std::to_string(rot.w) + "\n" << std::endl;
+	//	std::cout << std::to_string(test2.x) + ", " + std::to_string(test2.y) + ", " + std::to_string(test2.z) + ", " + std::to_string(test2.w) << std::endl;
+	//}
+	//
+	//
+	//float3 pos = float3(angles.x, angles.y, angles.z);
+
+	m_headlamp.setDirection(this->getForward());
+	
 
 	// mineral bag
 	// find this player's data

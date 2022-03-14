@@ -302,7 +302,7 @@ void TestingState::update(double dt)
 		push<ParticleCreationState>();
 
 
-	float3 bonePos = m_animation.getBonePosition(4);
+	float3 bonePos = m_animation.getBonePosition(8);
 	aThing.setPosition(bonePos);
 	
 
