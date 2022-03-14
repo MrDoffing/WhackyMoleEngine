@@ -430,48 +430,9 @@ void EnemyPlayer::update(double dt)
 	float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
 	float3 headPos = headMatrix.Translation();
 	m_headlamp.setPosition(headPos);
-	//float3 scale;
-	//DirectX::SimpleMath::Quaternion rot;
-	////DirectX::SimpleMath::Vector3()
-	//
-	//headMatrix.Transpose().Decompose(scale, rot, headPos);
-	//float3 test = ToEulerAngles(rot);
-
-	//float3 angles;
-
-	//double qw = rot.w, qx = rot.x, qy = rot.y, qz = rot.z;
-
-	//// roll (x-axis rotation)
-	//double sinr_cosp = 2. * (qw * qx + qy * qz);
-	//double cosr_cosp = 1. - 2. * (qx * qx + qy * qy);
-	//angles.y = (float)std::atan2(sinr_cosp, cosr_cosp);
-
-	//// pitch (y-axis rotation)
-	//double sinp = 2. * (qw * qy - qz * qx);
-	//if (std::abs(sinp) >= 1)
-	//	angles.x = (float)std::copysign(M_PI / 2, sinp); // use 90 degrees if out of range
-	//else
-	//	angles.x = (float)std::asin(sinp);
-
-	//// yaw (z-axis rotation)
-	//double siny_cosp = 2. * (qw * qz + qx * qy);
-	//double cosy_cosp = 1. - 2. * (qy * qy + qz * qz);
-	//angles.z = (float)std::atan2(siny_cosp, cosy_cosp);
-
-	//DirectX::SimpleMath::Quaternion test2 = DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(test.x, test.y , test.z);
-	//if (rot == test2)
-	//{
-	//	std::cout << "Quat functions works" << std::endl;
-	//	std::cout << std::to_string(rot.x) + ", " + std::to_string(rot.y) + ", " + std::to_string(rot.z) + ", " + std::to_string(rot.w) + "\n" << std::endl;
-	//	std::cout << std::to_string(test2.x) + ", " + std::to_string(test2.y) + ", " + std::to_string(test2.z) + ", " + std::to_string(test2.w) << std::endl;
-	//}
-	//
-	//
-	//float3 pos = float3(angles.x, angles.y, angles.z);
-
-	m_headlamp.setDirection(this->getForward());
+	float4 dir = float4::Transform(float4(0, 0, 1, 0), headMatrix);
+	m_headlamp.setDirection(float3(dir));
 	
-
 	// mineral bag
 	// find this player's data
 	int inventory = -1;
