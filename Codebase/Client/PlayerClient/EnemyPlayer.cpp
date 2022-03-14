@@ -334,7 +334,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		m_headlamp.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
 
-		aThing.draw();
 	}
 	else
 	{
