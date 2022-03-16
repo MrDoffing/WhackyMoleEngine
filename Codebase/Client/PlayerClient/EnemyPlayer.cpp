@@ -333,7 +333,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 			m_grapplingHook.draw();
 		m_headlamp.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
-
 	}
 	else
 	{
@@ -429,8 +428,9 @@ void EnemyPlayer::update(double dt)
 	// Headlamp
 	float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
 	float3 headPos = headMatrix.Translation();
-	m_headlamp.setPosition(headPos);
+
 	float4 dir = float4::Transform(float4(0, 0, 1, 0), headMatrix);
+	m_headlamp.setPosition(headPos + (float3(dir) * 0.1f) + (this->getUp() * 0.04f));
 	m_headlamp.setDirection(float3(dir));
 	
 	// mineral bag
