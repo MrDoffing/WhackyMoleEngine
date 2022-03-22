@@ -28,7 +28,7 @@ public:
 	virtual ~GameObject() {};
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 
-	void update(double dt) override;
+	virtual void update(double dt) override;
 
 	void draw() override;
 	void draw(const float4x4& matrix) override;

@@ -28,8 +28,10 @@ void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value)
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
-	if (0 <= index && index < m_totalSize)
+	if (0 <= index && index < m_totalSize) {
 		m_terrainData[index] = value;
+		m_cells[x][y][z].filled = (value < m_surfaceValue);
+	}
 }
 
 TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
@@ -86,6 +88,33 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	std::shared_ptr<DrawableOctree<DrawableObject*>>* request = (std::shared_ptr<DrawableOctree<DrawableObject*>>*) & m_octree;
 	request->get()->m_matrix_renderingOrientation = matrix;
 	Graphics::getInstance()->pushDrawableOctree(*request);
+
+	float3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
+	for (size_t i = 0; i < m_pathfinding_openList.size(); i++) {
+		float3 point = float3::Transform(float3(m_pathfinding_openList[i].gridIndex.x, m_pathfinding_openList[i].gridIndex.y, m_pathfinding_openList[i].gridIndex.z) / gridSize, matrix);
+		Graphics::getInstance()->debugDraw_model("cube.fbx", point, DirectX::SimpleMath::Quaternion(), float3(0.1f), float3(0, 0, 1));
+	}
+
+	//float3 cellSize = float3(1.f) / float3(m_sizeX, m_sizeY, m_sizeZ);
+	//float3 localPlayerPos = float3::Transform(getScene()->m_player.getPosition(), matrix.Invert());
+	//size_t count = 0;
+	//for (size_t ix = 0; ix < m_sizeX; ix++)
+	//{
+	//	for (size_t iy = 0; iy < m_sizeY; iy++)
+	//	{
+	//		for (size_t iz = 0; iz < m_sizeZ; iz++)
+	//		{
+	//			Transformation transform;
+	//			transform.setPosition(float3((float)ix, (float)iy, (float)iz) * cellSize);
+	//			transform.setScale(0.001f);
+	//			if ((transform.getPosition() - localPlayerPos).Length() < 0.1f) {
+	//				Graphics::getInstance()->debugDraw_model("sphere.fbx", transform.getMatrix() * matrix, (getTerrainPixel(ix, iy, iz) < m_surfaceValue ? float3(1, 0, 0) : float3(0, 1, 0)));
+	//				count++;
+	//			}
+	//		}
+	//	}
+	//}
+	//ErrorLogger::log("Cells: " + std::to_string(count) + "/" + std::to_string(m_sizeX * m_sizeY * m_sizeZ));
 }
 
 MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)
@@ -113,6 +142,15 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 	initTerrainColorData();
 	initCubes();
 	initOctree();
+
+	// Cells
+	m_cells.resize(m_sizeX);
+	for (size_t ix = 0; ix < m_sizeX; ix++)
+	{
+		m_cells[ix].resize(m_sizeY);
+		for (size_t iy = 0; iy < m_sizeY; iy++)
+			m_cells[ix][iy].resize(m_sizeZ);
+	}
 }
 
 void MarchingCubeHandler::initTerrainColorData()
@@ -149,6 +187,8 @@ void MarchingCubeHandler::update(double dt)
 {
 	if (!isLinked())
 		return;
+
+	iteratePathfinding();
 
 	//initTerrainColorData();
 	// Scanner imgui properties
@@ -265,6 +305,180 @@ void MarchingCubeHandler::update(double dt)
 		m_cbuffer_scannerProperties.transparency = alpha;
 	}
 	m_cbuffer_scannerProperties.timer += (float)dt;
+}
+
+std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end)
+{
+	// setup grid
+	int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
+	std::vector<GridCell> grid;
+	grid.resize(m_sizeX * m_sizeY * m_sizeZ);
+	std::vector<AStarCell> openList;
+	openList.push_back({ start, &grid[linearizeGridIndex(start, gridSize)] });
+	grid[linearizeGridIndex(start, gridSize)] = { 0, calcCellDistanceCost(start, end), int3(), 0 };
+
+	// setup adjacent data
+	std::vector<int3> adjacentOffsets;
+	std::vector<int> adjacentCosts;
+	adjacentOffsets.reserve(pow(3, 3) - 1);
+	adjacentCosts.reserve(adjacentOffsets.capacity());
+	for (int ix = -1; ix <= 1; ix++)
+		for (int iy = -1; iy <= 1; iy++)
+			for (int iz = -1; iz <= 1; iz++)
+				if (ix || iy || iz) {
+					int3 offset(ix, iy, iz);
+					adjacentOffsets.push_back(offset);
+					adjacentCosts.push_back(calcCellDistanceCost(int3(0, 0, 0), offset));
+				}
+
+	// Step 1 Search
+	while (openList.size() > 0)
+	{
+		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
+		AStarCell currentNode = openList.back(); // pop smallest cost node
+		openList.pop_back();
+		// Check if destination
+		if (currentNode.gridIndex == end)
+			break;
+		// Expand
+		for (size_t i = 0; i < adjacentOffsets.size(); i++)
+		{
+			int3 adjacentIndex = currentNode.gridIndex + adjacentOffsets[i];
+			// check if inside grid
+			if (!(adjacentIndex.x >= 0 && adjacentIndex.x < gridSize.x && adjacentIndex.y >= 0 && adjacentIndex.y < gridSize.y && adjacentIndex.z >= 0 && adjacentIndex.z < gridSize.z))
+				continue; // skip adjacent node, it is outside grid
+			GridCell& gridCell = grid[linearizeGridIndex(adjacentIndex, gridSize)];
+			if (!gridCell.searched) // expand
+			{
+				int cost = currentNode.cell->beginCost + adjacentCosts[i] * (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z) < m_surfaceValue ? m_filledSpaceWeight : m_openSpaceWeight);
+				if (adjacentIndex == end)
+					cost = 0;
+				gridCell = { cost, calcCellDistanceCost(adjacentIndex, end) * m_destinationWeight, currentNode.gridIndex, true };
+				openList.push_back({ adjacentIndex, &grid[linearizeGridIndex(adjacentIndex, gridSize)] });
+			}
+			else // optimise path
+			{
+				int newBeginCost = grid[linearizeGridIndex(currentNode.gridIndex, gridSize)].beginCost + adjacentCosts[i] * (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z) < m_surfaceValue ? m_filledSpaceWeight : m_openSpaceWeight);
+				if (newBeginCost < gridCell.beginCost)
+				{
+					gridCell.beginCost = newBeginCost;
+					gridCell.previousCell = currentNode.gridIndex;
+				}
+			}
+		}
+	}
+	// Step 2 Retrace Steps
+	std::vector<int3> steps;
+	if (grid[linearizeGridIndex(end, gridSize)].searched) {
+		int3 currentGridIndex = end;
+		while (!(currentGridIndex == start))
+		{
+			steps.push_back(currentGridIndex);
+			currentGridIndex = grid[linearizeGridIndex(currentGridIndex, gridSize)].previousCell;
+		}
+		return steps;
+	}
+	else
+		return std::vector<int3>(); // failed finding destination
+}
+
+std::vector<float3> MarchingCubeHandler::pathfind(float3 start, float3 end)
+{
+	float4x4 matrix = getMatrix();
+	float4x4 invMatrix = matrix.Invert();
+	float3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
+	start = float3::Transform(start, invMatrix) * gridSize;
+	end = float3::Transform(end, invMatrix) * gridSize;
+	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX), Clamp<int>((int)start.y, 0, m_sizeY), Clamp<int>((int)start.z, 0, m_sizeZ));
+	int3 endCell = int3(Clamp<int>((int)end.x, 0, m_sizeX), Clamp<int>((int)end.y, 0, m_sizeY), Clamp<int>((int)end.z, 0, m_sizeZ));
+	std::vector<int3> cells = pathfind(startCell, endCell);
+	std::vector<float3> points;
+	points.resize(cells.size());
+	for (size_t i = 0; i < cells.size(); i++)
+		points[i] = float3::Transform(float3(cells[i].x, cells[i].y, cells[i].z) / gridSize, matrix);
+	return points;
+}
+
+void MarchingCubeHandler::beginPathfinding(float3 start, float3 end)
+{
+	m_pathfinging_grid.clear();
+	m_pathfinding_openList.clear();
+
+	float4x4 matrix = getMatrix();
+	float4x4 invMatrix = matrix.Invert();
+	float3 gridSizef(m_sizeX, m_sizeY, m_sizeZ);
+	start = float3::Transform(start, invMatrix) * gridSizef;
+	end = float3::Transform(end, invMatrix) * gridSizef;
+	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX), Clamp<int>((int)start.y, 0, m_sizeY), Clamp<int>((int)start.z, 0, m_sizeZ));
+	int3 endCell = int3(Clamp<int>((int)end.x, 0, m_sizeX), Clamp<int>((int)end.y, 0, m_sizeY), Clamp<int>((int)end.z, 0, m_sizeZ));
+	m_pathfinding_start = startCell;
+	m_pathfinding_end = endCell;
+
+	int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
+	m_pathfinging_grid.resize(m_sizeX * m_sizeY * m_sizeZ);
+	std::vector<AStarCell> openList;
+	m_pathfinding_openList.push_back({ startCell, &m_pathfinging_grid[linearizeGridIndex(startCell, gridSize)] });
+	m_pathfinging_grid[linearizeGridIndex(startCell, gridSize)] = { 0, calcCellDistanceCost(startCell, endCell), int3(), 0 };
+
+	m_pathfinding_searching = true;
+}
+
+void MarchingCubeHandler::iteratePathfinding()
+{
+	if (m_pathfinding_searching) {
+		int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
+		std::vector<int3> adjacentOffsets;
+		std::vector<int> adjacentCosts;
+		adjacentOffsets.reserve(pow(3, 3) - 1);
+		adjacentCosts.reserve(adjacentOffsets.capacity());
+		for (int ix = -1; ix <= 1; ix++)
+			for (int iy = -1; iy <= 1; iy++)
+				for (int iz = -1; iz <= 1; iz++)
+					if (ix || iy || iz) {
+						int3 offset(ix, iy, iz);
+						adjacentOffsets.push_back(offset);
+						adjacentCosts.push_back(calcCellDistanceCost(int3(0, 0, 0), offset));
+					}
+
+		std::vector<AStarCell>& openList = m_pathfinding_openList;
+		std::vector<GridCell>& grid = m_pathfinging_grid;
+		int3 end = m_pathfinding_end;
+
+		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
+		AStarCell currentNode = openList.back();
+		openList.pop_back();
+		// Check if destination
+		if (currentNode.gridIndex == end) {
+			m_pathfinding_searching = false;
+			ErrorLogger::log("Found Destination");
+		}
+		// Expand
+		for (size_t i = 0; i < adjacentOffsets.size(); i++)
+		{
+			int3 adjacentIndex = currentNode.gridIndex + adjacentOffsets[i];
+			// check if inside grid
+			if (!(adjacentIndex.x >= 0 && adjacentIndex.x < gridSize.x && adjacentIndex.y >= 0 && adjacentIndex.y < gridSize.y && adjacentIndex.z >= 0 && adjacentIndex.z < gridSize.z))
+				continue;
+			GridCell& gridCell = grid[linearizeGridIndex(adjacentIndex, gridSize)];
+			if (!gridCell.searched) // expand
+			{
+				int cost = currentNode.cell->beginCost + adjacentCosts[i] * (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z) < m_surfaceValue ? m_filledSpaceWeight : m_openSpaceWeight);
+				if (adjacentIndex == end)
+					cost = 0;
+				gridCell = { cost, calcCellDistanceCost(adjacentIndex, end) * m_destinationWeight, currentNode.gridIndex, true };
+				openList.push_back({ adjacentIndex, &grid[linearizeGridIndex(adjacentIndex, gridSize)] });
+			}
+			else // optimise path
+			{
+				int newBeginCost = grid[linearizeGridIndex(currentNode.gridIndex, gridSize)].beginCost + adjacentCosts[i] * (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z) < m_surfaceValue ? m_filledSpaceWeight : m_openSpaceWeight);
+				if (newBeginCost < gridCell.beginCost)
+				{
+					gridCell.beginCost = newBeginCost;
+					gridCell.previousCell = currentNode.gridIndex;
+				}
+			}
+		}
+	}
 }
 
 void MarchingCubeHandler::initOctree()

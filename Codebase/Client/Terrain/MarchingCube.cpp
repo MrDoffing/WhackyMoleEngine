@@ -201,8 +201,10 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
 	mutex.lock();
 	physics.removeActor(m_actor);
-	mutex.unlock();
+	if (m_actor)
+		m_actor->release();
 	m_actor = nullptr;
+	mutex.unlock();
 
 	// generate new data
 	for (int iz = 0; iz < m_sizeX; iz++)
@@ -241,13 +243,25 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 
 void MarchingCube::runMarchingCubes()
 {
-	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
-
+	// Marching cube
 	for (int iz = 0; iz < m_sizeX; iz++)
 	{
 		for (int iy = 0; iy < m_sizeY; iy++)
 		{
 			for (int ix = 0; ix < m_sizeZ; ix++)
+			{
+				singleMarchCube(ix, iy, iz);
+			}
+		}
+	}
+
+	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+
+	for (int iz = 0; iz < m_sizeZ; iz++)
+	{
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			for (int ix = 0; ix < m_sizeX; ix++)
 			{
 				singleMarchCube(ix, iy, iz);
 			}

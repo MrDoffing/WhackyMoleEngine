@@ -83,6 +83,7 @@ public:
 	void init(std::string modelName, float3 color);
 
 	void wakeUp();
+	bool isSleeping();
 
 };
 

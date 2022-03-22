@@ -297,5 +297,10 @@ void MineralShard::wakeUp()
 	m_sleeping = false;
 }
 
+bool MineralShard::isSleeping()
+{
+	return m_sleeping;
+}
+
 
 

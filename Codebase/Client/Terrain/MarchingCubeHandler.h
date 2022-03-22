@@ -50,6 +50,12 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
+	struct CellInfo {
+		bool filled;
+		bool edge;
+	};
+	std::vector<std::vector<std::vector<CellInfo>>> m_cells;
+
 	// Colors
 	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
 	TerrainColor m_terrainColorData;
@@ -77,6 +83,64 @@ private:
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
+
+private:
+	struct GridCell {
+		int beginCost = 0;
+		int endCost = 0;
+		int3 previousCell;
+		bool searched = false;
+	};
+	struct AStarCell {
+		int3 gridIndex;
+		GridCell* cell = nullptr;
+	};
+
+	const int m_openSpaceWeight = 20; // open spaces is very expensive to cross
+	const int m_filledSpaceWeight = 1; // filled spaces is cheap to cross
+	const int m_destinationWeight = 5; // gaining distance to target is more valuable than searching alternative routes
+
+	std::vector<GridCell> m_pathfinging_grid;
+	std::vector<AStarCell> m_pathfinding_openList;
+	int3 m_pathfinding_start, m_pathfinding_end;
+	bool m_pathfinding_searching = false;
+
+	static int compare(const void* a, const void* b) {
+		return (*(int*)a - *(int*)b);
+	}
+	static int compareAStarCells(const void* a, const void* b) {
+		MarchingCubeHandler::AStarCell* ca = (MarchingCubeHandler::AStarCell*)a;
+		MarchingCubeHandler::AStarCell* cb = (MarchingCubeHandler::AStarCell*)b;
+		int diff = (ca->cell->beginCost + ca->cell->endCost) - (cb->cell->beginCost + cb->cell->endCost);
+		if (diff == 0)
+			return -(ca->cell->endCost - cb->cell->endCost);
+		else
+			return -diff;
+	}
+	int linearizeGridIndex(int3 gridIndex, int3 gridSize) {
+		return (gridIndex.x + gridIndex.y * gridSize.x + gridIndex.z * gridSize.x * gridSize.y);
+	}
+	int calcCellDistanceCost(int3 begin, int3 end) {
+		int3 diff = end - begin;
+		diff.x = abs(diff.x);
+		diff.y = abs(diff.y);
+		diff.z = abs(diff.z);
+
+		std::vector<int> sortedValues = { diff.x, diff.y, diff.z };
+		qsort(sortedValues.data(), sortedValues.size(), sizeof(int), compare);
+
+		int cost = 0;
+		static const std::vector<int> costs = { 17, 14, 10 };
+		int acc = 0;
+		for (size_t i = 0; i < sortedValues.size(); i++)
+		{
+			int value = sortedValues[i] - acc;
+			cost += value * costs[i];
+			acc += value;
+		}
+		return cost;
+	}
+
 private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
@@ -96,6 +160,12 @@ public:
 	void initTerrainColorData();
 
 	void update(double dt) override;
+
+	std::vector<int3> pathfind(int3 start, int3 end);
+	std::vector<float3> pathfind(float3 start, float3 end);
+
+	void beginPathfinding(float3 start, float3 end);
+	void iteratePathfinding();
 
 	// Octree
 	void initOctree();

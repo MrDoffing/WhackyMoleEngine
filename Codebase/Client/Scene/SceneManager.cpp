@@ -9,6 +9,7 @@
 #include "Mineralhotspot.h"
 #include "Powerup.h"
 #include "ClusterBomb.h"
+#include "Worm.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -1048,6 +1049,10 @@ void SceneManager::createCave()
 		generateCave(8, rand(), 0);
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
+
+		// create worm
+		std::shared_ptr<Worm> wormObj = std::make_shared<Worm>();
+		m_scene.addGameObject(wormObj);
 	}
 }
 
