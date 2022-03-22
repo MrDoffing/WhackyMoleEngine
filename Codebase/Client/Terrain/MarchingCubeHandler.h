@@ -88,7 +88,7 @@ private:
 	struct GridCell {
 		int beginCost = 0;
 		int endCost = 0;
-		int3 previousCell;
+		int3 previousCell = int3(0, 0, 0);
 		bool searched = false;
 	};
 	struct AStarCell {

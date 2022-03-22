@@ -22,7 +22,7 @@ void Worm::goToPoint(float3 position)
 	m_destination = position;
 	m_seekDestination = true;
 	m_points = getScene()->m_mc->pathfind(getPosition(), position);
-	m_activePointIndex = m_points.size() - 1;
+	m_activePointIndex = (int)m_points.size() - 1;
 }
 
 DirectX::BoundingBox Worm::getLocalBoundingBox() const
@@ -88,7 +88,7 @@ void Worm::update(double dt)
 		desiredVelocity *= m_desiredVelocity;
 		m_velocity += (desiredVelocity - m_velocity) * (1 - pow(m_acceleration, (float)dt));
 
-		move(m_velocity * dt);
+		move(m_velocity * (float)dt);
 		lookTo(m_velocity);
 
 		// check distance to pathfinding point

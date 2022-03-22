@@ -89,9 +89,10 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	request->get()->m_matrix_renderingOrientation = matrix;
 	Graphics::getInstance()->pushDrawableOctree(*request);
 
-	float3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
+	float3 gridSize((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 	for (size_t i = 0; i < m_pathfinding_openList.size(); i++) {
-		float3 point = float3::Transform(float3(m_pathfinding_openList[i].gridIndex.x, m_pathfinding_openList[i].gridIndex.y, m_pathfinding_openList[i].gridIndex.z) / gridSize, matrix);
+		float3 point = float3((float)m_pathfinding_openList[i].gridIndex.x, (float)m_pathfinding_openList[i].gridIndex.y, (float)m_pathfinding_openList[i].gridIndex.z);
+		point = float3::Transform(point / gridSize, matrix);
 		Graphics::getInstance()->debugDraw_model("cube.fbx", point, DirectX::SimpleMath::Quaternion(), float3(0.1f), float3(0, 0, 1));
 	}
 
@@ -312,7 +313,7 @@ std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end)
 	// setup grid
 	int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
 	std::vector<GridCell> grid;
-	grid.resize(m_sizeX * m_sizeY * m_sizeZ);
+	grid.resize((size_t)m_sizeX * (size_t)m_sizeY * (size_t)m_sizeZ);
 	std::vector<AStarCell> openList;
 	openList.push_back({ start, &grid[linearizeGridIndex(start, gridSize)] });
 	grid[linearizeGridIndex(start, gridSize)] = { 0, calcCellDistanceCost(start, end), int3(), 0 };
@@ -320,7 +321,7 @@ std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end)
 	// setup adjacent data
 	std::vector<int3> adjacentOffsets;
 	std::vector<int> adjacentCosts;
-	adjacentOffsets.reserve(pow(3, 3) - 1);
+	adjacentOffsets.reserve((size_t)pow(3, 3) - 1);
 	adjacentCosts.reserve(adjacentOffsets.capacity());
 	for (int ix = -1; ix <= 1; ix++)
 		for (int iy = -1; iy <= 1; iy++)
@@ -386,7 +387,7 @@ std::vector<float3> MarchingCubeHandler::pathfind(float3 start, float3 end)
 {
 	float4x4 matrix = getMatrix();
 	float4x4 invMatrix = matrix.Invert();
-	float3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
+	float3 gridSize((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 	start = float3::Transform(start, invMatrix) * gridSize;
 	end = float3::Transform(end, invMatrix) * gridSize;
 	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX), Clamp<int>((int)start.y, 0, m_sizeY), Clamp<int>((int)start.z, 0, m_sizeZ));
@@ -395,7 +396,7 @@ std::vector<float3> MarchingCubeHandler::pathfind(float3 start, float3 end)
 	std::vector<float3> points;
 	points.resize(cells.size());
 	for (size_t i = 0; i < cells.size(); i++)
-		points[i] = float3::Transform(float3(cells[i].x, cells[i].y, cells[i].z) / gridSize, matrix);
+		points[i] = float3::Transform(float3((float)cells[i].x, (float)cells[i].y, (float)cells[i].z) / gridSize, matrix);
 	return points;
 }
 
@@ -406,7 +407,7 @@ void MarchingCubeHandler::beginPathfinding(float3 start, float3 end)
 
 	float4x4 matrix = getMatrix();
 	float4x4 invMatrix = matrix.Invert();
-	float3 gridSizef(m_sizeX, m_sizeY, m_sizeZ);
+	float3 gridSizef((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 	start = float3::Transform(start, invMatrix) * gridSizef;
 	end = float3::Transform(end, invMatrix) * gridSizef;
 	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX), Clamp<int>((int)start.y, 0, m_sizeY), Clamp<int>((int)start.z, 0, m_sizeZ));
@@ -415,7 +416,7 @@ void MarchingCubeHandler::beginPathfinding(float3 start, float3 end)
 	m_pathfinding_end = endCell;
 
 	int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
-	m_pathfinging_grid.resize(m_sizeX * m_sizeY * m_sizeZ);
+	m_pathfinging_grid.resize((size_t)m_sizeX * (size_t)m_sizeY * (size_t)m_sizeZ);
 	std::vector<AStarCell> openList;
 	m_pathfinding_openList.push_back({ startCell, &m_pathfinging_grid[linearizeGridIndex(startCell, gridSize)] });
 	m_pathfinging_grid[linearizeGridIndex(startCell, gridSize)] = { 0, calcCellDistanceCost(startCell, endCell), int3(), 0 };
@@ -429,7 +430,7 @@ void MarchingCubeHandler::iteratePathfinding()
 		int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
 		std::vector<int3> adjacentOffsets;
 		std::vector<int> adjacentCosts;
-		adjacentOffsets.reserve(pow(3, 3) - 1);
+		adjacentOffsets.reserve((size_t)pow(3, 3) - 1);
 		adjacentCosts.reserve(adjacentOffsets.capacity());
 		for (int ix = -1; ix <= 1; ix++)
 			for (int iy = -1; iy <= 1; iy++)
