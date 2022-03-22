@@ -257,7 +257,6 @@ Scene::Scene()
 	m_mc->link(this);
 	m_mc->init(size, size, size, scale);
 
-	m_eam->setTerrain(m_mc);
 	m_eam->setScene(this);
 
 	m_player.link(this);

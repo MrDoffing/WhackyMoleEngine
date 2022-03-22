@@ -87,7 +87,7 @@ void EnvironmentalAudioManager::updateReverb()
 	std::vector<float> distances;
 	std::vector<float3> lines, omittedLines;
 
-	const std::vector<std::shared_ptr<ImpenetrableBox>>* bedrock = m_scene->getGameObjects<ImpenetrableBox>();
+	const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *m_scene->getGameObjects<ImpenetrableBox>();
 
 	// Raycast to get information from the enviorment
 	for (size_t i = 0; i < m_samplingVectors.size(); i++)
@@ -95,10 +95,9 @@ void EnvironmentalAudioManager::updateReverb()
 		if (!m_scene->m_mc->raycast(listenerPos, m_samplingVectors[i], distance, intersectionPos, intersectionNormal))
 		{
 			// Ray did not hit the terrain check if it will hit the bedrock
-			for (unsigned int i = 0u; i < bedrock->size(); i++)
-			{
-				// No interesection test for ImpenetrableBoxes?
-			}
+			for (unsigned int j = 0u; j < boxes.size(); j++)
+				if (boxes[j]->raycast(listenerPos, m_samplingVectors[i], distance, intersectionPos, intersectionNormal))
+					break;
 		}
 
 		lines.push_back(intersectionPos);
