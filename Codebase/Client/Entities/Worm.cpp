@@ -9,10 +9,12 @@ void Worm::_draw(const float4x4& matrix)
 	{
 		m_meshPieces[i].draw();
 	}
-	Graphics::getInstance()->debugDraw_model("sphere.fbx", m_destination, DirectX::SimpleMath::Quaternion(), float3(0.1f), float3(1, 0, 0));
-	for (size_t i = 0; i < m_points.size(); i++)
+	if (m_pathfinding.isLoaded())
 	{
-		Graphics::getInstance()->debugDraw_model("cube.fbx", m_points[i], DirectX::SimpleMath::Quaternion(), float3(0.15f), float3(1, 1, 0));
+		for (size_t i = 0; i < m_pathfinding->points.size(); i++)
+		{
+			Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding->points[i], DirectX::SimpleMath::Quaternion(), float3(0.15f), float3(1, 1, 0));
+		}
 	}
 }
 
@@ -32,10 +34,9 @@ void Worm::updateWormParts()
 
 void Worm::goToPoint(float3 position)
 {
-	m_destination = position;
-	m_state = SeekingDestination;
-	m_points = getScene()->m_mc->pathfind(getPosition(), position);
-	m_activePointIndex = (int)m_points.size() - 1;
+	m_pathfinding.clear();
+	m_pathfinding.load(getPosition(), position, getScene()->m_mc.get()); // start thread to execute path
+	m_state = WaitingForPath;
 }
 
 void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
@@ -87,7 +88,6 @@ void Worm::update(double dt)
 					closestDistance = distance;
 					target = shards[i]->getPosition();
 					m_targetShard = shards[i];
-					m_destination = target;
 				}
 			}
 		}
@@ -106,11 +106,17 @@ void Worm::update(double dt)
 		}
 	}
 	break;
+	case Worm::WaitingForPath:
+		if (m_pathfinding.isLoaded()) {
+			m_activePointIndex = (int)m_pathfinding->points.size() - 1;
+			m_state = SeekingDestination;
+		}
+		break;
 	case Worm::SeekingDestination:
 	{
-		float3 target = m_points[m_activePointIndex];
+		float3 target = m_pathfinding->points[m_activePointIndex];
 		// Move towards target
-		accelerateTowardsTarget(target, m_destination, dt);
+		accelerateTowardsTarget(target, m_pathfinding->points[0], dt);
 		move(m_velocity * (float)dt);
 		lookTo(m_velocity);
 		// check distance to pathfinding point
@@ -135,7 +141,7 @@ void Worm::update(double dt)
 			else
 			{
 				// Move towards target
-				accelerateTowardsTarget(target, m_destination, dt);
+				accelerateTowardsTarget(target, target, dt);
 				move(m_velocity * (float)dt);
 				lookTo(m_velocity);
 			}

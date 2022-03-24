@@ -22,6 +22,7 @@ public:
 
 	template<typename... Args>
 	void load(Args... args);
+	void clear();
 
 	STRUCT* operator->();
 	STRUCT& operator*();
@@ -71,5 +72,15 @@ inline void ThreadedResource<STRUCT>::load(Args ...args)
 	{
 		std::thread thd(&ThreadedResource::threadLoad<Args...>, this, args...);
 		thd.detach();
+	}
+}
+
+template<typename STRUCT>
+inline void ThreadedResource<STRUCT>::clear()
+{
+	if (isLoaded())
+	{
+		m_loaded = false;
+		m_data.reset();
 	}
 }

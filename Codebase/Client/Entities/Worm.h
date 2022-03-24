@@ -2,16 +2,17 @@
 #include "GameObject.h"
 #include "DrawableMesh.h"
 #include "Scene.h"
+#include "ThreadedResource.h"
 
 class Worm : public GameObject {
 private:
 	static const int m_wormPieces = 20;
 	float2 m_wormScaleRange = float2(0.3f, 0.05f);
 	DrawableMesh m_meshPieces[m_wormPieces];
-	float3 m_destination;
 
 	enum WormState {
 		Inactive,
+		WaitingForPath,
 		SeekingDestination,
 		ReachingShard,
 		EatingShard
@@ -24,7 +25,14 @@ private:
 
 	float m_checkpointDistance = 0.5f; // distance needed to move to next pathfinding point
 	int m_activePointIndex = -1; // current active pathfinding point
-	std::vector<float3> m_points; // pathfinding points
+	struct PathfindingPoints : public ThreadedResourceItem {
+		std::vector<float3> points;
+		void onLoad() override {}
+		PathfindingPoints(float3 startPosition, float3 endPosition, MarchingCubeHandler* mc) {
+			points = mc->pathfind(startPosition, endPosition);
+		}
+	};
+	ThreadedResource<PathfindingPoints> m_pathfinding;
 
 	float m_walkingRange = 1.5f; // minimum walking distance
 	float m_eatingRange = 0.3f; // minimum eating distance
