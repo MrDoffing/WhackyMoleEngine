@@ -37,6 +37,9 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 void Scene::removeGameObject(size_t idx)
 {
 	std::shared_ptr<GameObject> obj = m_gameObjects->at(idx);
+	// unlink from scene
+	obj->onDestruction();
+	obj->unlink();
 	// remove from class reference list
 	int cid = (int)obj->getClassID();
 	if (cid != -1)

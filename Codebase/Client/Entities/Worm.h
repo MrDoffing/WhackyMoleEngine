@@ -1,6 +1,7 @@
 #pragma once
 #include "GameObject.h"
 #include "DrawableMesh.h"
+#include "Scene.h"
 
 class Worm : public GameObject {
 private:
@@ -8,20 +9,39 @@ private:
 	float2 m_wormScaleRange = float2(0.3f, 0.05f);
 	DrawableMesh m_meshPieces[m_wormPieces];
 	float3 m_destination;
-	bool m_seekDestination = false;
+
+	enum WormState {
+		Inactive,
+		SeekingDestination,
+		ReachingShard,
+		EatingShard
+	} m_state = Inactive;
 
 	float m_desiredVelocity = 3.f;
-	float m_acceleration = 0.1f;
+	float m_acceleration = 0.9f;
+	float m_deacceleration = 0.999f;
 	float3 m_velocity;
 
-	float m_checkpointDistance = 0.5f;
-	int m_activePointIndex = -1;
-	std::vector<float3> m_points;
+	float m_checkpointDistance = 0.5f; // distance needed to move to next pathfinding point
+	int m_activePointIndex = -1; // current active pathfinding point
+	std::vector<float3> m_points; // pathfinding points
+
+	float m_walkingRange = 1.5f; // minimum walking distance
+	float m_eatingRange = 0.3f; // minimum eating distance
+	float m_destructionRadius = 0.4f;
+
+	std::shared_ptr<MineralShard> m_targetShard;
+
+	float m_eatTime = 3; // time in seconds to eat mineral
+	float m_eatingTimer = 0;
 
 private:
 	void _draw(const float4x4& matrix) override;
 
+	void updateWormParts();
+
 	void goToPoint(float3 position);
+	void accelerateTowardsTarget(float3 target, float3 destination, double dt);
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;

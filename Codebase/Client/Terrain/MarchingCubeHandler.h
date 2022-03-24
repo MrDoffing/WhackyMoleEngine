@@ -117,10 +117,10 @@ private:
 		else
 			return -diff;
 	}
-	int linearizeGridIndex(int3 gridIndex, int3 gridSize) {
+	static int linearizeGridIndex(int3 gridIndex, int3 gridSize) {
 		return (gridIndex.x + gridIndex.y * gridSize.x + gridIndex.z * gridSize.x * gridSize.y);
 	}
-	int calcCellDistanceCost(int3 begin, int3 end) {
+	static int calcCellDistanceCost(int3 begin, int3 end) {
 		int3 diff = end - begin;
 		diff.x = abs(diff.x);
 		diff.y = abs(diff.y);
@@ -161,7 +161,7 @@ public:
 
 	void update(double dt) override;
 
-	std::vector<int3> pathfind(int3 start, int3 end);
+	std::vector<int3> pathfind(int3 start, int3 end) const;
 	std::vector<float3> pathfind(float3 start, float3 end);
 
 	void beginPathfinding(float3 start, float3 end);

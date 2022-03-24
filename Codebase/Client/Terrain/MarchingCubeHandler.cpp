@@ -308,7 +308,7 @@ void MarchingCubeHandler::update(double dt)
 	m_cbuffer_scannerProperties.timer += (float)dt;
 }
 
-std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end)
+std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end) const
 {
 	// setup grid
 	int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);

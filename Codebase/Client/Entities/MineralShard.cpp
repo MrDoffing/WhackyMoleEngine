@@ -16,7 +16,7 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
-MineralShard::~MineralShard()
+void MineralShard::onDestruction()
 {
 	if (m_sparkle.get()) {
 		m_sparkle->setEmitingState(false);

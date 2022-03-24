@@ -2,7 +2,6 @@
 #include "Worm.h"
 #include "Graphics.h"
 #include "IOHandler.h"
-#include "Scene.h"
 
 void Worm::_draw(const float4x4& matrix)
 {
@@ -10,19 +9,46 @@ void Worm::_draw(const float4x4& matrix)
 	{
 		m_meshPieces[i].draw();
 	}
-	Graphics::getInstance()->debugDraw_model("sphere.fbx", m_destination, DirectX::SimpleMath::Quaternion(), float3(0.2f), float3(1, 0, 0));
+	Graphics::getInstance()->debugDraw_model("sphere.fbx", m_destination, DirectX::SimpleMath::Quaternion(), float3(0.1f), float3(1, 0, 0));
 	for (size_t i = 0; i < m_points.size(); i++)
 	{
-		Graphics::getInstance()->debugDraw_model("cube.fbx", m_points[i], DirectX::SimpleMath::Quaternion(), float3(0.2f), float3(1, 1, 0));
+		Graphics::getInstance()->debugDraw_model("cube.fbx", m_points[i], DirectX::SimpleMath::Quaternion(), float3(0.15f), float3(1, 1, 0));
+	}
+}
+
+void Worm::updateWormParts()
+{
+	m_meshPieces[0].setPosition(getPosition());
+	m_meshPieces[0].setRotation(getRotation());
+	for (size_t i = 1; i < m_wormPieces; i++)
+	{
+		float f = (float)i / (m_wormPieces - 1);
+		float3 toNext = m_meshPieces[i - 1].getPosition() - m_meshPieces[i].getPosition();
+		toNext.Normalize();
+		m_meshPieces[i].setPosition(m_meshPieces[i - 1].getPosition() - toNext * m_meshPieces[i - 1].getScale().x);
+		m_meshPieces[i].lookTo(toNext);
 	}
 }
 
 void Worm::goToPoint(float3 position)
 {
 	m_destination = position;
-	m_seekDestination = true;
+	m_state = SeekingDestination;
 	m_points = getScene()->m_mc->pathfind(getPosition(), position);
 	m_activePointIndex = (int)m_points.size() - 1;
+}
+
+void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
+{
+	float velSpeed = m_velocity.Length();
+	float3 velDir = m_velocity;
+	velDir.Normalize();
+	float3 desiredVelocity = target - getPosition();
+	desiredVelocity.Normalize();
+	desiredVelocity *= m_desiredVelocity; // desired speed
+	desiredVelocity *= Clamp<float>((getPosition() - destination).Length(), 0, 1); // slowdown speed at destination
+	float acceleration = (m_velocity.Length() < desiredVelocity.Length() ? m_acceleration : m_deacceleration); // deaccelerate faster than accelerate
+	m_velocity += (desiredVelocity - m_velocity) * pow(acceleration, (float)dt);
 }
 
 DirectX::BoundingBox Worm::getLocalBoundingBox() const
@@ -44,8 +70,10 @@ void Worm::update(double dt)
 		}
 	}
 
-	// search minerals
-	if (!m_seekDestination) {
+	switch (m_state)
+	{
+	case Worm::Inactive:
+	{
 		const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
 		float3 target;
 		float closestDistance = -1;
@@ -54,73 +82,101 @@ void Worm::update(double dt)
 			if (shards[i]->isSleeping())
 			{
 				float distance = (shards[i]->getPosition() - getPosition()).Length();
-				if (closestDistance == -1 || distance < closestDistance) {
+				if (closestDistance == -1 || distance < closestDistance)
+				{
 					closestDistance = distance;
 					target = shards[i]->getPosition();
+					m_targetShard = shards[i];
+					m_destination = target;
 				}
 			}
 		}
 		if (closestDistance != -1)
-			goToPoint(target);
-	}
-
-	// eat minerals
-	{
-		const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
-		for (size_t i = 0; i < shards.size(); i++)
 		{
-			if ((shards[i]->getPosition() - getPosition()).Length() < 0.7f) {
-				// eat shards
-				shards[i]->markForDeletion();
+			if (closestDistance < m_eatingRange)
+				m_state = EatingShard; // eat mineral
+			if (closestDistance < m_walkingRange)
+				m_state = ReachingShard; // move to mouth range
+			else
+			{
+				goToPoint(target); // dig closer
+				m_targetShard.reset();
 			}
+
 		}
 	}
-
-	// update movement along pathfinding
-	if (m_seekDestination && m_activePointIndex != -1)
+	break;
+	case Worm::SeekingDestination:
 	{
 		float3 target = m_points[m_activePointIndex];
-		float velSpeed = m_velocity.Length();
-		float3 velDir = m_velocity;
-		velDir.Normalize();
-		float3 desiredVelocity = target - getPosition();
-		desiredVelocity.Normalize();
-		desiredVelocity *= m_desiredVelocity;
-		m_velocity += (desiredVelocity - m_velocity) * (1 - pow(m_acceleration, (float)dt));
-
+		// Move towards target
+		accelerateTowardsTarget(target, m_destination, dt);
 		move(m_velocity * (float)dt);
 		lookTo(m_velocity);
-
 		// check distance to pathfinding point
 		if ((target - getPosition()).Length() < m_checkpointDistance)
 		{
 			if (m_activePointIndex == 0)
-				m_seekDestination = false; // stop pathfinding movement
+				m_state = Inactive;
 			else
 				m_activePointIndex--; // next point in pathfinding
 		}
-
-		getScene()->m_mc->destroySphere(getPosition(), 0.4f); // destroy terrain
+		// destroy terrain
+		getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
+	}
+	break;
+	case Worm::ReachingShard:
+	{
+		if (m_targetShard->isLinked())
+		{
+			float3 target = m_targetShard->getPosition();
+			if ((target - getPosition()).Length() < m_eatingRange)
+				m_state = EatingShard; // eating range
+			else
+			{
+				// Move towards target
+				accelerateTowardsTarget(target, m_destination, dt);
+				move(m_velocity * (float)dt);
+				lookTo(m_velocity);
+			}
+		}
+		else
+		{
+			m_targetShard.reset();
+			m_state = Inactive; // shards was taken before eaten
+		}
+	}
+	break;
+	case Worm::EatingShard:
+	{
+		if (m_targetShard->isLinked())
+		{
+			m_eatingTimer += (float)dt;
+			if (m_eatingTimer >= m_eatTime)
+			{
+				m_eatingTimer = 0; // reset timer
+				m_targetShard->markForDeletion(); // delete shard
+				m_state = Inactive; // finished eating
+			}
+		}
+		else
+		{
+			m_targetShard.reset();
+			m_state = Inactive; // shards was taken before eaten
+		}
+	}
+	break;
 	}
 
 	// update worm parts
-	m_meshPieces[0].setPosition(getPosition());
-	m_meshPieces[0].setRotation(getRotation());
-	for (size_t i = 1; i < m_wormPieces; i++)
-	{
-		float f = (float)i / (m_wormPieces - 1);
-		float3 toNext = m_meshPieces[i - 1].getPosition() - m_meshPieces[i].getPosition();
-		toNext.Normalize();
-		m_meshPieces[i].setPosition(m_meshPieces[i - 1].getPosition() - toNext * m_meshPieces[i - 1].getScale().x);
-		m_meshPieces[i].lookTo(toNext);
-	}
+	updateWormParts();
 
 	// imgui properties
-	if (ImGui::Begin("Worm Settings")) {
-		ImGui::SliderFloat("Acceleration", &m_acceleration, 0, 1);
-		ImGui::SliderFloat("Desired Velocity", &m_desiredVelocity, 0, 10);
-	}
-	ImGui::End();
+	//if (ImGui::Begin("Worm Settings")) {
+	//	ImGui::SliderFloat("Acceleration", &m_acceleration, 0, 1);
+	//	ImGui::SliderFloat("Desired Velocity", &m_desiredVelocity, 0, 10);
+	//}
+	//ImGui::End();
 
 }
 

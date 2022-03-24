@@ -60,7 +60,7 @@ private:
 
 public:
 	MineralShard(float3 pos = float3(0.f));
-	~MineralShard();
+	void onDestruction() override;
 
 	void update(double dt) override;
 
