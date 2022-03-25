@@ -83,7 +83,7 @@ void Worm::update(double dt)
 			if (shards[i]->isSleeping())
 			{
 				float distance = (shards[i]->getPosition() - getPosition()).Length();
-				if (closestDistance == -1 || distance < closestDistance)
+				if (distance < m_shardSmellRange && (closestDistance == -1 || distance < closestDistance))
 				{
 					closestDistance = distance;
 					target = shards[i]->getPosition();
@@ -93,6 +93,7 @@ void Worm::update(double dt)
 		}
 		if (closestDistance != -1)
 		{
+			m_desiredVelocity = m_desiredVelocity_huntShard;
 			if (closestDistance < m_eatingRange)
 				m_state = EatingShard; // eat mineral
 			if (closestDistance < m_walkingRange)
@@ -102,7 +103,18 @@ void Worm::update(double dt)
 				goToPoint(target); // dig closer
 				m_targetShard.reset();
 			}
-
+		}
+		else
+		{
+			// Idle
+			// Go to random position
+			m_desiredVelocity = m_desiredVelocity_idle;
+			float3 rDir = RandomFloat3(-1, 1);
+			rDir.Normalize();
+			rDir *= RandomFloat(2, 5);
+			float3 rPosition = getPosition() + rDir;
+			if (getScene()->m_mc->isInGround(rPosition))
+				goToPoint(rPosition);
 		}
 	}
 	break;
@@ -128,7 +140,12 @@ void Worm::update(double dt)
 				m_activePointIndex--; // next point in pathfinding
 		}
 		// destroy terrain
-		getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
+		m_movedDistance += (m_velocity * (float)dt).Length();
+		if (m_movedDistance > m_distanceUntilDig)
+		{
+			m_movedDistance -= m_distanceUntilDig;
+			getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
+		}
 	}
 	break;
 	case Worm::ReachingShard:

@@ -10,6 +10,7 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
+#include "SmallWorm.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -1050,9 +1051,22 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 
-		// create worm
-		std::shared_ptr<Worm> wormObj = std::make_shared<Worm>();
-		m_scene.addGameObject(wormObj);
+		// create worms
+		//m_scene.addGameObject(std::make_shared<Worm>());
+
+		int wormCount = 10;
+		while (wormCount > 0)
+		{
+			float3 rPos = RandomFloat3() * m_scene.m_mc->getScale();
+			float3 rDir = RandomFloat3(-1, 1);
+			rDir.Normalize();
+			float distance = 100;
+			float3 intersectionPosition, intersectionNormal;
+			if (m_scene.m_mc->raycast(rPos, rDir, distance, intersectionPosition, intersectionNormal)) {
+				m_scene.addGameObject(std::make_shared<SmallWorm>(intersectionPosition, intersectionNormal));
+				wormCount--;
+			}
+		}
 	}
 }
 

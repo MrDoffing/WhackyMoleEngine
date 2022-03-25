@@ -390,8 +390,8 @@ std::vector<float3> MarchingCubeHandler::pathfind(float3 start, float3 end)
 	float3 gridSize((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 	start = float3::Transform(start, invMatrix) * gridSize;
 	end = float3::Transform(end, invMatrix) * gridSize;
-	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX), Clamp<int>((int)start.y, 0, m_sizeY), Clamp<int>((int)start.z, 0, m_sizeZ));
-	int3 endCell = int3(Clamp<int>((int)end.x, 0, m_sizeX), Clamp<int>((int)end.y, 0, m_sizeY), Clamp<int>((int)end.z, 0, m_sizeZ));
+	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX - 1), Clamp<int>((int)start.y, 0, m_sizeY - 1), Clamp<int>((int)start.z, 0, m_sizeZ - 1));
+	int3 endCell = int3(Clamp<int>((int)end.x, 0, m_sizeX - 1), Clamp<int>((int)end.y, 0, m_sizeY - 1), Clamp<int>((int)end.z, 0, m_sizeZ - 1));
 	std::vector<int3> cells = pathfind(startCell, endCell);
 	std::vector<float3> points;
 	points.resize(cells.size());

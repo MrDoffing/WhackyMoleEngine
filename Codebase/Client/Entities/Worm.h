@@ -18,10 +18,15 @@ private:
 		EatingShard
 	} m_state = Inactive;
 
-	float m_desiredVelocity = 3.f;
+	float m_desiredVelocity_huntShard = 1.5f;
+	float m_desiredVelocity_idle = 0.5f;
+	float m_desiredVelocity = 1.5f;
 	float m_acceleration = 0.9f;
 	float m_deacceleration = 0.999f;
 	float3 m_velocity;
+
+	float m_distanceUntilDig = 0.2f;
+	float m_movedDistance = 0;
 
 	float m_checkpointDistance = 0.5f; // distance needed to move to next pathfinding point
 	int m_activePointIndex = -1; // current active pathfinding point
@@ -36,6 +41,7 @@ private:
 
 	float m_walkingRange = 1.5f; // minimum walking distance
 	float m_eatingRange = 0.3f; // minimum eating distance
+	float m_shardSmellRange = 4.f;
 	float m_destructionRadius = 0.4f;
 
 	std::shared_ptr<MineralShard> m_targetShard;
