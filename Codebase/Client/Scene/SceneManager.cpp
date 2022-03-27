@@ -924,6 +924,7 @@ void SceneManager::update(double dt)
 #if DEV_MODE
 	static bool showSceneProperties = false;
 	static bool showReverbSettings = false;
+	static bool showTerrainFlow = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -932,6 +933,7 @@ void SceneManager::update(double dt)
 			{
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
 				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
+				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -949,6 +951,8 @@ void SceneManager::update(double dt)
 			m_scene.m_eam->imgui_properties();
 		ImGui::End();
 	}
+	if(showTerrainFlow)
+		m_scene.m_mc->visualizeDataField();
 #endif
 
 	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;

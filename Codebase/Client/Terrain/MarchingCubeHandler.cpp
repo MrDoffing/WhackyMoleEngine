@@ -41,6 +41,12 @@ TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 		return 100;
 }
 
+TERRAINDATATYPE MarchingCubeHandler::getTerrainPixelf(float x, float y, float z) const
+{
+	return getTerrainPixel((int)round(x), (int)roundf(y), (int)roundf(z));
+}
+
+
 float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
 {
 	float3 pos = translateWorldToLocalSpace(worldPos);
@@ -938,6 +944,64 @@ float MarchingCubeHandler::getTerrainValue(float3 worldPos)
 bool MarchingCubeHandler::isInGround(float3 worldPos)
 {
 	return getTerrainValue(worldPos) < m_surfaceValue;
+}
+
+float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos)
+{
+	// based on central difference ( df(x) = f(x+h)-f(x-h) )
+	// flow points to more air
+	float3 flow;
+	const float h = 1;
+	float3 cellId = translateWorldToDataSpace(worldPos);
+	flow.x = getTerrainPixel(cellId.x + h, cellId.y, cellId.z) - getTerrainPixel(cellId.x - h, cellId.y, cellId.z);
+	flow.y = getTerrainPixel(cellId.x, cellId.y + h, cellId.z) - getTerrainPixel(cellId.x, cellId.y - h, cellId.z);
+	flow.z = getTerrainPixel(cellId.x, cellId.y, cellId.z + h) - getTerrainPixel(cellId.x - h, cellId.y, cellId.z - h);
+	return flow;
+}
+
+void MarchingCubeHandler::visualizeDataField()
+{
+	float3 camPos = Graphics::getInstance()->getActiveCamera().getPosition();
+	float3 camForward = Graphics::getInstance()->getActiveCamera().getForward();
+	float3 pos;
+	float3 camToPos;
+	float3 flow;
+	Transformation t;
+	static float filterValue = 300;
+	static float fov = 0.8;
+	static bool enable = false;
+	if (ImGui::Begin("visData"))
+	{
+		ImGui::SliderFloat("filter", &filterValue, 1, 150);
+		ImGui::SliderFloat("fov", &fov, 0.1f, 1);
+		ImGui::Checkbox("enable", &enable);
+	}
+	ImGui::End();
+	if (!enable)
+		return;
+	for (int iz = 0; iz < m_sizeZ; iz++)
+	{
+		pos.z = getPosition().z + iz * getScale().z / m_sizeZ;
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			pos.y = getPosition().y + iy * getScale().y / m_sizeY;
+			for (int ix = 0; ix < m_sizeX; ix++)
+			{
+				pos.x = getPosition().x + ix * getScale().x / m_sizeX;
+				camToPos = pos - camPos;
+				camToPos.Normalize();
+				if (camForward.Dot(camToPos) > fov)
+				{
+					t.setPosition(pos);
+					float3 flow = getDataFieldFlow(pos);
+					t.lookTo(flow);
+					float3 color = float3(1) * flow.Length();
+					if (flow.Length() > filterValue)
+						Graphics::getInstance()->debugDraw_model("Arrow.fbx", pos, t.getRotation(), float3(0.1f), color);
+				}
+			}
+		}
+	}
 }
 
 float MarchingCubeHandler::getTriangleMeshSize()
