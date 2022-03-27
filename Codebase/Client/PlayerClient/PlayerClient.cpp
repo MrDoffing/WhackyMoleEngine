@@ -7,6 +7,7 @@
 #include "Scene.h"
 #include "ImpenetrableBox.h"
 #include "MineralShard.h"
+#include "Worm.h"
 
 PlayerClient::PlayerClient()
 {
@@ -846,6 +847,10 @@ void PlayerClient::onPickaxeSwing()
 
 			//Do a sweep for enemy hit detection
 			sweepForEnemyPlayers();
+
+			// damage worms
+			damageRayWorms();
+
 			m_haveAttacked = true;
 		}
 	}
@@ -1017,7 +1022,7 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
-						Client::getInstance()->dealDamageToPlayer(id, 30, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+						Client::getInstance()->dealDamageToPlayer(id, m_pickaxeDamage, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
 						event.dispatch();
@@ -1053,6 +1058,22 @@ void PlayerClient::sweepForEnemyPlayers()
 			ac->play(enemyHitSound);
 		}
 	}	*/
+}
+
+void PlayerClient::damageRayWorms()
+{
+	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
+	float3 pos = camera.getPosition();
+	float3 dir = camera.getForward();
+
+	Scene* scene = SceneItem::getScene();
+	const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
+	for (size_t i = 0; i < worms.size(); i++)
+	{
+		float distance = 0.84f; // pickaxe range
+		float3 iPos, iNorm;
+		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxeDamage);
+	}
 }
 
 void PlayerClient::dropMinerals()

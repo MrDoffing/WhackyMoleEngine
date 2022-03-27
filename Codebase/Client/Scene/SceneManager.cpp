@@ -1051,9 +1051,7 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 
-		// create worms
-		//m_scene.addGameObject(std::make_shared<Worm>());
-
+		// Create Small Worms
 		int wormCount = 10;
 		while (wormCount > 0)
 		{

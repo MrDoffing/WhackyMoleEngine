@@ -5,9 +5,9 @@
 
 void Worm::_draw(const float4x4& matrix)
 {
-	for (size_t i = 0; i < m_wormPieces; i++)
+	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
-		m_meshPieces[i].draw();
+		m_wormPieces[i].mesh.draw();
 	}
 	if (m_pathfinding.isLoaded())
 	{
@@ -18,17 +18,51 @@ void Worm::_draw(const float4x4& matrix)
 	}
 }
 
-void Worm::updateWormParts()
+void Worm::onDeath()
 {
-	m_meshPieces[0].setPosition(getPosition());
-	m_meshPieces[0].setRotation(getRotation());
-	for (size_t i = 1; i < m_wormPieces; i++)
+	markForDeletion();
+
+	int shardsToSpawn = m_shardsEaten;
+	for (size_t i = 0; i < shardsToSpawn; i++)
 	{
-		float f = (float)i / (m_wormPieces - 1);
-		float3 toNext = m_meshPieces[i - 1].getPosition() - m_meshPieces[i].getPosition();
+		// spawn mineral shard
+		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
+		shard->setPosition(getPosition());
+		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+		shard->setScale(float3(1.f) * 1.5f);
+		std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+		float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+		shard->init(particleMeshName, color);
+		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		force.Normalize();
+		force *= 2.f;
+		shard->addForce(force);
+
+		//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_networkId) + std::to_string(m_shardCount++)));
+		shard->setDropId(0);
+		shard->setOwnerId(Client::getInstance()->m_clientId);
+		Client::getInstance()->addToClientMineralDropStream(shard);
+	}
+}
+
+void Worm::updateWormParts(double dt)
+{
+	m_wormPieces[0].mesh.setPosition(getPosition());
+	m_wormPieces[0].mesh.setRotation(getRotation());
+	for (size_t i = 1; i < m_wormPieceCount; i++)
+	{
+		float f = (float)i / (m_wormPieceCount - 1);
+		float3 toNext = m_wormPieces[i - 1].mesh.getPosition() - m_wormPieces[i].mesh.getPosition();
 		toNext.Normalize();
-		m_meshPieces[i].setPosition(m_meshPieces[i - 1].getPosition() - toNext * m_meshPieces[i - 1].getScale().x);
-		m_meshPieces[i].lookTo(toNext);
+		m_wormPieces[i].mesh.setPosition(m_wormPieces[i - 1].mesh.getPosition() - toNext * m_wormPieces[i - 1].mesh.getScale().x);
+		m_wormPieces[i].mesh.lookTo(toNext);
+	}
+	// damage animation
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		m_wormPieces[i].damageAnimation = min(m_wormPieces[i].damageAnimation + (float)dt / m_damageAnimationLength, 1);
+		float animationFactor = (float)pow(m_wormPieces[i].damageAnimation - 1, 2);
+		m_wormPieces[i].mesh.setColor(Lerp(m_bodyColor, m_damagedBodyColor, animationFactor));
 	}
 }
 
@@ -179,6 +213,7 @@ void Worm::update(double dt)
 			{
 				m_eatingTimer = 0; // reset timer
 				m_targetShard->markForDeletion(); // delete shard
+				m_shardsEaten++; // increment eaten shard count
 				m_state = Inactive; // finished eating
 			}
 		}
@@ -192,7 +227,7 @@ void Worm::update(double dt)
 	}
 
 	// update worm parts
-	updateWormParts();
+	updateWormParts(dt);
 
 	// imgui properties
 	//if (ImGui::Begin("Worm Settings")) {
@@ -203,14 +238,52 @@ void Worm::update(double dt)
 
 }
 
+bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage)
+{
+	int bodyIndex = -1;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+		if (m_wormPieces[i].mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+			bodyIndex = (int)i;
+	if (bodyIndex != -1) {
+		doDamage(damage);
+		m_wormPieces[bodyIndex].damageAnimation = 0;
+		return true;
+	}
+	return false;
+}
+
+void Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage)
+{
+	bool anyHit = false;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		float distance = (spherePosition - m_wormPieces[i].mesh.getPosition()).Length();
+		float bodyRadius = m_wormPieces[i].mesh.getScale().x;
+		if (distance < sphereRadius + bodyRadius)
+		{
+			m_wormPieces[i].damageAnimation = 0;
+			anyHit = true;
+		}
+	}
+	if (anyHit)
+		doDamage(damage);
+}
+
+void Worm::doDamage(float damage)
+{
+	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth);
+	if (m_health == 0)
+		onDeath();
+}
+
 Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::Static)
 {
-	for (size_t i = 0; i < m_wormPieces; i++)
+	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
-		m_meshPieces[i].load("sphere.fbx");
-		m_meshPieces[i].setColor(float3(184 / 255.f, 66 / 255.f, 66 / 255.f));
+		m_wormPieces[i].mesh.load("sphere.fbx");
+		m_wormPieces[i].mesh.setColor(m_bodyColor);
 
-		float f = (float)i / (m_wormPieces - 1);
-		m_meshPieces[i].setScale(Lerp(m_wormScaleRange.x, m_wormScaleRange.y, f));
+		float f = (float)i / (m_wormPieceCount - 1);
+		m_wormPieces[i].mesh.setScale(Lerp(m_wormScaleRange.x, m_wormScaleRange.y, f));
 	}
 }

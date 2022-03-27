@@ -65,6 +65,7 @@ private:
 
 	// Tools
 	Pickaxe m_pickaxe;
+	float m_pickaxeDamage = 30.f;
 	GrapplingHook m_grapplingHook;
 
 	// Tool bobbing
@@ -130,6 +131,7 @@ private:
 	void pickaxeDestroyTerrain();
 	bool raycastForHitables();
 	void sweepForEnemyPlayers();
+	void damageRayWorms();
 	void dropMinerals();
 	void checkForMineralDrop();
 

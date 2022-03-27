@@ -8,6 +8,7 @@
 #include "GamePadHandler.h"
 #include "MineralShard.h"
 #include "Powerup.h"
+#include "Worm.h"
 
 void Dynamite::setDynamiteId(int id)
 {
@@ -198,7 +199,12 @@ void Dynamite::explode()
 		}
 	}
 
-	// If player is within explosition raditus
+	// damage worms
+	const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
+	for (size_t i = 0; i < worms.size(); i++)
+		worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage);
+
+	// If player is within explosition radius
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
 	if (bombDistanceToPlayer <= m_blastRadius)
