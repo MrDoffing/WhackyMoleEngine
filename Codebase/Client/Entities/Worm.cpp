@@ -22,7 +22,7 @@ void Worm::onDeath()
 {
 	markForDeletion();
 
-	int shardsToSpawn = m_shardsEaten;
+	size_t shardsToSpawn = m_shardsEaten;
 	for (size_t i = 0; i < shardsToSpawn; i++)
 	{
 		// spawn mineral shard
