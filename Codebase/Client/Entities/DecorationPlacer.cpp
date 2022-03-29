@@ -12,10 +12,10 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
 	},
 	{	// WALL
-		{"sphere.fbx"} // temp
+		{"temp_root_0.fbx","temp_root_1.fbx","willcrash.fbx"} // temp
 	},
 	{	// CEILING
-		{"cube.fbx"} // temp
+		{"temp_stalagtite_0.fbx","temp_stalagtite_1.fbx","temp_stalagtite_2.fbx",} // temp
 	}
 };
 
@@ -25,7 +25,10 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 	const std::vector<CaveCarver::StructurePoint> structurePoints = mc->getStructurePoints();
 
 
-	float minDotVal, maxDotVal;
+	//float minDotVal, maxDotVal;
+	float dotLessIsCeil = -0.6f;
+	float dotGreaterIsFloor = 0.6f;
+
 	//switch (category)
 	//{
 	//case DecorationPlacer::FLOOR:
@@ -49,6 +52,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 	int clusterSize = 0;
 	int clusterType = 0;
 	int modelIndexInCluster = 0;
+	int category = 0;
 	int structureSize = structurePoints.size();
 	int random = rand();
 
@@ -61,6 +65,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 		// get cluster size
 		clusterSize = min((int)RandomFloat(4, 7), nrOfObjects - placedObjs);
 		// get cluster type
+		int clusterTypeSeed = random;
 		//clusterType = random % s_decorationObjectNames[0].size();
 		float3 clusterPos = structurePoints[random % structureSize].pos;
 
@@ -79,8 +84,25 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 			if (mc->raycast(clusterPos, rayDir, rayDist, intersectPos, intersectNormal))
 			{
 				random = rand();
-				modelIndexInCluster = random % s_decorationObjectNames[0][clusterType].size();
-				std::string modelName = s_decorationObjectNames[0][clusterType][modelIndexInCluster];
+
+				float dot = float3::Up.Dot(intersectNormal);
+				if (dot > dotGreaterIsFloor)	// floor
+				{
+					category = FLOOR;
+				}
+				else if (dot < dotLessIsCeil)	// ceiling
+				{
+					category = CEILING;
+
+				}
+				else							// wall
+				{
+					category = WALL;
+
+				}
+				clusterType = clusterTypeSeed % s_decorationObjectNames[category].size();
+				modelIndexInCluster = random % s_decorationObjectNames[category][clusterType].size();
+				std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
 
 				outObjects[placedObjs].get()->setModelName(modelName);
 				outObjects[placedObjs].get()->setPosition(intersectPos);
@@ -88,7 +110,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				placedObjs++;
 			}
 			// else 
-			//	don't worry about it
+			//	don't worry about it :)
 		}
 	}
 }
