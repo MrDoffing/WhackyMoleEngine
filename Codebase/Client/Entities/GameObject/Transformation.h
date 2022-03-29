@@ -42,10 +42,13 @@ public:
 	virtual void setRotation(DirectX::SimpleMath::Quaternion rotation);
 	void setYawPitchRoll(float yaw, float pitch, float roll);
 	void rotateByAxis(float3 axis, float angle);
-	/* Change rotation to be facing target position. */
+	/* Change rotation to be facing target position. Keeps z rotation at 0, always same resulting rotation. 
+		Suitable for character. Rotations that are set repetedly will be consistent*/
 	void lookAt(float3 target);
 	/* Change rotation to be facing specified direction. */
 	void lookTo(float3 direction);
+	void turnTopTo(float3 direction);		// turns top to align with direction. No regard for keeping z=0, pretty much random. 
+	void turnForwardTo(float3 direction);	// turns front to align with direction.
 
 	void stream_write(std::ofstream& file);
 	void stream_read(std::ifstream& file);

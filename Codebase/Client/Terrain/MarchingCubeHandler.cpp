@@ -967,13 +967,19 @@ void MarchingCubeHandler::visualizeDataField()
 	float3 camToPos;
 	float3 flow;
 	Transformation t;
-	static float filterValue = 300;
-	static float fov = 0.8;
+
+	// imgui variables
 	static bool enable = false;
+	static float filterValue = 150.f;				// decides how large the value difference needs to be to show arrow. 0 will show every data cell
+	static float fov = 0.8f;						// decides view cone. Too large and it becomes really slow
+	static float dotValMax = 1.f, dotValMin = -1.f; // decides range of normals the arrows can have. e.g. [0.6, 1] is floor only
+
 	if (ImGui::Begin("visData"))
 	{
-		ImGui::SliderFloat("filter", &filterValue, 1, 150);
-		ImGui::SliderFloat("fov", &fov, 0.1f, 1);
+		ImGui::SliderFloat("filter", &filterValue, 1.f, 150.f);
+		ImGui::SliderFloat("fov", &fov, 0.1f, 1.f);
+		ImGui::SliderFloat("maxValue", &dotValMax, -1.f, 1.f);
+		ImGui::SliderFloat("minValue", &dotValMin, -1.f, 1.f);
 		ImGui::Checkbox("enable", &enable);
 	}
 	ImGui::End();
@@ -994,10 +1000,13 @@ void MarchingCubeHandler::visualizeDataField()
 				{
 					t.setPosition(pos);
 					float3 flow = getDataFieldFlow(pos);
-					t.lookTo(flow);
-					float3 color = float3(1) * flow.Length();
-					if (flow.Length() > filterValue)
-						Graphics::getInstance()->debugDraw_model("Arrow.fbx", pos, t.getRotation(), float3(0.1f), color);
+					float dot = float3::Up.Dot(flow / flow.Length());
+					if (dotValMin <= dot && dot <= dotValMax)
+					{
+						t.lookTo(flow);
+						if (flow.Length() > filterValue)
+							Graphics::getInstance()->debugDraw_model("Arrow.fbx", pos, t.getRotation(), float3(0.2f), float3(1.f));
+					}
 				}
 			}
 		}

@@ -129,6 +129,36 @@ void Transformation::lookTo(float3 direction)
 	lookAt(direction + m_position); 
 }
 
+void Transformation::turnTopTo(float3 direction)
+{
+	// get angle
+	float3 vec = getUp();
+	direction.Normalize();
+	float dot = direction.Dot(vec);
+	float angle = -acosf(dot);
+
+	// get turn vector
+	float3 turnVector = direction.Cross(vec);
+
+	// turn
+	rotateByAxis(turnVector, angle);
+}
+
+void Transformation::turnForwardTo(float3 direction)
+{
+	// get angle
+	float3 vec = getForward();
+	direction.Normalize();
+	float dot = direction.Dot(vec);
+	float angle = -acosf(dot);
+
+	// get turn vector
+	float3 turnVector = direction.Cross(vec);
+
+	// turn
+	rotateByAxis(turnVector, angle);
+}
+
 void Transformation::stream_write(std::ofstream& file) 
 {
 	file.write((char*)&m_position, sizeof(float3));

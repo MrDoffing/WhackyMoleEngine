@@ -1,8 +1,8 @@
 #pragma once
+#include "DecorationObject.h";
 
 // forward declaration
 class MarchingCubeHandler;
-class DecorationObject;
 
 class DecorationPlacer
 {
@@ -13,6 +13,6 @@ private:
 public:
 	enum PlaceCategory{FLOOR, WALL, CEILING};
 
-	void placeDecorObjects(MarchingCubeHandler* mc, int nrOfObjects, std::vector<std::shared_ptr<DecorationObject>>& outObjects, PlaceCategory category);
+	static void placeDecorObjects(MarchingCubeHandler* mc, int nrOfObjects, std::vector<std::shared_ptr<DecorationObject>>& outObjects);
 };
 

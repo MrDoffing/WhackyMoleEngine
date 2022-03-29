@@ -5,6 +5,7 @@
 #include "Controls.h"
 #include "Client.h"
 #include "MineralPlacer.h"
+#include "DecorationPlacer.h"
 #include "ImpenetrableBox.h"
 #include "Mineralhotspot.h"
 #include "Powerup.h"
@@ -663,6 +664,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		Graphics::getInstance()->getCamera(0).setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize * 0.5f, Client::getInstance()->m_lobbySettings.mapsize * 0.5f, -5));
 
+	// mineral generation and placement
 	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
 	for (size_t i = 0; i < mineral->size(); i++)
 		mineral->at(i)->markForDeletion();
@@ -680,6 +682,27 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
 	}
 	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
+
+	// decorative objects generation and placement
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = m_scene.getGameObjects<DecorationObject>();
+	for (size_t i = 0; i < decor->size(); i++)
+		decor->at(i)->markForDeletion();
+
+	float decorMul = 2.f;
+	int nrOfDecors = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER * decorMul;
+	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
+	{
+		nrOfDecors = Client::getInstance()->m_lobbySettings.mineralDensity * decorMul * int(Client::getInstance()->m_lobbySettings.mapsize);
+	}
+
+	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
+	for (int i = 0; i < nrOfDecors; i++)
+	{
+		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
+		//tempDecors[i]->setNetworkId(m_mineralNetIDCount++); todo
+	}
+	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
+
 
 	/* borders */
 	float3 boxPositions[6] = {

@@ -4,8 +4,8 @@
 class DecorationObject : public GameObject
 {
 private:
-	std::string m_modelName;
-	int m_networkId;
+	std::string m_modelName = "cube.fbx";
+	int m_networkId = -1;
 private:
 	void _draw(const float4x4& matrix) override;
 
@@ -15,5 +15,10 @@ public:
 
 	int getNetworkId() const;
 	void setNetworkId(int id);
+
+	std::string getModelName() const;
+	void setModelName(std::string name);
+	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
+
 };
 

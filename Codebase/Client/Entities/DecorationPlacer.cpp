@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "DecorationPlacer.h"
+#include "DecorationObject.h"
 #include "MarchingCubeHandler.h"
 #include "SceneManager.h"
 
@@ -11,51 +12,83 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
 	},
 	{	// WALL
-		{"todo.fbx"}
+		{"sphere.fbx"} // temp
 	},
 	{	// CEILING
-		{"comming soon in theaters near you.fbx"}
+		{"cube.fbx"} // temp
 	}
 };
 
-void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObjects, std::vector<std::shared_ptr<DecorationObject>>& outObjects, PlaceCategory category)
+void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObjects, std::vector<std::shared_ptr<DecorationObject>>& outObjects)
 {
 	// find placements from mc structurepoints
 	const std::vector<CaveCarver::StructurePoint> structurePoints = mc->getStructurePoints();
 
-	// define 
-	float minDownAngle, maxDownAngle;
-	switch (category)
-	{
-	case DecorationPlacer::FLOOR:
-		break;
-	case DecorationPlacer::WALL:
-		break;
-	case DecorationPlacer::CEILING:
-		break;
-	default:
-		break;
-	}
+
+	float minDotVal, maxDotVal;
+	//switch (category)
+	//{
+	//case DecorationPlacer::FLOOR:
+	//	maxDotVal = 1.f;
+	//	minDotVal = 0.6f;
+	//	break;
+	//case DecorationPlacer::WALL:
+	//	maxDotVal = 0.6f;
+	//	minDotVal = -0.6f;
+	//	break;
+	//case DecorationPlacer::CEILING:
+	//	break;
+	//	maxDotVal = -0.6f;
+	//	minDotVal = -1.f;
+	//default:
+	//	std::cout << "wrong category input to DecorationPlacer::placeDecorObjects" << std::endl;
+	//	break;
+	//}
 
 	// place objects in clusters based on points
 	int clusterSize = 0;
 	int clusterType = 0;
 	int modelIndexInCluster = 0;
 	int structureSize = structurePoints.size();
-	for (int iObj = 0; iObj < nrOfObjects; iObj += clusterSize)
+	int random = rand();
+
+	float3 intersectPos, intersectNormal;
+	float rayDist;
+	int placedObjs = 0;
+
+	while (placedObjs < nrOfObjects)
 	{
 		// get cluster size
-		clusterSize = min((int)RandomFloat(3, 7), iObj - nrOfObjects);
+		clusterSize = min((int)RandomFloat(4, 7), nrOfObjects - placedObjs);
 		// get cluster type
-		clusterType = rand() % s_decorationObjectNames[category].size();
+		//clusterType = random % s_decorationObjectNames[0].size();
+		float3 clusterPos = structurePoints[random % structureSize].pos;
 
 		// place objects in cluster
 		for (int i = 0; i < clusterSize; ++i)
 		{
-			float3 startPos = structurePoints[rand() % structureSize].pos;
-			modelIndexInCluster = rand() % s_decorationObjectNames[category][clusterType].size();
-			std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
+			// raycast to surface
 
+			float3 rayDir = RandomFloat3(-1.f, 1.f);
+			if (rayDir.LengthSquared() < 0.001f)	// ensure it's not somehow zero 
+				rayDir = float3::Down;
+			else
+				rayDir.Normalize();
+			rayDist = 10.f;
+
+			if (mc->raycast(clusterPos, rayDir, rayDist, intersectPos, intersectNormal))
+			{
+				random = rand();
+				modelIndexInCluster = random % s_decorationObjectNames[0][clusterType].size();
+				std::string modelName = s_decorationObjectNames[0][clusterType][modelIndexInCluster];
+
+				outObjects[placedObjs].get()->setModelName(modelName);
+				outObjects[placedObjs].get()->setPosition(intersectPos);
+				outObjects[placedObjs].get()->turnTopTo(intersectNormal);
+				placedObjs++;
+			}
+			// else 
+			//	don't worry about it
 		}
 	}
 }
