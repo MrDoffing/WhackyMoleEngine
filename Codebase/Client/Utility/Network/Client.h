@@ -230,6 +230,7 @@ public:
 	//Helper function for setting the variables in lobby settings
 	void setLobbySettings(int gameTime,
 		int pointsGoal,
+		int wormCount,
 		int mineralDensity,
 		float mapsize,
 		uint32_t seed,

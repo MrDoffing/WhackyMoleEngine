@@ -1038,7 +1038,7 @@ void SceneManager::createCave()
 		if (Client::getInstance()->m_clientId == Client::getInstance()->m_playerStats[0].id)
 		{
 			// Create Small Worms
-			int wormCount = 10;
+			int wormCount = Client::getInstance()->m_lobbySettings.wormCount;
 			while (wormCount > 0)
 			{
 				float3 rPos = RandomFloat3() * m_scene.m_mc->getScale();

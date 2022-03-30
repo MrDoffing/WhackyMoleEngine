@@ -247,6 +247,13 @@ void Lobby::handlePackages()
 					m_lobbySettings.pointsGoal = newPointsToWin;
 				}
 			}
+			else if (type == ClientToServer::packageType::SetWormCount)
+			{
+				int newWormCount;
+				csm.packet >> newWormCount;
+				if (newWormCount != -1)
+					m_lobbySettings.wormCount = newWormCount;
+			}
 			else if (type == ClientToServer::packageType::SetMineralDensity)
 			{
 				int newMineralDensity;
@@ -412,6 +419,7 @@ void Lobby::updateGameLogic()
 				std::cout << "Seed " << m_lobbySettings.seed << std::endl;
 				std::cout << "Game time " << m_lobbySettings.gameTime << std::endl;
 				std::cout << "Points goal " << m_lobbySettings.pointsGoal << std::endl;
+				std::cout << "Worm Count " << m_lobbySettings.wormCount << std::endl;
 				std::cout << "Mineral density " << m_lobbySettings.mineralDensity << std::endl;
 				std::cout << "Map size " << m_lobbySettings.mapsize << std::endl;
 				std::cout << "Hot spots " << m_lobbySettings.hotSpotFrequency << std::endl;

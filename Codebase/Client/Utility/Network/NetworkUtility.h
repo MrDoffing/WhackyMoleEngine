@@ -172,6 +172,7 @@ struct NetShared
 	{
 		int gameTime = -1;
 		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
+		int wormCount = 10;
 		int mineralDensity = -1;
 		float mapsize = -1.f;
 		int hotSpotFrequency = -1;
@@ -245,6 +246,7 @@ struct ClientToServer
 		Loaded,			//Sent when the player is done loading the map.
 		SetGameTime,
 		SetPointsToWin,
+		SetWormCount,
 		SetMineralDensity,
 		SetMapSize,
 		SetSeed,
@@ -668,6 +670,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 {
 	packet << data.gameTime;
 	packet << data.pointsGoal;
+	packet << data.wormCount;
 	packet << data.mineralDensity;
 	packet << data.mapsize;
 	packet << data.hotSpotFrequency;
@@ -681,6 +684,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 {
 	packet >> data.gameTime;
 	packet >> data.pointsGoal;
+	packet >> data.wormCount;
 	packet >> data.mineralDensity;
 	packet >> data.mapsize;
 	packet >> data.hotSpotFrequency;
@@ -700,6 +704,7 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 		left.mineralDensity != right.mineralDensity ||
 		left.nrOfPlayers != right.nrOfPlayers ||
 		left.pointsGoal != right.pointsGoal ||
+		left.wormCount != right.wormCount ||
 		left.seed != right.seed ||
 		left.teams != right.teams)
 	{

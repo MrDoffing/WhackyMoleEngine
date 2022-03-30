@@ -49,6 +49,7 @@ private:
 	{
 		GameTime,
 		PointsToWin,
+		WormCount,
 		SliderMax
 	};
 
@@ -235,6 +236,7 @@ private:
 	const float m_standardPointsToWin = 100.f;
 	const float m_standardMineralDensity = 80.0f;
 	const float m_standardMapSize = 20.f;
+	const int m_standardWormCount = 10;
 
 	void syncFlipThroughSetting(FlipThroughTypes type, int newSetting);
 	bool isNumber(const std::wstring& str);
