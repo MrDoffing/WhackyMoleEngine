@@ -12,7 +12,7 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
 	},
 	{	// WALL
-		{"temp_root_0.fbx","temp_root_1.fbx",				"willcrash.fbx"} // <- this bad boy
+		{"temp_root_0.fbx","temp_root_1.fbx",} // temp
 	},
 	{	// CEILING
 		{"temp_stalagtite_0.fbx","temp_stalagtite_1.fbx","temp_stalagtite_2.fbx",} // temp
