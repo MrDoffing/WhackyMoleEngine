@@ -1035,7 +1035,7 @@ void SceneManager::createCave()
 	{
 		generateCave(networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 
-		if (Client::getInstance()->m_clientId == 1)
+		if (Client::getInstance()->m_clientId == Client::getInstance()->m_playerStats[0].id)
 		{
 			// Create Small Worms
 			int wormCount = 10;
