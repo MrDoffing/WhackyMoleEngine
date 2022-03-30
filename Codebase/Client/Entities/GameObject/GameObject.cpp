@@ -3,6 +3,10 @@
 #include "MeshRepository.h"
 #include "Physics.h"
 
+void GameObject::onMessage(int type, sf::Packet& message)
+{
+}
+
 void GameObject::update(double dt)
 {
 

@@ -308,7 +308,7 @@ void MarchingCubeHandler::update(double dt)
 	m_cbuffer_scannerProperties.timer += (float)dt;
 }
 
-std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end) const
+std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end, float timeout) const
 {
 	// setup grid
 	int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
@@ -333,8 +333,13 @@ std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end) const
 				}
 
 	// Step 1 Search
+	clock_t startTime = clock();
 	while (openList.size() > 0)
 	{
+		float elapsedSeconds = (float)(clock() - startTime) / CLOCKS_PER_SEC;
+		if (timeout > 0 && elapsedSeconds > timeout)
+			return std::vector<int3>(); // early return, took too much time
+
 		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
 		AStarCell currentNode = openList.back(); // pop smallest cost node
 		openList.pop_back();
@@ -383,7 +388,7 @@ std::vector<int3> MarchingCubeHandler::pathfind(int3 start, int3 end) const
 		return std::vector<int3>(); // failed finding destination
 }
 
-std::vector<float3> MarchingCubeHandler::pathfind(float3 start, float3 end)
+std::vector<float3> MarchingCubeHandler::pathfind(float3 start, float3 end, float timeout)
 {
 	float4x4 matrix = getMatrix();
 	float4x4 invMatrix = matrix.Invert();
@@ -392,7 +397,7 @@ std::vector<float3> MarchingCubeHandler::pathfind(float3 start, float3 end)
 	end = float3::Transform(end, invMatrix) * gridSize;
 	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX - 1), Clamp<int>((int)start.y, 0, m_sizeY - 1), Clamp<int>((int)start.z, 0, m_sizeZ - 1));
 	int3 endCell = int3(Clamp<int>((int)end.x, 0, m_sizeX - 1), Clamp<int>((int)end.y, 0, m_sizeY - 1), Clamp<int>((int)end.z, 0, m_sizeZ - 1));
-	std::vector<int3> cells = pathfind(startCell, endCell);
+	std::vector<int3> cells = pathfind(startCell, endCell, timeout);
 	std::vector<float3> points;
 	points.resize(cells.size());
 	for (size_t i = 0; i < cells.size(); i++)

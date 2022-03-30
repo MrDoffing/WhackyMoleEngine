@@ -73,8 +73,6 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::Bomb)
 			{
 				std::vector<NetShared::PlayerBomb> bombs;
-				int temp;
-				csm.packet >> temp;
 				csm.packet >> bombs;
 
 				player->handleBombs(bombs);
@@ -151,8 +149,6 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::MineralDrop)
 			{
 				std::vector<NetShared::MineralDropData> vec;
-				int temp;
-				csm.packet >> temp;
 				csm.packet >> vec;
 
 				getPlayer(csm.header.clientId)->handleMineralShards(vec);
@@ -352,6 +348,22 @@ void Lobby::handlePackages()
 				//UGLY!
 				getPlayer(csm.header.clientId)->m_udpActive = true;
 				getSpectator(csm.header.clientId)->m_udpActive = true;
+			}
+			else if (type == ClientToServer::packageType::GeneralBroadcast)
+			{
+				sf::Packet packetToSend;
+				packetToSend << ServerToClient::packageType::GeneralBroadcast;
+				const char* dataPtr = (const char*)csm.packet.getData();
+				int headerByteSize = sizeof(int) + 5; // ClientToServer::Header size is 5 but sizeof() method returns incorrect size
+				dataPtr += headerByteSize; // offset to point at container data
+				packetToSend.append(dataPtr, csm.packet.getDataSize() - headerByteSize);
+				// Broadcast
+				for (int i = 0; i < m_lobbyPlayers->size(); i++)
+				{
+					if (m_lobbyPlayers->at(i)->getId() != csm.header.clientId) // send to everyone except sender
+						m_lobbyPlayers->at(i)->sendPacket(packetToSend);
+				}
+				break; // break out of while loop
 			}
 			else
 			{

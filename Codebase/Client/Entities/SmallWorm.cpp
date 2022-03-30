@@ -70,6 +70,17 @@ void SmallWorm::setupWormPieces()
 	}
 }
 
+void SmallWorm::onMessage(int type, sf::Packet& message)
+{
+	if (type == 0) {
+		// init placement
+		float3 position, normal;
+		message >> position;
+		message >> normal;
+		initPlacement(position, normal);
+	}
+}
+
 DirectX::BoundingBox SmallWorm::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -79,27 +90,6 @@ void SmallWorm::update(double dt)
 {
 	m_timer += (float)dt;
 	m_growTimer = Clamp<float>(m_growTimer + (float)dt, 0, m_growTime);
-
-	//if (IO::keyPressed(DirectX::Keyboard::C))
-	//{
-	//	float3 rayPos = Graphics::getInstance()->getActiveCamera().getPosition();
-	//	float3 rayDir = Graphics::getInstance()->getActiveCamera().getForward();
-	//	float3 intersectionPos, intersectionNormal;
-	//	float distance = 100;
-	//	if (getScene()->m_mc->raycast(rayPos, rayDir, distance, intersectionPos, intersectionNormal)) {
-	//		float3 forward = intersectionNormal.Cross(float3::Up);
-	//		forward.Normalize();
-	//		float3 left = intersectionNormal.Cross(forward);
-	//		left.Normalize();
-	//		float4x4 rotMat = float4x4(left, intersectionNormal, forward);
-	//		setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat));
-	//		rotateByAxis(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
-	//		setPosition(intersectionPos);
-	//	}
-	//}
-
-	float acc = (float)IO::keyDown(DirectX::Keyboard::Up) - (float)IO::keyDown(DirectX::Keyboard::Down);
-	m_speed = max(m_speed + acc * (float)dt, 0);
 
 	move(getForward() * (float)dt * m_speed);
 
@@ -125,14 +115,13 @@ void SmallWorm::update(double dt)
 
 	if (m_growTimer >= m_growTime)
 	{
-		std::shared_ptr<Worm> worm = std::make_shared<Worm>();
-		getScene()->addGameObject(worm);
-		worm->setPosition(getPosition());
+		if (isHost())
+			getScene()->createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_Worm, getPosition());
 		markForDeletion();
 	}
 }
 
-SmallWorm::SmallWorm(float3 position, float3 normal) : GameObject(Identifier::GetClassID<SmallWorm>(), PhysicsType::Static)
+void SmallWorm::initPlacement(float3 position, float3 normal)
 {
 	setPosition(position);
 	float3 forward = normal.Cross(float3::Up);
@@ -142,6 +131,9 @@ SmallWorm::SmallWorm(float3 position, float3 normal) : GameObject(Identifier::Ge
 	float4x4 rotMat = float4x4(left, normal, forward);
 	setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat));
 	rotateByAxis(normal, RandomFloat(0, DirectX::XM_2PI));
+}
 
+SmallWorm::SmallWorm() : GameObject(Identifier::GetClassID<SmallWorm>(), PhysicsType::Static)
+{
 	setupWormPieces();
 }

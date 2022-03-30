@@ -161,9 +161,10 @@ public:
 
 	void update(double dt) override;
 
-	std::vector<int3> pathfind(int3 start, int3 end) const;
-	std::vector<float3> pathfind(float3 start, float3 end);
+	std::vector<int3> pathfind(int3 start, int3 end, float timeout = -1) const;
+	std::vector<float3> pathfind(float3 start, float3 end, float timeout = -1);
 
+	// Pathfinding methods for debugging purposes
 	void beginPathfinding(float3 start, float3 end);
 	void iteratePathfinding();
 

@@ -5,7 +5,8 @@
 #include "AnimationRepository.h"
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
-
+#include "SmallWorm.h"
+#include "Worm.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -124,7 +125,7 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("Geode_shell_2.fbx");
 	MeshRepository::getInstance()->get("Geode_mineral_0.fbx");
 	MeshRepository::getInstance()->get("Pickaxe.fbx");
-	
+
 	MeshRepository::getInstance()->get("powerup_cluster.fbx");
 	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
 	MeshRepository::getInstance()->get("powerup_quickpick.fbx");
@@ -133,6 +134,48 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
+}
+
+std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass)
+{
+	std::shared_ptr<GameObject> obj;
+	switch (networkClass)
+	{
+	case NetworkObjectIdentifier::NOT_SmallWorm:
+		obj = std::make_shared<SmallWorm>();
+		break;
+	case NetworkObjectIdentifier::NOT_Worm:
+		obj = std::make_shared<Worm>();
+		break;
+	}
+	return obj;
+}
+
+void Scene::onMessage(int type, sf::Packet& message)
+{
+	SceneMessageType t = (SceneMessageType)type;
+	switch (t)
+	{
+	case Scene::MT_CreateObject: {
+		int netClass;
+		int networkID;
+		message >> networkID;
+		message >> netClass;
+		float3 position, scale;
+		DirectX::SimpleMath::Quaternion rotation;
+		message >> position;
+		message >> rotation;
+		message >> scale;
+		std::shared_ptr<GameObject> obj = createObjectFromNetworkClass((NetworkObjectIdentifier::NetworkClass)netClass);
+		obj->setClient(networkID);
+		addGameObject(obj);
+		obj->setPosition(position);
+		obj->setRotation(rotation);
+		obj->setScale(scale);
+		ErrorLogger::log("(Scene::onMessage) Created network object [" + std::to_string(netClass) + "] with NetworkID(" + std::to_string(networkID) + ")");
+		break;
+	}
+	}
 }
 
 bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)
@@ -147,6 +190,34 @@ bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)
 		}
 	}
 	return false; // didnt find object
+}
+
+std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkObjectIdentifier::NetworkClass networkClass, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale)
+{
+	std::shared_ptr<GameObject> obj = createObjectFromNetworkClass(networkClass);
+	if (obj.get())
+	{
+		// set network id
+		obj->setHost(NetworkObjectIdentifier::CreateNetworkID()); // generate and set network id
+		// add to scene
+		addGameObject(obj);
+		obj->setPosition(position);
+		obj->setRotation(rotation);
+		obj->setScale(scale);
+
+		// sync to other clients
+		sf::Packet message = NetworkObjectIdentifier::createObjectMessage(MT_CreateObject);
+		message << obj->getNetworkID();
+		int netClass = (int)networkClass;
+		message << netClass;
+		message << position;
+		message << rotation;
+		message << scale;
+		NetworkObjectIdentifier::broadcastMessage(message);
+
+		//ErrorLogger::log("(Scene::createNetworkGameObject) Created network object [" + std::to_string(networkClass) + "] with NetworkID(" + std::to_string(obj->getNetworkID()) + ")"); // useful debug message
+	}
+	return obj;
 }
 
 std::shared_ptr<GameObject> Scene::getGameObject(InstanceID id)
@@ -176,6 +247,14 @@ void Scene::reset()
 void Scene::init()
 {
 
+}
+
+void Scene::update(double dt)
+{
+	for (size_t i = 0; i < m_gameObjects->size(); i++)
+		m_gameObjects->at(i)->update(dt);
+	cleanGameObjectList(); // remove all gameobject marked for deletion
+	collectMessages();
 }
 
 void Scene::imgui_properties()
@@ -231,7 +310,7 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 	return obj;
 }
 
-Scene::Scene()
+Scene::Scene() : NetworkObjectIdentifier(NetworkObjectIdentifier::ReservedIdentifier::RI_Scene)
 {
 	m_gameObjects = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
 	for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)

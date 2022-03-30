@@ -143,7 +143,7 @@ void PlayerClient::onEvent(const Event* e)
 	{
 		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
 		m_grapplingHook.setInfiniteRange(true);
-		m_grapplingHook.setChangesToMax();		
+		m_grapplingHook.setChangesToMax();
 	}
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -361,7 +361,7 @@ void PlayerClient::update(double dt)
 
 		m_landingTimer += (float)dt;
 		m_pickaxeTimer += (float)dt;
-		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 &&!m_dead)
+		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && !m_dead)
 		{
 			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
@@ -459,9 +459,9 @@ void PlayerClient::update(double dt)
 		m_grapplingHook.activate();
 		if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		{
-			
+
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
-			
+
 		}
 	}
 	m_grapplingHook.update(dt);
@@ -591,10 +591,7 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	if (Client::getInstance()->m_gameState == ClientGameState::offline)
-		m_sandboxInventory += nrOfMinerals;
-	else
-		Client::getInstance()->addScore(nrOfMinerals);
+	Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -826,9 +823,9 @@ void PlayerClient::onPickaxeSwing()
 	{
 		if (m_pickaxeTimer > 0.5 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		{
-			
+
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
-			
+
 			m_pickaxeTimer = 0.f;
 
 		}

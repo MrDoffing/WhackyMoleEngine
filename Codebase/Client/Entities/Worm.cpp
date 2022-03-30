@@ -5,21 +5,53 @@
 
 void Worm::_draw(const float4x4& matrix)
 {
-	for (size_t i = 0; i < m_wormPieceCount; i++)
+	if (m_localMarkForDeletion == false)
 	{
-		m_wormPieces[i].mesh.draw();
-	}
-	if (m_pathfinding.isLoaded())
-	{
-		for (size_t i = 0; i < m_pathfinding->points.size(); i++)
-		{
-			Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding->points[i], DirectX::SimpleMath::Quaternion(), float3(0.15f), float3(1, 1, 0));
-		}
+		for (size_t i = 0; i < m_wormPieceCount; i++)
+			m_wormPieces[i].mesh.draw();
+
+		// show pathfinding (DEBUGGING)
+		//if (m_pathfinding.isLoaded())
+		//{
+		//	for (size_t i = 0; i < m_pathfinding->points.size(); i++)
+		//	{
+		//		Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding->points[i], DirectX::SimpleMath::Quaternion(), float3(0.15f), float3(1, 1, 0));
+		//	}
+		//}
 	}
 }
 
 void Worm::onDeath()
 {
+	if (isHost()) {
+		// send death message
+		sf::Packet message = createObjectMessage(WM_Death);
+		broadcastMessage(message);
+
+		// Spawn new small worm
+		while (true)
+		{
+			float3 rPos = RandomFloat3() * getScene()->m_mc->getScale();
+			float3 rDir = RandomFloat3(-1, 1);
+			rDir.Normalize();
+			float distance = 100;
+			float3 intersectionPosition, intersectionNormal;
+			if (getScene()->m_mc->raycast(rPos, rDir, distance, intersectionPosition, intersectionNormal))
+			{
+				float3 forward = intersectionNormal.Cross(float3::Up);
+				forward.Normalize();
+				float3 left = intersectionNormal.Cross(forward);
+				left.Normalize();
+				float4x4 rotMat = float4x4(left, intersectionNormal, forward);
+				DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
+				rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
+
+				getScene()->createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_SmallWorm, intersectionPosition, rotation);
+				break;
+			}
+		}
+	}
+
 	markForDeletion();
 
 	size_t shardsToSpawn = m_shardsEaten;
@@ -66,10 +98,63 @@ void Worm::updateWormParts(double dt)
 	}
 }
 
+void Worm::stateChange_Inactive()
+{
+	m_state = Inactive;
+	m_targetShard.reset();
+}
+
+void Worm::stateChange_WaitingForPath(float3 position)
+{
+	goToPoint(position); // dig closer
+	m_targetShard.reset();
+}
+
+void Worm::stateChange_SeekingDestination()
+{
+	m_targetShard.reset();
+	m_state = SeekingDestination;
+	m_activePointIndex = (int)m_pathfinding->points.size() - 1;
+
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WM_SeekingDestination);
+		message << m_desiredVelocity;
+		message << m_pathfinding->points;
+		broadcastMessage(message);
+	}
+}
+
+void Worm::stateChange_ReachingShard(const std::shared_ptr<MineralShard>& shard)
+{
+	m_state = ReachingShard; // move to mouth range
+	m_targetShard = shard;
+
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WM_ReachingShard);
+		message << m_desiredVelocity;
+		message << m_targetShard->getPosition();
+		broadcastMessage(message);
+	}
+}
+
+void Worm::stateChange_EatingShard(const std::shared_ptr<MineralShard>& shard)
+{
+	m_state = EatingShard; // eat mineral
+	m_targetShard = shard;
+
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WM_EatingShard);
+		broadcastMessage(message);
+	}
+}
+
 void Worm::goToPoint(float3 position)
 {
 	m_pathfinding.clear();
-	m_pathfinding.load(getPosition(), position, getScene()->m_mc.get()); // start thread to execute path
+	m_pathfinding.load(getPosition(), position, getScene()->m_mc.get(), m_pathfinding_timeout); // start thread to execute path
 	m_state = WaitingForPath;
 }
 
@@ -86,6 +171,93 @@ void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
 	m_velocity += (desiredVelocity - m_velocity) * pow(acceleration, (float)dt);
 }
 
+void Worm::onMessage(int type, sf::Packet& message)
+{
+	WormMessage state = (WormMessage)type;
+	switch (state)
+	{
+	case WormMessage::WM_SeekingDestination: {
+		m_state = WormState::SeekingDestination;
+		message >> m_desiredVelocity;
+		m_pathfinding_client.clear();
+		message >> m_pathfinding_client;
+		m_activePointIndex = (int)m_pathfinding_client.size() - 1;
+		break;
+	}
+	case WormMessage::WM_ReachingShard: {
+		m_state = WormState::ReachingShard;
+		message >> m_desiredVelocity;
+		message >> m_targetShard_client;
+		break;
+	}
+	case WormMessage::WM_EatingShard: {
+		m_state = WormState::EatingShard;
+		break;
+	}
+	case WormMessage::WM_ToHost_DamageRay: {
+		if (isHost()) {
+			float damage;
+			int bodyIndex;
+			message >> damage >> bodyIndex;
+			m_wormPieces[bodyIndex].damageAnimation = 0;
+			doDamage(damage);
+		}
+		break;
+	}
+	case WormMessage::WM_DamageRay: {
+		float damage;
+		int bodyIndex;
+		message >> damage >> bodyIndex;
+		m_wormPieces[bodyIndex].damageAnimation = 0;
+		break;
+	}
+	case WormMessage::WM_ToHost_DamageSphere: {
+		if (isHost()) {
+			float damage;
+			std::vector<int> bodyHits;
+			message >> damage >> bodyHits;
+			for (size_t i = 0; i < bodyHits.size(); i++)
+				m_wormPieces[bodyHits[i]].damageAnimation = 0;
+			doDamage(damage);
+		}
+		break;
+	}
+	case WormMessage::WM_DamageSphere: {
+		float damage;
+		std::vector<int> bodyHits;
+		message >> damage >> bodyHits;
+		for (size_t i = 0; i < bodyHits.size(); i++)
+			m_wormPieces[bodyHits[i]].damageAnimation = 0;
+		break;
+	}
+	case WormMessage::WM_Death: {
+		markForDeletion();
+		break;
+	}
+	case WormMessage::WM_Attacked: {
+		float damage;
+		int serverId;
+		message >> damage >> serverId;
+		if (Client::getInstance()->m_clientId == serverId) {
+			// is host
+			getScene()->m_player.takeDamage(damage, Client::getInstance()->m_clientId, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+		}
+		else {
+			// is enemy player
+			//const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
+			//for (size_t i = 0; i < enemyPlayers.size(); i++)
+			//{
+			//	if (enemyPlayers[i]->getServerId() == serverId) {
+			//		targetPlayer->takeDamage(damage);
+			//		break;
+			//	}
+			//}
+		}
+		break;
+	}
+	}
+}
+
 DirectX::BoundingBox Worm::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -93,149 +265,308 @@ DirectX::BoundingBox Worm::getLocalBoundingBox() const
 
 void Worm::update(double dt)
 {
-	if (IO::keyPressed(DirectX::Keyboard::F))
+	if (m_localMarkForDeletion && (m_pathfinding.isEmpty() || m_pathfinding.isLoaded()))
+		GameObject::markForDeletion(); // safe to delete object
+	if (m_localMarkForDeletion == false)
 	{
-		float3 rayPos = Graphics::getInstance()->getActiveCamera().getPosition();
-		float3 rayDir = Graphics::getInstance()->getActiveCamera().getForward();
-		float3 intersectionPos, intersectionNormal;
-		float distance = 100;
-		if (getScene()->m_mc->raycast(rayPos, rayDir, distance, intersectionPos, intersectionNormal)) {
-			goToPoint(intersectionPos);
-			getScene()->m_mc->beginPathfinding(getPosition(), intersectionPos);
-		}
-	}
+		collectMessages();
+		if (!isHost()) {
+			// is client, emulate
 
-	switch (m_state)
-	{
-	case Worm::Inactive:
-	{
-		const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
-		float3 target;
-		float closestDistance = -1;
-		for (size_t i = 0; i < shards.size(); i++)
-		{
-			if (shards[i]->isSleeping())
+			switch (m_state)
 			{
-				float distance = (shards[i]->getPosition() - getPosition()).Length();
-				if (distance < m_shardSmellRange && (closestDistance == -1 || distance < closestDistance))
+			case Worm::Inactive:
+				break;
+			case Worm::WaitingForPath:
+				break;
+			case Worm::SeekingDestination: {
+				if (m_pathfinding_client.size() > 0)
 				{
-					closestDistance = distance;
-					target = shards[i]->getPosition();
-					m_targetShard = shards[i];
+					float3 target = m_pathfinding_client[m_activePointIndex];
+					// Move towards target
+					accelerateTowardsTarget(target, m_pathfinding_client[0], dt);
+					move(m_velocity * (float)dt);
+					lookTo(m_velocity);
+					// check distance to pathfinding point
+					if ((target - getPosition()).Length() < m_checkpointDistance)
+					{
+						if (m_activePointIndex == 0)
+							m_state = WormState::Inactive;
+						else
+							m_activePointIndex--; // next point in pathfinding
+					}
 				}
+				break;
 			}
-		}
-		if (closestDistance != -1)
-		{
-			m_desiredVelocity = m_desiredVelocity_huntShard;
-			if (closestDistance < m_eatingRange)
-				m_state = EatingShard; // eat mineral
-			if (closestDistance < m_walkingRange)
-				m_state = ReachingShard; // move to mouth range
-			else
-			{
-				goToPoint(target); // dig closer
-				m_targetShard.reset();
-			}
-		}
-		else
-		{
-			// Idle
-			// Go to random position
-			m_desiredVelocity = m_desiredVelocity_idle;
-			float3 rDir = RandomFloat3(-1, 1);
-			rDir.Normalize();
-			rDir *= RandomFloat(2, 5);
-			float3 rPosition = getPosition() + rDir;
-			if (getScene()->m_mc->isInGround(rPosition))
-				goToPoint(rPosition);
-		}
-	}
-	break;
-	case Worm::WaitingForPath:
-		if (m_pathfinding.isLoaded()) {
-			m_activePointIndex = (int)m_pathfinding->points.size() - 1;
-			m_state = SeekingDestination;
-		}
-		break;
-	case Worm::SeekingDestination:
-	{
-		float3 target = m_pathfinding->points[m_activePointIndex];
-		// Move towards target
-		accelerateTowardsTarget(target, m_pathfinding->points[0], dt);
-		move(m_velocity * (float)dt);
-		lookTo(m_velocity);
-		// check distance to pathfinding point
-		if ((target - getPosition()).Length() < m_checkpointDistance)
-		{
-			if (m_activePointIndex == 0)
-				m_state = Inactive;
-			else
-				m_activePointIndex--; // next point in pathfinding
-		}
-		// destroy terrain
-		m_movedDistance += (m_velocity * (float)dt).Length();
-		if (m_movedDistance > m_distanceUntilDig)
-		{
-			m_movedDistance -= m_distanceUntilDig;
-			getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
-		}
-	}
-	break;
-	case Worm::ReachingShard:
-	{
-		if (m_targetShard->isLinked())
-		{
-			float3 target = m_targetShard->getPosition();
-			if ((target - getPosition()).Length() < m_eatingRange)
-				m_state = EatingShard; // eating range
-			else
-			{
+			case Worm::ReachingShard: {
+				float3 target = m_targetShard_client;
 				// Move towards target
 				accelerateTowardsTarget(target, target, dt);
 				move(m_velocity * (float)dt);
 				lookTo(m_velocity);
+				break;
 			}
+			case Worm::EatingShard:
+				break;
+			default:
+				break;
+			}
+
+			// update worm parts
+			updateWormParts(dt);
+
 		}
-		else
-		{
-			m_targetShard.reset();
-			m_state = Inactive; // shards was taken before eaten
-		}
-	}
-	break;
-	case Worm::EatingShard:
-	{
-		if (m_targetShard->isLinked())
-		{
-			m_eatingTimer += (float)dt;
-			if (m_eatingTimer >= m_eatTime)
+		else {
+			// is host, simulate
+
+			// Debugging purpose
+			/*if (IO::keyPressed(DirectX::Keyboard::F))
 			{
-				m_eatingTimer = 0; // reset timer
-				m_targetShard->markForDeletion(); // delete shard
-				m_shardsEaten++; // increment eaten shard count
-				m_state = Inactive; // finished eating
+				float3 rayPos = Graphics::getInstance()->getActiveCamera().getPosition();
+				float3 rayDir = Graphics::getInstance()->getActiveCamera().getForward();
+				float3 intersectionPos, intersectionNormal;
+				float distance = 100;
+				if (getScene()->m_mc->raycast(rayPos, rayDir, distance, intersectionPos, intersectionNormal)) {
+					goToPoint(intersectionPos);
+					getScene()->m_mc->beginPathfinding(getPosition(), intersectionPos);
+				}
+			}*/
+
+			switch (m_state)
+			{
+			case Worm::Inactive:
+			{
+				enum WormTarget {
+					None,
+					HostPlayer,
+					Player,
+					Shard
+				} wormTarget = None;
+				std::shared_ptr<EnemyPlayer> targetPlayer;
+				std::shared_ptr<MineralShard> targetShard;
+				float bestScore = 0;
+				// host player
+				{
+					float distance = (getScene()->m_player.getPosition() - getPosition()).Length();
+					if (distance < m_shardSmellRange) {
+						int inventory = Client::getInstance()->m_playerScoreInventory;
+						float score = 0;
+						if (inventory > 0)
+							score = inventory + (1 - distance / m_shardSmellRange) * 16.f;
+						if (score > bestScore)
+						{
+							bestScore = score;
+							wormTarget = WormTarget::HostPlayer;
+						}
+					}
+				}
+				// Enemy players
+				const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+				const std::vector<ServerToClient::ScoreBoardData>& playerStats = Client::getInstance()->m_playerStats;
+				for (size_t ipl = 0; ipl < enemyPlayers.size(); ipl++)
+				{
+					float distance = (enemyPlayers[ipl]->getPosition() - getPosition()).Length();
+					if (distance < m_shardSmellRange) {
+						int sid = enemyPlayers[ipl]->getServerId();
+						for (size_t ists = 0; ists < playerStats.size(); ists++)
+						{
+							if (playerStats[ists].id == sid) {
+								// calc score
+								int inventory = playerStats[ists].inventory;
+								float score = 0;
+								if (inventory > 0)
+									score = inventory + (1 - distance / m_shardSmellRange) * 16.f;
+								if (score > bestScore)
+								{
+									bestScore = score;
+									wormTarget = WormTarget::Player;
+									targetPlayer = enemyPlayers[ipl];
+								}
+								break;
+							}
+						}
+					}
+				}
+				// shards
+				const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
+				for (size_t i = 0; i < shards.size(); i++)
+				{
+					//if (shards[i]->isSleeping())
+					//{
+					float distance = (shards[i]->getPosition() - getPosition()).Length();
+					if (distance < m_shardSmellRange) {
+						float score = 1 + (1 - distance / m_shardSmellRange) * 16.f;
+						if (score > bestScore) {
+							bestScore = score;
+							wormTarget = WormTarget::Shard;
+							targetShard = shards[i];
+						}
+					}
+					//}
+				}
+				if (wormTarget == WormTarget::HostPlayer) {
+					float3 target = getScene()->m_player.getPosition();
+					m_desiredVelocity = m_desiredVelocity_huntPlayer;
+					float distance = (target - getPosition()).Length();
+					if (distance < m_attackingRange) {
+						float damage = 15;
+						// do damage
+						getScene()->m_player.takeDamage(damage, Client::getInstance()->m_clientId, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+						// go to attack state
+						m_state = WormState::Attacking;
+
+						if (isHost()) {
+							sf::Packet message = createObjectMessage(WM_Attacked);
+							message << damage;
+							message << Client::getInstance()->m_clientId;
+							broadcastMessage(message);
+						}
+					}
+					else
+						stateChange_WaitingForPath(target); // dig closer
+				}
+				else if (wormTarget == WormTarget::Player)
+				{
+					float3 target = targetPlayer->getPosition();
+					m_desiredVelocity = m_desiredVelocity_huntPlayer;
+					float distance = (target - getPosition()).Length();
+					if (distance < m_attackingRange) {
+						float damage = 15;
+						// do damage
+						//targetPlayer->takeDamage(damage);
+						// go to attack state
+						m_state = WormState::Attacking;
+
+						if (isHost()) {
+							sf::Packet message = createObjectMessage(WM_Attacked);
+							message << damage;
+							message << targetPlayer->getServerId();
+							broadcastMessage(message);
+						}
+					}
+					else
+						stateChange_WaitingForPath(target); // dig closer
+				}
+				else if (wormTarget == WormTarget::Shard)
+				{
+					m_desiredVelocity = m_desiredVelocity_huntShard;
+					float distance = (targetShard->getPosition() - getPosition()).Length();
+					if (distance < m_eatingRange)
+						stateChange_EatingShard(targetShard);// eat mineral
+					if (distance < m_walkingRange)
+						stateChange_ReachingShard(targetShard); // move closer to shard
+					else
+						stateChange_WaitingForPath(targetShard->getPosition()); // dig closer
+				}
+				else
+				{
+					// Idle
+					// Go to random position
+					m_desiredVelocity = m_desiredVelocity_idle;
+					float3 rDir = RandomFloat3(-1, 1);
+					rDir.Normalize();
+					rDir *= RandomFloat(2, 5);
+					float3 rPosition = getPosition() + rDir;
+					if (getScene()->m_mc->isInGround(rPosition))
+						stateChange_WaitingForPath(rPosition);
+				}
 			}
+			break;
+			case Worm::WaitingForPath:
+				if (m_pathfinding.isLoaded())
+				{
+					if (m_pathfinding->points.size() > 0)
+						stateChange_SeekingDestination();
+					else
+						stateChange_Inactive(); // no path
+				}
+				break;
+			case Worm::SeekingDestination:
+			{
+				float3 target = m_pathfinding->points[m_activePointIndex];
+				// Move towards target
+				accelerateTowardsTarget(target, m_pathfinding->points[0], dt);
+				move(m_velocity * (float)dt);
+				lookTo(m_velocity);
+				// check distance to pathfinding point
+				if ((target - getPosition()).Length() < m_checkpointDistance)
+				{
+					if (m_activePointIndex == 0)
+						stateChange_Inactive(); // destination reached
+					else
+						m_activePointIndex--; // next point in pathfinding
+				}
+				// destroy terrain
+				m_movedDistance += (m_velocity * (float)dt).Length();
+				if (m_movedDistance > m_distanceUntilDig)
+				{
+					m_movedDistance -= m_distanceUntilDig;
+					getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
+					// sync destruction
+					NetShared::Explosion exp;
+					exp.position = getPosition();
+					exp.radius = m_destructionRadius;
+					Client::getInstance()->addExplosion(exp);
+				}
+			}
+			break;
+			case Worm::ReachingShard:
+			{
+				if (m_targetShard->isLinked())
+				{
+					float3 target = m_targetShard->getPosition();
+					if ((target - getPosition()).Length() < m_eatingRange)
+						stateChange_EatingShard(m_targetShard); // eating shard
+					else
+					{
+						// Move towards target
+						accelerateTowardsTarget(target, target, dt);
+						move(m_velocity * (float)dt);
+						lookTo(m_velocity);
+					}
+				}
+				else
+					stateChange_Inactive(); // shards was taken before eaten
+			}
+			break;
+			case Worm::EatingShard:
+			{
+				if (m_targetShard->isLinked())
+				{
+					m_eatingTimer += (float)dt;
+					if (m_eatingTimer >= m_eatTime)
+					{
+						m_eatingTimer = 0; // reset timer
+						m_targetShard->markForDeletion(); // delete shard
+						m_shardsEaten++; // increment eaten shard count
+						stateChange_Inactive(); // finished eating
+					}
+				}
+				else
+					stateChange_Inactive(); // shards was taken before eaten
+			}
+			break;
+			case Worm::Attacking:
+				m_attackTimer += (float)dt;
+				if (m_attackTimer >= m_attackTime)
+				{
+					m_attackTimer = 0; // reset timer
+					stateChange_Inactive(); // finished attacking
+				}
+				break;
+			}
+
+			// update worm parts
+			updateWormParts(dt);
 		}
-		else
-		{
-			m_targetShard.reset();
-			m_state = Inactive; // shards was taken before eaten
-		}
+
+		// imgui properties
+		//if (ImGui::Begin("Worm Settings")) {
+		//	ImGui::SliderFloat("Acceleration", &m_acceleration, 0, 1);
+		//	ImGui::SliderFloat("Desired Velocity", &m_desiredVelocity, 0, 10);
+		//}
+		//ImGui::End();
 	}
-	break;
-	}
-
-	// update worm parts
-	updateWormParts(dt);
-
-	// imgui properties
-	//if (ImGui::Begin("Worm Settings")) {
-	//	ImGui::SliderFloat("Acceleration", &m_acceleration, 0, 1);
-	//	ImGui::SliderFloat("Desired Velocity", &m_desiredVelocity, 0, 10);
-	//}
-	//ImGui::End();
-
 }
 
 bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage)
@@ -245,8 +576,24 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 		if (m_wormPieces[i].mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
 			bodyIndex = (int)i;
 	if (bodyIndex != -1) {
-		doDamage(damage);
 		m_wormPieces[bodyIndex].damageAnimation = 0;
+
+		if (isHost())
+		{
+			doDamage(damage);
+			sf::Packet message = createObjectMessage(WM_DamageRay);
+			message << damage;
+			message << bodyIndex;
+			broadcastMessage(message);
+		}
+		else
+		{
+			sf::Packet message = createObjectMessage(WM_ToHost_DamageRay);
+			message << damage;
+			message << bodyIndex;
+			broadcastMessage(message);
+		}
+
 		return true;
 	}
 	return false;
@@ -254,6 +601,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 
 void Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage)
 {
+	std::vector<int> bodyHits;
 	bool anyHit = false;
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
@@ -262,11 +610,29 @@ void Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage)
 		if (distance < sphereRadius + bodyRadius)
 		{
 			m_wormPieces[i].damageAnimation = 0;
+			bodyHits.push_back((int)i);
 			anyHit = true;
 		}
 	}
-	if (anyHit)
-		doDamage(damage);
+	if (anyHit) {
+
+		if (isHost())
+		{
+			// send damage message
+			sf::Packet message = createObjectMessage(WM_DamageSphere);
+			message << damage;
+			message << bodyHits;
+			broadcastMessage(message);
+			// do damage and send death message if died
+			doDamage(damage);
+		}
+		else {
+			sf::Packet message = createObjectMessage(WM_ToHost_DamageSphere);
+			message << damage;
+			message << bodyHits;
+			broadcastMessage(message);
+		}
+	}
 }
 
 void Worm::doDamage(float damage)
@@ -274,6 +640,11 @@ void Worm::doDamage(float damage)
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth);
 	if (m_health == 0)
 		onDeath();
+}
+
+void Worm::markForDeletion()
+{
+	m_localMarkForDeletion = true;
 }
 
 Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::Static)

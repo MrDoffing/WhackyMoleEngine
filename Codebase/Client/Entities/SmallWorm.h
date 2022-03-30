@@ -24,10 +24,14 @@ private:
 
 	void setupWormPieces();
 
+	void onMessage(int type, sf::Packet& message) override;
+
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void update(double dt) override;
 
-	SmallWorm(float3 position = float3(0.f), float3 normal = float3(0, 1, 0));
+	void initPlacement(float3 position, float3 normal);
+
+	SmallWorm();
 };
