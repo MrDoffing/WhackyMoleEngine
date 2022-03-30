@@ -172,7 +172,7 @@ void Scene::onMessage(int type, sf::Packet& message)
 		obj->setPosition(position);
 		obj->setRotation(rotation);
 		obj->setScale(scale);
-		ErrorLogger::log("(Scene::onMessage) Created network object [" + std::to_string(netClass) + "] with NetworkID(" + std::to_string(networkID) + ")");
+		//ErrorLogger::log("(Scene::onMessage) Created network object [" + std::to_string(netClass) + "] with NetworkID(" + std::to_string(networkID) + ")"); // useful debug message
 		break;
 	}
 	}

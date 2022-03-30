@@ -536,9 +536,12 @@ void Worm::update(double dt)
 					m_eatingTimer += (float)dt;
 					if (m_eatingTimer >= m_eatTime)
 					{
-						m_eatingTimer = 0; // reset timer
-						m_targetShard->markForDeletion(); // delete shard
+						// false claim mineral to make it dissappear
+						Client::getInstance()->claimMineralDrop(m_targetShard->getDropId(), 0);
+						m_targetShard->markForDeletion();
 						m_shardsEaten++; // increment eaten shard count
+
+						m_eatingTimer = 0; // reset timer
 						stateChange_Inactive(); // finished eating
 					}
 				}
