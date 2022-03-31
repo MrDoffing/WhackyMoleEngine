@@ -9,7 +9,7 @@ private:
 	float2 m_wormScaleRange = float2(0.05f, 0.03f);
 	float m_growFactor = 2;
 	DrawableMesh m_meshPieces[m_wormPieces];
-	float m_growTime = RandomFloat(5, 10);
+	float m_growTime = RandomFloat(30, 60);
 	float m_growTimer = 0;
 
 	float m_speed = RandomFloat(0.25f, 0.4f);

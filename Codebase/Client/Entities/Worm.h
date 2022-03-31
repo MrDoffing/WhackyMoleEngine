@@ -30,7 +30,7 @@ private:
 
 	const float m_damageAnimationLength = 2.f;
 
-	const float m_maxHealth = 200;
+	const float m_maxHealth = 250;
 	float m_health = m_maxHealth;
 
 	enum WormState {
