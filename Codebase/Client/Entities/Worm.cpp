@@ -483,30 +483,35 @@ void Worm::update(double dt)
 				break;
 			case Worm::SeekingDestination:
 			{
-				float3 target = m_pathfinding->points[m_activePointIndex];
-				// Move towards target
-				accelerateTowardsTarget(target, m_pathfinding->points[0], dt);
-				move(m_velocity * (float)dt);
-				lookTo(m_velocity);
-				// check distance to pathfinding point
-				if ((target - getPosition()).Length() < m_checkpointDistance)
-				{
-					if (m_activePointIndex == 0)
-						stateChange_Inactive(); // destination reached
-					else
-						m_activePointIndex--; // next point in pathfinding
+				if (m_activePointIndex == -1) {
+					stateChange_Inactive();
 				}
-				// destroy terrain
-				m_movedDistance += (m_velocity * (float)dt).Length();
-				if (m_movedDistance > m_distanceUntilDig)
-				{
-					m_movedDistance -= m_distanceUntilDig;
-					getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
-					// sync destruction
-					NetShared::Explosion exp;
-					exp.position = getPosition();
-					exp.radius = m_destructionRadius;
-					Client::getInstance()->addExplosion(exp);
+				else {
+					float3 target = m_pathfinding->points[m_activePointIndex];
+					// Move towards target
+					accelerateTowardsTarget(target, m_pathfinding->points[0], dt);
+					move(m_velocity * (float)dt);
+					lookTo(m_velocity);
+					// check distance to pathfinding point
+					if ((target - getPosition()).Length() < m_checkpointDistance)
+					{
+						if (m_activePointIndex == 0)
+							stateChange_Inactive(); // destination reached
+						else
+							m_activePointIndex--; // next point in pathfinding
+					}
+					// destroy terrain
+					m_movedDistance += (m_velocity * (float)dt).Length();
+					if (m_movedDistance > m_distanceUntilDig)
+					{
+						m_movedDistance -= m_distanceUntilDig;
+						getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
+						// sync destruction
+						NetShared::Explosion exp;
+						exp.position = getPosition();
+						exp.radius = m_destructionRadius;
+						Client::getInstance()->addExplosion(exp);
+					}
 				}
 			}
 			break;
