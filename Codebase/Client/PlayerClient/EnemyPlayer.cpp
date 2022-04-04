@@ -42,6 +42,7 @@ void EnemyPlayer::setUpAnimationIds()
 		Right upper arm 13
 		Right Lower Arm 14
 		Right hand 15
+		Left Hand 8
 		Root/Pickaxe 16
 
 	*/
@@ -349,6 +350,7 @@ void EnemyPlayer::initialize(Scene* sc)
 	m_depositEffect.init();
 
 	initMineralBagParticleSystem();
+
 }
 
 void EnemyPlayer::update(double dt)
@@ -402,10 +404,8 @@ void EnemyPlayer::update(double dt)
 	m_animated_character.setScale(m_scale);
 
 	// Grappling Hook
-	float3 grapplingLocalPosition = float3(0.2f, 0.65f, -0.18f);
-	float3 grapplingPosition = float3::Transform(grapplingLocalPosition, m_animated_character.getMatrix());
+	float3 grapplingPosition = m_animated_character.getBonePosition(8);
 	m_grapplingHook.setPosition(grapplingPosition);
-	m_grapplingHook.setRotation(m_animated_character.getRotation());
 
 	if (m_grapplingData.startGrapple)
 	{
@@ -426,9 +426,13 @@ void EnemyPlayer::update(double dt)
 	
 
 	// Headlamp
-	m_headlamp.setPosition(getPosition());
-	m_headlamp.setDirection(m_animated_character.getForward());
+	float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
+	float3 headPos = headMatrix.Translation();
 
+	float4 dir = float4::Transform(float4(0, 0, 1, 0), headMatrix);
+	m_headlamp.setPosition(headPos + (float3(dir) * 0.1f) + (this->getUp() * 0.04f));
+	m_headlamp.setDirection(float3(dir));
+	
 	// mineral bag
 	// find this player's data
 	int inventory = -1;
