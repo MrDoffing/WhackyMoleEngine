@@ -12,7 +12,8 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
 	},
 	{	// WALL
-		{"temp_root_0.fbx","temp_root_1.fbx",} // temp
+		{"temp_root_0.fbx","temp_root_1.fbx",}, // temp
+		{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
 	},
 	{	// CEILING
 		{"temp_stalagtite_0.fbx","temp_stalagtite_1.fbx","temp_stalagtite_2.fbx",} // temp
@@ -84,6 +85,8 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 			if (mc->raycast(clusterPos, rayDir, rayDist, intersectPos, intersectNormal))
 			{
 				random = rand();
+				outObjects[placedObjs].get()->setPosition(intersectPos);
+				outObjects[placedObjs].get()->turnTopTo(intersectNormal);
 
 				float dot = float3::Up.Dot(intersectNormal);
 				if (dot > dotGreaterIsFloor)	// floor
@@ -105,8 +108,6 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
 
 				outObjects[placedObjs].get()->setModelName(modelName);
-				outObjects[placedObjs].get()->setPosition(intersectPos);
-				outObjects[placedObjs].get()->turnTopTo(intersectNormal);
 				placedObjs++;
 			}
 			// else 
