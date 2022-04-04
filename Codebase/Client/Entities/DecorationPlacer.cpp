@@ -108,6 +108,28 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
 
 				outObjects[placedObjs].get()->setModelName(modelName);
+
+
+				/* ugly temp hard coding incoming */
+				// wall shrooms
+				if (modelName.find("wallMush") != std::string::npos)
+				{
+					// goal: turn forward to up without shifting top.
+					
+					outObjects[placedObjs].get()->turnForwardTo(intersectNormal);
+					
+					float3 projectionOffset = intersectNormal * intersectNormal.Dot(-float3::Up);
+					float3 projection = float3::Up + projectionOffset;
+					outObjects[placedObjs].get()->turnTopTo(projection);
+				}
+				// stalagtites and stalagmites
+				else if (modelName.find("stalagtite") != std::string::npos || modelName.find("stalagmite") != std::string::npos)
+				{
+					// project float3:Up on normal					
+					float3 projection = float3::Up * intersectNormal.Dot(float3::Up);
+					outObjects[placedObjs].get()->turnTopTo(projection);
+				}
+
 				placedObjs++;
 			}
 			// else 

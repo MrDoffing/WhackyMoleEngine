@@ -165,7 +165,7 @@ void Transformation::turnForwardTo(float3 direction)
 
 	// get turn vector
 	float3 turnVector = direction.Cross(vec);
-	if (turnVector.LengthSquared() == 0.f)
+	if (turnVector.LengthSquared() == 0.f)	// if opposite dir
 	{
 		turnVector = getUp();
 		angle = M_PI;
