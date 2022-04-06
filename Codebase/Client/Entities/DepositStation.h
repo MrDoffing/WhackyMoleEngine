@@ -30,13 +30,15 @@ private:
 	float3 m_animationDirStart[2];
 	float m_animationTime;
 
+	float m_mapHeight = 0;
+
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
 	void sendInteractUIEvent();
 	void _draw(const float4x4& matrix) override;
 public:
-	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f));
+	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f);
 	~DepositStation();
 
 	void update(double dt) override;
