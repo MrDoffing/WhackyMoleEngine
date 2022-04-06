@@ -67,18 +67,20 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 	while (placedObjs < nrOfObjects)
 	{
 		// get cluster size
-		clusterSize = min((int)RandomFloat(4, 7), nrOfObjects - placedObjs);
+		clusterSize = min((int)RandomFloat(3, 5), nrOfObjects - placedObjs);
 		// get cluster type
 		int clusterTypeSeed = random;
 		//clusterType = random % s_decorationObjectNames[0].size();
 		float3 clusterPos = structurePoints[random % structureSize].pos;
+		float3 clusterDir = RandomFloat3(-1.f, 1.f);
+		clusterDir.y = Map(clusterDir.y, -1.f, 1.f, -1.f, -0.7f);
 
 		// place objects in cluster
 		for (int i = 0; i < clusterSize; ++i)
 		{
 			// raycast to surface
 
-			float3 rayDir = RandomFloat3(-1.f, 1.f);
+			float3 rayDir = clusterDir + RandomFloat3(-1.f, 1.f);
 			if (rayDir.LengthSquared() < 0.001f)	// ensure it's not somehow zero 
 				rayDir = float3::Down;
 			else
@@ -123,6 +125,8 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 
 					float3 projectionOffset = intersectNormal * intersectNormal.Dot(-float3::Up);
 					float3 projection = float3::Up + projectionOffset;
+					outObjects[placedObjs].get()->turnTopTo(projection);
+					projection = float3::Lerp(projection, float3::Up, 0.5f);
 					outObjects[placedObjs].get()->turnTopTo(projection);
 				}
 				// stalagtites and stalagmites
