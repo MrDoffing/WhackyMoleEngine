@@ -10,13 +10,16 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 	{	// FLOOR
 		{"mush_0_0.fbx","mush_0_1.fbx","mush_0_2.fbx"},
 		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
+		{"mossyRock_0.fbx","mossyRock_1.fbx","mossyRock_2.fbx","mossyRock_3.fbx","mossyRock_4.fbx",},
+		{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
 	},
 	{	// WALL
 		{"temp_root_0.fbx","temp_root_1.fbx",}, // temp
 		{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
 	},
 	{	// CEILING
-		{"temp_stalagtite_0.fbx","temp_stalagtite_1.fbx","temp_stalagtite_2.fbx",} // temp
+		{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
+
 	}
 };
 
@@ -115,9 +118,9 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				if (modelName.find("wallMush") != std::string::npos)
 				{
 					// goal: turn forward to up without shifting top.
-					
+
 					outObjects[placedObjs].get()->turnForwardTo(intersectNormal);
-					
+
 					float3 projectionOffset = intersectNormal * intersectNormal.Dot(-float3::Up);
 					float3 projection = float3::Up + projectionOffset;
 					outObjects[placedObjs].get()->turnTopTo(projection);
