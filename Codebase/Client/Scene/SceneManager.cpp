@@ -688,8 +688,8 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (size_t i = 0; i < decor->size(); i++)
 		decor->at(i)->markForDeletion();
 
-	float decorMul = 2.f;
-	int nrOfDecors = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER * decorMul;
+	float decorMul = 8.f;
+	int nrOfDecors = NR_OF_MINERALS_PER_PLAYER * decorMul;
 	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
 	{
 		nrOfDecors = Client::getInstance()->m_lobbySettings.mineralDensity * decorMul * int(Client::getInstance()->m_lobbySettings.mapsize);
