@@ -14,11 +14,14 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 		{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
 	},
 	{	// WALL
-		{"temp_root_0.fbx","temp_root_1.fbx",}, // temp
+		{"root_0.fbx","root_1.fbx","root_2.fbx","root_3.fbx",}, 
 		{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
 	},
 	{	// CEILING
 		{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
+		{"hangplant_0.fbx", "hangplant_1.fbx",},
+		{"root_ceil_0.fbx","root_ceil_1.fbx",},
+
 
 	}
 };
@@ -73,7 +76,6 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 		//clusterType = random % s_decorationObjectNames[0].size();
 		float3 clusterPos = structurePoints[random % structureSize].pos;
 		float3 clusterDir = RandomFloat3(-1.f, 1.f);
-		clusterDir.y = Map(clusterDir.y, -1.f, 1.f, -1.f, -0.7f);
 
 		// place objects in cluster
 		for (int i = 0; i < clusterSize; ++i)
@@ -92,6 +94,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				random = rand();
 				outObjects[placedObjs].get()->setPosition(intersectPos);
 				outObjects[placedObjs].get()->turnTopTo(intersectNormal);
+				outObjects[placedObjs].get()->rescale(RandomFloat(0.7f, 1.f));
 
 				float dot = float3::Up.Dot(intersectNormal);
 				if (dot > dotGreaterIsFloor)	// floor
@@ -135,6 +138,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 					// project float3:Up on normal					
 					float3 projection = float3::Up * intersectNormal.Dot(float3::Up);
 					outObjects[placedObjs].get()->turnTopTo(projection);
+					outObjects[placedObjs].get()->rotateByAxis(float3::Up, random);
 				}
 
 				placedObjs++;
@@ -144,14 +148,3 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 		}
 	}
 }
-
-
-/**
-hemta 3d fält från mc.
-
-maskera punkter där gradient har viss lutning för categorin.
-
-
-
-
-*/
