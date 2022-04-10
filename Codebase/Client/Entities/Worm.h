@@ -18,15 +18,27 @@ private:
 		WM_Attacked
 	};
 
-	static const int m_wormPieceCount = 12;
-	float2 m_wormScaleRange = float2(0.2f, 0.05f);
-	float3 m_bodyColor = Lerp<float3>(float3(184 / 255.f, 66 / 255.f, 66 / 255.f), float3(1.f), 0.5f);
-	float3 m_damagedBodyColor = float3(1, 0, 0);
+	static const int m_wormPieceCount = 7;
+	const float2 m_wormScaleRange = float2(0.2f, 0.15f);
+	const float m_wormScale = 1.f;
+	const float3 m_bodyColor = float3(1.f);
+	const float3 m_damagedBodyColor = float3(1, 0, 0);
 	struct WormPiece {
 		DrawableMesh mesh;
 		float damageAnimation = 0;
+		struct WormLeg {
+			DrawableMesh leg;
+			DrawableMesh claw;
+			float3 desiredTarget;
+			float3 currentTarget;
+
+			float3 legOffset;
+			float3 desiredDirection;
+		};
+		WormLeg legs[2];
 	};
 	WormPiece m_wormPieces[m_wormPieceCount];
+	Transformation m_armaturePoints[m_wormPieceCount + 1];
 
 	const float m_damageAnimationLength = 2.f;
 
@@ -70,7 +82,7 @@ private:
 	const float m_eatingRange = 0.2f; // minimum eating distance
 	const float m_attackingRange = 0.6f; // minimum attacking distance
 	const float m_shardSmellRange = 5.f;
-	const float m_destructionRadius = 0.25f;
+	const float m_destructionRadius = 0.315f; // 0.25f
 
 	std::shared_ptr<MineralShard> m_targetShard;
 	float3 m_targetShard_client;

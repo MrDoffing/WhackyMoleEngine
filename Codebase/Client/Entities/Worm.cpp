@@ -7,8 +7,16 @@ void Worm::_draw(const float4x4& matrix)
 {
 	if (m_localMarkForDeletion == false)
 	{
-		for (size_t i = 0; i < m_wormPieceCount; i++)
+		for (size_t i = 0; i < m_wormPieceCount; i++) {
 			m_wormPieces[i].mesh.draw();
+			if (i == 0)
+				continue; // skip head legs
+			for (size_t iLeg = 0; iLeg < 2; iLeg++)
+			{
+				m_wormPieces[i].legs[iLeg].leg.draw();
+				m_wormPieces[i].legs[iLeg].claw.draw();
+			}
+		}
 
 		// show pathfinding (DEBUGGING)
 		//if (m_pathfinding.isLoaded())
@@ -79,16 +87,122 @@ void Worm::onDeath()
 
 void Worm::updateWormParts(double dt)
 {
-	m_wormPieces[0].mesh.setPosition(getPosition());
-	m_wormPieces[0].mesh.setRotation(getRotation());
-	for (size_t i = 1; i < m_wormPieceCount; i++)
+	float partSize = 1.5f * 0.2f * 0.85f;
+	// simulate worm points
+	m_armaturePoints[0].setPosition(getPosition());
+	m_armaturePoints[0].setRotation(getRotation());
+	for (size_t i = 1; i < m_wormPieceCount + 1; i++)
 	{
-		float f = (float)i / (m_wormPieceCount - 1);
-		float3 toNext = m_wormPieces[i - 1].mesh.getPosition() - m_wormPieces[i].mesh.getPosition();
+		float dist = partSize;
+		float3 toNext = m_armaturePoints[i - 1].getPosition() - m_armaturePoints[i].getPosition();
 		toNext.Normalize();
-		m_wormPieces[i].mesh.setPosition(m_wormPieces[i - 1].mesh.getPosition() - toNext * m_wormPieces[i - 1].mesh.getScale().x);
-		m_wormPieces[i].mesh.lookTo(toNext);
+		m_armaturePoints[i].setPosition(m_armaturePoints[i - 1].getPosition() - toNext * dist);
+		m_armaturePoints[i].lookTo(toNext);
 	}
+
+	// place mesh parts on armature
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		// body
+		int armatureIdx = i + 1;
+		float3 midPoint = (m_armaturePoints[armatureIdx - 1].getPosition() + m_armaturePoints[armatureIdx].getPosition()) / 2;
+		float3 toNext = m_armaturePoints[armatureIdx - 1].getPosition() - m_armaturePoints[armatureIdx].getPosition();
+		toNext.Normalize();
+		m_wormPieces[i].mesh.setPosition(midPoint);
+		m_wormPieces[i].mesh.lookTo(toNext);
+
+		if (i == 0)
+			continue; // skip head legs
+		for (size_t iLeg = 0; iLeg < 2; iLeg++)
+		{
+			WormPiece::WormLeg& leg = m_wormPieces[i].legs[iLeg];
+
+			// find leg position
+			float backLegLength = 0.17f; // 0.65f * 0.2f
+			float clawLength = 0.17f; // 0.7f * 0.2f
+			float legLengthMax = backLegLength + clawLength;
+			float legLengthMin = abs(backLegLength - clawLength);
+			float3 legPos = float3::Transform(leg.legOffset, m_wormPieces[i].mesh.getMatrix());
+			float3 legRay = float3::TransformNormal(leg.desiredDirection, m_wormPieces[i].mesh.getMatrix());
+			legRay.Normalize();
+			float distanceThreshold = (legLengthMax - legLengthMin) * 0.7f;
+			float3 desiredTarget = legPos + legRay * ((legLengthMax + legLengthMin) / 2);
+			float distanceFromDesired = (desiredTarget - leg.desiredTarget).Length();
+			if (distanceFromDesired > distanceThreshold)
+			{
+				float rayDist = legLengthMax;
+				float3 intersectionPosition, intersectionNormal;
+				if (getScene()->m_mc->shortRaycast(legPos, legRay, rayDist, intersectionPosition, intersectionNormal))
+				{
+					leg.desiredTarget = intersectionPosition;
+				}
+			}
+
+			// animate leg movement
+			float3 animationTarget = leg.desiredTarget;
+			float distanceToTarget = (leg.desiredTarget - legPos).Length();
+			if (distanceToTarget < legLengthMin || distanceToTarget > legLengthMax) // if is unreachable
+				animationTarget = desiredTarget;
+			leg.currentTarget += (animationTarget - leg.currentTarget) * (1 - (float)pow(0.000000001, dt));
+
+			// place leg
+			// https://gamedev.stackexchange.com/questions/75756/sphere-sphere-intersection-and-circle-sphere-intersection
+			{
+				float3 source = legPos;
+				float3 target = leg.currentTarget;
+
+				// Calc knee point
+				float r_1 = backLegLength, r_2 = clawLength;
+				float3 toTarget = target - source;
+				float d = toTarget.Length();
+				float3 kneePoint;
+				if (d > legLengthMin && d < legLengthMax)
+				{
+					float h = 0.5f + (r_1 * r_1 - r_2 * r_2) / (2 * d * d);
+					float tr_i = r_1 * r_1 - h * h * d * d;
+					float r_i = sqrt(tr_i);
+					float3 circlePoint = source + toTarget * h;
+					float3 planeNormal = toTarget;
+					planeNormal.Normalize();
+
+					float3 bodyUpVec = float3::TransformNormal(float3::Up, m_wormPieces[i].mesh.getMatrix());
+					bodyUpVec.Normalize();
+					float3 planeVector = planeNormal.Cross(bodyUpVec);
+					planeVector.Normalize();
+					float3 planeUp = planeVector.Cross(planeNormal);
+					planeUp.Normalize();
+
+					kneePoint = circlePoint + planeUp * r_i;
+				}
+				else
+					kneePoint = source + r_1 * toTarget / d; // strech leg 
+				// Set leg, claw position and rotation
+				float3 bodyUp = float3::Transform(float3(0, 1, 0), m_wormPieces[i].mesh.getRotationMatrix());
+				float3 legForward = kneePoint - source;
+				legForward.Normalize();
+				float3 legRight = bodyUp.Cross(legForward);
+				legRight.Normalize();
+				float3 legUp = legForward.Cross(legRight);
+				legUp.Normalize();
+				leg.leg.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(float4x4(legRight, legUp, legForward)));
+				leg.leg.setPosition(source);
+				float3 clawForward = target - kneePoint;
+				clawForward.Normalize();
+				float3 clawRight = legRight;
+				clawRight.Normalize();
+				float3 clawUp = clawForward.Cross(clawRight);
+				clawUp.Normalize();
+				leg.claw.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(float4x4(clawRight, clawUp, clawForward)));
+				leg.claw.setPosition(kneePoint);
+
+				// Render leg armature animation nodes (DEBUGGING)
+				//Graphics::getInstance()->debugDraw_model("sphere.fbx", source, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+				//Graphics::getInstance()->debugDraw_model("sphere.fbx", target, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+				//Graphics::getInstance()->debugDraw_model("sphere.fbx", kneePoint, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+			}
+		}
+	}
+
 	// damage animation
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
@@ -659,10 +773,31 @@ Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::Static)
 {
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
-		m_wormPieces[i].mesh.load("sphere.fbx");
+		if (i == 0)
+			m_wormPieces[i].mesh.load("centipede_head.fbx");
+		else if (i == m_wormPieceCount - 1)
+			m_wormPieces[i].mesh.load("centipede_tail.fbx");
+		else
+			m_wormPieces[i].mesh.load("centipede_body.fbx");
+
 		m_wormPieces[i].mesh.setColor(m_bodyColor);
 
 		float f = (float)i / (m_wormPieceCount - 1);
-		m_wormPieces[i].mesh.setScale(Lerp(m_wormScaleRange.x, m_wormScaleRange.y, f));
+		m_wormPieces[i].mesh.setScale(Lerp(m_wormScaleRange.x, m_wormScaleRange.y, f) * m_wormScale);
+		m_wormPieces[i].mesh.setScale(m_wormScaleRange.x);
+
+		for (size_t iLeg = 0; iLeg < 2; iLeg++)
+		{
+			m_wormPieces[i].legs[iLeg].leg.load("centipede_leg.fbx");
+			m_wormPieces[i].legs[iLeg].leg.setScale(m_wormScaleRange.x);
+			m_wormPieces[i].legs[iLeg].claw.load("centipede_claw.fbx");
+			m_wormPieces[i].legs[iLeg].claw.setScale(m_wormScaleRange.x);
+		}
+		m_wormPieces[i].legs[0].legOffset = float3(0.68f, -0.2f, 0);
+		m_wormPieces[i].legs[0].desiredDirection = float3(1, -1, 0);
+		m_wormPieces[i].legs[0].desiredDirection.Normalize();
+		m_wormPieces[i].legs[1].legOffset = float3(-0.68f, -0.2f, 0);
+		m_wormPieces[i].legs[1].desiredDirection = float3(-1, -1, 0);
+		m_wormPieces[i].legs[1].desiredDirection.Normalize();
 	}
 }

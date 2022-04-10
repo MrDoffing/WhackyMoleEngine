@@ -146,8 +146,8 @@ private:
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
 
-	float3 translateWorldToDataSpace(float3 worldPos);
-	float3 translateWorldToLocalSpace(float3 worldPos);
+	float3 translateWorldToDataSpace(float3 worldPos) const;
+	float3 translateWorldToLocalSpace(float3 worldPos) const;
 
 	// override Drawable
 	void _draw(const float4x4& matrix) override;
@@ -163,6 +163,9 @@ public:
 
 	std::vector<int3> pathfind(int3 start, int3 end, float timeout = -1) const;
 	std::vector<float3> pathfind(float3 start, float3 end, float timeout = -1);
+
+	std::vector<int3> pathfind_edge(int3 start, int3 end, float timeout = -1) const;
+	std::vector<float3> pathfind_edge(float3 start, float3 end, float timeout = -1);
 
 	// Pathfinding methods for debugging purposes
 	void beginPathfinding(float3 start, float3 end);
@@ -221,8 +224,10 @@ public:
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, TERRAINDATATYPE strength = 180);
 
 	// check terrain (maybe used for terrain interactions)
-	float getTerrainValue(float3 worldPos);
+	float getTerrainValue(float3 worldPos) const;
 	bool isInGround(float3 worldPos);
+	bool isOnEdge(int3 nodeIndex) const;
+	bool isOnEdge(float3 worldPos) const;
 
 	float getTriangleMeshSize();
 	float getTerrainDataSize();

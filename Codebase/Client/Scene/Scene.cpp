@@ -133,7 +133,14 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("inventory_bag_1.fbx");
 	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
 
+	MeshRepository::getInstance()->get("centipede_head.fbx");
+	MeshRepository::getInstance()->get("centipede_body.fbx");
+	MeshRepository::getInstance()->get("centipede_tail.fbx");
+	MeshRepository::getInstance()->get("centipede_leg.fbx");
+	MeshRepository::getInstance()->get("centipede_claw.fbx");
+
 	TextureRepository::getInstance()->get("mine-wagon.png");
+
 }
 
 std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass)

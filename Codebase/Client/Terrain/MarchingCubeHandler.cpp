@@ -43,7 +43,7 @@ TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 		return 100;
 }
 
-float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
+float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos) const
 {
 	float3 pos = translateWorldToLocalSpace(worldPos);
 	// localSpace to dataSpace [0, m_sizeX/Y/Z]
@@ -52,11 +52,11 @@ float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
 	return pos;
 }
 
-float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos)
+float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos) const
 {
 	// translate worldPos to MarchingCubeHandler's local position. 
 	// worldSpace [-inf, inf] to localSpace [0, 1]
-	float4x4 invWorldMat = getMatrix().Invert();
+	float4x4 invWorldMat = (getScalingMatrix() * getRotationMatrix() * getTranslateMatrix()).Invert();
 	return float3::Transform(worldPos, invWorldMat);
 }
 
@@ -398,6 +398,104 @@ std::vector<float3> MarchingCubeHandler::pathfind(float3 start, float3 end, floa
 	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX - 1), Clamp<int>((int)start.y, 0, m_sizeY - 1), Clamp<int>((int)start.z, 0, m_sizeZ - 1));
 	int3 endCell = int3(Clamp<int>((int)end.x, 0, m_sizeX - 1), Clamp<int>((int)end.y, 0, m_sizeY - 1), Clamp<int>((int)end.z, 0, m_sizeZ - 1));
 	std::vector<int3> cells = pathfind(startCell, endCell, timeout);
+	std::vector<float3> points;
+	points.resize(cells.size());
+	for (size_t i = 0; i < cells.size(); i++)
+		points[i] = float3::Transform(float3((float)cells[i].x, (float)cells[i].y, (float)cells[i].z) / gridSize, matrix);
+	return points;
+}
+
+std::vector<int3> MarchingCubeHandler::pathfind_edge(int3 start, int3 end, float timeout) const
+{
+	// setup grid
+	int3 gridSize(m_sizeX, m_sizeY, m_sizeZ);
+	std::vector<GridCell> grid;
+	grid.resize((size_t)m_sizeX * (size_t)m_sizeY * (size_t)m_sizeZ);
+	std::vector<AStarCell> openList;
+	openList.push_back({ start, &grid[linearizeGridIndex(start, gridSize)] });
+	grid[linearizeGridIndex(start, gridSize)] = { 0, calcCellDistanceCost(start, end), int3(), 0 };
+
+	// setup adjacent data
+	std::vector<int3> adjacentOffsets;
+	std::vector<int> adjacentCosts;
+	adjacentOffsets.reserve((size_t)pow(3, 3) - 1);
+	adjacentCosts.reserve(adjacentOffsets.capacity());
+	for (int ix = -1; ix <= 1; ix++)
+		for (int iy = -1; iy <= 1; iy++)
+			for (int iz = -1; iz <= 1; iz++)
+				if (ix || iy || iz) {
+					int3 offset(ix, iy, iz);
+					adjacentOffsets.push_back(offset);
+					adjacentCosts.push_back(calcCellDistanceCost(int3(0, 0, 0), offset));
+				}
+
+	// Step 1 Search
+	clock_t startTime = clock();
+	while (openList.size() > 0)
+	{
+		float elapsedSeconds = (float)(clock() - startTime) / CLOCKS_PER_SEC;
+		if (timeout > 0 && elapsedSeconds > timeout)
+			return std::vector<int3>(); // early return, took too much time
+
+		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
+		AStarCell currentNode = openList.back(); // pop smallest cost node
+		openList.pop_back();
+		// Check if destination
+		if (currentNode.gridIndex == end)
+			break;
+		// Expand
+		for (size_t i = 0; i < adjacentOffsets.size(); i++)
+		{
+			int3 adjacentIndex = currentNode.gridIndex + adjacentOffsets[i];
+			// check if inside grid
+			if (!(adjacentIndex.x >= 0 && adjacentIndex.x < gridSize.x && adjacentIndex.y >= 0 && adjacentIndex.y < gridSize.y && adjacentIndex.z >= 0 && adjacentIndex.z < gridSize.z))
+				continue; // skip adjacent node, it is outside grid
+			GridCell& gridCell = grid[linearizeGridIndex(adjacentIndex, gridSize)];
+			if (!gridCell.searched) // expand
+			{
+				bool isEdge = isOnEdge(adjacentIndex);
+				int cost = currentNode.cell->beginCost + adjacentCosts[i] * (isEdge ? m_filledSpaceWeight : m_openSpaceWeight);
+				if (adjacentIndex == end)
+					cost = 0; // prioritise end node
+				gridCell = { cost, calcCellDistanceCost(adjacentIndex, end) * m_destinationWeight, currentNode.gridIndex, true };
+				openList.push_back({ adjacentIndex, &grid[linearizeGridIndex(adjacentIndex, gridSize)] });
+			}
+			else // optimise path
+			{
+				int newBeginCost = grid[linearizeGridIndex(currentNode.gridIndex, gridSize)].beginCost + adjacentCosts[i] * (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z) < m_surfaceValue ? m_filledSpaceWeight : m_openSpaceWeight);
+				if (newBeginCost < gridCell.beginCost)
+				{
+					gridCell.beginCost = newBeginCost;
+					gridCell.previousCell = currentNode.gridIndex;
+				}
+			}
+		}
+	}
+	// Step 2 Retrace Steps
+	std::vector<int3> steps;
+	if (grid[linearizeGridIndex(end, gridSize)].searched) {
+		int3 currentGridIndex = end;
+		while (!(currentGridIndex == start))
+		{
+			steps.push_back(currentGridIndex);
+			currentGridIndex = grid[linearizeGridIndex(currentGridIndex, gridSize)].previousCell;
+		}
+		return steps;
+	}
+	else
+		return std::vector<int3>(); // failed finding destination
+}
+
+std::vector<float3> MarchingCubeHandler::pathfind_edge(float3 start, float3 end, float timeout)
+{
+	float4x4 matrix = getMatrix();
+	float4x4 invMatrix = matrix.Invert();
+	float3 gridSize((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+	start = float3::Transform(start, invMatrix) * gridSize;
+	end = float3::Transform(end, invMatrix) * gridSize;
+	int3 startCell = int3(Clamp<int>((int)start.x, 0, m_sizeX - 1), Clamp<int>((int)start.y, 0, m_sizeY - 1), Clamp<int>((int)start.z, 0, m_sizeZ - 1));
+	int3 endCell = int3(Clamp<int>((int)end.x, 0, m_sizeX - 1), Clamp<int>((int)end.y, 0, m_sizeY - 1), Clamp<int>((int)end.z, 0, m_sizeZ - 1));
+	std::vector<int3> cells = pathfind_edge(startCell, endCell, timeout);
 	std::vector<float3> points;
 	points.resize(cells.size());
 	for (size_t i = 0; i < cells.size(); i++)
@@ -1149,7 +1247,7 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 	Profiler::stop();
 }
 
-float MarchingCubeHandler::getTerrainValue(float3 worldPos)
+float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
 	return getTerrainPixel((int)pos.x, (int)pos.y, (int)pos.z);
@@ -1158,6 +1256,37 @@ float MarchingCubeHandler::getTerrainValue(float3 worldPos)
 bool MarchingCubeHandler::isInGround(float3 worldPos)
 {
 	return getTerrainValue(worldPos) < m_surfaceValue;
+}
+
+bool MarchingCubeHandler::isOnEdge(int3 nodeIndex) const
+{
+	if (getTerrainPixel(nodeIndex.x, nodeIndex.y, nodeIndex.z) > m_surfaceValue)
+	{
+		for (int ix = -1; ix <= 1; ix++)
+		{
+			for (int iy = -1; iy <= 1; iy++)
+			{
+				for (int iz = -1; iz <= 1; iz++)
+				{
+					if (ix == 0 && iy == 0 && iz == 0)
+						continue; // skip middle node
+					int3 adjacentIndex = nodeIndex + int3(ix, iy, iz);
+					if (adjacentIndex.x < 0 || adjacentIndex.x >= m_sizeX || adjacentIndex.y < 0 || adjacentIndex.y >= m_sizeY || adjacentIndex.z < 0 || adjacentIndex.z >= m_sizeZ)
+						continue; // skip adjacent node, it is outside grid
+					if (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z) < m_surfaceValue)
+						return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+bool MarchingCubeHandler::isOnEdge(float3 worldPos) const
+{
+	float3 localPos = translateWorldToDataSpace(worldPos);
+	int3 nodePos(localPos.x, localPos.y, localPos.z);
+	return isOnEdge(nodePos);
 }
 
 float MarchingCubeHandler::getTriangleMeshSize()
