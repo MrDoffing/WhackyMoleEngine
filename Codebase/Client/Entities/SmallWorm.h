@@ -45,10 +45,8 @@ private:
 	int m_activePointIndex = -1;
 	bool m_isTraversing = false;
 	float m_desiredVelocity;
-	const float m_checkpointDistance = 0.2f; // distance needed to move to next pathfinding point
+	const float m_checkpointDistance = 0.1f; // distance needed to move to next pathfinding point
 
-	const float m_distanceUntilDig = 0.15f;
-	float m_movedDistance = 0;
 	const float m_destructionRadius = 0.315f; // 0.25f
 
 	const float m_acceleration = 0.9f;

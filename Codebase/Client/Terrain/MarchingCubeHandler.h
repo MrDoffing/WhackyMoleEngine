@@ -96,8 +96,9 @@ private:
 		GridCell* cell = nullptr;
 	};
 
-	const int m_openSpaceWeight = 20; // open spaces is very expensive to cross
-	const int m_filledSpaceWeight = 1; // filled spaces is cheap to cross
+	const int m_openSpaceWeight = 40; // open spaces is very expensive to cross
+	const int m_filledSpaceWeight = 10; // filled spaces is cheap to cross
+	const int m_edgeSpaceWeight = 1; // filled spaces is cheap to cross
 	const int m_destinationWeight = 5; // gaining distance to target is more valuable than searching alternative routes
 
 	std::vector<GridCell> m_pathfinging_grid;
@@ -145,6 +146,7 @@ private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
+	TERRAINDATATYPE getTerrainPixel(float3 pos) const;
 
 	float3 translateWorldToDataSpace(float3 worldPos) const;
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
@@ -166,6 +168,9 @@ public:
 
 	std::vector<int3> pathfind_edge(int3 start, int3 end, float timeout = -1) const;
 	std::vector<float3> pathfind_edge(float3 start, float3 end, float timeout = -1);
+
+	float3 getDataFieldFlow(float3 worldPos, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
+	void visualizeDataField();
 
 	// Pathfinding methods for debugging purposes
 	void beginPathfinding(float3 start, float3 end);

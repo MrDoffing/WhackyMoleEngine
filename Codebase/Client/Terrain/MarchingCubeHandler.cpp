@@ -43,6 +43,29 @@ TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 		return 100;
 }
 
+TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(float3 pos) const
+{
+	int3 nodeIndex(pos.x, pos.y, pos.z);
+	float3 frac(pos.x - nodeIndex.x, pos.y - nodeIndex.y, pos.z - nodeIndex.z);
+	TERRAINDATATYPE edgeValue[2][2][2];
+	for (size_t ix = 0; ix < 2; ix++)
+		for (size_t iy = 0; iy < 2; iy++)
+			for (size_t iz = 0; iz < 2; iz++)
+				edgeValue[ix][iy][iz] = getTerrainPixel(nodeIndex.x + ix, nodeIndex.y + iy, nodeIndex.z + iz);
+
+	// bottom plane
+	TERRAINDATATYPE botx0 = Lerp(edgeValue[0][0][0], edgeValue[1][0][0], frac.x);
+	TERRAINDATATYPE botx1 = Lerp(edgeValue[0][0][1], edgeValue[1][0][1], frac.x);
+	TERRAINDATATYPE botz = Lerp(botx0, botx1, frac.z);
+	// top plane
+	TERRAINDATATYPE topx0 = Lerp(edgeValue[0][1][0], edgeValue[1][1][0], frac.x);
+	TERRAINDATATYPE topx1 = Lerp(edgeValue[0][1][1], edgeValue[1][1][1], frac.x);
+	TERRAINDATATYPE topz = Lerp(topx0, topx1, frac.z);
+	// center
+	TERRAINDATATYPE midy = Lerp(botz, topz, frac.y);
+	return midy;
+}
+
 float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos) const
 {
 	float3 pos = translateWorldToLocalSpace(worldPos);
@@ -95,6 +118,8 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 		point = float3::Transform(point / gridSize, matrix);
 		Graphics::getInstance()->debugDraw_model("cube.fbx", point, DirectX::SimpleMath::Quaternion(), float3(0.1f), float3(0, 0, 1));
 	}
+
+	visualizeDataField();
 
 	//float3 cellSize = float3(1.f) / float3(m_sizeX, m_sizeY, m_sizeZ);
 	//float3 localPlayerPos = float3::Transform(getScene()->m_player.getPosition(), matrix.Invert());
@@ -453,10 +478,17 @@ std::vector<int3> MarchingCubeHandler::pathfind_edge(int3 start, int3 end, float
 			GridCell& gridCell = grid[linearizeGridIndex(adjacentIndex, gridSize)];
 			if (!gridCell.searched) // expand
 			{
-				bool isEdge = isOnEdge(adjacentIndex);
-				int cost = currentNode.cell->beginCost + adjacentCosts[i] * (isEdge ? m_filledSpaceWeight : m_openSpaceWeight);
+				// calc weight
+				int weight = m_openSpaceWeight; // default (open space)
+				if (isOnEdge(adjacentIndex))
+					weight = m_edgeSpaceWeight; // on edge
+				else if (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z) < m_surfaceValue)
+					weight = m_filledSpaceWeight; // in terrain
+				// calc cost
+				int cost = currentNode.cell->beginCost + adjacentCosts[i] * weight;
 				if (adjacentIndex == end)
-					cost = 0; // prioritise end node
+					cost = 0; // prioritize destination
+				// add node to open list
 				gridCell = { cost, calcCellDistanceCost(adjacentIndex, end) * m_destinationWeight, currentNode.gridIndex, true };
 				openList.push_back({ adjacentIndex, &grid[linearizeGridIndex(adjacentIndex, gridSize)] });
 			}
@@ -501,6 +533,66 @@ std::vector<float3> MarchingCubeHandler::pathfind_edge(float3 start, float3 end,
 	for (size_t i = 0; i < cells.size(); i++)
 		points[i] = float3::Transform(float3((float)cells[i].x, (float)cells[i].y, (float)cells[i].z) / gridSize, matrix);
 	return points;
+}
+
+float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridStepSize)
+{
+	// based on central difference ( df(x) = f(x+h)-f(x-h) )
+	// flow points to more air
+	float h = localGridStepSize;
+	float3 cellId = translateWorldToDataSpace(worldPos);
+	float3 flow;
+	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)) - (int)getTerrainPixel(cellId - float3(h, 0, 0))) / 255;
+	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)) - (int)getTerrainPixel(cellId - float3(0, h, 0))) / 255;
+	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)) - (int)getTerrainPixel(cellId - float3(0, 0, h))) / 255;
+	return flow;
+}
+
+void MarchingCubeHandler::visualizeDataField()
+{
+	float3 camPos = Graphics::getInstance()->getActiveCamera().getPosition();
+	float3 camForward = Graphics::getInstance()->getActiveCamera().getForward();
+	float3 pos;
+	float3 camToPos;
+	float3 flow;
+	Transformation t;
+	static float filterValue = 300;
+	static float fov = 0.8;
+	static bool enable = false;
+	static float offset = 1.f;
+	if (ImGui::Begin("visData"))
+	{
+		ImGui::SliderFloat("filter", &filterValue, 1, 150);
+		ImGui::SliderFloat("fov", &fov, 0.1f, 1);
+		ImGui::SliderFloat("offset", &offset, 0.5f, 5);
+		ImGui::Checkbox("enable", &enable);
+	}
+	ImGui::End();
+	if (!enable)
+		return;
+	for (int iz = 0; iz < m_sizeZ; iz++)
+	{
+		pos.z = getPosition().z + iz * getScale().z / m_sizeZ;
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			pos.y = getPosition().y + iy * getScale().y / m_sizeY;
+			for (int ix = 0; ix < m_sizeX; ix++)
+			{
+				pos.x = getPosition().x + ix * getScale().x / m_sizeX;
+				camToPos = pos - camPos;
+				camToPos.Normalize();
+				if (camForward.Dot(camToPos) > fov)
+				{
+					t.setPosition(pos);
+					float3 flow = getDataFieldFlow(pos, offset);
+					t.lookTo(flow);
+					float3 color = float3(1) * flow.Length();
+					if (flow.Length() > filterValue)
+						Graphics::getInstance()->debugDraw_model("cube.fbx", pos, t.getRotation(), float3(0.01, 0.01, 0.05), color);
+				}
+			}
+		}
+	}
 }
 
 void MarchingCubeHandler::beginPathfinding(float3 start, float3 end)
