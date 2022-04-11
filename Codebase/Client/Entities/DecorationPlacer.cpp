@@ -94,7 +94,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				random = rand();
 				outObjects[placedObjs].get()->setPosition(intersectPos);
 				outObjects[placedObjs].get()->turnTopTo(intersectNormal);
-				outObjects[placedObjs].get()->rescale(RandomFloat(0.7f, 1.f));
+				outObjects[placedObjs].get()->rescale(RandomFloat(0.6f, 1.2f));
 
 				float dot = float3::Up.Dot(intersectNormal);
 				if (dot > dotGreaterIsFloor)	// floor
