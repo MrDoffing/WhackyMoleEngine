@@ -5,7 +5,6 @@
 #include "AnimationRepository.h"
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
-#include "SmallWorm.h"
 #include "Worm.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
@@ -148,9 +147,6 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkObjectIde
 	std::shared_ptr<GameObject> obj;
 	switch (networkClass)
 	{
-	case NetworkObjectIdentifier::NOT_SmallWorm:
-		obj = std::make_shared<SmallWorm>();
-		break;
 	case NetworkObjectIdentifier::NOT_Worm:
 		obj = std::make_shared<Worm>();
 		break;

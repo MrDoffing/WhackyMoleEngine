@@ -10,7 +10,6 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
-#include "SmallWorm.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -791,6 +790,31 @@ void SceneManager::callSrand()
 	srand(seed);
 }
 
+void SceneManager::createWorms(size_t wormCount)
+{
+	while (wormCount > 0)
+	{
+		float3 rPos = RandomFloat3() * m_scene.m_mc->getScale();
+		float3 rDir = RandomFloat3(-1, 1);
+		rDir.Normalize();
+		float distance = 100;
+		float3 intersectionPosition, intersectionNormal;
+		if (m_scene.m_mc->raycast(rPos, rDir, distance, intersectionPosition, intersectionNormal))
+		{
+			float3 forward = intersectionNormal.Cross(float3::Up);
+			forward.Normalize();
+			float3 left = intersectionNormal.Cross(forward);
+			left.Normalize();
+			float4x4 rotMat = float4x4(left, intersectionNormal, forward);
+			DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
+			rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
+
+			m_scene.createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_Worm, intersectionPosition, rotation);
+			wormCount--;
+		}
+	}
+}
+
 float3 SceneManager::calcDynamitePos()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -1035,32 +1059,9 @@ void SceneManager::createCave()
 	{
 		generateCave(networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 
+		// Create worms if host
 		if (Client::getInstance()->m_clientId == Client::getInstance()->m_playerStats[0].id)
-		{
-			// Create Small Worms
-			int wormCount = Client::getInstance()->m_lobbySettings.wormCount;
-			while (wormCount > 0)
-			{
-				float3 rPos = RandomFloat3() * m_scene.m_mc->getScale();
-				float3 rDir = RandomFloat3(-1, 1);
-				rDir.Normalize();
-				float distance = 100;
-				float3 intersectionPosition, intersectionNormal;
-				if (m_scene.m_mc->raycast(rPos, rDir, distance, intersectionPosition, intersectionNormal))
-				{
-					float3 forward = intersectionNormal.Cross(float3::Up);
-					forward.Normalize();
-					float3 left = intersectionNormal.Cross(forward);
-					left.Normalize();
-					float4x4 rotMat = float4x4(left, intersectionNormal, forward);
-					DirectX::SimpleMath::Quaternion rotation =DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
-					rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
-
-					m_scene.createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_SmallWorm, intersectionPosition, rotation);
-					wormCount--;
-				}
-			}
-		}
+			createWorms(Client::getInstance()->m_lobbySettings.wormCount);
 
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
@@ -1077,30 +1078,9 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 
-		// Create Small Worms
-		int wormCount = 10;
-		while (wormCount > 0)
-		{
-			float3 rPos = RandomFloat3() * m_scene.m_mc->getScale();
-			float3 rDir = RandomFloat3(-1, 1);
-			rDir.Normalize();
-			float distance = 100;
-			float3 intersectionPosition, intersectionNormal;
-			if (m_scene.m_mc->raycast(rPos, rDir, distance, intersectionPosition, intersectionNormal))
-			{
-				float3 forward = intersectionNormal.Cross(float3::Up);
-				forward.Normalize();
-				float3 left = intersectionNormal.Cross(forward);
-				left.Normalize();
-				float4x4 rotMat = float4x4(left, intersectionNormal, forward);
-				DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
-				rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
-
-				m_scene.createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_SmallWorm, intersectionPosition, rotation);
-				wormCount--;
-			}
-		}
-}
+		// Create Worms
+		createWorms(10);
+	}
 }
 
 SceneManager::SceneManager()

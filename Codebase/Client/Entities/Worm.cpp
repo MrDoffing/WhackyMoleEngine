@@ -54,7 +54,7 @@ void Worm::onDeath()
 				DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
 				rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
 
-				getScene()->createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_SmallWorm, intersectionPosition, rotation);
+				getScene()->createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_Worm, intersectionPosition, rotation);
 				break;
 			}
 		}
@@ -85,19 +85,87 @@ void Worm::onDeath()
 	}
 }
 
+float4x4 Worm::interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor)
+{
+	float3 mat1Right = float3::Transform(float3(1, 0, 0), mat1);
+	float3 mat1Up = float3::Transform(float3(0, 1, 0), mat1);
+	float3 mat1Forward = float3::Transform(float3(0, 0, 1), mat1);
+	float3 mat2Right = float3::Transform(float3(1, 0, 0), mat2);
+	float3 mat2Up = float3::Transform(float3(0, 1, 0), mat2);
+	float3 mat2Forward = float3::Transform(float3(0, 0, 1), mat2);
+	float3 interpolatedRight = Lerp(mat1Right, mat2Right, factor);
+	interpolatedRight.Normalize();
+	float3 interpolatedUp = Lerp(mat1Up, mat2Up, factor);
+	interpolatedUp.Normalize();
+	float3 interpolatedForward = Lerp(mat1Forward, mat2Forward, factor);
+	interpolatedForward.Normalize();
+	return float4x4(interpolatedRight, interpolatedUp, interpolatedForward);
+}
+
+void Worm::setupWormParts()
+{
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		// Setup body
+		if (i == 0)
+			m_wormPieces[i].mesh.load("centipede_head.fbx");
+		else if (i == m_wormPieceCount - 1)
+			m_wormPieces[i].mesh.load("centipede_tail.fbx");
+		else
+			m_wormPieces[i].mesh.load("centipede_body.fbx");
+		m_wormPieces[i].mesh.setScale(m_wormScale);
+		// Setup legs
+		for (size_t iLeg = 0; iLeg < 2; iLeg++)
+		{
+			m_wormPieces[i].legs[iLeg].leg.load("centipede_leg.fbx");
+			m_wormPieces[i].legs[iLeg].leg.setScale(m_wormScale);
+			m_wormPieces[i].legs[iLeg].claw.load("centipede_claw.fbx");
+			m_wormPieces[i].legs[iLeg].claw.setScale(m_wormScale);
+		}
+		m_wormPieces[i].legs[0].legOffset = float3(0.68f, -0.2f, 0);
+		m_wormPieces[i].legs[0].desiredDirection = float3(1, 0, 0);
+		m_wormPieces[i].legs[0].desiredDirection.Normalize();
+		m_wormPieces[i].legs[1].legOffset = float3(-0.68f, -0.2f, 0);
+		m_wormPieces[i].legs[1].desiredDirection = float3(-1, 0, 0);
+		m_wormPieces[i].legs[1].desiredDirection.Normalize();
+	}
+}
+
 void Worm::updateWormParts(double dt)
 {
-	float partSize = 1.5f * 0.2f * 0.85f;
 	// simulate worm points
-	m_armaturePoints[0].setPosition(getPosition());
-	m_armaturePoints[0].setRotation(getRotation());
-	for (size_t i = 1; i < m_wormPieceCount + 1; i++)
+	float partSize = 1.5f * m_wormScale * 0.85f;
+	float interpolation = (1 - pow(m_headSmoothFactor, (float)dt));
+	for (size_t i = 0; i < m_wormPieceCount + 1; i++)
 	{
-		float dist = partSize;
-		float3 toNext = m_armaturePoints[i - 1].getPosition() - m_armaturePoints[i].getPosition();
-		toNext.Normalize();
-		m_armaturePoints[i].setPosition(m_armaturePoints[i - 1].getPosition() - toNext * dist);
-		m_armaturePoints[i].lookTo(toNext);
+		// Position
+		float3 toNext;
+		if (i == 0) {
+			toNext = float3::TransformNormal(float3(0, 0, 1), getRotationMatrix());
+			float3 desiredPosition = getPosition();
+			m_armaturePoints[i].setPosition(Lerp(m_armaturePoints[i].getPosition(), desiredPosition, interpolation));
+		}
+		else {
+			float dist = partSize;
+			toNext = m_armaturePoints[i - 1].getPosition() - m_armaturePoints[i].getPosition();
+			toNext.Normalize();
+			m_armaturePoints[i].setPosition(m_armaturePoints[i - 1].getPosition() - toNext * dist);
+		}
+		// Rotation
+		float3 forward = toNext;
+		forward.Normalize();
+		float3 up = getScene()->m_mc->getDataFieldFlow(m_armaturePoints[i].getPosition(), 2);
+		if (up.Length() == 0)
+			up = float3::TransformNormal(float3::Up, getRotationMatrix());
+		else
+			up.Normalize();
+		float3 right = up.Cross(forward);
+		right.Normalize();
+		up = forward.Cross(right);
+		up.Normalize();
+		float4x4 desiredRotMat(right, up, forward);
+		float4x4 rotMat = interpolateRotationMatrices(m_armaturePoints[i].getRotationMatrix(), desiredRotMat, interpolation);
+		m_armaturePoints[i].setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat));
 	}
 
 	// place mesh parts on armature
@@ -106,46 +174,46 @@ void Worm::updateWormParts(double dt)
 		// body
 		int armatureIdx = i + 1;
 		float3 midPoint = (m_armaturePoints[armatureIdx - 1].getPosition() + m_armaturePoints[armatureIdx].getPosition()) / 2;
-		float3 toNext = m_armaturePoints[armatureIdx - 1].getPosition() - m_armaturePoints[armatureIdx].getPosition();
-		toNext.Normalize();
 		m_wormPieces[i].mesh.setPosition(midPoint);
-		m_wormPieces[i].mesh.lookTo(toNext);
+		m_wormPieces[i].mesh.setRotation(m_armaturePoints[armatureIdx].getRotation());
 
-		if (i == 0)
-			continue; // skip head legs
+		if (i == 0 || i == m_wormPieceCount - 1)
+			continue; // skip head and tail legs
 		for (size_t iLeg = 0; iLeg < 2; iLeg++)
 		{
 			WormPiece::WormLeg& leg = m_wormPieces[i].legs[iLeg];
 
-			// find leg position
-			float backLegLength = 0.17f; // 0.65f * 0.2f
-			float clawLength = 0.17f; // 0.7f * 0.2f
+			float backLegLength = 0.85f * m_wormScale;
+			float clawLength = 0.85f * m_wormScale;
 			float legLengthMax = backLegLength + clawLength;
 			float legLengthMin = abs(backLegLength - clawLength);
 			float3 legPos = float3::Transform(leg.legOffset, m_wormPieces[i].mesh.getMatrix());
-			float3 legRay = float3::TransformNormal(leg.desiredDirection, m_wormPieces[i].mesh.getMatrix());
+			float3 legRay = float3::TransformNormal(float3::Up, m_wormPieces[i].mesh.getMatrix());
 			legRay.Normalize();
-			float distanceThreshold = (legLengthMax - legLengthMin) * 0.7f;
-			float3 desiredTarget = legPos + legRay * ((legLengthMax + legLengthMin) / 2);
-			float distanceFromDesired = (desiredTarget - leg.desiredTarget).Length();
-			if (distanceFromDesired > distanceThreshold)
+			float3 rayOut = float3::TransformNormal(leg.desiredDirection, m_wormPieces[i].mesh.getMatrix());
+			rayOut.Normalize();
+			float r = ((legLengthMax + legLengthMin) / 2) / legLengthMax;
+			float3 rayStart = legPos + (rayOut * r - legRay * sin(cosh(r))) * legLengthMax;
+			float distanceToTarget = (leg.desiredTarget - legPos).Length();
+			if (distanceToTarget < legLengthMin || distanceToTarget > legLengthMax) // is out of reach
 			{
-				float rayDist = legLengthMax;
+				// find new leg target
+				float rayDist = sin(cosh(r)) * legLengthMax * 2;
 				float3 intersectionPosition, intersectionNormal;
-				if (getScene()->m_mc->shortRaycast(legPos, legRay, rayDist, intersectionPosition, intersectionNormal))
-				{
-					leg.desiredTarget = intersectionPosition;
-				}
+				if (getScene()->m_mc->shortRaycast(rayStart, legRay, rayDist, intersectionPosition, intersectionNormal))
+					leg.desiredTarget = intersectionPosition; // found target
+				else
+					leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
 			}
 
-			// animate leg movement
-			float3 animationTarget = leg.desiredTarget;
-			float distanceToTarget = (leg.desiredTarget - legPos).Length();
-			if (distanceToTarget < legLengthMin || distanceToTarget > legLengthMax) // if is unreachable
-				animationTarget = desiredTarget;
-			leg.currentTarget += (animationTarget - leg.currentTarget) * (1 - (float)pow(0.000000001, dt));
+			// render raycast start/end points (DEBUGGING)
+			//Graphics::getInstance()->debugDraw_model("sphere.fbx", rayStart, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+			//Graphics::getInstance()->debugDraw_model("sphere.fbx", rayStart + legRay * sin(cosh(r)) * legLengthMax * 2, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
 
-			// place leg
+			// animate leg movement
+			leg.currentTarget += (leg.desiredTarget - leg.currentTarget) * (1 - (float)pow(0.000000001, dt));
+
+			// place leg on armature
 			// https://gamedev.stackexchange.com/questions/75756/sphere-sphere-intersection-and-circle-sphere-intersection
 			{
 				float3 source = legPos;
@@ -464,9 +532,9 @@ void Worm::update(double dt)
 					float distance = (getScene()->m_player.getPosition() - getPosition()).Length();
 					if (distance < m_shardSmellRange) {
 						int inventory = Client::getInstance()->m_playerScoreInventory;
-						float score = 0;
-						if (inventory > 0)
-							score = inventory + (1 - distance / m_shardSmellRange) * 16.f;
+						float score = -1;
+						if (inventory > 30)
+							score = inventory * (1 - distance / m_shardSmellRange);
 						if (score > bestScore)
 						{
 							bestScore = score;
@@ -487,9 +555,9 @@ void Worm::update(double dt)
 							if (playerStats[ists].id == sid) {
 								// calc score
 								int inventory = playerStats[ists].inventory;
-								float score = 0;
-								if (inventory > 0)
-									score = inventory + (1 - distance / m_shardSmellRange) * 16.f;
+								float score = -1;
+								if (inventory > 30)
+									score = inventory * (1 - distance / m_shardSmellRange);
 								if (score > bestScore)
 								{
 									bestScore = score;
@@ -509,7 +577,7 @@ void Worm::update(double dt)
 					//{
 					float distance = (shards[i]->getPosition() - getPosition()).Length();
 					if (distance < m_shardSmellRange) {
-						float score = 1 + (1 - distance / m_shardSmellRange) * 16.f;
+						float score = 30 * (1 - distance / m_shardSmellRange);
 						if (score > bestScore) {
 							bestScore = score;
 							wormTarget = WormTarget::Shard;
@@ -581,7 +649,7 @@ void Worm::update(double dt)
 					rDir.Normalize();
 					rDir *= RandomFloat(2, 5);
 					float3 rPosition = getPosition() + rDir;
-					if (getScene()->m_mc->isInGround(rPosition))
+					if (getScene()->m_mc->isOnEdge(rPosition))
 						stateChange_WaitingForPath(rPosition);
 				}
 			}
@@ -609,22 +677,21 @@ void Worm::update(double dt)
 					// check distance to pathfinding point
 					if ((target - getPosition()).Length() < m_checkpointDistance)
 					{
+						// destroy terrain
+						if (getScene()->m_mc->isInGround(target))
+						{
+							getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
+							// sync destruction
+							NetShared::Explosion exp;
+							exp.position = getPosition();
+							exp.radius = m_destructionRadius;
+							Client::getInstance()->addExplosion(exp);
+						}
+						// Handle path index
 						if (m_activePointIndex == 0)
 							stateChange_Inactive(); // destination reached
 						else
 							m_activePointIndex--; // next point in pathfinding
-					}
-					// destroy terrain
-					m_movedDistance += (m_velocity * (float)dt).Length();
-					if (m_movedDistance > m_distanceUntilDig)
-					{
-						m_movedDistance -= m_distanceUntilDig;
-						getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
-						// sync destruction
-						NetShared::Explosion exp;
-						exp.position = getPosition();
-						exp.radius = m_destructionRadius;
-						Client::getInstance()->addExplosion(exp);
 					}
 				}
 			}
@@ -723,8 +790,11 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 
 void Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage)
 {
+	damage /= m_wormPieceCount; // scale damage
+
 	std::vector<int> bodyHits;
 	bool anyHit = false;
+	float damageSum = 0;
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
 		float distance = (spherePosition - m_wormPieces[i].mesh.getPosition()).Length();
@@ -733,6 +803,7 @@ void Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage)
 		{
 			m_wormPieces[i].damageAnimation = 0;
 			bodyHits.push_back((int)i);
+			damageSum += damage;
 			anyHit = true;
 		}
 	}
@@ -742,15 +813,15 @@ void Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage)
 		{
 			// send damage message
 			sf::Packet message = createObjectMessage(WM_DamageSphere);
-			message << damage;
+			message << damageSum;
 			message << bodyHits;
 			broadcastMessage(message);
 			// do damage and send death message if died
-			doDamage(damage);
+			doDamage(damageSum);
 		}
 		else {
 			sf::Packet message = createObjectMessage(WM_ToHost_DamageSphere);
-			message << damage;
+			message << damageSum;
 			message << bodyHits;
 			broadcastMessage(message);
 		}
@@ -771,33 +842,5 @@ void Worm::markForDeletion()
 
 Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::Static)
 {
-	for (size_t i = 0; i < m_wormPieceCount; i++)
-	{
-		if (i == 0)
-			m_wormPieces[i].mesh.load("centipede_head.fbx");
-		else if (i == m_wormPieceCount - 1)
-			m_wormPieces[i].mesh.load("centipede_tail.fbx");
-		else
-			m_wormPieces[i].mesh.load("centipede_body.fbx");
-
-		m_wormPieces[i].mesh.setColor(m_bodyColor);
-
-		float f = (float)i / (m_wormPieceCount - 1);
-		m_wormPieces[i].mesh.setScale(Lerp(m_wormScaleRange.x, m_wormScaleRange.y, f) * m_wormScale);
-		m_wormPieces[i].mesh.setScale(m_wormScaleRange.x);
-
-		for (size_t iLeg = 0; iLeg < 2; iLeg++)
-		{
-			m_wormPieces[i].legs[iLeg].leg.load("centipede_leg.fbx");
-			m_wormPieces[i].legs[iLeg].leg.setScale(m_wormScaleRange.x);
-			m_wormPieces[i].legs[iLeg].claw.load("centipede_claw.fbx");
-			m_wormPieces[i].legs[iLeg].claw.setScale(m_wormScaleRange.x);
-		}
-		m_wormPieces[i].legs[0].legOffset = float3(0.68f, -0.2f, 0);
-		m_wormPieces[i].legs[0].desiredDirection = float3(1, -1, 0);
-		m_wormPieces[i].legs[0].desiredDirection.Normalize();
-		m_wormPieces[i].legs[1].legOffset = float3(-0.68f, -0.2f, 0);
-		m_wormPieces[i].legs[1].desiredDirection = float3(-1, -1, 0);
-		m_wormPieces[i].legs[1].desiredDirection.Normalize();
-	}
+	setupWormParts();
 }

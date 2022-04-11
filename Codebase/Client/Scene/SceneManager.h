@@ -82,6 +82,9 @@ private:
 	void createPhysicsPlane(physx::PxTransform pos, float4 normal);
 	uint32_t getSeed() const;
 	void callSrand();
+
+	void createWorms(size_t wormCount);
+
 public:
 	Scene& getScene();
 

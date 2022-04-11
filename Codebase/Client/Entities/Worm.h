@@ -3,6 +3,7 @@
 #include "DrawableMesh.h"
 #include "Scene.h"
 #include "ThreadedResource.h"
+#include "PointLight.h"
 
 class Worm : public GameObject {
 private:
@@ -19,10 +20,10 @@ private:
 	};
 
 	static const int m_wormPieceCount = 7;
-	const float2 m_wormScaleRange = float2(0.2f, 0.15f);
-	const float m_wormScale = 1.f;
+	const float m_wormScale = 0.2f;
+	const float m_headSmoothFactor = 0.0003f;
 	const float3 m_bodyColor = float3(1.f);
-	const float3 m_damagedBodyColor = float3(1, 0, 0);
+	const float3 m_damagedBodyColor = float3(3, 0, 0);
 	struct WormPiece {
 		DrawableMesh mesh;
 		float damageAnimation = 0;
@@ -42,7 +43,7 @@ private:
 
 	const float m_damageAnimationLength = 2.f;
 
-	const float m_maxHealth = 250;
+	const float m_maxHealth = 200;
 	float m_health = m_maxHealth;
 
 	enum WormState {
@@ -54,25 +55,22 @@ private:
 		Attacking
 	} m_state = Inactive;
 
-	const float m_desiredVelocity_huntPlayer = 3.0f;
-	const float m_desiredVelocity_huntShard = 1.5f;
+	const float m_desiredVelocity_huntPlayer = 1.5f;
+	const float m_desiredVelocity_huntShard = 1.0f;
 	const float m_desiredVelocity_idle = 0.5f;
-	float m_desiredVelocity = 1.5f;
+	float m_desiredVelocity = m_desiredVelocity_idle;
 	const float m_acceleration = 0.9f;
 	const float m_deacceleration = 0.999f;
 	float3 m_velocity;
 
-	const float m_distanceUntilDig = 0.15f;
-	float m_movedDistance = 0;
-
-	const float m_pathfinding_timeout = 2.f; // pathfinding search will stop after 2 seconds and return blank
-	const float m_checkpointDistance = 0.5f; // distance needed to move to next pathfinding point
+	const float m_pathfinding_timeout = 1.5f; // pathfinding search will stop after 2 seconds and return blank
+	const float m_checkpointDistance = 0.1f; // distance needed to move to next pathfinding point
 	int m_activePointIndex = -1; // current active pathfinding point
 	struct PathfindingPoints : public ThreadedResourceItem {
 		std::vector<float3> points;
 		void onLoad() override {}
 		PathfindingPoints(float3 startPosition, float3 endPosition, MarchingCubeHandler* mc, float timeout) {
-			points = mc->pathfind(startPosition, endPosition, timeout);
+			points = mc->pathfind_edge(startPosition, endPosition, timeout);
 		}
 	};
 	ThreadedResource<PathfindingPoints> m_pathfinding;
@@ -87,7 +85,7 @@ private:
 	std::shared_ptr<MineralShard> m_targetShard;
 	float3 m_targetShard_client;
 
-	const float m_eatTime = 2.f; // time in seconds to eat mineral
+	const float m_eatTime = 1.f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;
 	size_t m_shardsEaten = 0;
 
@@ -101,6 +99,9 @@ private:
 
 	void onDeath();
 
+	float4x4 interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor);
+
+	void setupWormParts();
 	void updateWormParts(double dt);
 
 	void stateChange_Inactive();

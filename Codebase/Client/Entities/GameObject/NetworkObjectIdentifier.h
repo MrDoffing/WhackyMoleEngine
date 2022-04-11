@@ -7,7 +7,6 @@ public:
 		RI_LENGTH
 	};
 	enum NetworkClass {
-		NOT_SmallWorm,
 		NOT_Worm
 	};
 private:
