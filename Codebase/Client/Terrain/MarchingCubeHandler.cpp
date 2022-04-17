@@ -48,9 +48,9 @@ TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(float3 pos) const
 	int3 nodeIndex(pos.x, pos.y, pos.z);
 	float3 frac(pos.x - nodeIndex.x, pos.y - nodeIndex.y, pos.z - nodeIndex.z);
 	TERRAINDATATYPE edgeValue[2][2][2];
-	for (size_t ix = 0; ix < 2; ix++)
-		for (size_t iy = 0; iy < 2; iy++)
-			for (size_t iz = 0; iz < 2; iz++)
+	for (int ix = 0; ix < 2; ix++)
+		for (int iy = 0; iy < 2; iy++)
+			for (int iz = 0; iz < 2; iz++)
 				edgeValue[ix][iy][iz] = getTerrainPixel(nodeIndex.x + ix, nodeIndex.y + iy, nodeIndex.z + iz);
 
 	// bottom plane
@@ -118,8 +118,6 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 		point = float3::Transform(point / gridSize, matrix);
 		Graphics::getInstance()->debugDraw_model("cube.fbx", point, DirectX::SimpleMath::Quaternion(), float3(0.1f), float3(0, 0, 1));
 	}
-
-	visualizeDataField();
 
 	//float3 cellSize = float3(1.f) / float3(m_sizeX, m_sizeY, m_sizeZ);
 	//float3 localPlayerPos = float3::Transform(getScene()->m_player.getPosition(), matrix.Invert());
@@ -557,7 +555,7 @@ void MarchingCubeHandler::visualizeDataField()
 	float3 flow;
 	Transformation t;
 	static float filterValue = 300;
-	static float fov = 0.8;
+	static float fov = 0.8f;
 	static bool enable = false;
 	static float offset = 1.f;
 	if (ImGui::Begin("visData"))
@@ -588,7 +586,7 @@ void MarchingCubeHandler::visualizeDataField()
 					t.lookTo(flow);
 					float3 color = float3(1) * flow.Length();
 					if (flow.Length() > filterValue)
-						Graphics::getInstance()->debugDraw_model("cube.fbx", pos, t.getRotation(), float3(0.01, 0.01, 0.05), color);
+						Graphics::getInstance()->debugDraw_model("cube.fbx", pos, t.getRotation(), float3(0.01f, 0.01f, 0.05f), color);
 				}
 			}
 		}

@@ -174,10 +174,10 @@ void Worm::updateWormParts(double dt)
 			int historyIndex = (int)floor(historyIndexF);
 			float historyFrac = historyIndexF - historyIndex;
 
-			if (historyIndex < 0 || historyIndex + 1 >= m_transformHistory.size())
+			if (historyIndex < 0 || historyIndex + 1 >= (int)m_transformHistory.size())
 				continue; // is outside transform history
 
-			Transformation t = interpolateTransformations(m_transformHistory[historyIndex], m_transformHistory[historyIndex + 1], historyFrac);
+			Transformation t = interpolateTransformations(m_transformHistory[historyIndex], m_transformHistory[(size_t)historyIndex + 1], historyFrac);
 			m_armaturePoints[i] = t;
 		}
 		else
@@ -192,7 +192,7 @@ void Worm::updateWormParts(double dt)
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
 		// body position
-		int armatureIdx = i + 1;
+		int armatureIdx = (int)i + 1;
 		float3 midPoint = (m_armaturePoints[armatureIdx - 1].getPosition() + m_armaturePoints[armatureIdx].getPosition()) / 2;
 		m_wormPieces[i].mesh.setPosition(midPoint);
 		// body rotation

@@ -30,7 +30,7 @@ template <typename TYPE> static TYPE Clamp(TYPE v, TYPE v_min, TYPE v_max)
 /* Lerp between two values. Parameters require addition and multiplication operators! */
 template <typename VARTYPE> static VARTYPE Lerp(VARTYPE t1, VARTYPE t2, float mix)
 {
-	return t1 * (1 - mix) + t2 * mix;
+	return (VARTYPE)(t1 * (1 - mix) + t2 * mix);
 }
 
 /* Modulus operation that also affects negative values */
