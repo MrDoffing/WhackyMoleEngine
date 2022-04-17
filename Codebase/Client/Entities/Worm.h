@@ -76,6 +76,10 @@ private:
 	ThreadedResource<PathfindingPoints> m_pathfinding;
 	std::vector<float3> m_pathfinding_client;
 
+	const float m_transformHistory_distanceStep = 0.275f;
+	float m_transformHistory_distance = 0;
+	std::vector<Transformation> m_transformHistory;
+
 	const float m_walkingRange = 1.0f; // minimum walking distance
 	const float m_eatingRange = 0.2f; // minimum eating distance
 	const float m_attackingRange = 0.6f; // minimum attacking distance
@@ -99,7 +103,9 @@ private:
 
 	void onDeath();
 
-	float4x4 interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor);
+	static float4x4 interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor);
+	static Transformation interpolateTransformations(Transformation transform1, Transformation transform2, float interpolation);
+	static float4x4 createRotationMatrix(float3 forward, float3 approxUp);
 
 	void setupWormParts();
 	void updateWormParts(double dt);
@@ -112,6 +118,7 @@ private:
 
 	void goToPoint(float3 position);
 	void accelerateTowardsTarget(float3 target, float3 destination, double dt);
+	void moveTowardsTarget(float3 target, float3 destination, double dt);
 
 	void onMessage(int type, sf::Packet& message) override;
 

@@ -26,6 +26,12 @@ void Worm::_draw(const float4x4& matrix)
 		//		Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding->points[i], DirectX::SimpleMath::Quaternion(), float3(0.15f), float3(1, 1, 0));
 		//	}
 		//}
+
+		// show head trail (DEBUGGING)
+		//for (size_t i = 0; i < m_transformHistory.size(); i++)
+		//{
+		//	Graphics::getInstance()->debugDraw_model("cube.fbx", m_transformHistory[i].getPosition(), m_transformHistory[i].getRotation(), float3(0.15f), float3(1, 1, 0));
+		//}
 	}
 }
 
@@ -102,6 +108,26 @@ float4x4 Worm::interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float f
 	return float4x4(interpolatedRight, interpolatedUp, interpolatedForward);
 }
 
+Transformation Worm::interpolateTransformations(Transformation transform1, Transformation transform2, float interpolation)
+{
+	Transformation ret;
+	ret.setPosition(Lerp<float3>(transform1.getPosition(), transform2.getPosition(), interpolation));
+	ret.setScale(Lerp<float3>(transform1.getScale(), transform2.getScale(), interpolation));
+	ret.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(interpolateRotationMatrices(transform1.getRotationMatrix(), transform2.getRotationMatrix(), interpolation)));
+	return ret;
+}
+
+float4x4 Worm::createRotationMatrix(float3 forward, float3 approxUp)
+{
+	forward.Normalize();
+	approxUp.Normalize();
+	float3 right = approxUp.Cross(forward);
+	right.Normalize();
+	float3 up = forward.Cross(right);
+	up.Normalize();
+	return float4x4(right, up, forward);
+}
+
 void Worm::setupWormParts()
 {
 	for (size_t i = 0; i < m_wormPieceCount; i++)
@@ -133,50 +159,48 @@ void Worm::setupWormParts()
 
 void Worm::updateWormParts(double dt)
 {
+	if (m_transformHistory.size() == 0)
+		return;
+
 	// simulate worm points
 	float partSize = 1.5f * m_wormScale * 0.85f;
 	float interpolation = (1 - pow(m_headSmoothFactor, (float)dt));
 	for (size_t i = 0; i < m_wormPieceCount + 1; i++)
 	{
-		// Position
-		float3 toNext;
-		if (i == 0) {
-			toNext = float3::TransformNormal(float3(0, 0, 1), getRotationMatrix());
-			float3 desiredPosition = getPosition();
-			m_armaturePoints[i].setPosition(Lerp(m_armaturePoints[i].getPosition(), desiredPosition, interpolation));
+		float bodyDistance = i * partSize - m_transformHistory_distance;
+		if (bodyDistance >= 0)
+		{
+			float historyIndexF = bodyDistance / m_transformHistory_distanceStep;
+			int historyIndex = (int)floor(historyIndexF);
+			float historyFrac = historyIndexF - historyIndex;
+
+			if (historyIndex < 0 || historyIndex + 1 >= m_transformHistory.size())
+				continue; // is outside transform history
+
+			Transformation t = interpolateTransformations(m_transformHistory[historyIndex], m_transformHistory[historyIndex + 1], historyFrac);
+			m_armaturePoints[i] = t;
 		}
-		else {
-			float dist = partSize;
-			toNext = m_armaturePoints[i - 1].getPosition() - m_armaturePoints[i].getPosition();
-			toNext.Normalize();
-			m_armaturePoints[i].setPosition(m_armaturePoints[i - 1].getPosition() - toNext * dist);
-		}
-		// Rotation
-		float3 forward = toNext;
-		forward.Normalize();
-		float3 up = getScene()->m_mc->getDataFieldFlow(m_armaturePoints[i].getPosition(), 2);
-		if (up.Length() == 0)
-			up = float3::TransformNormal(float3::Up, getRotationMatrix());
 		else
-			up.Normalize();
-		float3 right = up.Cross(forward);
-		right.Normalize();
-		up = forward.Cross(right);
-		up.Normalize();
-		float4x4 desiredRotMat(right, up, forward);
-		float4x4 rotMat = interpolateRotationMatrices(m_armaturePoints[i].getRotationMatrix(), desiredRotMat, interpolation);
-		m_armaturePoints[i].setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat));
+		{
+			float interpolation = -bodyDistance / m_transformHistory_distance;
+			Transformation t = interpolateTransformations(m_transformHistory[0], *this, interpolation);
+			m_armaturePoints[i] = t;
+		}
 	}
 
 	// place mesh parts on armature
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
-		// body
+		// body position
 		int armatureIdx = i + 1;
 		float3 midPoint = (m_armaturePoints[armatureIdx - 1].getPosition() + m_armaturePoints[armatureIdx].getPosition()) / 2;
 		m_wormPieces[i].mesh.setPosition(midPoint);
-		m_wormPieces[i].mesh.setRotation(m_armaturePoints[armatureIdx].getRotation());
-
+		// body rotation
+		float3 forward = m_armaturePoints[armatureIdx - 1].getPosition() - m_armaturePoints[armatureIdx].getPosition();
+		forward.Normalize();
+		float3 up = float3::TransformNormal(float3::Up, m_armaturePoints[armatureIdx].getRotationMatrix());
+		m_wormPieces[i].mesh.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(createRotationMatrix(forward, up)));
+		// legs
 		if (i == 0 || i == m_wormPieceCount - 1)
 			continue; // skip head and tail legs
 		for (size_t iLeg = 0; iLeg < 2; iLeg++)
@@ -353,6 +377,19 @@ void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
 	m_velocity += (desiredVelocity - m_velocity) * pow(acceleration, (float)dt);
 }
 
+void Worm::moveTowardsTarget(float3 target, float3 destination, double dt)
+{
+	// velocity
+	accelerateTowardsTarget(target, destination, dt);
+	// position
+	move(m_velocity * (float)dt);
+	// rotation
+	float3 tempUp = getScene()->m_mc->getDataFieldFlow(getPosition(), 2);
+	float3 up = (tempUp.Length() == 0 ? float3::TransformNormal(float3::Up, getRotationMatrix()) : tempUp);
+	up.Normalize();
+	setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(createRotationMatrix(m_velocity, up)));
+}
+
 void Worm::onMessage(int type, sf::Packet& message)
 {
 	WormMessage state = (WormMessage)type;
@@ -451,6 +488,8 @@ void Worm::update(double dt)
 		GameObject::markForDeletion(); // safe to delete object
 	if (m_localMarkForDeletion == false)
 	{
+		Transformation previousTransform = *this;
+
 		collectMessages();
 		if (!isHost()) {
 			// is client, emulate
@@ -466,9 +505,7 @@ void Worm::update(double dt)
 				{
 					float3 target = m_pathfinding_client[m_activePointIndex];
 					// Move towards target
-					accelerateTowardsTarget(target, m_pathfinding_client[0], dt);
-					move(m_velocity * (float)dt);
-					lookTo(m_velocity);
+					moveTowardsTarget(target, m_pathfinding_client[0], dt);
 					// check distance to pathfinding point
 					if ((target - getPosition()).Length() < m_checkpointDistance)
 					{
@@ -483,9 +520,7 @@ void Worm::update(double dt)
 			case Worm::ReachingShard: {
 				float3 target = m_targetShard_client;
 				// Move towards target
-				accelerateTowardsTarget(target, target, dt);
-				move(m_velocity * (float)dt);
-				lookTo(m_velocity);
+				moveTowardsTarget(target, target, dt);
 				break;
 			}
 			case Worm::EatingShard:
@@ -671,9 +706,7 @@ void Worm::update(double dt)
 				else {
 					float3 target = m_pathfinding->points[m_activePointIndex];
 					// Move towards target
-					accelerateTowardsTarget(target, m_pathfinding->points[0], dt);
-					move(m_velocity * (float)dt);
-					lookTo(m_velocity);
+					moveTowardsTarget(target, m_pathfinding->points[0], dt);
 					// check distance to pathfinding point
 					if ((target - getPosition()).Length() < m_checkpointDistance)
 					{
@@ -706,9 +739,7 @@ void Worm::update(double dt)
 					else
 					{
 						// Move towards target
-						accelerateTowardsTarget(target, target, dt);
-						move(m_velocity * (float)dt);
-						lookTo(m_velocity);
+						moveTowardsTarget(target, target, dt);
 					}
 				}
 				else
@@ -747,6 +778,21 @@ void Worm::update(double dt)
 
 			// update worm parts
 			updateWormParts(dt);
+		}
+
+		// Update transform history
+		Transformation nextTransform = *this;
+		m_transformHistory_distance += (nextTransform.getPosition() - previousTransform.getPosition()).Length();
+		if (m_transformHistory_distance > m_transformHistory_distanceStep)
+		{
+			m_transformHistory_distance -= m_transformHistory_distanceStep;
+			m_transformHistory.insert(m_transformHistory.begin(), nextTransform);
+
+			float partSize = 1.5f * m_wormScale * 0.85f;
+			float totalLength = partSize * m_wormPieceCount;
+			int maxHistoryPoints = (int)ceil(totalLength / m_transformHistory_distanceStep) + 1;
+			if (m_transformHistory.size() > maxHistoryPoints)
+				m_transformHistory.erase(m_transformHistory.end() - 1);
 		}
 
 		// imgui properties
