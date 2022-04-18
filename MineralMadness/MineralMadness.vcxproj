@@ -153,6 +153,7 @@
     </Link>
     <FxCompile>
       <ShaderModel>5.0</ShaderModel>
+      <ObjectFileOutput>$(LocalDebuggerWorkingDirectory)Source\Shaders\cso\%(Filename).cso</ObjectFileOutput>
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -177,6 +178,9 @@
       <AdditionalLibraryDirectories>$(SolutionDir)Libraries\SFML\lib;$(SolutionDir)Libraries\FBXLib\lib;$(SolutionDir)Libraries\nvapi\lib;$(SolutionDir)Libraries\PhysX\lib;$(SolutionDir)Libraries\OpenAL\lib;$(SolutionDir)Libraries\GamePad</AdditionalLibraryDirectories>
       <AdditionalDependencies>libfbxsdk.lib;sfml-system.lib;sfml-network.lib;sfml-audio.lib;nvapi64.lib;d2d1.lib;Dwrite.lib;dxgi.lib;PhysX_64.lib;PhysXCommon_64.lib;PhysXFoundation_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXCharacterKinematic_static_64.lib;PhysXPvdSDK_static_64.lib;OpenAL32.lib;ds5w_x64.lib;JoyShockLibrary.lib</AdditionalDependencies>
     </Link>
+    <FxCompile>
+      <ObjectFileOutput>$(LocalDebuggerWorkingDirectory)Source\Shaders\cso\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <None Include="packages.config" />

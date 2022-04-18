@@ -7,9 +7,9 @@ private:
 	int m_id = NULL; //Unique id from fbx 
 	int m_index = NULL; // The index used in the shader constant buffer, index saved in vertexBoneData struct in animatedModel;
 	std::vector <Bone*> m_children;
-	float4x4 m_inverseBindTransform; //Bindtransform in model-space inversed. 
-	Bone* m_parent; 
-	float4x4 m_currentTransform; 
+	float4x4 m_inverseBindTransform; //Bindtransform in model-space inversed. (Bindtransform: From model origo to bones positon in T-pose) NOTE!!! is RH oriented DX is LH
+	Bone* m_parent = nullptr; 
+	float4x4 m_currentTransform; //For moving bone with transform
 
 public:
 	Bone();

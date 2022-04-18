@@ -13,6 +13,6 @@ MeshRepository* MeshRepository::getInstance()
 	return &m_this;
 }
 
-MeshRepository::MeshRepository() : ResourceRepository<MeshResource>(MESH_PATH)
+MeshRepository::MeshRepository() : ResourceRepository<MeshResource>("Mesh", MESH_PATH)
 {
 }

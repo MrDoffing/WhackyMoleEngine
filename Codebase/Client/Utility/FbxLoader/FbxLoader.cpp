@@ -244,8 +244,8 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 		const FbxVector4 lT = mesh->GetNode()->GetGeometricTranslation(FbxNode::eSourcePivot);
 		const FbxVector4 lR = mesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
 		const FbxVector4 lS = mesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
-		FbxAMatrix geometryTransform = FbxAMatrix(lT, lR, lS);
-
+		FbxAMatrix geometryTransform = FbxAMatrix(lT, lR, lS); //Global transform in the fbx scene 
+		
 		model->reserveBoneVertexBuffer(mesh->GetPolygonVertexCount());
 
 		//Deformer- Bound to act on the geometry changing its shape
@@ -266,13 +266,13 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				FbxCluster* cluster = skin->GetCluster(c);
 				fbxsdk::FbxNode* fbxBone = cluster->GetLink();
 				int boneId = (int)fbxBone->GetUniqueID();
-
+				//------------------------- Extract inversebind matrix ----------------------------------------------------------------------------------------------
 				FbxAMatrix transformMatrix;
 				FbxAMatrix transformLinkMatrix;
 				FbxAMatrix globalBindposeInverseMatrix;
 
-				cluster->GetTransformMatrix(transformMatrix);
-				cluster->GetTransformLinkMatrix(transformLinkMatrix);
+				cluster->GetTransformMatrix(transformMatrix); //Global transform of the mesh at the binding moment
+				cluster->GetTransformLinkMatrix(transformLinkMatrix); //Link = bone. Global Transform of the bone  
 				globalBindposeInverseMatrix = transformLinkMatrix.Inverse() * transformMatrix * geometryTransform;
 
 				int boneIndex; //The index in the cbuffer bonematrix array
@@ -333,7 +333,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 					{
 						FbxCluster* cluster = skin->GetCluster(c);
 						int boneId = (int)cluster->GetLink()->GetUniqueID();
-						FbxAMatrix transformOffset = node->EvaluateGlobalTransform(time) * geometryTransform;
+						FbxAMatrix transformOffset = node->EvaluateGlobalTransform(time) * geometryTransform; // *GeometryTransform not needed for the mole but keep it for other cases
 						float4x4 globalMatrix = get4x4Matrix(transformOffset.Inverse() * cluster->GetLink()->EvaluateGlobalTransform(time));
 
 						Bone* bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
@@ -341,6 +341,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 						{
 							int index = bone->getIndex();
 							currentKeyframe.transforms[index] = globalMatrix * bone->getInverseBindTransform();
+							currentKeyframe.transforms[index] = currentKeyframe.transforms[index];
 						}
 						else
 						{
@@ -380,7 +381,7 @@ Bone* FbxLoader::getBoneFromIdRecursiveSearch(Bone* parentBone, int id)
 	return nullptr;
 }
 
-//Translates a FbxVector2 to a DirectX XMFloat2 
+//Converts a FbxVector2 to a DirectX XMFloat2 
 DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2(fbxsdk::FbxVector2* fbxVec2)
 {
 	DirectX::XMFLOAT2 XMFloat2;
@@ -399,7 +400,7 @@ DirectX::XMFLOAT2 FbxLoader::getXMFLOAT2ref(const fbxsdk::FbxVector2& fbxVec2)
 	return XMFloat2;
 }
 
-//Translates a FbxVector4 to a DirectX XMFloat3 
+//Converts a FbxVector4 to a DirectX XMFloat3 
 DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3(fbxsdk::FbxVector4* fbxVec4)
 {
 	DirectX::XMFLOAT3 XMFloat3;
@@ -410,7 +411,7 @@ DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3(fbxsdk::FbxVector4* fbxVec4)
 	return XMFloat3;
 }
 
-//Translates a FbxVector4 to a DirectX XMFloat3 
+//Converts a FbxVector4 to a DirectX XMFloat3 
 DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3ref(const fbxsdk::FbxVector4& fbxVec4)
 {
 	DirectX::XMFLOAT3 XMFloat3;
@@ -421,7 +422,7 @@ DirectX::XMFLOAT3 FbxLoader::getXMFLOAT3ref(const fbxsdk::FbxVector4& fbxVec4)
 	return XMFloat3;
 }
 
-//Translates a FbxVector4 to a DirectX XMFloat4
+//Converts a FbxVector4 to a DirectX XMFloat4
 DirectX::XMFLOAT4 FbxLoader::getXMFLOAT4(fbxsdk::FbxVector4* fbxVec4)
 {
 	DirectX::XMFLOAT4 XMFloat4;

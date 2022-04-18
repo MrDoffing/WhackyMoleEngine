@@ -3,7 +3,7 @@
 
 TextureRepository TextureRepository::m_this;
 
-TextureRepository::TextureRepository() : ResourceRepository<TextureResource>(TEXTURE_PATH)
+TextureRepository::TextureRepository() : ResourceRepository<TextureResource>("Texture", TEXTURE_PATH)
 {
 }
 
