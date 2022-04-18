@@ -3,9 +3,9 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
-ResourceRepository<VertexShaderResource> ShaderSet::m_repository_vertexShaders = ResourceRepository<VertexShaderResource>();
-ResourceRepository<GeometryShaderResource> ShaderSet::m_repository_geometryShaders = ResourceRepository<GeometryShaderResource>();
-ResourceRepository<PixelShaderResource> ShaderSet::m_repository_pixelShaders = ResourceRepository<PixelShaderResource>();
+ResourceRepository<VertexShaderResource> ShaderSet::m_repository_vertexShaders = ResourceRepository<VertexShaderResource>("Vertex Shader");
+ResourceRepository<GeometryShaderResource> ShaderSet::m_repository_geometryShaders = ResourceRepository<GeometryShaderResource>("Geometry Shader");
+ResourceRepository<PixelShaderResource> ShaderSet::m_repository_pixelShaders = ResourceRepository<PixelShaderResource>("Pixel Shader");
 
 bool ShaderSet::isLoaded() const { return m_loaded; }
 

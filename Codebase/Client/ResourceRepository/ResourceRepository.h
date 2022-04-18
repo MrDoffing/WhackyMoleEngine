@@ -22,6 +22,7 @@ template<typename STRUCT>
 class ResourceRepository
 {
 private:
+	std::string m_resourceName = "";
 	std::string m_path = ""; // path (excluding filename)
 	std::vector<std::shared_ptr<STRUCT>> m_resources;
 
@@ -43,7 +44,7 @@ public:
 	/* Get resource as reference */
 	const std::shared_ptr<STRUCT> get(std::string filename);
 
-	ResourceRepository(std::string path = "");
+	ResourceRepository(std::string resourceName, std::string path = "");
 };
 
 template<typename STRUCT>
@@ -53,7 +54,7 @@ inline bool ResourceRepository<STRUCT>::loadAndAppend(std::string filename)
 	if (resource->read(m_path + filename))
 	{
 		m_resources.push_back(resource);
-		ErrorLogger::log("Loaded Resource: " + resource->getPath());
+		ErrorLogger::log("Loaded Resource(" + m_resourceName + "): " + resource->getPath());
 		return true;
 	}
 	return false;
@@ -90,7 +91,7 @@ inline bool ResourceRepository<STRUCT>::update(double dt)
 		{
 			if (m_resources[i]->readIfOld())
 			{
-				ErrorLogger::log("Updated Resource: " + m_resources[i]->getPath());
+				ErrorLogger::log("Updated Resource(" + m_resourceName + "): " + m_resources[i]->getPath());
 				anyUpdates = true;
 			}
 		}
@@ -120,7 +121,8 @@ inline const std::shared_ptr<STRUCT> ResourceRepository<STRUCT>::get(std::string
 }
 
 template<typename STRUCT>
-inline ResourceRepository<STRUCT>::ResourceRepository(std::string path)
+inline ResourceRepository<STRUCT>::ResourceRepository(std::string resourceName, std::string path)
 {
+	m_resourceName = resourceName;
 	setPath(path);
 }
