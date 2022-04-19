@@ -24,8 +24,6 @@ private:
 	void removeGameObject(size_t idx);
 	void resizeClassIDList(size_t size);
 
-	void preloadMeshes();
-
 public:
 	// GameObjects
 	std::shared_ptr<std::vector<std::shared_ptr<GameObject>>> m_gameObjects;

@@ -1060,6 +1060,8 @@ SceneManager::SceneManager()
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 400.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
 	attach<SpawnPowerUp>();
+
+	MeshRepository::getInstance()->waitForPreload();
 }
 
 void SceneManager::onEvent(const Event* e)
