@@ -38,8 +38,10 @@ private:
 
 public:
 	static MeshRepository* getInstance();
+
 	void preloadMeshes();
 	void waitForPreload();
+	void abortPreload();
 
 	std::mutex m_loadMutex;
 };
