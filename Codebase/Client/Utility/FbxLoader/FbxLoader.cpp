@@ -139,7 +139,11 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 
 bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
 {
-	if (!loadFbxAnimation(model, "ImporterDefault", filepath))
+	MeshRepository::getInstance()->m_loadMutex.lock();
+	bool loaded = loadFbxAnimation(model, "ImporterDefault", filepath);
+	MeshRepository::getInstance()->m_loadMutex.unlock();
+
+	if (!loaded)
 		return false;
 	model.setupFromData();
 	return true;
