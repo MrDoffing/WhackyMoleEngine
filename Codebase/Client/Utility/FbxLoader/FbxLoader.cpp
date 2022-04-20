@@ -1,10 +1,15 @@
 #include "pch.h"
 #include "FbxLoader.h"
 #include "ErrorLogger.h"
+#include "MeshRepository.h"
 
 bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
-	if (!loadFbx(mesh, "ImporterDefault", filepath))
+	MeshRepository::getInstance()->m_loadMutex.lock();
+	bool loaded = loadFbx(mesh, "ImporterDefault", filepath);
+	MeshRepository::getInstance()->m_loadMutex.unlock();
+
+	if (!loaded)
 		return false;
 	mesh.setupFromData();
 	return true;
