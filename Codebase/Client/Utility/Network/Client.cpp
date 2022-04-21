@@ -860,9 +860,6 @@ void Client::addScore(int score)
 		m_tcpPacket << ClientToServer::packageType::Score;
 		m_tcpPacket << score;
 	}
-	else {
-		m_playerScoreInventory++;
-	}
 
 }
 
@@ -1249,9 +1246,6 @@ bool Client::claimMineralDrop(int id, int score)
 		m_tcpPacket << score;
 
 		m_claimedMineralShards.push_back(id);
-
-		if (m_gameState == ClientGameState::offline)
-			m_playerScoreInventory++; // increment player score if offline
 	}
 
 	return canBeClaimed;

@@ -91,6 +91,11 @@ void Worm::onDeath()
 	}
 }
 
+void Worm::onEat()
+{
+	m_mineralCount++;
+}
+
 float4x4 Worm::interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor)
 {
 	float3 mat1Right = float3::Transform(float3(1, 0, 0), mat1);
@@ -128,8 +133,11 @@ float4x4 Worm::createRotationMatrix(float3 forward, float3 approxUp)
 	return float4x4(right, up, forward);
 }
 
-void Worm::setupWormParts()
+void Worm::setupWormParts(int pieceCount)
 {
+	m_wormPieceCount = pieceCount;
+	m_wormPieces.resize(m_wormPieceCount);
+	m_armaturePoints.resize(m_wormPieceCount + 1);
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
 		// Setup body
@@ -147,6 +155,12 @@ void Worm::setupWormParts()
 			m_wormPieces[i].legs[iLeg].leg.setScale(m_wormScale);
 			m_wormPieces[i].legs[iLeg].claw.load("centipede_claw.fbx");
 			m_wormPieces[i].legs[iLeg].claw.setScale(m_wormScale);
+
+			//m_wormPieces[i].legs[iLeg].walkSound.createSound("click");
+			//m_wormPieces[i].legs[iLeg].walkSound.setOcclusionMuffle(0.5f, 0.5f);
+			//m_wormPieces[i].legs[iLeg].walkSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, false, 1.0f, 0.0f, 1.0f, 15.0f);
+			//m_wormPieces[i].legs[iLeg].walkSound.setVolume(0.1f);
+
 		}
 		m_wormPieces[i].legs[0].legOffset = float3(0.68f, -0.2f, 0);
 		m_wormPieces[i].legs[0].desiredDirection = float3(1, 0, 0);
@@ -200,6 +214,17 @@ void Worm::updateWormParts(double dt)
 		forward.Normalize();
 		float3 up = float3::TransformNormal(float3::Up, m_armaturePoints[armatureIdx].getRotationMatrix());
 		m_wormPieces[i].mesh.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(createRotationMatrix(forward, up)));
+		// Damage wiggle animation
+		if (forward.Length() > 0)
+		{
+			// Worm Wiggle Animation Graph https://www.desmos.com/calculator/iyrowkbgx0
+			float pi = DirectX::XM_PI;
+			float x = m_wormPieces[i].damageAnimation;
+			float waveIntensity = pow(1.f - x, 3.f);
+			float angleOffset = sin(x * pi * 0.5f * m_damageWiggleWaves) * waveIntensity * m_damageWiggleAngleIntensity;
+			m_wormPieces[i].mesh.rotateByAxis(forward, angleOffset);
+		}
+
 		// legs
 		if (i == 0 || i == m_wormPieceCount - 1)
 			continue; // skip head and tail legs
@@ -228,6 +253,9 @@ void Worm::updateWormParts(double dt)
 					leg.desiredTarget = intersectionPosition; // found target
 				else
 					leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
+
+				//leg.walkSound.setPosition(leg.desiredTarget);
+				//leg.walkSound.play();
 			}
 
 			// render raycast start/end points (DEBUGGING)
@@ -301,6 +329,42 @@ void Worm::updateWormParts(double dt)
 		m_wormPieces[i].damageAnimation = min(m_wormPieces[i].damageAnimation + (float)dt / m_damageAnimationLength, 1);
 		float animationFactor = (float)pow(m_wormPieces[i].damageAnimation - 1, 2);
 		m_wormPieces[i].mesh.setColor(Lerp(m_bodyColor, m_damagedBodyColor, animationFactor));
+
+		float pi = DirectX::XM_PI;
+		float x = m_wormPieces[i].damageAnimation;
+		float waveIntensity = 1.f / (x + 1) * pow(1.f - x, 2.f);
+		float angleOffset = sin(x * pi * 0.5f * m_damageWiggleWaves) * waveIntensity;
+	}
+}
+
+float Worm::getGrowFactor() const
+{
+	return (float)m_mineralCount / m_mineralCapacity;
+}
+
+float Worm::getDesiredScale() const
+{
+	return Lerp(m_wormScaleRange.x, m_wormScaleRange.y, getGrowFactor());
+}
+
+float Worm::getDestructionRadius() const
+{
+	return Lerp(m_destructionRadiusRange.x, m_destructionRadiusRange.y, getGrowFactor());
+}
+
+void Worm::reevaluateScale(float newScale)
+{
+	m_wormScale = newScale;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		// Setup body
+		m_wormPieces[i].mesh.setScale(m_wormScale);
+		// Setup legs
+		for (size_t iLeg = 0; iLeg < 2; iLeg++)
+		{
+			m_wormPieces[i].legs[iLeg].leg.setScale(m_wormScale);
+			m_wormPieces[i].legs[iLeg].claw.setScale(m_wormScale);
+		}
 	}
 }
 
@@ -488,6 +552,19 @@ void Worm::update(double dt)
 		GameObject::markForDeletion(); // safe to delete object
 	if (m_localMarkForDeletion == false)
 	{
+		if (IO::get()->keyPressed(DirectX::Keyboard::K)) {
+			setupWormParts(m_wormPieceCount + 1);
+		}
+		if (IO::get()->keyPressed(DirectX::Keyboard::J)) {
+			setupWormParts(m_wormPieceCount - 1);
+		}
+		if (IO::get()->keyDown(DirectX::Keyboard::M)) {
+			reevaluateScale(m_wormScale + (float)dt * 0.2f);
+		}
+		if (IO::get()->keyDown(DirectX::Keyboard::N)) {
+			reevaluateScale(m_wormScale - (float)dt * 0.2f);
+		}
+
 		Transformation previousTransform = *this;
 
 		collectMessages();
@@ -605,21 +682,24 @@ void Worm::update(double dt)
 					}
 				}
 				// shards
-				const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
-				for (size_t i = 0; i < shards.size(); i++)
+				if (m_mineralCount < m_mineralCapacity) // worm isnt full of minerals
 				{
-					//if (shards[i]->isSleeping())
-					//{
-					float distance = (shards[i]->getPosition() - getPosition()).Length();
-					if (distance < m_shardSmellRange) {
-						float score = 30 * (1 - distance / m_shardSmellRange);
-						if (score > bestScore) {
-							bestScore = score;
-							wormTarget = WormTarget::Shard;
-							targetShard = shards[i];
+					const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
+					for (size_t i = 0; i < shards.size(); i++)
+					{
+						//if (shards[i]->isSleeping())
+						//{
+						float distance = (shards[i]->getPosition() - getPosition()).Length();
+						if (distance < m_shardSmellRange) {
+							float score = 30 * (1 - distance / m_shardSmellRange);
+							if (score > bestScore) {
+								bestScore = score;
+								wormTarget = WormTarget::Shard;
+								targetShard = shards[i];
+							}
 						}
+						//}
 					}
-					//}
 				}
 				if (wormTarget == WormTarget::HostPlayer) {
 					float3 target = getScene()->m_player.getPosition();
@@ -713,11 +793,12 @@ void Worm::update(double dt)
 						// destroy terrain
 						if (getScene()->m_mc->isInGround(target))
 						{
-							getScene()->m_mc->destroySphere(getPosition(), m_destructionRadius);
+							float destructionRadius = getDestructionRadius();
+							getScene()->m_mc->destroySphere(getPosition(), destructionRadius);
 							// sync destruction
 							NetShared::Explosion exp;
 							exp.position = getPosition();
-							exp.radius = m_destructionRadius;
+							exp.radius = destructionRadius;
 							Client::getInstance()->addExplosion(exp);
 						}
 						// Handle path index
@@ -753,6 +834,8 @@ void Worm::update(double dt)
 					m_eatingTimer += (float)dt;
 					if (m_eatingTimer >= m_eatTime)
 					{
+						onEat();
+
 						// false claim mineral to make it dissappear
 						Client::getInstance()->claimMineralDrop(m_targetShard->getDropId(), 0);
 						m_targetShard->markForDeletion();
@@ -794,6 +877,10 @@ void Worm::update(double dt)
 			if (m_transformHistory.size() > maxHistoryPoints)
 				m_transformHistory.erase(m_transformHistory.end() - 1);
 		}
+
+		// Update scale animation
+		m_wormScale += (getDesiredScale() - m_wormScale) * (1 - pow(m_headSmoothFactor, (float)dt));
+		reevaluateScale(m_wormScale);
 
 		// imgui properties
 		//if (ImGui::Begin("Worm Settings")) {
@@ -888,5 +975,5 @@ void Worm::markForDeletion()
 
 Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::Static)
 {
-	setupWormParts();
+	setupWormParts(m_wormPieceStartCount);
 }

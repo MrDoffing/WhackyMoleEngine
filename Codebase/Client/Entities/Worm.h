@@ -19,8 +19,12 @@ private:
 		WM_Attacked
 	};
 
-	static const int m_wormPieceCount = 7;
-	const float m_wormScale = 0.2f;
+	const int m_wormPieceStartCount = 7;
+	int m_wormPieceCount = 0;
+	float2 m_wormScaleRange = float2(0.15f, 0.27f);
+	float m_wormScale = m_wormScaleRange.x;
+	int m_mineralCapacity = 20;
+	int m_mineralCount = 0;
 	const float m_headSmoothFactor = 0.0003f;
 	const float3 m_bodyColor = float3(1.f);
 	const float3 m_damagedBodyColor = float3(3, 0, 0);
@@ -35,13 +39,17 @@ private:
 
 			float3 legOffset;
 			float3 desiredDirection;
+
+			Sound walkSound;
 		};
 		WormLeg legs[2];
 	};
-	WormPiece m_wormPieces[m_wormPieceCount];
-	Transformation m_armaturePoints[m_wormPieceCount + 1];
+	std::vector<WormPiece> m_wormPieces;
+	std::vector<Transformation> m_armaturePoints; // size = piece count + 1
 
-	const float m_damageAnimationLength = 2.f;
+	const float m_damageAnimationLength = 1.5f;
+	const float m_damageWiggleAngleIntensity = 3.1415f / 5;
+	const int m_damageWiggleWaves = 15;
 
 	const float m_maxHealth = 200;
 	float m_health = m_maxHealth;
@@ -84,7 +92,7 @@ private:
 	const float m_eatingRange = 0.2f; // minimum eating distance
 	const float m_attackingRange = 0.6f; // minimum attacking distance
 	const float m_shardSmellRange = 5.f;
-	const float m_destructionRadius = 0.315f; // 0.25f
+	const float2 m_destructionRadiusRange = float2(0.24f, 0.43f);
 
 	std::shared_ptr<MineralShard> m_targetShard;
 	float3 m_targetShard_client;
@@ -102,13 +110,19 @@ private:
 	void _draw(const float4x4& matrix) override;
 
 	void onDeath();
+	void onEat();
 
 	static float4x4 interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor);
 	static Transformation interpolateTransformations(Transformation transform1, Transformation transform2, float interpolation);
 	static float4x4 createRotationMatrix(float3 forward, float3 approxUp);
 
-	void setupWormParts();
+	void setupWormParts(int pieceCount);
+	void reevaluateScale(float newScale);
 	void updateWormParts(double dt);
+
+	float getGrowFactor() const; // value between 0 and 1
+	float getDesiredScale() const; // calc from grow factor
+	float getDestructionRadius() const; // calc from grow factor
 
 	void stateChange_Inactive();
 	void stateChange_WaitingForPath(float3 position);
