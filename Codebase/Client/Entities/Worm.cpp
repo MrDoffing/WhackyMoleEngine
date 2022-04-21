@@ -84,8 +84,7 @@ void Worm::onDeath()
 		force *= 2.f;
 		shard->addForce(force);
 
-		//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_networkId) + std::to_string(m_shardCount++)));
-		shard->setDropId(0);
+		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
 		shard->setOwnerId(Client::getInstance()->m_clientId);
 		Client::getInstance()->addToClientMineralDropStream(shard);
 	}
