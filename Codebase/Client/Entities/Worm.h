@@ -24,7 +24,7 @@ private:
 	int m_wormPieceCount = 0;
 	float2 m_wormScaleRange = float2(0.15f, 0.27f);
 	float m_wormScale = m_wormScaleRange.x;
-	int m_mineralCapacity = 4;//20
+	int m_mineralCapacity = 20;//20
 	int m_mineralCount = 0;
 	const float m_headSmoothFactor = 0.0003f;
 	const float3 m_bodyColor = float3(1.f);
