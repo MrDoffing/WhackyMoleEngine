@@ -208,7 +208,7 @@ void Worm::updateWormParts(double dt)
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
 		// body position
-		size_t armatureIdx = (int)i + 1;
+		size_t armatureIdx = i + 1;
 		float3 midPoint = (m_armaturePoints[armatureIdx - 1].getPosition() + m_armaturePoints[armatureIdx].getPosition()) / 2;
 		m_wormPieces[i].mesh.setPosition(midPoint);
 		// body rotation
