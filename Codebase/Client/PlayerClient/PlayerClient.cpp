@@ -1142,7 +1142,7 @@ void PlayerClient::updatePowerupTimes(double dt)
 	{
 		m_powerupTimeQuickPick -= dt;
 		if (m_powerupTimeQuickPick < 0)
-			m_pickaxe.load("pickaxe.fbx");
+			m_pickaxe.load("Pickaxe.fbx");
 	}
 
 	if (m_powerupTimeQuickGrapple > 0.)
