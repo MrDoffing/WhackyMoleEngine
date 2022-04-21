@@ -28,7 +28,6 @@ MenuState::MenuState() : StateItem("MenuState")
 
 MenuState::~MenuState()
 {
-	MeshRepository::getInstance()->abortPreload();
 }
 
 void MenuState::init()

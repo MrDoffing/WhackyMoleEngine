@@ -23,7 +23,7 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	FbxManager* fbxManager = FbxManager::Create();
 	FbxScene* scene = FbxScene::Create(fbxManager, "");
 	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
-
+	
 	//Import the data from the fbx file and store in the scene
 	bool importStatus;
 	fbxImporter->Initialize(filepath.c_str());

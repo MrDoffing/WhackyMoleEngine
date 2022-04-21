@@ -29,6 +29,7 @@ private:
 	std::shared_ptr<std::thread> m_preloadThread5 = nullptr;
 
 	MeshRepository();
+	~MeshRepository();
 
 	void meshPreloader1();
 	void meshPreloader2();
@@ -41,7 +42,6 @@ public:
 
 	void preloadMeshes();
 	void waitForPreload();
-	void abortPreload();
 
 	std::mutex m_loadMutex;
 };

@@ -51,7 +51,12 @@ void MeshRepository::waitForPreload()
 	}
 }
 
-void MeshRepository::abortPreload()
+MeshRepository::MeshRepository() : ResourceRepository<MeshResource>("Mesh", MESH_PATH)
+{
+	
+}
+
+MeshRepository::~MeshRepository()
 {
 	if (m_preloadThread1 != nullptr)
 		m_preloadThread1->detach();
@@ -63,10 +68,6 @@ void MeshRepository::abortPreload()
 		m_preloadThread4->detach();
 	if (m_preloadThread5 != nullptr)
 		m_preloadThread5->detach();
-}
-
-MeshRepository::MeshRepository() : ResourceRepository<MeshResource>("Mesh", MESH_PATH)
-{
 }
 
 void MeshRepository::meshPreloader1()
