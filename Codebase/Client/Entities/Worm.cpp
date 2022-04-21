@@ -135,7 +135,7 @@ float4x4 Worm::createRotationMatrix(float3 forward, float3 approxUp)
 	return float4x4(right, up, forward);
 }
 
-void Worm::setupWormParts(int pieceCount)
+void Worm::setupWormParts(size_t pieceCount)
 {
 	m_wormPieceCount = pieceCount;
 	m_wormPieces.resize(m_wormPieceCount);
@@ -208,7 +208,7 @@ void Worm::updateWormParts(double dt)
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
 		// body position
-		int armatureIdx = (int)i + 1;
+		size_t armatureIdx = (int)i + 1;
 		float3 midPoint = (m_armaturePoints[armatureIdx - 1].getPosition() + m_armaturePoints[armatureIdx].getPosition()) / 2;
 		m_wormPieces[i].mesh.setPosition(midPoint);
 		// body rotation
@@ -558,19 +558,6 @@ void Worm::update(double dt)
 		GameObject::markForDeletion(); // safe to delete object
 	if (m_localMarkForDeletion == false)
 	{
-		if (IO::get()->keyPressed(DirectX::Keyboard::K)) {
-			setupWormParts(m_wormPieceCount + 1);
-		}
-		if (IO::get()->keyPressed(DirectX::Keyboard::J)) {
-			setupWormParts(m_wormPieceCount - 1);
-		}
-		if (IO::get()->keyDown(DirectX::Keyboard::M)) {
-			reevaluateScale(m_wormScale + (float)dt * 0.2f);
-		}
-		if (IO::get()->keyDown(DirectX::Keyboard::N)) {
-			reevaluateScale(m_wormScale - (float)dt * 0.2f);
-		}
-
 		Transformation previousTransform = *this;
 
 		collectMessages();

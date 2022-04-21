@@ -21,7 +21,7 @@ private:
 	};
 
 	const int m_wormPieceStartCount = 7;
-	int m_wormPieceCount = 0;
+	size_t m_wormPieceCount = 0;
 	float2 m_wormScaleRange = float2(0.15f, 0.27f);
 	float m_wormScale = m_wormScaleRange.x;
 	int m_mineralCapacity = 20;//20
@@ -117,7 +117,7 @@ private:
 	static Transformation interpolateTransformations(Transformation transform1, Transformation transform2, float interpolation);
 	static float4x4 createRotationMatrix(float3 forward, float3 approxUp);
 
-	void setupWormParts(int pieceCount);
+	void setupWormParts(size_t pieceCount);
 	void reevaluateScale(float newScale);
 	void updateWormParts(double dt);
 
