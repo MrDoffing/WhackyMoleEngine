@@ -94,6 +94,8 @@ void Worm::onDeath()
 void Worm::onEat()
 {
 	m_mineralCount++;
+	sf::Packet message = createObjectMessage(WM_Eat);
+	broadcastMessage(message);
 }
 
 float4x4 Worm::interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor)
@@ -536,6 +538,10 @@ void Worm::onMessage(int type, sf::Packet& message)
 			//	}
 			//}
 		}
+		break;
+	}
+	case WormMessage::WM_Eat: {
+		m_mineralCount++;
 		break;
 	}
 	}
