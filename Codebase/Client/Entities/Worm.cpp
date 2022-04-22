@@ -142,9 +142,9 @@ void Worm::setupWormParts(size_t pieceCount)
 	for (size_t i = 0; i < m_wormPieceCount; i++)
 	{
 		// Setup body
-		if (i == 0)
+		if (i == 0) // first
 			m_wormPieces[i].mesh.load("centipede_head.fbx");
-		else if (i == m_wormPieceCount - 1)
+		else if (i == m_wormPieceCount - 1) // last
 			m_wormPieces[i].mesh.load("centipede_tail.fbx");
 		else
 			m_wormPieces[i].mesh.load("centipede_body.fbx");
@@ -157,10 +157,10 @@ void Worm::setupWormParts(size_t pieceCount)
 			m_wormPieces[i].legs[iLeg].claw.load("centipede_claw.fbx");
 			m_wormPieces[i].legs[iLeg].claw.setScale(m_wormScale);
 
-			//m_wormPieces[i].legs[iLeg].walkSound.createSound("click");
-			//m_wormPieces[i].legs[iLeg].walkSound.setOcclusionMuffle(0.5f, 0.5f);
-			//m_wormPieces[i].legs[iLeg].walkSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, false, 1.0f, 0.0f, 1.0f, 15.0f);
-			//m_wormPieces[i].legs[iLeg].walkSound.setVolume(0.1f);
+			m_wormPieces[i].legs[iLeg].walkSound.createSound("click");
+			m_wormPieces[i].legs[iLeg].walkSound.setOcclusionMuffle(0.5f, 0.5f);
+			m_wormPieces[i].legs[iLeg].walkSound.setSoundAttenuation(customNegativeExponentialAttenuation, 3, 5, false, 1.0f, 0.0f, 1.0f, 15.0f);
+			m_wormPieces[i].legs[iLeg].walkSound.setVolume(0.35f);
 
 		}
 		m_wormPieces[i].legs[0].legOffset = float3(0.68f, -0.2f, 0);
@@ -255,8 +255,8 @@ void Worm::updateWormParts(double dt)
 				else
 					leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
 
-				//leg.walkSound.setPosition(leg.desiredTarget);
-				//leg.walkSound.play();
+				leg.walkSound.setPosition(leg.desiredTarget);
+				leg.walkSound.play();
 			}
 
 			// render raycast start/end points (DEBUGGING)
