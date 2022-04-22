@@ -57,13 +57,18 @@ v2p main(input ip, materialColor mc, BoneData bd)
                                { 0, 0, 0, 0 },
                                { 0, 0, 0, 0 }};
 
+    float boneWeightSum = 0;
     for (int i = 0; i < MAX_BONE_COUNT; i++)
     {
-        if(bd.boneIndex[i] > -1)
+        if (bd.boneIndex[i] > -1)
+        {
             finalTransform += boneMatrices[bd.boneIndex[i]] * bd.boneWeights[i];
+            boneWeightSum += bd.boneWeights[i];
+        }
     }
+    finalTransform /= boneWeightSum; // normalize animation matrix from weights
 
-    finalPos = mul(float4(ip.pos,1.0f), finalTransform);
+    finalPos = mul(float4(ip.pos, 1.0f), finalTransform);
     finalNormal = mul(float4(ip.norm, 0.0f), finalTransform);
 
     output.vPos = mul(finalPos, cb_worldMatrix); // world space
