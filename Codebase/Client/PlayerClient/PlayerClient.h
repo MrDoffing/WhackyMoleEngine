@@ -73,6 +73,7 @@ private:
 	float m_toolBobbingPosAnimationValue = 0.f;	// input value for bobbing animation
 	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
 	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
+	float3 m_toolBobbingOldPos = float3(0.0f); // player pos previous frame
 	
 	// on ground continuous
 	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
