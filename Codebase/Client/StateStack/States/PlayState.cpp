@@ -631,7 +631,7 @@ void PlayState::update(double dt)
 		}
 
 		// Should the damage flash be rendered
-		if (m_flashCooldown <= 0)
+		if (m_flashCooldown <= 0.0f)
 		{
 			m_renderDamageFlash = false;
 		}
