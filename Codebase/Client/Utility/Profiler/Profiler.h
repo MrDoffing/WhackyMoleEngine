@@ -214,6 +214,10 @@ private:
 	std::vector<std::string> getPathFromQueue();
 	std::mutex m_mtx;
 
+	//Benchmark variables
+	double m_benchmarkStart = 0.0;
+	float m_averageFps = 0.0f;
+
 	void plotMemory(float timeShown);
 	void plotCpuAndGpu(float timeShown);
 	void plotFps(float timeShown);
@@ -245,4 +249,8 @@ public:
 	void update(double dt);
 	void imgui_timings();
 	void imgui_graphs();
+
+	void startBenchmark();
+	void stopBenchmark();
+	float getBenchmarkResults();
 };

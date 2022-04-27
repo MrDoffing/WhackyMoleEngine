@@ -277,6 +277,36 @@ void Profiler::imgui_graphs()
 	plotMemory(shownTime);
 }
 
+void Profiler::startBenchmark()
+{
+	m_benchmarkStart = m_time;
+}
+
+void Profiler::stopBenchmark()
+{
+	int index = 0;
+	int counter = 0;
+	//For now we'll assume all buffers are the same size. Should not become an issue.
+	for (int i = 0; i < m_fpsBuffer->m_data.size(); i++)
+	{
+		//Adjust index to the scrolling buffer
+		index = (i + m_fpsBuffer->m_offset) % m_fpsBuffer->m_maxSize;
+
+		if (m_fpsBuffer->m_data[index].x > m_benchmarkStart)
+		{
+			counter++;
+			m_averageFps += m_fpsBuffer->m_data[index].y;
+		}
+	}
+
+	m_averageFps /= counter;
+}
+
+float Profiler::getBenchmarkResults()
+{
+	return m_averageFps;
+}
+
 void Profiler::updateRamUsage()
 {
 	PROCESS_MEMORY_COUNTERS pmc;

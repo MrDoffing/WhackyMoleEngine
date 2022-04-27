@@ -90,12 +90,6 @@ private:
 	std::unique_ptr<SVGLoader> m_svg_mineral;
 	float m_loadingScreenAnimationTimer = 0;
 
-	// Pop up text if mineral was picked up
-	bool m_wasPickedUp = false;
-	float m_pickUpCooldown;
-	std::unique_ptr<Text> m_dropPickup;
-	std::unique_ptr<Text> m_dropOnDeath;
-
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
 	float m_flashCooldown = 0.0f;

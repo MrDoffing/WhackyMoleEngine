@@ -341,11 +341,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_playerInformation->setSkew(0.0f, -5.0f);
 
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
-	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
-	m_dropPickup->setSkew(0.0f, -5.0f);
-	m_dropOnDeath->setSkew(0.0f, -5.0f);
-
 	// Top of the HUD
 	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X13, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
@@ -618,17 +613,6 @@ void PlayState::update(double dt)
 		m_playerInformation->setSkew(0.0f, -5.0f);
 		m_playerInformation->update(dt);
 		Profiler::stop();
-
-		// Should the pickup text be rendered
-		if (m_pickUpCooldown <= 0)
-		{
-			m_wasPickedUp = false;
-		}
-		else
-		{
-			m_pickUpCooldown -= (float)dt;
-			m_wasPickedUp = true;
-		}
 
 		// Should the damage flash be rendered
 		if (m_flashCooldown <= 0.0f)

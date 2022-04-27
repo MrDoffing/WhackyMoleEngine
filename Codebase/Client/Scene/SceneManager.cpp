@@ -78,6 +78,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					camera.setPosition(m_orbitPoint - camera.getForward() * m_orbitDistance);
 				}
 			}
+			else if (m_benchmark)
+			{
+				updateBenchmark(dt);
+			}
 			else
 			{
 				float3 forward = camera.getForward();
@@ -1080,4 +1084,85 @@ void SceneManager::orbitPlayer(int id)
 	m_orbit = true;
 	m_orbitTarget = id;
 	m_scrollStep = IO::get()->scrollWheel();
+}
+
+void SceneManager::startBenchmark()
+{
+	m_godMode = true;
+	m_benchmark = true;
+	m_benchmarkIndex = 0;
+
+	m_scene.m_player.hideTools();
+	Graphics::getInstance()->getCamera(0).setPosition(float3(15.6f, 10.0f, 11.8f));
+
+	float3 rotation = VectorToEulerAngles(float3(-1.0f, 0.0f, 0.0f));
+	Graphics::getInstance()->getCamera(0).setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+	if (m_benchmarkCameraSteps.size() == 0)
+	{
+		m_benchmarkCameraSteps.push_back(float3(13.2f, 10.0f, 11.8f));
+		m_benchmarkCameraSteps.push_back(float3(12.2f, 7.4f, 10.5f));
+		m_benchmarkCameraSteps.push_back(float3(13.9f, 5.6f, 7.1f));
+		m_benchmarkCameraSteps.push_back(float3(15.9f, 4.2f, 5.5f));
+		m_benchmarkCameraSteps.push_back(float3(17.3f, 2.8f, 4.2f));
+		m_benchmarkCameraSteps.push_back(float3(16.8f, 1.9f, 2.4f));
+	}
+}
+
+void SceneManager::updateBenchmark(float dt)
+{
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+
+	if (m_benchmarkTimer < 3.0f)
+	{
+		m_benchmarkTimer += dt;
+
+		if (m_benchmarkTimer >= 3.0f)
+			Profiler::getInstance()->startBenchmark();
+	}
+	else
+	{
+		float3 currentDir = camera.getForward();
+		float3 targetDir = m_benchmarkCameraSteps.at(m_benchmarkIndex) - camera.getPosition();
+
+		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * (float)dt;
+		newDir.Normalize();
+
+		float3 rotation = VectorToEulerAngles(newDir);
+		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+		camera.setPosition(camera.getPosition() + newDir * dt * 0.9f);
+
+		if (targetDir.Length() < 0.4f)
+		{
+			m_benchmarkIndex++;
+			if (m_benchmarkIndex >= m_benchmarkCameraSteps.size())
+			{
+				Profiler::getInstance()->stopBenchmark();
+
+				m_benchmarkIndex = 0;
+				m_benchmarkTimer = 0.0f;
+
+				BenchmarkFinishedEvent bf;
+				bf.dispatch();
+
+				m_benchmark = false;
+			}
+
+			//Toss a bomb
+			float3 dynamitePos = calcDynamitePos();
+			float3 throwVec = camera.getForward() + float3(0.0f, 0.4f, 0.0f);
+			throwVec.Normalize();
+			m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
+			m_scene.m_heldDynamite->InitPhysics();
+			m_scene.m_heldDynamite->physicsActive(true);
+			m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
+			m_scene.m_heldDynamite->setHeld(false);
+			m_scene.m_heldDynamite->setRotation(camera.getRotation());
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
+			m_scene.m_heldDynamite = nullptr;
+		}
+	}
 }
