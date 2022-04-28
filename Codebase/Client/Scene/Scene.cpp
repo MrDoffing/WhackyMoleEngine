@@ -258,6 +258,8 @@ void Scene::update(double dt)
 		m_gameObjects->at(i)->update(dt);
 	cleanGameObjectList(); // remove all gameobject marked for deletion
 	collectMessages();
+	
+	m_pathfindingManager.update(dt);
 }
 
 void Scene::imgui_properties()
@@ -348,6 +350,8 @@ Scene::Scene() : NetworkObjectIdentifier(NetworkObjectIdentifier::ReservedIdenti
 	m_player.initialize();
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
+
+	m_pathfindingManager.link(this);
 
 }
 

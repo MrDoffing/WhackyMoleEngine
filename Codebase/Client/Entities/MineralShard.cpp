@@ -302,5 +302,15 @@ bool MineralShard::isSleeping()
 	return m_sleeping;
 }
 
+bool MineralShard::isTargetForBug() const
+{
+	return m_bugTarget;
+}
+
+void MineralShard::markAsBugTarget(bool state)
+{
+	m_bugTarget = state;
+}
+
 
 

@@ -16,6 +16,7 @@
 #include "MineralShard.h"
 #include "MineralDrop.h"
 #include "EnvironmentalAudioManager.h"
+#include "PathfindingManager.h"
 
 class Scene : public NetworkObjectIdentifier
 {
@@ -49,6 +50,7 @@ public:
 	PlayerClient m_player;
 	std::shared_ptr<SceneID> m_sceneId;
 
+	PathfindingManager m_pathfindingManager;
 
 	bool m_EnableTerrainCollision = true;
 

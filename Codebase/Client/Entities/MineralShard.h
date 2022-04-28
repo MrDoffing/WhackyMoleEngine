@@ -38,6 +38,8 @@ private:
 	int m_ownerId = -1;
 	int m_dropId = -1;
 
+	bool m_bugTarget = false;
+
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
 	DrawableMesh m_mesh;
@@ -84,6 +86,9 @@ public:
 
 	void wakeUp();
 	bool isSleeping();
+
+	bool isTargetForBug() const;
+	void markAsBugTarget(bool state);
 
 };
 
