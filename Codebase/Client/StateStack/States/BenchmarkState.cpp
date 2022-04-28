@@ -15,7 +15,7 @@ void BenchmarkState::onEvent(const Event* e)
 	else if (BenchmarkFinishedEvent::getEventID() == id)
 	{
 		m_showResults = true;
-		m_resultsText->setText(L"Average FPS: " + std::to_wstring(Profiler::getInstance()->getBenchmarkResults()));
+		m_resultsText->setText(L"Average FPS: " + std::to_wstring(1000 / Profiler::getInstance()->getBenchmarkResults()[0].x) + L"\n1% low: " + std::to_wstring(1000 / Profiler::getInstance()->getBenchmarkResults()[0].y));
 	}
 }
 
@@ -111,6 +111,7 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	std::shared_ptr<TextFormat> textLoading = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	std::shared_ptr<TextFormat> textTips = std::make_shared<TextFormat>(L"Blogger Sans", 30.0f);
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	textLoading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textTips->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -118,16 +119,15 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 	m_resultsText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 1000.0f, 80.0f, GRID_POSITION_TYPE::CENTER), textTips, L"");
 
-	// Waiting for players
+	m_leaveButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"LEAVE", 10.0f);
+
+	// Loading screen
 	m_waitingText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textLoading, L"Loading...");
 	m_tipsText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textTips, L"Tips 101");
 	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
-
-	// pickaxe & mineral animation
 	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0, 80.0f, 0, 80.0f), L"pickaxe.svg");
 	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
-
 	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day");
 	m_tipsLibrary.push_back(L"Moles can dig up to 18 feet in one hour");
 	m_tipsLibrary.push_back(L"Unfortunately, though adorable in appearance, moles should not be kept as pets");
@@ -139,7 +139,6 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	m_tipsLibrary.push_back(L"Because of global warming, unstable mineral deposits may explode and generate a high-density bubble of minerals");
 	m_tipsLibrary.push_back(L"Moles are stress sensitive animals which is why mining sessions are done in short intervals");
 	m_tipsLibrary.push_back(L"Moles' desire for minerals have always been one of the world's greatest mysteries");
-
 	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
 }
 
@@ -153,34 +152,8 @@ void BenchmarkState::update(double dt)
 	{
 		if (m_inPauseMenu)
 		{
-			if (m_pauseMenu.settingsButtonPressed())
+			if (m_leaveButton->checkMouseClick())
 			{
-				if (Client::getInstance()->m_gameState == ClientGameState::inGame)
-				{
-					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
-						push<SettingsUIState>();
-				}
-				else
-				{
-					push<SettingsUIState>();
-				}
-			}
-
-			if (m_pauseMenu.controlsButtonPressed())
-			{
-				if (Client::getInstance()->m_gameState == ClientGameState::inGame)
-				{
-					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
-						push<ControlsUIState>();
-				}
-				else
-				{
-					push<ControlsUIState>();
-				}
-			}
-			if (m_pauseMenu.backButtonPressed())
-			{
-				Client::getInstance()->resetClientInfo();
 				pop_one(false);
 			}
 
@@ -286,7 +259,7 @@ void BenchmarkState::drawUI()
 			}
 			else
 			{
-				m_pauseMenu.drawUI();
+				m_leaveButton->render();
 			}
 			m_mouse.render();
 		}

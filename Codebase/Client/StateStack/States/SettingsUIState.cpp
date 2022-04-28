@@ -57,8 +57,11 @@ void SettingsUIState::updateVideoTab()
 			m_ssaoList->setSelectedOption(L"HIGH");
 		}
 
-		if (m_benchmarkButton->checkMouseClick())
+		if (!Client::getInstance()->m_networkActive && m_benchmarkButton->checkMouseClick())
 		{
+			Settings::saveAllSettings();
+			pop_one(false);
+
 			BenchmarkEvent be;
 			be.dispatch();
 		}
@@ -151,12 +154,6 @@ void SettingsUIState::updateAudioTab()
 		AudioController::getInstance()->setEffectsVolume(0.5f);
 		m_effectVolumeSlider->setCurrentValue(50.0f);
 	}
-
-	if (m_benchmarkButton->checkMouseClick())
-	{
-		BenchmarkEvent be;
-		be.dispatch();
-	}
 }
 
 void SettingsUIState::updateControlsTab()
@@ -193,12 +190,6 @@ void SettingsUIState::updateControlsTab()
 		m_controllerSensitivitySlider->setCurrentValue(100.0f);
 		GP::getInstance()->setVibrationIntensity(0.8f);
 		m_vibrationSlider->setCurrentValue(80.0f);
-	}
-
-	if (m_benchmarkButton->checkMouseClick())
-	{
-		BenchmarkEvent be;
-		be.dispatch();
 	}
 }
 
@@ -438,7 +429,6 @@ void SettingsUIState::drawUI()
 	m_title->render();
 	m_backButton->render();
 	m_resetButton->render();
-	m_benchmarkButton->render();
 
 	m_videoButton->render();
 	m_audioButton->render();
@@ -447,6 +437,9 @@ void SettingsUIState::drawUI()
 	switch (m_currentTab)
 	{
 	case VIDEO:
+		if (!Client::getInstance()->m_networkActive)
+			m_benchmarkButton->render();
+
 		m_fovSlider->render();
 
 		m_fxaaBox->render();

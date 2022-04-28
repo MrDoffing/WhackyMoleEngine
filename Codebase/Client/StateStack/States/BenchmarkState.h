@@ -17,7 +17,7 @@ private:
 	// General UI components for the HUD
 	Cursor m_mouse;
 
-	PauseMenu m_pauseMenu;
+	std::unique_ptr<Button> m_leaveButton;
 	bool m_inPauseMenu = false;
 
 	bool m_showResults = false;

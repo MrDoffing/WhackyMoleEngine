@@ -7,6 +7,7 @@ Profiler Profiler::m_this;
 
 void Profiler::start(std::string identifier)
 {
+	m_this.checkBenchmarkStart(identifier);
 #if DEV_MODE
 	m_this.m_mtx.lock();
 	m_this.m_queue.push_back(TimeStamp(identifier));
@@ -17,10 +18,11 @@ void Profiler::start(std::string identifier)
 
 LONGLONG Profiler::stop()
 {
-	m_this.m_mtx.lock();
 	LONGLONG returnTime = 0;
-	Recording rec("", 0);
 #if DEV_MODE
+	m_this.m_mtx.lock();
+	Recording rec("", 0);
+
 	if (m_this.m_queue.size() == 0)
 	{
 		ErrorLogger::logWarning("(Profiler::stop) Failed recording time: Queue empty!");
@@ -33,9 +35,9 @@ LONGLONG Profiler::stop()
 		m_this.m_collection.add(path, rec);
 		returnTime = rec.getElapsedMilliseconds();
 	}
-#endif
 
 	m_this.m_mtx.unlock();
+#endif
 	return returnTime;
 }
 
@@ -252,10 +254,6 @@ void Profiler::update(double dt)
 		m_fastNumberOfFrames = 0;
 		m_fastRefreshTimer = 0.0;
 	}
-
-	//Press R to save benchmark run to a csv file
-	/*if (IO::get()->keyPressed(DirectX::Keyboard::R))
-		saveBenchmark();*/
 }
 
 void Profiler::imgui_timings()
@@ -280,31 +278,66 @@ void Profiler::imgui_graphs()
 void Profiler::startBenchmark()
 {
 	m_benchmarkStart = m_time;
+	QueryPerformanceCounter(&m_benchmarkGameLoop);
+	QueryPerformanceCounter(&m_benchmarkUpdate);
+	QueryPerformanceCounter(&m_benchmarkDraw);
 }
 
 void Profiler::stopBenchmark()
 {
-	int index = 0;
-	int counter = 0;
-	//For now we'll assume all buffers are the same size. Should not become an issue.
-	for (int i = 0; i < m_fpsBuffer->m_data.size(); i++)
+	//Sort the result vectors so we can extract percentiles
+	sort(m_gameLoopTimes.begin(), m_gameLoopTimes.end());
+	sort(m_updateTimes.begin(), m_updateTimes.end());
+	sort(m_drawTimes.begin(), m_drawTimes.end());
+
+	for (int i = 0; i < m_gameLoopTimes.size(); i++)
 	{
-		//Adjust index to the scrolling buffer
-		index = (i + m_fpsBuffer->m_offset) % m_fpsBuffer->m_maxSize;
-
-		if (m_fpsBuffer->m_data[index].x > m_benchmarkStart)
-		{
-			counter++;
-			m_averageFps += m_fpsBuffer->m_data[index].y;
-		}
+		//Save average and 99th percentile data in the x and y components
+		m_benchmarkResults[0].x += m_gameLoopTimes[i];
+		if (i > m_gameLoopTimes.size() * 0.99)
+			m_benchmarkResults[0].y += m_gameLoopTimes[i];
 	}
+	//Calculate averages
+	m_benchmarkResults[0].x /= m_gameLoopTimes.size();
+	m_benchmarkResults[0].y /= m_gameLoopTimes.size() * 0.01f;
 
-	m_averageFps /= counter;
+	for (int i = 0; i < m_updateTimes.size(); i++)
+	{
+		//Save average and 99th percentile data in the x and y components
+		m_benchmarkResults[1].x += m_updateTimes[i];
+		if (i > m_updateTimes.size() * 0.99)
+			m_benchmarkResults[1].y += m_updateTimes[i];
+	}
+	//Calculate averages
+	m_benchmarkResults[1].x /= m_updateTimes.size();
+	m_benchmarkResults[1].y /= m_updateTimes.size() * 0.01f;
+
+	for (int i = 0; i < m_drawTimes.size(); i++)
+	{
+		//Save average and 99th percentile data in the x and y components
+		m_benchmarkResults[2].x += m_drawTimes[i];
+		if (i > m_drawTimes.size() * 0.99)
+			m_benchmarkResults[2].y += m_drawTimes[i];
+	}
+	//Calculate averages
+	m_benchmarkResults[2].x /= m_updateTimes.size();
+	m_benchmarkResults[2].y /= m_updateTimes.size() * 0.01f;
+
+	std::cout << "\t\tAverage\t\tLow\n";
+	std::cout << "Game Loop\t" << int(10000 / m_benchmarkResults[0].x) * 0.1 << "\t\t" << int(10000 / m_benchmarkResults[0].y) * 0.1 << "\n";
+	std::cout << "Update\t\t" << int(10000 / m_benchmarkResults[1].x) * 0.1 << "\t\t" << int(10000 / m_benchmarkResults[1].y) * 0.1 << "\n";
+	std::cout << "Draw\t\t" << int(10000 / m_benchmarkResults[2].x) * 0.1 << "\t\t" << int(10000 / m_benchmarkResults[2].y) * 0.1 << "\n";
+
+	//Clear all benchmark variables
+	m_benchmarkStart = 0.0;
+	m_gameLoopTimes.clear();
+	m_updateTimes.clear();
+	m_drawTimes.clear();
 }
 
-float Profiler::getBenchmarkResults()
+float2* Profiler::getBenchmarkResults()
 {
-	return m_averageFps;
+	return m_benchmarkResults;
 }
 
 void Profiler::updateRamUsage()
@@ -460,5 +493,52 @@ void Profiler::saveBenchmark()
 	else
 	{
 		ErrorLogger::logError("Could not open benchmarking file. Perhaps the folder is missing");
+	}
+}
+
+void Profiler::checkBenchmarkStart(std::string id)
+{
+	if (m_benchmarkStart > 0.0)
+	{
+		if (id == "Game Loop")
+		{
+			QueryPerformanceCounter(&m_benchmarkGameLoop);
+		}
+		else if (id == "Update")
+		{
+			QueryPerformanceCounter(&m_benchmarkUpdate);
+		}
+		else if (id == "Draw")
+		{
+			QueryPerformanceCounter(&m_benchmarkDraw);
+		}
+	}
+}
+
+void Profiler::benchmarkStopTimeStamp(std::string id)
+{
+	if (m_benchmarkStart > 0.0)
+	{
+		if (id == "Game Loop")
+		{
+			LARGE_INTEGER t;
+			QueryPerformanceCounter(&t);
+			LONGLONG micro = (t.QuadPart - m_benchmarkGameLoop.QuadPart) * 1000000;
+			m_gameLoopTimes.push_back(micro / m_frequency.QuadPart * 0.001f);
+		}
+		else if (id == "Update")
+		{
+			LARGE_INTEGER t;
+			QueryPerformanceCounter(&t);
+			LONGLONG micro = (t.QuadPart - m_benchmarkUpdate.QuadPart) * 1000000;
+			m_updateTimes.push_back(micro / m_frequency.QuadPart * 0.001f);
+		}
+		else if (id == "Draw")
+		{
+			LARGE_INTEGER t;
+			QueryPerformanceCounter(&t);
+			LONGLONG micro = (t.QuadPart - m_benchmarkDraw.QuadPart) * 1000000;
+			m_drawTimes.push_back(micro / m_frequency.QuadPart * 0.001f);
+		}
 	}
 }

@@ -216,7 +216,13 @@ private:
 
 	//Benchmark variables
 	double m_benchmarkStart = 0.0;
-	float m_averageFps = 0.0f;
+	LARGE_INTEGER m_benchmarkGameLoop;
+	LARGE_INTEGER m_benchmarkUpdate;
+	LARGE_INTEGER m_benchmarkDraw;
+	std::vector<float> m_gameLoopTimes;
+	std::vector<float> m_updateTimes;
+	std::vector<float> m_drawTimes;
+	float2 m_benchmarkResults[3];
 
 	void plotMemory(float timeShown);
 	void plotCpuAndGpu(float timeShown);
@@ -234,6 +240,9 @@ private:
 	//Save the last 30 seconds of performance data
 	void saveBenchmark();
 
+	//Used for benchmark to extract specific profiler timestamps
+	void checkBenchmarkStart(std::string id);
+
 	Profiler();
 
 public:
@@ -250,7 +259,12 @@ public:
 	void imgui_timings();
 	void imgui_graphs();
 
+	//Start benchmark recording
 	void startBenchmark();
+	//Stop benchmark recording and process data
 	void stopBenchmark();
-	float getBenchmarkResults();
+	//Used for benchmark to measure specific profiler timestamps
+	void benchmarkStopTimeStamp(std::string id);
+	//Return results from latest benchmark
+	float2* getBenchmarkResults();
 };

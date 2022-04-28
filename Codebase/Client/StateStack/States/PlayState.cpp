@@ -165,6 +165,10 @@ void PlayState::onEvent(const Event* e)
 		m_powerUpText->setText(L"Infinite grapple picked up!");
 
 	}
+	else if (BenchmarkEvent::getEventID() == id)
+	{
+		pop_one(false);
+	}
 }
 
 void PlayState::drawLoadingScreen()
@@ -272,6 +276,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PowerupPickup_QuickPick>();
 	EventListener::attach<Event_PowerupPickup_Cluster>();
 	EventListener::attach<Event_PowerupPickup_QuickGrapple>();
+	EventListener::attach<BenchmarkEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
