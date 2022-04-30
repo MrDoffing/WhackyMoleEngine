@@ -671,6 +671,10 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (size_t i = 0; i < mineral->size(); i++)
 		mineral->at(i)->markForDeletion();
 
+	const std::vector<std::shared_ptr<MineralShard>>* mineralShards = m_scene.getGameObjects<MineralShard>();
+	for (size_t i = 0; i < mineralShards->size(); i++)
+		mineralShards->at(i)->markForDeletion();
+
 	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
 	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
 	{
@@ -1088,6 +1092,7 @@ void SceneManager::orbitPlayer(int id)
 
 void SceneManager::startBenchmark()
 {
+	generateCave(8, 26500, 0);
 	m_godMode = true;
 	m_benchmark = true;
 	m_benchmarkIndex = 0;
@@ -1143,9 +1148,6 @@ void SceneManager::updateBenchmark(float dt)
 
 				m_benchmarkIndex = 0;
 				m_benchmarkTimer = 0.0f;
-
-				BenchmarkFinishedEvent bf;
-				bf.dispatch();
 
 				m_benchmark = false;
 			}

@@ -2,6 +2,7 @@
 #include "Profiler.h"
 #include "ErrorLogger.h"
 #include "IOHandler.h"
+#include "Events.h"
 
 Profiler Profiler::m_this;
 
@@ -277,7 +278,10 @@ void Profiler::imgui_graphs()
 
 void Profiler::startBenchmark()
 {
-	m_benchmarkStart = m_time;
+	m_benchmarkStarted = true;
+	m_gameLoopTimes.clear();
+	m_updateTimes.clear();
+	m_drawTimes.clear();
 	QueryPerformanceCounter(&m_benchmarkGameLoop);
 	QueryPerformanceCounter(&m_benchmarkUpdate);
 	QueryPerformanceCounter(&m_benchmarkDraw);
@@ -285,59 +289,14 @@ void Profiler::startBenchmark()
 
 void Profiler::stopBenchmark()
 {
-	//Sort the result vectors so we can extract percentiles
-	sort(m_gameLoopTimes.begin(), m_gameLoopTimes.end());
-	sort(m_updateTimes.begin(), m_updateTimes.end());
-	sort(m_drawTimes.begin(), m_drawTimes.end());
+	m_benchmarkStarted = false;
 
-	for (int i = 0; i < m_gameLoopTimes.size(); i++)
-	{
-		//Save average and 99th percentile data in the x and y components
-		m_benchmarkResults[0].x += m_gameLoopTimes[i];
-		if (i > m_gameLoopTimes.size() * 0.99)
-			m_benchmarkResults[0].y += m_gameLoopTimes[i];
-	}
-	//Calculate averages
-	m_benchmarkResults[0].x /= m_gameLoopTimes.size();
-	m_benchmarkResults[0].y /= m_gameLoopTimes.size() * 0.01f;
-
-	for (int i = 0; i < m_updateTimes.size(); i++)
-	{
-		//Save average and 99th percentile data in the x and y components
-		m_benchmarkResults[1].x += m_updateTimes[i];
-		if (i > m_updateTimes.size() * 0.99)
-			m_benchmarkResults[1].y += m_updateTimes[i];
-	}
-	//Calculate averages
-	m_benchmarkResults[1].x /= m_updateTimes.size();
-	m_benchmarkResults[1].y /= m_updateTimes.size() * 0.01f;
-
-	for (int i = 0; i < m_drawTimes.size(); i++)
-	{
-		//Save average and 99th percentile data in the x and y components
-		m_benchmarkResults[2].x += m_drawTimes[i];
-		if (i > m_drawTimes.size() * 0.99)
-			m_benchmarkResults[2].y += m_drawTimes[i];
-	}
-	//Calculate averages
-	m_benchmarkResults[2].x /= m_updateTimes.size();
-	m_benchmarkResults[2].y /= m_updateTimes.size() * 0.01f;
-
-	std::cout << "\t\tAverage\t\tLow\n";
-	std::cout << "Game Loop\t" << int(10000 / m_benchmarkResults[0].x) * 0.1 << "\t\t" << int(10000 / m_benchmarkResults[0].y) * 0.1 << "\n";
-	std::cout << "Update\t\t" << int(10000 / m_benchmarkResults[1].x) * 0.1 << "\t\t" << int(10000 / m_benchmarkResults[1].y) * 0.1 << "\n";
-	std::cout << "Draw\t\t" << int(10000 / m_benchmarkResults[2].x) * 0.1 << "\t\t" << int(10000 / m_benchmarkResults[2].y) * 0.1 << "\n";
-
-	//Clear all benchmark variables
-	m_benchmarkStart = 0.0;
-	m_gameLoopTimes.clear();
-	m_updateTimes.clear();
-	m_drawTimes.clear();
-}
-
-float2* Profiler::getBenchmarkResults()
-{
-	return m_benchmarkResults;
+	BenchmarkFinishedEvent bf;
+	bf.gameLoop = m_gameLoopTimes;
+	bf.update = m_updateTimes;
+	bf.draw = m_drawTimes;
+	
+	bf.dispatch();
 }
 
 void Profiler::updateRamUsage()
@@ -498,7 +457,7 @@ void Profiler::saveBenchmark()
 
 void Profiler::checkBenchmarkStart(std::string id)
 {
-	if (m_benchmarkStart > 0.0)
+	if (m_benchmarkStarted)
 	{
 		if (id == "Game Loop")
 		{
@@ -517,7 +476,7 @@ void Profiler::checkBenchmarkStart(std::string id)
 
 void Profiler::benchmarkStopTimeStamp(std::string id)
 {
-	if (m_benchmarkStart > 0.0)
+	if (m_benchmarkStarted)
 	{
 		if (id == "Game Loop")
 		{

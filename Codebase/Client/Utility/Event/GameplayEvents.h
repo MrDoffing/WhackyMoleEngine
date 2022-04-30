@@ -42,5 +42,7 @@ struct BenchmarkEvent : TypedEvent<BenchmarkEvent>
 
 struct BenchmarkFinishedEvent : TypedEvent<BenchmarkFinishedEvent>
 {
-
+	std::vector<float> gameLoop;
+	std::vector<float> update;
+	std::vector<float> draw;
 };

@@ -18,10 +18,31 @@ private:
 	Cursor m_mouse;
 
 	std::unique_ptr<Button> m_leaveButton;
-	bool m_inPauseMenu = false;
-
-	bool m_showResults = false;
+	std::unique_ptr<Button> m_rerunButton;
+	std::unique_ptr<Button> m_showDetailsButton;
+	
+	bool m_benchmarkFinished = false;
+	bool m_showDetails = false;
+	
 	std::unique_ptr<Text> m_resultsText;
+	std::unique_ptr<Text> m_tableHeadText;
+	std::unique_ptr<Text> m_gameLoopText;
+	std::unique_ptr<Text> m_updateText;
+	std::unique_ptr<Text> m_drawText;
+	std::unique_ptr<Text> m_settingsTextLeft;
+	std::unique_ptr<Text> m_settingsTextRight;
+	
+	std::vector<float> m_gameLoopTimes;
+	std::vector<float> m_updateTimes;
+	std::vector<float> m_drawTimes;
+	std::vector<float> m_times;
+
+	float m_averageFps = 0.0f;
+	float m_lowFps = 0.0f;
+	float m_averageUpdate = 0.0f;
+	float m_lowUpdate = 0.0f;
+	float m_averageDraw = 0.0f;
+	float m_lowDraw = 0.0f;
 
 	// Loading image
 	std::unique_ptr<Image> m_blackImage;
@@ -46,13 +67,13 @@ private:
 	std::unique_ptr<SVGLoader> m_svg_mineral;
 	float m_loadingScreenAnimationTimer = 0;
 
-	// Server information
+	// FPS
 	float m_fps = 0.0f;
 	std::unique_ptr<Text> m_fpsText;
 
 	void onEvent(const Event* e) override;
-
 	void drawLoadingScreen();
+	void calculateResults();
 
 public:
 	BenchmarkState();

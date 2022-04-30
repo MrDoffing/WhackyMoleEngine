@@ -215,14 +215,13 @@ private:
 	std::mutex m_mtx;
 
 	//Benchmark variables
-	double m_benchmarkStart = 0.0;
+	bool m_benchmarkStarted = false;
 	LARGE_INTEGER m_benchmarkGameLoop;
 	LARGE_INTEGER m_benchmarkUpdate;
 	LARGE_INTEGER m_benchmarkDraw;
 	std::vector<float> m_gameLoopTimes;
 	std::vector<float> m_updateTimes;
 	std::vector<float> m_drawTimes;
-	float2 m_benchmarkResults[3];
 
 	void plotMemory(float timeShown);
 	void plotCpuAndGpu(float timeShown);
@@ -265,6 +264,4 @@ public:
 	void stopBenchmark();
 	//Used for benchmark to measure specific profiler timestamps
 	void benchmarkStopTimeStamp(std::string id);
-	//Return results from latest benchmark
-	float2* getBenchmarkResults();
 };

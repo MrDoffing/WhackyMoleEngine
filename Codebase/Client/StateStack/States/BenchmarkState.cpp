@@ -14,8 +14,15 @@ void BenchmarkState::onEvent(const Event* e)
 	}
 	else if (BenchmarkFinishedEvent::getEventID() == id)
 	{
-		m_showResults = true;
-		m_resultsText->setText(L"Average FPS: " + std::to_wstring(1000 / Profiler::getInstance()->getBenchmarkResults()[0].x) + L"\n1% low: " + std::to_wstring(1000 / Profiler::getInstance()->getBenchmarkResults()[0].y));
+		m_benchmarkFinished = true;
+		m_showDetails = false;
+
+		const BenchmarkFinishedEvent* v = static_cast<const BenchmarkFinishedEvent*>(e);
+		m_gameLoopTimes = v->gameLoop;
+		m_updateTimes = v->update;
+		m_drawTimes = v->draw;
+
+		calculateResults();
 	}
 }
 
@@ -102,6 +109,86 @@ void BenchmarkState::drawLoadingScreen()
 	m_mouse.render();
 }
 
+void BenchmarkState::calculateResults()
+{
+	m_times.clear();
+	m_averageFps = 0.0f;
+	m_lowFps = 0.0f;
+	m_averageUpdate = 0.0f;
+	m_lowUpdate = 0.0f;
+	m_averageDraw = 0.0f;
+	m_lowDraw = 0.0f;
+
+	//Calculate total benchmark time and get x values for graph
+	float time = 0.0f;
+	for (int i = 0; i < m_gameLoopTimes.size(); i++)
+	{
+		m_times.push_back(time);
+		time += m_gameLoopTimes[i] / 1000.0f;
+	}
+	
+	//Sort vectors to calculate percentiles
+	std::vector<float> sortedGameLoop = m_gameLoopTimes;
+	std::vector<float> sortedUpdate = m_updateTimes;
+	std::vector<float> sortedDraw = m_drawTimes;
+	sort(sortedGameLoop.begin(), sortedGameLoop.end());
+	sort(sortedUpdate.begin(), sortedUpdate.end());
+	sort(sortedDraw.begin(), sortedDraw.end());
+
+	//Variables used to calucate 1% lows
+	int counter = 0;
+	int percentile = int(sortedGameLoop.size() * 0.99);
+
+	//Loop through vector to get averages
+	for (int i = 0; i < sortedGameLoop.size(); i++)
+	{
+		m_averageFps += sortedGameLoop.at(i);
+		if (i >= percentile)
+		{
+			m_lowFps += sortedGameLoop.at(i);
+			counter++;
+		}
+	}
+	//Convert to FPS and update text
+	m_averageFps = round(sortedGameLoop.size() / m_averageFps * 1000.0f);
+	m_lowFps = round(counter / m_lowFps * 1000.0f);
+	m_gameLoopText->setText(L"FPS:\t\t" + std::to_wstring((int)m_averageFps) + L"\t\t" + std::to_wstring((int)m_lowFps));
+
+	//Loop through vector to get averages
+	counter = 0;
+	for (int i = 0; i < sortedUpdate.size(); i++)
+	{
+		m_averageUpdate += sortedUpdate.at(i);
+		if (i >= percentile)
+		{
+			m_lowUpdate += sortedUpdate.at(i);
+			counter++;
+		}
+	}
+	//Convert to FPS and update text
+	m_averageUpdate = round(sortedUpdate.size() / m_averageUpdate * 1000.0f);
+	m_lowUpdate = round(counter / m_lowUpdate * 1000.0f);
+	m_updateText->setText(L"CPU update:\t" + std::to_wstring((int)m_averageUpdate) + L"\t\t" + std::to_wstring((int)m_lowUpdate));
+
+	//Loop through vector to get averages
+	counter = 0;
+	for (int i = 0; i < sortedDraw.size(); i++)
+	{
+		m_averageDraw += sortedDraw.at(i);
+		if (i >= percentile)
+		{
+			m_lowDraw += sortedDraw.at(i);
+			counter++;
+		}
+	}
+	//Convert to FPS and update text
+	m_averageDraw = round(sortedDraw.size() / m_averageDraw * 1000.0f);
+	m_lowDraw = round(counter / m_lowDraw * 1000.0f);
+	m_drawText->setText(L"CPU draw:\t" + std::to_wstring((int)m_averageDraw) + L"\t\t" + std::to_wstring((int)m_lowDraw));
+
+	m_resultsText->setText(L"RESULT: " + std::to_wstring((int)m_averageFps) + L" FPS");
+}
+
 BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 {
 	m_sceneManager.load();
@@ -112,14 +199,38 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	std::shared_ptr<TextFormat> textTips = std::make_shared<TextFormat>(L"Blogger Sans", 30.0f);
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> settingsLeftTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> settingsRightTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> resultsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	textLoading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textTips->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	settingsLeftTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+	settingsRightTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
-	m_resultsText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 1000.0f, 80.0f, GRID_POSITION_TYPE::CENTER), textTips, L"");
 
-	m_leaveButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"LEAVE", 10.0f);
+	m_resultsText = std::make_unique<Text>(GridPosition(GRID_X::X11, GRID_Y::Y2, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), resultsTextFormat, L"");
+	m_tableHeadText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y7, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"\tAverage\t\t1% LOW");
+	m_gameLoopText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y9, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
+	m_updateText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y11, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
+	m_drawText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y13, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
+	
+	m_settingsTextLeft = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y7, 300.0f, 80.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), settingsLeftTextFormat, L"");
+	m_settingsTextLeft->setText(L"Resolution:\nV-sync:\nFXAA:\nBloom:\nVolumetric Light:\nSSAO:\nField of View:");
+	
+	m_settingsTextRight = std::make_unique<Text>(GridPosition(GRID_X::X14, GRID_Y::Y7, 200.0f, 80.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), settingsRightTextFormat, L"");
+	m_settingsTextRight->setText(std::to_wstring(Graphics::getInstance()->getScreenSize().x) + L"x" + std::to_wstring(Graphics::getInstance()->getScreenSize().y)
+		+ L"\n" + (Graphics::getInstance()->getVsyncEnabled() ? L"Enabled" : L"Disabled")
+		+ L"\n" + (Graphics::getInstance()->getFxaaEnabled() ? L"Enabled" : L"Disabled")
+		+ L"\n" + (Graphics::getInstance()->getBloomEnabled() ? L"Enabled" : L"Disabled")
+		+ L"\n" + (Graphics::getInstance()->getVolymetricLight() ? L"Enabled" : L"Disabled")
+		+ L"\n" + Graphics::getInstance()->getSSAOquality()
+		+ L"\n" + std::to_wstring(int(Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f)));
+
+	m_leaveButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
+	m_rerunButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"RUN AGAIN", 10.0f);
+	m_showDetailsButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonTextFormat, L"SHOW GRAPH", 10.0f);
 
 	// Loading screen
 	m_waitingText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textLoading, L"Loading...");
@@ -150,15 +261,46 @@ void BenchmarkState::update(double dt)
 {
 	if (m_sceneManager.isLoaded())
 	{
-		if (m_inPauseMenu)
+		if (m_benchmarkFinished)
 		{
 			if (m_leaveButton->checkMouseClick())
 			{
 				pop_one(false);
 			}
 
-			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
-				m_inPauseMenu = false;
+			if (m_rerunButton->checkMouseClick())
+			{
+				m_sceneManager->startBenchmark();
+				m_benchmarkFinished = false;
+			}
+
+#if DEV_MODE
+			if (m_showDetailsButton->checkMouseClick())
+			{
+				m_showDetails = !m_showDetails;
+			}
+#endif
+
+			if (m_showDetails)
+			{
+				ImGui::Begin("Graphs", &m_showDetails);
+
+				ImPlot::SetNextPlotLimitsX(0, m_times.at(m_times.size() - 1), ImGuiCond_Always);
+				ImPlot::SetNextPlotLimitsY(0, 2000 / m_averageFps);
+
+				if (ImPlot::BeginPlot("Frame time plot", "Time (s)", "Time (ms)", ImVec2(600, 600)))
+				{
+					ImPlot::SetNextMarkerStyle(ImPlotMarker_Circle, 0.2f);
+					ImPlot::PlotScatter("GameLoop", &m_times[0], &m_gameLoopTimes[0], (int)m_gameLoopTimes.size());
+					ImPlot::SetNextMarkerStyle(ImPlotMarker_Circle, 0.2f);
+					ImPlot::PlotScatter("CPU update", &m_times[0], &m_updateTimes[0], (int)m_gameLoopTimes.size());
+					ImPlot::SetNextMarkerStyle(ImPlotMarker_Circle, 0.2f);
+					ImPlot::PlotScatter("CPU draw", &m_times[0], &m_drawTimes[0], (int)m_gameLoopTimes.size());
+					ImPlot::EndPlot();
+				}
+
+				ImGui::End();
+			}
 		}
 
 		// check if done loading scene this frame
@@ -168,13 +310,7 @@ void BenchmarkState::update(double dt)
 			m_sceneManager->startBenchmark();
 		}
 
-		if (Controls::controlPressed(Controls::PAUSE))
-		{
-			m_inPauseMenu = !m_inPauseMenu;
-			m_showResults = false;
-		}
-
-		if (m_inPauseMenu || m_showResults)
+		if (m_benchmarkFinished)
 			IO::get()->setMouseModeAbsolute();
 		else
 			IO::get()->setMouseModeRelative();
@@ -253,14 +389,18 @@ void BenchmarkState::drawUI()
 
 		if (IO::get()->getMouseMode() != DirectX::Mouse::Mode::MODE_RELATIVE)
 		{
-			if (m_showResults)
-			{
-				m_resultsText->render();
-			}
-			else
-			{
-				m_leaveButton->render();
-			}
+			m_resultsText->render();
+			m_gameLoopText->render();
+			m_tableHeadText->render();
+			m_updateText->render();
+			m_drawText->render();
+			m_settingsTextLeft->render();
+			m_settingsTextRight->render();
+			m_leaveButton->render();
+			m_rerunButton->render();
+#if DEV_MODE
+			m_showDetailsButton->render();
+#endif
 			m_mouse.render();
 		}
 
