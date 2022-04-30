@@ -106,7 +106,6 @@ private:
 
 	// Sounds
 	Sound m_takeDamageSound;
-	Sound m_bedrockHitSound;
 	Sound m_regenHealthSound;
 
 	Sound m_quickPickIdle;
