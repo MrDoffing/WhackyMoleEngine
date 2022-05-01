@@ -1098,13 +1098,15 @@ void SceneManager::startBenchmark()
 	m_benchmarkIndex = 0;
 
 	m_scene.m_player.hideTools();
-	Graphics::getInstance()->getCamera(0).setPosition(float3(15.6f, 10.0f, 11.8f));
+	Graphics::getInstance()->getCamera(0).setPosition(float3(16.0f, 9.0f, 8.6f));
 
-	float3 rotation = VectorToEulerAngles(float3(-1.0f, 0.0f, 0.0f));
+	float3 rotation = VectorToEulerAngles(float3(0.2f, 0.2f, 1.0f));
 	Graphics::getInstance()->getCamera(0).setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
 	if (m_benchmarkCameraSteps.size() == 0)
 	{
+		m_benchmarkCameraSteps.push_back(float3(16.9f, 9.7f, 10.8f));
+		m_benchmarkCameraSteps.push_back(float3(15.6f, 10.0f, 11.8f));
 		m_benchmarkCameraSteps.push_back(float3(13.2f, 10.0f, 11.8f));
 		m_benchmarkCameraSteps.push_back(float3(12.2f, 7.4f, 10.5f));
 		m_benchmarkCameraSteps.push_back(float3(13.9f, 5.6f, 7.1f));
@@ -1130,14 +1132,14 @@ void SceneManager::updateBenchmark(float dt)
 		float3 currentDir = camera.getForward();
 		float3 targetDir = m_benchmarkCameraSteps.at(m_benchmarkIndex) - camera.getPosition();
 
-		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * (float)dt;
+		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 0.8f * (float)dt;
 		newDir.Normalize();
 
 		float3 rotation = VectorToEulerAngles(newDir);
 		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
-		camera.setPosition(camera.getPosition() + newDir * dt * 0.9f);
+		camera.setPosition(camera.getPosition() + newDir * dt * 0.7f);
 
 		if (targetDir.Length() < 0.4f)
 		{

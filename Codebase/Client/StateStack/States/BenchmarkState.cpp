@@ -186,7 +186,7 @@ void BenchmarkState::calculateResults()
 	m_lowDraw = round(counter / m_lowDraw * 1000.0f);
 	m_drawText->setText(L"CPU draw:\t" + std::to_wstring((int)m_averageDraw) + L"\t\t" + std::to_wstring((int)m_lowDraw));
 
-	m_resultsText->setText(L"RESULT: " + std::to_wstring((int)m_averageFps) + L" FPS");
+	m_resultsText->setText(std::to_wstring((int)m_averageFps) + L" FPS");
 }
 
 BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
@@ -201,7 +201,7 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> settingsLeftTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> settingsRightTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> resultsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+	std::shared_ptr<TextFormat> resultsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 72.0f);
 	textLoading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textTips->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -288,7 +288,7 @@ void BenchmarkState::update(double dt)
 				ImPlot::SetNextPlotLimitsX(0, m_times.at(m_times.size() - 1), ImGuiCond_Always);
 				ImPlot::SetNextPlotLimitsY(0, 2000 / m_averageFps);
 
-				if (ImPlot::BeginPlot("Frame time plot", "Time (s)", "Time (ms)", ImVec2(600, 600)))
+				if (ImPlot::BeginPlot("Frame time plot", "Time (s)", "Execution time (ms)", ImVec2(600, 600)))
 				{
 					ImPlot::SetNextMarkerStyle(ImPlotMarker_Circle, 0.2f);
 					ImPlot::PlotScatter("GameLoop", &m_times[0], &m_gameLoopTimes[0], (int)m_gameLoopTimes.size());
