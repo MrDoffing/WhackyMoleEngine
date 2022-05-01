@@ -229,8 +229,8 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 		+ L"\n" + std::to_wstring(int(Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f)));
 
 	m_leaveButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_rerunButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"RUN AGAIN", 10.0f);
-	m_showDetailsButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::TOP_LEFT), buttonTextFormat, L"SHOW GRAPH", 10.0f);
+	m_rerunButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 180.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"RUN AGAIN", 10.0f);
+	m_showDetailsButton = std::make_unique<Button>(GridPosition(GRID_X::X17, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"SHOW GRAPH", 10.0f);
 
 	// Loading screen
 	m_waitingText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textLoading, L"Loading...");
@@ -263,6 +263,8 @@ void BenchmarkState::update(double dt)
 	{
 		if (m_benchmarkFinished)
 		{
+			IO::get()->setMouseModeAbsolute();
+
 			if (m_leaveButton->checkMouseClick())
 			{
 				pop_one(false);
@@ -283,7 +285,9 @@ void BenchmarkState::update(double dt)
 
 			if (m_showDetails)
 			{
-				ImGui::Begin("Graphs", &m_showDetails);
+				ImGui::Begin("Details", &m_showDetails);
+
+				ImGui::BulletText("NR of frames: %d", m_gameLoopTimes.size());
 
 				ImPlot::SetNextPlotLimitsX(0, m_times.at(m_times.size() - 1), ImGuiCond_Always);
 				ImPlot::SetNextPlotLimitsY(0, 2000 / m_averageFps);
@@ -302,6 +306,13 @@ void BenchmarkState::update(double dt)
 				ImGui::End();
 			}
 		}
+		else
+		{
+			IO::get()->setMouseModeRelative();		
+
+			if (Controls::controlPressed(Controls::PAUSE))
+				pop_one(false);
+		}
 
 		// check if done loading scene this frame
 		if (!m_loaded)
@@ -309,11 +320,6 @@ void BenchmarkState::update(double dt)
 			m_loaded = true;
 			m_sceneManager->startBenchmark();
 		}
-
-		if (m_benchmarkFinished)
-			IO::get()->setMouseModeAbsolute();
-		else
-			IO::get()->setMouseModeRelative();
 
 		if (m_inLoadingScreen)
 			m_inLoadingScreen = false;

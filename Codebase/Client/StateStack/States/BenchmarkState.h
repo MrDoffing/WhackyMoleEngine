@@ -20,7 +20,7 @@ private:
 	std::unique_ptr<Button> m_leaveButton;
 	std::unique_ptr<Button> m_rerunButton;
 	std::unique_ptr<Button> m_showDetailsButton;
-	
+
 	bool m_benchmarkFinished = false;
 	bool m_showDetails = false;
 	
