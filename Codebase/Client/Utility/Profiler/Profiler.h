@@ -239,9 +239,6 @@ private:
 	//Save the last 30 seconds of performance data
 	void saveBenchmark();
 
-	//Used for benchmark to extract specific profiler timestamps
-	void checkBenchmarkStart(std::string id);
-
 	Profiler();
 
 public:
@@ -262,6 +259,8 @@ public:
 	void startBenchmark();
 	//Stop benchmark recording and process data
 	void stopBenchmark();
+
 	//Used for benchmark to measure specific profiler timestamps
+	void benchmarkStartTimeStamp(std::string id);
 	void benchmarkStopTimeStamp(std::string id);
 };

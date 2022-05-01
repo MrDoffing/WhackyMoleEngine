@@ -8,7 +8,6 @@ Profiler Profiler::m_this;
 
 void Profiler::start(std::string identifier)
 {
-	m_this.checkBenchmarkStart(identifier);
 #if DEV_MODE
 	m_this.m_mtx.lock();
 	m_this.m_queue.push_back(TimeStamp(identifier));
@@ -455,7 +454,7 @@ void Profiler::saveBenchmark()
 	}
 }
 
-void Profiler::checkBenchmarkStart(std::string id)
+void Profiler::benchmarkStartTimeStamp(std::string id)
 {
 	if (m_benchmarkStarted)
 	{

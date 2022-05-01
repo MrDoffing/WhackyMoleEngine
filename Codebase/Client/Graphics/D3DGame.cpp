@@ -132,11 +132,13 @@ int D3DGame::run()
 		else
 		{
 			Profiler::start("Game Loop");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
 
 			/* -- Update -- */
 			Profiler::start("Update");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Update");
 			Profiler::start("Audio Controller update");
 			AudioController::getInstance()->update(dt);
 			Profiler::stop();
@@ -252,6 +254,7 @@ int D3DGame::run()
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");
 			Profiler::start("Draw");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Draw");
 			Profiler::start("Draw 3D");
 			Graphics::getInstance()->newFrame(); // clear resources
 			Profiler::start("Draw Instance Pushes");
