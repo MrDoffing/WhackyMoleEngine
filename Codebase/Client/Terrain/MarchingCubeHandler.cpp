@@ -953,9 +953,9 @@ float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos)
 	float3 flow;
 	const float h = 1;
 	float3 cellId = translateWorldToDataSpace(worldPos);
-	flow.x = getTerrainPixel(cellId.x + h, cellId.y, cellId.z) - getTerrainPixel(cellId.x - h, cellId.y, cellId.z);
-	flow.y = getTerrainPixel(cellId.x, cellId.y + h, cellId.z) - getTerrainPixel(cellId.x, cellId.y - h, cellId.z);
-	flow.z = getTerrainPixel(cellId.x, cellId.y, cellId.z + h) - getTerrainPixel(cellId.x - h, cellId.y, cellId.z - h);
+	flow.x = (float)(getTerrainPixelf(cellId.x + h, cellId.y, cellId.z) - getTerrainPixelf(cellId.x - h, cellId.y, cellId.z));
+	flow.y = (float)(getTerrainPixelf(cellId.x, cellId.y + h, cellId.z) - getTerrainPixelf(cellId.x, cellId.y - h, cellId.z));
+	flow.z = (float)(getTerrainPixelf(cellId.x, cellId.y, cellId.z + h) - getTerrainPixelf(cellId.x - h, cellId.y, cellId.z - h));
 	return flow;
 }
 

@@ -60,7 +60,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 	int clusterType = 0;
 	int modelIndexInCluster = 0;
 	int category = 0;
-	int structureSize = structurePoints.size();
+	int structureSize = (int)structurePoints.size();
 	int random = rand();
 
 	float3 intersectPos, intersectNormal;
@@ -138,7 +138,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 					// project float3:Up on normal					
 					float3 projection = float3::Up * intersectNormal.Dot(float3::Up);
 					outObjects[placedObjs].get()->turnTopTo(projection);
-					outObjects[placedObjs].get()->rotateByAxis(float3::Up, random);
+					outObjects[placedObjs].get()->rotateByAxis(float3::Up, (float)random);
 				}
 
 				placedObjs++;

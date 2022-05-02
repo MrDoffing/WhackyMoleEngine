@@ -145,7 +145,7 @@ void Transformation::turnTopTo(float3 direction)
 	if (turnVector.LengthSquared() == 0.f)	// if opposite dir
 	{
 		turnVector = getForward();
-		angle = M_PI;
+		angle = (float)M_PI;
 	}
 
 	// turn
@@ -168,7 +168,7 @@ void Transformation::turnForwardTo(float3 direction)
 	if (turnVector.LengthSquared() == 0.f)	// if opposite dir
 	{
 		turnVector = getUp();
-		angle = M_PI;
+		angle = (float)M_PI;
 	}
 
 	// turn

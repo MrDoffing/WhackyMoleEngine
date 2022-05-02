@@ -1,5 +1,5 @@
 #pragma once
-#include "DecorationObject.h";
+#include "DecorationObject.h"
 
 // forward declaration
 class MarchingCubeHandler;
