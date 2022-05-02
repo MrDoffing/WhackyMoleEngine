@@ -16,9 +16,7 @@ bool LoadableResource::read(std::string path)
 	if (_read(path))
 	{
 		m_path = path;
-		struct stat desc;
-		if (SimpleFilesystem::getFileDesc(m_path, desc))
-			m_latestReadTime = desc.st_mtime;
+		m_latestReadTime = readAgeOfFile(path);
 		return true;
 	}
 	return false;
@@ -26,18 +24,29 @@ bool LoadableResource::read(std::string path)
 
 bool LoadableResource::readIfOld()
 {
-	if (isResourceOld())
+	if (isResourceOld(m_path, m_latestReadTime))
 		return read(m_path);
 	else
 		return false;
 }
 
-bool LoadableResource::isResourceOld() const
+bool LoadableResource::isResourceOld(std::string path, time_t latestReadTime) const
+{
+	time_t currAge = readAgeOfFile(path);
+	if (currAge != 0)
+		return currAge > latestReadTime;
+	return false;
+}
+
+time_t LoadableResource::readAgeOfFile(std::string path) const
 {
 	struct stat desc;
-	if (SimpleFilesystem::getFileDesc(m_path, desc))
-	{
-		return desc.st_mtime > m_latestReadTime;
-	}
-	return false;
+	if (SimpleFilesystem::getFileDesc(path, desc))
+		return desc.st_mtime;
+	return time_t(0);
+}
+
+time_t LoadableResource::readAgeOfFile() const
+{
+	return readAgeOfFile(m_path);
 }

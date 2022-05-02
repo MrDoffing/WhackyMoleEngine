@@ -73,13 +73,14 @@ private:
 	float m_toolBobbingPosAnimationValue = 0.f;	// input value for bobbing animation
 	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
 	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
+	float3 m_toolBobbingOldPos = float3(0.0f); // player pos previous frame
 	
 	// on ground continuous
 	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 10, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 
 	// Physics
 	physx::PxController* m_characterController;

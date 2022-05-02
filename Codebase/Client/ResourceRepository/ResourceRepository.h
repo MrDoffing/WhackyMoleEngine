@@ -6,10 +6,12 @@ class LoadableResource {
 private:
 	std::string m_path = "";
 	time_t m_latestReadTime = 0;
-
+protected:
 	virtual bool _read(std::string path) = 0;
-	bool isResourceOld() const;
+	virtual bool isResourceOld(std::string path, time_t latestReadTime) const;
+	virtual time_t readAgeOfFile(std::string path) const;
 public:
+	time_t readAgeOfFile() const;
 	time_t getAge() const;
 	std::string getPath() const;
 	bool read(std::string path);
@@ -20,6 +22,7 @@ template<typename STRUCT>
 class ResourceRepository
 {
 private:
+	std::string m_resourceName = "";
 	std::string m_path = ""; // path (excluding filename)
 	std::vector<std::shared_ptr<STRUCT>> m_resources;
 
@@ -41,17 +44,17 @@ public:
 	/* Get resource as reference */
 	const std::shared_ptr<STRUCT> get(std::string filename);
 
-	ResourceRepository(std::string path = "");
+	ResourceRepository(std::string resourceName, std::string path = "");
 };
 
 template<typename STRUCT>
 inline bool ResourceRepository<STRUCT>::loadAndAppend(std::string filename)
 {
 	std::shared_ptr<STRUCT> resource = std::make_shared<STRUCT>();
-	if (resource->read(m_path + filename)) 
+	if (resource->read(m_path + filename))
 	{
 		m_resources.push_back(resource);
-		ErrorLogger::log("Loaded Resource: " + resource->getPath());
+		ErrorLogger::log("Loaded Resource(" + m_resourceName + "): " + resource->getPath());
 		return true;
 	}
 	return false;
@@ -62,7 +65,7 @@ inline int ResourceRepository<STRUCT>::find(std::string filename)
 {
 	for (int i = 0; i < m_resources.size(); i++)
 	{
-		if (m_resources[i]->getPath() == m_path+filename)
+		if (m_resources[i]->getPath() == m_path + filename)
 			return i;
 	}
 	return -1; // didnt find resource
@@ -84,11 +87,11 @@ inline bool ResourceRepository<STRUCT>::update(double dt)
 	{
 		m_timer -= m_timeReset;
 		// check age and read if old
-		for (size_t i = 0; i < m_resources.size(); i++) 
+		for (size_t i = 0; i < m_resources.size(); i++)
 		{
 			if (m_resources[i]->readIfOld())
 			{
-				ErrorLogger::log("Updated Resource: " + m_resources[i]->getPath());
+				ErrorLogger::log("Updated Resource(" + m_resourceName + "): " + m_resources[i]->getPath());
 				anyUpdates = true;
 			}
 		}
@@ -118,7 +121,8 @@ inline const std::shared_ptr<STRUCT> ResourceRepository<STRUCT>::get(std::string
 }
 
 template<typename STRUCT>
-inline ResourceRepository<STRUCT>::ResourceRepository(std::string path)
+inline ResourceRepository<STRUCT>::ResourceRepository(std::string resourceName, std::string path)
 {
+	m_resourceName = resourceName;
 	setPath(path);
 }

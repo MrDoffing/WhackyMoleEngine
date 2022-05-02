@@ -223,7 +223,7 @@ void PlayerInformation::updateTextAndColor()
 
 			// Only show inventory change text for yourself
 			if (m_scoreBoardInfo.at(i).entryIndex == m_playerIndex)
-				m_pickUpText.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right + 120.0f, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
+				m_pickUpText.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right + 130.0f, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
 		}
 	}
 	else
@@ -258,7 +258,7 @@ void PlayerInformation::updateTextAndColor()
 				m_scoreBoardInfo.at(i).deposit.item.setAbsolutePosition(m_scoreBoardInfo.at(i).deposit.background.left, m_scoreBoardInfo.at(i).deposit.background.right, m_scoreBoardInfo.at(i).deposit.background.top + this->m_padding, m_scoreBoardInfo.at(i).deposit.background.bottom - this->m_padding);
 				m_scoreBoardInfo.at(i).inventory.item.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
 
-				m_pickUpText.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right + 120.0f, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
+				m_pickUpText.setAbsolutePosition(m_scoreBoardInfo.at(i).inventory.background.left, m_scoreBoardInfo.at(i).inventory.background.right + 130.0f, m_scoreBoardInfo.at(i).inventory.background.top + this->m_padding, m_scoreBoardInfo.at(i).inventory.background.bottom - this->m_padding);
 			}
 		}
 	}
@@ -634,14 +634,16 @@ void PlayerInformation::clearEntries()
 
 void PlayerInformation::inventoryChange(int change, float timer)
 {
+	m_pickUpChange = (change > 0 && m_pickUpTimer > 0.0f) ? m_pickUpChange + change : change;
+
 	m_pickUpTimer = timer;
 	m_pickUpTimer2 = 0.0f;
 	m_pickUpText.setOpacity(1.0f);
-
-	if (change < 0)
-		m_pickUpText.setText(std::to_wstring(change));
+	
+	if (m_pickUpChange < 0)
+		m_pickUpText.setText(std::to_wstring(m_pickUpChange));
 	else
-		m_pickUpText.setText(L"+" + std::to_wstring(change));
+		m_pickUpText.setText(L"+" + std::to_wstring(m_pickUpChange));
 
 	// Keep a local inventory for sandbox purposes
 	if (Client::getInstance()->m_gameState == ClientGameState::offline)

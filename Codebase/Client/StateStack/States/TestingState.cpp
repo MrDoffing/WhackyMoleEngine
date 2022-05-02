@@ -70,6 +70,7 @@ void TestingState::init()
 	m_animation.load("Mole.fbx");
 	m_animation.renderOutline(true);
 	m_animation.setPosition(float3(0.f, -1.f , 0.f));
+	m_animation.setScale(1.0f);
 
 
 	float4x4 mat = 
@@ -82,6 +83,9 @@ void TestingState::init()
 	m_animation2.setPosition(float3(1.5f, -1.f, 0.f));
 	m_animation2.setAnimation(10, 1.0f);
 	m_animation2.moveBone(12, mat); //  4 neck , 8 arm
+
+	aThing.load("Dumbell.fbx");
+	aThing.setScale(0.001f);
 }
 
 void TestingState::update(double dt)
@@ -297,6 +301,11 @@ void TestingState::update(double dt)
 	if (m_psButton->checkMouseClick())
 		push<ParticleCreationState>();
 
+
+	float3 bonePos = m_animation.getBonePosition(8);
+	aThing.setPosition(bonePos);
+	
+
 	m_animation.update((float)dt);
 	m_animation2.update((float)dt);
 	
@@ -306,6 +315,7 @@ void TestingState::draw()
 {
 	m_animation.draw();
 	m_animation2.draw();
+	aThing.draw();
 
 	m_light.draw();
 	m_spotlight.draw();

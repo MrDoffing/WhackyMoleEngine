@@ -50,6 +50,7 @@ Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameO
 	m_explosionSound.createSound("small_explosion");
 	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
 	m_fuseSound.createSound("fuse");
+	m_fuseSound.setVolume(0.5f);
 	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
 	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 10.0f);
 

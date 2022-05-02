@@ -169,7 +169,9 @@ void PlayerClient::initialize()
 
 void PlayerClient::updateToolBobbing(double dt)
 {
-	float walkingSpeed = min(m_characterController->getActor()->getLinearVelocity().magnitude(), 2.f);
+	float walkingSpeed = min(float3(getPosition() - m_toolBobbingOldPos).Length() / max(float(dt), 0.0001f), 2.0f);
+	m_toolBobbingOldPos = getPosition();
+
 	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f)
 	{
 		m_toolBobbingPosReturnAnimationValue = 0.f;
@@ -1142,7 +1144,7 @@ void PlayerClient::updatePowerupTimes(double dt)
 	{
 		m_powerupTimeQuickPick -= dt;
 		if (m_powerupTimeQuickPick < 0)
-			m_pickaxe.load("pickaxe.fbx");
+			m_pickaxe.load("Pickaxe.fbx");
 	}
 
 	if (m_powerupTimeQuickGrapple > 0.)

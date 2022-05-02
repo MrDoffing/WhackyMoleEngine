@@ -2,59 +2,117 @@
 #include "SimpleDirectX.h"
 #include "ResourceRepository.h"
 
-#define READCSO false // reads hlsl otherwise
 #define SHADERPATH_HLSL "Source/Shaders/hlsl/"
 #define SHADERPATH_CSO "Source/Shaders/cso/"
-#define APPENDENDING_HLSL(text) (text + ".hlsl")
-#define APPENDENDING_CSO(text) (text + ".cso")
+#define INSERT_SHADERPATH_HLSL(name) (SHADERPATH_HLSL + name + ".hlsl")
+#define INSERT_SHADERPATH_CSO(name) (SHADERPATH_CSO + name + ".cso")
 
 struct VertexShaderResource : public LoadableResource {
 	Microsoft::WRL::ComPtr<ID3DBlob> m_blob; // used when creating input layout
 	Microsoft::WRL::ComPtr<ID3D11VertexShader> m_vertexShader;
-	virtual bool _read(std::string path) override = 0;
-};
-struct VertexLoaderHLSL : public VertexShaderResource {
-	bool _read(std::string path) override 
-	{
-		return SUCCEEDED(CreateVertexShader(m_vertexShader, path, "main", m_blob));
+	bool _read(std::string path) override {
+		enum ShaderFile {NONE, CSO, HLSL} shaderToLoad = NONE;
+		std::string hlslPath = INSERT_SHADERPATH_HLSL(path);
+		std::string csoPath = INSERT_SHADERPATH_CSO(path);
+		struct stat desc;
+		time_t hlslAge = (SimpleFilesystem::getFileDesc(hlslPath, desc) ? desc.st_mtime : time_t(0));
+		time_t csoAge = (SimpleFilesystem::getFileDesc(csoPath, desc) ? desc.st_mtime : time_t(0));
+		// Determine shader file to read
+		if (csoAge == 0 && hlslAge == 0)
+			shaderToLoad = NONE; // shaders doesnt exist
+		else if (csoAge == 0)
+			shaderToLoad = HLSL; // cso doesnt exist, read hlsl
+		else if (hlslAge == 0)
+			shaderToLoad = CSO; // hlsl doesnt exist, read cso
+		else
+			shaderToLoad = (csoAge > hlslAge ? CSO : HLSL); // read oldest shader file
+		// Read shader
+		if (shaderToLoad == CSO)
+			return SUCCEEDED(CreateVertexShader_CSO(m_vertexShader, csoPath, m_blob));
+		else if (shaderToLoad == HLSL)
+			return SUCCEEDED(CreateVertexShader(m_vertexShader, hlslPath, "main", m_blob));
+		else
+			return false;
 	}
-};
-struct VertexLoaderCSO : public VertexShaderResource {
-	bool _read(std::string path) override 
-	{
-		return SUCCEEDED(CreateVertexShader_CSO(m_vertexShader, path, m_blob));
+	time_t readAgeOfFile(std::string path) const override {
+		std::string hlslPath = INSERT_SHADERPATH_HLSL(path);
+		std::string csoPath = INSERT_SHADERPATH_CSO(path);
+		struct stat desc;
+		time_t hlslAge = (SimpleFilesystem::getFileDesc(hlslPath, desc) ? desc.st_mtime : time_t(0));
+		time_t csoAge = (SimpleFilesystem::getFileDesc(csoPath, desc) ? desc.st_mtime : time_t(0));
+		return max(hlslAge, csoAge);
 	}
 };
 
 struct GeometryShaderResource : public LoadableResource {
 	Microsoft::WRL::ComPtr<ID3D11GeometryShader> m_geometryShader;
-};
-struct GeometryLoaderHLSL : public GeometryShaderResource {
-	bool _read(std::string path) override 
-	{
-		return SUCCEEDED(CreateGeometryShader(m_geometryShader, path, "main"));
+	bool _read(std::string path) override {
+		enum ShaderFile { NONE, CSO, HLSL } shaderToLoad = NONE;
+		std::string hlslPath = INSERT_SHADERPATH_HLSL(path);
+		std::string csoPath = INSERT_SHADERPATH_CSO(path);
+		struct stat desc;
+		time_t hlslAge = (SimpleFilesystem::getFileDesc(hlslPath, desc) ? desc.st_mtime : time_t(0));
+		time_t csoAge = (SimpleFilesystem::getFileDesc(csoPath, desc) ? desc.st_mtime : time_t(0));
+		// Determine shader file to read
+		if (csoAge == 0 && hlslAge == 0)
+			shaderToLoad = NONE; // shaders doesnt exist
+		else if (csoAge == 0)
+			shaderToLoad = HLSL; // cso doesnt exist, read hlsl
+		else if (hlslAge == 0)
+			shaderToLoad = CSO; // hlsl doesnt exist, read cso
+		else
+			shaderToLoad = (csoAge > hlslAge ? CSO : HLSL); // read oldest shader file
+		// Read shader
+		if (shaderToLoad == CSO)
+			return SUCCEEDED(CreateGeometryShader_CSO(m_geometryShader, csoPath));
+		else if (shaderToLoad == HLSL)
+			return SUCCEEDED(CreateGeometryShader(m_geometryShader, hlslPath, "main"));
+		else
+			return false;
 	}
-};
-struct GeometryLoaderCSO : public GeometryShaderResource {
-	bool _read(std::string path) override 
-	{
-		return SUCCEEDED(CreateGeometryShader_CSO(m_geometryShader, path));
+	time_t readAgeOfFile(std::string path) const override {
+		std::string hlslPath = INSERT_SHADERPATH_HLSL(path);
+		std::string csoPath = INSERT_SHADERPATH_CSO(path);
+		struct stat desc;
+		time_t hlslAge = (SimpleFilesystem::getFileDesc(hlslPath, desc) ? desc.st_mtime : time_t(0));
+		time_t csoAge = (SimpleFilesystem::getFileDesc(csoPath, desc) ? desc.st_mtime : time_t(0));
+		return max(hlslAge, csoAge);
 	}
 };
 
 struct PixelShaderResource : public LoadableResource {
 	Microsoft::WRL::ComPtr<ID3D11PixelShader> m_pixelShader;
-};
-struct PixelLoaderHLSL : public PixelShaderResource {
-	bool _read(std::string path) override 
-	{
-		return SUCCEEDED(CreateFragmentShader(m_pixelShader, path, "main"));
+	bool _read(std::string path) override {
+		enum ShaderFile { NONE, CSO, HLSL } shaderToLoad = NONE;
+		std::string hlslPath = INSERT_SHADERPATH_HLSL(path);
+		std::string csoPath = INSERT_SHADERPATH_CSO(path);
+		struct stat desc;
+		time_t hlslAge = (SimpleFilesystem::getFileDesc(hlslPath, desc) ? desc.st_mtime : time_t(0));
+		time_t csoAge = (SimpleFilesystem::getFileDesc(csoPath, desc) ? desc.st_mtime : time_t(0));
+		// Determine shader file to read
+		if (csoAge == 0 && hlslAge == 0)
+			shaderToLoad = NONE; // shaders doesnt exist
+		else if (csoAge == 0)
+			shaderToLoad = HLSL; // cso doesnt exist, read hlsl
+		else if (hlslAge == 0)
+			shaderToLoad = CSO; // hlsl doesnt exist, read cso
+		else
+			shaderToLoad = (csoAge > hlslAge ? CSO : HLSL); // read oldest shader file
+		// Read shader
+		if (shaderToLoad == CSO)
+			return SUCCEEDED(CreateFragmentShader_CSO(m_pixelShader, csoPath));
+		else if (shaderToLoad == HLSL)
+			return SUCCEEDED(CreateFragmentShader(m_pixelShader, hlslPath, "main"));
+		else
+			return false;
 	}
-};
-struct PixelLoaderCSO : public PixelShaderResource {
-	bool _read(std::string path) override 
-	{
-		return SUCCEEDED(CreateFragmentShader_CSO(m_pixelShader, path));
+	time_t readAgeOfFile(std::string path) const override {
+		std::string hlslPath = INSERT_SHADERPATH_HLSL(path);
+		std::string csoPath = INSERT_SHADERPATH_CSO(path);
+		struct stat desc;
+		time_t hlslAge = (SimpleFilesystem::getFileDesc(hlslPath, desc) ? desc.st_mtime : time_t(0));
+		time_t csoAge = (SimpleFilesystem::getFileDesc(csoPath, desc) ? desc.st_mtime : time_t(0));
+		return max(hlslAge, csoAge);
 	}
 };
 
@@ -69,15 +127,10 @@ protected:
 	Microsoft::WRL::ComPtr<ID3D11InputLayout> m_vertexLayout;
 	time_t m_layoutTime = 0; // latest load time (used to compare age against vertex resource and recreate it if old)
 
-	// Global HLSL shader respositories
-	static ResourceRepository<VertexLoaderHLSL> m_repository_vertexShaders_hlsl;
-	static ResourceRepository<GeometryLoaderHLSL> m_repository_geometryShaders_hlsl;
-	static ResourceRepository<PixelLoaderHLSL> m_repository_pixelShaders_hlsl;
-
-	// Global CSO shader repositories
-	static ResourceRepository<VertexLoaderCSO> m_repository_vertexShaders_cso;
-	static ResourceRepository<GeometryLoaderCSO> m_repository_geometryShaders_cso;
-	static ResourceRepository<PixelLoaderCSO> m_repository_pixelShaders_cso;
+	// Global shader respositories
+	static ResourceRepository<VertexShaderResource> m_repository_vertexShaders;
+	static ResourceRepository<GeometryShaderResource> m_repository_geometryShaders;
+	static ResourceRepository<PixelShaderResource> m_repository_pixelShaders;
 
 	// Shader resource references
 	std::shared_ptr<VertexShaderResource> m_vertexReference;
@@ -85,7 +138,6 @@ protected:
 	std::shared_ptr<PixelShaderResource> m_pixelReference;
 
 private:
-
 	std::shared_ptr<VertexShaderResource> getVertexResource(std::string shaderName);
 	std::shared_ptr<GeometryShaderResource> getGeometryResource(std::string shaderName);
 	std::shared_ptr<PixelShaderResource> getPixelResource(std::string shaderName);

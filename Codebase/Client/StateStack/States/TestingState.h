@@ -12,7 +12,8 @@
 class TestingState : public StateItem
 {
 private:
-
+	
+	DrawableMesh aThing;
 	float angle = 0;
 	double m_timeTotal = 0;
 	PointLight m_light;

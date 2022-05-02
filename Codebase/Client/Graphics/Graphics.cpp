@@ -3412,7 +3412,7 @@ void Graphics::createResources()
 	// light
 	m_cbuffer_lightBatch.updateBuffer();
 	// ambient
-	float4 ambient = float4(1, 1, 1, 0.2f); // white, 20%
+	float4 ambient = float4(1, 1, 1, 0.5f); // white, 50%
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
 	// SSAO

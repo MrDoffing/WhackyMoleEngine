@@ -3,13 +3,9 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 
-ResourceRepository<VertexLoaderHLSL> ShaderSet::m_repository_vertexShaders_hlsl = ResourceRepository<VertexLoaderHLSL>(SHADERPATH_HLSL);
-ResourceRepository<GeometryLoaderHLSL> ShaderSet::m_repository_geometryShaders_hlsl = ResourceRepository<GeometryLoaderHLSL>(SHADERPATH_HLSL);
-ResourceRepository<PixelLoaderHLSL> ShaderSet::m_repository_pixelShaders_hlsl = ResourceRepository<PixelLoaderHLSL>(SHADERPATH_HLSL);
-
-ResourceRepository<VertexLoaderCSO> ShaderSet::m_repository_vertexShaders_cso = ResourceRepository<VertexLoaderCSO>(SHADERPATH_CSO);
-ResourceRepository<GeometryLoaderCSO> ShaderSet::m_repository_geometryShaders_cso = ResourceRepository<GeometryLoaderCSO>(SHADERPATH_CSO);
-ResourceRepository<PixelLoaderCSO> ShaderSet::m_repository_pixelShaders_cso = ResourceRepository<PixelLoaderCSO>(SHADERPATH_CSO);
+ResourceRepository<VertexShaderResource> ShaderSet::m_repository_vertexShaders = ResourceRepository<VertexShaderResource>("Vertex Shader");
+ResourceRepository<GeometryShaderResource> ShaderSet::m_repository_geometryShaders = ResourceRepository<GeometryShaderResource>("Geometry Shader");
+ResourceRepository<PixelShaderResource> ShaderSet::m_repository_pixelShaders = ResourceRepository<PixelShaderResource>("Pixel Shader");
 
 bool ShaderSet::isLoaded() const { return m_loaded; }
 
@@ -90,26 +86,17 @@ void ShaderSet::clearShaderBindings()
 
 std::shared_ptr<VertexShaderResource> ShaderSet::getVertexResource(std::string shaderName)
 {
-	if (READCSO)
-		return m_repository_vertexShaders_cso.get(APPENDENDING_CSO(shaderName));
-	else
-		return m_repository_vertexShaders_hlsl.get(APPENDENDING_HLSL(shaderName));
+	return m_repository_vertexShaders.get(shaderName);
 }
 
 std::shared_ptr<GeometryShaderResource> ShaderSet::getGeometryResource(std::string shaderName)
 {
-	if (READCSO)
-		return m_repository_geometryShaders_cso.get(APPENDENDING_CSO(shaderName));
-	else
-		return m_repository_geometryShaders_hlsl.get(APPENDENDING_HLSL(shaderName));
+	return m_repository_geometryShaders.get(shaderName);
 }
 
 std::shared_ptr<PixelShaderResource> ShaderSet::getPixelResource(std::string shaderName)
 {
-	if (READCSO)
-		return m_repository_pixelShaders_cso.get(APPENDENDING_CSO(shaderName));
-	else
-		return m_repository_pixelShaders_hlsl.get(APPENDENDING_HLSL(shaderName));
+	return m_repository_pixelShaders.get(shaderName);
 }
 
 bool ShaderSet::createInputLayout(std::vector<D3D11_INPUT_ELEMENT_DESC>& descriptions, std::shared_ptr<VertexShaderResource>& vertexReference)
@@ -150,15 +137,9 @@ bool ShaderSet::updateResources(double dt)
 bool ShaderSet::updateRepositories(double dt)
 {
 	bool anyUpdates = false;
-	anyUpdates |= m_repository_vertexShaders_hlsl.update(dt);
-	anyUpdates |= m_repository_geometryShaders_hlsl.update(dt);
-	anyUpdates |= m_repository_pixelShaders_hlsl.update(dt);
-
-	/* CSO files should not be possible to hotreload */
-	/* Uncomment code if hotreloading CSO files is desired */
-	//anyUpdates |= m_repository_vertexShaders_cso.update(dt);
-	//anyUpdates |= m_repository_geometryShaders_cso.update(dt);
-	//anyUpdates |= m_repository_pixelShaders_cso.update(dt);
+	anyUpdates |= m_repository_vertexShaders.update(dt);
+	anyUpdates |= m_repository_geometryShaders.update(dt);
+	anyUpdates |= m_repository_pixelShaders.update(dt);
 
 	return anyUpdates;
 }

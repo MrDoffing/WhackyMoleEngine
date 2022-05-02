@@ -328,6 +328,10 @@ void GrapplingHook::usePullForce(bool state)
 void GrapplingHook::setEnemy(bool state)
 {
 	m_enemy = state;
+	if (state)
+	{
+		m_hookLocalBasePosition = float3(0, 0, 0);
+	}
 	usePullForce(!state);
 }
 

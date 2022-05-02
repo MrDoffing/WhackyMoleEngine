@@ -79,9 +79,21 @@ void DepositStation::_draw(const float4x4& matrix)
 		m_spotLight[i].draw();
 		m_spotLightMesh[i].draw();
 	}
+
+	// draw chain	
+	Transformation t;
+	t.setPosition(getPosition() + float3(0, 0.74f, 0));
+	float chainStep = 0.078f;
+	int nrChains = (int)ceilf((m_mapHeight - t.getPosition().y) / chainStep);
+
+	for (size_t i = 0; i < nrChains; i++)
+	{
+		Graphics::getInstance()->Graphics::debugDraw_model("chain.fbx", t.getMatrix(), float3(1.f));
+		t.move(float3(0.f, chainStep, 0.f));
+	}
 }
 
-DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
+DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag_IconDrawable);
 	m_withinDistance = false;
@@ -97,6 +109,8 @@ DepositStation::DepositStation(float3 position) : GameObject(Identifier::GetClas
 	this->setPosition(position);
 	initSpotLights();
 	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
+
+	m_mapHeight = mapHeight;
 }
 
 DepositStation::~DepositStation()

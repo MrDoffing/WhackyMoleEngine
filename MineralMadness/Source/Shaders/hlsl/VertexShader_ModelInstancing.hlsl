@@ -40,7 +40,7 @@ cbuffer camBuffer : register(b1)
 v2p main(Vertex ip, Material mc, PerInstance instanceData)
 {
     v2p output;
-    output.vPos = mul(float4(ip.pos, 1), instanceData.worldMatrix); // view space
+    output.vPos = mul(float4(ip.pos, 1), instanceData.worldMatrix); // world space
     output.vPos = mul(output.vPos, cb_viewMatrix); // view space
     output.hPos = mul(output.vPos, cb_projMatrix); // homogenous space
     output.uv = ip.uv;

@@ -122,7 +122,7 @@ private: // --- PRIVATE VARIABLES ---
 		int spotlight_samples = 10;
 		float pointlight_fogIntensity = 1.f;
 		float spotlight_fogIntensity = 5.f;
-		float absorbptionCoefficient_toEye = 0.3f;
+		float absorbptionCoefficient_toEye = 0.2f;
 		float absorbptionCoefficient_pointlight = 8.f;
 		float absorbptionCoefficient_spotlight = 8.f;
 		float scatteringDeltaDistance = 0.075f;

@@ -3,7 +3,7 @@
 
 AnimationRepository AnimationRepository::m_this;
 
-AnimationRepository::AnimationRepository() : ResourceRepository<AnimationResource>(ANIMATION_PATH) {
+AnimationRepository::AnimationRepository() : ResourceRepository<AnimationResource>("Animation", ANIMATION_PATH) {
 
 }
 
