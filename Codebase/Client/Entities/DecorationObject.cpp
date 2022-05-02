@@ -2,6 +2,7 @@
 #include "Graphics.h"
 #include "DecorationObject.h"
 #include "MeshRepository.h"
+#include "DrawableMesh.h"
 
 void DecorationObject::_draw(const float4x4& matrix)
 {
@@ -45,4 +46,15 @@ DirectX::BoundingBox DecorationObject::getLocalBoundingBox() const
 {	
 	std::shared_ptr<MeshResource> meshResource = MeshRepository::getInstance()->get(m_modelName);
 	return meshResource->mesh->getLocalBoundingBox();
+}
+
+bool DecorationObject::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	DrawableMesh dm;
+	dm.load(m_modelName);
+	dm.setPosition(getPosition());
+	dm.setRotation(getRotation());
+	dm.setScale(getScale());
+
+	return dm.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }

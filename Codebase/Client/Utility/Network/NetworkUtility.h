@@ -267,6 +267,7 @@ struct ClientToServer
 		Dig,
 		Respawn,
 		DamagePowerupBox,
+		DamageDecor,		
 		ClaimPowerUp,
 		Animation,
 		LostUDP,

@@ -19,6 +19,7 @@ public:
 	std::string getModelName() const;
 	void setModelName(std::string name);
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 };
 
