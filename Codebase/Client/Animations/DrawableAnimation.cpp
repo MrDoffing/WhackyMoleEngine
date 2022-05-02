@@ -165,7 +165,7 @@ void DrawableAnimation::update(double dt)
 		//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
 		if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 		{
-			m_mixAnimationTime += (float)dt * 4.0f; //Update the mix animations time
+			m_mixAnimationTime += (float)dt * 2.0f; //Update the mix animations time
 			std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
 			if (m_mixAnimationTime >= mixKeyframes.back().timestamp) //Check if the mix animation has ended
 			{
@@ -191,7 +191,7 @@ void DrawableAnimation::update(double dt)
 					}
 				}
 				m_mixKeyframeIndex = mixIndex;
-				std::vector<int> childIndexes = { 12,13,14,15,16 };
+				std::vector<int> childIndexes = { /*12,13,14,15,16*/ 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 };
 				for (int i : childIndexes)
 				{
 					m_result.transforms[i] = boneKeyframe->transforms[i];
