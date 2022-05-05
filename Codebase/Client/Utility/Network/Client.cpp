@@ -574,7 +574,7 @@ void Client::senderThreadWork()
 void Client::handlePlayerData(std::vector<PlayerData> playerData)
 {
 	//Create info string for lobby list
-	m_playerStats.clear();
+	m_playerStats.clear(); //Todo: Rewrite this to make smarter
 	for (int i = 0; i < playerData.size(); i++)
 	{
 		if (playerData.at(i).playerId == m_clientId)
