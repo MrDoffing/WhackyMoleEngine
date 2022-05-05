@@ -2,6 +2,7 @@
 #include "DrawableAnimation.h"
 #include "Graphics.h"
 #include "AnimationRepository.h"
+#include "NetworkUtility.h"
 
 void DrawableAnimation::fillPipelineInstance()
 {
@@ -37,6 +38,14 @@ void DrawableAnimation::update(double dt)
 {
 	m_timer += (float)dt;
 	
+
+	if (m_currentAnimation->getId() < 0 || m_currentAnimation->getId() > 16 || m_currentKeyframeIndex < 0)
+	{
+		setAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
+	}
+
+	if (m_currentAnimation != nullptr)
+
 	//Animator
 	if (m_currentAnimation != nullptr)
 	{
