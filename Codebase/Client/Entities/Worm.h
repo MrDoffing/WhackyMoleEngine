@@ -12,13 +12,15 @@ private:
 		WM_SeekingDestination,
 		WM_ReachingShard,
 		WM_EatingShard,
+		WM_Path,
 		WM_ToHost_DamageRay,
 		WM_ToHost_DamageSphere,
 		WM_DamageRay,
 		WM_DamageSphere,
 		WM_Death,
 		WM_Attacked,
-		WM_Eat
+		WM_Eat,
+		WM_StateChange,
 	};
 
 	const int m_wormPieceStartCount = 7;
@@ -128,7 +130,9 @@ private:
 	void accelerateTowardsTarget(float3 target, float3 destination, double dt);
 	void updateDataFlowRotation();
 
-	void changeState_Idle();
+	void setSpeed(WormState state);
+
+	void changeState(WormState state);
 
 	void onMessage(int type, sf::Packet& message) override;
 

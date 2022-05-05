@@ -57,41 +57,48 @@ void Worm::onDeath()
 				break;
 			}
 		}
+
+		// Spawn shards
+		size_t shardsToSpawn = m_mineralCount;
+		for (size_t i = 0; i < shardsToSpawn; i++)
+		{
+			// spawn mineral shard
+			std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
+			shard->setPosition(getPosition());
+			shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+			shard->setScale(float3(1.f) * 1.5f);
+			std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+			float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+			shard->init(particleMeshName, color);
+			float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+			force.Normalize();
+			force *= 2.f;
+			shard->addForce(force);
+
+			shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
+			shard->setOwnerId(Client::getInstance()->m_clientId);
+			Client::getInstance()->addToClientMineralDropStream(shard);
+		}
 	}
 
 	markForDeletion();
-
-	size_t shardsToSpawn = m_mineralCount;
-	for (size_t i = 0; i < shardsToSpawn; i++)
-	{
-		// spawn mineral shard
-		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
-		shard->setPosition(getPosition());
-		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
-		shard->setScale(float3(1.f) * 1.5f);
-		std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
-		float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
-		shard->init(particleMeshName, color);
-		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-		force.Normalize();
-		force *= 2.f;
-		shard->addForce(force);
-
-		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
-		shard->setOwnerId(Client::getInstance()->m_clientId);
-		Client::getInstance()->addToClientMineralDropStream(shard);
-	}
 }
 
 void Worm::onEat()
 {
 	m_mineralCount++;
-	sf::Packet message = createObjectMessage(WM_Eat);
-	broadcastMessage(message);
-	// false claim mineral to make it dissappear
-	Client::getInstance()->claimMineralDrop(m_targetShard->getDropId(), 0);
-	m_targetShard->markForDeletion();
-	m_targetShard.reset();
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WM_Eat);
+		broadcastMessage(message);
+		// false claim mineral to make it dissappear
+		if (m_targetShard.get())
+		{
+			Client::getInstance()->claimMineralDrop(m_targetShard->getDropId(), 0);
+			m_targetShard->markForDeletion();
+			m_targetShard.reset();
+		}
+	}
 }
 
 void Worm::onAttack()
@@ -192,11 +199,11 @@ void Worm::evaluateGoal()
 	bool changeState = false;
 	if (desiredWormState == HuntingShard && m_state == HuntingShard && m_targetShard.get() != targetShard.get())
 		changeState = true;
-	else if(desiredWormState == HuntingPlayer && m_state == HuntingPlayer && m_targetPlayer.get() != targetPlayer.get())
+	else if (desiredWormState == HuntingPlayer && m_state == HuntingPlayer && m_targetPlayer.get() != targetPlayer.get())
 		changeState = true;
-	else if(desiredWormState != m_state)
+	else if (desiredWormState != m_state)
 		changeState = true;
-	if(changeState) {
+	if (changeState) {
 		if (m_targetShard.get())
 			m_targetShard->markAsBugTarget(false);
 		m_targetShard.reset();
@@ -215,11 +222,8 @@ void Worm::evaluateGoal()
 		case Worm::HuntingHost:
 			break;
 		}
-		m_pathfinding_active.clear();
-		m_activePointIndex = -1;
-		getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
-		m_pathRequestId = 0;
-		m_state = desiredWormState;
+
+		Worm::changeState(desiredWormState);
 	}
 }
 
@@ -553,17 +557,130 @@ void Worm::updateDataFlowRotation()
 	setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(createRotationMatrix(m_velocity, up)));
 }
 
-void Worm::changeState_Idle()
+void Worm::setSpeed(WormState state)
 {
+	switch (state)
+	{
+	case Worm::Idle:
+		m_desiredVelocity = m_desiredVelocity_idle;
+		break;
+	case Worm::HuntingShard:
+		m_desiredVelocity = m_desiredVelocity_huntShard;
+		break;
+	case Worm::HuntingPlayer:
+	case Worm::HuntingHost:
+		m_desiredVelocity = m_desiredVelocity_huntPlayer;
+		break;
+	}
+}
+
+void Worm::changeState(WormState state)
+{
+	setSpeed(state);
+
 	m_pathfinding_active.clear();
 	m_activePointIndex = -1;
 	getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
 	m_pathRequestId = 0;
-	m_state = WormState::Idle;
+	m_state = state;
+
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WM_StateChange);
+		message << m_state;
+		broadcastMessage(message);
+	}
 }
 
 void Worm::onMessage(int type, sf::Packet& message)
 {
+	WormMessage state = (WormMessage)type;
+	switch (state)
+	{
+	case WormMessage::WM_StateChange: {
+		int state;
+		message >> state;
+		WormState wormState = (WormState)state;
+		changeState(wormState);
+		break;
+	}
+	case WormMessage::WM_Path: {
+		std::vector<float3> pathPoints;
+		message >> pathPoints;
+		// append path
+		m_pathfinding_active.insert(m_pathfinding_active.end(), pathPoints.begin(), pathPoints.end());
+		if (m_activePointIndex != -1)
+			m_pathfinding_active.erase(m_pathfinding_active.begin(), m_pathfinding_active.begin() + m_activePointIndex); // erase traversed path
+		m_activePointIndex = 0;
+		break;
+	}
+	case WormMessage::WM_Death: {
+		onDeath();
+		break;
+	}
+	case WormMessage::WM_Eat: {
+		onEat();
+		break;
+	}
+	case WormMessage::WM_ToHost_DamageRay: {
+		if (isHost()) {
+			float damage;
+			int bodyIndex;
+			message >> damage >> bodyIndex;
+			m_wormPieces[bodyIndex].damageAnimation = 0;
+			doDamage(damage);
+		}
+		break;
+	}
+	case WormMessage::WM_DamageRay: {
+		float damage;
+		int bodyIndex;
+		message >> damage >> bodyIndex;
+		m_wormPieces[bodyIndex].damageAnimation = 0;
+		break;
+	}
+	case WormMessage::WM_ToHost_DamageSphere: {
+		if (isHost()) {
+			float damage;
+			std::vector<int> bodyHits;
+			message >> damage >> bodyHits;
+			for (size_t i = 0; i < bodyHits.size(); i++)
+				m_wormPieces[bodyHits[i]].damageAnimation = 0;
+			doDamage(damage);
+		}
+		break;
+	}
+	case WormMessage::WM_DamageSphere: {
+		float damage;
+		std::vector<int> bodyHits;
+		message >> damage >> bodyHits;
+		for (size_t i = 0; i < bodyHits.size(); i++)
+			m_wormPieces[bodyHits[i]].damageAnimation = 0;
+		break;
+	}
+	case WormMessage::WM_Attacked: {
+		float damage;
+		int serverId;
+		message >> damage >> serverId;
+		if (Client::getInstance()->m_clientId == serverId) {
+			// is host
+			getScene()->m_player.takeDamage(damage, Client::getInstance()->m_clientId, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+		}
+		else {
+			// is enemy player
+			//const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
+			//for (size_t i = 0; i < enemyPlayers.size(); i++)
+			//{
+			//	if (enemyPlayers[i]->getServerId() == serverId) {
+			//		targetPlayer->takeDamage(damage);
+			//		break;
+			//	}
+			//}
+		}
+		break;
+	}
+	}
+
 	//WormMessage state = (WormMessage)type;
 	//switch (state)
 	//{
@@ -723,10 +840,15 @@ void Worm::update(double dt)
 			m_pathRequestId = 0;
 			if (pathPoints.size() > 0)
 			{
+				// append path
 				m_pathfinding_active.insert(m_pathfinding_active.end(), pathPoints.begin(), pathPoints.end());
 				if (m_activePointIndex != -1)
 					m_pathfinding_active.erase(m_pathfinding_active.begin(), m_pathfinding_active.begin() + m_activePointIndex); // erase traversed path
 				m_activePointIndex = 0;
+				// send message
+				sf::Packet message = createObjectMessage(WM_Path);
+				message << pathPoints;
+				broadcastMessage(message);
 			}
 		}
 
@@ -775,7 +897,7 @@ void Worm::update(double dt)
 					if (m_eatingTimer >= m_eatTime) {
 						m_eatingTimer = 0;
 						onEat();
-						changeState_Idle(); // finished eating
+						changeState(WormState::Idle); // finished eating
 					}
 				}
 				else {
