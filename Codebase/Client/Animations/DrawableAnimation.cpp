@@ -39,12 +39,9 @@ void DrawableAnimation::update(double dt)
 	m_timer += (float)dt;
 	
 
-	if (m_currentAnimation->getId() < 0 || m_currentAnimation->getId() > 16 || m_currentKeyframeIndex < 0)
-	{
-		setAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
-	}
 
-	if (m_currentAnimation != nullptr)
+
+
 
 	//Animator
 	if (m_currentAnimation != nullptr)
@@ -68,7 +65,9 @@ void DrawableAnimation::update(double dt)
 			else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
 			{
 				m_currentAnimationTime -= (float)dt * m_animationSpeed;
-				m_currentKeyframeIndex--;
+				Animation* anim = m_meshAnimation.get()->getAnimation(NetShared::AnimationEvent::AnimationType::Die);
+				m_currentKeyframeIndex = anim->getKeyframes().size() - 1 ;
+				//m_currentKeyframeIndex--;
 
 			}
 			else if (m_currentAnimation->getId() == 8)// start jumping 
@@ -80,6 +79,12 @@ void DrawableAnimation::update(double dt)
 				m_currentAnimationTime -= keyframes.back().timestamp;
 				m_currentKeyframeIndex = 0;
 			}
+		}
+
+		if (m_currentAnimation->getId() < 0 || m_currentAnimation->getId() > 16 || m_currentKeyframeIndex < 0)
+		{
+			setAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
+			ErrorLogger::log("Error: Non valid animation");
 		}
 
 		//------------------- Update current frame ---------------------------------------------
