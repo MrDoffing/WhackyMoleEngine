@@ -1,10 +1,15 @@
 #include "pch.h"
 #include "FbxLoader.h"
 #include "ErrorLogger.h"
+#include "MeshRepository.h"
 
 bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
-	if (!loadFbx(mesh, "ImporterDefault", filepath))
+	MeshRepository::getInstance()->m_loadMutex.lock();
+	bool loaded = loadFbx(mesh, "ImporterDefault", filepath);
+	MeshRepository::getInstance()->m_loadMutex.unlock();
+
+	if (!loaded)
 		return false;
 	mesh.setupFromData();
 	return true;
@@ -18,7 +23,7 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	FbxManager* fbxManager = FbxManager::Create();
 	FbxScene* scene = FbxScene::Create(fbxManager, "");
 	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
-
+	
 	//Import the data from the fbx file and store in the scene
 	bool importStatus;
 	fbxImporter->Initialize(filepath.c_str());
@@ -134,7 +139,11 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 
 bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
 {
-	if (!loadFbxAnimation(model, "ImporterDefault", filepath))
+	MeshRepository::getInstance()->m_loadMutex.lock();
+	bool loaded = loadFbxAnimation(model, "ImporterDefault", filepath);
+	MeshRepository::getInstance()->m_loadMutex.unlock();
+
+	if (!loaded)
 		return false;
 	model.setupFromData();
 	return true;

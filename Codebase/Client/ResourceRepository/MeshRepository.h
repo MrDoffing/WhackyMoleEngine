@@ -22,10 +22,27 @@ class MeshRepository : public ResourceRepository<MeshResource>
 private:
 	static MeshRepository m_this;
 
+	std::shared_ptr<std::thread> m_preloadThread1 = nullptr;
+	std::shared_ptr<std::thread> m_preloadThread2 = nullptr;
+	std::shared_ptr<std::thread> m_preloadThread3 = nullptr;
+	std::shared_ptr<std::thread> m_preloadThread4 = nullptr;
+	std::shared_ptr<std::thread> m_preloadThread5 = nullptr;
+
 	MeshRepository();
+	~MeshRepository();
+
+	void meshPreloader1();
+	void meshPreloader2();
+	void meshPreloader3();
+	void meshPreloader4();
+	void meshPreloader5();
 
 public:
 	static MeshRepository* getInstance();
 
+	void preloadMeshes();
+	void waitForPreload();
+
+	std::mutex m_loadMutex;
 };
 
