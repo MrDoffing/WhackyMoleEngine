@@ -225,14 +225,12 @@ std::vector<float3> PathfindingManager::pathfind_edge(float3 start, float3 end, 
 
 void PathfindingManager::update(double dt)
 {
-	// delete unwanted requests
 	for (std::list<PathRequest>::iterator ireq = m_requests.begin(); ireq != m_requests.end(); ireq++)
 	{
 		if (ireq->active && ireq->resource.isLoaded()) {
 			ireq->active = false;
 			m_activeThreads--;
 		}
-
 		if (ireq->delWhenDone) {
 			if (ireq->resource.isLoaded() || ireq->resource.isEmpty())
 				m_requests.erase(ireq);
@@ -253,6 +251,12 @@ PathRequestIdentifier PathfindingManager::pushPathRequest(float3 start, float3 e
 	request.start = start;
 	request.end = end;
 	return request.id;
+}
+
+void PathfindingManager::waitUntilEmpty()
+{
+	while (m_activeThreads != 0)
+		update(0);
 }
 
 PathfindingManager::PathfindingManager()

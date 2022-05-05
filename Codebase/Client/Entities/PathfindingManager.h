@@ -105,5 +105,7 @@ public:
 	bool popPathRequest(PathRequestIdentifier id, std::vector<float3>& points);
 	void deletePathRequest(PathRequestIdentifier id);
 
+	void waitUntilEmpty();
+
 	PathfindingManager();
 };

@@ -18,8 +18,8 @@ void Worm::_draw(const float4x4& matrix)
 	}
 
 	// show pathfinding (DEBUGGING)
-	//for (size_t i = 0; i < m_pathfinding_active.size(); i++)
-	//	Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding_active[i], DirectX::SimpleMath::Quaternion(), float3(0.15f), float3(1, 1, 0));
+	for (size_t i = 0; i < m_pathfinding_active.size(); i++)
+		Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding_active[i], DirectX::SimpleMath::Quaternion(), float3(0.07f), float3(1, 1, 0));
 
 	// show head trail (DEBUGGING)
 	//for (size_t i = 0; i < m_transformHistory.size(); i++)
@@ -574,14 +574,19 @@ void Worm::setSpeed(WormState state)
 	}
 }
 
-void Worm::changeState(WormState state)
+void Worm::clearPath()
 {
-	setSpeed(state);
-
 	m_pathfinding_active.clear();
 	m_activePointIndex = -1;
 	getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
 	m_pathRequestId = 0;
+}
+
+void Worm::changeState(WormState state)
+{
+	setSpeed(state);
+
+	clearPath();
 	m_state = state;
 
 	if (isHost())
@@ -783,41 +788,7 @@ void Worm::update(double dt)
 	collectMessages();
 	if (!isHost()) {
 		// is client, emulate
-
-		//switch (m_state)
-		//{
-		//case Worm::Inactive:
-		//	break;
-		//case Worm::WaitingForPath:
-		//	break;
-		//case Worm::SeekingDestination: {
-		//	if (m_pathfinding_client.size() > 0)
-		//	{
-		//		float3 target = m_pathfinding_client[m_activePointIndex];
-		//		// Move towards target
-		//		moveTowardsTarget(target, m_pathfinding_client[0], dt);
-		//		// check distance to pathfinding point
-		//		if ((target - getPosition()).Length() < m_checkpointDistance)
-		//		{
-		//			if (m_activePointIndex == 0)
-		//				m_state = WormState::Inactive;
-		//			else
-		//				m_activePointIndex--; // next point in pathfinding
-		//		}
-		//	}
-		//	break;
-		//}
-		//case Worm::ReachingShard: {
-		//	float3 target = m_targetShard_client;
-		//	// Move towards target
-		//	moveTowardsTarget(target, target, dt);
-		//	break;
-		//}
-		//case Worm::EatingShard:
-		//	break;
-		//default:
-		//	break;
-		//}
+		// ...
 	}
 	else {
 		// is host, simulate
@@ -860,7 +831,6 @@ void Worm::update(double dt)
 		switch (m_state)
 		{
 		case Worm::Idle: {
-			m_desiredVelocity = m_desiredVelocity_idle;
 			if (m_activePointIndex == -1 && m_pathRequestId == 0) // no path
 			{
 				// Go to random position
@@ -886,7 +856,6 @@ void Worm::update(double dt)
 			break;
 		}
 		case Worm::HuntingShard: {
-			m_desiredVelocity = m_desiredVelocity_huntShard;
 			float3 target = m_targetShard->getPosition();
 			if (m_activePointIndex == -1 && m_pathRequestId == 0) // No path
 			{
@@ -909,7 +878,6 @@ void Worm::update(double dt)
 		}
 		case Worm::HuntingPlayer:
 		case Worm::HuntingHost: {
-			m_desiredVelocity = m_desiredVelocity_huntPlayer;
 			float3 target = (m_state == HuntingPlayer ? m_targetPlayer->getPosition() : getScene()->m_player.getPosition());
 			float distance = (target - getPosition()).Length();
 			bool withinAttackRange = (distance < m_attackingRange);
@@ -1084,4 +1052,5 @@ void Worm::onDestruction()
 Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::Static)
 {
 	setupWormParts(m_wormPieceStartCount);
+	setSpeed(WormState::Idle);
 }

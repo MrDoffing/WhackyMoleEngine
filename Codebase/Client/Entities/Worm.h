@@ -23,7 +23,7 @@ private:
 		WM_StateChange,
 	};
 
-	const int m_wormPieceStartCount = 7;
+	const int m_wormPieceStartCount = 5;
 	size_t m_wormPieceCount = 0;
 	float2 m_wormScaleRange = float2(0.15f, 0.27f);
 	float m_wormScale = m_wormScaleRange.x;
@@ -131,6 +131,8 @@ private:
 	void updateDataFlowRotation();
 
 	void setSpeed(WormState state);
+
+	void clearPath();
 
 	void changeState(WormState state);
 
