@@ -121,7 +121,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			}
 			else
 			{
-				if (Controls::controlPressed(Controls::THROW))
+				if (Controls::controlPressed(Controls::THROW) && Client::getInstance()->m_playerHealth > 0.0f)
 				{
 					float3 dynamitePos = calcDynamitePos();
 					if (m_scene.m_player.isPowerupActive(PowerupType::Cluster))
@@ -152,7 +152,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 				}
 				// Throw dynamite
-				if (m_scene.m_heldDynamite != nullptr && Controls::controlReleased(Controls::THROW))
+				if (m_scene.m_heldDynamite != nullptr && (Controls::controlReleased(Controls::THROW) || Client::getInstance()->m_playerHealth <= 0.0f))
 				{
 					m_bombTimer = m_bombCoolDown;
 					float3 dynamitePos = calcDynamitePos();

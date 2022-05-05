@@ -863,7 +863,8 @@ void PlayState::drawUI()
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			{
 				Profiler::start("Crosshair");
-				m_crosshair.render();
+				if (!m_playerDead)
+					m_crosshair.render();
 				Profiler::stop();
 			}
 			else
