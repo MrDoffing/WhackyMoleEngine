@@ -275,7 +275,7 @@ void Dynamite::explode()
 		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(decor->at(m)->getPosition(), explosionPosition);
 		if (bombDistanceToMineral <= m_blastRadius)
 		{
-			decor->at(m)->markForDeletion();
+			decor->at(m)->takeDamage(true);
 		}
 	}
 	Profiler::stop();

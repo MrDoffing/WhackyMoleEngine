@@ -4,6 +4,7 @@
 #include "MeshRepository.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
+#include "Client.h"
 
 void DecorationObject::_draw(const float4x4& matrix)
 {
@@ -61,18 +62,33 @@ bool DecorationObject::raycast(float3 rayPosition, float3 rayDirection, float& d
 	return dm.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }
 
-void DecorationObject::damageWithPick()
+void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 {
+	// if already damaged
+	if (m_shakeDuration > 0)	
+		return;
+
+	if (!networkDamage)
+	{
+		// send damage package
+		Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
+		NetworkDecor packet;
+		packet.networkId = m_networkId;
+		packet.byBomb = byBomb;
+		Client::getInstance()->m_tcpPacket << m_networkId;
+	}
+
 	// start shake animation
 	shake();
 
 	//play sound
 	float pitch = RandomFloat(1.5f, 3.f);
 	float volume = RandomFloat(0.8f, 1.2f);
+	if (byBomb)	// so blowing up a bunch of object doesn't overpower the explosion sound
+		volume *= 0.2f;
 	AudioController::getInstance()->quickPlay3D("rock_hit", getPosition(), volume, pitch);
 
 	// spew some particles. idea: try to sample random points of the mesh for materials
-
 }
 
 void DecorationObject::shake()
@@ -80,7 +96,7 @@ void DecorationObject::shake()
 	m_shakeIntensity = 0.10f;
 	m_shakeDuration = 0.15f;
 	m_shakeFade = m_shakeDuration * 0.9f;
-	
+
 }
 
 void DecorationObject::update(double dt)
@@ -94,7 +110,7 @@ void DecorationObject::update(double dt)
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
 
-		if (m_shakeDuration < 0)
+		if (m_shakeDuration <= 0)
 			markForDeletion();
 	}
 }

@@ -581,6 +581,29 @@ void SceneManager::updatePowerups()
 	}
 }
 
+void SceneManager::updateDecorDestruction()
+{
+	std::shared_ptr<std::deque<NetworkDecor>> netIds = Client::getInstance()->m_decorDestructionEvents;
+	while (netIds->size() > 0)
+	{
+		NetworkDecor pack = netIds->front();
+
+		const std::vector<std::shared_ptr<DecorationObject>>* vec = m_scene.getGameObjects<DecorationObject>();
+		for (int i = 0; i < vec->size(); i++)
+		{
+			if (vec->at(i)->getNetworkId() == pack.networkId)
+			{
+				vec->at(i)->takeDamage(pack.byBomb, true);
+				break;
+			}
+		}
+
+		Client::getInstance()->m_decorDestructionMutex->lock();
+		netIds->pop_front();
+		Client::getInstance()->m_decorDestructionMutex->unlock();
+	}
+}
+
 void SceneManager::updateNetworkTerrainDamage()
 {
 	std::vector<NetShared::Explosion>* explosion = &Client::getInstance()->m_explosions;
@@ -699,7 +722,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (int i = 0; i < nrOfDecors; i++)
 	{
 		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
-		//tempDecors[i]->setNetworkId(m_mineralNetIDCount++); todo
+		tempDecors[i]->setNetworkId(i);
 	}
 	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
 
@@ -908,6 +931,7 @@ void SceneManager::update(double dt)
 	updatePowerups();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
+	updateDecorDestruction();
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -974,7 +998,7 @@ void SceneManager::update(double dt)
 			m_scene.m_eam->imgui_properties();
 		ImGui::End();
 	}
-	if(showTerrainFlow)
+	if (showTerrainFlow)
 		m_scene.m_mc->visualizeDataField();
 #endif
 
