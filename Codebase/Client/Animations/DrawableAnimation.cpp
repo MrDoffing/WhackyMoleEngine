@@ -66,7 +66,7 @@ void DrawableAnimation::update(double dt)
 			{
 				m_currentAnimationTime -= (float)dt * m_animationSpeed;
 				Animation* anim = m_meshAnimation.get()->getAnimation(NetShared::AnimationEvent::AnimationType::Die);
-				m_currentKeyframeIndex = anim->getKeyframes().size() - 1 ;
+				m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1 ;
 				//m_currentKeyframeIndex--;
 
 			}
